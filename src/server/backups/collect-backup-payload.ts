@@ -7,6 +7,7 @@ import { fileEntryName } from "@/lib/backup/file-entry-name";
 import { logger } from "@/lib/log/logger";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { collectGeneratedAssets } from "@/server/migration-import/template-files/collect-generated-assets";
+import { backupRowFilter } from "./backup-row-filter";
 import { collectTemplateFiles } from "./collect-template-files";
 import type { LeftOutTemplateFile, PackedTemplateFile } from "./packed-template-file";
 import { readModelRows } from "./read-model-rows";
@@ -57,7 +58,7 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
       const generated = await tx.generatedDocument.findMany({ select: { id: true, metadata: true } });
       return {
         generatedAssets: generated.flatMap((row) => collectGeneratedAssets(row.id, row.metadata)),
-        storedFiles: await tx.storedFile.findMany({ where: { workspaceBackups: { none: {} } } }),
+        storedFiles: await tx.storedFile.findMany({ where: backupRowFilter("StoredFile") }),
         templateJson: [...templates, ...partials].map((row) => row.contentJson),
       };
     },

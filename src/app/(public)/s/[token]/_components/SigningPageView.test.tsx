@@ -5,6 +5,7 @@ import { SIGNING_NOTICE_TEXT, type SigningNoticeCode } from "../_lib/signing-not
 import { SigningPageView } from "./SigningPageView";
 
 vi.mock("./SignPanel", () => ({ SignPanel: () => null }));
+vi.mock("./FinishPoll", () => ({ FinishPoll: () => null }));
 vi.mock("./ClearSavedAnswers", () => ({ ClearSavedAnswers: () => null }));
 
 const next = { senderName: "Priya Nair", copyByEmail: false, linkByEmail: false, senderToldOfDecline: false };
@@ -42,6 +43,20 @@ describe("SigningPageView finished pages", () => {
 });
 
 describe("SigningPageView steps before and around signing", () => {
+  it("words the consent for several documents", () => {
+    const link = {
+      accessVerified: true,
+      session: {
+        state: "consent",
+        envelope: { title: "Share transfer", companyName: "Kopi Lane", certificateId: "OAK-TEST-0001" },
+        documents: [{ fileName: "Share transfer.pdf" }, { fileName: "Resolution.pdf" }],
+        recipient: { name: "Mei Ling Tan", email: null, status: "NOTIFIED", requiresAccessCode: false },
+      },
+    } as unknown as LinkContext;
+    const html = renderToStaticMarkup(<SigningPageView token="made-up" link={link} notice={null} next={next} />);
+    expect(html).toContain("electronic signatures for these documents.");
+  });
+
   it("lists the documents, holds Continue until I agree, and offers Decline at consent", () => {
     const html = page("consent", "VIEWED");
     expect(html).toContain("Share transfer.pdf");
@@ -74,5 +89,49 @@ describe("SigningPageView steps before and around signing", () => {
   it("keeps Decline to sign and Check again as short buttons, not stretched across the card", () => {
     expect(page("consent", "VIEWED")).toMatch(/class="acts sgn-again"><button[^>]*>Decline to sign/);
     expect(page("waiting", "PENDING")).toMatch(/class="acts sgn-again"><a class="btn"[^>]*>Check again/);
+  });
+});
+
+describe("SigningPageView after signing", () => {
+  const finish = { signedAt: new Date("2026-12-12T03:00:00Z"), othersLeft: 0, completedAt: null, phase: "preparing" as const, files: [] };
+  const link = (state: string, code: boolean, verified: boolean) =>
+    ({
+      accessVerified: verified,
+      session: {
+        state,
+        envelope: { title: "Share transfer", companyName: "Kopi Lane", certificateId: "OAK-TEST-0001" },
+        documents: [],
+        recipient: { name: "Mei Ling Tan", email: null, status: "SIGNED", requiresAccessCode: code, consentedAt: null },
+      },
+    }) as unknown as LinkContext;
+
+  it("shows the finish screen, with a manual check while the files are still being made", () => {
+    const html = renderToStaticMarkup(<SigningPageView token="made-up" link={link("completed", false, true)} notice="signed" next={next} finish={finish} />);
+    expect(html).toContain("What happens next");
+    expect(html).toContain("Check again");
+    expect(html).not.toContain(SIGNING_NOTICE_TEXT.signed);
+  });
+
+  it("asks a code signer who has come back for a new code, and names nothing first", () => {
+    const html = renderToStaticMarkup(<SigningPageView token="made-up" link={link("completed", true, false)} notice={null} next={next} finish={null} />);
+    expect(html).toContain("Get your files");
+    expect(html).toContain('action="/s/made-up/verify-code"');
+    expect(html).not.toContain("Share transfer");
+  });
+
+  it("does not offer files before there are any to a code signer who has signed", () => {
+    const html = renderToStaticMarkup(<SigningPageView token="made-up" link={link("signed", true, false)} notice={null} next={next} finish={null} />);
+    expect(html).toContain("See your progress");
+    expect(html).toContain("where this document stands");
+    expect(html).not.toContain("Get your files");
+    expect(html).toContain('action="/s/made-up/verify-code"');
+  });
+
+  it("shows the staff preview neither the finish screen nor the code", () => {
+    const html = renderToStaticMarkup(
+      <SigningPageView token="made-up" link={link("completed", true, false)} notice={null} next={next} finish={finish} preview={{ envelopeId: "e1" }} />,
+    );
+    expect(html).not.toContain("What happens next");
+    expect(html).not.toContain("Get your files");
   });
 });

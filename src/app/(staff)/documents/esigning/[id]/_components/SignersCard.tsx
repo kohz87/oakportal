@@ -27,8 +27,11 @@ const SUBTITLES: Record<string, string> = { SEQUENTIAL: "Signing one by one", MI
 // The signers, one line each, with what can still be done for each in the row; the CC people follow in the same columns.
 export function SignersCard({ envelope, sendsBy, canUpdate }: { envelope: EnvelopeView; sendsBy: string; canUpdate: boolean }) {
   const rows = signerRows(envelope, sendsBy);
-  const acts = canUpdate && (envelope.status === "SENT" || envelope.status === "IN_PROGRESS");
-  const copyAll = acts && sendsBy !== "EMAIL" && rows.some((row) => row.copyable);
+  const live = envelope.status === "SENT" || envelope.status === "IN_PROGRESS";
+  // A completed envelope has one thing left to do: unlock a signer who is locked out of their files.
+  const unlockOnly = envelope.status === "COMPLETED" && rows.some((row) => row.actions?.signer.locked);
+  const acts = canUpdate && (live || unlockOnly);
+  const copyAll = canUpdate && live && sendsBy !== "EMAIL" && rows.some((row) => row.copyable);
   return (
     <Card
       id="signers"

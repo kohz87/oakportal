@@ -44,7 +44,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       now: link.now,
       ...clientInfo(request),
     });
-    return redirectToLink(token, "signed");
+    // A code signer keeps the session for the finish screen and its files.
+    return redirectToLink(token, "signed", refreshedAccessHeaders(token, link));
   } catch (err) {
     // A failed attempt keeps the code session alive; the answers are kept in the browser (useSigningAnswers).
     const problems = err instanceof FieldProblemsError ? err.problems : [];

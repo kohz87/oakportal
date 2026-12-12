@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { Button } from "@/components/ui";
+import { donePages } from "../_lib/done-pages";
 import { scrollToField } from "../_lib/scroll-to-field";
 import type { OtherMark, SignDocument, SignField, SigningAnswers } from "../_lib/signing-model";
 import { SigningPageSheet } from "./SigningPageSheet";
@@ -69,7 +70,7 @@ export function DocumentViewer({
 
   return (
     <section aria-label={doc.name} className="sgn-doc">
-      <ThumbRail src={doc.fileUrl} sizes={pages.sizes} pageCount={doc.pageCount} page={page} marked={marked} onPage={showPage} />
+      <ThumbRail src={doc.fileUrl} sizes={pages.sizes} pageCount={doc.pageCount} page={page} marked={marked} done={donePages(doc.fields, answers)} onPage={showPage} />
       <div ref={pagesRef} className="sgn-pages" style={style}>
         {pages.status === "loading" || pages.status === "idle" ? (
           <p className="foot-note" role="status">

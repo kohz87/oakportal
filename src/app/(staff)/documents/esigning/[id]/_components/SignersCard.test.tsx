@@ -45,6 +45,15 @@ describe("SignersCard", () => {
     expect(render({ status: "COMPLETED" })).not.toContain("actions for");
   });
 
+  it("keeps the row actions on a completed envelope for a signed signer who is locked out", () => {
+    const locked = { ...MEI, status: "SIGNED", accessCodeLocked: true };
+    const html = render({ status: "COMPLETED", recipients: [locked] });
+    expect(html).toContain("actions for Mei Ling Tan");
+    expect(html).not.toContain("copy all links");
+    expect(render({ status: "VOIDED", recipients: [locked] })).not.toContain("actions for");
+    expect(render({ status: "COMPLETED", recipients: [locked] }, "EMAIL", false)).not.toContain("actions for");
+  });
+
   it("never speaks of an earlier signer when everyone signs at once", () => {
     const html = render({ recipients: [MEI, { ...ARUN, status: "QUEUED", linkAvailable: false }] });
     expect(html).not.toContain("earlier");

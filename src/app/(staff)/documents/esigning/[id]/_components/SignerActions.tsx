@@ -29,7 +29,8 @@ export interface SignerActionsProps {
 }
 
 // The actions on one signer's row: one visible button (Send again for an emailed waiting signer, else Copy link; Copy link also
-// when their email did not arrive) and a "More for X" menu with the rest. Signed and declined signers have no actions. Outcomes
+// when their email did not arrive) and a "More for X" menu with the rest. Signed and declined signers have no actions, except
+// Unlock for a signed signer whose code is locked. Outcomes
 // are toasts and dialogs sit outside the menu: the table cell never wraps, and closing the menu must not lose them.
 export function SignerActions({ envelopeId, signer, row, emails, waiting, turnHeld, mailProblem, deliveryMethod }: SignerActionsProps) {
   const resend = useToastedAction(resendRecipientAction, (result) => (result.ok ? (result.message ?? null) : result.error));
@@ -41,7 +42,9 @@ export function SignerActions({ envelopeId, signer, row, emails, waiting, turnHe
   const link = useSignerLinkCopy(envelopeId, signer.id, signer.name);
   const [asking, setAsking] = useState(false);
   const [fixing, setFixing] = useState(false);
-  if (row.kind === "signed" || row.kind === "declined") return null;
+  // A signer who has signed has one possible action: lifting a code lock that keeps them from their files.
+  const signed = row.kind === "signed";
+  if ((signed && !signer.locked) || row.kind === "declined") return null;
 
   const run = (dispatch: (formData: FormData) => void) => {
     const formData = new FormData();
@@ -103,15 +106,17 @@ export function SignerActions({ envelopeId, signer, row, emails, waiting, turnHe
                   {emails ? "Email new link" : "Make new link"}
                 </button>
               ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  close();
-                  setFixing(true);
-                }}
-              >
-                Fix email
-              </button>
+              {signed ? null : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    setFixing(true);
+                  }}
+                >
+                  Fix email
+                </button>
+              )}
               {signer.locked ? (
                 <button
                   type="button"

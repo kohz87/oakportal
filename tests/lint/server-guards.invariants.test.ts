@@ -77,7 +77,14 @@ describe("e-signing envelope states", () => {
 
   it("a change to an envelope is allowed only on a draft or on a live (sent or in progress) envelope, never on a finished one", () => {
     expect(calls.length).toBeGreaterThanOrEqual(7);
-    for (const call of calls) expect(["LIVE_STATUSES", '["DRAFT"]']).toContain(call.allowed);
+    // One call also takes a completed envelope. It changes nothing on the envelope: it lifts the code lock of a signer who has
+    // signed, so they can reach their files (anyone else is still refused there unless the envelope is live).
+    const unlock = "src/server/esigning/unlock-recipient.ts";
+    for (const call of calls) {
+      if (call.path === unlock && call.allowed === "SIGNED_SIGNER_STATUSES") continue;
+      expect(["LIVE_STATUSES", '["DRAFT"]'], call.path).toContain(call.allowed);
+    }
+    expect(read(join(ROOT, unlock))).toMatch(/status !== "SIGNED"\) assertEnvelopeState\(envelope, LIVE_STATUSES,/);
   });
 
   it("the live statuses are exactly Sent and In progress", () => {

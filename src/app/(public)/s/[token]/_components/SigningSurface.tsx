@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { DraftAnswers } from "@/server/esigning/public/load-draft-answers";
 import { nextNeededField } from "../_lib/next-needed-field";
 import { primaryAction } from "../_lib/primary-action";
 import { signingProgress } from "../_lib/signing-progress";
 import type { FieldProblemNote, OtherMark, PageSize, SignDocument, SignField, SignatureKind } from "../_lib/signing-model";
 import { DeclineDialog } from "./DeclineDialog";
+import { FinishLaterDialog } from "./FinishLaterDialog";
+import { SaveStatus } from "./SaveStatus";
 import { SignatureDialog } from "./SignatureDialog";
 import { SigningDocuments } from "./SigningDocuments";
 import { SigningHeader } from "./SigningHeader";
 import { SigningMenu } from "./SigningMenu";
 import { SigningProblems } from "./SigningProblems";
 import { TextFieldDialog } from "./TextFieldDialog";
+import { useDraftSave } from "./use-draft-save";
 import { useKeepalive } from "./use-keepalive";
 import { useLeaveWarning } from "./use-leave-warning";
 import { useOnline } from "./use-online";
@@ -22,6 +26,7 @@ type OpenDialog =
   | { type: "image"; kind: SignatureKind }
   | { type: "text"; field: SignField; box: PageSize | null }
   | { type: "decline" }
+  | { type: "later" }
   | null;
 
 // Fields whose answer is not a form input: pictures are posted as signature and initials, and the server writes the date.
@@ -40,6 +45,9 @@ export function SigningSurface({
   problems,
   focusFieldId,
   frozen,
+  draft,
+  expiresLabel = null,
+  requiresCode = false,
 }: {
   token: string;
   title: string;
@@ -51,12 +59,26 @@ export function SigningSurface({
   problems: FieldProblemNote[];
   focusFieldId: string | null;
   frozen: boolean;
+  /** The saved progress; null when it could not be read, and then nothing is saved over it. */
+  draft?: DraftAnswers | null;
+  expiresLabel?: string | null;
+  requiresCode?: boolean;
 }) {
   const allFields = documents.flatMap((doc) => doc.fields);
-  const store = useSigningAnswers(token, documents, frozen);
+  const store = useSigningAnswers(token, documents, frozen, draft);
   const { answers } = store;
+  const unread = !frozen && draft === null;
+  const save = useDraftSave({
+    token,
+    answers,
+    saved: store.saved,
+    revision: store.revision,
+    enabled: store.ready && !frozen && !unread,
+    preview: frozen,
+    onProgress: store.noteSave,
+  });
   const online = useOnline();
-  const allowLeave = useLeaveWarning(store.dirty);
+  const allowLeave = useLeaveWarning(save.unsaved);
   useKeepalive(token, !frozen);
 
   const formRef = useRef<HTMLFormElement>(null);
@@ -70,9 +92,15 @@ export function SigningSurface({
   const [error, setError] = useState("");
   const [notes, setNotes] = useState<FieldProblemNote[]>(problems);
 
-  // Coming back to the page (from the back button, after a post) must not leave the button stuck on "Finishing…".
+  // Coming back to the page (from the back button, after a post) must not leave the button stuck on "Finishing…", and
+  // saving starts again.
+  const resumeRef = useRef(save.resume);
+  resumeRef.current = save.resume;
   useEffect(() => {
-    const reset = () => setSubmitting(false);
+    const reset = () => {
+      setSubmitting(false);
+      resumeRef.current();
+    };
     window.addEventListener("pageshow", reset);
     return () => window.removeEventListener("pageshow", reset);
   }, []);
@@ -84,6 +112,19 @@ export function SigningSurface({
     setActiveId(field.documentId);
     setCurrentId(field.id);
     setJump((previous) => ({ id: field.id, nonce: (previous?.nonce ?? 0) + 1 }));
+  }
+
+  // The answers are kept in this tab first, so a reload is meant and raises no warning.
+  function reload() {
+    store.remember();
+    allowLeave();
+    window.location.reload();
+  }
+
+  // A post that leaves the page (finish or decline): no warning, and no save racing it.
+  function leaveForPost() {
+    allowLeave();
+    save.pause();
   }
 
   function onPrimary() {
@@ -137,7 +178,7 @@ export function SigningSurface({
       return;
     }
     store.remember();
-    allowLeave();
+    leaveForPost();
     setSubmitting(true);
   }
 
@@ -155,9 +196,14 @@ export function SigningSurface({
         onAction={onPrimary}
         // No reload button: a reload without a connection would only reach the browser's own error page.
         notice={online ? error : "No connection. Your answers are kept in this tab. Connect again to carry on."}
+        status={frozen ? undefined : <SaveStatus status={unread ? "reload" : save.status} onRetry={save.retry} onReload={reload} />}
         menu={
           frozen ? undefined : (
-            <SigningMenu documents={documents.map((doc) => ({ name: doc.name, fileUrl: doc.fileUrl }))} onDecline={() => setDialog({ type: "decline" })} />
+            <SigningMenu
+              documents={documents.map((doc) => ({ name: doc.name, fileUrl: doc.fileUrl }))}
+              onFinishLater={() => setDialog({ type: "later" })}
+              onDecline={() => setDialog({ type: "decline" })}
+            />
           )
         }
       />
@@ -180,12 +226,7 @@ export function SigningSurface({
         jump={jump}
         frozen={frozen}
         onActivate={activate}
-        onReload={() => {
-          // The answers are kept in this tab first, so this reload is meant and raises no warning.
-          store.remember();
-          allowLeave();
-          window.location.reload();
-        }}
+        onReload={reload}
       />
       <form ref={formRef} method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} noValidate onSubmit={onSubmit}>
         {allFields
@@ -230,7 +271,16 @@ export function SigningSurface({
           onClose={() => setDialog(null)}
         />
       ) : null}
-      {dialog?.type === "decline" ? <DeclineDialog token={token} onClose={() => setDialog(null)} onSubmitting={allowLeave} /> : null}
+      {dialog?.type === "later" ? (
+        <FinishLaterDialog
+          save={unread ? () => Promise.resolve("reload") : save.flush}
+          expiresLabel={expiresLabel}
+          requiresCode={requiresCode}
+          onReload={reload}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.type === "decline" ? <DeclineDialog token={token} onClose={() => setDialog(null)} onSubmitting={leaveForPost} /> : null}
     </div>
   );
 }

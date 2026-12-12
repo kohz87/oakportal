@@ -193,7 +193,7 @@ src/lib/jobs/job-store.ts — In-memory job registry map
 ## src/lib/jobs/jobs
 src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
-src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
+src/lib/jobs/jobs/esigning-expiry.ts — expires envelopes and clears their saved progress, retries PENDING and stale PROCESSING completions, sweeps orphan draft files.
 src/lib/jobs/jobs/esigning-reminders.ts — daily job: sends the signing reminders due and counts the mails that failed
 src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 

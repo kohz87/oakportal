@@ -39,6 +39,9 @@ tests/integration/company-stage-conflict.test.ts — integration tests for the s
 tests/integration/esigning-always-cc.test.ts — integration tests for the always-CC setting and the CC of new envelopes
 tests/integration/esigning-auto-place-overlap.test.ts — integration tests that auto-place never covers a placed box
 tests/integration/esigning-document-order.test.ts — integration tests for re-ordering a draft's documents
+tests/integration/esigning-draft.test.ts — integration tests for saved signing progress: restore, refusals, who can see it and clean-up
+tests/integration/esigning-expiry-sweep.test.ts — integration test that a failing draft sweep does not stop completion retries
+tests/integration/esigning-finish.test.ts — integration tests for the finish screen: phases, downloads, code signers and failures
 tests/integration/esigning-field-assignments.test.ts — integration tests for who signs what following from the placed fields, old drafts included
 tests/integration/esigning-generated-pdf.test.ts — integration tests for adding a generated document without a stored PDF
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search; Drafts and Needs attention agree with the badge

@@ -44,7 +44,7 @@ describe("SignatureDialog", () => {
     const html = renderToStaticMarkup(<SignatureDialog {...base} kind="initials" count={2} />);
     expect(html).toContain("Your initials");
     expect(html).toContain("Use these initials");
-    expect(html).toContain("This goes in all 2 initials boxes.");
+    expect(html).toContain("This goes in both initials boxes.");
     expect(html).toContain("Initials are kept apart from your signature.");
   });
 

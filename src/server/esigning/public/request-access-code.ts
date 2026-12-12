@@ -7,6 +7,7 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { ACCESS_CODE_MAX_ATTEMPTS, ACCESS_CODE_TTL_MS, generateAccessCode, hashAccessCode } from "./access-code";
 import { ACCESS_CODE_LOCKED_MESSAGE } from "./access-code-locked-message";
 import { CODE_REQUEST_RULE, codeRequestKey } from "./code-request-rate";
+import { SIGNED_SIGNER_STATUSES } from "./signed-signer-statuses";
 import { writeSigningEvent } from "./write-signing-event";
 
 // Sends a fresh six-digit code to the signer's email. Only its salted hash is stored; the previous code is replaced.
@@ -16,7 +17,12 @@ export async function requestAccessCode(ctx: Ctx, input: { recipientId: string; 
   if (!recipient || recipient.removedAt) throw new NotFoundError("This signing link is not active.");
   if (!recipient.requiresAccessCode) throw new ConflictError("This signing link does not use a code.");
   if (!recipient.email) throw new ConflictError("There is no email address for this signer. Ask the sender for a new link.");
-  if (recipient.status === "SIGNED" || recipient.status === "DECLINED") throw new ConflictError("This link is no longer active.");
+  if (recipient.status === "DECLINED") throw new ConflictError("This link is no longer active.");
+  // A signer who has signed may ask again to reach the finish screen and files, unless the envelope ended without completing.
+  if (recipient.status === "SIGNED") {
+    const envelope = await db.esigningEnvelope.findFirst({ where: { id: recipient.envelopeId }, select: { status: true } });
+    if (!envelope || !SIGNED_SIGNER_STATUSES.includes(envelope.status)) throw new ConflictError("This link is no longer active.");
+  }
   if (recipient.accessCodeAttempts >= ACCESS_CODE_MAX_ATTEMPTS) {
     throw new ConflictError(ACCESS_CODE_LOCKED_MESSAGE);
   }

@@ -1,18 +1,24 @@
 import type { FieldProblem } from "@/server/esigning/public/plan-field-values";
+import type { DraftAnswers } from "@/server/esigning/public/load-draft-answers";
+import type { SignerFinish } from "@/server/esigning/public/load-signer-finish";
 import type { SignerNextSteps } from "@/server/esigning/public/load-signer-next-steps";
 import type { OtherSignatureRow } from "@/server/esigning/public/load-other-signatures";
-import { CONSENT_TEXT } from "@/server/esigning/public/consent-text";
+import { consentText } from "@/server/esigning/public/consent-text";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { PreviewFreeze } from "@/components/public/PreviewFreeze";
 import type { LinkContext } from "../_lib/load-link-context";
 import type { SigningNoticeCode } from "../_lib/signing-notice";
 import { sessionLapsed } from "../_lib/session-lapsed";
+import { needsCodeForFiles } from "../_lib/needs-code-for-files";
+import { finishStamp } from "../_lib/finish-stamp";
 import { ConsentPanel } from "./ConsentPanel";
 import { CodePanel } from "./CodePanel";
 import { SignPanel } from "./SignPanel";
 import { SignerHeader } from "./SignerHeader";
 import { SigningNoticeBanner } from "./SigningNoticeBanner";
 import { FinishedPanel } from "./FinishedPanel";
+import { FinishPoll } from "./FinishPoll";
+import { FinishScreen } from "./FinishScreen";
 import { ClearSavedAnswers } from "./ClearSavedAnswers";
 
 export interface SigningPageViewProps {
@@ -29,15 +35,19 @@ export interface SigningPageViewProps {
   senderName?: string | null;
   /** What other signers have already put on this signer's documents. */
   others?: OtherSignatureRow[];
+  /** The signer's saved progress, on the signing screen only; null when it could not be read. */
+  draft?: DraftAnswers | null;
+  /** The finish screen of a signer who has signed; not given otherwise. */
+  finish?: SignerFinish | null;
 }
 
 // Chooses the one panel the signer needs right now.
-export function SigningPageView({ token, link, notice, problems = [], preview, next, senderName = null, others = [] }: SigningPageViewProps) {
+export function SigningPageView({ token, link, notice, problems = [], preview, next, senderName = null, others = [], draft, finish = null }: SigningPageViewProps) {
   const { session } = link;
   const panels = (
     <>
       {session.state === "consent" ? (
-        <ConsentPanel token={token} documents={session.documents.map((doc) => doc.fileName)} consentText={CONSENT_TEXT} />
+        <ConsentPanel token={token} documents={session.documents.map((doc) => doc.fileName)} consentText={consentText(session.documents.length)} />
       ) : null}
       {session.state === "code" ? <CodePanel token={token} email={session.recipient.email} /> : null}
       {session.state === "sign" ? (
@@ -48,6 +58,7 @@ export function SigningPageView({ token, link, notice, problems = [], preview, n
           problems={problems}
           senderName={senderName ?? next?.senderName}
           others={others}
+          draft={draft}
         />
       ) : null}
     </>
@@ -56,6 +67,11 @@ export function SigningPageView({ token, link, notice, problems = [], preview, n
   const signing = session.state === "sign";
   // Said on every load of the code page after a lapse, except when another notice (a code sent, a wrong code) has the floor.
   const sessionEnded = sessionLapsed(session) && (notice === null || notice === "session");
+  const finished = preview ? null : finish;
+  // The phase that can still change while the signer waits, if any: it is polled, and can be checked by hand.
+  const changing = finished && (finished.phase === "waiting" || finished.phase === "preparing" || finished.phase === "failed") ? finished.phase : null;
+  // A code signer who comes back after signing must pass the code again before anything, the files included, is shown.
+  const codeForFiles = !preview && needsCodeForFiles(session, link.accessVerified);
   return (
     <div className={signing ? "phone-page sgn-wide" : "phone-page"}>
       {signing ? null : (
@@ -68,7 +84,7 @@ export function SigningPageView({ token, link, notice, problems = [], preview, n
         />
       )}
       {sessionEnded ? <AuthNotice tone="bad" title="Your session ended" text="Get a new code below to carry on. Answers you gave in this tab are kept." /> : null}
-      {notice && !sessionEnded && !(notice === "declined" && session.state === "declined-by-you") ? <SigningNoticeBanner notice={notice} /> : null}
+      {notice && !sessionEnded && !(finished && notice === "signed") && !(notice === "declined" && session.state === "declined-by-you") ? <SigningNoticeBanner notice={notice} /> : null}
       {session.state === "consent" || signing ? (
         <noscript>
           <p className="card">JavaScript is off. Signing needs JavaScript. Turn it on, then reload this page.</p>
@@ -77,14 +93,34 @@ export function SigningPageView({ token, link, notice, problems = [], preview, n
       {preview ? <PreviewFreeze>{panels}</PreviewFreeze> : panels}
       {session.state !== "consent" && session.state !== "code" && session.state !== "sign" ? (
         <>
-          <FinishedPanel
-            {...next}
-            state={session.state}
-            signed={session.recipient.status === "SIGNED"}
-            certificateId={session.envelope.certificateId}
-            showCertificate={!session.recipient.requiresAccessCode || link.accessVerified}
-          />
-          {(session.state === "signed" || session.state === "waiting") && !preview ? (
+          {finished ? (
+            <FinishScreen
+              token={token}
+              finish={finished}
+              certificateId={session.envelope.certificateId}
+              senderName={next?.senderName ?? null}
+              copyByEmail={next?.copyByEmail ?? false}
+            />
+          ) : (
+            <FinishedPanel
+              {...next}
+              state={session.state}
+              signed={session.recipient.status === "SIGNED"}
+              certificateId={session.envelope.certificateId}
+              showCertificate={!session.recipient.requiresAccessCode || link.accessVerified}
+            />
+          )}
+          {codeForFiles ? (
+            // Files exist only once everyone has signed.
+            <CodePanel
+              token={token}
+              email={session.recipient.email}
+              title={session.state === "completed" ? "Get your files" : "See your progress"}
+              intro={session.state === "completed" ? "Enter a new code to see your files." : "Enter a new code to see where this document stands."}
+            />
+          ) : null}
+          {changing ? <FinishPoll token={token} stamp={finishStamp(session.state, finished)} phase={changing} /> : null}
+          {(changing || session.state === "signed" || session.state === "waiting") && !preview ? (
             <div className="acts sgn-again">
               <a className="btn" href={"/s/" + encodeURIComponent(token)}>
                 Check again

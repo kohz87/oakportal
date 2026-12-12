@@ -13,6 +13,7 @@ export function SigningHeader({
   onAction,
   menu,
   notice,
+  status,
 }: {
   title: string;
   from: string;
@@ -21,6 +22,8 @@ export function SigningHeader({
   busy: boolean;
   onAction(): void;
   menu?: ReactNode;
+  /** The quiet "Saved" line. */
+  status?: ReactNode;
   /** A connection or form problem, shown inside the header so it is seen wherever the page is scrolled to. */
   notice?: string;
 }) {
@@ -29,7 +32,10 @@ export function SigningHeader({
     <header className="card sgn-head">
       <div className="sgn-head-title">
         <h1 title={title}>{title}</h1>
-        {from ? <span className="foot-note">{from}</span> : null}
+        <div className="sgn-head-sub">
+          {from ? <span className="foot-note sgn-from">{from}</span> : null}
+          {status}
+        </div>
       </div>
       {progress.total > 0 ? (
         <div className="sgn-progress">

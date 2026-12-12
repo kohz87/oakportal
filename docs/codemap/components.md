@@ -226,7 +226,7 @@ src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
 src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading
-src/styles/esigning-sign.css — Signing page: its wider frame, sticky header, problem and consent lists, signature dialog insides and the words in field boxes
+src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
 src/styles/esigning-viewer.css — Signing page document viewer: pages, field boxes and their states, other signatures, page list and signature pad
 src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
 src/styles/esigning-envelope-layout.test.ts — Tests that a document name reads as a title, and that a Back button crumb stands off the page title
@@ -421,7 +421,7 @@ src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, 
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
-src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, and the staff phone preview
+src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, centred link buttons and the staff phone preview
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id

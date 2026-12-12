@@ -2,8 +2,16 @@
 
 import { MoreMenu } from "@/components/ui";
 
-// The "…" menu in the signing header: download the original, and decline. Round 2: "Finish later" goes here, above Decline.
-export function SigningMenu({ documents, onDecline }: { documents: { name: string; fileUrl: string }[]; onDecline(): void }) {
+// The "…" menu in the signing header: download the original, finish later, and decline.
+export function SigningMenu({
+  documents,
+  onFinishLater,
+  onDecline,
+}: {
+  documents: { name: string; fileUrl: string }[];
+  onFinishLater(): void;
+  onDecline(): void;
+}) {
   return (
     <MoreMenu label="More actions">
       {(close) => (
@@ -13,6 +21,16 @@ export function SigningMenu({ documents, onDecline }: { documents: { name: strin
               {documents.length === 1 ? "Download the original" : "Download " + doc.name}
             </a>
           ))}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              close();
+              onFinishLater();
+            }}
+          >
+            Finish later
+          </button>
           <button
             type="button"
             className="btn"

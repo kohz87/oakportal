@@ -1,4 +1,5 @@
 import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
+import { SIGNED_SIGNER_STATUSES } from "@/server/esigning/public/signed-signer-statuses";
 import { signersAhead } from "@/server/esigning/signers-ahead";
 import type { SignerActionsProps } from "../_components/SignerActions";
 import type { EnvelopeView } from "./envelope-types";
@@ -62,7 +63,8 @@ export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowDa
             id: recipient.id,
             name: recipient.name,
             email: recipient.email,
-            locked: recipient.accessCodeLocked,
+            // A signer who has signed stays unlockable while their files are reachable.
+            locked: recipient.accessCodeLocked && (recipient.status !== "SIGNED" || SIGNED_SIGNER_STATUSES.includes(envelope.status)),
             remindAfter: recipient.nextReminderAt ? formatDateTimeSgt(recipient.nextReminderAt) : null,
           },
           row: link,
