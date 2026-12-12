@@ -93,6 +93,13 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     voidedAt: envelope.voidedAt,
     voidReason: envelope.voidReason,
     completedAt: envelope.completedAt,
+    pdfGenerationStatus: envelope.pdfGenerationStatus,
+    pdfGenerationAttempts: envelope.pdfGenerationAttempts,
+    pdfGenerationClaimedAt: envelope.pdfGenerationClaimedAt,
+    // For completionFailureReason only: it can hold paths and codes, so it never goes on screen as it is.
+    pdfGenerationError: envelope.pdfGenerationError,
+    currentArtifactVersion: envelope.currentArtifactVersion,
+    completionCopyEmails: envelope.completionCopyEmails,
     createdAt: envelope.createdAt,
     sentAt: sent?.createdAt ?? null,
     documents: documents.map(({ vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId, ...doc }) => ({

@@ -173,6 +173,15 @@ describe("e-signing flow, from send to certificate check", () => {
       expect((await checkUploadedPdf(check, stored.bytes)).matched).toBe(true);
       expect((await checkUploadedPdf(check, new Uint8Array([...stored.bytes, 0]))).matched).toBe(false);
 
+      // The outcome of each completion mail is on the trail, and the envelope page reads it.
+      const shown = await getEnvelope(ctx, { envelopeId });
+      expect(shown.events.filter((e) => e.mail === "completion").map((e) => [e.action, e.outbox, e.recipientId !== null])).toEqual([
+        ["EMAIL_SENT", true, true],
+        ["EMAIL_SENT", true, true],
+        ["EMAIL_SENT", true, true],
+      ]);
+      expect(shown).toMatchObject({ pdfGenerationStatus: "COMPLETED", pdfGenerationAttempts: 1, currentArtifactVersion: 1 });
+
       // Mail: links, not attachments; the signers-only side letter goes to Mei alone.
       const meiMail = await mailTo(staff.workspaceId, "mei.ling@kopi.example");
       const raviMail = await mailTo(staff.workspaceId, "ravi.kumar@kopi.example");

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "", canCreate: true }));
+const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "", canCreate: true, filings: [] as unknown[] }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({
@@ -25,7 +25,9 @@ vi.mock("@/server/esigning/get-envelope-closure", () => ({
 vi.mock("./_components/CopyAsDraftButton", () => ({ CopyAsDraftButton: ({ envelopeId }: { envelopeId: string }) => <i>copy as new draft of {envelopeId}</i> }));
 vi.mock("@/lib/workspace/get-workspace-firm", () => ({ getWorkspaceFirm: async () => ({ name: "Sample Firm" }) }));
 vi.mock("@/lib/mail/resolve-mail-transport", () => ({ resolveMailTransport: async () => ({ kind: world.transport }) }));
-vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: async () => [] }));
+vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: async () => world.filings }));
+vi.mock("../actions/retry-filing-action", () => ({ retryFilingAction: vi.fn() }));
+vi.mock("../actions/resolve-filing-action", () => ({ resolveFilingAction: vi.fn() }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => null }));
 vi.mock("@/server/esigning/get-envelope", () => ({ getEnvelope: async () => world.envelope }));
 vi.mock("@/server/esigning/load-envelope", () => ({
@@ -43,6 +45,7 @@ vi.mock("@/lib/db/scoped", () => {
   };
 });
 vi.mock("./actions/send-envelope-action", () => ({ sendEnvelopeAction: vi.fn() }));
+vi.mock("./actions/retry-completion-action", () => ({ retryCompletionAction: vi.fn() }));
 vi.mock("../../../_shared/use-toasted-action", () => ({ useToastedAction: (action: unknown) => action }));
 vi.mock("./_lib/draft-send-block", () => ({ draftSendBlock: () => null }));
 vi.mock("./_lib/issued-menu-items", () => ({ issuedMenuItems: () => [] }));
@@ -60,10 +63,12 @@ vi.mock("./_components/SigningLinksCard", () => ({ SigningLinksCard: ({ delivery
 vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: ({ deliveryMethod }: { deliveryMethod: string }) => <i>menu by {deliveryMethod}</i> }));
 vi.mock("./_components/EmailFailedNotice", () => ({ EmailFailedNotice: () => null }));
 
-const MEI = { id: "a", name: "Mei Ling Tan", type: "SIGNER", status: "NOTIFIED", linkAvailable: true, sessionVersion: 0, email: "a@kopi.example", accessCodeLocked: false };
+const NO_COMPLETION = { documents: [] as { id: string; fileName: string; visibility: string }[], events: [], completionCopyEmails: [] as string[] };
+const MEI = { id: "a", name: "Mei Ling Tan", type: "SIGNER", status: "NOTIFIED", linkAvailable: true, sessionVersion: 0, email: "a@kopi.example", accessCodeLocked: false, documentIds: [] as string[] };
 const AHMAD = { ...MEI, id: "b", name: "Ahmad Faiz" };
 const AHMAD_QUEUED = { ...AHMAD, status: "QUEUED", linkAvailable: false };
 const SENT = {
+  ...NO_COMPLETION,
   id: "e1", status: "SENT", deliveryMethod: "EMAIL", signingOrder: "PARALLEL", displayTitle: "Share transfer", companyName: null,
   sentAt: null, expiresAt: null, recipients: [MEI, AHMAD_QUEUED], artifacts: [],
 };
@@ -114,8 +119,9 @@ describe("a draft envelope's page", () => {
       companyName: null,
       sentAt: null,
       expiresAt: null,
-      recipients: [{ id: "r1", name, type: "SIGNER", status: "QUEUED" }],
-      documents: [{ id: "d1" }],
+      ...NO_COMPLETION,
+      recipients: [{ id: "r1", name, type: "SIGNER", status: "QUEUED", email: null, documentIds: ["d1"] }],
+      documents: [{ id: "d1", fileName: "Agreement.pdf", visibility: "EVERYONE" }],
       artifacts: [],
     };
     return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
@@ -135,6 +141,7 @@ describe("a draft envelope's page", () => {
 });
 
 const draft = {
+  ...NO_COMPLETION,
   id: "e1",
   status: "DRAFT",
   displayTitle: "Loan agreement",
@@ -177,5 +184,52 @@ describe("envelope page links into the wizard", () => {
     world.canCreate = false;
     world.envelope = { ...draft, status: "EXPIRED" };
     expect(await render()).not.toContain("copy as new draft");
+  });
+});
+
+describe("a completed envelope's page", () => {
+  const render = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
+  const documents = [{ id: "d1", fileName: "Deed.pdf", visibility: "EVERYONE" }, { id: "d2", fileName: "Lease.pdf", visibility: "EVERYONE" }];
+  const artifact = (id: string, kind: string, documentId: string | null) => ({ id, kind, documentId, version: 1, byteSize: 2048, createdAt: new Date("2026-12-12T02:00:00Z") });
+  const completed = {
+    ...SENT, status: "COMPLETED", recipients: [{ ...MEI, status: "SIGNED" }], documents, pdfGenerationStatus: "COMPLETED", currentArtifactVersion: 1,
+    artifacts: [artifact("s1", "SIGNED_DOCUMENT", "d1"), artifact("s2", "SIGNED_DOCUMENT", "d2"), artifact("c", "CERTIFICATE", null)],
+  };
+  const button = (html: string, name: string) => new RegExp('<a [^>]*class="[^"]*btn[^"]*"[^>]*>(?:<[^>]*>)*\\s*' + name).test(html);
+
+  beforeEach(() => {
+    world.envelope = completed;
+  });
+
+  it("gives no header download for one of two signed files, and lists both", async () => {
+    const html = await render();
+    expect(button(html, "Signed: ")).toBe(false);
+    expect(html).toContain('aria-label="Signed: Deed.pdf"');
+    expect(html).toContain('aria-label="Signed: Lease.pdf"');
+    expect(button(html, "Certificate of completion")).toBe(true);
+  });
+
+  it("names the file on the header button when there is only one", async () => {
+    world.envelope = { ...completed, documents: [documents[0]], artifacts: [artifact("s1", "SIGNED_DOCUMENT", "d1")] };
+    expect(button(await render(), "Signed: Deed.pdf")).toBe(true);
+  });
+
+  it("shows who gets what, and each copy's filing", async () => {
+    world.filings = [{
+      id: "f1", documentId: "d2", title: "Lease", status: "COMPLETED", destinationKind: "ORPHAN", relativePath: "Ad hoc signing/2026",
+      closedByHand: false, folderName: null, filedAt: new Date("2026-12-12T02:00:00Z"), webUrl: "https://files.example/lease", lastError: null, canRetry: false, canClose: false,
+    }];
+    const html = await render();
+    world.filings = [];
+    expect(html).toContain("Who gets what");
+    expect(html).toContain("Open in SharePoint");
+    expect(html).toContain("Not filed in SharePoint");
+  });
+
+  it("says the files could not be made and offers no download from a failed run", async () => {
+    world.envelope = { ...completed, pdfGenerationStatus: "FAILED", currentArtifactVersion: null };
+    const html = await render();
+    expect(html).toContain("Files could not be made");
+    expect(html).not.toContain("/artifacts/");
   });
 });

@@ -21,6 +21,10 @@ export function UploadDropZone({ busy, onUpload }: UploadDropZoneProps) {
       <span className="esg-muted-small">
         Up to 25 MB each. Only PDF files can be signed; convert Word or Excel files to PDF first
       </span>
+      <span className="esg-muted-small">
+        Uploaded files are kept in Oakportal&apos;s own storage, not in the vault or SharePoint. The signed copy goes into the vault once everyone
+        has signed. Removing a file from the draft deletes it. A discarded draft cannot be opened again, and its files are not deleted.
+      </span>
       <input
         type="file"
         accept=".pdf,application/pdf"

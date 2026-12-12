@@ -431,7 +431,14 @@ src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
 src/server/esigning/record-mail-problem.ts — Records a failed or possibly sent signing mail on the envelope trail, giving back the reminder hour when it failed
 src/server/esigning/event-mail-outcome.test.ts — Tests reading mail outcomes from events
-src/server/esigning/event-mail-outcome.ts — Reads the mail kind and "may have been sent" from a signing event
+src/server/esigning/event-mail-outcome.ts — Reads the mail kind, "may have been sent", outbox and address from a signing event
+src/server/esigning/completion-failure-reason.ts — A stored completion error as a line a person can act on
+src/server/esigning/completion-failure-reason.test.ts — Tests that raw error text never reaches the screen
+src/server/esigning/completion-state.ts — Whether a completed envelope's files are being made, ready or failed, and when the next try is
+src/server/esigning/completion-state.test.ts — Tests each completion state
+src/server/esigning/next-completion-try-at.ts — The next half hour, when the expiry job can try again
+src/server/esigning/retry-envelope-completion.ts — Service: staff make a failed envelope's signed files again (esigning:update, audited at start and end, same claim)
+src/server/esigning/retry-envelope-completion.test.ts — Tests permission, state, claim and audit of the retry
 src/server/esigning/expires-at-from-days.test.ts — Tests expiry from days
 src/server/esigning/expires-at-from-days.ts — The expiry moment, counted in days from sending
 src/server/esigning/next-reminder-at.test.ts — Tests the one-hour reminder rule
@@ -454,7 +461,7 @@ src/server/esigning/fix-recipient-email.ts — rotates the token, clears the acc
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
-src/server/esigning/get-envelope.ts — one envelope for its page and the wizard; each recipient carries accessCodeLocked, nextReminderAt, linkAvailable and sessionVersion (never the link)
+src/server/esigning/get-envelope.ts — one envelope for its page and the wizard; includes the PDF run state; each recipient carries accessCodeLocked, nextReminderAt, linkAvailable and sessionVersion (never the link)
 src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
 src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`. Audits that the link was shown to staff.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
@@ -562,10 +569,13 @@ src/server/esigning/public/mark-completion-failed.ts — Records a failed comple
 src/server/esigning/public/mask-email.ts — Public pages show a signer's email only in masked form: first letter, then asterisks, then the domain
 src/server/esigning/public/new-certificate-id.ts — E-signing: new certificate id
 src/server/esigning/public/notify-activated-signers.ts — Emails the link to signers whose turn just came
-src/server/esigning/public/notify-completion.ts — E-signing: notify completion
+src/server/esigning/public/notify-completion.ts — Mails the completion notices and records the outcome of each
 src/server/esigning/public/notify-sender-of-decline.ts — Tells the person who sent the envelope that a signer declined, with the signer's reason
-src/server/esigning/public/plan-completion-copies.test.ts — Tests for plan completion copies
-src/server/esigning/public/plan-completion-copies.ts — E-signing: plan completion copies
+src/server/esigning/public/plan-completion-copies.test.ts — Tests who gets a completion mail, for which recipient and with which documents
+src/server/esigning/public/plan-completion-copies.ts — Who gets a completion mail, for which recipient and with which documents
+src/server/esigning/public/max-completion-attempts.ts — How many automatic tries a completion run gets
+src/server/esigning/public/record-completion-mail.ts — Records on the envelope trail whether one completion email was sent or failed
+src/server/esigning/public/record-completion-mail.test.ts — Tests the recorded outcomes
 src/server/esigning/public/plan-field-values.test.ts — Tests for plan field values
 src/server/esigning/public/plan-field-values.ts — one write per field, or each wrong field with its reason (required, too long, unticked, no signature).
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
@@ -1271,6 +1281,7 @@ src/server/mcp/output/sanitize-output.ts — strips secret columns, masks ID-lik
 src/server/mcp/output/summarise-variant-fees.ts — One readable line per default fee of a service variant, for the approver
 src/server/mcp/output/to-agent-catalogue.ts — The service catalogue an agent may read: active variants with fees and whether the company has them
 src/server/mcp/output/to-agent-envelope.ts — What an agent may see of an envelope: status, signers and their progress, document names and the history
+src/server/mcp/output/to-agent-envelope.test.ts — Tests the outbox flag and that addresses and stored errors stay out
 src/server/mcp/output/to-agent-template.ts — What an agent may see of a template: name and needed answers, ID-number keys marked personOnly
 
 ## src/server/mcp/report
@@ -1972,7 +1983,7 @@ src/server/backups/describe-backup-migration.ts — Preview line for the backup'
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
 src/server/backups/refuse-backup-migration.ts — Refuses newer or unknown migrations with a message
 src/server/backups/check-backup-restorable.ts — File-only refusals before the safety backup
-src/server/esigning/public/notify-completion.test.ts — Test that one bad address doesn't drop the rest.
+src/server/esigning/public/notify-completion.test.ts — Test that one bad address doesn't drop the rest, and that each outcome is recorded
 src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
 src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.
 src/server/esigning/public/build-certificate-input.test.ts — Tests restricted names withheld with hashes kept, the expiry reminder listed with mail outcomes left out, and the verification address
@@ -2198,7 +2209,7 @@ src/server/sharepoint/filing/filing-needs-review.ts — error: a filing that nee
 src/server/sharepoint/filing/generated-file-name.ts — generatedFileName(): "Title.pdf" cut to leave room for a clash suffix
 src/server/sharepoint/filing/get-document-filing.ts — Service: where a generated document stands in SharePoint (filed, waiting, needs a person, closed), from its filing rows (generation:read)
 src/server/sharepoint/filing/is-network-failure.ts — isNetworkFailure(): a call that got no answer (time-out or lost connection), said in words and not logged as a bug
-src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows, with closed-by-hand ones told apart and the linked folder's name (esigning:read)
+src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows, with closed-by-hand ones told apart, the linked folder's name, file link, time and whether Retry is allowed (esigning:read)
 src/server/sharepoint/filing/is-person-matter.ts — isPersonMatter(): a Graph refusal waiting will not fix (4xx except 408, 423, 429)
 src/server/sharepoint/filing/list-sharepoint-filings.ts — Service: the first 50 signed-copy and generated-document filings waiting, failed or needing a person, those needing a person first (esigning:read)
 src/server/sharepoint/filing/plan-generated-document-filing.ts — planGeneratedDocumentFiling(): the filing row for a document being finalised (company folder › template route, else Generated documents › year); none and never an error when not filed

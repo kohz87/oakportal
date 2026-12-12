@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 const sendMail = vi.fn();
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: (...a: unknown[]) => sendMail(...a) }));
 vi.mock("@/lib/log/logger", () => ({ logger: { error: vi.fn() } }));
+vi.mock("./record-completion-mail", () => ({ recordCompletionMail: vi.fn() }));
 vi.mock("./plan-completion-copies", () => ({
   planCompletionCopies: () => [
     { name: "Mei Ling Tan", email: "mei@kopilane.example", documentIds: ["d1"], isSigner: true },

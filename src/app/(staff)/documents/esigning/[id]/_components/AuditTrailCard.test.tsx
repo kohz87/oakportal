@@ -26,4 +26,10 @@ describe("AuditTrailCard", () => {
       expect(out.split("Link sent")).toHaveLength(2);
     }
   });
+
+  it("names the address of a completion copy that belongs to no recipient", () => {
+    const events = [{ ...event("EMAIL_SENT", "r1", "completion"), recipientId: null, to: "office@example.test" }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+    expect(out).toContain("office@example.test");
+  });
 });

@@ -1,21 +1,9 @@
-import { formatDateTime } from "@/lib/time/format";
 import type { IssuedMenuItem } from "../_components/issued-menu-item";
-import { artifactKindLabel } from "./artifact-kind-label";
 import type { EnvelopeView } from "./envelope-types";
+import { issuedFiles } from "./issued-files";
 
-const NAME_LIMIT = 40;
-
-// One menu entry per issued file (signed copy or certificate): what it is, the document it belongs to by name, and its
-// version, with the date and size in the tooltip. Without the name, several signed copies would read the same.
+// One menu entry per issued file (signed copy or certificate), named as on the files card: a shortened label that keeps
+// the end of the file name, and the whole name for the accessible name.
 export function issuedMenuItems(envelope: EnvelopeView): IssuedMenuItem[] {
-  return envelope.artifacts.map((artifact) => {
-    const name = envelope.documents.find((document) => document.id === artifact.documentId)?.fileName;
-    const shown = name && name.length > NAME_LIMIT ? name.slice(0, NAME_LIMIT - 1) + "…" : name;
-    return {
-      id: artifact.id,
-      label: artifactKindLabel(artifact.kind) + (shown ? " · " + shown : "") + " · version " + artifact.version,
-      title: (name ? name + " · " : "") + formatDateTime(artifact.createdAt) + " · " + Math.max(1, Math.round(artifact.byteSize / 1024)) + " KB",
-      href: "/documents/esigning/" + envelope.id + "/artifacts/" + artifact.id + "/file",
-    };
-  });
+  return issuedFiles(envelope).map(({ id, label, fullName, title, href }) => ({ id, label, fullName, title, href }));
 }

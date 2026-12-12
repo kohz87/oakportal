@@ -1,10 +1,10 @@
 // Wording for an issued artifact kind.
 const ARTIFACT_LABELS: Record<string, string> = {
-  SIGNED_DOCUMENT: "Signed document",
-  CERTIFICATE: "Certificate",
-  DOCUMENT_WITH_CERTIFICATE: "Document with certificate",
-  PACKAGE_DOCUMENTS: "Package of documents",
-  PACKAGE_DOCUMENTS_WITH_CERTIFICATE: "Package with certificate",
+  SIGNED_DOCUMENT: "Signed",
+  CERTIFICATE: "Certificate of completion",
+  DOCUMENT_WITH_CERTIFICATE: "Signed with certificate",
+  PACKAGE_DOCUMENTS: "All signed documents in one PDF",
+  PACKAGE_DOCUMENTS_WITH_CERTIFICATE: "All signed documents and certificate in one PDF",
 };
 
 export function artifactKindLabel(kind: string): string {

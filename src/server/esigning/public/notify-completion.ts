@@ -1,10 +1,12 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { logger } from "@/lib/log/logger";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
 import { buildCompletionMail } from "./build-completion-mail";
 import { buildDownloadUrl, DOWNLOAD_TTL_MS } from "./build-download-url";
 import type { CompletionBundle } from "./load-completion-bundle";
 import { planCompletionCopies } from "./plan-completion-copies";
+import { recordCompletionMail } from "./record-completion-mail";
 
 export interface IssuedForMail {
   documents: { documentId: string; artifactId: string; name: string }[];
@@ -49,10 +51,13 @@ export async function notifyCompletion(
       checkUrl: base ? base.replace(/\/+$/, "") + "/verify/" + env.certificateId : null,
       linksExpireAt: links.length > 0 ? new Date(now.getTime() + DOWNLOAD_TTL_MS) : null,
     });
+    const outcome = { envelopeId: env.id, recipientId: copy.recipientId, email: copy.email };
     try {
-      await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+      const sent = await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+      await recordCompletionMail(ctx, { ...outcome, mode: sent.mode });
     } catch (err) {
       logger.error("completion mail failed", { certificateId: env.certificateId, error: err instanceof Error ? err.message : "unknown" });
+      await recordCompletionMail(ctx, { ...outcome, mode: null, maybeSent: isMailMaybeSent(err) });
     }
   }
 }

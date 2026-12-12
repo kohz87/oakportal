@@ -13,8 +13,9 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
   // Where that mail failed or is in doubt, it only says the link was made.
   const doubted = new Set(envelope.events.filter((event) => event.action !== "SENT" && event.mail).map((event) => event.recipientId + "|" + event.mail));
   const rows = events.map((event) => ({
-    title: event.action === "SENT" && doubted.has(event.recipientId + "|" + (event.mail ?? "invite")) ? "Signing link created" : eventLabel(event.action, event.change, event.mail, event.maybeSent),
-    subtitle: formatRelativeDateTime(event.createdAt) + (event.recipientId && names.get(event.recipientId) ? " · " + names.get(event.recipientId) : ""),
+    title: event.action === "SENT" && doubted.has(event.recipientId + "|" + (event.mail ?? "invite")) ? "Signing link created" : eventLabel(event.action, event.change, event.mail, event.maybeSent, event.outbox),
+    // A completion copy to an extra address has no recipient: its address is named instead.
+    subtitle: [formatRelativeDateTime(event.createdAt), event.recipientId ? names.get(event.recipientId) : event.to].filter(Boolean).join(" · "),
     draftChange: event.action === "CORRECTED" && event.change !== "unlocked" && event.change !== "email",
   }));
   return <AuditTrailPanel rows={rows} />;

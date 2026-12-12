@@ -25,7 +25,7 @@ describe("buildCertificateInput", () => {
       envelope: { title: "Loan", certificateId: "C1", deliveryMethod: "EMAIL" },
       companyName: null,
       recipients: [{ id: "r1", name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", removedAt: null }],
-      events: [event("EXPIRY_REMINDER_SENT"), event("EMAIL_SENT", { mail: "invite", maybeSent: true }), event("EMAIL_FAILED", { mail: "reminder" })],
+      events: [event("EXPIRY_REMINDER_SENT"), event("EMAIL_SENT", { mail: "invite", maybeSent: true }), event("EMAIL_FAILED", { mail: "reminder" }), event("EMAIL_SENT", { mail: "completion" }), event("EMAIL_FAILED", { mail: "completion" })],
       documents: [],
     };
     const lines = buildCertificateInput(bundle as never, [], at).events;

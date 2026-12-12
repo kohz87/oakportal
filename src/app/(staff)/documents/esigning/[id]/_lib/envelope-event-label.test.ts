@@ -15,9 +15,16 @@ describe("envelope wording", () => {
   });
 
   it("names each issued artifact kind", () => {
-    expect(artifactKindLabel("CERTIFICATE")).toBe("Certificate");
-    expect(artifactKindLabel("PACKAGE_DOCUMENTS")).toBe("Package of documents");
+    expect(artifactKindLabel("CERTIFICATE")).toBe("Certificate of completion");
+    expect(artifactKindLabel("PACKAGE_DOCUMENTS")).toBe("All signed documents in one PDF");
   });
+  it("words the completion email outcomes, never as the invitation", () => {
+    expect(eventLabel("EMAIL_SENT", null, "completion")).toBe("Completion email sent");
+    expect(eventLabel("EMAIL_SENT", null, "completion", true)).toBe("Completion email may have been sent");
+    expect(eventLabel("EMAIL_SENT", null, "completion", false, true)).toBe("Completion email kept in the local outbox");
+    expect(eventLabel("EMAIL_FAILED", null, "completion")).toBe("Completion email could not be sent");
+  });
+
   it("tells the three mail outcomes apart", () => {
     expect(eventLabel("MANUAL_REMINDER_SENT", null, null, false)).toBe("Reminder sent by staff");
     expect(eventLabel("EMAIL_FAILED", null, "invite")).toBe("Invitation email could not be sent");
