@@ -31,7 +31,7 @@ export function FormListCard(props: FormListCardProps) {
         <Pill tone={formStatusTone(props.status)}>{FORM_STATUS_LABEL[props.status]}</Pill>
         <Pill tone="grey">{fieldCountText(props.fieldCount)}</Pill>
         <Pill tone="grey">{props.submissionsCount + (props.submissionsCount === 1 ? " response" : " responses")}</Pill>
-        <Pill tone="grey">{completionText(props.submissionsCount, props.completion)}</Pill>
+        {props.submissionsCount > 0 ? <Pill tone="grey">{completionText(props.submissionsCount, props.completion)}</Pill> : null}
         {props.newResponses ? (
           <Pill tone="blue" title={props.newResponses + " " + newFormResponsesLabel(props.newResponses)}>
             {props.newResponses + " new"}

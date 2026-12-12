@@ -1,5 +1,8 @@
-import { Card, ListRow, StatusPill } from "@/components/ui";
+import { Card, ListRow, Pill, StatusPill } from "@/components/ui";
 import { formatDate } from "@/lib/time/format-date";
+import { queueStatusLabel } from "@/server/vault/queue-status-label";
+import { queueStatusTone } from "@/app/(staff)/documents/vault/_lib/queue-status-tone";
+import type { PipelineStatus } from "@/generated/prisma/client";
 import { categoryLabel } from "./documents/category-label";
 import type { OverviewData } from "./load-overview-data";
 
@@ -23,15 +26,18 @@ export function SummaryDocumentsCard({ data }: SummaryDocumentsCardProps) {
             right={<StatusPill status={g.status} />}
           />
         ))}
-        {vault.map((v) => (
-          <ListRow
-            key={"v" + v.id}
-            href={"/documents/vault/" + v.id}
-            title={v.fileName}
-            subtitle={(v.category ? categoryLabel(v.category) : "Not sorted") + " · " + formatDate(v.createdAt)}
-            right={<StatusPill status={v.pipelineStatus} />}
-          />
-        ))}
+        {vault.map((v) => {
+          const label = queueStatusLabel(v.pipelineStatus as PipelineStatus, v.financialStatus);
+          return (
+            <ListRow
+              key={"v" + v.id}
+              href={"/documents/vault/" + v.id}
+              title={v.fileName}
+              subtitle={(v.category ? categoryLabel(v.category) : "Not sorted") + " · " + formatDate(v.createdAt)}
+              right={<Pill tone={queueStatusTone(label)}>{label}</Pill>}
+            />
+          );
+        })}
         {generated.length + vault.length === 0 ? <div className="empty">No documents yet</div> : null}
       </div>
     </Card>

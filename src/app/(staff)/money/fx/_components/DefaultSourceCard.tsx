@@ -18,7 +18,7 @@ export function DefaultSourceCard() {
             <div key={option.value} className={selected ? "li boxed money-source money-source-on" : "li boxed money-source money-source-off"} aria-disabled={selected ? undefined : true}>
               <span className="a">
                 <b>{option.label}</b>
-                <span>{selected ? option.detail : option.detail + ". Not in use."}</span>
+                <span>{option.detail}</span>
               </span>
               {selected ? <Pill tone="green">In use</Pill> : <Pill tone="grey">Not in use</Pill>}
             </div>

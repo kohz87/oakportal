@@ -6,10 +6,10 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadCompanyNames } from "@/server/intake/company-names";
 import { dayKeyDifference } from "./day-key-difference";
 import { emptySection } from "./empty-section";
-import { formatDayKey } from "@/lib/time/format-day-key";
 import type { HomeClock } from "./home-clock";
 import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
+import { taskRowContext } from "./task-row-context";
 import { lateText } from "./late-text";
 import { CLOSED_TASK_STATUSES } from "./closed-task-statuses";
 
@@ -48,7 +48,7 @@ export async function loadOverdueTaskItems(ctx: Ctx, clock: HomeClock, companyId
           id: "task-" + row.id,
           source: "overdue-task" as const,
           title: row.title,
-          context: (companyName ?? "Internal") + " · " + (days > 0 ? "due " + formatDayKey(dayKey) : "due today"),
+          context: taskRowContext(companyName, dayKey, clock.todayKey),
           href: "/tasks/" + row.id,
           tone: days > 0 ? ("red" as const) : ("amber" as const),
           companyId: row.companyId,

@@ -39,6 +39,10 @@ describe("DeadlineTable action", () => {
     return renderToStaticMarkup(<DeadlineTable rows={[toDeadlineTableRow(row, SEARCH)]} sort={SORT} empty={EMPTY} clearHref="/deadlines?view=table" />);
   };
 
+  it("marks the card dl-table so long pills get the full row on phones", () => {
+    expect(renderRow({})).toContain("card dl-table");
+  });
+
   it("says to check the financial period for a provisional period, not to record a filing", () => {
     const html = renderRow({ periodProvisional: true });
     expect(html).toContain("Check the financial period");

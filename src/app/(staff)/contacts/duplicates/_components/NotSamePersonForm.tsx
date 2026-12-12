@@ -28,7 +28,7 @@ export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormP
     <form {...formProps} className="dup-form">
       <input type="hidden" name="contactId" value={contactId} />
       <input type="hidden" name="candidateId" value={candidateId} />
-      <TextInput name="reason" aria-label="Reason" placeholder="Why they are different" required maxLength={500} />
+      <TextInput name="reason" aria-label="Reason" placeholder="Reason" required maxLength={500} />
       <button type="submit" className="btn sm" disabled={blocked}>
         Not a duplicate
       </button>

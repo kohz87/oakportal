@@ -37,4 +37,9 @@ describe("ScreeningTab", () => {
     expect(clear).toContain(">Not run<");
     expect(render("Possible match").split(">Possible match<")).toHaveLength(3);
   });
+  it("shows names as plain titles, not clipped secondary text", () => {
+    const html = render(null);
+    expect(html).toContain("<b>Mei Ling Tan</b>");
+    expect(html).not.toContain('class="clip"');
+  });
 });

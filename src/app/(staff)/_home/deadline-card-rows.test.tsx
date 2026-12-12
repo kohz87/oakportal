@@ -20,22 +20,22 @@ const item = (source: HomeSource): HomeItem => ({
   dayKey: "2026-06-30",
   pill: null,
   scoreDrafted: false,
-  filing: { rule: "Annual general meeting (AGM)", periodKey: "FY2025", ruleCode: "SG_AGM" },
+  filing: { rule: "Annual general meeting (AGM)", periodKey: "FY2025", ruleCode: "SG_AGM_DUE" },
 });
 
-const TITLE = ">Annual general meeting (AGM), FY 2025</b>";
+const TITLE = ">AGM, FY 2025</b>";
 
 // Both Home cards show the filing first on a deadline row.
 describe("Home deadline card rows", () => {
   it("names the filing first on a late row under Need a fix", () => {
     const html = renderToStaticMarkup(<NeedAFixCard section={{ count: 1, items: [item("overdue-deadline")] }} connected={false} hasTop />);
     expect(html).toContain(TITLE);
-    expect(html).toContain("Kopi Lane Holdings · was due 30 Jun 2026");
+    expect(html).toContain("Was due 30 Jun 2026 · Kopi Lane Holdings");
   });
 
   it("names the filing first on a row due this week", () => {
     const html = renderToStaticMarkup(<HomeDayGroups groups={[{ dayKey: "2026-06-30", items: [item("week-deadline")] } as never]} connected={false} />);
     expect(html).toContain(TITLE);
-    expect(html).toContain("Kopi Lane Holdings · due 30 Jun 2026");
+    expect(html).toContain("Due 30 Jun 2026 · Kopi Lane Holdings");
   });
 });

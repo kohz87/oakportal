@@ -16,7 +16,7 @@ export function answersFromFormData(form: FormData, fields: readonly PublicFormF
         .filter((value) => value !== "");
       // A locked box is disabled on the page, so the browser does not post it: it is added here.
       const locked = field.options.filter((option) => option.requiredSelected && !posted.includes(option.value.trim()));
-      answers[field.key] = [...posted, ...locked.map((option) => option.value)];
+      answers[field.key] = [...posted, ...locked.map((option) => clipAnswer(option.value))];
       continue;
     }
     const raw = form.get(name);

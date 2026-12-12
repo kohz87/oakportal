@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChipGroup, DataTable, StatusPill, useTableSort, type ChipOption, type DataColumn } from "@/components/ui";
+import { ChipGroup, DataTable, Pill, StatusPill, useTableSort, type ChipOption, type DataColumn } from "@/components/ui";
 import type { VaultRow } from "./to-vault-rows";
 
 const COLUMNS: DataColumn<VaultRow>[] = [
@@ -14,7 +14,7 @@ const COLUMNS: DataColumn<VaultRow>[] = [
   },
   { key: "category", label: "Category", width: "nowrap" },
   { key: "date", label: "Date", width: "nowrap", sortValue: (row) => row.dateMs },
-  { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
+  { key: "status", label: "Status", width: "nowrap", render: (row) => (row.statusTone ? <Pill tone={row.statusTone}>{row.status}</Pill> : <StatusPill status={row.status} />) },
 ];
 
 const SORT_KEYS = ["name", "category", "date", "status"];

@@ -20,6 +20,7 @@ import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { optionLabel } from "../_shared/option-label";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { DuplicatePairRow } from "./duplicates/_components/DuplicatePairRow";
 import { duplicatePairsPreview } from "./_components/duplicate-pairs-preview";
 import { contactFilterLabels } from "./_components/contact-filter-labels";
@@ -42,12 +43,13 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   const sort = readSort(params, CONTACT_SORT_KEYS);
   const companyId = await readCompanyScope(ctx);
   const filter = { search: search || undefined, contactType, companyId };
-  const [found, matching, total, duplicates, companyChoices] = await Promise.all([
+  const [found, matching, total, duplicates, companyChoices, canMerge] = await Promise.all([
     listContacts(ctx, { ...filter, limit: LIST_LIMIT, page, sort }, { matchIdNumber: true }),
     countListedContacts(ctx, filter, { matchIdNumber: true }),
     countContacts(ctx),
     loadIfPermitted(() => listDuplicatePairs(ctx)),
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
+    hasPermission(ctx, "contacts", "delete"),
   ]);
   const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
   const rows: ContactListRow[] = found.map((row) => ({
@@ -77,7 +79,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
           <>
             <ReviewDuplicatesButton count={dupCount} more={preview.more}>
               {preview.shown.map((pair) => (
-                <DuplicatePairRow key={pair.leftContactId + "|" + pair.rightContactId} pair={pair} />
+                <DuplicatePairRow key={pair.leftContactId + "|" + pair.rightContactId} pair={pair} canMerge={canMerge} />
               ))}
             </ReviewDuplicatesButton>
             <ButtonLink href="/contacts/new" variant="primary" icon="plus">

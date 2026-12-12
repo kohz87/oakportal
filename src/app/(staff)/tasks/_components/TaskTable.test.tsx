@@ -38,7 +38,8 @@ describe("TaskTable", () => {
 
   it("shows a late task's due date as a red Overdue pill", () => {
     const html = renderTable(makeRow({ overdue: true }));
-    expect(html).toContain("Overdue · 31 Oct 2026");
+    expect(html).toContain(">Overdue<");
+    expect(html).toContain("</span></span><span>31 Oct 2026</span>");
     expect(html).toContain("t-red");
   });
 
@@ -52,7 +53,7 @@ describe("TaskTable", () => {
     expect(renderTable(makeRow())).toContain('aria-label="Stage 2 of 3"');
   });
 
-  it("gives the Stage column 24 of the 78 width units", () => {
-    expect(renderTable(makeRow())).toContain("--col-w:30.769%");
+  it("gives the Stage column 24 of the 75 width units", () => {
+    expect(renderTable(makeRow())).toContain("--col-w:32.000%");
   });
 });

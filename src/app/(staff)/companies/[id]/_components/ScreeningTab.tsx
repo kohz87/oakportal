@@ -1,4 +1,4 @@
-import { Card, ClipText, DeferredControl, ListRow, Pill, StatusPill } from "@/components/ui";
+import { Card, DeferredControl, ListRow, Pill, StatusPill } from "@/components/ui";
 import { riskText } from "@/lib/labels/risk-text";
 import { riskTone } from "@/lib/labels/risk-tone";
 import type { CompanyView } from "./company-view";
@@ -36,12 +36,12 @@ export function ScreeningTab({ companyId, view }: ScreeningTabProps) {
       <div className="list">
         <ListRow title="Risk rating" subtitle="Set by hand with More actions" right={<Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>} />
         <ListRow
-          title={<ClipText text={c.name} />}
+          title={c.name}
           subtitle={"Entity" + (c.screenedAt ? " · last screened " + dateText(c.screenedAt) : "")}
           right={<StatusPill status={status} />}
         />
         {people.map((person) => (
-          <ListRow key={person.id} title={<ClipText text={person.name} />} subtitle={humanizeEnum(person.role)} right={<StatusPill status={personStatus} />} />
+          <ListRow key={person.id} title={person.name} subtitle={humanizeEnum(person.role)} right={<StatusPill status={personStatus} />} />
         ))}
       </div>
     </Card>

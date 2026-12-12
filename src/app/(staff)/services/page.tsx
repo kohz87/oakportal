@@ -97,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </div>
         <ServicesFamilyChips search={search} families={roster.families.map((family) => family.name)} />
       </div>
-      <section className="card" aria-label="Services">
+      <section className="card svc-table" aria-label="Services">
         <ServicesTable
           rows={rows}
           showBilling={roster.showBilling}

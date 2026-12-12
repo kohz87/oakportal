@@ -35,6 +35,8 @@
 @media(max-width:600px){.seg{display:flex;width:100%;border-radius:20px}.seg button,.seg a{flex:1 1 auto;justify-content:center;padding:0 10px;font-size:13px;white-space:nowrap}}
 /* Compact: keeps the mockup's left-packed pill on phones (E-signing and Billing tabs, the Table/Cards switch). */
 @media(max-width:600px){.seg.seg-compact{display:inline-flex;width:auto;border-radius:999px}.seg.seg-compact button,.seg.seg-compact a{flex:0 0 auto;padding:0 14px;font-size:13.5px}}
+/* Thirds: a long group of tabs wraps three to a line, each line filled evenly (Billing status). */
+@media(max-width:600px){.seg.seg-thirds button,.seg.seg-thirds a{flex:1 1 30%}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap;text-decoration:none;height:34px;padding:0 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px light-dark(#E4E4E7,#34343B);background:var(--card);font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
 .chip.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}

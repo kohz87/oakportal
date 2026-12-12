@@ -45,7 +45,7 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { company: 20, family: 15, service: 18, status: "6.5rem", cadence: "7rem", next: 14, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
+const COLUMN_WIDTHS = { company: 21, family: 16, service: 18, status: "6.5rem", cadence: "6rem", next: 12, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
 
 export interface ServicesTableProps {
   rows: ServiceTableRow[];

@@ -5,8 +5,15 @@ export interface TaskDueValueProps {
   overdue: boolean;
 }
 
-// A task's due date, shown as a red Overdue pill when it is late.
+// A task's due date. When it is late, a red Overdue pill sits beside the date.
 export function TaskDueValue({ dueLabel, overdue }: TaskDueValueProps) {
-  if (overdue) return <Pill tone="red">{"Overdue · " + dueLabel}</Pill>;
+  if (overdue) {
+    return (
+      <span className="due-set">
+        <Pill tone="red">Overdue</Pill>
+        <span>{dueLabel}</span>
+      </span>
+    );
+  }
   return <span>{dueLabel}</span>;
 }

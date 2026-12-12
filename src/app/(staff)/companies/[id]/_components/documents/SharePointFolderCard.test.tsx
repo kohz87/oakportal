@@ -6,7 +6,7 @@ vi.mock("./LinkFolderButton", () => ({ LinkFolderButton: (props: { label: string
 
 import { SharePointFolderCard } from "./SharePointFolderCard";
 
-const base = { companyId: "co1", statements: 0, corporateSecretarial: 0, signed: 0 };
+const base = { companyId: "co1", treasury: 1, corporateSecretarial: 2, generated: 3, signed: 0 };
 const folder = { name: "ZZ Test", url: "https://firm.sharepoint.example/Clients/ZZ%20Test", checked: "8 Dec 2026, 10:00" };
 
 describe("SharePointFolderCard", () => {
@@ -64,5 +64,23 @@ describe("SharePointFolderCard", () => {
     const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={{ ...folder, url: null }} ready canEdit={false} />);
     expect(html).toContain("Clients › ZZ Test");
     expect(html).not.toContain("<a ");
+  });
+
+  it("lists the file counts only when a folder is linked, as Treasury, Corporate secretarial, Generated and Signed documents", () => {
+    const none = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} ready canEdit />);
+    expect(none).not.toMatch(/\d+ files?/);
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready canEdit />);
+    const order = ["Treasury", "Corporate secretarial", "Generated", "Signed documents"].map((t) => html.indexOf(t));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).not.toContain("Statements");
+    expect(html).toMatch(/Treasury[\s\S]*?1 file</);
+    expect(html).toMatch(/Generated[\s\S]*?3 files/);
+  });
+
+  it("shows no Generated row when its count is not known", () => {
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} generated={null} folder={folder} ready canEdit />);
+    expect(html).not.toContain("Generated");
+    expect(html).toContain("Corporate secretarial");
   });
 });

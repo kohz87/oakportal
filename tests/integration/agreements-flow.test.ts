@@ -7,6 +7,7 @@ import { createCompany } from "@/server/companies/create-company";
 import { activateAgreement } from "@/server/agreements/activate-agreement";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
+import { unlockGeneratedDocument } from "@/server/generation/unlock-generated-document";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
@@ -287,6 +288,27 @@ describe("service agreements", () => {
       await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED" } });
       await activateAgreement(t.ctx, { agreementId: draft.agreementId });
       expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+    } finally {
+      expectAllScripted();
+      clearTokenCache();
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("files a letter unlocked after its envelope completed when it is activated by hand", async () => {
+    const { t, draft } = await withSharePoint("agreements-sp-unlocked");
+    try {
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED" } });
+      // The folder is not linked while the corrected letter is finalised, so nothing is queued then; it is linked again before activation.
+      const links = await db.companySharePointFolder.findMany({ where: { workspaceId: t.ws.id } });
+      await db.companySharePointFolder.deleteMany({ where: { workspaceId: t.ws.id } });
+      await unlockGeneratedDocument(t.ctx, { documentId: draft.generatedDocumentId, reason: "Fix a typo in the letter" });
+      await finaliseGeneratedDocument(t.ctx, { documentId: draft.generatedDocumentId });
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+      await db.companySharePointFolder.createMany({ data: links });
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client agreed the new wording by email" });
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(1);
     } finally {
       expectAllScripted();
       clearTokenCache();
