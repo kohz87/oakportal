@@ -14,7 +14,7 @@ import type { CertificateInput } from "./build-certificate-pdf";
 // signer in a sequence) carry no IP.
 const STAFF_ACTIONS = new Set(["CREATED", "SENT", "CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT", "VOIDED"]);
 // Events done to a signer without them acting: "to <signer>" even though no address is shown.
-const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT"]);
+const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT", "EXPIRY_REMINDER_SENT"]);
 
 export interface DocumentFingerprint {
   documentId: string;
@@ -79,6 +79,8 @@ export function buildCertificateInput(
               bundle.events.some((o) => o.action === "SENT" && o.recipientId)
             ),
         )
+        // Mail that failed or may have been sent is for staff, on the envelope page; it proves nothing about the signing.
+        .filter((e) => e.action !== "EMAIL_SENT" && e.action !== "EMAIL_FAILED")
         // A resend that only handed the link to staff sent nothing, so the certificate does not mention it.
         .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata, notEmailedByDefault(e.recipientId))))
         .map((e) => ({

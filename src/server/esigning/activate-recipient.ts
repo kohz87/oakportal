@@ -10,6 +10,8 @@ export async function activateRecipient(
   ctx: Ctx,
   envelopeId: string,
   recipient: { id: string; status?: string },
+  // Set when a reminder or resend makes the link, so the trail can tell it from the invitation if that mail fails.
+  mail?: "reminder" | "resend",
 ): Promise<string> {
   const minted = mintRecipientToken();
   await tx.esigningEnvelopeRecipient.update({
@@ -21,6 +23,6 @@ export async function activateRecipient(
       sessionVersion: { increment: 1 },
     },
   });
-  await writeEnvelopeEvent(tx, ctx, { envelopeId, action: "SENT", recipientId: recipient.id });
+  await writeEnvelopeEvent(tx, ctx, { envelopeId, action: "SENT", recipientId: recipient.id, metadata: mail ? { mail } : undefined });
   return minted.token;
 }

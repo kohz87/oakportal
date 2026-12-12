@@ -54,7 +54,7 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
   let sendProblems: SendProblem[];
   try {
     // Delivery goes first: a signer's access mode is derived from the delivery method stored at the time they are saved.
-    await setEnvelopeDelivery(ctx, { envelopeId, ...agentEnvelopeDelivery(new Date()) });
+    await setEnvelopeDelivery(ctx, { envelopeId, ...agentEnvelopeDelivery() });
     const documentIds: string[] = [];
     for (const source of sources) {
       const added = await addEnvelopeDocument(ctx, { envelopeId, source: source.source, visibility: "EVERYONE" });

@@ -7,6 +7,8 @@ import { envelopeOnlySchema } from "./schemas";
 import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { sourceIdFor } from "./source-id-for";
 import { eventChange } from "./event-change";
+import { eventMailOutcome } from "./event-mail-outcome";
+import { nextReminderAt } from "./next-reminder-at";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
 
@@ -37,7 +39,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       select: {
         id: true, name: true, email: true, address: true, contactId: true, officerId: true, role: true, type: true, signingOrder: true, signingGroup: true,
         status: true, requiresAccessCode: true, accessCodeAttempts: true, accessMode: true, colorTag: true, accessTokenEncrypted: true,
-        viewedAt: true, signedAt: true, declinedAt: true, declineReason: true,
+        viewedAt: true, signedAt: true, declinedAt: true, declineReason: true, lastReminderAt: true,
       },
       orderBy: { createdAt: "asc" },
     }),
@@ -79,7 +81,9 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     certificateId: envelope.certificateId,
     signingOrder: envelope.signingOrder,
     deliveryMethod: envelope.deliveryMethod,
+    expiryDays: envelope.expiryDays,
     expiresAt: envelope.expiresAt,
+    expiryWarningDays: envelope.expiryWarningDays,
     reminderFrequencyDays: envelope.reminderFrequencyDays,
     reminderMaxCount: envelope.reminderMaxCount,
     notifySignersOnCompletion: envelope.notifySignersOnCompletion,
@@ -95,14 +99,16 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       ...doc,
       sourceId: sourceIdFor({ sourceKind: doc.sourceKind, vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId }),
     })),
-    recipients: recipients.map(({ accessTokenEncrypted, accessCodeAttempts, ...recipient }) => ({
+    recipients: recipients.map(({ accessTokenEncrypted, accessCodeAttempts, lastReminderAt, ...recipient }) => ({
       ...recipient,
+      // When this signer can next be sent a reminder or resend; null means now.
+      nextReminderAt: nextReminderAt(lastReminderAt, new Date()),
       accessCodeLocked: recipient.requiresAccessCode && accessCodeAttempts >= ACCESS_CODE_MAX_ATTEMPTS,
       linkAvailable: accessTokenEncrypted !== null,
       documentIds: recipientDocuments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId),
     })),
     fields,
-    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, change: eventChange(event.metadata) })),
+    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, change: eventChange(event.metadata), ...eventMailOutcome(event.metadata) })),
     artifacts,
   };
 }

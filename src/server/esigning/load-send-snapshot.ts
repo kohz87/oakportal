@@ -5,7 +5,7 @@ import type { SendSnapshot } from "./find-send-problems";
 // Everything the send rules look at, read in one place.
 export async function loadSendSnapshot(
   ctx: Ctx,
-  envelope: { id: string; status: string; signingOrder: string; deliveryMethod: string },
+  envelope: { id: string; status: string; signingOrder: string; deliveryMethod: string; expiryDays: number | null; expiresAt: Date | null },
 ): Promise<SendSnapshot> {
   const scoped = getScopedDb(ctx);
   const [documents, recipients, assignments, fields] = await Promise.all([
@@ -32,6 +32,8 @@ export async function loadSendSnapshot(
     status: envelope.status,
     signingOrder: envelope.signingOrder,
     deliveryMethod: envelope.deliveryMethod,
+    expiryDays: envelope.expiryDays,
+    expiresAt: envelope.expiresAt,
     documents,
     recipients,
     assignments,

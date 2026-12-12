@@ -119,7 +119,10 @@ export const setEnvelopeDeliverySchema = z.object({
   deliveryMethod: z.enum(DELIVERY_METHODS),
   emailSubject: keptText(200),
   emailMessage: keptText(2000),
+  // Days from the moment of sending; when given, expiresAt is not used. expiresAt is a fixed date kept from an older draft.
+  expiryDays: z.number().int().min(1).max(365).nullish().transform((value) => value ?? null),
   expiresAt: z.date().nullish().transform((value) => value ?? null),
+  remindBeforeExpiry: z.boolean().default(false),
   remindersEnabled: z.boolean(),
   reminderEveryDays: z.number().int().min(1).max(60).nullish().transform((value) => value ?? null),
   reminderMaxCount: z.number().int().min(1).max(50).nullish().transform((value) => value ?? null),

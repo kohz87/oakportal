@@ -1,3 +1,5 @@
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
+
 export interface SendProblem {
   code: string;
   message: string;
@@ -9,6 +11,9 @@ export interface SendSnapshot {
   status: string;
   signingOrder: string;
   deliveryMethod: string;
+  // The draft's expiry: a number of days counted from sending, or else a fixed date.
+  expiryDays?: number | null;
+  expiresAt?: Date | null;
   documents: { id: string; fileName: string }[];
   recipients: {
     id: string;
@@ -24,10 +29,16 @@ export interface SendSnapshot {
 }
 
 // The rules a draft must pass before it can be sent. Pure, so it is tested without a database.
-export function findSendProblems(snapshot: SendSnapshot): SendProblem[] {
+export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date()): SendProblem[] {
   const problems: SendProblem[] = [];
   if (snapshot.status !== "DRAFT") {
     problems.push({ code: "NOT_DRAFT", message: "Only a draft can be sent." });
+  }
+  if (!snapshot.expiryDays && snapshot.expiresAt && snapshot.expiresAt.getTime() <= now.getTime()) {
+    problems.push({
+      code: "EXPIRY_PASSED",
+      message: "The expiry date of this draft, " + formatDateTimeSgt(snapshot.expiresAt) + ", has passed. Choose a new expiry in the wizard before sending.",
+    });
   }
   if (snapshot.documents.length === 0) {
     problems.push({ code: "NO_DOCUMENTS", message: "Add at least one document." });

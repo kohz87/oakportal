@@ -7,6 +7,7 @@ import { envelopeDraftDigest } from "@/server/esigning/envelope-draft-digest";
 import { findSendProblems } from "@/server/esigning/find-send-problems";
 import { loadEnvelope } from "@/server/esigning/load-envelope";
 import { loadSendSnapshot } from "@/server/esigning/load-send-snapshot";
+import { sendProblemsMessage } from "@/server/esigning/send-problems-message";
 import { createAgentProposal } from "../propose";
 import { findPendingAgentProposal } from "../find-pending-agent-proposal";
 import { defineMcpTool } from "../define-mcp-tool";
@@ -31,7 +32,7 @@ export const sendEnvelopeProposalTool = defineMcpTool({
     if (problems.length > 0) {
       const fieldErrors: Record<string, string[]> = {};
       for (const problem of problems) (fieldErrors[problem.code] ??= []).push(problem.message);
-      throw new ValidationError("This envelope is not ready to send.", fieldErrors);
+      throw new ValidationError(sendProblemsMessage(problems), fieldErrors);
     }
     const dedupeKey = "sendEnvelope:" + envelope.id;
     if (await findPendingAgentProposal(ctx, "esigning", dedupeKey)) {

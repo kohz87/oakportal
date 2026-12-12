@@ -64,21 +64,25 @@ export const fieldsPayloadSchema = z.object({
   fields: z.array(fieldSchema).max(2000),
 });
 
-export const deliverySchema = z.object({
-  method: z.enum(["link", "email"]),
-  subject: z.string().max(200),
-  message: z.string().max(4000),
-  access: z.enum(["link", "code"]),
-  expiryDays: z.number().int().min(0).max(365),
-  remindersOn: z.boolean(),
-  everyDays: z.number().int().min(1).max(30),
-  maxReminders: z.number().int().min(1).max(20),
-  remindBeforeExpiry: z.boolean(),
-  notifySignersOnCompletion: z.boolean(),
-  copyCcOnCompletion: z.boolean(),
-  attachCertificate: z.boolean(),
-  saveToSharePoint: z.boolean(),
-});
+export const deliverySchema = z
+  .object({
+    method: z.enum(["link", "email"]),
+    subject: z.string().max(200),
+    message: z.string().max(4000),
+    access: z.enum(["link", "code"]),
+    expiryDays: z.number().int().min(-1).max(365),
+    fixedExpiresAt: z.iso.datetime().nullable().optional(),
+    remindersOn: z.boolean(),
+    everyDays: z.number().int().min(1).max(30),
+    maxReminders: z.number().int().min(1).max(20),
+    remindBeforeExpiry: z.boolean(),
+    notifySignersOnCompletion: z.boolean(),
+    copyCcOnCompletion: z.boolean(),
+    attachCertificate: z.boolean(),
+    saveToSharePoint: z.boolean(),
+  })
+  // "Keep the fixed date" without a date would otherwise be saved as Never.
+  .refine((delivery) => delivery.expiryDays !== -1 || Boolean(delivery.fixedExpiresAt), { path: ["expiryDays"], message: "Choose an expiry." });
 
 export const deliveryPayloadSchema = recipientsPayloadSchema.extend({
   delivery: deliverySchema,

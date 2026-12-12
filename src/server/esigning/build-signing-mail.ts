@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/time/format";
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 
 export interface SigningMailInput {
   title: string;
@@ -18,7 +18,7 @@ export function buildSigningMail(input: SigningMailInput): { subject: string; te
     "",
     "Review and sign here: " + input.link,
   ];
-  if (input.expiresAt) lines.push("", "This link expires on " + formatDate(input.expiresAt) + ".");
+  if (input.expiresAt) lines.push("", "This link expires on " + formatDateTimeSgt(input.expiresAt) + ".");
   lines.push("", "Please do not forward this link. It is for you only.");
   return { subject: input.subject ?? "Please sign: " + input.title, text: lines.join("\n") };
 }

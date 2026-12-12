@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { daysBetween, formatDate, formatDateTime, formatMoneyCents } from "./format";
+import { formatDateTimeSgt } from "./format-date-time-sgt";
 
 describe("formatDate", () => {
   it("formats a date in Singapore time", () => {
@@ -102,5 +103,11 @@ describe("daysBetween", () => {
     const a = new Date("2026-11-25T15:59:00Z");
     const b = new Date("2026-11-25T16:01:00Z");
     expect(daysBetween(a, b)).toBe(1);
+  });
+});
+
+describe("formatDateTimeSgt", () => {
+  it("shows the Singapore day and time with the zone named", () => {
+    expect(formatDateTimeSgt(new Date("2026-12-15T16:30:00Z"))).toBe("16 Dec 2026, 00:30 SGT");
   });
 });

@@ -43,6 +43,8 @@ export async function envelopeDraftDigest(ctx: Ctx, envelopeId: string): Promise
       companyId: envelope.companyId,
       deliveryMethod: envelope.deliveryMethod,
       expiresAt: envelope.expiresAt ? envelope.expiresAt.toISOString() : null,
+      // Added only when set: a draft without it must keep the digest a pending agent proposal already holds.
+      ...(envelope.expiryDays === null ? {} : { expiryDays: envelope.expiryDays }),
       signingOrder: envelope.signingOrder,
       reminderStartDays: envelope.reminderStartDays,
       reminderFrequencyDays: envelope.reminderFrequencyDays,

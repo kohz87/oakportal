@@ -7,6 +7,7 @@ import { findSendProblems } from "@/server/esigning/find-send-problems";
 import { loadEnvelope } from "@/server/esigning/load-envelope";
 import { loadSendSnapshot } from "@/server/esigning/load-send-snapshot";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
+import { sendProblemsMessage } from "@/server/esigning/send-problems-message";
 import { ENVELOPE_SEND_KEY, ENVELOPE_SENT_ACTION } from "./onboarding-field-keys";
 import { assertApproverMay } from "./assert-approver-may";
 import type { FieldForApply, ProposalForApply } from "./intake-applier";
@@ -43,7 +44,7 @@ export async function applySendEnvelope(ctx: Ctx, proposal: ProposalForApply, fi
     throw new ConflictError("This envelope changed since the proposal. Propose sending it again.");
   }
   const problems = findSendProblems(await loadSendSnapshot(ctx, envelope));
-  if (problems.length > 0) throw new ValidationError("This envelope is not ready to send.", { problems: problems.map((p) => p.message) });
+  if (problems.length > 0) throw new ValidationError(sendProblemsMessage(problems), { problems: problems.map((p) => p.message) });
 
   const result = await sendEnvelope(ctx, { envelopeId: envelope.id });
   await scoped.$transaction((tx) =>

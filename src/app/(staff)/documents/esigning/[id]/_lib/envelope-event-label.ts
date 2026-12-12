@@ -21,9 +21,26 @@ const EVENT_LABELS: Record<string, string> = {
   ACCESS_CODE_LOCKED: "Access code locked",
 };
 
+// Mail that did not go out, by the kind of mail.
+const FAILED_LABELS = {
+  invite: "Invitation email could not be sent",
+  reminder: "Reminder email could not be sent",
+  resend: "Signing link email could not be sent",
+};
+// Events whose mail may have gone out although it reported a failure.
+const MAYBE_LABELS: Record<string, string> = {
+  EMAIL_SENT: "Invitation email may have been sent",
+  REMINDER_SENT: "Reminder may have been sent",
+  MANUAL_REMINDER_SENT: "Reminder by staff may have been sent",
+  LINK_RESENT: "Signing link may have been sent again",
+  EXPIRY_REMINDER_SENT: "Reminder before expiry may have been sent",
+};
+
 // A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
 // sending; neither is a draft edit.
-export function eventLabel(action: string, change?: string | null): string {
+export function eventLabel(action: string, change?: string | null, mail?: "invite" | "reminder" | "resend" | null, maybeSent = false): string {
+  if (action === "EMAIL_FAILED" && mail) return FAILED_LABELS[mail];
+  if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   if (action === "CORRECTED" && change === "email") return "Signer email corrected";
   return EVENT_LABELS[action] ?? action;

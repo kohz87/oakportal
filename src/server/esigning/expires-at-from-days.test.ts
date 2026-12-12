@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expiresAtFromDays } from "./expires-at";
+import { expiresAtFromDays } from "./expires-at-from-days";
 
 describe("expiresAtFromDays", () => {
   const now = new Date("2026-11-27T02:00:00Z");
@@ -10,5 +10,9 @@ describe("expiresAtFromDays", () => {
 
   it("is null for zero days, meaning never", () => {
     expect(expiresAtFromDays(0, now)).toBeNull();
+  });
+
+  it("is null for negative days", () => {
+    expect(expiresAtFromDays(-1, now)).toBeNull();
   });
 });

@@ -27,7 +27,8 @@ export function DeliveryRulesCard({ envelope, filings, sharePointOn }: { envelop
     [
       "Reminders",
       envelope.reminderFrequencyDays
-        ? "Every " + envelope.reminderFrequencyDays + " days" + (envelope.reminderMaxCount ? ", up to " + envelope.reminderMaxCount : "")
+        ? "Every " + envelope.reminderFrequencyDays + " days" + (envelope.reminderMaxCount ? ", up to " + envelope.reminderMaxCount : "") +
+          (envelope.deliveryMethod === "EMAIL" && envelope.expiryWarningDays && (envelope.expiryDays || envelope.expiresAt) ? ", and once " + envelope.expiryWarningDays + " days before expiry" : "")
         : "Off",
     ],
     ["CC when done", copies.length > 0 ? copies.join(", ") : "No one"],

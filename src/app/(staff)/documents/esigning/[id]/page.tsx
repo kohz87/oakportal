@@ -7,7 +7,7 @@ import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { formatRelativeDate } from "@/lib/time/format";
-import { formatExpiryDate } from "@/app/(staff)/documents/forms/_lib/format-expiry-date";
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
@@ -27,6 +27,7 @@ import { SignersCard } from "./_components/SignersCard";
 import { SigningLinksCard } from "./_components/SigningLinksCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
 import { draftSendBlock } from "./_lib/draft-send-block";
+import { expirySubtitle } from "./_lib/expiry-subtitle";
 import { issuedMenuItems } from "./_lib/issued-menu-items";
 import { signingOrderLabel } from "./_lib/signing-order-label";
 
@@ -63,7 +64,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     envelope.companyName ?? "Ad hoc, no company",
     signingOrderLabel(envelope.signingOrder) + " signing",
     envelope.sentAt ? "sent " + formatRelativeDate(envelope.sentAt) : null,
-    envelope.expiresAt ? "expires " + formatExpiryDate(envelope.expiresAt) : null,
+    expirySubtitle(envelope),
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
@@ -119,6 +120,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                         email: recipient.email,
                         canRemind: recipient.status === "NOTIFIED" || recipient.status === "VIEWED",
                         locked: recipient.accessCodeLocked,
+                        remindAfter: recipient.nextReminderAt ? formatDateTimeSgt(recipient.nextReminderAt) : null,
                       }))
                   : []
               }

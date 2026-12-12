@@ -18,4 +18,13 @@ describe("envelope wording", () => {
     expect(artifactKindLabel("CERTIFICATE")).toBe("Certificate");
     expect(artifactKindLabel("PACKAGE_DOCUMENTS")).toBe("Package of documents");
   });
+  it("tells the three mail outcomes apart", () => {
+    expect(eventLabel("MANUAL_REMINDER_SENT", null, null, false)).toBe("Reminder sent by staff");
+    expect(eventLabel("EMAIL_FAILED", null, "invite")).toBe("Invitation email could not be sent");
+    expect(eventLabel("EMAIL_FAILED", null, "reminder")).toBe("Reminder email could not be sent");
+    expect(eventLabel("EMAIL_FAILED", null, "resend")).toBe("Signing link email could not be sent");
+    expect(eventLabel("EMAIL_SENT", null, "invite", true)).toBe("Invitation email may have been sent");
+    expect(eventLabel("MANUAL_REMINDER_SENT", null, null, true)).toBe("Reminder by staff may have been sent");
+    expect(eventLabel("EXPIRY_REMINDER_SENT", null, null, true)).toBe("Reminder before expiry may have been sent");
+  });
 });

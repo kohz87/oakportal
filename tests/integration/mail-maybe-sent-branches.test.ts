@@ -121,7 +121,7 @@ describe("remindSigners", () => {
   it("counts a maybe-sent reminder as delivered, uses up the hour and sends nothing a second time", async () => {
     const { envelopeId, recipientId } = await sentEnvelope();
     state.maybe = true;
-    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: ["Mei Ling Tan"] });
+    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: ["Mei Ling Tan"], skipped: [] });
     expect((await db.esigningEnvelopeRecipient.findUniqueOrThrow({ where: { id: recipientId } })).lastReminderAt).not.toBeNull();
     expect(await auditOf(staff.workspaceId, "ESIGNING_REMINDERS_SENT", envelopeId)).toHaveLength(1);
     state.maybe = false;

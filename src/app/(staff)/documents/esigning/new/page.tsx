@@ -50,5 +50,5 @@ export default async function Page({ searchParams }: PageProps) {
     throw err;
   }
   if (view.status !== "DRAFT") redirect("/documents/esigning/" + envelopeId);
-  return <NewEnvelopeWizard initial={toWizardState(view, new Date())} pickers={pickers} prefill={null} backHref={backHref} />;
+  return <NewEnvelopeWizard initial={toWizardState(view)} pickers={pickers} prefill={null} backHref={backHref} />;
 }

@@ -9,8 +9,11 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
   // The envelope-level "sent" event repeats the per-signer ones, so it is dropped when signers have their own.
   const perSigner = envelope.events.some((event) => event.action === "SENT" && event.recipientId);
   const events = envelope.events.filter((event) => !(perSigner && event.action === "SENT" && !event.recipientId));
+  // The "sent" event is written before its mail goes out: the invitation, or the reminder or resend that had to make the link.
+  // Where that mail failed or is in doubt, it only says the link was made.
+  const doubted = new Set(envelope.events.filter((event) => event.action !== "SENT" && event.mail).map((event) => event.recipientId + "|" + event.mail));
   const rows = events.map((event) => ({
-    title: eventLabel(event.action, event.change),
+    title: event.action === "SENT" && doubted.has(event.recipientId + "|" + (event.mail ?? "invite")) ? "Signing link created" : eventLabel(event.action, event.change, event.mail, event.maybeSent),
     subtitle: formatRelativeDateTime(event.createdAt) + (event.recipientId && names.get(event.recipientId) ? " · " + names.get(event.recipientId) : ""),
     draftChange: event.action === "CORRECTED" && event.change !== "unlocked" && event.change !== "email",
   }));

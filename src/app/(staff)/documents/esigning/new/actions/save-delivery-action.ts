@@ -18,7 +18,7 @@ export async function saveDeliveryAction(input: unknown): Promise<ActionResult> 
     await saveRecipientsCore(ctx, parsed);
     await setEnvelopeDelivery(ctx, {
       envelopeId: parsed.envelopeId,
-      ...deliveryInput(parsed.delivery, new Date()),
+      ...deliveryInput(parsed.delivery),
     });
     revalidatePath("/documents/esigning");
     return { ok: true };
