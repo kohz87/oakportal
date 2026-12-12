@@ -55,7 +55,8 @@ These are fixed. Every module follows them. Change them only by a decision recor
 - Public client pages build a restricted ctx from the link token (actor "person", channel "client-link").
 - Public-surface rule: pages under src/app/(public) are plain server-rendered HTML and every write goes through a route handler (for example POST /r/[token]/upload, which answers 303 back to the page), never a server action.
   The handler resolves the token, rate-limits, builds the client-link ctx and calls a service; the page learns the outcome only through a short notice code (?msg=uploaded|rate|invalid|closed|failed), never an error message.
-  Public pages show no staff names.
+  Public pages show no staff names. One exception: the signing page may name who sent the envelope (the member's name, else the firm), once the access code, if any, has been passed.
+  The signing page (/s/[token]) needs JavaScript: fields are filled on the document and the signature is drawn or made in the browser. Without it the page says so. Its writes are still plain forms posted to the route handlers.
 
 ## 4. Writes: permission + audit
 - Every write is a service function that: (1) validates input with zod, (2) calls requirePermission(ctx, resource, action) where action is "read" | "create" | "update" | "delete" | "approve", (3) performs the change inside a transaction, (4) writes an AuditLog row in the same transaction via writeAudit(tx, ctx, { action, resource, resourceId, summary, before?, after? }).
@@ -119,6 +120,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 - Raw reads: only src/server/esigning/public/resolve-signing-token.ts (an EsigningEnvelopeRecipient by accessTokenHash) and src/server/esigning/public/resolve-certificate-by-id.ts (an EsigningEnvelope by certificateId) use the raw client, and eslint.config.mjs allows it in those two files only.
   They return ids only.
   Every other public e-signing service takes the client-link ctx (linkId = recipient id for /s/[token], envelope id for /verify/[id]) or a system ctx and reads through getScopedDb(ctx); a scoped transaction is typed ScopedTx.
+- Other signers' signatures: GET /s/[token]/signatures/[fieldId] serves one as image/png with the same link resolution and rate limit as the document route. It answers only in the sign state (code passed, consent given), only for a signed signature or initials box of another signer still on the envelope, on a document assigned to this signer. No stored file id reaches the browser.
 - Token storage: a signing link token is 32 random bytes (base64url).
   The database keeps only its SHA-256 (accessTokenHash, the lookup key) and an AES-256-GCM copy (accessTokenEncrypted) so staff can copy the link again; the clear token is returned to the caller and shown only in mail and to staff who copy it, never logged, audited or stored.
   Sending, resending and the activation of the next signer mint a fresh token (the old link stops working); removing a recipient clears it. Voiding clears the encrypted copy for everyone and the hash for everyone who had not signed; a signer who had signed keeps a link that only says the document was cancelled.

@@ -225,7 +225,8 @@ src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
 src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
-src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
+src/styles/esigning-sign.css — Signing page: its wider frame, sticky header, problem and consent lists, signature dialog insides and the words in field boxes
+src/styles/esigning-viewer.css — Signing page document viewer: pages, field boxes and their states, other signatures, page list and signature pad
 
 ## src/styles (work and filters)
 src/styles/work.css — Workload rows gap 0 (linked rows look like text), pipeline card header on one line, `.title-btn`
@@ -417,7 +418,7 @@ src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, 
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
-src/styles/esigning-sign-rules.test.ts — Tests the signing page rules for box labels and the Back to answer link
+src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, and the staff phone preview
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id

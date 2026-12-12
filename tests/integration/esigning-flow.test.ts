@@ -409,7 +409,7 @@ describe("e-signing flow, from send to certificate check", () => {
       ).rejects.toBeInstanceOf(ConflictError);
       const early = await post({ signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
       expect(early.status, await early.clone().text()).toBe(303);
-      expect(early.headers.get("location")).toContain("msg=conflict");
+      expect(early.headers.get("location")).toContain("msg=session");
 
       // Five wrong tries lock the code; asking for a new code cannot reset the count.
       await db.esigningEnvelopeRecipient.update({

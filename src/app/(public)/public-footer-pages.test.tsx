@@ -42,6 +42,8 @@ vi.mock("./r/[token]/_components/PublicThanksCard", () => ({ PublicThanksCard: (
 vi.mock("./s/[token]/_lib/load-link-context", () => ({ loadLinkContext: async () => h.sign.link }));
 vi.mock("./s/[token]/_components/SigningPageView", () => ({ SigningPageView: () => null }));
 vi.mock("@/server/esigning/public/load-signer-next-steps", () => ({ loadSignerNextSteps: h.sign.nextSteps }));
+vi.mock("@/server/esigning/public/load-signer-sender-name", () => ({ loadSignerSenderName: async () => null }));
+vi.mock("@/server/esigning/public/load-other-signatures", () => ({ loadOtherSignatures: async () => [] }));
 vi.mock("@/components/public/NotActiveCard", () => ({ NotActiveCard: () => null }));
 
 // Certificate check
