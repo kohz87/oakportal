@@ -395,9 +395,16 @@ describe("what the finished page may promise", () => {
     expect((await steps()).copyByEmail).toBe(false);
     await db.esigningEnvelope.update({ where: { id: t.envelopeId }, data: { completionCopyEmails: [SIGNERS[0]!.email] } });
     expect((await steps()).copyByEmail).toBe(true);
+    // The files are attached, so no public address is needed.
     vi.stubEnv("APP_PUBLIC_URL", "");
     vi.stubEnv("APP_URL", "");
+    expect((await steps()).copyByEmail).toBe(true);
+    // A signer who is the sender is promised one with every signer and extra copy off.
+    await db.esigningEnvelope.update({ where: { id: t.envelopeId }, data: { completionCopyEmails: [] } });
     expect((await steps()).copyByEmail).toBe(false);
+    const sender = await db.user.findUniqueOrThrow({ where: { id: t.staff.userId }, select: { email: true } });
+    await db.esigningEnvelopeRecipient.update({ where: { id: mei!.id }, data: { email: sender.email.toUpperCase() } });
+    expect((await steps()).copyByEmail).toBe(true);
   });
 
   it("promises no email through the local outbox, which delivers nothing", async () => {
@@ -466,7 +473,7 @@ describe("completion with no public address", () => {
   it.each([
     ["smtp", "EMAIL_SENT"],
     ["outbox", "EMAIL_FAILED"],
-  ])("records one event for one completion mail with no links (mail by %s), and the certificate leaves it out", async (mode, action) => {
+  ])("records one event per completion mail, none short of links as the files are attached (mail by %s), and the certificate leaves them out", async (mode, action) => {
     const t = await sentEnvelope();
     const [mei] = t.signers;
     await postForm(consentPost, mei!.token, "/consent", {});
@@ -477,8 +484,11 @@ describe("completion with no public address", () => {
       envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date(),
     });
     const events = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: { in: ["EMAIL_SENT", "EMAIL_FAILED"] } } });
-    expect(events.map((e) => [e.action, eventMailOutcome(e.metadata)])).toEqual([
-      [action, { mail: "completion", maybeSent: false, noLinks: true, ...(mode === "outbox" ? { notEmailed: true } : {}) }],
+    // The signer and the sender.
+    const outcome = { mail: "completion", maybeSent: false, ...(mode === "outbox" ? { notEmailed: true } : {}) };
+    expect(events.map((e) => [e.action, { ...eventMailOutcome(e.metadata), to: undefined }])).toEqual([
+      [action, { ...outcome, to: undefined }],
+      [action, { ...outcome, to: undefined }],
     ]);
     const input = buildCertificateInput(await loadCompletionBundle(t.staff.ctx, t.envelopeId), [], new Date());
     expect(JSON.stringify(input.events).includes("EMAIL_")).toBe(false);

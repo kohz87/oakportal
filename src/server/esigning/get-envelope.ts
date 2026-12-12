@@ -9,6 +9,8 @@ import { sourceIdFor } from "./source-id-for";
 import { eventChange } from "./event-change";
 import { eventMailOutcome } from "./event-mail-outcome";
 import { nextReminderAt } from "./next-reminder-at";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
+import { loadEnvelopeSender } from "./mail/load-envelope-sender";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
 
@@ -67,6 +69,14 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     }),
   ]);
   const sent = events.find((event) => event.action === "SENT");
+  // Who is mailed as the sender; null when gone or without an address. Never part of what an agent sees.
+  const member = await loadEnvelopeSender(ctx, envelope).then(
+    (found) => found.member,
+    (err: unknown) => {
+      logUnexpectedError("esigning envelope sender", err);
+      return null;
+    },
+  );
   return {
     id: envelope.id,
     // The stored title (what signers see), and the title staff screens show: a code or placeholder title reads as its first document, with ID numbers masked.
@@ -88,7 +98,8 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     reminderMaxCount: envelope.reminderMaxCount,
     notifySignersOnCompletion: envelope.notifySignersOnCompletion,
     copyCcOnCompletion: envelope.copyCcOnCompletion,
-    attachCertificate: envelope.attachCertificate,
+    // Not used by the server; kept until the wizard drops the field.
+    attachCertificate: true,
     saveToSharePoint: envelope.saveToSharePoint,
     voidedAt: envelope.voidedAt,
     voidReason: envelope.voidReason,
@@ -100,6 +111,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     pdfGenerationError: envelope.pdfGenerationError,
     currentArtifactVersion: envelope.currentArtifactVersion,
     completionCopyEmails: envelope.completionCopyEmails,
+    sender: member && member.email.trim() ? { name: member.name.trim(), email: member.email } : null,
     createdAt: envelope.createdAt,
     sentAt: sent?.createdAt ?? null,
     documents: documents.map(({ vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId, ...doc }) => ({

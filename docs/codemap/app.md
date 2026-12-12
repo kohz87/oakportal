@@ -189,18 +189,18 @@ src/app/(public)/verify/[id]/page.tsx — Public certificate check by ID, rate-l
 
 ## src/app/(public)/verify/[id]/_components
 src/app/(public)/verify/[id]/_components/CertificateCheckMenu.tsx — the certificate's single "…" menu that holds the PDF check
-src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload an individual signed PDF to compare its fingerprint (shown inside the "…" menu), saying which file is accepted
+src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a signed PDF, with or without the certificate, to compare its fingerprint (shown inside the "…" menu), saying which file is accepted
 src/app/(public)/verify/[id]/_components/CertificateDownloadButton.tsx — Disabled "Download certificate (PDF)" with where to get it: the completion email or the sender
 src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
 src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time, masked signers and the SHA-256 fingerprint of each signed copy
-src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Says whether the uploaded PDF is the latest individual signed PDF of the envelope
+src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Says whether the uploaded PDF is a current signed copy of the envelope
 src/app/(public)/verify/[id]/_components/verify-wording.test.tsx — Tests where the page says the ID is, which PDF the check accepts and where to get the certificate
 
 ## src/app/(public)/verify/[id]/_lib
 src/app/(public)/verify/[id]/_lib/allow-verify-view.ts — Per-IP and per-certificate rate limit for certificate page views.
 
 ## src/app/(public)/verify/[id]/check
-src/app/(public)/verify/[id]/check/route.ts — PDF hash check (25 MB cap)
+src/app/(public)/verify/[id]/check/route.ts — PDF hash check (50 MB cap, the largest stored file)
 
 ## src/app/(public)/verify/[id]/check/_lib
 src/app/(public)/verify/[id]/check/_lib/allow-check-post.ts — Allow check post
@@ -692,8 +692,8 @@ src/app/(staff)/documents/esigning/[id]/_components/CompletionPoll.tsx — Refre
 src/app/(staff)/documents/esigning/[id]/_components/RetryCompletionButton.tsx — "Try again" for a failed completion run, with a confirmation
 src/app/(staff)/documents/esigning/[id]/_components/FilingFilesCard.tsx — SharePoint filing of each signed copy: status, folder, time, link and Retry
 src/app/(staff)/documents/esigning/[id]/_components/FilingFilesCard.test.tsx — Tests the folder counts (filed or only meant for), the link and who gets Retry
-src/app/(staff)/documents/esigning/[id]/_components/WhoGetsWhatCard.tsx — Who gets what when everyone has signed, as the envelope is set; promises no email where email is not set up (or the completion mails recorded that)
-src/app/(staff)/documents/esigning/[id]/_components/WhoGetsWhatCard.test.tsx — Tests the link lifetime, sender, no-address and email-off wording
+src/app/(staff)/documents/esigning/[id]/_components/WhoGetsWhatCard.tsx — Who gets what when everyone has signed, as the envelope is set; promises no email where email is not set up, and claims nothing for a completed envelope with no combined signed file or no recorded completion email, and says nothing about the sender once completed
+src/app/(staff)/documents/esigning/[id]/_components/WhoGetsWhatCard.test.tsx — Tests the attachment, large-file, sender, no-address and email-off wording
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.test.tsx — Test that the reminder button previews before it sends
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.preview.test.tsx — Tests the reminder preview lists and its error when the call fails
 src/app/(staff)/documents/esigning/[id]/_components/EnvelopeMoreMenu.confirm.test.tsx — Tests that the menu reminder asks first and sends only on confirm
@@ -704,7 +704,7 @@ src/app/(staff)/documents/esigning/[id]/_lib/artifact-kind-label.ts — Wording 
 src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.test.ts — Tests for draft send block
 src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.ts — Why a draft cannot be sent yet: needs a document and a signer, and no lapsed expiry date
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
-src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links), decline notices (and why one was not sent) and links only given to staff
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links, or no sender to mail), decline notices (and why one was not sent) and links only given to staff
 src/app/(staff)/documents/esigning/[id]/_lib/expiry-subtitle.ts — The expiry part of the envelope page subtitle: exact cutoff in SGT, or days after sending for a draft
 src/app/(staff)/documents/esigning/[id]/_lib/expiry-subtitle.test.ts — Tests the envelope page expiry wording
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
@@ -728,16 +728,16 @@ src/app/(staff)/documents/esigning/[id]/_lib/revalidate-envelope.ts — Refreshe
 src/app/(staff)/documents/esigning/[id]/_lib/signing-order-label.ts — How the signers take turns, as the page words it
 src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.ts — saveToText(): the "Save to" line from the filing rows (filed, closed by hand, waiting, need a person, and where: one folder named, or a count for each)
 src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.test.ts — before completion, files still being made, completed with no filings, the real state, closed by hand, several folders, the linked folder's name and a year that is not a year
-src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-lines.ts — Which completion emails were sent, failed, not emailed or are not planned, and when no download links could be made; nothing for envelopes without records
+src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-lines.ts — Which completion emails were sent, failed, not emailed or are not planned, a sender who could not be mailed, and when no download links could be made; nothing for envelopes without records
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-lines.test.ts — Tests the completion email lines
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-pending.ts — Whether results of recent completion emails may still be on their way
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-pending.test.ts — Tests when the page waits for email results, and that old envelopes never do
 src/app/(staff)/documents/esigning/[id]/_lib/completion-recipient-lines.ts — One line per person on what they get when everyone has signed, saying no email where email is not set up
-src/app/(staff)/documents/esigning/[id]/_lib/completion-recipient-lines.test.ts — Tests who gets the certificate, the check page or nothing, shared addresses included
+src/app/(staff)/documents/esigning/[id]/_lib/completion-recipient-lines.test.ts — Tests who gets which signed PDFs and the certificate, or nothing, shared addresses included
 src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-of-row.ts — The folder of one SharePoint filing, in words
 src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-of-row.test.ts — Tests the folder wording
 src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-counts.ts — How many signed copies each folder holds, or is meant for
-src/app/(staff)/documents/esigning/[id]/_lib/issued-files.ts — The issued files of an envelope, named for downloading; none from an unfinished or failed run
+src/app/(staff)/documents/esigning/[id]/_lib/issued-files.ts — The issued files of an envelope, named for downloading (a combined copy only when it has no plain one); none from an unfinished or failed run
 src/app/(staff)/documents/esigning/[id]/_lib/issued-files.test.ts — Tests the names, same-name numbering, versions and failed-run leftovers
 src/app/(staff)/documents/esigning/[id]/_lib/pdf-count-text.ts — "1 signed PDF" or "2 signed PDFs"
 src/app/(staff)/documents/esigning/[id]/_lib/planned-completion-copies.ts — The completion mails an envelope is set to send, from the page's view of it
@@ -820,10 +820,10 @@ src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.test.tsx �
 src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.test.tsx — Tests for the wizard's CancelWizardButton
 src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; emptying the box does not make the envelope ad hoc
 src/app/(staff)/documents/esigning/new/_components/CompanyPicker.test.tsx — Tests for the wizard's CompanyPicker
-src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — completion options: signed copies, CC, the certificate download link with its life and audience, SharePoint filing shown as it is
+src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — completion options: signed copies, CC, SharePoint filing shown as it is
 src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — Component: contact search card
 src/app/(staff)/documents/esigning/new/_components/CopyToCard.tsx — Component: copy to card
-src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — how signers get the envelope; lists the emails that still go out when links are shared
+src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — how signers get the envelope; lists the emails that still go out when links are shared, or says none go to signers or people in CC
 src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx — Who signs which document: a tick per signer and document, and who gets a copy of each
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg and holds its tab panel; search beside a list with documents, showing every match, with Clear search when there are none; Show all under "…" on a long list; empty words name the company's list; the SharePoint tab shows the picker
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.test.tsx — Tests the document picker's empty-list words, search and tab panel
@@ -893,7 +893,7 @@ src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — t
 
 ## src/app/(staff)/documents/esigning/new/_data
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date, and which library's folder links are used
-src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
+src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer, and whether the person using the wizard can be mailed a completion copy
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId and officerId from getEnvelope
 src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in
 
@@ -944,7 +944,7 @@ src/app/(staff)/documents/esigning/new/_lib/name-from-email.ts — display name 
 src/app/(staff)/documents/esigning/new/_lib/order-choice.ts — stored signing order to the wizard word
 src/app/(staff)/documents/esigning/new/_lib/payload-inputs.ts — recipients as the saves take them
 src/app/(staff)/documents/esigning/new/_lib/picked-document.ts — a document picked on step 1
-src/app/(staff)/documents/esigning/new/_lib/picker-types.ts — step 1 picker types
+src/app/(staff)/documents/esigning/new/_lib/picker-types.ts — step 1 picker types and what the wizard loads with them
 src/app/(staff)/documents/esigning/new/_lib/place-field.ts — new field for a click
 src/app/(staff)/documents/esigning/new/_lib/place-rect.test.ts — Tests for place rect
 src/app/(staff)/documents/esigning/new/_lib/place-rect.ts — centres a new box on a click
@@ -1003,7 +1003,7 @@ src/app/(staff)/documents/esigning/new/_lib/filing-folder-text.ts — where the 
 src/app/(staff)/documents/esigning/new/_lib/filing-folder-text.test.ts — tests for the filing folder text
 src/app/(staff)/documents/esigning/new/_lib/current-problems.ts — The wizard problem list, with the email rules following the settings on screen
 src/app/(staff)/documents/esigning/new/_lib/current-problems.test.ts — Tests for the problem list following the settings on screen
-src/app/(staff)/documents/esigning/new/_lib/link-mode-emails.ts — The emails that still go out when staff share links
+src/app/(staff)/documents/esigning/new/_lib/link-mode-emails.ts — The emails that still go out when staff share links, the sender's own copy included when they have an address
 src/app/(staff)/documents/esigning/new/_lib/link-mode-emails.test.ts — Tests for the emails listed for shared links
 
 ## src/app/(staff)/documents/esigning/new/actions
@@ -2449,8 +2449,8 @@ src/app/(staff)/documents/esigning/new/_components/picker-back-visible.ts — pi
 src/app/(staff)/documents/esigning/new/_components/picker-back-visible.test.ts — on inside a folder, off at the top
 src/app/(staff)/documents/esigning/new/_components/SharePointPickerBar.tsx — Back (also when a folder could not be read) and the folder name above the picker's list
 src/app/(staff)/documents/esigning/new/_components/SharePointPickerBar.test.tsx — Back shows inside a folder even with no listing, and not at the top
-src/app/(staff)/documents/esigning/new/_components/OutboundCard.tsx — "Who gets what" on the review step, with mail previews, and that the sender gets no automatic copy
-src/app/(staff)/documents/esigning/new/_components/OutboundCard.test.tsx — Tests the "Who gets what" list, the mail-off note, the sender line and the failed-call error
+src/app/(staff)/documents/esigning/new/_components/OutboundCard.tsx — "Who gets what" on the review step, with mail previews, that the sender gets every signed document, and one note on files too large to attach (neither note when email is not set up)
+src/app/(staff)/documents/esigning/new/_components/OutboundCard.test.tsx — Tests the "Who gets what" list, the mail-off note, the sender and large-file lines and the failed-call error
 src/app/(staff)/documents/esigning/new/_components/delivery-wording.test.tsx — Tests for the delivery, certificate and reminder wording in the wizard
 src/app/(staff)/documents/esigning/new/actions/add-sharepoint-documents-action.ts — server action: copies picked SharePoint PDFs into the envelope (starts the draft with the first)
 src/app/(staff)/documents/esigning/new/actions/list-sharepoint-folder-action.ts — server action: one folder of the picker

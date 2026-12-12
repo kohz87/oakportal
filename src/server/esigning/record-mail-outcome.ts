@@ -21,6 +21,8 @@ export interface MailOutcome {
   noLinks?: boolean;
   /** A decline notice with no active sender to tell. */
   noSender?: boolean;
+  /** A completion run that could not look its sender up, so sent them nothing of their own. */
+  senderUnknown?: boolean;
   /** The reminder slot to give back, for a mail that did not go out. */
   slot?: ReminderSlot;
 }
@@ -44,6 +46,7 @@ export async function recordMailOutcome(ctx: Ctx, outcome: MailOutcome): Promise
           ...(outcome.sentAs ? { sentAs: outcome.sentAs } : {}),
           ...(outcome.noLinks ? { noLinks: true } : {}),
           ...(outcome.noSender ? { noSender: true } : {}),
+          ...(outcome.senderUnknown ? { senderUnknown: true } : {}),
         },
       });
     });

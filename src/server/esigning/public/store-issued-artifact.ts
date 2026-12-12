@@ -7,14 +7,14 @@ import { storeFile } from "@/lib/storage/store-file";
 export interface IssuedArtifactInput {
   envelopeId: string;
   documentId: string | null;
-  kind: "SIGNED_DOCUMENT" | "CERTIFICATE";
+  kind: "SIGNED_DOCUMENT" | "CERTIFICATE" | "DOCUMENT_WITH_CERTIFICATE";
   version: number;
   name: string;
   bytes: Uint8Array;
   sourceDigests: Record<string, string>;
 }
 
-// Stores an issued PDF (signed copy or certificate) and records its sha256, the fingerprint printed on the certificate.
+// Stores an issued PDF (signed copy, certificate, or signed copy with the certificate) and records its sha256, the fingerprint printed on the certificate.
 export async function storeIssuedArtifact(ctx: Ctx, input: IssuedArtifactInput) {
   const db = getScopedDb(ctx);
   const stored = await storeFile(ctx, { name: input.name, mimeType: "application/pdf", bytes: input.bytes });

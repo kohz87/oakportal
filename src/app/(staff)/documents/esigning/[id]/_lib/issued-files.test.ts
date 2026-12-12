@@ -72,6 +72,21 @@ describe("issuedFiles", () => {
     }
   });
 
+  it("does not list the copy with the certificate beside its plain signed copy", () => {
+    const files = issuedFiles(envelopeWith([artifact({ id: "a1" }), artifact({ id: "a2", kind: "DOCUMENT_WITH_CERTIFICATE" })]));
+    expect(files.map((file) => file.id)).toEqual(["a1"]);
+  });
+
+  it("lists the copy with the certificate when it is all a document has, in its current version only", () => {
+    const only = issuedFiles(
+      envelopeWith(
+        [artifact({ id: "old", kind: "DOCUMENT_WITH_CERTIFICATE", version: 1 }), artifact({ id: "new", kind: "DOCUMENT_WITH_CERTIFICATE", version: 2 })],
+        { currentArtifactVersion: 2 },
+      ),
+    );
+    expect(only.map((file) => file.id)).toEqual(["new"]);
+  });
+
   it("names a package for what it is", () => {
     const files = issuedFiles(envelopeWith([artifact({ id: "p1", kind: "PACKAGE_DOCUMENTS", documentId: null })]));
     expect(files[0]!.label).toBe("All signed documents in one PDF");

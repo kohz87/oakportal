@@ -1,6 +1,6 @@
 import { createTransport } from "nodemailer";
 import type { SmtpSettings } from "./smtp-config-schema";
-import type { MailMessage } from "./types";
+import type { LoadedMailAttachment, MailMessage } from "./types";
 
 const SMTP_CONNECTION_TIMEOUT_MS = 15_000;
 const SMTP_GREETING_TIMEOUT_MS = 15_000;
@@ -8,7 +8,7 @@ const SMTP_GREETING_TIMEOUT_MS = 15_000;
 const SMTP_SOCKET_TIMEOUT_MS = 60_000;
 
 // Sends one message through the SMTP server in the connector settings.
-export async function sendViaSmtp(settings: SmtpSettings, msg: MailMessage): Promise<void> {
+export async function sendViaSmtp(settings: SmtpSettings, msg: MailMessage, files: LoadedMailAttachment[] = []): Promise<void> {
   const transport = createTransport({
     host: settings.host,
     port: settings.port,
@@ -27,6 +27,9 @@ export async function sendViaSmtp(settings: SmtpSettings, msg: MailMessage): Pro
       subject: msg.subject,
       text: msg.text,
       html: msg.html,
+      ...(files.length > 0
+        ? { attachments: files.map((file) => ({ filename: file.name, content: Buffer.from(file.bytes), contentType: file.contentType })) }
+        : {}),
     });
   } finally {
     transport.close();

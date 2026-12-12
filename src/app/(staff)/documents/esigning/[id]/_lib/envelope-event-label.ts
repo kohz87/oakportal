@@ -66,10 +66,12 @@ const NOT_EMAILED_LABELS = {
 
 // A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
 // sending; neither is a draft edit.
-export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, notEmailed = false, invitation = false, noLinks = false, more: { noSender?: boolean; handedOver?: boolean } = {}): string {
+export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, notEmailed = false, invitation = false, noLinks = false, more: { noSender?: boolean; senderUnknown?: boolean; handedOver?: boolean } = {}): string {
   // An older resend row that only gave staff the link: nothing was sent.
   if (action === "LINK_RESENT" && more.handedOver) return "Link given to staff";
   if (mail === "decline" && more.noSender) return "Decline notice not sent: the person who sent it is no longer active";
+  if (mail === "completion" && more.noSender) return "No completion email to the sender: that person is no longer active or has no email address";
+  if (mail === "completion" && more.senderUnknown) return "Completion email to the sender was not sent: the sender could not be looked up";
   if (mail === "decline" && notEmailed) return NOT_EMAILED_LABELS.decline;
   if ((action === "EMAIL_SENT" || action === "EMAIL_FAILED") && (mail === "decline" || mail === "completion-no-links")) {
     return NOTICE_LABELS[mail][action === "EMAIL_FAILED" ? "failed" : maybeSent ? "maybe" : "sent"];

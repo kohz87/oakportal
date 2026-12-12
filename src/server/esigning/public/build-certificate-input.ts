@@ -23,7 +23,8 @@ export interface DocumentFingerprint {
   signedSha256: string;
 }
 
-// Turns the completed bundle into the certificate's content. Full emails appear here (the certificate is for the signers).
+// Turns the completed bundle into the certificate's content. Full emails appear here (the certificate goes to everyone
+// who gets the completion mail).
 export function buildCertificateInput(
   bundle: CompletionBundle,
   fingerprints: DocumentFingerprint[],
@@ -50,7 +51,7 @@ export function buildCertificateInput(
     completedAt,
     verifyUrl,
     companyName: bundle.companyName,
-    // The one certificate goes to every signer, so a signers-only document is listed by a neutral label and its hashes; the
+    // The one certificate goes to everyone who gets the completion mail, so a signers-only document is listed by a neutral label and its hashes; the
     // signers of that document can match it by hash and page count, and staff see the real name in the portal.
     documents: bundle.documents.map((d, index) => ({
       fileName:

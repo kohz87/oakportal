@@ -28,6 +28,9 @@ function allMails(who: MailSender = sender) {
       certificateId: "CERT1",
       recipientName: "Mei Ling",
       documentCount: 1,
+      attached: [],
+      certificateInside: false,
+      tooLarge: true,
       links: [{ label: "Share transfer.pdf", url: link }],
       checkUrl: "https://sign.kopi.example/verify/CERT1",
       linksExpireAt: expiresAt,
@@ -89,13 +92,27 @@ describe("e-signing mail builders", () => {
     expect(buildDeclinedMail({ title: "T", signerName: "S", reason: "R", recipientName: "Rec", firmName: "F" }).text).not.toContain("do not forward");
   });
 
-  it("uses one completion wording for one document and another for several, and no button without links", () => {
-    const one = buildCompletionMail({ title: "T", certificateId: "C", recipientName: null, documentCount: 1, links: [], checkUrl: null, linksExpireAt: null, sender });
+  const completionInput = { title: "T", certificateId: "C", recipientName: null, documentCount: 1, attached: [] as string[], links: [], certificateInside: false, checkUrl: null as string | null, linksExpireAt: null as Date | null, sender };
+
+  it("uses one completion wording for one document and another for several, and no button with nothing to open", () => {
+    const one = buildCompletionMail(completionInput);
     expect(one.text).toContain("the document is fully signed");
     expect(one.html).not.toContain("<a");
     expect(one.text).not.toContain("do not forward");
-    const three = buildCompletionMail({ title: "T", certificateId: "C", recipientName: null, documentCount: 3, links: [], checkUrl: null, linksExpireAt: null, sender });
+    const three = buildCompletionMail({ ...completionInput, documentCount: 3 });
     expect(three.text).toContain("the 3 documents are fully signed");
+  });
+
+  it("names the attached files and says where the certificate is", () => {
+    const inside = buildCompletionMail({ ...completionInput, attached: ["A (signed).pdf"], certificateInside: true });
+    expect(inside.text).toContain("Attached, with the certificate of completion as its last pages:\n- A (signed).pdf");
+    expect(inside.html).toContain("A (signed).pdf");
+    const both = buildCompletionMail({ ...completionInput, documentCount: 2, attached: ["A (signed).pdf", "B (signed).pdf"], certificateInside: true });
+    expect(both.text).toContain("as the last pages of each:\n- A (signed).pdf\n- B (signed).pdf");
+    const apart = buildCompletionMail({ ...completionInput, attached: ["A (signed).pdf", "Certificate C.pdf"] });
+    expect(apart.text).toContain("Attached:\n- A (signed).pdf\n- Certificate C.pdf");
+    expect(apart.text).not.toContain("too large");
+    expect(apart.text).not.toContain("do not forward");
   });
 
   it("contains no image, style, script or remote url() in any html", () => {
@@ -120,29 +137,33 @@ describe("e-signing mail builders", () => {
     expect(buildReminderMail(linkInput()).html).toMatch(/word-break:break-all[^>]*>https:/);
   });
 
-  it("says when the download links could not be made, and whom to ask", () => {
-    const completion = (extra: { linksUnavailable?: boolean; sender?: MailSender }) =>
+  it("says the files are too large and links them all, or says whom to ask when no link could be made", () => {
+    const completion = (extra: { linksUnavailable?: boolean; sender?: MailSender; isSender?: boolean }) =>
       buildCompletionMail({
-        title: "T", certificateId: "C", recipientName: null, documentCount: 1, links: [{ label: "T.pdf", url: link }],
-        checkUrl: "https://sign.kopi.example/verify/C", linksExpireAt: expiresAt, sender, ...extra,
+        ...completionInput, tooLarge: true, certificateInside: true, links: [{ label: "T.pdf", url: link }],
+        checkUrl: "https://sign.kopi.example/verify/C", linksExpireAt: expiresAt, ...extra,
       });
     const named = completion({ linksUnavailable: true, sender: { senderName: "Arun Nair", firmName: "Kopi & Co" } });
-    expect(named.text).toContain("The download links could not be made. Ask Arun Nair for a copy.");
+    expect(named.text).toContain("The files are too large to attach, and download links could not be made. Ask Arun Nair for a copy.");
     expect(named.text).toContain("Arun Nair at Kopi & Co sent this.");
     for (const gone of ["Download T.pdf", "download links work", "do not forward"]) expect(named.text).not.toContain(gone);
     expect(named.text).toContain("Check the certificate");
     // No person to name (they left): the firm is named.
     expect(completion({ linksUnavailable: true, sender: bare }).text).toContain("Ask Kopi & Co for a copy.");
     expect(completion({ linksUnavailable: true, sender: { senderName: null, firmName: null } }).text).toContain("Ask the sender for a copy.");
+    // The sender's own copy never tells them to ask themselves.
+    const own = completion({ linksUnavailable: true, isSender: true }).text;
+    expect(own).toContain("Download them from the envelope's page in Oakportal.");
+    expect(own).not.toContain("for a copy");
     const usual = completion({});
-    expect(usual.text).not.toContain("could not be made");
+    expect(usual.text).toContain("The files are too large to attach. Download them with the links below. The certificate of completion is its last pages.");
     expect(usual.text).toContain("Download T.pdf");
+    expect(usual.text).toContain("The download links work until");
+    expect(usual.text).toContain("do not forward");
   });
 
   it("offers the certificate check once when there is nothing to download", () => {
-    const mail = buildCompletionMail({
-      title: "T", certificateId: "C", recipientName: null, documentCount: 1, links: [], checkUrl: "https://sign.kopi.example/verify/C", linksExpireAt: null, sender,
-    });
+    const mail = buildCompletionMail({ ...completionInput, checkUrl: "https://sign.kopi.example/verify/C" });
     expect(mail.html.split("<a ").length - 1).toBe(1);
     expect(mail.text.split("https://sign.kopi.example/verify/C").length - 1).toBe(1);
   });

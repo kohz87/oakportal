@@ -13,6 +13,7 @@ export function agentEnvelopeDelivery() {
     reminderMaxCount: null,
     notifySignersOnCompletion: true,
     copyCcOnCompletion: true,
+    // Not used by the server; kept while the wizard still carries the field.
     attachCertificate: true,
   };
 }

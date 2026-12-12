@@ -14,6 +14,7 @@ const envelope = (patch: Record<string, unknown> = {}) =>
     notifySignersOnCompletion: true,
     copyCcOnCompletion: true,
     events: [],
+    sender: null,
     ...patch,
   }) as unknown as Input;
 const toAnn = { mail: "completion", action: "EMAIL_SENT", recipientId: "r1" };
@@ -36,5 +37,16 @@ describe("completionMailPending", () => {
   it("does not wait while the files are not made, or when no email is planned", () => {
     expect(completionMailPending(envelope({ pdfGenerationStatus: "PROCESSING" }), now)).toBe(false);
     expect(completionMailPending(envelope({ notifySignersOnCompletion: false, completionCopyEmails: [] }), now)).toBe(false);
+  });
+
+  it("waits for the sender's own email, unless the run recorded that there was none to send", () => {
+    const sender = { name: "Priya Nair", email: "priya@example.test" };
+    const toSender = { mail: "completion", action: "EMAIL_SENT", recipientId: null, to: "priya@example.test" };
+    expect(completionMailPending(envelope({ sender, events: [toAnn, toOffice] }), now)).toBe(true);
+    expect(completionMailPending(envelope({ sender, events: [toAnn, toOffice, toSender] }), now)).toBe(false);
+    for (const flag of ["noSender", "senderUnknown"]) {
+      const none = { mail: "completion", action: "EMAIL_FAILED", recipientId: null, [flag]: true };
+      expect(completionMailPending(envelope({ sender, events: [toAnn, toOffice, none] }), now)).toBe(false);
+    }
   });
 });

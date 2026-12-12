@@ -254,7 +254,6 @@ describe("copying other closed envelopes", () => {
       reminderMaxCount: 2,
       notifySignersOnCompletion: false,
       copyCcOnCompletion: false,
-      attachCertificate: false,
     };
     // Addresses no screen shows: a copy must not go on mailing the signed PDFs to them.
     await setState(declined.envelopeId, { status: "DECLINED", ...settings, completionCopyEmails: ["hidden@kopi.example"] });

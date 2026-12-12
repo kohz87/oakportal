@@ -16,7 +16,7 @@ export interface IssuedFile {
   href: string;
 }
 
-const SIGNED_KINDS = ["SIGNED_DOCUMENT", "CERTIFICATE"];
+const SIGNED_KINDS = ["SIGNED_DOCUMENT", "CERTIFICATE", "DOCUMENT_WITH_CERTIFICATE"];
 
 // The files an envelope has issued, for people to open. Nothing is listed while the files are being made or after a
 // failed run, so the leftovers of a failed run are never offered. When a signed copy or certificate has been re-made, only
@@ -31,9 +31,16 @@ export function issuedFiles(envelope: Pick<EnvelopeView, "id" | "artifacts" | "d
     if (!ofKind.some((other) => other.version === current)) return true;
     return artifact.version === current;
   });
-  const used = kept.map((artifact) => {
+  // The signed copy with the certificate at the end is what the mail carries; beside its plain signed copy it is not listed
+  // again. A document that has only the combined file (as an imported envelope may) still shows it.
+  const listed = kept.filter(
+    (artifact) =>
+      artifact.kind !== "DOCUMENT_WITH_CERTIFICATE" ||
+      !kept.some((other) => other.kind === "SIGNED_DOCUMENT" && other.documentId === artifact.documentId && other.version === artifact.version),
+  );
+  const used = listed.map((artifact) => {
     const name = envelope.documents.find((document) => document.id === artifact.documentId)?.fileName;
-    const sameDocument = kept.filter((other) => other.kind === artifact.kind && other.documentId === artifact.documentId).length;
+    const sameDocument = listed.filter((other) => other.kind === artifact.kind && other.documentId === artifact.documentId).length;
     const versionText = SIGNED_KINDS.includes(artifact.kind) && sameDocument > 1 ? " · version " + artifact.version : "";
     const fullName = artifactKindLabel(artifact.kind) + (name ? ": " + name : "") + versionText;
     const label = artifactKindLabel(artifact.kind) + (name ? ": " + shortenFileName(name) : "") + versionText;

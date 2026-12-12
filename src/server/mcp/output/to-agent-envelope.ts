@@ -45,6 +45,9 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
       maybeSent: event.maybeSent,
       ...(event.notEmailed ? { notEmailed: true } : {}),
       ...(event.noLinks ? { noLinks: true } : {}),
+      // No sender to mail: nobody was tried, so this is not a mail that failed.
+      ...(event.noSender ? { noSender: true } : {}),
+      ...(event.senderUnknown ? { senderUnknown: true } : {}),
     })),
   };
 }

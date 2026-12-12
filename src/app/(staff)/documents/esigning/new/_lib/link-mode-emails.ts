@@ -5,6 +5,8 @@ export function linkModeEmails(input: {
   copyCcOnCompletion: boolean;
   signerEmails: string[];
   ccCount: number;
+  /** You have an address the completion copy can be mailed to. */
+  senderMailed: boolean;
 }): string[] {
   const lines: string[] = [];
   if (input.access === "code") lines.push("One-time codes, when a signer opens their link.");
@@ -12,5 +14,6 @@ export function linkModeEmails(input: {
     lines.push("Signed copies to signers with an email address, when everyone has signed.");
   }
   if (input.copyCcOnCompletion && input.ccCount > 0) lines.push("A copy to people in CC, when everyone has signed.");
+  if (input.senderMailed) lines.push("A copy to you, when everyone has signed.");
   return lines;
 }

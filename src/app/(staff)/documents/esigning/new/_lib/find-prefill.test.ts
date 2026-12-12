@@ -3,6 +3,7 @@ import { findPrefill } from "./find-prefill";
 
 const pickers = {
   sharePointOn: false,
+  senderMailed: true,
   linkedFolders: {},
   companies: [{ id: "k1", name: "Kopi Lane Holdings" }],
   vault: [{ id: "v1", name: "Consent letter.pdf", companyId: "k1", companyName: "Kopi Lane Holdings", detail: "Contract", blockedReason: null }],

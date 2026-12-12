@@ -1,9 +1,10 @@
 import "./load-test-env";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import { ConflictError } from "@/lib/errors";
 import { completionState } from "@/server/esigning/completion-state";
 import { getEnvelope } from "@/server/esigning/get-envelope";
+import { finishEnvelopeCompletion } from "@/server/esigning/public/finish-envelope-completion";
 import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
 import { recordConsent } from "@/server/esigning/public/record-consent";
 import { resolveSigningToken } from "@/server/esigning/public/resolve-signing-token";
@@ -16,6 +17,14 @@ import { SIGNING_ORIGIN } from "./helpers/signing-constants";
 const PNG_DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAUCAYAAADRA14pAAAAKklEQVR4nO3PAQ0AAAzCMPyb/nVA2mQClgAMuJEMGzbcnWHDhrszDFDlAd9M8hwFonkOAAAAAElFTkSuQmCC";
 const workspaces: string[] = [];
+// Stands in for Next's "after the response": the tasks are counted, then run at once.
+const after = vi.hoisted(() => ({ tasks: 0 }));
+vi.mock("@/lib/http/run-after-response", () => ({
+  runAfterResponse: async (task: () => Promise<void>) => {
+    after.tasks += 1;
+    await task();
+  },
+}));
 
 beforeAll(() => {
   process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
@@ -57,19 +66,30 @@ describe("Try again after a failed completion", () => {
     expect(await completionMails(ctx, envelopeId)).toEqual([]);
     await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { pdfGenerationAttempts: 5 } });
 
+    after.tasks = 0;
     expect(await retryEnvelopeCompletion(ctx, { envelopeId })).toEqual({ outcome: "done" });
+    // Staff do not wait for the mails either.
+    expect(after.tasks).toBe(1);
 
     const row = await envelopeRow(envelopeId);
     expect(row).toMatchObject({ pdfGenerationStatus: "COMPLETED", pdfGenerationAttempts: 6 });
     expect(row.currentArtifactVersion).not.toBeNull();
     const artifacts = await db.esigningIssuedArtifact.findMany({ where: { envelopeId } });
-    expect(artifacts.map((artifact) => artifact.kind).sort()).toEqual(["CERTIFICATE", "SIGNED_DOCUMENT"]);
+    expect(artifacts.map((artifact) => artifact.kind).sort()).toEqual(["CERTIFICATE", "DOCUMENT_WITH_CERTIFICATE", "SIGNED_DOCUMENT"]);
     // Mail only reaches the local outbox here, so the outcome is "not emailed".
-    expect(await completionMails(ctx, envelopeId)).toEqual(["EMAIL_FAILED"]);
+    // The signer and the sender, once each.
+    expect(await completionMails(ctx, envelopeId)).toEqual(["EMAIL_FAILED", "EMAIL_FAILED"]);
     const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_COMPLETION_RETRIED" } });
     expect(audit.summary).toMatch(/: made$/);
     expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_COMPLETION_RETRY_STARTED" } })).toBe(1);
     await expect(retryEnvelopeCompletion(ctx, { envelopeId })).rejects.toThrow(ConflictError);
+
+    // Neither the refused retry nor another run (what the background job starts) mails anyone a second time.
+    expect(await finishEnvelopeCompletion(ctx, envelopeId)).toBe("skipped");
+    const mails = await db.outboxEmail.findMany({ where: { workspaceId: staff.workspaceId, subject: { startsWith: "Completed: " } } });
+    const addresses = mails.flatMap((mail) => mail.to.map((to) => to.toLowerCase()));
+    expect(addresses).toHaveLength(2);
+    expect(new Set(addresses).size).toBe(2);
   });
 
   it("is refused while another run holds a fresh claim", async () => {

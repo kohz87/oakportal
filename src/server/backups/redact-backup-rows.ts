@@ -2,10 +2,10 @@ import { isRecord } from "@/lib/db/is-record";
 
 // Columns a workspace backup blanks before it writes a row, per model. Clear tokens are never stored
 // (only SHA-256 hashes, which are kept because they are the lookup keys), so the redacted columns are the
-// AES-256-GCM copies that let staff copy a link again, and the outbox message bodies.
+// AES-256-GCM copies that let staff copy a link again, and the outbox message bodies and attachment lists (file names may be private).
 // null for a nullable column, "" for a required one.
 export const REDACTED_COLUMNS: Record<string, Record<string, null | "">> = {
-  OutboxEmail: { textBody: "", htmlBody: null },
+  OutboxEmail: { textBody: "", htmlBody: null, attachments: null },
   ClientRequest: { publicTokenEncrypted: null },
   EsigningEnvelopeRecipient: { accessTokenEncrypted: null },
   FormDraft: { draftTokenEncrypted: "" },

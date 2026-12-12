@@ -85,7 +85,7 @@ export async function buildCertificatePdf(input: CertificateInput, report?: Font
     { text: "", size: 3 },
     { text: check, size: 9 },
     {
-      text: "The file check accepts only the individual signed PDF of a document in this envelope, latest version. This certificate, combined files and earlier versions do not match.",
+      text: "The file check accepts the latest version of the signed PDF of a document in this envelope, with or without this certificate at the end. This certificate on its own and earlier versions do not match.",
       size: 9,
     },
   ];

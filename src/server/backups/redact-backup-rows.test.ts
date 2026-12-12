@@ -12,6 +12,11 @@ describe("redactBackupRows", () => {
     expect(JSON.stringify(row)).not.toContain("Secret");
   });
 
+  it("blanks the outbox attachment list, whose file names may be private", () => {
+    const [row] = redactBackupRows("OutboxEmail", [{ id: "o4", attachments: [{ name: "Kopi offer (signed).pdf", storedFileId: "f1", size: 10 }] }]);
+    expect(row).toEqual({ id: "o4", attachments: null });
+  });
+
   it("blanks encrypted link-token copies and keeps the lookup hashes", () => {
     const [row] = redactBackupRows("ClientRequest", [
       { id: "r1", publicTokenHash: "abc", publicTokenEncrypted: "cipher" },

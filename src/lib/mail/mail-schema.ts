@@ -6,4 +6,5 @@ export const mailMessageSchema = z.object({
   subject: z.string().trim().min(1, "Subject is required").max(300),
   text: z.string().min(1, "Message body is required"),
   html: z.string().optional(),
+  attachments: z.array(z.object({ name: z.string().trim().min(1).max(255), storedFileId: z.string().min(1) })).optional(),
 });

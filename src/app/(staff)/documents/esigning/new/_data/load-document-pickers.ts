@@ -4,6 +4,8 @@ import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import { formatDate } from "@/lib/time/format";
+import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
+import { senderPersonOf } from "@/server/esigning/mail/sender-person-of";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
@@ -16,11 +18,12 @@ import type { DocumentPickers } from "../_lib/picker-types";
 // Generated documents come with the company name only, so they are matched to a company by name (any live company, not
 // only the ones in the picker list).
 export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
-  const [choices, vault, generated, sharePoint] = await Promise.all([
+  const [choices, vault, generated, sharePoint, members] = await Promise.all([
     loadCompanyChoices(ctx),
     listVaultDocuments(ctx, { limit: 500, withCounts: false }),
     listGeneratedDocuments(ctx, {}),
     loadSharePointConnector(ctx),
+    listWorkspaceMembers(ctx),
   ]);
   const companies = (choices ?? []).map((company) => ({ id: company.value, name: company.label }));
   const names = [...new Set(generated.flatMap((row) => (row.companyName ? [row.companyName] : [])))];
@@ -39,6 +42,8 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   return {
     companies,
     sharePointOn: sharePoint !== null,
+    // Whoever is in the wizard is who will send, as the review step also takes it.
+    senderMailed: senderPersonOf(members.find((member) => member.id === ctx.userId)) !== null,
     linkedFolders,
     vault: vault.rows.map((row) => ({
       id: row.id,

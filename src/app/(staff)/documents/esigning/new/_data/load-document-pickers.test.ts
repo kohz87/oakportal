@@ -3,8 +3,9 @@ import { loadDocumentPickers } from "./load-document-pickers";
 
 vi.mock("../../../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [] }));
 vi.mock("@/server/generation/list-generated-documents", () => ({ listGeneratedDocuments: async () => [] }));
-const world = vi.hoisted(() => ({ connector: null as { id: string; values: { driveId?: string } } | null, findLinks: vi.fn<(args: { where: unknown }) => Promise<never[]>>(async () => []) }));
+const world = vi.hoisted(() => ({ members: [] as { id: string; name: string; email: string }[], connector: null as { id: string; values: { driveId?: string } } | null, findLinks: vi.fn<(args: { where: unknown }) => Promise<never[]>>(async () => []) }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => world.connector }));
+vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => world.members }));
 vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ companySharePointFolder: { findMany: world.findLinks } }) }));
 vi.mock("@/server/vault/list-vault-documents", () => ({
   listVaultDocuments: async () => ({
@@ -20,6 +21,18 @@ describe("the vault document picker's details", () => {
     const { vault } = await loadDocumentPickers({} as never);
     expect(vault[0].detail).toBe("25 Nov 2026");
     expect(vault[1].detail).toBe("Contracts · 25 Nov 2026");
+  });
+});
+
+describe("whether you get a completion copy", () => {
+  it("goes by your own address as an active member", async () => {
+    const mailed = async () => (await loadDocumentPickers({ userId: "u1" } as never)).senderMailed;
+    world.members = [{ id: "u1", name: "Priya Nair", email: "priya@kopi.example" }];
+    expect(await mailed()).toBe(true);
+    world.members = [{ id: "u1", name: "Priya Nair", email: " " }, { id: "u2", name: "Ng", email: "ng@kopi.example" }];
+    expect(await mailed()).toBe(false);
+    world.members = [];
+    expect(await mailed()).toBe(false);
   });
 });
 
