@@ -31,6 +31,13 @@ describe("computePipelineHealth", () => {
     ]);
   });
 
+  it("counts a task once, at its current stage", () => {
+    const tasks = [{ id: "t1", status: TaskStatus.NOT_STARTED, dueDate: null }];
+    const stages = ["A", "B", "C"].map((name, i) => ({ taskId: "t1", name, position: i + 1, status: TaskStageStatus.NOT_STARTED, startedAt: null, completedAt: null }));
+    const health = computePipelineHealth({ tasks, stages, now: NOW });
+    expect(health.stages.map((s) => s.openTasks)).toEqual([1, 0, 0]);
+  });
+
   it("leaves out stages completed before the window", () => {
     const tasks = [{ id: "t1", status: TaskStatus.COMPLETED, dueDate: null }];
     const old = new Date(NOW.getTime() - 200 * DAY);

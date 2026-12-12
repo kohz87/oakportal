@@ -21,7 +21,7 @@ export function BillingStatusTabs({ tab, counts, filter }: BillingStatusTabsProp
   const timing = (BILLING_TIMING_TABS as readonly string[]).includes(tab);
   return (
     <div className="tools-l">
-      <SegmentedControl label="Billing status" items={BILLING_MAIN_TABS.map(item)} value={timing ? "open" : tab} onChange={go} />
+      <SegmentedControl label="Billing status" thirds items={BILLING_MAIN_TABS.map(item)} value={timing ? "open" : tab} onChange={go} />
       <SegmentedControl label="Open lines by timing" compact items={BILLING_TIMING_TABS.map(item)} value={timing ? tab : ""} onChange={go} />
     </div>
   );

@@ -143,7 +143,7 @@ src/server/pipelines/get-pipeline.ts — One pipeline with every version (newest
 src/server/pipelines/json-object.ts — Json input for a settings object (never null)
 src/server/pipelines/list-pipelines.ts — Lists live pipelines with their live (latest published) version and whether a draft is open
 src/server/pipelines/pipeline-health-math.test.ts — Tests for computePipelineHealth
-src/server/pipelines/pipeline-health-math.ts — Pure math for pipeline health: stage times and bottlenecks
+src/server/pipelines/pipeline-health-math.ts — Pure math for pipeline health: stage times and bottlenecks (each task counted at its current stage)
 src/server/pipelines/propose-pipeline-change.ts — Agent writes never change pipelines directly: they create a PENDING Proposal for a person to approve
 src/server/pipelines/publish-pipeline-version.ts — Publishes a draft
 src/server/pipelines/read-stored-config.ts — Reads a stored settings value that may be empty or from an older shape
@@ -168,7 +168,7 @@ src/server/rules/create-rule.ts — Creates a rule with its first version as a D
 src/server/rules/definition-config-hash.ts — SHA-256 of the canonical definition
 src/server/rules/get-rule.ts — One rule with its current version, its draft (if any), and the version history
 src/server/rules/list-rule-presets.ts — The reviewed statutory presets
-src/server/rules/list-rules.ts — Rules in code order with the current published version number and whether a draft is open
+src/server/rules/list-rules.ts — Rules in code order with the current published version number, whether a draft is open, and the milestones of the published version (the open draft's while never published)
 src/server/rules/load-rule-version.ts — One version with its parameters and milestones, read through the given scoped client
 src/server/rules/load-rule.ts — Loads a deadline rule or throws NotFoundError
 src/server/rules/milestone-rows.ts — Relational milestone rows for one validated definition
@@ -241,7 +241,7 @@ src/server/tasks/update-task.ts — Changes task details: title, description, co
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
 src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails). A hand activation after a completed envelope (the retry when activation after signing failed) counts as signed. A hand activation with no completed envelope needs a reason, recorded with the person.
-src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed, the letter already has a filing for this version, or anything fails; never throws)
+src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed after its last unlock, the letter already has a filing for this version, or anything fails; never throws)
 src/server/agreements/activation-grants.ts — Activation grants (service agreements).
 src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
 src/server/agreements/agreement-problems.ts — Agreement problems (service agreements).
@@ -252,7 +252,7 @@ src/server/agreements/create-agreement-draft.ts — Create agreement draft (refu
 src/server/agreements/create-agreement-service.ts — Create agreement service (service agreements).
 src/server/agreements/default-fee-lines.test.ts — Tests for default fee lines (service agreements).
 src/server/agreements/default-fee-lines.ts — Default fee lines (service agreements).
-src/server/agreements/find-completed-signing.ts — The completed envelope holding an agreement's letter, if any, with when it was signed
+src/server/agreements/find-completed-signing.ts — The completed envelope holding an agreement's letter, if any, with when it was signed; ignores envelopes the letter joined before its last unlock
 src/server/agreements/find-agreement-problems.test.ts — Tests for find agreement problems (service agreements).
 src/server/agreements/find-agreement-problems.ts — Find agreement problems (service agreements).
 src/server/agreements/find-letter-batch-item.ts — Find letter batch item (service agreements).

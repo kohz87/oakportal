@@ -12,6 +12,7 @@ import { listRules } from "@/server/rules/list-rules";
 import { NewRuleButton } from "./_components/NewRuleButton";
 import { RuleDetail } from "./_components/RuleDetail";
 import { RuleList } from "./_components/RuleList";
+import { plainRuleOf } from "./_lib/plain-rule-of";
 import { ruleAuthority } from "./_lib/rule-authority";
 import { toPresetSummaries } from "./_lib/to-preset-summaries";
 
@@ -35,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       code: rule.code,
       name: rule.name,
       authority: ruleAuthority(rule.code, summaries),
-      plainRule: summaries.find((preset) => preset.code === rule.code)?.plainRule ?? rule.code,
+      plainRule: plainRuleOf(rule.code, summaries, rule.milestones),
       currentVersion: rule.currentVersion,
       hasDraft: rule.hasDraft,
     }));

@@ -11,8 +11,12 @@ export interface SharePointFolderCardProps {
   ready: boolean;
   /** The person may change the company (link, check, unlink). */
   canEdit: boolean;
-  statements: number;
+  /** Files in the Treasury category. */
+  treasury: number;
+  /** Files in the Corporate secretarial category only. */
   corporateSecretarial: number;
+  /** Generated documents, counted apart from the vault categories; null when the person may not see them (no row then). */
+  generated: number | null;
   signed: number;
 }
 
@@ -21,7 +25,7 @@ const SHAREPOINT_OFF = "SharePoint is switched off, so nothing is saved to this 
 // "SharePoint folder" (mockup): where files here are also saved, with a file count per folder. A company with no folder gets "Link a folder"
 // (search Clients, or create Clients › <company>); without a SharePoint site (or with SharePoint switched off), or without the right to change the company, the button is off and says why, and a
 // linked folder is only shown (no link, no Check), with a note: only Unlink, which never calls SharePoint, stays.
-export function SharePointFolderCard({ companyId, folder, ready, canEdit, statements, corporateSecretarial, signed }: SharePointFolderCardProps) {
+export function SharePointFolderCard({ companyId, folder, ready, canEdit, treasury, corporateSecretarial, generated, signed }: SharePointFolderCardProps) {
   // With SharePoint on, a signed copy of a company with no folder still goes there, under Ad hoc signing.
   const unlinked = "No folder linked yet. " + (ready ? "Signed copies are saved under Ad hoc signing." : "Files are kept in Oakportal only.");
   return (
@@ -51,11 +55,14 @@ export function SharePointFolderCard({ companyId, folder, ready, canEdit, statem
           Link a folder
         </Button>
       )}
-      <div className="list">
-        <ListRow title="Statements" subtitle={statements + (statements === 1 ? " file" : " files")} />
-        <ListRow title="Corporate secretarial" subtitle={corporateSecretarial + (corporateSecretarial === 1 ? " file" : " files")} />
-        <ListRow title="Signed documents" subtitle={signed + (signed === 1 ? " file" : " files")} />
-      </div>
+      {folder ? (
+        <div className="list">
+          <ListRow title="Treasury" subtitle={treasury + (treasury === 1 ? " file" : " files")} />
+          <ListRow title="Corporate secretarial" subtitle={corporateSecretarial + (corporateSecretarial === 1 ? " file" : " files")} />
+          {generated === null ? null : <ListRow title="Generated" subtitle={generated + (generated === 1 ? " file" : " files")} />}
+          <ListRow title="Signed documents" subtitle={signed + (signed === 1 ? " file" : " files")} />
+        </div>
+      ) : null}
     </Card>
   );
 }

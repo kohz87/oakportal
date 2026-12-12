@@ -16,7 +16,7 @@ export function RuleList({ rows, selectedId }: { rows: RuleListRow[]; selectedId
           aria-current={row.id === selectedId ? "true" : undefined}
         >
           <b>{row.name}</b>
-          <span className="rule-sub">{row.authority + " · " + row.plainRule}</span>
+          <span className="rule-sub">{row.plainRule ? row.authority + " · " + row.plainRule : row.authority}</span>
           <span className="acts">
             {row.currentVersion === null ? <Pill tone="grey">Not published</Pill> : <Pill tone="green">{"Published v" + row.currentVersion}</Pill>}
             {row.hasDraft ? <Pill tone="amber">Draft</Pill> : null}

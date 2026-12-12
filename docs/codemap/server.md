@@ -8,7 +8,8 @@ src/server/acra/get-acra-sync-state.ts — Service: reads the workspace's ACRA s
 src/server/acra/has-acra-data.ts — Service: whether the workspace holds any ACRA data (needs acra:read)
 src/server/acra/schemas.test.ts — tests for the ACRA search schema
 src/server/acra/schemas.ts — Zod schema for ACRA search input
-src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix
+src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix; returns one row past the 50 limit so the page can say there are more
+src/server/acra/search-acra-entities.test.ts — Tests the search asks for 51 rows and refuses people without ACRA read access
 
 ## src/server/audit-history
 src/server/audit-history/audit-kind-rules.ts — History kinds and the channel and action prefixes that define them
@@ -336,7 +337,7 @@ src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JP
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — templates that reference one partial
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
-src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses a rename while in use
+src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses a rename while in use; refuses an empty partial
 src/server/templates/update-template.ts — saves a template, bumps the version, audits
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
@@ -678,7 +679,7 @@ src/server/forms/parse-field-condition.ts — Reads the condition column: { fiel
 src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
 src/server/forms/public/answer-input-name.ts — Input name for an answer
 src/server/forms/public/answers-from-form-data.test.ts — Tests for reading answers from a posted form
-src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices
+src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices (trimmed like posted ones)
 src/server/forms/public/apply-field-rules.test.ts — Test: the browser rules hide and disable questions from what is entered
 src/server/forms/public/apply-field-rules.ts — Hides and disables the public form's questions whose rules fail (runs in the browser)
 src/server/forms/public/as-answer-record.ts — Stored answers as a record
@@ -722,7 +723,8 @@ src/server/forms/public/parse-form-notice.ts — Notice code from the query
 src/server/forms/public/public-form-view.ts — Types for a public question
 src/server/forms/public/relax-rule-fields.test.ts — Test: every question is kept and one with a rule is never browser-required
 src/server/forms/public/relax-rule-fields.ts — Every question for a page, with those a rule affects not browser-required
-src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules (runs in the browser)
+src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules, trimmed like the server (runs in the browser)
+src/server/forms/public/read-rule-answers.test.ts — Test: typed text is trimmed like the server before rules run
 src/server/forms/public/read-attached-uploads.ts — Reads files attached to a post
 src/server/forms/public/resolve-contact-link-token.ts — RAW read: contact link by token hash, ids only
 src/server/forms/public/resolve-draft-token.ts — RAW read: draft by token hash, ids only
@@ -1091,7 +1093,10 @@ src/server/home/readable-file-title.test.ts — Tests for readableFileTitle
 src/server/home/load-home-data.ts — orchestrates the shared Home loading
 src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here), each with its next step and a link that opens it in the overdue list
 src/server/home/load-overdue-request-items.ts — overdue document requests as Home items
-src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
+src/server/home/load-overdue-task-items.test.ts — Tests the overdue task row's date-first line
+src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here), with a date-first line
+src/server/home/task-row-context.test.ts — Tests the task row's second line
+src/server/home/task-row-context.ts — second line of an overdue task row: Was due date · short company name
 src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
 src/server/home/load-week-deadline-items.ts — deadlines due this week, for my companies or all
 src/server/home/deadline-item-filing.test.ts — Tests that Home deadline rows carry their filing and keep the company-first title
@@ -1587,8 +1592,8 @@ src/server/migration-import/run/start-tracked-run.ts — takes the lock and star
 src/server/migration-import/run/verify-stored-file.ts — checks the file is present at its size.
 src/server/migration-import/staged/is-staged-file-name.ts — safe name check for picking.
 src/server/migration-import/staged/list-staged-oakbackups.ts — lists files in the imports folder.
-src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file.
-src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard.
+src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file. Names an Oakportal backup.
+src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard; names an Oakportal backup (OAKBKLK1) as its own refusal.
 src/server/migration-import/upload/discard-file.ts — removes a failed part file.
 src/server/migration-import/upload/finalize-part-file.ts — renames a checked part file.
 src/server/migration-import/upload/handle-oakcloud-upload.ts — upload route checks and answer.
@@ -1609,8 +1614,9 @@ src/server/migration-import/upload/store-upload-body.ts — streams the body to 
 src/server/migration-import/upload/stream-upload-to-part-file.ts — pipes the body to a part file.
 src/server/migration-import/upload/upload-guard.test.ts — guard tests.
 src/server/migration-import/upload/upload-oakcloud-backup.ts — upload service: access, store, row, audit.
-src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences.
-src/server/migration-import/upload/upload-refused-error.ts — error for a refused body.
+src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences, including the one for an Oakportal backup.
+src/server/migration-import/upload/upload-refused-error.ts — error for a refused body (wrong file, Oakportal backup, too large, empty, stream).
+src/server/migration-import/upload/wrong-magic-reason.ts — why a file without the Oakcloud magic is refused (Oakportal backup or not Oakcloud)
 src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
 src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
 src/server/esigning/unlock-recipient.ts — lifts a signer's access-code lock (tries reset, sessions ended, audited, event written; esigning:update)

@@ -203,8 +203,8 @@ src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that l
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
 
 ## src/app/(staff)/acra
-src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case; says so when Oakportal holds no ACRA data.
-src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data
+src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case; says so when Oakportal holds no ACRA data; notes when more than 50 match.
+src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data, and the note when a 51st match exists
 
 ## src/app/(staff)/acra/_components
 src/app/(staff)/acra/_components/AcraTable.tsx — ACRA entity table with fixed column widths; a row opens the client or the Add as prospect dialog.
@@ -231,7 +231,8 @@ src/app/(staff)/communication/page.test.tsx — Tests that the Communication set
 
 ## src/app/(staff)/communication/_components
 src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form with channel and direction filters, and a company filter when allowed
-src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog.
+src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog; small by default, normal size in a page head.
+src/app/(staff)/communication/_components/LogCommunicationButton.test.tsx — Tests the button's default small size, the normal size, and that it hides with no company.
 src/app/(staff)/communication/_components/LogCommunicationForm.tsx — Form to log a call, meeting, note or email
 src/app/(staff)/communication/_components/CommunicationLogCard.tsx — Calls, meetings and notes card for a company or contact page
 src/app/(staff)/communication/_components/CommunicationRowActions.tsx — Open, Edit and Remove for one logged call, meeting or note; Remove shows an "Entry removed" toast
@@ -288,6 +289,7 @@ src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with fina
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person (the row opens the contact) with Role, mailto and tel links, and an Unlink on each row.
 src/app/(staff)/companies/[id]/_components/ContactsTab.test.tsx — Tests that a contact row opens the contact
 src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault"; passes the folder, whether SharePoint is set up and whether the person may edit the company to the folder card.
+src/app/(staff)/companies/[id]/_components/DocumentsTab.test.tsx — Test: the SharePoint folder counts (Corporate secretarial counts only its category, Generated its own, the first row is Treasury)
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
 src/app/(staff)/companies/[id]/_components/FieldErrorText.tsx — Inline text for a field error
@@ -352,13 +354,14 @@ src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx 
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; with no folder, a sentence saying where files go and "Link a folder" (off, with the reason, when SharePoint is off or the person may not edit)
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink and a file count per category (Treasury, Corporate secretarial, Generated unless the person may not see generated documents, Signed documents); with no folder, no counts, a sentence saying where files go and "Link a folder" (off, with the reason, when SharePoint is off or the person may not edit)
 src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
 src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
 src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
 src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
-src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table
+src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table, status in the vault's words (Approved, Split) with its pill tone
+src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.test.ts — Tests that vault rows use the vault's status words
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.test.tsx — Checks Request documents with no contact links to adding one and says why Send is off
 src/app/(staff)/companies/[id]/_components/documents/due-date-example.test.ts — Checks the Due box example is two weeks after today
 src/app/(staff)/companies/[id]/_components/documents/due-date-example.ts — The example date shown in the Request documents Due box: a real future day, two weeks ahead
@@ -520,6 +523,7 @@ src/app/(staff)/companies/new/page.tsx — Add company page, with optional offic
 
 ## src/app/(staff)/contacts
 src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button; limited to the header company, with its chip
+src/app/(staff)/contacts/page.test.tsx — Tests the contacts page passes the merge permission to the pairs in its Review duplicates dialog.
 
 ## src/app/(staff)/contacts/[id]
 src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
@@ -546,7 +550,7 @@ src/app/(staff)/contacts/_components/ContactKycCard.test.tsx — Tests the KYC/C
 src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
 src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
 src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair out as not a duplicate
-src/app/(staff)/contacts/_components/DuplicateDecisionForm.test.tsx — Tests the wording of the duplicate decision button.
+src/app/(staff)/contacts/_components/DuplicateDecisionForm.test.tsx — Tests the wording, layout and short reason hint of the duplicate decision form.
 src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
 src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
 src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card: a Link company button (dialog) plus an Unlink… menu.
@@ -597,11 +601,11 @@ src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: upd
 
 ## src/app/(staff)/contacts/duplicates
 src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page, with a Contacts breadcrumb
-src/app/(staff)/contacts/duplicates/page.test.tsx — Tests the Review duplicates breadcrumb.
+src/app/(staff)/contacts/duplicates/page.test.tsx — Tests the Review duplicates breadcrumb and that the merge permission reaches each pair.
 
 ## src/app/(staff)/contacts/duplicates/_components
-src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not a duplicate and Merge
-src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.test.tsx — Tests the duplicate pair row's wrapping layout and the Not a duplicate button.
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not a duplicate, and Merge only when the person may merge
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.test.tsx — Tests the duplicate pair row's wrapping layout, the Not a duplicate button, the short reason hint and Merge shown only when allowed.
 src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button on the duplicates list; opens the side-by-side comparison
 src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not a duplicate
 
@@ -1000,8 +1004,8 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF o
 
 ## src/app/(staff)/documents/forms/_components
 src/app/(staff)/documents/forms/_components/CopyLinkButton.tsx — Copies a link to the clipboard and says so on the button for a moment
-src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts, description, and when it was made and last changed
-src/app/(staff)/documents/forms/_components/FormListCard.test.tsx — Test: the "N new" pill, the description and the created date
+src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts (completion only once there are responses), description, and when it was made and last changed
+src/app/(staff)/documents/forms/_components/FormListCard.test.tsx — Test: the "N new" pill, the description, the created date and no completion pill for 0 responses
 src/app/(staff)/documents/forms/_components/FormStatusTabs.tsx — The All / Draft / Published / Archived switch above the forms list
 src/app/(staff)/documents/forms/_components/FormTabNav.tsx — The tab row on a form page
 src/app/(staff)/documents/forms/_components/FormsSideColumn.test.tsx — Test: both side cards say they cover all forms
@@ -1032,7 +1036,7 @@ src/app/(staff)/documents/forms/_lib/read-lines.ts — One choice per line
 src/app/(staff)/documents/forms/_lib/read-tab.ts — Tab from the URL
 src/app/(staff)/documents/forms/_lib/read-text.ts — Trimmed form text
 src/app/(staff)/documents/forms/_lib/response-company-label.test.ts — test for the response company cell
-src/app/(staff)/documents/forms/_lib/response-company-label.ts — Company cell of a response: linked, typed but not on file, or not linked yet
+src/app/(staff)/documents/forms/_lib/response-company-label.ts — Company cell of a response: linked, typed but not linked to a company, or not linked yet
 src/app/(staff)/documents/forms/_lib/response-status-tone.ts — Response status tones
 src/app/(staff)/documents/forms/_lib/revalidate-forms.ts — Revalidates forms paths
 src/app/(staff)/documents/forms/_lib/format-expiry-date.ts — formats link expiry as "15 Dec 2026"
@@ -1321,7 +1325,7 @@ src/app/(staff)/documents/vault/upload/_components/UploadChoiceChips.tsx — mer
 src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
 src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
 src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — files send on pick; opens on the given company; Reading menu on the Extraction card
-src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.test.tsx — Tests that the panel opens on the given company
+src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.test.tsx — Tests that the panel opens on the given company and offers the no-AI box only with a model
 src/app/(staff)/documents/vault/upload/_components/UploadReadingMenu.tsx — "…" menu on the Extraction card with the Reading select
 
 ## src/app/(staff)/documents/vault/upload/_lib
@@ -1354,6 +1358,7 @@ src/app/(staff)/money/agreements/[id]/page.test.tsx — Checks the breadcrumb go
 ## src/app/(staff)/money/agreements/[id]/_components
 src/app/(staff)/money/agreements/[id]/_components/ActivateAgreementButton.tsx — Activate agreement button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/ActivateWithoutSigningForm.tsx — Activate without signing: a dialog that asks for the reason before a draft with an unsigned letter becomes services
+src/app/(staff)/money/agreements/[id]/_components/ActivateWithoutSigningForm.test.tsx — Test: the dialog says this version of the letter has not been signed
 src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.tsx — Activation card: Activate services once the letter is signed, else Activate without signing; shows the live service count
 src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.test.tsx — Checks a cancelled agreement reads Terminated or Cancelled draft, and which activation button a draft shows
 src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — Editor for a draft agreement: the letter fields and the fee lines
@@ -1408,13 +1413,13 @@ src/app/(staff)/money/billing/_components/BillingRowCell.tsx — company cell wh
 src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search box plus a "…" menu holding the company, family and date filters.
 src/app/(staff)/money/billing/_components/BillingSelectionProvider.tsx — holds ticked rows for head button and table (toggle, set all, clear)
 src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts, in two groups: outcomes (Open, Billed, Waived, Cancelled, All) and open timings (Upcoming, Due, Overdue)
-src/app/(staff)/money/billing/_components/BillingStatusTabs.test.tsx — Test: the five status tabs span the line on phone; the timing tabs stay compact
+src/app/(staff)/money/billing/_components/BillingStatusTabs.test.tsx — Test: the five status tabs wrap three to a line on phone; the timing tabs stay compact
 src/app/(staff)/money/billing/_components/BillingTable.tsx — billing table: a checkbox on open lines only (no select column when none is open); company cell uses `BillingRowCell`.
 src/app/(staff)/money/billing/_components/BillingTable.test.tsx — Test: tick boxes only for open lines; the fee line is not cut to one line
 src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog naming the fee line, period and amount, with its form
 src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
 src/app/(staff)/money/billing/_components/MarkBilledButton.tsx — head "Mark N as billed" button; marks only ticked rows that are on the page and open, and drops other ticks
-src/app/(staff)/money/billing/_components/MarkBilledButton.test.tsx — Test: the disabled Mark as billed button says to tick open lines
+src/app/(staff)/money/billing/_components/MarkBilledButton.test.tsx — Test: the disabled Mark as billed button says to tick open lines, or that the page has none to mark (pointing to the Open tab only when another tab has open lines)
 src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card with an Add fee or Review button per company
 src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
 src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
@@ -1505,7 +1510,8 @@ src/app/(staff)/money/fx/page.test.tsx — Test: Filters sits on the table toolb
 
 ## src/app/(staff)/money/fx/_components
 src/app/(staff)/money/fx/_components/AddRateButton.tsx — Add rate button component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — Card showing the default exchange-rate source; fixed, says so, display only
+src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — Card showing the default exchange-rate source; fixed, says so, display only; "Not in use" shown once, on the pill
+src/app/(staff)/money/fx/_components/DefaultSourceCard.test.tsx — Test: "Not in use" shows once on the card
 src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form: currency list (or Other with a typed code), rate and date, errors beside the fields
 src/app/(staff)/money/fx/_components/RateFilters.tsx — labelled Filters popover (currency, source, date range)
 src/app/(staff)/money/fx/_components/RateRowActions.tsx — currency cell that opens the manual-rate edit dialog.
@@ -1608,11 +1614,12 @@ src/app/(staff)/setup/audit/page.tsx — KPI tiles that link from a clean filter
 src/app/(staff)/setup/audit/page.test.tsx — Tests for the tile links, filter chips, empty words and no CSV note on the page
 
 ## src/app/(staff)/setup/audit/_components
+src/app/(staff)/setup/audit/_components/AuditTable.test.tsx — Test: an agent entry's pill names the source
 src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
 src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV, its row limit note and the extra filters.
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
 src/app/(staff)/setup/audit/_components/AuditSourceChips.tsx — source chips as links
-src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title; its empty words name the active filters
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title; an agent entry's violet pill names the source; its empty words name the active filters
 src/app/(staff)/setup/audit/_components/AuditFilterBar.test.tsx — Test: the CSV limit note and the channel names
 
 ## src/app/(staff)/setup/audit/_lib
@@ -1626,7 +1633,8 @@ src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built
 src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-source-chips.test.ts — Tests for audit-source-chips
 src/app/(staff)/setup/audit/_lib/audit-source-chips.ts — The mockup source chips (All, MCP, E-signing, Forms, Manual) and the channel or area each one filters on
-src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer
+src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer (source named as the list names it)
+src/app/(staff)/setup/audit/_lib/load-audit-detail.test.ts — Test: the drawer names the source as the list does
 src/app/(staff)/setup/audit/_lib/read-audit-search.ts — parses audit search params with safe defaults
 src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table text
 
@@ -1690,7 +1698,7 @@ src/app/(staff)/setup/backup/import/page.tsx — Import from Oakcloud page.
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.tsx — password, IMPORT word and import button.
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.test.tsx — Tests: each import error lands under its own box or on a line of its own
 src/app/(staff)/setup/backup/import/_components/ImportProgressPanel.tsx — running progress.
-src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card.
+src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card; says the report is kept only when one is shown.
 src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status pill; "File removed" for a waiting import whose file is gone.
 src/app/(staff)/setup/backup/import/_components/ImportUploadForm.tsx — upload form.
 src/app/(staff)/setup/backup/import/_components/PickStagedFileButton.tsx — "Use this file" button.
@@ -1700,7 +1708,8 @@ src/app/(staff)/setup/backup/import/_components/RemoveFileButton.tsx — remove-
 src/app/(staff)/setup/backup/import/_components/StagedFilesList.tsx — table of copied-in files.
 
 ## src/app/(staff)/setup/backup/import/_components/report
-src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.tsx — picks the report for the row's state.
+src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.tsx — picks the report for the row's state; nothing when there is none.
+src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.test.tsx — Test: no empty Report card; preview and import reports show
 src/app/(staff)/setup/backup/import/_components/report/PreviewReport.tsx — full report card.
 src/app/(staff)/setup/backup/import/_components/report/ReportMessages.tsx — blockers and warnings.
 src/app/(staff)/setup/backup/import/_components/report/ReportSummary.tsx — report facts.
@@ -1709,6 +1718,8 @@ src/app/(staff)/setup/backup/import/_components/report/WorkspaceModulesTable.tsx
 
 ## src/app/(staff)/setup/backup/import/_lib
 src/app/(staff)/setup/backup/import/_lib/busy-message.ts — busy sentence.
+src/app/(staff)/setup/backup/import/_lib/removed-file-message.test.ts — Test: the removed-file message mentions a report only when there is one
+src/app/(staff)/setup/backup/import/_lib/removed-file-message.ts — what Remove file says when done
 src/app/(staff)/setup/backup/import/_lib/error-text.ts — error code to sentence.
 src/app/(staff)/setup/backup/import/_lib/format-report-date.ts — report date formatting.
 src/app/(staff)/setup/backup/import/_lib/import-status-view.ts — status pill tone and label.
@@ -1720,7 +1731,7 @@ src/app/(staff)/setup/backup/import/_lib/send-oakcloud-upload.ts — browser XHR
 ## src/app/(staff)/setup/backup/import/actions
 src/app/(staff)/setup/backup/import/actions/pick-staged-oakbackup-action.ts — pick-file server action.
 src/app/(staff)/setup/backup/import/actions/preview-oakcloud-import-action.ts — preview server action.
-src/app/(staff)/setup/backup/import/actions/remove-oakcloud-import-file-action.ts — remove-file server action.
+src/app/(staff)/setup/backup/import/actions/remove-oakcloud-import-file-action.ts — remove-file server action. Mentions a report only when kept.
 src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — import server action.
 
 ## src/app/(staff)/setup/backup/import/upload
@@ -1851,7 +1862,7 @@ src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, V
 src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open
 
 ## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor
 src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
 
 ## src/app/(staff)/setup/partials/[id]/actions
@@ -2091,7 +2102,7 @@ src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run an
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard; the status line before the editor
 src/app/(public)/f/[publicId]/_components/public-field-id.test.ts — Tests for the above.
 src/app/(public)/f/[publicId]/_components/public-field-id.ts — Id used to tie a question's label to its control.
 src/app/(public)/not-found.tsx — Public "link not valid" page.
@@ -2215,14 +2226,14 @@ src/app/(staff)/contacts/_lib/contact-purposes.ts — The purposes the Finance a
 ## template files restore
 src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.
 src/app/(staff)/setup/backup/import/_components/RestoreTemplateFilesForm.tsx — Password form to restore missing template files.
-src/app/(staff)/setup/backup/import/_components/ImportRecordCard.test.tsx — Test: the pill when the file has been removed
+src/app/(staff)/setup/backup/import/_components/ImportRecordCard.test.tsx — Test: the pill and the report wording when the file has been removed
 src/app/(staff)/money/billing/_lib/billing-sort-keys.ts — The billing columns that sort the list, and the page size
 src/app/(staff)/money/billing/_lib/billing-sort-value.ts — What a billing row sorts on under a column key (words shown, day keys, cents)
 src/app/(staff)/money/billing/_lib/billing-totals-text.test.ts — Tests the billing amount totals
 src/app/(staff)/money/billing/_lib/billing-totals-text.ts — Total of billing amounts as money text, one figure per currency, leaving out waived and cancelled rows
 src/app/(staff)/money/billing/_lib/billing-totals-label.ts — The label of the billing foot row (Total, on this page, of the first N lines; says when waived and cancelled lines are left out)
-src/app/(staff)/money/billing/_lib/billing-empty-copy.ts — The words for a billing tab with no lines (per tab; the fee-line hint only when there is no billing at all)
-src/app/(staff)/money/billing/_lib/billing-empty-copy.test.ts — Test: an empty tab is not described as having no billing at all
+src/app/(staff)/money/billing/_lib/billing-empty-copy.ts — The words for a billing tab with no lines (per tab; the fee-line hint only when there is no billing at all, with no pointer to other tabs)
+src/app/(staff)/money/billing/_lib/billing-empty-copy.test.ts — Test: an empty tab is not described as having no billing at all; the no-billing hint does not send people to another tab
 src/app/(staff)/money/billing/_lib/billing-totals-note.test.ts — Tests the billing totals note and foot-row label
 src/app/(staff)/money/billing/_lib/billing-totals-note.ts — The line under a billing table about the total of all lines, saying when the list is capped
 src/app/(staff)/money/billing/_lib/billing-view-key.test.ts — Tests the billing view key
@@ -2267,7 +2278,7 @@ src/app/(auth)/login/page.test.tsx — Test: email-off wording on sign-in
 
 ## SharePoint (Phase 9.3)
 src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address, and the whole sentence when none is linked
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address, the whole sentence when none is linked, and the file counts (Treasury, Corporate secretarial, Generated, Signed documents) shown only with a folder
 src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx — statuses in words, buttons only on stuck rows for an editor, "and N more"
 src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
 src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: folders under Clients that look like the company (Link) or create Clients › company

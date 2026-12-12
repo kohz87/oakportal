@@ -22,7 +22,7 @@ export interface RuleDetailProps {
 // Publish changes. Editing and the date preview live on the rule's own page.
 export function RuleDetail({ row, view, impact }: RuleDetailProps) {
   const { rule, draft, current, versions } = view;
-  const shown = draft ?? current;
+  const shown = current ?? draft;
   const nextVersion = Math.max(0, ...versions.filter((version) => version.state === "PUBLISHED").map((version) => version.version)) + 1;
   return (
     <section className="card grow">

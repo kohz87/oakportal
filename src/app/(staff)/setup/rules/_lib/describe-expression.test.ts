@@ -12,4 +12,9 @@ describe("describeExpression", () => {
   it("marks anything else as a custom rule", () => {
     expect(describeExpression({ kind: "COALESCE", candidates: [] })).toBe("Custom date rule (advanced)");
   });
+  it("reads a preset's count from the obligation period end as Period end", () => {
+    expect(describeExpression({ kind: "ADD_MONTHS_MONTH_END", source: { kind: "OBLIGATION_PERIOD_END" }, amount: 7 })).toBe(
+      "Period end + 7 months (a month end stays a month end)",
+    );
+  });
 });

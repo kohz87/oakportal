@@ -57,3 +57,39 @@ describe("partial saves that send no wording keep the wording that exists", () =
     expect((await getPartial(user.ctx, id)).content).toContain("Published wording.");
   });
 });
+
+describe("a blank partial cannot be published over live wording", () => {
+  const noDoc = { name: "scope", displayName: "Scope of work", category: "AGREEMENT" };
+  const empty = { type: "doc", content: [{ type: "paragraph" }] };
+  const refusal = "This partial is empty. Add wording, or discard the draft to keep the published version.";
+
+  async function publishedPartial(label: string) {
+    const user = await makeVaultUser(label, GRANTS);
+    const created = (await createPartial(user.ctx, { ...noDoc, contentJson: doc("Published wording.") })).value;
+    return { user, id: created.id };
+  }
+
+  it("refuses an empty document and leaves the version and wording alone", async () => {
+    const { user, id } = await publishedPartial("partial-blank-publish");
+    await expect(updatePartial(user.ctx, id, { ...noDoc, contentJson: empty })).rejects.toThrow(refusal);
+    const after = await getPartial(user.ctx, id);
+    expect(after.version).toBe(1);
+    expect(after.content).toContain("Published wording.");
+  });
+
+  it("refuses to publish an empty saved draft and keeps the draft", async () => {
+    const { user, id } = await publishedPartial("partial-blank-draft");
+    await savePartialDraft(user.ctx, id, { ...noDoc, contentJson: empty });
+    await expect(updatePartial(user.ctx, id, noDoc)).rejects.toThrow(refusal);
+    const after = await getPartial(user.ctx, id);
+    expect(after.version).toBe(1);
+    expect(after.content).toContain("Published wording.");
+    expect(await db.templatePartialDraft.count({ where: { partialId: id } })).toBe(1);
+  });
+
+  it("still saves an empty draft", async () => {
+    const { user, id } = await publishedPartial("partial-blank-save");
+    await savePartialDraft(user.ctx, id, { ...noDoc, contentJson: empty });
+    expect(await db.templatePartialDraft.count({ where: { partialId: id } })).toBe(1);
+  });
+});

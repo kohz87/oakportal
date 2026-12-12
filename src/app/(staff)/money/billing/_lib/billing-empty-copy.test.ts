@@ -30,4 +30,9 @@ describe("billingEmptyCopy", () => {
     expect(billingEmptyCopy("open", none).title).toBe("No billing to show");
     expect(billingEmptyCopy("due", none).title).toBe("No billing to show");
   });
+
+  it("does not send people to another tab when there is no billing at all", () => {
+    expect(billingEmptyCopy("all", none).hint).toBe("Billing lines appear here once a client service has a fee line.");
+    expect(billingEmptyCopy("all", none).hint).not.toContain("another tab");
+  });
 });

@@ -50,3 +50,16 @@ describe("ImportRecordCard status for a removed file", () => {
     expect(html).toContain("Uploaded");
   });
 });
+
+describe("ImportRecordCard removed-file wording", () => {
+  it("does not say a report is kept when there is none", () => {
+    const html = renderToStaticMarkup(<ImportRecordCard view={base as never} />);
+    expect(html).not.toContain("The report is kept");
+    expect(html).toContain("Upload or pick the backup again to preview it.");
+  });
+
+  it("says the report is kept when the page shows one", () => {
+    const html = renderToStaticMarkup(<ImportRecordCard view={{ ...base, status: "PREVIEWED", dryRunReport: { ok: true } } as never} />);
+    expect(html).toContain("The report is kept");
+  });
+});

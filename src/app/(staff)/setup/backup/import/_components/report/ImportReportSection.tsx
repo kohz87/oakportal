@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui";
 import type { OakcloudImportReport } from "@/server/migration-import/report/import-report-type";
 import type { OakcloudImportView } from "@/server/migration-import/record/to-import-view";
 import { PreviewReport } from "./PreviewReport";
@@ -11,5 +10,5 @@ export function ImportReportSection({ view }: { view: OakcloudImportView }) {
   if ((view.status === "PREVIEWED" || view.status === "FAILED") && view.dryRunReport) {
     return <PreviewReport report={view.dryRunReport as OakcloudImportReport} title="Preview report" />;
   }
-  return <Card title="Report" subtitle="A report appears here once a preview has finished." />;
+  return null;
 }

@@ -99,7 +99,7 @@ export default async function Page({ searchParams }: PageProps) {
         actions={
           <>
             <ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>
-            <MarkBilledButton defaultBilledDate={today} rows={pageRows} />
+            <MarkBilledButton defaultBilledDate={today} rows={pageRows} openElsewhere={(filter.tab ?? "open") !== "open" && list.counts.open > 0} />
           </>
         }
       />

@@ -5,7 +5,7 @@ import { BILLING_DUE_WINDOW_DAYS, type BillingStatusTab } from "@/server/billing
 export function billingEmptyCopy(tab: BillingStatusTab, counts: Record<BillingStatusTab, number>): { title: string; hint: string } {
   const D = BILLING_DUE_WINDOW_DAYS;
   if (counts.all === 0 || tab === "all") {
-    return { title: "No billing to show", hint: "Billing comes from the fee lines on client services. If you have some, try another tab or the company selector." };
+    return { title: "No billing to show", hint: "Billing lines appear here once a client service has a fee line." };
   }
   const copy: Record<Exclude<BillingStatusTab, "all">, { title: string; hint: string }> = {
     open: { title: "No open lines", hint: "Billed, waived and cancelled lines are on their own tabs." },

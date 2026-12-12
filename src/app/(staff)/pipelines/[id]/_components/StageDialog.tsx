@@ -10,15 +10,16 @@ export interface StageDialogProps {
   stage?: DraftRow;
   options: SelectOption[];
   label: string;
+  size?: "sm" | "md";
 }
 
 // A button that opens the stage form in a dialog.
-export function StageDialog({ versionId, stage, options, label }: StageDialogProps) {
+export function StageDialog({ versionId, stage, options, label, size }: StageDialogProps) {
   const [open, setOpen] = useState(false);
   const title = stage ? "Edit stage" : "Add a stage";
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{label}</Button>
+      <Button size={size} onClick={() => setOpen(true)}>{label}</Button>
       <Dialog open={open} onClose={() => setOpen(false)} label={title}>
         <h2>{title}</h2>
         <StageForm

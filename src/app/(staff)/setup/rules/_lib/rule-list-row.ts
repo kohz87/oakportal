@@ -4,7 +4,7 @@ export type RuleListRow = {
   code: string;
   name: string;
   authority: string;
-  /** The rule in one line (the due rule), from the reviewed preset; the code when the rule is not a preset. */
+  /** The rule in one line (the due rule), from the reviewed preset while its milestones are unedited, else described from the stored milestones. */
   plainRule: string;
   currentVersion: number | null;
   hasDraft: boolean;
