@@ -143,7 +143,7 @@ src/server/pipelines/get-pipeline.ts — One pipeline with every version (newest
 src/server/pipelines/json-object.ts — Json input for a settings object (never null)
 src/server/pipelines/list-pipelines.ts — Lists live pipelines with their live (latest published) version and whether a draft is open
 src/server/pipelines/pipeline-health-math.test.ts — Tests for computePipelineHealth
-src/server/pipelines/pipeline-health-math.ts — Pure math for pipeline health: stage times and bottlenecks
+src/server/pipelines/pipeline-health-math.ts — Pure math for pipeline health: stage times and bottlenecks (each task counted at its current stage)
 src/server/pipelines/propose-pipeline-change.ts — Agent writes never change pipelines directly: they create a PENDING Proposal for a person to approve
 src/server/pipelines/publish-pipeline-version.ts — Publishes a draft
 src/server/pipelines/read-stored-config.ts — Reads a stored settings value that may be empty or from an older shape

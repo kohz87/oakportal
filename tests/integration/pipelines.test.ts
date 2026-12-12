@@ -130,7 +130,7 @@ describe("pipelines", () => {
     expect(health.overdueTasks).toBe(0);
     expect(health.stages.map((stage) => [stage.name, stage.openTasks])).toEqual([
       ["Company profile", 1],
-      ["E-signing", 1],
+      ["E-signing", 0],
     ]);
   });
 });

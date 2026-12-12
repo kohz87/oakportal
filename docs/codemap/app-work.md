@@ -189,11 +189,11 @@ src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.test.tsx — Te
 src/app/(staff)/deadlines/_components/DeadlineStatRow.tsx — Four counts across all deadlines
 src/app/(staff)/deadlines/_components/DeadlineStatRow.test.tsx — Tests the Overdue tile wording
 src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines; the Action follows the next step, and its empty state names the active filters
-src/app/(staff)/deadlines/_components/DeadlineTable.test.tsx — Tests the Action column for each kind of next step
+src/app/(staff)/deadlines/_components/DeadlineTable.test.tsx — Tests the Action column for each kind of next step and the phone-layout class
 src/app/(staff)/deadlines/_components/DeadlineTableView.tsx — The table view: one page of deadlines, each row linking to its drawer
 src/app/(staff)/deadlines/_components/DeadlineViewBody.tsx — Picks the matrix, table, calendar or workload body for the chosen view, with its empty-state words
 src/app/(staff)/deadlines/_components/DeadlineViewSwitch.tsx — Segmented control that switches between the deadline views
-src/app/(staff)/deadlines/_components/DeadlineWorkloadView.test.tsx — Tests for the workload rows linking to the owner-filtered table
+src/app/(staff)/deadlines/_components/DeadlineWorkloadView.test.tsx — Tests for the workload rows linking to the owner-filtered table and reading as their visible text
 src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadlines per owner; each row opens the table filtered to that owner
 src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reopens a closed deadline
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
@@ -270,10 +270,12 @@ src/app/(staff)/pipelines/[id]/page.tsx — Pipeline detail page: live version, 
 
 ## src/app/(staff)/pipelines/[id]/_components
 src/app/(staff)/pipelines/[id]/_components/DraftStageList.tsx — The stages of the draft in order, each with its own controls
+src/app/(staff)/pipelines/[id]/_components/DraftStageRow.test.tsx — Test: the Edit button in a stage row is the same small size as the buttons beside it
 src/app/(staff)/pipelines/[id]/_components/DraftStageRow.tsx — One stage row in the draft builder, with move and remove controls
 src/app/(staff)/pipelines/[id]/_components/FormChoiceField.test.tsx — Test: the stage form picker labels and keeps the saved choice
 src/app/(staff)/pipelines/[id]/_components/FormChoiceField.tsx — The stage's form picker, keeping the saved choice while the list loads
-src/app/(staff)/pipelines/[id]/_components/StageDialog.tsx — A button that opens the stage form in a dialog
+src/app/(staff)/pipelines/[id]/_components/StageDialog.test.tsx — Test: the stage dialog button takes a size
+src/app/(staff)/pipelines/[id]/_components/StageDialog.tsx — A button that opens the stage form in a dialog, in a chosen size
 src/app/(staff)/pipelines/[id]/_components/StageForm.tsx — Form to add or edit a draft stage
 src/app/(staff)/pipelines/[id]/_components/VersionHistory.tsx — Published versions, newest first
 
@@ -753,7 +755,7 @@ src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task dra
 src/app/(staff)/tasks/_components/TaskBoardPipelinePicker.tsx — Pipeline chips above the board
 src/app/(staff)/tasks/_components/TaskCapNote.test.tsx — Tests for TaskCapNote
 src/app/(staff)/tasks/_components/TaskCapNote.tsx — Shown when sorting by a column the database cannot order cut the list at the cap
-src/app/(staff)/tasks/_components/TaskDueValue.tsx — A task's due date, as a red Overdue pill when late
+src/app/(staff)/tasks/_components/TaskDueValue.tsx — A task's due date, with a red Overdue pill beside it when late
 src/app/(staff)/tasks/_components/TaskStageSegs.test.tsx — Tests that the stage bar follows the number of stages
 src/app/(staff)/tasks/_components/TaskTable.test.tsx — Tests the Overdue pill, the stage bar and the column widths
 src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens in: the current one when it applies the tile's filters, else the table

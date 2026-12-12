@@ -30,6 +30,10 @@ describe("Services page", () => {
     expect(await render({ status: "archived" })).toContain('href="/services?status=archived"');
   });
 
+  it("marks the table card svc-table so long pills get the full row on phones", async () => {
+    expect(await render({})).toContain('class="card svc-table"');
+  });
+
   it("clears to the plain list from the other views", async () => {
     expect(await render({ status: "paused" })).toContain('href="/services"');
   });

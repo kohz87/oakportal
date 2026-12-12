@@ -67,7 +67,7 @@ export function DraftStageRow({ row, versionId, orderedIds, index }: DraftStageR
           <Button size="sm" disabled={pending || index === last} onClick={() => move(1)}>
             Down
           </Button>
-          <StageDialog versionId={versionId} stage={row} options={row.branchOptions} label="Edit" />
+          <StageDialog versionId={versionId} stage={row} options={row.branchOptions} label="Edit" size="sm" />
           <RemoveStageButton name={row.name} disabled={pending} onConfirm={remove} />
         </span>
       </div>
