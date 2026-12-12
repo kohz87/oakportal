@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { Button } from "@/components/ui";
 import type { FormActionState } from "../../../_lib/form-action-state";
-import type { EditableField } from "../_lib/editable-field";
+import type { EditableField, RuleSourceField } from "../_lib/editable-field";
 import { FieldGeneralFields } from "./FieldGeneralFields";
 import { FieldMappingFields } from "./FieldMappingFields";
 import { FieldPresetFields } from "./FieldPresetFields";
@@ -17,7 +17,7 @@ export type FieldEditTab = "general" | "mapping" | "options";
 export interface FieldEditFormProps {
   formId: string;
   field: EditableField;
-  earlierFields: { key: string; label: string }[];
+  earlierFields: RuleSourceField[];
   presets: FormPresetOption[];
   /** The tab on show. The others stay in the page, hidden, so what was typed in them is kept when the tab changes. */
   tab: FieldEditTab;
@@ -53,8 +53,10 @@ export function FieldEditForm({ formId, field, earlierFields, presets, tab, onTa
       <input type="hidden" name="fieldId" value={field.id} />
       <input type="hidden" name="originalMapTo" value={field.mapTo ?? ""} />
       <input type="hidden" name="originalPresetId" value={field.presetId ?? ""} />
+      <input type="hidden" name="originalConditionFieldKey" value={field.condition?.fieldKey ?? ""} />
+      <input type="hidden" name="originalConditionEquals" value={field.condition?.equals ?? ""} />
       <div hidden={tab !== "general"} data-tab="general">
-        <FieldGeneralFields field={field} earlierFields={earlierFields} labelError={labelMissing ? missing : undefined} />
+        <FieldGeneralFields formId={formId} field={field} earlierFields={earlierFields} labelError={labelMissing ? missing : undefined} />
       </div>
       <div hidden={tab !== "mapping"} data-tab="mapping">
         <FieldMappingFields field={field} />

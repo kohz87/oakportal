@@ -28,6 +28,10 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
     const byStatus: Prisma.DocumentWhereInput = { processingDocument: { is: { pipelineStatus: { in: [...QUEUE_STATUS_GROUPS[filters.status]] } } } };
     // A document with no processing record is listed in the NO_RECORD state, so the filter finds it there too.
     clauses.push(group.includes(NO_RECORD_PIPELINE_STATUS) ? { OR: [byStatus, { processingDocument: { is: null } }] } : byStatus);
+    // An approved reading has left the review queue, although the pipeline state does not move on approval.
+    if (filters.status === "review") {
+      clauses.push({ OR: [{ financialExtraction: { is: null } }, { financialExtraction: { is: { reviewStatus: { not: "APPROVED" } } } }] });
+    }
   }
   if (filters.category) clauses.push({ category: filters.category });
   if (filters.companyId) clauses.push({ companyId: filters.companyId });

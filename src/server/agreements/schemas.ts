@@ -66,6 +66,11 @@ export const updateAgreementDraftSchema = agreementDraftBodySchema.extend({
 
 export const agreementRefSchema = z.object({ agreementId: id });
 
+// The reason is needed only for a hand activation with no completed signing, which the service checks.
+export const activateAgreementSchema = agreementRefSchema.extend({
+  reason: z.string().trim().max(1000, "Keep the reason within 1000 characters.").optional(),
+});
+
 export const terminateAgreementSchema = z.object({
   agreementId: id,
   reason: z.string().trim().min(3, "Give a reason (at least 3 characters).").max(300),

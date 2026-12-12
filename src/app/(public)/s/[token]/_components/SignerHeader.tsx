@@ -1,7 +1,20 @@
 import { Icon } from "@/components/ui/Icon";
 
-// With neutral set (a code-protected link before its code is entered) the header names nothing about the envelope or signer.
-export function SignerHeader({ companyName, title, signerName, neutral = false }: { companyName: string; title: string; signerName: string; neutral?: boolean }) {
+// With neutral set (a code-protected link before its code is entered) the header names nothing about the envelope or signer,
+// and asks for the code only when the page is the one that takes it (asksCode).
+export function SignerHeader({
+  companyName,
+  title,
+  signerName,
+  neutral = false,
+  asksCode = false,
+}: {
+  companyName: string;
+  title: string;
+  signerName: string;
+  neutral?: boolean;
+  asksCode?: boolean;
+}) {
   return (
     <header className="card">
       <div className="card-h">
@@ -15,9 +28,11 @@ export function SignerHeader({ companyName, title, signerName, neutral = false }
         </span>
       </div>
       <h1>{neutral ? "Signing link" : title}</h1>
-      <span className="s">
-        {neutral ? "Enter the code we email you to continue" : (companyName ? companyName + " · " : "") + "Hello " + signerName}
-      </span>
+      {neutral && !asksCode ? null : (
+        <span className="s">
+          {neutral ? "Enter the code we email you to continue" : (companyName ? companyName + " · " : "") + "Hello " + signerName}
+        </span>
+      )}
     </header>
   );
 }

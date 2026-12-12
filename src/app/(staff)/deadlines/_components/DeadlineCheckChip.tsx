@@ -9,7 +9,7 @@ export function DeadlineCheckChip({ search }: { search: DeadlineSearch }) {
   return (
     <div className="chips" role="group" aria-label="Date check">
       <Link
-        href={deadlineHref(search, { check: on ? undefined : true, page: 1, deadline: undefined })}
+        href={deadlineHref(search, { check: on ? undefined : true, pending: undefined, page: 1, deadline: undefined })}
         scroll={false}
         className={on ? "chip on" : "chip"}
         aria-current={on ? "true" : undefined}

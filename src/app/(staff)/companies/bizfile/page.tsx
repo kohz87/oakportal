@@ -15,6 +15,7 @@ export default async function Page() {
   const scopeId = await readCompanyScope(ctx);
   const canChooseModel = await hasPermission(ctx, "connectors", "update");
   const companies = (await loadCompanyChoices(ctx, [scopeId])) ?? [];
+  const chosenId = companies.some((company) => company.value === scopeId) ? (scopeId ?? null) : null;
   return (
     <>
       <PageHead
@@ -22,8 +23,9 @@ export default async function Page() {
         title="Upload BizFile"
         subtitle="The business profile is read for you; you review every change in the intake inbox before it is saved"
       />
-      <BizfileUploadScreen canChooseModel={canChooseModel} companies={companies.map((company) => ({ id: company.value, name: company.label }))}
-        scopeCompanyId={companies.some((company) => company.value === scopeId) ? (scopeId ?? null) : null}
+      {/* Keyed on the company, so a change in the top bar never leaves the form holding the earlier one. */}
+      <BizfileUploadScreen key={chosenId ?? "none"} canChooseModel={canChooseModel} companies={companies.map((company) => ({ id: company.value, name: company.label }))}
+        scopeCompanyId={chosenId}
       />
     </>
   );

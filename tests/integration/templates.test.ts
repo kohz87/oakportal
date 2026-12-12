@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError, PermissionError, ValidationError } from "
 import { db } from "@/lib/db/client";
 import { chromePath } from "@/lib/pdf/chrome-path";
 import { archiveTemplate } from "@/server/templates/archive-template";
+import { countTemplates } from "@/server/templates/count-templates";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { getLetterhead } from "@/server/templates/get-letterhead";
@@ -59,6 +60,16 @@ describe("document templates (integration)", () => {
     await archiveTemplate(user.ctx, row.id);
     expect((await listTemplates(user.ctx)).map((item) => item.id)).not.toContain(row.id);
     await expect(getTemplate(user.ctx, row.id)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("counts every live template", async () => {
+    const user = await makeVaultUser("templates-count", GRANTS);
+    const first = await createTemplate(user.ctx, { name: "Board resolution", category: "RESOLUTION", pageSize: "A4" });
+    await createTemplate(user.ctx, { name: "Engagement letter", category: "OTHER", pageSize: "A4" });
+    await archiveTemplate(user.ctx, first.value.id);
+    expect(await countTemplates(user.ctx)).toBe(1);
+    const outsider = await makeVaultUser("templates-count-outsider", []);
+    await expect(countTemplates(outsider.ctx)).rejects.toBeInstanceOf(PermissionError);
   });
 
   it("refuses to save a Word template from Oakcloud and leaves it as it was", async () => {

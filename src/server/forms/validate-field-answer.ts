@@ -5,6 +5,7 @@ import { answerRequiredMessage } from "./answer-required-message";
 import type { AnswerField, AnswerValue } from "./answer-types";
 import { isAnswerable } from "./answerable-types";
 import { isNricFinLabel } from "./is-nric-fin-label";
+import { matchStoredValue } from "./match-stored-value";
 import { validateListAnswer } from "./validate-list-answer";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,7 +25,8 @@ export function validateFieldAnswer(field: AnswerField, raw: unknown): FieldAnsw
   const text = typeof raw === "string" ? raw.trim() : "";
   if (text === "") return { value: null, error: field.isRequired ? answerRequiredMessage(field) : null };
   if (field.type === "SINGLE_CHOICE" || field.type === "DROPDOWN") {
-    return field.choices.includes(text) ? { value: text, error: null } : { value: null, error: "Choose one of the options." };
+    const stored = matchStoredValue(text, field.choices);
+    return stored !== null ? { value: stored, error: null } : { value: null, error: "Choose one of the options." };
   }
   if (field.isIdNumber) {
     const normalized = normalizeIdNumber(text);

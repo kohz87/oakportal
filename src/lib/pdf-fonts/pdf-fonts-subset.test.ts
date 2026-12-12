@@ -107,3 +107,22 @@ describe("missing font files", () => {
     }
   }, 60000);
 });
+
+describe("the bundled Chinese and Japanese font", () => {
+  it("is one regular weight, so those characters do not print thin", () => {
+    const font = fontkit.create(readFileSync(path.join(FONTS, "NotoSansSC-Variable.ttf"))) as unknown as {
+      "OS/2": { usWeightClass: number };
+      variationAxes: Record<string, unknown>;
+    };
+    expect(font["OS/2"].usWeightClass).toBeGreaterThanOrEqual(400);
+    expect(Object.keys(font.variationAxes)).toEqual([]);
+  });
+
+  it("covers every character the variable file it replaced covered", () => {
+    const font = fontkit.create(readFileSync(path.join(FONTS, "NotoSansSC-Variable.ttf"))) as unknown as { characterSet: number[] };
+    // 30890 in both files when compared on 2026-12-12: none lost, none gained.
+    expect(new Set(font.characterSet).size).toBe(30890);
+    const covered = new Set(font.characterSet);
+    expect([..."中文汉字漢字龍體ひらがなカタカナ、。「」ＡＢ１２"].filter((ch) => !covered.has(ch.codePointAt(0)!))).toEqual([]);
+  });
+});

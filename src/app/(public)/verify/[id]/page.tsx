@@ -4,6 +4,8 @@ import { NotFoundError } from "@/lib/errors";
 import { clientIp } from "@/lib/http/client-ip";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
+import { PublicFooter } from "@/components/public/PublicFooter";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { firstParam } from "@/lib/url/first-param";
 import { isCertificateId } from "@/server/esigning/public/certificate-id";
 import { resolveCertificateById } from "@/server/esigning/public/resolve-certificate-by-id";
@@ -30,9 +32,12 @@ export default async function VerifyPage(props: {
   const check = firstParam(search.check) ?? null;
   if (isCertificateId(id) && !(await allowVerifyView(clientIp(await headers()), id))) {
     return (
-      <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
-        <AuthNotice tone="bad" title="Too many requests" text="Try again later." />
-      </AuthCard>
+      <>
+        <AuthCard title="Check a signing certificate" subtitle="Enter the certificate ID printed near the top of the certificate">
+          <AuthNotice tone="bad" title="Too many requests" text="Try again later." />
+        </AuthCard>
+        <PublicFooter />
+      </>
     );
   }
   const link = isCertificateId(id) ? await resolveCertificateById(id) : null;
@@ -42,23 +47,28 @@ export default async function VerifyPage(props: {
         throw err;
       })
     : null;
+  // Only a certificate that was found names a firm.
+  const firm = link && view ? await getWorkspaceFirm(link.workspaceId) : null;
   return (
-    <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
-      <CertificateLookupForm defaultId={id === "UNKNOWN" ? "" : id} />
-      {view ? (
-        <>
-          <AuthNotice tone="ok" title="This certificate is genuine" text="Issued by Oaktree Solutions through Oakportal" />
-          <CertificateSummary view={view} />
-          <CertificateDownloadButton>
-            <CertificateCheckMenu>
-              <CertificateCheckUpload certificateId={id} />
-            </CertificateCheckMenu>
-          </CertificateDownloadButton>
-          <CheckResultNotice check={check} />
-        </>
-      ) : (
-        <AuthNotice tone="bad" title="No certificate found" text="Check the ID on the certificate and try again." />
-      )}
-    </AuthCard>
+    <>
+      <AuthCard title="Check a signing certificate" subtitle="Enter the certificate ID printed near the top of the certificate">
+        <CertificateLookupForm defaultId={id === "UNKNOWN" ? "" : id} />
+        {view ? (
+          <>
+            <AuthNotice tone="ok" title="This certificate is genuine" text={firm?.name.trim() ? "Issued by " + firm.name.trim() + " through Oakportal" : "Issued through Oakportal"} />
+            <CertificateSummary view={view} />
+            <CertificateDownloadButton>
+              <CertificateCheckMenu>
+                <CertificateCheckUpload certificateId={id} />
+              </CertificateCheckMenu>
+            </CertificateDownloadButton>
+            <CheckResultNotice check={check} />
+          </>
+        ) : (
+          <AuthNotice tone="bad" title="No certificate found" text="Check the ID on the certificate and try again." />
+        )}
+      </AuthCard>
+      <PublicFooter firmName={firm?.name} />
+    </>
   );
 }

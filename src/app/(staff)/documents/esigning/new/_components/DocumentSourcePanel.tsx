@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MoreMenu, SearchField } from "@/components/ui";
+import { Button, describeEmpty, MoreMenu, SearchField } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
 import { sharePointPickerKey } from "./share-point-picker-key";
@@ -9,7 +9,7 @@ import { SharePointPicker } from "./SharePointPicker";
 import { SourceSeg } from "./SourceSeg";
 import { UploadDropZone } from "./UploadDropZone";
 
-// The mockup's list is short and plain. A long list gets a "…" with Search documents and Show all; nothing else shows.
+// The mockup's list is short and plain. Search is always beside a list with documents; a long list also gets a "…" with Show all; a search shows every match.
 const LONG_FROM = 8;
 
 export type SourceChoice = "vault" | "generated" | "sharepoint" | "upload";
@@ -20,7 +20,7 @@ export interface DocumentSourcePanelProps {
   addedSourceIds: ReadonlySet<string>;
   busy: boolean;
   onPick: (row: PickerDocument, source: "VAULT" | "GENERATED") => void;
-  onUpload: (file: File) => void;
+  onUpload: (files: File[]) => void;
   /** The envelope's company, which decides the SharePoint folder to browse; null browses Clients. */
   envelopeId: string | null;
   companyId: string | null;
@@ -33,23 +33,28 @@ export interface DocumentSourcePanelProps {
 export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
   const [source, setSource] = useState<SourceChoice>("vault");
   const [query, setQuery] = useState("");
-  const [searching, setSearching] = useState(false);
   const [all, setAll] = useState(false);
   const sourceRows = source === "vault" ? props.vaultRows : props.generatedRows;
   const listed = source === "vault" || source === "generated";
   const needle = query.trim().toLowerCase();
   const matches = (rows: PickerDocument[]) => rows.filter((row) => !needle || row.name.toLowerCase().includes(needle));
+  // With a company chosen the list is that company's only, so an empty one says nothing about the whole vault.
+  const firstRunTitle = props.companyId
+    ? "No " + (source === "vault" ? "vault" : "generated") + " documents for this company yet"
+    : source === "vault" ? "Nothing in this vault yet" : "No generated documents yet";
+  const empty = describeEmpty({
+    noun: source === "vault" ? "vault documents" : "generated documents",
+    search: query,
+    firstRun: { title: firstRunTitle, hint: "" },
+  });
   return (
     <>
       <div className="tools esg-wrap">
         <SourceSeg value={source} onChange={setSource} sharePointOn={props.sharePointOn} />
-        {listed && sourceRows.length > LONG_FROM ? (
+        {listed && !needle && sourceRows.length > LONG_FROM ? (
           <MoreMenu label="More actions for the document list">
             {(close) => (
               <>
-                <button type="button" onClick={() => { setSearching(!searching); setQuery(""); close(); }}>
-                  {searching ? "Hide search" : "Search documents"}
-                </button>
                 <button type="button" onClick={() => { setAll(!all); close(); }}>
                   {all ? "Show the first " + LONG_FROM : "Show all " + sourceRows.length}
                 </button>
@@ -58,25 +63,28 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
           </MoreMenu>
         ) : null}
       </div>
-      {source === "upload" ? (
-        <UploadDropZone busy={props.busy} onUpload={props.onUpload} />
-      ) : source === "sharepoint" ? (
-        <SharePointPicker key={sharePointPickerKey(props.companyId)} envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} onAdd={props.onAddSharePoint} />
-      ) : (
-        <>
-          {searching && sourceRows.length > LONG_FROM ? (
-            <SearchField placeholder="Search documents" value={query} onChange={setQuery} />
-          ) : null}
-          <PickerDocumentList
-            rows={matches(sourceRows)}
-            addedSourceIds={props.addedSourceIds}
-            busy={props.busy}
-            all={all}
-            emptyText={source === "vault" ? "Nothing in this vault yet" : "No generated documents yet"}
-            onPick={(row) => props.onPick(row, source === "vault" ? "VAULT" : "GENERATED")}
-          />
-        </>
-      )}
+      <div role="tabpanel" id="doc-source-panel" aria-labelledby={"doc-source-tab-" + source}>
+        {source === "upload" ? (
+          <UploadDropZone busy={props.busy} onUpload={props.onUpload} />
+        ) : source === "sharepoint" ? (
+          <SharePointPicker key={sharePointPickerKey(props.companyId)} envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} onAdd={props.onAddSharePoint} />
+        ) : (
+          <>
+            {sourceRows.length > 0 || query ? <SearchField placeholder="Search documents" value={query} onChange={setQuery} /> : null}
+            <PickerDocumentList
+              rows={matches(sourceRows)}
+              addedSourceIds={props.addedSourceIds}
+              busy={props.busy}
+              // A search shows every match.
+              all={all || needle !== ""}
+              emptyText={empty.title}
+              emptyHint={empty.hint || undefined}
+              emptyAction={empty.filtered ? <Button size="sm" className="empty-clear" onClick={() => setQuery("")}>{empty.clearLabel}</Button> : undefined}
+              onPick={(row) => props.onPick(row, source === "vault" ? "VAULT" : "GENERATED")}
+            />
+          </>
+        )}
+      </div>
     </>
   );
 }

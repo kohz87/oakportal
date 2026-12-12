@@ -104,6 +104,37 @@ describe("deadlines", () => {
     await expect(closeDeadline(ctx, { deadlineId: deadline.id, proofNote: "again" })).rejects.toBeInstanceOf(ConflictError);
   });
 
+  it("records a deadline the client files as filed by the client, with the usual audit entry", async () => {
+    const { ctx, deadline } = await fixture();
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { filingResponsibility: "CLIENT" } });
+    const closed = await written(closeDeadline(ctx, { deadlineId: deadline.id, proofNote: "Receipt 123" }));
+    expect(closed.status).toBe("COMPLETED");
+    expect(closed.closedProofNote).toBe("Filed by the client. Receipt 123");
+    const audit = await db.auditLog.findMany({ where: { action: "DEADLINE_CLOSED", resourceId: deadline.id } });
+    expect(audit.map((row) => row.actorId)).toEqual([ctx.userId]);
+  });
+
+  it("names the outside firm when a file alone is the proof", async () => {
+    const { ctx, deadline } = await fixture();
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { filingResponsibility: "EXTERNAL_PROVIDER", filingProviderName: "Meranti Filing Services" } });
+    const file = { name: "receipt.txt", mimeType: "text/plain", bytes: new TextEncoder().encode("BizFile receipt") };
+    const closed = await written(closeDeadlineWithProof(ctx, { deadlineId: deadline.id, proofFile: file }));
+    expect(closed.closedProofNote).toBe("Filed by an outside firm (Meranti Filing Services).");
+    const audit = await db.auditLog.findFirstOrThrow({ where: { action: "DEADLINE_CLOSED", resourceId: deadline.id } });
+    expect(audit.after).toMatchObject({ hasProofNote: false });
+  });
+
+  it("does not let someone without update permission confirm a client filing", async () => {
+    const { ws, user, deadline } = await fixture();
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { filingResponsibility: "CLIENT" } });
+    const role = await makeRole(ws.id, [["deadlines", "READ"]]);
+    const readOnly = personCtx(user.id, ws.id, role.id);
+    await expect(closeDeadline(readOnly, { deadlineId: deadline.id, proofNote: "Receipt" })).rejects.toThrow();
+    const row = await db.deadlineOccurrence.findUniqueOrThrow({ where: { id: deadline.id } });
+    expect(row.status).toBe("OPEN");
+    expect(row.closedProofNote).toBeNull();
+  });
+
   it("reopens a closed deadline and clears its proof", async () => {
     const { ctx, deadline } = await fixture();
     await written(closeDeadline(ctx, { deadlineId: deadline.id, proofNote: "receipt" }));
@@ -203,13 +234,13 @@ describe("deadlines", () => {
     expect(gone.rows.some((r) => r.id === deadline.id)).toBe(false);
   });
 
-  it("shows every open deadline in the workload view, with an Unassigned lane", async () => {
+  it("shows every open deadline in the workload view, with a No owner lane", async () => {
     const { ctx, deadline } = await fixture();
     await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { operativeDueDate: new Date("2020-01-01T00:00:00.000Z") } });
     const workload = await getDeadlineWorkload(ctx, {});
     const total = workload.owners.reduce((sum, owner) => sum + owner.open, 0);
     expect(total).toBeGreaterThan(0);
-    expect(workload.owners.some((owner) => owner.ownerName === "Unassigned")).toBe(true);
+    expect(workload.owners.some((owner) => owner.ownerName === "No owner")).toBe(true);
   });
 
   it("lists only overdue open deadlines with overdue, and hides deadlines of deleted companies", async () => {

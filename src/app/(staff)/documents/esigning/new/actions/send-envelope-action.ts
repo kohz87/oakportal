@@ -29,7 +29,7 @@ export async function sendEnvelopeAction(input: unknown): Promise<ActionResult<S
     const ctx = await requireCtx();
     const parsed = parseOrThrow(sendPayloadSchema, input);
     await saveRecipientsCore(ctx, parsed);
-    await setEnvelopeDelivery(ctx, { envelopeId: parsed.envelopeId, ...deliveryInput(parsed.delivery, new Date()) });
+    await setEnvelopeDelivery(ctx, { envelopeId: parsed.envelopeId, ...deliveryInput(parsed.delivery) });
     if (parsed.mode === "draft") {
       revalidatePath("/documents/esigning");
       return { ok: true, sent: false, problems: [], links: [], emailFailed: [], emailMaybeSent: [] };

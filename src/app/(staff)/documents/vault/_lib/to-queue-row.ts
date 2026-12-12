@@ -37,7 +37,7 @@ export interface VaultQueueRowView {
 
 // One queue row, with the words and formats the screen shows.
 export function toQueueRow(row: VaultListRow): VaultQueueRowView {
-  const statusLabel = queueStatusLabel(row.pipelineStatus as PipelineStatus);
+  const statusLabel = queueStatusLabel(row.pipelineStatus as PipelineStatus, row.financialStatus);
   return {
     id: row.id,
     fileName: row.fileName,

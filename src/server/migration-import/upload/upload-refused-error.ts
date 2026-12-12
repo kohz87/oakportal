@@ -1,4 +1,4 @@
-export type UploadRefusalReason = "magic" | "too-large" | "empty" | "stream";
+export type UploadRefusalReason = "magic" | "oakportal-backup" | "too-large" | "empty" | "stream";
 
 // Thrown by the upload guard while the body streams. Its message is fixed text, never file content.
 export class UploadRefusedError extends Error {

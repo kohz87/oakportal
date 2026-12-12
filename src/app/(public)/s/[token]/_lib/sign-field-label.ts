@@ -6,7 +6,7 @@ const DEFAULT_LABEL: Record<string, string> = {
   COMPANY: "Company",
   TITLE: "Title",
   TEXT: "Text",
-  CHECKBOX: "Checkbox",
+  CHECKBOX: "Confirmation",
 };
 
 // The name shown on a field box when the sender gave none: the kind of field, in plain words.

@@ -18,7 +18,7 @@ export interface PipelineCardProps {
 // Duplicate and Archive sit in the card's "..." menu.
 export function PipelineCard({ id, name, liveVersion, liveStages, openTasks, createdOn = null, canCreate = false, canUpdate = false }: PipelineCardProps) {
   const live = liveVersion !== null;
-  const subtitle = live ? "Version " + liveVersion + " · live on " + openTasks + " tasks" : "Not published yet";
+  const subtitle = live ? "Version " + liveVersion + " · live on " + openTasks + (openTasks === 1 ? " task" : " tasks") : "Not published yet";
   const withDate = createdOn ? subtitle + " · created " + createdOn : subtitle;
   return (
     <Card

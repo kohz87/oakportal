@@ -29,7 +29,7 @@ export async function loadAuditDetail(ctx: Ctx, entryId: string): Promise<AuditD
       summary: entry.summary,
       time: formatDateTime(entry.at),
       actor: entry.actorName,
-      source: auditChannelLabel(entry.channel),
+      source: auditChannelLabel(entry.channel, entry.resource),
       resource: entry.resource,
       resourceId: entry.resourceId,
       ip: entry.ip,

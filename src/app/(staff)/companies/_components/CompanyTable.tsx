@@ -11,6 +11,7 @@ import { riskLabel } from "@/lib/labels/risk-label";
 import { riskTone } from "@/lib/labels/risk-tone";
 import { stageLabel } from "@/lib/labels/stage-label";
 import { stageTone } from "@/lib/labels/stage-tone";
+import { COMPANY_COLUMN_WIDTHS } from "../_lib/company-column-widths";
 import { toCompanyRowView, type CompanyRowView } from "../_lib/to-company-row-view";
 import { CompanyBulkBar } from "./CompanyBulkBar";
 import { CompanyMoreMenu } from "./CompanyMoreMenu";
@@ -18,7 +19,7 @@ import { CompanyMoreMenu } from "./CompanyMoreMenu";
 export type CompanyListRow = Awaited<ReturnType<typeof listCompanies>>["rows"][number];
 
 const COLUMNS: DataColumn<CompanyRowView>[] = [
-  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => (isNotYetIncorporated(row.incorporationDate) ? row.uen + " · " + NOT_YET_INCORPORATED_TEXT : row.uen), title: (row) => row.name },
+  { key: "name", label: "Company", render: (row) => <span className="co-name">{row.name}</span>, sub: (row) => (isNotYetIncorporated(row.incorporationDate) ? row.uen + " · " + NOT_YET_INCORPORATED_TEXT : row.uen), title: (row) => row.name },
   {
     key: "stage",
     label: "Stage",
@@ -51,8 +52,6 @@ const COLUMNS: DataColumn<CompanyRowView>[] = [
 const TABLE_ID = "companies-v4";
 const DEFAULT_KEYS = ["name", "stage", "riskRating", "financialYearEnd", "ownerName"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
-// Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { name: 21, stage: "8.5rem", riskRating: "7.5rem", financialYearEnd: "7.5rem", ownerName: 13, status: 12, address: 24, entityType: 12, currency: "6rem", incorporated: "7.5rem", officerCount: "5.5rem", shareholderCount: "7.5rem", paidUpCapital: "9rem", issuedCapital: "9rem" };
 const SELECT_COLUMN: DataColumn<CompanyRowView> = { key: "select", label: "Select", width: "nowrap", sortable: false };
 
 export interface CompanyTableProps {
@@ -134,7 +133,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
       <DataTable
         columns={columns}
         visibleKeys={showSelect ? ["select", ...visible] : visible}
-        columnWidths={COLUMN_WIDTHS}
+        columnWidths={COMPANY_COLUMN_WIDTHS}
         reservePx={360}
         sort={sort}
         rows={views}

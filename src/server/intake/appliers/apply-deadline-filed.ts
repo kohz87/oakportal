@@ -1,5 +1,6 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
+import { filedByNote } from "@/lib/deadlines/filed-by-note";
 import { getScopedDb } from "@/lib/db/scoped";
 import { AppError, ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -35,7 +36,7 @@ export async function applyDeadlineFiled(ctx: Ctx, proposal: ProposalForApply, f
     if (row.status !== "OPEN" || row.operativeDueDate.toISOString().slice(0, 10) !== fromDueDay) throw new ConflictError(STALE);
     const claimed = await tx.deadlineOccurrence.updateMany({
       where: { id: deadlineId, status: "OPEN", operativeDueDate: row.operativeDueDate },
-      data: { status: "COMPLETED", completedAt: new Date(), completedById: ctx.userId, closedProofNote: data.proofNote ?? null },
+      data: { status: "COMPLETED", completedAt: new Date(), completedById: ctx.userId, closedProofNote: filedByNote(row.filingResponsibility, row.filingProviderName, data.proofNote) },
     });
     if (claimed.count !== 1) throw new ConflictError(STALE);
     await writeAudit(tx, ctx, {

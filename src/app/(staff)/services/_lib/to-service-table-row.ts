@@ -36,6 +36,8 @@ export type ServiceTableRow = {
   id: string;
   companyHref: string;
   editHref: string;
+  /** Where "Assign client owner" leads: the same list with the owner dialog for this service. */
+  assignOwnerHref: string;
   company: string;
   family: string;
   service: string;
@@ -48,7 +50,7 @@ export type ServiceTableRow = {
   warnings: string[];
   billing: NextBilling | null;
   billingSchedule: BillingSchedule;
-  /** Set by the table for a person who may assign owners: where "No owner" leads. */
+  /** Set by the table for a person who may assign owners (assignOwnerHref). */
   ownerHref?: string;
 };
 
@@ -60,6 +62,7 @@ export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch,
     id: row.id,
     companyHref: "/companies/" + row.companyId,
     editHref: servicesHref(search, { service: row.id }),
+    assignOwnerHref: servicesHref(search, { service: row.id, assign: "owner" }),
     company: shortCompanyName(row.companyName),
     family: row.familyName,
     service: row.serviceName,

@@ -3,6 +3,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { getTask } from "@/server/tasks/get-task";
 import { formatDate } from "@/lib/time/format-date";
+import { isTaskOverdue } from "@/server/tasks/is-task-overdue";
 import { drawerNote } from "../_lib/drawer-note";
 import { taskStatusView } from "../_lib/task-status-view";
 import { TaskFailureNote } from "../[id]/_components/TaskFailureNote";
@@ -43,8 +44,9 @@ export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; cl
             {task.company ? <ClipName name={task.company.name} /> : "Internal"}
           </span>
           <h2>{task.title}</h2>
-          <span>
+          <span className="acts">
             <Pill tone={status.tone}>{status.label}</Pill>
+            {isTaskOverdue(task.status, task.dueDate, new Date()) ? <Pill tone="red">Overdue</Pill> : null}
           </span>
           <span className="mut">{task.dueDate ? "Due " + formatDate(task.dueDate) : "No due date"}</span>
           <p className="mut">{note}</p>

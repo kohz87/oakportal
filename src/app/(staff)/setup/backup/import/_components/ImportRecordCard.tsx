@@ -25,7 +25,7 @@ export function ImportRecordCard({ view, switchTo = [] }: { view: OakcloudImport
     <Card
       title={view.fileName}
       subtitle={view.sizeText + " · uploaded " + formatDateTime(new Date(view.createdAt)) + " · sha256 " + view.sha256Short + "…"}
-      actions={<ImportStatusPill status={view.status} />}
+      actions={<ImportStatusPill status={view.status} hasFile={view.hasFile} />}
     >
       <div className="stack form-gap">
         <RefreshWhileRunning active={running} />
@@ -33,7 +33,7 @@ export function ImportRecordCard({ view, switchTo = [] }: { view: OakcloudImport
         {view.restoring ? <p role="status" className="s">Restoring Word files from the backup…</p> : null}
         {errorText ? <p role="alert" className="notice">{errorText}</p> : null}
         {view.notes.map((note) => <p key={note} className="s">{switchTo.length > 0 && note === NO_DATA_NOTE ? noWorkspaceDataNote(switchTo) : note}</p>)}
-        {!view.hasFile ? <EmptyState title="The file has been removed" description="The report is kept. Upload or pick the backup again to run it." /> : null}
+        {!view.hasFile ? <EmptyState title="The file has been removed" description={view.dryRunReport || view.finalReport ? "The report is kept. Upload or pick the backup again to run it." : "Upload or pick the backup again to preview it."} /> : null}
         {view.hasFile && !running && view.previewBlockedReason === null ? <PreviewForm importId={view.id} /> : null}
         {view.hasFile && !running && view.previewBlockedReason !== null ? <p className="s">{view.previewBlockedReason}</p> : null}
         {view.hasFile && view.dryRunReport !== null ? (

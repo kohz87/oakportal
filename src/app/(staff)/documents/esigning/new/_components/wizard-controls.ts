@@ -8,18 +8,26 @@ export interface WizardControls {
   state: WizardState;
   pickers: DocumentPickers;
   busy: string | null;
+  /** A title save is running. The header note counts it; the controls do not wait for it. */
+  savingTitle: boolean;
   error: string | null;
   problems: SendProblem[];
+  // Things to check before sending that do not stop it (text that cannot be printed).
+  warnings: string[];
   checked: boolean;
   prefill: PrefillSource | null;
   update: (patch: Partial<WizardState>) => void;
   setError: (message: string | null) => void;
   addPicked: (pick: PickedDocument, adoptCompany?: boolean) => Promise<boolean>;
-  uploadFile: (file: File) => Promise<boolean>;
+  /** Adds the PDFs one after the other; uploadFailures then holds one line for each file that was not added. */
+  uploadFiles: (files: File[]) => Promise<void>;
+  uploadFailures: string[];
   /** Copies the picked SharePoint PDFs into the envelope. */
   addFromSharePoint: (items: { id: string; name: string }[]) => Promise<void>;
   removeDocument: (envelopeDocumentId: string) => Promise<void>;
   changeCompany: (company: PickerCompany | null) => Promise<void>;
+  /** Saves a new title on a saved draft. */
+  renameTitle: (title: string) => Promise<void>;
   setVisibility: (envelopeDocumentId: string, visibility: CopyVisibility) => Promise<void>;
   goTo: (step: WizardStepNumber) => void;
   stepTo: (step: WizardStepNumber) => Promise<void>;

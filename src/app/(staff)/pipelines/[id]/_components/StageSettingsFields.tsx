@@ -6,6 +6,7 @@ import type { StageSettingOptions } from "@/server/pipelines/load-stage-setting-
 import { loadStageOptionsAction } from "../../actions/load-stage-options-action";
 import { pickOptions } from "../../_lib/pick-options";
 import { settingText } from "../../_lib/setting-text";
+import { FormChoiceField } from "./FormChoiceField";
 
 export interface StageSettingsFieldsProps {
   actionType: string;
@@ -27,11 +28,7 @@ export function StageSettingsFields({ actionType, saved }: StageSettingsFieldsPr
   }, []);
   const choices = options ?? { forms: [], variants: [], members: [], roles: [] };
   if (actionType === "FORM_REQUEST") {
-    return (
-      <Field label="Form to send to the company's contact">
-        <SelectInput name="cfg_formId" options={pickOptions(choices.forms, "Choose a form")} defaultValue={settingText(saved.formId)} />
-      </Field>
-    );
+    return <FormChoiceField forms={options?.forms ?? null} savedId={settingText(saved.formId)} />;
   }
   if (actionType === "DOCUMENT_REQUEST") {
     const items = Array.isArray(saved.items) ? saved.items.map(String).join("\n") : "";

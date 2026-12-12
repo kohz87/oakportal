@@ -16,5 +16,8 @@
 .bulk-list li:last-child { border-bottom: 0; }
 .bulk-list .a { min-width: 0; overflow-wrap: anywhere; }
 .bulk-total { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; margin-bottom: 8px; }
-/* The Select column's header stays visually empty, as in the mockup (its label is for the phone card). */
-.billing-table table.t th:first-child { font-size: 0; }
+/* The totals label says what it covers, so it wraps in the narrow Timing column. */
+.billing-table table.t.cols-fixed tfoot td:not(.num) { white-space: normal; }
+/* A billed or waived line has no tick box, so its card has no empty "Select" cell. */
+@media(max-width:900px){.billing-table table.t tbody td:empty{display:none}}
+.billing-table .t-scroll[data-cards] table.t tbody td:empty{display:none}

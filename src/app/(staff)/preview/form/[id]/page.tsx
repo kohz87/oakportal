@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PreviewBanner } from "@/components/public/PreviewBanner";
-import { PageHead } from "@/components/ui";
+import { FieldWarning, PageHead } from "@/components/ui";
+import { unsupportedConditionsText } from "@/app/(staff)/documents/forms/_lib/unsupported-conditions-text";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { PreviewFormPages } from "../../_components/PreviewFormPages";
 import { loadFormPreview } from "../../_lib/load-form-preview";
-import { safeBackHref } from "../../_lib/safe-back-href";
+import { safeBackHref } from "@/lib/surface/safe-back-href";
 
 export const metadata: Metadata = { title: "Preview as client · Oakportal" };
 
@@ -38,6 +39,10 @@ export default async function Page({
           Clients cannot open this form yet because it is not published.
         </p>
       ) : null}
+      <FieldWarning>{unsupportedConditionsText(preview.unsupportedConditionCount)}</FieldWarning>
+      {preview.optionProblemLines.map((line, index) => (
+        <FieldWarning key={index}>{line}</FieldWarning>
+      ))}
       <div className="pv-stage">
         <PreviewFormPages form={preview.form} />
       </div>

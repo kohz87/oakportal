@@ -6,6 +6,7 @@ const TONE_BY_LABEL: Record<string, PillTone> = {
   "Pending review": "amber",
   "Filed, not read": "grey",
   Failed: "red",
+  Approved: "green",
   Split: "grey",
 };
 

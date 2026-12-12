@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DataTable, Pill, useColumnVisibility, type DataColumn, type DataTableSort } from "@/components/ui";
+import { DataTable, EmptyClear, Pill, useColumnVisibility, type DataColumn, type DataTableSort, type EmptyDescription } from "@/components/ui";
 import { TableTools } from "../../_components/TableTools";
 import { AUDIT_COLUMN_OPTIONS, AUDIT_TABLE_ID } from "../_lib/audit-columns";
 import { auditActionLabel } from "../_lib/audit-action-label";
@@ -25,7 +25,7 @@ const COLUMNS: readonly DataColumn<AuditRowView>[] = [
     key: "source",
     label: "Source",
     width: "nowrap",
-    render: (row) => (row.viaMcp ? <Pill tone="violet">via MCP</Pill> : row.source),
+    render: (row) => (row.viaMcp ? <Pill tone="violet">{row.source}</Pill> : row.source),
   },
 ];
 
@@ -35,10 +35,14 @@ export interface AuditTableProps {
   toolbarLeft: ReactNode;
   /** The column order, sorted by the server across all pages. */
   sort: DataTableSort;
+  /** The words for an empty list, naming any active filters. */
+  empty: EmptyDescription;
+  /** Where the button under an empty list goes. */
+  emptyHref: string;
 }
 
 // The audit list with the mockup's toolbar (chips left, Columns right). A row opens the detail drawer.
-export function AuditTable({ rows, toolbarLeft, sort }: AuditTableProps) {
+export function AuditTable({ rows, toolbarLeft, sort, empty, emptyHref }: AuditTableProps) {
   const [visible, setVisible] = useColumnVisibility(AUDIT_TABLE_ID, AUDIT_COLUMN_OPTIONS);
   return (
     <div className="stack">
@@ -50,8 +54,9 @@ export function AuditTable({ rows, toolbarLeft, sort }: AuditTableProps) {
         rowHref={(row) => row.href}
         sort={sort}
         visibleKeys={visible}
-        emptyText="No audit entries match these filters"
-        emptyHint="Clear the filters to see every change."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href={emptyHref} />}
       />
     </div>
   );

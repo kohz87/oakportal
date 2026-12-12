@@ -29,6 +29,7 @@ describe("toServiceTableRow", () => {
     expect(row.cadence).toBe("Annually");
     expect(row.companyHref).toBe("/companies/c1");
     expect(row.editHref).toBe("/services?q=Kopi&service=s1");
+    expect(row.assignOwnerHref).toBe("/services?q=Kopi&service=s1&assign=owner");
   });
 
   it("says None when no deadline is open and uses the custom cadence label when there is one", () => {

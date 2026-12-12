@@ -6,6 +6,7 @@
 .esg-signers { gap: 16px; }
 .esg-col-top { align-self: flex-start; }
 .esg-block { display: block; }
+.esg-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* A picker row that cannot be added yet: greyed, with the reason on the row. */
 .esg-blocked { opacity: 0.6; }
 .esg-contents { display: contents; }
@@ -16,8 +17,18 @@
 .esg-gap-12 { gap: 12px; }
 .esg-form-end { gap: 10px; align-items: end; }
 .esg-muted-small { font-size: 13px; color: var(--muted); }
-.esg-card-link { color: inherit; }
+.esg-card-link { color: inherit; position: relative; }
+.esg-card-title { color: inherit; }
+.esg-card-title::after { content: ""; position: absolute; inset: 0; }
+.esg-card-title:focus-visible { outline: 0; }
+.esg-card-title:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: inherit; }
+.esg-card-action { position: relative; z-index: 1; align-self: flex-start; }
+.esg-row-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Where the table draws as cards there is room to wrap, and no hover to read a cut line. */
+.t-scroll[data-cards] .esg-row-line { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .esg-row-line { white-space: normal; overflow-wrap: anywhere; } }
 .esg-amber { color: var(--amber); }
+.esg-drop-strip .form-error { display: block; overflow-wrap: anywhere; }
 .esg-green { color: var(--green); }
 .esg-plain { font-weight: 400; }
 .esg-doc-name { font-size: 14px; }
@@ -62,6 +73,8 @@
   .fld-actbar-acts { display: flex; gap: 8px; align-items: center; }
   .fld-actbar-acts select { flex: 1; min-width: 0; min-height: 44px; }
   .fld-actbar-acts .btn { min-height: 44px; }
+  /* A selected checkbox adds a "Must be ticked" row, so the bar and the room kept for it are taller. */
+  body:has(.fld-actbar:not(.inline) .tgl) { --fld-actbar-h: 160px; }
 }
 .fld-actbar.inline { position: static; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line, rgba(0,0,0,.12)); }
 .fld-actbar.inline .fld-actbar-text { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -81,7 +94,7 @@
 .esg-fields-step .chips .chip { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) {
   .vview { flex-direction: column; align-items: stretch; }
-  .vthumbs { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .vthumbs { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 2px; padding: 2px 2px 6px; -webkit-overflow-scrolling: touch; }
   .vthumb { flex: 0 0 auto; scroll-snap-align: start; }
 }
 @media (max-width: 900px) {
@@ -105,6 +118,7 @@
 .fs-bottom { display: flex; flex-direction: column; gap: 8px; }
 .fs-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fs-tools select { min-height: 44px; min-width: 0; }
+.fs-tools .fs-gaps { grid-column: 1 / -1; max-height: 4.5em; overflow-y: auto; overflow-wrap: anywhere; }
 .esg-fs .sfab, .esg-fs .spanel { display: none; }
 .esg-fs .toast-wrap { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 @media (pointer: coarse) {
@@ -125,3 +139,10 @@
 .esg-views-body .tools { flex-direction: column; align-items: stretch; }
 .esg-preview { flex-direction: column; align-items: flex-start; gap: 8px; }
 .esg-preview-access { font-size: 12.5px; color: var(--muted); }
+/* Signing links: a long signer name wraps the button under the name, and the manual-copy box takes its own full line. */
+.li.esg-link-row { flex-wrap: wrap; }
+.li.esg-link-row > * { max-width: 100%; }
+.btn.esg-copy-btn { height: auto; min-height: 38px; padding-block: 6px; white-space: normal; text-align: left; }
+.btn.sm.esg-copy-btn { min-height: 32px; }
+.esg-copy-manual { width: 100%; min-width: 0; }
+.li.esg-link-row > .esg-copy-manual { flex-basis: 100%; }

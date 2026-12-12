@@ -12,12 +12,17 @@ import { effectiveStatusWhere } from "./effective-status-where";
 import { lapsedWhere } from "./lapsed-where";
 import { isStandInEnvelopeTitle } from "@/lib/labels/is-stand-in-envelope-title";
 import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
+import { loadEnvelopeFollowUps } from "./load-envelope-follow-ups";
 import { loadEnvelopeDocumentNames } from "./load-envelope-document-names";
+import { loadEnvelopeMatchLines } from "./load-envelope-match-lines";
 import { ENVELOPE_PAGE_SIZE, loadEnvelopePage } from "./load-envelope-page";
 
 // The envelope list: rows for one page, the total that matches, and the tab counts (which follow the search, but not the tab).
 // Relations are read in separate scoped queries: the scoped client does not allow nested selects.
-export async function listEnvelopes(ctx: Ctx, input: unknown) {
+// With options.matchLines, each row also says what the search matched when its title does not hold the text; it is opt-in, so the agent tool
+// that shares this list never returns file or recipient names.
+// options.followUp adds each row's signer names, next signers and latest activity, opt-in for the same reason.
+export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLines?: boolean; followUp?: boolean } = {}) {
   const data = parseOrThrow(listEnvelopesSchema, input);
   await requirePermission(ctx, "esigning", "read");
   const scoped = getScopedDb(ctx);
@@ -75,30 +80,39 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
   const documents = new Map(documentCounts.map((row) => [row.envelopeId, row._count._all]));
   const sentAt = new Map<string, Date>();
   for (const event of sentEvents) if (!sentAt.has(event.envelopeId)) sentAt.set(event.envelopeId, event.createdAt);
+  const listed = rows.map((row) => {
+    const signers = signerRows.filter((signer) => signer.envelopeId === row.id);
+    return {
+      id: row.id,
+      title: readableEnvelopeTitle({
+        title: row.title,
+        documentNames: codeTitleNames.get(row.id) ?? [],
+        companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,
+        createdAt: row.createdAt,
+      }),
+      status: effectiveEnvelopeStatus(row, now),
+      companyId: row.companyId,
+      companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,
+      documentCount: documents.get(row.id) ?? 0,
+      signerCount: signers.reduce((sum, signer) => sum + signer._count._all, 0),
+      signedCount: signers.filter((signer) => signer.status === "SIGNED").reduce((sum, signer) => sum + signer._count._all, 0),
+      sentAt: sentAt.get(row.id) ?? null,
+      createdAt: row.createdAt,
+      completedAt: row.completedAt,
+    };
+  });
+  const matches = options.matchLines ? await loadEnvelopeMatchLines(scoped, listed, q) : new Map<string, string>();
+  const followUps = options.followUp
+    ? await loadEnvelopeFollowUps(
+        scoped,
+        listed.map((row, index) => ({ id: row.id, status: row.status, signingOrder: rows[index]!.signingOrder, deliveryMethod: rows[index]!.deliveryMethod })),
+      )
+    : null;
   return {
     total,
     page: data.page,
     pageSize: ENVELOPE_PAGE_SIZE,
     counts: countsByTab(byStatus),
-    rows: rows.map((row) => {
-      const signers = signerRows.filter((signer) => signer.envelopeId === row.id);
-      return {
-        id: row.id,
-        title: readableEnvelopeTitle({
-          title: row.title,
-          documentNames: codeTitleNames.get(row.id) ?? [],
-          companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,
-          createdAt: row.createdAt,
-        }),
-        status: effectiveEnvelopeStatus(row, now),
-        companyId: row.companyId,
-        companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,
-        documentCount: documents.get(row.id) ?? 0,
-        signerCount: signers.reduce((sum, signer) => sum + signer._count._all, 0),
-        signedCount: signers.filter((signer) => signer.status === "SIGNED").reduce((sum, signer) => sum + signer._count._all, 0),
-        sentAt: sentAt.get(row.id) ?? null,
-        createdAt: row.createdAt,
-      };
-    }),
+    rows: listed.map((row) => ({ ...row, matched: matches.get(row.id) ?? null, followUp: followUps?.get(row.id) ?? null })),
   };
 }

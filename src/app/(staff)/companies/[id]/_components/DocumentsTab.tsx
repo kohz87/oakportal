@@ -58,8 +58,9 @@ export async function DocumentsTab({ companyId, ctx, folder }: DocumentsTabProps
             folder={folder}
             ready={ready}
             canEdit={canEdit}
-            statements={inCategory("TREASURY")}
-            corporateSecretarial={inCategory("CORPORATE_SECRETARIAL") + (generated?.length ?? 0)}
+            treasury={inCategory("TREASURY")}
+            corporateSecretarial={inCategory("CORPORATE_SECRETARIAL")}
+            generated={generated ? generated.length : null}
             signed={envelopes?.total ?? 0}
           />
         </div>

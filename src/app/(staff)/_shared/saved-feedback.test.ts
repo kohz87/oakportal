@@ -6,6 +6,7 @@ const read = (path: string) => readFileSync(STAFF + path, "utf8");
 
 // Every save says so: a toast ("Account saved"), not a tiny grey line that Ask Score can hide.
 const TOASTING_FORMS = [
+  "services/_components/AssignClientOwnerForm.tsx",
   "communication/_components/LogCommunicationForm.tsx",
   "companies/[id]/_components/AddOfficerForm.tsx",
   "companies/[id]/_components/fee-lines/FeeLineForm.tsx",

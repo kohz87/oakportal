@@ -15,8 +15,8 @@ export interface CompanyPickerProps {
 
 const ADHOC = "No company (ad hoc signing)";
 
-// The company for the envelope. Typing finds any company (no list is cut); clearing the box or "no company" means ad hoc.
-// A saved draft can change company.
+// The company for the envelope. Typing finds any company (no list is cut); only picking "no company" means ad hoc
+// (emptying the box changes nothing). A saved draft can change company.
 export function CompanyPicker({ companies, companyId, companyName, busy, onPick }: CompanyPickerProps) {
   const options = [...companies.map((company) => ({ value: company.id, label: company.name }))];
   if (companyId && companyName && !options.some((option) => option.value === companyId)) options.unshift({ value: companyId, label: companyName });
@@ -31,6 +31,7 @@ export function CompanyPicker({ companies, companyId, companyName, busy, onPick 
           options={options}
           value={companyId ?? ""}
           emptyLabel={ADHOC}
+          clearOnEmpty={false}
           disabled={busy}
           onChange={(id, label) => onPick(id ? { id, name: label ?? "" } : null)}
         />

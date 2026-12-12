@@ -28,7 +28,7 @@ export async function addFormField(ctx: Ctx, input: unknown) {
         label: data.label,
         key,
         isRequired: data.isRequired,
-        options: toFieldOptionsJson({ choices: data.choices, mapTo: null, presetId: null }),
+        options: toFieldOptionsJson({ stored: data.choices, mapTo: null, presetId: null }),
         position: (last?.position ?? 0) + 1,
       },
     });

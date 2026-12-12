@@ -4,29 +4,36 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
+import { lockPartial } from "./lock-partial";
+import { requirePartialUnchanged, type PartialSeen } from "./require-partial-unchanged";
 import { requirePersonWriter } from "./require-person-writer";
 import { partialInputSchema } from "./schemas";
 
 // Keeps an unpublished edit beside the published partial (one draft per partial; saving again replaces it).
 // The published partial, its version and the templates that use it do not change; generation reads only the published wording.
-export async function savePartialDraft(ctx: Ctx, partialId: string, input: unknown) {
+export async function savePartialDraft(ctx: Ctx, partialId: string, input: unknown, seen?: PartialSeen) {
   const data = parseOrThrow(partialInputSchema, input);
   const userId = requirePersonWriter(ctx);
   await requirePermission(ctx, "partials", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
-    const partial = await tx.templatePartial.findFirst({ where: { id: partialId, deletedAt: null }, select: { id: true, name: true, version: true } });
+    await lockPartial(tx, ctx.workspaceId, partialId);
+    const partial = await tx.templatePartial.findFirst({ where: { id: partialId, deletedAt: null }, select: { id: true, name: true, version: true, contentJson: true } });
     if (!partial) throw new NotFoundError("Partial not found.");
+    const existing = await tx.templatePartialDraft.findFirst({ where: { partialId: partial.id }, select: { id: true, contentJson: true, updatedAt: true } });
+    requirePartialUnchanged(seen, { version: partial.version, draftUpdatedAt: existing?.updatedAt ?? null });
+    // A save that sends no wording keeps the wording already there; it never empties the draft.
+    const doc = data.contentJson ?? ([existing?.contentJson, partial.contentJson] as unknown[]).find(isTiptapNode) ?? EMPTY_TEMPLATE_DOC;
     const fields = {
       name: data.name,
       displayName: data.displayName,
       description: data.description,
       category: data.category,
-      contentJson: prepareTemplateWrite(data.contentJson ?? EMPTY_TEMPLATE_DOC).contentJson,
+      contentJson: prepareTemplateWrite(doc).contentJson,
       savedById: userId,
     };
-    const existing = await tx.templatePartialDraft.findFirst({ where: { partialId: partial.id }, select: { id: true } });
     const row = existing
       ? await tx.templatePartialDraft.update({ where: { id: existing.id }, data: fields })
       : await tx.templatePartialDraft.create({ data: { ...fields, workspaceId: ctx.workspaceId, partialId: partial.id } });

@@ -10,6 +10,8 @@ export async function f10HomeCards(page) {
   check(/For your approval/.test(text), "the For your approval card");
   check(/Due this week/.test(text), "the Due this week card");
   check(/Start here/.test(text), "the Start here card");
-  check(/Annual general meeting/.test(text), "a filing named under Need a fix");
+  // Which filings Home shows depends on what is overdue, so accept any short filing name and period, and look only in the Need a fix card.
+  const fixCard = await page.locator("main").getByRole("region", { name: /need a fix/i }).innerText();
+  check(/\b(AGM|AR|ECI|Form C), (FY|YA) \d{4}/.test(fixCard), "a filing named under Need a fix (short name and period)");
   return "Home cards present";
 }

@@ -10,10 +10,12 @@ export interface FullScreenToolsProps {
   signers: WizardSigner[];
   activeSignerId: string | null;
   onActive: (signerId: string) => void;
+  /** Signers and documents still missing a signature, as on the Place fields card. */
+  gaps: string[];
 }
 
 // The field type and signer choices of the Place fields card, as two compact lists for the full screen page.
-export function FullScreenTools({ tool, onTool, signers, activeSignerId, onActive }: FullScreenToolsProps) {
+export function FullScreenTools({ tool, onTool, signers, activeSignerId, onActive, gaps }: FullScreenToolsProps) {
   return (
     <div className="fs-tools">
       <SelectInput
@@ -28,6 +30,7 @@ export function FullScreenTools({ tool, onTool, signers, activeSignerId, onActiv
         onChange={(event) => onActive(event.currentTarget.value)}
         options={signers.map((signer) => ({ value: signer.id, label: signer.name }))}
       />
+      {gaps.length > 0 ? <p className="foot-note esg-amber fs-gaps">{"Still needs a signature: " + gaps.join("; ")}</p> : null}
     </div>
   );
 }

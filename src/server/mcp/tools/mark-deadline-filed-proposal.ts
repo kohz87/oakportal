@@ -22,9 +22,11 @@ export const markDeadlineFiledProposalTool = defineMcpTool({
     const dueDay = row.operativeDueDate.toISOString().slice(0, 10);
     const period = row.obligationPeriodKey ?? (row.financialPeriodEnd ? "period ending " + row.financialPeriodEnd.toISOString().slice(0, 10) : null);
     const which = row.milestoneKey + " due " + dueDay + (period ? ", " + period : "");
+    // A doubt about the deadline leads the title, so the approver reads it before agreeing.
+    const flags = [row.periodProvisional ? "financial period not confirmed" : "", row.filingStatusUnconfirmed ? "filing status unknown" : ""].filter(Boolean).join(", ");
     return createAgentProposal(ctx, {
       resource: "deadlines",
-      title: ("Mark deadline filed: " + which).slice(0, 250),
+      title: ("Mark deadline filed" + (flags ? " (" + flags + ")" : "") + ": " + which).slice(0, 250),
       summary: "Proposed closing the " + which + " deadline with a proof note",
       companyId: row.companyId,
       changes: { op: "markDeadlineFiled", deadlineId: row.id, fromDueDay: dueDay },

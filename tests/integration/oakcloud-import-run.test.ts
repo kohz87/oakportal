@@ -185,6 +185,14 @@ describe("Oakcloud import preview and import", () => {
     await expect(startOakcloudImport(ctx, { importId: id, password: PASSWORD, confirmation: "IMPORT" })).rejects.toThrow(ValidationError);
   });
 
+  it("says in the audit entry that the record is kept, and mentions no report for a file that was never previewed", async () => {
+    const id = await upload("OAKBAK01never-previewed");
+    await removeOakcloudImportFile(ctx, id);
+    const entry = await db.auditLog.findFirstOrThrow({ where: { workspaceId: ws.workspaceId, resourceId: id, action: "OAKCLOUD_IMPORT_FILE_REMOVED" } });
+    expect(entry.summary).toContain("The import record is kept.");
+    expect(entry.summary).not.toContain("report");
+  });
+
   it("refuses an agent and a switched-off feature", async () => {
     const id = await upload("OAKBAK01agent");
     const agent: Ctx = { userId: null, workspaceId: ws.workspaceId, roleId: null, actor: "agent", channel: "mcp" };

@@ -27,9 +27,9 @@
 .board-co{font-weight:700;overflow-wrap:anywhere;flex:1 1 100%;min-width:0}
 .board-top .pill{flex-shrink:0;white-space:nowrap}
 .board-note{font-size:13px;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.board-foot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.board-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
 .tools-r{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;flex-wrap:wrap}
-.segs{display:inline-grid;grid-template-columns:repeat(4,18px);gap:3px;vertical-align:middle;margin-right:6px}
+.segs{display:inline-grid;grid-auto-flow:column;grid-auto-columns:18px;gap:3px;vertical-align:middle;margin-right:6px}
 .segs i{height:6px;border-radius:3px;background:var(--hair)}
 .segs i.d{background:var(--oak)}
 .segs i.c{background:light-dark(#9FC9B4,#3E7A60)}
@@ -71,6 +71,7 @@ details[open]>.ver-sum::before{transform:rotate(45deg)}
 /* Deadlines: workload, calendar, matrix */
 .wl-list{display:flex;flex-direction:column;gap:14px}
 .wl-row{display:flex;flex-direction:column;gap:6px}
+a.wl-row,a.wl-row:hover{color:inherit;font-weight:inherit;text-decoration:none}a.wl-row:hover b{text-decoration:underline}
 .wl-head{display:flex;justify-content:space-between;gap:12px}
 .wl-count{color:var(--muted)}
 .bar>span.wl-split{display:flex;background:none;border-radius:4px;overflow:hidden}.wl-split>span{display:block;height:100%}.wl-split>span.wl-red{background:var(--red)}.wl-split>span.wl-rest{background:var(--ink)}
@@ -139,6 +140,11 @@ details[open]>.ver-sum::before{transform:rotate(45deg)}
 .list>.stack.pad-x>span:has(>.pill){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 /* A stage whose name and numbers do not fit on one line puts the numbers under the name, right aligned. */
 .stage-line{flex-wrap:wrap}.stage-days{margin-left:auto;white-space:nowrap}
-@media(max-width:900px){table.t td>.segs{margin:0 0 0 auto}table.t td:has(>.segs){align-items:center}}
+@media(min-width:641px) and (max-width:900px){table.t td>.segs{margin:0 0 0 auto}table.t td:has(>.segs){align-items:center}}
+@media(max-width:640px){table.t td>.segs{grid-auto-columns:minmax(0,18px);max-width:100%}}
 @media(max-width:600px){.matrix{grid-template-columns:minmax(96px,1.3fr) repeat(var(--cols,4),minmax(46px,1fr));gap:3px;margin-inline:-6px}.mx-cell{padding:5px 4px;font-size:11px}.mx-co{font-size:12.5px}.mx-h{font-size:12px}}
+@media(max-width:600px){.cal-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.cal-nav>b{text-align:center}.cal-nav>a:nth-of-type(3){grid-column:1/-1;justify-self:center}}
 @media(max-width:360px){.matrix{grid-template-columns:minmax(84px,1.3fr) repeat(var(--cols,4),minmax(40px,1fr))}}
+.due-set{display:inline-flex;align-items:center;gap:2px 6px}
+@media(max-width:640px){.due-set{flex-wrap:wrap}
+.svc-table table.t td[data-l="Warnings"]:has(.pill),.dl-table table.t td[data-l="Period"]:has(.pill),.dl-table table.t td[data-l="Status"]:has(.pill){grid-column:1/-1}}

@@ -17,7 +17,7 @@ export function groupDeadlineWorkload(rows: DeadlineGroupRow[], todayKey: string
     const key = row.ownerId ?? "unassigned";
     const owner = owners.get(key) ?? {
       ownerId: row.ownerId,
-      ownerName: row.ownerName ?? "Unassigned",
+      ownerName: row.ownerName ?? (row.ownerId ? "Unassigned" : "No owner"),
       open: 0,
       overdue: 0,
       weeks: new Map<string, number>(),

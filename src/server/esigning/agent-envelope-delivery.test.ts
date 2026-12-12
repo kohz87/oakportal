@@ -5,23 +5,24 @@ import { agentEnvelopeDelivery } from "./agent-envelope-delivery";
 import { agentEnvelopeTitle } from "./agent-envelope-title";
 import { setEnvelopeDeliverySchema } from "./schemas";
 
-const NOW = new Date("2026-11-30T02:00:00.000Z");
-
 describe("agentEnvelopeDelivery", () => {
   it("keeps every wizard default except the delivery method and the email text", () => {
-    const wizard = deliveryInput(initialWizardState(null, null).delivery, NOW);
+    const wizard = deliveryInput(initialWizardState(null, null).delivery);
     // The text keys are dropped from the wizard copy: the agent envelope leaves the email text alone.
     const shared: Record<string, unknown> = { ...wizard };
     delete shared.deliveryMethod;
     delete shared.emailSubject;
     delete shared.emailMessage;
     expect(wizard.deliveryMethod).toBe("SHARE_LINK");
-    expect(agentEnvelopeDelivery(NOW)).toEqual({ deliveryMethod: "EMAIL", ...shared });
+    // The agent leaves the reminder-before-expiry switch off; the wizard default is on, and sends nothing while reminders are off.
+    delete shared.remindBeforeExpiry;
+    expect(agentEnvelopeDelivery()).toEqual({ deliveryMethod: "EMAIL", ...shared });
   });
 
   it("expires links in 14 days and passes the service schema", () => {
-    expect(agentEnvelopeDelivery(NOW).expiresAt.toISOString()).toBe("2026-12-14T02:00:00.000Z");
-    expect(setEnvelopeDeliverySchema.safeParse({ envelopeId: "env1", ...agentEnvelopeDelivery(NOW) }).success).toBe(true);
+    // Counted from sending, so no date is stored on the draft.
+    expect(agentEnvelopeDelivery()).toMatchObject({ expiryDays: 14, expiresAt: null });
+    expect(setEnvelopeDeliverySchema.safeParse({ envelopeId: "env1", ...agentEnvelopeDelivery() }).success).toBe(true);
   });
 });
 

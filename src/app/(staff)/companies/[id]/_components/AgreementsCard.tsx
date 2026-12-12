@@ -19,7 +19,7 @@ const COLUMNS: DataColumn<CompanyAgreementRow>[] = [
     key: "status",
     label: "Status",
     render: (row) => {
-      const view = agreementStatusView(row.status);
+      const view = agreementStatusView(row.status, row.activatedAt);
       return <Pill tone={view.tone}>{view.label}</Pill>;
     },
   },

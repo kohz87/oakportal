@@ -36,3 +36,10 @@ fieldset.fs.pub-choice { gap: 0; }
 /* Submit is first in the markup (Enter submits); from 481px the row reverses so it sits rightmost, as in every dialog. On a phone the buttons stack with Submit on top. */
 @media (min-width: 481px) { .pub-acts { flex-direction: row-reverse; justify-content: flex-start; } }
 @media (max-width: 480px) { .pub-acts .btn { flex: 1 1 100%; justify-content: center; } }
+
+/* The wrapper of a question with a show or hide rule. */
+fieldset.pub-rule { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.pub-rule[hidden] { display: none; }
+
+/* An imported FAQ block on the public form. */
+.pub-faq summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

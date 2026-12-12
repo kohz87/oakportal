@@ -43,6 +43,10 @@ describe("planCompletionCopies", () => {
     expect(plan.find((p) => p.email === "mei.ling@kopi.example")?.documentIds).toEqual(["d1", "d2"]);
     expect(plan.find((p) => p.email === "accounts@kopi.example")?.documentIds).toEqual(["d1"]);
   });
+  it("says which recipient each mail is for, and none for an extra address", () => {
+    const plan = planCompletionCopies({ ...base, completionCopyEmails: ["Accounts@Kopi.example", "audit@kopi.example"] });
+    expect(plan.map((p) => p.recipientId)).toEqual(["mei", "ravi", "cc", null]);
+  });
   it("marks signers, so only they are given the certificate", () => {
     const plan = planCompletionCopies(base);
     expect(plan.map((p) => [p.email, p.isSigner])).toEqual([["mei.ling@kopi.example", true], ["ravi@kopi.example", true], ["accounts@kopi.example", false]]);
@@ -50,5 +54,12 @@ describe("planCompletionCopies", () => {
   it("respects the notify and CC switches", () => {
     const plan = planCompletionCopies({ ...base, notifySignersOnCompletion: false, copyCcOnCompletion: false, completionCopyEmails: [] });
     expect(plan).toEqual([]);
+  });
+
+  it("names everyone who shares one mail", () => {
+    const shared = base.recipients.find((r) => r.email)!;
+    const plan = planCompletionCopies({ ...base, recipients: [shared, { ...shared, id: "other", name: "Second Person" }], completionCopyEmails: [] });
+    expect(plan).toHaveLength(1);
+    expect(plan[0]?.names).toEqual([shared.name, "Second Person"]);
   });
 });

@@ -7,7 +7,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { saveFormFieldAction } from "../actions/save-form-field-action";
 import type { FormActionState } from "../../../_lib/form-action-state";
 import { CHOICE_TYPES } from "../../../_lib/field-type-label";
-import type { EditableField } from "../_lib/editable-field";
+import type { EditableField, RuleSourceField } from "../_lib/editable-field";
 import { FieldEditForm, type FieldEditTab } from "./FieldEditForm";
 import { FieldRowActions } from "./FieldRowActions";
 import type { FormPresetOption } from "./preset-option";
@@ -17,7 +17,7 @@ export interface FieldEditDrawerProps {
   onClose: () => void;
   formId: string;
   field: EditableField | null;
-  earlierFields: { key: string; label: string }[];
+  earlierFields: RuleSourceField[];
   presets: FormPresetOption[];
   isFirst: boolean;
   isLast: boolean;
@@ -35,7 +35,7 @@ export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, p
   const tabs: { value: FieldEditTab; label: string }[] = [{ value: "general", label: "General" }, { value: "mapping", label: "Record mapping" }];
   if (hasOptions) tabs.push({ value: "options", label: "Options" });
   // A new key once the saved question changes, so the form starts again from what was saved.
-  const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.condition]);
+  const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.condition, field.conditionUnsupported, field.hasImportedRule, field.ruleSummary]);
   return (
     <Drawer open={open} onClose={onClose} hideClose label={"Edit " + (field.label ?? "question")}>
       <div className="card-h">

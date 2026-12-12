@@ -1,6 +1,6 @@
 import { ENVELOPE_TAB_KEYS, TAB_STATUSES, type EnvelopeTabKey } from "./envelope-tabs";
 
-// Counts for the five tabs from counts by status (already narrowed by the search, when there is one).
+// Counts for the six tabs from counts by status (already narrowed by the search, when there is one).
 export function countsByTab(byStatus: Record<string, number>): Record<EnvelopeTabKey, number> {
   const result = {} as Record<EnvelopeTabKey, number>;
   for (const key of ENVELOPE_TAB_KEYS) {

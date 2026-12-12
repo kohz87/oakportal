@@ -27,7 +27,7 @@ export function Dock({ badges = {} }: DockProps) {
         return (
           <Link
             key={section.id}
-            href={section.firstPath}
+            href={badge?.href ?? section.firstPath}
             className={cx("dk", on && "on")}
             aria-current={on ? "page" : undefined}
             title={section.label}

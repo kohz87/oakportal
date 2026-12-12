@@ -4,7 +4,9 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { assertChoicesMappable } from "./assert-choices-mappable";
 import { readFieldOptions } from "./field-options";
+import { readStoredList } from "./read-stored-list";
 import { toFieldOptionsJson } from "./to-field-options-json";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
@@ -27,7 +29,9 @@ export async function setFieldMapping(ctx: Ctx, input: unknown) {
       throw new ConflictError("Another question already maps to this field.");
     }
   }
-  const options = toFieldOptionsJson({ ...readFieldOptions(field.options), mapTo });
+  const current = readFieldOptions(field.options);
+  if (mapTo && mapTo !== current.mapTo) assertChoicesMappable(current.entries);
+  const options = toFieldOptionsJson({ stored: readStoredList(field.options), mapTo, presetId: current.presetId });
   return getScopedDb(ctx).$transaction(async (tx) => {
     const updated = await tx.formField.update({ where: { id: field.id }, data: { options } });
     await writeAudit(tx, ctx, {

@@ -1,6 +1,7 @@
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDayKey } from "@/lib/time/format-day-key";
 import { isRealDayKey } from "@/lib/time/is-real-day-key";
+import type { ChoiceText } from "./answer-choices";
 import { matchChoice } from "./match-choice";
 
 const STORED_CODE = /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/;
@@ -8,7 +9,7 @@ const STORED_CODE = /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/;
 // One entry of a repeating group (a shareholder, an officer) as "Name: Mei Ling Tan, Role: Director". Keys read as words
 // ("fullName" is "Full name"), days in the app format, ID numbers as their stored mask, and blank values are left out.
 // A value that matches a choice of the question with the same key shows that choice's wording; a leftover stored code reads as words.
-export function answerRowText(row: Record<string, unknown>, choicesByKey: Readonly<Record<string, readonly string[]>> = {}): string {
+export function answerRowText(row: Record<string, unknown>, choicesByKey: Readonly<Record<string, readonly ChoiceText[]>> = {}): string {
   const parts: string[] = [];
   for (const [key, value] of Object.entries(row)) {
     let text = "";

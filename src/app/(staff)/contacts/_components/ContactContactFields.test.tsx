@@ -8,7 +8,7 @@ describe("the Finance and HR boxes", () => {
   it("are off, with a note, while the contact has no email or phone", () => {
     const html = render({});
     expect(html.match(/type="checkbox"[^>]*disabled/g)).toHaveLength(2);
-    expect(html).toContain("Add an email or phone first");
+    expect(html).toContain("Add an email or phone first.</p>");
     const note = html.match(/<p[^>]*>(?=Add an email or phone first)/)?.[0] ?? "";
     expect(note).not.toContain("keep-space");
     expect(note).not.toContain("aria-hidden");
@@ -19,5 +19,9 @@ describe("the Finance and HR boxes", () => {
       expect(html).not.toMatch(/type="checkbox"[^>]*disabled/);
       expect(html).not.toContain("Add an email or phone first");
     }
+  });
+  it("have a visible label that names the group", () => {
+    const html = render({ initialEmail: "a@example.com" });
+    expect(html).toMatch(/<fieldset class="fs contact-purposes"><legend>Main email and phone used for<\/legend><div class="chips">/);
   });
 });

@@ -8,6 +8,8 @@ const make = (key: string): WizardField => ({
   documentId: "d1",
   page: 1,
   signerId: "s1",
+  required: true,
+  label: "",
   kind: "SIGNATURE",
   rect: { x: 0.1, y: 0.1, width: 0.3, height: 0.07 },
 });

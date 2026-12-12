@@ -85,6 +85,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px;border-radius:18px;border:1.5px dashed light-dark(#D4D4D8,#3F3F46);background:light-dark(rgba(255,255,255,.6),rgba(39,39,44,.5));text-align:center;cursor:pointer}
 .avatar{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--onOak);flex:0 0 auto}
 .foot-note{font-size:13px;color:var(--muted);margin:0}
+.field .foot-note{font-weight:400}
+.due-late,.li .a .due-late{color:var(--red)}
 /* "Edited by …" under a logged entry: its own line, wrapped, never cut by the summary line above it. */
 .comm-edited{display:block;overflow-wrap:anywhere}
 .mut{color:var(--muted)}
@@ -133,6 +135,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
  table.t td.num{text-align:left}
  table.t td.w-grow,table.t td[colspan]{grid-column:1/-1}
  table.t td.act{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end}
+ /* A name in a no-wrap column wraps (three lines) instead of being cut at 34 characters; table.t outranks the later .t td.w-nowrap rule. */
+ table.t td.w-nowrap .cell-clip{display:-webkit-box;white-space:normal;text-overflow:clip}
 }
 /* The buttons at the end of a table row (Open, Edit, Remove) sit side by side and never wrap. */
 .row-acts{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}

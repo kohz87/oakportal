@@ -17,9 +17,9 @@ import { listContactsSchema } from "./schemas";
 // The mask comes from the stored prefix and last four characters; nothing is decrypted and no plain number is returned.
 export async function listContacts(ctx: Ctx, input: unknown, options: { matchIdNumber?: boolean } = {}) {
   await requirePermission(ctx, "contacts", "read");
-  const { search, contactType, limit = 50, page = 1, sort } = parseOrThrow(listContactsSchema, input);
+  const { search, contactType, companyId, limit = 50, page = 1, sort } = parseOrThrow(listContactsSchema, input);
   const db = getScopedDb(ctx);
-  const where = await buildContactWhere(ctx, { search, contactType }, options);
+  const where = await buildContactWhere(ctx, { search, contactType, companyId }, options);
   // By default the database orders and cuts the page (by the lowercase, accent-free name). A column sort needs the whole list in order, so
   // only the sort fields of every match are loaded, sorted in memory, and the page's rows are then loaded in full.
   let rows;

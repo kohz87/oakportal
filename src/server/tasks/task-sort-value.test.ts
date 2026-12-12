@@ -28,4 +28,8 @@ describe("taskSortValue", () => {
     expect(taskSortValue({ ...bare, status: "COMPLETED" }, "stageLabel")).toBe("Done");
     expect(taskSortValue(ROW, "latest")).toBeUndefined();
   });
+
+  it("sorts a completed task that still has its last stage as Done, which is what the table shows", () => {
+    expect(taskSortValue({ ...ROW, status: "COMPLETED", currentStage: { name: "File return" } }, "stageLabel")).toBe("Done");
+  });
 });

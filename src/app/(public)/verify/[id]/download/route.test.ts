@@ -26,6 +26,14 @@ function call(id: string, query: string, headers?: Record<string, string>): Prom
   return GET(request(query, headers), { params: Promise.resolve({ id }) });
 }
 
+// The one refusal: a redirect to the page that explains, never cached and sending no referrer.
+function expectLinkNotWorking(res: Response) {
+  expect(res.status).toBe(303);
+  expect(res.headers.get("location")).toBe("/verify/link-not-working");
+  expect(res.headers.get("cache-control")).toBe("private, no-store");
+  expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+}
+
 describe("GET /verify/[id]/download", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -33,27 +41,24 @@ describe("GET /verify/[id]/download", () => {
     recordAttempt.mockResolvedValue(undefined);
   });
 
-  it("answers 404 for a malformed certificate id without reading anything", async () => {
+  it("sends a malformed certificate id to the explaining page without reading anything", async () => {
     const res = await call("not-an-id", GOOD_QUERY);
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe("Not found");
+    expectLinkNotWorking(res);
     expect(readSignedDownload).not.toHaveBeenCalled();
   });
 
-  it("answers 404 for an expired or otherwise refused link, with no reason given", async () => {
+  it("sends an expired or otherwise refused link to the explaining page, with no reason given", async () => {
     readSignedDownload.mockResolvedValue(null);
     const res = await call(CERT, GOOD_QUERY);
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe("Not found");
-    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expectLinkNotWorking(res);
     expect(readSignedDownload).toHaveBeenCalledWith(
       expect.objectContaining({ certificateId: CERT, artifactId: "art_kopi1", expiresAt: "1800000000", signature: "sig-abc_DEF" }),
     );
   });
 
-  it("answers 404 when a query parameter is missing", async () => {
+  it("sends a link with a missing query parameter to the same page", async () => {
     const res = await call(CERT, "a=art_kopi1&x=1800000000");
-    expect(res.status).toBe(404);
+    expectLinkNotWorking(res);
     expect(readSignedDownload).not.toHaveBeenCalled();
   });
 
@@ -89,11 +94,19 @@ describe("GET /verify/[id]/download", () => {
     expect(checkRateLimit).toHaveBeenCalledWith([expect.objectContaining({ key: "verify:download-cert:" + CERT })]);
   });
 
-  it("answers 404, not 500, when reading the signed copy throws", async () => {
+  it("redirects, not 500, when reading the signed copy throws", async () => {
     readSignedDownload.mockRejectedValue(new Error("file missing"));
     const res = await call(CERT, GOOD_QUERY);
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe("Not found");
+    expectLinkNotWorking(res);
+  });
+
+  it("answers every refusal identically, so nothing says whether an ID exists", async () => {
+    const seen = async (res: Response) => JSON.stringify([res.status, [...res.headers], await res.text()]);
+    readSignedDownload.mockResolvedValue(null);
+    const answers = [await seen(await call("not-an-id", GOOD_QUERY)), await seen(await call(CERT, "a=art_kopi1")), await seen(await call(CERT, GOOD_QUERY))];
+    readSignedDownload.mockRejectedValue(new Error("file missing"));
+    answers.push(await seen(await call(CERT, GOOD_QUERY)));
+    expect(new Set(answers).size).toBe(1);
   });
 
   it("refuses server action and RSC requests with 403", async () => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PreviewBanner } from "@/components/public/PreviewBanner";
 import { PageHead } from "@/components/ui";
-import { safeBackHref } from "../../_lib/safe-back-href";
+import { safeBackHref } from "@/lib/surface/safe-back-href";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { makeClientLinkCtx } from "@/lib/ctx/client-link-ctx";
 import { NotFoundError } from "@/lib/errors";

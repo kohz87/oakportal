@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const ctx = await requireCtx();
   // Without companies:read the company list is not loaded, so the company filter, the company select and the links are left out.
   const canReadCompanies = await hasPermission(ctx, "companies", "read");
-  const canOpenSetup = await hasPermission(ctx, "connectors", "read");
+  const canOpenSetup = await hasPermission(ctx, "connectors", "update");
   const canSync = await hasPermission(ctx, "communication", "create");
   const mailbox = await readMailboxStatus(ctx);
   const scope = canReadCompanies ? filters : { ...filters, companyId: undefined };
@@ -67,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         subtitle="Emails matched to companies, and the calls, meetings and notes your team logged"
         actions={
           <>
-            <LogCommunicationButton companies={companyOptions ?? undefined} />
+            <LogCommunicationButton size="md" companies={companyOptions ?? undefined} />
             {canSync ? <SyncMailboxButton reason={mailbox.configured ? undefined : "Turn on Read the mailbox into Communication and set the shared mailbox in Setup › Connectors"} /> : null}
           </>
         }

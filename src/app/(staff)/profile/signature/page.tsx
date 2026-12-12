@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { formatDate } from "@/lib/time/format";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { getSignatureSpecimen } from "@/server/profile/get-signature-specimen";
 import { SpecimenPanel } from "./_components/SpecimenPanel";
+import { specimenSubtitle } from "./_lib/specimen-subtitle";
 
 export const metadata: Metadata = { title: "Signature specimen · Oakportal" };
 
@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Signature specimen · Oakportal" };
 export default async function Page() {
   const ctx = await requireCtx();
   const [specimen, firm] = await Promise.all([getSignatureSpecimen(ctx), getWorkspaceFirm(ctx.workspaceId)]);
-  const saved = (image: string | null) => (image && specimen.updatedAt ? "Saved · last updated " + formatDate(specimen.updatedAt) : "Not saved yet");
   return (
     <>
       <PageHead
@@ -24,10 +23,10 @@ export default async function Page() {
       <p className="foot-note" role="note">
         {"Saved for the " + (firm.name || "current") + " workspace only. If you work in another workspace too, save your signature there as well."}
       </p>
-      <Card className="spec-card" title="Signature" subtitle={saved(specimen.signature)}>
+      <Card className="spec-card" title="Signature" subtitle={specimenSubtitle(specimen.signature, specimen.updatedAt)}>
         <SpecimenPanel kind="signature" label="signature" modes={["type", "draw", "upload"]} image={specimen.signature} initialName={ctx.actorName ?? ""} width={600} height={180} />
       </Card>
-      <Card className="spec-card" title="Initials" subtitle={saved(specimen.initials)}>
+      <Card className="spec-card" title="Initials" subtitle={specimenSubtitle(specimen.initials, specimen.updatedAt)}>
         <SpecimenPanel kind="initials" label="initials" modes={["draw", "upload"]} image={specimen.initials} initialName="" width={300} height={180} />
       </Card>
     </>

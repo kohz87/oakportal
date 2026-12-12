@@ -1,16 +1,31 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { Pill } from "@/components/ui";
+import type { TemplateListRow } from "../_lib/template-rows";
 import { TemplatesTable } from "./TemplatesTable";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/templates", useSearchParams: () => new URLSearchParams() }));
 
 describe("TemplatesTable", () => {
-  it("says what clicking a row does, as a Generate | Edit switch with Generate chosen first", () => {
+  it("says what clicking a row does, as a Use template | Edit template switch with Use template chosen first", () => {
     const html = renderToStaticMarkup(<TemplatesTable rows={[]} toolbar={null} />);
     expect(html).toContain("Click a row to:");
-    expect(html).toMatch(/role="tab" aria-selected="true" class="on">Generate/);
-    expect(html).toMatch(/role="tab" aria-selected="false">Edit/);
+    expect(html).toMatch(/role="tab" aria-selected="true" class="on">Use template/);
+    expect(html).toMatch(/role="tab" aria-selected="false">Edit template/);
     expect(html).not.toContain("Switch to editing");
     expect(html).not.toContain("Rows open the editor");
+  });
+
+  it("names the category when it leaves the list empty", () => {
+    const html = renderToStaticMarkup(<TemplatesTable rows={[]} toolbar={null} category="RESOLUTION" />);
+    expect(html).toContain("No templates match Category: Resolution");
+    expect(html).toContain("Clear filter");
+  });
+
+  it("shows the category pill grey, as on the partials list", () => {
+    const row = { id: "t1", name: "Kopi Lane engagement letter", category: "LETTER", isActive: true, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate: false, wordNeeds: [] } as unknown as TemplateListRow;
+    const html = renderToStaticMarkup(<TemplatesTable rows={[row]} toolbar={null} />);
+    expect(html).toContain(renderToStaticMarkup(<Pill tone="grey">Letter</Pill>));
+    expect(html).not.toContain(renderToStaticMarkup(<Pill tone="blue">Letter</Pill>));
   });
 });

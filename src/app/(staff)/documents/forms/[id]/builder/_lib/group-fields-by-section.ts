@@ -1,3 +1,4 @@
+import { isPageBoundary } from "@/server/forms/is-page-boundary";
 import type { EditableField } from "./editable-field";
 
 export interface FieldSection {
@@ -6,11 +7,11 @@ export interface FieldSection {
 }
 
 // Splits the questions into sections. A page break starts a new section and gives it its heading; questions before
-// the first page break form an untitled section.
+// the first page break form an untitled section. A repeat-group marker is a row in its section, not a new one.
 export function groupFieldsBySection(fields: EditableField[]): FieldSection[] {
   const sections: FieldSection[] = [];
   for (const field of fields) {
-    if (field.type === "PAGE_BREAK") {
+    if (isPageBoundary(field)) {
       sections.push({ title: field.label ?? "Next page", fields: [field] });
       continue;
     }

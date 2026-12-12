@@ -4,12 +4,10 @@ import { ButtonLink, InlineSearch, PageHead, Pager, withSort, type SelectOption 
 import { readSort } from "@/lib/sort/read-sort";
 import { TASK_SORT_KEYS } from "@/server/tasks/task-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { liveCompanyId } from "../_shared/live-company-id";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
-import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { listTasks } from "@/server/tasks/list-tasks";
 import { countTasksByPipeline } from "@/server/tasks/count-tasks-by-pipeline";
 import { listBoardStages } from "@/server/tasks/list-board-stages";
@@ -26,6 +24,7 @@ import { TaskQuickChips } from "./_components/TaskQuickChips";
 import { TaskTable } from "./_components/TaskTable";
 import { TaskViewToggle } from "./_components/TaskViewToggle";
 import { buildTaskListHref } from "./_lib/task-filter-href";
+import { loadPipelineChoices } from "./_lib/load-pipeline-choices";
 import { pickBoardPipeline } from "./_lib/pick-board-pipeline";
 import { TaskBoardPipelinePicker } from "./_components/TaskBoardPipelinePicker";
 import { groupTasksForBoard } from "./_lib/group-tasks-for-board";
@@ -52,7 +51,6 @@ export default async function Page({ searchParams }: PageProps) {
   const filters = { ...parsed, companyId: parsed.companyId ? await liveCompanyId(ctx, parsed.companyId) : await readCompanyScope(ctx) };
   // Only the table sorts; the board keeps its own columns and order.
   const sort = filters.view === "board" ? undefined : readSort(rawSearch, TASK_SORT_KEYS);
-  const canPipelines = await hasPermission(ctx, "pipelines", "read");
   const pageSize = filters.view === "board" ? BOARD_PAGE_SIZE : TABLE_PAGE_SIZE;
   // The board shows one pipeline: its chips count every matching task, and only that pipeline's tasks are paged.
   const boardCounts = filters.view === "board"
@@ -75,15 +73,13 @@ export default async function Page({ searchParams }: PageProps) {
     }),
     loadCompanyChoices(ctx, [filters.companyId]),
     listWorkspaceMembers(ctx),
-    canPipelines ? listPipelines(ctx, {}) : Promise.resolve([]),
+    loadPipelineChoices(ctx),
     boardPick.pipelineId ? listBoardStages(ctx, { pipelineId: boardPick.pipelineId }) : Promise.resolve([]),
   ]);
-  const rows = list.rows.map((row) => toTaskView(row));
+  const now = new Date();
+  const rows = list.rows.map((row) => toTaskView(row, now));
   const companyOptions: SelectOption[] | null = companies;
   const ownerOptions: SelectOption[] = members.map((member) => ({ value: member.id, label: member.name }));
-  const pipelineOptions: SelectOption[] = pipelines.flatMap((pipeline) =>
-    pipeline.liveVersion ? [{ value: pipeline.liveVersion.id, label: pipeline.name }] : [],
-  );
   // Only a company that is in the dropdown can be preselected (a stale or unreadable one would show no option).
   const defaultCompanyId = companyOptions?.some((option) => typeof option !== "string" && option.value === filters.companyId) ? filters.companyId : undefined;
   // The signed-in person owns a new task unless someone else is picked (mockup: Owner defaults to the signed-in user).
@@ -109,7 +105,7 @@ export default async function Page({ searchParams }: PageProps) {
         actions={
           <>
             <ButtonLink href="/pipelines">Manage pipelines</ButtonLink>
-            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} defaultCompanyId={defaultCompanyId} defaultOwnerId={defaultOwnerId} />
+            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelines.choices} defaultPipelineId={pipelines.defaultId} defaultCompanyId={defaultCompanyId} defaultOwnerId={defaultOwnerId} />
           </>
         }
       />

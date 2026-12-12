@@ -6,7 +6,7 @@ import type { AgreementView } from "@/server/agreements/to-agreement-view";
 
 // The agreement's terms: status, dates, the companies it covers, and who represents and signs for the client.
 export function AgreementSummaryCard({ view }: { view: AgreementView }) {
-  const status = agreementStatusView(view.status);
+  const status = agreementStatusView(view.status, view.activatedAt);
   const signers = new Set(view.signerOfficerIds);
   return (
     <Card title="Agreement" subtitle={view.primaryCompanyName}>

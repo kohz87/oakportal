@@ -66,7 +66,7 @@ export default async function Page(props: {
             {isDraft ? <FinaliseForm documentId={doc.id} /> : null}
             {isFinal ? <UnlockButton documentId={doc.id} /> : null}
             {isFinal ? (
-              <ButtonLink href={"/documents/esigning/new?generated=" + doc.id} icon="pen">
+              <ButtonLink href={"/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id)} icon="pen">
                 Send for e-signing
               </ButtonLink>
             ) : (

@@ -12,15 +12,21 @@ src/components/auth/PasswordRules.tsx — Live password rule checklist
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
+src/components/public/PublicFooter.test.tsx — Tests that the client page footer names the firm only when given one
+src/components/public/PublicFooter.tsx — Footer of client pages: Oakportal, then the workspace's firm name when the page knows it
 
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window owner (Ctrl J or the open event, ignored while a dialog is open); state in askScoreWindowReducer; knows the open company from the path
-src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; listed A to Z, type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
+src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines, Billing, E-signing, Services, Contacts and Generated documents lists; listed A to Z, type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
 src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies A to Z by name for the company selector
 src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
-src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing)
-src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
+src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing); a badge may give its own link
+src/components/shell/Dock.test.tsx — Tests that the dock follows a badge's link, and where the Work badge goes for late tasks, filings and both
+src/components/shell/NewMenu.tsx — "New" dropdown in the top bar with the entries this person may create; hidden when there are none; the e-sign entry carries the company and the way back
+src/components/shell/NewMenu.test.tsx — Tests that the New button hides with nothing to create and the e-sign link carries the way back
+src/components/shell/new-menu-href.ts — adds the company and the way back to the New menu's e-sign link
+src/components/shell/new-menu-href.test.ts — Tests that link
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
 src/components/shell/ProfileMenu.test.tsx — Tests that the profile menu always lists Saved conversations
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Saved conversations, client-link preview, dark-mode toggle, change password and a red Log out
@@ -32,6 +38,7 @@ src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, 
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/TopBarPickers.tsx — Workspace and company pickers: inline on wide screens, one icon button that opens them as a row under the bar on phones and at high zoom (closes on Escape, outside click, page change and after a pick)
+src/components/shell/TopBarPickers.test.tsx — Tests the narrow-screen company button icon
 src/components/shell/company-scope-cookie.test.ts — Tests for the company choice cookie text
 src/components/shell/company-scope-cookie.ts — Cookie text that keeps the top-bar company choice, or removes it for all companies
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
@@ -44,7 +51,7 @@ src/components/shell/TabBadge.test.tsx — tests for TabBadge
 src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
 src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar (hidden on phones, where the profile menu toggle is used), in step with the profile menu toggle
 
-src/components/shell/TopBar.tsx — Top bar: brand, pickers (inside TopBarPickers; workspace picker only with 2+ workspaces), search icon on phones, New, theme, bell, profile
+src/components/shell/TopBar.tsx — Top bar: brand, pickers (inside TopBarPickers; workspace picker only with 2+ workspaces), search icon on phones, New (only what the person may create), theme, bell, profile
 src/components/shell/TopBarHeight.tsx — Publishes the sticky top bar's height as --top-h so the Ask Score sheet and sticky side cards start below it
 src/components/shell/sticky-bar-height.ts — stickyBarHeight(): the height a sticky bar takes from the top (0 once it scrolls away)
 src/components/shell/sticky-bar-height.test.ts — Tests for stickyBarHeight
@@ -55,9 +62,10 @@ src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cos
 src/components/shell/apply-theme.ts — Sets the theme on the document
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
 src/components/shell/save-theme.ts — Applies and remembers a theme choice and tells every toggle
-src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map
+src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map, each with the permissions it needs
+src/components/shell/new-menu-items.test.ts — Tests the New menu targets and permissions
 src/components/shell/page-badge.ts — Live badge count for a nav page
-src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip
+src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip, clear of the scroll arrows by an inset
 src/components/shell/priority-scroll-left.test.ts — Test: sideways tab scrolling moves the least needed
 src/components/shell/priority-scroll-edges.ts — priorityScrollEdges(): which sides of a sideways-scrolling tab strip still hide tabs
 src/components/shell/priority-scroll-edges.test.ts — Test: the left and right scroll cues
@@ -109,7 +117,7 @@ src/components/ui/SearchField.test.tsx — Tests for the search box: clear butto
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -128,12 +136,14 @@ src/components/ui/PageHead.tsx — Page header: title, subtitle, actions; the br
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
-src/components/ui/SegmentedControl.tsx — Segmented button group
+src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones)
+src/components/ui/SegmentedControl.test.tsx — Test: the thirds and compact classes, and the plain pill without them
 src/components/ui/SelectInput.tsx — Select element from options
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
 src/components/ui/StatusPill.tsx — Pill coloured by status
-src/components/ui/Stepper.tsx — Step indicator
+src/components/ui/Stepper.tsx — Step indicator; a closed step says why
+src/components/ui/Stepper.test.tsx — Tests the reason shown on a closed step
 src/components/ui/Tabs.tsx — Tab bar
 src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
@@ -200,12 +210,12 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus.
-src/styles/contacts.css — Contact page layout helpers
+src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
 src/styles/table-cards.css — A table in a ScrollBox that is narrower than its columns need becomes one card per row (with a Sort by row) on a desktop screen
-src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below, table empty state), lists (boxed rows), stats, bars, empty states, company mark
+src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
-src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
+src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress, public FAQ)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Dock, top bar (icon row and picker row at 600px and below), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
@@ -213,11 +223,12 @@ src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901px, bottom sheet below), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
-src/styles/esigning.css — `.esg-signer-end`, plain-colour document links
+src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
+src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
 ## src/styles (work and filters)
-src/styles/work.css — Workload rows gap 0, pipeline card header on one line, `.title-btn`
+src/styles/work.css — Workload rows gap 0 (linked rows look like text), pipeline card header on one line, `.title-btn`
 src/styles/filters.css — Styles for the Filters popover, inline search and active filter chips
 
 ## Phase 3: documents (vault, requests, templates, generation)
@@ -237,7 +248,7 @@ src/styles/vault.css — folders note style; the 390 rule that hid the page canv
 
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
-src/styles/billing.css — Billing coverage banner tints and the row actions
+src/styles/billing.css — Billing coverage banner tints, row actions, the wrapping totals label and hidden empty cells on cards
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/about.css — Setup › About page and the profile menu's version line
@@ -257,8 +268,9 @@ src/components/score/home/ScoreOfferBox.tsx — Start here box offering Let Scor
 src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link (the strip under it says once when Score is off).
 src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
 src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
-src/components/score/home/plain-box-label.ts — Action label for the plain box by item source
-src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source
+src/components/score/home/plain-box-label.ts — Action label for the plain box by item source and the deadline's next step
+src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source and the deadline's next step
+src/components/score/home/plain-box-hint.test.ts — Tests the plain box hint and label for each kind of next step
 src/components/score/home/ScoreJobsList.tsx — the home strip jobs: a ring, bold job name and status
 ## src/components/shell/ask-score
 src/components/shell/ask-score/AskScoreAnswer.tsx — Score's answer under a question, drawn as Markdown (ScoreMarkdown), with "Answered by Score · time"
@@ -335,7 +347,8 @@ src/components/shell/ScorePanel.test.tsx — Tests for the Ask Score window (Set
 src/components/shell/balance-found-items.test.ts — Tests for sharing the palette room between kinds
 src/components/shell/balance-found-items.ts — Shares the palette room between the kinds of result so documents and forms still show
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
-src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view when a tab strip scrolls sideways (phones)
+src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view, clear of the scroll arrows, when a tab strip scrolls sideways (phones)
+src/components/shell/use-priority-scroll-active.test.ts — Test: the current tab is kept 44px clear of the scroll arrow
 src/components/shell/use-priority-scroll-cue.ts — Hook that marks a scrolling tab strip with data-more-l / data-more-r so nav.css draws a fade and arrow
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/shell/palette-items.test.ts — Tests for the palette result list (every kind shows, second line kept)
@@ -400,8 +413,16 @@ src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, wi
 src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
-src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
-src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
+src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules
+src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
+src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
+src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
+src/styles/esigning-sign-rules.test.ts — Tests the signing page rules for box labels and the Back to answer link
+src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
+src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
+src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id
+src/styles/signline.test.ts — Tests that a script signature stays on one line inside its signature line
+src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on cards)
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
 src/components/ui/cell-title.test.ts — Tests the cell hover title

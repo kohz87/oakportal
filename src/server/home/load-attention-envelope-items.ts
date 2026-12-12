@@ -33,7 +33,7 @@ export async function loadAttentionEnvelopeItems(ctx: Ctx, companyId?: string): 
         title: row.title,
         context: declined
           ? "A signer declined. Open the envelope to see what to do next."
-          : "Expired: start a new envelope.",
+          : "Expired. Open it to copy it as a new draft.",
         href: "/documents/esigning/" + row.id,
         tone: "red" as const,
         companyId: row.companyId,

@@ -68,11 +68,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
         <div className="tools-l">
           <DeadlineFilingChips search={search} />
           <DeadlineCheckChip search={search} />
-          {search.status || search.overdue || search.unconfirmed || search.pending || search.check ? (
-            <ButtonLink size="sm" href={deadlineHref(search, { status: undefined, overdue: undefined, unconfirmed: undefined, pending: undefined, check: undefined, from: undefined, to: undefined, page: 1, deadline: undefined })}>
-              Clear status filter
-            </ButtonLink>
-          ) : null}
           <DeadlineActiveFilters search={search} companies={companyOptions} owners={ownerOptions} />
         </div>
         <div className="tools-r">
@@ -84,10 +79,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           </Suspense>
         </div>
       </div>
-      <DeadlineViewBody search={search} />
+      <DeadlineViewBody search={search} companies={companyOptions} owners={ownerOptions} />
       {search.deadline ? (
         <DeadlineDrawerFrame closeHref={deadlineHref(search, { deadline: undefined })}>
-          <DeadlineDrawerBody deadlineId={search.deadline} />
+          <DeadlineDrawerBody deadlineId={search.deadline} backHref={deadlineHref(search, { deadline: undefined })} />
         </DeadlineDrawerFrame>
       ) : null}
     </>

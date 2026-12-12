@@ -39,4 +39,19 @@ describe("toTaskView", () => {
   it("says No date when there is no due date", () => {
     expect(toTaskView(listRow({ dueDate: null })).dueLabel).toBe("No date");
   });
+
+  it("says Done for a completed task that still has its last stage", () => {
+    expect(toTaskView(listRow({ status: "COMPLETED" })).stageLabel).toBe("Done");
+  });
+
+  it("flags only open work that was due before today", () => {
+    const now = new Date("2026-12-12T04:00:00Z");
+    const overdue = (overrides: Partial<TaskListRow>) => toTaskView(listRow({ dueDate: new Date("2026-12-11T00:00:00Z"), ...overrides }), now).overdue;
+    expect(overdue({})).toBe(true);
+    expect(overdue({ status: "WAITING_ON_CLIENT" })).toBe(true);
+    expect(overdue({ status: "FAILED" })).toBe(true);
+    expect(overdue({ dueDate: new Date("2026-12-12T00:00:00Z") })).toBe(false);
+    expect(overdue({ status: "COMPLETED" })).toBe(false);
+    expect(overdue({ dueDate: null })).toBe(false);
+  });
 });

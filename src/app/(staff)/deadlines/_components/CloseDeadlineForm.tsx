@@ -6,7 +6,7 @@ import { closeDeadlineAction } from "../actions/close-deadline-action";
 import type { ActionState } from "../../_shared/action-result";
 import { FormError } from "../../_shared/FormError";
 
-export function CloseDeadlineForm({ deadlineId }: { deadlineId: string }) {
+export function CloseDeadlineForm({ deadlineId, submitLabel = "Save as filed" }: { deadlineId: string; submitLabel?: string }) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(closeDeadlineAction, null);
   return (
     <form {...formProps} className="work-form">
@@ -19,7 +19,7 @@ export function CloseDeadlineForm({ deadlineId }: { deadlineId: string }) {
       </Field>
       <FormError state={state} />
       <div className="acts">
-        <Button type="submit" variant="primary" disabled={blocked}>Save as filed</Button>
+        <Button type="submit" variant="primary" disabled={blocked}>{submitLabel}</Button>
       </div>
     </form>
   );

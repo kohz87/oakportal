@@ -2,17 +2,11 @@ import { describe, expect, it } from "vitest";
 import { newTaskErrors } from "./new-task-errors";
 
 describe("newTaskErrors", () => {
-  it("needs a title and a company", () => {
-    expect(newTaskErrors({ title: "", companyId: "", noCompany: false })).toEqual({
-      title: ["Enter a title for the task."],
+  it("needs a company, or an explicit no-company choice, and no title", () => {
+    expect(newTaskErrors({ companyId: "", noCompany: false })).toEqual({
       companyId: ["Choose a company, or tick Internal task (no company)."],
     });
-  });
-  it("treats a title of spaces as missing", () => {
-    expect(Object.keys(newTaskErrors({ title: "   ", companyId: "c1", noCompany: false }))).toEqual(["title"]);
-  });
-  it("accepts a company, or an explicit no-company choice", () => {
-    expect(newTaskErrors({ title: "File the annual return", companyId: "c1", noCompany: false })).toEqual({});
-    expect(newTaskErrors({ title: "Tidy the shared drive", companyId: "", noCompany: true })).toEqual({});
+    expect(newTaskErrors({ companyId: "c1", noCompany: false })).toEqual({});
+    expect(newTaskErrors({ companyId: "", noCompany: true })).toEqual({});
   });
 });

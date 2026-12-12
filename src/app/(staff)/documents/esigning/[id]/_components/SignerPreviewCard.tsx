@@ -13,6 +13,12 @@ export function SignerPreviewCard({ envelope, firmName }: { envelope: EnvelopeVi
           {firmName} has sent you <b>{envelope.title}</b> to review and sign.
         </span>
         <span className="esg-preview-access">{access}</span>
+        {envelope.deliveryMethod === "EMAIL" && envelope.message ? (
+          <span>
+            <b>Your message in the invitation email</b>
+            <span className="esg-block esg-pre">{envelope.message}</span>
+          </span>
+        ) : null}
         {canPreview ? (
           <ButtonLink href={"/preview/envelope/" + envelope.id} size="sm">
             Preview on a phone

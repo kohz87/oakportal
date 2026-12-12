@@ -32,7 +32,7 @@ export interface AuditRowView {
 export function toAuditRowView(row: AuditListRow, filter: AuditPageFilter): AuditRowView {
   return {
     id: row.id,
-    time: formatDateTime(row.at).replace(", ", " "),
+    time: formatDateTime(row.at),
     action: row.action,
     tone: actionTone(row.action),
     summary: plainAuditSummary(row.summary),

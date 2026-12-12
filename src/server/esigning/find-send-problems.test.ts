@@ -79,4 +79,15 @@ describe("findSendProblems", () => {
     });
     expect(findSendProblems(idle).map((p) => p.code)).toContain("NO_DOCUMENTS_FOR_SIGNER");
   });
+
+  it("refuses a fixed expiry date that has passed, but not a later date or a number of days", () => {
+    const now = new Date("2026-12-12T02:00:00Z");
+    const past = new Date("2026-12-11T06:00:00Z");
+    const lapsed = findSendProblems(snapshot({ expiryDays: null, expiresAt: past }), now);
+    expect(lapsed).toEqual([
+      { code: "EXPIRY_PASSED", message: "The expiry date of this draft, 11 Dec 2026, 14:00 SGT, has passed. Choose a new expiry in the wizard before sending." },
+    ]);
+    expect(findSendProblems(snapshot({ expiryDays: null, expiresAt: new Date("2026-12-20T06:00:00Z") }), now)).toEqual([]);
+    expect(findSendProblems(snapshot({ expiryDays: 7, expiresAt: past }), now)).toEqual([]);
+  });
 });

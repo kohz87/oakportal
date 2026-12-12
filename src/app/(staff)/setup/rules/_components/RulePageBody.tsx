@@ -4,6 +4,7 @@ import { Card, EmptyState, PageHead } from "@/components/ui";
 import type { getRule } from "@/server/rules/get-rule";
 import { describeApplicability } from "../_lib/describe-applicability";
 import { describeRecurrence } from "../_lib/describe-recurrence";
+import { plainRuleOf } from "../_lib/plain-rule-of";
 import { recurrenceDraftOf } from "../_lib/recurrence-draft-of";
 import { ruleAuthority, type PresetSummary } from "../_lib/rule-authority";
 import { CurrentMilestonesCard } from "./CurrentMilestonesCard";
@@ -23,8 +24,8 @@ export interface RulePageBodyProps {
 export function RulePageBody({ view, presets }: RulePageBodyProps) {
   const { rule, draft, current, versions } = view;
   const authority = ruleAuthority(rule.code, presets);
-  const plainRule = presets.find((preset) => preset.code === rule.code)?.plainRule ?? "";
-  const shown = draft ?? current;
+  const plainRule = plainRuleOf(rule.code, presets, (current ?? draft)?.milestones ?? []);
+  const shown = current ?? draft;
   const nextVersion = Math.max(0, ...versions.filter((version) => version.state === "PUBLISHED").map((version) => version.version)) + 1;
   const versionLabel = draft
     ? "Previewing the saved draft"
@@ -39,14 +40,13 @@ export function RulePageBody({ view, presets }: RulePageBodyProps) {
         subtitle={codeLabel(rule.code) + " · " + authority}
         actions={
           draft ? (
-            <PublishRuleButton ruleId={rule.id} code={rule.code} draftRevision={draft.draftRevision} nextVersion={nextVersion} />
+            <PublishRuleButton ruleId={rule.id} ruleName={rule.name} draftRevision={draft.draftRevision} nextVersion={nextVersion} />
           ) : null
         }
       />
       <div className="row">
         <div className="side-col rule-side">
           <RuleSummaryCard
-            code={rule.code}
             authority={authority}
             recurrenceLabel={describeRecurrence(recurrenceDraftOf(shown?.recurrence))}
             appliesTo={describeApplicability(shown?.applicability)}

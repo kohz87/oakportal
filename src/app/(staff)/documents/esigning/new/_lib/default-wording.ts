@@ -6,6 +6,6 @@ import { stripExtension } from "./strip-extension";
 export function defaultWording(state: Pick<WizardState, "documents" | "companyName">): { subject: string; message: string } {
   const first = state.documents[0] ? stripExtension(state.documents[0].name) : "documents";
   const subject = "Please sign: " + first + (state.companyName ? " - " + state.companyName : "");
-  const message = "Please review and sign. It takes a few minutes and no account is needed.\n\nThank you,\nOaktree Solutions";
+  const message = "Please review and sign. It takes a few minutes and no account is needed.";
   return { subject, message };
 }

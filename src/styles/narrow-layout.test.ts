@@ -37,4 +37,17 @@ describe("narrow widths and zoom", () => {
     expect(data).toContain("justify-content:flex-start;gap:0;padding:2px 6px");
     expect(data).toContain("table.t td:has(>.cell-stack),table.t td:has(.who){grid-column:1/-1}");
   });
+  it("lets a company name in a no-wrap column wrap on phones instead of being cut", () => {
+    const data = css("data.css");
+    const phone = data.slice(data.indexOf("Narrow screens and high zoom"));
+    expect(phone.slice(0, phone.indexOf("\n}"))).toContain("table.t td.w-nowrap .cell-clip{display:-webkit-box;white-space:normal;text-overflow:clip}");
+  });
+  it("gives the e-sign outline thumbnails room so the selected page outline is not clipped on phones", () => {
+    const e = css("esigning.css");
+    const rule = e.slice(e.indexOf(".vthumbs { flex-direction: row"));
+    const line = rule.slice(0, rule.indexOf("\n"));
+    expect(line).toContain("padding: 2px 2px 6px");
+    expect(line).toContain("scroll-padding-inline: 2px");
+    expect(line).not.toContain("padding-bottom");
+  });
 });

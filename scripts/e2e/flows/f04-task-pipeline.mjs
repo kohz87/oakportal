@@ -16,7 +16,8 @@ export async function f04TaskPipeline(page) {
   check(!(await dialog(page).locator('[name="ownerId"] option:checked').innerText()).includes("Unassigned"), "the owner defaults to the signed-in person");
   await dialog(page).locator('[name="title"]').fill(title);
   await pickCompany(dialog(page), "companyId", state.stamp);
-  await dialog(page).locator('[name="pipelineVersionId"]').selectOption({ label: "Client Onboarding" });
+  const pipelineSelect = dialog(page).locator('[name="pipelineVersionId"]');
+  await pipelineSelect.selectOption(await pipelineSelect.locator("option", { hasText: /^Client Onboarding · version/ }).first().getAttribute("value"));
   await dialog(page).locator('button[type="submit"]').click();
   await dialog(page).waitFor({ state: "detached", timeout: 20000 });
   await go(page, "/tasks?q=" + encodeURIComponent(title));

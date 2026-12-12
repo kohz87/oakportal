@@ -17,7 +17,7 @@ export async function ScreeningKycCard({ ctx }: ScreeningKycCardProps) {
       <div className="list">
         <ListRow
           title="Possible matches"
-          subtitle={first ? summary.possible.map((c) => c.name).join(", ") : "None"}
+          subtitle={first ? summary.possible.map((c) => c.name).join(", ") : summary.screened ? "None" : "No screening has run yet"}
           right={<Pill tone={summary.possible.length > 0 ? "amber" : "grey"}>{String(summary.possible.length)}</Pill>}
           href={summary.possible.length === 1 && first ? "/companies/" + first.id + "?tab=screening" : undefined}
         />

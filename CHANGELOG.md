@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- E-signing, sending: a link's expiry counts from the moment of sending; each signer gets at most one reminder or resend an hour; a reminder before expiry is sent once. Correcting an address or sending again says what really happened and offers the new link by the signer's name.
+- E-signing, emails: one set of emails (invitation, your turn, reminder, last reminder, completion, declined) in plain text and simple HTML, with the sender's name and the deadline in Singapore time. Review shows who gets what and the exact text. Someone no email has reached gets the invitation, never a "reminder". Where email is not set up, nothing is described as sent.
+- E-signing, signing: initials are given separately from the signature; boxes that must be ticked are enforced; fields have names; a refused attempt keeps what was typed. Declining says it stops the envelope for everyone. Someone who had signed can still open the link to read why the envelope did not finish, without access to the documents.
+- E-signing, files: the envelope page shows files being prepared, ready or failed, with Try again; every signed PDF and the certificate has its own named download; SharePoint filing shows per file.
+- E-signing, signed PDFs and certificate: long answers wrap inside their box; Arabic and Devanagari print correctly, Chinese and Japanese no longer print thin; the certificate has its ID and page number on every page.
+- E-signing, list: a Drafts tab, references and the next signer; "Copy as new draft"; several PDFs at once and document search in the wizard.
+- Restoring a workspace backup never reopens a signing link of an envelope voided, declined or expired since the backup.
+- Forms imported from Oakcloud: their show/hide rules now work on the client form, the preview, saved drafts and responses, and their choices show and can be edited. A question hidden by its rule is never required.
+- Deadlines filed by the client or an outside firm say "Confirm filed"; a deadline with no filer set counts as our firm's. The Work badge opens the late filings when there are any.
+- Agreements: filters for status and Renewing soon (within 60 days); activating an agreement whose letter was never signed needs a reason, which is recorded.
+- Create task no longer needs a title: an empty one becomes "Pipeline - Company". The audit tile Failed logins counts today, like the list it opens.
+- Screens reviewed from screenshots at desktop, tablet and phone width: cut-off names and notices, wrong plurals, misleading empty states and labels fixed across Home, companies, contacts, tasks, deadlines, vault, billing and Setup. Approved vault files no longer count as pending review. Overdue tasks are marked.
+- Setup: weekend days change only after Save, with a count of the deadlines that will move; saving or publishing a partial no longer loses its wording.
+- Form builder: a show/hide rule on a choice question is picked from its choices, so the rule matches what clients answer; a question another rule depends on can't be removed; choices that can't work are flagged, and duplicate choice values block publishing.
+- Agreements: a letter unlocked and edited after signing no longer counts as signed, so activating it needs a reason.
+- Partials: publishing from an old tab no longer overwrites a colleague's wording, and an empty partial can't be published.
+- Pipelines: "Where tasks pile up" counts each task once, at its current stage. Company page: approved vault files say Approved, and the SharePoint card's counts match the documents table.
+- Contacts: Merge shows only to people allowed to merge. ACRA records says when it shows only the first 50.
+- Touch screens: buttons, chips, tabs and tick boxes are at least 44 px. The header search has a correct accessible name.
+- Fixes from an outside QA report: picking a company in the top bar now works for companies imported from Oakcloud, and E-signing, Services, Contacts, Generated documents and Agreements follow it; starting signing from a company keeps the company and Cancel returns there; the New menu opens the real create and upload pages.
+- Deadlines: an overdue deadline whose financial period is unconfirmed says "Check the financial period" (with a link to it) instead of "File it"; unknown filing status and client-filed deadlines say so; the Work badge opens the late list; filters clear one at a time, empty lists say why, and there is a No owner filter.
+- Forms: Oakcloud show/hide rules Oakportal can't apply yet are kept, flagged in the builder and preview, and block publishing; editing a question no longer erases its imported rule or choices; a question a client can't fill in no longer blocks submitting; preview headings and the form picker are clearer.
+- Features not built yet (Sentroweb screening, ACRA sync, SharePoint backups) say so instead of pointing at setup; each connector test says what it checks and whether it sends anything.
+- Users and other lists say "No … match" when a search finds nothing; audit tiles filter properly; the recycle bin shows which document is which and who deleted it; templates read "Use template" and "Edit template".
+- Assign client owner states that it applies to every service of that client; Create task shows the pipeline's version and stages and that creating it sends nothing.
+- Agreements: activating by hand after the letter was signed records the signature; drafts say "Cancel draft"; the list shows the right effective and renewal dates.
 - Microsoft 365 connector (one Entra app registration, set up with docs/MICROSOFT-365-SETUP.md). Every part starts switched off.
 - Send email: with "Send email" on, every Oakportal email goes out from the shared mailbox through Microsoft Graph (MAIL_MODE=outbox still keeps mail local). A mail that may have gone out after a timeout is never sent again automatically; staff are told to check Sent Items. "Send a test email to me" on the connector proves real mail will use it.
 - Read the mailbox: with "Read the mailbox into Communication" on, Inbox and Sent Items are read every 15 minutes (or with Sync now), and each email to or from a known client address becomes a Communication entry on that company: subject, people, time and an Open in Outlook link. No bodies or attachments are read, and other mail is not kept.

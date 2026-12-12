@@ -11,11 +11,13 @@ export interface MarkBilledButtonProps {
   defaultBilledDate: string;
   /** The rows on the page. Only ticked rows that are on it and still open are marked. */
   rows: readonly OccurrenceDto[];
+  /** Another tab has open lines, so pointing to the Open tab helps. */
+  openElsewhere?: boolean;
 }
 
 // The page head's primary button: disabled until rows are ticked, then "Mark N as billed". It opens a confirm dialog
 // with the billed date and invoice reference; the service writes the audit entry. The count, the list and what is posted are the same lines.
-export function MarkBilledButton({ defaultBilledDate, rows }: MarkBilledButtonProps) {
+export function MarkBilledButton({ defaultBilledDate, rows, openElsewhere = false }: MarkBilledButtonProps) {
   const { selected, setAll, clear } = useBillingSelection();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -31,7 +33,7 @@ export function MarkBilledButton({ defaultBilledDate, rows }: MarkBilledButtonPr
   const label = listed.length > 0 ? "Mark " + listed.length + " as billed" : "Mark as billed";
   return (
     <>
-      <Button variant="primary" icon="receipt" reason={listed.length === 0 ? "Tick one or more open rows below first" : undefined} onClick={() => setOpen(true)}>
+      <Button variant="primary" icon="receipt" reason={listed.length === 0 ? (rows.some((row) => row.status === "OPEN") ? "Tick one or more open lines below first" : "No open lines here to mark." + (openElsewhere ? " Choose the Open tab." : "")) : undefined} onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog open={open} onClose={close} label="Mark as billed">

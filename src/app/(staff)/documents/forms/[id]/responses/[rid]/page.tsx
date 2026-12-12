@@ -66,7 +66,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           <ResponseAnswersCard fields={fields} answers={answers} />
         </div>
         <div className="side-col">
-          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={(await loadDefaultConnector(ctx, "AI")) !== null} canSetUpConnector={await hasPermission(ctx, "connectors", "read")} />
+          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={(await loadDefaultConnector(ctx, "AI")) !== null} canSetUpConnector={await hasPermission(ctx, "connectors", "update")} />
           <ResponseAttachmentsCard
             formId={id}
             submissionId={rid}

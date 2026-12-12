@@ -29,6 +29,12 @@ describe("CompanyHead", () => {
   it("shows none for a past date", () => {
     expect(render(new Date("2015-03-15T00:00:00Z"))).not.toContain("Not yet incorporated");
   });
+  it("shows the Sentroweb check as coming after launch, not as needing a connector", () => {
+    const html = render(new Date("2015-03-15T00:00:00Z"));
+    expect(html).toContain("Sentroweb check");
+    expect(html).toContain("Comes after launch");
+    expect(html).not.toContain("Needs the");
+  });
   it("links the SharePoint pill to the folder only while SharePoint is on", () => {
     const past = new Date("2015-03-15T00:00:00Z");
     expect(render(past, { on: true })).toContain('href="https://firm.sharepoint.example/Clients/Kopi"');

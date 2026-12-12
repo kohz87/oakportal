@@ -1,3 +1,6 @@
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
+import { findEmailProblems } from "./find-email-problems";
+
 export interface SendProblem {
   code: string;
   message: string;
@@ -9,12 +12,19 @@ export interface SendSnapshot {
   status: string;
   signingOrder: string;
   deliveryMethod: string;
+  // The draft's expiry: a number of days counted from sending, or else a fixed date.
+  expiryDays?: number | null;
+  expiresAt?: Date | null;
+  // The printed title and company name: read by the warnings before sending, not by the blocking rules.
+  title?: string;
+  companyName?: string | null;
   documents: { id: string; fileName: string }[];
   recipients: {
     id: string;
     name: string;
     type: string;
     email: string | null;
+    role?: string | null;
     requiresAccessCode?: boolean;
     signingOrder: number | null;
     signingGroup: string | null;
@@ -24,10 +34,16 @@ export interface SendSnapshot {
 }
 
 // The rules a draft must pass before it can be sent. Pure, so it is tested without a database.
-export function findSendProblems(snapshot: SendSnapshot): SendProblem[] {
+export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date()): SendProblem[] {
   const problems: SendProblem[] = [];
   if (snapshot.status !== "DRAFT") {
     problems.push({ code: "NOT_DRAFT", message: "Only a draft can be sent." });
+  }
+  if (!snapshot.expiryDays && snapshot.expiresAt && snapshot.expiresAt.getTime() <= now.getTime()) {
+    problems.push({
+      code: "EXPIRY_PASSED",
+      message: "The expiry date of this draft, " + formatDateTimeSgt(snapshot.expiresAt) + ", has passed. Choose a new expiry in the wizard before sending.",
+    });
   }
   if (snapshot.documents.length === 0) {
     problems.push({ code: "NO_DOCUMENTS", message: "Add at least one document." });
@@ -47,12 +63,7 @@ export function findSendProblems(snapshot: SendSnapshot): SendProblem[] {
     }
   }
   for (const signer of signers) {
-    if (snapshot.deliveryMethod === "EMAIL" && !signer.email) {
-      problems.push({ code: "EMAIL_REQUIRED", message: signer.name + " needs an email address to receive the email.", recipientId: signer.id });
-    }
-    if (signer.requiresAccessCode && !signer.email && snapshot.deliveryMethod !== "EMAIL") {
-      problems.push({ code: "ACCESS_CODE_EMAIL_REQUIRED", message: signer.name + " needs an email address to receive the access code.", recipientId: signer.id });
-    }
+    problems.push(...findEmailProblems({ deliveryMethod: snapshot.deliveryMethod === "EMAIL" ? "EMAIL" : "SHARE_LINK", signers: [signer] }));
     if (snapshot.signingOrder === "SEQUENTIAL" && signer.signingOrder === null) {
       problems.push({ code: "SIGNING_ORDER_MISSING", message: signer.name + " has no signing step.", recipientId: signer.id });
     }

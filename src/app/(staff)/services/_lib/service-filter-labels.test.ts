@@ -8,6 +8,9 @@ describe("serviceFilterLabels", () => {
   });
   it("names the status and the family", () => {
     expect(serviceFilterLabels({ status: "paused", family: "Tax" })).toEqual(["Status: Paused", "Family: Tax"]);
-    expect(serviceFilterLabels({ status: "archived" })).toEqual(["Status: Archived"]);
+  });
+  it("treats Archived as a view, not a filter", () => {
+    expect(serviceFilterLabels({ status: "archived" })).toEqual([]);
+    expect(serviceFilterLabels({ status: "archived", family: "Tax" })).toEqual(["Family: Tax"]);
   });
 });

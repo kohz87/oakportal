@@ -6,7 +6,7 @@ export interface StoredDuplicateDecision {
   rightFingerprint: string;
 }
 
-// Removes candidates the person already ruled out ("Not the same person") while both records are unchanged.
+// Removes candidates the person already ruled out ("Not a duplicate") while both records are unchanged.
 // A decision stores the fingerprints of both records; if either has changed since, the candidate comes back.
 export function hideDecidedCandidates<T extends { contactId: string }>(
   subjectId: string,

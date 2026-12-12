@@ -15,6 +15,8 @@ src/server/calendar/schemas.ts — Zod input schemas for the calendar services
 src/server/calendar/to-calendar-dto.ts — Maps a business calendar row to its DTO
 src/server/calendar/to-calendar-holiday-dto.ts — Holiday as the calendar screens show it: the date is the Singapore calendar day
 src/server/calendar/update-calendar.ts — Changes name, weekend days or active flag
+src/server/calendar/count-moved-deadlines.ts — Counts the open deadlines of a service whose due date would change under a new plan (read only)
+src/server/calendar/preview-weekend-days.ts — How many open deadlines would move if a calendar's weekend days changed (read only)
 
 ## src/server/catalog
 src/server/catalog/archive-service-family.ts — Archives a family
@@ -47,14 +49,14 @@ src/server/client-services/build-client-rule-row.ts — Builds the client rule r
 src/server/client-services/build-cycle-periods.test.ts — Tests for buildCyclePeriods
 src/server/client-services/build-cycle-periods.ts — Periods of a cadence from the service start, up to horizonEnd
 src/server/client-services/build-cycle-plan.ts — Plans the cycles and deadline occurrences a service should have
-src/server/client-services/count-services-by-status.ts — Active, Paused and Ended counts
+src/server/client-services/count-services-by-status.ts — Active, Paused and Ended counts, narrowed by search, family and company
 src/server/client-services/describe-variant-for-agent.ts — The active variant an agent proposes a service for, with its fee lines and a fingerprint of them
 src/server/client-services/end-service.ts — Ends a service on an end date
 src/server/client-services/generate-service-cycles.ts — Service: generates the cycles and deadlines of a client service
-src/server/client-services/get-services-roster.ts — Services page: one row per live company, one column per active service family, each cell the company's service in that family
+src/server/client-services/get-services-roster.ts — Services page: one row per live company (or the one picked), one column per active service family, each cell the company's service in that family
 src/server/client-services/hash-json.ts — SHA-256 of a JSON value, for evaluation and configuration hashes
 src/server/client-services/is-blank.ts — True for undefined, null and blank strings: a parameter with no usable value
-src/server/client-services/list-service-sort-keys.ts — The sort keys of every service a status, search and family match, for a column sort across pages
+src/server/client-services/list-service-sort-keys.ts — The sort keys of every service a status, search, family and company match, for a column sort across pages
 src/server/client-services/list-client-services.ts — Every live service of one company, newest start first, each with its rule summaries
 src/server/client-services/list-company-level-deadlines.ts — The service drawer's fallback: the client's unlinked open deadlines for an enabled rule of the service, matched like the table
 src/server/client-services/find-company-level-occurrences.ts — The open deadlines no service holds, for given companies and rules, earliest first; the one place the fallback is matched
@@ -81,7 +83,7 @@ src/server/client-services/exclude-matched-from-plan.ts — Removes deadlines th
 src/server/client-services/exclude-matched-from-plan.test.ts — Plan filtering for deadlines held elsewhere
 src/server/client-services/find-company-deadline-matches.ts — Finds service-less company deadlines that are the same filing as planned ones
 src/server/client-services/link-company-deadlines-to-service.ts — Names a service as the deliverer of open service-less deadlines (audited)
-src/server/client-services/plan-service-deadlines.ts — Builds one service's cycle and deadline plan from company facts, calendar and rule rows (read only)
+src/server/client-services/plan-service-deadlines.ts — Builds one service's cycle and deadline plan from company facts, calendar (or trial weekend days) and rule rows (read only)
 src/server/client-services/plan-period.ts — Type of a period handed to the cycle plan builder
 src/server/client-services/obligation-period-from-cycle.ts — Maps a planned period to the obligation period input of the date engine
 src/server/client-services/load-company-period-facts.ts — Loads the company facts the period planner needs (year end, incorporation date, confirmed periods)
@@ -95,8 +97,8 @@ src/server/client-services/end-service-in-tx.ts — Ends a service and cancels i
 ## src/server/deadlines
 src/server/deadlines/assemble-deadline-rows.ts — Adds company, service, cycle and owner names to occurrence rows
 src/server/deadlines/assign-deadline-owner.ts — Sets the monitoring owner of an occurrence
-src/server/deadlines/build-deadline-where.ts — Owner means monitoringOwnerId
-src/server/deadlines/close-deadline.ts — Closes an open deadline
+src/server/deadlines/build-deadline-where.ts — Owner means monitoringOwnerId, or the company owner when none is set; ownerId=none means neither
+src/server/deadlines/close-deadline.ts — Closes an open deadline; records a client or outside-firm filer in the proof note
 src/server/deadlines/count-overdue-deadlines.ts — Open deadlines due before today (Singapore)
 src/server/deadlines/deadline-timing.test.ts — Tests for deadlineTiming
 src/server/deadlines/deadline-timing.ts — Timing of an open deadline against today's Singapore day key
@@ -108,7 +110,7 @@ src/server/deadlines/get-deadline.ts — One occurrence with its names, timing a
 src/server/deadlines/group-deadline-calendar.ts — One entry per due day, earliest first
 src/server/deadlines/group-deadline-matrix.ts — Groups deadlines into matrix rows and cells
 src/server/deadlines/group-deadline-workload.ts — Open deadlines per owner per week
-src/server/deadlines/list-deadlines.ts — Table view: one page of occurrences, earliest due first
+src/server/deadlines/list-deadlines.ts — Table view: one page of occurrences, open ones first, then earliest due
 src/server/deadlines/load-deadline-rows-in-range.ts — Rows for the matrix, calendar and workload views
 src/server/deadlines/load-linked-tasks.ts — The open task (not completed or cancelled) linked to each deadline, with its current stage, so a list can show progress
 src/server/deadlines/matrix-cell-status.ts — Overdue, due soon or upcoming status of a matrix cell
@@ -126,7 +128,7 @@ src/server/deadlines/discard-proof-file.ts — Removes a proof file left behind 
 src/server/deadlines/close-deadline-with-proof.ts — Checks permission and status, stores the proof file, then closes the deadline; removes the file on failure
 src/server/deadlines/assert-proof-file-record-allowed.ts — Checks a stored file may serve as proof (uploader, type, not used elsewhere)
 src/server/deadlines/assert-proof-file-allowed.ts — Checks an uploaded proof file is non-empty, small enough and an allowed type
-src/server/deadlines/group-deadline-workload.test.ts — Sort tests
+src/server/deadlines/group-deadline-workload.test.ts — Sort tests, and the No owner lane label
 
 ## src/server/pipelines
 src/server/pipelines/ad-hoc-pipeline-name.ts — Holds tasks started by hand, without a pipeline
@@ -141,7 +143,7 @@ src/server/pipelines/get-pipeline.ts — One pipeline with every version (newest
 src/server/pipelines/json-object.ts — Json input for a settings object (never null)
 src/server/pipelines/list-pipelines.ts — Lists live pipelines with their live (latest published) version and whether a draft is open
 src/server/pipelines/pipeline-health-math.test.ts — Tests for computePipelineHealth
-src/server/pipelines/pipeline-health-math.ts — Pure math for pipeline health: stage times and bottlenecks
+src/server/pipelines/pipeline-health-math.ts — Pure math for pipeline health: stage times and bottlenecks (each task counted at its current stage)
 src/server/pipelines/propose-pipeline-change.ts — Agent writes never change pipelines directly: they create a PENDING Proposal for a person to approve
 src/server/pipelines/publish-pipeline-version.ts — Publishes a draft
 src/server/pipelines/read-stored-config.ts — Reads a stored settings value that may be empty or from an older shape
@@ -166,7 +168,7 @@ src/server/rules/create-rule.ts — Creates a rule with its first version as a D
 src/server/rules/definition-config-hash.ts — SHA-256 of the canonical definition
 src/server/rules/get-rule.ts — One rule with its current version, its draft (if any), and the version history
 src/server/rules/list-rule-presets.ts — The reviewed statutory presets
-src/server/rules/list-rules.ts — Rules in code order with the current published version number and whether a draft is open
+src/server/rules/list-rules.ts — Rules in code order with the current published version number, whether a draft is open, and the milestones of the published version (the open draft's while never published)
 src/server/rules/load-rule-version.ts — One version with its parameters and milestones, read through the given scoped client
 src/server/rules/load-rule.ts — Loads a deadline rule or throws NotFoundError
 src/server/rules/milestone-rows.ts — Relational milestone rows for one validated definition
@@ -189,12 +191,13 @@ src/server/tasks/assert-task-accepts-stage-change.ts — Stages can only move wh
 src/server/tasks/audit-snapshot.ts — Plain values for audit before/after: dates become ISO strings, undefined keys are dropped
 src/server/tasks/build-task-stage-seeds.test.ts — Tests for buildTaskStageSeeds
 src/server/tasks/build-task-stage-seeds.ts — Builds a new task's stage rows from a pipeline version
+src/server/tasks/build-task-title.ts — the "Pipeline - Company" title of a task created without one
 src/server/tasks/build-task-where.ts — Builds the Prisma where clause for the task list filters
 src/server/tasks/cancel-task.ts — Cancels a task that is not already completed or cancelled; the reason is required and kept in the audit history
 src/server/tasks/change-task-status.ts — Shared by pause, resume, cancel and complete
 src/server/tasks/complete-task-stage.ts — Service: completes a task stage and moves the task on by its outcome
 src/server/tasks/complete-task.ts — Completes a task whose required stages are all done or skipped
-src/server/tasks/create-task.ts — Service: creates a task from a published pipeline version
+src/server/tasks/create-task.ts — Service: creates a task from a published pipeline version, naming it when no title is given
 src/server/tasks/due-this-week-range.ts — Today through the Sunday of this week
 src/server/tasks/due-windows.test.ts — Tests for due windows
 src/server/tasks/end-of-week.ts — Weeks run Monday to Sunday
@@ -237,8 +240,8 @@ src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item 
 src/server/tasks/update-task.ts — Changes task details: title, description, company, owner, due date, priority and the linked deadline
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
-src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails).
-src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed, the letter already has a filing for this version, or anything fails; never throws)
+src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails). A hand activation after a completed envelope (the retry when activation after signing failed) counts as signed. A hand activation with no completed envelope needs a reason, recorded with the person.
+src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed after its last unlock, the letter already has a filing for this version, or anything fails; never throws)
 src/server/agreements/activation-grants.ts — Activation grants (service agreements).
 src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
 src/server/agreements/agreement-problems.ts — Agreement problems (service agreements).
@@ -249,6 +252,7 @@ src/server/agreements/create-agreement-draft.ts — Create agreement draft (refu
 src/server/agreements/create-agreement-service.ts — Create agreement service (service agreements).
 src/server/agreements/default-fee-lines.test.ts — Tests for default fee lines (service agreements).
 src/server/agreements/default-fee-lines.ts — Default fee lines (service agreements).
+src/server/agreements/find-completed-signing.ts — The completed envelope holding an agreement's letter, if any, with when it was signed; ignores envelopes the letter joined before its last unlock
 src/server/agreements/find-agreement-problems.test.ts — Tests for find agreement problems (service agreements).
 src/server/agreements/find-agreement-problems.ts — Find agreement problems (service agreements).
 src/server/agreements/find-letter-batch-item.ts — Find letter batch item (service agreements).
@@ -259,7 +263,7 @@ src/server/agreements/list-agreement-form-options.ts — List agreement form opt
 src/server/agreements/list-company-agreements.ts — List company agreements (service agreements).
 src/server/agreements/load-agreement-envelope.ts — Load agreement envelope (service agreements).
 src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
-src/server/agreements/load-agreement.ts — Load agreement (service agreements).
+src/server/agreements/load-agreement.ts — Load agreement (service agreements), with whether a draft's letter has been signed
 src/server/agreements/load-variant-choices.ts — Load variant choices (service agreements).
 src/server/agreements/load-variant-snapshot.ts — Load variant snapshot (service agreements).
 src/server/agreements/on-envelope-completed.ts — On envelope completed (service agreements).
@@ -273,7 +277,7 @@ src/server/agreements/rules-for-variants.ts — Rules for variants (service agre
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
 src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements); the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
-src/server/agreements/terminate-agreement.ts — Terminate agreement (service agreements).
+src/server/agreements/terminate-agreement.ts — Terminate an effective agreement or cancel a draft (service agreements), each with its own audit wording.
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).
 src/server/agreements/update-agreement-draft.ts — Update agreement draft (service agreements).
 src/server/agreements/variant-snapshot-types.ts — Variant snapshot types (service agreements).
@@ -291,7 +295,12 @@ src/server/agreements/assert-engagement-letter-template.ts — Refuses a new agr
 src/server/agreements/default-engagement-template-id.ts — The template the new-agreement form starts on (master services agreement first)
 src/server/agreements/engagement-templates.test.ts — Test: which templates are engagement letters, and the default one
 src/server/agreements/is-engagement-letter-template.ts — Whether a template can be the letter of a service agreement
-src/server/agreements/list-agreements.ts — List every service agreement in the workspace (Money > Agreements)
+src/server/agreements/list-agreements.ts — List service agreements (Money > Agreements), narrowed by company, search, status or renewing soon before the row cap
+src/server/agreements/agreement-effective-day.ts — The day an agreement took effect: the date entered, else the Singapore day it was activated
+src/server/agreements/agreement-status-where.ts — The query condition for one choice of the agreements Status filter
+src/server/agreements/find-renewing-agreement-ids.ts — Ids of the effective agreements renewing within 60 days, found before the list's row cap
+src/server/agreements/is-renewing-soon.ts — Whether a renewal day falls from today to 60 days ahead
+src/server/agreements/is-renewing-soon.test.ts — Tests for the renewing-soon window
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
@@ -466,8 +475,8 @@ src/server/client-services/group-services-by-family.ts — Groups services by fa
 src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
 src/server/client-services/get-service-owner.ts — Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed
 src/server/client-services/compute-service-warnings.test.ts — tests for the warning lines
-src/server/client-services/compute-service-warnings.ts — builds the warning lines for one service (service name left off when bare)
-src/server/client-services/load-roster-signals.ts — loads Warnings and Billing data for the services roster, and each active service's own warnings
+src/server/client-services/compute-service-warnings.ts — builds the warning lines for one service (service name left off when bare); overdue lines name the next steps other than filing
+src/server/client-services/load-roster-signals.ts — loads Warnings and Billing data for the services roster, and each active service's own warnings, with the next steps of its overdue deadlines
 src/server/client-services/pick-next-billing.test.ts — tests for the next billing pick
 src/server/client-services/pick-next-billing.ts — picks the next open billing date and its status
 src/server/pipelines/archive-marker.ts — Reason marker that makes a soft-deleted pipeline an archived one
@@ -519,7 +528,7 @@ src/server/tasks/build-task-status-proposal.ts — the one agent task-status pro
 src/server/client-services/billing-schedule.test.ts — Its test
 src/server/client-services/billing-schedule.ts — Whether a service has a billing schedule (Scheduled, none, not required) for the roster Billing cell
 src/server/client-services/roster-service-where.test.ts — Test for the roster where clause
-src/server/client-services/roster-service-where.ts — Where clause for roster status and search
+src/server/client-services/roster-service-where.ts — Where clause for roster status, search and company
 src/server/pipelines/assert-stage-settings-ready.ts — publish check: new stage types have their settings and the named form, service, member and role exist
 src/server/pipelines/find-missing-stage-settings.test.ts — tests findMissingStageSettings
 src/server/pipelines/find-missing-stage-settings.ts — what a form, request, approval, service or wait stage still needs before publishing
@@ -547,6 +556,10 @@ src/server/tasks/stages/sync-linked-stages.ts — job catch-up for form and docu
 src/server/tasks/stages/record-agent-stage-report.ts — Records Score's DONE report on the current Agent step stage ("Score reported done"); never completes it
 src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Score's done report and completes the Agent step stage through the normal path, audited
 src/server/tasks/count-tasks-by-pipeline.ts — Grouped open and total task counts per pipeline over all matching tasks, for the board chips
+src/server/tasks/default-task-title.ts — The format of the title given to a task created without one
+src/server/tasks/is-task-overdue.test.ts — Tests which tasks count as overdue
+src/server/tasks/is-task-overdue.ts — Says whether a task is overdue, by the same rule as the Overdue filter
+src/server/tasks/open-task-statuses.ts — The statuses of a task that is still to do
 src/server/fx/fx-rates.invariants.test.ts — Rate arithmetic invariants: rounding, scaled text, inverse rate, manual rate form
 src/server/tasks/state-machines.invariants.test.ts — State machine invariants for tasks and document requests, deadline timing, request expiry and rate age
 

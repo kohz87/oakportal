@@ -14,7 +14,7 @@ export function taskSortValue(row: TaskSortRow, key: string): unknown {
   if (key === "companyName") return row.company?.name;
   if (key === "title") return row.title;
   if (key === "statusLabel") return humanizeEnum(row.status);
-  if (key === "stageLabel") return row.currentStage?.name ?? (row.status === "COMPLETED" ? "Done" : null);
+  if (key === "stageLabel") return row.status === "COMPLETED" ? "Done" : (row.currentStage?.name ?? null);
   if (key === "ownerName") return row.owner?.name;
   if (key === "dueLabel") return row.dueDate;
   return undefined;

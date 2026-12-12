@@ -3,7 +3,7 @@
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useState } from "react";
 import type { JSONContent } from "@tiptap/react";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Field, SelectInput, TextInput } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { RichEditor } from "@/components/editor/RichEditor";
@@ -26,15 +26,23 @@ export interface TemplateEditorProps {
 
 const INITIAL: TemplateActionState = {};
 
-// The template form: details, the document editor and Save. The document is posted as JSON in a hidden field.
+// The template form: details, the document editor. Save is in the page head. The document is posted as JSON in a hidden field.
 export function TemplateEditor({ template, partials }: TemplateEditorProps) {
-  const { state, blocked, formProps } = useKeptForm(saveTemplateAction, INITIAL);
+  const { state, formProps } = useKeptForm(saveTemplateAction, INITIAL);
   const [json, setJson] = useState<JSONContent | null>(null);
   const errors = state.fieldErrors ?? {};
   return (
-    <form {...formProps} className="tpl-editor">
+    <form {...formProps} id="template-form" className="tpl-editor">
       <input type="hidden" name="id" value={template.id} />
       <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
+      {/* Save is in the page head; what it did, or why it failed, shows up here next to it. Before a save the row takes no room,
+          but stays mounted so the status is announced when it fills. */}
+      <div className={state.savedAt ? "tpl-save-row" : "sr-only"}>
+        <span className="tpl-status" role="status">
+          {state.savedAt ? "Saved " + state.savedAt : ""}
+        </span>
+      </div>
+      <FormError state={state} shownKeys={["name", "category", "pageSize", "description"]} />
       <section className="card">
         <div className="card-h">
           <div className="stack">
@@ -62,15 +70,6 @@ export function TemplateEditor({ template, partials }: TemplateEditorProps) {
         </div>
       </section>
       <RichEditor initialJson={template.contentJson} onChange={setJson} partials={partials} />
-      <div className="tpl-save-row">
-        <span className="tpl-status" role="status">
-          {state.savedAt ? "Saved " + state.savedAt : ""}
-        </span>
-        <Button type="submit" variant="primary" disabled={blocked}>
-          Save
-        </Button>
-      </div>
-      <FormError state={state} shownKeys={["name", "category", "pageSize", "description"]} />
     </form>
   );
 }

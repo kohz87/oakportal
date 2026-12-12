@@ -13,7 +13,7 @@ export function CertificateDownloadButton({ children }: { children?: ReactNode }
         </Button>
         {children}
       </div>
-      <span className="foot-note">Use the download link in the completion email.</span>
+      <span className="foot-note">Use the download link in the completion email, or ask the person who sent the document.</span>
     </div>
   );
 }

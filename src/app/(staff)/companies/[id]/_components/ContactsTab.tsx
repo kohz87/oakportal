@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import { codeLabel } from "@/lib/labels/code-label";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -17,7 +16,8 @@ const columns: DataColumn<ContactPersonRow>[] = [
   {
     key: "name",
     label: "Name",
-    render: (row) => <b>{row.contactId ? <Link href={"/contacts/" + row.contactId}>{row.name}</Link> : row.name}</b>,
+    // A linked name is made bold by the row link; a removed contact has no link, so it is bolded here.
+    render: (row) => (row.contactId ? row.name : <b>{row.name}</b>),
     title: (row) => row.name,
   },
   {
@@ -61,6 +61,7 @@ export function ContactsTab({ companyId, view }: ContactsTabProps) {
         columns={columns}
         rows={rows}
         rowKey={(row) => row.key}
+        rowHref={(row) => (row.contactId ? "/contacts/" + row.contactId : undefined)}
         rowActions={(row) => <ContactRowActions companyId={companyId} row={row} />}
         emptyText="No contacts linked"
         emptyHint="Use Link contact to add the people who deal with this company."

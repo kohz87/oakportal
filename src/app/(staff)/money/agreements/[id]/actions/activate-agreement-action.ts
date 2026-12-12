@@ -12,7 +12,7 @@ export async function activateAgreementAction(_previous: unknown, formData: Form
   const agreementId = formText(formData, "agreementId") ?? "";
   try {
     const ctx = await requireCtx();
-    const result = await activateAgreement(ctx, { agreementId }, "MANUAL");
+    const result = await activateAgreement(ctx, { agreementId, reason: formText(formData, "reason") }, "MANUAL");
     revalidateAgreement(agreementId);
     return { ok: true, count: result.clientServiceIds.length };
   } catch (err) {

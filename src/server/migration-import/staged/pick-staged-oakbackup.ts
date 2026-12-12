@@ -17,6 +17,7 @@ import { oakcloudImportMaxBytes } from "../upload/oakcloud-import-max-bytes";
 import { OAKBACKUP_MAGIC, startsWithOakbackupMagic } from "../upload/oakbackup-magic";
 import { readFileHead } from "../upload/read-file-head";
 import { uploadRefusalMessage } from "../upload/upload-refusal-message";
+import { wrongMagicReason } from "../upload/wrong-magic-reason";
 import { isStagedFileName } from "./is-staged-file-name";
 
 // Creates an import row for a .oakbackup file that was copied into STORAGE_PATH/imports by hand. The file is not moved:
@@ -33,7 +34,7 @@ export async function pickStagedOakbackup(ctx: Ctx, name: string): Promise<Oakcl
   await writeImportAudit(ctx, { action: IMPORT_AUDIT.uploadStarted, resourceId: null, summary: "Started picking a backup file from the imports folder." });
   try {
     const head = await readFileHead(path, OAKBACKUP_MAGIC.byteLength);
-    if (!startsWithOakbackupMagic(head)) throw new ValidationError(uploadRefusalMessage("magic"));
+    if (!startsWithOakbackupMagic(head)) throw new ValidationError(uploadRefusalMessage(wrongMagicReason(head)));
     const sha256 = await hashFileSha256(path);
     return await db.$transaction(async (tx) => {
       const row = await createImportRecord(tx, {

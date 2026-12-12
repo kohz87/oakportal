@@ -11,3 +11,15 @@
 .merge-compare { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
 .merge-compare th, .merge-compare td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--hair); overflow-wrap: anywhere; }
 .merge-compare tbody th { color: var(--muted); font-weight: 600; width: 22%; }
+
+/* One possible duplicate: names on top, the two choices on their own line when there is no room beside them. */
+.li.dup-row{flex-wrap:wrap;align-items:flex-start}
+.li.dup-row>.a{flex:1 1 260px}
+.li.dup-row>.acts{flex:1 1 320px;justify-content:flex-end}
+.dup-form{display:flex;flex:1 1 260px;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.dup-form>.input{flex:1 1 150px;width:auto;min-width:0}
+.dup-form>.form-error{flex:1 1 100%}
+/* The Finance and HR ticks under their group label. */
+.contact-purposes{min-width:0}
+/* The note under a country drop-down that holds an old entry. */
+.field>.country-note{font-weight:400}

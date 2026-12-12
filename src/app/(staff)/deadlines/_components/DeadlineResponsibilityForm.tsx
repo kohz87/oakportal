@@ -22,7 +22,7 @@ export function DeadlineResponsibilityForm({ deadlineId, filingResponsibility, f
         <SelectInput
           name="filingResponsibility"
           options={RESPONSIBILITY_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
-          defaultValue={filingResponsibility ?? "UNCONFIRMED"}
+          defaultValue={filingResponsibility ?? "OAKCLOUD"}
         />
       </Field>
       <Field label="Provider name, when an external provider files">

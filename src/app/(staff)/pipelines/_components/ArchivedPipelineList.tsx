@@ -1,4 +1,4 @@
-import { Card, EmptyState } from "@/components/ui";
+import { Card, EmptyState, Pill } from "@/components/ui";
 import { unarchivePipelineAction } from "../actions/unarchive-pipeline-action";
 import { PipelineActionButton } from "./PipelineActionButton";
 
@@ -16,11 +16,14 @@ export function ArchivedPipelineList({ pipelines, canUpdate }: ArchivedPipelineL
         <Card
           key={pipeline.id}
           title={pipeline.name}
-          subtitle={pipeline.description ?? "Archived"}
-          actions={canUpdate ? <PipelineActionButton action={unarchivePipelineAction} pipelineId={pipeline.id} label="Unarchive" /> : undefined}
-        >
-          <p className="mut">Tasks already on this pipeline keep working. It is not offered for new tasks.</p>
-        </Card>
+          subtitle={pipeline.description ?? undefined}
+          actions={
+            <span className="acts">
+              <Pill tone="grey">Archived</Pill>
+              {canUpdate ? <PipelineActionButton action={unarchivePipelineAction} pipelineId={pipeline.id} label="Unarchive" /> : null}
+            </span>
+          }
+        />
       ))}
     </div>
   );

@@ -15,6 +15,7 @@ import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-n
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
 import { TemplateEditor } from "./_components/TemplateEditor";
+import { TemplateSaveButton } from "./_components/TemplateSaveButton";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
 
 export const metadata: Metadata = { title: "Edit template · Oakportal" };
@@ -41,10 +42,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         actions={
           word ? undefined : (
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
-            <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
-              <Icon name="eye" size={16} />
-              Preview PDF
-            </a>
+            <>
+              <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
+                <Icon name="eye" size={16} />
+                Preview PDF
+              </a>
+              <TemplateSaveButton />
+            </>
           )
         }
       />

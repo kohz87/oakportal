@@ -22,4 +22,9 @@ describe("groupDeadlineWorkload", () => {
     const rows = [...row("u2", "Daniel Koh", "2026-12-21", 2), ...row("u1", "Arjun Nair", "2026-12-20", 2)];
     expect(groupDeadlineWorkload(rows, "2026-11-28").map((o) => o.ownerName)).toEqual(["Arjun Nair", "Daniel Koh"]);
   });
+
+  it("calls the lane with no owner at all No owner, as the filter it links to does", () => {
+    const rows = [{ id: "d1", ownerId: null, ownerName: null, dueDay: "2026-12-20", status: "OPEN" } as unknown as DeadlineGroupRow];
+    expect(groupDeadlineWorkload(rows, "2026-11-28").map((o) => o.ownerName)).toEqual(["No owner"]);
+  });
 });

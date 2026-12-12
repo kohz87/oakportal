@@ -19,7 +19,7 @@ export interface ContactContactFieldsProps {
   editing?: boolean;
 }
 
-// Email and phone for a contact, then the purposes as check-box chips (mockup: label.chip with a checkbox), the same on Add and Edit.
+// Email and phone for a contact, then the purposes as check-box chips (mockup: label.chip with a checkbox) under a visible group label, the same on Add and Edit.
 // Adding makes them contact details; editing changes the main email and phone, and blank removes it, and the ticks change what the main
 // email and phone are used for, and stay off (with a note) while there is no email or phone for them to apply to. More details are added from the contact page.
 export function ContactContactFields({ errors, initialEmail = "", initialPhone = "", emailDetailId, phoneDetailId, initialPurposes = [], editing = false }: ContactContactFieldsProps) {
@@ -52,17 +52,20 @@ export function ContactContactFields({ errors, initialEmail = "", initialPhone =
           <FieldErrors name="phone" messages={errors.phone} />
         </Field>
       </div>
-      <div className="chips" role="group" aria-label="Used for">
-        {CONTACT_PURPOSES.map((purpose) => (
-          <label key={purpose} className="chip contact-chip-check">
-            <input type="checkbox" name="purposes" value={purpose} defaultChecked={initialPurposes.includes(purpose)} disabled={noDetail} aria-describedby={noDetail ? hintId : undefined} />
-            {purpose}
-          </label>
-        ))}
-      </div>
+      <fieldset className="fs contact-purposes">
+        <legend>Main email and phone used for</legend>
+        <div className="chips">
+          {CONTACT_PURPOSES.map((purpose) => (
+            <label key={purpose} className="chip contact-chip-check">
+              <input type="checkbox" name="purposes" value={purpose} defaultChecked={initialPurposes.includes(purpose)} disabled={noDetail} aria-describedby={noDetail ? hintId : undefined} />
+              {purpose}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {noteSeen ? (
         <p id={noDetail ? hintId : undefined} className={noDetail ? "foot-note" : "foot-note keep-space"} aria-hidden={noDetail ? undefined : true}>
-          Add an email or phone first: these boxes say what the main email and phone are used for.
+          Add an email or phone first.
         </p>
       ) : null}
     </>

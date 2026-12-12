@@ -24,6 +24,9 @@ const COLUMNS: readonly DataColumn<AcraRow>[] = [
   { key: "primarySsic", label: "Primary SSIC" },
 ];
 
+// Fixed column widths, so the columns stay put whatever a search returns.
+const COLUMN_WIDTHS = { uen: "7.5rem", entityName: 30, entityType: 14, entityStatus: "7rem", registrationIncorporateDate: "7rem", primarySsic: 20 };
+
 const TABLE_ID = "acra-v1";
 const SORT_KEYS = ["uen", "entityName", "entityType", "entityStatus", "registrationIncorporateDate", "primarySsic"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "entityName" }));
@@ -53,6 +56,7 @@ export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
+        columnWidths={COLUMN_WIDTHS}
         rows={sorted}
         sort={sort}
         rowKey={(row) => row.uen}

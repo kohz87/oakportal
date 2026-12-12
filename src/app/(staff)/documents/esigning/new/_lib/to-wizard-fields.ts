@@ -11,5 +11,7 @@ export function toWizardFields(fields: readonly EnvelopeViewField[]): WizardFiel
     signerId: field.recipientId,
     kind: fieldKindOf(field.type),
     rect: { x: field.x, y: field.y, width: field.width, height: field.height },
+    required: field.required,
+    label: field.label ?? "",
   }));
 }

@@ -42,7 +42,7 @@ Set these values in .env. Never commit it.
 | `SESSION_SECRET` | At least 32 characters. Run `openssl rand -hex 32` and paste the output. |
 | `ENCRYPTION_KEY` | Exactly 64 hex characters. Run `openssl rand -hex 32` and paste the output. Keep a copy somewhere safe: connector secrets and backup keys are encrypted with it, and they cannot be read without it. |
 | `APP_URL` | The address people use for the staff portal, for example `https://portal.example.com` or `http://192.168.1.20:3100`. Used in emails and to decide the Secure cookie flag. |
-| `APP_PUBLIC_URL` | The public address clients see in links (HTTPS, through your firewall). Leave empty to use `APP_URL`. |
+| `APP_PUBLIC_URL` | The public address clients see in links (HTTPS, through your firewall). Leave empty to use `APP_URL` for links. Signing certificates print the address of their verification page only when this is set, never `APP_URL`, because a certificate is not reissued. |
 | `PORT` | Staff port, default `3100`. |
 | `PUBLIC_PORT` | Public port, default `3443`. |
 | `BIND_HOST` | Address to listen on, default `0.0.0.0`. |

@@ -14,8 +14,8 @@ export function PublicFormDropdownControl({ field, value, id, aria }: PublicForm
   return (
     <select id={id} className="input" name={answerInputName(field.key)} defaultValue={value} required={field.isRequired} {...aria}>
       <option value="">Choose one</option>
-      {field.options.map((option) => (
-        <option key={option.value} value={option.value}>
+      {field.options.map((option, index) => (
+        <option key={index + ":" + option.value} value={option.value}>
           {option.label}
         </option>
       ))}

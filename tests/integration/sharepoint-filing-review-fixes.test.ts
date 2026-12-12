@@ -247,7 +247,11 @@ describe("the envelope page's filing list", () => {
     const { envelopeId } = await completeEnvelope(staff, { withCompany: true });
     await db.esigningSharePointFiling.updateMany({ where: { workspaceId: staff.workspaceId }, data: { sourceSignedHash: "0".repeat(64) } });
     await runSharePointFilings(system);
-    await resolveSharePointFiling(staff.ctx, { filingId: (await rowOf(staff.workspaceId)).id, note: "Not filed after all" });
-    expect(await listEnvelopeFilings(staff.ctx, envelopeId)).toMatchObject([{ status: "REVIEW_REQUIRED", closedByHand: true, folderName: "Kopi Lane Holdings Pte. Ltd" }]);
+    const open = await rowOf(staff.workspaceId);
+    expect(await listEnvelopeFilings(staff.ctx, envelopeId)).toMatchObject([{ id: open.id, documentId: open.envelopeDocumentId, webUrl: null, canRetry: true, canClose: true }]);
+    await resolveSharePointFiling(staff.ctx, { filingId: open.id, note: "Not filed after all" });
+    expect(await listEnvelopeFilings(staff.ctx, envelopeId)).toMatchObject([
+      { status: "REVIEW_REQUIRED", closedByHand: true, folderName: "Kopi Lane Holdings Pte. Ltd", canRetry: false, canClose: false },
+    ]);
   });
 });

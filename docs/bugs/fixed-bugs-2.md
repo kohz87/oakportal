@@ -28,7 +28,7 @@ How "already covered" was judged: the test was added in the fix commit or later,
 | 7 | Deadline tiles (Overdue, To be confirmed, Pending filing) did not equal the lists they open, and a row could show two statuses | 6c5344ac (76) | tests/integration/deadline-tiles-agree.test.ts ; src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts ; src/lib/deadlines/deadline-needs-check.test.ts |
 | 8 | Home headline did not count every item that needs a fix | 6c5344ac (76) | src/server/home/need-fix-total.test.ts |
 | 9 | Vault files with no processing record were not counted and not shown as Pending review everywhere | 6c5344ac (76) | tests/integration/vault-status-agree.test.ts |
-| 10 | The signing links card disagreed with the signer state | 6c5344ac (76) | src/app/(staff)/documents/esigning/[id]/_lib/signing-links-empty-text.test.ts |
+| 10 | The signing links card disagreed with the signer state | 6c5344ac (76) | src/app/(staff)/documents/esigning/[id]/_lib/signing-link-row-state.test.ts |
 | 11 | Agreements worded the effective date in two ways | 6c5344ac (76) | src/app/(staff)/money/agreements/_lib/agreement-effective-text.test.ts |
 | 12 | Undo of a company stage change overwrote a newer change | dbfb8e78 (77) | tests/integration/company-stage-conflict.test.ts |
 | 13 | A task could be cancelled without a reason, and a cancelled task could not be reopened | dbfb8e78 (77) | tests/integration/task-cancel-reopen.test.ts ; src/server/tasks/task-transitions.test.ts |
@@ -64,7 +64,7 @@ How "already covered" was judged: the test was added in the fix commit or later,
 | 43 | A partly written template file was left behind | 0c97c98a (86) | src/lib/storage/local-disk-provider-put-new.test.ts |
 | 44 | Current shareholdings could total over 100 per cent | 6d931a19 (87) | **new:** src/lib/validation/validation.regressions.test.ts (also: src/lib/companies/shareholding-total-message.test.ts, tests/integration/shareholder-total.test.ts) |
 | 45 | Similar contact names (case, punctuation, Pte Ltd, (ACRA)) were not seen as the same | 6d931a19 (87) | **new:** src/lib/validation/validation.regressions.test.ts (also: src/lib/contacts/name-match-key.test.ts, tests/integration/contacts-similar-names.test.ts) |
-| 46 | A task could be created with no title or no company choice | 6d931a19 (87) | src/app/(staff)/tasks/actions/new-task-errors.test.ts |
+| 46 | A task could be created with no title or no company choice (the title part was reversed on 11 Dec 2026, decision 7: an empty title is now filled in on the server) | 6d931a19 (87) | src/app/(staff)/tasks/actions/new-task-errors.test.ts |
 | 47 | A single or multiple choice question could have fewer than two different choices | 6d931a19 (87) | **new:** src/lib/validation/validation.regressions.test.ts (also: src/server/forms/choice-count-message.test.ts) |
 | 48 | A date range with the end before the start was accepted | 6d931a19 (87) | **new:** src/lib/validation/validation.regressions.test.ts (also: src/lib/validation/date-range-message.test.ts, src/server/billing/date-rules.test.ts) |
 | 49 | A date far in the future gave no warning | 6d931a19 (87) | src/lib/validation/far-future-date-message.test.ts |

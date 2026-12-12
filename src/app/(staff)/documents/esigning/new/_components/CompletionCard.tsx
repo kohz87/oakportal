@@ -1,6 +1,8 @@
 "use client";
 
 import { Card } from "@/components/ui";
+import { DAY_MS } from "@/lib/time/ms-constants";
+import { DOWNLOAD_TTL_MS } from "@/server/esigning/public/download-ttl";
 import type { WizardCopyRecipient, WizardDelivery } from "../_lib/wizard-types";
 import { ToggleRow } from "./ToggleRow";
 
@@ -32,8 +34,12 @@ export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChang
       />
       <ToggleRow
         checked={delivery.attachCertificate}
-        label="Attach the completion certificate"
-        detail="Anyone can check it on the public certificate page"
+        label="Include certificate download link for signers"
+        detail={
+          delivery.notifySignersOnCompletion
+            ? "In each signer's completion email; works for " + Math.round(DOWNLOAD_TTL_MS / DAY_MS) + " days. Signers only: people in CC get the public check page."
+            : "Not sent while signer copies are off."
+        }
         onChange={(attachCertificate) => onChange({ attachCertificate })}
       />
       <ToggleRow

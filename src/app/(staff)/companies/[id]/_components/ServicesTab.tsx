@@ -1,12 +1,11 @@
 import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
-import { dateText } from "@/lib/labels/date-text";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
-import { shortFilingLabel } from "../../../deadlines/_lib/short-filing-label";
 import { cadenceLabel } from "./cadence-label";
+import { nextDeadlineText } from "./next-deadline-text";
 import { FinancialPeriodsCard } from "./FinancialPeriodsCard";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import { serviceStatusView } from "../../../services/_lib/service-status";
@@ -19,7 +18,7 @@ export interface ServicesTabProps {
   ctx: Ctx;
 }
 
-type ServiceRow = Awaited<ReturnType<typeof listClientServices>>[number] & { cadence: string; next: string; billing: string };
+type ServiceRow = Awaited<ReturnType<typeof listClientServices>>[number] & { cadence: string; next: string; late: boolean; billing: string };
 
 const COLUMNS: DataColumn<ServiceRow>[] = [
   { key: "serviceName", label: "Service", render: (row) => <b>{row.serviceName}</b> },
@@ -32,7 +31,7 @@ const COLUMNS: DataColumn<ServiceRow>[] = [
     },
   },
   { key: "cadence", label: "Cadence" },
-  { key: "next", label: "Next deadline" },
+  { key: "next", label: "Next deadline", render: (row) => (row.late ? <span className="due-late">{row.next}</span> : row.next) },
   { key: "billing", label: "Billing" },
 ];
 
@@ -65,9 +64,8 @@ export async function ServicesTab({ companyId, companyName, ctx }: ServicesTabPr
     return {
       ...service,
       cadence: first ? cadenceLabel(first.billingFrequency) : "—",
-      next: next
-        ? shortFilingLabel(next.ruleCode ?? null, next.ruleName ?? null) + (next.timing === "OVERDUE" ? " overdue" : ", " + dateText(next.dueDay))
-        : "—",
+      next: next ? nextDeadlineText(next) : "—",
+      late: next?.timing === "OVERDUE",
       billing: lines.length > 0 ? "Scheduled" : "No schedule",
     };
   });

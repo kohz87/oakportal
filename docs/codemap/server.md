@@ -5,9 +5,11 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 ## src/server/acra
 src/server/acra/find-client-company-ids.ts — Service: maps UENs that already belong to live companies to their ids (needs companies:read)
 src/server/acra/get-acra-sync-state.ts — Service: reads the workspace's ACRA sync state
+src/server/acra/has-acra-data.ts — Service: whether the workspace holds any ACRA data (needs acra:read)
 src/server/acra/schemas.test.ts — tests for the ACRA search schema
 src/server/acra/schemas.ts — Zod schema for ACRA search input
-src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix
+src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix; returns one row past the 50 limit so the page can say there are more
+src/server/acra/search-acra-entities.test.ts — Tests the search asks for 51 rows and refuses people without ACRA read access
 
 ## src/server/audit-history
 src/server/audit-history/audit-kind-rules.ts — History kinds and the channel and action prefixes that define them
@@ -99,11 +101,11 @@ src/server/companies/create-company.ts — Service: creates a company with optio
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
 src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
-src/server/companies/get-screening-summary.ts — possible-match companies and high-risk count for the Screening and KYC card
+src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
-src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; a source the person may not read is marked not checked
+src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; marks an unreadable source not checked and an empty ACRA copy
 src/server/companies/merge-company-proposal.ts — Merges the agent values over the ACRA prefill and lists which keys came from ACRA
 src/server/companies/pick-fields.ts — Picks named fields from a row for audit snapshots
 src/server/companies/pick-primary-details.test.ts — Tests for pick-primary-details
@@ -146,7 +148,7 @@ src/server/contacts/link-contact-to-company.ts — Service: links a contact to a
 src/server/contacts/link-key.ts — Key identifying a company link by company and role
 src/server/contacts/list-contact-form-links.ts — KYC/CDD forms offered to one contact, with submission date
 src/server/contacts/list-contact-roles.ts — current officer roles and shareholdings of a contact, by company
-src/server/contacts/list-contacts.ts — Service: lists contacts with masked ID numbers, nationality and active company links; search also matches an exact ID number by hash
+src/server/contacts/list-contacts.ts — Service: lists contacts (of one company when given) with masked ID numbers, nationality and active company links; search also matches an exact ID number by hash
 src/server/contacts/list-duplicate-pairs.ts — Service: open duplicate pairs, master record on the left
 src/server/contacts/load-contact-company-links.ts — Active company links (id, name) for a batch of contacts; names need companies:read
 src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type
@@ -188,7 +190,7 @@ src/server/generation/build-document-title.test.ts — tests for build document 
 src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
 src/server/generation/contact-person.ts — A company contact as a person in a list; the role is how the contact relates to the company. A company contact shows its UEN.
-src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one batch when given)
+src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one company or batch when given)
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
 src/server/generation/finalise-generated-document.ts — Locks the document, files a copy of its PDF in the company's vault (source GENERATED) and, inside the lock, queues its SharePoint filing
@@ -199,7 +201,9 @@ src/server/generation/find-signed-at.ts — When a document was signed, as the p
 src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
-src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name
+src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
+src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
+src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its signed date
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
@@ -296,6 +300,7 @@ src/server/templates/archive-partial.ts — soft-deletes a partial with audit
 src/server/templates/archive-template.ts — soft-deletes a template with audit
 src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
 src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so partials and agreement slots show), else from the template's field list. Empty when it is ready.
+src/server/templates/count-templates.ts — counts all live templates (needs templates read)
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
 src/server/templates/ensure-unsupported-tags.ts — The control tags of a Word template that Oakportal cannot fill yet. They are kept in the template's Word-file record when the file is imported or replaced; a template imported before that is read from its file once and the answer saved. Without the file, the field
@@ -332,7 +337,7 @@ src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JP
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — templates that reference one partial
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
-src/server/templates/update-partial.ts — saves a partial; refuses a rename while in use
+src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn
 src/server/templates/update-template.ts — saves a template, bumps the version, audits
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
@@ -375,7 +380,7 @@ src/server/vault/load-vault-tags.ts — Tags on one document, oldest first
 src/server/vault/png-size.test.ts — tests for png size
 src/server/vault/png-size.ts — Reads width and height from the IHDR chunk. Returns null when the bytes are not a PNG
 src/server/vault/queue-status-label.test.ts — tests for queue status label
-src/server/vault/queue-status-label.ts — The queue wording for a pipeline state, as the mockup shows it
+src/server/vault/queue-status-label.ts — The queue wording for a pipeline state, as the mockup shows it; Approved once the reading is approved
 src/server/vault/read-pdf-page.ts — Size, rotation and text of one PDF page
 src/server/vault/read-pdf-pages.ts — Reads page count and per-page text with pdf.js (legacy build, runs without a worker on the server)
 src/server/vault/read-pdf-text.test.ts — tests for read pdf text
@@ -404,7 +409,7 @@ src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF 
 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
-src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working) and marks them notified
+src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working), marks them notified, and notes on the event a link staff share
 src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated, upload, or a SharePoint copy); a person or the prepare_envelope act
 src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
 src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
@@ -417,57 +422,87 @@ src/server/esigning/auto-place-layout.ts — E-signing: auto place layout
 src/server/esigning/auto-place-signature-fields.ts — Puts a signature and a date for each signer on the last page of each document they sign, stacked; a person or the prepare_envelope act
 src/server/esigning/build-signing-link.test.ts — Tests for build signing link
 src/server/esigning/build-signing-link.ts — E-signing: build signing link
-src/server/esigning/build-signing-mail.ts — E-signing: build signing mail
-src/server/esigning/count-by-tab.ts — Counts for the five tabs from counts by status
-src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and envelopes needing attention, for the tab and dock badges
+src/server/esigning/count-by-tab.ts — Counts for the six tabs from counts by status
+src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and declined envelopes (the Needs attention tab), for the tab and dock badges
 src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft; a person or the prepare_envelope act
+src/server/esigning/deliver-signer-link.ts — Delivers one waiting signer's link and reports what really happened (emailed, maybe sent, failed, to share, not waiting)
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
+src/server/esigning/record-mail-problem.ts — Records on the envelope trail a mail that failed, may have been sent, or stayed in the outbox, giving back the reminder hour when asked
+src/server/esigning/event-mail-outcome.test.ts — Tests reading mail outcomes from events
+src/server/esigning/event-mail-outcome.ts — Reads the mail kind (invitation, reminder, resend, completion, decline notice, older completion-without-links summaries), "may have been sent", the address of a completion copy, "not emailed", "no download links", "no sender to tell", "only handed to staff" and "was in fact the invitation" from a signing event
+src/server/esigning/record-mail-outcome.ts — Writes to the envelope's trail whether a signing, decline or completion email went, was not emailed because email is not set up, had no active sender to go to, or was in fact the invitation (a completion mail also says when it had no download links); gives back the reminder hour when asked
+src/server/esigning/record-mail-outcome.test.ts — Tests the recorded outcomes
+src/server/esigning/completion-failure-reason.ts — A stored completion error as a line a person can act on
+src/server/esigning/completion-failure-reason.test.ts — Tests that raw error text never reaches the screen
+src/server/esigning/completion-state.ts — Whether a completed envelope's files are being made, ready or failed, and when the next try is
+src/server/esigning/completion-state.test.ts — Tests each completion state
+src/server/esigning/next-completion-try-at.ts — The next half hour, when the expiry job can try again
+src/server/esigning/retry-envelope-completion.ts — Service: staff make a failed envelope's signed files again (esigning:update, audited at start and end, same claim)
+src/server/esigning/retry-envelope-completion.test.ts — Tests permission, state, claim and audit of the retry
+src/server/esigning/expires-at-from-days.test.ts — Tests expiry from days
+src/server/esigning/expires-at-from-days.ts — The expiry moment, counted in days from sending
+src/server/esigning/next-reminder-at.test.ts — Tests the one-hour reminder rule
+src/server/esigning/next-reminder-at.ts — When a signer can next be reminded (at most once an hour)
+src/server/esigning/release-reminder-slot.ts — Gives a signer's hour back after a mail that did not go out
+src/server/esigning/claim-reminder-slot.ts — Takes one signer's hour before a reminder or resend is mailed (bulk, single and daily job share it)
 src/server/esigning/envelope-status-label.ts — Wording of each envelope status, as the mockup shows it
 src/server/esigning/envelope-tabs.test.ts — Tests for envelope tabs
 src/server/esigning/envelope-tabs.ts — E-signing: envelope tabs
 src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose contact or officer link does not belong to the company the draft is moving to
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
-src/server/esigning/find-send-problems.test.ts — test for the new problem.
-src/server/esigning/find-send-problems.ts — adds the ACCESS_CODE_EMAIL_REQUIRED problem.
+src/server/esigning/find-send-problems.test.ts — tests the send problems, including a lapsed expiry date
+src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (including an access code without an email and a lapsed expiry date), and the snapshot they and the warnings read
+src/server/esigning/find-send-warnings.test.ts — Tests the warnings before sending for characters no font can print
+src/server/esigning/find-send-warnings.ts — Warnings before sending: names, titles and emails with characters no font can print (not blocking)
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
 src/server/esigning/first-active-signers.ts — E-signing: first active signers
+src/server/esigning/fix-email-and-resend.ts — Corrects a signer's email then delivers the link; says whether the old link still works
 src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code and bumps the session version.
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
-src/server/esigning/get-envelope.ts — each recipient carries accessCodeLocked
+src/server/esigning/get-envelope.ts — one envelope for its page and the wizard; includes the PDF run state; each recipient carries accessCodeLocked, nextReminderAt, linkAvailable and sessionVersion (never the link)
 src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
-src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`.
+src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`. Audits that the link was shown to staff.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
-src/server/esigning/list-envelopes.ts — E-signing: list envelopes
-src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, signer and file names (file names left out when the search holds an ID number)
+src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and who is next when asked for
+src/server/esigning/load-envelope-follow-ups.ts — signer names, next signers and latest activity of listed envelopes, with what is known about its mail (kind, in doubt, not emailed, only handed to staff), masked
+src/server/esigning/load-envelope-follow-ups.test.ts — Tests that the latest activity carries what is known about its mail
+src/server/esigning/next-signers.ts — who an open envelope is waiting for
+src/server/esigning/get-envelope-closure.ts — who closed a voided, declined or expired envelope, when and why
+src/server/esigning/copy-envelope-as-draft.ts — copies a closed envelope into a new draft (create permission, audited); no links, signatures or events
+src/server/esigning/copy-envelope-source.ts — reads and verifies one source document for the copy, or says why not
+src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, current recipient, file names (left out when the search holds an ID number) and the short reference
+src/server/esigning/load-envelope-match-lines.ts — The masked document and recipient names a search matched, for envelopes whose title does not hold the text
 src/server/esigning/build-envelope-search-where.test.ts — Tests for it
 src/server/esigning/list-company-envelope-choices.ts — One company's newest envelopes (id, readable title, status) for the task E-signing stage picker
 src/server/esigning/load-envelope-document-names.ts — The document names of some envelopes, in order, to give a code-titled envelope a readable title
 src/server/esigning/live-statuses.ts — Statuses in which signers hold live links
 src/server/esigning/load-agent-envelope-sources.ts — Checks an agent envelope documents (company, draft, finalised, permission) and returns how each is referenced
 src/server/esigning/load-envelope.ts — The live envelope in the active workspace
-src/server/esigning/load-send-snapshot.ts — includes `requiresAccessCode` on recipients.
+src/server/esigning/load-send-snapshot.ts — Reads what the send rules and warnings look at, including the expiry, the company name and recipient roles and access code setting
 src/server/esigning/mint-recipient-token.ts — E-signing: mint recipient token
 src/server/esigning/optional-text.ts — Trimmed text up to max characters; blank or missing becomes null
 src/server/esigning/person-user-id.ts — Writes that change envelopes need a signed-in person
 src/server/esigning/prepare-agent-envelope-schema.ts — Input for prepare_envelope: documents and signer contact ids only, never an address
-src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope with documents and signers placed for an agent, and never sends it
+src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope for an agent, never sends it, and returns its send problems and warnings
+src/server/esigning/prepare-agent-envelope.test.ts — Tests that an agent gets the print warnings without email addresses
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
-src/server/esigning/resend-to-recipient.ts — Sends a waiting signer their existing link again, once an hour per signer; never lifts an access-code lock
+src/server/esigning/resend-to-recipient.ts — Sends a waiting signer their existing link again, once an hour per signer: a reminder, or the invitation or "your turn" if no email is known to have reached them; never lifts an access-code lock
 src/server/esigning/resolve-generated-source.ts — requires a finalised generated document.
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
 src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server)
-src/server/esigning/send-envelope.ts — E-signing: send envelope
-src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
-src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery; a person or the prepare_envelope act
+src/server/esigning/send-envelope.ts — Sends a draft: sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
+src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
+src/server/esigning/send-signing-email.ts — Emails one signer the invitation, "your turn" or reminder with their link, and returns what the mail module did
+src/server/esigning/set-envelope-delivery.ts — E-signing: set a draft's delivery; expiry is a number of days (the date is set on send) or an older fixed date; a person or the prepare_envelope act
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
 src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft
 src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft; a person or the prepare_envelope act
@@ -477,8 +512,9 @@ src/server/esigning/signing-order-map.ts — The wizard's order names mapped to 
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
 src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft
-src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it
-src/server/esigning/void-envelope.ts — Voids a sent or in-progress envelope
+src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it, and lists non-blocking warnings (without addresses on request)
+src/server/esigning/validate-envelope-for-send.test.ts — Tests that unprintable title, company and role warn without blocking
+src/server/esigning/void-envelope.ts — Voids a sent or in-progress envelope; only signers who had signed keep a link, which says so.
 src/server/esigning/write-envelope-event.ts — E-signing: write envelope event
 
 ## src/server/esigning/public
@@ -490,30 +526,36 @@ src/server/esigning/public/access-session-cookie.test.ts — Tests for access se
 src/server/esigning/public/access-session-cookie.ts — Proof that this browser entered the right one-time code
 src/server/esigning/public/access-session-mac.ts — E-signing: access session mac
 src/server/esigning/public/activate-next-signers.ts — Moves every queued signer whose turn has come to NOTIFIED and gives each a fresh link (staff can copy it, and the email goes out when the...
-src/server/esigning/public/build-certificate-input.ts — E-signing: build certificate input
-src/server/esigning/public/build-certificate-pdf.ts — E-signing: build certificate pdf
-src/server/esigning/public/build-completion-mail.ts — E-signing: build completion mail
-src/server/esigning/public/build-download-url.ts — Completion mail links to the signed PDF stay valid for a week
-src/server/esigning/public/certificate-cursor.ts — E-signing: certificate cursor
+src/server/esigning/public/build-certificate-input.ts — Turns a completed envelope into the certificate content, with the verification page address; leaves out mail results and failed file runs, and a signing mail that failed or never left reads "Signing link created"
+src/server/esigning/public/build-certificate-pdf.ts — Builds the completion certificate: documents, signers and events kept together, ID and page numbers, and how to check it
+src/server/esigning/public/build-download-url.ts — Builds a signed, time-limited link to one issued PDF
+src/server/esigning/public/certificate-cursor.ts — E-signing: certificate cursor (page, position, and the headings to restate on a new page)
 src/server/esigning/public/certificate-event-label.ts — Plain-English label for each audit event on the certificate
 src/server/esigning/public/certificate-id.test.ts — Tests for certificate id
 src/server/esigning/public/certificate-id.ts — Public certificate id printed on the certificate, for example OAK-7F3K-29QD
+src/server/esigning/public/certificate-pages.test.ts — Tests paging, page headers, continuation headings, kept blocks and right-to-left values on a long certificate
 src/server/esigning/public/check-access-session-value.ts — E-signing: check access session value
 src/server/esigning/public/check-download-signature.ts — True when the signature matches the artifact and expiry and the expiry has not passed
 src/server/esigning/public/check-uploaded-pdf.ts — E-signing: check uploaded pdf
 src/server/esigning/public/claim-completion-run.ts — claims PENDING, FAILED or stale PROCESSING runs.
 src/server/esigning/public/code-request-rate.ts — E-signing: code request rate
 src/server/esigning/public/consent-text.ts — The consent the signer agrees to before signing
-src/server/esigning/public/decline-to-sign.ts — decline needs the access code to have been passed.
+src/server/esigning/public/decline-to-sign.ts — decline needs the access code to have been passed; records whether the notice to the sender went, and why not.
+src/server/esigning/public/direction-mark.ts — The invisible mark that gives a line its text's direction, for certificate and stamped rows.
 src/server/esigning/public/decode-signature-png.test.ts — Tests for decode signature png
 src/server/esigning/public/decode-signature-png.ts — E-signing: decode signature png
 src/server/esigning/public/document-ids-for-copy.ts — Which documents one recipient of the completion mail may be given
 src/server/esigning/public/download-link.test.ts — Tests for download link
 src/server/esigning/public/download-mac.ts — The signature of a download link: HMAC-SHA256 over the artifact id and the expiry, with a domain prefix so it can never be confused with ...
-src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at WRAP characters) and moves the cursor down
-src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
+src/server/esigning/public/draw-block.ts — Draws one certificate block whole when it fits, else lets it break and restates its label on the next page
+src/server/esigning/public/draw-line.ts — Draws one certificate line, wrapped to the page width, reading left to right, and moves the cursor down
+src/server/esigning/public/draw-page-headers.ts — Certificate ID and "Page x of y" at the top of every certificate page
+src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin, and restates the section and block headings there
 src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
-src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version; queues the SharePoint filings in the same transaction as the vault copies.
+src/server/esigning/public/finish-envelope-completion.test.ts — Tests the verification address the completion run puts on the certificate
+src/server/esigning/public/finish-envelope-completion.ts — Stamps, issues the certificate (with the verification address), files the copies under the next version, queues the SharePoint filings in the same transaction, and marks the run done before mailing, tolerating mail errors
+src/server/esigning/public/field-problems-error.ts — A refused sign attempt: which fields are wrong and why.
+src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not fit in their boxes, checked at signing.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/hash-access-token.ts — Lookup key for a signing link
@@ -522,18 +564,21 @@ src/server/esigning/public/is-my-turn.test.ts — Tests for is my turn
 src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
 src/server/esigning/public/load-certificate-view.ts — certificate only for COMPLETED envelopes with an artifact version.
 src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, read through the system ctx of the envelope's workspace
+src/server/esigning/public/load-signer-next-steps.ts — What a signer's finished page may promise: sender name, copy, link and decline notice.
 src/server/esigning/public/load-signing-session.ts — documents filtered to the signer's assignments.
+src/server/esigning/public/load-field-boxes.ts — Each placed field's box size in PDF points, with rotation and crop applied.
 src/server/esigning/public/make-access-session-value.ts — E-signing: make access session value
 src/server/esigning/public/mark-completion-failed.ts — Records a failed completion run so the expiry job can retry it
 src/server/esigning/public/mask-email.ts — Public pages show a signer's email only in masked form: first letter, then asterisks, then the domain
 src/server/esigning/public/new-certificate-id.ts — E-signing: new certificate id
-src/server/esigning/public/notify-activated-signers.ts — Emails the link to signers whose turn just came
-src/server/esigning/public/notify-completion.ts — E-signing: notify completion
-src/server/esigning/public/notify-sender-of-decline.ts — Tells the person who sent the envelope that a signer declined, with the signer's reason
-src/server/esigning/public/plan-completion-copies.test.ts — Tests for plan completion copies
-src/server/esigning/public/plan-completion-copies.ts — E-signing: plan completion copies
+src/server/esigning/public/notify-activated-signers.ts — Emails signers whose turn just came, and records when email is not set up here
+src/server/esigning/public/notify-completion.ts — Mails the completion notice to signers, CC and extra copy addresses with time-limited links, and records the outcome of each
+src/server/esigning/public/notify-sender-of-decline.ts — Tells the person who sent the envelope that a signer declined, with the signer's reason; returns whether the mail left, email is not set up, or there is no active sender
+src/server/esigning/public/plan-completion-copies.test.ts — Tests who gets a completion mail, for which recipient and with which documents
+src/server/esigning/public/plan-completion-copies.ts — Who gets a completion mail, for which recipient, under which names and with which signed documents
+src/server/esigning/public/max-completion-attempts.ts — How many automatic tries a completion run gets
 src/server/esigning/public/plan-field-values.test.ts — Tests for plan field values
-src/server/esigning/public/plan-field-values.ts — E-signing: plan field values
+src/server/esigning/public/plan-field-values.ts — one write per field, or each wrong field with its reason (required, too long, unticked, no signature, no initials).
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
 src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
@@ -543,17 +588,22 @@ src/server/esigning/public/request-access-code.ts — refuses new codes while lo
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
 src/server/esigning/public/resolve-signing-token.ts — CONTRACTS.md section 2: the one sanctioned raw read for a signing link
 src/server/esigning/public/sanitize-pdf-text.ts — pdf-lib's standard fonts only encode WinAnsi characters
-src/server/esigning/public/send-due-signing-reminders.ts — E-signing: send due signing reminders
+src/server/esigning/public/send-due-signing-reminders.ts — Daily job step: the regular or before-expiry reminder each waiting signer is due (the invitation or "your turn" to one never reached); with no limit and email not set up, records one unsent reminder and stops
+src/server/esigning/public/due-reminder-kind.test.ts — Tests which reminder is due
+src/server/esigning/public/due-reminder-kind.ts — Which mail the daily job owes a signer: the one before expiry, a regular one, or none
 src/server/esigning/public/sign-under-lock.ts — E-signing: sign under lock
 src/server/esigning/public/signer-ctx.ts — The same client-link ctx with the signer's name as actorName, for audit rows
 src/server/esigning/public/signing-link-url.ts — The full signing link for a recipient, rebuilt from the encrypted token
 src/server/esigning/public/signing-page-state.test.ts — Tests for signing page state
 src/server/esigning/public/signing-page-state.ts — E-signing: signing page state
 src/server/esigning/public/stamp-envelope-document.ts — verifies the source sha256 against `originalHash` before stamping.
-src/server/esigning/public/stamp-signed-pdf.ts — stamps field values using the rotation- and CropBox-aware mapping.
+src/server/esigning/public/stamp-signed-pdf.ts — stamps field values using the rotation- and CropBox-aware mapping; text wraps and shrinks to its box, every wrapped row in the answer's direction.
+src/server/esigning/public/stamp-signed-pdf.test.ts — Tests that stamped text stays inside its box and page, and that nothing is dropped.
 src/server/esigning/public/store-issued-artifact.ts — E-signing: store issued artifact
-src/server/esigning/public/submit-signature.ts — normalises the signature PNG before storing.
+src/server/esigning/public/submit-signature.ts — checks the answers and their fit before storing the normalised signature and initials PNGs, then signs.
 src/server/esigning/public/verify-access-code.ts — atomic attempt counting before comparing the code.
+src/server/esigning/public/wrap-line.ts — Wraps one certificate line to the page width and returns its rows
+src/server/esigning/public/wrap-line.test.ts — Tests that a wrapped right-to-left value keeps its direction on each row
 src/server/esigning/public/write-signing-event.ts — E-signing: write signing event
 src/server/esigning/public/build-clean-png.ts — rebuilds a PNG from IHDR, IDAT and IEND only.
 src/server/esigning/public/check-png-header.ts — enforces the 8-bit RGBA, non-interlaced, 2000×1000 header rule.
@@ -589,7 +639,7 @@ src/server/requests/resend-failed-recipients.ts — "send again" only to recipie
 ## Forms and intake (added with the forms and intake build)
 src/server/forms/add-form-field.ts — Adds a question at the end of the form
 src/server/forms/answer-choices-for.ts — The choices a response is read against, taken from the form's questions (own and by key)
-src/server/forms/answer-choices.ts — Type for the choices a response is read against
+src/server/forms/answer-choices.ts — Types for the choices a response is read against
 src/server/forms/answer-length-limit.ts — Most characters a typed answer to this question may have
 src/server/forms/answer-required-message.ts — The line shown when a required question has no answer
 src/server/forms/answer-types.ts — The shape of one field as the answer validator sees it
@@ -597,6 +647,10 @@ src/server/forms/answerable-types.ts — Field types that only display content
 src/server/forms/archive-form.ts — Archives the form: it stops taking answers and leaves the active list
 src/server/forms/as-json-record.ts — A stored Json value as a plain record; anything else is an empty record
 src/server/forms/assert-can-submit-form.ts — Checks that the caller may submit this form: a client link for it, or staff with the right permission
+src/server/forms/assert-field-removable.test.ts — Test: simple and nested rules block removal, naming the questions
+src/server/forms/assert-field-removable.ts — Refuses removing a question that another question's show or hide rule reads
+src/server/forms/assert-form-publishable-choices.test.ts — Test: only those two problems block publishing
+src/server/forms/assert-form-publishable-choices.ts — Refuses publishing for duplicate choice values or a rule on a nested choice
 src/server/forms/build-form-public-url.ts — The public address of a form
 src/server/forms/build-id-number-value.test.ts — Tests for the stored ID number value
 src/server/forms/build-id-number-value.ts — What an ID number answer holds in storage: the mask for display and the encrypted value
@@ -606,6 +660,10 @@ src/server/forms/completion-percent.test.ts — test for completion-percent
 src/server/forms/completion-percent.ts — finished responses as a percentage of finished plus open drafts
 src/server/forms/count-new-responses.ts — One database count of form responses waiting for review (not reviewed, and flagged or not sent to intake), for the Forms tab badge
 src/server/forms/count-new-responses-by-form.ts — The same responses counted form by form, for the "N new" pill on the Forms list
+src/server/forms/format-form-option-problems.test.ts — Test: lines in form order, unlabelled questions named
+src/server/forms/format-form-option-problems.ts — One plain line per question that has a choice problem or a rule on a nested choice
+src/server/forms/list-field-option-problems.test.ts — Test: each problem code on its own and together
+src/server/forms/list-field-option-problems.ts — Lists a choice question's problems: duplicate value, text box not shown, nested choices, choice rule
 src/server/forms/new-responses-from.ts — The shared SQL (FROM and WHERE) of the responses waiting for review
 src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
 src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
@@ -621,7 +679,7 @@ src/server/forms/encode-answers.ts — The answers as stored on the submission
 src/server/forms/ensure-unique-field-key.ts — The first answer key not used in this form: base, then base_2, base_3 and so on
 src/server/forms/ensure-unique-form-slug.ts — The first free slug for a form in the workspace: base, then base-2, base-3 and so on
 src/server/forms/extend-draft.ts — gives a saved draft 30 more days
-src/server/forms/field-options.ts — Type of the Json options column of a FormField
+src/server/forms/field-options.ts — The one reader of a FormField's options column: Oakportal's own shape or an imported list
 src/server/forms/find-duplicate-contact-id.ts — True when another live contact in the workspace already holds this ID number (compared by its keyed hash)
 src/server/forms/find-respondent-email.ts — The respondent's email: the first short text question whose label asks for an email
 src/server/forms/generate-form-token.ts — A personal or resume token for a form link: 32 random bytes, URL-safe
@@ -634,7 +692,6 @@ src/server/forms/get-submission.ts — One response with the form's questions
 src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a non-empty list
 src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
 src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list
-src/server/forms/is-field-visible.ts — A field with a condition shows only when the named earlier answer equals the given value
 src/server/forms/is-id-number-field.test.ts — Tests for ID number question detection
 src/server/forms/is-id-number-field.ts — Tells whether a short text question asks for an ID number, from its label or key
 src/server/forms/list-drafts.ts — Saved drafts that have not expired, most recently saved first, with how far each person has got
@@ -660,11 +717,15 @@ src/server/forms/mark-submission-reviewed.ts — Stamps a response as reviewed b
 src/server/forms/matches-submission-filter.ts — Whether a response row belongs under the chosen filter tab
 src/server/forms/move-item.test.ts — Tests for moving a question up or down
 src/server/forms/move-item.ts — Returns a copy of the list with one item moved one place up or down
+src/server/forms/option-problem-text.test.ts — Test: one sentence per problem, none with code words
+src/server/forms/option-problem-text.ts — The plain sentence for each choice problem
 src/server/forms/parse-field-condition.ts — Reads the condition column: { fieldKey, equals } or null
 src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
 src/server/forms/public/answer-input-name.ts — Input name for an answer
 src/server/forms/public/answers-from-form-data.test.ts — Tests for reading answers from a posted form
-src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions
+src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices (trimmed like posted ones)
+src/server/forms/public/apply-field-rules.test.ts — Test: the browser rules hide and disable questions from what is entered
+src/server/forms/public/apply-field-rules.ts — Hides and disables the public form's questions whose rules fail (runs in the browser)
 src/server/forms/public/as-answer-record.ts — Stored answers as a record
 src/server/forms/public/check-form-post-rate.ts — Per-address and per-form post limit
 src/server/forms/public/clip-answer.ts — Trims and caps a typed answer
@@ -693,7 +754,7 @@ src/server/forms/public/is-contact-link-open.ts — Open check for a personal li
 src/server/forms/public/load-contact-link.ts — Personal link row for a form
 src/server/forms/public/load-draft-uploads.ts — Files kept on a draft
 src/server/forms/public/load-form-draft.ts — Live draft answers
-src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag and choices
+src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag, choices and FAQ blocks
 src/server/forms/public/load-form-row.ts — Form row in the ctx workspace
 src/server/forms/public/make-form-public-ctx.ts — Form-link ctx for public work
 src/server/forms/public/merge-stored-id-answers.test.ts — Tests for keeping a stored ID answer when the field is left blank
@@ -704,6 +765,10 @@ src/server/forms/public/omit-id-number-answers.ts — Drops ID answers before sh
 src/server/forms/public/parse-form-notice.test.ts — Tests for reading the notice code in the page address
 src/server/forms/public/parse-form-notice.ts — Notice code from the query
 src/server/forms/public/public-form-view.ts — Types for a public question
+src/server/forms/public/relax-rule-fields.test.ts — Test: every question is kept and one with a rule is never browser-required
+src/server/forms/public/relax-rule-fields.ts — Every question for a page, with those a rule affects not browser-required
+src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules, trimmed like the server (runs in the browser)
+src/server/forms/public/read-rule-answers.test.ts — Test: typed text is trimmed like the server before rules run
 src/server/forms/public/read-attached-uploads.ts — Reads files attached to a post
 src/server/forms/public/resolve-contact-link-token.ts — RAW read: contact link by token hash, ids only
 src/server/forms/public/resolve-draft-token.ts — RAW read: draft by token hash, ids only
@@ -715,22 +780,40 @@ src/server/forms/public/see-other.ts — 303 response helper
 src/server/forms/public/static-field-types.ts — Question types that take no answer
 src/server/forms/public/submit-public-form.ts — Assembles answers and files, calls submitFormAnswers
 src/server/forms/public/save-draft-after-invalid.ts — Save draft after invalid (forms).
-src/server/forms/public/visible-page-fields.test.ts — Tests for visible page fields (forms).
-src/server/forms/public/visible-page-fields.ts — Visible page fields (forms).
 src/server/forms/publish-form.ts — Publishes the form: its public link serves the current questions
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
-src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
+src/server/forms/read-preset-options.ts — The entries of a preset list as stored
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
 src/server/forms/remind-draft.ts — emails the resume link of a saved draft; the audit row is written first as a reservation (throttles count it at once, a certain failure cancels it); a send that may have gone out keeps it and returns maybeSent
 src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
-src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
+src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order; refused while another rule reads it
+src/server/forms/remove-field-rule.ts — Removes an imported show or hide rule on purpose, with an audit entry
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
+src/server/forms/rules/assert-imported-rule-kept.ts — Refuses a save that would lose an imported rule without Replace
+src/server/forms/rules/classify-field-rule.test.ts — Test: which stored rules can be checked, and the reason when not
+src/server/forms/rules/classify-field-rule.ts — Says whether a show or hide rule is none, supported, or why it cannot be checked
+src/server/forms/rules/describe-field-rule.test.ts — Test: rules in plain words
+src/server/forms/rules/describe-field-rule.ts — A show or hide rule in plain words for the builder
+src/server/forms/rules/evaluate-field-rule.test.ts — Table and property tests for the rule evaluator, both formats
+src/server/forms/rules/evaluate-field-rule.ts — The one evaluator of show or hide rules, as Oakcloud evaluates them
+src/server/forms/rules/find-rules-on-nested-choices.test.ts — Test: nested, top-level and and-rule cases
+src/server/forms/rules/find-rules-on-nested-choices.ts — Questions whose rule waits for a choice nested under another choice
+src/server/forms/rules/is-empty-rule-value.ts — Whether an answer counts as empty for a rule
+src/server/forms/rules/is-imported-rule.ts — True for a rule that is not Oakportal's own simple condition
+src/server/forms/rules/prune-hidden-answers.test.ts — Table and property tests for dropping hidden answers
+src/server/forms/rules/prune-hidden-answers.ts — Drops the answers of hidden questions and says which questions are hidden
+src/server/forms/rules/resolve-condition-value.test.ts — Test: value kept, wording resolved, unknown or ambiguous refused
+src/server/forms/rules/resolve-condition-value.ts — Turns a rule's picked choice wording into the choice's stored value (text kept for non-choice questions); refuses unknown text
+src/server/forms/rules/rule-affected-keys.ts — Keys of the questions a show or hide rule can affect
+src/server/forms/rules/rule-field-keys.test.ts — Test: simple, nested and garbage rules
+src/server/forms/rules/rule-field-keys.ts — Every question key a show or hide rule reads, at any depth
+src/server/forms/rules/view-hidden-keys.ts — Hidden and unanswered questions to leave out of a staff view
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
 src/server/forms/save-option-preset.ts — Creates a reusable option list, or renames and rewrites one
 src/server/forms/schemas.ts — Zod schemas for the forms services
 src/server/forms/set-field-mapping.ts — Maps a question onto a record field, or clears the mapping
 src/server/forms/set-field-option-preset.ts — Fills a choice question from a preset list (copying its entries), or detaches the question from its preset
-src/server/forms/set-form-status.ts — Moves a form between draft, published and archived
+src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish rules it cannot check, duplicate choice values or rules on nested choices
 src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
 src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft
 src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
@@ -743,12 +826,13 @@ src/server/forms/to-json-or-db-null.ts — Nullable Json columns need the Prisma
 src/server/forms/to-proposal-field-rows.test.ts — Tests for proposal rows made from mapped answers
 src/server/forms/to-proposal-field-rows.ts — One proposal field per mapped answer
 src/server/forms/unpublish-form.ts — Takes the form back to draft: the public link stops taking answers
-src/server/forms/update-form-field.ts — Edits a question's wording, help, rules and choices
+src/server/forms/update-form-field.ts — Edits a question's wording, help, rules (stored as the choice value) and choices
 src/server/forms/update-form-settings.ts — Changes the name, description and tags of a form
+src/server/forms/validate-draft-answers.test.ts — Test: a hidden question's answer is not checked on a draft
 src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere: a draft is saved before it is finished
 src/server/forms/validate-field-answer.ts — Checks one answer against its field
 src/server/forms/validate-form-answers.test.ts — Tests for answer validation
-src/server/forms/validate-form-answers.ts — Checks every visible answer against its field
+src/server/forms/validate-form-answers.ts — Checks every visible answer against its field; a read-only question never blocks
 src/server/forms/validate-list-answer.ts — Checks an answer that is a list of strings (check boxes, file ids): blanks dropped, choices must be on the list
 src/server/forms/verify-upload-answers.ts — Checks that a file answer names only files this form stored for that question and not yet used
 src/server/forms/write-field-positions.ts — Type of the scoped transaction client that sets question positions
@@ -1051,11 +1135,15 @@ src/server/home/load-failed-extraction-items.ts — vault documents whose extrac
 src/server/home/readable-file-title.ts — readableFileTitle(): a file saved under a bare ID reads "Unnamed file" in a list
 src/server/home/readable-file-title.test.ts — Tests for readableFileTitle
 src/server/home/load-home-data.ts — orchestrates the shared Home loading
-src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here)
+src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here), each with its next step and a link that opens it in the overdue list
 src/server/home/load-overdue-request-items.ts — overdue document requests as Home items
-src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
+src/server/home/load-overdue-task-items.test.ts — Tests the overdue task row's date-first line
+src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here), with a date-first line
+src/server/home/task-row-context.test.ts — Tests the task row's second line
+src/server/home/task-row-context.ts — second line of an overdue task row: Was due date · short company name
 src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
 src/server/home/load-week-deadline-items.ts — deadlines due this week, for my companies or all
+src/server/home/deadline-item-filing.test.ts — Tests that Home deadline rows carry their filing and keep the company-first title
 src/server/home/load-week-task-items.ts — my open tasks due this week
 src/server/home/my-company-ids.ts — companies assigned to the user, or null for no limit
 src/server/home/pick-start-here.ts — The single most urgent candidate, or null when there is none
@@ -1070,7 +1158,7 @@ src/server/home/build-start-here.ts — picks the Start here item from the share
 src/server/home/describe-draft.ts — Start here draft: title, short summary and whether this person can approve it as a whole
 src/server/home/load-score-jobs-soft.ts — recent Score jobs for the Home strip; empty for agents and on a failed read
 src/server/home/load-score-work.ts — two batched reads of open Score jobs and pending agent drafts for the Home rows
-src/server/home/load-start-here-score.ts — Start here Score state (offer, working, draft or manual) from real data
+src/server/home/load-start-here-score.ts — Start here Score state (offer, working, draft or manual) from real data; no offer for a deadline whose next step is not filing
 src/server/home/match-score-work.test.ts — unit test for matching a row to its Score job and draft
 src/server/home/match-score-work.ts — matches one Home row to its open Score job and pending agent draft
 src/server/home/read-manual-choice.ts — whether this person chose Do it myself for a Home item
@@ -1102,15 +1190,18 @@ src/server/mcp/schemas.ts — zod schemas for MCP input
 src/server/mcp/score-token-name.ts — name of the Score token
 src/server/mcp/set-tool-enabled.ts — turns a tool on or off
 src/server/mcp/insert-agent-token-in.ts — inserts an agent token and its audit entry inside the caller transaction
-src/server/recycle-bin/deleted-item.ts — DeletedItem type
+src/server/recycle-bin/deleted-item.ts — DeletedItem type, with an optional detail line
 src/server/recycle-bin/deleted-kinds.ts — bin kinds, labels and permission resource per kind
 src/server/recycle-bin/deleted-loaders.ts — loader for each kind
+src/server/recycle-bin/generated-bin-detail.ts — company, template and version, status and created date of a deleted generated document
+src/server/recycle-bin/generated-bin-detail.test.ts — Tests for it
 src/server/recycle-bin/is-foreign-key-error.ts — detects a P2003 foreign-key failure
-src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts
+src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts and who deleted each record
+src/server/recycle-bin/load-deleted-by.ts — who deleted each record, from the newest audit entry that says so
 src/server/recycle-bin/load-deleted-companies.ts — deleted companies for the bin
 src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin, merged ones excluded
 src/server/recycle-bin/load-deleted-forms.ts — deleted forms for the bin
-src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin
+src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin, with their detail line
 src/server/recycle-bin/load-deleted-partials.ts — deleted partials for the bin
 src/server/recycle-bin/load-deleted-templates.ts — deleted or archived templates for the bin
 src/server/recycle-bin/load-deleted-vault.ts — deleted vault documents for the bin
@@ -1121,7 +1212,7 @@ src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unrefer
 src/server/recycle-bin/purge-template-partials.ts — hard-deletes old unused partials
 src/server/recycle-bin/restore-contact.ts — restores a deleted, non-merged contact
 src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bin
-src/server/recycle-bin/restore-form.ts — restores a deleted form
+src/server/recycle-bin/restore-form.ts — restores a deleted form, refusing a name another form has
 src/server/recycle-bin/restore-generated-document.ts — restores a deleted generated document
 src/server/recycle-bin/restore-partial.ts — restores an archived partial
 src/server/recycle-bin/restore-template.ts — restores an archived template, active again
@@ -1190,7 +1281,8 @@ src/server/mcp/output/sanitize-output.test.ts — tests for output sanitising
 src/server/mcp/output/sanitize-output.ts — strips secret columns, masks ID-like values, plain JSON
 src/server/mcp/output/summarise-variant-fees.ts — One readable line per default fee of a service variant, for the approver
 src/server/mcp/output/to-agent-catalogue.ts — The service catalogue an agent may read: active variants with fees and whether the company has them
-src/server/mcp/output/to-agent-envelope.ts — What an agent may see of an envelope: status, signers and their progress, document names and the history
+src/server/mcp/output/to-agent-envelope.ts — What an agent may see of an envelope: status, signers and their progress, document names and the history, where mail that was not emailed, or a link only given to staff, is never named as sent
+src/server/mcp/output/to-agent-envelope.test.ts — Tests that unsent mail never reads as sent and that addresses and stored errors stay out
 src/server/mcp/output/to-agent-template.ts — What an agent may see of a template: name and needed answers, ID-number keys marked personOnly
 
 ## src/server/mcp/report
@@ -1230,7 +1322,8 @@ src/server/mcp/tools/list-forms.ts — MCP read tool: forms with their status
 src/server/intake/appliers/list-primary-request-contacts.ts — The company's primary contacts with an email, named as recipients in a document-request proposal.
 src/server/intake/appliers/read-request-recipients.ts — Reads the contact ids and emails from a proposal's recipients field.
 src/server/intake/format-list-entry.ts — Text for one entry of a list value in the intake review.
-src/server/mcp/tools/send-envelope-proposal.ts — MCP tool send_envelope_proposal: proposes sending a ready draft envelope
+src/server/mcp/tools/send-envelope-proposal.ts — Proposes sending a ready draft for a person to approve, naming signers and any text that cannot be printed
+src/server/mcp/tools/send-envelope-proposal.test.ts — Tests that the send proposal shows the print warnings without email addresses
 src/server/score/app-link.ts — Absolute Oakportal link from APP_URL.
 src/server/score/ask-score.ts — Saves a question, sends it through the ASK_SCORE trigger and waits for the call (the window saves first and sends after its reply)
 src/server/score/assert-score-person.ts — Refuses agents and system work.
@@ -1460,7 +1553,7 @@ src/server/generation/wrap-document-html.ts — wraps a body in the printable HT
 src/server/intake/appliers/agent-write-field-keys.ts — field keys for the five new proposal types
 src/server/intake/appliers/apply-company-officer.ts — applies accepted officer role and cessation as the approver; refuses if the officer changed
 src/server/intake/appliers/apply-contact-merge.ts — merges as the approver (idempotency key = proposal id); refuses on a changed contact
-src/server/intake/appliers/apply-deadline-filed.ts — closes the deadline as the approver; needs status and proof accepted; refuses if not open or the due day moved
+src/server/intake/appliers/apply-deadline-filed.ts — closes the deadline as the approver; needs status and proof accepted; refuses if not open or the due day moved; records a client or outside-firm filer in the proof note
 src/server/intake/appliers/apply-task-owner.ts — applies an accepted owner as the approver; refuses if the owner changed
 src/server/intake/appliers/apply-task-status.ts — applies an accepted status change as the approver; refuses on a stale status or stages
 src/server/intake/appliers/assert-contacts-unchanged.ts — refuses if a contact was removed or changed since the proposal
@@ -1478,7 +1571,7 @@ src/server/intake/appliers/same-live-value.ts — Compares a stored current valu
 ## src/server/mcp/tools
 src/server/mcp/tools/assign-task-proposal.ts — MCP `assign_task_proposal`: proposes a task owner (an active member, or none)
 src/server/mcp/tools/company-officer-proposal.ts — MCP `company_officer_proposal`: proposes a new role and/or ended appointment for an officer; no ID numbers
-src/server/mcp/tools/mark-deadline-filed-proposal.ts — MCP `mark_deadline_filed_proposal`: proposes closing an open deadline with a proof note
+src/server/mcp/tools/mark-deadline-filed-proposal.ts — MCP `mark_deadline_filed_proposal`: proposes closing an open deadline with a proof note; the title names an unconfirmed period or unknown filing status
 src/server/mcp/tools/merge-contacts-proposal.ts — MCP `merge_contacts_proposal`: proposes merging duplicate contacts; approval needs contacts:delete
 src/server/mcp/tools/task-status-proposal.ts — MCP `task_status_proposal`: proposes pause, resume, cancel or complete for a task
 src/server/intake/as-record.ts — Treats an unknown value as a plain record when it is one
@@ -1545,8 +1638,8 @@ src/server/migration-import/run/start-tracked-run.ts — takes the lock and star
 src/server/migration-import/run/verify-stored-file.ts — checks the file is present at its size.
 src/server/migration-import/staged/is-staged-file-name.ts — safe name check for picking.
 src/server/migration-import/staged/list-staged-oakbackups.ts — lists files in the imports folder.
-src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file.
-src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard.
+src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file. Names an Oakportal backup.
+src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard; names an Oakportal backup (OAKBKLK1) as its own refusal.
 src/server/migration-import/upload/discard-file.ts — removes a failed part file.
 src/server/migration-import/upload/finalize-part-file.ts — renames a checked part file.
 src/server/migration-import/upload/handle-oakcloud-upload.ts — upload route checks and answer.
@@ -1567,10 +1660,11 @@ src/server/migration-import/upload/store-upload-body.ts — streams the body to 
 src/server/migration-import/upload/stream-upload-to-part-file.ts — pipes the body to a part file.
 src/server/migration-import/upload/upload-guard.test.ts — guard tests.
 src/server/migration-import/upload/upload-oakcloud-backup.ts — upload service: access, store, row, audit.
-src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences.
-src/server/migration-import/upload/upload-refused-error.ts — error for a refused body.
+src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences, including the one for an Oakportal backup.
+src/server/migration-import/upload/upload-refused-error.ts — error for a refused body (wrong file, Oakportal backup, too large, empty, stream).
+src/server/migration-import/upload/wrong-magic-reason.ts — why a file without the Oakcloud magic is refused (Oakportal backup or not Oakcloud)
 src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
-src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
+src/server/esigning/remind-signers.ts — emails waiting signers their existing link again (a reminder, or the invitation or "your turn" to one never reached), each at most once an hour; returns who was skipped, not emailed or invited
 src/server/esigning/unlock-recipient.ts — lifts a signer's access-code lock (tries reset, sessions ended, audited, event written; esigning:update)
 src/server/forms/assert-forms-person.ts — refuses agents and Score for mail sent to the public from forms
 src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one per draft per 24 hours, five per form per hour
@@ -1582,7 +1676,10 @@ src/server/intake/is-agent-write-field.ts — true for agent write fields (task,
 src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
 src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
 src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind
-tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once per hour
+tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once an hour per signer
+tests/integration/esigning-reminders-job.test.ts — The daily reminder job counts failed mails in its summary
+tests/integration/esigning-reminder-rules.test.ts — One hour per signer on every path, the reminder before expiry, and saved mail outcomes
+tests/integration/esigning-expiry-policy.test.ts — Expiry counted from sending for fresh, old and lapsed drafts, by direct and resumed send; digest unchanged without days
 tests/integration/forms-remind-draft.test.ts — tests draft reminder throttles, expiry, archived forms, neutral greeting and audit
 tests/integration/intake-accept-and-apply.test.ts — tests accept-and-apply in one step, agent changes needing their own Accept, and the failure reason field
 tests/integration/password-reset-limits.test.ts — tests reset attempt limits, link burn-out and refusing the pre-history password
@@ -1632,6 +1729,8 @@ tests/integration/client-link-greeting.test.ts — The client link preview greet
 tests/integration/contact-update-stored-type-check.test.ts — Update-contact check against the stored ID type
 tests/integration/csv-export-routes.test.ts — Five CSV export routes: refusal and attachment checks
 tests/integration/esigning-public-routes.test.ts — Decline, consent and keepalive route tests (refusal and happy path)
+tests/integration/esigning-signer-side.test.ts — Signer-side tests: initials, decline notice, void after signing, next steps, no public address.
+tests/integration/esigning-envelope-sender.test.ts — When someone else sends an envelope, the signer's pages and the decline notice use the sender; an inactive one is never named or replaced
 tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
 tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company
 tests/integration/resend-failed-recipients.test.ts — Partly sent request shows the unsent recipient and resends only to them
@@ -1647,15 +1746,18 @@ tests/integration/esigning-signer-file-route.test.ts — Integration tests for t
 tests/integration/intake-resume-precheck.test.ts — Integration tests for the resume pre-check
 tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal and happy-path tests for the staff Oakcloud upload route
 tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
+tests/integration/vault-approved-leaves-review.test.ts — An approved reading leaves the review count, filter and label
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
+tests/integration/deadline-no-owner.test.ts — The No owner filter lists, totals and groups only deadlines with neither a monitoring owner nor a client owner
+tests/integration/deadline-next-action.test.ts — Overdue deadlines that should not just be filed: Home, Score offer, agent proposal and roster warnings
 tests/integration/search-palette-documents.test.ts — Palette search finds documents, vault files and forms with a second line, and respects permissions
 tests/integration/search-palette-deadlines.test.ts — Palette search finds open deadlines by rule name with company and due date, only for a person who may read deadlines
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
 tests/integration/word-template-backfill.test.ts — Tests for saving what a Word template needs
 tests/integration/word-template-features.test.ts — Tests for Word templates: resolutions, address, contacts and officers
 tests/integration/word-template-real-pdf.test.ts — Tests for a Word document with a real PDF
-tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, permissions, template rule and choices
+tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, dates, company, status and renewing filters before the row cap, permissions, template rule and choices
 tests/integration/fx-rates-list.test.ts — Test: exchange rate search and the latest-per-currency view in the database
 tests/integration/contacts-communication-phase2.test.ts — Integration tests: main email and phone, last-four search, role links, call log edit and remove
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
@@ -1673,6 +1775,8 @@ src/server/intake/extraction/pick-configured-model.ts — Picks the connector mo
 src/server/intake/extraction/resolve-bizfile-model.ts — Checks the chosen BizFile AI model against the AI connector and returns its model id
 src/server/forms/public/build-form-view-cookie.ts — Builds the session cookie that marks a browser as already counted for a form.
 src/server/forms/public/check-form-view-rate.ts — Per-address (salted hash) and per-form limit for counted form views.
+src/server/forms/public/default-choice-answers.test.ts — Tests preselected choices and the adding of locked ones to a post
+src/server/forms/public/default-choice-answers.ts — The preselected choices a fresh form page starts with
 src/server/forms/public/form-view-cookie-name.ts — The name of the per-form view cookie.
 src/server/forms/public/form-view-cookie.test.ts — Tests for the view cookie, the pixel and the salted address hash.
 src/server/forms/public/form-view-pixel.ts — The one-pixel GIF answer for a form view, with an optional cookie.
@@ -1775,7 +1879,9 @@ src/server/migration-import/run/grant-failed-run-workspaces.ts — Grants for a 
 src/server/migration-import/run/record-created-workspace.ts — Writes created workspace ids on the import row
 src/server/templates/discard-partial-draft.ts — Discards a partial's draft, audited
 src/server/templates/get-partial-draft.ts — Reads a partial's draft
-src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a partial, audited
+src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a partial, audited; a save with no wording keeps the wording there; refuses when the page is out of date
+src/server/templates/lock-partial.ts — locks one partial row until the transaction ends, so two saves cannot both pass the page check
+src/server/templates/require-partial-unchanged.ts — refuses a partial save when the version or draft changed since the page loaded
 src/server/vault/financial/keep-stored-when-masked.test.ts — Tests for it
 src/server/vault/financial/restore-masked-id-numbers.test.ts — Tests for it
 src/server/vault/financial/restore-masked-id-numbers.ts — Swaps masked tokens in an edited value back to the stored originals, or refuses
@@ -1844,13 +1950,13 @@ src/server/templates/word-file-cache.ts — What the last check of each Word tem
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
 src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
-src/server/esigning/public/certificate-event-text.ts — Formats one audit line: "to <signer>", "staff IP", time span
+src/server/esigning/public/certificate-event-text.ts — Formats one audit line: "to <signer>", "for <signer>" when a link was only created, the signer's own IP, time span
 src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`
 src/server/contacts/id-type-applies.test.ts — Tests
 src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a contact type
-src/server/contacts/build-contact-where.ts — Contact list where clause (type, search, ID hash), shared by the list and the count
+src/server/contacts/build-contact-where.ts — Contact list where clause (type, company, search, ID hash), shared by the list and the count
 src/server/contacts/check-id-number.ts — Zod refinement that checks the NRIC/FIN check letter when the ID type is NRIC or FIN
-src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search and type as the list (pager total)
+src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search, type and company as the list (pager total)
 src/server/contacts/find-similar-contacts.ts — Finds existing contacts that look like a contact about to be added (matching name, email or phone)
 src/server/contacts/id-number-problem.ts — One shared rule: message for an NRIC/FIN number with a wrong check letter, or null
 src/server/contacts/name-match-reason.ts — Says why two contacts with matching names are a possible duplicate, if they are
@@ -1861,6 +1967,8 @@ src/server/forms/public/page-field-errors.ts — Which questions a draft's answe
 src/server/forms/public/keep-typed-answers.ts — Writes a wrong answer's typed text back onto the draft (never an ID)
 src/server/forms/public/parse-bad-keys.test.ts — Test
 src/server/forms/public/parse-bad-keys.ts — Checks bad keys against the form's keys
+src/server/forms/public/read-faq-block.test.ts — Tests reading an imported FAQ block
+src/server/forms/public/read-faq-block.ts — The FAQ block an imported paragraph shows on the public form
 src/server/mcp/error-message-for-agent.test.ts — Tests
 src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
 src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
@@ -1878,10 +1986,10 @@ src/server/backups/describe-backup-migration.ts — Preview line for the backup'
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
 src/server/backups/refuse-backup-migration.ts — Refuses newer or unknown migrations with a message
 src/server/backups/check-backup-restorable.ts — File-only refusals before the safety backup
-src/server/esigning/public/notify-completion.test.ts — Test that one bad address doesn't drop the rest.
+src/server/esigning/public/notify-completion.test.ts — Tests that one bad address doesn't drop the rest, what the mail is told and that each outcome is recorded once
 src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
 src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.
-src/server/esigning/public/build-certificate-input.test.ts — Restricted names withheld, hashes kept
+src/server/esigning/public/build-certificate-input.test.ts — Tests restricted names withheld with hashes kept, the expiry reminder listed with mail outcomes and failed file runs left out, a failed invitation never read as sent, and the verification address
 src/server/esigning/public/lost-completion-claim.ts — Error that rolls back the filing when the completion claim is lost
 src/server/esigning/public/notify-completion-certificate.test.ts — CC and extra copy get no certificate link
 src/server/esigning/public/restricted-document-label.ts — Neutral label for a signers-only document
@@ -1946,7 +2054,7 @@ src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_prop
 src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_proposal: proposes waiving a billing occurrence with a reason
 src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
 src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours
-src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing and Date to check filters
+src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing, Date to check and No owner filters
 src/server/deadlines/deadline-sort-keys.ts — The columns of the Deadlines table that sort it (table column keys, so also the ?sort= values)
 src/server/deadlines/deadline-sort-value.test.ts — Tests for deadline-sort-value
 src/server/deadlines/deadline-sort-value.ts — What a deadline row sorts on under a column key
@@ -2016,12 +2124,20 @@ src/server/contacts/contact-list-select.ts — The contact fields a list row nee
 ## src/server/forms
 src/server/forms/answer-plain-text.ts — A typed or chosen text answer as shown: days and stored codes in words
 src/server/forms/answer-row-text.ts — One entry of a repeating group as readable text
+src/server/forms/assert-choices-mappable.ts — Refuses a record mapping while a choice's stored value differs from its wording
 src/server/forms/assert-form-title-free.ts — Refuses a form name another form already has
 src/server/forms/attachment-names.test.ts — test for the attachment names
 src/server/forms/attachment-names.ts — Names a response's attached files after their question, numbering look-alikes
+src/server/forms/choice-editor-label.ts — The text of one choice as one line of the builder's choices box
+src/server/forms/classify-field-options.test.ts — Tests the reason code for each stored options shape
+src/server/forms/classify-field-options.ts — Reason code for the state of a question's stored options
+src/server/forms/field-choice.ts — Type for one stored choice of a question
 src/server/forms/given-company-name.test.ts — test for the typed company name
 src/server/forms/given-company-name.ts — The company name a respondent typed on a response not yet linked to a company
-src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change
+src/server/forms/has-unsupported-condition.test.ts — Test: both imported rule shapes pass; malformed, unknown-operator and missing-question rules are flagged
+src/server/forms/has-unsupported-condition.ts — True when a stored show or hide rule cannot be checked
+src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one, or a choice question with no choices)
+src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change; a rule stores the choice's value
 src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
 src/server/contacts/save-contact-form.ts — saves the contact edit form (fields, main email and phone) in one transaction
@@ -2059,16 +2175,53 @@ src/server/updates/update-permissions.test.ts — Tests: Check now needs the per
 src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Property tests for the same-origin rule with and without Sec-Fetch-Site (fixed bug)
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/forms/is-nric-fin-label.bugs.test.ts — Property tests that only whole-word NRIC/FIN/IC labels get the check letter (fixed bugs)
+src/server/forms/is-page-boundary.ts — A page break that starts a page, not a repeat-group marker
+src/server/forms/match-stored-value.ts — Finds the stored choice a posted answer means
+src/server/forms/merge-edited-choices.test.ts — Tests merging edited choice lines and matching stored values
+src/server/forms/merge-edited-choices.ts — Turns the builder's choice lines into stored choices, keeping unchanged entries and reworded values
+src/server/forms/read-stored-choices.test.ts — Tests reading each stored options shape
+src/server/forms/read-stored-choices.ts — Reads the choices from every stored shape of the options column
+src/server/forms/read-stored-list.ts — The untouched list of choice entries in a stored options column
+src/server/forms/stored-choice-answers.test.ts — Tests validating, showing and requiring answers to stored choices
 src/server/esigning/effective-envelope-status.bugs.test.ts — Property test that only live overdue envelopes read Expired (fixed bugs)
 src/server/vault/financial/financial-totals.bugs.test.ts — Property tests for the totals check and for restoring masked ID tokens on save (fixed bugs)
 src/server/esigning/public/certificate-events.bugs.test.ts — Property tests for certificate lines: no staff IP, correct folding (fixed bugs)
 src/server/esigning/public/signature.bugs.test.ts — Property tests for blank-signature refusal and the signature PNG check (fixed bugs)
+src/server/esigning/public/download-ttl.ts — How long completion download links work
 src/server/billing/billing.regressions.test.ts — Property tests for the duplicate-charge repair plan and the Defer date
 src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status, Ask Score polling, session length and stale search
 
 ## SharePoint (Phase 9.3)
 src/server/sharepoint/picker/picker-company-id.ts — pickerCompanyId(): the company whose folder the picker may browse (a saved envelope's own company, never the browser's)
 src/server/esigning/assert-not-already-picked.ts — a SharePoint file can be in an envelope once
+src/server/esigning/mail/mail-types.ts — The text and HTML of one e-signing mail, the sender it names and the input of a link mail
+src/server/esigning/mail/render-esign-mail.ts — The one frame of every e-signing mail: text and inline-styled HTML from the same parts, escaped, with no remote resources
+src/server/esigning/mail/build-invitation-mail.ts — The invitation to sign, keeping staff's own subject and message
+src/server/esigning/mail/build-your-turn-mail.ts — Tells the next signer it is their turn, keeping staff's own subject and message
+src/server/esigning/mail/build-reminder-mail.ts — The reminder to sign, the same for manual and automatic reminders
+src/server/esigning/mail/build-last-reminder-mail.ts — The last reminder before a signing link expires
+src/server/esigning/mail/build-completion-mail.ts — The completion notice with time-limited download links, or a note to ask for a copy when the links cannot be made
+src/server/esigning/mail/build-declined-mail.ts — Tells the sender that a signer declined, with the reason
+src/server/esigning/mail/load-mail-sender.ts — The sender and firm names for the wording of an envelope's mails; never throws
+src/server/esigning/mail/load-envelope-sender.ts — The one answer to who sent an envelope (the person on its SENT event, else its creator), only while still active, and the firm's name
+src/server/esigning/mail/esign-mail.test.ts — Tests for the e-signing mail builders: wording, escaping, deadline, forward warning and no remote content
+src/server/esigning/find-email-problems.ts — The "needs an email address" rules, shared by the send check and the wizard
+src/server/esigning/reminder-eligibility.ts — Who a manual reminder emails and who it skips, with the reason and next time
+src/server/esigning/reminder-eligibility.test.ts — Tests for who a reminder emails and skips
+src/server/esigning/preview-reminders.ts — Read-only preview of who a reminder would email (and who would get the invitation) and skip
+src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, decided by the sending rules, with mail previews
+src/server/esigning/build-outbound-plan.test.ts — Tests for who gets what on an envelope
+src/server/esigning/load-signing-mail-kinds.ts — For each signer, whether their next link mail is a reminder, the invitation or "your turn"
+src/server/esigning/build-signing-link-mail.ts — Builds the invitation, "your turn" or reminder that carries a signer's link
+src/server/esigning/public/is-shared-link.ts — Whether a "sent" event records a link staff share themselves
+src/server/esigning/email-has-reached.ts — Whether an email with the link is known to have reached a signer's current address, from their events
+src/server/esigning/email-has-reached.test.ts — Tests which events count as an email that reached the signer
+src/server/esigning/signed-copy-name.ts — The file name of a signed copy
+src/server/esigning/certificate-file-name.ts — The file name of the certificate of completion
+src/server/esigning/mail/sender-label.ts — How a mail names who sent it, from the sender and firm names that are known
+src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm names, blank or unreadable
+src/server/esigning/public/completion-preview-matches.test.ts — Tests that the completion preview is the mail that is sent, with and without a public address
+src/server/esigning/load-outbound-plan.ts — Loads a draft for the review step's "who gets what", people in the order the completion mail loads them
 src/server/sharepoint/clients-folder.ts — findClientsFolder(): the Clients folder at the top of the library
 src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company
 src/server/sharepoint/create-company-folder.ts — Service: makes Clients › company and links it (companies:update, audited)
@@ -2088,7 +2241,7 @@ src/server/sharepoint/filing/filing-needs-review.ts — error: a filing that nee
 src/server/sharepoint/filing/generated-file-name.ts — generatedFileName(): "Title.pdf" cut to leave room for a clash suffix
 src/server/sharepoint/filing/get-document-filing.ts — Service: where a generated document stands in SharePoint (filed, waiting, needs a person, closed), from its filing rows (generation:read)
 src/server/sharepoint/filing/is-network-failure.ts — isNetworkFailure(): a call that got no answer (time-out or lost connection), said in words and not logged as a bug
-src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows, with closed-by-hand ones told apart and the linked folder's name (esigning:read)
+src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows, with closed-by-hand ones told apart, the linked folder's name, file link, time and whether Retry is allowed (esigning:read)
 src/server/sharepoint/filing/is-person-matter.ts — isPersonMatter(): a Graph refusal waiting will not fix (4xx except 408, 423, 429)
 src/server/sharepoint/filing/list-sharepoint-filings.ts — Service: the first 50 signed-copy and generated-document filings waiting, failed or needing a person, those needing a person first (esigning:read)
 src/server/sharepoint/filing/plan-generated-document-filing.ts — planGeneratedDocumentFiling(): the filing row for a document being finalised (company folder › template route, else Generated documents › year); none and never an error when not filed

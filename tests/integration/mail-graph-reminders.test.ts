@@ -122,10 +122,10 @@ describe("reminder jobs after a Graph send that may have gone out", () => {
     await turnGraphOn(staff.workspaceId);
     const fake = timingOut();
     const now = new Date(Date.now() + 2 * DAY);
-    expect(await sendDueSigningReminders(staff.ctx, envelopeId, now)).toBe(1);
+    expect(await sendDueSigningReminders(staff.ctx, envelopeId, now)).toEqual({ sent: 1, failed: 0 });
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, recipientId, action: "REMINDER_SENT" } })).toBe(1);
     expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } })).lastReminderAt?.getTime()).toBe(now.getTime());
-    expect(await sendDueSigningReminders(staff.ctx, envelopeId, new Date(now.getTime() + 2 * 60 * 60 * 1000))).toBe(0);
+    expect(await sendDueSigningReminders(staff.ctx, envelopeId, new Date(now.getTime() + 2 * 60 * 60 * 1000))).toEqual({ sent: 0, failed: 0 });
     expect(fake.calls("POST", PATH)).toHaveLength(1);
   });
 });

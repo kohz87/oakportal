@@ -1,5 +1,6 @@
 import type { BadgeMap } from "@/components/shell/types";
 import type { Ctx } from "@/lib/ctx/types";
+import { overdueDeadlinesHref } from "@/lib/links/overdue-deadlines-href";
 import { newFormResponsesLabel } from "@/lib/labels/new-form-responses-label";
 import { getTaskCounts } from "@/server/tasks/get-task-counts";
 import { loadTabCounts } from "./load-tab-counts";
@@ -24,7 +25,9 @@ export async function loadDockBadges(ctx: Ctx): Promise<BadgeMap> {
   const work = counts.overdue + tasks;
   if (work > 0) {
     const parts = [counts.overdue > 0 ? counts.overdue + (counts.overdue === 1 ? " overdue deadline" : " overdue deadlines") : "", tasks > 0 ? tasks + (tasks === 1 ? " overdue task" : " overdue tasks") : ""];
-    badges.work = { count: work, tone: "red", label: parts.filter(Boolean).join(" and ") };
+    // Late filings open the overdue deadlines, also when tasks are late too; only late tasks open the late tasks.
+    const href = counts.overdue === 0 ? "/tasks?quick=overdue" : overdueDeadlinesHref();
+    badges.work = { count: work, tone: "red", label: parts.filter(Boolean).join(" and "), href };
   }
   if (counts.intake > 0) badges.docs = { count: counts.intake, tone: "red", label: counts.intake === 1 ? "item waiting in the intake inbox" : "items waiting in the intake inbox" };
   return badges;

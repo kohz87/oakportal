@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHead, Pill } from "@/components/ui";
+import { FieldWarning, PageHead, Pill } from "@/components/ui";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
@@ -18,10 +18,12 @@ import { FormTabNav } from "../../_components/FormTabNav";
 import { fieldCountText } from "../../_lib/field-count-text";
 import { FORM_STATUS_LABEL, formStatusTone } from "../../_lib/form-status-tone";
 import { readTab } from "../../_lib/read-tab";
+import { unsupportedConditionsText } from "../../_lib/unsupported-conditions-text";
 import { BuilderFieldList } from "./_components/BuilderFieldList";
 import { BuilderResponsesPanel } from "./_components/BuilderResponsesPanel";
 import { AddFieldButton } from "./_components/AddFieldButton";
 import { FormBehaviourCard } from "./_components/FormBehaviourCard";
+import { formatFormOptionProblems } from "@/server/forms/format-form-option-problems";
 import { toEditableField } from "./_lib/to-editable-field";
 
 export const metadata: Metadata = { title: "Form builder · Oakportal" };
@@ -41,7 +43,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     throw err;
   }
   const tab = readTab(params.tab, TABS);
-  const fields = form.fields.map(toEditableField);
+  const fields = form.fields.map((field) => toEditableField(field, form.fields));
   const presets = (await listOptionPresets(ctx)).map((preset) => ({ id: preset.id, name: preset.name, optionCount: preset.optionCount }));
   const url = buildFormPublicUrl(form.publicId);
   const tabs = [
@@ -67,6 +69,8 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         }
       />
       <FormTabNav items={tabs} active={tab} />
+      <FieldWarning>{unsupportedConditionsText(fields.filter((field) => field.conditionUnsupported).length)}</FieldWarning>
+      {tab === "builder" ? formatFormOptionProblems(form.fields).map((line, index) => <FieldWarning key={index}>{line}</FieldWarning>) : null}
       {tab === "builder" ? (
         <div className="row">
           <section className="card grow">

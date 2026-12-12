@@ -121,6 +121,24 @@ describe("deadline rules: versions and publishing", () => {
     expect(fetched.current).toBeNull();
   });
 
+  it("lists the milestones of the open draft until the rule is published, then the published ones", async () => {
+    const { ctx } = await tenant("rules-list-milestones");
+    const staged = asView(await stageRulePreset(ctx, { presetCode: "SG_FORM_C" }));
+    const before = (await listRules(ctx)).find((rule) => rule.id === staged.rule.id);
+    expect(before?.milestones.length).toBeGreaterThan(0);
+    await publishRuleVersion(ctx, { ruleId: staged.rule.id, expectedDraftRevision: 1 });
+    await createDraftVersion(ctx, { ruleId: staged.rule.id });
+    // Change a date in the new draft: the list must still show the published date, not the draft's.
+    const formC = toRuleDefinitionInput(DEADLINE_RULE_PRESETS.SG_FORM_C.definition);
+    const changed = formC.milestones.map((milestone, index) =>
+      index === 0 ? { ...milestone, expression: { kind: "FIXED_DATE_IN_ASSESSMENT_YEAR" as const, month: 12, day: 15 } } : milestone,
+    );
+    await updateDraftVersion(ctx, { ruleId: staged.rule.id, expectedDraftRevision: 1, definition: { ...formC, milestones: changed } });
+    const after = (await listRules(ctx)).find((rule) => rule.id === staged.rule.id);
+    expect(after?.milestones.map((milestone) => milestone.dateExpression)).toEqual(before?.milestones.map((milestone) => milestone.dateExpression));
+    expect(after?.milestones.map((milestone) => milestone.milestoneKey)).toEqual(before?.milestones.map((milestone) => milestone.milestoneKey));
+  });
+
   it("turns an agent write into a proposal and leaves the rule untouched", async () => {
     const { ws, ctx } = await tenant("rules-agent");
     const agentCtx = { ...ctx, actor: "agent" as const, actorName: "Score" };

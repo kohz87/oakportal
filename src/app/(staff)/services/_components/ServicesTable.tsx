@@ -45,7 +45,7 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { company: 15, family: 16, service: 18, status: "6.5rem", cadence: "7rem", next: 17, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
+const COLUMN_WIDTHS = { company: 21, family: 16, service: 18, status: "6.5rem", cadence: "6rem", next: 12, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
 
 export interface ServicesTableProps {
   rows: ServiceTableRow[];
@@ -76,7 +76,10 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
     noun: "services",
     search: searchText,
     filters: filterLabels,
-    firstRun: { title: "No services to show", hint: "Add a service for a client (the service catalogue in Setup lists what you can add)." },
+    // Archived is a view picked from the menu, not a filter, so it has its own empty words.
+    firstRun: archived
+      ? { title: "No archived services", hint: "Archived services appear here." }
+      : { title: "No services to show", hint: "Add a service for a client (the service catalogue in Setup lists what you can add)." },
   });
   return (
     <>
@@ -89,7 +92,7 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
         columns={columns}
         columnWidths={COLUMN_WIDTHS}
         sort={sort}
-        rows={canAssignOwner && !archived ? rows.map((row) => ({ ...row, ownerHref: row.editHref })) : rows}
+        rows={canAssignOwner && !archived ? rows.map((row) => ({ ...row, ownerHref: row.assignOwnerHref })) : rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}

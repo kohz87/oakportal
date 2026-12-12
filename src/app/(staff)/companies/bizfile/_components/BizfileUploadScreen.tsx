@@ -19,8 +19,11 @@ export interface BizfileUploadScreenProps {
 // The Extraction settings card first (the choices to make before the file), then the upload card. The company is the top-bar company; only with none set does the
 // settings card ask for one, and a file chosen before it waits until it is picked.
 export function BizfileUploadScreen({ companies, scopeCompanyId, canChooseModel }: BizfileUploadScreenProps) {
+  // A top-bar company that cannot be named is not used: the card asks for the company instead.
+  const scopeName = companies.find((company) => company.id === scopeCompanyId)?.name;
+  const scopedId = scopeName ? scopeCompanyId : null;
   const formRef = useRef<HTMLFormElement>(null);
-  const [companyId, setCompanyId] = useState(scopeCompanyId ?? "");
+  const [companyId, setCompanyId] = useState(scopedId ?? "");
   const [waitingFile, setWaitingFile] = useState<string | null>(null);
 
   function pickCompany(value: string) {
@@ -34,8 +37,11 @@ export function BizfileUploadScreen({ companies, scopeCompanyId, canChooseModel 
   return (
     <div className="co-stack">
       <Card title="Before you choose the file">
-        {scopeCompanyId ? (
-          <input type="hidden" name="companyId" form="bizfile-form" value={scopeCompanyId} />
+        {scopedId ? (
+          <>
+            <input type="hidden" name="companyId" form="bizfile-form" value={scopedId} />
+            <p>{"For " + scopeName + " · change it in the top bar"}</p>
+          </>
         ) : (
           <Field label="Company">
             <>
@@ -52,7 +58,7 @@ export function BizfileUploadScreen({ companies, scopeCompanyId, canChooseModel 
             </>
           </Field>
         )}
-        {scopeCompanyId ? null : (
+        {scopedId ? null : (
           <p className="foot-note">
             The company must already exist. For a new client, <Link href="/companies/new">add the company first</Link>, then upload its BizFile here.
           </p>

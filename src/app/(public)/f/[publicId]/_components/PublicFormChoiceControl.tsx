@@ -15,18 +15,19 @@ export function PublicFormChoiceControl({ field, chosen, aria }: PublicFormChoic
   const name = answerInputName(field.key);
   return (
     <fieldset className="fs pub-choice">
-      {field.options.map((option) => (
-        <label key={option.value} className="tgl">
+      {field.options.map((option, index) => (
+        <label key={index + ":" + option.value} className="tgl">
           <input
             {...(option === field.options[0] && aria.autoFocus ? { autoFocus: true } : {})}
             type={multiple ? "checkbox" : "radio"}
             name={name}
             value={option.value}
-            defaultChecked={chosen.includes(option.value)}
+            defaultChecked={(multiple && option.requiredSelected) || chosen.includes(option.value)}
+            disabled={multiple && option.requiredSelected}
             required={!multiple && field.isRequired && chosen.length === 0 && option === field.options[0]}
           />
           <span>
-            <b>{option.label}</b>
+            <b>{option.requiredSelected ? option.label + " (Required)" : option.label}</b>
           </span>
         </label>
       ))}

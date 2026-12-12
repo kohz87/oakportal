@@ -8,7 +8,8 @@ const FIELD_TYPES = Object.values(FormFieldType) as [FormFieldType, ...FormField
 const MAPPING_KEYS = MAPPING_TARGET_KEYS as unknown as [string, ...string[]];
 const text = (max: number) => z.string().trim().max(max);
 const idField = z.string().trim().min(1).max(64);
-const choiceList = z.array(z.string().trim().min(1).max(200)).max(200);
+// Imported declaration wording runs long and country lists are long; the builder posts every choice back on each save.
+const choiceList = z.array(z.string().trim().min(1).max(2000)).max(500);
 
 export const createFormSchema = z.object({
   title: z.string().trim().min(1, "Give the form a name.").max(200),
@@ -46,7 +47,9 @@ export const updateFormFieldSchema = z.object({
   hideLabel: z.boolean().optional(),
   layoutWidth: z.union([z.literal(50), z.literal(100)]).optional(),
   choices: choiceList.optional(),
-  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(2000) }).nullable().optional(),
+  // Set when the person chose to replace an imported rule with the condition above.
+  replaceRule: z.boolean().optional(),
 });
 
 // Everything the question panel saves at once. mapTo and presetId are left out when unchanged; null clears them.
@@ -56,7 +59,9 @@ export const saveFormFieldSchema = z.object({
   label: z.string().trim().min(1, "Give the question a label.").max(200),
   isRequired: z.boolean(),
   choices: choiceList.optional(),
-  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(2000) }).nullable().optional(),
+  // Set when the person chose to replace an imported rule with the condition above.
+  replaceRule: z.boolean().optional(),
   mapTo: z.enum(MAPPING_KEYS).nullable().optional(),
   presetId: idField.nullable().optional(),
 });
@@ -120,6 +125,8 @@ export const saveFormDraftSchema = z.object({
   answers: z.record(z.string(), z.unknown()),
   // ID-number questions whose saved value must be dropped rather than carried over (a wrong one was just typed).
   clearStoredKeys: z.array(z.string().max(200)).max(500).optional(),
+  // Questions that have a file arriving with this post (it is stored after the draft), so rules see them as answered.
+  fileKeys: z.array(z.string().max(200)).max(500).optional(),
   // Set only by the server when a failed submit keeps what was typed: allowed even when the form does not offer saving.
   recovery: z.boolean().optional(),
 });

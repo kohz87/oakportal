@@ -20,7 +20,7 @@ export function VoidEnvelopeForm({ envelopeId }: { envelopeId: string }) {
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Void this envelope?">
         <h2>Void this envelope?</h2>
-        <p className="mut">Signers can no longer open it. Signatures already given stay in the audit trail.</p>
+        <p className="mut">Signers can no longer sign it or see its documents. Signatures already given stay in the audit trail.</p>
         <form action={formAction} className="stack">
           <input type="hidden" name="envelopeId" value={envelopeId} />
           <details>

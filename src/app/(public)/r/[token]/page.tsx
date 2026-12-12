@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { PublicFooter } from "@/components/public/PublicFooter";
 import { makeClientLinkCtx } from "@/lib/ctx/client-link-ctx";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { firstParam } from "@/lib/url/first-param";
 import { loadPublicRequest } from "@/server/requests/public/load-public-request";
 import { parseNoticeCode } from "@/server/requests/public/parse-notice-code";
@@ -18,11 +20,29 @@ export default async function Page(props: {
   const { token } = await props.params;
   const search = await props.searchParams;
   const link = await resolveRequestByToken(token);
-  if (!link) return <PublicStateCard state="inactive" />;
-  const view = await loadPublicRequest(makeClientLinkCtx(link.workspaceId, "Client link", link.requestId));
-  if (view.state === "inactive") return <PublicStateCard state="inactive" />;
-  if (view.state === "expired") return <PublicStateCard state="expired" />;
-  if (view.state === "cancelled") return <PublicStateCard state="cancelled" />;
-  if (view.state === "done") return <PublicThanksCard companyName={view.companyName} />;
-  return <PublicRequestView token={token} view={view} notice={parseNoticeCode(firstParam(search.msg))} />;
+  const view = link ? await loadPublicRequest(makeClientLinkCtx(link.workspaceId, "Client link", link.requestId)) : null;
+  // A link that does not work names no firm.
+  if (!link || !view || view.state === "inactive") {
+    return (
+      <>
+        <PublicStateCard state="inactive" />
+        <PublicFooter />
+      </>
+    );
+  }
+  const firm = await getWorkspaceFirm(link.workspaceId);
+  const card =
+    view.state === "expired" || view.state === "cancelled" ? (
+      <PublicStateCard state={view.state} />
+    ) : view.state === "done" ? (
+      <PublicThanksCard companyName={view.companyName} />
+    ) : (
+      <PublicRequestView token={token} view={view} notice={parseNoticeCode(firstParam(search.msg))} />
+    );
+  return (
+    <>
+      {card}
+      <PublicFooter firmName={firm.name} />
+    </>
+  );
 }

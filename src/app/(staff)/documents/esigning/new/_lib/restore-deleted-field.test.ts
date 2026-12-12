@@ -7,6 +7,8 @@ const field = (key: string, page = 1, documentId = "d1", signerId = "s1"): Wizar
   documentId,
   page,
   signerId,
+  required: true,
+  label: "",
   kind: "SIGNATURE",
   rect: { x: 0.1, y: 0.1, width: 0.3, height: 0.07 },
 });

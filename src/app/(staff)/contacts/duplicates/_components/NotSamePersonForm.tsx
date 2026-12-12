@@ -13,7 +13,7 @@ export interface NotSamePersonFormProps {
   candidateId: string;
 }
 
-// Records "Not the same person" for a pair. The reason is required. On success the list is refreshed,
+// Records "Not a duplicate" for a pair. The reason is required. On success the list is refreshed,
 // so the pair leaves the page unless one of the records changes later.
 export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormProps) {
   const router = useRouter();
@@ -25,12 +25,12 @@ export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormP
 
   const message = formSummaryText(state, []) || null;
   return (
-    <form {...formProps} className="contact-inline">
+    <form {...formProps} className="dup-form">
       <input type="hidden" name="contactId" value={contactId} />
       <input type="hidden" name="candidateId" value={candidateId} />
-      <TextInput name="reason" aria-label="Reason" placeholder="Why they are different" required maxLength={500} />
-      <button type="submit" className="btn sm g" disabled={blocked}>
-        Not the same person
+      <TextInput name="reason" aria-label="Reason" placeholder="Reason" required maxLength={500} />
+      <button type="submit" className="btn sm" disabled={blocked}>
+        Not a duplicate
       </button>
       {message ? (
         <p className="form-error" role="alert">

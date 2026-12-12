@@ -68,5 +68,8 @@ describe("upload request checks", () => {
     expect(isStagedFileName("../x.oakbackup")).toBe(false);
     expect(isStagedFileName("a.b.oakbackup")).toBe(false);
     expect(uploadRefusalMessage("magic")).toContain("not an Oakcloud backup");
+    expect(uploadRefusalMessage("oakportal-backup")).toBe(
+      "This is an Oakportal backup. This page only imports Oakcloud backups. To restore, use Restore in the list on Backup and restore.",
+    );
   });
 });

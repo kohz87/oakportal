@@ -19,6 +19,8 @@ export const listContactsSchema = z.object({
   limit: z.number().int().min(1).max(100).optional(),
   page: z.number().int().min(1).max(100000).optional(),
   sort: contactSortSchema.optional(),
+  // Only the contacts linked to this company (the company picked in the top bar).
+  companyId: id.optional(),
 });
 
 // A contact about to be added, checked against the existing ones.

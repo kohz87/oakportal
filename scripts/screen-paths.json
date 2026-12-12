@@ -81,7 +81,7 @@
   "/services?status=paused",
   "/services?status=ended",
   "/services?status=archived",
-  "/services?view=families",
+  "/services?family=Corporate%20Tax",
   "/pipelines?show=archived",
   "/documents/forms/[id]/builder?tab=responses",
   "/documents/generated?status=ARCHIVED",
