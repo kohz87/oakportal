@@ -103,6 +103,7 @@ src/server/companies/find-company-clash.ts — The reason a new company cannot u
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
 src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
+src/server/companies/link-officer-contact.ts — Links an officer with no contact to one, inside the caller's transaction, audited for both
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
 src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; marks an unreadable source not checked and an empty ACRA copy
@@ -131,6 +132,7 @@ src/server/contacts/canonical-text.ts — Lower-cases and strips accents and pun
 src/server/contacts/collect-duplicate-pairs.test.ts — Tests for collectDuplicatePairs
 src/server/contacts/collect-duplicate-pairs.ts — Pure: finds duplicate contact pairs from loaded rows
 src/server/contacts/count-contacts.ts — live contact count for the Companies and Contacts subtitles
+src/server/contacts/find-contact-by-email.ts — The live contact holding an email, and whether its name is the one given
 src/server/contacts/for-each-unordered-pair.ts — Visits every unordered pair of items
 src/server/contacts/comparable-value.ts — Normalizes email and phone values for comparison
 src/server/contacts/contact-fingerprint.ts — Hash of a contact's content, used to detect changes
@@ -170,6 +172,7 @@ src/server/contacts/shares-a-value.ts — True when two value sets share an entr
 src/server/contacts/snapshot-of.ts — Contact snapshot for a merge record, without secrets or any ID digits
 src/server/contacts/unlink-contact-from-company.ts — Service: ends a contact's company links (audits contact and company)
 src/server/contacts/update-contact.ts — Service: updates a contact, re-encrypting a changed ID number
+src/server/contacts/write-contact-row.ts — Writes one contact, its details and the audit entry inside the caller's transaction
 
 ## src/server/relationships
 src/server/contacts/values-by-contact.ts — Email and phone values grouped by contact
@@ -511,6 +514,7 @@ src/server/esigning/resolve-generated-source.ts — requires a finalised generat
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
+src/server/esigning/save-signer-contact.ts — Saves a new signer to Contacts, reusing a match, and links an officer to it, in one transaction
 src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server, with long IDs; document order)
 src/server/esigning/send-envelope.ts — Sends a draft: records who signs what from the fields, sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
 src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright

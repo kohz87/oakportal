@@ -25,7 +25,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
   const [removing, setRemoving] = useState<WizardSigner | null>(null);
   const isAdded = (source: SignerSource) => findSameSigner(state.signers, source) !== null;
-  const whyNot = (input: SignerInput) => whyNotSigner(state.signers, input);
+  const whyNot = (input: { contactId: string | null; name: string; email: string }) => whyNotSigner(state.signers, input);
   // Adds one person, or says why not.
   const add = (input: SignerInput): string | void => {
     const why = whyNot(input);
@@ -37,6 +37,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
     ctl.addSigners(fresh);
     return skipped;
   };
+  const signerContactIds = state.signers.flatMap((signer) => (signer.contactId ? [signer.contactId] : []));
   const fieldCount = (signerId: string) => state.fields.filter((field) => field.signerId === signerId).length;
   // The fields go on screen at once; the server drops them when the signers are saved.
   const remove = (signerId: string) => {
@@ -75,11 +76,16 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
             onAddAll={addAll}
             onAdd={add}
             onPending={ctl.setPending}
+            canLinkOfficer={ctl.pickers.canLinkOfficer}
+            signerContactIds={signerContactIds}
           />
         ) : null}
         <ContactSearchCard isAdded={isAdded} whyNot={whyNot} onAdd={add} onPending={ctl.setPending} />
         <ManualSignerForm
-          onAdd={(input) => add({ ...input, address: "", contactId: null, officerId: null })}
+          onAdd={(input) => add({ ...input, address: "", officerId: null })}
+          canSaveContact={ctl.pickers.canSaveContact}
+          whyNot={whyNot}
+          signerContactIds={signerContactIds}
           onPending={(on) => ctl.setPending("manual", on)}
         />
       </div>

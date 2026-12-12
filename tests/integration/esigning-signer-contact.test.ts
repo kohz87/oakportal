@@ -1,0 +1,300 @@
+import "./load-test-env";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { saveSignerContactAction } from "@/app/(staff)/documents/esigning/new/actions/save-signer-contact-action";
+import type { Ctx } from "@/lib/ctx/types";
+import { db } from "@/lib/db/client";
+import { createContact } from "@/server/contacts/create-contact";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { makeVaultUser } from "./helpers/make-vault-user";
+
+const mocks = vi.hoisted(() => ({ ctx: null as unknown }));
+vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => mocks.ctx }));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+
+type Staff = Awaited<ReturnType<typeof makeVaultUser>>;
+const made: Staff[] = [];
+let staff: Staff;
+let other: Staff;
+
+function run(ctx: Ctx, input: unknown) {
+  mocks.ctx = ctx;
+  return saveSignerContactAction(input);
+}
+
+// The contact id of a saved result. Fails the test when the result is not a save.
+async function savedId(result: Promise<Awaited<ReturnType<typeof run>>>): Promise<string> {
+  const value = await result;
+  if (!value.ok || value.outcome.kind !== "saved") throw new Error("The signer was not saved to Contacts.");
+  return value.outcome.contactId;
+}
+
+async function makeStaff(label: string, grants: [string, "CREATE" | "READ" | "UPDATE"][]): Promise<Staff> {
+  const s = await makeVaultUser(label, grants);
+  made.push(s);
+  return s;
+}
+
+async function makeOfficer(s: Staff, name: string, extra: { identificationType?: "UEN"; isCurrent?: boolean; contactId?: string } = {}) {
+  return db.companyOfficer.create({ data: { workspaceId: s.workspaceId, companyId: s.company.id, role: "DIRECTOR", name, ...extra } });
+}
+
+async function makeContact(s: Staff, fullName: string, email: string): Promise<string> {
+  const created = await createContact(s.ctx, { contactType: "INDIVIDUAL", fullName, details: [{ detailType: "EMAIL", value: email, isPrimary: true }] });
+  return created.id;
+}
+
+const contactCount = (workspaceId: string) => db.contact.count({ where: { workspaceId } });
+const auditCount = (workspaceId: string) => db.auditLog.count({ where: { workspaceId } });
+const contactNamed = (workspaceId: string, fullName: string) => db.contact.count({ where: { workspaceId, fullName } });
+
+beforeAll(async () => {
+  process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
+  staff = await makeStaff("signer-contact", [
+    ["contacts", "CREATE"],
+    ["contacts", "READ"],
+    ["companies", "UPDATE"],
+  ]);
+  other = await makeStaff("signer-contact-other", [
+    ["contacts", "CREATE"],
+    ["contacts", "READ"],
+    ["companies", "UPDATE"],
+  ]);
+});
+
+afterAll(async () => {
+  for (const s of made) await deleteTestWorkspace(db, s.workspaceId);
+});
+
+describe("saveSignerContactAction: an officer with no contact", () => {
+  it("creates an individual contact with the officer's name and email, links the officer, and audits both", async () => {
+    const officer = await makeOfficer(staff, "Ravi Kumar");
+    const before = await contactCount(staff.workspaceId);
+    const contactId = await savedId(run(staff.ctx, { officerId: officer.id, email: "ravi.kumar@kopi.example" }));
+    expect(await contactCount(staff.workspaceId)).toBe(before + 1);
+    const contact = await db.contact.findUniqueOrThrow({ where: { id: contactId } });
+    expect(contact).toMatchObject({ workspaceId: staff.workspaceId, contactType: "INDIVIDUAL", fullName: "Ravi Kumar" });
+    const details = await db.contactDetail.findMany({ where: { contactId, detailType: "EMAIL" }, select: { value: true, isPrimary: true } });
+    expect(details).toEqual([{ value: "ravi.kumar@kopi.example", isPrimary: true }]);
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBe(contactId);
+    const created = await db.auditLog.findFirst({ where: { workspaceId: staff.workspaceId, action: "CONTACT_CREATED", resourceId: contactId } });
+    const linked = await db.auditLog.findFirst({ where: { workspaceId: staff.workspaceId, action: "CONTACT_LINKED", resourceId: contactId } });
+    const officerAudit = await db.auditLog.findFirst({
+      where: { workspaceId: staff.workspaceId, action: "COMPANY_OFFICER_UPDATED", resource: "companies", resourceId: staff.company.id, summary: "Linked officer Ravi Kumar to a contact" },
+    });
+    expect(created).not.toBeNull();
+    expect(linked).not.toBeNull();
+    expect(officerAudit).not.toBeNull();
+  });
+
+  it("refuses a company officer and writes nothing", async () => {
+    const officer = await makeOfficer(staff, "Kopi Services", { identificationType: "UEN" });
+    const audit = await makeOfficer(staff, "Kopi Audit LLP");
+    const before = await contactCount(staff.workspaceId);
+    const a = await run(staff.ctx, { officerId: officer.id, email: "services@kopi.example" });
+    const b = await run(staff.ctx, { officerId: audit.id, email: "audit@kopi.example" });
+    expect(a.ok).toBe(false);
+    expect(b.ok).toBe(false);
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBeNull();
+  });
+
+  it("refuses an officer who is no longer current and writes nothing", async () => {
+    const officer = await makeOfficer(staff, "Lim Ah Beng", { isCurrent: false });
+    const before = await contactCount(staff.workspaceId);
+    const result = await run(staff.ctx, { officerId: officer.id, email: "ah.beng@kopi.example" });
+    expect(result.ok).toBe(false);
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+  });
+
+  it("reuses the officer's existing contact and links it when the email is already held under the same name", async () => {
+    const contactId = await makeContact(staff, "Ann Reuse", "ann.reuse@kopi.example");
+    const officer = await makeOfficer(staff, "Ann Reuse");
+    const before = await contactCount(staff.workspaceId);
+    expect(await savedId(run(staff.ctx, { officerId: officer.id, email: "Ann.Reuse@Kopi.example" }))).toBe(contactId);
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBe(contactId);
+    expect(await db.auditLog.findFirst({ where: { workspaceId: staff.workspaceId, action: "CONTACT_LINKED", resourceId: contactId } })).not.toBeNull();
+    expect(await db.auditLog.findFirst({ where: { workspaceId: staff.workspaceId, action: "COMPANY_OFFICER_UPDATED", resourceId: staff.company.id, summary: "Linked officer Ann Reuse to a contact" } })).not.toBeNull();
+  });
+
+  it("writes nothing and names the contact when the email belongs to someone else", async () => {
+    const contactId = await makeContact(staff, "Lee Wei Ling", "wei.ling.lee@kopi.example");
+    const officer = await makeOfficer(staff, "Lee Wei Hock");
+    const before = { contacts: await contactCount(staff.workspaceId), details: await db.contactDetail.count({ where: { contactId } }), audit: await auditCount(staff.workspaceId) };
+    const result = await run(staff.ctx, { officerId: officer.id, email: "wei.ling.lee@kopi.example" });
+    expect(result).toEqual({ ok: true, outcome: { kind: "other-name", name: "Lee Wei Ling" } });
+    expect(await contactCount(staff.workspaceId)).toBe(before.contacts);
+    expect(await db.contactDetail.count({ where: { contactId } })).toBe(before.details);
+    expect(await auditCount(staff.workspaceId)).toBe(before.audit);
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBeNull();
+  });
+
+  it("keeps the link an officer already has, and writes nothing new", async () => {
+    const contactId = await makeContact(staff, "Tan Boon Keat", "boon.keat@kopi.example");
+    const officer = await makeOfficer(staff, "Tan Boon Keat", { contactId });
+    const before = { contacts: await contactCount(staff.workspaceId), details: await db.contactDetail.count({ where: { contactId } }), audit: await auditCount(staff.workspaceId) };
+    expect(await savedId(run(staff.ctx, { officerId: officer.id, email: "another.address@kopi.example" }))).toBe(contactId);
+    expect(await contactCount(staff.workspaceId)).toBe(before.contacts);
+    expect(await db.contactDetail.count({ where: { contactId } })).toBe(before.details);
+    expect(await auditCount(staff.workspaceId)).toBe(before.audit);
+  });
+
+  it("says an existing signer is already one and links nothing", async () => {
+    const contactId = await makeContact(staff, "Sue Ling Ho", "sue.ling@kopi.example");
+    const officer = await makeOfficer(staff, "Sue Ling Ho");
+    const result = await run(staff.ctx, { officerId: officer.id, email: "sue.ling@kopi.example", signerContactIds: [contactId] });
+    expect(result).toEqual({ ok: true, outcome: { kind: "already-signer", name: "Sue Ling Ho" } });
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBeNull();
+  });
+
+  it("refuses another workspace's officer and writes nothing in either workspace", async () => {
+    const officer = await db.companyOfficer.create({
+      data: { workspaceId: other.workspaceId, companyId: other.company.id, role: "DIRECTOR", name: "Yap Other" },
+    });
+    const beforeStaff = await contactCount(staff.workspaceId);
+    const beforeOther = await contactCount(other.workspaceId);
+    const result = await run(staff.ctx, { officerId: officer.id, email: "yap.other@kopi.example" });
+    expect(result.ok).toBe(false);
+    expect(await contactCount(staff.workspaceId)).toBe(beforeStaff);
+    expect(await contactCount(other.workspaceId)).toBe(beforeOther);
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBeNull();
+  });
+
+  it("does not reuse or name another workspace's contact with the same email", async () => {
+    const elsewhere = await makeContact(other, "Elsewhere Person", "shared.elsewhere@kopi.example");
+    const id = await savedId(run(staff.ctx, { name: "Local Person", email: "shared.elsewhere@kopi.example" }));
+    expect(id).not.toBe(elsewhere);
+    expect((await db.contact.findUniqueOrThrow({ where: { id } })).workspaceId).toBe(staff.workspaceId);
+  });
+
+  it("creates one contact when two saves for one officer and email run at once", async () => {
+    const officer = await makeOfficer(staff, "Chua Hock Seng");
+    const [a, b] = await Promise.all([
+      savedId(run(staff.ctx, { officerId: officer.id, email: "hock.seng@kopi.example" })),
+      savedId(run(staff.ctx, { officerId: officer.id, email: "hock.seng@kopi.example" })),
+    ]);
+    expect(a).toBe(b);
+    expect(await contactNamed(staff.workspaceId, "Chua Hock Seng")).toBe(1);
+    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "COMPANY_OFFICER_UPDATED", summary: "Linked officer Chua Hock Seng to a contact" } })).toBe(1);
+  });
+
+  it("uses one contact for one officer given two different emails at once", async () => {
+    const officer = await makeOfficer(staff, "Yeo Siew Lan");
+    const [a, b] = await Promise.all([
+      savedId(run(staff.ctx, { officerId: officer.id, email: "siew.lan@kopi.example" })),
+      savedId(run(staff.ctx, { officerId: officer.id, email: "siew.lan.alt@kopi.example" })),
+    ]);
+    expect(a).toBe(b);
+    expect(await contactNamed(staff.workspaceId, "Yeo Siew Lan")).toBe(1);
+  });
+});
+
+describe("saveSignerContactAction: someone else", () => {
+  it("creates an individual contact with the name and email as primary, with no officer link", async () => {
+    const before = await contactCount(staff.workspaceId);
+    const contactId = await savedId(run(staff.ctx, { name: "Hui Min Ong", email: "hui.min@kopi.example" }));
+    expect(await contactCount(staff.workspaceId)).toBe(before + 1);
+    const contact = await db.contact.findUniqueOrThrow({ where: { id: contactId } });
+    expect(contact).toMatchObject({ contactType: "INDIVIDUAL", fullName: "Hui Min Ong" });
+    expect(await db.contactDetail.findMany({ where: { contactId, detailType: "EMAIL" }, select: { value: true, isPrimary: true } })).toEqual([
+      { value: "hui.min@kopi.example", isPrimary: true },
+    ]);
+    expect(await db.companyOfficer.count({ where: { contactId } })).toBe(0);
+    expect(await db.auditLog.findFirst({ where: { workspaceId: staff.workspaceId, action: "CONTACT_CREATED", resourceId: contactId } })).not.toBeNull();
+  });
+
+  it("reuses a contact with the same email under the same name, in other case", async () => {
+    const contactId = await makeContact(staff, "Ann Manual", "ann.manual@kopi.example");
+    const before = await contactCount(staff.workspaceId);
+    expect(await savedId(run(staff.ctx, { name: "ann manual", email: "ANN.Manual@Kopi.example" }))).toBe(contactId);
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+  });
+
+  it("writes nothing and names the other contact when the email is held under another name", async () => {
+    const contactId = await makeContact(staff, "Pat Seah", "pat.seah@kopi.example");
+    const before = await contactCount(staff.workspaceId);
+    expect(await run(staff.ctx, { name: "Pat Lee", email: "pat.seah@kopi.example" })).toEqual({
+      ok: true,
+      outcome: { kind: "other-name", name: "Pat Seah" },
+    });
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+    expect(await db.contactDetail.count({ where: { contactId } })).toBe(1);
+  });
+
+  it("does not match a different email through the underscore wildcard", async () => {
+    await makeContact(staff, "Mei Xling", "meixling@kopi.example");
+    const created = await savedId(run(staff.ctx, { name: "Mei Ling", email: "mei_ling@kopi.example" }));
+    expect((await db.contact.findUniqueOrThrow({ where: { id: created } })).fullName).toBe("Mei Ling");
+    const again = await savedId(run(staff.ctx, { name: "Mei Ling", email: "Mei_Ling@Kopi.example" }));
+    expect(again).toBe(created);
+  });
+
+  it("does not reuse an archived contact", async () => {
+    const old = await makeContact(staff, "Tomas Archived", "tomas.old@kopi.example");
+    await db.contact.update({ where: { id: old }, data: { deletedAt: new Date() } });
+    const fresh = await savedId(run(staff.ctx, { name: "Tomas Archived", email: "tomas.old@kopi.example" }));
+    expect(fresh).not.toBe(old);
+  });
+
+  it("says an existing signer is already one, and writes nothing", async () => {
+    const contactId = await makeContact(staff, "Goh Mei Qi", "mei.qi@kopi.example");
+    const before = await contactCount(staff.workspaceId);
+    expect(await run(staff.ctx, { name: "Goh Mei Qi", email: "mei.qi@kopi.example", signerContactIds: [contactId] })).toEqual({
+      ok: true,
+      outcome: { kind: "already-signer", name: "Goh Mei Qi" },
+    });
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+  });
+
+  it("creates one contact when two saves with the same name and email run at once", async () => {
+    const [a, b] = await Promise.all([
+      savedId(run(staff.ctx, { name: "Kok Wei Lim", email: "kok.wei@kopi.example" })),
+      savedId(run(staff.ctx, { name: "Kok Wei Lim", email: "kok.wei@kopi.example" })),
+    ]);
+    expect(a).toBe(b);
+    expect(await contactNamed(staff.workspaceId, "Kok Wei Lim")).toBe(1);
+  });
+
+  it("refuses a bad email and writes nothing", async () => {
+    const result = await run(staff.ctx, { name: "Bad Email Person", email: "not-an-email" });
+    expect(result.ok).toBe(false);
+    expect(await contactNamed(staff.workspaceId, "Bad Email Person")).toBe(0);
+  });
+});
+
+describe("saveSignerContactAction: permissions", () => {
+  it("refuses without contacts create, naming no contact", async () => {
+    const reader = await makeStaff("signer-contact-no-create", [
+      ["contacts", "READ"],
+      ["companies", "UPDATE"],
+    ]);
+    const before = await contactCount(reader.workspaceId);
+    const result = await run(reader.ctx, { name: "Yip Hong", email: "yip.hong@kopi.example" });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).not.toContain("Yip Hong");
+    expect(await contactCount(reader.workspaceId)).toBe(before);
+  });
+
+  it("refuses an officer without companies update, but still saves someone else", async () => {
+    const creator = await makeStaff("signer-contact-no-officer-edit", [
+      ["contacts", "CREATE"],
+      ["contacts", "READ"],
+    ]);
+    const officer = await makeOfficer(creator, "Ong Teck Hua");
+    const officerResult = await run(creator.ctx, { officerId: officer.id, email: "teck.hua@kopi.example" });
+    expect(officerResult.ok).toBe(false);
+    expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officer.id } })).contactId).toBeNull();
+    expect(await savedId(run(creator.ctx, { name: "Ong Teck Hua", email: "teck.hua@kopi.example" }))).toBeTruthy();
+  });
+
+  it("says no name for another contact or an existing signer without contacts read", async () => {
+    const blind = await makeStaff("signer-contact-no-read", [["contacts", "CREATE"]]);
+    const held = await makeContact(blind, "Pat Seah Blind", "pat.blind@kopi.example");
+    expect(await savedId(run(blind.ctx, { name: "Pat Lee Blind", email: "pat.lee.blind@kopi.example" }))).toBeTruthy();
+    expect(await run(blind.ctx, { name: "Pat Lee", email: "pat.blind@kopi.example" })).toEqual({ ok: true, outcome: { kind: "other-name", name: null } });
+    expect(await run(blind.ctx, { name: "Pat Seah Blind", email: "pat.blind@kopi.example", signerContactIds: [held] })).toEqual({
+      ok: true,
+      outcome: { kind: "already-signer", name: null },
+    });
+  });
+});

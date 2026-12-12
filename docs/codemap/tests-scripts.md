@@ -52,7 +52,9 @@ tests/integration/esigning-list-screen.test.ts — Integration: the list's remin
 tests/integration/esigning-row-reminder.test.ts — Integration: the list's Remind dialog says who is emailed, why nobody is and whose link to copy, without showing a link
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
 tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
+tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking an officer
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
+tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people without contacts read or with an archived contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
@@ -950,6 +952,8 @@ tests/lint/function-child-in-client.test.ts — Tests that rule on examples and 
 
 ## tests/helpers
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
+tests/helpers/find-elements.ts — finds elements in the tree a component returns
+tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test
 tests/helpers/stub-react-hooks.ts — stubReactHooks: stand-ins for React state hooks, to call a client component as a function in tests
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
 tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted

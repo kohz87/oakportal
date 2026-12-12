@@ -51,6 +51,26 @@ describe("signers step layout", () => {
     expect(styles).toContain(".btn.esg-add-signer { grid-column: 2; grid-row: 2; height: 42px; }");
   });
 
+  it("keeps a refusal red and a note amber inside a person row, whose text rule is muted", () => {
+    expect(styles).toContain(".li.esg-wrap-row .a span.form-error { color: var(--red); }");
+    expect(styles).toContain(".li.esg-wrap-row .a span.esg-amber { color: var(--amber); }");
+  });
+
+  it("gives Someone else's messages a full line, and keeps the phone's button clear of Save to Contacts", () => {
+    expect(styles).toContain(".esg-signer-form > .full { grid-column: 1 / -1; }");
+    expect(styles).toContain(".esg-email-line > .esg-save-contact { grid-column: 1; grid-row: 4; margin-top: 6px; }");
+    expect(styles).toContain(".btn.esg-add-signer { grid-column: 1; grid-row: 5; justify-self: start; margin-top: 4px; }");
+  });
+
+  it("keeps the same line when Save to Contacts is offered: the box sits between the email field and the button", () => {
+    const html = renderToStaticMarkup(<ManualSignerForm onAdd={() => undefined} onPending={() => undefined} canSaveContact />);
+    expect(html).toMatch(/<div class="esg-email-line"><label class="field">.*name="email".*<\/label><label class="row-center esg-save-contact">.*Save to Contacts.*<\/label><button class="btn esg-add-signer"/);
+  });
+
+  it("greys the words of a Save to Contacts box that cannot be ticked yet", () => {
+    expect(styles).toContain(".esg-save-contact:has(input:disabled) { color: var(--muted); }");
+  });
+
   it("stacks the signing order one choice to a line on a phone", () => {
     const html = renderToStaticMarkup(<SignerOrderControl value="Parallel" onChange={() => undefined} />);
     expect(html).toContain('<div class="acts esg-order">');

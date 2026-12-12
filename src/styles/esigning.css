@@ -41,15 +41,21 @@
 .esg-email-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 10px; }
 .esg-email-line > .field { grid-column: 1; grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 6px; }
 .btn.esg-add-signer { grid-column: 2; grid-row: 2; height: 42px; }
+.esg-email-line > .esg-save-contact { grid-column: 1; grid-row: 4; margin-top: 6px; }
+/* What is said about the whole form takes its own line under the three fields. */
+.esg-signer-form > .full { grid-column: 1 / -1; }
 @media (max-width: 600px) {
   .esg-email-line { grid-template-columns: minmax(0, 1fr); }
-  .btn.esg-add-signer { grid-column: 1; grid-row: 4; justify-self: start; margin-top: 4px; }
+  .btn.esg-add-signer { grid-column: 1; grid-row: 5; justify-self: start; margin-top: 4px; }
 }
 /* The signing order on a phone: one choice to a line, so no label breaks and none is left over. */
 @media (max-width: 600px) { .esg-order .seg { flex-direction: column; align-items: stretch; } }
 .esg-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .esg-fill { width: 100%; }
 .esg-canvas { display: block; width: 100%; height: auto; }
+/* Only the words and the box are the target, not the whole line. */
+.esg-save-contact { width: fit-content; }
+.esg-save-contact:has(input:disabled) { color: var(--muted); }
 .esg-check { display: flex; gap: 8px; align-items: center; }
 .esg-lock { display: flex; gap: 4px; align-items: center; }
 .esg-fingerprint { font-size: 12.5px; display: block; }
@@ -308,3 +314,7 @@ a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoratio
 .esg-row-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .li[draggable="true"] { cursor: grab; }
 .esg-person-email { max-width: 320px; }
+/* In a person row the muted text rule (.li .a span) would grey a refusal or a note; these keep their colours. */
+.li.esg-wrap-row .a span.form-error { color: var(--red); }
+.li.esg-wrap-row .a span.esg-amber { color: var(--amber); }
+.li .a > .esg-save-contact { margin-top: 4px; }

@@ -34,4 +34,8 @@ export interface DocumentPickers {
   senderMailed: boolean;
   /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */
   linkedFolders: Record<string, string>;
+  /** The person may create contacts, so the Signers step offers "Save to Contacts". */
+  canSaveContact: boolean;
+  /** They may also edit officers, so an officer with no contact record can be saved and linked. */
+  canLinkOfficer: boolean;
 }
