@@ -55,6 +55,11 @@ describe("DataTable", () => {
     expect(html).toMatch(/data-l="Name"[^>]*><div class="cell-wrap"><a class="row-link" href="\/open">Zeta/);
     expect(html).not.toMatch(/data-l="Select"[^>]*>(<div class="cell-wrap">)?<a/);
   });
+  it("puts the whole-row link on the linkKey column when one is given", () => {
+    const html = renderToStaticMarkup(<DataTable columns={columns} rows={rows.slice(0, 1)} rowHref={() => "/open"} linkKey="amount" />);
+    expect(html).toMatch(/data-l="Amount"[^>]*><div class="cell-wrap"><a class="row-link" href="\/open">300/);
+    expect(html.match(/row-link/g)).toHaveLength(1);
+  });
   it("puts only the row's tick box in a tap-size label", () => {
     const html = renderToStaticMarkup(<DataTable columns={columns} rows={rows.slice(0, 1)} />);
     expect(html).toMatch(/data-l="Select"[^>]*><div class="cell-wrap"><label class="tick-hit"><input type="checkbox"/);

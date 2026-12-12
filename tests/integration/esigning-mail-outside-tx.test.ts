@@ -5,12 +5,13 @@ const held = vi.hoisted(() => ({ lockKey: "", locksDuringMail: [] as number[] })
 vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/mail/send-mail")>();
   const { db } = await import("@/lib/db/client");
+  const { leaving } = await import("./helpers/mail-leaves");
   return {
     ...real,
     sendMail: async (...args: Parameters<typeof real.sendMail>) => {
       const rows = await db.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND granted AND objid = ((hashtext(${held.lockKey})::bigint & 4294967295)::text)::oid`;
       held.locksDuringMail.push(rows[0]!.n);
-      return real.sendMail(...args);
+      return leaving(real.sendMail)(...args);
     },
   };
 });
@@ -80,7 +81,7 @@ describe("signing mail is sent outside the database transaction", () => {
     const { envelopeId } = await sentEnvelope();
     held.lockKey = "remind-signers:" + envelopeId;
     held.locksDuringMail = [];
-    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: [] });
+    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: [], skipped: [] });
     expect(held.locksDuringMail).toEqual([0]);
     expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_REMINDERS_SENT", resourceId: envelopeId } })).toBe(1);
   });

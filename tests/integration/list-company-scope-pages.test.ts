@@ -74,7 +74,7 @@ describe("e-signing page reads the header company", () => {
     const envelope = await db.esigningEnvelope.findFirstOrThrow({ where: { workspaceId, companyId: a.id }, select: { id: true } });
     await db.esigningEnvelopeRecipient.create({ data: { workspaceId, envelopeId: envelope.id, type: "SIGNER", name: "Priya Nair", colorTag: "blue" } });
     const tree = await EsigningPage({ searchParams: Promise.resolve({ q: "priya" }) });
-    expect(find<EsigningProps>(tree, EsigningQueueTable)!.props.rows.map((row) => row.matched)).toEqual(["Matched: recipient Priya Nair"]);
+    expect(find<EsigningProps>(tree, EsigningQueueTable)!.props.rows.map((row) => row.matched)).toEqual(["Matched recipient: Priya Nair"]);
   });
 
   it("shows every company's envelopes and no chip when no company is picked", async () => {

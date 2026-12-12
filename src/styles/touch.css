@@ -6,7 +6,9 @@
   .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.coa-head{min-width:44px;min-height:44px}
   summary,select,.input,.filter,.filter input{min-height:44px}
   /* Rules with a more specific smaller size. */
-  .fs-top .btn,.fs-nav .btn,.esg-fields-step .tools .btn,.fld-bar .btn{min-width:44px;min-height:44px}
+  .fs-top .btn,.fs-nav .btn,.esg-fields-step .tools .btn,.fld-bar .btn,.btn.esg-copy-btn,.btn.sm.esg-copy-btn{min-width:44px;min-height:44px}
+  /* The signing page's two jump links: to a field's box, and back to its answer. */
+  .sgn-where a,.sgn-back{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
   /* The e-sign field toolbar grows with its buttons; the code that places it reads this height. */
   :root{--fld-bar-h:48px}
   /* Tick boxes and radios keep their drawn size. A flex or block label around one takes 44px (an inline label ignores min-height); the box also gets a 44px tap area. */

@@ -31,6 +31,19 @@ describe("the list sort", () => {
   });
 });
 
+describe("the Completed on sort and the Drafts tab", () => {
+  it("keeps the completion sort on the Completed tab only", () => {
+    const done = readEnvelopeListParams({ tab: "done", sort: "completedAt", dir: "desc" });
+    expect(done.sort).toEqual({ key: "completedAt", dir: "desc" });
+    expect(readEnvelopeListParams({ tab: "wait", sort: "completedAt" }).sort).toBeUndefined();
+    expect(buildEnvelopeListHref(done, { tab: "wait" })).toBe("/documents/esigning?tab=wait");
+  });
+
+  it("reads the Drafts tab", () => {
+    expect(readEnvelopeListParams({ tab: "draft" }).tab).toBe("draft");
+  });
+});
+
 describe("buildEnvelopeListHref", () => {
   const base = { tab: "all" as const, q: "", view: "table" as const, page: 1 };
 

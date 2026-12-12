@@ -29,6 +29,12 @@ describe("plainAuditSummary", () => {
     ]) expect(plainAuditSummary(text)).toBe(text);
   });
 
+  it("words an older signing link entry as shown to staff, not copied", () => {
+    expect(plainAuditSummary("Copied the signing link for Mei Ling Tan")).toBe("Showed the signing link for Mei Ling Tan to staff");
+    expect(plainAuditSummary("Showed the signing link for Mei Ling Tan to staff")).toBe("Showed the signing link for Mei Ling Tan to staff");
+    expect(plainAuditSummary("Copied the signing link instructions.pdf to Kopi Lane Holdings")).toBe("Copied the signing link instructions.pdf to Kopi Lane Holdings");
+  });
+
   it("handles (es) and a count of zero", () => {
     expect(plainAuditSummary("Found 1 match(es)")).toBe("Found 1 match");
     expect(plainAuditSummary("Found 2 match(es)")).toBe("Found 2 matches");

@@ -3,10 +3,9 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { completionStaleCutoff } from "@/server/esigning/public/completion-stale-cutoff";
 import { finishEnvelopeCompletion } from "@/server/esigning/public/finish-envelope-completion";
+import { MAX_COMPLETION_ATTEMPTS } from "@/server/esigning/public/max-completion-attempts";
 import { writeSigningEvent } from "@/server/esigning/public/write-signing-event";
 import type { JobContext } from "../types";
-
-const MAX_COMPLETION_ATTEMPTS = 5;
 
 // Expires open envelopes past their expiry, and retries completion runs that failed, never started (PENDING) or hung
 // (PROCESSING for over 15 minutes), up to five attempts. One workspace failing is logged and does not stop the others.

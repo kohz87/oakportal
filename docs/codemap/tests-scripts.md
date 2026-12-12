@@ -36,14 +36,17 @@ tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
-tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search
+tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search; Drafts and Needs attention agree with the badge
 tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
+tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft and why an envelope is closed; declined and expired copies, delivery saved as Never, the button action
+tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Completed on sort
+tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page breadcrumb and closed notice, the list notes, renaming a draft, Home on an expired one
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
-tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows
+tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows and who may Retry them
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
@@ -70,7 +73,11 @@ tests/integration/batch-a-fixes.test.ts — integration tests for the Batch A fi
 tests/integration/esigning-core.test.ts — covers the email-fix rotation and the refused link copy for read-only and agent callers.
 tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent draft, and refusing to send an empty envelope
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
-tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
+tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
+tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
+tests/integration/esigning-completion-retry.test.ts — Try again on a completion run that really failed: files, mail and audit made; refused while a run holds the claim
+tests/integration/esigning-field-answers.test.ts — Refused and accepted signing answers: too long, unticked, does not fit.
+tests/integration/esigning-wizard-field-save.test.ts — The wizard's save keeps field names and required choices.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
 tests/integration/has-acra-data.test.ts — Whether a workspace holds ACRA data: tenant scope and permission
@@ -660,7 +667,7 @@ scripts/e2e/flows/f03-deadline-listed.mjs — flow 3: the deadline appears on De
 scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create a task for the company from the Client Onboarding pipeline, find it by its title
 scripts/e2e/flows/f05-document-request.mjs — flow 5: document request and Preview as client
 scripts/e2e/flows/f06-generate-document.mjs — finalised and vault copy checks use the status and "…" menu
-scripts/e2e/flows/f07-esign.mjs — opens the Issued documents menu to check the signed copy
+scripts/e2e/flows/f07-esign.mjs — Sends the finalised document for e-signing, signs from the outbox link, checks the signed copy in the header "…" menu and in the vault
 scripts/e2e/flows/f08-vault-invoice.mjs — uploads an invoice without AI, types the financial details and approves them
 scripts/e2e/flows/f09-log-communication.mjs — E2E: log a call from the Matched emails More menu.
 scripts/e2e/flows/f10-home-cards.mjs — flow 10: Home shows its cards
@@ -924,6 +931,7 @@ tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all sour
 
 ## tests/helpers
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
+tests/helpers/stub-react-hooks.ts — stubReactHooks: stand-ins for React state hooks, to call a client component as a function in tests
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
 tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted
 tests/helpers/fake-graph/fake-graph-types.ts — types: RecordedRequest, FakeReply, FakeHandler, FakeRoute
@@ -939,6 +947,7 @@ tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a 
 tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
+tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
 tests/integration/esigning-link-resent.test.ts — Integration tests for `LINK_RESENT` and expired status in the view, list and tabs.
 tests/integration/partial-from-name.test.ts — Integration tests for partial suffixes, archived collisions and the random fallback.
@@ -1036,6 +1045,7 @@ tests/helpers/fake-drive/install-fake-drive.ts — installFakeDrive(): fake Grap
 tests/helpers/fake-drive/new-fake-drive.ts — newFakeDrive(): an empty library with a root folder
 tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
 tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
+tests/integration/helpers/mail-leaves.ts — Test double: writes mail to the outbox but reports it as sent by smtp
 tests/integration/sharepoint-company-folder.test.ts — folder search, link, create, unlink, re-verify, refusals, permissions and audit
 tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
 tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
@@ -1050,6 +1060,9 @@ tests/integration/forms-restore-title.test.ts — Restoring a form from the bin 
 tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
 tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording; a stale page cannot overwrite a colleague's partial
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
+tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the local outbox is never recorded as emailed
+tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
+tests/integration/esigning-outbound-order.test.ts — Tests the review step greets a shared address as the completion mail does
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see

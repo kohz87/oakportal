@@ -169,6 +169,9 @@ src/lib/env/validate-env-flags.test.ts — Tests for the TRUST_PROXY, MCP_ALLOW_
 ## src/lib
 src/lib/errors.test.ts — Tests for error classes
 src/lib/errors.ts — AppError and its four typed errors (not found, permission, validation, conflict), each with a code and HTTP status
+src/lib/esigning-fields/fit-text-box.ts — Pure layout of text in a field box: wrap, shrink to a minimum, or say it does not fit.
+src/lib/esigning-fields/fit-text-box.test.ts — Tests the text box layout.
+src/lib/esigning-fields/sort-signer-fields.ts — The order a signer reads fields in: page, top to bottom, left to right.
 src/lib/http-status-of.test.ts — Tests for httpStatusOf
 src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 
@@ -191,7 +194,7 @@ src/lib/jobs/job-store.ts — In-memory job registry map
 src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
-src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/esigning-reminders.ts — daily job: sends the signing reminders due and counts the mails that failed
 src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 
 ## src/lib/jobs
@@ -266,7 +269,8 @@ src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector save
 src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
 src/lib/mail/resolve-mail-transport.ts — the transport for the next mail of a workspace (used by sendMail and sendQueuedMail)
 src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox; never sent twice; failures become an AppError safe to store
-src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
+src/lib/mail/build-graph-mime.ts — Composes a mail with HTML as base64 MIME for Graph, so its plain text goes with it
+src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, MIME for html, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
 src/lib/mail/transport-types.ts — MailTransport and GraphMailSetup types
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector
@@ -381,6 +385,7 @@ src/lib/surface/safe-next-path.test.ts — Tests moved here, plus a backslash ca
 src/lib/time/days-between.ts — Whole Singapore calendar days between two dates
 src/lib/time/format-constants.ts — Time zone, month names and shared date formatter
 src/lib/time/format-date-time.ts — Formats a date and time like "25 Nov 2026, 11:24"
+src/lib/time/format-date-time-sgt.ts — A date and time in Singapore time with the zone named: "15 Dec 2026, 14:00 SGT"
 src/lib/time/format-date.ts — Formats a date like "25 Nov 2026"
 src/lib/time/format-money-cents.ts — Formats integer cents as money, e.g. S$1,200.00
 src/lib/time/format-relative-date-time.ts — List and audit date and time, always absolute: "25 Nov 2026, 11:24"
@@ -439,7 +444,7 @@ src/middleware.ts — See Middleware
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history); a voided envelope is grey
 src/lib/labels/audit-action-word.test.ts — tests for it
-src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed")
+src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed"; a shown signing link reads "Shown")
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
 src/lib/labels/audit-channel-label.ts — Readable name for the channel an audit entry came through (the E-signing or Forms area names only a portal change)
 src/lib/labels/channel-label.test.ts — Tests for channel-label
@@ -448,6 +453,7 @@ src/lib/labels/direction-label.test.ts — Tests for direction-label
 src/lib/labels/direction-label.ts — Readable label for a communication direction key
 src/lib/labels/date-text.test.ts — Tests for date-text
 src/lib/labels/date-text.ts — Date as "25 Nov 2026", or "Not set" when missing
+src/lib/labels/envelope-reference.ts — short staff reference from the envelope id
 src/lib/labels/fye-label.test.ts — Tests for fye-label
 src/lib/labels/fye-label.ts — Financial year end as "31 Dec", or null when not set
 src/lib/labels/humanize-enum.test.ts — Tests for humanize-enum
@@ -468,7 +474,7 @@ src/lib/labels/stage-tone.test.ts — Tests for stage-tone
 src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
 src/lib/labels/dead-link-text.ts — One title and one sentence for every dead client link
 src/lib/labels/plain-audit-summary.test.ts — Tests for it
-src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English, and rewrites old codes only in the fixed places services wrote them
+src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English, and rewrites old codes only in the fixed places services wrote them; an old "Copied the signing link" reads as shown to staff
 src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower case, acronyms kept)
 src/lib/labels/code-label-map.ts — Plain words for codes humanizeEnum would read wrongly, and stored single-word codes
 src/lib/labels/code-label.test.ts — Tests for codeLabel, including every database enum value
@@ -1096,19 +1102,32 @@ src/lib/pdf/strip-external-links.ts — A copy of the Word file with its outside
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
 src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)
 src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed
-src/lib/pdf-fonts/create-font-set.ts — Per-document font set: Helvetica plus lazily embedded, subsetted Noto fonts, with measure and draw
-src/lib/pdf-fonts/font-files.ts — Locates and caches the Noto font files in assets/fonts
+src/lib/pdf-fonts/create-font-set.ts — Per-document font set: Helvetica plus lazily embedded Noto fonts; measure and draw lay lines out both ways and shape Arabic, Devanagari and Tamil
+src/lib/pdf-fonts/font-files.ts — Locates and caches the Noto font files in assets/fonts (Latin, Arabic, Devanagari, Tamil, Chinese and Japanese)
 src/lib/pdf-fonts/index.ts — Public exports of the PDF font module
-src/lib/pdf-fonts/noto-covers.ts — Checks whether a Noto font has a glyph for a code point
+src/lib/pdf-fonts/noto-covers.ts — Checks whether a Noto font has a glyph for a code point (the Devanagari font for its own script only)
 src/lib/pdf-fonts/pdf-fonts.test.ts — Tests for Chinese, curly quotes and Tamil stamping, the "?" fallback, and the certificate
 src/lib/pdf-fonts/regenerator-shim.ts — Minimal regeneratorRuntime so fontkit's Tamil shaper runs
 src/lib/pdf-fonts/split-runs.ts — Splits text into runs by font and records characters no font covers
-src/lib/pdf-fonts/types.ts — Types for the font set, runs, draw options and the unsupported-character report
+src/lib/pdf-fonts/types.ts — Shared types of the font set: fonts of a run, draw options and the report of unprintable characters
 src/lib/pdf-fonts/font-dir-candidates.ts — Font folder search order (`OAK_FONTS_DIR`, `cwd`, module-relative)
 src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding once per process
 src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
 src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
+src/lib/pdf-fonts/bidi-class.ts — Bidi class of one character for the line layout (the UAX #9 table, simplified)
+src/lib/pdf-fonts/draw-shaped-run.ts — Draws shaped glyphs at their fontkit positions, with TJ numbers and text rises
+src/lib/pdf-fonts/layout-runs.test.ts — Tests run order and mirroring in mixed Arabic, Devanagari and Latin lines
+src/lib/pdf-fonts/layout-runs.ts — Font runs of a line in visual order: right-to-left runs reversed, Helvetica runs mirrored
+src/lib/pdf-fonts/layout-fallback.test.ts — Tests that a line that cannot be laid out is still drawn
+src/lib/pdf-fonts/shape-fallback.test.ts — Tests that a run that cannot be shaped is still drawn
+src/lib/pdf-fonts/shape-run.ts — Shapes one run with fontkit (joining, marks, reordering), values in 1/1000 em, no PDF change
+src/lib/pdf-fonts/shaped-runs.test.ts — Tests shaped Arabic, Devanagari and Tamil: outlines, positions, width, rotation, stamping, ActualText and pdf.js extraction
+src/lib/pdf-fonts/unprintable-characters.test.ts — Tests which characters no bundled font can print
+src/lib/pdf-fonts/unprintable-characters.ts — Characters of a text that no bundled font can print (for send warnings, server only)
+src/lib/pdf-fonts/visual-segments.test.ts — Tests visual spans: Latin, Arabic, numbers, brackets, isolates and a mixed-input property check
+src/lib/pdf-fonts/visual-segments.ts — Simplified UAX #9 for one line: logical text to visual spans with bidi levels
+src/lib/pdf-fonts/write-samples.test.ts — Writes the sample PDFs for review (only with SAMPLES_DIR set to a folder)
 src/lib/ui/flash-cookie.test.ts — Tests the contact flash wording ("Contact added", "Contact saved")
 src/lib/ui/flash-cookie.ts — Name and lifetime of the flash cookie that carries a saved message across a redirect
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing

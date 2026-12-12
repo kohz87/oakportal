@@ -10,6 +10,8 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
     companyId: envelope.companyId,
     companyName: envelope.companyName,
     signingOrder: envelope.signingOrder,
+    // A draft holds the number of days; the date is set when it is sent.
+    expiryDays: envelope.expiryDays,
     expiresAt: envelope.expiresAt,
     createdAt: envelope.createdAt,
     sentAt: envelope.sentAt,
@@ -29,6 +31,20 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
       declinedAt: recipient.declinedAt,
       declineReason: recipient.declineReason,
     })),
-    events: envelope.events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId })),
+    // mail, maybeSent and notEmailed keep a mail that failed, only may have gone out or never left from reading as a
+    // confirmed send. A reminder that was not emailed (email is not set up here) is not called "sent" at all.
+    events: envelope.events.map((event) => ({
+      action: event.action === "LINK_RESENT" && event.handedOver
+        ? "LINK_GIVEN_TO_STAFF"
+        : !event.notEmailed
+          ? event.action
+          : event.action.startsWith("EMAIL_") ? "EMAIL_NOT_SENT" : event.action.replace(/_SENT$/, "_NOT_EMAILED"),
+      createdAt: event.createdAt,
+      recipientId: event.recipientId,
+      mail: event.mail,
+      maybeSent: event.maybeSent,
+      ...(event.notEmailed ? { notEmailed: true } : {}),
+      ...(event.noLinks ? { noLinks: true } : {}),
+    })),
   };
 }

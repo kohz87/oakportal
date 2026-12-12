@@ -12,6 +12,7 @@ import { effectiveStatusWhere } from "./effective-status-where";
 import { lapsedWhere } from "./lapsed-where";
 import { isStandInEnvelopeTitle } from "@/lib/labels/is-stand-in-envelope-title";
 import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
+import { loadEnvelopeFollowUps } from "./load-envelope-follow-ups";
 import { loadEnvelopeDocumentNames } from "./load-envelope-document-names";
 import { loadEnvelopeMatchLines } from "./load-envelope-match-lines";
 import { ENVELOPE_PAGE_SIZE, loadEnvelopePage } from "./load-envelope-page";
@@ -20,7 +21,8 @@ import { ENVELOPE_PAGE_SIZE, loadEnvelopePage } from "./load-envelope-page";
 // Relations are read in separate scoped queries: the scoped client does not allow nested selects.
 // With options.matchLines, each row also says what the search matched when its title does not hold the text; it is opt-in, so the agent tool
 // that shares this list never returns file or recipient names.
-export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLines?: boolean } = {}) {
+// options.followUp adds each row's signer names, next signers and latest activity, opt-in for the same reason.
+export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLines?: boolean; followUp?: boolean } = {}) {
   const data = parseOrThrow(listEnvelopesSchema, input);
   await requirePermission(ctx, "esigning", "read");
   const scoped = getScopedDb(ctx);
@@ -96,14 +98,21 @@ export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLi
       signedCount: signers.filter((signer) => signer.status === "SIGNED").reduce((sum, signer) => sum + signer._count._all, 0),
       sentAt: sentAt.get(row.id) ?? null,
       createdAt: row.createdAt,
+      completedAt: row.completedAt,
     };
   });
   const matches = options.matchLines ? await loadEnvelopeMatchLines(scoped, listed, q) : new Map<string, string>();
+  const followUps = options.followUp
+    ? await loadEnvelopeFollowUps(
+        scoped,
+        listed.map((row, index) => ({ id: row.id, status: row.status, signingOrder: rows[index]!.signingOrder, deliveryMethod: rows[index]!.deliveryMethod })),
+      )
+    : null;
   return {
     total,
     page: data.page,
     pageSize: ENVELOPE_PAGE_SIZE,
     counts: countsByTab(byStatus),
-    rows: listed.map((row) => ({ ...row, matched: matches.get(row.id) ?? null })),
+    rows: listed.map((row) => ({ ...row, matched: matches.get(row.id) ?? null, followUp: followUps?.get(row.id) ?? null })),
   };
 }

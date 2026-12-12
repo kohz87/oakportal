@@ -13,6 +13,7 @@ export interface SignUnderLockInput {
   recipientId: string;
   writes: PlannedWrite[];
   signatureFileId: string | null;
+  initialsFileId: string | null;
   now: Date;
   ip: string | null;
   userAgent: string | null;
@@ -42,6 +43,7 @@ export async function signUnderLock(ctx: Ctx, input: SignUnderLockInput): Promis
     const mode = envelope.signingOrder as SigningOrderMode;
     if (!me || !isMyTurn(rows, me, mode)) throw new ConflictError("It is not your turn to sign yet.");
     for (const write of input.writes) {
+      const imageFileId = write.image === "signature" ? input.signatureFileId : write.image === "initials" ? input.initialsFileId : null;
       await tx.esigningDocumentFieldValue.upsert({
         where: { fieldDefinitionId_recipientId: { fieldDefinitionId: write.fieldId, recipientId: input.recipientId } },
         create: {
@@ -49,13 +51,13 @@ export async function signUnderLock(ctx: Ctx, input: SignUnderLockInput): Promis
           fieldDefinitionId: write.fieldId,
           recipientId: input.recipientId,
           value: write.value,
-          signatureFileId: write.usesSignature ? input.signatureFileId : null,
+          signatureFileId: imageFileId,
           filledAt: input.now,
           signedAt: input.now,
         },
         update: {
           value: write.value,
-          signatureFileId: write.usesSignature ? input.signatureFileId : null,
+          signatureFileId: imageFileId,
           filledAt: input.now,
           signedAt: input.now,
         },

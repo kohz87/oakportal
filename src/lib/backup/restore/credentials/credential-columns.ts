@@ -8,6 +8,8 @@ export const CREDENTIAL_COLUMNS: Record<string, readonly string[]> = {
     "accessTokenHash", "email", "status", "removedAt", "declinedAt", "declineReason", "sessionVersion",
     "accessCodeHash", "accessCodeExpiresAt", "accessCodeAttempts",
   ],
+  // Not a credential: an envelope closed since the backup must not be reopened to a signing link (carry-signing-recipient).
+  EsigningEnvelope: ["status", "expiresAt"],
   Connector: ["configEncrypted", "status"],
   ScoreTrigger: ["triggerUrl", "secretEncrypted", "enabled"],
 };

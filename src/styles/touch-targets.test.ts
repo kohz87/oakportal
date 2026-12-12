@@ -73,7 +73,7 @@ const controlClasses = [
   ".iconbtn", ".me", ".dk", ".modal-x", ".date-input-btn", ".pw-toggle", ".search-clear", ".toast-x",
   ".toast-act", ".t th a.th-sort", ".pop a", ".pop button", ".pal-item", ".cell-link", ".title-btn",
   ".ftool", ".mx-cell", ".s-sug button", ".search", ".coa-head", ".fs-top .btn", ".fs-nav .btn", ".esg-fields-step .tools .btn",
-  ".fld-bar .btn",
+  ".fld-bar .btn", ".sgn-where a", ".sgn-back", ".btn.esg-copy-btn", ".btn.sm.esg-copy-btn",
 ];
 
 describe("touch targets", () => {

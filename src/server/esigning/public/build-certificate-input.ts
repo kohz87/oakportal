@@ -1,8 +1,10 @@
 import type { CompletionBundle } from "./load-completion-bundle";
 import { wasNotEmailed } from "./was-not-emailed";
+import { eventMailOutcome } from "../event-mail-outcome";
 import { restrictedDocumentLabel } from "./restricted-document-label";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
+import { isSharedLink } from "./is-shared-link";
 import { accessModeLabel } from "./access-mode-label";
 import { collapseCertificateEvents } from "./collapse-certificate-events";
 import { isDraftEdit } from "./is-draft-edit";
@@ -14,7 +16,7 @@ import type { CertificateInput } from "./build-certificate-pdf";
 // signer in a sequence) carry no IP.
 const STAFF_ACTIONS = new Set(["CREATED", "SENT", "CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT", "VOIDED"]);
 // Events done to a signer without them acting: "to <signer>" even though no address is shown.
-const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT"]);
+const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT", "EXPIRY_REMINDER_SENT"]);
 
 export interface DocumentFingerprint {
   documentId: string;
@@ -26,6 +28,7 @@ export function buildCertificateInput(
   bundle: CompletionBundle,
   fingerprints: DocumentFingerprint[],
   completedAt: Date,
+  verifyUrl: string | null = null,
 ): CertificateInput {
   const env = bundle.envelope;
   // A resend row from before metadata was written: not emailed when the envelope is share-link or the signer has no email.
@@ -35,12 +38,17 @@ export function buildCertificateInput(
   // Edits before the first send are the envelope being built; "Corrected" is for a change after it was sent.
   const sentTimes = bundle.events.filter((e) => e.action === "SENT").map((e) => e.createdAt);
   const firstSentAt = sentTimes.length ? new Date(Math.min(...sentTimes.map((d) => d.getTime()))) : null;
+  // Signers whose mail of one kind failed or only reached the local outbox: the "sent" line for that mail says the link was created.
+  const notMailed = new Set(
+    bundle.events.filter((e) => e.action === "EMAIL_FAILED").map((e) => e.recipientId + "|" + eventMailOutcome(e.metadata).mail),
+  );
   const recipientName = (id: string | null) =>
     bundle.recipients.find((r) => r.id === id)?.name ?? null;
   return {
     title: env.title,
     certificateId: env.certificateId,
     completedAt,
+    verifyUrl,
     companyName: bundle.companyName,
     // The one certificate goes to every signer, so a signers-only document is listed by a neutral label and its hashes; the
     // signers of that document can match it by hash and page count, and staff see the real name in the portal.
@@ -79,11 +87,20 @@ export function buildCertificateInput(
               bundle.events.some((o) => o.action === "SENT" && o.recipientId)
             ),
         )
+        // Mail that failed or may have been sent is for staff, on the envelope page; it proves nothing about the signing.
+        .filter((e) => e.action !== "EMAIL_SENT" && e.action !== "EMAIL_FAILED")
+        // So is a failed attempt at making the files: it is our own trouble, not part of the signing.
+        .filter((e) => e.action !== "PDF_GENERATION_FAILED")
         // A resend that only handed the link to staff sent nothing, so the certificate does not mention it.
         .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata, notEmailedByDefault(e.recipientId))))
-        .map((e) => ({
+        // Nor a reminder written while email is not set up here ({ emailed: false }): it was not sent.
+        .filter((e) => !((e.action === "REMINDER_SENT" || e.action === "EXPIRY_REMINDER_SENT") && wasNotEmailed(e.metadata)))
+        // A link staff share was only made: the event says so ({ shared: true }); older events do not, and keep their wording.
+        .map((e) => ({ e, linkOnly: e.action === "SENT" && (isSharedLink(e.metadata) || notMailed.has(e.recipientId + "|" + (eventMailOutcome(e.metadata).mail ?? "invite"))) }))
+        .map(({ e, linkOnly }) => ({
           at: e.createdAt,
-          label: certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt)),
+          label: linkOnly ? "Signing link created" : certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt), eventMailOutcome(e.metadata).invitation),
+          linkOnly,
           who: recipientName(e.recipientId),
           ip: e.ipAddress,
           staff: STAFF_ACTIONS.has(e.action),

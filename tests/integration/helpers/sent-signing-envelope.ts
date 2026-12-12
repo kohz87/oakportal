@@ -10,8 +10,8 @@ import { SIGNING_GRANTS } from "./signing-constants";
 import { tokenFromLink } from "./token-from-link";
 
 // A sent envelope with one made-up signer (Mei Ling Tan). requiresAccessCode decides whether the signer must enter a
-// one-time code first.
-export async function sentSigningEnvelope(label: string, options: { requiresAccessCode: boolean }) {
+// one-time code first; secondSigner adds Wei Ming Lim, signing in parallel, whose link comes back as otherToken.
+export async function sentSigningEnvelope(label: string, options: { requiresAccessCode: boolean; secondSigner?: boolean }) {
   const staff = await makeVaultUser(label, SIGNING_GRANTS);
   const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Share transfer", companyId: staff.company.id });
   const added = await addEnvelopeDocument(staff.ctx, {
@@ -21,7 +21,7 @@ export async function sentSigningEnvelope(label: string, options: { requiresAcce
   });
   const { recipients } = await setEnvelopeRecipients(staff.ctx, {
     envelopeId,
-    signingOrder: "SEQUENTIAL",
+    signingOrder: options.secondSigner ? "PARALLEL" : "SEQUENTIAL",
     recipients: [
       {
         name: "Mei Ling Tan",
@@ -30,6 +30,9 @@ export async function sentSigningEnvelope(label: string, options: { requiresAcce
         requiresAccessCode: options.requiresAccessCode,
         documentIds: [added.envelopeDocumentId],
       },
+      ...(options.secondSigner
+        ? [{ name: "Wei Ming Lim", email: "wei.ming@kopi.example", type: "SIGNER" as const, documentIds: [added.envelopeDocumentId] }]
+        : []),
     ],
   });
   await autoPlaceSignatureFields(staff.ctx, { envelopeId });
@@ -49,6 +52,7 @@ export async function sentSigningEnvelope(label: string, options: { requiresAcce
     envelopeId,
     recipientId: recipients[0]!.id,
     documentId: added.envelopeDocumentId,
-    token: tokenFromLink(sent.links[0]!.url),
+    token: tokenFromLink(sent.links.find((link) => link.recipientId === recipients[0]!.id)!.url),
+    otherToken: options.secondSigner ? tokenFromLink(sent.links.find((link) => link.recipientId === recipients[1]!.id)!.url) : null,
   };
 }

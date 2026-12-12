@@ -4,6 +4,7 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format";
 import type { AuditPageFilter } from "@/server/audit-log/schemas";
 import { singaporeDayStart } from "@/server/audit-log/singapore-day-start";
+import { auditActionTitle } from "./audit-action-title";
 import { auditHref } from "./audit-href";
 import { AUDIT_SOURCE_CHIPS } from "./audit-source-chips";
 
@@ -21,7 +22,7 @@ export function auditFilterItems(filter: AuditPageFilter): ActiveFilterItem[] {
     chips.push({ key: "resource", label: "Area: " + area });
   }
   if (filter.action) {
-    const action = /^[A-Z0-9_]+$/.test(filter.action) ? humanizeEnum(filter.action) : filter.action;
+    const action = /^[A-Z0-9_]+$/.test(filter.action) ? auditActionTitle(filter.action) : filter.action;
     chips.push({ key: "action", label: "Action: " + action });
   }
   if (filter.channel) chips.push({ key: "channel", label: "Channel: " + auditChannelLabel(filter.channel) });

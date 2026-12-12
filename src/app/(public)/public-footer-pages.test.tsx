@@ -6,12 +6,13 @@ import FormPage from "./f/[publicId]/page";
 import RequestPage from "./r/[token]/page";
 import SignPage from "./s/[token]/page";
 import VerifyPage from "./verify/[id]/page";
+import LinkNotWorkingPage from "./verify/link-not-working/page";
 
 const h = vi.hoisted(() => ({
   getWorkspaceFirm: vi.fn(async () => ({ name: "Oaktree Demo", address: null, uen: null })),
   form: { state: null as unknown },
   request: { link: null as unknown, view: null as unknown },
-  sign: { link: null as unknown },
+  sign: { link: null as unknown, nextSteps: vi.fn(async () => ({})) },
   verify: { link: null as unknown, view: null as unknown, allowed: true },
 }));
 
@@ -40,6 +41,7 @@ vi.mock("./r/[token]/_components/PublicThanksCard", () => ({ PublicThanksCard: (
 // Signing
 vi.mock("./s/[token]/_lib/load-link-context", () => ({ loadLinkContext: async () => h.sign.link }));
 vi.mock("./s/[token]/_components/SigningPageView", () => ({ SigningPageView: () => null }));
+vi.mock("@/server/esigning/public/load-signer-next-steps", () => ({ loadSignerNextSteps: h.sign.nextSteps }));
 vi.mock("@/components/public/NotActiveCard", () => ({ NotActiveCard: () => null }));
 
 // Certificate check
@@ -133,8 +135,25 @@ describe("the signing page footer", () => {
   });
 
   it("names the firm on a live signing link", async () => {
-    h.sign.link = { ctx: { workspaceId: "w1" } };
+    h.sign.link = { ctx: { workspaceId: "w1" }, session: { state: "sign" } };
     expect(footerOf(renderToStaticMarkup(await SignPage(PARAMS)))).toBe(FIRM_FOOTER);
+  });
+
+  it("reads what happens next only for a finished page", async () => {
+    for (const state of ["consent", "code", "sign"]) {
+      h.sign.link = { ctx: { workspaceId: "w1" }, session: { state } };
+      await SignPage(PARAMS);
+    }
+    expect(h.sign.nextSteps).not.toHaveBeenCalled();
+    h.sign.link = { ctx: { workspaceId: "w1" }, session: { state: "expired" } };
+    await SignPage(PARAMS);
+    expect(h.sign.nextSteps).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the download link page footer", () => {
+  it("names no firm, since nothing about the document is known", () => {
+    expect(footerOf(renderToStaticMarkup(<LinkNotWorkingPage />))).toBe(BARE_FOOTER);
   });
 });
 

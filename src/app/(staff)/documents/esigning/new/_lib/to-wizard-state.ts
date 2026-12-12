@@ -1,18 +1,15 @@
 import type { EnvelopeViewData } from "./envelope-view-data";
 import { firstOpenStep } from "./first-open-step";
 import { initialWizardState } from "./initial-wizard-state";
-import { nearestExpiry } from "./nearest-expiry";
 import { orderChoice } from "./order-choice";
 import { signerFromRecipient } from "./signer-from-recipient";
 import { sourceLabel } from "./source-label";
 import { stripExtension } from "./strip-extension";
 import { toWizardFields } from "./to-wizard-fields";
 import type { CopyVisibility, DeliveryChoice, WizardState } from "./wizard-types";
-import { DAY_MS } from "@/lib/time/ms-constants";
-
 
 // The wizard's state for a saved envelope. Used on every load, so a refresh resumes where the draft was left.
-export function toWizardState(view: EnvelopeViewData, now: Date): WizardState {
+export function toWizardState(view: EnvelopeViewData): WizardState {
   const base = initialWizardState(view.companyId, view.companyName);
   const signers = view.recipients
     .filter((recipient) => recipient.type === "SIGNER")
@@ -23,7 +20,9 @@ export function toWizardState(view: EnvelopeViewData, now: Date): WizardState {
     .map((recipient) => ({ id: recipient.id, name: recipient.name, email: recipient.email }));
   const access = signers.length === 0 ? base.delivery.access : view.recipients.some((recipient) => recipient.requiresAccessCode) ? "code" : "link";
   const delivery = view.delivery;
-  const expiryDays = nearestExpiry(delivery.expiresAt ? Math.round((delivery.expiresAt.getTime() - now.getTime()) / DAY_MS) : 0);
+  // A number of days resumes as it was saved. A date with no number is a fixed date from an older draft, kept exactly.
+  const fixedExpiresAt = delivery.expiryDays === null && delivery.expiresAt ? delivery.expiresAt.toISOString() : null;
+  const expiryDays = delivery.expiryDays ?? (fixedExpiresAt ? -1 : 0);
   const method: DeliveryChoice = delivery.deliveryMethod === "EMAIL" ? "email" : "link";
   return {
     ...base,
@@ -49,6 +48,8 @@ export function toWizardState(view: EnvelopeViewData, now: Date): WizardState {
       message: delivery.emailMessage ?? "",
       access,
       expiryDays,
+      fixedExpiresAt,
+      remindBeforeExpiry: delivery.remindBeforeExpiry,
       remindersOn: delivery.remindersEnabled,
       everyDays: delivery.reminderEveryDays ?? base.delivery.everyDays,
       maxReminders: delivery.reminderMaxCount ?? base.delivery.maxReminders,

@@ -1,0 +1,57 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { EnvelopeView } from "../_lib/envelope-types";
+import { AuditTrailCard } from "./AuditTrailCard";
+
+const event = (action: string, recipientId: string, mail: string | null = null) => ({ action, recipientId, mail, maybeSent: false, change: null, createdAt: new Date("2026-12-12T02:00:00Z") });
+const envelope = {
+  recipients: [{ id: "r1", name: "Mei Ling Tan" }, { id: "r2", name: "Arun Nair" }],
+  events: [event("SENT", "r1"), event("SENT", "r2"), event("EMAIL_FAILED", "r1", "invite")],
+};
+
+describe("AuditTrailCard", () => {
+  it("does not say a link was sent to a signer whose invitation failed", () => {
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={envelope as unknown as EnvelopeView} />);
+    expect(out).toContain("Signing link created");
+    expect(out).toContain("Invitation email could not be sent");
+    // The other signer's line is unchanged.
+    expect(out.split("Link sent")).toHaveLength(2);
+  });
+
+  it("does the same for a link made by a reminder or resend whose mail failed", () => {
+    for (const mail of ["reminder", "resend"]) {
+      const events = [event("SENT", "r1", mail), event("EMAIL_FAILED", "r1", mail), event("SENT", "r2", mail)];
+      const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+      expect(out.split("Signing link created")).toHaveLength(2);
+      expect(out.split("Link sent")).toHaveLength(2);
+    }
+  });
+
+  it("names the address of a completion copy that belongs to no recipient", () => {
+    const events = [{ ...event("EMAIL_SENT", "r1", "completion"), recipientId: null, to: "office@example.test" }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+    expect(out).toContain("office@example.test");
+  });
+
+  it("says a shared link was created, never sent", () => {
+    const events = [event("SENT", "r1"), event("SENT", "r2")];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, deliveryMethod: "SHARE_LINK", events } as unknown as EnvelopeView} />);
+    expect(out.split("Signing link created")).toHaveLength(3);
+    expect(out).not.toContain("Link sent");
+  });
+
+  it("names a reminder that was in fact the invitation as the invitation", () => {
+    const events = [{ ...event("MANUAL_REMINDER_SENT", "r1"), invitation: true }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+    expect(out).toContain("Invitation sent by staff");
+    expect(out).not.toContain("Reminder");
+  });
+
+  it("says no invitation email went where email is not set up", () => {
+    const events = [event("SENT", "r1"), { ...event("EMAIL_FAILED", "r1", "invite"), notEmailed: true }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+    expect(out).toContain("Signing link created");
+    expect(out).toContain("No invitation email: email is not set up here");
+    expect(out).not.toContain("could not be sent");
+  });
+});

@@ -23,8 +23,10 @@ src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies
 src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing); a badge may give its own link
 src/components/shell/Dock.test.tsx — Tests that the dock follows a badge's link, and where the Work badge goes for late tasks, filings and both
-src/components/shell/NewMenu.tsx — "New" dropdown in the top bar with the entries this person may create; hidden when there are none
-src/components/shell/NewMenu.test.tsx — Tests that the New button hides with nothing to create
+src/components/shell/NewMenu.tsx — "New" dropdown in the top bar with the entries this person may create; hidden when there are none; the e-sign entry carries the company and the way back
+src/components/shell/NewMenu.test.tsx — Tests that the New button hides with nothing to create and the e-sign link carries the way back
+src/components/shell/new-menu-href.ts — adds the company and the way back to the New menu's e-sign link
+src/components/shell/new-menu-href.test.ts — Tests that link
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
 src/components/shell/ProfileMenu.test.tsx — Tests that the profile menu always lists Saved conversations
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Saved conversations, client-link preview, dark-mode toggle, change password and a red Log out
@@ -115,7 +117,7 @@ src/components/ui/SearchField.test.tsx — Tests for the search box: clear butto
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -140,7 +142,8 @@ src/components/ui/SelectInput.tsx — Select element from options
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
 src/components/ui/StatusPill.tsx — Pill coloured by status
-src/components/ui/Stepper.tsx — Step indicator
+src/components/ui/Stepper.tsx — Step indicator; a closed step says why
+src/components/ui/Stepper.test.tsx — Tests the reason shown on a closed step
 src/components/ui/Tabs.tsx — Tab bar
 src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
@@ -221,7 +224,7 @@ src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones
+src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
 ## src/styles (work and filters)
@@ -414,6 +417,7 @@ src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, 
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
+src/styles/esigning-sign-rules.test.ts — Tests the signing page rules for box labels and the Back to answer link
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id

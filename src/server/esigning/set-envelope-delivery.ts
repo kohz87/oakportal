@@ -12,8 +12,10 @@ import { setEnvelopeDeliverySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 const DEFAULT_REMINDER_DAYS = 3;
+const EXPIRY_WARNING_DAYS = 2;
 
 // Delivery and completion rules of a draft. Reminders are off when remindersEnabled is false (frequency stored as null).
+// A number of expiry days is stored as it is, with no date: the date is worked out when the envelope is sent.
 export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
   const data = parseOrThrow(setEnvelopeDeliverySchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
@@ -32,7 +34,9 @@ export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ o
         deliveryMethod: data.deliveryMethod,
         emailSubject: data.emailSubject,
         message: data.emailMessage,
-        expiresAt: data.expiresAt,
+        expiryDays: data.expiryDays,
+        expiresAt: data.expiryDays ? null : data.expiresAt,
+        expiryWarningDays: data.remindBeforeExpiry ? EXPIRY_WARNING_DAYS : null,
         reminderFrequencyDays: data.remindersEnabled ? (data.reminderEveryDays ?? DEFAULT_REMINDER_DAYS) : null,
         reminderMaxCount: data.remindersEnabled ? data.reminderMaxCount : null,
         notifySignersOnCompletion: data.notifySignersOnCompletion,

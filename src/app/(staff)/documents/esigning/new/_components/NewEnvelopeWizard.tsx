@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { envelopeReference } from "@/lib/labels/envelope-reference";
 import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
@@ -36,13 +37,13 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
   const backLabel = pageForPath(backHref.split("?")[0])?.label ?? "Back";
   const started = useRef(false);
   useEffect(() => {
-    // Always take (and so clear) a held drop on mount, even when it will not be used: a file must never wait for a later wizard.
+    // Always take (and so clear) a held drop on mount, even when it will not be used: files must never wait for a later wizard.
     const dropped = exchangePendingUpload(null);
     if (started.current || initial.envelopeId) return;
     started.current = true;
     if (!prefill) {
-      // A PDF dropped on the e-signing list, a moment ago, starts the envelope with that file.
-      if (dropped) void ctl.uploadFile(dropped);
+      // PDFs dropped on the e-signing list, a moment ago, start the envelope with those files.
+      if (dropped) void ctl.uploadFiles(dropped);
       return;
     }
     void ctl.addPicked(
@@ -53,11 +54,13 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { state } = ctl;
-  const steps: StepperStep[] = LABELS.map((label, index) => ({
-    n: index + 1,
-    label,
-    disabled: !canOpenStep(state, (index + 1) as WizardStepNumber),
-  }));
+  const steps: StepperStep[] = LABELS.map((label, index) => {
+    const n = (index + 1) as WizardStepNumber;
+    const open = canOpenStep(state, n);
+    // While files are being added or a step is saving, only the current step stays open.
+    const waiting = open && ctl.busy !== null && n !== state.step;
+    return { n, label, disabled: !open || waiting, disabledReason: waiting ? "Wait until this has finished" : undefined };
+  });
   const body =
     state.step === 1 ? <StepDocuments ctl={ctl} /> :
     state.step === 2 ? <StepSigners ctl={ctl} /> :
@@ -73,12 +76,12 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
           </>
         }
         title="New envelope"
-        subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
+        subtitle={(state.companyName ?? "Ad hoc signing, no company") + (state.envelopeId ? " · Ref " + envelopeReference(state.envelopeId) : "") + " · step " + state.step + " of 5"}
         actions={
           <>
             <DraftSavedNote
               envelopeId={state.envelopeId}
-              busy={ctl.busy}
+              busy={ctl.busy ?? (ctl.savingTitle ? "title" : null)}
               error={ctl.error}
               snapshot={JSON.stringify([state.title, state.order, state.signers, state.copyTo, state.delivery])}
             />

@@ -45,6 +45,10 @@ export interface WizardField {
   signerId: string;
   kind: FieldKind;
   rect: FieldRect;
+  // A checkbox must be ticked, or a text answer filled in, before the signer can sign.
+  required: boolean;
+  // The name the sender gave the field; empty means the name of its type.
+  label: string;
 }
 
 export interface WizardDelivery {
@@ -52,12 +56,14 @@ export interface WizardDelivery {
   subject: string;
   message: string;
   access: AccessChoice;
-  // 0 means the links never expire.
+  // Days counted from the moment of sending. 0 means the links never expire; -1 keeps the fixed date of an older draft.
   expiryDays: number;
+  // That fixed date (ISO), when the draft has one.
+  fixedExpiresAt?: string | null;
   remindersOn: boolean;
   everyDays: number;
   maxReminders: number;
-  // Kept in the wizard only: the contract has no field for it yet.
+  // One reminder 2 days before the links expire. It only sends with automatic reminders on and an expiry set.
   remindBeforeExpiry: boolean;
   notifySignersOnCompletion: boolean;
   copyCcOnCompletion: boolean;

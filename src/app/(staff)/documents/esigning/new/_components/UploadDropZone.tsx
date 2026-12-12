@@ -1,13 +1,11 @@
 "use client";
 
-import { droppedPdf } from "../../_lib/dropped-pdf";
-
 export interface UploadDropZoneProps {
   busy: boolean;
-  onUpload: (file: File) => void;
+  onUpload: (files: File[]) => void;
 }
 
-// Choose or drop a PDF. The server checks the real type; only PDF files can be signed.
+// Choose or drop PDFs. Every file is passed on, so each one that cannot be added gets its own reason; the server checks the real type.
 export function UploadDropZone({ busy, onUpload }: UploadDropZoneProps) {
   return (
     <label
@@ -15,23 +13,29 @@ export function UploadDropZone({ busy, onUpload }: UploadDropZoneProps) {
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
-        const file = droppedPdf(event.dataTransfer.files);
-        if (file && !busy) onUpload(file);
+        const files = Array.from(event.dataTransfer.files);
+        if (files.length > 0 && !busy) onUpload(files);
       }}
     >
-      <b>{busy ? "Adding the file" : "Drop a PDF here, or choose a file"}</b>
+      <b>{busy ? "Adding the files" : "Drop PDFs here, or choose files"}</b>
       <span className="esg-muted-small">
-        Up to 25 MB. Only PDF files can be signed; convert Word or Excel files to PDF first
+        Up to 25 MB each. Only PDF files can be signed; convert Word or Excel files to PDF first
+      </span>
+      <span className="esg-muted-small">
+        Uploaded files are kept in Oakportal&apos;s own storage, not in the vault or SharePoint. The signed copy goes into the vault once everyone
+        has signed. Removing a file from the draft deletes it. A discarded draft cannot be opened again, and its files are not deleted.
       </span>
       <input
         type="file"
         accept=".pdf,application/pdf"
+        multiple
         disabled={busy}
         className="esg-sr-only"
         onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
+          // Copied before the reset, which empties the chooser's list.
+          const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
-          if (file) onUpload(file);
+          if (files.length > 0) onUpload(files);
         }}
       />
     </label>

@@ -1,10 +1,14 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { logger } from "@/lib/log/logger";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
-import { buildCompletionMail } from "./build-completion-mail";
-import { buildDownloadUrl, DOWNLOAD_TTL_MS } from "./build-download-url";
+import { buildCompletionMail } from "../mail/build-completion-mail";
+import { loadMailSender } from "../mail/load-mail-sender";
+import { buildDownloadUrl } from "./build-download-url";
+import { DOWNLOAD_TTL_MS } from "./download-ttl";
 import type { CompletionBundle } from "./load-completion-bundle";
 import { planCompletionCopies } from "./plan-completion-copies";
+import { recordMailOutcome } from "../record-mail-outcome";
 
 export interface IssuedForMail {
   documents: { documentId: string; artifactId: string; name: string }[];
@@ -14,7 +18,8 @@ export interface IssuedForMail {
 // Mails the completion notice to signers, CC recipients and the extra copy addresses, as the envelope's settings say.
 // Each person gets links to time-limited downloads of the signed PDFs they may have (documents set to signers only go
 // to the signers of that document) and, if the envelope says so, of the certificate. No attachments: the mail stays small.
-// Without a public base URL there are no links, only the certificate id.
+// Without a public base URL there are no links, only the certificate id, and the mail is told so (linksUnavailable).
+// Each mail's outcome is one event on the envelope trail, which also says when it had no download links.
 export async function notifyCompletion(
   ctx: Ctx,
   bundle: CompletionBundle,
@@ -32,6 +37,8 @@ export async function notifyCompletion(
     assignments: bundle.recipientDocuments,
   });
   const link = (artifactId: string) => (base ? buildDownloadUrl(base, env.certificateId, artifactId, now.getTime()) : null);
+  // One sender for the whole mail family and the review step's preview. It never throws, so a lookup cannot hold the mails back.
+  const sender = await loadMailSender(ctx, env);
   for (const copy of plan) {
     const links: { label: string; url: string }[] = [];
     for (const doc of issued.documents.filter((d) => copy.documentIds.includes(d.documentId))) {
@@ -45,14 +52,27 @@ export async function notifyCompletion(
       title: env.title,
       certificateId: env.certificateId,
       recipientName: copy.name,
+      documentCount: copy.documentIds.length > 0 ? copy.documentIds.length : bundle.documents.length,
       links,
+      sender,
       checkUrl: base ? base.replace(/\/+$/, "") + "/verify/" + env.certificateId : null,
       linksExpireAt: links.length > 0 ? new Date(now.getTime() + DOWNLOAD_TTL_MS) : null,
+      linksUnavailable: base === null,
     });
+    const outcome = {
+      envelopeId: env.id,
+      recipientId: copy.recipientId,
+      mail: "completion" as const,
+      ...(copy.recipientId ? {} : { to: copy.email }),
+      noLinks: base === null,
+    };
     try {
-      await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+      const { mode } = await sendMail(ctx, { to: [copy.email], ...mail });
+      const mailOff = mode === "outbox";
+      await recordMailOutcome(ctx, { ...outcome, result: mailOff ? "failed" : "sent", mailOff });
     } catch (err) {
       logger.error("completion mail failed", { certificateId: env.certificateId, error: err instanceof Error ? err.message : "unknown" });
+      await recordMailOutcome(ctx, { ...outcome, result: isMailMaybeSent(err) ? "maybe" : "failed" });
     }
   }
 }

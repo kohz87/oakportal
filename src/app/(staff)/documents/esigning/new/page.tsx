@@ -4,6 +4,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { safeBackHref } from "@/lib/surface/safe-back-href";
+import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { NewEnvelopeWizard } from "./_components/NewEnvelopeWizard";
 import { loadDocumentPickers } from "./_data/load-document-pickers";
 import { loadPrefillCompany } from "./_data/load-prefill-company";
@@ -21,7 +22,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The New envelope wizard. ?envelope= resumes a draft; ?doc= and ?generated= start one from a document; ?company= starts one for that company; ?back= is where Cancel returns.
+// The New envelope wizard. ?envelope= resumes a draft; ?doc= and ?generated= start one from a document; ?company= starts one for that company (none means ad hoc), else (with no document) the company picked in the top bar; ?back= is where Cancel returns.
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
   const ctx = await requireCtx();
@@ -30,7 +31,9 @@ export default async function Page({ searchParams }: PageProps) {
   const backHref = safeBackHref(params.back, ESIGNING_LIST_HREF);
   if (!envelopeId) {
     const prefill = findPrefill(pickers, firstParam(params.doc), firstParam(params.generated));
-    const company = await loadPrefillCompany(ctx, firstParam(params.company));
+    const fromDocument = firstParam(params.doc) || firstParam(params.generated);
+    const wanted = firstParam(params.company) || (fromDocument ? undefined : await readCompanyScope(ctx));
+    const company = await loadPrefillCompany(ctx, wanted);
     const notice = prefillBlockedReason(pickers, firstParam(params.generated), firstParam(params.doc));
     return (
       <NewEnvelopeWizard
@@ -50,5 +53,5 @@ export default async function Page({ searchParams }: PageProps) {
     throw err;
   }
   if (view.status !== "DRAFT") redirect("/documents/esigning/" + envelopeId);
-  return <NewEnvelopeWizard initial={toWizardState(view, new Date())} pickers={pickers} prefill={null} backHref={backHref} />;
+  return <NewEnvelopeWizard initial={toWizardState(view)} pickers={pickers} prefill={null} backHref={backHref} />;
 }

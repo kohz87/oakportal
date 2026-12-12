@@ -12,6 +12,9 @@ const LABELS: Record<string, string> = {
   REMINDER_SENT: "Reminder sent",
   MANUAL_REMINDER_SENT: "Reminder sent",
   LINK_RESENT: "Signing link sent again",
+  EXPIRY_REMINDER_SENT: "Reminder sent",
+  EMAIL_SENT: "Email sent",
+  EMAIL_FAILED: "Email could not be sent",
   EXPIRED: "Expired",
   PDF_GENERATION_FAILED: "Signed copy could not be made",
   ACCESS_CODE_SENT: "One-time code sent",
@@ -19,7 +22,9 @@ const LABELS: Record<string, string> = {
 };
 
 // A draft edit (before the first send) reads "Draft edited"; "Corrected" is kept for a change after the envelope was sent.
-export function certificateEventLabel(action: string, change?: string | null, draft = false): string {
+export function certificateEventLabel(action: string, change?: string | null, draft = false, invitation = false): string {
+  // A reminder or resend that was in fact the invitation.
+  if (invitation && ["REMINDER_SENT", "MANUAL_REMINDER_SENT", "EXPIRY_REMINDER_SENT", "LINK_RESENT"].includes(action)) return "Invitation sent";
   if (action === "CORRECTED" && draft) return "Draft edited";
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   if (action === "CORRECTED" && change === "email") return "Signer email corrected";

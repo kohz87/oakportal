@@ -115,7 +115,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                     blockedReason={splitBlockedReason(kind, processing.pageCount, processing.pipelineStatus, splitCount)}
                   />
                 ) : null}
-                <ButtonLink href={"/documents/esigning/new?doc=" + doc.id} icon="pen">
+                <ButtonLink href={"/documents/esigning/new?doc=" + doc.id + "&back=" + encodeURIComponent("/documents/vault/" + doc.id)} icon="pen">
                   Send for signing
                 </ButtonLink>
                 <HandToScoreSlot kind="VAULT_DOCUMENT" resource="vault" resourceId={doc.id} />

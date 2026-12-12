@@ -17,5 +17,11 @@ export interface CredentialSummary extends CredentialCounts {
   keptAdded: number;
 }
 
+// The whole backup and the whole live capture, for a carry step that depends on another model's rows.
+export interface CarryContext {
+  rows: Record<string, BackupRow[]>;
+  live: LiveCredentials;
+}
+
 // One model's carry step: changes the backup rows in place and counts them.
-export type CarryRows = (rows: BackupRow[], live: LiveRows, nowIso: string, userId: string | null) => CredentialCounts;
+export type CarryRows = (rows: BackupRow[], live: LiveRows, nowIso: string, userId: string | null, all: CarryContext) => CredentialCounts;

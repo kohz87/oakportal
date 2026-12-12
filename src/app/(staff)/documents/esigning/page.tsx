@@ -22,6 +22,8 @@ import { EsigningDropStrip } from "./_components/EsigningDropStrip";
 import { EsigningViewToggle } from "./_components/EsigningViewToggle";
 import { buildEnvelopeListHref } from "./_lib/envelope-list-href";
 import { envelopeFilterLabels } from "./_lib/envelope-filter-labels";
+import { FocusReturnedEnvelope } from "./_components/FocusReturnedEnvelope";
+import { listNotes } from "./_lib/list-notes";
 import { readEnvelopeListParams } from "./_lib/read-envelope-list-params";
 import { withRelativeDates } from "./_lib/with-relative-dates";
 
@@ -31,13 +33,14 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The e-signing list, limited to the company picked in the top bar: tabs with counts, search, a table or cards view, and a "…" with the saved views, and paging.
+// The e-signing list, limited to the company picked in the top bar: tabs with counts (and a note when they are filtered), search, a table or cards view, and a "…" with the saved views, and paging.
 export default async function Page({ searchParams }: PageProps) {
   const params = readEnvelopeListParams(await searchParams);
   const ctx = await requireCtx();
   const companyId = await readCompanyScope(ctx);
-  const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page, sort: params.sort, companyId }, { matchLines: true });
-  const [companyChoices, filings, moreFilings, canEditFilings] = await Promise.all([
+  const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page, sort: params.sort, companyId }, { matchLines: true, followUp: true });
+  const listHref = buildEnvelopeListHref(params);
+  const [companyChoices, filings, moreFilings, canEdit] = await Promise.all([
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
     loadIfPermitted(() => listSharePointFilings(ctx)),
     loadIfPermitted(() => countUnlistedSharePointFilings(ctx)),
@@ -52,6 +55,8 @@ export default async function Page({ searchParams }: PageProps) {
     filters: [...(companyLabel ? [companyLabel] : []), ...envelopeFilterLabels(params.tab)],
     firstRun: { title: "No envelopes to show", hint: "Start a new envelope to send a document for signature." },
   });
+  // Cancel in the wizard returns to this view of the list (its tab, search and page).
+  const newHref = "/documents/esigning/new?back=" + encodeURIComponent(buildEnvelopeListHref(params));
   const clearHref = buildEnvelopeListHref(params, { tab: "all", q: "" });
   const clear = <EmptyClear empty={empty} href={companyId ? clearCompanyScopeHref(clearHref) : clearHref} />;
   const search = (
@@ -65,18 +70,22 @@ export default async function Page({ searchParams }: PageProps) {
         title="E-signing"
         subtitle="Prepare, send and track documents for signature; signers use a link, no account needed"
         actions={
-          <ButtonLink href="/documents/esigning/new" variant="primary" icon="plus">
+          <ButtonLink href={newHref} variant="primary" icon="plus">
             New envelope
           </ButtonLink>
         }
       />
-      <EsigningDropStrip />
-      <SharePointFilingCard rows={filings ?? []} canEdit={canEditFilings} more={moreFilings ?? 0} />
+      <EsigningDropStrip newHref={newHref} />
+      <SharePointFilingCard rows={filings ?? []} canEdit={canEdit} more={moreFilings ?? 0} />
       {companyId && companyLabel ? <CompanyScopeChip label={companyLabel} next={buildEnvelopeListHref(params, { page: 1 })} /> : null}
       <div className="tools">
         <EsigningTabs params={params} counts={list.counts} />
         <EsigningViewToggle params={params} />
       </div>
+      {listNotes(params).map((note) => (
+        <p key={note} className="foot-note">{note}</p>
+      ))}
+      <FocusReturnedEnvelope />
       {params.view === "table" ? (
         <section className="card">
           <EsigningQueueTable
@@ -84,6 +93,9 @@ export default async function Page({ searchParams }: PageProps) {
             search={search}
             empty={empty}
             emptyAction={clear}
+            tab={params.tab}
+            listHref={listHref}
+            canEdit={canEdit}
             sort={{ current: params.sort, baseHref: buildEnvelopeListHref({ ...params, sort: undefined, page: 1 }), presorted: true }}
             views={<EsigningMoreMenu params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />}
           />
@@ -91,7 +103,7 @@ export default async function Page({ searchParams }: PageProps) {
       ) : (
         <>
           <div className="tools">{search}</div>
-          <EsigningCards rows={rows} empty={empty} emptyAction={clear} />
+          <EsigningCards rows={rows} empty={empty} emptyAction={clear} tab={params.tab} listHref={listHref} canEdit={canEdit} />
         </>
       )}
       <Pager page={params.page} pageSize={list.pageSize} total={list.total} baseHref={buildEnvelopeListHref(params, { page: 1 })} noun={["envelope", "envelopes"]} />

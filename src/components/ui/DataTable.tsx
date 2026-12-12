@@ -39,8 +39,10 @@ export interface DataTableProps<T> {
   columns: readonly DataColumn<T>[];
   rows: readonly T[];
   rowKey?: (row: T, index: number) => string;
-  /** Makes the whole row a link: the first cell's link stretches over the row (class row-link). */
+  /** Makes the whole row a link: the first cell's link stretches over the row (class row-link). linkKey picks another cell. */
   rowHref?: (row: T) => string | undefined;
+  /** The column whose cell carries the row link; the first cell when not given. */
+  linkKey?: string;
   /** When given, only the columns with these keys are shown. */
   visibleKeys?: readonly string[];
   /** Buttons for the last cell of each row, such as Edit. */
@@ -74,6 +76,7 @@ export function DataTable<T>({
   rows,
   rowKey,
   rowHref,
+  linkKey,
   visibleKeys,
   rowActions,
   emptyText = "Nothing here",
@@ -89,8 +92,9 @@ export function DataTable<T>({
   const columns = pickVisibleColumns(allColumns, visibleKeys);
   const scrollWidth = columnWidths ? tableScrollWidth(columns.map((column) => column.key), columnWidths, rowActions !== undefined, reservePx) : undefined;
   const span = columns.length + (rowActions ? 1 : 0);
-  // The cell that carries the whole-row link is the first one that is not the tick box.
-  const linkIndex = columns.findIndex((column) => column.key !== SELECT_COLUMN_KEY);
+  // The cell that carries the whole-row link is the linkKey column, else the first one that is not the tick box.
+  const keyedIndex = columns.findIndex((column) => column.key === linkKey);
+  const linkIndex = keyedIndex >= 0 ? keyedIndex : columns.findIndex((column) => column.key !== SELECT_COLUMN_KEY);
   const shown =
     sort?.current && !sort.presorted
       ? sortRows(rows, sort.current, (row, key) => {

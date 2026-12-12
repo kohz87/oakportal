@@ -20,14 +20,17 @@ function envelope(): EnvelopeView {
 }
 
 describe("issuedMenuItems", () => {
-  it("names the document on each signed copy so they can be told apart", () => {
+  it("names the document on each signed copy, keeps the end of a long name and gives the full name", () => {
     const items = issuedMenuItems(envelope());
-    expect(items[0]?.label).toBe("Signed document · Shareholders agreement.pdf · version 1");
-    expect(items[1]?.label).toContain("A very long board resolution file name");
-    expect(items[1]?.label.endsWith("… · version 1")).toBe(true);
-    expect(items[1]?.title).toContain("A very long board resolution file name that goes on and on.pdf");
+    expect(items[0]?.label).toBe("Signed: Shareholders agreement.pdf");
+    expect(items[1]?.label.endsWith("goes on and on.pdf")).toBe(true);
+    expect(items[1]?.label).toContain("…");
+    expect(items[1]?.fullName).toBe("Signed: A very long board resolution file name that goes on and on.pdf");
   });
   it("leaves the name off a file that belongs to no document", () => {
-    expect(issuedMenuItems(envelope())[2]?.label).toBe("Certificate · version 1");
+    expect(issuedMenuItems(envelope())[2]?.label).toBe("Certificate of completion");
+  });
+  it("offers nothing left over from a failed run", () => {
+    expect(issuedMenuItems({ ...envelope(), pdfGenerationStatus: "FAILED" })).toEqual([]);
   });
 });

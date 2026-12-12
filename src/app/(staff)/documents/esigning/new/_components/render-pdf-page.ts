@@ -2,7 +2,8 @@ import type { PDFPageProxy, RenderTask } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { loadPdfDocument } from "./load-pdf-document";
 
 export interface PdfPageJob {
-  done: Promise<void>;
+  // Resolves with the page's size in PDF points as shown (rotation and crop applied); null when cancelled early.
+  done: Promise<{ width: number; height: number } | null>;
   cancel: () => void;
 }
 
@@ -13,9 +14,9 @@ export function renderPdfPage(src: string, pageNumber: number, canvas: HTMLCanva
   let stopped = false;
   const done = (async () => {
     const pdf = await loadPdfDocument(src);
-    if (stopped) return;
+    if (stopped) return null;
     const page: PDFPageProxy = await pdf.getPage(pageNumber);
-    if (stopped) return;
+    if (stopped) return null;
     const base = page.getViewport({ scale: 1 });
     const viewport = page.getViewport({ scale: width / base.width });
     canvas.width = Math.floor(viewport.width);
@@ -24,6 +25,7 @@ export function renderPdfPage(src: string, pageNumber: number, canvas: HTMLCanva
     if (!context) throw new Error("Canvas is not available.");
     task = page.render({ canvasContext: context, canvas, viewport });
     await task.promise;
+    return { width: base.width, height: base.height };
   })();
   return {
     done,

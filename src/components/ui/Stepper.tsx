@@ -6,6 +6,8 @@ export interface StepperStep {
   n: number;
   label: string;
   disabled?: boolean;
+  /** Why the step is closed, when it is not because an earlier step is unfinished. */
+  disabledReason?: string;
 }
 
 export interface StepperProps {
@@ -28,7 +30,7 @@ export function Stepper({ steps, current, onStep }: StepperProps) {
             className={cx("step", state)}
             aria-current={step.n === current ? "step" : undefined}
             disabled={step.disabled}
-            title={step.disabled ? "Finish the earlier steps first" : undefined}
+            title={step.disabled ? (step.disabledReason ?? "Finish the earlier steps first") : undefined}
             onClick={onStep ? () => onStep(step.n) : undefined}
           >
             <span className="n">{step.n < current ? DONE_MARK : step.n}</span>

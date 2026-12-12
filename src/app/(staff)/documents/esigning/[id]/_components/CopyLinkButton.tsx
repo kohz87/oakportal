@@ -1,47 +1,46 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
+import { Button, useToast } from "@/components/ui";
 import { ManualCopyField } from "@/app/(staff)/_shared/ManualCopyField";
-import { useCopyText } from "@/app/(staff)/_shared/use-copy-text";
+import { copyText } from "@/lib/browser/copy-text";
+import { copySignerLink } from "../_lib/copy-signer-link";
 import { getRecipientLinkAction } from "../actions/get-recipient-link-action";
 
-// Fetches one signer's link and copies it. The link is shown only when the browser refuses to copy (then it is selected for Ctrl C).
+// Fetches one signer's link and copies it, naming the signer. The link is shown (selected) only when the browser refuses to copy.
 export function CopyLinkButton({
   envelopeId,
   recipientId,
-  label = "Copy",
+  name,
+  label = "Copy link for " + name,
   size = "sm",
 }: {
   envelopeId: string;
   recipientId: string;
+  name: string;
   label?: string;
   size?: "sm" | "md";
 }) {
   const [message, setMessage] = useState<string | null>(null);
   const [manual, setManual] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const copyText = useCopyText();
+  const { toast } = useToast();
   const copy = () => {
     startTransition(async () => {
       setManual(null);
-      const result = await getRecipientLinkAction(envelopeId, recipientId);
-      if (!result.ok) {
-        setMessage(result.error);
-        return;
-      }
-      const ok = await copyText(result.url, "Signer link copied");
-      setMessage(null);
-      setManual(ok ? null : result.url);
+      const outcome = await copySignerLink({ name, fetchLink: () => getRecipientLinkAction(envelopeId, recipientId), copy: copyText });
+      if (outcome.toast) toast(outcome.toast);
+      setMessage(outcome.error);
+      setManual(outcome.manualUrl);
     });
   };
   return (
-    <span className="stack">
-      <Button type="button" size={size} icon={size === "sm" ? "copy" : undefined} onClick={copy} disabled={pending}>
+    <span className={manual ? "stack esg-copy-manual" : "stack"}>
+      <Button type="button" className="esg-copy-btn" size={size} icon={size === "sm" ? "copy" : undefined} onClick={copy} disabled={pending}>
         {label}
       </Button>
       {message ? <span className="foot-note">{message}</span> : null}
-      {manual ? <ManualCopyField text={manual} label="Signer link" /> : null}
+      {manual ? <ManualCopyField text={manual} label={"Signing link for " + name} /> : null}
     </span>
   );
 }

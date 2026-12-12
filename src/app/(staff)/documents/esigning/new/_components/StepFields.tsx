@@ -5,10 +5,11 @@ import { Button } from "@/components/ui";
 import { envelopeFileUrl } from "../_lib/envelope-file-url";
 import { fieldPresetFor } from "../_lib/field-preset-for";
 import { placeField } from "../_lib/place-field";
-import { clampRect } from "../_lib/clamp-rect";
+import { changeFieldKind } from "../_lib/change-field-kind";
 import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
 import { signersForDocument } from "../_lib/signers-for-document";
+import { tabDocumentNames } from "../_lib/tab-document-names";
 import { signatureGaps } from "../_lib/signature-gaps";
 import type { FieldRect } from "../_lib/field-rect";
 import type { FieldKind, WizardField } from "../_lib/wizard-types";
@@ -49,6 +50,10 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   const tool = fieldPresetFor(state.tool);
   const marked = [...new Set(state.fields.filter((field) => field.documentId === documentId).map((field) => field.page))];
   const busy = ctl.busy !== null;
+  const names = state.documents.map((item) => item.name);
+  const tabNames = tabDocumentNames(names);
+  // Whole names, numbered when two are the same, so screen readers can tell those tabs apart too.
+  const fullNames = tabDocumentNames(names, Infinity);
 
   const setFields = (fields: WizardField[], save: boolean) => ctl.setFields(fields, save);
   const placeAt = (rect: FieldRect) => {
@@ -83,6 +88,9 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         onSigner={(signerId) => patchSelected({ signerId }, true)}
         onDelete={deleteSelected}
         onDone={() => ctl.update({ selectedFieldKey: null })}
+        kind={selected.kind}
+        required={selected.required}
+        onRequired={(required) => patchSelected({ required }, true)}
       />
     ) : null;
 
@@ -114,14 +122,18 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
                   size="sm"
                   variant={index === state.documentIndex ? "primary" : "default"}
                   onClick={() => ctl.update({ documentIndex: index, page: 1, selectedFieldKey: null })}
+                  title={fullNames[index]}
+                  aria-label={fullNames[index]}
+                  aria-pressed={index === state.documentIndex}
                 >
-                  {item.name.slice(0, 22)}
+                  {tabNames[index]}
                 </Button>
               ))
             ) : (
               <b className="esg-doc-name">{doc.name}</b>
             )}
           </span>
+          {state.documents.length > 1 ? <b className="esg-doc-name">{doc.name}</b> : null}
           <span className="acts">
             <Button size="sm" icon="spark" disabled={busy} onClick={() => void ctl.autoPlace()}>
               Auto-place signature blocks
@@ -165,11 +177,10 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             field={selected}
             signers={docSigners}
             onSigner={(signerId) => patchSelected({ signerId }, true)}
-            onKind={(kind) => {
-              const preset = fieldPresetFor(kind);
-              const rect = clampRect({ ...selected.rect, width: preset.width, height: preset.height }, preset.width, preset.height);
-              patchSelected({ kind, rect }, true);
-            }}
+            onKind={(kind) => patchSelected(changeFieldKind(selected, kind), true)}
+            onName={(label) => patchSelected({ label }, false)}
+            onNameCommit={() => setFields(state.fields, true)}
+            onRequired={(required) => patchSelected({ required }, true)}
             onDelete={deleteSelected}
             onDone={() => ctl.update({ selectedFieldKey: null })}
           />
@@ -202,6 +213,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
               signers={docSigners}
               activeSignerId={active?.id ?? null}
               onActive={changeActive}
+              gaps={gaps}
             />
           }
           actions={actionBar(true)}

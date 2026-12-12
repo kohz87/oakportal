@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- E-signing, sending: a link's expiry counts from the moment of sending; each signer gets at most one reminder or resend an hour; a reminder before expiry is sent once. Correcting an address or sending again says what really happened and offers the new link by the signer's name.
+- E-signing, emails: one set of emails (invitation, your turn, reminder, last reminder, completion, declined) in plain text and simple HTML, with the sender's name and the deadline in Singapore time. Review shows who gets what and the exact text. Someone no email has reached gets the invitation, never a "reminder". Where email is not set up, nothing is described as sent.
+- E-signing, signing: initials are given separately from the signature; boxes that must be ticked are enforced; fields have names; a refused attempt keeps what was typed. Declining says it stops the envelope for everyone. Someone who had signed can still open the link to read why the envelope did not finish, without access to the documents.
+- E-signing, files: the envelope page shows files being prepared, ready or failed, with Try again; every signed PDF and the certificate has its own named download; SharePoint filing shows per file.
+- E-signing, signed PDFs and certificate: long answers wrap inside their box; Arabic and Devanagari print correctly, Chinese and Japanese no longer print thin; the certificate has its ID and page number on every page.
+- E-signing, list: a Drafts tab, references and the next signer; "Copy as new draft"; several PDFs at once and document search in the wizard.
+- Restoring a workspace backup never reopens a signing link of an envelope voided, declined or expired since the backup.
 - Forms imported from Oakcloud: their show/hide rules now work on the client form, the preview, saved drafts and responses, and their choices show and can be edited. A question hidden by its rule is never required.
 - Deadlines filed by the client or an outside firm say "Confirm filed"; a deadline with no filer set counts as our firm's. The Work badge opens the late filings when there are any.
 - Agreements: filters for status and Renewing soon (within 60 days); activating an agreement whose letter was never signed needs a reason, which is recorded.

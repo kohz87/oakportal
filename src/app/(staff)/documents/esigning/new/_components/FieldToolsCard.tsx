@@ -6,6 +6,7 @@ import { signerColour } from "../_lib/signer-colour";
 import type { FieldKind, WizardSigner } from "../_lib/wizard-types";
 import type { SendProblem } from "../actions/send-problem";
 import { colourVar } from "./colour-var";
+import { SignatureRuleNote } from "./SignatureRuleNote";
 import { SignerChip } from "./SignerChip";
 
 export interface FieldToolsCardProps {
@@ -60,6 +61,7 @@ export function FieldToolsCard(props: FieldToolsCardProps) {
           );
         })}
       </div>
+      <SignatureRuleNote />
       {gaps.length > 0 ? (
         <p className="foot-note esg-amber">
           {"Still needs a signature: " + gaps.join("; ")}

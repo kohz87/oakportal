@@ -39,6 +39,9 @@ describe("loadEnvelopeStageChoices", () => {
   it("links to start an envelope for the task company when there are none and the person may create", async () => {
     expect((await loadEnvelopeStageChoices(ctx, { id: "c 1" })).startHref).toBe("/documents/esigning/new?company=c%201");
   });
+  it("brings Cancel back to the task the link was opened from", async () => {
+    expect((await loadEnvelopeStageChoices(ctx, { id: "c1" }, "t1")).startHref).toBe("/documents/esigning/new?company=c1&back=%2Ftasks%2Ft1");
+  });
   it("offers no link without permission to create", async () => {
     state.granted = new Set(["esigning:read"]);
     expect((await loadEnvelopeStageChoices(ctx, { id: "c1" })).startHref).toBeUndefined();

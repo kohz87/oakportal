@@ -24,6 +24,8 @@ export interface PreparedAgentEnvelope {
   // Names only: the addresses stay on the server and go out only when a person sends the envelope.
   signers: { contactId: string; name: string }[];
   sendProblems: SendProblem[];
+  // Text that cannot be printed; it does not stop a send. Email addresses are left out.
+  sendWarnings: string[];
 }
 
 // Starts a draft envelope for a company's contacts, with the documents and signers already placed, and never sends it. Every check
@@ -52,9 +54,10 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
   const { envelopeId } = await createEnvelopeDraft(ctx, { title, companyId: data.companyId, message: data.message });
 
   let sendProblems: SendProblem[];
+  let sendWarnings: string[];
   try {
     // Delivery goes first: a signer's access mode is derived from the delivery method stored at the time they are saved.
-    await setEnvelopeDelivery(ctx, { envelopeId, ...agentEnvelopeDelivery(new Date()) });
+    await setEnvelopeDelivery(ctx, { envelopeId, ...agentEnvelopeDelivery() });
     const documentIds: string[] = [];
     for (const source of sources) {
       const added = await addEnvelopeDocument(ctx, { envelopeId, source: source.source, visibility: "EVERYONE" });
@@ -75,7 +78,9 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
       })),
     });
     await autoPlaceSignatureFields(ctx, { envelopeId });
-    sendProblems = (await validateEnvelopeForSend(ctx, { envelopeId })).problems;
+    const check = await validateEnvelopeForSend(ctx, { envelopeId }, { withoutAddresses: true });
+    sendProblems = check.problems;
+    sendWarnings = check.warnings;
   } catch (err) {
     // The detail goes to the server log only: a database or PDF error text must not reach the agent.
     const errorId = logUnexpectedError("prepare_envelope failed after the draft was created", err);
@@ -89,5 +94,6 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
     status: "DRAFT",
     signers: target.recipients.map((recipient) => ({ contactId: recipient.contactId, name: recipient.name })),
     sendProblems,
+    sendWarnings,
   };
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
 import { DataTable, Drawer, KeyValue, Pill, type DataColumn } from "@/components/ui";
+import { auditActionTitle } from "../_lib/audit-action-title";
 import type { AuditDetailView } from "../_lib/load-audit-detail";
 
 export interface AuditDetailDrawerProps {
@@ -37,7 +37,7 @@ export function AuditDetailDrawer({ detail, closeHref }: AuditDetailDrawerProps)
   return (
     <Drawer open label="Audit entry" onClose={() => router.replace(closeHref)}>
       <div className="stack">
-        <h2 title={detail.action}>{humanizeEnum(detail.action)}</h2>
+        <h2 title={detail.action}>{auditActionTitle(detail.action)}</h2>
         <Pill tone="blue">{detail.source}</Pill>
         <p>{plainAuditSummary(detail.summary)}</p>
         <KeyValue

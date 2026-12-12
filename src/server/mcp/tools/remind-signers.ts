@@ -3,7 +3,7 @@ import { remindSigners } from "@/server/esigning/remind-signers";
 import { IDEMPOTENCY_KEY } from "../act/idempotency-key";
 import { defineMcpTool } from "../define-mcp-tool";
 
-// An act tool: emails every signer still waiting on an envelope, once an hour. The links are not changed.
+// An act tool: emails every signer still waiting on an envelope, each signer at most once an hour. The links are not changed.
 export const remindSignersTool = defineMcpTool({
   name: "remind_signers",
   inputShape: {

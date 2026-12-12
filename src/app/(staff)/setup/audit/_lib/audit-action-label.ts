@@ -28,6 +28,8 @@ const LABELS: Record<string, string> = {
   ASK_SCORE_SENT: "Sent",
   SCORE_CONNECTED: "Connected",
   SCORE_DISCONNECTED: "Disconnected",
+  // Staff were shown the link; whether it was copied is not known.
+  ESIGNING_LINK_COPIED: "Shown",
 };
 
 // Word-ending patterns, tried in order, for the keys the table does not list.

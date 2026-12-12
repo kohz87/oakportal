@@ -1,7 +1,8 @@
 "use client";
 
 import { Button, SelectInput } from "@/components/ui";
-import type { WizardSigner } from "../_lib/wizard-types";
+import type { FieldKind, WizardSigner } from "../_lib/wizard-types";
+import { ToggleRow } from "./ToggleRow";
 
 export interface FieldActionBarProps {
   summary: string;
@@ -10,16 +11,21 @@ export interface FieldActionBarProps {
   onSigner: (signerId: string) => void;
   onDelete: () => void;
   onDone: () => void;
+  // The selected field's type; a checkbox also shows whether it must be ticked.
+  kind: FieldKind;
+  required: boolean;
+  onRequired: (required: boolean) => void;
   // In the full screen page it sits in the layout instead of being fixed to the screen, and shows on every width.
   inline?: boolean;
 }
 
 // Phones only (the stylesheet hides it on wider screens): a bar at the bottom of the screen while a field is selected,
 // because the side cards sit below the whole page there. It stays clear of the Ask Score button and the phone dock.
-export function FieldActionBar({ summary, signerId, signers, onSigner, onDelete, onDone, inline = false }: FieldActionBarProps) {
+export function FieldActionBar({ summary, signerId, signers, onSigner, onDelete, onDone, kind, required, onRequired, inline = false }: FieldActionBarProps) {
   return (
     <div className={"fld-actbar" + (inline ? " inline" : "")} role="region" aria-label="Selected field actions">
       <b className="fld-actbar-text">{summary}</b>
+      {kind === "CHECKBOX" ? <ToggleRow checked={required} label="Must be ticked" onChange={onRequired} /> : null}
       <div className="fld-actbar-acts">
         {signers.length > 1 ? (
           <SelectInput

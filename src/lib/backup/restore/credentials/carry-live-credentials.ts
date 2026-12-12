@@ -26,7 +26,7 @@ export function carryLiveCredentials(
 ): CredentialCounts {
   const total: CredentialCounts = { carried: 0, voided: 0 };
   for (const [model, carry] of Object.entries(CARRIERS)) {
-    const counts = carry(rows[model] ?? [], live.get(model) ?? new Map(), nowIso, userId);
+    const counts = carry(rows[model] ?? [], live.get(model) ?? new Map(), nowIso, userId, { rows, live });
     total.carried += counts.carried;
     total.voided += counts.voided;
   }

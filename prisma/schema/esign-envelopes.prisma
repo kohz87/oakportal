@@ -19,8 +19,10 @@ model EsigningEnvelope {
   signingOrder              EsigningSigningOrder              @default(PARALLEL)
   // SHARE_LINK: staff copy each signer's link; EMAIL: the system emails it.
   deliveryMethod            EsigningDeliveryMethod            @default(SHARE_LINK)
-  // Links stop working after this moment. Null means no expiry.
+  // Links stop working after this moment. Null means no expiry. Set when the envelope is sent if expiryDays is set.
   expiresAt                 DateTime?
+  // "Expires this many days after sending". The date is worked out at the moment of sending. Null: expiresAt is a fixed date, or never.
+  expiryDays                Int?
   // Reminders are off when reminderFrequencyDays is null.
   reminderStartDays         Int?
   reminderFrequencyDays     Int?

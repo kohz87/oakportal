@@ -26,7 +26,7 @@ export function ReviewSignersCard({ state }: { state: WizardState }) {
               <div className="li">
                 <span className="a">
                   <SignerChip name={signer.name} colour={signerColour(index)} />
-                  <span>{signer.role + " · " + (signer.email || "link only") + " · " + countNoun(fieldCount, "field")}</span>
+                  <span>{signer.role + " · " + (state.delivery.method === "link" ? "link you share" : signer.email || "No email address: add one before sending") + " · " + countNoun(fieldCount, "field")}</span>
                 </span>
               </div>
             </div>

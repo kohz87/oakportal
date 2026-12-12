@@ -5,6 +5,8 @@ import { humanizeEnum } from "./humanize-enum";
 const PAST: Record<string, string> = { VIEW: "Viewed", CREATE: "Created", SAVE: "Saved", CHANGE: "Changed", UPDATE: "Updated", DELETE: "Deleted" };
 
 export function auditActionWord(action: string): string {
+  // Staff were shown the link; whether it was copied is not known. The stored code keeps its old name so old entries still read.
+  if (action === "ESIGNING_LINK_COPIED") return "Shown";
   const words = action.split("_").filter(Boolean);
   const word = (words[words.length - 1] ?? action).toUpperCase();
   return word ? (PAST[word] ?? humanizeEnum(word)) : "";

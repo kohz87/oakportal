@@ -2,7 +2,7 @@ import "./load-test-env";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
@@ -139,7 +139,9 @@ describe("send_envelope_proposal", () => {
     const sentEvents = await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "SENT" } });
     expect(sentEvents).toBeGreaterThan(0);
     const marker = await db.auditLog.findFirstOrThrow({ where: { proposalId: proposal.id, action: ENVELOPE_SENT_ACTION } });
-    expect(marker.after).toEqual({ emailFailed: 0 });
+    // Mail is off in this test: the approved send says that no email left, not only that none failed.
+    expect(marker.after).toEqual({ emailFailed: 0, notEmailed: 1 });
+    expect(marker.summary).toContain("no email was sent");
     await applySendEnvelope(staff.ctx, proposal, fields);
     expect(await db.auditLog.count({ where: { proposalId: proposal.id, action: ENVELOPE_SENT_ACTION } })).toBe(1);
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "SENT" } })).toBe(sentEvents);
@@ -227,5 +229,25 @@ describe("send_envelope_proposal", () => {
     await expect(applySendEnvelope(approver, proposal, fields)).rejects.toBeInstanceOf(PermissionError);
     await expect(applySendEnvelope(approver, proposal, fields)).rejects.toThrow("Approving this needs");
     expect((await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).status).toBe("DRAFT");
+  });
+
+  it("says the date has passed when an older draft's fixed date lapses before approval, or before proposing", async () => {
+    const envelopeId = await readyDraft();
+    // A draft from before expiry was counted from sending: a fixed date and no number of days.
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { expiryDays: null, expiresAt } });
+    const { proposal, fields } = await proposalFor(envelopeId);
+    const late = await readyDraft();
+    await db.esigningEnvelope.update({ where: { id: late }, data: { expiryDays: null, expiresAt } });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(expiresAt.getTime() + 60_000);
+      await expect(applySendEnvelope(staff.ctx, proposal, fields)).rejects.toThrow(/has passed/);
+      await expect(sendEnvelopeProposalTool.run(agent, { envelopeId: late })).rejects.toThrow(/has passed/);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect((await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).status).toBe("DRAFT");
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "SENT" } })).toBe(0);
   });
 });

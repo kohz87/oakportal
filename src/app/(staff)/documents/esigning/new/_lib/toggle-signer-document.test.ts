@@ -3,7 +3,7 @@ import { toggleSignerDocument } from "./toggle-signer-document";
 import type { WizardField, WizardSigner } from "./wizard-types";
 
 const signer: WizardSigner = { id: "r1", name: "Mei", role: "Director", email: "", address: "", contactId: null, officerId: null, group: "A", documentIds: ["d1", "d2"] };
-const field: WizardField = { key: "f", documentId: "d2", page: 1, signerId: "r1", kind: "SIGNATURE", rect: { x: 0, y: 0, width: 0.1, height: 0.1 } };
+const field: WizardField = { key: "f", documentId: "d2", page: 1, signerId: "r1", required: true, label: "", kind: "SIGNATURE", rect: { x: 0, y: 0, width: 0.1, height: 0.1 } };
 
 describe("toggleSignerDocument", () => {
   it("unticking removes the signer from the document and their fields there", () => {
