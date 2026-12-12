@@ -590,7 +590,10 @@ src/server/esigning/public/resolve-signing-token.ts — CONTRACTS.md section 2: 
 src/server/esigning/public/sanitize-pdf-text.ts — pdf-lib's standard fonts only encode WinAnsi characters
 src/server/esigning/public/send-due-signing-reminders.ts — Daily job step: the regular or before-expiry reminder each waiting signer is due (the invitation or "your turn" to one never reached); with no limit and email not set up, records one unsent reminder and stops
 src/server/esigning/public/due-reminder-kind.test.ts — Tests which reminder is due
-src/server/esigning/public/due-reminder-kind.ts — Which mail the daily job owes a signer: the one before expiry, a regular one, or none
+src/server/esigning/public/due-reminder-kind.ts — Which mail the daily job owes a signer: the one before expiry, a regular one, or none; each works without the other
+src/server/esigning/public/load-reminder-history.ts — Each signer's past automatic reminders, as the reminder rules need them; a moved expiry date gets its own reminder before expiry
+src/server/esigning/public/next-scheduled-reminder.test.ts — Tests the next reminder date against the rule the job uses
+src/server/esigning/public/next-scheduled-reminder.ts — When the daily job will next mail a signer, worked out from the job's own rule
 src/server/esigning/public/sign-under-lock.ts — E-signing: sign under lock
 src/server/esigning/public/signer-ctx.ts — The same client-link ctx with the signer's name as actorName, for audit rows
 src/server/esigning/public/signing-link-url.ts — The full signing link for a recipient, rebuilt from the encrypted token

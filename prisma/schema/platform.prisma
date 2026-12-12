@@ -70,6 +70,8 @@ model OutboxEmail {
   subject     String
   textBody    String
   htmlBody    String?
+  // Files sent with the mail: [{ name, storedFileId, size }]. The bytes stay in file storage, never here.
+  attachments Json?
   status      OutboxStatus @default(QUEUED)
   error       String?
   createdAt   DateTime     @default(now())
