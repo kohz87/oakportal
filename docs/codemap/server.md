@@ -466,8 +466,8 @@ src/server/esigning/fix-recipient-email.ts — rotates the token, clears the acc
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
-src/server/esigning/get-envelope.ts — one envelope for its page and the wizard; includes the PDF run state and who is mailed as the sender; each recipient carries accessCodeLocked, nextReminderAt, linkAvailable and sessionVersion (never the link)
-src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
+src/server/esigning/get-envelope.ts — one envelope for its page and the wizard; includes the PDF run state, who is mailed as the sender, issued file names and event actors; each recipient carries accessCodeLocked, nextReminderAt, linkAvailable, sessionVersion and, for staff only, lastReminderAt (never the link)
+src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact for download, under the name the envelope page lists it by
 src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`. Audits that the link was shown to staff.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
@@ -486,7 +486,7 @@ src/server/esigning/load-envelope-document-list.test.ts — tests order, access 
 src/server/esigning/load-unsent-reminder-recipients.ts — signers with a reminder recorded while email was not set up
 src/server/esigning/load-unsent-reminder-recipients.test.ts — tests the one query for unsent reminders
 src/server/esigning/get-envelope-closure.ts — who closed a voided, declined or expired envelope, when and why
-src/server/esigning/copy-envelope-as-draft.ts — copies a closed envelope into a new draft with the current always-CC addresses added (create permission, audited); no links, signatures or events
+src/server/esigning/copy-envelope-as-draft.ts — copies a completed or closed envelope into a new draft with the current always-CC addresses added (create permission, audited); no links, signatures, events or issued files
 src/server/esigning/copy-envelope-source.ts — reads and verifies one source document for the copy, or says why not
 src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, current recipient, file names (left out when the search holds an ID number) and the short reference
 src/server/esigning/load-envelope-match-lines.ts — The masked document and recipient names a search matched, for envelopes whose title does not hold the text
@@ -1790,6 +1790,9 @@ tests/integration/word-template-real-pdf.test.ts — Tests for a Word document w
 tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, dates, company, status and renewing filters before the row cap, permissions, template rule and choices
 tests/integration/fx-rates-list.test.ts — Test: exchange rate search and the latest-per-currency view in the database
 tests/integration/contacts-communication-phase2.test.ts — Integration tests: main email and phone, last-four search, role links, call log edit and remove
+tests/integration/esigning-completed-files.test.ts — Tests the zip, the downloaded names matching the listed names, combined files and access
+tests/integration/esigning-recipient-links.test.ts — Tests who gets a link from Copy all links, the audit row and refusals, and that consent clears a failed-mail notice
+tests/integration/esigning-schedule.test.ts — Tests expiry and reminder changes, refusals, the next reminder (also after an unsent one) and the race with the expiry job
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
@@ -2253,6 +2256,25 @@ src/server/esigning/mail/sender-label.ts — How a mail names who sent it, from 
 src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm names, blank or unreadable
 src/server/esigning/public/completion-preview-matches.test.ts — Tests that the completion preview is the mail that is sent, the sender included, with and without a public address
 src/server/esigning/load-outbound-plan.ts — Loads a draft for the review step's "who gets what" (the sender and the way mail leaves included), people in the order the completion mail loads them
+src/server/esigning/build-completed-zip.ts — Zips a completed envelope's files under the names the page shows, certificate included
+src/server/esigning/completed-files.test.ts — Tests which files are listed, under which names
+src/server/esigning/completed-files.ts — The downloadable files of a completed envelope: one per document (combined file first), certificate, imported packages; names made unique
+src/server/esigning/current-artifact-version.ts — The artifact version to list, when some file has the envelope's current one
+src/server/esigning/get-recipient-links.ts — Every waiting signer's link for staff to send by hand; audited without the links
+src/server/esigning/load-completed-files.ts — Loads documents, artifacts and stored names and lists the downloadable files
+src/server/esigning/load-next-reminder.ts — When the daily job will next mail a signer of one envelope, by the same rule as the list (an unsent unlimited reminder stops the schedule)
+src/server/esigning/picked-expiry-date.ts — 23:59 Singapore time on a picked day; impossible days refused
+src/server/esigning/resolve-new-expiry.ts — The new expiry from a staff choice: later than the current one, in the future, within a year
+src/server/esigning/schedule-audit-summary.ts — The audit line of a schedule change in plain words
+src/server/esigning/sent-changes.ts — The changes made to an envelope after sending, and their plain words
+src/server/esigning/set-envelope-schedule-schema.ts — Input of a schedule change
+src/server/esigning/set-envelope-schedule.ts — Changes expiry and reminders of a live envelope; conditional on it still being live and unchanged; sends no mail
+src/server/esigning/signers-ahead.test.ts — Tests who is ahead in each signing mode
+src/server/esigning/signers-ahead.ts — Which open signers must sign before this one, by signing mode
+src/server/esigning/unique-file-names.test.ts — Tests the numbering
+src/server/esigning/unique-file-names.ts — Numbers repeated file names and removes path characters
+src/server/esigning/waiting-for-text.test.ts — Tests the joining
+src/server/esigning/waiting-for-text.ts — "Waiting for A, B and C"
 src/server/sharepoint/clients-folder.ts — findClientsFolder(): the Clients folder at the top of the library
 src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company
 src/server/sharepoint/create-company-folder.ts — Service: makes Clients › company and links it (companies:update, audited)

@@ -20,7 +20,7 @@ const MAX_ATTEMPTS = 3;
 // The wizard's default number of days to expire, used when the old envelope had only a fixed date.
 const WIZARD_DEFAULT_EXPIRY_DAYS = 14;
 
-// Copies a voided, declined or expired envelope into a new draft for review: its title, company, documents, signers, fields,
+// Copies a completed, voided, declined or expired envelope into a new draft for review: its title, company, documents, signers, fields,
 // order and delivery settings. Never copied: link tokens, codes, signatures, events, issued files, the old expiry date,
 // or the extra completion-copy addresses (no screen shows them, so nobody reviewing the draft could see who would get the PDFs).
 // Every source document is read and checked first; if any is missing or changed, nothing is created and the problems are listed.
@@ -33,8 +33,8 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
   const source = await loadEnvelope(ctx, data.envelopeId);
   const now = new Date();
   const status = effectiveEnvelopeStatus(source, now);
-  if (status !== "VOIDED" && status !== "DECLINED" && status !== "EXPIRED") {
-    throw new ConflictError("Only a voided, declined or expired envelope can be copied.");
+  if (status !== "COMPLETED" && status !== "VOIDED" && status !== "DECLINED" && status !== "EXPIRED") {
+    throw new ConflictError("Only a completed, voided, declined or expired envelope can be copied.");
   }
   const scoped = getScopedDb(ctx);
   if (source.companyId) {

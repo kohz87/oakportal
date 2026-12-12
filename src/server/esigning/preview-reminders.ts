@@ -25,10 +25,10 @@ export async function previewReminders(ctx: Ctx, input: unknown): Promise<Remind
   const scoped = getScopedDb(ctx);
   const signers = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null },
-    select: { id: true, name: true, email: true, status: true, lastReminderAt: true },
+    select: { id: true, name: true, email: true, status: true, lastReminderAt: true, signingOrder: true, signingGroup: true },
     orderBy: { createdAt: "asc" },
   });
-  const plan = reminderEligibility(signers, new Date());
+  const plan = reminderEligibility(signers, new Date(), envelope.signingOrder);
   const kinds = await loadSigningMailKinds(scoped, envelope, plan.send.map((entry) => entry.id));
   return { ...plan, send: plan.send.map((entry) => (kinds.get(entry.id) === "reminder" ? entry : { ...entry, invitation: true as const })) };
 }

@@ -1,10 +1,14 @@
 import { formatRelativeDateTime } from "@/lib/time/format";
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
+import { SENT_CHANGE_LABELS } from "@/server/esigning/sent-changes";
+import { auditPeople } from "../_lib/audit-people";
 import type { EnvelopeView } from "../_lib/envelope-types";
 import { eventLabel } from "../_lib/envelope-event-label";
 import { AuditTrailPanel } from "./AuditTrailPanel";
 
-// Signer events, oldest first, with the signer each concerns. Repeated draft edits are behind the card's "…".
-export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
+// Signer events, oldest first, with the signer each concerns, and who the list can be filtered by. Repeated draft edits are behind
+// the card's "…".
+export function AuditTrailCard({ envelope, staffNames }: { envelope: EnvelopeView; staffNames: ReadonlyMap<string, string> }) {
   const names = new Map(envelope.recipients.map((recipient) => [recipient.id, recipient.name]));
   // The envelope-level "sent" event repeats the per-signer ones, so it is dropped when signers have their own.
   const perSigner = envelope.events.some((event) => event.action === "SENT" && event.recipientId);
@@ -14,14 +18,17 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
   const doubted = new Set(envelope.events.filter((event) => event.action !== "SENT" && event.mail).map((event) => event.recipientId + "|" + event.mail));
   // Links staff share are created, never sent.
   const shared = envelope.deliveryMethod === "SHARE_LINK";
-  const rows = events.map((event) => ({
+  const { rowPeople, options } = auditPeople({ events, recipients: envelope.recipients, staffNames });
+  const rows = events.map((event, index) => ({
     title:
       event.action === "SENT" && (shared || doubted.has(event.recipientId + "|" + (event.mail ?? "invite")))
         ? "Signing link created"
         : eventLabel(event.action, event.change, event.mail, event.maybeSent, event.notEmailed, event.invitation, event.noLinks, event),
     // A completion copy to an extra address has no recipient: its address is named instead.
     subtitle: [formatRelativeDateTime(event.createdAt), event.recipientId ? names.get(event.recipientId) : event.to].filter(Boolean).join(" · "),
-    draftChange: event.action === "CORRECTED" && event.change !== "unlocked" && event.change !== "email",
+    tooltip: formatDateTimeSgt(event.createdAt),
+    people: rowPeople[index] ?? [],
+    draftChange: event.action === "CORRECTED" && !(event.change && SENT_CHANGE_LABELS[event.change]),
   }));
-  return <AuditTrailPanel rows={rows} />;
+  return <AuditTrailPanel rows={rows} options={options} />;
 }

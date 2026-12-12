@@ -161,9 +161,18 @@ describe("fixing a signer's email and resending their link", () => {
     state.attempts = 0;
     const result = await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: ahmadId, email: "ahmad.faiz.new@kopi.example" });
     expect(result).toMatchObject({ kind: "not_waiting", changed: true, newLink: false });
+    expect(result.nobodyAhead).toBeUndefined();
     expect((await signerRow(ahmadId)).email).toBe("ahmad.faiz.new@kopi.example");
     expect((await signerRow(ahmadId)).accessTokenHash === before.accessTokenHash).toBe(true);
     expect(state.attempts).toBe(0);
+  });
+
+  it("says nobody is ahead of a queued signer when everyone signs at once", async () => {
+    const { envelopeId, meiId } = await sentEnvelope("EMAIL");
+    await db.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { status: "QUEUED" } });
+    const result = await deliverSignerLink(staff.ctx, { envelopeId, recipientId: meiId });
+    expect(result).toMatchObject({ kind: "not_waiting", nobodyAhead: true });
+    expect(signerLinkOutcomeText({ ...result, changed: false }).message).not.toContain("turn");
   });
 
   it("refuses another signer's address and changes nothing", async () => {

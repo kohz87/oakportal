@@ -6,6 +6,8 @@ describe("certificate event wording", () => {
     expect(certificateEventLabel("CORRECTED")).toBe("Corrected");
     expect(certificateEventLabel("CORRECTED", "unlocked")).toBe("Signer unlocked");
     expect(certificateEventLabel("CORRECTED", "email")).toBe("Signer email corrected");
+    expect(certificateEventLabel("CORRECTED", "expiry_changed")).toBe("Expiry date changed");
+    expect(certificateEventLabel("CORRECTED", "reminders_changed")).toBe("Reminder settings changed");
   });
 
   it("reads Draft edited for a pre-send change and keeps Corrected for a change after sending", () => {

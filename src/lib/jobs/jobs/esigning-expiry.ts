@@ -26,7 +26,8 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
       for (const envelope of due) {
         const moved = await scoped.$transaction(async (tx) => {
           const result = await tx.esigningEnvelope.updateMany({
-            where: { id: envelope.id, workspaceId, status: { in: ["SENT", "IN_PROGRESS"] } },
+            // Still past due when it is written: staff may have moved the date since the list above was read.
+            where: { id: envelope.id, workspaceId, status: { in: ["SENT", "IN_PROGRESS"] }, expiresAt: { lte: now } },
             data: { status: "EXPIRED" },
           });
           if (result.count === 1) await writeSigningEvent(tx, ctx, { envelopeId: envelope.id, recipientId: null, action: "EXPIRED", ip: null, userAgent: null });

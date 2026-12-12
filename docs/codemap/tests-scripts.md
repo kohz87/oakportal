@@ -43,10 +43,10 @@ tests/integration/esigning-field-assignments.test.ts — integration tests for w
 tests/integration/esigning-generated-pdf.test.ts — integration tests for adding a generated document without a stored PDF
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search; Drafts and Needs attention agree with the badge
 tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
-tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft and why an envelope is closed; declined and expired copies, delivery saved as Never, the button action
+tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft (completed and closed envelopes) and why an envelope is closed; delivery saved as Never, the button action
 tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Sent/Completed sort
 tests/integration/esigning-list-screen.test.ts — Integration: the list's reminder date agrees with the daily job, no reminder without email set up, nothing leaks without the option, sorts and blocked documents
-tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page breadcrumb and closed notice, the list notes, renaming a draft, Home on an expired one
+tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
 tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
@@ -679,7 +679,7 @@ scripts/e2e/flows/f03-deadline-listed.mjs — flow 3: the deadline appears on De
 scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create a task for the company from the Client Onboarding pipeline, find it by its title
 scripts/e2e/flows/f05-document-request.mjs — flow 5: document request and Preview as client
 scripts/e2e/flows/f06-generate-document.mjs — finalised and vault copy checks use the status and "…" menu
-scripts/e2e/flows/f07-esign.mjs — Sends the finalised document for e-signing, signs from the outbox link, checks the signed copy in the header "…" menu and in the vault
+scripts/e2e/flows/f07-esign.mjs — Sends the finalised document for e-signing, signs from the outbox link, checks the signed copy on the Documents card and in the vault
 scripts/e2e/flows/f08-vault-invoice.mjs — uploads an invoice without AI, types the financial details and approves them
 scripts/e2e/flows/f09-log-communication.mjs — E2E: log a call from the Matched emails More menu.
 scripts/e2e/flows/f10-home-cards.mjs — flow 10: Home shows its cards

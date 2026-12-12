@@ -82,12 +82,18 @@ describe("the outcome of a signer link delivery", () => {
     expect(byEmail.warning).toBe(false);
     expect(byEmail.copy).toBeUndefined();
     const manual = outcome({ kind: "not_waiting", byEmail: false });
-    expect(manual.message).toContain("Copy their link from Signing links when their turn comes.");
+    expect(manual.message).toContain("Copy their link from the Signers list when their turn comes.");
+  });
+
+  it("never speaks of a turn when nobody is ahead of them", () => {
+    const text = outcome({ kind: "not_waiting", byEmail: true, nobodyAhead: true, changed: true });
+    expect(text.message).toBe("Email saved. Their link has not been sent yet, so nothing was sent.");
+    expect(text.copy).toBeUndefined();
   });
 
   it("does not promise a queued signer an email when mail stays on this computer", () => {
     const text = outcome({ kind: "not_waiting", byEmail: true, mailOff: true });
-    expect(text.message).toContain("Copy their link from Signing links when their turn comes.");
+    expect(text.message).toContain("Copy their link from the Signers list when their turn comes.");
     expect(text.message).not.toContain("emailed");
   });
 

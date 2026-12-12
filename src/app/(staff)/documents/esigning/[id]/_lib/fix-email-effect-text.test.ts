@@ -8,7 +8,13 @@ describe("what the fix-email dialog says before confirming", () => {
     const byEmail = fixEmailEffectText(NAME, "EMAIL", false);
     expect(byEmail).toBe("It is not " + NAME + "'s turn yet. Nothing is sent now; they are emailed their link when their turn comes.");
     const manual = fixEmailEffectText(NAME, "SHARE_LINK", false);
-    expect(manual).toBe("It is not " + NAME + "'s turn yet. Nothing is sent. Copy their link from Signing links when their turn comes.");
+    expect(manual).toBe("It is not " + NAME + "'s turn yet. Nothing is sent. Copy their link from the Signers list when their turn comes.");
+  });
+
+  it("never speaks of a turn when nobody is ahead of them", () => {
+    for (const deliveryMethod of ["EMAIL", "SHARE_LINK"]) {
+      expect(fixEmailEffectText(NAME, deliveryMethod, false, false)).toBe("Their link has not been sent yet. Nothing is sent now.");
+    }
   });
 
   it("says a waiting signer is emailed, or that the link must be copied, and that the old link stops", () => {

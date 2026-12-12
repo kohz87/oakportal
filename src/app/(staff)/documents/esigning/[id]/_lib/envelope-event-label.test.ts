@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { eventLabel } from "./envelope-event-label";
-import { artifactKindLabel } from "./artifact-kind-label";
 
 describe("envelope wording", () => {
   it("names each audit action, and shows unknown actions as they are", () => {
@@ -14,9 +13,9 @@ describe("envelope wording", () => {
     expect(eventLabel("CORRECTED", "email")).toBe("Signer email corrected");
   });
 
-  it("names each issued artifact kind", () => {
-    expect(artifactKindLabel("CERTIFICATE")).toBe("Certificate of completion");
-    expect(artifactKindLabel("PACKAGE_DOCUMENTS")).toBe("All signed documents in one PDF");
+  it("words a new expiry and new reminder settings in plain words", () => {
+    expect(eventLabel("CORRECTED", "expiry_changed")).toBe("Expiry date changed");
+    expect(eventLabel("CORRECTED", "reminders_changed")).toBe("Reminder settings changed");
   });
   it("words the completion email outcomes, never as the invitation", () => {
     expect(eventLabel("EMAIL_SENT", null, "completion")).toBe("Completion email sent");

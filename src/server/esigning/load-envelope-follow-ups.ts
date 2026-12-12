@@ -64,7 +64,7 @@ export async function loadEnvelopeFollowUps(
   const recipients = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: { in: ids }, type: "SIGNER", removedAt: null },
     orderBy: [{ signingOrder: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, envelopeId: true, name: true, status: true, signingOrder: true, email: true, lastReminderAt: true, updatedAt: true, accessTokenEncrypted: true },
+    select: { id: true, envelopeId: true, name: true, status: true, signingOrder: true, signingGroup: true, email: true, lastReminderAt: true, updatedAt: true, accessTokenEncrypted: true },
   });
   // The newest event per envelope: distinct keeps the first row of each envelope in this order.
   const events = await scoped.esigningEnvelopeEvent.findMany({
@@ -117,7 +117,7 @@ export async function loadEnvelopeFollowUps(
         unsentOnce,
         linksAvailable: context.linksAvailable,
       }),
-      canRemind: context.linksAvailable && !context.mailOff && envelope.deliveryMethod === "EMAIL" && OPEN_STATUSES.includes(envelope.status) && reminderEligibility(signers, context.now).send.length > 0,
+      canRemind: context.linksAvailable && !context.mailOff && envelope.deliveryMethod === "EMAIL" && OPEN_STATUSES.includes(envelope.status) && reminderEligibility(signers, context.now, envelope.signingOrder).send.length > 0,
       documents: context.documents.get(envelope.id) ?? [],
     });
   }
