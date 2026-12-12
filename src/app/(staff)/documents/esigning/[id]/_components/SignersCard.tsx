@@ -13,7 +13,7 @@ export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
         <>
           <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />
           {envelope.status === "DRAFT" ? (
-            <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id} icon="plus">
+            <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id + "&back=" + encodeURIComponent("/documents/esigning/" + envelope.id)} icon="plus">
               Add signers
             </ButtonLink>
           ) : null}

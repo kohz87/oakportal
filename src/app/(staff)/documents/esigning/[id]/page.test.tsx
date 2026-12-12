@@ -5,7 +5,14 @@ import Page from "./page";
 const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "" }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
-vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("not found");
+  },
+  useRouter: () => ({}),
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1" }) }));
 vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: vi.fn(async () => undefined) }));
 vi.mock("@/lib/workspace/get-workspace-firm", () => ({ getWorkspaceFirm: async () => ({ name: "Sample Firm" }) }));
@@ -116,5 +123,51 @@ describe("a draft envelope's page", () => {
 
   it("shows no warning for a supported name", async () => {
     expect(await renderDraft("محمد علي")).not.toContain("Check before sending");
+  });
+});
+
+const draft = {
+  id: "e1",
+  status: "DRAFT",
+  displayTitle: "Loan agreement",
+  companyId: null,
+  companyName: null,
+  signingOrder: "PARALLEL",
+  sentAt: null,
+  expiresAt: null,
+  voidedAt: null,
+  documents: [],
+  recipients: [],
+  artifacts: [],
+  deliveryMethod: "SHARE_LINK",
+};
+
+describe("envelope page links into the wizard", () => {
+  const render = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
+
+  beforeEach(() => {
+    world.transport = "smtp";
+    world.name = "";
+    world.envelope = { ...draft };
+  });
+
+  it("Continue editing on a draft returns to the envelope page", async () => {
+    const html = await render();
+    const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Continue editing/.exec(html)?.[1];
+    expect(href).toMatch(/back=%2Fdocuments%2Fesigning%2Fe1$/);
+  });
+
+  it("Start a new envelope on an expired envelope keeps its company and returns here", async () => {
+    world.envelope = { ...draft, status: "EXPIRED", companyId: "c1", companyName: "Acme" };
+    const html = await render();
+    const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Start a new envelope/.exec(html)?.[1];
+    expect(href).toBe("/documents/esigning/new?company=c1&amp;back=%2Fdocuments%2Fesigning%2Fe1");
+  });
+
+  it("Start a new envelope on an ad hoc envelope says ad hoc, so the top-bar company is not used", async () => {
+    world.envelope = { ...draft, status: "DECLINED" };
+    const html = await render();
+    const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Start a new envelope/.exec(html)?.[1];
+    expect(href).toBe("/documents/esigning/new?company=none&amp;back=%2Fdocuments%2Fesigning%2Fe1");
   });
 });

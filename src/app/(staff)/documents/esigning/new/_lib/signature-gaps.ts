@@ -16,7 +16,7 @@ export function signatureGaps(
           field.documentId === document.envelopeDocumentId && field.signerId === signer.id && field.kind === "SIGNATURE",
       );
       if (!signed) {
-        gaps.push(signer.name.split(" ")[0] + " in " + stripExtension(document.name).slice(0, 24));
+        gaps.push(signer.name + " in " + stripExtension(document.name));
       }
     }
   }

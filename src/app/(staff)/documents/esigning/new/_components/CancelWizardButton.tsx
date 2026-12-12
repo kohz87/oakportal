@@ -16,7 +16,8 @@ export function CancelWizardButton({ envelopeId, backHref = ESIGNING_LIST_HREF }
   function discard(id: string) {
     const form = new FormData();
     form.set("envelopeId", id);
-    form.set("next", backHref);
+    // The draft's own page is gone once it is discarded, so go to the list instead.
+    form.set("next", backHref.split("?")[0] === "/documents/esigning/" + id ? ESIGNING_LIST_HREF : backHref);
     startTransition(async () => {
       // On success the action sends the browser back where the person came from.
       const result = await discardDraftAction({ ok: true }, form);

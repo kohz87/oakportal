@@ -29,7 +29,7 @@ const signature: WizardField = {
 
 describe("signatureGaps", () => {
   it("reports a signer with no signature field", () => {
-    expect(signatureGaps([doc], [signer], [])).toEqual(["Mei in Loan agreement"]);
+    expect(signatureGaps([doc], [signer], [])).toEqual(["Mei Ling Tan in Loan agreement"]);
   });
 
   it("is empty once every signer has a signature", () => {

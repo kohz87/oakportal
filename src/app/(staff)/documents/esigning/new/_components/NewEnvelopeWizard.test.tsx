@@ -1,19 +1,39 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { initialWizardState } from "../_lib/initial-wizard-state";
+import type { StepperStep } from "@/components/ui";
 import { NewEnvelopeWizard } from "./NewEnvelopeWizard";
 
 const seen = vi.hoisted(() => ({
   state: null as unknown,
   input: null as { backHref?: string } | null,
   cancel: undefined as string | null | undefined,
+  busy: null as string | null,
+  steps: [] as readonly StepperStep[],
+  uploadFiles: vi.fn(),
+}));
+
+// The server renderer skips effects; running them shows what the wizard does when it opens.
+vi.mock("react", async (original) => ({
+  ...(await original<typeof import("react")>()),
+  useEffect: (effect: () => void) => {
+    effect();
+  },
+}));
+vi.mock("@/components/ui", async (original) => ({
+  ...(await original<typeof import("@/components/ui")>()),
+  Stepper: ({ steps }: { steps: readonly StepperStep[] }) => {
+    seen.steps = steps;
+    return null;
+  },
 }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./use-wizard-controls", () => ({
   useWizardControls: (input: { backHref?: string }) => {
     seen.input = input;
-    return { state: seen.state, busy: null, error: null };
+    return { state: seen.state, busy: seen.busy, error: null, uploadFiles: seen.uploadFiles };
   },
 }));
 vi.mock("./CancelWizardButton", () => ({
@@ -57,5 +77,31 @@ describe("NewEnvelopeWizard", () => {
     const html = renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
     expect(html).toContain('href="/documents/esigning"');
     expect(html).toContain(">E-signing</a>");
+  });
+
+  it("adds every file dropped on the e-signing list", () => {
+    const files = [new File(["%PDF"], "a.pdf"), new File(["%PDF"], "b.pdf")];
+    exchangePendingUpload(files);
+    const initial = initialWizardState(null, null);
+    seen.state = initial;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(seen.uploadFiles).toHaveBeenCalledWith(files);
+  });
+
+  it("closes the other steps while files are being added", () => {
+    const document = { envelopeDocumentId: "d1", name: "Loan", pageCount: 1, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE" };
+    const signer = { id: "r1", name: "Mei", role: "", email: "", address: "", contactId: null, officerId: null, group: "A", documentIds: ["d1"] };
+    const initial = initialWizardState(null, null);
+    seen.state = { ...initial, documents: [document], signers: [signer] };
+    const open = () => {
+      renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+      return seen.steps.filter((step) => !step.disabled).map((step) => step.n);
+    };
+    expect(open()).toEqual([1, 2, 3]);
+    seen.busy = "upload";
+    expect(open()).toEqual([1]);
+    // Steps closed only by the upload say so; steps that were already closed keep the usual reason.
+    expect(seen.steps.map((step) => step.disabledReason)).toEqual([undefined, "Wait until this has finished", "Wait until this has finished", undefined, undefined]);
+    seen.busy = null;
   });
 });

@@ -8,7 +8,7 @@ describe("newMenuItems", () => {
       "Add a contact": "/contacts/new",
       "Start a task": "/tasks",
       "Generate a document": "/documents/generate",
-      "Send for e-signature": "/documents/esigning/new",
+      "Prepare an e-sign envelope": "/documents/esigning/new",
       "Start a service agreement": "/money/agreements/new",
       "Upload to the vault": "/documents/vault/upload",
       "Upload a BizFile": "/companies/bizfile",

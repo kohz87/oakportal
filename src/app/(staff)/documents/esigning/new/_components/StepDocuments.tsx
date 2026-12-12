@@ -4,6 +4,8 @@ import { addPickedFromPanel } from "./add-picked-from-panel";
 import { CompanyPicker } from "./CompanyPicker";
 import { DocumentSourcePanel } from "./DocumentSourcePanel";
 import { EnvelopeDocsCard } from "./EnvelopeDocsCard";
+import { SignatureRuleNote } from "./SignatureRuleNote";
+import { UploadFailures } from "./UploadFailures";
 import { WizardNav } from "./WizardNav";
 import type { WizardControls } from "./wizard-controls";
 
@@ -23,13 +25,14 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
           busy={ctl.busy !== null}
           onPick={(company) => void ctl.changeCompany(company)}
         />
+        <UploadFailures lines={ctl.uploadFailures} />
         <DocumentSourcePanel
           vaultRows={forCompany(pickers.vault)}
           generatedRows={forCompany(pickers.generated)}
           addedSourceIds={addedSourceIds}
           busy={ctl.busy !== null}
           onPick={(row, source) => void addPickedFromPanel(ctl, row, source)}
-          onUpload={(file) => void ctl.uploadFile(file)}
+          onUpload={(files) => void ctl.uploadFiles(files)}
           envelopeId={state.envelopeId}
           companyId={state.companyId}
           onAddSharePoint={(items) => void ctl.addFromSharePoint(items)}
@@ -42,7 +45,8 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
           busy={ctl.busy !== null}
           onRemove={(id) => void ctl.removeDocument(id)}
         />
-        <WizardNav onNext={() => ctl.goTo(2)} nextLabel="Next: signers" nextDisabled={state.documents.length === 0} />
+        <SignatureRuleNote />
+        <WizardNav onNext={() => ctl.goTo(2)} nextLabel="Next: signers" nextDisabled={state.documents.length === 0} busy={ctl.busy !== null} />
       </aside>
     </div>
   );

@@ -57,4 +57,10 @@ describe("CancelWizardButton", () => {
     expect(form.get("next")).toBe(back);
     expect(form.get("envelopeId")).toBe("e1");
   });
+
+  it("Discard draft goes to the list when the way back is the discarded draft's own page", () => {
+    renderToStaticMarkup(<CancelWizardButton envelopeId="e1" backHref="/documents/esigning/e1" />);
+    seen.buttons.find((button) => button.label === "Discard draft")?.onClick();
+    expect(seen.discard.mock.calls[0][1].get("next")).toBe("/documents/esigning");
+  });
 });

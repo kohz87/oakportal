@@ -98,3 +98,9 @@ describe("a vault document's status", () => {
     expect(html).not.toContain("Pending review");
   });
 });
+
+describe("a vault document's e-signing link", () => {
+  it("brings Cancel back to the document", async () => {
+    expect(await render()).toContain('href="/documents/esigning/new?doc=d1&amp;back=%2Fdocuments%2Fvault%2Fd1"');
+  });
+});

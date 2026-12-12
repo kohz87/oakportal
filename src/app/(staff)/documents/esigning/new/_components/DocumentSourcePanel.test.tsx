@@ -35,7 +35,7 @@ const register: PickerDocument = {
   blockedReason: null,
 };
 
-function render(vaultRows: PickerDocument[]): string {
+function render(vaultRows: PickerDocument[], companyId: string | null = null): string {
   return renderToStaticMarkup(
     <DocumentSourcePanel
       vaultRows={vaultRows}
@@ -46,7 +46,7 @@ function render(vaultRows: PickerDocument[]): string {
       onUpload={() => {}}
       onAddSharePoint={() => {}}
       envelopeId={null}
-      companyId={null}
+      companyId={companyId}
       sharePointOn={false}
     />,
   );
@@ -69,5 +69,29 @@ describe("DocumentSourcePanel", () => {
     const html = render([]);
     expect(html).toContain("Nothing in this vault yet");
     expect(html).not.toContain("Clear search");
+  });
+
+  it("shows the search beside a short list, not only under a menu", () => {
+    const html = render([register]);
+    expect(html).toContain('placeholder="Search documents"');
+    expect(html).not.toContain("Hide search");
+  });
+
+  it("labels the list as the panel of the chosen source tab", () => {
+    expect(render([register])).toContain('role="tabpanel" id="doc-source-panel" aria-labelledby="doc-source-tab-vault"');
+  });
+
+  it("speaks of the company, not the whole vault, when a company's list is empty", () => {
+    const html = render([], "c1");
+    expect(html).toContain("No vault documents for this company yet");
+    expect(html).not.toContain("Nothing in this vault yet");
+  });
+
+  it("shows every match of a search, with no first-eight cut or total count", () => {
+    const rows = Array.from({ length: 50 }, (_, index) => ({ ...register, id: "d" + index, name: index < 12 ? "Match " + index : "Other " + index }));
+    ctl.q = "match";
+    const html = render(rows);
+    expect(new Set(html.match(/Match \d+/g)).size).toBe(12);
+    expect(html).not.toContain("More actions for the document list");
   });
 });

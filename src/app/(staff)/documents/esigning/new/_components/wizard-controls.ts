@@ -17,7 +17,9 @@ export interface WizardControls {
   update: (patch: Partial<WizardState>) => void;
   setError: (message: string | null) => void;
   addPicked: (pick: PickedDocument, adoptCompany?: boolean) => Promise<boolean>;
-  uploadFile: (file: File) => Promise<boolean>;
+  /** Adds the PDFs one after the other; uploadFailures then holds one line for each file that was not added. */
+  uploadFiles: (files: File[]) => Promise<void>;
+  uploadFailures: string[];
   /** Copies the picked SharePoint PDFs into the envelope. */
   addFromSharePoint: (items: { id: string; name: string }[]) => Promise<void>;
   removeDocument: (envelopeDocumentId: string) => Promise<void>;
