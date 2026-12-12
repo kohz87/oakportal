@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { Button, TextInput } from "@/components/ui";
-import { isPlausibleEmail } from "@/lib/auth/is-plausible-email";
+import { saveSignerContactAction } from "../actions/save-signer-contact-action";
 import { saveSignerEmailAction } from "../actions/save-signer-email-action";
-import { addPerson } from "../_lib/add-person";
+import { addPerson, type AddPersonResult } from "../_lib/add-person";
+import { signerEmailProblem } from "../_lib/signer-email-problem";
 import type { SignerSource } from "../_lib/signer-source-types";
+import { SaveToContactsBox } from "./SaveToContactsBox";
 import { useReportPending } from "./use-report-pending";
 
 export interface SignerPersonRowProps {
@@ -17,26 +19,57 @@ export interface SignerPersonRowProps {
   /** A returned sentence says why the person was not added. */
   onAdd: (person: SignerSource) => string | void;
   onPending: (pending: boolean) => void;
+  /** The person may create contacts and edit officers, so an officer with no contact record can be saved. */
+  canLinkOfficer?: boolean;
+  /** Contacts already on the signer list, so one person is not added twice under another email. */
+  signerContactIds?: string[];
 }
 
-// One person from Contacts or the company's people. With no email, one can be typed here; "Save to Contacts" stores it on the contact first.
-export function SignerPersonRow({ person, showRole, added, whyNot, onAdd, onPending }: SignerPersonRowProps) {
+// One person from Contacts or the company's people. With no email, one can be typed here; "Save to Contacts" stores it first,
+// creating the contact for an officer who has none.
+export function SignerPersonRow({ person, showRole, added, whyNot, onAdd, onPending, canLinkOfficer = false, signerContactIds }: SignerPersonRowProps) {
   const [typed, setTyped] = useState("");
-  const [saveToContacts, setSaveToContacts] = useState(true);
+  const [saveToContacts, setSaveToContacts] = useState(person.saveByDefault !== false);
   const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [result, setResult] = useState<AddPersonResult | null>(null);
+  const [badEmail, setBadEmail] = useState(false);
   const hasEmail = person.email.trim() !== "";
-  useReportPending(!added && typed.trim() !== "", onPending);
+  const officerBox =
+    !hasEmail && person.contactId === null && person.officerId !== null && canLinkOfficer && !person.isCompany && !person.contactUnavailable;
+  const saveBox = !hasEmail && !person.contactUnavailable && (person.contactId !== null || officerBox);
+  // Once the row has an email the box for typing one is gone, so what was typed there no longer waits to be added.
+  useReportPending(!added && !hasEmail && typed.trim() !== "", onPending);
+  // What was said belongs to the state it was said in: a note goes when the signer is removed, a refusal when they are added.
+  useEffect(() => {
+    setResult((previous) => (previous && previous.added !== added ? null : previous));
+  }, [added]);
+  // A note shows only while the person is added, a refusal only while they are not.
+  const message = result && result.added === added ? result.message : null;
 
   async function add() {
     if (added || saving) return;
-    if (!hasEmail && typed.trim() !== "" && !isPlausibleEmail(typed.trim())) {
-      setProblem("Enter a valid email address.");
+    const wrong = !hasEmail && typed.trim() !== "" ? signerEmailProblem(typed, "Enter a valid email address.") : null;
+    if (wrong) {
+      setBadEmail(true);
+      setResult({ added: false, message: wrong });
       return;
     }
-    setProblem(null);
+    setBadEmail(false);
+    setResult(null);
     setSaving(true);
-    setProblem(await addPerson({ person, typed, saveToContacts, whyNot, save: saveSignerEmailAction, add: onAdd }));
+    const answer = await addPerson({
+      person,
+      typed,
+      saveToContacts: saveBox && saveToContacts,
+      whyNot,
+      save: saveSignerEmailAction,
+      link: saveSignerContactAction,
+      signerContactIds,
+      add: onAdd,
+    });
+    setResult(answer);
+    // Nothing was saved, so the box does not stay ticked.
+    if (answer.added && answer.message) setSaveToContacts(false);
     setSaving(false);
   }
 
@@ -46,7 +79,7 @@ export function SignerPersonRow({ person, showRole, added, whyNot, onAdd, onPend
     void add();
   }
 
-  const line = [showRole ? person.role : "", hasEmail ? person.email : "No email"].filter((part) => part !== "").join(" · ");
+  const line = [showRole ? person.role : "", hasEmail ? person.email : person.contactUnavailable ? "" : "No email"].filter((part) => part !== "").join(" · ");
   return (
     <div className="li esg-wrap-row">
       <span className="a">
@@ -58,35 +91,36 @@ export function SignerPersonRow({ person, showRole, added, whyNot, onAdd, onPend
               type="email"
               value={typed}
               aria-label={"Email for " + person.name}
-              aria-invalid={problem !== null}
-              disabled={added || saving}
-              onChange={(event) => setTyped(event.currentTarget.value)}
+              aria-invalid={badEmail}
+              disabled={added}
+              readOnly={saving}
+              onChange={(event) => {
+                setTyped(event.currentTarget.value);
+                setBadEmail(false);
+                setResult(null);
+              }}
               onKeyDown={onKey}
             />
           </span>
         ) : null}
-        {!hasEmail && person.contactId !== null ? (
-          <label className="row-center">
-            <input
-              type="checkbox"
-              checked={saveToContacts}
-              disabled={added || saving}
-              onChange={(event) => setSaveToContacts(event.currentTarget.checked)}
-            />
-            Save to Contacts
-          </label>
+        {saveBox ? <SaveToContactsBox checked={saveToContacts} disabled={added} onChange={(on) => (saving ? undefined : setSaveToContacts(on))} /> : null}
+        {!hasEmail && !saveBox && person.officerId !== null ? (
+          <span className="foot-note">
+            {person.contactUnavailable ? "This email is used on this envelope only." : "No contact record, so this email is used on this envelope only."}
+          </span>
         ) : null}
-        {!hasEmail && person.contactId === null && person.officerId !== null ? (
-          <span className="foot-note">No contact record, so this email is used on this envelope only.</span>
+        {message ? (
+          <span className={added ? "foot-note esg-amber" : "form-error"} role={added ? "status" : "alert"}>
+            {message}
+          </span>
         ) : null}
-        {problem ? <span className="form-error">{problem}</span> : null}
       </span>
       {added ? (
         <Button size="sm" icon="check" disabled>
           Added
         </Button>
       ) : (
-        <Button size="sm" icon="plus" disabled={saving} onClick={() => void add()}>
+        <Button size="sm" icon="plus" aria-disabled={saving} onClick={() => void add()}>
           {saving ? "Adding…" : "Add as signer"}
         </Button>
       )}

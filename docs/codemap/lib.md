@@ -86,6 +86,9 @@ src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
 
 ## src/lib/contacts
 src/lib/contacts/company-suffix-words.ts — The company-ending words ignored when two names are compared
+src/lib/contacts/is-company-officer.test.ts — Tests which officer records count as companies
+src/lib/contacts/is-company-officer.ts — Whether an officer record is a company, not a person
+src/lib/contacts/is-often-firm-role.ts — Whether an office is one a firm often holds
 src/lib/contacts/name-match-key.test.ts — Test for the forgiving contact-name key
 src/lib/contacts/name-match-key.ts — A forgiving key for comparing contact names: ignores case, spaces, punctuation, brackets and company endings
 src/lib/contacts/contact-role-options.ts — the roles offered in the Role drop-down
