@@ -10,6 +10,10 @@
 .esg-cert-label { color: var(--muted); font-size: 13px; }
 .esg-cert-id { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .esg-copy-all { align-items: flex-start; }
+/* The wizard's "Copy goes to" rows: every select the same width, under the name on a phone. */
+.li.esg-copy-row { flex-wrap: wrap; }
+.li.esg-copy-row > .a { flex: 1 1 220px; }
+.li.esg-copy-row > select { flex: 0 1 280px; width: 280px; }
 .esg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 /* A document row wraps on a phone; the name keeps its own width. */
 .li.esg-file { flex-wrap: wrap; }

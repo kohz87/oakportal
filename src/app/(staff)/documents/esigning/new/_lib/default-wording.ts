@@ -5,7 +5,8 @@ import { stripExtension } from "./strip-extension";
 // "Hello <name as entered>," line added when it is built, so a signer is greeted once.
 export function defaultWording(state: Pick<WizardState, "documents" | "companyName">): { subject: string; message: string } {
   const first = state.documents[0] ? stripExtension(state.documents[0].name) : "documents";
-  const subject = "Please sign: " + first + (state.companyName ? " - " + state.companyName : "");
+  const others = state.documents.length > 1 ? " and " + (state.documents.length - 1) + " more" : "";
+  const subject = "Please sign: " + first + others + (state.companyName ? " - " + state.companyName : "");
   const message = "Please review and sign. It takes a few minutes and no account is needed.";
   return { subject, message };
 }

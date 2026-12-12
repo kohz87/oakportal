@@ -16,7 +16,7 @@ export function DocumentCopiesCard({ documents, busy, onVisibility }: DocumentCo
       {documents.length === 0 ? <EmptyState title="No documents yet." /> : null}
       <div className="list">
         {documents.map((document) => (
-          <div key={document.envelopeDocumentId} className="li">
+          <div key={document.envelopeDocumentId} className="li esg-copy-row">
             <span className="a">
               <b>{document.name}</b>
             </span>

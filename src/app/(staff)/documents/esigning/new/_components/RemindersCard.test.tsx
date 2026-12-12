@@ -31,5 +31,9 @@ describe("RemindersCard", () => {
   it("says a manual link gets no reminder emails", () => {
     expect(html({ method: "link" })).toContain("Manual link: no reminder emails are sent.");
     expect(html({})).not.toContain("Manual link");
+    const chosen = html({ method: "link", remindersOn: true, remindBeforeDays: 3 });
+    expect(chosen.match(/type="checkbox"[^>]*disabled=""/g)).toHaveLength(2);
+    expect(chosen).not.toContain('checked=""');
+    expect(chosen).not.toContain("<select");
   });
 });

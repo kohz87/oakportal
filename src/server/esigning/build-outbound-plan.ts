@@ -89,8 +89,8 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     assignments: input.assignments,
     sender: input.senderPerson,
   });
-  const docName = new Map(input.documents.map((doc) => [doc.id, doc.fileName]));
-  const namesOf = (ids: string[]) => ids.map((id) => docName.get(id) ?? "").filter((name) => name !== "");
+  // In the envelope's document order, so every person's list reads the same way.
+  const namesOf = (ids: string[]) => input.documents.filter((doc) => ids.includes(doc.id) && doc.fileName !== "").map((doc) => doc.fileName);
   const keyOf = (email: string) => email.trim().toLowerCase();
   const copyFor = (email: string | null | undefined): CompletionCopy | undefined =>
     email?.trim() ? copies.find((copy) => keyOf(copy.email) === keyOf(email)) : undefined;

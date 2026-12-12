@@ -140,6 +140,12 @@ describe("buildOutboundPlan", () => {
     expect(lines(byKey(people, "r1"))).toContain("Nothing on completion");
   });
 
+  it("lists the documents in the envelope's order, whatever order the signer was assigned them", () => {
+    const input = makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 })]);
+    input.assignments = [{ recipientId: "r1", documentId: "d2" }, { recipientId: "r1", documentId: "d1" }];
+    expect(lines(buildOutboundPlan(input)[0]!)).toContain("Signs: Share transfer.pdf, Signers only.pdf");
+  });
+
   it("lists a signer and a CC who share an address once, with one email and one preview", () => {
     // Ng CC is a CC person at the same address as the signer (r1@kopi.example).
     const people = buildOutboundPlan(

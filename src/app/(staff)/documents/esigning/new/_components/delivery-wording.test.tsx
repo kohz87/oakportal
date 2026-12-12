@@ -102,6 +102,14 @@ describe("delivery wording", () => {
     expect(ready).not.toContain("Needs");
   });
 
+  it("says in the subject how many more documents there are", () => {
+    const subject = (...names: string[]) =>
+      defaultWording({ documents: names.map((name) => ({ name })) as unknown as typeof state.documents, companyName: "Kopi Pte Ltd" }).subject;
+    expect(subject("Transfer.pdf")).toBe("Please sign: Transfer - Kopi Pte Ltd");
+    expect(subject("Transfer.pdf", "Resolution.pdf")).toBe("Please sign: Transfer and 1 more - Kopi Pte Ltd");
+    expect(subject("Transfer.pdf", "Resolution.pdf", "Minutes.pdf")).toBe("Please sign: Transfer and 2 more - Kopi Pte Ltd");
+  });
+
   it("starts the message with no firm name of its own", () => {
     expect(defaultWording({ documents: [], companyName: null }).message).not.toContain("Oaktree");
   });
