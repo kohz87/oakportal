@@ -21,9 +21,9 @@ export function EnvelopeDocsCard({ envelopeId, documents, busy, onMove, onRemove
   const count = documents.length + (documents.length === 1 ? " document" : " documents");
   const ownFile = asking?.sourceLabel === "Upload" || asking?.sourceLabel === "SharePoint";
   return (
-    <Card title="In this envelope" subtitle={count}>
+    <Card title="In this envelope" subtitle={documents.length > 0 ? count : undefined}>
       {documents.length === 0 ? (
-        <EmptyState title="Add documents from the left" />
+        <EmptyState title="No documents yet" />
       ) : (
         <div className="list">
           {documents.map((document, index) => (

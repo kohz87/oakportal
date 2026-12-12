@@ -17,14 +17,14 @@ import type { EnvelopeListRow } from "./envelope-list-row";
 // when the table turns into cards, and are kept low enough that a 1366 px screen still shows the table.
 export const COLUMN_WIDTHS = {
   status: "6.75rem",
-  title: 28,
+  title: 29,
   companyName: 20,
-  signatures: "7.5rem",
+  signatures: "6.75rem",
   lastActivity: "6rem",
-  nextReminder: "5.75rem",
+  nextReminder: "6.25rem",
   expiresAt: "5.75rem",
   stageAt: "9rem",
-  documents: "7rem",
+  documents: "4.75rem",
   action: "5.25rem",
   open: "0rem",
 };

@@ -1,6 +1,7 @@
 import { daysBetween } from "@/lib/time/days-between";
 import { formatDateTime } from "@/lib/time/format-date-time";
 import type { StageKind } from "@/server/esigning/envelope-stage-date";
+import { shownExpiry } from "@/server/esigning/shown-expiry";
 import type { EnvelopeListRow } from "../_components/envelope-list-row";
 import { activityText } from "./activity-text";
 import { envelopeIdentityLine } from "./envelope-identity-line";
@@ -21,7 +22,7 @@ export function withRelativeDates(rows: Listed[], access: { canEdit: boolean; ca
   return rows.map((row) => {
     const followUp = row.followUp;
     const activity = followUp?.lastActivity;
-    const expiresAt = followUp?.expiresAt;
+    const expiresAt = shownExpiry(row.status, followUp?.expiresAt);
     const open = row.status === "SENT" || row.status === "IN_PROGRESS";
     const opensWizard = row.status === "DRAFT" && access.canOpenWizard;
     return {

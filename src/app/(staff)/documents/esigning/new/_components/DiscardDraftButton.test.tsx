@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DiscardDraftButton } from "./DiscardDraftButton";
 
 const seen = vi.hoisted(() => ({
-  confirm: null as null | { onConfirm: () => void },
+  confirm: null as null | { onConfirm: () => void; children?: { props: { children: string } } },
+  variant: "",
   discard: vi.fn<(previous: unknown, form: FormData) => Promise<{ ok: boolean }>>(async () => ({ ok: true })),
 }));
 
@@ -14,7 +15,10 @@ vi.mock("react", async (original) => ({
 }));
 vi.mock("../../[id]/actions/discard-draft-action", () => ({ discardDraftAction: seen.discard }));
 vi.mock("@/components/ui", () => ({
-  Button: () => null,
+  Button: (props: { variant?: string }) => {
+    seen.variant = props.variant ?? "default";
+    return null;
+  },
   ConfirmDialog: (props: { onConfirm: () => void }) => {
     seen.confirm = props;
     return null;
@@ -27,6 +31,12 @@ describe("DiscardDraftButton", () => {
   beforeEach(() => {
     seen.confirm = null;
     seen.discard.mockClear();
+  });
+
+  it("is a quiet button, and the confirmation says what happens to uploaded files", () => {
+    renderToStaticMarkup(<DiscardDraftButton envelopeId="e1" />);
+    expect(seen.variant).toBe("ghost");
+    expect(seen.confirm?.children?.props.children).toContain("Uploaded files are not deleted from storage.");
   });
 
   it("Discard draft sends the way back to the discard action", () => {

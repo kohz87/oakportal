@@ -261,7 +261,7 @@ src/server/agreements/item-data.ts — Item data (service agreements).
 src/server/agreements/item-scalar-data.ts — Item scalar data (service agreements).
 src/server/agreements/list-agreement-form-options.ts — List agreement form options (engagement-letter templates only, with the default)
 src/server/agreements/list-company-agreements.ts — List company agreements (service agreements).
-src/server/agreements/load-agreement-envelope.ts — Load agreement envelope (service agreements).
+src/server/agreements/load-agreement-envelope.ts — The agreement letter's newest envelope, with each signer's status, link presence and the mail trail
 src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
 src/server/agreements/load-agreement.ts — Load agreement (service agreements), with whether a draft's letter has been signed
 src/server/agreements/load-variant-choices.ts — Load variant choices (service agreements).
@@ -287,7 +287,7 @@ src/server/agreements/assert-no-signing-in-progress.ts — refuses manual activa
 src/server/agreements/record-activation-failure.ts — marks a draft FAILED_RETRYABLE with the error after an automatic activation fails.
 src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved, closes its unstarted SharePoint filings and returns how many (or null when not unlocked).
 src/server/agreements/assert-distinct-signer-emails.ts — Refuses signers sharing an email before any envelope is created
-src/server/agreements/load-agreement-envelope.test.ts — Test for the permission check
+src/server/agreements/load-agreement-envelope.test.ts — Tests the permission check, and that no stored link token leaves the loader
 src/server/agreements/agreement-list-row.ts — Type: one row of the agreements list
 src/server/agreements/agreement-renewal-date.test.ts — Test: agreement renewal date
 src/server/agreements/agreement-renewal-date.ts — The day an agreement term runs out (effective date plus term)

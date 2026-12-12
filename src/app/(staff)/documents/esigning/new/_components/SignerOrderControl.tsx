@@ -11,7 +11,7 @@ export interface SignerOrderControlProps {
 // Everyone at once, one by one, or in groups A to D.
 export function SignerOrderControl({ value, onChange }: SignerOrderControlProps) {
   return (
-    <div className="acts">
+    <div className="acts esg-order">
       <SegmentedControl
         label="Signing order"
         value={value}

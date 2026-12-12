@@ -10,6 +10,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { getIssuedArtifactFile } from "@/server/esigning/get-issued-artifact-file";
 import { buildCompletedZip } from "@/server/esigning/build-completed-zip";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
+import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { loadCompletedFiles } from "@/server/esigning/load-completed-files";
 import { storeFile } from "@/lib/storage/store-file";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -58,6 +59,19 @@ describe("the files of a completed envelope", () => {
     const entries = Object.keys((await JSZip.loadAsync(zip.bytes)).files);
     expect(entries.sort()).toEqual([...listed].sort());
     expect(zip.name).toMatch(/^Signed documents .+\.zip$/);
+  });
+
+  it("the list's Documents popup offers the same finished files, under the same names", async () => {
+    const { envelopeId } = await completeEnvelope(staff, { withCompany: true, fileName: "Tenancy.pdf" });
+    const files = await loadCompletedFiles(staff.ctx, await db.esigningEnvelope.findFirstOrThrow({ where: { id: envelopeId } }));
+    const { rows } = await listEnvelopes(staff.ctx, {}, { followUp: true });
+    const listed = rows.find((row) => row.id === envelopeId)!.followUp!.documents;
+    // The signed copy ends with the certificate or stands beside it, as the envelope page shows it.
+    const expected = [...files.documents, ...(files.certificate && files.showCertificate ? [files.certificate] : [])];
+    expect(listed.map((item) => [item.name, item.artifactId, item.blocked])).toEqual(expected.map((file) => [file.name, file.artifactId, null]));
+    for (const item of listed) {
+      expect((await getIssuedArtifactFile(staff.ctx, { envelopeId, artifactId: item.artifactId! })).name).toBe(item.name);
+    }
   });
 
   it("numbers a repeated name, and the zip and the single download use the numbered name", async () => {

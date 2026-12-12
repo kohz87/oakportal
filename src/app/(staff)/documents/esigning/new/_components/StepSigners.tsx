@@ -83,7 +83,8 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
           onPending={(on) => ctl.setPending("manual", on)}
         />
       </div>
-      <aside className="side-col wiz-side">
+      {/* Not sticky: it starts level with the Signers card and stays there. */}
+      <aside className="side-col wiz-side esg-col-still">
         <CopyToCard
           copyTo={state.copyTo}
           alwaysCc={ctl.pickers.alwaysCc}

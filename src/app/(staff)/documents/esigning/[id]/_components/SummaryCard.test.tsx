@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SummaryCard } from "./SummaryCard";
@@ -21,6 +22,19 @@ describe("SummaryCard", () => {
     const html = renderToStaticMarkup(<SummaryCard {...base} signed={1} />);
     expect(html).toContain("1/2 signed");
     expect(html).toContain('aria-valuenow="50"');
+  });
+
+  it("puts the count beside the bar and the certificate ID after them, with a quiet Copy", () => {
+    const html = renderToStaticMarkup(<SummaryCard {...base} />);
+    expect(html).toMatch(/<div class="esg-progress"><p class="esg-count">0\/2 signed<\/p><div class="bar"/);
+    expect(html.indexOf("CERT-0001")).toBeGreaterThan(html.indexOf("esg-progress"));
+    expect(html).toContain('<button class="btn g sm" aria-label="Copy certificate ID"');
+  });
+
+  it("keeps the company and status on one line on a phone", () => {
+    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
+    expect(css).toContain(".esg-summary .card-h { flex-wrap: nowrap;");
+    expect(css).toContain(".esg-summary .card-h > .pill { flex: none; }");
   });
 
   it("reads a sent envelope as In progress in amber", () => {

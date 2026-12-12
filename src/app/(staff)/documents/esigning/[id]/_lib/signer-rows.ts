@@ -5,6 +5,7 @@ import type { EnvelopeView } from "./envelope-types";
 import { mailProblemIds } from "./mail-problem-ids";
 import { notEmailedIds } from "./not-emailed-ids";
 import { recipientDetailText } from "./recipient-detail-text";
+import { signerStatusKey } from "./signer-status-key";
 import { signingLinkRowState } from "./signing-link-row-state";
 import { stoppedSignerText } from "./stopped-signer-text";
 import { unavailableLinkNote } from "./unavailable-link-note";
@@ -43,19 +44,17 @@ export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowDa
     .map((recipient) => {
       const stopped = stoppedSignerText(recipient.status, envelope.status);
       const link = signingLinkRowState(recipient, envelope.recipients, envelope.signingOrder);
-      const linkOnly = sendsBy !== "EMAIL" || notEmailed.has(recipient.id);
-      const detail = stopped ?? recipientDetailText(recipient, envelope.recipients, envelope.signingOrder, linkOnly);
+      const detail = stopped ?? recipientDetailText(recipient, envelope.recipients, envelope.signingOrder);
       const extra = live ? unavailableLinkNote(link, detail) : null;
       const waiting = recipient.status === "NOTIFIED" || recipient.status === "VIEWED";
       return {
         id: recipient.id,
         name: recipient.name,
         role: recipient.role ?? "Signer",
-        // "Link sent" is what the status pill already says, so it adds no line.
-        note: [detail === "Link sent" ? null : detail, extra].filter(Boolean).join(" · ") || null,
+        note: [detail, extra].filter(Boolean).join(" · ") || null,
         declined: recipient.status === "DECLINED",
         email: recipient.email ?? "No email address",
-        status: stopped !== null && envelope.status !== "DECLINED" ? envelope.status : recipient.status,
+        status: stopped !== null && envelope.status !== "DECLINED" ? envelope.status : signerStatusKey(recipient, envelope, notEmailed),
         viewed: recipient.viewedAt ? formatDateTimeSgt(recipient.viewedAt) : null,
         signed: recipient.signedAt ? formatDateTimeSgt(recipient.signedAt) : null,
         actions: {

@@ -38,10 +38,36 @@ describe("DistributionCard", () => {
     expect(html).toContain("Ada Tan");
   });
 
-  it("says No one when mail was recorded but none was sent", () => {
-    const html = renderToStaticMarkup(<DistributionCard envelope={completedWith([{ ...COMPLETION, action: "EMAIL_FAILED" } as Event])} />);
-    expect(html).toContain("Could not be sent");
-    expect(html).toContain("No one");
+  it("says once why nothing was sent, with no No one row beside the reason", () => {
+    const failed = renderToStaticMarkup(<DistributionCard envelope={completedWith([{ ...COMPLETION, action: "EMAIL_FAILED" } as Event])} />);
+    expect(failed).toContain("Could not be sent");
+    const off = renderToStaticMarkup(
+      <DistributionCard envelope={completedWith([{ ...COMPLETION, action: "EMAIL_FAILED", notEmailed: true } as Event])} />,
+    );
+    expect(off).toContain("<dt>Not sent</dt><dd>Email is not set up here: Ada Tan</dd>");
+    for (const html of [failed, off]) {
+      expect(html).not.toContain("No one");
+      expect(html).not.toContain("Sent completed documents");
+    }
+  });
+
+  it("still says Being sent when one email has failed and another is on its way", () => {
+    const base = completedWith([{ ...COMPLETION, action: "EMAIL_FAILED" } as Event]);
+    const envelope = {
+      ...base,
+      completedAt: new Date(Date.now() - 60_000),
+      recipients: [...base.recipients, { id: "r2", name: "Ken Lim", email: "ken@example.test", type: "SIGNER", documentIds: [] }],
+    } as unknown as EnvelopeView;
+    const html = renderToStaticMarkup(<DistributionCard envelope={envelope} />);
+    expect(html).toContain("<dt>Sent completed documents</dt><dd>Being sent</dd>");
+    expect(html).toContain("<dt>Could not be sent</dt><dd>Ada Tan</dd>");
+  });
+
+  it("is a plain list, with no Setting and Display header row", () => {
+    const html = renderToStaticMarkup(<DistributionCard envelope={completedWith([{ ...COMPLETION, action: "EMAIL_SENT" } as Event])} />);
+    expect(html).toContain("<dt>Sent completed documents</dt><dd>Ada Tan</dd>");
+    expect(html).not.toContain("<table");
+    expect(html).not.toContain("Display");
   });
 
   it("adds the rows for mail that may not have arrived and for missing links", () => {

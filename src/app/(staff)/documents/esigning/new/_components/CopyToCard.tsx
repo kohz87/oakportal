@@ -24,22 +24,24 @@ export function CopyToCard({ copyTo, alwaysCc, onChange, onPending }: CopyToCard
   const always = new Set(alwaysCc.map((address) => address.toLowerCase()));
   return (
     <Card title="Copy when completed (CC)" subtitle="They get the signed documents, not a signing link">
-      <div className="list">
-        {copyTo.map((copy) => (
-          <div key={copy.id} className="li">
-            <span className="a">
-              <b>{copy.name}</b>
-              <span>{copy.email}</span>
-            </span>
-            {always.has(copy.email.toLowerCase()) ? <Pill tone="grey">Always</Pill> : null}
-            <Button size="sm" aria-label={"Remove " + copy.email} onClick={() => onChange(copyTo.filter((item) => item.id !== copy.id))}>
-              Remove
-            </Button>
-          </div>
-        ))}
-      </div>
+      {copyTo.length > 0 ? (
+        <div className="list">
+          {copyTo.map((copy) => (
+            <div key={copy.id} className="li">
+              <span className="a">
+                <b>{copy.name}</b>
+                <span>{copy.email}</span>
+              </span>
+              {always.has(copy.email.toLowerCase()) ? <Pill tone="grey">Always</Pill> : null}
+              <Button size="sm" aria-label={"Remove " + copy.email} onClick={() => onChange(copyTo.filter((item) => item.id !== copy.id))}>
+                Remove
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <form
-        className="esg-inline"
+        className="esg-inline esg-add-line"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -63,9 +65,7 @@ export function CopyToCard({ copyTo, alwaysCc, onChange, onPending }: CopyToCard
             setProblem(null);
           }}
         />
-        <Button size="sm" type="submit">
-          Add
-        </Button>
+        <Button type="submit">Add</Button>
       </form>
       {problem ? (
         <p id="cc-email-problem" role="alert" className="form-error">

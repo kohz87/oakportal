@@ -33,6 +33,12 @@ describe("ConfirmDialog", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Remove detail<\/button>/);
   });
 
+  it("leaves the confirm button out when there is nothing to confirm", () => {
+    const html = render({ confirmHidden: true, cancelLabel: "Close" });
+    expect(html).not.toContain("Remove detail");
+    expect(html).toContain(">Close<");
+  });
+
   it("shows a failure under the text", () => {
     const html = render({ error: "Couldn't remove it." });
     expect(html).toContain('role="alert"');

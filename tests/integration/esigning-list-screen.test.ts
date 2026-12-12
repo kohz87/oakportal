@@ -303,19 +303,18 @@ describe("e-signing list screen data", () => {
     ]);
   });
 
-  it("offers a reminder only when email is set up", async () => {
-    const envelope = await makeEnvelope({ title: PROBE + " remind mail" });
-    await addSigner(envelope.id, "Ken Lim", "NOTIFIED");
-    const canRemind = async () =>
-      (await listed([envelope.id], { followUp: true }))[0]!.followUp!.canRemind;
-    expect(await canRemind()).toBe(false);
-    // SMTP counts as set up; listing sends nothing and calls no server.
-    process.env.MAIL_MODE = "smtp";
-    try {
-      expect(await canRemind()).toBe(true);
-    } finally {
-      process.env.MAIL_MODE = "outbox";
-    }
+  it("offers a reminder on every open envelope with a waiting signer, however its links reach them", async () => {
+    const emailed = await makeEnvelope({ title: PROBE + " remind mail" });
+    const shared = await makeEnvelope({ title: PROBE + " remind shared", status: "IN_PROGRESS", deliveryMethod: "SHARE_LINK" });
+    const signedOff = await makeEnvelope({ title: PROBE + " remind signed" });
+    await addSigner(emailed.id, "Ken Lim", "NOTIFIED");
+    await addSigner(shared.id, "Mei Ling Tan", "VIEWED");
+    await addSigner(signedOff.id, "Arun Nair", "SIGNED");
+    const canRemind = async (id: string) => (await listed([id], { followUp: true }))[0]!.followUp!.canRemind;
+    // Email is not set up (the outbox).
+    expect(await canRemind(emailed.id)).toBe(true);
+    expect(await canRemind(shared.id)).toBe(true);
+    expect(await canRemind(signedOff.id)).toBe(false);
   });
 
   it("sorts a sent and an in-progress envelope as one status", async () => {
@@ -393,12 +392,19 @@ describe("e-signing list screen data", () => {
       expiresAt: new Date("2027-01-10T02:00:00Z"),
     });
     const never = await makeEnvelope({ title: PROBE + " expiry none" });
-    const ids = [later.id, sooner.id, never.id];
-    expect(
-      (await listed(ids, { sort: { key: "expiresAt", dir: "asc" } })).map(
-        (row) => row.id,
-      ),
-    ).toEqual([sooner.id, later.id, never.id]);
+    // An ended envelope shows no expiry, so its stored date must not place it among the dated rows.
+    const ended = await makeEnvelope({
+      title: PROBE + " expiry ended",
+      status: "COMPLETED",
+      expiresAt: new Date("2027-01-01T02:00:00Z"),
+      completedAt: new Date("2026-12-01T02:00:00Z"),
+    });
+    const ids = [later.id, sooner.id, never.id, ended.id];
+    for (const [dir, dated] of [["asc", [sooner.id, later.id]], ["desc", [later.id, sooner.id]]] as const) {
+      const order = (await listed(ids, { sort: { key: "expiresAt", dir } })).map((row) => row.id);
+      expect(order.slice(0, 2)).toEqual(dated);
+      expect(order.slice(2).sort()).toEqual([never.id, ended.id].sort());
+    }
   });
 
   it("lists a vault document as blocked for a person who may not read the vault", async () => {

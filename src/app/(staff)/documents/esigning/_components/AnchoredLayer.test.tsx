@@ -97,6 +97,23 @@ describe("AnchoredLayer", () => {
       expect(button().props["aria-expanded"]).toBe(false);
     });
 
+    // The window is 1440 wide, but the page is 15px narrower: that strip is the scrollbar's.
+    it("places the layer inside the page, not under the strip the scrollbar keeps", () => {
+      open();
+      hooks.next = 0;
+      const layer = () => {
+        hooks.next = 0;
+        return findElement<{ ref: { current: unknown }; style: { left: number } }>(AnchoredLayer(props), "div")!.props;
+      };
+      layer().ref.current = { offsetWidth: 320, offsetHeight: 100, contains: () => false };
+      const ref = (button().props as unknown as { ref: { current: { getBoundingClientRect: () => object } } }).ref;
+      ref.current.getBoundingClientRect = () => ({ top: 100, bottom: 130, left: 1228, right: 1272 });
+      Object.assign(window, { innerWidth: 1440, innerHeight: 800 });
+      Object.assign(document, { documentElement: { getBoundingClientRect: () => ({ width: 1425 }) } });
+      hooks.listeners.get("resize")!({ target: null });
+      expect(layer().style.left + 320).toBe(1425 - 8);
+    });
+
     it("closes on a click outside", () => {
       open();
       hooks.listeners.get("mousedown")!({ target: null });

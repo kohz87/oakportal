@@ -10,4 +10,8 @@ describe("envelope page layout", () => {
     expect(css("data.css")).toContain(".li .a span{font-size:13px;color:var(--muted)");
     expect(css("esigning-envelope.css")).toContain(".li .a span.esg-file-name { font-size: 14.5px; color: var(--ink); }");
   });
+
+  it("stands a Back button off the title, in the shared page head", () => {
+    expect(css("layout.css")).toContain(".head .crumb:has(.btn){overflow:visible;margin-bottom:6px}");
+  });
 });

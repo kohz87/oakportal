@@ -26,4 +26,9 @@ describe("wizard CompanyPicker", () => {
     expect(seen.props?.clearOnEmpty).toBe(false);
     expect(seen.props?.emptyLabel).toBe("No company (ad hoc signing)");
   });
+
+  it("lets the company box run the card's width, like the title box above it", () => {
+    const html = renderToStaticMarkup(<CompanyPicker companies={[]} companyId={null} companyName={null} busy={false} onPick={() => undefined} />);
+    expect(html).not.toContain("cofield");
+  });
 });

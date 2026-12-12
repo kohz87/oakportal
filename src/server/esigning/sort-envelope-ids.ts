@@ -6,6 +6,7 @@ import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { envelopeStatusLabel } from "./envelope-status-label";
 import { envelopeEventDates } from "./envelope-event-dates";
 import { envelopeStageDate } from "./envelope-stage-date";
+import { shownExpiry } from "./shown-expiry";
 
 // The ids of one page of envelopes in a column's order. A sort needs the whole matching list in order, so only the sort
 // fields of every match are read (the company names and the event dates only when that column is the sort, the newest event of
@@ -50,7 +51,9 @@ export async function sortEnvelopeIds(
           ? lastActivity.get(row.id)
           : key === "stageAt"
             ? envelopeStageDate({ ...row, status }, dates.get(row.id) ?? { sentAt: null, declinedAt: null })?.at
-            : (row as Record<string, unknown>)[key];
+            : key === "expiresAt"
+              ? shownExpiry(status, row.expiresAt)
+              : (row as Record<string, unknown>)[key];
   });
   return paginateRows(sorted, page, pageSize).map((row) => row.id);
 }

@@ -23,7 +23,7 @@ export function RowAction({
   return (
     <span className="esg-tip">
       <Link
-        className="btn sm"
+        className="btn sm esg-act"
         href={envelopeHref(row, listHref)}
         aria-label={text + " " + row.title}
       >
