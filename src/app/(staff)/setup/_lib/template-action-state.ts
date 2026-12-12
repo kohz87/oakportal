@@ -9,4 +9,6 @@ export type TemplateActionState = {
   savedAt?: string;
   // "draft" when the save kept an unpublished draft instead of publishing.
   saved?: "draft";
+  // After a successful save: the version and draft time the next save of this page must carry.
+  seen?: { version: number; draftSavedAt: string | null };
 };

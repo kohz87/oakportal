@@ -1046,7 +1046,7 @@ tests/integration/forms-imported-options.test.ts — Saving an imported question
 tests/integration/forms-read-only-required.test.ts — A required read-only or hidden question never blocks a client, and prefilled values stay
 tests/integration/forms-restore-title.test.ts — Restoring a form from the bin runs the title check
 tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
-tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording
+tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording; a stale page cannot overwrite a colleague's partial
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names

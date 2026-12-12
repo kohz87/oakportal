@@ -61,6 +61,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <div className="row">
         <PartialEditor
           hasDraft={draft !== null}
+          version={partial.version}
+          draftSavedAt={draft ? draft.updatedAt.toISOString() : null}
           partials={insertable}
           partial={{
             id: partial.id,

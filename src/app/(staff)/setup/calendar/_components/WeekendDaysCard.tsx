@@ -21,6 +21,8 @@ export function WeekendDaysCard({ calendarId, calendarName, revision, weekendDay
   const [saved, setSaved] = useState<string[]>(weekendDays.map(String));
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  // The days the count was worked out for; the save sends exactly these.
+  const [previewed, setPreviewed] = useState<string[]>([]);
   // How many open deadlines the save will move; null while the confirmation is closed.
   const [moving, setMoving] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
@@ -34,9 +36,13 @@ export function WeekendDaysCard({ calendarId, calendarName, revision, weekendDay
     setError("");
     setStatus("");
     startTransition(async () => {
-      const result = await previewWeekendDaysAction(calendarId, parseWeekendDays(days));
-      if (result.ok) setMoving(result.moving);
-      else setError(result.error);
+      const asked = days;
+      const result = await previewWeekendDaysAction(calendarId, parseWeekendDays(asked));
+      if (result.ok) {
+        setPreviewed(asked);
+        setDays(asked);
+        setMoving(result.moving);
+      } else setError(result.error);
     });
   }
   function cancel() {
@@ -45,9 +51,9 @@ export function WeekendDaysCard({ calendarId, calendarName, revision, weekendDay
   }
   function save() {
     startTransition(async () => {
-      const result = await updateWeekendDaysAction(calendarId, parseWeekendDays(days));
+      const result = await updateWeekendDaysAction(calendarId, parseWeekendDays(previewed));
       if (result.ok) {
-        setSaved(days);
+        setSaved(previewed);
         setMoving(null);
         setStatus("Saved");
       } else setError(result.error);

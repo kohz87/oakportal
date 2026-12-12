@@ -336,7 +336,7 @@ src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JP
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — templates that reference one partial
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
-src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses a rename while in use; refuses an empty partial
+src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn
 src/server/templates/update-template.ts — saves a template, bumps the version, audits
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
@@ -1807,7 +1807,9 @@ src/server/migration-import/run/grant-failed-run-workspaces.ts — Grants for a 
 src/server/migration-import/run/record-created-workspace.ts — Writes created workspace ids on the import row
 src/server/templates/discard-partial-draft.ts — Discards a partial's draft, audited
 src/server/templates/get-partial-draft.ts — Reads a partial's draft
-src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a partial, audited; a save with no wording keeps the wording there
+src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a partial, audited; a save with no wording keeps the wording there; refuses when the page is out of date
+src/server/templates/lock-partial.ts — locks one partial row until the transaction ends, so two saves cannot both pass the page check
+src/server/templates/require-partial-unchanged.ts — refuses a partial save when the version or draft changed since the page loaded
 src/server/vault/financial/keep-stored-when-masked.test.ts — Tests for it
 src/server/vault/financial/restore-masked-id-numbers.test.ts — Tests for it
 src/server/vault/financial/restore-masked-id-numbers.ts — Swaps masked tokens in an edited value back to the stored originals, or refuses

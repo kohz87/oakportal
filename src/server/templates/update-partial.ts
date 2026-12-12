@@ -9,6 +9,8 @@ import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
+import { lockPartial } from "./lock-partial";
+import { requirePartialUnchanged, type PartialSeen } from "./require-partial-unchanged";
 import { requirePersonWriter } from "./require-person-writer";
 import { partialInputSchema } from "./schemas";
 import { templatesUsingPartial } from "./templates-using-partial";
@@ -16,26 +18,29 @@ import { uniquePartialNameError } from "./unique-partial-name";
 
 // Saves a partial; an empty one is refused, so a blank draft cannot replace live wording. The version goes up by one. Templates pick the new wording up on their next render.
 // A partial used by a template cannot be renamed, because the template's {{> name}} would break.
-export async function updatePartial(ctx: Ctx, id: string, input: unknown) {
+export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?: PartialSeen) {
   const data = parseOrThrow(partialInputSchema, input);
   requirePersonWriter(ctx);
   await requirePermission(ctx, "partials", "update");
-  const current = await getScopedDb(ctx).templatePartial.findFirst({ where: { id, deletedAt: null }, select: { name: true } });
-  if (!current) throw new NotFoundError("Partial not found.");
-  if (data.name !== current.name) {
-    const users = await templatesUsingPartial(ctx, current.name);
-    if (users.length > 0) {
-      throw new ConflictError(
-        "This partial is used in " + users.length + (users.length === 1 ? " template" : " templates") + ". Remove it from those templates before renaming it.",
-      );
-    }
-  }
   try {
     const row = await getScopedDb(ctx).$transaction(async (tx) => {
+      // Two saves at the same moment: the second waits here and then sees the first one's change.
+      await lockPartial(tx, ctx.workspaceId, id);
       const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
       if (!existing) throw new NotFoundError("Partial not found.");
       // A publish that sends no wording publishes the draft the editor showed, else keeps the published wording.
-      const draft = await tx.templatePartialDraft.findFirst({ where: { partialId: id }, select: { contentJson: true } });
+      const draft = await tx.templatePartialDraft.findFirst({ where: { partialId: id }, select: { contentJson: true, updatedAt: true } });
+      // A page opened before a colleague published or changed the draft must not overwrite it.
+      requirePartialUnchanged(seen, { version: existing.version, draftUpdatedAt: draft?.updatedAt ?? null });
+      // After the page check, so an out-of-date page is told that, not about a rename it never made.
+      if (data.name !== existing.name) {
+        const users = await templatesUsingPartial(ctx, existing.name);
+        if (users.length > 0) {
+          throw new ConflictError(
+            "This partial is used in " + users.length + (users.length === 1 ? " template" : " templates") + ". Remove it from those templates before renaming it.",
+          );
+        }
+      }
       const doc = data.contentJson ?? ([draft?.contentJson, existing.contentJson] as unknown[]).find(isTiptapNode) ?? EMPTY_TEMPLATE_DOC;
       const prepared = prepareTemplateWrite(doc);
       // Nothing is written yet, so a refusal leaves the version, the wording and the saved draft as they were.
