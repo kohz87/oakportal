@@ -31,7 +31,7 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
       declinedAt: recipient.declinedAt,
       declineReason: recipient.declineReason,
     })),
-    // mail and maybeSent keep a mail that failed, or only may have gone out, from reading as a confirmed send.
-    events: envelope.events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, mail: event.mail, maybeSent: event.maybeSent })),
+    // mail, maybeSent and outbox keep a mail that failed, only may have gone out or stayed in the local outbox from reading as a confirmed send.
+    events: envelope.events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, mail: event.mail, maybeSent: event.maybeSent, ...(event.outbox ? { outbox: true } : {}) })),
   };
 }

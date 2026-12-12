@@ -17,3 +17,17 @@ describe("DeliveryRulesCard reminders", () => {
     expect(html({ expiryWarningDays: 2, expiryDays: null })).not.toContain("before expiry");
   });
 });
+
+describe("DeliveryRulesCard Save to", () => {
+  it.each(["PENDING", "FAILED"])("does not say Vault only while a completed envelope's files are %s", (pdfGenerationStatus) => {
+    const out = renderToStaticMarkup(
+      <DeliveryRulesCard
+        envelope={{ ...base, status: "COMPLETED", pdfGenerationStatus, completedAt: new Date(), artifacts: [] } as unknown as EnvelopeView}
+        filings={[]}
+        sharePointOn
+      />,
+    );
+    expect(out).toContain("Vault, and SharePoint once the files are made");
+    expect(out).not.toContain("Vault only");
+  });
+});

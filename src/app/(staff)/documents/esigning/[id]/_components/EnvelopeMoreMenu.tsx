@@ -48,7 +48,7 @@ export function EnvelopeMoreMenu({ envelopeId, deliveryMethod, items, signers }:
         {(close) => (
           <>
             {items.map((item) => (
-              <a key={item.id} href={item.href} title={item.title}>
+              <a key={item.id} href={item.href} title={item.title} aria-label={item.fullName}>
                 {item.label}
               </a>
             ))}

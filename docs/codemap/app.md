@@ -652,15 +652,15 @@ src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs
 src/app/(staff)/documents/esigning/page.test.tsx — Tests that the list's ways into the wizard bring Cancel back to the same view
 
 ## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — One envelope: signers, signing links (every live envelope), delivery rules, documents, audit trail and issued files; the header copy button names the one waiting signer; why a closed one is closed, with Copy as new draft; breadcrumb returns to the list as it was left; exact expiry in SGT, Download signed PDF has no icon, a draft shows its send warnings; the wizard links return here
-src/app/(staff)/documents/esigning/[id]/page.test.tsx — Tests the envelope page's signing links, a draft's send warnings, where its wizard link returns to, and the way on from a closed envelope
+src/app/(staff)/documents/esigning/[id]/page.tsx — One envelope: signers, signing links (every live envelope), delivery rules, who gets what, the files of a completed one with their SharePoint filing, and the audit trail; header downloads only when there is one such file; the header copy button names the one waiting signer; why a closed one is closed, with Copy as new draft; breadcrumb returns to the list as it was left; exact expiry in SGT, a draft shows its send warnings; the wizard links return here
+src/app/(staff)/documents/esigning/[id]/page.test.tsx — Tests the envelope page's signing links, a draft's send warnings, where its wizard link returns to, the way on from a closed envelope, and a completed one's downloads and cards
 
 ## src/app/(staff)/documents/esigning/[id]/_components
-src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns (relative dates)
-src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.test.tsx — Tests the trail for a failed invitation
+src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns, or the address of a completion copy (relative dates)
+src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.test.tsx — Tests the trail for a failed invitation and the address of a completion copy
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.tsx — Fetches one signer's link and copies it, naming the signer; shows it selected when the browser refuses
-src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row; reminders including the one before expiry; Save to reads where the signed copy is filed when SharePoint is set up
-src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.test.tsx — Tests the reminders line with the reminder before expiry
+src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row; reminders including the one before expiry; Save to reads where the signed copy is filed, or will be while the files are still being made
+src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.test.tsx — Tests the reminders line with the reminder before expiry, and Save to while files are being made or failed
 src/app/(staff)/documents/esigning/[id]/_components/DiscardDraftForm.tsx — Discard draft: a confirmation dialog for a never-sent draft
 src/app/(staff)/documents/esigning/[id]/_components/EmailFailedNotice.tsx — lists signers whose email failed
 src/app/(staff)/documents/esigning/[id]/_components/EsigningMessage.tsx — The outcome line under a form: a short success note or the error
@@ -686,13 +686,21 @@ src/app/(staff)/documents/esigning/[id]/_components/AuditTrailPanel.tsx — Audi
 src/app/(staff)/documents/esigning/[id]/_components/ClosedNotice.tsx — why a voided, declined or expired envelope is closed: who, when, reason
 src/app/(staff)/documents/esigning/[id]/_components/ClosedNotice.test.tsx — the wording for voided, declined and expired
 src/app/(staff)/documents/esigning/[id]/_components/CopyAsDraftButton.tsx — "Copy as new draft" on a closed envelope
+src/app/(staff)/documents/esigning/[id]/_components/CompletionFilesCard.tsx — What became of a completed envelope's files (preparing, ready, failed with Try again) and of its completion emails
+src/app/(staff)/documents/esigning/[id]/_components/CompletionFilesCard.test.tsx — Tests the card's titles, the failed state, when the files are listed and when it keeps refreshing
+src/app/(staff)/documents/esigning/[id]/_components/CompletionPoll.tsx — Refreshes the page while the files or their email results are on the way, for a bounded time
+src/app/(staff)/documents/esigning/[id]/_components/RetryCompletionButton.tsx — "Try again" for a failed completion run, with a confirmation
+src/app/(staff)/documents/esigning/[id]/_components/FilingFilesCard.tsx — SharePoint filing of each signed copy: status, folder, time, link and Retry
+src/app/(staff)/documents/esigning/[id]/_components/FilingFilesCard.test.tsx — Tests the folder counts (filed or only meant for), the link and who gets Retry
+src/app/(staff)/documents/esigning/[id]/_components/WhoGetsWhatCard.tsx — Who gets what when everyone has signed, as the envelope is set
+src/app/(staff)/documents/esigning/[id]/_components/WhoGetsWhatCard.test.tsx — Tests the link lifetime, sender and no-address wording
 
 ## src/app/(staff)/documents/esigning/[id]/_lib
-src/app/(staff)/documents/esigning/[id]/_lib/artifact-kind-label.ts — Wording for an issued artifact kind
+src/app/(staff)/documents/esigning/[id]/_lib/artifact-kind-label.ts — Wording for an issued artifact kind (Signed, Certificate of completion, and old packages named for what they are)
 src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.test.ts — Tests for draft send block
 src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.ts — Why a draft cannot be sent yet: needs a document and a signer, and no lapsed expiry date
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
-src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed and possibly sent told apart
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and kept in the outbox told apart, completion emails, decline notices and mail without download links included
 src/app/(staff)/documents/esigning/[id]/_lib/expiry-subtitle.ts — The expiry part of the envelope page subtitle: exact cutoff in SGT, or days after sending for a draft
 src/app/(staff)/documents/esigning/[id]/_lib/expiry-subtitle.test.ts — Tests the envelope page expiry wording
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
@@ -714,9 +722,26 @@ src/app/(staff)/documents/esigning/[id]/_lib/esigning-action-state.ts — What a
 src/app/(staff)/documents/esigning/[id]/_lib/recipient-detail-text.ts — locked-out wording
 src/app/(staff)/documents/esigning/[id]/_lib/revalidate-envelope.ts — Refreshes the list and the envelope page after a change
 src/app/(staff)/documents/esigning/[id]/_lib/signing-order-label.ts — How the signers take turns, as the page words it
-src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.ts — saveToText(): the "Save to" line from the filing rows (filed, closed by hand, waiting, need a person, and where: the linked folder's name, the year only when it is one)
-src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.test.ts — before completion, completed with no filings, the real state, closed by hand, the linked folder's name and a year that is not a year
-src/app/(staff)/documents/esigning/[id]/_lib/issued-menu-items.ts — builds the menu entries from the envelope's artifacts
+src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.ts — saveToText(): the "Save to" line from the filing rows (filed, closed by hand, waiting, need a person, and where: one folder named, or a count for each)
+src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.test.ts — before completion, files still being made, completed with no filings, the real state, closed by hand, several folders, the linked folder's name and a year that is not a year
+src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-lines.ts — Which completion emails were sent, failed or are not planned; nothing for envelopes without records
+src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-lines.test.ts — Tests the completion email lines
+src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-pending.ts — Whether results of recent completion emails may still be on their way
+src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-pending.test.ts — Tests when the page waits for email results, and that old envelopes never do
+src/app/(staff)/documents/esigning/[id]/_lib/completion-recipient-lines.ts — One line per person on what they get when everyone has signed
+src/app/(staff)/documents/esigning/[id]/_lib/completion-recipient-lines.test.ts — Tests who gets the certificate, the check page or nothing, shared addresses included
+src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-of-row.ts — The folder of one SharePoint filing, in words
+src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-of-row.test.ts — Tests the folder wording
+src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-counts.ts — How many signed copies each folder holds, or is meant for
+src/app/(staff)/documents/esigning/[id]/_lib/issued-files.ts — The issued files of an envelope, named for downloading; none from an unfinished or failed run
+src/app/(staff)/documents/esigning/[id]/_lib/issued-files.test.ts — Tests the names, same-name numbering, versions and failed-run leftovers
+src/app/(staff)/documents/esigning/[id]/_lib/pdf-count-text.ts — "1 signed PDF" or "2 signed PDFs"
+src/app/(staff)/documents/esigning/[id]/_lib/planned-completion-copies.ts — The completion mails an envelope is set to send, from the page's view of it
+src/app/(staff)/documents/esigning/[id]/_lib/schedule-refreshes.ts — Calls a refresh after each of a list of delays, then says so; cancelling says nothing
+src/app/(staff)/documents/esigning/[id]/_lib/schedule-refreshes.test.ts — Tests the delays, the stop and cancelling
+src/app/(staff)/documents/esigning/[id]/_lib/shorten-file-name.ts — Shortens a long file name in the middle, keeping its end
+src/app/(staff)/documents/esigning/[id]/_lib/shorten-file-name.test.ts — Tests that the end of a long name stays
+src/app/(staff)/documents/esigning/[id]/_lib/issued-menu-items.ts — The header menu entries for the issued files
 
 ## src/app/(staff)/documents/esigning/[id]/actions
 src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.ts — Discards a never-sent draft, then returns to the `next` address in the portal or the e-signing list
@@ -732,6 +757,7 @@ src/app/(staff)/documents/esigning/[id]/actions/send-envelope-action.ts — Send
 src/app/(staff)/documents/esigning/[id]/actions/void-envelope-action.ts — empty reason becomes "Voided by staff"
 src/app/(staff)/documents/esigning/[id]/actions/unlock-recipient-action.ts — server action behind Unlock signer
 src/app/(staff)/documents/esigning/[id]/actions/copy-envelope-action.ts — copies a closed envelope into a new draft and opens the wizard
+src/app/(staff)/documents/esigning/[id]/actions/retry-completion-action.ts — Makes a completed envelope's signed files again, then refreshes the page
 
 ## src/app/(staff)/documents/esigning/[id]/artifacts/[artifactId]/file
 src/app/(staff)/documents/esigning/[id]/artifacts/[artifactId]/file/route.ts — Route handler for /documents/esigning/[id]/artifacts/[artifactId]/file
@@ -840,8 +866,8 @@ src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: pa
 src/app/(staff)/documents/esigning/new/_components/StepFields.test.tsx — document tabs keep long and identical names apart; the title field shows once the draft exists
 src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — passes busy and onVisibility to the matrix
 src/app/(staff)/documents/esigning/new/_components/ToggleRow.tsx — Component: toggle row
-src/app/(staff)/documents/esigning/new/_components/UploadDropZone.tsx — choose or drop PDFs to add to the envelope
-src/app/(staff)/documents/esigning/new/_components/UploadDropZone.test.tsx — Tests that every dropped or chosen file is passed on
+src/app/(staff)/documents/esigning/new/_components/UploadDropZone.tsx — choose or drop PDFs to add to the envelope; says where uploaded files are kept and what removing or discarding does
+src/app/(staff)/documents/esigning/new/_components/UploadDropZone.test.tsx — Tests the storage wording, and that every dropped or chosen file is passed on
 src/app/(staff)/documents/esigning/new/_components/WizardNav.tsx — Component: wizard nav
 src/app/(staff)/documents/esigning/new/_components/add-picked-from-panel.ts — Adds a document chosen in the panel
 src/app/(staff)/documents/esigning/new/_components/colour-var.ts — turns a signer colour into the --c custom property
@@ -861,7 +887,7 @@ src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.tsx — a quie
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — tests for DraftSavedNote
 
 ## src/app/(staff)/documents/esigning/new/_data
-src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date
+src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date, and which library's folder links are used
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId and officerId from getEnvelope
 src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in

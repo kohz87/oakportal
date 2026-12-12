@@ -16,6 +16,13 @@ describe("eventMailOutcome", () => {
     expect(eventMailOutcome({ mail: "other", maybeSent: "yes" })).toEqual({ mail: null, maybeSent: false });
   });
 
+  it("reads a completion mail, with the outbox flag and the address when recorded", () => {
+    expect(eventMailOutcome({ mail: "completion" })).toEqual({ mail: "completion", maybeSent: false });
+    expect(eventMailOutcome({ mail: "completion", outbox: true, to: "copy@kopi.example" })).toEqual({
+      mail: "completion", maybeSent: false, outbox: true, to: "copy@kopi.example",
+    });
+  });
+
   it("reads a mail that may have been sent", () => {
     expect(eventMailOutcome({ mail: "invite", maybeSent: true })).toEqual({ mail: "invite", maybeSent: true });
   });

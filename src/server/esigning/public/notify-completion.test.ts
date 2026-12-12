@@ -14,13 +14,15 @@ vi.mock("./build-completion-mail", async (importOriginal) => {
     },
   };
 });
+const record = vi.fn();
+vi.mock("./record-completion-mail", () => ({ recordCompletionMail: (_ctx: unknown, input: unknown) => record(input) }));
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: (...a: unknown[]) => sendMail(...a) }));
 vi.mock("@/lib/log/logger", () => ({ logger: { error: (...a: unknown[]) => logError(...a) } }));
 vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => [{ id: "u1", name: "Priya Nair" }] }));
 vi.mock("./plan-completion-copies", () => ({
   planCompletionCopies: () => [
-    { name: "Mei Ling Tan", email: "bad@kopilane.example", documentIds: [] },
-    { name: "Harbourline Logistics", email: "ok@harbourline.example", documentIds: [] },
+    { name: "Mei Ling Tan", email: "bad@kopilane.example", recipientId: "r1", documentIds: [] },
+    { name: "Harbourline Logistics", email: "ok@harbourline.example", recipientId: null, documentIds: [] },
   ],
 }));
 
@@ -30,6 +32,7 @@ describe("notifyCompletion", () => {
   beforeEach(() => {
     sendMail.mockReset();
     logError.mockReset();
+    record.mockReset();
   });
   it("keeps mailing the rest when one address fails, and logs it", async () => {
     sendMail.mockRejectedValueOnce(new Error("mailbox unavailable")).mockResolvedValueOnce({ mode: "smtp" });
@@ -58,5 +61,15 @@ describe("notifyCompletion", () => {
     const issued = { documents: [], certificate: { artifactId: "a", name: "cert.pdf" } };
     await notifyCompletion({} as Ctx, bundle as never, issued, null, new Date());
     expect(built.map((b) => [b.senderName, b.linksUnavailable])).toEqual([["Priya Nair", true], ["Priya Nair", true]]);
+  });
+
+  it("records what became of each mail, with the way it left", async () => {
+    sendMail.mockRejectedValueOnce(new Error("mailbox unavailable")).mockResolvedValueOnce({ id: "m1", mode: "outbox" });
+    const bundle = { envelope: { id: "e1", title: "Lease", certificateId: "C1", attachCertificate: false, createdById: "u1" }, recipients: [], documents: [], recipientDocuments: [] };
+    await notifyCompletion({} as Ctx, bundle as never, { documents: [], certificate: { artifactId: "a", name: "cert.pdf" } }, null, new Date());
+    expect(record.mock.calls.map((call) => call[0])).toEqual([
+      { envelopeId: "e1", recipientId: "r1", email: "bad@kopilane.example", mode: null, maybeSent: false },
+      { envelopeId: "e1", recipientId: null, email: "ok@harbourline.example", mode: "outbox" },
+    ]);
   });
 });

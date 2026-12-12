@@ -28,6 +28,7 @@ const FAILED_LABELS = {
   invite: "Invitation email could not be sent",
   reminder: "Reminder email could not be sent",
   resend: "Signing link email could not be sent",
+  completion: "Completion email could not be sent",
 };
 // Events whose mail may have gone out although it reported a failure.
 const MAYBE_LABELS: Record<string, string> = {
@@ -54,11 +55,16 @@ const NOTICE_LABELS = {
 
 // A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
 // sending; neither is a draft edit.
-export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false): string {
+export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, outbox = false): string {
   if ((action === "EMAIL_SENT" || action === "EMAIL_FAILED") && (mail === "decline" || mail === "completion-no-links")) {
     return NOTICE_LABELS[mail][action === "EMAIL_FAILED" ? "failed" : maybeSent ? "maybe" : "sent"];
   }
   if (action === "EMAIL_FAILED" && mail && mail !== "decline" && mail !== "completion-no-links") return FAILED_LABELS[mail];
+  // Before the lookup below, where "Email sent" that may have gone out reads as the invitation.
+  if (action === "EMAIL_SENT" && mail === "completion") {
+    if (outbox) return "Completion email kept in the local outbox";
+    return maybeSent ? "Completion email may have been sent" : "Completion email sent";
+  }
   if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   if (action === "CORRECTED" && change === "email") return "Signer email corrected";

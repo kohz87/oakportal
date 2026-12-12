@@ -31,7 +31,10 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   });
   const idByName = new Map<string, string>();
   for (const company of named) if (!idByName.has(company.name)) idByName.set(company.name, company.id);
-  const links = sharePoint === null ? [] : await getScopedDb(ctx).companySharePointFolder.findMany({ where: { connectorId: sharePoint.id }, select: { companyId: true, folderName: true } });
+  const links = sharePoint === null ? [] : await getScopedDb(ctx).companySharePointFolder.findMany({
+    // A link in an older library is not used when filing (plan-signed-copy-filings), so it is not shown as the destination.
+    where: { connectorId: sharePoint.id, ...(sharePoint.values.driveId ? { driveId: sharePoint.values.driveId } : {}) },
+    select: { companyId: true, folderName: true } });
   const linkedFolders = Object.fromEntries(links.map((link) => [link.companyId, link.folderName]));
   return {
     companies,

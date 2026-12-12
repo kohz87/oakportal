@@ -3,8 +3,9 @@ import { loadDocumentPickers } from "./load-document-pickers";
 
 vi.mock("../../../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [] }));
 vi.mock("@/server/generation/list-generated-documents", () => ({ listGeneratedDocuments: async () => [] }));
-vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => null }));
-vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({}) }));
+const world = vi.hoisted(() => ({ connector: null as { id: string; values: { driveId?: string } } | null, findLinks: vi.fn<(args: { where: unknown }) => Promise<never[]>>(async () => []) }));
+vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => world.connector }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ companySharePointFolder: { findMany: world.findLinks } }) }));
 vi.mock("@/server/vault/list-vault-documents", () => ({
   listVaultDocuments: async () => ({
     rows: [
@@ -19,5 +20,20 @@ describe("the vault document picker's details", () => {
     const { vault } = await loadDocumentPickers({} as never);
     expect(vault[0].detail).toBe("25 Nov 2026");
     expect(vault[1].detail).toBe("Contracts · 25 Nov 2026");
+  });
+});
+
+describe("the linked folders", () => {
+  const where = async (values: { driveId?: string }) => {
+    world.connector = { id: "c1", values };
+    world.findLinks.mockClear();
+    await loadDocumentPickers({} as never);
+    world.connector = null;
+    return world.findLinks.mock.calls[0]?.[0].where;
+  };
+
+  it("come from the library now set up only, as filing does", async () => {
+    expect(await where({ driveId: "drive-2" })).toEqual({ connectorId: "c1", driveId: "drive-2" });
+    expect(await where({})).toEqual({ connectorId: "c1" });
   });
 });

@@ -19,10 +19,15 @@ import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
 import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
+import { completionState } from "@/server/esigning/completion-state";
+import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { listEnvelopeFilings } from "@/server/sharepoint/filing/list-envelope-filings";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { SendWarningsCard } from "../_components/SendWarningsCard";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
+import { CompletionFilesCard } from "./_components/CompletionFilesCard";
+import { FilingFilesCard } from "./_components/FilingFilesCard";
+import { WhoGetsWhatCard } from "./_components/WhoGetsWhatCard";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { EmailFailedNotice } from "./_components/EmailFailedNotice";
 import { EnvelopeMoreMenu } from "./_components/EnvelopeMoreMenu";
@@ -34,9 +39,11 @@ import { SignerPreviewCard } from "./_components/SignerPreviewCard";
 import { SignersCard } from "./_components/SignersCard";
 import { SigningLinksCard } from "./_components/SigningLinksCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
+import { completionMailLines } from "./_lib/completion-mail-lines";
 import { draftSendBlock } from "./_lib/draft-send-block";
 import { envelopeLinkView } from "./_lib/envelope-link-view";
 import { expirySubtitle } from "./_lib/expiry-subtitle";
+import { issuedFiles } from "./_lib/issued-files";
 import { issuedMenuItems } from "./_lib/issued-menu-items";
 import { signingOrderLabel } from "./_lib/signing-order-label";
 
@@ -69,10 +76,20 @@ export default async function Page({ params, searchParams }: PageProps) {
   const { showCard, headerSigner, sendsBy } = envelopeLinkView(envelope, transport?.kind ?? null);
   // Back to the list as it was left, at this envelope's row; any address but our list falls back to the plain list.
   const backHref = query.back ? envelopeListBackHref(query.back) + "#row-" + envelope.id : "/documents/esigning";
-  const [closure, canCreate] = await Promise.all([getEnvelopeClosure(ctx, { envelopeId: envelope.id }), hasPermission(ctx, "esigning", "create")]);
-  const signedPdf = envelope.artifacts.find((a) => a.kind === "SIGNED_DOCUMENT" || a.kind === "DOCUMENT_WITH_CERTIFICATE" || a.kind === "PACKAGE_DOCUMENTS" || a.kind === "PACKAGE_DOCUMENTS_WITH_CERTIFICATE");
-  const certificate = envelope.artifacts.find((a) => a.kind === "CERTIFICATE");
-  const artifactHref = (id: string) => "/documents/esigning/" + envelope.id + "/artifacts/" + id + "/file";
+  const [closure, canCreate, canUpdate] = await Promise.all([
+    getEnvelopeClosure(ctx, { envelopeId: envelope.id }),
+    hasPermission(ctx, "esigning", "create"),
+    hasPermission(ctx, "esigning", "update"),
+  ]);
+  const files = issuedFiles(envelope);
+  // A header button only when there is one such file; with several, the files card names each.
+  const signedFiles = files.filter((file) => file.kind === "SIGNED_DOCUMENT" || file.kind === "DOCUMENT_WITH_CERTIFICATE");
+  const certificates = files.filter((file) => file.kind === "CERTIFICATE");
+  const signedPdf = signedFiles.length === 1 && envelope.documents.length === 1 ? signedFiles[0] : undefined;
+  const certificate = certificates.length === 1 ? certificates[0] : undefined;
+  const state = completionState(envelope, new Date());
+  const mailLines = completionMailLines(envelope);
+  const showsWhoGetsWhat = ["DRAFT", "SENT", "IN_PROGRESS", "COMPLETED"].includes(envelope.status);
   // Cancel in the wizard returns here.
   const wizardBack = "back=" + encodeURIComponent("/documents/esigning/" + envelope.id);
   const subtitle = [
@@ -113,17 +130,17 @@ export default async function Page({ params, searchParams }: PageProps) {
             ) : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
             {closure && canCreate ? (
-              // A closed envelope is closed for good (its links no longer work), so the way on is a copy to review and send.
+              // A closed envelope is closed for good (nobody can sign it any more), so the way on is a copy to review and send.
               <CopyAsDraftButton envelopeId={envelope.id} />
             ) : null}
             {envelope.status === "COMPLETED" && signedPdf ? (
-              <ButtonLink href={artifactHref(signedPdf.id)} prefetch={false} variant="primary">
-                Download signed PDF
+              <ButtonLink href={signedPdf.href} prefetch={false} variant="primary" title={signedPdf.title} aria-label={signedPdf.fullName}>
+                {signedPdf.label}
               </ButtonLink>
             ) : null}
             {envelope.status === "COMPLETED" && certificate ? (
-              <ButtonLink href={artifactHref(certificate.id)} prefetch={false}>
-                Open certificate
+              <ButtonLink href={certificate.href} prefetch={false} title={certificate.title}>
+                {certificate.label}
               </ButtonLink>
             ) : null}
             <EnvelopeMoreMenu
@@ -160,10 +177,17 @@ export default async function Page({ params, searchParams }: PageProps) {
       <SendWarningsCard warnings={warnings} />
       <div className="row">
         <div className="grow esg-col esg-col-top">
+          {state || mailLines.length > 0 ? (
+            <CompletionFilesCard envelope={envelope} state={state} files={files} mailLines={mailLines} canRetry={canUpdate} />
+          ) : null}
           <div id="signers" className="esg-col">
             <SignersCard envelope={envelope} />
           </div>
           <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} />
+          {showsWhoGetsWhat ? <WhoGetsWhatCard envelope={envelope} linksOn={publicBaseUrl() !== undefined} /> : null}
+          {envelope.status === "COMPLETED" && filings.length > 0 ? (
+            <FilingFilesCard filings={filings} documents={envelope.documents} companyName={envelope.companyName} canUpdate={canUpdate} />
+          ) : null}
         </div>
         <aside className="side-col">
           {showCard ? <SigningLinksCard envelope={envelope} deliveryMethod={sendsBy} /> : null}

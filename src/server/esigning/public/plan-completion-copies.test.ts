@@ -43,6 +43,10 @@ describe("planCompletionCopies", () => {
     expect(plan.find((p) => p.email === "mei.ling@kopi.example")?.documentIds).toEqual(["d1", "d2"]);
     expect(plan.find((p) => p.email === "accounts@kopi.example")?.documentIds).toEqual(["d1"]);
   });
+  it("says which recipient each mail is for, and none for an extra address", () => {
+    const plan = planCompletionCopies({ ...base, completionCopyEmails: ["Accounts@Kopi.example", "audit@kopi.example"] });
+    expect(plan.map((p) => p.recipientId)).toEqual(["mei", "ravi", "cc", null]);
+  });
   it("marks signers, so only they are given the certificate", () => {
     const plan = planCompletionCopies(base);
     expect(plan.map((p) => [p.email, p.isSigner])).toEqual([["mei.ling@kopi.example", true], ["ravi@kopi.example", true], ["accounts@kopi.example", false]]);

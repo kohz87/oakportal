@@ -1,4 +1,5 @@
 import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { UploadDropZone } from "./UploadDropZone";
 
@@ -12,6 +13,13 @@ describe("UploadDropZone", () => {
     const label = UploadDropZone({ busy: false, onUpload }) as Label;
     return { label, input: label.props.children.at(-1) as Input };
   }
+
+  it("says where an uploaded file is kept and what happens to it", () => {
+    const html = renderToStaticMarkup(<UploadDropZone busy={false} onUpload={() => undefined} />);
+    expect(html).toContain("kept in Oakportal&#x27;s own storage, not in the vault or SharePoint");
+    expect(html).toContain("Removing a file from the draft deletes it");
+    expect(html).toContain("its files are not deleted");
+  });
 
   it("passes on every dropped file, not only the first", () => {
     const onUpload = vi.fn();
