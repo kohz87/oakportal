@@ -36,11 +36,18 @@ tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
+tests/integration/esigning-always-cc.test.ts — integration tests for the always-CC setting and the CC of new envelopes
+tests/integration/esigning-auto-place-overlap.test.ts — integration tests that auto-place never covers a placed box
+tests/integration/esigning-document-order.test.ts — integration tests for re-ordering a draft's documents
+tests/integration/esigning-field-assignments.test.ts — integration tests for who signs what following from the placed fields, old drafts included
+tests/integration/esigning-generated-pdf.test.ts — integration tests for adding a generated document without a stored PDF
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search; Drafts and Needs attention agree with the badge
 tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
 tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft and why an envelope is closed; declined and expired copies, delivery saved as Never, the button action
 tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Completed on sort
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page breadcrumb and closed notice, the list notes, renaming a draft, Home on an expired one
+tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
+tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
@@ -62,6 +69,8 @@ tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope
 tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
 tests/integration/onboarding-approval-flow.test.ts — integration: the real applyProposal for new company, add service and send envelope, with a weak and a full approver
 tests/integration/pipeline-choices.test.ts — Both Create task entry points get the same pipeline choices; none without pipeline permission
+tests/integration/sharepoint-picker-search.test.ts — integration tests for the SharePoint folder search staying inside the folder
+tests/integration/sharepoint-preview-route.test.ts — integration tests for the SharePoint preview route's checks
 tests/integration/task-company-required.test.ts — a task needs a company or an explicit internal choice, and does not need a title (schema, service, agent tool, form action)
 tests/integration/task-default-title.test.ts — Create task without a title names it "Pipeline - Company"
 tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
@@ -78,7 +87,7 @@ tests/integration/esigning-flow.test.ts — The signing flow end to end: complet
 tests/integration/esigning-completion-retry.test.ts — Try again on a completion run that really failed: files, mail and audit made; refused while a run holds the claim
 tests/integration/esigning-field-answers.test.ts — Refused and accepted signing answers: too long, unticked, does not fit.
 tests/integration/esigning-wizard-field-save.test.ts — The wizard's save keeps field names and required choices.
-tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
+tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules (a signer sees only documents where they have a field).
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
 tests/integration/has-acra-data.test.ts — Whether a workspace holds ACRA data: tenant scope and permission
 tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox deletes the saved places of the old one
@@ -92,6 +101,7 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/keep-fields-off.ts — takes one signer's fields off one document, so that signer does not sign it
 tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
 tests/integration/helpers/microsoft/clear-sign-in-cache.ts — clearSignInCache(): forget the 30 second answer about which workspaces have Microsoft sign-in on
 tests/integration/helpers/microsoft/hold-sign-in-lock.ts — holdSignInLock(): a database lock so test files that switch sign-in on run one after the other
@@ -1033,7 +1043,7 @@ tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: work
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
 
 ## SharePoint (Phase 9.3)
-tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, and content (302 to the download host)
+tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, search, and content (302 to the download host)
 tests/helpers/fake-drive/fake-drive-post.ts — fake drive: POST new folder and createUploadSession (both refuse anything but conflictBehavior=fail; a clash is 409 for a folder, and shows at the last fragment for a file)
 tests/helpers/fake-drive/fake-app-id.ts — the app id the fake library gives files made through the code under test
 tests/helpers/fake-drive/fake-upload-cancel.ts — fake drive: DELETE of an upload session

@@ -13,7 +13,6 @@ export interface FieldToolsCardProps {
   tool: FieldKind;
   onTool: (kind: FieldKind) => void;
   signers: WizardSigner[];
-  allSigners: WizardSigner[];
   activeSignerId: string | null;
   onActive: (signerId: string) => void;
   gaps: string[];
@@ -22,7 +21,7 @@ export interface FieldToolsCardProps {
 
 // The sticky field tool: pick a field, pick a signer, then click on the page. Shows the client gaps and the server problems.
 export function FieldToolsCard(props: FieldToolsCardProps) {
-  const { tool, onTool, signers, allSigners, activeSignerId, onActive, gaps, problems } = props;
+  const { tool, onTool, signers, activeSignerId, onActive, gaps, problems } = props;
   return (
     <Card
       title="Place fields"
@@ -44,9 +43,9 @@ export function FieldToolsCard(props: FieldToolsCardProps) {
       </div>
       <div className="fs-l">Signer</div>
       <div className="chips">
-        {signers.map((signer) => {
+        {signers.map((signer, index) => {
           const on = signer.id === activeSignerId;
-          const colour = signerColour(allSigners.findIndex((item) => item.id === signer.id));
+          const colour = signerColour(index);
           return (
             <button
               key={signer.id}
@@ -62,20 +61,20 @@ export function FieldToolsCard(props: FieldToolsCardProps) {
         })}
       </div>
       <SignatureRuleNote />
-      {gaps.length > 0 ? (
-        <p className="foot-note esg-amber">
-          {"Still needs a signature: " + gaps.join("; ")}
-        </p>
-      ) : (
-        <p className="foot-note esg-green">
-          Every signer has a signature field in each document they sign.
-        </p>
-      )}
-      {problems.map((problem, index) => (
-        <p key={problem.code + index} className="foot-note esg-amber">
-          {problem.message}
+      {gaps.map((gap, index) => (
+        <p key={gap + index} className="foot-note esg-amber">
+          {gap}
         </p>
       ))}
+      {gaps.length === 0 ? <p className="foot-note esg-green">Every signer and every document has a signature field.</p> : null}
+      {/* The server's signature problems say the same as the lines above, so they are not shown twice. */}
+      {problems
+        .filter((problem) => problem.code !== "SIGNATURE_MISSING" && problem.code !== "DOCUMENT_WITHOUT_SIGNER")
+        .map((problem, index) => (
+          <p key={problem.code + index} className="foot-note esg-amber">
+            {problem.message}
+          </p>
+        ))}
     </Card>
   );
 }

@@ -13,6 +13,5 @@ export function signerFromRecipient(recipient: EnvelopeViewRecipient): WizardSig
     contactId: recipient.contactId,
     officerId: recipient.officerId,
     group: recipient.signingGroup ?? "A",
-    documentIds: recipient.documentIds,
   };
 }

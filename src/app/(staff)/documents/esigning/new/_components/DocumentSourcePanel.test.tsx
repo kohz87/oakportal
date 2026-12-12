@@ -71,6 +71,11 @@ describe("DocumentSourcePanel", () => {
     expect(html).not.toContain("Clear search");
   });
 
+  it("has a preview link on every row that opens in a new tab and names the document", () => {
+    const html = render([register]);
+    expect(html).toMatch(/<a[^>]*href="\/documents\/vault\/d1\/file"[^>]*target="_blank"[^>]*aria-label="Preview Register of members.pdf in a new tab"/);
+  });
+
   it("shows the search beside a short list, not only under a menu", () => {
     const html = render([register]);
     expect(html).toContain('placeholder="Search documents"');

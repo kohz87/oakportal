@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { internalId } from "@/lib/validation/internal-id";
 import { optionalText } from "./optional-text";
 import { keptText } from "./kept-text";
 import { ENVELOPE_SORT_KEYS } from "./envelope-sort-keys";
@@ -42,8 +43,8 @@ const uploadSource = z.object({
 // A file the server itself read from SharePoint (never bytes or IDs typed by the browser): the library and item it came from are kept as provenance.
 const sharePointSource = z.object({
   kind: z.literal("SHAREPOINT"),
-  driveId: id,
-  itemId: id,
+  driveId: internalId(512),
+  itemId: internalId(512),
   file: uploadSource.shape.file,
 });
 
@@ -146,6 +147,8 @@ export const fixRecipientEmailSchema = z.object({
   recipientId: id,
   email: z.string().trim().pipe(z.email("Enter a valid email address.").max(254)),
 });
+
+export const setEnvelopeDocumentOrderSchema = z.object({ envelopeId: id, envelopeDocumentIds: z.array(id).min(1).max(100) });
 
 export const envelopeDocumentRefSchema = z.object({ envelopeId: id, envelopeDocumentId: id });
 

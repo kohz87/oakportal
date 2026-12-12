@@ -10,7 +10,6 @@ function snapshot(overrides: Partial<SendSnapshot> = {}): SendSnapshot {
     deliveryMethod: "EMAIL",
     documents: [{ id: "d1", fileName: "Agreement.pdf" }],
     recipients: [{ id: "r1", name: "Ann Lee", type: "SIGNER", email: "ann@example.test", signingOrder: null, signingGroup: null }],
-    assignments: [{ recipientId: "r1", documentId: "d1" }],
     fields: [{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }],
     ...overrides,
   };

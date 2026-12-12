@@ -28,7 +28,7 @@ export async function uploadDocumentAction(formData: FormData): Promise<UploadOu
     envelopeId = await ensureDraft(ctx, {
       envelopeId: envelopeIdValue || null,
       companyId: companyIdValue || null,
-      title: defaultEnvelopeTitle([file.name]),
+      title: String(formData.get("title") ?? "").trim().slice(0, 200) || defaultEnvelopeTitle([file.name]),
     });
     const added = await addEnvelopeDocument(ctx, { envelopeId, source: { kind: "UPLOAD", file } });
     revalidatePath("/documents/esigning");

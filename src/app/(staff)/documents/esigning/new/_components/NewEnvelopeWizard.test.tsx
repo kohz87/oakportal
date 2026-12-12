@@ -8,7 +8,7 @@ import { NewEnvelopeWizard } from "./NewEnvelopeWizard";
 const seen = vi.hoisted(() => ({
   state: null as unknown,
   input: null as { backHref?: string } | null,
-  cancel: undefined as string | null | undefined,
+  discard: undefined as string | null | undefined,
   busy: null as string | null,
   steps: [] as readonly StepperStep[],
   uploadFiles: vi.fn(),
@@ -25,6 +25,8 @@ vi.mock("react", async (original) => ({
 }));
 vi.mock("@/components/ui", async (original) => ({
   ...(await original<typeof import("@/components/ui")>()),
+  UnsavedChangesGuard: () => null,
+  ConfirmDialog: () => null,
   Stepper: ({ steps }: { steps: readonly StepperStep[] }) => {
     seen.steps = steps;
     return null;
@@ -38,9 +40,9 @@ vi.mock("./use-wizard-controls", () => ({
     return { state: seen.state, busy: seen.busy, savingTitle: seen.savingTitle, error: null, uploadFiles: seen.uploadFiles };
   },
 }));
-vi.mock("./CancelWizardButton", () => ({
-  CancelWizardButton: (props: { backHref?: string }) => {
-    seen.cancel = props.backHref;
+vi.mock("./DiscardDraftButton", () => ({
+  DiscardDraftButton: (props: { backHref?: string }) => {
+    seen.discard = props.backHref;
     return null;
   },
 }));
@@ -65,8 +67,16 @@ describe("NewEnvelopeWizard", () => {
     );
     expect(html).toContain('href="/companies/c1?tab=signing"');
     expect(html).toContain(">Company</a>");
-    expect(seen.cancel).toBe("/companies/c1?tab=signing");
+    // No draft yet: Cancel is a plain link back.
+    expect(html).toMatch(/href="\/companies\/c1\?tab=signing"[^>]*>Cancel</);
     expect(seen.input?.backHref).toBe("/companies/c1?tab=signing");
+  });
+
+  it("offers Discard draft, with the way back, once a draft exists", () => {
+    const initial = { ...initialWizardState(null, null), envelopeId: "e1" };
+    seen.state = initial;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} backHref="/companies/c1?tab=signing" />);
+    expect(seen.discard).toBe("/companies/c1?tab=signing");
   });
 
   it("counts a title save in the header note", () => {
@@ -108,7 +118,7 @@ describe("NewEnvelopeWizard", () => {
 
   it("closes the other steps while files are being added", () => {
     const document = { envelopeDocumentId: "d1", name: "Loan", pageCount: 1, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE" };
-    const signer = { id: "r1", name: "Mei", role: "", email: "", address: "", contactId: null, officerId: null, group: "A", documentIds: ["d1"] };
+    const signer = { id: "r1", name: "Mei", role: "", email: "", address: "", contactId: null, officerId: null, group: "A" };
     const initial = initialWizardState(null, null);
     seen.state = { ...initial, documents: [document], signers: [signer] };
     const open = () => {

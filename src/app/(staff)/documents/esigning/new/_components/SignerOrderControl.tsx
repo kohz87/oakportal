@@ -8,12 +8,6 @@ export interface SignerOrderControlProps {
   onChange: (value: SigningOrderChoice) => void;
 }
 
-const NOTES: Record<SigningOrderChoice, string> = {
-  Parallel: "Everyone can sign at the same time",
-  Sequential: "Each person signs after the one before",
-  Groups: "Groups sign one after another; people in a group sign at the same time",
-};
-
 // Everyone at once, one by one, or in groups A to D.
 export function SignerOrderControl({ value, onChange }: SignerOrderControlProps) {
   return (
@@ -28,7 +22,6 @@ export function SignerOrderControl({ value, onChange }: SignerOrderControlProps)
           { value: "Groups", label: "In groups" },
         ]}
       />
-      <span className="foot-note">{NOTES[value]}</span>
     </div>
   );
 }

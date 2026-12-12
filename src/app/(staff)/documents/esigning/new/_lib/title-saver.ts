@@ -9,24 +9,13 @@ export interface TitleSaverIo {
 }
 
 // One save runs at a time. A title typed while it runs is saved after it, so the last value is the one stored.
+// The answer is true once the last title given is stored, false when it was refused or could not be sent.
 export function titleSaver(io: TitleSaverIo) {
   let wanted = "";
-  let running = false;
+  let running: Promise<boolean> | null = null;
   let failed = false;
-  return async function saveTitle(envelopeId: string, title: string, stored: string): Promise<void> {
-    wanted = title.trim();
-    let current = stored.trim();
-    if (running) return;
-    if (wanted === current) {
-      // The stored title was typed back after a failed save: the error no longer applies.
-      if (failed) io.fail(null);
-      failed = false;
-      return;
-    }
-    running = true;
-    failed = false;
-    io.busy(true);
-    io.fail(null);
+  async function run(envelopeId: string, stored: string): Promise<boolean> {
+    let current = stored;
     try {
       while (wanted !== current) {
         const next = wanted;
@@ -37,15 +26,32 @@ export function titleSaver(io: TitleSaverIo) {
         } else if (wanted === next) {
           failed = true;
           io.fail(result.fieldErrors.title?.[0] ?? result.error);
-          break;
+          return false;
         }
       }
+      return true;
     } catch {
       failed = true;
       io.fail("The title could not be saved. Try again.");
+      return false;
     } finally {
-      running = false;
+      running = null;
       io.busy(false);
     }
+  }
+  return function saveTitle(envelopeId: string, title: string, stored: string): Promise<boolean> {
+    wanted = title.trim();
+    if (running) return running;
+    if (wanted === stored.trim()) {
+      // The stored title was typed back after a failed save: the error no longer applies.
+      if (failed) io.fail(null);
+      failed = false;
+      return Promise.resolve(true);
+    }
+    failed = false;
+    io.busy(true);
+    io.fail(null);
+    running = run(envelopeId, stored.trim());
+    return running;
   };
 }

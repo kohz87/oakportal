@@ -25,7 +25,7 @@ export function CompanyPicker({ companies, companyId, companyName, busy, onPick 
     : "Ad hoc: not linked to any company. Pick signers from Contacts or by email";
   return (
     <div className="cofield">
-      <Field label="Company">
+      <Field label="Search companies">
         <TypeAheadCompanyPicker
           name="companyId"
           options={options}

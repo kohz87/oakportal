@@ -275,7 +275,7 @@ src/server/agreements/resolve-agreement-entities.ts — Resolve agreement entiti
 src/server/agreements/resolve-representatives.ts — Resolve representatives (service agreements).
 src/server/agreements/rules-for-variants.ts — Rules for variants (service agreements).
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
-src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements); the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
+src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements), keeping the always-CC copies; the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
 src/server/agreements/terminate-agreement.ts — Terminate an effective agreement or cancel a draft (service agreements), each with its own audit wording.
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).

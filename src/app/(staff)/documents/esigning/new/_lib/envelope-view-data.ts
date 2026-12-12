@@ -8,6 +8,7 @@ export interface EnvelopeViewDocument {
   sourceKind: string;
   sourceId: string | null;
   visibility: CopyVisibility;
+  companyId: string | null;
 }
 
 export interface EnvelopeViewRecipient {
@@ -22,7 +23,6 @@ export interface EnvelopeViewRecipient {
   signingGroup: GroupLetter | null;
   signingOrder: number | null;
   requiresAccessCode: boolean;
-  documentIds: string[];
 }
 
 export interface EnvelopeViewField {

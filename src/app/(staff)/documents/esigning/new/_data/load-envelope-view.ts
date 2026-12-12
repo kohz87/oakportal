@@ -2,10 +2,12 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import type { EnvelopeViewData } from "../_lib/envelope-view-data";
+import { loadDocumentCompanies } from "./load-document-companies";
 
 // Loads one envelope in the shape the wizard uses. The only file that follows getEnvelope's view.
 export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<EnvelopeViewData> {
   const view = await getEnvelope(ctx, { envelopeId });
+  const companies = await loadDocumentCompanies(ctx, envelopeId);
   const reminders = view.reminderFrequencyDays !== null;
   return {
     id: view.id,
@@ -21,6 +23,7 @@ export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<En
       sourceKind: document.sourceKind,
       sourceId: document.sourceId,
       visibility: document.visibility,
+      companyId: companies.get(document.id) ?? null,
     })),
     recipients: view.recipients.map((recipient) => ({
       id: recipient.id,
@@ -34,7 +37,6 @@ export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<En
       signingGroup: recipient.signingGroup,
       signingOrder: recipient.signingOrder,
       requiresAccessCode: recipient.requiresAccessCode,
-      documentIds: recipient.documentIds,
     })),
     fields: view.fields.map((field) => ({
       id: field.id,

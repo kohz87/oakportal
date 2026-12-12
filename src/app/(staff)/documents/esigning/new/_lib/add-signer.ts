@@ -1,3 +1,4 @@
+import { findSameSigner } from "./find-same-signer";
 import { localId } from "./local-id";
 import type { WizardSigner } from "./wizard-types";
 
@@ -10,16 +11,9 @@ export interface SignerInput {
   officerId: string | null;
 }
 
-// Adds a signer who signs every document. A person already in the list (same contact, or same name) is not added twice.
-export function addSigner(
-  signers: readonly WizardSigner[],
-  documentIds: readonly string[],
-  input: SignerInput,
-): WizardSigner[] {
-  const already = signers.some(
-    (signer) => (input.contactId !== null && signer.contactId === input.contactId) || signer.name === input.name,
-  );
-  if (already) return [...signers];
+// Adds a signer. A person already in the list (see findSameSigner) is not added twice.
+export function addSigner(signers: readonly WizardSigner[], input: SignerInput): WizardSigner[] {
+  if (findSameSigner(signers, input)) return [...signers];
   return [
     ...signers,
     {
@@ -31,7 +25,6 @@ export function addSigner(
       contactId: input.contactId,
       officerId: input.officerId,
       group: "A",
-      documentIds: [...documentIds],
     },
   ];
 }

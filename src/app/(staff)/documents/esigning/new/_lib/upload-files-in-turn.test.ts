@@ -105,3 +105,25 @@ describe("uploadFilesInTurn", () => {
     expect(upload).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("uploadFilesInTurn progress and title", () => {
+  it("says which file it is on and sends the typed title with each one", async () => {
+    const progress: [number, number, string][] = [];
+    const titles: unknown[] = [];
+    await uploadFilesInTurn({
+      files: [pdf("a.pdf"), pdf("b.pdf")],
+      envelopeId: null,
+      companyId: null,
+      title: "Board pack",
+      onProgress: (done, total, name) => progress.push([done, total, name]),
+      upload: async (form: FormData) => {
+        titles.push(form.get("title"));
+        return okResult("e1");
+      },
+      onAdded: () => undefined,
+      onDraft: () => undefined,
+    });
+    expect(progress).toEqual([[0, 2, "a.pdf"], [1, 2, "b.pdf"]]);
+    expect(titles).toEqual(["Board pack", "Board pack"]);
+  });
+});

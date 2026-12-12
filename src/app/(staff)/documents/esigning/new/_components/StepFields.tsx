@@ -8,7 +8,6 @@ import { placeField } from "../_lib/place-field";
 import { changeFieldKind } from "../_lib/change-field-kind";
 import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
-import { signersForDocument } from "../_lib/signers-for-document";
 import { tabDocumentNames } from "../_lib/tab-document-names";
 import { signatureGaps } from "../_lib/signature-gaps";
 import type { FieldRect } from "../_lib/field-rect";
@@ -22,7 +21,6 @@ import { PageThumbs } from "./PageThumbs";
 import { useDeleteField } from "./use-delete-field";
 import { useFieldKeys } from "./use-field-keys";
 import { SelectedFieldCard } from "./SelectedFieldCard";
-import { WizardNav } from "./WizardNav";
 import type { WizardControls } from "./wizard-controls";
 
 // Step 3: place signature and other fields on each document, for each signer. The page can also fill the screen
@@ -42,8 +40,9 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   const doc = state.documents[state.documentIndex] ?? state.documents[0];
   if (!doc || !state.envelopeId) return null;
   const documentId = doc.envelopeDocumentId;
-  const docSigners = signersForDocument(state.signers, documentId);
-  const active = docSigners.find((signer) => signer.id === state.activeSignerId) ?? docSigners[0] ?? null;
+  // Anyone may be given a first field on any document.
+  const signers = state.signers;
+  const active = signers.find((signer) => signer.id === state.activeSignerId) ?? signers[0] ?? null;
   const pageFields = state.fields.filter((field) => field.documentId === documentId && field.page === state.page);
   const selected = state.fields.find((field) => field.key === state.selectedFieldKey) ?? null;
   const gaps = signatureGaps(state.documents, state.signers, state.fields);
@@ -82,9 +81,9 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
     selected ? (
       <FieldActionBar
         inline={inline}
-        summary={fieldSummary(selected.kind, docSigners, selected.signerId)}
+        summary={fieldSummary(selected.kind, signers, selected.signerId)}
         signerId={selected.signerId}
-        signers={docSigners}
+        signers={signers}
         onSigner={(signerId) => patchSelected({ signerId }, true)}
         onDelete={deleteSelected}
         onDone={() => ctl.update({ selectedFieldKey: null })}
@@ -165,8 +164,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         <FieldToolsCard
           tool={state.tool}
           onTool={(kind: FieldKind) => ctl.update({ tool: kind })}
-          signers={docSigners}
-          allSigners={state.signers}
+          signers={signers}
           activeSignerId={active?.id ?? null}
           onActive={changeActive}
           gaps={gaps}
@@ -175,7 +173,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         {selected ? (
           <SelectedFieldCard
             field={selected}
-            signers={docSigners}
+            signers={signers}
             onSigner={(signerId) => patchSelected({ signerId }, true)}
             onKind={(kind) => patchSelected(changeFieldKind(selected, kind), true)}
             onName={(label) => patchSelected({ label }, false)}
@@ -185,13 +183,6 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             onDone={() => ctl.update({ selectedFieldKey: null })}
           />
         ) : null}
-        <WizardNav
-          onBack={() => ctl.goTo(2)}
-          onNext={() => void ctl.nextFromFields()}
-          nextLabel="Next: delivery and rules"
-          nextDisabled={gaps.length > 0}
-          busy={busy}
-        />
       </aside>
       {selected && !full ? (
         <>
@@ -210,7 +201,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             <FullScreenTools
               tool={state.tool}
               onTool={(kind: FieldKind) => ctl.update({ tool: kind })}
-              signers={docSigners}
+              signers={signers}
               activeSignerId={active?.id ?? null}
               onActive={changeActive}
               gaps={gaps}

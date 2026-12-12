@@ -72,6 +72,7 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
           <>
             {sourceRows.length > 0 || query ? <SearchField placeholder="Search documents" value={query} onChange={setQuery} /> : null}
             <PickerDocumentList
+              source={source === "vault" ? "VAULT" : "GENERATED"}
               rows={matches(sourceRows)}
               addedSourceIds={props.addedSourceIds}
               busy={props.busy}

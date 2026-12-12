@@ -1,8 +1,10 @@
+import { nameFromEmail } from "@/lib/labels/name-from-email";
+import { localId } from "./local-id";
 import type { WizardState } from "./wizard-types";
 
 // A blank wizard for a new envelope. Defaults follow the mockup: links with a one-time code, expiry in 14 days,
 // no reminders, and every completion option on.
-export function initialWizardState(companyId: string | null, companyName: string | null): WizardState {
+export function initialWizardState(companyId: string | null, companyName: string | null, alwaysCc: readonly string[] = []): WizardState {
   return {
     envelopeId: null,
     title: "",
@@ -11,7 +13,7 @@ export function initialWizardState(companyId: string | null, companyName: string
     step: 1,
     documents: [],
     signers: [],
-    copyTo: [],
+    copyTo: alwaysCc.map((email) => ({ id: localId(), name: nameFromEmail(email), email })),
     order: "Parallel",
     fields: [],
     delivery: {

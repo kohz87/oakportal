@@ -26,6 +26,8 @@ export interface DocumentPickers {
   vault: PickerDocument[];
   generated: PickerDocument[];
   companies: PickerCompany[];
+  /** Addresses every new envelope starts with in CC (Setup › Workspace). */
+  alwaysCc: string[];
   /** SharePoint is switched on in the Microsoft 365 connector (a site is set and the filing switch is on). */
   sharePointOn: boolean;
   /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */

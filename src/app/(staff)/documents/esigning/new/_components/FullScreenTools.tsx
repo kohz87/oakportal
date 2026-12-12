@@ -30,7 +30,7 @@ export function FullScreenTools({ tool, onTool, signers, activeSignerId, onActiv
         onChange={(event) => onActive(event.currentTarget.value)}
         options={signers.map((signer) => ({ value: signer.id, label: signer.name }))}
       />
-      {gaps.length > 0 ? <p className="foot-note esg-amber fs-gaps">{"Still needs a signature: " + gaps.join("; ")}</p> : null}
+      {gaps.length > 0 ? <p className="foot-note esg-amber fs-gaps">{gaps.join(" ")}</p> : null}
     </div>
   );
 }

@@ -4,8 +4,10 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
+import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
+import { addAlwaysCc } from "./add-always-cc";
 import { copyEnvelopeSource } from "./copy-envelope-source";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { generateCertificateId } from "./generate-certificate-id";
@@ -62,6 +64,8 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
   })).filter((field) => keptIds.has(field.recipientId));
   // Expiry: the same number of days, or the wizard default when the old envelope had only a date. The date is worked out on send.
   const expiryDays = source.expiryDays ?? (source.expiresAt ? WIZARD_DEFAULT_EXPIRY_DAYS : null);
+
+  const alwaysCc = await getEsigningCcEmails(ctx.workspaceId);
 
   const stored: { id: string; storageKey: string }[] = [];
   const storedFileFor = new Map<string, string>();
@@ -150,6 +154,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
               });
               recipientFor.set(row.id, created.id);
             }
+            await addAlwaysCc(tx, ctx, envelope.id, alwaysCc);
             for (const row of recipientDocuments) {
               await tx.esigningRecipientDocument.create({
                 data: {

@@ -163,6 +163,7 @@ src/server/contacts/rethrow-unique-conflict.test.ts — Tests for rethrowUniqueC
 src/server/contacts/rethrow-unique-conflict.ts — Turns a Prisma unique violation (P2002) into a ConflictError
 src/server/contacts/reveal-id-number.ts — Service: decrypts and returns an ID number (needs contacts:update), with an audit row that holds the required reason
 src/server/contacts/schemas.ts — Zod schemas for all contact services, including create-time details
+src/server/contacts/set-primary-contact-email.ts — makes an address a contact's main email, adding it if new; contacts update, audited
 src/server/contacts/shared-identity-ids.ts — Ids of contacts that share an identity value with another
 src/server/contacts/count-by.ts — Counts items per non-empty key
 src/server/contacts/shares-a-value.ts — True when two value sets share an entry
@@ -410,7 +411,8 @@ src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
 src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working), marks them notified, and notes on the event a link staff share
-src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated, upload, or a SharePoint copy); a person or the prepare_envelope act
+src/server/esigning/add-always-cc.ts — adds the always-CC addresses as CC rows, skipping any already on the envelope
+src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated with a PDF stored first if needed, upload, or a SharePoint copy); a person or the prepare_envelope act
 src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
 src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
 src/server/esigning/agent-envelope-title.ts — The envelope title from its documents, by the wizard rule
@@ -419,15 +421,17 @@ src/server/esigning/assert-envelope-state.ts — Throws a conflict unless the en
 src/server/esigning/assert-recipient-links.ts — E-signing: assert recipient links
 src/server/esigning/auto-place-layout.test.ts — Tests for auto place layout
 src/server/esigning/auto-place-layout.ts — E-signing: auto place layout
-src/server/esigning/auto-place-signature-fields.ts — Puts a signature and a date for each signer on the last page of each document they sign, stacked; a person or the prepare_envelope act
+src/server/esigning/auto-place-signature-fields.ts — Puts a signature (and a date) for each signer on the last page of each document where they have no signature, never moving or covering placed fields; a person or the prepare_envelope act
 src/server/esigning/build-signing-link.test.ts — Tests for build signing link
 src/server/esigning/build-signing-link.ts — E-signing: build signing link
 src/server/esigning/count-by-tab.ts — Counts for the six tabs from counts by status
 src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and declined envelopes (the Needs attention tab), for the tab and dock badges
-src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft; a person or the prepare_envelope act
+src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft with the always-CC addresses; a person or the prepare_envelope act
 src/server/esigning/deliver-signer-link.ts — Delivers one waiting signer's link and reports what really happened (emailed, maybe sent, failed, to share, not waiting)
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
+src/server/esigning/find-free-block.ts — where a new signature block goes on a page without covering a box already there
+src/server/esigning/load-draft-cc.ts — the live CC rows of a draft, in the shape the recipients save takes
 src/server/esigning/record-mail-problem.ts — Records on the envelope trail a mail that failed, may have been sent, or stayed in the outbox, giving back the reminder hour when asked
 src/server/esigning/event-mail-outcome.test.ts — Tests reading mail outcomes from events
 src/server/esigning/event-mail-outcome.ts — Reads the mail kind (invitation, reminder, resend, completion, decline notice, older completion-without-links summaries), "may have been sent", the address of a completion copy, "not emailed", "no download links", "no sender to tell", "only handed to staff" and "was in fact the invitation" from a signing event
@@ -451,8 +455,8 @@ src/server/esigning/envelope-tabs.test.ts — Tests for envelope tabs
 src/server/esigning/envelope-tabs.ts — E-signing: envelope tabs
 src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose contact or officer link does not belong to the company the draft is moving to
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
-src/server/esigning/find-send-problems.test.ts — tests the send problems, including a lapsed expiry date
-src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (including an access code without an email and a lapsed expiry date), and the snapshot they and the warnings read
+src/server/esigning/find-send-problems.test.ts — tests the send problems, including the signature rules and a lapsed expiry date
+src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (each document needs a signature, each signer needs one somewhere, an access code needs an email, the expiry has not lapsed), and the snapshot they and the warnings read
 src/server/esigning/find-send-warnings.test.ts — Tests the warnings before sending for characters no font can print
 src/server/esigning/find-send-warnings.ts — Warnings before sending: names, titles and emails with characters no font can print (not blocking)
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
@@ -473,7 +477,7 @@ src/server/esigning/load-envelope-follow-ups.ts — signer names, next signers a
 src/server/esigning/load-envelope-follow-ups.test.ts — Tests that the latest activity carries what is known about its mail
 src/server/esigning/next-signers.ts — who an open envelope is waiting for
 src/server/esigning/get-envelope-closure.ts — who closed a voided, declined or expired envelope, when and why
-src/server/esigning/copy-envelope-as-draft.ts — copies a closed envelope into a new draft (create permission, audited); no links, signatures or events
+src/server/esigning/copy-envelope-as-draft.ts — copies a closed envelope into a new draft with the current always-CC addresses added (create permission, audited); no links, signatures or events
 src/server/esigning/copy-envelope-source.ts — reads and verifies one source document for the copy, or says why not
 src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, current recipient, file names (left out when the search holds an ID number) and the short reference
 src/server/esigning/load-envelope-match-lines.ts — The masked document and recipient names a search matched, for envelopes whose title does not hold the text
@@ -488,7 +492,7 @@ src/server/esigning/mint-recipient-token.ts — E-signing: mint recipient token
 src/server/esigning/optional-text.ts — Trimmed text up to max characters; blank or missing becomes null
 src/server/esigning/person-user-id.ts — Writes that change envelopes need a signed-in person
 src/server/esigning/prepare-agent-envelope-schema.ts — Input for prepare_envelope: documents and signer contact ids only, never an address
-src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope for an agent, never sends it, and returns its send problems and warnings
+src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope for an agent, keeping its always-CC copies, never sends it, and returns its send problems and warnings
 src/server/esigning/prepare-agent-envelope.test.ts — Tests that an agent gets the print warnings without email addresses
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
@@ -498,20 +502,22 @@ src/server/esigning/resolve-generated-source.ts — requires a finalised generat
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
-src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server)
-src/server/esigning/send-envelope.ts — Sends a draft: sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
+src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server, with long IDs; document order)
+src/server/esigning/send-envelope.ts — Sends a draft: records who signs what from the fields, sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
 src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
 src/server/esigning/send-signing-email.ts — Emails one signer the invitation, "your turn" or reminder with their link, and returns what the mail module did
 src/server/esigning/set-envelope-delivery.ts — E-signing: set a draft's delivery; expiry is a number of days (the date is set on send) or an older fixed date; a person or the prepare_envelope act
+src/server/esigning/set-envelope-document-order.ts — saves the order of a draft's documents in one transaction, audited
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
-src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft
-src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft; a person or the prepare_envelope act
+src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft, for signers only, and updates who signs which document
+src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft, deleting only fields of signers that are gone; a person or the prepare_envelope act
 src/server/esigning/signer-colors.ts — E-signing: signer colors
 src/server/esigning/signing-base-url.ts — The base for signing links
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
-src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft
+src/server/esigning/sync-signer-documents.ts — rewrites who signs which document from the fields placed
+src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft and says which recipient links it cleared
 src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it, and lists non-blocking warnings (without addresses on request)
 src/server/esigning/validate-envelope-for-send.test.ts — Tests that unprintable title, company and role warn without blocking
 src/server/esigning/void-envelope.ts — Voids a sent or in-progress envelope; only signers who had signed keep a link, which says so.
@@ -625,9 +631,11 @@ src/server/esigning/public/upng.ts — loads the @pdf-lib/upng codec from its CJ
 src/server/generation/assert-no-missing-placeholders.ts — refuses to finalise while the batch item still lists missing placeholders
 src/server/generation/check-agent-answers.test.ts — Tests for check-agent-answers
 src/server/generation/check-agent-answers.ts — Refuses agent answers that are unknown keys, ID-number keys or carry an ID number or secret
+src/server/generation/ensure-generated-pdf.ts — stores a PDF for a finalised generated document before it joins an envelope, so its fingerprint stays
 src/server/generation/generate-agent-document.ts — Makes and renders one draft from a template for one company as an agent; never finalises or sends
 src/server/generation/is-person-only-answer-key.ts — True for an answer key that names an ID number, bare or dotted
 src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise)
+src/server/generation/make-stored-pdf.ts — the file to keep for a generated document: a copy of its filed PDF, or a fresh print
 
 ## src/server/requests
 src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
@@ -1227,7 +1235,7 @@ src/server/workspace-settings/read-workspace-logo.ts — logo bytes for the prev
 src/server/workspace-settings/remove-workspace-logo.ts — clears the logo, audited
 src/server/workspace-settings/require-person-actor.ts — refuses agents, client links and system work
 src/server/workspace-settings/save-workspace-logo.ts — stores a logo and points the letterhead at it, audited
-src/server/workspace-settings/schemas.ts — zod schema for the workspace name
+src/server/workspace-settings/schemas.ts — zod schemas for the workspace name and the always-CC list
 src/server/workspace-settings/timezone.ts — fixed Asia/Singapore time zone
 src/server/workspace-settings/update-workspace-firm.ts — Saves the firm address and UEN
 src/server/workspace-settings/update-workspace-name.ts — renames the workspace (firm name), audited
@@ -1417,6 +1425,9 @@ src/server/profile/remove-signature-specimen.ts — removes the person's own sav
 src/server/profile/get-signature-specimen.ts — the person's saved signature and initials as PNG data URLs
 src/server/profile/read-specimen-image.ts — reads one stored specimen file as a PNG data URL
 src/server/profile/discard-specimen-file.ts — deletes a replaced or removed specimen file row and bytes
+
+## src/server/sharepoint/picker
+src/server/sharepoint/picker/search-picker-folder.ts — searches PDFs in a picker folder and below, returning only what is proved inside it
 
 ## src/server/shell
 src/server/shell/notification-cap.ts — caps for the bell: ten in all, five per source
@@ -2275,7 +2286,7 @@ src/server/sharepoint/picker/list-picker-folder.ts — Service: folders and PDFs
 src/server/sharepoint/picker/load-picker-root.ts — loadPickerRoot(): the company's linked folder, or Clients for no company, worked out on the server
 src/server/sharepoint/picker/picker-root.ts — type: the folder the picker may browse
 src/server/sharepoint/picker/read-picked-pdf.ts — readPickedPdf(): one picked PDF under the root, size checked before download
-src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services
+src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services, including the picker search
 src/server/sharepoint/unlink-company-folder.ts — Service: forgets the company's folder; the folder is left alone (companies:update, audited)
 src/server/sharepoint/verify-company-folder.ts — Service: checks the linked folder still exists and refreshes its name (companies:update, audited)
 src/server/sharepoint/write-company-folder.ts — writeCompanyFolder(): stores the link with who checked it and the audit entry; one folder, one company
@@ -2313,3 +2324,6 @@ src/server/mailbox-sync/skipped-text.ts — the note kept when a round left out 
 src/server/mailbox-sync/store-mail-message.ts — writes a matched mail as one Communication and one MailboxMessageLink per company (once, however often seen; no body); the Sent Items copy of a mail the app sent is linked to the row the send wrote
 src/server/mailbox-sync/sync-mailbox-folder.ts — one round for one folder: resume, restart once from the look-back on an expired or refused (400, 404) saved link, save time, status, counts and the note of emails left out
 src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (Inbox and Sent Items) into Communication under one lock per workspace, ending early when the settings change; one audit entry with counts only
+
+## src/server/workspace-settings
+src/server/workspace-settings/update-esigning-cc-emails.ts — saves the always-CC list; a signed-in person with workspace update
