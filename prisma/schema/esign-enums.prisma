@@ -109,6 +109,11 @@ enum EsigningEnvelopeEventAction {
   MANUAL_REMINDER_SENT
   // Staff sent a signer their signing link again. Not counted by the automatic reminder cap (REMINDER_SENT only).
   LINK_RESENT
+  // The one automatic reminder before the link expires. Not counted by the reminder cap (REMINDER_SENT only).
+  EXPIRY_REMINDER_SENT
+  // How an email about the envelope went; metadata.mail says which one (for example "completion" or "decline").
+  EMAIL_SENT
+  EMAIL_FAILED
   EXPIRED
   PDF_GENERATION_FAILED
   ACCESS_CODE_SENT
