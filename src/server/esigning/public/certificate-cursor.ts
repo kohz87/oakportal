@@ -9,4 +9,7 @@ export interface Cursor {
   page: PDFPage;
   y: number;
   fonts: PdfFontSet;
+  // The section heading, and the label of a block that had to break, restated at the top of the next page.
+  section?: string;
+  item?: string;
 }

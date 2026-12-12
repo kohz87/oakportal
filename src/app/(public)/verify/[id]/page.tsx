@@ -33,7 +33,7 @@ export default async function VerifyPage(props: {
   if (isCertificateId(id) && !(await allowVerifyView(clientIp(await headers()), id))) {
     return (
       <>
-        <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
+        <AuthCard title="Check a signing certificate" subtitle="Enter the certificate ID printed near the top of the certificate">
           <AuthNotice tone="bad" title="Too many requests" text="Try again later." />
         </AuthCard>
         <PublicFooter />
@@ -51,7 +51,7 @@ export default async function VerifyPage(props: {
   const firm = link && view ? await getWorkspaceFirm(link.workspaceId) : null;
   return (
     <>
-      <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
+      <AuthCard title="Check a signing certificate" subtitle="Enter the certificate ID printed near the top of the certificate">
         <CertificateLookupForm defaultId={id === "UNKNOWN" ? "" : id} />
         {view ? (
           <>

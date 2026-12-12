@@ -10,7 +10,7 @@ import { mapActionError } from "../../../../_shared/map-action-error";
 import type { SendProblem } from "./send-problem";
 
 // Replaces the placed fields of a draft, then checks the envelope so the page can show what is still missing.
-export async function saveFieldsAction(input: unknown): Promise<ActionResult<{ problems: SendProblem[] }>> {
+export async function saveFieldsAction(input: unknown): Promise<ActionResult<{ problems: SendProblem[]; warnings: string[] }>> {
   try {
     const ctx = await requireCtx();
     const parsed = parseOrThrow(fieldsPayloadSchema, input);
@@ -30,7 +30,7 @@ export async function saveFieldsAction(input: unknown): Promise<ActionResult<{ p
       })),
     });
     const check = await validateEnvelopeForSend(ctx, { envelopeId: parsed.envelopeId });
-    return { ok: true, problems: check.problems };
+    return { ok: true, problems: check.problems, warnings: check.warnings };
   } catch (err) {
     return mapActionError(err);
   }

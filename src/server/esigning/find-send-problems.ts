@@ -9,12 +9,16 @@ export interface SendSnapshot {
   status: string;
   signingOrder: string;
   deliveryMethod: string;
+  // The printed title and company name: read by the warnings before sending, not by the blocking rules.
+  title?: string;
+  companyName?: string | null;
   documents: { id: string; fileName: string }[];
   recipients: {
     id: string;
     name: string;
     type: string;
     email: string | null;
+    role?: string | null;
     requiresAccessCode?: boolean;
     signingOrder: number | null;
     signingGroup: string | null;

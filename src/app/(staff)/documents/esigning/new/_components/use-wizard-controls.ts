@@ -46,6 +46,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(notice);
   const [problems, setProblems] = useState<SendProblem[]>([]);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
 
   // The newest state, for callbacks that outlive a render (the Undo toast).
@@ -222,6 +223,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     const result = await validateEnvelopeAction({ envelopeId });
     if (result.ok) {
       setProblems(result.problems);
+      setWarnings(result.warnings);
       setChecked(true);
     }
   }
@@ -277,6 +279,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
       return false;
     }
     setProblems(result.problems);
+    setWarnings(result.warnings);
     setChecked(true);
     return true;
   }
@@ -358,6 +361,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     busy,
     error,
     problems,
+    warnings,
     checked,
     prefill,
     update,

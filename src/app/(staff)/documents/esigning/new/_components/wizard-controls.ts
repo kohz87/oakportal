@@ -10,6 +10,8 @@ export interface WizardControls {
   busy: string | null;
   error: string | null;
   problems: SendProblem[];
+  // Things to check before sending that do not stop it (text that cannot be printed).
+  warnings: string[];
   checked: boolean;
   prefill: PrefillSource | null;
   update: (patch: Partial<WizardState>) => void;

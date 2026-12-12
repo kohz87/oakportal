@@ -24,7 +24,7 @@ export function StepReview({ ctl }: { ctl: WizardControls }) {
       </div>
       <aside className="side-col wiz-side">
         <ReviewSummaryCard state={state} sharePointOn={ctl.pickers.sharePointOn} />
-        <ProblemsList problems={ctl.problems} checked={ctl.checked} />
+        <ProblemsList problems={ctl.problems} checked={ctl.checked} warnings={ctl.warnings} />
         <div className="acts esg-between">
           <Button disabled={busy} onClick={() => void ctl.send("draft")}>
             Save as draft

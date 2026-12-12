@@ -53,7 +53,10 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
       mailDocs.push({ documentId: doc.id, artifactId: issued.artifact.id, name });
       filingCopies.push({ documentId: doc.id, fileName: doc.fileName, sha256: issued.sha256, size: bytes.byteLength, fromGenerated: doc.sourceKind === "GENERATED" });
     }
-    const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt), fontReport);
+    // APP_PUBLIC_URL only: the certificate is never reissued, so the staff address (APP_URL) must not be printed on it.
+    const publicAddress = process.env.APP_PUBLIC_URL?.trim().replace(/\/+$/, "");
+    const verifyUrl = publicAddress ? publicAddress + "/verify/" + bundle.envelope.certificateId : null;
+    const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt, verifyUrl), fontReport);
     const certName = "Certificate " + bundle.envelope.certificateId + ".pdf";
     const certificate = await storeIssuedArtifact(ctx, {
       envelopeId,

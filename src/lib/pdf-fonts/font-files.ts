@@ -2,15 +2,18 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fontDirCandidates } from "./font-dir-candidates";
 
-export type NotoKey = "sans" | "tamil" | "sc";
+export type NotoKey = "sans" | "tamil" | "sc" | "arabic" | "devanagari";
 
-// Order matters: the first font that has a glyph wins (Latin incl. Vietnamese first, then Tamil, then Chinese).
-export const NOTO_ORDER: NotoKey[] = ["sans", "tamil", "sc"];
+// Order matters: the first font that has a glyph wins. Devanagari comes before Noto Sans, which also covers that script
+// but is kept for Latin (incl. Vietnamese); then Arabic, Tamil and Chinese/Japanese.
+export const NOTO_ORDER: NotoKey[] = ["devanagari", "sans", "arabic", "tamil", "sc"];
 
 const FILES: Record<NotoKey, string> = {
   sans: "NotoSans-Variable.ttf",
   tamil: "NotoSansTamil-Variable.ttf",
   sc: "NotoSansSC-Variable.ttf",
+  arabic: "NotoSansArabic-Variable.ttf",
+  devanagari: "NotoSansDevanagari-Variable.ttf",
 };
 
 const cache = new Map<NotoKey, Uint8Array>();
