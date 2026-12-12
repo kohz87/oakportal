@@ -336,7 +336,7 @@ src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JP
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — templates that reference one partial
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
-src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses a rename while in use
+src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses a rename while in use; refuses an empty partial
 src/server/templates/update-template.ts — saves a template, bumps the version, audits
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
@@ -1571,8 +1571,8 @@ src/server/migration-import/run/start-tracked-run.ts — takes the lock and star
 src/server/migration-import/run/verify-stored-file.ts — checks the file is present at its size.
 src/server/migration-import/staged/is-staged-file-name.ts — safe name check for picking.
 src/server/migration-import/staged/list-staged-oakbackups.ts — lists files in the imports folder.
-src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file.
-src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard.
+src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file. Names an Oakportal backup.
+src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard; names an Oakportal backup (OAKBKLK1) as its own refusal.
 src/server/migration-import/upload/discard-file.ts — removes a failed part file.
 src/server/migration-import/upload/finalize-part-file.ts — renames a checked part file.
 src/server/migration-import/upload/handle-oakcloud-upload.ts — upload route checks and answer.
@@ -1593,8 +1593,9 @@ src/server/migration-import/upload/store-upload-body.ts — streams the body to 
 src/server/migration-import/upload/stream-upload-to-part-file.ts — pipes the body to a part file.
 src/server/migration-import/upload/upload-guard.test.ts — guard tests.
 src/server/migration-import/upload/upload-oakcloud-backup.ts — upload service: access, store, row, audit.
-src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences.
-src/server/migration-import/upload/upload-refused-error.ts — error for a refused body.
+src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences, including the one for an Oakportal backup.
+src/server/migration-import/upload/upload-refused-error.ts — error for a refused body (wrong file, Oakportal backup, too large, empty, stream).
+src/server/migration-import/upload/wrong-magic-reason.ts — why a file without the Oakcloud magic is refused (Oakportal backup or not Oakcloud)
 src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
 src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
 src/server/esigning/unlock-recipient.ts — lifts a signer's access-code lock (tries reset, sessions ended, audited, event written; esigning:update)

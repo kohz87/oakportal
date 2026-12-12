@@ -1608,7 +1608,7 @@ src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail d
 src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV, its row limit note and the extra filters.
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
 src/app/(staff)/setup/audit/_components/AuditSourceChips.tsx — source chips as links
-src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title; its empty words name the active filters
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title; an agent entry's violet pill names the source; its empty words name the active filters
 src/app/(staff)/setup/audit/_components/AuditFilterBar.test.tsx — Test: the CSV limit note and the channel names
 
 ## src/app/(staff)/setup/audit/_lib
@@ -1622,7 +1622,9 @@ src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built
 src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-source-chips.test.ts — Tests for audit-source-chips
 src/app/(staff)/setup/audit/_lib/audit-source-chips.ts — The mockup source chips (All, MCP, E-signing, Forms, Manual) and the channel or area each one filters on
-src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer
+src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer (source named as the list names it)
+src/app/(staff)/setup/audit/_components/AuditTable.test.tsx — Test: an agent entry's pill names the source
+src/app/(staff)/setup/audit/_lib/load-audit-detail.test.ts — Test: the drawer names the source as the list does
 src/app/(staff)/setup/audit/_lib/read-audit-search.ts — parses audit search params with safe defaults
 src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table text
 
@@ -1686,7 +1688,7 @@ src/app/(staff)/setup/backup/import/page.tsx — Import from Oakcloud page.
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.tsx — password, IMPORT word and import button.
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.test.tsx — Tests: each import error lands under its own box or on a line of its own
 src/app/(staff)/setup/backup/import/_components/ImportProgressPanel.tsx — running progress.
-src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card.
+src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card; says the report is kept only when one is shown.
 src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status pill; "File removed" for a waiting import whose file is gone.
 src/app/(staff)/setup/backup/import/_components/ImportUploadForm.tsx — upload form.
 src/app/(staff)/setup/backup/import/_components/PickStagedFileButton.tsx — "Use this file" button.
@@ -1696,7 +1698,8 @@ src/app/(staff)/setup/backup/import/_components/RemoveFileButton.tsx — remove-
 src/app/(staff)/setup/backup/import/_components/StagedFilesList.tsx — table of copied-in files.
 
 ## src/app/(staff)/setup/backup/import/_components/report
-src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.tsx — picks the report for the row's state.
+src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.tsx — picks the report for the row's state; nothing when there is none.
+src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.test.tsx — Test: no empty Report card; preview and import reports show
 src/app/(staff)/setup/backup/import/_components/report/PreviewReport.tsx — full report card.
 src/app/(staff)/setup/backup/import/_components/report/ReportMessages.tsx — blockers and warnings.
 src/app/(staff)/setup/backup/import/_components/report/ReportSummary.tsx — report facts.
@@ -1705,6 +1708,8 @@ src/app/(staff)/setup/backup/import/_components/report/WorkspaceModulesTable.tsx
 
 ## src/app/(staff)/setup/backup/import/_lib
 src/app/(staff)/setup/backup/import/_lib/busy-message.ts — busy sentence.
+src/app/(staff)/setup/backup/import/_lib/removed-file-message.test.ts — Test: the removed-file message mentions a report only when there is one
+src/app/(staff)/setup/backup/import/_lib/removed-file-message.ts — what Remove file says when done
 src/app/(staff)/setup/backup/import/_lib/error-text.ts — error code to sentence.
 src/app/(staff)/setup/backup/import/_lib/format-report-date.ts — report date formatting.
 src/app/(staff)/setup/backup/import/_lib/import-status-view.ts — status pill tone and label.
@@ -1716,7 +1721,7 @@ src/app/(staff)/setup/backup/import/_lib/send-oakcloud-upload.ts — browser XHR
 ## src/app/(staff)/setup/backup/import/actions
 src/app/(staff)/setup/backup/import/actions/pick-staged-oakbackup-action.ts — pick-file server action.
 src/app/(staff)/setup/backup/import/actions/preview-oakcloud-import-action.ts — preview server action.
-src/app/(staff)/setup/backup/import/actions/remove-oakcloud-import-file-action.ts — remove-file server action.
+src/app/(staff)/setup/backup/import/actions/remove-oakcloud-import-file-action.ts — remove-file server action. Mentions a report only when kept.
 src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — import server action.
 
 ## src/app/(staff)/setup/backup/import/upload
@@ -1847,7 +1852,7 @@ src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, V
 src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open
 
 ## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor
 src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
 
 ## src/app/(staff)/setup/partials/[id]/actions
@@ -2087,7 +2092,7 @@ src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run an
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard; the status line before the editor
 src/app/(public)/f/[publicId]/_components/public-field-id.test.ts — Tests for the above.
 src/app/(public)/f/[publicId]/_components/public-field-id.ts — Id used to tie a question's label to its control.
 src/app/(public)/not-found.tsx — Public "link not valid" page.
@@ -2211,7 +2216,7 @@ src/app/(staff)/contacts/_lib/contact-purposes.ts — The purposes the Finance a
 ## template files restore
 src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.
 src/app/(staff)/setup/backup/import/_components/RestoreTemplateFilesForm.tsx — Password form to restore missing template files.
-src/app/(staff)/setup/backup/import/_components/ImportRecordCard.test.tsx — Test: the pill when the file has been removed
+src/app/(staff)/setup/backup/import/_components/ImportRecordCard.test.tsx — Test: the pill and the report wording when the file has been removed
 src/app/(staff)/money/billing/_lib/billing-sort-keys.ts — The billing columns that sort the list, and the page size
 src/app/(staff)/money/billing/_lib/billing-sort-value.ts — What a billing row sorts on under a column key (words shown, day keys, cents)
 src/app/(staff)/money/billing/_lib/billing-totals-text.test.ts — Tests the billing amount totals

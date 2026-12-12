@@ -198,5 +198,7 @@ describe("Oakcloud import upload", () => {
     await expect(pickStagedOakbackup(ctx, "../escape.oakbackup")).rejects.toThrow(ValidationError);
     await writeFile(join(storage, "imports", "Not-A-Backup.oakbackup"), "plain text");
     await expect(pickStagedOakbackup(ctx, "Not-A-Backup.oakbackup")).rejects.toThrow(ValidationError);
+    await writeFile(join(storage, "imports", "Own-Backup.oakbackup"), "OAKBKLK1payload");
+    await expect(pickStagedOakbackup(ctx, "Own-Backup.oakbackup")).rejects.toThrow("This is an Oakportal backup.");
   });
 });

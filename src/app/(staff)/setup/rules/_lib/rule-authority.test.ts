@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ruleAuthority } from "./rule-authority";
 
-const presets = [{ code: "SG_ECI", name: "ECI", authority: "IRAS", plainRule: "" }];
+const presets = [{ code: "SG_ECI", name: "ECI", authority: "IRAS", plainRule: "", milestones: [] }];
 
 describe("ruleAuthority", () => {
   it("reads the authority from the preset with the same code", () => {

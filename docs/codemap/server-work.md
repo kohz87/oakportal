@@ -168,7 +168,7 @@ src/server/rules/create-rule.ts — Creates a rule with its first version as a D
 src/server/rules/definition-config-hash.ts — SHA-256 of the canonical definition
 src/server/rules/get-rule.ts — One rule with its current version, its draft (if any), and the version history
 src/server/rules/list-rule-presets.ts — The reviewed statutory presets
-src/server/rules/list-rules.ts — Rules in code order with the current published version number and whether a draft is open
+src/server/rules/list-rules.ts — Rules in code order with the current published version number, whether a draft is open, and the milestones of the published version (the open draft's while never published)
 src/server/rules/load-rule-version.ts — One version with its parameters and milestones, read through the given scoped client
 src/server/rules/load-rule.ts — Loads a deadline rule or throws NotFoundError
 src/server/rules/milestone-rows.ts — Relational milestone rows for one validated definition
