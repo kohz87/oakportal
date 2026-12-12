@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Card, ConfirmDialog } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { SignerInput } from "../_lib/add-signer";
 import { findSameSigner } from "../_lib/find-same-signer";
 import { moveSigner } from "../_lib/move-signer";
@@ -101,7 +102,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
           setRemoving(null);
         }}
       >
-        <p className="mut">{(count === 1 ? "The field placed for this signer is" : "The " + count + " fields placed for this signer are") + " removed too."}</p>
+        <p className="mut">{countNoun(count, "field") + " placed for this signer will be removed too."}</p>
       </ConfirmDialog>
     </div>
   );

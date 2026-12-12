@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { WizardDocument } from "../_lib/wizard-types";
 import { PreviewLink } from "./PreviewLink";
 
@@ -18,7 +19,7 @@ export interface EnvelopeDocRowProps {
 
 // One document in "In this envelope": Earlier and Later move it (keyboard works), dragging moves it too, and Remove asks first (the caller shows that).
 export function EnvelopeDocRow({ document, index, count, busy, previewHref, onMove, onRemove }: EnvelopeDocRowProps) {
-  const pages = document.pageCount === 1 ? "1 page" : document.pageCount + " pages";
+  const pages = countNoun(document.pageCount, "page");
   return (
     <div
       className="li esg-wrap-row"

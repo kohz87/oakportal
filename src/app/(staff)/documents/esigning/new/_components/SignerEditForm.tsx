@@ -62,7 +62,7 @@ export function SignerEditForm({ signer, others, onSave, onCancel, onPending }: 
   }
 
   return (
-    <form className="stack" onSubmit={onSubmit} onKeyDown={onKey} aria-label={"Edit " + signer.name}>
+    <form noValidate className="stack" onSubmit={onSubmit} onKeyDown={onKey} aria-label={"Edit " + signer.name}>
       <Field label="Name">
         <TextInput id={nameId} value={name} onChange={(event) => setName(event.currentTarget.value)} />
       </Field>
