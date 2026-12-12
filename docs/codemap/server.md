@@ -602,6 +602,10 @@ src/server/forms/answerable-types.ts — Field types that only display content
 src/server/forms/archive-form.ts — Archives the form: it stops taking answers and leaves the active list
 src/server/forms/as-json-record.ts — A stored Json value as a plain record; anything else is an empty record
 src/server/forms/assert-can-submit-form.ts — Checks that the caller may submit this form: a client link for it, or staff with the right permission
+src/server/forms/assert-field-removable.test.ts — Test: simple and nested rules block removal, naming the questions
+src/server/forms/assert-field-removable.ts — Refuses removing a question that another question's show or hide rule reads
+src/server/forms/assert-form-publishable-choices.test.ts — Test: only those two problems block publishing
+src/server/forms/assert-form-publishable-choices.ts — Refuses publishing for duplicate choice values or a rule on a nested choice
 src/server/forms/build-form-public-url.ts — The public address of a form
 src/server/forms/build-id-number-value.test.ts — Tests for the stored ID number value
 src/server/forms/build-id-number-value.ts — What an ID number answer holds in storage: the mask for display and the encrypted value
@@ -611,6 +615,10 @@ src/server/forms/completion-percent.test.ts — test for completion-percent
 src/server/forms/completion-percent.ts — finished responses as a percentage of finished plus open drafts
 src/server/forms/count-new-responses.ts — One database count of form responses waiting for review (not reviewed, and flagged or not sent to intake), for the Forms tab badge
 src/server/forms/count-new-responses-by-form.ts — The same responses counted form by form, for the "N new" pill on the Forms list
+src/server/forms/format-form-option-problems.test.ts — Test: lines in form order, unlabelled questions named
+src/server/forms/format-form-option-problems.ts — One plain line per question that has a choice problem or a rule on a nested choice
+src/server/forms/list-field-option-problems.test.ts — Test: each problem code on its own and together
+src/server/forms/list-field-option-problems.ts — Lists a choice question's problems: duplicate value, text box not shown, nested choices, choice rule
 src/server/forms/new-responses-from.ts — The shared SQL (FROM and WHERE) of the responses waiting for review
 src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
 src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
@@ -664,6 +672,8 @@ src/server/forms/mark-submission-reviewed.ts — Stamps a response as reviewed b
 src/server/forms/matches-submission-filter.ts — Whether a response row belongs under the chosen filter tab
 src/server/forms/move-item.test.ts — Tests for moving a question up or down
 src/server/forms/move-item.ts — Returns a copy of the list with one item moved one place up or down
+src/server/forms/option-problem-text.test.ts — Test: one sentence per problem, none with code words
+src/server/forms/option-problem-text.ts — The plain sentence for each choice problem
 src/server/forms/parse-field-condition.ts — Reads the condition column: { fieldKey, equals } or null
 src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
 src/server/forms/public/answer-input-name.ts — Input name for an answer
@@ -730,7 +740,7 @@ src/server/forms/read-preset-options.ts — The entries of a preset list as stor
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
 src/server/forms/remind-draft.ts — emails the resume link of a saved draft; the audit row is written first as a reservation (throttles count it at once, a certain failure cancels it); a send that may have gone out keeps it and returns maybeSent
 src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
-src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
+src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order; refused while another rule reads it
 src/server/forms/remove-field-rule.ts — Removes an imported show or hide rule on purpose, with an audit entry
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
 src/server/forms/rules/assert-imported-rule-kept.ts — Refuses a save that would lose an imported rule without Replace
@@ -740,18 +750,24 @@ src/server/forms/rules/describe-field-rule.test.ts — Test: rules in plain word
 src/server/forms/rules/describe-field-rule.ts — A show or hide rule in plain words for the builder
 src/server/forms/rules/evaluate-field-rule.test.ts — Table and property tests for the rule evaluator, both formats
 src/server/forms/rules/evaluate-field-rule.ts — The one evaluator of show or hide rules, as Oakcloud evaluates them
+src/server/forms/rules/find-rules-on-nested-choices.test.ts — Test: nested, top-level and and-rule cases
+src/server/forms/rules/find-rules-on-nested-choices.ts — Questions whose rule waits for a choice nested under another choice
 src/server/forms/rules/is-empty-rule-value.ts — Whether an answer counts as empty for a rule
 src/server/forms/rules/is-imported-rule.ts — True for a rule that is not Oakportal's own simple condition
 src/server/forms/rules/prune-hidden-answers.test.ts — Table and property tests for dropping hidden answers
 src/server/forms/rules/prune-hidden-answers.ts — Drops the answers of hidden questions and says which questions are hidden
+src/server/forms/rules/resolve-condition-value.test.ts — Test: value kept, wording resolved, unknown or ambiguous refused
+src/server/forms/rules/resolve-condition-value.ts — Turns a rule's picked choice wording into the choice's stored value (text kept for non-choice questions); refuses unknown text
 src/server/forms/rules/rule-affected-keys.ts — Keys of the questions a show or hide rule can affect
+src/server/forms/rules/rule-field-keys.test.ts — Test: simple, nested and garbage rules
+src/server/forms/rules/rule-field-keys.ts — Every question key a show or hide rule reads, at any depth
 src/server/forms/rules/view-hidden-keys.ts — Hidden and unanswered questions to leave out of a staff view
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
 src/server/forms/save-option-preset.ts — Creates a reusable option list, or renames and rewrites one
 src/server/forms/schemas.ts — Zod schemas for the forms services
 src/server/forms/set-field-mapping.ts — Maps a question onto a record field, or clears the mapping
 src/server/forms/set-field-option-preset.ts — Fills a choice question from a preset list (copying its entries), or detaches the question from its preset
-src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish rules it cannot check
+src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish rules it cannot check, duplicate choice values or rules on nested choices
 src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
 src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft
 src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
@@ -764,7 +780,7 @@ src/server/forms/to-json-or-db-null.ts — Nullable Json columns need the Prisma
 src/server/forms/to-proposal-field-rows.test.ts — Tests for proposal rows made from mapped answers
 src/server/forms/to-proposal-field-rows.ts — One proposal field per mapped answer
 src/server/forms/unpublish-form.ts — Takes the form back to draft: the public link stops taking answers
-src/server/forms/update-form-field.ts — Edits a question's wording, help, rules and choices
+src/server/forms/update-form-field.ts — Edits a question's wording, help, rules (stored as the choice value) and choices
 src/server/forms/update-form-settings.ts — Changes the name, description and tags of a form
 src/server/forms/validate-draft-answers.test.ts — Test: a hidden question's answer is not checked on a draft
 src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere: a draft is saved before it is finished
@@ -2062,7 +2078,7 @@ src/server/forms/given-company-name.ts — The company name a respondent typed o
 src/server/forms/has-unsupported-condition.test.ts — Test: both imported rule shapes pass; malformed, unknown-operator and missing-question rules are flagged
 src/server/forms/has-unsupported-condition.ts — True when a stored show or hide rule cannot be checked
 src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one, or a choice question with no choices)
-src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change
+src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change; a rule stores the choice's value
 src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
 src/server/contacts/save-contact-form.ts — saves the contact edit form (fields, main email and phone) in one transaction

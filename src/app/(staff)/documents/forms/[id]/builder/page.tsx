@@ -23,6 +23,7 @@ import { BuilderFieldList } from "./_components/BuilderFieldList";
 import { BuilderResponsesPanel } from "./_components/BuilderResponsesPanel";
 import { AddFieldButton } from "./_components/AddFieldButton";
 import { FormBehaviourCard } from "./_components/FormBehaviourCard";
+import { formatFormOptionProblems } from "@/server/forms/format-form-option-problems";
 import { toEditableField } from "./_lib/to-editable-field";
 
 export const metadata: Metadata = { title: "Form builder · Oakportal" };
@@ -69,6 +70,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       />
       <FormTabNav items={tabs} active={tab} />
       <FieldWarning>{unsupportedConditionsText(fields.filter((field) => field.conditionUnsupported).length)}</FieldWarning>
+      {tab === "builder" ? formatFormOptionProblems(form.fields).map((line, index) => <FieldWarning key={index}>{line}</FieldWarning>) : null}
       {tab === "builder" ? (
         <div className="row">
           <section className="card grow">

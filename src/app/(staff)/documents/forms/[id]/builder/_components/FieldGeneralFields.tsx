@@ -2,16 +2,17 @@
 
 import { useId, useState } from "react";
 import { Field, FieldWarning, SelectInput, TextArea, TextInput } from "@/components/ui";
-import type { EditableField } from "../_lib/editable-field";
+import type { EditableField, RuleSourceField } from "../_lib/editable-field";
 import { repeatMarkerLabel } from "../_lib/repeat-marker-label";
 import { ImportedRuleFields } from "./ImportedRuleFields";
+import { RuleAnswerField } from "./RuleAnswerField";
 import { CHOICE_TYPES, FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
 
 export interface FieldGeneralFieldsProps {
   /** Needed to remove an imported rule. */
   formId?: string;
   field: EditableField;
-  earlierFields: { key: string; label: string }[];
+  earlierFields: RuleSourceField[];
   /** Shown beside the Label box (and the box marked invalid) when the question was saved with no label. */
   labelError?: string;
 }
@@ -46,6 +47,7 @@ export function FieldGeneralFields({ formId = "", field, earlierFields, labelErr
             <TextArea name="choices" rows={5} defaultValue={field.choices.join("\n")} />
           </Field>
           {field.noChoices ? <FieldWarning>This question has no choices, so clients cannot answer it and it is not treated as required. Add the choices here.</FieldWarning> : null}
+          {field.optionProblems?.map((problem) => <FieldWarning key={problem}>{problem}</FieldWarning>)}
           {field.preselectedChoices?.length ? <p className="foot-note">Already selected for the client: {field.preselectedChoices.join(", ")}</p> : null}
           {field.lockedChoices?.length ? <p className="foot-note">Always ticked, the client cannot untick: {field.lockedChoices.join(", ")}</p> : null}
           <p className="foot-note">
@@ -66,9 +68,11 @@ export function FieldGeneralFields({ formId = "", field, earlierFields, labelErr
                 <SelectInput name="conditionFieldKey" options={conditionOptions} value={conditionKey} onChange={(event) => setConditionKey(event.target.value)} />
               </Field>
               {conditionKey ? (
-                <Field label="Answer is">
-                  <TextInput name="conditionEquals" maxLength={200} defaultValue={field.condition?.equals ?? ""} required />
-                </Field>
+                <RuleAnswerField
+                  key={conditionKey}
+                  choices={earlierFields.find((f) => f.key === conditionKey)?.choices}
+                  defaultValue={conditionKey === field.condition?.fieldKey ? field.condition.equals : ""}
+                />
               ) : null}
             </>
           ) : null}

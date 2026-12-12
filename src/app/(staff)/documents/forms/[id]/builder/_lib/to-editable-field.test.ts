@@ -31,4 +31,11 @@ describe("toEditableField", () => {
   it("keeps the input type that tells a repeat-group marker from a page break", () => {
     expect(toEditableField(row({ type: "PAGE_BREAK", inputType: "repeat_end" }), []).inputType).toBe("repeat_end");
   });
+  it("offers a choice question's stored values to rules, and reports its choice problems in words", () => {
+    const options = [{ label: "I do not confirm", value: "No" }, { label: "Again", value: "No" }];
+    const field = toEditableField(row({ type: "SINGLE_CHOICE", options }), []);
+    expect(field.ruleChoices).toEqual([{ value: "No", label: "I do not confirm" }, { value: "No", label: "Again" }]);
+    expect(field.optionProblems).toEqual(["Two choices save the same answer, so a client's pick can show as the other one."]);
+    expect(toEditableField(row({}), []).ruleChoices).toBeUndefined();
+  });
 });

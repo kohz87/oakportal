@@ -20,4 +20,8 @@ describe("BuilderFieldRow", () => {
   it("has no such mark on an ordinary question", () => {
     expect(renderToStaticMarkup(<BuilderFieldRow formId="form" field={base} isFirst isLast earlierFields={[]} presets={[]} />)).not.toContain("Rule needs attention");
   });
+  it("marks a question whose choices have a problem", () => {
+    const html = renderToStaticMarkup(<BuilderFieldRow formId="form" field={{ ...base, optionProblems: ["Two choices save the same answer."] }} isFirst isLast earlierFields={[]} presets={[]} />);
+    expect(html).toContain("Choices need attention");
+  });
 });

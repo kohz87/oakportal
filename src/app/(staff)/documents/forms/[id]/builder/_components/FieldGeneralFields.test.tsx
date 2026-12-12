@@ -50,4 +50,33 @@ describe("FieldGeneralFields: imported and orphaned rules", () => {
     const html = renderToStaticMarkup(<FieldGeneralFields field={{ ...base, type: "PAGE_BREAK", inputType: "repeat_end" } as EditableField} earlierFields={[]} />);
     expect(html).toContain("Repeat group end");
   });
+
+  it("offers the choices of the question a rule reads, by wording, and stores the value", () => {
+    const earlier = [{ key: "declare", label: "Declaration", choices: [{ value: "No", label: "I do not confirm" }] }];
+    const field = { ...base, condition: { fieldKey: "declare", equals: "No" } };
+    const html = renderToStaticMarkup(<FieldGeneralFields field={field} earlierFields={earlier} />);
+    expect(html).toMatch(/<select[^>]*name="conditionEquals"/);
+    expect(html).toMatch(/<option value="No" selected="">I do not confirm<\/option>/);
+    expect(html).not.toMatch(/<input[^>]*name="conditionEquals"/);
+  });
+
+  it("keeps a text box for the answer when the question the rule reads has no choices", () => {
+    const field = { ...base, condition: { fieldKey: "a", equals: "x" } };
+    const html = renderToStaticMarkup(<FieldGeneralFields field={field} earlierFields={[{ key: "a", label: "A" }]} />);
+    expect(html).toMatch(/<input[^>]*name="conditionEquals"/);
+  });
+
+  it("says each choice problem in plain words", () => {
+    const field = { ...base, type: "DROPDOWN" as const, optionProblems: ["Two choices save the same answer, so a client's pick can show as the other one."] };
+    expect(renderToStaticMarkup(<FieldGeneralFields field={field} earlierFields={[]} />)).toContain("Two choices save the same answer");
+  });
+
+  it("marks a saved rule answer that is no longer one of the choices, and warns", () => {
+    const earlier = [{ key: "declare", label: "Declaration", choices: [{ value: "No", label: "I do not confirm" }] }];
+    const field = { ...base, condition: { fieldKey: "declare", equals: "I do not confirm" } };
+    const html = renderToStaticMarkup(<FieldGeneralFields field={field} earlierFields={earlier} />);
+    expect(html).toContain("I do not confirm (not one of the choices now)");
+    expect(html).toContain("Pick the answer again and save");
+    expect(html).toMatch(/<option value="I do not confirm" selected="">/);
+  });
 });

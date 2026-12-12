@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pill } from "@/components/ui";
 import { FieldEditDrawer } from "./FieldEditDrawer";
-import type { EditableField } from "../_lib/editable-field";
+import type { EditableField, RuleSourceField } from "../_lib/editable-field";
 import { repeatMarkerLabel } from "../_lib/repeat-marker-label";
 import type { FormPresetOption } from "./preset-option";
 import { FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
@@ -15,7 +15,7 @@ export interface BuilderFieldRowProps {
   field: EditableField;
   isFirst: boolean;
   isLast: boolean;
-  earlierFields: { key: string; label: string }[];
+  earlierFields: RuleSourceField[];
   presets: FormPresetOption[];
 }
 
@@ -34,11 +34,12 @@ export function BuilderFieldRow({ formId, field, isFirst, isLast, earlierFields,
             {field.ruleSummary ? " · " + field.ruleSummary : ""}
           </span>
         </span>
-        {field.condition || field.ruleSummary || field.conditionUnsupported || field.noChoices || mapped ? (
+        {field.condition || field.ruleSummary || field.conditionUnsupported || field.noChoices || field.optionProblems?.length || mapped ? (
           <span className="acts">
             {field.condition || field.ruleSummary ? <Pill tone="blue">Condition</Pill> : null}
             {field.conditionUnsupported ? <Pill tone="amber">Rule needs attention</Pill> : null}
             {field.noChoices ? <Pill tone="amber">No choices</Pill> : null}
+            {field.optionProblems?.length ? <Pill tone="amber">Choices need attention</Pill> : null}
             {mapped ? <Pill tone="violet">{mapped}</Pill> : null}
           </span>
         ) : null}

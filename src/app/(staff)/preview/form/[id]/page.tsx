@@ -40,6 +40,9 @@ export default async function Page({
         </p>
       ) : null}
       <FieldWarning>{unsupportedConditionsText(preview.unsupportedConditionCount)}</FieldWarning>
+      {preview.optionProblemLines.map((line, index) => (
+        <FieldWarning key={index}>{line}</FieldWarning>
+      ))}
       <div className="pv-stage">
         <PreviewFormPages form={preview.form} />
       </div>

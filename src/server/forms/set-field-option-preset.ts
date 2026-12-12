@@ -4,6 +4,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { assertChoicesMappable } from "./assert-choices-mappable";
+import { readStoredChoices } from "./read-stored-choices";
 import { readFieldOptions } from "./field-options";
 import { toFieldOptionsJson } from "./to-field-options-json";
 import { loadFieldOrThrow } from "./load-field-or-throw";
@@ -24,6 +26,7 @@ export async function setFieldOptionPreset(ctx: Ctx, input: unknown) {
     const preset = await getScopedDb(ctx).formOptionPreset.findFirst({ where: { id: data.presetId } });
     if (!preset) throw new NotFoundError("That list was not found.");
     next = { ...next, presetId: preset.id, stored: readPresetOptions(preset.options) };
+    if (next.mapTo) assertChoicesMappable(readStoredChoices(next.stored));
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
     const updated = await tx.formField.update({ where: { id: field.id }, data: { options: toFieldOptionsJson(next) } });
