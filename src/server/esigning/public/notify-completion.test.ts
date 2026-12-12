@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 const sendMail = vi.fn();
 const logError = vi.fn();
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: (...a: unknown[]) => sendMail(...a) }));
+vi.mock("../mail/load-mail-sender", () => ({ loadMailSender: async () => ({ senderName: null, firmName: "Your firm" }) }));
 vi.mock("@/lib/log/logger", () => ({ logger: { error: (...a: unknown[]) => logError(...a) } }));
 vi.mock("./plan-completion-copies", () => ({
   planCompletionCopies: () => [

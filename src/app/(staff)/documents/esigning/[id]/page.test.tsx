@@ -52,13 +52,13 @@ vi.mock("./_components/AuditTrailCard", () => ({ AuditTrailCard: () => null }));
 vi.mock("./_components/DeliveryRulesCard", () => ({ DeliveryRulesCard: () => null }));
 vi.mock("./_components/SignerPreviewCard", () => ({ SignerPreviewCard: () => null }));
 vi.mock("./_components/SignersCard", () => ({ SignersCard: () => null }));
-vi.mock("./_components/SendReminderButton", () => ({ SendReminderButton: () => null }));
+vi.mock("./_components/SendReminderButton", () => ({ SendReminderButton: () => <i>reminder button</i> }));
 vi.mock("./_components/VoidEnvelopeForm", () => ({ VoidEnvelopeForm: () => null }));
 vi.mock("./_components/DiscardDraftForm", () => ({ DiscardDraftForm: () => null }));
 vi.mock("./_components/CopyLinkButton", () => ({ CopyLinkButton: ({ name }: { name: string }) => <i>header copy for {name}</i> }));
 vi.mock("./_components/SigningLinksCard", () => ({ SigningLinksCard: ({ deliveryMethod }: { deliveryMethod: string }) => <i>links card by {deliveryMethod}</i> }));
 vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: ({ deliveryMethod }: { deliveryMethod: string }) => <i>menu by {deliveryMethod}</i> }));
-vi.mock("./_components/EmailFailedNotice", () => ({ EmailFailedNotice: () => null }));
+vi.mock("./_components/EmailFailedNotice", () => ({ EmailFailedNotice: ({ notEmailedNames }: { notEmailedNames: string[] }) => <i>not emailed: {notEmailedNames.join()}</i> }));
 
 const MEI = { id: "a", name: "Mei Ling Tan", type: "SIGNER", status: "NOTIFIED", linkAvailable: true, sessionVersion: 0, email: "a@kopi.example", accessCodeLocked: false };
 const AHMAD = { ...MEI, id: "b", name: "Ahmad Faiz" };
@@ -80,6 +80,20 @@ describe("the envelope page's signing links", () => {
     expect(html).toContain("links card by EMAIL");
     expect(html).toContain("header copy for Mei Ling Tan");
     expect(html).toContain("menu by EMAIL");
+  });
+
+  it("has the reminder button only where a reminder would be emailed", async () => {
+    expect(await renderSent()).toContain("reminder button");
+    world.envelope = { ...SENT, deliveryMethod: "SHARE_LINK" };
+    expect(await renderSent()).not.toContain("reminder button");
+    world.envelope = SENT;
+    world.transport = "outbox";
+    expect(await renderSent()).not.toContain("reminder button");
+  });
+
+  it("names the waiting signers whose invitation never left", async () => {
+    world.envelope = { ...SENT, events: [{ action: "EMAIL_FAILED", recipientId: MEI.id, mail: "invite", notEmailed: true }] };
+    expect(await renderSent()).toContain("not emailed: Mei Ling Tan");
   });
 
   it("drops the header button when two signers are waiting", async () => {

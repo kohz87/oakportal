@@ -930,6 +930,7 @@ tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all sour
 
 ## tests/helpers
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
+tests/helpers/stub-react-hooks.ts — stubReactHooks: stand-ins for React state hooks, to call a client component as a function in tests
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
 tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted
 tests/helpers/fake-graph/fake-graph-types.ts — types: RecordedRequest, FakeReply, FakeHandler, FakeRoute
@@ -1042,6 +1043,7 @@ tests/helpers/fake-drive/install-fake-drive.ts — installFakeDrive(): fake Grap
 tests/helpers/fake-drive/new-fake-drive.ts — newFakeDrive(): an empty library with a root folder
 tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
 tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
+tests/integration/helpers/mail-leaves.ts — Test double: writes mail to the outbox but reports it as sent by smtp
 tests/integration/sharepoint-company-folder.test.ts — folder search, link, create, unlink, re-verify, refusals, permissions and audit
 tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
 tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
@@ -1056,6 +1058,9 @@ tests/integration/forms-restore-title.test.ts — Restoring a form from the bin 
 tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
 tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording; a stale page cannot overwrite a colleague's partial
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
+tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the local outbox is never recorded as emailed
+tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
+tests/integration/esigning-outbound-order.test.ts — Tests the review step greets a shared address as the completion mail does
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see

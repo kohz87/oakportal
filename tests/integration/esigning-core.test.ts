@@ -1,5 +1,5 @@
 import "./load-test-env";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { db } from "@/lib/db/client";
 import { makeMembership } from "./helpers/make-membership";
@@ -29,6 +29,13 @@ import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for
 import { voidEnvelope } from "@/server/esigning/void-envelope";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
+
+// Mail is written to the test outbox but reported as sent by smtp, so the emailed path is covered with no network.
+vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/mail/send-mail")>();
+  const { leaving } = await import("./helpers/mail-leaves");
+  return { ...original, sendMail: leaving(original.sendMail) };
+});
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],

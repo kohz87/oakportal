@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreMenu } from "@/components/ui";
+import { ConfirmDialog, MoreMenu } from "@/components/ui";
 import { startTransition, useActionState, useState } from "react";
 import { resendRecipientAction } from "../actions/resend-recipient-action";
 import { unlockRecipientAction } from "../actions/unlock-recipient-action";
@@ -29,12 +29,13 @@ export interface EnvelopeMoreMenuProps {
   signers: MenuSigner[];
 }
 
-// The one "…" in the envelope header: the issued files, and for each signer still to sign: send the reminder, fix the
-// email and resend, or unlock a signer who typed the access code wrong too many times (a resend does not lift that lock).
+// The one "…" in the envelope header: the issued files, and for each signer still to sign: send the reminder (email delivery,
+// after a confirmation) or go to the copy button of their link, fix the email and resend, or unlock a signer who typed the access code wrong too many times (a resend does not lift that lock).
 export function EnvelopeMoreMenu({ envelopeId, deliveryMethod, items, signers }: EnvelopeMoreMenuProps) {
   const [remindState, remind] = useActionState(resendRecipientAction, IDLE_ESIGNING_STATE);
   const [unlockState, unlock] = useActionState(unlockRecipientAction, IDLE_ESIGNING_STATE);
   const [fixing, setFixing] = useState<MenuSigner | null>(null);
+  const [reminding, setReminding] = useState<MenuSigner | null>(null);
   if (items.length === 0 && signers.length === 0) return null;
   function run(dispatch: (formData: FormData) => void, recipientId: string) {
     const formData = new FormData();
@@ -54,11 +55,16 @@ export function EnvelopeMoreMenu({ envelopeId, deliveryMethod, items, signers }:
             ))}
             {signers.map((signer) => (
               <span key={signer.id} className="stack">
-                {signer.canRemind ? (
-                  <button type="button" disabled={signer.remindAfter !== null} onClick={() => { close(); run(remind, signer.id); }}>
+                {signer.canRemind && deliveryMethod === "EMAIL" && signer.email ? (
+                  <button type="button" disabled={signer.remindAfter !== null} onClick={() => { close(); setReminding(signer); }}>
                     Send reminder to {signer.name}
                     {signer.remindAfter ? " (after " + signer.remindAfter + ")" : ""}
                   </button>
+                ) : null}
+                {signer.canRemind && !(deliveryMethod === "EMAIL" && signer.email) ? (
+                  <a href="#signing-links" onClick={close}>
+                    Copy link for {signer.name} (in Signing links)
+                  </a>
                 ) : null}
                 <button type="button" onClick={() => { close(); setFixing(signer); }}>
                   {deliveryMethod === "EMAIL" && signer.canRemind ? "Fix email and resend for " : "Fix email for "}
@@ -74,6 +80,18 @@ export function EnvelopeMoreMenu({ envelopeId, deliveryMethod, items, signers }:
           </>
         )}
       </MoreMenu>
+      <ConfirmDialog
+        open={reminding !== null}
+        title="Send a reminder"
+        confirmLabel="Send reminder"
+        onConfirm={() => {
+          if (reminding) run(remind, reminding.id);
+          setReminding(null);
+        }}
+        onCancel={() => setReminding(null)}
+      >
+        <p>{reminding ? reminding.name + " will be emailed at " + reminding.email + " with the link they already have." : ""}</p>
+      </ConfirmDialog>
       <EsigningMessage state={remindState} />
       <EsigningMessage state={unlockState} />
       {fixing ? (

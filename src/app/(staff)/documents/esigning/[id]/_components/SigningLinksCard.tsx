@@ -18,7 +18,7 @@ export function SigningLinksCard({
       ? "Signers get their link by email. Copy one to send it yourself"
       : "Copy each link into WhatsApp, Teams, SMS or any chat";
   return (
-    <Card title="Signing links" subtitle={subtitle}>
+    <Card id="signing-links" title="Signing links" subtitle={subtitle}>
       {signers.length === 0 ? (
         <EmptyState title="No signers" description="This envelope has no signers." />
       ) : (

@@ -15,11 +15,18 @@ export async function remindSignersAction(_previous: EsigningActionState, formDa
     revalidateEnvelope(envelopeId);
     const maybeText = result.maybeSent.length > 0 ? " The email to " + result.maybeSent.join(", ") + " may have been sent: check the Sent Items of the shared mailbox." : "";
     const skippedText = result.skipped.map((entry) => " " + entry.name + " was skipped: emailed in the last hour, can be reminded after " + formatDateTimeSgt(entry.nextAt) + ".").join("");
+    if (result.notEmailed) {
+      return { ok: true, message: "Nothing was emailed to " + result.notEmailed.join(", ") + ": email is not set up here. Copy their links from Signing links." + skippedText };
+    }
     if (result.emailFailed.length > 0) {
       const sent = result.reminded === 0 ? "No reminder could be sent." : result.reminded + " reminder(s) sent.";
       return { ok: false, error: sent + " The email to " + result.emailFailed.join(", ") + " failed; their link is unchanged." + maybeText + skippedText, fieldErrors: {} };
     }
-    return { ok: true, message: (result.reminded === 1 ? "Reminder sent." : "Reminders sent.") + maybeText + skippedText };
+    const invited = result.invited ?? [];
+    const reminders = result.reminded - invited.length;
+    const invitedText = invited.length > 0 ? "Invitation sent to " + invited.join(", ") + ", who had not received one." : "";
+    const remindedText = reminders === 0 ? "" : reminders === 1 ? "Reminder sent." : "Reminders sent.";
+    return { ok: true, message: [remindedText, invitedText].filter(Boolean).join(" ") + maybeText + skippedText };
   } catch (err) {
     return toEsigningActionState(err);
   }

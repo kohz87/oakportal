@@ -140,4 +140,13 @@ describe("useWizardControls", () => {
     await render().addPicked(pick);
     expect(router.replace).toHaveBeenLastCalledWith(expect.stringContaining("envelope=e2&"), { scroll: false });
   });
+
+  it("drops the access code problem once the wizard is back on the signing link only", () => {
+    const controls = render();
+    const signer = { id: "r1", name: "Mei Ling", email: "", role: "Director", group: "A", documentIds: [] };
+    controls.update({ signers: [signer] as never, delivery: { ...initial.delivery, access: "code" } });
+    expect(render().problems.map((problem) => problem.code)).toContain("ACCESS_CODE_EMAIL_REQUIRED");
+    render().update({ delivery: { ...initial.delivery, access: "link" } });
+    expect(render().problems).toEqual([]);
+  });
 });

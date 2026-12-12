@@ -51,4 +51,11 @@ describe("planCompletionCopies", () => {
     const plan = planCompletionCopies({ ...base, notifySignersOnCompletion: false, copyCcOnCompletion: false, completionCopyEmails: [] });
     expect(plan).toEqual([]);
   });
+
+  it("names everyone who shares one mail", () => {
+    const shared = base.recipients.find((r) => r.email)!;
+    const plan = planCompletionCopies({ ...base, recipients: [shared, { ...shared, id: "other", name: "Second Person" }], completionCopyEmails: [] });
+    expect(plan).toHaveLength(1);
+    expect(plan[0]?.names).toEqual([shared.name, "Second Person"]);
+  });
 });

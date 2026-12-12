@@ -15,11 +15,10 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
   const delivery = state.delivery;
   const change = (patch: Partial<typeof delivery>) => ctl.update({ delivery: { ...delivery, ...patch } });
   const folder = filingFolderText({ companyId: state.companyId, linkedFolders: pickers.linkedFolders, year: singaporeParts(new Date()).year });
-  const withoutEmail = state.signers.filter((signer) => !signer.email).map((signer) => signer.name);
   return (
     <div className="row">
       <div className="grow esg-col">
-        <DeliveryMethodCard delivery={delivery} signersWithoutEmail={withoutEmail} onChange={change} />
+        <DeliveryMethodCard delivery={delivery} signers={state.signers} copyCount={state.copyTo.length} onChange={change} />
         <AccessExpiryCard delivery={delivery} onChange={change} />
         <RemindersCard delivery={delivery} onChange={change} />
       </div>

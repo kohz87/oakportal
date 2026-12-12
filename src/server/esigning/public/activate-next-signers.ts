@@ -16,6 +16,9 @@ export async function activateNextSigners(
   });
   const all: TurnRecipient[] = rows;
   const due = all.filter((r) => r.status === "QUEUED" && isMyTurn(all, r, mode)).map((r) => r.id);
+  // { shared: true }: staff pass the link on themselves, so the certificate must not say it was sent.
+  const envelope = due.length > 0 ? await tx.esigningEnvelope.findFirst({ where: { workspaceId, id: envelopeId }, select: { deliveryMethod: true } }) : null;
+  const metadata = envelope?.deliveryMethod === "SHARE_LINK" ? { shared: true } : undefined;
   for (const id of due) {
     const minted = mintRecipientToken();
     const moved = await tx.esigningEnvelopeRecipient.updateMany({
@@ -23,7 +26,7 @@ export async function activateNextSigners(
       data: { status: "NOTIFIED", accessTokenHash: minted.hash, accessTokenEncrypted: minted.encrypted, sessionVersion: { increment: 1 } },
     });
     if (moved.count === 1) {
-      await tx.esigningEnvelopeEvent.create({ data: { workspaceId, envelopeId, recipientId: id, action: "SENT" } });
+      await tx.esigningEnvelopeEvent.create({ data: { workspaceId, envelopeId, recipientId: id, action: "SENT", metadata } });
     }
   }
   return due;

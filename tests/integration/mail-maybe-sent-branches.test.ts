@@ -12,6 +12,7 @@ import { AppError, ConflictError } from "@/lib/errors";
 const state = vi.hoisted(() => ({ maybe: false, attempts: 0 }));
 vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/mail/send-mail")>();
+  const { leaving } = await import("./helpers/mail-leaves");
   return {
     ...original,
     sendMail: (ctx: Ctx, msg: { to: string[] }) => {
@@ -19,7 +20,7 @@ vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
         state.attempts++;
         return Promise.reject(new AppError("The mail may have been sent.", "MAIL_GRAPH_MAYBE_SENT", 502));
       }
-      return original.sendMail(ctx, msg as never);
+      return leaving(original.sendMail)(ctx, msg as never);
     },
   };
 });

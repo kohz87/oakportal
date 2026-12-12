@@ -7,6 +7,8 @@ export interface CertificateEventLine {
   staff?: boolean;
   // True when the event was done to the named signer by the system (automatic reminder): reads "to <signer>" with no address shown.
   to?: boolean;
+  // True when the named signer's link was only made, not sent: reads "for <signer>".
+  linkOnly?: boolean;
   // True for a plain correction (draft edit or after-send), the only kind that folds into a run.
   correction?: boolean;
   // True when the correction was made before the first send; a run never mixes draft edits and later corrections.

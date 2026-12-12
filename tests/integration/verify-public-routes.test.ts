@@ -108,8 +108,8 @@ async function completedEnvelope() {
     where: { workspaceId: staff.workspaceId, to: { has: "mei.ling@kopi.example" } },
     orderBy: { createdAt: "desc" },
   });
-  const row = (mail[0]?.textBody ?? "").split("\n").find((line) => line.includes("Engagement letter (signed).pdf: https://"))!;
-  const downloadUrl = new URL(row.slice(row.indexOf("https://")).trim());
+  const body = mail[0]?.textBody ?? "";
+  const downloadUrl = new URL(/https:\/\/\S+/.exec(body.slice(body.indexOf("Engagement letter (signed).pdf:")))![0]);
   return {
     staff,
     certificateId: envelope.certificateId as string,

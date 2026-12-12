@@ -5,12 +5,13 @@ const held = vi.hoisted(() => ({ lockKey: "", locksDuringMail: [] as number[] })
 vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/mail/send-mail")>();
   const { db } = await import("@/lib/db/client");
+  const { leaving } = await import("./helpers/mail-leaves");
   return {
     ...real,
     sendMail: async (...args: Parameters<typeof real.sendMail>) => {
       const rows = await db.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND granted AND objid = ((hashtext(${held.lockKey})::bigint & 4294967295)::text)::oid`;
       held.locksDuringMail.push(rows[0]!.n);
-      return real.sendMail(...args);
+      return leaving(real.sendMail)(...args);
     },
   };
 });

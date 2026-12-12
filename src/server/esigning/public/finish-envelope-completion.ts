@@ -2,6 +2,8 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { FontReport } from "@/lib/pdf-fonts";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
+import { certificateFileName } from "../certificate-file-name";
+import { signedCopyName } from "../signed-copy-name";
 import { buildCertificateInput } from "./build-certificate-input";
 import { buildCertificatePdf } from "./build-certificate-pdf";
 import { claimCompletionRun } from "./claim-completion-run";
@@ -38,7 +40,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
     const filingCopies: SignedCopyForFiling[] = [];
     for (const doc of bundle.documents) {
       const { bytes } = await stampEnvelopeDocument(ctx, bundle, doc.id, fontReport);
-      const name = doc.fileName.replace(/\.pdf$/i, "") + " (signed).pdf";
+      const name = signedCopyName(doc.fileName);
       const issued = await storeIssuedArtifact(ctx, {
         envelopeId,
         documentId: doc.id,
@@ -57,7 +59,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
     const publicAddress = process.env.APP_PUBLIC_URL?.trim().replace(/\/+$/, "");
     const verifyUrl = publicAddress ? publicAddress + "/verify/" + bundle.envelope.certificateId : null;
     const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt, verifyUrl), fontReport);
-    const certName = "Certificate " + bundle.envelope.certificateId + ".pdf";
+    const certName = certificateFileName(bundle.envelope.certificateId);
     const certificate = await storeIssuedArtifact(ctx, {
       envelopeId,
       documentId: null,

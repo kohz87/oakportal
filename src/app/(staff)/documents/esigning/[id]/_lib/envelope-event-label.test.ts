@@ -18,6 +18,15 @@ describe("envelope wording", () => {
     expect(artifactKindLabel("CERTIFICATE")).toBe("Certificate");
     expect(artifactKindLabel("PACKAGE_DOCUMENTS")).toBe("Package of documents");
   });
+  it("names a reminder or resend that was in fact the invitation as the invitation", () => {
+    const label = (action: string, mail: "reminder" | null = null, maybeSent = false, notEmailed = false) =>
+      eventLabel(action, null, mail, maybeSent, notEmailed, true);
+    expect(label("MANUAL_REMINDER_SENT")).toBe("Invitation sent by staff");
+    expect(label("REMINDER_SENT")).toBe("Invitation sent");
+    expect(label("EMAIL_FAILED", "reminder")).toBe("Invitation email could not be sent");
+    expect(label("MANUAL_REMINDER_SENT", null, true)).toBe("Invitation email may have been sent");
+    expect(label("REMINDER_SENT", null, false, true)).toBe("No invitation email: email is not set up here");
+  });
   it("tells the three mail outcomes apart", () => {
     expect(eventLabel("MANUAL_REMINDER_SENT", null, null, false)).toBe("Reminder sent by staff");
     expect(eventLabel("EMAIL_FAILED", null, "invite")).toBe("Invitation email could not be sent");

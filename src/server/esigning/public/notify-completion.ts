@@ -1,8 +1,10 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { logger } from "@/lib/log/logger";
 import { sendMail } from "@/lib/mail/send-mail";
-import { buildCompletionMail } from "./build-completion-mail";
-import { buildDownloadUrl, DOWNLOAD_TTL_MS } from "./build-download-url";
+import { buildCompletionMail } from "../mail/build-completion-mail";
+import { loadMailSender } from "../mail/load-mail-sender";
+import { buildDownloadUrl } from "./build-download-url";
+import { DOWNLOAD_TTL_MS } from "./download-ttl";
 import type { CompletionBundle } from "./load-completion-bundle";
 import { planCompletionCopies } from "./plan-completion-copies";
 
@@ -32,6 +34,7 @@ export async function notifyCompletion(
     assignments: bundle.recipientDocuments,
   });
   const link = (artifactId: string) => (base ? buildDownloadUrl(base, env.certificateId, artifactId, now.getTime()) : null);
+  const sender = await loadMailSender(ctx, env);
   for (const copy of plan) {
     const links: { label: string; url: string }[] = [];
     for (const doc of issued.documents.filter((d) => copy.documentIds.includes(d.documentId))) {
@@ -45,12 +48,14 @@ export async function notifyCompletion(
       title: env.title,
       certificateId: env.certificateId,
       recipientName: copy.name,
+      documentCount: copy.documentIds.length > 0 ? copy.documentIds.length : bundle.documents.length,
       links,
+      sender,
       checkUrl: base ? base.replace(/\/+$/, "") + "/verify/" + env.certificateId : null,
       linksExpireAt: links.length > 0 ? new Date(now.getTime() + DOWNLOAD_TTL_MS) : null,
     });
     try {
-      await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+      await sendMail(ctx, { to: [copy.email], ...mail });
     } catch (err) {
       logger.error("completion mail failed", { certificateId: env.certificateId, error: err instanceof Error ? err.message : "unknown" });
     }

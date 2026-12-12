@@ -68,11 +68,11 @@ export async function deliverSignerLink(ctx: Ctx, input: unknown): Promise<Signe
         mailOff = true;
       } else {
         const resent = await resendToRecipient(ctx, { envelopeId: envelope.id, recipientId: data.recipientId });
-        if (!resent.emailed) {
-          kind = "share";
-        } else if (mailStaysHere) {
+        if (resent.mailOff) {
           kind = "share";
           mailOff = true;
+        } else if (!resent.emailed) {
+          kind = "share";
         } else {
           kind = resent.maybeSent ? "maybe_sent" : "emailed";
         }

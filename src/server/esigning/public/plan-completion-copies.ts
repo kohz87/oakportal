@@ -12,6 +12,8 @@ export interface CopyPlanInput {
 export interface CompletionCopy {
   email: string;
   name: string | null;
+  /** Every recipient whose mail this is; more than one when they share an address. Extra copy addresses add no name. */
+  names: string[];
   documentIds: string[];
   /** Signers get the full certificate; CC recipients and extra copy addresses never do (it holds every signer's email and IP). */
   isSigner: boolean;
@@ -25,9 +27,10 @@ export function planCompletionCopies(input: CopyPlanInput): CompletionCopy[] {
     const key = email.trim().toLowerCase();
     const existing = byEmail.get(key);
     if (!existing) {
-      byEmail.set(key, { email: email.trim(), name, documentIds, isSigner });
+      byEmail.set(key, { email: email.trim(), name, names: name ? [name] : [], documentIds, isSigner });
       return;
     }
+    if (name) existing.names.push(name);
     existing.name ??= name;
     existing.isSigner = existing.isSigner || isSigner;
     existing.documentIds = input.documents.map((d) => d.id).filter((id) => existing.documentIds.includes(id) || documentIds.includes(id));

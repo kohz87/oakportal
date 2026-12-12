@@ -36,9 +36,27 @@ const MAYBE_LABELS: Record<string, string> = {
   EXPIRY_REMINDER_SENT: "Reminder before expiry may have been sent",
 };
 
+// Mail that only reached the local outbox, because email is not set up here: nothing went to anyone.
+const NOT_EMAILED_LABELS = {
+  invite: "No invitation email: email is not set up here",
+  reminder: "Reminder not emailed: email is not set up here",
+  resend: "Signing link not emailed: email is not set up here",
+};
+
 // A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
 // sending; neither is a draft edit.
-export function eventLabel(action: string, change?: string | null, mail?: "invite" | "reminder" | "resend" | null, maybeSent = false): string {
+export function eventLabel(action: string, change?: string | null, mail?: "invite" | "reminder" | "resend" | null, maybeSent = false, notEmailed = false, invitation = false): string {
+  // A reminder or resend that was in fact the invitation is named as the invitation.
+  if (invitation) {
+    if (notEmailed) return NOT_EMAILED_LABELS.invite;
+    if (maybeSent) return MAYBE_LABELS.EMAIL_SENT!;
+    if (action === "EMAIL_FAILED") return FAILED_LABELS.invite;
+    if (action === "MANUAL_REMINDER_SENT" || action === "LINK_RESENT") return "Invitation sent by staff";
+    if (action === "REMINDER_SENT" || action === "EXPIRY_REMINDER_SENT") return "Invitation sent";
+  }
+  if (notEmailed && action === "EMAIL_FAILED") return NOT_EMAILED_LABELS[mail ?? "invite"];
+  if (notEmailed && (action === "REMINDER_SENT" || action === "EXPIRY_REMINDER_SENT")) return NOT_EMAILED_LABELS.reminder;
+  if (notEmailed && action === "LINK_RESENT") return NOT_EMAILED_LABELS.resend;
   if (action === "EMAIL_FAILED" && mail) return FAILED_LABELS[mail];
   if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";

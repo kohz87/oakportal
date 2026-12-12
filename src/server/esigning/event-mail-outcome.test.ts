@@ -8,6 +8,11 @@ describe("eventMailOutcome", () => {
     expect(eventMailOutcome([])).toEqual({ mail: null, maybeSent: false });
   });
 
+  it("marks a mail that was in fact the invitation", () => {
+    for (const sentAs of ["invitation", "your-turn"]) expect(eventMailOutcome({ sentAs }).invitation).toBe(true);
+    expect(eventMailOutcome({ sentAs: "other" }).invitation).toBeUndefined();
+  });
+
   it("reads a known mail kind", () => {
     expect(eventMailOutcome({ mail: "resend" })).toEqual({ mail: "resend", maybeSent: false });
   });
@@ -18,5 +23,12 @@ describe("eventMailOutcome", () => {
 
   it("reads a mail that may have been sent", () => {
     expect(eventMailOutcome({ mail: "invite", maybeSent: true })).toEqual({ mail: "invite", maybeSent: true });
+  });
+
+  it("marks mail that never left this computer", () => {
+    expect(eventMailOutcome({ mail: "invite", mailOff: true })).toEqual({ mail: "invite", maybeSent: false, notEmailed: true });
+    expect(eventMailOutcome({ emailed: false, mailOff: true })).toEqual({ mail: null, maybeSent: false, notEmailed: true });
+    expect(eventMailOutcome({ emailed: false })).toEqual({ mail: null, maybeSent: false });
+    expect(eventMailOutcome({ emailed: true })).toEqual({ mail: null, maybeSent: false });
   });
 });

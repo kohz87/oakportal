@@ -17,3 +17,11 @@ describe("DeliveryRulesCard reminders", () => {
     expect(html({ expiryWarningDays: 2, expiryDays: null })).not.toContain("before expiry");
   });
 });
+
+describe("DeliveryRulesCard reminder wording", () => {
+  it("labels them automatic, and says exactly why none are sent", () => {
+    expect(html({})).toContain("Automatic reminders");
+    expect(html({ reminderFrequencyDays: null })).toContain("Off: none are sent automatically");
+    expect(html({ deliveryMethod: "SHARE_LINK" })).toContain("None: links you share get no reminder emails");
+  });
+});

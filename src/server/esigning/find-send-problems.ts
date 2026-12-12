@@ -1,4 +1,5 @@
 import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
+import { findEmailProblems } from "./find-email-problems";
 
 export interface SendProblem {
   code: string;
@@ -62,12 +63,7 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
     }
   }
   for (const signer of signers) {
-    if (snapshot.deliveryMethod === "EMAIL" && !signer.email) {
-      problems.push({ code: "EMAIL_REQUIRED", message: signer.name + " needs an email address to receive the email.", recipientId: signer.id });
-    }
-    if (signer.requiresAccessCode && !signer.email && snapshot.deliveryMethod !== "EMAIL") {
-      problems.push({ code: "ACCESS_CODE_EMAIL_REQUIRED", message: signer.name + " needs an email address to receive the access code.", recipientId: signer.id });
-    }
+    problems.push(...findEmailProblems({ deliveryMethod: snapshot.deliveryMethod === "EMAIL" ? "EMAIL" : "SHARE_LINK", signers: [signer] }));
     if (snapshot.signingOrder === "SEQUENTIAL" && signer.signingOrder === null) {
       problems.push({ code: "SIGNING_ORDER_MISSING", message: signer.name + " has no signing step.", recipientId: signer.id });
     }

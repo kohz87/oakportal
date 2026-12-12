@@ -6,6 +6,7 @@
 .esg-signers { gap: 16px; }
 .esg-col-top { align-self: flex-start; }
 .esg-block { display: block; }
+.esg-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* A picker row that cannot be added yet: greyed, with the reason on the row. */
 .esg-blocked { opacity: 0.6; }
 .esg-contents { display: contents; }

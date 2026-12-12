@@ -269,7 +269,8 @@ src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector save
 src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
 src/lib/mail/resolve-mail-transport.ts — the transport for the next mail of a workspace (used by sendMail and sendQueuedMail)
 src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox; never sent twice; failures become an AppError safe to store
-src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
+src/lib/mail/build-graph-mime.ts — Composes a mail with HTML as base64 MIME for Graph, so its plain text goes with it
+src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, MIME for html, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
 src/lib/mail/transport-types.ts — MailTransport and GraphMailSetup types
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector
