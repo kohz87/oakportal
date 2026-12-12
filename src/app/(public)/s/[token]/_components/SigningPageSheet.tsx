@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { OtherMark, PageSize, SignField, SigningAnswers } from "../_lib/signing-model";
+import { isFieldDone } from "../_lib/is-field-done";
 import { FieldButton } from "./FieldButton";
 import { FieldCaption } from "./FieldCaption";
 import { OtherSignature } from "./OtherSignature";
@@ -67,8 +68,9 @@ export function SigningPageSheet({
           onActivate={onActivate}
         />
       ))}
+      {/* A filled field has no caption, which would cover the words beside it; a problem with it is still shown. */}
       {fields
-        .filter((field) => field.id === currentId)
+        .filter((field) => field.id === currentId && (!isFieldDone(field, answers) || invalidIds.includes(field.id)))
         .map((field) => (
           <FieldCaption key={field.id} field={field} others={fields} problem={currentProblem} />
         ))}

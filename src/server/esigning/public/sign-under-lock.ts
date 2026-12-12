@@ -6,6 +6,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import { activateNextSigners } from "./activate-next-signers";
 import { isMyTurn, type SigningOrderMode, type TurnRecipient } from "./is-my-turn";
 import type { PlannedWrite } from "./plan-field-values";
+import { takeDrafts } from "./take-drafts";
 import { writeSigningEvent } from "./write-signing-event";
 
 export interface SignUnderLockInput {
@@ -23,6 +24,8 @@ export interface SignUnderLockInput {
 export interface SignOutcome {
   completed: boolean;
   activatedRecipientIds: string[];
+  /** Picture files of the replaced drafts, to discard after commit. */
+  draftFileIds: string[];
 }
 
 // Runs the signing inside one transaction. A per-envelope advisory lock serialises the last two signers, so exactly one
@@ -42,6 +45,8 @@ export async function signUnderLock(ctx: Ctx, input: SignUnderLockInput): Promis
     const me = rows.find((r) => r.id === input.recipientId);
     const mode = envelope.signingOrder as SigningOrderMode;
     if (!me || !isMyTurn(rows, me, mode)) throw new ConflictError("It is not your turn to sign yet.");
+    // The saved progress goes first: what is stored as signed is exactly what was submitted, and nothing of a draft stays.
+    const draftFileIds = await takeDrafts(tx, { recipientId: input.recipientId });
     for (const write of input.writes) {
       const imageFileId = write.image === "signature" ? input.signatureFileId : write.image === "initials" ? input.initialsFileId : null;
       await tx.esigningDocumentFieldValue.upsert({
@@ -91,7 +96,7 @@ export async function signUnderLock(ctx: Ctx, input: SignUnderLockInput): Promis
       if (done.count === 1) {
         await writeSigningEvent(tx, ctx, { envelopeId: input.envelopeId, recipientId: null, action: "COMPLETED", ip: null, userAgent: null });
       }
-      return { completed: done.count === 1, activatedRecipientIds: [] };
+      return { completed: done.count === 1, activatedRecipientIds: [], draftFileIds };
     }
     if (envelope.status === "SENT") {
       await tx.esigningEnvelope.updateMany({
@@ -100,6 +105,6 @@ export async function signUnderLock(ctx: Ctx, input: SignUnderLockInput): Promis
       });
     }
     const activatedRecipientIds = await activateNextSigners(tx, ctx.workspaceId, input.envelopeId, mode);
-    return { completed: false, activatedRecipientIds };
+    return { completed: false, activatedRecipientIds, draftFileIds };
   });
 }

@@ -8,6 +8,7 @@ import { SigningSurface } from "./SigningSurface";
 // The answer store, the connection, and the leave guard are replaced, so the surface runs without a browser.
 const state = vi.hoisted(() => ({
   online: true,
+  saveRevision: 0,
   answers: { fields: {}, signature: "", initials: "" } as SigningAnswers,
   remember: vi.fn(),
   allowLeave: vi.fn(),
@@ -17,9 +18,18 @@ vi.mock("./use-signing-answers", () => ({
     answers: state.answers,
     setField: vi.fn(),
     setImage: vi.fn(),
-    dirty: false,
+    saved: state.answers,
+    ready: true,
+    noteSave: vi.fn(),
+    revision: 7,
     remember: state.remember,
   }),
+}));
+vi.mock("./use-draft-save", () => ({
+  useDraftSave: (input: { revision: number }) => {
+    state.saveRevision = input.revision;
+    return { status: "idle", unsaved: false, flush: () => Promise.resolve("saved"), retry: () => undefined, pause: () => undefined, resume: () => undefined };
+  },
 }));
 vi.mock("./use-online", () => ({ useOnline: () => state.online }));
 vi.mock("./use-leave-warning", () => ({ useLeaveWarning: () => state.allowLeave }));
@@ -82,6 +92,11 @@ describe("SigningSurface", () => {
     form.props.onSubmit(event);
     return event;
   }
+
+  it("saves on from the revision of the answers it restored", () => {
+    renderToStaticMarkup(<SigningSurface {...base} />);
+    expect(state.saveRevision).toBe(7);
+  });
 
   it("posts to the sign route for this link", () => {
     state.answers = { fields: {}, signature: "", initials: "" };
@@ -172,5 +187,13 @@ describe("SigningSurface", () => {
     const documentsElement = findElement<{ activeId: string; jump: { id: string } | null }>(tree, SigningDocuments);
     expect(documentsElement?.props.activeId).toBe("d2");
     expect(documentsElement?.props.jump?.id).toBe("later");
+  });
+
+  it("offers Reload instead of saving over a saved draft that could not be read", () => {
+    state.answers = { fields: {}, signature: "", initials: "" };
+    const html = renderToStaticMarkup(<SigningSurface {...base} draft={null} />);
+    expect(html).toContain("Not saved.");
+    expect(html).toContain("Reload");
+    expect(renderToStaticMarkup(<SigningSurface {...base} frozen draft={null} />)).not.toContain("Not saved.");
   });
 });

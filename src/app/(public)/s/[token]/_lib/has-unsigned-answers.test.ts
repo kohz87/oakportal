@@ -17,4 +17,8 @@ describe("hasUnsignedAnswers", () => {
     expect(hasUnsignedAnswers({ ...initial, signature: "data:image/png;base64,AAAA" }, initial)).toBe(true);
     expect(hasUnsignedAnswers({ ...initial, initials: "data:image/png;base64,AAAA" }, initial)).toBe(true);
   });
+
+  it("is true when a stored picture is removed, so the removal is saved", () => {
+    expect(hasUnsignedAnswers(initial, { ...initial, signature: "data:image/png;base64,AAAA" })).toBe(true);
+  });
 });

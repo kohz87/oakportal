@@ -79,6 +79,7 @@
 .sgn-thumb:focus-visible{outline:3px solid var(--paper-current);outline-offset:2px}
 .sgn-thumb-n{font-size:11px;color:var(--paper-optional)}
 .sgn-thumb-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--paper-todo)}
+.sgn-thumb-done{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--paper-filled);color:var(--paper)}
 
 .sgn-pad{width:100%;aspect-ratio:10/3;touch-action:none;background:var(--paper);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--faint)}
 .sgn-pic{display:block;width:100%;max-height:110px;object-fit:contain;background:var(--paper);border-radius:12px}

@@ -1,7 +1,9 @@
 import type { OtherSignatureRow } from "@/server/esigning/public/load-other-signatures";
 import type { SigningSessionView } from "@/server/esigning/public/load-signing-session";
 import type { FieldProblem } from "@/server/esigning/public/plan-field-values";
+import type { DraftAnswers } from "@/server/esigning/public/load-draft-answers";
 import { formatDate } from "@/lib/time/format";
+import { formatDateTime } from "@/lib/time/format-date-time";
 import { buildSignDocuments } from "../_lib/build-sign-documents";
 import { fieldProblemText } from "../_lib/field-problem-text";
 import { orderSignerFields } from "../_lib/order-signer-fields";
@@ -18,12 +20,14 @@ export interface SignPanelProps {
   problems?: FieldProblem[];
   senderName?: string | null;
   others?: OtherSignatureRow[];
+  /** The signer's saved progress; null when it could not be read. Not given in a staff preview. */
+  draft?: DraftAnswers | null;
 }
 
-// The signing screen: the sender's message, then the working surface (header, documents, fields). This part runs on the server
-// and hands the surface plain data only, so no stored file id reaches the browser. In a staff preview (previewEnvelopeId set)
+// The signing screen: the working surface (header, documents, fields), with nothing above it that would push the document down.
+// The sender's message is not shown here; it goes out in the invitation email. This part runs on the server and hands the surface plain data only, so no stored file id reaches the browser. In a staff preview (previewEnvelopeId set)
 // the PDFs are read through the staff route, not the signing link, and nothing can be written.
-export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [] }: SignPanelProps) {
+export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [], draft }: SignPanelProps) {
   const fileUrl = (documentId: string) =>
     previewEnvelopeId
       ? "/documents/esigning/" + encodeURIComponent(previewEnvelopeId) + "/documents/" + encodeURIComponent(documentId) + "/file"
@@ -38,24 +42,20 @@ export function SignPanel({ token, session, previewEnvelopeId, problems = [], se
   // The company is what the envelope is about, not the sender's firm, so the two are worded apart.
   const from = [senderName ? "Sent by " + senderName : "", company ? "For " + company : ""].filter(Boolean).join(" · ");
   return (
-    <>
-      {session.envelope.message ? (
-        <section className="card">
-          <p className="auth-sub">{session.envelope.message}</p>
-        </section>
-      ) : null}
-      <SigningSurface
-        token={token}
-        title={session.envelope.title}
-        from={from}
-        signerName={session.recipient.name}
-        initialsSuggestion={suggestInitials(session.recipient.name)}
-        documents={documents}
-        marks={otherSignatureMarks(others, token)}
-        problems={notes}
-        focusFieldId={problemFocusId(problems, new Set(names.keys()))}
-        frozen={previewEnvelopeId !== undefined}
-      />
-    </>
+    <SigningSurface
+      token={token}
+      title={session.envelope.title}
+      from={from}
+      signerName={session.recipient.name}
+      initialsSuggestion={suggestInitials(session.recipient.name)}
+      documents={documents}
+      marks={otherSignatureMarks(others, token)}
+      problems={notes}
+      focusFieldId={problemFocusId(problems, new Set(names.keys()))}
+      frozen={previewEnvelopeId !== undefined}
+      draft={draft}
+      expiresLabel={session.envelope.expiresAt ? formatDateTime(session.envelope.expiresAt) : null}
+      requiresCode={session.recipient.requiresAccessCode}
+    />
   );
 }

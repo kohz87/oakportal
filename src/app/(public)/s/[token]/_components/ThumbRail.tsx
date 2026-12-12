@@ -10,6 +10,7 @@ export function ThumbRail({
   pageCount,
   page,
   marked,
+  done = [],
   onPage,
 }: {
   src: string;
@@ -17,6 +18,7 @@ export function ThumbRail({
   pageCount: number;
   page: number;
   marked: number[];
+  done?: number[];
   onPage(page: number): void;
 }) {
   if (pageCount < 2) return null;
@@ -31,6 +33,7 @@ export function ThumbRail({
           size={sizes[number - 1] ?? null}
           on={number === page}
           marked={marked.includes(number)}
+          done={done.includes(number)}
           onPage={onPage}
         />
       ))}

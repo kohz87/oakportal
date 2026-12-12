@@ -10,6 +10,8 @@ import { LIVE_STATUSES } from "./live-statuses";
 import { mintRecipientToken } from "./mint-recipient-token";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
+import { discardDraftFiles } from "./public/discard-draft-files";
+import { takeDrafts } from "./public/take-drafts";
 import { fixRecipientEmailSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
@@ -32,8 +34,11 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
     throw new ConflictError("This signer has already responded, so the email cannot change.");
   }
   if (recipient.email === data.email) return { ok: true };
+  let draftFileIds: string[] = [];
   try {
-    await scoped.$transaction(async (tx) => {
+    draftFileIds = await scoped.$transaction(async (tx) => {
+      // The signing lock, so a save from the old link cannot land after its drafts are cleared.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${envelope.id}))`;
       // The old address may have the link or a pending code: change the link, drop the code, end open sessions.
       const minted = recipient.accessTokenHash ? mintRecipientToken() : null;
       await tx.esigningEnvelopeRecipient.update({
@@ -62,6 +67,8 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
         before: { email: recipient.email },
         after: { email: data.email },
       });
+      // The new address may be another person: they must not see what was typed at the old one.
+      return takeDrafts(tx, { recipientId: recipient.id });
     });
   } catch (err) {
     if ((err as { code?: string }).code === "P2002") {
@@ -69,5 +76,6 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
     }
     throw err;
   }
+  await discardDraftFiles(ctx, draftFileIds);
   return { ok: true };
 }

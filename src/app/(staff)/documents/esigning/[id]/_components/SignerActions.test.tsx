@@ -76,6 +76,13 @@ describe("SignerActions", () => {
     expect(render({ row: { kind: "declined" } }).html).toBe("");
   });
 
+  it("offers only Unlock for a signer who has signed and is locked out of their files", () => {
+    const { row, menu } = render({ row: { kind: "signed" }, waiting: false, signer: { ...signer, locked: true } });
+    expect(menu).toContain(">Unlock</button>");
+    expect(menu.match(/<button/g)).toHaveLength(1);
+    expect(row).not.toContain("<button type=\"button\" class=\"btn");
+  });
+
   it("keeps the send-again reason when the signer can be reminded later", () => {
     const { html } = render({ emails: true, deliveryMethod: "EMAIL", signer: { ...signer, remindAfter: "13 Dec 2026, 10:00 SGT" } });
     expect(html).toContain("Can be sent again after 13 Dec 2026, 10:00 SGT");

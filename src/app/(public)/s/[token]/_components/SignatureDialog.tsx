@@ -71,7 +71,7 @@ export function SignatureDialog({
       {mode === "draw" ? <DrawPad kind={kind} onPicture={setPicture} /> : null}
       {mode === "type" ? <TypePad kind={kind} initial={initials ? suggestion : ""} onPicture={setPicture} /> : null}
       {mode === "upload" ? <UploadPad kind={kind} onPicture={setPicture} /> : null}
-      {count > 1 ? <p className="foot-note">{`This goes in all ${count} ${noun} boxes.`}</p> : null}
+      {count > 1 ? <p className="foot-note">{`This goes in ${count === 2 ? "both" : "all " + count} ${noun} boxes.`}</p> : null}
       {initials ? <p className="foot-note">Initials are kept apart from your signature.</p> : null}
       <div className="acts">
         <Button onClick={onClose}>Cancel</Button>

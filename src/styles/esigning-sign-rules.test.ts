@@ -73,4 +73,8 @@ describe("signing page rules", () => {
     expect(css).toContain(".sgn-again { justify-content: center; }");
     expect(css).toContain(".sgn-form { display: flex; flex-direction: column;");
   });
+
+  it("centres the words of a link button that fills a card, as Check the certificate does on a phone", () => {
+    expect(css).toContain(".phone-page .card > a.btn { justify-content: center; }");
+  });
 });

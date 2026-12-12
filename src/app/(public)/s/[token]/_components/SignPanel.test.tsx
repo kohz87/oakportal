@@ -25,8 +25,8 @@ describe("SignPanel", () => {
     expect(surface.props?.focusFieldId).toBe("job");
     expect(surface.props?.problems).toEqual([{ fieldId: "job", message: '"Job title" on page 1 of Share transfer.pdf is too long. Use up to 500 characters.' }]);
   });
-  it("says who it is from, and keeps the sender's message", () => {
-    expect(render({ senderName: "Priya Nair" })).toContain("Please sign by Friday.");
+  it("says who it is from, and puts no message card above the document", () => {
+    expect(render({ senderName: "Priya Nair" })).not.toContain("Please sign by Friday.");
     expect(surface.props?.from).toBe("Sent by Priya Nair · For Kopi Lane");
     render();
     expect(surface.props?.from).toBe("For Kopi Lane");

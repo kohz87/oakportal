@@ -22,6 +22,14 @@ describe("ThumbRail", () => {
     expect(html).toContain('aria-label="Page 3"');
   });
 
+  it("turns the mark into a tick once the page's fields are filled", () => {
+    const html = renderToStaticMarkup(<ThumbRail src="/a.pdf" sizes={[]} pageCount={3} page={1} marked={[1, 2]} done={[1]} onPage={vi.fn()} />);
+    expect(html).toContain('aria-label="Page 1, your fields are done"');
+    expect(html).toContain('aria-label="Page 2, has your fields"');
+    expect(html.match(/sgn-thumb-done/g)?.length).toBe(1);
+    expect(html.match(/sgn-thumb-dot/g)?.length).toBe(1);
+  });
+
   it("marks the page on screen as the current one", () => {
     const html = renderToStaticMarkup(
       <ThumbRail src="/a.pdf" sizes={[]} pageCount={3} page={2} marked={[]} onPage={vi.fn()} />,

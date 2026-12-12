@@ -110,4 +110,14 @@ describe("DocumentViewer", () => {
     expect(second).toContain("box-f2");
     expect(second).not.toContain("box-f1");
   });
+
+  it("tells the page list which pages are filled", () => {
+    pages.status = "ready";
+    const filled = { ...answers, fields: { f1: "Kopi Lane" } };
+    const html = renderToStaticMarkup(
+      <DocumentViewer doc={doc} marks={[]} answers={filled} currentId={null} invalidIds={[]} jump={null} zoom={1} visible onActivate={vi.fn()} onReload={() => undefined} />,
+    );
+    expect(html).toContain('aria-label="Page 1, your fields are done"');
+    expect(html).toContain('aria-label="Page 2, has your fields"');
+  });
 });

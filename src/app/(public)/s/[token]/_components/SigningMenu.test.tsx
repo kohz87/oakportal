@@ -5,8 +5,8 @@ import { SigningMenu } from "./SigningMenu";
 
 describe("SigningMenu", () => {
   // The menu takes its items through a render prop; the test calls it and reads what it would show.
-  function items(documents: { name: string; fileUrl: string }[], onDecline = vi.fn()) {
-    const element = SigningMenu({ documents, onDecline }) as ReactElement<{ children: (close: () => void) => ReactNode }>;
+  function items(documents: { name: string; fileUrl: string }[], onDecline = vi.fn(), onFinishLater = vi.fn()) {
+    const element = SigningMenu({ documents, onDecline, onFinishLater }) as ReactElement<{ children: (close: () => void) => ReactNode }>;
     return { html: renderToStaticMarkup(<>{element.props.children(() => undefined)}</>), onDecline };
   }
 
@@ -24,6 +24,12 @@ describe("SigningMenu", () => {
     ]);
     expect(html).toContain("Download Share transfer.pdf");
     expect(html).toContain("Download Kopi Lane terms.pdf");
+  });
+
+  it("offers Finish later above Decline to sign", () => {
+    const { html } = items([{ name: "a.pdf", fileUrl: "/a" }]);
+    expect(html.indexOf("Finish later")).toBeGreaterThan(-1);
+    expect(html.indexOf("Finish later")).toBeLessThan(html.indexOf("Decline to sign"));
   });
 
   it("offers Decline to sign as a plain button", () => {

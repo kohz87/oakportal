@@ -112,20 +112,25 @@ src/app/(public)/r/[token]/upload/route.ts — POST upload, 303 back to the page
 
 ## src/app/(public)/s/[token]
 src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's documents and steps, or a plain card when the link is not active
+src/app/(public)/s/[token]/save/route.ts — Saves a signer's answers as drafts while they work, with the checks of signing and its own limit
+src/app/(public)/s/[token]/status/route.ts — The finish screen's light status: a change stamp and whether to stop polling, naming nobody
+src/app/(public)/s/[token]/files/route.ts — Every file the signer is listed for, in one zip; a failure goes back to the page
+src/app/(public)/s/[token]/files/[artifactId]/route.ts — One finished file the signer is listed for; anything else is 404
 
 ## src/app/(public)/s/[token]/_components
 src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
 src/app/(public)/s/[token]/_components/ConsentPanel.tsx — The step before signing: the documents, what agreeing means, I agree to continue, and Decline.
 src/app/(public)/s/[token]/_components/ConsentPanel.test.tsx — Tests that I agree stays off until the page is ready.
 src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card with what this signer may be promised; certificate link only when completed.
+src/app/(public)/s/[token]/_components/FinishedPanel.test.tsx — Tests the certificate button link the centring rule is written for
 src/app/(public)/s/[token]/_components/FieldPreviewText.tsx — The typed answer drawn inside its box, laid out as the signed PDF will be.
-src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing screen's server part: the sender's message and plain data for the signing surface.
+src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing screen's server part: plain data for the signing surface.
 src/app/(public)/s/[token]/_components/SignerHeader.tsx — Signing page header; names nothing for a code-protected link and asks for the code only on the code page.
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
-src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
+src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now, the finish screen after signing
 src/app/(public)/s/[token]/_components/ClearSavedAnswers.tsx — Clears kept answers when signing is finished
 src/app/(public)/s/[token]/_components/SignPanel.test.tsx — Tests the field focused after a refusal, the sender line, the file addresses and the other signatures' data.
-src/app/(public)/s/[token]/_components/SigningPageView.test.tsx — Tests the finished pages, consent, the JavaScript and session-ended notices and Check again.
+src/app/(public)/s/[token]/_components/SigningPageView.test.tsx — Tests the finished pages, the finish screen, consent, the JavaScript and session-ended notices and Check again.
 src/app/(public)/s/[token]/_components/DeclineDialog.tsx — Decline as a dialog: what it means for everyone, then the reason posted to the decline route.
 src/app/(public)/s/[token]/_components/DeclineDialog.test.tsx — Tests the decline form, its wording and the three-character rule.
 src/app/(public)/s/[token]/_components/DocumentViewer.tsx — One document: its pages, the thumbnails, loading and error states, and jumping to a field.
@@ -141,21 +146,21 @@ src/app/(public)/s/[token]/_components/OtherSignature.tsx — Another signer's s
 src/app/(public)/s/[token]/_components/OtherSignature.test.tsx — Tests the picture's name and that it is not a button.
 src/app/(public)/s/[token]/_components/PageCanvas.tsx — Draws one page only while it is near the screen and frees it when far.
 src/app/(public)/s/[token]/_components/PageCanvas.test.tsx — Tests that far pages are not drawn, the width cap and the retry.
-src/app/(public)/s/[token]/_components/PageThumb.tsx — One page in the page list: small picture, number and a dot for the signer's fields.
+src/app/(public)/s/[token]/_components/PageThumb.tsx — One page in the page list: small picture, number and a dot, or a tick once its fields are filled.
 src/app/(public)/s/[token]/_components/PageThumb.test.tsx — Tests the thumbnail's name and current mark.
 src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload.
 src/app/(public)/s/[token]/_components/SignatureDialog.test.tsx — Tests the labels, the note for several boxes and the disabled button.
 src/app/(public)/s/[token]/_components/SigningDocuments.tsx — The signer's documents with tabs, zoom and per-document progress.
 src/app/(public)/s/[token]/_components/SigningDocuments.test.tsx — Tests the tabs, hidden documents and the stacked preview.
-src/app/(public)/s/[token]/_components/SigningHeader.tsx — Sticky header: title, sender, progress, the one primary action and the menu.
+src/app/(public)/s/[token]/_components/SigningHeader.tsx — Sticky header: title, sender, save status, progress, the one primary action and the menu.
 src/app/(public)/s/[token]/_components/SigningHeader.test.tsx — Tests the texts, progress and busy state.
-src/app/(public)/s/[token]/_components/SigningMenu.tsx — The header menu: download the original and decline.
+src/app/(public)/s/[token]/_components/SigningMenu.tsx — The header menu: download the original, finish later and decline.
 src/app/(public)/s/[token]/_components/SigningMenu.test.tsx — Tests the menu entries.
-src/app/(public)/s/[token]/_components/SigningPageSheet.tsx — One page sheet: canvas, other signatures and the signer's field buttons.
+src/app/(public)/s/[token]/_components/SigningPageSheet.tsx — One page sheet: canvas, other signatures, field buttons and the current empty field's caption.
 src/app/(public)/s/[token]/_components/SigningPageSheet.test.tsx — Tests that boxes show before the page is drawn.
 src/app/(public)/s/[token]/_components/SigningProblems.tsx — The refused answers listed under the header, each with a Show button.
 src/app/(public)/s/[token]/_components/SigningProblems.test.tsx — Tests the list and Show.
-src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs and the one form that posts the answers.
+src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs, saved progress and the one form that posts the answers.
 src/app/(public)/s/[token]/_components/SigningSurface.test.tsx — Tests the posted inputs, the submit guards and the preview.
 src/app/(public)/s/[token]/_components/SigningSurface.flow.test.tsx — Tests the path from a box through its dialog to the posted form, across documents.
 src/app/(public)/s/[token]/_components/TextFieldDialog.tsx — Dialog for a text, name, company or title box, with the length and fit limits.
@@ -178,10 +183,21 @@ src/app/(public)/s/[token]/_components/use-online.ts — Whether the browser is 
 src/app/(public)/s/[token]/_components/use-online.test.ts — Tests the server value.
 src/app/(public)/s/[token]/_components/use-pdf-pages.ts — A document's page sizes, loaded when first wanted, with retry.
 src/app/(public)/s/[token]/_components/use-pdf-pages.test.ts — Tests loading, error and retry.
-src/app/(public)/s/[token]/_components/use-signing-answers.ts — The signer's answers in one store, kept in this tab and restored.
+src/app/(public)/s/[token]/_components/use-signing-answers.ts — The signer's answers in one store, started from the saved draft, kept in this tab and restored.
 src/app/(public)/s/[token]/_components/use-signing-answers.test.ts — Tests restore, save, the preview and failing storage.
 src/app/(public)/s/[token]/_components/use-sticky-offsets.ts — Measures the sticky header and bar so jumps and the page list stop below them.
 src/app/(public)/s/[token]/_components/use-sticky-offsets.test.ts — Tests the measured values.
+src/app/(public)/s/[token]/_components/FinishLaterDialog.tsx — Finish later: saves, then says the progress is saved and until when, that it is not, or to reload
+src/app/(public)/s/[token]/_components/FinishLaterDialog.test.tsx — Tests that it never says saved early, the reload case and the one announced region
+src/app/(public)/s/[token]/_components/FinishPoll.tsx — Polls the status route while the finish screen can still change, and refreshes on a change
+src/app/(public)/s/[token]/_components/FinishPoll.test.tsx — Tests refresh on change only, stopping, and no polling while hidden
+src/app/(public)/s/[token]/_components/FinishScreen.tsx — The page after signing: the timeline, what happens next and the file downloads
+src/app/(public)/s/[token]/_components/FinishScreen.test.tsx — Tests the timeline, no names of others and the download links
+src/app/(public)/s/[token]/_components/SaveStatus.tsx — The quiet Saving, Saved or Not saved line in the header, announced politely
+src/app/(public)/s/[token]/_components/SaveStatus.test.tsx — Tests the live region, the words and the Try again and Reload buttons
+src/app/(public)/s/[token]/_components/use-draft-save.ts — Saves the answers to the server as they change, one save at a time
+src/app/(public)/s/[token]/_components/use-draft-save.test.ts — Tests that a disabled page sends nothing and a signature saves at once
+src/app/(public)/s/[token]/_components/use-signing-answers-draft.test.ts — Tests restore from the server draft against this tab's copy
 
 ## src/app/(public)/s/[token]/_lib
 src/app/(public)/s/[token]/_lib/access-cookie-header.ts — Set-Cookie header for that cookie
@@ -211,7 +227,34 @@ src/app/(public)/s/[token]/_lib/preview-lines.test.ts — Tests the preview line
 src/app/(public)/s/[token]/_lib/too-large.ts — The 413 response for a signing request body over the limit
 src/app/(public)/s/[token]/_lib/answers-from-saved.ts — Reads the answers kept in this tab, ignoring anything unexpected.
 src/app/(public)/s/[token]/_lib/answers-from-saved.test.ts — Tests for `answers-from-saved`.
-src/app/(public)/s/[token]/_lib/answers-to-saved.ts — The answers in the shape kept in this tab.
+src/app/(public)/s/[token]/_lib/answers-to-saved.ts — The answers, their server revision and what this tab changed, in the shape kept in this tab.
+src/app/(public)/s/[token]/_lib/allow-draft-save.ts — Rate limit of draft saves, apart from the consent, sign and decline one
+src/app/(public)/s/[token]/_lib/allow-status-get.ts — Rate limit of the finish screen's status polls
+src/app/(public)/s/[token]/_lib/create-save-queue.ts — The autosave queue: waits, sends one save at a time, stops when the page is out of date
+src/app/(public)/s/[token]/_lib/create-save-queue.test.ts — Tests the delay, single flight, revisions, the stop when stale and failures
+src/app/(public)/s/[token]/_lib/draft-form-body.ts — The body of one draft save: only what changed since the last confirmed save
+src/app/(public)/s/[token]/_lib/draft-form-body.test.ts — Tests which answers and pictures are sent
+src/app/(public)/s/[token]/_lib/changed-keys.ts — The answers that differ from what the server last confirmed
+src/app/(public)/s/[token]/_lib/saved-changes.ts — Reads which answers a tab's kept copy changed
+src/app/(public)/s/[token]/_lib/done-pages.ts — The pages whose fields are filled, for the thumbnail marks
+src/app/(public)/s/[token]/_lib/done-pages.test.ts — Tests required fields, and a page with only optional ones
+src/app/(public)/s/[token]/_lib/read-draft-form.ts — Reads a draft save post; refuses a bad revision
+src/app/(public)/s/[token]/_lib/read-draft-form.test.ts — Tests revisions and the unchanged, removed and new picture cases
+src/app/(public)/s/[token]/_lib/send-draft.ts — Posts one draft save and says whether it was saved, stale, failed or needs a reload
+src/app/(public)/s/[token]/_lib/send-draft.test.ts — Tests the answer for each response
+src/app/(public)/s/[token]/_lib/with-draft-answers.ts — The page's starting answers with the signer's saved draft over them
+src/app/(public)/s/[token]/_lib/restore-answers.ts — Lays this tab's unsaved changes over the server draft; otherwise the newer of the two
+src/app/(public)/s/[token]/_lib/restore-answers.test.ts — Tests that a removed picture stays removed, an older copy loses and only this tab's changes are laid over
+src/app/(public)/s/[token]/_lib/saved-revision.ts — The server revision noted in this tab's saved answers
+src/app/(public)/s/[token]/_lib/needs-code-for-files.ts — Whether a signer who has signed must pass the code again to reach the files
+src/app/(public)/s/[token]/_lib/needs-code-for-files.test.ts — Tests the four conditions
+src/app/(public)/s/[token]/_lib/file-headers.ts — Attachment headers for a signer's file, keeping the name shown on screen
+src/app/(public)/s/[token]/_lib/finish-stamp.ts — A short text that changes when the finish screen would
+src/app/(public)/s/[token]/_lib/finish-stamp.test.ts — Tests what changes the stamp
+src/app/(public)/s/[token]/_lib/finish-text.ts — The words of the finish screen: who is left and what happens next
+src/app/(public)/s/[token]/_lib/finish-text.test.ts — Tests that no email is promised unless planned and a failure never blames the signer
+src/app/(public)/s/[token]/_lib/poll-delay.ts — How long the finish screen waits before its next poll, or to stop
+src/app/(public)/s/[token]/_lib/poll-delay.test.ts — Tests both back-off sequences and the give-up time
 src/app/(public)/s/[token]/_lib/answers-to-saved.test.ts — Tests for `answers-to-saved`.
 src/app/(public)/s/[token]/_lib/build-sign-documents.ts — The session's documents as plain data with fields in reading order.
 src/app/(public)/s/[token]/_lib/build-sign-documents.test.ts — Tests for `build-sign-documents`.
@@ -227,7 +270,7 @@ src/app/(public)/s/[token]/_lib/field-action-label.ts — The words on an empty 
 src/app/(public)/s/[token]/_lib/field-action-label.test.ts — Tests for `field-action-label`.
 src/app/(public)/s/[token]/_lib/field-button-name.ts — A field button's full name: action, field, state and place.
 src/app/(public)/s/[token]/_lib/field-button-name.test.ts — Tests for `field-button-name`.
-src/app/(public)/s/[token]/_lib/has-unsigned-answers.ts — Whether there are answers that would be lost by leaving.
+src/app/(public)/s/[token]/_lib/has-unsigned-answers.ts — Whether the answers differ from what is stored: drives saving and the leave warning.
 src/app/(public)/s/[token]/_lib/has-unsigned-answers.test.ts — Tests for `has-unsigned-answers`.
 src/app/(public)/s/[token]/_lib/initial-answers.ts — The answers the page starts with.
 src/app/(public)/s/[token]/_lib/initial-answers.test.ts — Tests for `initial-answers`.
@@ -258,7 +301,7 @@ src/app/(public)/s/[token]/_lib/zoom-step.ts — The next zoom level in or out.
 src/app/(public)/s/[token]/_lib/zoom-step.test.ts — Tests for `zoom-step`.
 
 ## src/app/(public)/s/[token]/code
-src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email
+src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email, also to one who has signed and wants the files
 
 ## src/app/(public)/s/[token]/consent
 src/app/(public)/s/[token]/consent/route.ts — Records the consent
@@ -273,10 +316,10 @@ src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that se
 src/app/(public)/s/[token]/signatures/[fieldId]/route.ts — GET route that serves another signer's picture under the signing link's checks.
 
 ## src/app/(public)/s/[token]/sign
-src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images.
+src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images; keeps a code session for the finish screen.
 
 ## src/app/(public)/s/[token]/verify-code
-src/app/(public)/s/[token]/verify-code/route.ts — Route handler for /s/[token]/verify-code
+src/app/(public)/s/[token]/verify-code/route.ts — Checks the one-time code and sets the access cookie, also for a signer who has signed
 
 ## src/app/(public)/verify/[id]
 src/app/(public)/verify/[id]/page.tsx — Public certificate check by ID, rate-limited; shows not-found for envelopes that are not completed
@@ -2465,7 +2508,7 @@ src/app/(staff)/documents/esigning/[id]/_components/ScheduleCard.tsx — Schedul
 src/app/(staff)/documents/esigning/[id]/_components/ScheduleDialog.test.tsx — Tests the offered choices, the expiry note, an unchanged save and no reminder settings for shared links
 src/app/(staff)/documents/esigning/[id]/_components/ScheduleDialog.tsx — Changes the expiry and reminder settings of a live envelope
 src/app/(staff)/documents/esigning/[id]/_components/SignerActions.test.tsx — Tests which actions each kind of signer row shows and which sit in the menu
-src/app/(staff)/documents/esigning/[id]/_components/SignerActions.tsx — One signer row's actions: Send again or Copy link (first when their email did not arrive), and a menu with the rest
+src/app/(staff)/documents/esigning/[id]/_components/SignerActions.tsx — One signer row's actions: Send again or Copy link, a menu with the rest, and Unlock alone for a locked signed signer
 src/app/(staff)/documents/esigning/[id]/_components/SummaryCard.test.tsx — Tests the count, the bar and that Sent reads In progress in amber
 src/app/(staff)/documents/esigning/[id]/_components/SummaryCard.tsx — The top of an envelope page: company, signed count with a bar, status and certificate ID
 src/app/(staff)/documents/esigning/[id]/_components/SignerActions.confirm.test.tsx — Tests that Send again asks first, naming the person and address, and sends only on confirm

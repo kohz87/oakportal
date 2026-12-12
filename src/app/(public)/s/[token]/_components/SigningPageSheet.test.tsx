@@ -107,4 +107,27 @@ describe("SigningPageSheet", () => {
     expect(html).toContain(">Signature</span> · required");
     expect(html).toContain(">Draw your signature again.</span>");
   });
+
+  it("captions the current field only while it is empty, or while something is wrong with it", () => {
+    const render = (signature: string, invalidIds: string[] = []) =>
+      renderToStaticMarkup(
+        <SigningPageSheet
+          src="/a.pdf"
+          pageNumber={1}
+          size={null}
+          ready={false}
+          fields={[field]}
+          marks={[]}
+          answers={{ ...answers, signature }}
+          currentId="f1"
+          invalidIds={invalidIds}
+          currentProblem={invalidIds.length ? "Draw your signature again." : undefined}
+          onActivate={vi.fn()}
+          onVisible={vi.fn()}
+        />,
+      );
+    expect(render("")).toContain("sgn-caption");
+    expect(render("data:image/png;base64,AAAA")).not.toContain("sgn-caption");
+    expect(render("data:image/png;base64,AAAA", ["f1"])).toContain("Draw your signature again.");
+  });
 });

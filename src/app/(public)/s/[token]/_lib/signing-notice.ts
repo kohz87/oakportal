@@ -2,7 +2,6 @@ import { AppError } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export type SigningNoticeCode =
-  | "consented"
   | "code-sent"
   | "code-ok"
   | "code-wrong"
@@ -28,7 +27,6 @@ export function noticeForError(err: unknown): SigningNoticeCode {
 }
 
 export const SIGNING_NOTICE_TEXT: Record<SigningNoticeCode, string> = {
-  consented: "Thanks. You can now continue.",
   "code-sent": "We sent a six-digit code to your email. It expires in 10 minutes.",
   "code-ok": "Code accepted.",
   "code-wrong": "That code is not right. Check the email and try again.",

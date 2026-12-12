@@ -32,6 +32,9 @@ vi.mock("react", async (importOriginal) => ({
     effect();
   },
 }));
+vi.mock("./use-draft-save", () => ({
+  useDraftSave: () => ({ status: "idle", unsaved: false, flush: () => Promise.resolve("saved"), retry: () => undefined, pause: () => undefined, resume: () => undefined }),
+}));
 vi.mock("./use-online", () => ({ useOnline: () => true }));
 vi.mock("./use-leave-warning", () => ({ useLeaveWarning: () => () => undefined }));
 vi.mock("./use-keepalive", () => ({ useKeepalive: () => undefined }));

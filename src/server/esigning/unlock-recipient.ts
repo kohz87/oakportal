@@ -10,17 +10,20 @@ import { assertNotLapsed } from "./assert-not-lapsed";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
+import { SIGNED_SIGNER_STATUSES } from "./public/signed-signer-statuses";
 import { recipientRefSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Lifts the access-code lock on a signer who typed the code wrong too many times. The tries start again, any old code and open
-// sessions are dropped, and the signer can ask for a new code on the link they already have. Staff with esigning:update only.
+// sessions are dropped, and the signer can ask for a new code on the link they already have (also one who has signed and wants
+// the files). Staff with esigning:update only.
 export async function unlockRecipient(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
   const data = parseOrThrow(recipientRefSchema, input);
   personUserId(ctx, "unlock signers");
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
-  assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can have a signer unlocked.");
+  // A signer who has signed needs a code to reach their files, so they can be unlocked after completion too.
+  assertEnvelopeState(envelope, SIGNED_SIGNER_STATUSES, "Only a sent, in-progress or completed envelope can have a signer unlocked.");
   assertNotLapsed(envelope);
   const scoped = getScopedDb(ctx);
   await scoped.$transaction(async (tx) => {
@@ -29,7 +32,8 @@ export async function unlockRecipient(ctx: Ctx, input: unknown): Promise<{ ok: t
       select: { id: true, name: true, status: true, accessCodeAttempts: true },
     });
     if (!recipient) throw new NotFoundError("Signer not found.");
-    if (recipient.status === "SIGNED" || recipient.status === "DECLINED") {
+    if (recipient.status !== "SIGNED") assertEnvelopeState(envelope, LIVE_STATUSES, "A completed envelope has nothing left for this signer to sign.");
+    if (recipient.status === "DECLINED") {
       throw new ConflictError("This signer has already responded, so there is nothing to unlock.");
     }
     if (recipient.accessCodeAttempts < ACCESS_CODE_MAX_ATTEMPTS) throw new ConflictError("This signer is not locked out.");
