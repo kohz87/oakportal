@@ -1,8 +1,8 @@
 import { Icon } from "@/components/ui";
 import type { ListedDocument } from "@/server/esigning/load-envelope-document-list";
 
-// The documents of an envelope in the documents layer. A document this person may open is a link that opens in a new tab through the
-// envelope's file route; one they may not is listed with the reason and no link.
+// The files of an envelope in the documents layer. A file this person may open is a link that opens in a new tab through the
+// envelope's file or artifact route; one they may not is listed with the reason and no link.
 export function DocumentList({
   envelopeId,
   documents,
@@ -30,9 +30,9 @@ export function DocumentList({
             href={
               "/documents/esigning/" +
               envelopeId +
-              "/documents/" +
-              document.id +
-              "/file"
+              (document.artifactId
+                ? "/artifacts/" + document.artifactId + "/file?inline=1"
+                : "/documents/" + document.id + "/file")
             }
             target="_blank"
             rel="noopener"

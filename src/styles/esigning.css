@@ -4,6 +4,8 @@
 /* The wizard's side column fills the row when it wraps under the main card (tablet), as the generate wizard's does. */
 .row>.wiz-side { flex-grow: 1; }
 .esg-col-top { align-self: flex-start; }
+/* The wizard's side column at its usual width, but staying where it starts. */
+.wiz-side.esg-col-still { position: static; }
 .esg-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* A picker row that cannot be added yet: greyed, with the reason on the row. */
 .esg-blocked { opacity: 0.6; }
@@ -29,7 +31,22 @@
 .esg-bare-list { padding-left: 0; list-style: none; margin: 0; }
 .esg-page-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .esg-declined { color: var(--red); }
-.esg-signer-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* A button on the line of a text box is as tall as the box. */
+.esg-add-line { align-items: stretch; }
+.esg-add-line > .input { flex: 1; min-width: 0; }
+.esg-add-line > .btn { height: auto; }
+/* "Add signer" keeps a button's width, on the email box's line and as tall as it. */
+.grid.esg-signer-form { gap: 10px; align-items: start; }
+/* Three rows: label, box, message. The field spans them and the button takes the box's row. */
+.esg-email-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 10px; }
+.esg-email-line > .field { grid-column: 1; grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 6px; }
+.btn.esg-add-signer { grid-column: 2; grid-row: 2; height: 42px; }
+@media (max-width: 600px) {
+  .esg-email-line { grid-template-columns: minmax(0, 1fr); }
+  .btn.esg-add-signer { grid-column: 1; grid-row: 4; justify-self: start; margin-top: 4px; }
+}
+/* The signing order on a phone: one choice to a line, so no label breaks and none is left over. */
+@media (max-width: 600px) { .esg-order .seg { flex-direction: column; align-items: stretch; } }
 .esg-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .esg-fill { width: 100%; }
 .esg-canvas { display: block; width: 100%; height: auto; }
@@ -134,7 +151,10 @@
   .pdf.fpage .fld .rz::after { content: ""; position: absolute; top: 0; left: 0; right: -16px; bottom: -16px; }
 }
 .pdf.fpage.esg-cross { cursor: crosshair; }
-.sgn i, .sgn-n { background: var(--c); }
+.sgn i { background: var(--c); }
+.avatar.esg-signer-avatar { margin-left: 4px; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }
+/* Each signer row sits in its own wrapper, so the last one is found through it: no line under it. */
+.list > .esg-contents:last-child > .li { border-bottom: 0; }
 .chip.on.esg-signer-on { box-shadow: inset 0 0 0 2px var(--c); }
 .esg-cards { --min: 280px; }
 .esg-muted { color: var(--muted); }
@@ -151,6 +171,10 @@
 .esg-list table.t td .btn.sm { padding: 0 8px; }
 .esg-list table.t td .pill { padding: 0 8px; }
 .esg-list table.t td, .esg-list table.t td a.row-link, .esg-list table.t td .btn, .esg-list table.t td .pill { font-size: 14px; font-weight: 400; }
+/* View, Remind and Continue are one width, so the column reads as one. */
+.btn.esg-act { min-width: 4.625rem; justify-content: center; }
+/* "Next reminder" stands clear of the "Last activity" heading and its sort arrows. */
+@media (min-width: 901px) { .esg-list .t-scroll:not([data-cards]) table.t th[title="Next reminder"], .esg-list .t-scroll:not([data-cards]) table.t td[data-l="Next reminder"] { padding-left: 10px; } }
 /* Sits above the row's (or card's) link, so its hover text shows and its button takes the click. */
 .esg-tip { position: relative; z-index: 1; }
 .esg-card-link > .esg-tip { align-self: flex-start; }
@@ -167,24 +191,50 @@
 .esg-layer-item > span:not(.sr-only):not(.esg-muted-small) { flex: 1; min-width: 0; }
 .esg-layer-item > .esg-muted-small { flex-basis: 100%; }
 a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoration: none; }
+.esg-manual { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.esg-manual li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
 .esg-list-body { position: relative; display: flex; flex-direction: column; gap: 22px; }
 .esg-loading { position: absolute; z-index: 2; left: 50%; top: 0; transform: translate(-50%, -50%); padding: 6px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow), 0 0 0 1px var(--hair); white-space: nowrap; }
 /* Empty, it stays in the page (a screen reader only announces a region it already knows) but shows nothing. */
 .esg-loading:empty { padding: 0; background: none; box-shadow: none; }
 .esg-list-body[aria-busy="true"] > :not(.esg-loading) { opacity: .55; }
-/* A card column is wide enough for the "Sent/Completed" label beside "Completed 28 May 26" (270px), and on a phone that date takes a row. */
+/* A labelled card column is wide enough for the "Sent/Completed" label beside "Completed 28 May 26" (270px). */
 /* As cards, the button goes to the foot of its row and the column that only carries the row link takes no room. */
 .esg-list .t-scroll[data-cards] table.t td[data-l="Action"] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
 .esg-list .t-scroll[data-cards] table.t td[data-l="Action"]::before, .esg-list .t-scroll[data-cards] table.t td[data-l=""]::before { content: none; }
 .esg-list .t-scroll[data-cards] table.t td[data-l=""] { grid-column: 1 / -1; padding: 0; }
 @media (min-width: 901px) { .esg-list .t-scroll[data-cards] table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } }
-@media (max-width: 900px) {
+/* Tablet: labelled cards with several cells to a row, the button at the foot. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .esg-list table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
   .esg-list table.t td[data-l="Action"] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
   .esg-list table.t td[data-l="Action"]::before, .esg-list table.t td[data-l=""]::before { content: none; }
   .esg-list table.t td[data-l=""] { grid-column: 1 / -1; padding: 0; }
+  .esg-list table.t td:has(> .esg-none) { display: none; }
 }
-/* In two columns on a phone, "Completed 28 Nov 26" needs the whole row to stay on one line. */
-@media (max-width: 640px) { .esg-list table.t td[data-l="Sent/Completed"] { grid-column: 1 / -1; } }
+.esg-list .t-scroll[data-cards] table.t td:has(> .esg-none) { display: none; }
+/* The empty list's one cell spans whatever columns the card layout has. */
+.esg-list table.t td[colspan] { grid-column: 1 / -1; }
+/* Phone: one compact card per envelope, with no labels: name and status, company, progress and stage, documents and the button.
+   Last activity, next reminder and a far expiry stay on the envelope page; an expiry that is close still shows. */
+@media (max-width: 640px) {
+  .esg-list table.t tbody tr { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title title status" "company company soon" "progress stage stage" "docs action action"; align-items: center; column-gap: 10px; row-gap: 0; padding: 6px 4px; }
+  .esg-list table.t td { display: flex; justify-content: flex-start; align-items: center; min-width: 0; padding: 0; text-align: left; }
+  .esg-list table.t td::before { content: none; }
+  .esg-list table.t td[data-l="Envelope"] { grid-area: title; }
+  .esg-list table.t td[data-l="Envelope"] a.row-link { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; }
+  .esg-list table.t td[data-l="Status"] { grid-area: status; justify-content: flex-end; }
+  .esg-list table.t td[data-l="Company"] { grid-area: company; color: var(--muted); }
+  .esg-list table.t td[data-l="Signatures"] { grid-area: progress; }
+  .esg-list table.t td[data-l="Sent/Completed"] { grid-area: stage; justify-content: flex-end; color: var(--muted); }
+  .esg-list table.t td[data-l="Expiry date"] { grid-area: soon; justify-content: flex-end; }
+  /* A close expiry shares the company's line; with none, the company has the whole line. */
+  .esg-list table.t tbody tr:not(:has(.esg-soon)) td[data-l="Company"] { grid-column: 1 / -1; }
+  .esg-list table.t td[data-l="Documents"] { grid-area: docs; }
+  .esg-list table.t td[data-l="Action"] { grid-area: action; justify-content: flex-end; }
+  .esg-list table.t td:has(> .esg-none), .esg-list table.t td[data-l="Last activity"], .esg-list table.t td[data-l="Next reminder"], .esg-list table.t td[data-l="Expiry date"]:not(:has(.esg-soon)) { display: none; }
+  .esg-list table.t td[colspan] { display: block; text-align: center; }
+}
 
 /* Dropping files anywhere on step 1. */
 .esg-drop-over { position: fixed; inset: 8px; z-index: 70; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; border: 3px dashed var(--ink); border-radius: 20px; background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--ink); }

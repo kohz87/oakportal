@@ -24,7 +24,7 @@ export function ManualSignerForm({ onAdd, onPending }: ManualSignerFormProps) {
   return (
     <Card title="Someone else" subtitle="Email is optional when you share the link yourself">
       <form
-        className="grid esg-form-end"
+        className="grid esg-signer-form"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -47,13 +47,16 @@ export function ManualSignerForm({ onAdd, onPending }: ManualSignerFormProps) {
         <Field label="Role">
           <TextInput value={role} onChange={(event) => setRole(event.target.value)} />
         </Field>
-        <Field label="Email (optional)">
-          <TextInput type="email" name="email" placeholder="name@client.example" value={email} onChange={(event) => { setEmail(event.target.value); setEmailBad(false); setRefused(""); }} aria-invalid={emailBad ? true : undefined} />
-          {emailBad ? <FieldMessages name="email" messages={["Enter an email address like name@example.com."]} /> : null}
-        </Field>
-        <Button type="submit" icon="plus">
-          Add signer
-        </Button>
+        {/* Email and the button are one cell, on shared rows: the button sits beside the box, and a message goes under the box only. */}
+        <div className="esg-email-line">
+          <Field label="Email (optional)">
+            <TextInput type="email" name="email" placeholder="name@client.example" value={email} onChange={(event) => { setEmail(event.target.value); setEmailBad(false); setRefused(""); }} aria-invalid={emailBad ? true : undefined} />
+            {emailBad ? <FieldMessages name="email" messages={["Enter an email address like name@example.com."]} /> : null}
+          </Field>
+          <Button type="submit" icon="plus" className="esg-add-signer">
+            Add signer
+          </Button>
+        </div>
         {refused ? (
           <p className="form-error full" role="alert">
             {refused}

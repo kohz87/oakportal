@@ -48,21 +48,23 @@ describe("loadEnvelopeFollowUps", () => {
     expect(eventsFindMany).toHaveBeenCalledTimes(1);
   });
 
-  it("offers a reminder only when email is set up", async () => {
-    const signer = { id: "s1", envelopeId: "e1", name: "Ken Lim", status: "NOTIFIED", signingOrder: 1, email: "ken@example.test", lastReminderAt: null, updatedAt: NOW, accessTokenEncrypted: "made-up-secret" };
-    const canRemind = async (mailOff: boolean) => {
-      const { scoped } = fake([signer], []);
-      return (await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], { ...context, mailOff })).get("e1")!.canRemind;
-    };
-    expect(await canRemind(true)).toBe(false);
-    expect(await canRemind(false)).toBe(true);
+  const waiting = { id: "s1", envelopeId: "e1", name: "Ken Lim", status: "NOTIFIED", signingOrder: 1, email: "ken@example.test", lastReminderAt: null, updatedAt: NOW, accessTokenEncrypted: "made-up-secret" };
+  const canRemind = async (signers: object[], extra: Partial<Parameters<typeof envelope>[1]> = {}, more: object = {}) => {
+    const { scoped } = fake(signers as never, []);
+    return (await loadEnvelopeFollowUps(scoped as never, [envelope("e1", extra)], { ...context, ...more })).get("e1")!.canRemind;
+  };
+
+  it("offers a reminder whether or not an email could go out: the dialog then offers the link", async () => {
+    expect(await canRemind([waiting], {}, { mailOff: true })).toBe(true);
+    expect(await canRemind([waiting], {}, { mailOff: false, linksAvailable: false })).toBe(true);
+    expect(await canRemind([waiting], { deliveryMethod: "SHARE_LINK" })).toBe(true);
+    expect(await canRemind([{ ...waiting, status: "VIEWED", email: null }])).toBe(true);
   });
 
-  it("offers no reminder when there is no public address to build the signing link from", async () => {
-    const signer = { id: "s1", envelopeId: "e1", name: "Ken Lim", status: "NOTIFIED", signingOrder: 1, email: "ken@example.test", lastReminderAt: null, updatedAt: NOW, accessTokenEncrypted: "made-up-secret" };
-    const { scoped } = fake([signer], []);
-    const result = await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], { ...context, mailOff: false, linksAvailable: false });
-    expect(result.get("e1")!.canRemind).toBe(false);
+  it("offers none when nobody is waiting to sign, or the envelope is over", async () => {
+    expect(await canRemind([{ ...waiting, status: "SIGNED" }])).toBe(false);
+    expect(await canRemind([{ ...waiting, status: "QUEUED" }])).toBe(false);
+    expect(await canRemind([waiting], { status: "EXPIRED" })).toBe(false);
   });
 
   it("never carries a signer's link token or email address", async () => {

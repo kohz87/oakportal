@@ -2,6 +2,7 @@ import { PDFDocument } from "pdf-lib";
 import { collectStrings, createPdfFontSet, type FontReport } from "@/lib/pdf-fonts";
 import { formatDateTime } from "@/lib/time/format";
 import { certificateEventText } from "./certificate-event-text";
+import { certificateSignerHeading } from "./certificate-signer-heading";
 import type { CertificateEventLine } from "./collapse-certificate-events";
 import { A4, MARGIN, type Cursor } from "./certificate-cursor";
 import { drawBlock, type BlockLine } from "./draw-block";
@@ -67,15 +68,15 @@ export async function buildCertificatePdf(input: CertificateInput, report?: Font
   });
 
   input.signers.forEach((s, index) => {
-    const who = iso(s.name) + (s.role ? " (" + iso(s.role) + ")" : "");
-    const lines: BlockLine[] = [{ text: who + " · " + s.type.toLowerCase(), bold: true }];
+    const heading = certificateSignerHeading(iso(s.name), s.role ? iso(s.role) : null, s.type);
+    const lines: BlockLine[] = [{ text: heading, bold: true }];
     if (s.email) lines.push({ text: "  Email: " + iso(s.email) });
     lines.push({ text: "  Access: " + s.accessLabel });
     if (s.viewedAt) lines.push({ text: "  Viewed: " + formatDateTime(s.viewedAt) });
     if (s.consentedAt) lines.push({ text: "  Agreed to e-signing: " + formatDateTime(s.consentedAt) });
     if (s.signedAt) lines.push({ text: "  Signed: " + formatDateTime(s.signedAt) + " from IP " + (s.ip ?? "unknown") });
     if (s.userAgent) lines.push({ text: "  Browser: " + s.userAgent });
-    drawBlock(c, lines, who, index === 0 ? "Signers" : undefined);
+    drawBlock(c, lines, heading.slice(0, heading.lastIndexOf(" · ")), index === 0 ? "Signers" : undefined);
   });
 
   const check = input.verifyUrl

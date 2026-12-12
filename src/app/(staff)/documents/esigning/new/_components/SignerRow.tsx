@@ -46,16 +46,13 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
   }
   return (
     <div className="li sgr esg-wrap-row">
+      {/* The app's avatar, ringed in the colour of this signer's field boxes. It stays outside .a, whose spans are small and muted. */}
+      <span className="avatar esg-signer-avatar" style={colourVar(colour)}>
+        {badge}
+      </span>
       <span className="a">
-        <span className="esg-signer-head">
-          <span className="sgn-n" style={colourVar(colour)}>
-            {badge}
-          </span>
-          <span className="a">
-            <b>{signer.name + " · " + signer.role}</b>
-            <span>{signer.email || "No email"}</span>
-          </span>
-        </span>
+        <b>{signer.name + " · " + signer.role}</b>
+        <span>{signer.email || "No email"}</span>
       </span>
       <span className="esg-row-acts">
         {order === "Groups" ? (

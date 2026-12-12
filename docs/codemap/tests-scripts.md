@@ -45,7 +45,8 @@ tests/integration/esigning-list-search-counts.test.ts — Integration: the e-sig
 tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
 tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft (completed and closed envelopes) and why an envelope is closed; delivery saved as Never, the button action
 tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Sent/Completed sort
-tests/integration/esigning-list-screen.test.ts — Integration: the list's reminder date agrees with the daily job, no reminder without email set up, nothing leaks without the option, sorts and blocked documents
+tests/integration/esigning-list-screen.test.ts — Integration: the list's reminder date agrees with the daily job, Remind on every open envelope with a waiting signer, nothing leaks without the option, sorts and blocked documents
+tests/integration/esigning-row-reminder.test.ts — Integration: the list's Remind dialog says who is emailed, why nobody is and whose link to copy, without showing a link
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
 tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts

@@ -18,8 +18,13 @@ vi.mock("react", async (original) => ({
   },
 }));
 vi.mock("@/components/ui", () => ({
-  Card: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  EmptyState: () => null,
+  Card: ({ subtitle, children }: { subtitle?: string; children: React.ReactNode }) => (
+    <div>
+      {subtitle}
+      {children}
+    </div>
+  ),
+  EmptyState: (props: { title: string }) => <p>{props.title}</p>,
   ConfirmDialog: (props: { open: boolean; title: string; onConfirm: () => void }) => {
     seen.confirm = props;
     return null;
@@ -39,6 +44,13 @@ const documents: WizardDocument[] = [
 describe("EnvelopeDocsCard", () => {
   beforeEach(() => {
     seen.cells = [];
+  });
+
+  it("says there are no documents, without pointing to a side a phone does not have", () => {
+    const html = renderToStaticMarkup(<EnvelopeDocsCard envelopeId={null} documents={[]} busy={false} onMove={() => undefined} onRemove={() => undefined} />);
+    expect(html).toContain("No documents yet");
+    expect(html).not.toContain("from the left");
+    expect(html).not.toContain("0 documents");
   });
 
   it("asks before removing, and removes only once confirmed", () => {

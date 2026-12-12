@@ -22,7 +22,7 @@ export function DocumentFileRow({
       className="esg-file"
       title={
         <span className="esg-file-name">
-          <Icon name="docs" size={16} /> {name}
+          <Icon name="docs" size={16} />{name}
         </span>
       }
       subtitle={detail}

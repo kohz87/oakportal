@@ -9,16 +9,17 @@ const doc = (id: string) => ({
 });
 
 describe("DocumentsButton", () => {
-  it("says 1 document for one", () => {
-    expect(
-      renderToStaticMarkup(
+  it("shows an icon and the number, with 1 document as its name and hover text", () => {
+    const html = renderToStaticMarkup(
         <DocumentsButton
           envelopeId="e1"
           documents={[doc("a")]}
           title="Lantern pack"
         />,
-      ),
-    ).toContain(">1 document<");
+    );
+    expect(html).toContain('title="1 document"');
+    expect(html).toContain('aria-label="1 document in Lantern pack"');
+    expect(html).toContain("</svg>1</button>");
   });
 
   it("says 3 documents for three, and names the envelope for a screen reader", () => {
@@ -29,11 +30,12 @@ describe("DocumentsButton", () => {
         title="Lantern pack"
       />,
     );
-    expect(html).toContain(">3 documents<");
+    expect(html).toContain("</svg>3</button>");
+    expect(html).toContain('title="3 documents"');
     expect(html).toContain('aria-label="3 documents in Lantern pack"');
   });
 
-  it("says No documents, with no button, when there are none", () => {
+  it("shows an empty cell that says No documents, with no button, when there are none", () => {
     const html = renderToStaticMarkup(
       <DocumentsButton envelopeId="e1" documents={[]} title="Lantern pack" />,
     );

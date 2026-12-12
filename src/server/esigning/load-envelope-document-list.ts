@@ -1,12 +1,15 @@
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import type { getScopedDb } from "@/lib/db/scoped";
 
-// A document of an envelope as the list shows it. The id is the envelope document id, and no file id is ever carried.
+// A file of an envelope as the list shows it: a document's original (id is the envelope document id), or a finished file, which
+// carries the id of its issued artifact. No stored file id is ever carried.
 export interface ListedDocument {
   id: string;
   name: string;
   /** Why this person cannot open the document, or null when they can. */
   blocked: string | null;
+  /** Set for a finished file of a completed envelope. */
+  artifactId?: string;
 }
 
 // The documents of each envelope in one query, in the envelope's own order. fileNames are the raw names, for reading a title

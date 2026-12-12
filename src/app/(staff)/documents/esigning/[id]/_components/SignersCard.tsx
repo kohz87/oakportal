@@ -8,7 +8,7 @@ const COLUMNS: readonly DataColumn<SignerRowData>[] = [
   {
     key: "name",
     label: "Signer",
-    // One line for a signer with nothing to add; a second line only says what is holding them up or how their link reaches them.
+    // One line for a signer with nothing to add; a second line only says what is holding them up.
     render: (row) => (
       <span>
         <b>{row.name}</b> <span className="esg-muted">· {row.role}</span>
@@ -35,7 +35,7 @@ export function SignersCard({ envelope, sendsBy, canUpdate }: { envelope: Envelo
       title="Signers"
       subtitle={SUBTITLES[envelope.signingOrder] ?? "Everyone signs at once"}
       actions={copyAll ? <CopyAllLinksButton envelopeId={envelope.id} /> : undefined}
-      flush
+      className="esg-signers"
     >
       {rows.length === 0 ? (
         <EmptyState title="No signers" description="No signers on this envelope." />

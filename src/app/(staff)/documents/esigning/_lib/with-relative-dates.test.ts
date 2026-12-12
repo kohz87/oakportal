@@ -24,8 +24,14 @@ describe("withRelativeDates", () => {
     const soon = (expiresAt: string, status = "SENT") => written(status, { expiresAt: new Date(expiresAt) }).expiresAt!.soon;
     expect(soon("2026-12-15T15:00:00Z")).toBe(true);
     expect(soon("2026-12-15T16:30:00Z")).toBe(false);
-    expect(soon("2026-12-13T02:00:00Z", "COMPLETED")).toBe(false);
     expect(soon("2026-12-12T03:00:00Z")).toBe(false);
+  });
+
+  it("shows no expiry once an envelope is completed, declined or voided, and keeps an expired one's date", () => {
+    const expiry = (status: string) => written(status, { expiresAt: new Date("2026-12-13T02:00:00Z") }).expiresAt;
+    for (const status of ["COMPLETED", "DECLINED", "VOIDED"]) expect(expiry(status)).toBeNull();
+    expect(expiry("EXPIRED")).toEqual({ text: "13 Dec 26", soon: false });
+    for (const status of ["DRAFT", "SENT", "IN_PROGRESS"]) expect(expiry(status)?.text).toBe("13 Dec 26");
   });
 
   it("writes the date that matches the status, and nothing for a draft", () => {

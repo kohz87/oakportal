@@ -17,6 +17,7 @@ import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
 import { loadEnvelopeFollowUps } from "./load-envelope-follow-ups";
 import { loadEnvelopeDocumentNames } from "./load-envelope-document-names";
 import { loadEnvelopeDocumentList } from "./load-envelope-document-list";
+import { loadFinishedDocumentLists } from "./load-finished-document-lists";
 import { envelopeEventDates } from "./envelope-event-dates";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { loadEnvelopeMatchLines } from "./load-envelope-match-lines";
@@ -121,7 +122,7 @@ export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLi
       rows.map((row, index) => ({ ...row, status: listed[index]!.status })),
       {
         now,
-        documents: new Map([...(documentList ?? [])].map(([id, entry]) => [id, entry.items])),
+        documents: await loadFinishedDocumentLists(scoped, rows.map((row, index) => ({ ...row, status: listed[index]!.status })), documentList!),
         dates,
         linksAvailable: publicBaseUrl() !== undefined,
         mailOff,

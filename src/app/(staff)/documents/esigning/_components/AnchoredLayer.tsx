@@ -26,6 +26,8 @@ export interface AnchoredLayerProps {
   /** The button's accessible name. */
   buttonLabel: string;
   buttonClassName: string;
+  /** Hover text for a button whose face is shorter than its meaning. */
+  buttonTitle?: string;
   button: ReactNode;
   /** Also open on hover and on keyboard focus; a click pins it open. */
   hover?: boolean;
@@ -49,6 +51,7 @@ export function AnchoredLayer({
   label,
   buttonLabel,
   buttonClassName,
+  buttonTitle,
   button,
   hover = false,
   takesFocus = false,
@@ -78,11 +81,13 @@ export function AnchoredLayer({
     const layer = layerRef.current;
     if (!button || !layer) return;
     const rect = button.getBoundingClientRect();
+    // The page's own width: the window's also counts the strip kept for the scrollbar, and a layer there is cut off.
+    const width = document.documentElement.getBoundingClientRect().width;
     setPosition(
       layerPosition(
         { top: rect.top, bottom: rect.bottom, left: rect.left },
         { width: layer.offsetWidth, height: layer.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
+        { width, height: window.innerHeight },
       ),
     );
   }, []);
@@ -90,6 +95,15 @@ export function AnchoredLayer({
   useLayoutEffect(() => {
     if (open) place();
     else setPosition(null);
+  }, [open, place]);
+
+  // Text or a font arriving later can widen the layer after it was placed: place it again.
+  useEffect(() => {
+    const layer = layerRef.current;
+    if (!open || !layer || typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(place);
+    sizes.observe(layer);
+    return () => sizes.disconnect();
   }, [open, place]);
 
   useEffect(() => {
@@ -207,6 +221,7 @@ export function AnchoredLayer({
         ref={buttonRef}
         type="button"
         className={buttonClassName}
+        title={buttonTitle}
         aria-label={buttonLabel}
         aria-expanded={open}
         aria-controls={open ? id : undefined}

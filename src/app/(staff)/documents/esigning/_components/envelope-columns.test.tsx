@@ -91,7 +91,10 @@ describe("envelopeColumns", () => {
   });
 
   it("shows a dash for an empty date", () => {
-    expect(cell("expiresAt")).toBe("-");
-    expect(cell("stageAt", { stageAt: null })).toBe("-");
+    const none = '<span class="esg-none">-</span>';
+    expect(cell("expiresAt")).toBe(none);
+    expect(cell("stageAt", { stageAt: null })).toBe(none);
+    expect(cell("nextReminder", { nextReminder: null })).toBe(none);
+    expect(cell("lastActivity", { lastActivity: null })).toBe(none);
   });
 });

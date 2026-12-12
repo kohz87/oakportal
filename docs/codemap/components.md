@@ -102,7 +102,7 @@ src/components/ui/Avatar.tsx — Initials circle
 src/components/ui/Badge.tsx — Small count badge
 src/components/ui/Button.tsx — Button with variants and sizes
 src/components/ui/ConfirmDialog.test.tsx — Tests for ConfirmDialog
-src/components/ui/ConfirmDialog.tsx — The one confirmation dialog: title, what happens, Cancel and the confirm button
+src/components/ui/ConfirmDialog.tsx — The one confirmation dialog: title, what happens, Cancel and the confirm button (left out when there is nothing to confirm)
 src/components/ui/DeferredControl.tsx — Disabled control for a feature decided for later; the note ("Comes after launch" or "Needs the X connector") is a tooltip and the accessible description, never a visible line
 src/components/ui/ButtonLink.tsx — Link styled as a button
 src/components/ui/Card.tsx — Card with title, subtitle, actions and an optional id
@@ -225,11 +225,11 @@ src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope; the envelope list's one-font cells, signature button, layers, loading note and card rows; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words
+src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words
 src/styles/esigning-sign.css — Signing page: its wider frame, sticky header, problem and consent lists, signature dialog insides and the words in field boxes
 src/styles/esigning-viewer.css — Signing page document viewer: pages, field boxes and their states, other signatures, page list and signature pad
-src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, schedule chips, document rows
-src/styles/esigning-envelope-layout.test.ts — Test: a document name on the envelope page reads as a title, not small grey text
+src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
+src/styles/esigning-envelope-layout.test.ts — Tests that a document name reads as a title, and that a Back button crumb stands off the page title
 
 ## src/styles (work and filters)
 src/styles/work.css — Workload rows gap 0 (linked rows look like text), pipeline card header on one line, `.title-btn`

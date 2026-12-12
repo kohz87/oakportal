@@ -30,4 +30,15 @@ describe("DocumentList", () => {
     expect(html).not.toContain("<a");
     expect(html).not.toContain("href");
   });
+
+  it("links a finished file of a completed envelope through the artifact route", () => {
+    const html = renderToStaticMarkup(
+      <DocumentList
+        envelopeId="e1"
+        documents={[{ id: "d1", name: "Offer letter (signed).pdf", blocked: null, artifactId: "a1" }]}
+      />,
+    );
+    expect(html).toContain('href="/documents/esigning/e1/artifacts/a1/file?inline=1"');
+    expect(html).not.toContain("/documents/d1/");
+  });
 });

@@ -1,11 +1,14 @@
 "use client";
 
+import { Icon } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { ListedDocument } from "@/server/esigning/load-envelope-document-list";
 import { AnchoredLayer } from "./AnchoredLayer";
 import { DocumentList } from "./DocumentList";
+import { EmptyCell } from "./EmptyCell";
 
-// "3 documents": a button that opens the envelope's documents in a small layer. Nothing to open shows "No documents".
+// An icon and the number of documents: a button that opens them in a small layer. "3 documents" is its accessible name and hover
+// text. An envelope with none shows an empty cell.
 export function DocumentsButton({
   envelopeId,
   documents,
@@ -15,15 +18,21 @@ export function DocumentsButton({
   documents: ListedDocument[];
   title: string;
 }) {
-  if (documents.length === 0) return <span>No documents</span>;
+  if (documents.length === 0) return <EmptyCell title="No documents" />;
   const text = countNoun(documents.length, "document");
   return (
     <AnchoredLayer
       takesFocus
       label="Documents"
       buttonLabel={`${text} in ${title}`}
+      buttonTitle={text}
       buttonClassName="btn sm"
-      button={text}
+      button={
+        <>
+          <Icon name="docs" size={14} />
+          {documents.length}
+        </>
+      }
     >
       <DocumentList envelopeId={envelopeId} documents={documents} />
     </AnchoredLayer>

@@ -32,7 +32,8 @@ describe("ScheduleCard", () => {
     expect(html).toContain("None yet");
     expect(html).toContain("Next reminder");
     expect(html).toContain("Every 2 days, up to 5, and once 3 days before expiry");
-    expect(html).toContain("Changing this sends no email.");
+    // Said in the change form only, not as a second stray line on the card.
+    expect(html).not.toContain("sends no email");
   });
 
   it("says links shared by hand get no reminder emails, with no reminder rows", () => {

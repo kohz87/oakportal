@@ -3,6 +3,7 @@ import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { EnvelopeListRow } from "./envelope-list-row";
 import { CellLink } from "./CellLink";
 import { DocumentsButton } from "./DocumentsButton";
+import { EmptyCell } from "./EmptyCell";
 import { ListStatusPill } from "./ListStatusPill";
 import { RowAction } from "./RowAction";
 import { SignatureProgress } from "./SignatureProgress";
@@ -66,21 +67,21 @@ export function envelopeColumns(
             {row.lastActivity.date}
           </CellLink>
         ) : (
-          "-"
+          <EmptyCell />
         ),
     },
     {
       key: "nextReminder",
       label: "Next reminder",
       sortable: false,
-      render: (row) => row.nextReminder ?? "-",
+      render: (row) => row.nextReminder ?? <EmptyCell />,
     },
     {
       key: "expiresAt",
       label: "Expiry date",
       sortable: true,
       render: (row) => {
-        if (!row.expiresAt) return "-";
+        if (!row.expiresAt) return <EmptyCell />;
         const text = row.expiresAt.text;
         if (!row.expiresAt.soon) return text;
         return (
@@ -98,7 +99,7 @@ export function envelopeColumns(
       key: "stageAt",
       label: "Sent/Completed",
       sortable: true,
-      render: (row) => row.stageAt ?? "-",
+      render: (row) => row.stageAt ?? <EmptyCell />,
     },
     {
       key: "documents",

@@ -18,7 +18,7 @@ export function CertificateIdCopy({ certificateId }: { certificateId: string }) 
     <div className="esg-cert">
       <span className="esg-cert-label">Certificate ID</span>
       <span className="esg-cert-id">{certificateId}</span>
-      <Button type="button" size="sm" icon="copy" aria-label="Copy certificate ID" onClick={copy}>
+      <Button type="button" size="sm" variant="ghost" icon="copy" aria-label="Copy certificate ID" onClick={copy}>
         Copy
       </Button>
       {manual ? <ManualCopyField text={certificateId} label="Certificate ID" /> : null}

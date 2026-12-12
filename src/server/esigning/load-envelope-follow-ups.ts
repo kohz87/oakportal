@@ -8,7 +8,6 @@ import { eventMailOutcome, type MailKind } from "./event-mail-outcome";
 import type { ListedDocument } from "./load-envelope-document-list";
 import { loadUnsentReminderRecipients } from "./load-unsent-reminder-recipients";
 import { loadReminderHistory } from "./public/load-reminder-history";
-import { reminderEligibility } from "./reminder-eligibility";
 
 export interface EnvelopeFollowUp {
   signingOrder: string;
@@ -20,7 +19,7 @@ export interface EnvelopeFollowUp {
   expiresAt: Date | null;
   /** When the daily job will next mail a signer, or null when no reminder is coming. */
   nextReminderAt: Date | null;
-  /** Someone could be emailed a reminder now. */
+  /** The envelope is open and a signer is still to sign, so someone can be chased: by email or with their link. */
   canRemind: boolean;
   documents: ListedDocument[];
 }
@@ -117,7 +116,7 @@ export async function loadEnvelopeFollowUps(
         unsentOnce,
         linksAvailable: context.linksAvailable,
       }),
-      canRemind: context.linksAvailable && !context.mailOff && envelope.deliveryMethod === "EMAIL" && OPEN_STATUSES.includes(envelope.status) && reminderEligibility(signers, context.now, envelope.signingOrder).send.length > 0,
+      canRemind: OPEN_STATUSES.includes(envelope.status) && signers.some((signer) => signer.status === "NOTIFIED" || signer.status === "VIEWED"),
       documents: context.documents.get(envelope.id) ?? [],
     });
   }

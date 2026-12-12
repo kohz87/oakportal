@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { EnvelopeView } from "../_lib/envelope-types";
@@ -23,7 +24,7 @@ const ARUN = { ...MEI, id: "r2", name: "Arun Nair", signingOrder: 2 };
 const render = (patch: object = {}, sendsBy = "EMAIL", canUpdate = true) =>
   renderToStaticMarkup(
     <SignersCard
-      envelope={{ id: "e1", status: "SENT", signingOrder: "PARALLEL", recipients: [MEI], events: [], ...patch } as unknown as EnvelopeView}
+      envelope={{ id: "e1", status: "SENT", deliveryMethod: sendsBy, signingOrder: "PARALLEL", recipients: [MEI], events: [], ...patch } as unknown as EnvelopeView}
       sendsBy={sendsBy}
       canUpdate={canUpdate}
     />,
@@ -62,11 +63,51 @@ describe("SignersCard", () => {
     expect(render({ status: "VOIDED" })).toContain("Voided");
   });
 
-  it("says a shared or never-emailed link is ready to share, and adds no line for a sent one", () => {
-    expect(render()).not.toContain("Link ready to share");
+  it("says Notified for an emailed signer, and Link ready, once, for a shared or never-emailed link", () => {
+    expect(render()).toContain("Notified");
+    expect(render()).not.toContain("Link ready");
     expect(render()).not.toContain("Link sent");
-    expect(render({}, "SHARE_LINK")).toContain("Link ready to share");
-    expect(render({ events: [{ action: "EMAIL_FAILED", recipientId: "r1", mail: "invite", notEmailed: true }] })).toContain("Link ready to share");
+    for (const html of [render({}, "SHARE_LINK"), render({ events: [{ action: "EMAIL_FAILED", recipientId: "r1", mail: "invite", notEmailed: true }] })]) {
+      expect(html).toContain('<span class="pill t-amber" title="Link ready">');
+      expect(html).not.toContain("Notified");
+      expect(html).not.toContain("Link ready to share");
+    }
+    const opened = { ...MEI, status: "VIEWED", viewedAt: new Date("2026-12-02T03:00:00Z") };
+    expect(render({ recipients: [opened] }, "SHARE_LINK")).toContain("Viewed");
+    expect(render({ recipients: [opened] }, "SHARE_LINK")).not.toContain("Link ready");
+  });
+
+  it("never says Link ready on a declined envelope: a waiting shared-link signer has not signed", () => {
+    const html = render({ status: "DECLINED" }, "SHARE_LINK");
+    expect(html).toContain("Not signed");
+    expect(html).toContain("Signing closed");
+    expect(html).not.toContain("Link ready");
+    expect(html).not.toContain("Notified");
+  });
+
+  it("never says Link ready when there is no stored link", () => {
+    const html = render({ recipients: [{ ...MEI, linkAvailable: false }] }, "SHARE_LINK");
+    expect(html).toContain('title="Waiting"');
+    expect(html).toContain("Link unavailable");
+    expect(html).not.toContain("Link ready");
+  });
+
+  it("keeps Notified for an emailed signer after email is switched off", () => {
+    // The page then words delivery as a shared link, but this envelope was sent by email.
+    const html = render({ deliveryMethod: "EMAIL" }, "SHARE_LINK");
+    expect(html).toContain("Notified");
+    expect(html).not.toContain("Link ready");
+  });
+
+  it("draws no line under the last signer on a phone", () => {
+    expect(readFileSync("src/styles/esigning-envelope.css", "utf8")).toContain(".esg-signers table.t tbody tr:last-child { border-bottom: 0; }");
+  });
+
+  it("is inset like every other card, not flush", () => {
+    expect(render()).toContain('class="card esg-signers"');
+    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
+    expect(css).toContain(".esg-signers table.t th:first-child, .esg-signers table.t td:first-child { padding-left: 0; }");
+    expect(css).toContain(".esg-signers table.t td { padding-inline: 0; }");
   });
 
   it("offers to copy all links only when links are shared by hand", () => {

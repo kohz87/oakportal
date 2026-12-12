@@ -88,7 +88,7 @@ describe("the e-signing list's table and cards", () => {
     const rows = [row({ opensWizard: false, action: "view", lastActivity: { date: "3 Dec 26", title: "Created" } })];
     for (const html of [table(rows), cards(rows)]) {
       expect(html).not.toContain("/documents/esigning/new");
-      expect(html).toMatch(/<a class="btn sm" aria-label="View Lantern pack" href="\/documents\/esigning\/e1\?back=/);
+      expect(html).toMatch(/<a class="btn sm esg-act" aria-label="View Lantern pack" href="\/documents\/esigning\/e1\?back=/);
     }
     expect(table(rows)).toMatch(/<a class="row-link" href="\/documents\/esigning\/e1\?back=/);
     expect(cards(rows)).toMatch(/<a class="esg-card-title" href="\/documents\/esigning\/e1\?back=/);
@@ -120,11 +120,53 @@ describe("the e-signing list's table and cards", () => {
     expect(tableScrollWidth(keys, COLUMN_WIDTHS, false) ?? 0).toBeLessThanOrEqual(1091);
   });
 
-  it("keep the Sent/Completed date inside its cell as cards: wide enough columns, and a whole row on a phone", () => {
+  it("make one compact card per envelope on a phone, with no labels and no empty cells", () => {
+    const css = readFileSync("src/styles/esigning.css", "utf8");
+    const phone = css.slice(css.indexOf("@media (max-width: 640px) {\n  .esg-list"));
+    // Rows of the body only: the "Sort by" header row keeps its own spacing.
+    expect(phone).toContain(".esg-list table.t tbody tr { grid-template-columns: minmax(0, 1fr) auto auto;");
+    expect(phone).toContain(".esg-list table.t td[colspan] { display: block; text-align: center; }");
+    expect(css).toContain(".esg-list table.t td[colspan] { grid-column: 1 / -1; }");
+    expect(phone).toContain('grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title title status" "company company soon" "progress stage stage" "docs action action";');
+    expect(phone).toContain(".esg-list table.t td::before { content: none; }");
+    expect(phone).toContain('.esg-list table.t td:has(> .esg-none), .esg-list table.t td[data-l="Last activity"], .esg-list table.t td[data-l="Next reminder"], .esg-list table.t td[data-l="Expiry date"]:not(:has(.esg-soon)) { display: none; }');
+    expect(phone).toContain('.esg-list table.t tbody tr:not(:has(.esg-soon)) td[data-l="Company"] { grid-column: 1 / -1; }');
+    // Each grid area is keyed to a column label, so a renamed column would fall out of the card.
+    for (const label of ["Envelope", "Status", "Company", "Signatures", "Sent/Completed", "Expiry date", "Documents", "Action"]) {
+      expect(phone).toContain('td[data-l="' + label + '"]');
+      expect(table([row()])).toContain('data-l="' + label + '"');
+    }
+  });
+
+  it("keep labelled cards with several cells to a row on a tablet and a narrow desktop, without empty cells", () => {
     const css = readFileSync("src/styles/esigning.css", "utf8");
     expect(css).toContain(".esg-list .t-scroll[data-cards] table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }");
-    // The phone layout of data.css runs up to 640px.
-    expect(css).toContain('@media (max-width: 640px) { .esg-list table.t td[data-l="Sent/Completed"] { grid-column: 1 / -1; } }');
+    expect(css).toContain("@media (min-width: 641px) and (max-width: 900px) {\n  .esg-list table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }");
+    expect(css).toContain(".esg-list .t-scroll[data-cards] table.t td:has(> .esg-none) { display: none; }");
+  });
+
+  it("give Envelope then Company the width, hold the buttons to one width and keep Next reminder clear", () => {
+    expect(COLUMN_WIDTHS.documents).toBe("4.75rem");
+    const css = readFileSync("src/styles/esigning.css", "utf8");
+    expect(css).toContain(".btn.esg-act { min-width: 4.625rem; justify-content: center; }");
+    expect(css).toContain('table.t td[data-l="Next reminder"] { padding-left: 10px; }');
+    expect(table([row()])).toContain('class="btn sm esg-act"');
+  });
+
+  it("widen both names at 1440 px, Envelope the more", () => {
+    // The table is 1164px there. A fixed column takes its minimum or its content, and "Completed 13 Dec 26" needs 146px.
+    const px = (key: keyof typeof COLUMN_WIDTHS) => Number.parseFloat(String(COLUMN_WIDTHS[key])) * 16;
+    const fixed = (["status", "signatures", "lastActivity", "nextReminder", "expiresAt", "documents", "action"] as const).reduce((sum, key) => sum + px(key), Math.max(px("stageAt"), 146));
+    // As Chrome lays it out: each name starts at its heading (70px), then they share the rest by how far each is from its percentage.
+    const share = COLUMN_WIDTHS.title / (COLUMN_WIDTHS.title + COLUMN_WIDTHS.companyName);
+    const [titleWants, companyWants] = [share * 1164 - 70, (1 - share) * 1164 - 70];
+    const extra = 1164 - fixed - 140;
+    const title = 70 + (extra * titleWants) / (titleWants + companyWants);
+    const company = 70 + (extra * companyWants) / (titleWants + companyWants);
+    // They were 171px and 142px on the screen the owner reviewed.
+    expect(title).toBeGreaterThanOrEqual(171 + 20);
+    expect(company).toBeGreaterThanOrEqual(142 + 10);
+    expect(title - 171).toBeGreaterThan(company - 142);
   });
 
   it("save the column choice under a new table id, so an old choice cannot hide the new columns", () => {

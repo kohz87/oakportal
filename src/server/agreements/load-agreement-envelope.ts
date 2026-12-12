@@ -2,13 +2,17 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { effectiveEnvelopeStatus } from "@/server/esigning/effective-envelope-status";
+import { eventMailOutcome } from "@/server/esigning/event-mail-outcome";
 
 export type AgreementEnvelopeView = {
   id: string;
   title: string;
   status: string;
   completedAt: string | null;
-  signers: { name: string; status: string }[];
+  deliveryMethod: string;
+  signers: { id: string; name: string; status: string; viewedAt: Date | null; linkAvailable: boolean }[];
+  /** The mail trail, so the card can tell who no email reached. */
+  events: ({ action: string; recipientId: string | null } & ReturnType<typeof eventMailOutcome>)[];
 };
 
 // The newest live envelope that carries the agreement's letter, with its signers. Null when none has been prepared, and null
@@ -23,20 +27,28 @@ export async function loadAgreementEnvelope(ctx: Ctx, generatedDocumentId: strin
   if (documents.length === 0) return null;
   const envelopes = await scoped.esigningEnvelope.findMany({
     where: { id: { in: documents.map((doc) => doc.envelopeId) } },
-    select: { id: true, title: true, status: true, expiresAt: true, completedAt: true, createdAt: true },
+    select: { id: true, title: true, status: true, deliveryMethod: true, expiresAt: true, completedAt: true, createdAt: true },
   });
   const envelope = envelopes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
   if (!envelope) return null;
   const signers = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: envelope.id, removedAt: null, type: "SIGNER" },
-    select: { name: true, status: true },
+    select: { id: true, name: true, status: true, viewedAt: true, accessTokenEncrypted: true },
     orderBy: [{ signingOrder: "asc" }, { id: "asc" }],
+  });
+  const events = await scoped.esigningEnvelopeEvent.findMany({
+    where: { envelopeId: envelope.id },
+    orderBy: { createdAt: "asc" },
+    select: { action: true, recipientId: true, metadata: true },
   });
   return {
     id: envelope.id,
     title: envelope.title,
     status: effectiveEnvelopeStatus(envelope, new Date()),
     completedAt: envelope.completedAt?.toISOString() ?? null,
-    signers,
+    deliveryMethod: envelope.deliveryMethod,
+    // Only whether a link exists leaves the server, never the stored token.
+    signers: signers.map(({ accessTokenEncrypted, ...signer }) => ({ ...signer, linkAvailable: accessTokenEncrypted !== null })),
+    events: events.map((event) => ({ action: event.action, recipientId: event.recipientId, ...eventMailOutcome(event.metadata) })),
   };
 }

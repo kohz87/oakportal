@@ -18,6 +18,8 @@ export interface ConfirmDialogProps {
   error?: string | null;
   /** Keeps the confirm button off until the person has chosen or typed what is needed. */
   confirmDisabled?: boolean;
+  /** Leaves the confirm button out when there is nothing to confirm; give cancelLabel "Close" then. */
+  confirmHidden?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -33,6 +35,7 @@ export function ConfirmDialog({
   pending = false,
   error = null,
   confirmDisabled = false,
+  confirmHidden = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -50,9 +53,11 @@ export function ConfirmDialog({
         <Button onClick={onCancel} disabled={pending}>
           {cancelLabel}
         </Button>
-        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={pending || confirmDisabled}>
-          {confirmLabel}
-        </Button>
+        {confirmHidden ? null : (
+          <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={pending || confirmDisabled}>
+            {confirmLabel}
+          </Button>
+        )}
       </div>
     </DialogFrame>
   );

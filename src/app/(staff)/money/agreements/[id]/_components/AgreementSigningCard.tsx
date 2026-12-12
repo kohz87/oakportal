@@ -4,6 +4,8 @@ import { Card, EmptyState, Pill } from "@/components/ui";
 import { statusLabel } from "@/components/ui/statusLabel";
 import type { AgreementView } from "@/server/agreements/to-agreement-view";
 import type { AgreementEnvelopeView } from "@/server/agreements/load-agreement-envelope";
+import { notEmailedIds } from "../../../../documents/esigning/[id]/_lib/not-emailed-ids";
+import { signerStatusKey } from "../../../../documents/esigning/[id]/_lib/signer-status-key";
 import { SendForSigningButton } from "./SendForSigningButton";
 
 // The signing envelope for the letter: who signs and where it stands. Sending itself happens in the e-signing wizard.
@@ -19,6 +21,7 @@ export function AgreementSigningCard({ view, envelope }: { view: AgreementView; 
       </Card>
     );
   }
+  const notEmailed = notEmailedIds(envelope.events, true);
   return (
     <Card title="Signing" subtitle={envelope.title}>
       <div className="money-row money-row-spaced">
@@ -27,8 +30,8 @@ export function AgreementSigningCard({ view, envelope }: { view: AgreementView; 
       </div>
       <ul className="list">
         {envelope.signers.map((signer) => (
-          <li key={signer.name}>
-            {signer.name} · {signer.status.toLowerCase().replace("_", " ")}
+          <li key={signer.id}>
+            {signer.name} · {statusLabel(signerStatusKey(signer, envelope, notEmailed)).toLowerCase()}
           </li>
         ))}
       </ul>

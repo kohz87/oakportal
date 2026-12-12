@@ -22,7 +22,7 @@ export function DiscardDraftButton({ envelopeId, backHref = ESIGNING_LIST_HREF }
   }
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
         Discard draft
       </Button>
       <ConfirmDialog
@@ -35,7 +35,7 @@ export function DiscardDraftButton({ envelopeId, backHref = ESIGNING_LIST_HREF }
         onConfirm={discard}
         onCancel={() => setOpen(false)}
       >
-        <p className="mut">The envelope and the documents and signers added to it are removed. A draft that was never sent cannot be recovered.</p>
+        <p className="mut">The draft, with its documents and signers, cannot be opened again or recovered. Uploaded files are not deleted from storage.</p>
       </ConfirmDialog>
     </>
   );

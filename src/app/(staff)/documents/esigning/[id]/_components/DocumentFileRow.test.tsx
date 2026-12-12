@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { DocumentFileRow } from "./DocumentFileRow";
@@ -18,6 +19,12 @@ describe("DocumentFileRow", () => {
     expect(html).toContain('<span class="esg-file-name"><svg');
     expect(html).toContain(LONG);
     expect(html).toContain("3 pages · 2 KB");
+  });
+
+  it("sets the icon beside the first line, with a long name wrapping next to it", () => {
+    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
+    expect(css).toContain(".li .a span.esg-file-name { display: flex; align-items: flex-start; gap: 8px; }");
+    expect(css).toContain(".esg-file-name > svg { flex: none; margin-top: 3px; }");
   });
 
   it("labels Preview and Download with the name, and opens the preview in a new tab", () => {

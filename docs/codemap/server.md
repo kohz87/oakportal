@@ -473,15 +473,15 @@ src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the o
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders
-src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder and documents of listed envelopes, names masked, one query per kind of data
-src/server/esigning/load-envelope-follow-ups.test.ts — Tests what the latest activity says about its mail, the query count and that no token or address is carried
+src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
+src/server/esigning/load-envelope-follow-ups.test.ts — Tests what the latest activity says about its mail, the query count, when Remind is offered and that no token or address is carried
 src/server/esigning/envelope-event-dates.ts — when each envelope was first sent and last declined, from its events
 src/server/esigning/envelope-event-dates.test.ts — tests the first sent and last declined date
 src/server/esigning/envelope-stage-date.ts — the Sent, Completed, Voided, Declined or Expired date that matches a status
 src/server/esigning/envelope-stage-date.test.ts — tests each status and a missing date
 src/server/esigning/envelope-next-reminder.ts — when the daily job will next remind a signer of an envelope, mirroring its skips
 src/server/esigning/envelope-next-reminder.test.ts — tests the skips, the mail-off rule and the expiry reminder
-src/server/esigning/load-envelope-document-list.ts — the documents of listed envelopes, with why one cannot be opened
+src/server/esigning/load-envelope-document-list.ts — the files of listed envelopes, with why one cannot be opened
 src/server/esigning/load-envelope-document-list.test.ts — tests order, access reasons and masked names
 src/server/esigning/load-unsent-reminder-recipients.ts — signers with a reminder recorded while email was not set up
 src/server/esigning/load-unsent-reminder-recipients.test.ts — tests the one query for unsent reminders
@@ -548,7 +548,9 @@ src/server/esigning/public/certificate-cursor.ts — E-signing: certificate curs
 src/server/esigning/public/certificate-event-label.ts — Plain-English label for each audit event on the certificate
 src/server/esigning/public/certificate-id.test.ts — Tests for certificate id
 src/server/esigning/public/certificate-id.ts — Public certificate id printed on the certificate, for example OAK-7F3K-29QD
-src/server/esigning/public/certificate-pages.test.ts — Tests paging, page headers, continuation headings, kept blocks and right-to-left values on a long certificate
+src/server/esigning/public/certificate-signer-heading.ts — A signer's line on the certificate, leaving out a role that only repeats the kind
+src/server/esigning/public/certificate-signer-heading.test.ts — Tests the certificate's signer line
+src/server/esigning/public/certificate-pages.test.ts — Tests paging, page headers, continuation headings, kept blocks, right-to-left values and a role that repeats the kind
 src/server/esigning/public/check-access-session-value.ts — E-signing: check access session value
 src/server/esigning/public/check-download-signature.ts — True when the signature matches the artifact and expiry and the expiry has not passed
 src/server/esigning/public/check-uploaded-pdf.ts — E-signing: whether an uploaded PDF is a current signed copy, with or without the certificate
@@ -1793,7 +1795,7 @@ tests/integration/word-template-real-pdf.test.ts — Tests for a Word document w
 tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, dates, company, status and renewing filters before the row cap, permissions, template rule and choices
 tests/integration/fx-rates-list.test.ts — Test: exchange rate search and the latest-per-currency view in the database
 tests/integration/contacts-communication-phase2.test.ts — Integration tests: main email and phone, last-four search, role links, call log edit and remove
-tests/integration/esigning-completed-files.test.ts — Tests the zip, the downloaded names matching the listed names, combined files and access
+tests/integration/esigning-completed-files.test.ts — Tests the zip, the downloaded names matching the listed names (also in the list's popup), combined files and access
 tests/integration/esigning-recipient-links.test.ts — Tests who gets a link from Copy all links, the audit row and refusals, and that consent clears a failed-mail notice
 tests/integration/esigning-schedule.test.ts — Tests expiry and reminder changes, refusals, the next reminder (also after an unsent one) and the race with the expiry job
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
@@ -2032,6 +2034,7 @@ src/server/esigning/public/restricted-document-label.ts — Neutral label for a 
 src/server/esigning/with-send-guard.ts — In-process guard against two parallel mail sends for the same envelope or signer
 src/server/esigning/envelope-sort-keys.ts — the envelope list columns that sort it
 src/server/esigning/sort-envelope-ids.ts — the ids of one page of envelopes in a column sort order
+src/server/esigning/shown-expiry.ts — The expiry the list shows and sorts by: none for a completed, declined or voided envelope
 src/server/esigning/load-envelope-page.ts — one page of envelope rows, newest first or in a column sort order
 src/server/admin-identity/check-agent-member-change.ts — raw-client check that an agent member change is not on the token creator, the last Admin or an MCP-granted role
 src/server/billing/date-rules.test.ts — Test for the billing defer date and reversed date range rules
@@ -2246,6 +2249,7 @@ src/server/esigning/find-email-problems.ts — The "needs an email address" rule
 src/server/esigning/reminder-eligibility.ts — Who a manual reminder emails and who it skips, with the reason and next time
 src/server/esigning/reminder-eligibility.test.ts — Tests for who a reminder emails and skips
 src/server/esigning/preview-reminders.ts — Read-only preview of who a reminder would email (and who would get the invitation) and skip
+src/server/esigning/preview-row-reminder.ts — Read-only answer for the list's Remind dialog on any open envelope: who gets an email, who does not and why, whose link can be copied
 src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, decided by the sending rules, with mail previews
 src/server/esigning/build-outbound-plan.test.ts — Tests for who gets what on an envelope
 src/server/esigning/load-signing-mail-kinds.ts — For each signer, whether their next link mail is a reminder, the invitation or "your turn"
@@ -2265,6 +2269,9 @@ src/server/esigning/completed-files.ts — The downloadable files of a completed
 src/server/esigning/current-artifact-version.ts — The artifact version to list, when some file has the envelope's current one
 src/server/esigning/get-recipient-links.ts — Every waiting signer's link for staff to send by hand; audited without the links
 src/server/esigning/load-completed-files.ts — Loads documents, artifacts and stored names and lists the downloadable files
+src/server/esigning/finished-document-list.ts — What the list offers for a completed envelope: the finished files as the envelope page names them, originals where none exists
+src/server/esigning/finished-document-list.test.ts — Tests which files the list offers for a completed envelope
+src/server/esigning/load-finished-document-lists.ts — Swaps completed envelopes' listed originals for their finished files, two queries for the whole page
 src/server/esigning/load-next-reminder.ts — When the daily job will next mail a signer of one envelope, by the same rule as the list (an unsent unlimited reminder stops the schedule)
 src/server/esigning/picked-expiry-date.ts — 23:59 Singapore time on a picked day; impossible days refused
 src/server/esigning/resolve-new-expiry.ts — The new expiry from a staff choice: later than the current one, in the future, within a year

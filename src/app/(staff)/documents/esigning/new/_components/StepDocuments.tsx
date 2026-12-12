@@ -78,7 +78,7 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
             onMove={(from, to) => void ctl.moveDocument(from, to)}
             onRemove={(id) => void ctl.removeDocument(id)}
           />
-          <SignatureRuleNote />
+          <SignatureRuleNote brief />
         </aside>
       </div>
       <PageDropOverlay over={over} busy={busy} />
