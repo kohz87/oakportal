@@ -9,5 +9,5 @@ export function ruleSourceChoices(field: { type: string; options: unknown }): { 
   if (!CHOICE_TYPES.includes(field.type as never)) return undefined;
   const entries = readStoredChoices(field.options);
   if (entries.length === 0) return undefined;
-  return entries.map((entry) => ({ value: entry.value, label: choiceEditorLabel(entry.label) }));
+  return entries.map((entry) => ({ value: entry.value.trim(), label: choiceEditorLabel(entry.label) }));
 }

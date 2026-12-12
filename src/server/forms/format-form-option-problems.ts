@@ -4,7 +4,7 @@ import { listFieldOptionProblems } from "@/server/forms/list-field-option-proble
 import { optionProblemText } from "@/server/forms/option-problem-text";
 import { findRulesOnNestedChoices } from "@/server/forms/rules/find-rules-on-nested-choices";
 
-const NESTED_RULE_TEXT = "Its show or hide rule waits for a choice that is not shown to the client, so it can never show.";
+const NESTED_RULE_TEXT = "Its show or hide rule waits for a choice that is not shown to the client, so the rule may not work as intended.";
 
 export function formatFormOptionProblems(
   fields: readonly { key: string; label: string | null; type: string; options: unknown; condition: unknown }[],

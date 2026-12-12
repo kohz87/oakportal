@@ -3,8 +3,10 @@
 import { readStoredChoices } from "@/server/forms/read-stored-choices";
 import { readStoredList } from "@/server/forms/read-stored-list";
 
+const CHOICE_TYPES: readonly string[] = ["SINGLE_CHOICE", "MULTIPLE_CHOICE", "DROPDOWN"];
+
 export function findRulesOnNestedChoices(
-  fields: readonly { key: string; label: string | null; condition: unknown; options: unknown }[],
+  fields: readonly { key: string; label: string | null; type: string; condition: unknown; options: unknown }[],
 ): string[] {
   const byKey = new Map(fields.map((field) => [field.key, field] as const));
 
@@ -50,7 +52,8 @@ export function findRulesOnNestedChoices(
   for (const field of fields) {
     const flagged = comparedValues(field.condition).some(({ fieldKey, value }) => {
       const controller = byKey.get(fieldKey);
-      if (!controller) return false;
+      // A question that is not a choice question has no choices to hide: its clients type the value.
+      if (!controller || !CHOICE_TYPES.includes(controller.type)) return false;
       const topLevel = readStoredChoices(controller.options).some((entry) => entry.value === value);
       return !topLevel && nestedValuesOf(controller.options).has(value);
     });

@@ -951,7 +951,7 @@ src/app/(staff)/documents/forms/[id]/builder/_lib/repeat-marker-label.test.ts �
 src/app/(staff)/documents/forms/[id]/builder/_lib/repeat-marker-label.ts — Plain name of a repeat-group marker
 src/app/(staff)/documents/forms/[id]/builder/_lib/rule-source-choices.test.ts — Test: bare strings, object choices, none
 src/app/(staff)/documents/forms/[id]/builder/_lib/rule-source-choices.ts — A choice question's choices as value and wording for a rule; none for other types
-src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.test.ts — Test: rules and repeat markers reach the builder
+src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.test.ts — Test: rules, rule choices, choice problems and repeat markers reach the builder
 src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns, with its choice wording, rule in words, rule choices and choice problems
 
 ## src/app/(staff)/documents/forms/[id]/builder/actions
@@ -1552,7 +1552,7 @@ src/app/(staff)/preview/_lib/split-form-pages.ts — Splits a form's questions i
 src/app/(staff)/preview/envelope/[id]/page.tsx — Staff preview of the signing page as one signer sees it
 
 ## src/app/(staff)/preview/form/[id]
-src/app/(staff)/preview/form/[id]/page.test.tsx — Test: the preview warns about rules it cannot check
+src/app/(staff)/preview/form/[id]/page.test.tsx — Test: the preview warns about rules it cannot check and lists choice problems
 src/app/(staff)/preview/form/[id]/page.tsx — Staff preview of the public form, with its warnings
 
 ## src/app/(staff)/preview/request/[id]

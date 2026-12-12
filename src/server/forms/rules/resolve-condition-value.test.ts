@@ -34,8 +34,9 @@ describe("resolveConditionValue", () => {
     expect(resolveConditionValue({ type: "SHORT_TEXT", options: ["Yes", "No"] }, "Maybe")).toBe("Maybe");
   });
 
-  it("finds a choice whose stored value has padding, by the trimmed text a post carries", () => {
-    expect(resolveConditionValue(single([{ label: "Main board", value: " MB " }]), "MB")).toBe(" MB ");
+  it("finds a choice whose stored value has padding and keeps it trimmed, as a client's answer arrives", () => {
+    expect(resolveConditionValue(single([{ label: "Main board", value: " MB " }]), "MB")).toBe("MB");
+    expect(resolveConditionValue(single([{ label: "Main board", value: " MB " }]), "Main board")).toBe("MB");
   });
 
   it("finds a choice whose wording has a line break, by the text a post carries with CRLF", () => {

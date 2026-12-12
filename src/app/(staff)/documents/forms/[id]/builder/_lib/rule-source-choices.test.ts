@@ -27,4 +27,8 @@ describe("ruleSourceChoices", () => {
   it("offers nothing for a question that is not a choice question, even with a leftover list", () => {
     expect(ruleSourceChoices({ type: "SHORT_TEXT", options: ["Yes", "No"] })).toBeUndefined();
   });
+
+  it("offers a padded value trimmed, as a client's answer arrives", () => {
+    expect(ruleSourceChoices({ type: "DROPDOWN", options: [{ label: "Main board", value: " MB " }] })).toEqual([{ value: "MB", label: "Main board" }]);
+  });
 });

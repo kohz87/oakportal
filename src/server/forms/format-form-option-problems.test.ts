@@ -49,7 +49,7 @@ describe("formatFormOptionProblems", () => {
     ]);
     expect(lines).toEqual([
       "Kind: Some choices sit under other choices and are not shown to the client.",
-      "More: Its show or hide rule waits for a choice that is not shown to the client, so it can never show.",
+      "More: Its show or hide rule waits for a choice that is not shown to the client, so the rule may not work as intended.",
     ]);
   });
 });

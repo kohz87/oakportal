@@ -150,10 +150,24 @@ describe("a rule picked from the choice list is accepted however the choice was 
   it("finds a padded value and a two-line wording from what the panel posts", async () => {
     const padded = await makeForm("Rule padded", [{ ...DECLARE, options: [{ label: "Main board", value: " MB " }, { label: "Other", value: "O" }] }, REASON]);
     expect(await panelPost(padded, "MB")).toMatchObject({ ok: true });
-    expect((await stored(padded.id("reason"))).condition).toEqual({ fieldKey: "declare", equals: " MB " });
+    expect((await stored(padded.id("reason"))).condition).toEqual({ fieldKey: "declare", equals: "MB" });
     const lines = await makeForm("Rule lines", [{ ...DECLARE, options: [{ label: "Line one\nline two" }, { label: "Other", value: "O" }] }, REASON]);
     expect(await panelPost(lines, "Line one\r\nline two")).toMatchObject({ ok: true });
     expect((await stored(lines.id("reason"))).condition).toEqual({ fieldKey: "declare", equals: "Line one\nline two" });
+  });
+
+  it("meets the saved rule when the client answers with the padded value", async () => {
+    const made = await makeForm("Rule padded submit", [{ ...DECLARE, options: [{ label: "Main board", value: " MB " }, { label: "Other", value: "O" }] }, REASON], "PUBLISHED");
+    await panelPost(made, "MB");
+    const post = (pairs: [string, string][]) => {
+      const body = new URLSearchParams(pairs).toString();
+      const headers = { "content-type": "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)), ...socketIpHeaders("203.0.113." + (1 + Math.floor(Math.random() * 250))) };
+      return submitPost(new Request("http://forms.test/f/" + made.publicId + "/submit", { method: "POST", headers, body }), { params: Promise.resolve({ publicId: made.publicId }) });
+    };
+    await post([["answer:declare", " MB "]]);
+    expect(await db.formSubmission.count({ where: { formId: made.formId } })).toBe(0);
+    await post([["answer:declare", " MB "], ["answer:reason", "Listed"]]);
+    expect(await db.formSubmission.count({ where: { formId: made.formId } })).toBe(1);
   });
 
   it("saves a choice value of 1,500 characters", async () => {
@@ -225,7 +239,7 @@ describe("choice problems", () => {
 
   it("names a question whose rule waits for a nested choice even on a form that is already published", async () => {
     const made = await makeForm("Live nested", [nested, onNested], "PUBLISHED");
-    expect((await loadFormPreview(ctx, made.formId)).optionProblemLines).toContain("More: Its show or hide rule waits for a choice that is not shown to the client, so it can never show.");
+    expect((await loadFormPreview(ctx, made.formId)).optionProblemLines).toContain("More: Its show or hide rule waits for a choice that is not shown to the client, so the rule may not work as intended.");
   });
 
   it("publishes with the other problems, which only warn", async () => {
