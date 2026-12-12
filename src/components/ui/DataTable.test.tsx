@@ -93,4 +93,10 @@ describe("DataTable", () => {
     expect(html).toContain('data-full="Zeta"');
     expect(html).not.toContain('title="Zeta"');
   });
+
+  it("marks only real rows with data-row-id, not the empty-state row", () => {
+    const keyed = (data: Row[]) => renderToStaticMarkup(<DataTable columns={columns} rows={data} rowKey={(row) => row.name} emptyText="Nothing here" />);
+    expect(keyed(rows)).toContain("data-row-id=");
+    expect(keyed([])).not.toContain("data-row-id=");
+  });
 });

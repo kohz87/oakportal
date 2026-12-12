@@ -412,7 +412,7 @@ src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, 
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
-src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles and the tap-size tick-box label
+src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id
 src/styles/signline.test.ts — Tests that a script signature stays on one line inside its signature line
 src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on cards)
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow

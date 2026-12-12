@@ -660,15 +660,16 @@ scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create a task for the company f
 scripts/e2e/flows/f05-document-request.mjs — flow 5: document request and Preview as client
 scripts/e2e/flows/f06-generate-document.mjs — finalised and vault copy checks use the status and "…" menu
 scripts/e2e/flows/f07-esign.mjs — opens the Issued documents menu to check the signed copy
-scripts/e2e/flows/f08-vault-invoice.mjs — uses the "Upload without AI extraction" checkbox and no Start upload click
+scripts/e2e/flows/f08-vault-invoice.mjs — uploads an invoice without AI, types the financial details and approves them
 scripts/e2e/flows/f09-log-communication.mjs — E2E: log a call from the Matched emails More menu.
 scripts/e2e/flows/f10-home-cards.mjs — flow 10: Home shows its cards
 scripts/e2e/lib/random-nric.mjs — a random S-prefix NRIC with a correct check letter, so each e2e run creates a fresh contact
 scripts/e2e/lib/read-oakcloud-password.mjs — reads the backup password for flow 12 from the env or the file beside the backup (never printed)
+scripts/e2e/lib/upload-without-ai.mjs — ticks "Upload without AI extraction" when it is offered (it is hidden with no AI connector)
 scripts/e2e/lib/wait-for-import-status.mjs — waits for a status pill label on the import page
 scripts/e2e/flows/f12-oakcloud-import.mjs — flow 12: upload, preview and import the fixture Oakcloud backup, then check both workspaces verified (runs only with E2E_OAKCLOUD_BACKUP)
-scripts/e2e/flows/f11-vault-merge.mjs — no Start upload click
-scripts/e2e/lib/add-linked-contact.mjs — E2E: link a contact from the contacts More menu.
+scripts/e2e/flows/f11-vault-merge.mjs — uploads two PDFs merged into one, and checks the merged document is read
+scripts/e2e/lib/add-linked-contact.mjs — E2E: makes a contact and links it as Director with the Link contact button on the Contact details tab
 scripts/e2e/lib/build-envelope.mjs — walks the New envelope wizard to the review step with one signer
 scripts/e2e/lib/check-mail-mode.mjs — refuses to run unless MAIL_MODE is outbox
 scripts/e2e/lib/check.mjs — throws a readable error when an expectation is not met

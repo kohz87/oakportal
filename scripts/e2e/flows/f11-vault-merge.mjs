@@ -1,3 +1,4 @@
+import { uploadWithoutAi } from "../lib/upload-without-ai.mjs";
 import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
 import { makeInvoicePdf } from "../lib/make-invoice-pdf.mjs";
@@ -9,7 +10,7 @@ export async function f11VaultMerge(page) {
   const first = await makeInvoicePdf("MRG-A-" + state.stamp.slice(-4), ["Kopi Lane Holdings", "Page one of the merge test"]);
   const second = await makeInvoicePdf("MRG-B-" + state.stamp.slice(-4), ["Kopi Lane Holdings", "Page two of the merge test"]);
   await go(page, "/documents/vault/upload");
-  await page.getByLabel("Upload without AI extraction").check();
+  await uploadWithoutAi(page);
   await page.getByLabel("Category").selectOption({ label: "Accounts payable" });
   await page.getByLabel("Merge into one PDF").check();
   await page.locator('input[type="file"]').setInputFiles([

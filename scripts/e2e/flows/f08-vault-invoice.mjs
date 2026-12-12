@@ -1,3 +1,4 @@
+import { uploadWithoutAi } from "../lib/upload-without-ai.mjs";
 import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
 import { pickCompany } from "../lib/pick-company.mjs";
@@ -9,7 +10,7 @@ export async function f08VaultInvoice(page) {
   const fileName = "E2E-invoice-" + state.stamp + ".pdf";
   const bytes = await makeInvoicePdf("INV-E2E-" + state.stamp.slice(-4), ["E2E Harbourline Logistics Pte. Ltd.", "Total S$1,090.00"]);
   await go(page, "/documents/vault/upload");
-  await page.getByLabel("Upload without AI extraction").check();
+  await uploadWithoutAi(page);
   await page.getByLabel("Category").selectOption({ label: "Accounts payable" });
   if (state.companyName) await pickCompany(page.locator("main"), "companyId", state.stamp, state.companyName);
   await page.locator('input[type="file"]').setInputFiles({ name: fileName, mimeType: "application/pdf", buffer: bytes });
