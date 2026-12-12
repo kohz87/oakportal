@@ -22,10 +22,10 @@ export function completionMailLines(envelope: MailLineInput): string[] {
   const sent: string[] = [];
   const failed: string[] = [];
   const maybe: string[] = [];
-  const outbox: string[] = [];
+  const notEmailed: string[] = [];
   for (const event of latest.values()) {
     const name = nameOf(event);
-    if (event.outbox) outbox.push(name);
+    if (event.notEmailed) notEmailed.push(name);
     else if (event.action === "EMAIL_FAILED") failed.push(name);
     else if (event.maybeSent) maybe.push(name);
     else sent.push(name);
@@ -34,6 +34,9 @@ export function completionMailLines(envelope: MailLineInput): string[] {
   if (sent.length > 0) lines.push("Completion emails sent to " + sent.join(", ") + ".");
   if (failed.length > 0) lines.push("Completion emails could not be sent to " + failed.join(", ") + ".");
   if (maybe.length > 0) lines.push("Completion emails may have been sent to " + maybe.join(", ") + ".");
-  if (outbox.length > 0) lines.push("Completion emails kept in the local outbox, not sent: " + outbox.join(", ") + ".");
+  if (notEmailed.length > 0) lines.push("No completion email was sent to " + notEmailed.join(", ") + ": email is not set up here.");
+  if ([...latest.values()].some((event) => event.noLinks)) {
+    lines.push("No download links could be made, because no public address is set up: send the signed files another way.");
+  }
   return lines;
 }

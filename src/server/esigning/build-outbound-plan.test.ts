@@ -49,6 +49,7 @@ function makeInput(
       { recipientId: "r2", documentId: "d1" },
     ],
     sender,
+    linksUnavailable: false,
     now,
   };
 }

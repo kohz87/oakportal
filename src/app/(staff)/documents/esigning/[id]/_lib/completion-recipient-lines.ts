@@ -6,8 +6,9 @@ import { plannedCompletionCopies } from "./planned-completion-copies";
 type RecipientLinesInput = Pick<EnvelopeView, "recipients" | "documents" | "completionCopyEmails" | "notifySignersOnCompletion" | "copyCcOnCompletion" | "attachCertificate">;
 
 // One line per person about what they get when everyone has signed, as the envelope's settings say. Signers get links and
-// optionally the certificate; CC recipients and extra addresses get the check page, never the certificate.
-export function completionRecipientLines(envelope: RecipientLinesInput, linksOn: boolean): { name: string; text: string }[] {
+// optionally the certificate; CC recipients and extra addresses get the check page, never the certificate. mailOff: email is not set
+// up here, so nobody who would be mailed gets one.
+export function completionRecipientLines(envelope: RecipientLinesInput, linksOn: boolean, mailOff = false): { name: string; text: string }[] {
   const plan = plannedCompletionCopies(envelope);
   const copyFor = (email: string | null): CompletionCopy | undefined =>
     email ? plan.find((copy) => copy.email.toLowerCase() === email.trim().toLowerCase()) : undefined;
@@ -39,5 +40,5 @@ export function completionRecipientLines(envelope: RecipientLinesInput, linksOn:
     const copy = copyFor(email);
     rows.push({ name: email.trim(), text: copy ? copyText(copy) : "Nothing." });
   }
-  return rows;
+  return mailOff ? rows.map((row) => (row.text === "Nothing." ? row : { name: row.name, text: "No email: email is not set up here." })) : rows;
 }

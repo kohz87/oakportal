@@ -57,12 +57,16 @@ export async function declineToSign(
     });
   });
   let result: "sent" | "failed" | "maybe";
+  let mailOff = false;
+  let noSender = false;
   try {
-    const sent = await notifySenderOfDecline(ctx.workspaceId, input.envelopeId, { signerName: session.recipient.name, reason });
-    result = sent ? "sent" : "failed";
+    const notice = await notifySenderOfDecline(ctx.workspaceId, input.envelopeId, { signerName: session.recipient.name, reason });
+    result = notice === "sent" ? "sent" : "failed";
+    mailOff = notice === "mail-off";
+    noSender = notice === "no-sender";
   } catch (error) {
     logUnexpectedError("E-signing decline notice failed", error);
     result = isMailMaybeSent(error) ? "maybe" : "failed";
   }
-  await recordMailOutcome(makeSystemCtx(ctx.workspaceId, "E-signing", []), { envelopeId: input.envelopeId, mail: "decline", result });
+  await recordMailOutcome(makeSystemCtx(ctx.workspaceId, "E-signing", []), { envelopeId: input.envelopeId, mail: "decline", result, mailOff, noSender });
 }

@@ -125,7 +125,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
   A recipient with events, email deliveries or field values is never deleted: removedAt is set, the email is freed and every view (get, validate, send, public) leaves it out.
 - Completion pipeline (src/server/esigning/public/finish-envelope-completion.ts): the last signer's transaction (per-envelope advisory lock) sets the envelope COMPLETED with pdfGenerationStatus PENDING; finishEnvelopeCompletion then claims the run (PENDING or FAILED to PROCESSING, once), stamps each document with its field values (pdf-lib), stores each signed PDF and the certificate PDF as EsigningIssuedArtifact with sha256, files vault copies (the envelope's company, or no company for ad hoc), mails the completion notices and sets COMPLETED; any failure sets FAILED and the esigning-expiry job retries (up to five attempts).
   Completion mail carries links, not attachments: <base>/verify/<certificate id>/download?a=&x=&s= with an HMAC-signed seven-day expiry (readSignedDownload checks it); documents set to signers only go to the signers of that document, CC recipients and extra copy addresses get everyone documents only.
-  A decline stops the envelope (DECLINED) and mails the sender (the creator, if still an active member).
+  A decline stops the envelope (DECLINED) and mails the sender (the person who sent it, else the creator; only while still an active member, never anyone in their place).
 - Jobs: esigning-reminders ("0 10 * * *") sends due reminders; esigning-expiry ("*/30 * * * *") expires overdue envelopes and retries failed completions.
 
 ## 8b. Forms and intake

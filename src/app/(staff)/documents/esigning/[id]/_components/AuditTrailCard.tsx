@@ -18,7 +18,7 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
     title:
       event.action === "SENT" && (shared || doubted.has(event.recipientId + "|" + (event.mail ?? "invite")))
         ? "Signing link created"
-        : eventLabel(event.action, event.change, event.mail, event.maybeSent, event.notEmailed, event.invitation, event.outbox),
+        : eventLabel(event.action, event.change, event.mail, event.maybeSent, event.notEmailed, event.invitation, event.noLinks, event),
     // A completion copy to an extra address has no recipient: its address is named instead.
     subtitle: [formatRelativeDateTime(event.createdAt), event.recipientId ? names.get(event.recipientId) : event.to].filter(Boolean).join(" · "),
     draftChange: event.action === "CORRECTED" && event.change !== "unlocked" && event.change !== "email",

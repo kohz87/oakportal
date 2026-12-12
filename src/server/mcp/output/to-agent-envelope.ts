@@ -31,7 +31,20 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
       declinedAt: recipient.declinedAt,
       declineReason: recipient.declineReason,
     })),
-    // mail, maybeSent and outbox keep a mail that failed, only may have gone out or stayed in the local outbox from reading as a confirmed send.
-    events: envelope.events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, mail: event.mail, maybeSent: event.maybeSent, ...(event.outbox ? { outbox: true } : {}) })),
+    // mail, maybeSent and notEmailed keep a mail that failed, only may have gone out or never left from reading as a
+    // confirmed send. A reminder that was not emailed (email is not set up here) is not called "sent" at all.
+    events: envelope.events.map((event) => ({
+      action: event.action === "LINK_RESENT" && event.handedOver
+        ? "LINK_GIVEN_TO_STAFF"
+        : !event.notEmailed
+          ? event.action
+          : event.action.startsWith("EMAIL_") ? "EMAIL_NOT_SENT" : event.action.replace(/_SENT$/, "_NOT_EMAILED"),
+      createdAt: event.createdAt,
+      recipientId: event.recipientId,
+      mail: event.mail,
+      maybeSent: event.maybeSent,
+      ...(event.notEmailed ? { notEmailed: true } : {}),
+      ...(event.noLinks ? { noLinks: true } : {}),
+    })),
   };
 }

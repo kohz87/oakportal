@@ -240,6 +240,14 @@ describe("a completed envelope's page", () => {
     expect(html).toContain("Not filed in SharePoint");
   });
 
+  it("promises no completion email when mail only goes to the local outbox, however the links are delivered", async () => {
+    world.transport = "outbox";
+    world.envelope = { ...completed, status: "SENT", deliveryMethod: "SHARE_LINK" };
+    expect(await render()).toContain("Email is not set up here, so no completion email is sent.");
+    world.transport = "smtp";
+    expect(await render()).not.toContain("Email is not set up here");
+  });
+
   it("says the files could not be made and offers no download from a failed run", async () => {
     world.envelope = { ...completed, pdfGenerationStatus: "FAILED", currentArtifactVersion: null };
     const html = await render();

@@ -33,6 +33,21 @@ describe("buildCertificateInput", () => {
     expect(lines[0]).toMatchObject({ who: "Mei Ling Tan", to: true });
   });
 
+  it("leaves out a failed attempt at making the files, and never says a failed invitation was sent", () => {
+    const at = new Date("2026-12-12T02:00:00Z");
+    const event = (action: string, recipientId: string | null, metadata: unknown = null) => ({ action, createdAt: at, recipientId, ipAddress: null, actorUserId: null, metadata });
+    const signer = (id: string) => ({ id, name: id, email: id + "@kopi.example", type: "SIGNER", removedAt: null });
+    const bundle = {
+      envelope: { title: "Loan", certificateId: "C1", deliveryMethod: "EMAIL" },
+      companyName: null,
+      recipients: [signer("mei"), signer("wei")],
+      events: [event("SENT", "mei"), event("SENT", "wei"), event("EMAIL_FAILED", "wei", { mail: "invite" }), event("PDF_GENERATION_FAILED", null)],
+      documents: [],
+    };
+    const lines = buildCertificateInput(bundle as never, [], at).events;
+    expect(lines.map((line) => [line.who, line.label])).toEqual([["mei", "Sent for signature"], ["wei", "Signing link created"]]);
+  });
+
   it("passes the verification address through, and has none unless given one", () => {
     const bundle = { envelope: { title: "Loan", certificateId: "C1", deliveryMethod: "EMAIL" }, companyName: null, recipients: [], events: [], documents: [] };
     expect(buildCertificateInput(bundle as never, [], new Date()).verifyUrl).toBeNull();

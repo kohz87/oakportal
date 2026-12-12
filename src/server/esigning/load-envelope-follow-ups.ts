@@ -7,8 +7,8 @@ import { nextSigners, type NextSigners } from "./next-signers";
 export interface EnvelopeFollowUp {
   signerNames: string[];
   next: NextSigners | null;
-  // shared: staff share the links. mail and notEmailed are set for an event whose mail did not leave this computer.
-  lastActivity: { action: string; change: string | null; name: string | null; at: Date; shared?: boolean; mail?: MailKind | null; notEmailed?: boolean; invitation?: boolean } | null;
+  // shared: staff share the links. The mail fields are those of the latest event (see event-mail-outcome).
+  lastActivity: { action: string; change: string | null; name: string | null; at: Date; shared?: boolean; mail?: MailKind | null; maybeSent?: boolean; notEmailed?: boolean; handedOver?: boolean; invitation?: boolean } | null;
 }
 
 // Statuses an envelope is open in: its signers can still act, so it has a next signer and a latest event worth showing.
@@ -46,6 +46,7 @@ export async function loadEnvelopeFollowUps(
     const signers = recipients.filter((recipient) => recipient.envelopeId === envelope.id);
     const isOpen = OPEN_STATUSES.includes(envelope.status);
     const latest = isOpen ? latestByEnvelope.get(envelope.id) : undefined;
+    const mail = latest ? eventMailOutcome(latest.metadata) : null;
     result.set(envelope.id, {
       signerNames: signers.map((signer) => maskIdText(signer.name)),
       next: isOpen ? nextSigners(envelope.signingOrder, signers) : null,
@@ -56,8 +57,11 @@ export async function loadEnvelopeFollowUps(
             name: latest.recipientId ? (nameById.get(latest.recipientId) ?? null) : null,
             at: latest.createdAt,
             ...(envelope.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}),
-            ...(eventMailOutcome(latest.metadata).notEmailed ? { mail: eventMailOutcome(latest.metadata).mail, notEmailed: true } : {}),
-            ...(eventMailOutcome(latest.metadata).invitation ? { invitation: true } : {}),
+            ...(mail?.mail ? { mail: mail.mail } : {}),
+            ...(mail?.maybeSent ? { maybeSent: true } : {}),
+            ...(mail?.notEmailed ? { notEmailed: true } : {}),
+            ...(mail?.handedOver ? { handedOver: true } : {}),
+            ...(mail?.invitation ? { invitation: true } : {}),
           }
         : null,
     });

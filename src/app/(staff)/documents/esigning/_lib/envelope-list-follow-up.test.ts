@@ -104,6 +104,21 @@ describe("follow-up lines", () => {
     expect(lines).toEqual(["Reminder not emailed: email is not set up here (Ken Lim) · 1 day ago"]);
   });
 
+  it("does not overstate an invitation that only may have gone out, or one that failed", () => {
+    const line = (extra: object) => {
+      const lastActivity = { action: "EMAIL_SENT", change: null, name: "Ken Lim", at: new Date("2026-12-11T02:00:00Z"), mail: "invite" as const, ...extra };
+      return followUpLines({ sentAt: null, followUp: { ...followUp, next: null, lastActivity } }, new Date("2026-12-12T02:00:00Z"))[0];
+    };
+    expect(line({ maybeSent: true })).toBe("Invitation email may have been sent to Ken Lim · 1 day ago");
+    expect(line({ action: "EMAIL_FAILED" })).toBe("Invitation email could not be sent to Ken Lim · 1 day ago");
+  });
+
+  it("says an older handed-over link was given to staff, not sent", () => {
+    const lastActivity = { action: "LINK_RESENT", change: null, name: "Ken Lim", at: new Date("2026-12-11T02:00:00Z"), handedOver: true };
+    const lines = followUpLines({ sentAt: null, followUp: { ...followUp, next: null, lastActivity } }, new Date("2026-12-12T02:00:00Z"));
+    expect(lines).toEqual(["Link given to staff for Ken Lim · 1 day ago"]);
+  });
+
   it("says whose access code was locked, not that the signer locked it", () => {
     const lastActivity = { action: "ACCESS_CODE_LOCKED", change: null, name: "Ken Lim", at: new Date("2026-12-11T02:00:00Z") };
     const lines = followUpLines({ sentAt: null, followUp: { ...followUp, next: null, lastActivity } }, new Date("2026-12-12T02:00:00Z"));

@@ -21,11 +21,15 @@ describe("eventMailOutcome", () => {
     expect(eventMailOutcome({ mail: "other", maybeSent: "yes" })).toEqual({ mail: null, maybeSent: false });
   });
 
-  it("reads a completion mail, with the outbox flag and the address when recorded", () => {
+  it("reads a completion mail, with the address and missing links when recorded", () => {
     expect(eventMailOutcome({ mail: "completion" })).toEqual({ mail: "completion", maybeSent: false });
-    expect(eventMailOutcome({ mail: "completion", outbox: true, to: "copy@kopi.example" })).toEqual({
-      mail: "completion", maybeSent: false, outbox: true, to: "copy@kopi.example",
+    expect(eventMailOutcome({ mail: "completion", mailOff: true, to: "copy@kopi.example", noLinks: true })).toEqual({
+      mail: "completion", maybeSent: false, notEmailed: true, to: "copy@kopi.example", noLinks: true,
     });
+  });
+
+  it("reads an older outbox completion row as not emailed", () => {
+    expect(eventMailOutcome({ mail: "completion", outbox: true })).toEqual({ mail: "completion", maybeSent: false, notEmailed: true });
   });
 
   it("reads a mail that may have been sent", () => {
@@ -35,7 +39,8 @@ describe("eventMailOutcome", () => {
   it("marks mail that never left this computer", () => {
     expect(eventMailOutcome({ mail: "invite", mailOff: true })).toEqual({ mail: "invite", maybeSent: false, notEmailed: true });
     expect(eventMailOutcome({ emailed: false, mailOff: true })).toEqual({ mail: null, maybeSent: false, notEmailed: true });
-    expect(eventMailOutcome({ emailed: false })).toEqual({ mail: null, maybeSent: false });
+    expect(eventMailOutcome({ emailed: false })).toEqual({ mail: null, maybeSent: false, handedOver: true });
+    expect(eventMailOutcome({ mail: "decline", noSender: true })).toEqual({ mail: "decline", maybeSent: false, noSender: true });
     expect(eventMailOutcome({ emailed: true })).toEqual({ mail: null, maybeSent: false });
   });
 });

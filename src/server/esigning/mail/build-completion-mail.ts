@@ -1,3 +1,4 @@
+import { countNoun } from "@/lib/labels/count-noun";
 import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import type { EsignMail, MailSender } from "./mail-types";
 import { renderEsignMail } from "./render-esign-mail";
@@ -17,15 +18,13 @@ export function buildCompletionMail(input: {
   sender: MailSender;
   /** The download links could not be made: say so, and whom to ask for a copy. */
   linksUnavailable?: boolean;
-  /** Who to ask for a copy, and who the help line names; else the sender's name, if known. */
-  senderName?: string | null;
 }): EsignMail {
   const greeting = input.recipientName ? "Hello " + input.recipientName + ", " : "";
-  const signed = input.documentCount > 1 ? "the " + input.documentCount + " documents are" : "the document is";
-  const sender = { ...input.sender, senderName: input.senderName?.trim() || input.sender.senderName };
+  const signed = input.documentCount > 1 ? "the " + countNoun(input.documentCount, "document") + " are" : "the document is";
+  const { sender } = input;
   const links = input.linksUnavailable ? [] : input.links;
   const paragraphs = ["Certificate ID: " + input.certificateId];
-  if (input.linksUnavailable) paragraphs.push("The download links could not be made. Ask " + (sender.senderName ?? "the sender") + " for a copy.");
+  if (input.linksUnavailable) paragraphs.push("The download links could not be made. Ask " + (sender.senderName ?? sender.firmName ?? "the sender") + " for a copy.");
   const check = input.checkUrl ? [{ label: "Check the certificate", url: input.checkUrl }] : [];
   const [first, ...rest] = links;
   const download = first ? { label: "Download " + first.label, url: first.url } : null;

@@ -121,17 +121,19 @@ describe("e-signing mail builders", () => {
   });
 
   it("says when the download links could not be made, and whom to ask", () => {
-    const completion = (extra: { linksUnavailable?: boolean; senderName?: string | null; sender?: MailSender }) =>
+    const completion = (extra: { linksUnavailable?: boolean; sender?: MailSender }) =>
       buildCompletionMail({
         title: "T", certificateId: "C", recipientName: null, documentCount: 1, links: [{ label: "T.pdf", url: link }],
         checkUrl: "https://sign.kopi.example/verify/C", linksExpireAt: expiresAt, sender, ...extra,
       });
-    const named = completion({ linksUnavailable: true, senderName: "Arun Nair" });
+    const named = completion({ linksUnavailable: true, sender: { senderName: "Arun Nair", firmName: "Kopi & Co" } });
     expect(named.text).toContain("The download links could not be made. Ask Arun Nair for a copy.");
     expect(named.text).toContain("Arun Nair at Kopi & Co sent this.");
     for (const gone of ["Download T.pdf", "download links work", "do not forward"]) expect(named.text).not.toContain(gone);
     expect(named.text).toContain("Check the certificate");
-    expect(completion({ linksUnavailable: true, senderName: null, sender: bare }).text).toContain("Ask the sender for a copy.");
+    // No person to name (they left): the firm is named.
+    expect(completion({ linksUnavailable: true, sender: bare }).text).toContain("Ask Kopi & Co for a copy.");
+    expect(completion({ linksUnavailable: true, sender: { senderName: null, firmName: null } }).text).toContain("Ask the sender for a copy.");
     const usual = completion({});
     expect(usual.text).not.toContain("could not be made");
     expect(usual.text).toContain("Download T.pdf");

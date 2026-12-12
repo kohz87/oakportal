@@ -30,6 +30,7 @@ export function OutboundCard({ envelopeId }: { envelopeId: string }) {
       {error ? <p className="form-error">{error}</p> : null}
       {!plan && !error ? <p>Loading...</p> : null}
       {plan?.mailOff ? <p>Email is not set up here: nothing will leave this computer.</p> : null}
+      {plan ? <p className="foot-note">The sender gets no automatic copy unless they are in this list.</p> : null}
       {plan
         ? plan.people.map((person) => (
             <div key={person.key}>

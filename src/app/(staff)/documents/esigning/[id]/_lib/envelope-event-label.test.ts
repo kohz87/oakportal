@@ -21,7 +21,6 @@ describe("envelope wording", () => {
   it("words the completion email outcomes, never as the invitation", () => {
     expect(eventLabel("EMAIL_SENT", null, "completion")).toBe("Completion email sent");
     expect(eventLabel("EMAIL_SENT", null, "completion", true)).toBe("Completion email may have been sent");
-    expect(eventLabel("EMAIL_SENT", null, "completion", false, false, false, true)).toBe("Completion email kept in the local outbox");
     expect(eventLabel("EMAIL_FAILED", null, "completion")).toBe("Completion email could not be sent");
   });
 
@@ -46,9 +45,38 @@ describe("envelope wording", () => {
   it("words the decline notice and the completion mail without links by their own mail, never as an invitation", () => {
     expect(eventLabel("EMAIL_SENT", null, "decline")).toBe("Decline notice sent to the sender");
     expect(eventLabel("EMAIL_SENT", null, "decline", true)).toBe("Decline notice may have been sent");
-    expect(eventLabel("EMAIL_FAILED", null, "decline")).toBe("Decline notice to the sender could not be sent");
+    expect(eventLabel("EMAIL_FAILED", null, "decline")).toBe("Decline notice to the sender was not sent");
     expect(eventLabel("EMAIL_SENT", null, "completion-no-links")).toBe("Completion email sent without download links: no public address is set up");
     expect(eventLabel("EMAIL_SENT", null, "completion-no-links", true)).toContain("may have been sent");
-    expect(eventLabel("EMAIL_FAILED", null, "completion-no-links")).toContain("no download links could be made");
+    expect(eventLabel("EMAIL_FAILED", null, "completion-no-links")).toBe("Completion email not sent, and no download links could be made: no public address is set up");
+  });
+
+  it("says email is not set up here for every kind of mail kept in the local outbox, never that it could not be sent", () => {
+    const labels = [
+      eventLabel("EMAIL_FAILED", null, "invite", false, true),
+      eventLabel("REMINDER_SENT", null, null, false, true),
+      eventLabel("EMAIL_FAILED", null, "completion", false, true),
+      eventLabel("EMAIL_FAILED", null, "decline", false, true),
+      // An older outbox completion row: written as sent, and now read as not emailed.
+      eventLabel("EMAIL_SENT", null, "completion", false, true),
+    ];
+    for (const label of labels) {
+      expect(label).toContain("email is not set up here");
+      expect(label).not.toContain("could not be sent");
+    }
+    expect(labels[2]).toBe("No completion email: email is not set up here");
+    expect(labels[3]).toBe("Decline notice not emailed: email is not set up here");
+  });
+
+  it("says a handed-over link was not sent, and why a decline notice was not", () => {
+    expect(eventLabel("LINK_RESENT", null, null, false, false, false, false, { handedOver: true })).toBe("Link given to staff");
+    expect(eventLabel("LINK_RESENT")).toBe("Signing link sent again");
+    expect(eventLabel("EMAIL_FAILED", null, "decline", false, false, false, false, { noSender: true })).toBe("Decline notice not sent: the person who sent it is no longer active");
+  });
+
+  it("adds that a completion email had no download links", () => {
+    const note = " (no download links: no public address is set up)";
+    expect(eventLabel("EMAIL_SENT", null, "completion", false, false, false, true)).toBe("Completion email sent" + note);
+    expect(eventLabel("EMAIL_FAILED", null, "completion", false, true, false, true)).toBe("No completion email: email is not set up here" + note);
   });
 });

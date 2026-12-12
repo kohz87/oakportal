@@ -64,7 +64,8 @@ describe("Try again after a failed completion", () => {
     expect(row.currentArtifactVersion).not.toBeNull();
     const artifacts = await db.esigningIssuedArtifact.findMany({ where: { envelopeId } });
     expect(artifacts.map((artifact) => artifact.kind).sort()).toEqual(["CERTIFICATE", "SIGNED_DOCUMENT"]);
-    expect(await completionMails(ctx, envelopeId)).toEqual(["EMAIL_SENT"]);
+    // Mail only reaches the local outbox here, so the outcome is "not emailed".
+    expect(await completionMails(ctx, envelopeId)).toEqual(["EMAIL_FAILED"]);
     const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_COMPLETION_RETRIED" } });
     expect(audit.summary).toMatch(/: made$/);
     expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_COMPLETION_RETRY_STARTED" } })).toBe(1);

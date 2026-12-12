@@ -17,5 +17,6 @@ describe("SignersCard", () => {
     expect(html({})).toContain("Link sent");
     expect(html({ deliveryMethod: "SHARE_LINK" })).toContain("Link ready to share");
     expect(html({ events: [{ action: "EMAIL_FAILED", recipientId: "r1", mail: "invite", notEmailed: true }] })).toContain("Link ready to share");
+    expect(html({ events: [{ action: "EMAIL_FAILED", recipientId: "r1", mail: "invite" }] })).toContain("Link ready to share");
   });
 });

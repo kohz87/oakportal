@@ -28,14 +28,22 @@ describe("completionMailLines", () => {
         mailEvent({ recipientId: "r1" }),
         mailEvent({ recipientId: "r2", action: "EMAIL_FAILED" }),
         mailEvent({ recipientId: "r3", maybeSent: true }),
-        mailEvent({ to: "office@example.test", outbox: true }),
+        mailEvent({ to: "office@example.test", action: "EMAIL_FAILED", notEmailed: true }),
       ],
     });
     expect(lines).toEqual([
       "Completion emails sent to Ann Lee.",
       "Completion emails could not be sent to Ben Tan.",
       "Completion emails may have been sent to Cy Lim.",
-      "Completion emails kept in the local outbox, not sent: office@example.test.",
+      "No completion email was sent to office@example.test: email is not set up here.",
+    ]);
+  });
+
+  it("tells staff once that no download links could be made", () => {
+    const lines = completionMailLines({ ...base, events: [mailEvent({ recipientId: "r1", noLinks: true }), mailEvent({ recipientId: "r2", noLinks: true })] });
+    expect(lines).toEqual([
+      "Completion emails sent to Ann Lee, Ben Tan.",
+      "No download links could be made, because no public address is set up: send the signed files another way.",
     ]);
   });
 

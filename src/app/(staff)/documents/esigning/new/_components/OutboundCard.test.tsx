@@ -32,7 +32,7 @@ describe("OutboundCard", () => {
     expect(render()).toContain("Loading...");
     await settle();
     const html = render();
-    for (const text of ["Mei Ling Tan", "mei.ling@kopi.example", "Invitation email now", "Preview: Invitation", "Hello Mei Ling", "nothing will leave this computer"]) {
+    for (const text of ["Mei Ling Tan", "mei.ling@kopi.example", "Invitation email now", "Preview: Invitation", "Hello Mei Ling", "nothing will leave this computer", "The sender gets no automatic copy unless they are in this list."]) {
       expect(html).toContain(text);
     }
   });

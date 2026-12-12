@@ -8,7 +8,7 @@ import { buildDownloadUrl } from "./build-download-url";
 import { DOWNLOAD_TTL_MS } from "./download-ttl";
 import type { CompletionBundle } from "./load-completion-bundle";
 import { planCompletionCopies } from "./plan-completion-copies";
-import { recordCompletionMail } from "./record-completion-mail";
+import { recordMailOutcome } from "../record-mail-outcome";
 
 export interface IssuedForMail {
   documents: { documentId: string; artifactId: string; name: string }[];
@@ -19,15 +19,14 @@ export interface IssuedForMail {
 // Each person gets links to time-limited downloads of the signed PDFs they may have (documents set to signers only go
 // to the signers of that document) and, if the envelope says so, of the certificate. No attachments: the mail stays small.
 // Without a public base URL there are no links, only the certificate id, and the mail is told so (linksUnavailable).
-// Returns how many mails were planned, how many left and how many only may have; the rest did not leave (the local
-// outbox sends nothing).
+// Each mail's outcome is one event on the envelope trail, which also says when it had no download links.
 export async function notifyCompletion(
   ctx: Ctx,
   bundle: CompletionBundle,
   issued: IssuedForMail,
   base: string | null,
   now: Date,
-): Promise<{ planned: number; sent: number; maybe: number }> {
+): Promise<void> {
   const env = bundle.envelope;
   const plan = planCompletionCopies({
     notifySignersOnCompletion: env.notifySignersOnCompletion,
@@ -40,8 +39,6 @@ export async function notifyCompletion(
   const link = (artifactId: string) => (base ? buildDownloadUrl(base, env.certificateId, artifactId, now.getTime()) : null);
   // One sender for the whole mail family and the review step's preview. It never throws, so a lookup cannot hold the mails back.
   const sender = await loadMailSender(ctx, env);
-  let sent = 0;
-  let maybe = 0;
   for (const copy of plan) {
     const links: { label: string; url: string }[] = [];
     for (const doc of issued.documents.filter((d) => copy.documentIds.includes(d.documentId))) {
@@ -62,16 +59,20 @@ export async function notifyCompletion(
       linksExpireAt: links.length > 0 ? new Date(now.getTime() + DOWNLOAD_TTL_MS) : null,
       linksUnavailable: base === null,
     });
-    const outcome = { envelopeId: env.id, recipientId: copy.recipientId, email: copy.email };
+    const outcome = {
+      envelopeId: env.id,
+      recipientId: copy.recipientId,
+      mail: "completion" as const,
+      ...(copy.recipientId ? {} : { to: copy.email }),
+      noLinks: base === null,
+    };
     try {
-      const result = await sendMail(ctx, { to: [copy.email], ...mail });
-      if (result.mode !== "outbox") sent++;
-      await recordCompletionMail(ctx, { ...outcome, mode: result.mode });
+      const { mode } = await sendMail(ctx, { to: [copy.email], ...mail });
+      const mailOff = mode === "outbox";
+      await recordMailOutcome(ctx, { ...outcome, result: mailOff ? "failed" : "sent", mailOff });
     } catch (err) {
-      if (isMailMaybeSent(err)) maybe++;
       logger.error("completion mail failed", { certificateId: env.certificateId, error: err instanceof Error ? err.message : "unknown" });
-      await recordCompletionMail(ctx, { ...outcome, mode: null, maybeSent: isMailMaybeSent(err) });
+      await recordMailOutcome(ctx, { ...outcome, result: isMailMaybeSent(err) ? "maybe" : "failed" });
     }
   }
-  return { planned: plan.length, sent, maybe };
 }

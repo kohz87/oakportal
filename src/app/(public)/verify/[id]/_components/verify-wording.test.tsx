@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import VerifyPage from "../page";
+import { CertificateDownloadButton } from "./CertificateDownloadButton";
 import { CertificateCheckUpload } from "./CertificateCheckUpload";
 import { CheckResultNotice } from "./CheckResultNotice";
 
@@ -21,6 +22,10 @@ describe("the verification page wording", () => {
       expect(html).toContain("printed near the top of the certificate");
       expect(html).not.toContain("bottom of the certificate");
     }
+  });
+
+  it("does not promise everyone a completion email", () => {
+    expect(renderToStaticMarkup(<CertificateDownloadButton />)).toContain("or ask the person who sent the document.");
   });
 
   it("says exactly which PDF the file check accepts", () => {

@@ -8,7 +8,7 @@ import { notifyCompletion } from "./notify-completion";
 const sent = vi.hoisted(() => [] as { to: string[]; subject: string; text: string }[]);
 const sender = { senderName: "Priya Nair", firmName: "Kopi & Co" };
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: async (_ctx: unknown, msg: (typeof sent)[number]) => (sent.push(msg), { mode: "smtp" }) }));
-vi.mock("./record-completion-mail", () => ({ recordCompletionMail: async () => {} }));
+vi.mock("../record-mail-outcome", () => ({ recordMailOutcome: async () => {} }));
 vi.mock("../mail/load-mail-sender", () => ({ loadMailSender: async () => ({ senderName: "Priya Nair", firmName: "Kopi & Co" }) }));
 
 const envelope = {
@@ -31,7 +31,11 @@ const comparable = (text: string) =>
   text.replace(/https?:\/\/\S+|\[download link\]|\[certificate check page\]/g, "LINK").replace(/The download links work [^\n]+\./g, "DEADLINE");
 
 describe("the completion preview on the review step", () => {
-  it("is the mail that is sent, apart from the links and the date", async () => {
+  it.each([
+    ["with a public address", "https://sign.kopi.example"],
+    ["without a public address", null],
+  ])("is the mail that is sent, apart from the links and the date: %s", async (_name, base) => {
+    sent.length = 0;
     // A made-up key: the download links in the real mail are signed with it.
     process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
     const bundle = { envelope, recipients, documents, recipientDocuments: assignments };
@@ -39,13 +43,14 @@ describe("the completion preview on the review step", () => {
       documents: [{ documentId: "d1", artifactId: "a1", name: signedCopyName("Share transfer.pdf") }],
       certificate: { artifactId: "a2", name: certificateFileName("CERT1") },
     };
-    await notifyCompletion({} as Ctx, bundle as never, issued, "https://sign.kopi.example", new Date());
+    await notifyCompletion({} as Ctx, bundle as never, issued, base, new Date());
     const people = buildOutboundPlan({
       envelope: { ...envelope, emailSubject: null, message: null, deliveryMethod: "EMAIL", signingOrder: "PARALLEL", expiresAt: null },
       recipients,
       documents,
       assignments,
       sender,
+      linksUnavailable: base === null,
       now: new Date(),
     });
     const previews = people.map((p) => ({ to: p.address, mail: p.previews.find((preview) => preview.label === "Completion")! }));
@@ -54,6 +59,9 @@ describe("the completion preview on the review step", () => {
       const real = sent.find((m) => m.to[0] === to)!;
       expect(mail.subject).toBe(real.subject);
       expect(comparable(mail.text) === comparable(real.text)).toBe(true);
+      expect(mail.text.includes("The download links could not be made")).toBe(base === null);
     }
+    const promised = people.flatMap((p) => p.receives).filter((line) => /download link/i.test(line));
+    expect(promised.every((line) => line.includes("without download links") === (base === null))).toBe(true);
   });
 });

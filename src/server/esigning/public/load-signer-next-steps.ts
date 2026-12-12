@@ -2,10 +2,9 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
-import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
-import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { eventMailOutcome } from "../event-mail-outcome";
+import { loadEnvelopeSender } from "../mail/load-envelope-sender";
 import { planCompletionCopies } from "./plan-completion-copies";
 
 // What the finished pages may promise a signer, read once for the page. Nothing here is needed to sign, decline or
@@ -52,9 +51,8 @@ export async function loadSignerNextSteps(
 
     let senderName: string | null = null;
     if (!recipient.requiresAccessCode || input.accessVerified) {
-      // Active members only: someone who has left is not who to ask, and the decline notice does not reach them either.
-      const userName = (await listWorkspaceMembers(ctx)).find((member) => member.id === envelope.createdById)?.name.trim();
-      senderName = userName || (await getWorkspaceFirm(ctx.workspaceId)).name.trim() || null;
+      const sender = await loadEnvelopeSender(ctx, { id: input.envelopeId, createdById: envelope.createdById });
+      senderName = sender.member?.name.trim() || sender.firmName;
     }
 
     let copyByEmail = false;

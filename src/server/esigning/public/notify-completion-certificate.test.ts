@@ -6,7 +6,7 @@ vi.mock("@/lib/mail/send-mail", () => ({ sendMail: (...a: unknown[]) => sendMail
 vi.mock("../mail/load-mail-sender", () => ({ loadMailSender: async () => ({ senderName: null, firmName: "Your firm" }) }));
 vi.mock("@/lib/log/logger", () => ({ logger: { error: vi.fn() } }));
 vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => [] }));
-vi.mock("./record-completion-mail", () => ({ recordCompletionMail: vi.fn() }));
+vi.mock("../record-mail-outcome", () => ({ recordMailOutcome: vi.fn() }));
 vi.mock("./plan-completion-copies", () => ({
   planCompletionCopies: () => [
     { name: "Mei Ling Tan", email: "mei@kopilane.example", documentIds: ["d1"], isSigner: true },

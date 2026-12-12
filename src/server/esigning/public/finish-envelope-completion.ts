@@ -12,7 +12,6 @@ import { loadCompletionBundle } from "./load-completion-bundle";
 import { LostCompletionClaim } from "./lost-completion-claim";
 import { markCompletionFailed } from "./mark-completion-failed";
 import { nextArtifactVersion } from "./next-artifact-version";
-import { recordMailOutcome } from "../record-mail-outcome";
 import { planSignedCopyFilings } from "@/server/sharepoint/filing/plan-signed-copy-filings";
 import type { SignedCopyForFiling } from "@/server/sharepoint/filing/signed-copy-for-filing";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
@@ -107,21 +106,13 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
     }
     try {
       const base = publicBaseUrl();
-      const mailed = await notifyCompletion(
+      await notifyCompletion(
         ctx,
         bundle,
         { documents: mailDocs, certificate: { artifactId: certificate.artifact.id, name: certName } },
         base ? base.replace(/\/+$/, "") : null,
         new Date(),
       );
-      // Staff see in the audit trail that people got no download links, so they can send the files another way. Mail that
-      // left, may have left and did not leave is recorded apart, so a partly failed mailing never reads as simply sent.
-      if (!base) {
-        const counts = { sent: mailed.sent, maybe: mailed.maybe, failed: mailed.planned - mailed.sent - mailed.maybe };
-        for (const result of ["sent", "maybe", "failed"] as const) {
-          if (counts[result] > 0) await recordMailOutcome(ctx, { envelopeId, mail: "completion-no-links", result });
-        }
-      }
     } catch (mailError) {
       logUnexpectedError("E-signing completion mail failed", mailError);
     }

@@ -21,8 +21,9 @@ export function followUpLines(row: { sentAt: Date | null; followUp?: EnvelopeFol
     if (activity.notEmailed) {
       what = eventLabel(activity.action, activity.change, activity.mail, false, true, activity.invitation) + (activity.name ? " (" + activity.name + ")" : "");
     } else {
-      const label = activity.action === "SENT" && activity.shared ? "Signing link created" : eventLabel(activity.action, activity.change, null, false, false, activity.invitation);
-      const word = activity.action === "SENT" && activity.shared ? " for " : linkWord;
+      const created = activity.action === "SENT" && activity.shared;
+      const label = created ? "Signing link created" : eventLabel(activity.action, activity.change, activity.mail, activity.maybeSent, false, activity.invitation, false, activity);
+      const word = created || activity.handedOver ? " for " : linkWord;
       what = label + (activity.name ? word + activity.name : "");
     }
     lines.push(what + " · " + agoText(activity.at, now));

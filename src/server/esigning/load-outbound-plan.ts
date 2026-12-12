@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { buildOutboundPlan, type OutboundPerson } from "./build-outbound-plan";
 import { expiresAtFromDays } from "./expires-at-from-days";
 import { loadEnvelope } from "./load-envelope";
@@ -58,6 +59,7 @@ export async function loadOutboundPlan(ctx: Ctx, input: unknown): Promise<{ mail
     documents,
     assignments,
     sender,
+    linksUnavailable: publicBaseUrl() === undefined,
     now,
   });
   return { mailOff, people };

@@ -73,8 +73,10 @@ export default async function Page({ params, searchParams }: PageProps) {
   // A draft can be sent from here, so it carries the same warnings as the wizard's review step.
   const warnings = envelope.status === "DRAFT" ? (await validateEnvelopeForSend(ctx, { envelopeId: envelope.id })).warnings : [];
   const live = LIVE_STATUSES.includes(envelope.status);
-  const transport = live && envelope.deliveryMethod === "EMAIL" ? await resolveMailTransport(ctx).catch(() => null) : null;
-  const { showCard, headerSigner, sendsBy } = envelopeLinkView(envelope, transport?.kind ?? null);
+  // Completion mails go out whatever the delivery method, so "Who gets what" needs to know too.
+  const showsWhoGetsWhat = ["DRAFT", "SENT", "IN_PROGRESS", "COMPLETED"].includes(envelope.status);
+  const transport = showsWhoGetsWhat ? await resolveMailTransport(ctx).catch(() => null) : null;
+  const { showCard, headerSigner, sendsBy } = envelopeLinkView(envelope, live && envelope.deliveryMethod === "EMAIL" ? (transport?.kind ?? null) : null);
   // Back to the list as it was left, at this envelope's row; any address but our list falls back to the plain list.
   const backHref = query.back ? envelopeListBackHref(query.back) + "#row-" + envelope.id : "/documents/esigning";
   const [closure, canCreate, canUpdate] = await Promise.all([
@@ -90,7 +92,6 @@ export default async function Page({ params, searchParams }: PageProps) {
   const certificate = certificates.length === 1 ? certificates[0] : undefined;
   const state = completionState(envelope, new Date());
   const mailLines = completionMailLines(envelope);
-  const showsWhoGetsWhat = ["DRAFT", "SENT", "IN_PROGRESS", "COMPLETED"].includes(envelope.status);
   const notEmailed = live ? notEmailedIds(envelope.events) : new Set<string>();
   // Cancel in the wizard returns here.
   const wizardBack = "back=" + encodeURIComponent("/documents/esigning/" + envelope.id);
@@ -189,7 +190,7 @@ export default async function Page({ params, searchParams }: PageProps) {
             <SignersCard envelope={envelope} />
           </div>
           <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} />
-          {showsWhoGetsWhat ? <WhoGetsWhatCard envelope={envelope} linksOn={publicBaseUrl() !== undefined} /> : null}
+          {showsWhoGetsWhat ? <WhoGetsWhatCard envelope={envelope} linksOn={publicBaseUrl() !== undefined} mailOff={transport?.kind === "outbox"} /> : null}
           {envelope.status === "COMPLETED" && filings.length > 0 ? (
             <FilingFilesCard filings={filings} documents={envelope.documents} companyName={envelope.companyName} canUpdate={canUpdate} />
           ) : null}

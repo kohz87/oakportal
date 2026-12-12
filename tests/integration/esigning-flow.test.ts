@@ -175,10 +175,10 @@ describe("e-signing flow, from send to certificate check", () => {
 
       // The outcome of each completion mail is on the trail, and the envelope page reads it.
       const shown = await getEnvelope(ctx, { envelopeId });
-      expect(shown.events.filter((e) => e.mail === "completion").map((e) => [e.action, e.outbox, e.recipientId !== null])).toEqual([
-        ["EMAIL_SENT", true, true],
-        ["EMAIL_SENT", true, true],
-        ["EMAIL_SENT", true, true],
+      expect(shown.events.filter((e) => e.mail === "completion").map((e) => [e.action, e.notEmailed, e.recipientId !== null])).toEqual([
+        ["EMAIL_FAILED", true, true],
+        ["EMAIL_FAILED", true, true],
+        ["EMAIL_FAILED", true, true],
       ]);
       expect(shown).toMatchObject({ pdfGenerationStatus: "COMPLETED", pdfGenerationAttempts: 1, currentArtifactVersion: 1 });
 

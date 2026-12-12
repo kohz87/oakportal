@@ -333,13 +333,13 @@ describe("decline and the mail to the sender", () => {
     expect(steps.senderToldOfDecline).toBe(true);
   });
 
-  it("records a failed decline notice when the mail went to the outbox", async () => {
+  it("records a decline notice kept in the outbox as not emailed, because email is not set up", async () => {
     const t = await sentEnvelope();
     const [mei] = t.signers;
     await declineToSign(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, reason: "The price is wrong", accessVerified: true, ip: null, userAgent: null, now: new Date() });
     const failed = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: "EMAIL_FAILED" } });
     expect(failed.length).toBe(1);
-    expect(eventMailOutcome(failed[0]!.metadata).mail).toBe("decline");
+    expect(eventMailOutcome(failed[0]!.metadata)).toEqual({ mail: "decline", maybeSent: false, notEmailed: true });
     const steps = await loadSignerNextSteps(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, accessVerified: true });
     expect(steps.senderToldOfDecline).toBe(false);
   });
@@ -466,7 +466,7 @@ describe("completion with no public address", () => {
   it.each([
     ["smtp", "EMAIL_SENT"],
     ["outbox", "EMAIL_FAILED"],
-  ])("records one completion email without links (mail by %s), and the certificate leaves it out", async (mode, action) => {
+  ])("records one event for one completion mail with no links (mail by %s), and the certificate leaves it out", async (mode, action) => {
     const t = await sentEnvelope();
     const [mei] = t.signers;
     await postForm(consentPost, mei!.token, "/consent", {});
@@ -477,9 +477,10 @@ describe("completion with no public address", () => {
       envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date(),
     });
     const events = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: { in: ["EMAIL_SENT", "EMAIL_FAILED"] } } });
-    expect(events.filter((e) => eventMailOutcome(e.metadata).mail === "completion-no-links").map((e) => e.action)).toEqual([action]);
+    expect(events.map((e) => [e.action, eventMailOutcome(e.metadata)])).toEqual([
+      [action, { mail: "completion", maybeSent: false, noLinks: true, ...(mode === "outbox" ? { notEmailed: true } : {}) }],
+    ]);
     const input = buildCertificateInput(await loadCompletionBundle(t.staff.ctx, t.envelopeId), [], new Date());
-    expect(JSON.stringify(input.events).includes("completion-no-links")).toBe(false);
     expect(JSON.stringify(input.events).includes("EMAIL_")).toBe(false);
   });
 });

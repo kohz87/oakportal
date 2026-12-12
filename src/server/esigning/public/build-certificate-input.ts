@@ -38,9 +38,9 @@ export function buildCertificateInput(
   // Edits before the first send are the envelope being built; "Corrected" is for a change after it was sent.
   const sentTimes = bundle.events.filter((e) => e.action === "SENT").map((e) => e.createdAt);
   const firstSentAt = sentTimes.length ? new Date(Math.min(...sentTimes.map((d) => d.getTime()))) : null;
-  // Signers whose mail of one kind only reached the local outbox: the "sent" line for that mail says the link was created.
-  const notEmailed = new Set(
-    bundle.events.filter((e) => e.action === "EMAIL_FAILED" && eventMailOutcome(e.metadata).notEmailed).map((e) => e.recipientId + "|" + eventMailOutcome(e.metadata).mail),
+  // Signers whose mail of one kind failed or only reached the local outbox: the "sent" line for that mail says the link was created.
+  const notMailed = new Set(
+    bundle.events.filter((e) => e.action === "EMAIL_FAILED").map((e) => e.recipientId + "|" + eventMailOutcome(e.metadata).mail),
   );
   const recipientName = (id: string | null) =>
     bundle.recipients.find((r) => r.id === id)?.name ?? null;
@@ -89,12 +89,14 @@ export function buildCertificateInput(
         )
         // Mail that failed or may have been sent is for staff, on the envelope page; it proves nothing about the signing.
         .filter((e) => e.action !== "EMAIL_SENT" && e.action !== "EMAIL_FAILED")
+        // So is a failed attempt at making the files: it is our own trouble, not part of the signing.
+        .filter((e) => e.action !== "PDF_GENERATION_FAILED")
         // A resend that only handed the link to staff sent nothing, so the certificate does not mention it.
         .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata, notEmailedByDefault(e.recipientId))))
         // Nor a reminder written while email is not set up here ({ emailed: false }): it was not sent.
         .filter((e) => !((e.action === "REMINDER_SENT" || e.action === "EXPIRY_REMINDER_SENT") && wasNotEmailed(e.metadata)))
         // A link staff share was only made: the event says so ({ shared: true }); older events do not, and keep their wording.
-        .map((e) => ({ e, linkOnly: e.action === "SENT" && (isSharedLink(e.metadata) || notEmailed.has(e.recipientId + "|" + (eventMailOutcome(e.metadata).mail ?? "invite"))) }))
+        .map((e) => ({ e, linkOnly: e.action === "SENT" && (isSharedLink(e.metadata) || notMailed.has(e.recipientId + "|" + (eventMailOutcome(e.metadata).mail ?? "invite"))) }))
         .map(({ e, linkOnly }) => ({
           at: e.createdAt,
           label: linkOnly ? "Signing link created" : certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt), eventMailOutcome(e.metadata).invitation),

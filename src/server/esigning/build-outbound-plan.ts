@@ -44,6 +44,8 @@ export interface OutboundPlanInput {
   documents: { id: string; fileName: string; visibility: string }[];
   assignments: { recipientId: string; documentId: string }[];
   sender: MailSender;
+  /** No public address is set up, so the completion mail cannot carry any link. */
+  linksUnavailable: boolean;
   now: Date;
 }
 
@@ -56,7 +58,7 @@ const DOWNLOAD_DAYS = Math.round(DOWNLOAD_TTL_MS / DAY_MS);
 // Who gets what, and when, for the review step. It asks the same rules the sending code uses (the first signers, the completion
 // copy plan and the mail builders), so the list cannot drift from what is sent. Writes nothing.
 export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
-  const { envelope, sender } = input;
+  const { envelope, sender, linksUnavailable } = input;
   const active = input.recipients.filter((recipient) => !recipient.removedAt);
   const emailed = envelope.deliveryMethod === "EMAIL";
   const firstIds = new Set(firstActiveSignerIds(envelope.signingOrder, active));
@@ -75,6 +77,7 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     email?.trim() ? copies.find((copy) => keyOf(copy.email) === keyOf(email)) : undefined;
   const completionLines = (copy: CompletionCopy | undefined): string[] => {
     if (!copy) return ["Nothing on completion"];
+    if (linksUnavailable) return ["On completion: an email without download links, because no public address is set up"];
     const lines: string[] = [];
     const names = namesOf(copy.documentIds);
     if (names.length > 0) lines.push("On completion: " + names.join(", "));
@@ -96,7 +99,8 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
       recipientName: copy.name,
       documentCount: copy.documentIds.length > 0 ? copy.documentIds.length : input.documents.length,
       links,
-      checkUrl: PLACEHOLDER_CHECK,
+      checkUrl: linksUnavailable ? null : PLACEHOLDER_CHECK,
+      linksUnavailable,
       linksExpireAt: null,
       linksExpireDays: DOWNLOAD_DAYS,
       sender,

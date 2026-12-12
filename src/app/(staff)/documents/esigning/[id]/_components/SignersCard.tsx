@@ -7,7 +7,7 @@ import { SignerRow } from "./SignerRow";
 export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
   const signers = envelope.recipients.filter((recipient) => recipient.type === "SIGNER");
   const copies = envelope.recipients.filter((recipient) => recipient.type === "CC");
-  const notEmailed = notEmailedIds(envelope.events);
+  const notEmailed = notEmailedIds(envelope.events, true);
   return (
     <Card className="esg-signers" title="Signers">
       {signers.length === 0 ? (
