@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - E-signing, sending: a link's expiry counts from the moment of sending; each signer gets at most one reminder or resend an hour; a reminder before expiry is sent once. Correcting an address or sending again says what really happened and offers the new link by the signer's name.
 - E-signing, emails: one set of emails (invitation, your turn, reminder, last reminder, completion, declined) in plain text and simple HTML, with the sender's name and the deadline in Singapore time. Review shows who gets what and the exact text. Someone no email has reached gets the invitation, never a "reminder". Where email is not set up, nothing is described as sent.
