@@ -37,7 +37,9 @@ export async function signAsClient(browser, link, signerName) {
       }
     }
     await page.getByRole("button", { name: "Finish signing", exact: true }).click();
-    await page.getByText("All signatures are in").waitFor({ timeout: 30000 });
+    await page.getByText("Everyone has signed").waitFor({ timeout: 30000 });
+    // The files are built after the last signature; the page looks again by itself until they are there.
+    await page.getByRole("link", { name: /\(signed\)\.pdf$/ }).first().waitFor({ timeout: 30000 });
     const href = await page.getByRole("link", { name: "Check the certificate" }).getAttribute("href");
     check(/^\/verify\//.test(href || ""), "a certificate check link after signing");
   } finally {

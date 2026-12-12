@@ -33,6 +33,7 @@
 .sgn-files { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 /* A long file name wraps inside its button rather than widening the page. */
 .sgn-files a { display: flex; justify-content: center; width: 100%; height: auto; min-height: 44px; padding-block: 8px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.sgn-files a > svg { flex: 0 0 auto; }
 @media (max-width: 560px) { .sgn-step > time, .sgn-step > .foot-note { grid-column: 2; } }
 @container pv-phone (max-width: 560px) { .sgn-step > time, .sgn-step > .foot-note { grid-column: 2; } }
 /* The forms inside the text and decline dialogs. */

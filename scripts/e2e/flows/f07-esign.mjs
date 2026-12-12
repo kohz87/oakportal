@@ -15,7 +15,8 @@ export async function f07Esign(page) {
   await send.click();
   await page.waitForURL(/\/documents\/esigning\/c[a-z0-9]+$/, { timeout: 30000 });
   state.envelopePath = new URL(page.url()).pathname;
-  check(/Sent/.test(await page.locator("main").innerText()), "the envelope shows Sent");
+  // The address changes before the page has loaded ("Loading the envelope…").
+  await page.locator("main").getByText(/^Sent \d/).first().waitFor({ timeout: 30000 });
   const outboxLink = new URL(await readOutboxLink(signerEmail));
   const origin = await signingOrigin();
   await signAsClient(page.context().browser(), origin + outboxLink.pathname, signerName);
