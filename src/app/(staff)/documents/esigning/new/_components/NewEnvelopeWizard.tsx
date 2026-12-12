@@ -56,6 +56,11 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { state } = ctl;
+  // The buttons are at the foot of the page and the message at its head, so bring a new message into view.
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [ctl.error]);
   // What to do once the person says to leave something they typed but did not add.
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   const unlessTyped = (action: () => void) => {
@@ -111,7 +116,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
         }
       />
       {ctl.error ? (
-        <p role="alert" className="form-error full">
+        <p role="alert" className="form-error full" ref={errorRef}>
           {ctl.error}
         </p>
       ) : null}
@@ -124,6 +129,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
         primaryIcon={state.step === 5 ? (state.delivery.method === "link" ? "link" : "send") : undefined}
         reason={nav.reason}
         busy={ctl.busy !== null}
+        working={ctl.busy === "send" ? (state.delivery.method === "link" ? "Creating links…" : "Sending…") : undefined}
         onBack={() => unlessTyped(() => (nav.back ? ctl.goTo(nav.back) : undefined))}
         onSaveExit={() => unlessTyped(() => void ctl.saveAndExit())}
         onPrimary={() => unlessTyped(forward[state.step])}

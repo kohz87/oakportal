@@ -32,10 +32,30 @@ describe("deliveryInput", () => {
     expect(input).toMatchObject({ expiryDays: null, expiresAt: null });
   });
 
-  it("keeps the fixed date of an older draft, and passes the reminder switch", () => {
+  it("starts a new envelope with links that never expire, open with the link only, and send no reminder", () => {
+    const delivery = initialWizardState(null, null).delivery;
+    expect(delivery.access).toBe("link");
+    expect(deliveryInput(delivery)).toMatchObject({ expiryDays: null, expiresAt: null, remindBeforeDays: null, remindersEnabled: false });
+  });
+
+  it("sends the days of the reminder before expiry, and none when the links never expire", () => {
+    const delivery = { ...initialWizardState(null, null).delivery, remindBeforeDays: 5 };
+    expect(deliveryInput({ ...delivery, expiryDays: 7 }).remindBeforeDays).toBe(5);
+    expect(deliveryInput({ ...delivery, expiryDays: 0 }).remindBeforeDays).toBeNull();
+  });
+
+  it("no longer carries the certificate switch, and still takes a stored payload that has it", () => {
+    const delivery = initialWizardState(null, null).delivery;
+    expect(deliveryInput(delivery)).not.toHaveProperty("attachCertificate");
+    const stored = { envelopeId: "env1", signingOrder: "Parallel", recipients: [], delivery: { ...delivery, attachCertificate: true } };
+    expect(sendPayloadSchema.safeParse(stored).success).toBe(true);
+    expect(setEnvelopeDeliverySchema.safeParse({ envelopeId: "env1", ...deliveryInput(delivery), attachCertificate: true }).success).toBe(true);
+  });
+
+  it("keeps the fixed date of an older draft, and passes the reminder days", () => {
     const fixedExpiresAt = "2026-12-01T06:00:00.000Z";
-    const input = deliveryInput({ ...initialWizardState(null, null).delivery, expiryDays: -1, fixedExpiresAt, remindBeforeExpiry: false });
-    expect(input).toMatchObject({ expiryDays: null, expiresAt: new Date(fixedExpiresAt), remindBeforeExpiry: false });
+    const input = deliveryInput({ ...initialWizardState(null, null).delivery, expiryDays: -1, fixedExpiresAt, remindBeforeDays: 3 });
+    expect(input).toMatchObject({ expiryDays: null, expiresAt: new Date(fixedExpiresAt), remindBeforeDays: 3 });
   });
 
   it("keeps the fixed date through the action's own schema, and refuses keep-the-date with no date", () => {

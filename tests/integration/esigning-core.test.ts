@@ -130,6 +130,7 @@ describe("e-signing core, from draft to void", () => {
       expect(again.url).toBe(sent.links[0]!.url);
 
       const view = await getEnvelope(ctx, { envelopeId });
+      expect(view).not.toHaveProperty("attachCertificate");
       expect(view.status).toBe("SENT");
       expect(JSON.stringify(view)).not.toContain(token);
       expect(view.recipients.find((r) => r.id === first!.id)?.linkAvailable).toBe(true);

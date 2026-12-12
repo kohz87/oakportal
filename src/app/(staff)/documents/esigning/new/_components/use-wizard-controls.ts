@@ -118,6 +118,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   function goTo(step: WizardStepNumber) {
     setError(null);
     documents.setUploadFailures([]);
+    fields.resetHistory();
     update({ step });
     window.scrollTo(0, 0);
     if (step === 3 && state.envelopeId) void fields.validateNow(state.envelopeId);
@@ -190,6 +191,11 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     nextFromSigners: guarded(afterTitle(signers.nextFromSigners), undefined),
     setFields: fields.setFields,
     restoreDeleted: fields.restoreDeleted,
+    latestFields: () => latest.current.fields,
+    undo: fields.undo,
+    redo: fields.redo,
+    canUndo: fields.canUndo,
+    canRedo: fields.canRedo,
     autoPlace: guarded(fields.autoPlace, undefined),
     nextFromFields: guarded(afterTitle(fields.nextFromFields), undefined),
     nextFromDelivery: guarded(afterTitle(delivery.nextFromDelivery), undefined),

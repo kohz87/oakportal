@@ -35,4 +35,12 @@ describe("WizardNav", () => {
     expect(describedBy).toBeTruthy();
     expect(html).toContain('id="' + describedBy + '"');
   });
+
+  it("shows progress on the primary button and keeps it off while sending", () => {
+    const html = renderToStaticMarkup(<WizardNav back={4} shortLabel="Send" primaryLabel="Send envelope" working="Sending…" reason={null} busy {...handlers} />);
+    const primaryTag = html.match(/<button[^>]*aria-label="Sending…"[^>]*>/)?.[0] ?? "";
+    expect(primaryTag).toContain("disabled");
+    expect(primaryTag).toContain('aria-busy="true"');
+    expect(html).not.toContain("Send envelope");
+  });
 });

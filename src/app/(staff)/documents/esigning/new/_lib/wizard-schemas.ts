@@ -78,10 +78,9 @@ export const deliverySchema = z
     remindersOn: z.boolean(),
     everyDays: z.number().int().min(1).max(30),
     maxReminders: z.number().int().min(1).max(20),
-    remindBeforeExpiry: z.boolean(),
+    remindBeforeDays: z.number().int().min(1).max(60).nullable(),
     notifySignersOnCompletion: z.boolean(),
     copyCcOnCompletion: z.boolean(),
-    attachCertificate: z.boolean(),
     saveToSharePoint: z.boolean(),
   })
   // "Keep the fixed date" without a date would otherwise be saved as Never.

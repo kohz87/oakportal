@@ -28,7 +28,7 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
   const badge = order === "Sequential" ? String(index + 1) : initialsOf(signer.name);
   if (editing) {
     return (
-      <div className="li boxed">
+      <div className="li boxed" id={"signer-" + signer.id}>
         <span className="a">
           <SignerEditForm
             signer={signer}
@@ -45,7 +45,7 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
     );
   }
   return (
-    <div className="li sgr esg-wrap-row">
+    <div className="li sgr esg-wrap-row" id={"signer-" + signer.id}>
       {/* The app's avatar, ringed in the colour of this signer's field boxes. It stays outside .a, whose spans are small and muted. */}
       <span className="avatar esg-signer-avatar" style={colourVar(colour)}>
         {badge}

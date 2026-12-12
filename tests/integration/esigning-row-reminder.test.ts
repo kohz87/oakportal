@@ -62,7 +62,7 @@ describe("what the Remind dialog shows", () => {
     await addSigner(envelope.id, "Arun Nair", "SIGNED");
     const plan = await preview(envelope.id, "smtp");
     expect(plan.send).toEqual([]);
-    expect(plan.notice).toBe("You share the links for this envelope, so no email goes out.");
+    expect(plan.notice).toBe("Manual link: no email goes out.");
     expect(plan.others).toEqual([{ id: waiting.id, name: "Ken Lim", reason: null, nextAt: null, canCopy: true }]);
     expect(JSON.stringify(plan)).not.toContain("made-up-token");
     expect(JSON.stringify(plan)).not.toContain(TOKEN);

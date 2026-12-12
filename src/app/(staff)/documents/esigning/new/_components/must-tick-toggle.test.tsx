@@ -9,11 +9,11 @@ describe("Must be ticked", () => {
   const field = (kind: FieldKind): WizardField => ({ key: "f", documentId: "d", page: 1, signerId: "r", kind, rect: { x: 0, y: 0, width: 0.1, height: 0.1 }, required: true, label: "" });
   const card = (kind: FieldKind) =>
     renderToStaticMarkup(
-      <SelectedFieldCard field={field(kind)} signers={[]} onSigner={nothing} onKind={nothing} onName={nothing} onNameCommit={nothing} onRequired={nothing} onDelete={nothing} onDone={nothing} />,
+      <SelectedFieldCard field={field(kind)} signers={[]} onSigner={nothing} onKind={nothing} onName={nothing} onNameCommit={nothing} onRequired={nothing} onDelete={nothing} onDuplicate={nothing} onDone={nothing} />,
     );
   const bar = (kind: FieldKind) =>
     renderToStaticMarkup(
-      <FieldActionBar summary="Field" signerId="r" signers={[]} onSigner={nothing} onDelete={nothing} onDone={nothing} kind={kind} required onRequired={nothing} />,
+      <FieldActionBar summary="Field" signerId="r" signers={[]} onSigner={nothing} onDelete={nothing} onDuplicate={nothing} onDone={nothing} kind={kind} required onRequired={nothing} />,
     );
 
   it("shows on the selected card and the phone bar for a checkbox only", () => {

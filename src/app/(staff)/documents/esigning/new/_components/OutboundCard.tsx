@@ -30,9 +30,9 @@ export function OutboundCard({ envelopeId }: { envelopeId: string }) {
       {error ? <p className="form-error">{error}</p> : null}
       {!plan && !error ? <p>Loading...</p> : null}
       {plan?.mailOff ? <p>Email is not set up here: nothing will leave this computer.</p> : null}
-      {plan && !plan.mailOff ? (
+      {plan && !plan.mailOff && plan.senderMailed ? (
         <p className="foot-note">
-          {plan.senderMailed ? "The sender always gets every signed document." : "The sender has no usable email address, so gets no copy of their own."}
+          The sender always gets every signed document.
         </p>
       ) : null}
       {plan
@@ -40,12 +40,21 @@ export function OutboundCard({ envelopeId }: { envelopeId: string }) {
             <div key={person.key}>
               <ListRow title={person.name} subtitle={person.address} />
               <ul>
-                {person.receives.map((line) => (
-                  <li key={line}>{line}</li>
+                {person.receives.map((line, index) => (
+                  <li key={index}>
+                    {line.text}
+                    {line.documents ? (
+                      <ul>
+                        {line.documents.map((name, at) => (
+                          <li key={at}>{name}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </li>
                 ))}
               </ul>
-              {person.previews.map((preview) => (
-                <details key={person.key + preview.label}>
+              {person.previews.map((preview, index) => (
+                <details key={person.key + preview.label + index}>
                   <summary>{"Preview: " + preview.label}</summary>
                   <p>{"Subject: " + preview.subject}</p>
                   <div className="esg-pre">{preview.text}</div>

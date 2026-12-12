@@ -12,12 +12,12 @@ export function deliveryInput(delivery: WizardDelivery) {
     emailMessage: delivery.message.trim(),
     expiryDays: delivery.expiryDays > 0 ? delivery.expiryDays : null,
     expiresAt: fixed ? new Date(fixed) : null,
-    remindBeforeExpiry: delivery.remindBeforeExpiry,
+    // Nothing to remind before when the links never expire.
+    remindBeforeDays: delivery.expiryDays === 0 ? null : delivery.remindBeforeDays,
     remindersEnabled: delivery.remindersOn,
     reminderEveryDays: delivery.remindersOn ? delivery.everyDays : null,
     reminderMaxCount: delivery.remindersOn ? delivery.maxReminders : null,
     notifySignersOnCompletion: delivery.notifySignersOnCompletion,
     copyCcOnCompletion: delivery.copyCcOnCompletion,
-    attachCertificate: delivery.attachCertificate,
   };
 }

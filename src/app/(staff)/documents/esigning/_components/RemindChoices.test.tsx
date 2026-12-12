@@ -19,9 +19,9 @@ describe("RemindChoices", () => {
         { id: "r1", name: "Ken Lim", text: "Ken Lim", canCopy: true },
         { id: "r2", name: "Arun Nair", text: "Arun Nair: Waiting for Ken Lim", canCopy: false },
       ],
-      notice: "You share the links for this envelope, so no email goes out.",
+      notice: "Manual link: no email goes out.",
     });
-    expect(html).toContain("You share the links for this envelope, so no email goes out.");
+    expect(html).toContain("Manual link: no email goes out.");
     expect(html).toContain('data-ref="e1/r1"');
     expect(html).not.toContain('data-ref="e1/r2"');
     expect(html).toContain("Arun Nair: Waiting for Ken Lim");

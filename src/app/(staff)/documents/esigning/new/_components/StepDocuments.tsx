@@ -48,7 +48,7 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
               </p>
             ) : null}
           </Card>
-          <Card title="Add documents" subtitle="Drop PDF files anywhere on this page">
+          <Card id="wizard-documents" title="Add documents" subtitle="Drop PDF files anywhere on this page">
             <UploadFailures lines={ctl.uploadFailures} />
             {progress ? (
               <div className="stack" role="status">

@@ -19,11 +19,13 @@ describe("ReviewSummaryCard expiry", () => {
     expect(html({ expiryDays: -1, fixedExpiresAt: "2020-01-01T06:00:00.000Z" })).toContain("1 Jan 2020, 14:00 SGT. This date has passed");
   });
 
-  it("names the reminder before expiry only when it can send", () => {
-    const on = { method: "email" as const, remindersOn: true, expiryDays: 7 };
-    expect(html(on)).toContain("Every 3 days, up to 5, and once 2 days before expiry");
-    expect(html({ ...on, method: "link" })).not.toContain("before expiry");
+  it("names each reminder that can send, on its own or together", () => {
+    const on = { method: "email" as const, remindersOn: true, expiryDays: 7, remindBeforeDays: 5 };
+    expect(html(on)).toContain("Every 3 days, up to 5, and once 5 days before expiry");
+    expect(html({ ...on, remindersOn: false })).toContain("Once 5 days before expiry");
     expect(html({ ...on, expiryDays: 0 })).not.toContain("before expiry");
-    expect(html({ ...on, remindBeforeExpiry: false })).not.toContain("before expiry");
+    expect(html({ ...on, remindBeforeDays: null })).not.toContain("before expiry");
+    expect(html({ ...on, method: "link" })).toContain("None: a manual link gets no reminder emails");
+    expect(html({ ...on, method: "link" })).not.toContain("before expiry");
   });
 });

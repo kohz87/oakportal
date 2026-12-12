@@ -7,6 +7,7 @@ import { singaporeLocalMoment } from "@/lib/time/singapore-local-moment";
 import { IDLE_ESIGNING_STATE } from "../_lib/esigning-idle-state";
 import { expiryPreviewText } from "../_lib/expiry-preview-text";
 import { scheduleDayOptions } from "../_lib/schedule-day-options";
+import { REMIND_BEFORE_DAYS, REMIND_EVERY_DAYS } from "@/server/esigning/reminder-day-choices";
 import { setEnvelopeScheduleAction } from "../actions/set-envelope-schedule-action";
 import { EsigningMessage } from "./EsigningMessage";
 
@@ -20,8 +21,6 @@ const EXPIRY_CHOICES: { value: ExpiryChoice; label: string }[] = [
   { value: "date", label: "Pick a date" },
   { value: "never", label: "No expiry" },
 ];
-const EVERY_CHOICES = [1, 2, 3, 5, 7, 14];
-const BEFORE_CHOICES = [1, 2, 3, 5, 7];
 
 export interface ScheduleDialogProps {
   envelopeId: string;
@@ -96,14 +95,14 @@ export function ScheduleDialog({ envelopeId, expiresAt, every, before, reminders
             <input type="hidden" name="every" value={everyPosted} />
             <input type="hidden" name="before" value={beforePosted} />
             <Field label="Remind every">
-              <SelectInput value={everyValue} onChange={(event) => setEveryValue(event.target.value)} options={scheduleDayOptions(EVERY_CHOICES, every)} />
+              <SelectInput value={everyValue} onChange={(event) => setEveryValue(event.target.value)} options={scheduleDayOptions(REMIND_EVERY_DAYS, every)} />
             </Field>
             <Field label="Remind before expiry">
               <SelectInput
                 value={noExpiryAfter ? "off" : beforeValue}
                 disabled={noExpiryAfter}
                 onChange={(event) => setBeforeValue(event.target.value)}
-                options={scheduleDayOptions(BEFORE_CHOICES, before)}
+                options={scheduleDayOptions(REMIND_BEFORE_DAYS, before)}
               />
             </Field>
             {noExpiryAfter ? <p className="foot-note">Set an expiry first.</p> : null}

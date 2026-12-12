@@ -3,15 +3,21 @@
 import { Card } from "@/components/ui";
 import { SendWarningsCard } from "../../_components/SendWarningsCard";
 import type { SendProblem } from "../actions/send-problem";
+import { problemTarget } from "../_lib/problem-target";
 
 export interface ProblemsListProps {
   problems: SendProblem[];
   checked: boolean;
   warnings?: string[];
+  // Pages where fields overlap: worth a look, but they do not stop sending.
+  overlaps?: { documentIndex: number; page: number; message: string }[];
+  // Given, a problem with a place to fix it is a button that goes there.
+  onFix?: (problem: SendProblem) => void;
+  onFixOverlap?: (overlap: { documentIndex: number; page: number }) => void;
 }
 
 // What stops the envelope being sent, then what to check that does not stop it. Plain sentences, never an error stack.
-export function ProblemsList({ problems, checked, warnings = [] }: ProblemsListProps) {
+export function ProblemsList({ problems, checked, warnings = [], overlaps = [], onFix, onFixOverlap }: ProblemsListProps) {
   return (
     <>
       {problems.length > 0 ? (
@@ -19,7 +25,14 @@ export function ProblemsList({ problems, checked, warnings = [] }: ProblemsListP
           <ul className="list esg-bare-list">
             {problems.map((problem, index) => (
               <li key={problem.code + index} className="li esg-amber">
-                {problem.message}
+                {onFix && problemTarget(problem, { documents: [] }) ? (
+                  <button type="button" className="esg-fix" onClick={() => onFix(problem)}>
+                    <span>{problem.message}</span>
+                    <b>Fix</b>
+                  </button>
+                ) : (
+                  problem.message
+                )}
               </li>
             ))}
           </ul>
@@ -29,6 +42,20 @@ export function ProblemsList({ problems, checked, warnings = [] }: ProblemsListP
           {checked ? "Ready to send. Every signer has a signature in each document they sign." : "Checking the envelope..."}
         </p>
       )}
+      {overlaps.length > 0 ? (
+        <Card title="Overlapping fields" subtitle="You can still send">
+          <ul className="list esg-bare-list">
+            {overlaps.map((overlap) => (
+              <li key={overlap.message} className="li esg-amber">
+                <button type="button" className="esg-fix" onClick={() => onFixOverlap?.(overlap)}>
+                  <span>{overlap.message}</span>
+                  <b>Look</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <SendWarningsCard warnings={warnings} />
     </>
   );

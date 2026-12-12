@@ -15,8 +15,8 @@ const view = (signed: string[]): EnvelopeViewData => ({
   recipients: [recipient("r1", "Ann"), recipient("r2", "Ben")],
   fields: signed.map(field),
   delivery: {
-    deliveryMethod: "SHARE_LINK", emailSubject: null, emailMessage: null, expiryDays: 14, expiresAt: null, remindBeforeExpiry: false, remindersEnabled: false,
-    reminderEveryDays: null, reminderMaxCount: null, notifySignersOnCompletion: true, copyCcOnCompletion: true, attachCertificate: true, saveToSharePoint: false,
+    deliveryMethod: "SHARE_LINK", emailSubject: null, emailMessage: null, expiryDays: 14, expiresAt: null, remindBeforeDays: null, remindersEnabled: false,
+    reminderEveryDays: null, reminderMaxCount: null, notifySignersOnCompletion: true, copyCcOnCompletion: true, saveToSharePoint: false,
   },
 });
 

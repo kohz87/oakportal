@@ -14,13 +14,15 @@ export interface WizardNavProps {
   /** Why the primary button is off; null when it is on. */
   reason: string | null;
   busy: boolean;
+  /** What the primary button says while its own work runs, such as sending. */
+  working?: string;
   onBack: () => void;
   onSaveExit: () => void;
   onPrimary: () => void;
 }
 
 // The one button bar of the wizard, the same place on every step: Back on the left, Save & Exit and the primary button on the right.
-export function WizardNav({ back, primaryLabel, shortLabel, primaryIcon, reason, busy, onBack, onSaveExit, onPrimary }: WizardNavProps) {
+export function WizardNav({ back, primaryLabel, shortLabel, primaryIcon, reason, busy, working, onBack, onSaveExit, onPrimary }: WizardNavProps) {
   const reasonId = useId();
   return (
     <nav className="esg-nav" aria-label="Wizard steps">
@@ -44,11 +46,12 @@ export function WizardNav({ back, primaryLabel, shortLabel, primaryIcon, reason,
           icon={primaryIcon}
           onClick={onPrimary}
           disabled={busy || reason !== null}
-          aria-label={primaryLabel}
+          aria-label={working ?? primaryLabel}
+          aria-busy={working ? true : undefined}
           aria-describedby={reason ? reasonId : undefined}
         >
-          <span className="esg-nav-long">{primaryLabel}</span>
-          <span className="esg-nav-short">{shortLabel}</span>
+          <span className="esg-nav-long">{working ?? primaryLabel}</span>
+          <span className="esg-nav-short">{working ?? shortLabel}</span>
         </Button>
       </span>
     </nav>

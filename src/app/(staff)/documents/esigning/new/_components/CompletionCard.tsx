@@ -16,8 +16,14 @@ export interface CompletionCardProps {
 // What happens when everyone has signed: copies (each carries the certificate), CC, and SharePoint filing (shown as it is: on or off for the whole workspace, not per envelope).
 export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChange }: CompletionCardProps) {
   const ccNames = copyTo.map((copy) => copy.name).join(", ");
+  // Only the people whose copy is switched on; the sender always gets one.
+  const others = [delivery.notifySignersOnCompletion ? "signers" : null, delivery.copyCcOnCompletion && copyTo.length > 0 ? "people in CC" : null].filter(Boolean);
+  const recipients = others.length > 0 ? others.join(", ") + " and you" : "you";
   return (
     <Card title="When everyone has signed">
+      <p className="foot-note">
+        Signed documents, with the certificate of completion at the end, are attached for {recipients}. Files too large to attach are sent as download links.
+      </p>
       <ToggleRow
         checked={delivery.notifySignersOnCompletion}
         label="Send each signer their signed copies"
@@ -27,7 +33,7 @@ export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChang
       <ToggleRow
         checked={delivery.copyCcOnCompletion}
         label="Send a copy to CC"
-        detail={ccNames || undefined}
+        detail={ccNames || "Nobody is in CC. Add people on the Signers and CC step."}
         onChange={(copyCcOnCompletion) => onChange({ copyCcOnCompletion })}
       />
       <ToggleRow

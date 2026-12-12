@@ -22,7 +22,7 @@ export function ManualSignerForm({ onAdd, onPending }: ManualSignerFormProps) {
   const [refused, setRefused] = useState("");
   useReportPending(name.trim() !== "" || email.trim() !== "", onPending);
   return (
-    <Card title="Someone else" subtitle="Email is optional when you share the link yourself">
+    <Card title="Someone else" subtitle="Email is optional with a manual link">
       <form
         className="grid esg-signer-form"
         noValidate

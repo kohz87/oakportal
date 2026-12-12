@@ -40,6 +40,8 @@ describe("signature rule callers", () => {
         signers={[]}
         activeSignerId={null}
         onActive={() => undefined}
+        fields={[]}
+        overlaps={[]}
         gaps={["Annex needs a signature field."]}
         problems={[
           { code: "DOCUMENT_WITHOUT_SIGNER", message: "Annex.pdf needs a signature field." },
@@ -59,6 +61,7 @@ describe("signature rule callers", () => {
   it("the full screen tools name a signer and document still missing a signature", () => {
     const html = renderToStaticMarkup(
       <FullScreenTools
+        fields={[]}
         tool="SIGNATURE"
         onTool={() => undefined}
         signers={[]}
@@ -73,6 +76,7 @@ describe("signature rule callers", () => {
   it("the full screen tools show no gap line when nothing is missing", () => {
     const html = renderToStaticMarkup(
       <FullScreenTools
+        fields={[]}
         tool="SIGNATURE"
         onTool={() => undefined}
         signers={[]}

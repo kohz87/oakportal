@@ -2,7 +2,7 @@ import { nameFromEmail } from "@/lib/labels/name-from-email";
 import { localId } from "./local-id";
 import type { WizardState } from "./wizard-types";
 
-// A blank wizard for a new envelope. Defaults follow the mockup: links with a one-time code, expiry in 14 days,
+// A blank wizard for a new envelope. Defaults: a manual link that opens with the link only and never expires,
 // no reminders, and every completion option on.
 export function initialWizardState(companyId: string | null, companyName: string | null, alwaysCc: readonly string[] = []): WizardState {
   return {
@@ -20,15 +20,14 @@ export function initialWizardState(companyId: string | null, companyName: string
       method: "link",
       subject: "",
       message: "",
-      access: "code",
-      expiryDays: 14,
+      access: "link",
+      expiryDays: 0,
       remindersOn: false,
       everyDays: 3,
       maxReminders: 5,
-      remindBeforeExpiry: true,
+      remindBeforeDays: null,
       notifySignersOnCompletion: true,
       copyCcOnCompletion: true,
-      attachCertificate: true,
       saveToSharePoint: false,
     },
     documentIndex: 0,

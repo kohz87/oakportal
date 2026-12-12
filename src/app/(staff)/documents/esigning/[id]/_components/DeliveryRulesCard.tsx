@@ -11,7 +11,7 @@ export function DeliveryRulesCard({ envelope, filings, sharePointOn }: { envelop
   const files = completionState(envelope, new Date())?.kind;
   const filesPending = files === "preparing" || files === "failed";
   const pairs: KeyValuePair[] = [
-    ["Delivery", envelope.deliveryMethod === "EMAIL" ? "Email" : "Links shared by staff"],
+    ["Delivery", envelope.deliveryMethod === "EMAIL" ? "Email" : "Manual link"],
     ["Signing order", signingOrderLabel(envelope.signingOrder)],
     ["Expiry setting", expirySettingText(envelope)],
     ["Fields placed", String(envelope.fields.length)],

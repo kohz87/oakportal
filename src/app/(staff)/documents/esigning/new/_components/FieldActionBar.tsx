@@ -10,6 +10,7 @@ export interface FieldActionBarProps {
   signers: WizardSigner[];
   onSigner: (signerId: string) => void;
   onDelete: () => void;
+  onDuplicate: () => void;
   onDone: () => void;
   // The selected field's type; a checkbox also shows whether it must be ticked.
   kind: FieldKind;
@@ -21,20 +22,23 @@ export interface FieldActionBarProps {
 
 // Phones only (the stylesheet hides it on wider screens): a bar at the bottom of the screen while a field is selected,
 // because the side cards sit below the whole page there. It stays clear of the Ask Score button and the phone dock.
-export function FieldActionBar({ summary, signerId, signers, onSigner, onDelete, onDone, kind, required, onRequired, inline = false }: FieldActionBarProps) {
+export function FieldActionBar({ summary, signerId, signers, onSigner, onDelete, onDuplicate, onDone, kind, required, onRequired, inline = false }: FieldActionBarProps) {
   return (
     <div className={"fld-actbar" + (inline ? " inline" : "")} role="region" aria-label="Selected field actions">
       <b className="fld-actbar-text">{summary}</b>
       {kind === "CHECKBOX" ? <ToggleRow checked={required} label="Must be ticked" onChange={onRequired} /> : null}
-      <div className="fld-actbar-acts">
-        {signers.length > 1 ? (
+      {signers.length > 1 ? (
+        <label className="fld-actbar-signer">
+          <span>This field belongs to</span>
           <SelectInput
-            aria-label="Change signer"
             value={signerId}
             onChange={(event) => onSigner(event.currentTarget.value)}
             options={signers.map((signer) => ({ value: signer.id, label: signer.name }))}
           />
-        ) : null}
+        </label>
+      ) : null}
+      <div className="fld-actbar-acts">
+        <Button onClick={onDuplicate}>Duplicate</Button>
         <Button variant="danger" aria-label="Delete field" onClick={onDelete}>
           Delete
         </Button>

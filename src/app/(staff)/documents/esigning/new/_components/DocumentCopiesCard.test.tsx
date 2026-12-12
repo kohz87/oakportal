@@ -13,8 +13,10 @@ describe("DocumentCopiesCard", () => {
     const markup = renderToStaticMarkup(<DocumentCopiesCard documents={documents} busy={false} onVisibility={() => undefined} />);
     expect(markup).toContain('aria-label="Who gets a copy of Resolution.pdf"');
     expect(markup).toContain('aria-label="Who gets a copy of Annex.pdf"');
-    expect(markup).toMatch(/<option value="SIGNERS_ONLY" selected="">Only its signers<\/option>/);
+    expect(markup).toMatch(/<option value="SIGNERS_ONLY" selected="">Its signers and you<\/option>/);
     expect(markup).toMatch(/<option value="EVERYONE" selected="">Everyone in the envelope<\/option>/);
-    expect(markup).toContain("Saved as you change it.");
+    expect(markup).toContain("Copy goes to");
+    // The sender gets every document whichever is chosen, and the card says so.
+    expect(markup).toContain("You, the sender, always get every document. Saved as you change it.");
   });
 });

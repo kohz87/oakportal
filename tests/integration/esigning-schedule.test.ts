@@ -212,7 +212,7 @@ describe("changing the expiry of a live envelope", () => {
 
     const shared = await sentEnvelope("SHARE_LINK");
     await expect(setEnvelopeSchedule(staff.ctx, { envelopeId: shared.envelopeId, reminderEveryDays: 2 })).rejects.toThrow(
-      "Links you share get no reminder emails.",
+      "Manual link: no reminder emails are sent.",
     );
   });
 });

@@ -24,7 +24,7 @@ const list = (order: "Parallel" | "Sequential") =>
 describe("signers step layout", () => {
   it("shows the signer's badge as the app's avatar outside the muted text block, so initials and name stay dark", () => {
     const html = list("Parallel");
-    expect(html).toMatch(/<div class="li sgr esg-wrap-row"><span class="avatar esg-signer-avatar" style="--c:var\(--signer-0\)">ML<\/span><span class="a"><b>Mei Ling Tan · Signer<\/b>/);
+    expect(html).toMatch(/<div class="li sgr esg-wrap-row" id="signer-[^"]+"><span class="avatar esg-signer-avatar" style="--c:var\(--signer-0\)">ML<\/span><span class="a"><b>Mei Ling Tan · Signer<\/b>/);
     expect(list("Sequential")).toContain(">1</span><span class=\"a\">");
     expect(styles).toContain(".avatar.esg-signer-avatar { margin-left: 4px; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); }");
   });

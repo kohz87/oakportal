@@ -43,7 +43,7 @@ export async function previewRowReminder(ctx: Ctx, input: unknown): Promise<RowR
   const notice = !hasAddress
     ? "The public address of this site is not set up, so no email goes out and no link can be copied."
     : envelope.deliveryMethod !== "EMAIL"
-      ? "You share the links for this envelope, so no email goes out."
+      ? "Manual link: no email goes out."
       : (await resolveMailTransport(ctx).catch(() => null))?.kind === "outbox"
         ? "Email is not set up here, so no email goes out."
         : null;

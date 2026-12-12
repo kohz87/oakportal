@@ -225,7 +225,7 @@ src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words
+src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading
 src/styles/esigning-sign.css — Signing page: its wider frame, sticky header, problem and consent lists, signature dialog insides and the words in field boxes
 src/styles/esigning-viewer.css — Signing page document viewer: pages, field boxes and their states, other signatures, page list and signature pad
 src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
@@ -427,6 +427,7 @@ src/components/shell/SearchTrigger.test.tsx — Tests that the search button's n
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id
 src/styles/signline.test.ts — Tests that a script signature stays on one line inside its signature line
 src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on cards)
+src/styles/esigning-wizard-rules.test.ts — Tests the new envelope wizard style rules: corner handles, loading note, thumbnails, focus ring, preview heading and problem links
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
 src/components/ui/cell-title.test.ts — Tests the cell hover title

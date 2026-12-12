@@ -48,7 +48,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
   return (
     <div className="row">
       <div className="grow esg-col">
-        <Card title="Signers" subtitle={state.signers.length + " added"}>
+        <Card id="wizard-signers" title="Signers" subtitle={state.signers.length + " added"}>
           <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
           <SignerList
             signers={state.signers}

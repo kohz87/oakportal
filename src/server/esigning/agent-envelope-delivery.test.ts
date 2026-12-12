@@ -14,14 +14,14 @@ describe("agentEnvelopeDelivery", () => {
     delete shared.emailSubject;
     delete shared.emailMessage;
     expect(wizard.deliveryMethod).toBe("SHARE_LINK");
-    // The agent leaves the reminder-before-expiry switch off; the wizard default is on, and sends nothing while reminders are off.
-    delete shared.remindBeforeExpiry;
+    // Both leave the reminder before expiry off; the agent does not name it.
+    expect(shared.remindBeforeDays).toBeNull();
+    delete shared.remindBeforeDays;
     expect(agentEnvelopeDelivery()).toEqual({ deliveryMethod: "EMAIL", ...shared });
   });
 
-  it("expires links in 14 days and passes the service schema", () => {
-    // Counted from sending, so no date is stored on the draft.
-    expect(agentEnvelopeDelivery()).toMatchObject({ expiryDays: 14, expiresAt: null });
+  it("never expires links, as the wizard's new envelopes, and passes the service schema", () => {
+    expect(agentEnvelopeDelivery()).toMatchObject({ expiryDays: null, expiresAt: null });
     expect(setEnvelopeDeliverySchema.safeParse({ envelopeId: "env1", ...agentEnvelopeDelivery() }).success).toBe(true);
   });
 });

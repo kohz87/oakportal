@@ -123,7 +123,10 @@ export const setEnvelopeDeliverySchema = z.object({
   // Days from the moment of sending; when given, expiresAt is not used. expiresAt is a fixed date kept from an older draft.
   expiryDays: z.number().int().min(1).max(365).nullish().transform((value) => value ?? null),
   expiresAt: z.date().nullish().transform((value) => value ?? null),
+  // The older on/off form of the reminder before expiry (2 days), still accepted from agents and stored input.
   remindBeforeExpiry: z.boolean().default(false),
+  // Days before the expiry for that one reminder; null turns it off. Given, it wins over remindBeforeExpiry.
+  remindBeforeDays: z.number().int().min(1).max(60).nullable().optional(),
   remindersEnabled: z.boolean(),
   reminderEveryDays: z.number().int().min(1).max(60).nullish().transform((value) => value ?? null),
   reminderMaxCount: z.number().int().min(1).max(50).nullish().transform((value) => value ?? null),

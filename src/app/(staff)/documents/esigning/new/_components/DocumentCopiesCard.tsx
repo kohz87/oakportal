@@ -12,7 +12,7 @@ export interface DocumentCopiesCardProps {
 // Who gets a copy of each document when the envelope completes. Each change is saved at once.
 export function DocumentCopiesCard({ documents, busy, onVisibility }: DocumentCopiesCardProps) {
   return (
-    <Card title="Who gets a copy">
+    <Card title="Copy goes to" subtitle="For each document, when everyone has signed">
       {documents.length === 0 ? <EmptyState title="No documents yet." /> : null}
       <div className="list">
         {documents.map((document) => (
@@ -27,13 +27,13 @@ export function DocumentCopiesCard({ documents, busy, onVisibility }: DocumentCo
               onChange={(event) => onVisibility(document.envelopeDocumentId, event.currentTarget.value as CopyVisibility)}
               options={[
                 { value: "EVERYONE", label: "Everyone in the envelope" },
-                { value: "SIGNERS_ONLY", label: "Only its signers" },
+                { value: "SIGNERS_ONLY", label: "Its signers and you" },
               ]}
             />
           </div>
         ))}
       </div>
-      <p className="foot-note">Saved as you change it.</p>
+      <p className="foot-note">You, the sender, always get every document. Saved as you change it.</p>
     </Card>
   );
 }
