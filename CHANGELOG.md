@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Forms imported from Oakcloud: their show/hide rules now work on the client form, the preview, saved drafts and responses, and their choices show and can be edited. A question hidden by its rule is never required.
+- Deadlines filed by the client or an outside firm say "Confirm filed"; a deadline with no filer set counts as our firm's. The Work badge opens the late filings when there are any.
+- Agreements: filters for status and Renewing soon (within 60 days); activating an agreement whose letter was never signed needs a reason, which is recorded.
+- Create task no longer needs a title: an empty one becomes "Pipeline - Company". The audit tile Failed logins counts today, like the list it opens.
+- Screens reviewed from screenshots at desktop, tablet and phone width: cut-off names and notices, wrong plurals, misleading empty states and labels fixed across Home, companies, contacts, tasks, deadlines, vault, billing and Setup. Approved vault files no longer count as pending review. Overdue tasks are marked.
+- Setup: weekend days change only after Save, with a count of the deadlines that will move; saving or publishing a partial no longer loses its wording.
+- Touch screens: buttons, chips, tabs and tick boxes are at least 44 px. The header search has a correct accessible name.
 - Fixes from an outside QA report: picking a company in the top bar now works for companies imported from Oakcloud, and E-signing, Services, Contacts, Generated documents and Agreements follow it; starting signing from a company keeps the company and Cancel returns there; the New menu opens the real create and upload pages.
 - Deadlines: an overdue deadline whose financial period is unconfirmed says "Check the financial period" (with a link to it) instead of "File it"; unknown filing status and client-filed deadlines say so; the Work badge opens the late list; filters clear one at a time, empty lists say why, and there is a No owner filter.
 - Forms: Oakcloud show/hide rules Oakportal can't apply yet are kept, flagged in the builder and preview, and block publishing; editing a question no longer erases its imported rule or choices; a question a client can't fill in no longer blocks submitting; preview headings and the form picker are clearer.
