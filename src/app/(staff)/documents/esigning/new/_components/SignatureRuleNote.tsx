@@ -2,8 +2,8 @@
 export function SignatureRuleNote() {
   return (
     <p className="foot-note">
-      Every signer assigned to a document needs a Signature field on it. A document that nobody signs cannot be included yet. Initials are added to a
-      signature, never instead of one.
+      Every signer needs at least one Signature field, and every document needs one. A signer sees and signs only the documents that hold their fields.
+      Initials are added to a signature, never instead of one.
     </p>
   );
 }

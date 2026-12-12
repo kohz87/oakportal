@@ -13,8 +13,8 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Changes the title, company or message of a draft. Only the fields given change; companyId null makes it ad hoc.
 // Changing the company never deletes a signer: a signer whose officer or contact link does not belong to the new
-// company keeps their name and email but loses the link. Returns how many links were cleared.
-export async function updateEnvelopeDraft(ctx: Ctx, input: unknown): Promise<{ clearedLinks: number }> {
+// company keeps their name and email but loses the link. Returns how many links were cleared, and on whom.
+export async function updateEnvelopeDraft(ctx: Ctx, input: unknown): Promise<{ clearedLinks: number; clearedRecipientIds: string[] }> {
   const data = parseOrThrow(updateEnvelopeDraftSchema, input);
   personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
@@ -53,5 +53,5 @@ export async function updateEnvelopeDraft(ctx: Ctx, input: unknown): Promise<{ c
       metadata: { change: "draft", companyChanged: companyChanges, clearedLinks: clearIds.length },
     });
   });
-  return { clearedLinks: clearIds.length };
+  return { clearedLinks: clearIds.length, clearedRecipientIds: clearIds };
 }

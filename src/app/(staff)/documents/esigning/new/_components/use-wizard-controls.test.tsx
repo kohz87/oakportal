@@ -143,7 +143,7 @@ describe("useWizardControls", () => {
 
   it("drops the access code problem once the wizard is back on the signing link only", () => {
     const controls = render();
-    const signer = { id: "r1", name: "Mei Ling", email: "", role: "Director", group: "A", documentIds: [] };
+    const signer = { id: "r1", name: "Mei Ling", email: "", role: "Director", group: "A" };
     controls.update({ signers: [signer] as never, delivery: { ...initial.delivery, access: "code" } });
     expect(render().problems.map((problem) => problem.code)).toContain("ACCESS_CODE_EMAIL_REQUIRED");
     render().update({ delivery: { ...initial.delivery, access: "link" } });

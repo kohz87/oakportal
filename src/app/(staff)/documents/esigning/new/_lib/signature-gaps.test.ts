@@ -4,7 +4,7 @@ import { signatureGaps } from "./signature-gaps";
 import { canOpenStep } from "./can-open-step";
 import type { WizardState } from "./wizard-types";
 
-const doc: WizardDocument = { envelopeDocumentId: "d1", name: "Loan agreement.pdf", pageCount: 3, sourceLabel: "Vault", sourceId: null, visibility: "EVERYONE" };
+const doc: WizardDocument = { envelopeDocumentId: "d1", name: "Loan agreement.pdf", pageCount: 3, sourceLabel: "Vault", sourceId: null, visibility: "EVERYONE", companyId: null };
 const signer: WizardSigner = {
   id: "r1",
   name: "Mei Ling Tan",
@@ -14,7 +14,6 @@ const signer: WizardSigner = {
   contactId: null,
   officerId: null,
   group: "A",
-  documentIds: ["d1"],
 };
 const signature: WizardField = {
   key: "f1",
@@ -28,12 +27,19 @@ const signature: WizardField = {
 };
 
 describe("signatureGaps", () => {
-  it("reports a signer with no signature field", () => {
-    expect(signatureGaps([doc], [signer], [])).toEqual(["Mei Ling Tan in Loan agreement"]);
+  it("reports a signer with no signature field anywhere, and a document with none", () => {
+    expect(signatureGaps([doc], [signer], [])).toEqual(["Mei Ling Tan needs a signature field.", "Loan agreement needs a signature field."]);
   });
 
-  it("is empty once every signer has a signature", () => {
+  it("is empty once every signer and every document has a signature", () => {
     expect(signatureGaps([doc], [signer], [signature])).toEqual([]);
+  });
+
+  it("asks each signer for one signature somewhere, not one on every document", () => {
+    const annex = { ...doc, envelopeDocumentId: "d2", name: "Annex.pdf" };
+    const other = { ...signer, id: "r2", name: "Ravi Kumar" };
+    const fields = [signature, { ...signature, key: "f2", documentId: "d2", signerId: "r2" }];
+    expect(signatureGaps([doc, annex], [signer, other], fields)).toEqual([]);
   });
 });
 

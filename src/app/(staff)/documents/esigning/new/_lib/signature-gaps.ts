@@ -1,24 +1,20 @@
 import type { WizardField, WizardSigner, WizardDocument } from "./wizard-types";
-import { signersForDocument } from "./signers-for-document";
 import { stripExtension } from "./strip-extension";
 
-// One line per signer and document where the signer has no signature field, for the amber warning.
+// What still needs a signature, one sentence each: every signer with no signature field anywhere, then every document with none.
 export function signatureGaps(
   documents: readonly WizardDocument[],
   signers: readonly WizardSigner[],
   fields: readonly WizardField[],
 ): string[] {
-  const gaps: string[] = [];
-  for (const document of documents) {
-    for (const signer of signersForDocument(signers, document.envelopeDocumentId)) {
-      const signed = fields.some(
-        (field) =>
-          field.documentId === document.envelopeDocumentId && field.signerId === signer.id && field.kind === "SIGNATURE",
-      );
-      if (!signed) {
-        gaps.push(signer.name + " in " + stripExtension(document.name));
-      }
-    }
-  }
-  return gaps;
+  const signerIds = new Set(signers.map((signer) => signer.id));
+  const signatures = fields.filter((field) => field.kind === "SIGNATURE" && signerIds.has(field.signerId));
+  return [
+    ...signers
+      .filter((signer) => !signatures.some((field) => field.signerId === signer.id))
+      .map((signer) => signer.name + " needs a signature field."),
+    ...documents
+      .filter((document) => !signatures.some((field) => field.documentId === document.envelopeDocumentId))
+      .map((document) => stripExtension(document.name) + " needs a signature field."),
+  ];
 }

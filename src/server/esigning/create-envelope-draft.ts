@@ -1,9 +1,11 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { addAlwaysCc } from "./add-always-cc";
 import { generateCertificateId } from "./generate-certificate-id";
 import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
@@ -29,6 +31,7 @@ export async function createEnvelopeDraft(
     });
     if (!company) throw new ValidationError("Choose a company in this workspace.", { companyId: ["Company not found."] });
   }
+  const alwaysCc = await getEsigningCcEmails(ctx.workspaceId);
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await scoped.$transaction(async (tx) => {
@@ -44,6 +47,7 @@ export async function createEnvelopeDraft(
           },
           select: { id: true },
         });
+        await addAlwaysCc(tx, ctx, row.id, alwaysCc);
         await writeAudit(tx, ctx, {
           action: "ESIGNING_ENVELOPE_CREATED",
           resource: "esigning",

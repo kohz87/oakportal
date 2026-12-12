@@ -8,6 +8,7 @@ import { storeFile } from "@/lib/storage/store-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { assertNotAlreadyPicked } from "./assert-not-already-picked";
+import { ensureGeneratedPdf } from "@/server/generation/ensure-generated-pdf";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { ensurePdfUpload } from "./ensure-pdf-upload";
 import { loadEnvelope } from "./load-envelope";
@@ -38,6 +39,7 @@ export async function addEnvelopeDocument(
   if (source.kind === "VAULT") {
     resolved = await resolveVaultSource(ctx, source.vaultDocumentId);
   } else if (source.kind === "GENERATED") {
+    await ensureGeneratedPdf(ctx, source.generatedDocumentId);
     resolved = await resolveGeneratedSource(ctx, source.generatedDocumentId);
   } else {
     await ensurePdfUpload(source.file.bytes);

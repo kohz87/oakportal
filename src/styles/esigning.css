@@ -11,11 +11,11 @@
 .esg-blocked { opacity: 0.6; }
 .esg-contents { display: contents; }
 .esg-split { display: flex; justify-content: space-between; gap: 8px; }
-.esg-between { justify-content: space-between; }
 .esg-inline { display: flex; gap: 8px; }
 .esg-wrap { flex-wrap: wrap; }
 .esg-gap-12 { gap: 12px; }
-.esg-form-end { gap: 10px; align-items: end; }
+/* .row-center centres and loads later, so the pair is named too. */
+.esg-form-end, .row-center.esg-form-end { gap: 10px; align-items: end; }
 .esg-muted-small { font-size: 13px; color: var(--muted); }
 .esg-card-link { color: inherit; position: relative; }
 .esg-card-title { color: inherit; }
@@ -35,7 +35,6 @@
 .esg-role { font-weight: 500; color: var(--muted); }
 .esg-declined { color: var(--red); }
 .esg-signer-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.esg-send-big { justify-content: center; height: 46px; }
 .esg-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .esg-fill { width: 100%; }
 .esg-canvas { display: block; width: 100%; height: auto; }
@@ -93,9 +92,27 @@
   .vthumb { flex: 0 0 auto; scroll-snap-align: start; }
 }
 @media (max-width: 900px) {
-  /* Room under the last card so the Ask Score button never sits on Back or Next. */
-  .esg-fields-step { padding-bottom: calc(var(--fab-h) + 24px); }
   .esg-fields-step .wiz-side { position: static; }
+}
+/* The wizard's button bar: stays at the foot of the screen, above the dock and the Ask Score button on a phone. */
+.esg-nav { position: sticky; bottom: 16px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 12px 30px -18px rgba(0, 0, 0, .45); }
+.esg-nav-end { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-left: auto; min-width: 0; }
+.esg-nav-reason { order: -1; flex: 1 0 100%; min-width: 0; text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.esg-nav-short { display: none; }
+/* On a phone the buttons are one row: the primary one says less. */
+@media (max-width: 600px) {
+  .esg-nav { gap: 6px 8px; }
+  .esg-nav-end { gap: 8px; }
+  .esg-nav .btn { padding-inline: 14px; }
+  .esg-nav .btn svg { display: none; }
+  .esg-nav-long { display: none; }
+  .esg-nav-short { display: inline; }
+}
+@media (max-width: 900px) {
+  .esg-nav { bottom: calc(var(--dock-h) + var(--fab-h) + 12px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px; }
+  .esg-nav .btn { min-height: 44px; }
+  /* The selected field's bar is then the only fixed bar. */
+  body:has(.fld-actbar:not(.inline)) .esg-nav { position: static; }
 }
 /* Full screen field placement. It sits above Ask Score (hidden by the esg-fs class on the body) and below toasts. */
 .fs-wrap { position: fixed; inset: 0; z-index: 58; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; background: var(--bg); padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); outline: 0; }
@@ -179,3 +196,13 @@ a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoratio
 }
 /* In two columns on a phone, "Completed 28 Nov 26" needs the whole row to stay on one line. */
 @media (max-width: 640px) { .esg-list table.t td[data-l="Sent/Completed"] { grid-column: 1 / -1; } }
+
+/* Dropping files anywhere on step 1. */
+.esg-drop-over { position: fixed; inset: 8px; z-index: 70; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; border: 3px dashed var(--ink); border-radius: 20px; background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--ink); }
+.esg-drop-over b { font-size: 20px; }
+/* A row of the wizard whose controls drop under the text when space runs out. */
+.li.esg-wrap-row { flex-wrap: wrap; }
+.li.esg-wrap-row > .a { flex: 1 1 180px; }
+.esg-row-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.li[draggable="true"] { cursor: grab; }
+.esg-person-email { max-width: 320px; }

@@ -17,6 +17,8 @@ export interface WizardDocument {
   // The vault or generated document it came from, when known.
   sourceId: string | null;
   visibility: CopyVisibility;
+  /** The company of the vault or generated document; null for uploads, SharePoint copies and documents with none. */
+  companyId: string | null;
 }
 
 export interface WizardSigner {
@@ -29,7 +31,6 @@ export interface WizardSigner {
   contactId: string | null;
   officerId: string | null;
   group: GroupLetter;
-  documentIds: string[];
 }
 
 export interface WizardCopyRecipient {

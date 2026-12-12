@@ -10,6 +10,8 @@ export interface DraftSaveInput {
   /** What the wizard is doing, null when idle. */
   busy: string | null;
   error: string | null;
+  /** The title on screen was not stored. */
+  titleUnsaved?: boolean;
   /** The content the saves cover (signers, CC, delivery and so on), as text, so two looks can be compared. */
   snapshot: string;
 }
@@ -21,7 +23,7 @@ export type DraftSaveStatus = "none" | "saving" | "saved" | "unsaved";
 export function draftSaveStatus(memory: DraftSaveMemory, input: DraftSaveInput): DraftSaveStatus {
   if (!input.envelopeId) return "none";
   if (input.busy !== null) return "saving";
-  if (input.error) return "unsaved";
+  if (input.error || input.titleUnsaved) return "unsaved";
   if (memory.saved === null) return "none";
   return memory.saved === input.snapshot ? "saved" : "unsaved";
 }

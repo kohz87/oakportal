@@ -1,25 +1,36 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
-import { Field, TextInput } from "@/components/ui";
+import type { KeyboardEvent } from "react";
+import { TextInput } from "@/components/ui";
 
-// The envelope title, editable while the envelope is a draft. It saves on blur or Enter; the wizard runs the save and shows any
-// error at the top, so a message is not lost when the person moves to the next step.
-export function EnvelopeTitleField({ title, onSave }: { title: string; onSave: (title: string) => void }) {
-  const [value, setValue] = useState(title);
+export interface EnvelopeTitleFieldProps {
+  /** The title as typed; the wizard keeps it, so nothing typed is lost when the draft appears. */
+  title: string;
+  /** A draft exists, so leaving the box saves; before that the typed text goes with the first add. */
+  saved: boolean;
+  onChange: (value: string) => void;
+  onSave: (title: string) => void;
+}
 
+// The envelope title. On a saved draft it saves on blur or Enter (the wizard shows any error at the top).
+export function EnvelopeTitleField({ title, saved, onChange, onSave }: EnvelopeTitleFieldProps) {
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    onSave(value);
+    if (saved) onSave(title);
   }
 
   return (
-    <div className="stack">
-      <Field label="Envelope title">
-        <TextInput value={value} maxLength={200} onChange={(event) => setValue(event.target.value)} onBlur={() => onSave(value)} onKeyDown={onKeyDown} />
-      </Field>
-      <p className="foot-note">Signers see this title.</p>
-    </div>
+    <TextInput
+      aria-label="Envelope title"
+      placeholder={saved ? "Give the envelope a title" : "Leave empty to name it from the first document"}
+      value={title}
+      maxLength={200}
+      onChange={(event) => onChange(event.target.value)}
+      onBlur={() => {
+        if (saved) onSave(title);
+      }}
+      onKeyDown={onKeyDown}
+    />
   );
 }

@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { ButtonLink, ConfirmDialog, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
 import { envelopeReference } from "@/lib/labels/envelope-reference";
 import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
 import { ESIGNING_LIST_HREF } from "../_lib/esigning-list-href";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
+import { wizardNavFor } from "../_lib/wizard-nav-for";
 import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
-import { CancelWizardButton } from "./CancelWizardButton";
+import { DiscardDraftButton } from "./DiscardDraftButton";
 import { DraftSavedNote } from "./DraftSavedNote";
 import { StepDelivery } from "./StepDelivery";
 import { StepDocuments } from "./StepDocuments";
@@ -18,6 +19,7 @@ import { StepFields } from "./StepFields";
 import { StepReview } from "./StepReview";
 import { StepSigners } from "./StepSigners";
 import { useWizardControls } from "./use-wizard-controls";
+import { WizardNav } from "./WizardNav";
 
 const LABELS = ["Documents", "Signers and CC", "Place fields", "Delivery and rules", "Review and send"];
 
@@ -54,6 +56,20 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { state } = ctl;
+  // What to do once the person says to leave something they typed but did not add.
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  const unlessTyped = (action: () => void) => {
+    if (ctl.hasPending) setLeaving(() => action);
+    else action();
+  };
+  const nav = wizardNavFor(state, ctl.busy !== null);
+  const forward: Record<WizardStepNumber, () => void> = {
+    1: () => void ctl.stepTo(2),
+    2: () => void ctl.nextFromSigners(),
+    3: () => void ctl.nextFromFields(),
+    4: () => void ctl.nextFromDelivery(),
+    5: () => void ctl.send(),
+  };
   const steps: StepperStep[] = LABELS.map((label, index) => {
     const n = (index + 1) as WizardStepNumber;
     const open = canOpenStep(state, n);
@@ -83,9 +99,14 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
               envelopeId={state.envelopeId}
               busy={ctl.busy ?? (ctl.savingTitle ? "title" : null)}
               error={ctl.error}
+              titleUnsaved={ctl.titleUnsaved}
               snapshot={JSON.stringify([state.title, state.order, state.signers, state.copyTo, state.delivery])}
             />
-            <CancelWizardButton envelopeId={state.envelopeId} backHref={backHref} />
+            {state.envelopeId ? (
+              <DiscardDraftButton envelopeId={state.envelopeId} backHref={backHref} />
+            ) : (
+              <ButtonLink href={backHref}>Cancel</ButtonLink>
+            )}
           </>
         }
       />
@@ -94,8 +115,33 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
           {ctl.error}
         </p>
       ) : null}
-      <Stepper steps={steps} current={state.step} onStep={(n) => void ctl.stepTo(n as WizardStepNumber)} />
+      <Stepper steps={steps} current={state.step} onStep={(n) => unlessTyped(() => void ctl.stepTo(n as WizardStepNumber))} />
       {body}
+      <WizardNav
+        back={nav.back}
+        primaryLabel={nav.primaryLabel}
+        shortLabel={nav.shortLabel}
+        primaryIcon={state.step === 5 ? (state.delivery.method === "link" ? "link" : "send") : undefined}
+        reason={nav.reason}
+        busy={ctl.busy !== null}
+        onBack={() => unlessTyped(() => (nav.back ? ctl.goTo(nav.back) : undefined))}
+        onSaveExit={() => unlessTyped(() => void ctl.saveAndExit())}
+        onPrimary={() => unlessTyped(forward[state.step])}
+      />
+      <UnsavedChangesGuard dirty={ctl.dirty} />
+      <ConfirmDialog
+        open={leaving !== null}
+        title="Leave what you typed?"
+        confirmLabel="Leave it"
+        cancelLabel="Keep editing"
+        onCancel={() => setLeaving(null)}
+        onConfirm={() => {
+          leaving?.();
+          setLeaving(null);
+        }}
+      >
+        <p>You typed something that is not added yet. Leave it?</p>
+      </ConfirmDialog>
     </>
   );
 }

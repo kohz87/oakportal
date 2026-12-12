@@ -1,31 +1,56 @@
 "use client";
 
+import { useId } from "react";
 import { Button } from "@/components/ui";
+import type { IconName } from "@/components/ui/icons";
 
 export interface WizardNavProps {
-  onBack?: () => void;
-  onNext?: () => void;
-  nextLabel?: string;
-  nextDisabled?: boolean;
-  busy?: boolean;
+  /** Null on the first step: there is nothing to go back to. */
+  back: number | null;
+  primaryLabel: string;
+  /** What the primary button shows on a phone, so the bar stays one row. */
+  shortLabel: string;
+  primaryIcon?: IconName;
+  /** Why the primary button is off; null when it is on. */
+  reason: string | null;
+  busy: boolean;
+  onBack: () => void;
+  onSaveExit: () => void;
+  onPrimary: () => void;
 }
 
-// Back and next at the foot of a step's side column, as in the mockup.
-export function WizardNav({ onBack, onNext, nextLabel, nextDisabled = false, busy = false }: WizardNavProps) {
+// The one button bar of the wizard, the same place on every step: Back on the left, Save & Exit and the primary button on the right.
+export function WizardNav({ back, primaryLabel, shortLabel, primaryIcon, reason, busy, onBack, onSaveExit, onPrimary }: WizardNavProps) {
+  const reasonId = useId();
   return (
-    <div className="acts esg-between">
-      {onBack ? (
+    <nav className="esg-nav" aria-label="Wizard steps">
+      {reason ? (
+        // A line of its own above the buttons, so they stay where they are.
+        <span id={reasonId} className="esg-nav-reason" title={reason}>
+          {reason}
+        </span>
+      ) : null}
+      {back === null ? null : (
         <Button onClick={onBack} disabled={busy}>
           Back
         </Button>
-      ) : (
-        <span />
       )}
-      {onNext && nextLabel ? (
-        <Button variant="primary" onClick={onNext} disabled={nextDisabled || busy}>
-          {nextLabel}
+      <span className="esg-nav-end">
+        <Button onClick={onSaveExit} disabled={busy}>
+          Save &amp; Exit
         </Button>
-      ) : null}
-    </div>
+        <Button
+          variant="primary"
+          icon={primaryIcon}
+          onClick={onPrimary}
+          disabled={busy || reason !== null}
+          aria-label={primaryLabel}
+          aria-describedby={reason ? reasonId : undefined}
+        >
+          <span className="esg-nav-long">{primaryLabel}</span>
+          <span className="esg-nav-short">{shortLabel}</span>
+        </Button>
+      </span>
+    </nav>
   );
 }

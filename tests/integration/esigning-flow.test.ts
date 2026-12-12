@@ -34,6 +34,7 @@ import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients
 import { updateEnvelopeDraft } from "@/server/esigning/update-envelope-draft";
 import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makeVaultUser } from "./helpers/make-vault-user";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
@@ -131,6 +132,7 @@ describe("e-signing flow, from send to certificate check", () => {
       });
       const [mei, ravi] = set.recipients;
       await autoPlaceSignatureFields(ctx, { envelopeId });
+      await keepFieldsOff(ctx, envelopeId, ravi!.id, docB);
       await delivery(staff, envelopeId);
       expect((await validateEnvelopeForSend(ctx, { envelopeId })).ok).toBe(true);
       const sent = await sendEnvelope(ctx, { envelopeId });

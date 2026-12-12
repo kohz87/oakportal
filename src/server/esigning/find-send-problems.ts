@@ -29,7 +29,6 @@ export interface SendSnapshot {
     signingOrder: number | null;
     signingGroup: string | null;
   }[];
-  assignments: { recipientId: string; documentId: string }[];
   fields: { recipientId: string; documentId: string; type: string }[];
 }
 
@@ -52,12 +51,14 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
   if (signers.length === 0) {
     problems.push({ code: "NO_SIGNERS", message: "Add at least one signer." });
   }
+  // Who signs what follows from the fields: a document needs one signature from a signer, a signer needs one somewhere.
+  const signerIds = new Set(signers.map((signer) => signer.id));
+  const signatures = snapshot.fields.filter((field) => field.type === "SIGNATURE" && signerIds.has(field.recipientId));
   for (const document of snapshot.documents) {
-    const assigned = snapshot.assignments.filter((row) => row.documentId === document.id);
-    if (assigned.length === 0) {
+    if (!signatures.some((field) => field.documentId === document.id)) {
       problems.push({
         code: "DOCUMENT_WITHOUT_SIGNER",
-        message: document.fileName + " has no signer.",
+        message: document.fileName + " needs a signature field.",
         envelopeDocumentId: document.id,
       });
     }
@@ -70,23 +71,8 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
     if (snapshot.signingOrder === "MIXED" && signer.signingGroup === null) {
       problems.push({ code: "GROUP_MISSING", message: signer.name + " has no signing group.", recipientId: signer.id });
     }
-    const signed = snapshot.assignments.filter((row) => row.recipientId === signer.id);
-    if (signed.length === 0) {
-      problems.push({ code: "NO_DOCUMENTS_FOR_SIGNER", message: signer.name + " signs no document.", recipientId: signer.id });
-    }
-    for (const assignment of signed) {
-      const hasSignature = snapshot.fields.some(
-        (field) => field.recipientId === signer.id && field.documentId === assignment.documentId && field.type === "SIGNATURE",
-      );
-      if (!hasSignature) {
-        const document = snapshot.documents.find((entry) => entry.id === assignment.documentId);
-        problems.push({
-          code: "SIGNATURE_MISSING",
-          message: signer.name + " needs a signature field on " + (document?.fileName ?? "a document") + ".",
-          recipientId: signer.id,
-          envelopeDocumentId: assignment.documentId,
-        });
-      }
+    if (!signatures.some((field) => field.recipientId === signer.id)) {
+      problems.push({ code: "SIGNATURE_MISSING", message: signer.name + " needs a signature field.", recipientId: signer.id });
     }
   }
   return problems;

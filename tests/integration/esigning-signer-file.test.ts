@@ -14,6 +14,7 @@ import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
 import { recordConsent } from "@/server/esigning/public/record-consent";
 import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
 
@@ -81,6 +82,7 @@ describe("loadSignerDocumentFile access rules", () => {
       });
       const [mei, ravi] = set.recipients;
       await autoPlaceSignatureFields(ctx, { envelopeId });
+      await keepFieldsOff(ctx, envelopeId, ravi!.id, docB);
       await delivery(staff, envelopeId);
       expect((await validateEnvelopeForSend(ctx, { envelopeId })).ok).toBe(true);
       await sendEnvelope(ctx, { envelopeId });

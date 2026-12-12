@@ -8,9 +8,11 @@ import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { setEnvelopeFieldsSchema } from "./schemas";
+import { syncSignerDocuments } from "./sync-signer-documents";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
-// Replaces every field of a draft. Each field must sit on a page of its document and belong to a signer of that document.
+// Replaces every field of a draft. Each field must sit on a page of its document and belong to a signer of the envelope.
+// Who signs which document follows from the fields (see syncSignerDocuments).
 export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(setEnvelopeFieldsSchema, input);
   personUserId(ctx, "change envelopes");
@@ -23,11 +25,11 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
     select: { id: true, pageCount: true, fileName: true },
   });
   const byId = new Map(documents.map((document) => [document.id, document]));
-  const assignments = await scoped.esigningRecipientDocument.findMany({
-    where: { envelopeId: envelope.id, recipient: { removedAt: null } },
-    select: { recipientId: true, documentId: true },
+  const signers = await scoped.esigningEnvelopeRecipient.findMany({
+    where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null },
+    select: { id: true },
   });
-  const pairs = new Set(assignments.map((row) => row.recipientId + "|" + row.documentId));
+  const signerIds = new Set(signers.map((signer) => signer.id));
 
   data.fields.forEach((field) => {
     const document = byId.get(field.envelopeDocumentId);
@@ -35,8 +37,8 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
     if (field.page > document.pageCount) {
       throw new ValidationError("A field is on page " + field.page + ", but " + document.fileName + " has " + document.pageCount + ".");
     }
-    if (!pairs.has(field.recipientId + "|" + field.envelopeDocumentId)) {
-      throw new ValidationError("A field belongs to a signer who does not sign that document.");
+    if (!signerIds.has(field.recipientId)) {
+      throw new ValidationError("A field belongs to someone who does not sign this envelope.");
     }
   });
 
@@ -61,6 +63,7 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
         })),
       });
     }
+    await syncSignerDocuments(tx, ctx, envelope.id);
     await writeAudit(tx, ctx, {
       action: "ESIGNING_FIELDS_SET",
       resource: "esigning",

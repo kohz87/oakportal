@@ -7,7 +7,7 @@ describe("applySavedRecipientIds", () => {
     const base = initialWizardState(null, null);
     const state = {
       ...base,
-      signers: [{ id: "new-a", name: "Mei", role: "Director", email: "", address: "", contactId: null, officerId: null, group: "A" as const, documentIds: ["d1"] }],
+      signers: [{ id: "new-a", name: "Mei", role: "Director", email: "", address: "", contactId: null, officerId: null, group: "A" as const }],
       copyTo: [{ id: "new-b", name: "Ravi", email: "" }],
       fields: [{ key: "f", documentId: "d1", page: 1, signerId: "new-a", required: true, label: "", kind: "SIGNATURE" as const, rect: { x: 0, y: 0, width: 0.1, height: 0.1 } }],
       activeSignerId: "new-a",

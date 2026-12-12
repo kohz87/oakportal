@@ -4,6 +4,7 @@ import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import { formatDate } from "@/lib/time/format";
+import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
@@ -38,6 +39,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   const linkedFolders = Object.fromEntries(links.map((link) => [link.companyId, link.folderName]));
   return {
     companies,
+    alwaysCc: await getEsigningCcEmails(ctx.workspaceId),
     sharePointOn: sharePoint !== null,
     linkedFolders,
     vault: vault.rows.map((row) => ({

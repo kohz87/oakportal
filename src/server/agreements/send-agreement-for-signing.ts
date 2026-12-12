@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
+import { loadDraftCc } from "@/server/esigning/load-draft-cc";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { viewProblems } from "./agreement-problems";
 import { assertAgreementDraft } from "./assert-agreement-draft";
@@ -73,19 +74,23 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
   await setEnvelopeRecipients(ctx, {
     envelopeId,
     signingOrder: "PARALLEL",
-    recipients: people.signers.map((signer) => ({
-      name: signer.name,
-      email: signer.email,
-      role: signer.role,
-      address: null,
-      contactId: signer.contactId,
-      officerId: signer.officerId,
-      type: "SIGNER",
-      group: null,
-      order: null,
-      requiresAccessCode: false,
-      documentIds: [envelopeDocumentId],
-    })),
+    recipients: [
+      ...people.signers.map((signer) => ({
+        name: signer.name,
+        email: signer.email,
+        role: signer.role,
+        address: null,
+        contactId: signer.contactId,
+        officerId: signer.officerId,
+        type: "SIGNER" as const,
+        group: null,
+        order: null,
+        requiresAccessCode: false,
+        documentIds: [envelopeDocumentId],
+      })),
+      // The list replaces every recipient, so the CC copies the draft started with are passed on.
+      ...(await loadDraftCc(ctx, envelopeId)),
+    ],
   });
   return { envelopeId };
 }

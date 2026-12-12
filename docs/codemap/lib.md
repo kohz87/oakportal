@@ -314,6 +314,9 @@ src/lib/permissions/require-permission.ts — Throws PermissionError when not al
 src/lib/permissions/resources.ts — Permission resource list
 src/lib/permissions/to-permission-action.ts — Normalises action names
 
+## src/lib/sharepoint
+src/lib/sharepoint/search-drive-items.ts — Graph search by name in a folder and below it, with a page limit
+
 ## src/lib/storage
 src/lib/storage/assert-safe-key.ts — Rejects path-escaping keys
 src/lib/storage/build-storage-key.ts — Builds workspace/yyyy/mm/id-name key
@@ -421,6 +424,8 @@ src/lib/validation/date-message.ts — REAL_DATE_MESSAGE: the one "Enter a real 
 src/lib/validation/day-key-of.ts — A day field for rates, billing and the calendar: one message per problem, never throws
 
 ## src/lib/validation
+src/lib/validation/internal-id.test.ts — Tests the internal ID rule and its plain message
+src/lib/validation/internal-id.ts — schema for an ID another system chose, refused without naming the field or length (client-safe)
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
 src/lib/validation/company-id-pattern.ts — COMPANY_ID_PATTERN: default ids and imported UUID ids
 
@@ -428,6 +433,7 @@ src/lib/validation/company-id-pattern.ts — COMPANY_ID_PATTERN: default ids and
 
 ## src/lib/workspace
 src/lib/workspace/first-active-ctx.ts — Oldest ACTIVE membership as Ctx
+src/lib/workspace/get-esigning-cc-emails.ts — reads the addresses that always get a copy of a new envelope
 src/lib/workspace/last-used-ctx.ts — The workspace the person used last (from their newest sessions) as Ctx, else the oldest active one
 src/lib/workspace/is-workspace-member.ts — True when a user is an active member of the caller's workspace (owner checks in services)
 src/lib/workspace/list-workspace-members.ts — Active members of the caller's workspace, sorted by name (owner pickers)
@@ -435,6 +441,7 @@ src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
 src/lib/workspace/load-user-names.ts — Loads display names for user ids who are members of the workspace
 src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited (a Microsoft session only into a workspace with Microsoft sign-in on)
 src/lib/workspace/list-active-workspace-ids.ts — Ids of all ACTIVE workspaces, for background jobs
+src/lib/workspace/write-esigning-cc-emails.ts — saves the always-CC list with its audit entry in one transaction
 
 ## src
 src/middleware.test.ts — Tests for middleware
@@ -458,6 +465,7 @@ src/lib/labels/fye-label.test.ts — Tests for fye-label
 src/lib/labels/fye-label.ts — Financial year end as "31 Dec", or null when not set
 src/lib/labels/humanize-enum.test.ts — Tests for humanize-enum
 src/lib/labels/humanize-enum.ts — Turns an enum value into readable text, keeping acronyms upper case
+src/lib/labels/name-from-email.ts — a display name from an email address
 src/lib/labels/risk-label.test.ts — Tests for risk-label
 src/lib/labels/risk-label.ts — Readable name for a risk rating
 src/lib/labels/risk-text.test.ts — Tests for risk-text

@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Card, SearchField } from "@/components/ui";
+import { Card, SearchField } from "@/components/ui";
 import type { SignerSource } from "../_lib/signer-source-types";
 import { loadSignerSourcesAction } from "../actions/load-signer-sources-action";
+import { SignerPersonRow } from "./SignerPersonRow";
 
 export interface ContactSearchCardProps {
   isAdded: (source: SignerSource) => boolean;
-  onAdd: (source: SignerSource) => void;
+  whyNot: (source: SignerSource) => string | null;
+  /** Adds a person; a returned sentence says why they were not added. */
+  onAdd: (source: SignerSource) => string | void;
+  onPending: (key: string, pending: boolean) => void;
 }
 
 const WAIT_MS = 250;
@@ -15,7 +19,7 @@ const WAIT_MS = 250;
 // Searches Contacts. Name, email and address are filled in from the contact record when added. Before anything is typed the first
 // few contacts are listed; typing waits a moment, then searches. A loading line shows while a list is on its way, "No contacts yet."
 // only after the server answered with none, and a failure says so.
-export function ContactSearchCard({ isAdded, onAdd }: ContactSearchCardProps) {
+export function ContactSearchCard({ isAdded, whyNot, onAdd, onPending }: ContactSearchCardProps) {
   const [query, setQuery] = useState("");
   const [contacts, setContacts] = useState<SignerSource[]>([]);
   const [status, setStatus] = useState<"loading" | "done" | "failed">("loading");
@@ -61,21 +65,15 @@ export function ContactSearchCard({ isAdded, onAdd }: ContactSearchCardProps) {
       {status === "done" && contacts.length > 0 ? (
         <div className="list">
           {contacts.map((contact) => (
-            <div key={contact.key} className="li">
-              <span className="a">
-                <b>{contact.name}</b>
-                <span>{contact.email || "no email on file"}</span>
-              </span>
-              {isAdded(contact) ? (
-                <Button size="sm" icon="check" disabled>
-                  Added
-                </Button>
-              ) : (
-                <Button size="sm" icon="plus" onClick={() => onAdd(contact)}>
-                  Add as signer
-                </Button>
-              )}
-            </div>
+            <SignerPersonRow
+              key={contact.key}
+              person={contact}
+              showRole={false}
+              added={isAdded(contact)}
+              whyNot={whyNot}
+              onAdd={onAdd}
+              onPending={(pending) => onPending("person:" + contact.key, pending)}
+            />
           ))}
         </div>
       ) : null}

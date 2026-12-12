@@ -43,10 +43,10 @@ describe("the wizard's documents", () => {
     expect(html).toContain('aria-label="Lease.pdf (2)"');
   });
 
-  it("lets the title be edited once the draft exists", () => {
+  it("lets the title be typed before the draft exists and edited once it does", () => {
     const html = renderToStaticMarkup(<StepDocuments ctl={controls("e1")} />);
     expect(html).toContain("Envelope title");
     expect(html).toContain('value="Lease pack"');
-    expect(renderToStaticMarkup(<StepDocuments ctl={controls(null)} />)).not.toContain("Envelope title");
+    expect(renderToStaticMarkup(<StepDocuments ctl={controls(null)} />)).toContain("Envelope title");
   });
 });

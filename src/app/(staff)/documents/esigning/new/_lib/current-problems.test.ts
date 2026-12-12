@@ -29,7 +29,6 @@ const signer = (email: string): WizardSigner => ({
   contactId: null,
   officerId: null,
   group: "A",
-  documentIds: [],
 });
 
 describe("currentProblems", () => {

@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps) {
     const notice = prefillBlockedReason(pickers, firstParam(params.generated), firstParam(params.doc));
     return (
       <NewEnvelopeWizard
-        initial={initialWizardState(company?.id ?? null, company?.name ?? null)}
+        initial={initialWizardState(company?.id ?? null, company?.name ?? null, pickers.alwaysCc)}
         pickers={pickers}
         prefill={prefill}
         notice={notice}

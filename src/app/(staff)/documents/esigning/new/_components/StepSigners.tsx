@@ -1,43 +1,49 @@
 "use client";
 
-import { Card } from "@/components/ui";
-import { addSigner } from "../_lib/add-signer";
+import { useState } from "react";
+import { Card, ConfirmDialog } from "@/components/ui";
 import type { SignerInput } from "../_lib/add-signer";
-import { moveSignerUp } from "../_lib/move-signer-up";
-import { setSignerGroup } from "../_lib/set-signer-group";
+import { findSameSigner } from "../_lib/find-same-signer";
+import { moveSigner } from "../_lib/move-signer";
 import { removeSigner } from "../_lib/remove-signer";
-import { documentsCovered } from "../_lib/documents-covered";
-import { toggleSignerDocument } from "../_lib/toggle-signer-document";
+import { setSignerGroup } from "../_lib/set-signer-group";
 import type { SignerSource } from "../_lib/signer-source-types";
+import { splitNewSigners } from "../_lib/split-new-signers";
+import { whyNotSigner } from "../_lib/why-not-signer";
 import type { GroupLetter, WizardSigner } from "../_lib/wizard-types";
 import { ContactSearchCard } from "./ContactSearchCard";
 import { CopyToCard } from "./CopyToCard";
-import { DocumentSignersMatrix } from "./DocumentSignersMatrix";
 import { ManualSignerForm } from "./ManualSignerForm";
 import { OfficerSourcesCard } from "./OfficerSourcesCard";
 import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
-import { WizardNav } from "./WizardNav";
 import type { WizardControls } from "./wizard-controls";
 
-// Step 2: signers from the company, Contacts or by hand; the order; who signs which document; and CC copies.
+// Step 2: signers from the company, Contacts or by hand; the order; and CC copies. Who signs what follows from the fields on step 3.
 export function StepSigners({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
-  const documentIds = state.documents.map((document) => document.envelopeDocumentId);
-  const ready = state.signers.length > 0 && documentsCovered(state);
-  const isAdded = (source: SignerSource) =>
-    state.signers.some(
-      (signer: WizardSigner) =>
-        (source.contactId !== null && signer.contactId === source.contactId) || signer.name === source.name,
-    );
-  const addFrom = (input: SignerInput) => ctl.update({ signers: addSigner(state.signers, documentIds, input) });
-  const changeGroup = (signerId: string, group: GroupLetter) =>
-    ctl.update({ signers: setSignerGroup(state.signers, signerId, group) });
-  const toggle = (documentId: string, signerId: string, checked: boolean) => {
-    const next = toggleSignerDocument(state.signers, state.fields, documentId, signerId, checked);
-    ctl.update({ signers: next.signers });
-    ctl.setFields(next.fields, true);
+  const [removing, setRemoving] = useState<WizardSigner | null>(null);
+  const isAdded = (source: SignerSource) => findSameSigner(state.signers, source) !== null;
+  const whyNot = (input: SignerInput) => whyNotSigner(state.signers, input);
+  // Adds one person, or says why not.
+  const add = (input: SignerInput): string | void => {
+    const why = whyNot(input);
+    if (why) return why;
+    ctl.addSigners([input]);
   };
+  const addAll = (people: SignerSource[]): string[] => {
+    const { fresh, skipped } = splitNewSigners(state.signers, people);
+    ctl.addSigners(fresh);
+    return skipped;
+  };
+  const fieldCount = (signerId: string) => state.fields.filter((field) => field.signerId === signerId).length;
+  // The fields go on screen at once; the server drops them when the signers are saved.
+  const remove = (signerId: string) => {
+    const next = removeSigner(state.signers, state.fields, signerId);
+    ctl.update({ signers: next.signers });
+    ctl.setFields(next.fields, false);
+  };
+  const count = removing ? fieldCount(removing.id) : 0;
   return (
     <div className="row">
       <div className="grow esg-col">
@@ -46,45 +52,57 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
           <SignerList
             signers={state.signers}
             order={state.order}
-            onGroup={changeGroup}
-            onMoveUp={(index) => ctl.update({ signers: moveSignerUp(state.signers, index) })}
+            onGroup={(signerId: string, group: GroupLetter) => ctl.update({ signers: setSignerGroup(state.signers, signerId, group) })}
+            onMove={(index, by) => ctl.update({ signers: moveSigner(state.signers, index, by) })}
+            onEdit={(signerId, patch) =>
+              ctl.update({ signers: state.signers.map((signer) => (signer.id === signerId ? { ...signer, ...patch } : signer)) })
+            }
             onRemove={(signerId) => {
-              const next = removeSigner(state.signers, state.fields, signerId);
-              ctl.update({ signers: next.signers });
-              ctl.setFields(next.fields, true);
+              const signer = state.signers.find((item) => item.id === signerId);
+              if (signer && fieldCount(signerId) > 0) setRemoving(signer);
+              else remove(signerId);
             }}
+            onPending={ctl.setPending}
           />
         </Card>
-        {state.signers.length > 0 && state.documents.length > 0 ? (
-          <DocumentSignersMatrix
-            documents={state.documents}
-            signers={state.signers}
-            busy={ctl.busy !== null}
-            onToggle={toggle}
-            onVisibility={(documentId, visibility) => void ctl.setVisibility(documentId, visibility)}
-          />
-        ) : null}
         {state.companyId ? (
           <OfficerSourcesCard
             companyId={state.companyId}
             companyName={state.companyName}
             isAdded={isAdded}
-            onAdd={(source) => addFrom(source)}
+            whyNot={whyNot}
+            onAddAll={addAll}
+            onAdd={add}
+            onPending={ctl.setPending}
           />
         ) : null}
-        <ContactSearchCard isAdded={isAdded} onAdd={(source) => addFrom(source)} />
-        <ManualSignerForm onAdd={(input) => addFrom({ ...input, address: "", contactId: null, officerId: null })} />
+        <ContactSearchCard isAdded={isAdded} whyNot={whyNot} onAdd={add} onPending={ctl.setPending} />
+        <ManualSignerForm
+          onAdd={(input) => add({ ...input, address: "", contactId: null, officerId: null })}
+          onPending={(on) => ctl.setPending("manual", on)}
+        />
       </div>
       <aside className="side-col wiz-side">
-        <CopyToCard copyTo={state.copyTo} onChange={(copyTo) => ctl.update({ copyTo })} />
-        <WizardNav
-          onBack={() => ctl.goTo(1)}
-          onNext={() => void ctl.nextFromSigners()}
-          nextLabel="Next: place fields"
-          nextDisabled={!ready}
-          busy={ctl.busy !== null}
+        <CopyToCard
+          copyTo={state.copyTo}
+          alwaysCc={ctl.pickers.alwaysCc}
+          onChange={(copyTo) => ctl.update({ copyTo })}
+          onPending={(on) => ctl.setPending("cc", on)}
         />
       </aside>
+      <ConfirmDialog
+        open={removing !== null}
+        title={"Remove " + (removing?.name ?? "this signer") + "?"}
+        confirmLabel="Remove"
+        danger
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          if (removing) remove(removing.id);
+          setRemoving(null);
+        }}
+      >
+        <p className="mut">{(count === 1 ? "The field placed for this signer is" : "The " + count + " fields placed for this signer are") + " removed too."}</p>
+      </ConfirmDialog>
     </div>
   );
 }

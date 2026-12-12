@@ -9,12 +9,14 @@ export interface SignerListProps {
   signers: WizardSigner[];
   order: SigningOrderChoice;
   onGroup: (signerId: string, group: GroupLetter) => void;
-  onMoveUp: (index: number) => void;
+  onMove: (index: number, by: -1 | 1) => void;
+  onEdit: (signerId: string, patch: { name: string; role: string; email: string }) => void;
   onRemove: (signerId: string) => void;
+  onPending: (key: string, pending: boolean) => void;
 }
 
 // The signers in order. For groups, a heading starts each group. Colours match the field boxes on the page.
-export function SignerList({ signers, order, onGroup, onMoveUp, onRemove }: SignerListProps) {
+export function SignerList({ signers, order, onGroup, onMove, onEdit, onRemove, onPending }: SignerListProps) {
   if (signers.length === 0) {
     return <EmptyState title="Add signers from the company, Contacts, or by email" />;
   }
@@ -30,11 +32,15 @@ export function SignerList({ signers, order, onGroup, onMoveUp, onRemove }: Sign
             <SignerRow
               signer={signer}
               index={index}
+              count={signers.length}
               colour={signerColour(index)}
               order={order}
+              others={signers.filter((other) => other.id !== signer.id)}
               onGroup={(group) => onGroup(signer.id, group)}
-              onMoveUp={() => onMoveUp(index)}
+              onMove={(by) => onMove(index, by)}
+              onEdit={(patch) => onEdit(signer.id, patch)}
               onRemove={() => onRemove(signer.id)}
+              onPending={(pending) => onPending("edit:" + signer.id, pending)}
             />
           </div>
         );

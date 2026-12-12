@@ -47,6 +47,8 @@ describe("useWizardControls and the title", () => {
     vi.mocked(uploadDocumentAction).mockReturnValue(new Promise(() => {}));
     vi.mocked(renameDraftAction).mockReturnValue(new Promise((resolve) => (release = resolve)));
 
+    // The box keeps what is typed in the wizard state; leaving it saves.
+    Probe().update({ title: "New" });
     const saving = Probe().renameTitle("New");
     expect([Probe().busy, Probe().savingTitle]).toEqual([null, true]);
     void Probe().uploadFiles([new File(["x"], "a.pdf")]);

@@ -5,5 +5,5 @@ import type { DraftSaveInput, DraftSaveMemory } from "./draft-save-status";
 export function nextDraftSaveMemory(memory: DraftSaveMemory, input: DraftSaveInput): DraftSaveMemory {
   if (input.busy !== null) return memory.wasBusy ? memory : { ...memory, wasBusy: true };
   if (!memory.wasBusy) return memory;
-  return { wasBusy: false, saved: input.envelopeId && !input.error ? input.snapshot : memory.saved };
+  return { wasBusy: false, saved: input.envelopeId && !input.error && !input.titleUnsaved ? input.snapshot : memory.saved };
 }

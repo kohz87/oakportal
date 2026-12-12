@@ -8,7 +8,6 @@ function snapshot(overrides: Partial<SendSnapshot> = {}): SendSnapshot {
     deliveryMethod: "SHARE_LINK",
     documents: [{ id: "d1", fileName: "Consent letter.pdf" }],
     recipients: [{ id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: "mei.ling@kopi.example", signingOrder: null, signingGroup: null }],
-    assignments: [{ recipientId: "r1", documentId: "d1" }],
     fields: [{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }],
     ...overrides,
   };
@@ -20,22 +19,37 @@ describe("findSendProblems", () => {
   });
 
   it("needs at least one document and one signer", () => {
-    const codes = findSendProblems(snapshot({ documents: [], recipients: [], assignments: [], fields: [] })).map((p) => p.code);
+    const codes = findSendProblems(snapshot({ documents: [], recipients: [], fields: [] })).map((p) => p.code);
     expect(codes).toContain("NO_DOCUMENTS");
     expect(codes).toContain("NO_SIGNERS");
   });
 
-  it("flags a document no signer is assigned to", () => {
-    const problems = findSendProblems(snapshot({ assignments: [], fields: [] }));
+  it("flags a document with no signature field", () => {
+    const problems = findSendProblems(snapshot({ fields: [] }));
     expect(problems.map((p) => p.code)).toContain("DOCUMENT_WITHOUT_SIGNER");
     expect(problems.find((p) => p.code === "DOCUMENT_WITHOUT_SIGNER")?.envelopeDocumentId).toBe("d1");
+    expect(problems.find((p) => p.code === "DOCUMENT_WITHOUT_SIGNER")?.message).toMatch(/^.+\.pdf needs a signature field\.$/);
   });
 
-  it("needs a signature field for each signer on each document they sign", () => {
+  it("does not count a date field as a signature, for the signer or for the document", () => {
     const problems = findSendProblems(snapshot({ fields: [{ recipientId: "r1", documentId: "d1", type: "DATE_SIGNED" }] }));
-    expect(problems).toEqual([
-      expect.objectContaining({ code: "SIGNATURE_MISSING", recipientId: "r1", envelopeDocumentId: "d1" }),
-    ]);
+    expect(problems.map((p) => p.code)).toEqual(["DOCUMENT_WITHOUT_SIGNER", "SIGNATURE_MISSING"]);
+    expect(problems[1]).toMatchObject({ recipientId: "r1", message: "Mei Ling Tan needs a signature field." });
+  });
+
+  it("needs one signature from each signer somewhere, not one on every document", () => {
+    const two = snapshot({
+      documents: [{ id: "d1", fileName: "Consent letter.pdf" }, { id: "d2", fileName: "Annex.pdf" }],
+      recipients: [
+        { id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: null, signingOrder: null, signingGroup: null },
+        { id: "r2", name: "Ravi Kumar", type: "SIGNER", email: null, signingOrder: null, signingGroup: null },
+      ],
+      fields: [
+        { recipientId: "r1", documentId: "d1", type: "SIGNATURE" },
+        { recipientId: "r2", documentId: "d2", type: "SIGNATURE" },
+      ],
+    });
+    expect(findSendProblems(two)).toEqual([]);
   });
 
   it("needs an email for email delivery only", () => {
@@ -74,10 +88,9 @@ describe("findSendProblems", () => {
     expect(findSendProblems(withCc)).toEqual([]);
     const idle = snapshot({
       recipients: [{ id: "r1", name: "Idle Signer", type: "SIGNER", email: "c@kopi.example", signingOrder: null, signingGroup: null }],
-      assignments: [],
       fields: [],
     });
-    expect(findSendProblems(idle).map((p) => p.code)).toContain("NO_DOCUMENTS_FOR_SIGNER");
+    expect(findSendProblems(idle).map((p) => p.code)).toContain("SIGNATURE_MISSING");
   });
 
   it("refuses a fixed expiry date that has passed, but not a later date or a number of days", () => {
