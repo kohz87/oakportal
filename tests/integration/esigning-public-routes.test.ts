@@ -119,7 +119,7 @@ describe("POST /s/[token]/consent", () => {
     expect(unknown.headers.get("location")).toContain("msg=conflict");
 
     const first = await postForm(consentPost, t.token, "/consent", {});
-    expect(first.headers.get("location")).toContain("msg=consented");
+    expect(first.headers.get("location")).toBe("/s/" + t.token);
     expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: t.meiId } })).consentedAt).not.toBeNull();
 
     const repeat = await postForm(consentPost, t.token, "/consent", {});

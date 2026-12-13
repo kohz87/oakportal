@@ -14,7 +14,14 @@ export async function recordOutbox(
   tx?: ScopedTx,
   transport?: string,
 ): Promise<string> {
-  const row = await (tx ?? getScopedDb(ctx)).outboxEmail.create({
+  const db = tx ?? getScopedDb(ctx);
+  // Name, file id and size only, never bytes. A file row that is gone is recorded with size 0, so this never hides a send error.
+  const attachments = msg.attachments ?? [];
+  const files = attachments.length > 0
+    ? await db.storedFile.findMany({ where: { id: { in: attachments.map((a) => a.storedFileId) } }, select: { id: true, sizeBytes: true } })
+    : [];
+  const sizeOf = new Map(files.map((file) => [file.id, file.sizeBytes]));
+  const row = await db.outboxEmail.create({
     data: {
       workspaceId: ctx.workspaceId, // Prisma's create type still requires it; the scoped client enforces the same value.
       to: msg.to,
@@ -22,6 +29,9 @@ export async function recordOutbox(
       subject: msg.subject,
       textBody: msg.text,
       htmlBody: msg.html ?? null,
+      ...(attachments.length > 0
+        ? { attachments: attachments.map((a) => ({ name: a.name, storedFileId: a.storedFileId, size: sizeOf.get(a.storedFileId) ?? 0 })) }
+        : {}),
       status,
       error: error ?? null,
       sentAt: status === "SENT" ? new Date() : null,

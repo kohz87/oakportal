@@ -25,16 +25,18 @@ describe("OutboundCard", () => {
 
   it("lists each person, what they receive and the text of each mail, and says when email is off", async () => {
     const person = {
-      key: "r1", name: "Mei Ling Tan", address: "mei.ling@kopi.example", receives: ["Invitation email now"],
+      key: "r1", name: "Mei Ling Tan", address: "mei.ling@kopi.example", receives: [{ text: "Invitation email now" }, { text: "Signs", documents: ["Lease.pdf", "Annex.pdf"] }],
       previews: [{ label: "Invitation", subject: "Please sign: Share transfer", text: "Hello Mei Ling" }],
     };
-    vi.mocked(loadOutboundPlanAction).mockResolvedValue({ ok: true, mailOff: true, people: [person] });
+    vi.mocked(loadOutboundPlanAction).mockResolvedValue({ ok: true, mailOff: true, senderMailed: true, linksOn: true, people: [person] });
     expect(render()).toContain("Loading...");
     await settle();
     const html = render();
-    for (const text of ["Mei Ling Tan", "mei.ling@kopi.example", "Invitation email now", "Preview: Invitation", "Hello Mei Ling", "nothing will leave this computer", "The sender gets no automatic copy unless they are in this list."]) {
+    for (const text of ["Mei Ling Tan", "mei.ling@kopi.example", "Invitation email now", "<li>Lease.pdf</li><li>Annex.pdf</li>", "Preview: Invitation", "Hello Mei Ling", "nothing will leave this computer"]) {
       expect(html).toContain(text);
     }
+    // Nothing is sent, so nothing is promised about who gets files or links.
+    for (const gone of ["The sender", "too large to attach"]) expect(html).not.toContain(gone);
   });
 
   it("says so when the call itself fails, instead of loading for ever", async () => {
@@ -44,5 +46,32 @@ describe("OutboundCard", () => {
     const html = render();
     expect(html).toContain("The list could not be loaded.");
     expect(html).not.toContain("Loading...");
+  });
+
+  const plan = (senderMailed: boolean, linksOn: boolean) => ({
+    ok: true as const,
+    mailOff: false,
+    senderMailed,
+    linksOn,
+    people: [{ key: "sender", name: "Priya Nair", address: "priya@kopi.example", receives: [{ text: "As the sender: every document" }], previews: [] }],
+  });
+
+  it("never says the sender gets nothing above the row that lists what they get", async () => {
+    vi.mocked(loadOutboundPlanAction).mockResolvedValue(plan(true, true));
+    render();
+    await settle();
+    const html = render();
+    expect(html).toContain("As the sender: every document");
+    expect(html).not.toContain("no automatic copy");
+    expect(html.split("Files too large to attach").length - 1).toBe(1);
+  });
+
+  it("promises the sender nothing with no usable address, and says when large files cannot be linked", async () => {
+    vi.mocked(loadOutboundPlanAction).mockResolvedValue(plan(false, false));
+    render();
+    await settle();
+    const html = render();
+    expect(html).not.toContain("always gets");
+    expect(html).toContain("Files too large to attach cannot be linked: no public address is set up.");
   });
 });

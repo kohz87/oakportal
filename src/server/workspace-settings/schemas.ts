@@ -14,3 +14,10 @@ export const workspaceFirmSchema = z.object({
     .regex(/^[A-Za-z0-9-]*$/, "Use letters and digits only.")
     .transform((v) => (v === "" ? null : v.toUpperCase())),
 });
+
+export const esigningCcSchema = z.object({
+  emails: z
+    .array(z.string().trim().pipe(z.email("Enter a valid email address.").max(254)))
+    .max(10, "Use at most 10 addresses.")
+    .refine((emails) => new Set(emails.map((email) => email.toLowerCase())).size === emails.length, "That address is already on the list."),
+});

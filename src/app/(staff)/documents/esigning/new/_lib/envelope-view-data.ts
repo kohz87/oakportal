@@ -8,6 +8,7 @@ export interface EnvelopeViewDocument {
   sourceKind: string;
   sourceId: string | null;
   visibility: CopyVisibility;
+  companyId: string | null;
 }
 
 export interface EnvelopeViewRecipient {
@@ -22,7 +23,6 @@ export interface EnvelopeViewRecipient {
   signingGroup: GroupLetter | null;
   signingOrder: number | null;
   requiresAccessCode: boolean;
-  documentIds: string[];
 }
 
 export interface EnvelopeViewField {
@@ -45,13 +45,12 @@ export interface EnvelopeViewDelivery {
   emailMessage: string | null;
   expiryDays: number | null;
   expiresAt: Date | null;
-  remindBeforeExpiry: boolean;
+  remindBeforeDays: number | null;
   remindersEnabled: boolean;
   reminderEveryDays: number | null;
   reminderMaxCount: number | null;
   notifySignersOnCompletion: boolean;
   copyCcOnCompletion: boolean;
-  attachCertificate: boolean;
   saveToSharePoint: boolean;
 }
 

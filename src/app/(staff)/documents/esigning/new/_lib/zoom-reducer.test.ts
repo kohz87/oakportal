@@ -12,7 +12,8 @@ describe("zoomReducer", () => {
   });
 
   it("stops at the ends", () => {
-    expect(zoomReducer(1, "out")).toBe(1);
+    expect(zoomReducer(1, "out")).toBe(0.75);
+    expect(zoomReducer(0.5, "out")).toBe(0.5);
     expect(zoomReducer(3, "in")).toBe(3);
   });
 });

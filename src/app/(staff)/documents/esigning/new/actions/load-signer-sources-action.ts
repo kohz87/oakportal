@@ -1,6 +1,7 @@
 "use server";
 
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { getCompany } from "@/server/companies/get-company";
 import { listContacts } from "@/server/contacts/list-contacts";
@@ -20,7 +21,8 @@ export async function loadSignerSourcesAction(input: unknown): Promise<ActionRes
     if (parsed.companyId) {
       const company = await getCompany(ctx, { companyId: parsed.companyId });
       const current = company.officers.filter((officer) => officer.isCurrent);
-      officers = await Promise.all(current.map((officer) => officerSignerSource(ctx, officer)));
+      const canReadContacts = await hasPermission(ctx, "contacts", "read");
+      officers = await Promise.all(current.map((officer) => officerSignerSource(ctx, officer, canReadContacts)));
     }
     let contacts: SignerSources["contacts"] = [];
     const searching = parsed.query.length >= 2;

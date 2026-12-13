@@ -91,7 +91,7 @@ describe("envelope list sort", () => {
       expect(await ids()).toEqual([three.id, two.id, one.id]);
       expect(await ids({ key: "title", dir: "asc" })).toEqual([two.id, one.id, three.id]);
       expect(await ids({ key: "title", dir: "desc" })).toEqual([three.id, one.id, two.id]);
-      // Status sorts by the word shown: Completed, Draft, Sent.
+      // Status sorts by the word the list shows: Completed, Draft, In progress (a sent envelope reads so).
       expect(await ids({ key: "status", dir: "asc" })).toEqual([two.id, three.id, one.id]);
       // An ad hoc envelope (no company) goes last in both directions.
       expect(await ids({ key: "companyName", dir: "asc" })).toEqual([one.id, two.id, three.id]);

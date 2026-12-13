@@ -17,7 +17,7 @@ export async function loadSendSnapshot(
   },
 ): Promise<SendSnapshot> {
   const scoped = getScopedDb(ctx);
-  const [company, documents, recipients, assignments, fields] = await Promise.all([
+  const [company, documents, recipients, fields] = await Promise.all([
     envelope.companyId ? scoped.company.findFirst({ where: { id: envelope.companyId }, select: { name: true } }) : null,
     scoped.esigningEnvelopeDocument.findMany({
       where: { envelopeId: envelope.id },
@@ -28,10 +28,6 @@ export async function loadSendSnapshot(
       where: { envelopeId: envelope.id, removedAt: null },
       select: { id: true, name: true, type: true, email: true, role: true, requiresAccessCode: true, signingOrder: true, signingGroup: true },
       orderBy: { createdAt: "asc" },
-    }),
-    scoped.esigningRecipientDocument.findMany({
-      where: { envelopeId: envelope.id, recipient: { removedAt: null } },
-      select: { recipientId: true, documentId: true },
     }),
     scoped.esigningDocumentFieldDefinition.findMany({
       where: { envelopeId: envelope.id, recipient: { removedAt: null } },
@@ -48,7 +44,6 @@ export async function loadSendSnapshot(
     companyName: company?.name ?? null,
     documents,
     recipients,
-    assignments,
     fields,
   };
 }

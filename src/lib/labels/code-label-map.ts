@@ -17,7 +17,7 @@ export const CODE_LABELS: Record<string, string> = {
   SG_FORM_C_S: "Form C-S",
   SG_AR: "Annual return",
   SG_AGM: "AGM",
-  SHARE_LINK: "share link",
+  SHARE_LINK: "manual link",
   MCP: "Agent (MCP)",
   IC_NUMBER: "ID number",
   ID_NUMBER: "ID number",

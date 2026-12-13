@@ -24,11 +24,10 @@ export function toWizardState(view: EnvelopeViewData): WizardState {
   const fixedExpiresAt = delivery.expiryDays === null && delivery.expiresAt ? delivery.expiresAt.toISOString() : null;
   const expiryDays = delivery.expiryDays ?? (fixedExpiresAt ? -1 : 0);
   const method: DeliveryChoice = delivery.deliveryMethod === "EMAIL" ? "email" : "link";
-  return {
+  const state: WizardState = {
     ...base,
     envelopeId: view.id,
     title: view.title,
-    step: firstOpenStep(view),
     documents: view.documents.map((document) => ({
       envelopeDocumentId: document.id,
       name: stripExtension(document.fileName),
@@ -36,6 +35,7 @@ export function toWizardState(view: EnvelopeViewData): WizardState {
       sourceLabel: sourceLabel(document.sourceKind),
       sourceId: document.sourceId,
       visibility: document.visibility as CopyVisibility,
+      companyId: document.companyId,
     })),
     signers,
     copyTo,
@@ -49,15 +49,15 @@ export function toWizardState(view: EnvelopeViewData): WizardState {
       access,
       expiryDays,
       fixedExpiresAt,
-      remindBeforeExpiry: delivery.remindBeforeExpiry,
+      remindBeforeDays: delivery.remindBeforeDays,
       remindersOn: delivery.remindersEnabled,
       everyDays: delivery.reminderEveryDays ?? base.delivery.everyDays,
       maxReminders: delivery.reminderMaxCount ?? base.delivery.maxReminders,
       notifySignersOnCompletion: delivery.notifySignersOnCompletion,
       copyCcOnCompletion: delivery.copyCcOnCompletion,
-      attachCertificate: delivery.attachCertificate,
       saveToSharePoint: delivery.saveToSharePoint,
     },
     activeSignerId: signers[0]?.id ?? null,
   };
+  return { ...state, step: firstOpenStep(state) };
 }

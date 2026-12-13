@@ -8,6 +8,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./FieldCanvas", () => ({ FieldCanvas: () => null }));
 vi.mock("./use-delete-field", () => ({ useDeleteField: () => () => {} }));
 vi.mock("./PageThumbs", () => ({ PageThumbs: () => null }));
+vi.mock("@/components/ui", async (original) => ({ ...(await original<typeof import("@/components/ui")>()), useToast: () => ({ toast: () => {} }) }));
 vi.mock("./CompanyPicker", () => ({ CompanyPicker: () => null }));
 vi.mock("./DocumentSourcePanel", () => ({ DocumentSourcePanel: () => null }));
 vi.mock("./EnvelopeDocsCard", () => ({ EnvelopeDocsCard: () => null }));
@@ -22,7 +23,7 @@ const controls = (envelopeId: string | null, names: string[] = NAMES) =>
       title: "Lease pack",
       documents: names.map((name, index) => ({ envelopeDocumentId: "d" + index, name, pageCount: 1 })),
     },
-    pickers: { companies: [], vault: [], generated: [], sharePointOn: false },
+    pickers: { companies: [], vault: [], generated: [], sharePointOn: false, senderMailed: true },
     busy: null,
     uploadFailures: [],
     problems: [],
@@ -43,10 +44,17 @@ describe("the wizard's documents", () => {
     expect(html).toContain('aria-label="Lease.pdf (2)"');
   });
 
-  it("lets the title be edited once the draft exists", () => {
+  it("takes no clicks while signature blocks are being placed", () => {
+    const busy = (value: string | null) => renderToStaticMarkup(<StepFields ctl={{ ...(controls("e1") as object), busy: value } as never} />);
+    expect(busy("auto")).toContain('inert=""');
+    expect(busy("auto")).toContain("Placing…");
+    expect(busy(null)).not.toContain('inert=""');
+  });
+
+  it("lets the title be typed before the draft exists and edited once it does", () => {
     const html = renderToStaticMarkup(<StepDocuments ctl={controls("e1")} />);
     expect(html).toContain("Envelope title");
     expect(html).toContain('value="Lease pack"');
-    expect(renderToStaticMarkup(<StepDocuments ctl={controls(null)} />)).not.toContain("Envelope title");
+    expect(renderToStaticMarkup(<StepDocuments ctl={controls(null)} />)).toContain("Envelope title");
   });
 });

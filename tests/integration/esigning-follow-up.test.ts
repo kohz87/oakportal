@@ -46,13 +46,15 @@ afterAll(async () => {
 });
 
 describe("e-signing list follow-up", () => {
-  it("gives the next signer, the latest activity and both signer names for an open envelope", async () => {
+  it("gives the signers with their steps and the latest activity of an open envelope", async () => {
     const result = await listEnvelopes(staff.ctx, {}, { followUp: true });
     const row = result.rows.find((item) => item.id === sentId);
-    expect(row?.followUp?.next).toEqual({ kind: "next", signers: [{ name: "Ken Lim", opened: true }] });
     expect(row?.followUp?.lastActivity?.action).toBe("VIEWED");
     expect(row?.followUp?.lastActivity?.name).toBe("Ken Lim");
-    expect(row?.followUp?.signerNames).toEqual(["Ken Lim", "Priya Nair"]);
+    expect(row?.followUp?.signers).toEqual([
+      { name: "Ken Lim", status: "VIEWED", step: 1 },
+      { name: "Priya Nair", status: "QUEUED", step: 2 },
+    ]);
   });
 
   it("gives no signer names without the option, so the agent tool never sees them", async () => {
@@ -63,7 +65,7 @@ describe("e-signing list follow-up", () => {
   });
 
   it("sorts the completed envelopes by completion, newest first", async () => {
-    const result = await listEnvelopes(staff.ctx, { status: "done", sort: { key: "completedAt", dir: "desc" } });
+    const result = await listEnvelopes(staff.ctx, { status: "done", sort: { key: "stageAt", dir: "desc" } });
     expect(result.rows.map((row) => row.title)).toEqual(["Newer done", "Older done"]);
   });
 });

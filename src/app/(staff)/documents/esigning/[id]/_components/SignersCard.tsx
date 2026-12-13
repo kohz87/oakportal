@@ -1,41 +1,59 @@
-import { ButtonLink, Card, EmptyState, ListRow } from "@/components/ui";
+import { Card, DataTable, EmptyState, StatusPill, type DataColumn } from "@/components/ui";
 import type { EnvelopeView } from "../_lib/envelope-types";
-import { notEmailedIds } from "../_lib/not-emailed-ids";
-import { SignerRow } from "./SignerRow";
+import { signerRows, type SignerRowData } from "../_lib/signer-rows";
+import { CopyAllLinksButton } from "./CopyAllLinksButton";
+import { SignerActions } from "./SignerActions";
 
-// The signers in signing order, then the people copied on completion.
-export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
-  const signers = envelope.recipients.filter((recipient) => recipient.type === "SIGNER");
-  const copies = envelope.recipients.filter((recipient) => recipient.type === "CC");
-  const notEmailed = notEmailedIds(envelope.events, true);
+const COLUMNS: readonly DataColumn<SignerRowData>[] = [
+  {
+    key: "name",
+    label: "Signer",
+    // One line for a signer with nothing to add; a second line only says what is holding them up.
+    render: (row) => (
+      <span>
+        <b>{row.name}</b> <span className="esg-muted">· {row.role}</span>
+      </span>
+    ),
+    sub: (row) => (row.note ? <span className={row.declined ? "esg-declined" : undefined}>{row.note}</span> : null),
+  },
+  { key: "email", label: "Email" },
+  { key: "status", label: "Status", width: "nowrap", render: (row) => (row.status ? <StatusPill status={row.status} /> : "—") },
+  { key: "viewed", label: "Viewed", width: "nowrap" },
+  { key: "signed", label: "Signed", width: "nowrap" },
+];
+
+const SUBTITLES: Record<string, string> = { SEQUENTIAL: "Signing one by one", MIXED: "Signing in groups" };
+
+// The signers, one line each, with what can still be done for each in the row; the CC people follow in the same columns.
+export function SignersCard({ envelope, sendsBy, canUpdate }: { envelope: EnvelopeView; sendsBy: string; canUpdate: boolean }) {
+  const rows = signerRows(envelope, sendsBy);
+  const live = envelope.status === "SENT" || envelope.status === "IN_PROGRESS";
+  // A completed envelope has one thing left to do: unlock a signer who is locked out of their files.
+  const unlockOnly = envelope.status === "COMPLETED" && rows.some((row) => row.actions?.signer.locked);
+  const acts = canUpdate && (live || unlockOnly);
+  const copyAll = canUpdate && live && sendsBy !== "EMAIL" && rows.some((row) => row.copyable);
   return (
-    <Card className="esg-signers" title="Signers">
-      {signers.length === 0 ? (
-        <>
-          <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />
-          {envelope.status === "DRAFT" ? (
-            <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id + "&back=" + encodeURIComponent("/documents/esigning/" + envelope.id)} icon="plus">
-              Add signers
-            </ButtonLink>
-          ) : null}
-        </>
+    <Card
+      id="signers"
+      title="Signers"
+      subtitle={SUBTITLES[envelope.signingOrder] ?? "Everyone signs at once"}
+      actions={copyAll ? <CopyAllLinksButton envelopeId={envelope.id} /> : undefined}
+      className="esg-signers"
+    >
+      {rows.length === 0 ? (
+        <EmptyState title="No signers" description="No signers on this envelope." />
       ) : (
-        signers.map((recipient) => (
-          <SignerRow
-            key={recipient.id}
-            recipient={recipient}
-            envelopeStatus={envelope.status}
-            linkOnly={envelope.deliveryMethod === "SHARE_LINK" || notEmailed.has(recipient.id)}
-          />
-        ))
+        <DataTable<SignerRowData>
+          columns={COLUMNS}
+          rows={rows}
+          rowKey={(row) => row.id}
+          rowActions={
+            acts
+              ? (row) => (row.actions ? <SignerActions envelopeId={envelope.id} deliveryMethod={sendsBy} {...row.actions} /> : null)
+              : undefined
+          }
+        />
       )}
-      {copies.length > 0 ? (
-        <div className="list">
-          {copies.map((recipient) => (
-            <ListRow key={recipient.id} title={recipient.name} subtitle={recipient.email ?? "Copy on completion"} />
-          ))}
-        </div>
-      ) : null}
     </Card>
   );
 }

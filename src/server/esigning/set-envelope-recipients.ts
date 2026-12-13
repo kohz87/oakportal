@@ -17,9 +17,9 @@ import { toStoredSigningOrder } from "./signing-order-map";
 import { pickSignerColor } from "./signer-colors";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
-// Replaces the signers and CC of a draft. Recipients left out are removed; each signer's documents are set here.
+// Replaces the signers and CC of a draft. Recipients left out are removed, and only their fields go with them.
 // A recipient with events, email deliveries or field values is never deleted: it is kept with removedAt set (see
-// retireRecipients) and left out of every view. Fields that point at a removed pair are dropped.
+// retireRecipients) and left out of every view.
 export async function setEnvelopeRecipients(
   ctx: Ctx,
   input: unknown,
@@ -39,7 +39,7 @@ export async function setEnvelopeRecipients(
     .filter((id): id is string => id !== undefined && existingIds.has(id));
   const storedOrder = toStoredSigningOrder(data.signingOrder);
   const saved: { id: string; name: string }[] = [];
-  const pairs = new Set<string>();
+  const signerIds = new Set<string>();
 
   try {
     await scoped.$transaction(async (tx) => {
@@ -68,10 +68,17 @@ export async function setEnvelopeRecipients(
               data: { ...fields, workspaceId: ctx.workspaceId, envelopeId: envelope.id },
               select: { id: true },
             });
+        // A signer with fields signs the documents that hold them; without fields yet, the documents given (an agent or agreement draft).
+        let documentIds: string[] = [];
+        if (recipient.type === "SIGNER") {
+          signerIds.add(row.id);
+          const placed = await tx.esigningDocumentFieldDefinition.findMany({ where: { recipientId: row.id }, select: { documentId: true } });
+          documentIds = placed.length > 0 ? [...new Set(placed.map((field) => field.documentId))] : recipient.documentIds;
+        }
         await tx.esigningRecipientDocument.deleteMany({ where: { recipientId: row.id } });
-        if (recipient.documentIds.length > 0) {
+        if (documentIds.length > 0) {
           await tx.esigningRecipientDocument.createMany({
-            data: recipient.documentIds.map((documentId) => ({
+            data: documentIds.map((documentId) => ({
               workspaceId: ctx.workspaceId,
               envelopeId: envelope.id,
               recipientId: row.id,
@@ -79,14 +86,13 @@ export async function setEnvelopeRecipients(
             })),
           });
         }
-        for (const documentId of recipient.documentIds) pairs.add(row.id + "|" + documentId);
         saved.push({ id: row.id, name: recipient.name });
       }
       const fieldRows = await tx.esigningDocumentFieldDefinition.findMany({
         where: { envelopeId: envelope.id, values: { none: {} } },
-        select: { id: true, recipientId: true, documentId: true },
+        select: { id: true, recipientId: true },
       });
-      const stale = fieldRows.filter((field) => !pairs.has(field.recipientId + "|" + field.documentId)).map((field) => field.id);
+      const stale = fieldRows.filter((field) => !signerIds.has(field.recipientId)).map((field) => field.id);
       if (stale.length > 0) await tx.esigningDocumentFieldDefinition.deleteMany({ where: { id: { in: stale } } });
       await tx.esigningEnvelope.update({ where: { id: envelope.id }, data: { signingOrder: storedOrder } });
       await writeAudit(tx, ctx, {

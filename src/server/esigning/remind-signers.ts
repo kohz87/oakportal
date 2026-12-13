@@ -68,11 +68,11 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"remind-signers:" + envelope.id}))`;
         const signers = await tx.esigningEnvelopeRecipient.findMany({
           where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null },
-          select: { id: true, name: true, email: true, status: true, accessTokenEncrypted: true, lastReminderAt: true },
+          select: { id: true, name: true, email: true, status: true, accessTokenEncrypted: true, lastReminderAt: true, signingOrder: true, signingGroup: true },
         });
         const now = new Date();
         // The same rule the preview shows; the claim below still decides, so two requests cannot both mail a signer.
-        const plan = reminderEligibility(signers, now);
+        const plan = reminderEligibility(signers, now, envelope.signingOrder);
         const links: { id: string; name: string; email: string; link: string; slot: ReminderSlot; kind: SigningMailKind }[] = [];
         const kinds = await loadSigningMailKinds(tx, envelope, plan.send.map((entry) => entry.id));
         const skipped: RemindSignersResult["skipped"] = plan.skipped.flatMap((entry) => (entry.nextAt ? [{ name: entry.name, nextAt: entry.nextAt }] : []));

@@ -3,8 +3,10 @@ import { formatDate } from "@/lib/time/format";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { sortSignerFields } from "@/lib/esigning-fields/sort-signer-fields";
+import { runAfterResponse } from "@/lib/http/run-after-response";
 import { storeFile } from "@/lib/storage/store-file";
 import { decodeSignaturePng } from "./decode-signature-png";
+import { discardDraftFiles } from "./discard-draft-files";
 import { logger } from "@/lib/log/logger";
 import { normaliseSignaturePng } from "./normalise-signature-png";
 import { rejectBlankSignature } from "./reject-blank-signature";
@@ -103,8 +105,10 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     userAgent: input.userAgent,
     todayValue: formatDate(input.now),
   });
+  await discardDraftFiles(sctx, outcome.draftFileIds);
   if (outcome.completed) {
-    await finishEnvelopeCompletion(makeSystemCtx(sctx.workspaceId, "E-signing", []), input.envelopeId);
+    // The completion mails carry large files, so they go after the response: the last signer does not wait for them.
+    await finishEnvelopeCompletion(makeSystemCtx(sctx.workspaceId, "E-signing", []), input.envelopeId, { defer: runAfterResponse });
   }
   // The signature is already recorded: a mail failure must not fail this signer or hold back the next one.
   try {

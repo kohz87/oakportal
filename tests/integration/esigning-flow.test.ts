@@ -13,6 +13,7 @@ import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { getRecipientLink } from "@/server/esigning/get-recipient-link";
 import { checkUploadedPdf } from "@/server/esigning/public/check-uploaded-pdf";
+import { buildDownloadUrl } from "@/server/esigning/public/build-download-url";
 import { declineToSign } from "@/server/esigning/public/decline-to-sign";
 import { hashAccessCode } from "@/server/esigning/public/hash-access-code";
 import { loadCertificateView } from "@/server/esigning/public/load-certificate-view";
@@ -34,6 +35,7 @@ import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients
 import { updateEnvelopeDraft } from "@/server/esigning/update-envelope-draft";
 import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makeVaultUser } from "./helpers/make-vault-user";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
@@ -131,6 +133,7 @@ describe("e-signing flow, from send to certificate check", () => {
       });
       const [mei, ravi] = set.recipients;
       await autoPlaceSignatureFields(ctx, { envelopeId });
+      await keepFieldsOff(ctx, envelopeId, ravi!.id, docB);
       await delivery(staff, envelopeId);
       expect((await validateEnvelopeForSend(ctx, { envelopeId })).ok).toBe(true);
       const sent = await sendEnvelope(ctx, { envelopeId });
@@ -151,10 +154,10 @@ describe("e-signing flow, from send to certificate check", () => {
       expect(envelope.currentArtifactVersion).toBe(1);
 
       const artifacts = await db.esigningIssuedArtifact.findMany({ where: { envelopeId } });
-      const signedA = artifacts.find((a) => a.documentId === docA)!;
-      const signedB = artifacts.find((a) => a.documentId === docB)!;
+      const signedA = artifacts.find((a) => a.documentId === docA && a.kind === "SIGNED_DOCUMENT")!;
+      const signedB = artifacts.find((a) => a.documentId === docB && a.kind === "SIGNED_DOCUMENT")!;
       const certificate = artifacts.find((a) => a.kind === "CERTIFICATE")!;
-      expect(artifacts).toHaveLength(3);
+      expect(artifacts).toHaveLength(5);
       for (const artifact of artifacts) expect(artifact.sha256).toMatch(/^[0-9a-f]{64}$/);
       const stored = await readStoredFile(ctx, signedA.storedFileId);
       expect(sha(stored.bytes)).toBe(signedA.sha256);
@@ -179,27 +182,35 @@ describe("e-signing flow, from send to certificate check", () => {
         ["EMAIL_FAILED", true, true],
         ["EMAIL_FAILED", true, true],
         ["EMAIL_FAILED", true, true],
+        // The sender, who is not on the envelope.
+        ["EMAIL_FAILED", true, false],
       ]);
       expect(shown).toMatchObject({ pdfGenerationStatus: "COMPLETED", pdfGenerationAttempts: 1, currentArtifactVersion: 1 });
 
-      // Mail: links, not attachments; the signers-only side letter goes to Mei alone.
+      // Mail: the files are attached; the signers-only side letter goes to Mei and the sender alone.
       const meiMail = await mailTo(staff.workspaceId, "mei.ling@kopi.example");
       const raviMail = await mailTo(staff.workspaceId, "ravi.kumar@kopi.example");
-      const ccMail = await mailTo(staff.workspaceId, "accounts@kopi.example");
       expect(meiMail).toContain("is complete: the 2 documents are fully signed");
       expect(raviMail).toContain("is complete: the document is fully signed");
-      expect(meiMail).toContain("Side letter (signed).pdf");
-      expect(meiMail).toContain("Engagement letter (signed).pdf");
-      expect(raviMail).toContain("Engagement letter (signed).pdf");
-      expect(raviMail).not.toContain("Side letter");
-      expect(ccMail).toContain("Engagement letter (signed).pdf");
-      expect(ccMail).not.toContain("Side letter");
-      expect(meiMail).toContain("Certificate " + envelope.certificateId + ".pdf");
-
-      const urlFor = (text: string, label: string) => {
-        return new URL(/https:\/\/\S+/.exec(text.slice(text.indexOf(label + ":")))![0]);
+      const senderEmail = (await db.user.findUniqueOrThrow({ where: { id: staff.userId }, select: { email: true } })).email;
+      const attached = async (address: string) => {
+        const row = await db.outboxEmail.findFirstOrThrow({ where: { workspaceId: staff.workspaceId, to: { has: address } } });
+        return (row.attachments as { name: string }[]).map((file) => file.name).sort();
       };
-      const q = urlFor(meiMail, "Engagement letter (signed).pdf");
+      const both = ["Engagement letter (signed).pdf", "Side letter (signed).pdf"];
+      expect(await attached("mei.ling@kopi.example")).toEqual(both);
+      expect(await attached(senderEmail)).toEqual(both);
+      expect(await attached("ravi.kumar@kopi.example")).toEqual(["Engagement letter (signed).pdf"]);
+      expect(await attached("accounts@kopi.example")).toEqual(["Engagement letter (signed).pdf"]);
+
+      // The combined file is genuine too.
+      const combinedA = artifacts.find((a) => a.documentId === docA && a.kind === "DOCUMENT_WITH_CERTIFICATE")!;
+      const combinedBytes = (await readStoredFile(ctx, combinedA.storedFileId)).bytes;
+      expect((await checkUploadedPdf(check, combinedBytes)).matched).toBe(true);
+      expect((await checkUploadedPdf(check, new Uint8Array([...combinedBytes, 0]))).matched).toBe(false);
+
+      // Links in mails already sent (and for files too large to attach) still serve the file.
+      const q = new URL(buildDownloadUrl("https://sign.kopi.example", envelope.certificateId, signedA.id, Date.now()));
       expect(q.pathname).toBe("/verify/" + envelope.certificateId + "/download");
       const download = {
         certificateId: envelope.certificateId,
@@ -409,7 +420,7 @@ describe("e-signing flow, from send to certificate check", () => {
       ).rejects.toBeInstanceOf(ConflictError);
       const early = await post({ signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
       expect(early.status, await early.clone().text()).toBe(303);
-      expect(early.headers.get("location")).toContain("msg=conflict");
+      expect(early.headers.get("location")).toContain("msg=session");
 
       // Five wrong tries lock the code; asking for a new code cannot reset the count.
       await db.esigningEnvelopeRecipient.update({

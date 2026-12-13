@@ -2,7 +2,6 @@ import { AppError } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export type SigningNoticeCode =
-  | "consented"
   | "code-sent"
   | "code-ok"
   | "code-wrong"
@@ -12,6 +11,7 @@ export type SigningNoticeCode =
   | "declined"
   | "check"
   | "conflict"
+  | "session"
   | "rate"
   | "failed";
 
@@ -27,7 +27,6 @@ export function noticeForError(err: unknown): SigningNoticeCode {
 }
 
 export const SIGNING_NOTICE_TEXT: Record<SigningNoticeCode, string> = {
-  consented: "Thanks. You can now continue.",
   "code-sent": "We sent a six-digit code to your email. It expires in 10 minutes.",
   "code-ok": "Code accepted.",
   "code-wrong": "That code is not right. Check the email and try again.",
@@ -35,8 +34,9 @@ export const SIGNING_NOTICE_TEXT: Record<SigningNoticeCode, string> = {
   "code-expired": "That code has expired. Ask for a new one.",
   signed: "Signed. Thank you.",
   declined: "Your decline is recorded.",
-  check: "Nothing was signed. Check your signature and answers, then press Sign again.",
+  check: "Nothing was signed. Check your signature and answers, then press Finish signing again.",
   conflict: "This is not possible right now. Refresh the page and check its status.",
+  session: "Your session ended. Get a new code to carry on.",
   rate: "Too many attempts. Try again later.",
   failed: "Something went wrong. Please try again.",
 };

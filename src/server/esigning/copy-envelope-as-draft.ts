@@ -4,8 +4,10 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
+import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
+import { addAlwaysCc } from "./add-always-cc";
 import { copyEnvelopeSource } from "./copy-envelope-source";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { generateCertificateId } from "./generate-certificate-id";
@@ -15,10 +17,8 @@ import { envelopeOnlySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 const MAX_ATTEMPTS = 3;
-// The wizard's default number of days to expire, used when the old envelope had only a fixed date.
-const WIZARD_DEFAULT_EXPIRY_DAYS = 14;
 
-// Copies a voided, declined or expired envelope into a new draft for review: its title, company, documents, signers, fields,
+// Copies a completed, voided, declined or expired envelope into a new draft for review: its title, company, documents, signers, fields,
 // order and delivery settings. Never copied: link tokens, codes, signatures, events, issued files, the old expiry date,
 // or the extra completion-copy addresses (no screen shows them, so nobody reviewing the draft could see who would get the PDFs).
 // Every source document is read and checked first; if any is missing or changed, nothing is created and the problems are listed.
@@ -31,8 +31,8 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
   const source = await loadEnvelope(ctx, data.envelopeId);
   const now = new Date();
   const status = effectiveEnvelopeStatus(source, now);
-  if (status !== "VOIDED" && status !== "DECLINED" && status !== "EXPIRED") {
-    throw new ConflictError("Only a voided, declined or expired envelope can be copied.");
+  if (status !== "COMPLETED" && status !== "VOIDED" && status !== "DECLINED" && status !== "EXPIRED") {
+    throw new ConflictError("Only a completed, voided, declined or expired envelope can be copied.");
   }
   const scoped = getScopedDb(ctx);
   if (source.companyId) {
@@ -60,8 +60,10 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
     where: { envelopeId: source.id },
     orderBy: { sortOrder: "asc" },
   })).filter((field) => keptIds.has(field.recipientId));
-  // Expiry: the same number of days, or the wizard default when the old envelope had only a date. The date is worked out on send.
-  const expiryDays = source.expiryDays ?? (source.expiresAt ? WIZARD_DEFAULT_EXPIRY_DAYS : null);
+  // Expiry: the same number of days. An old envelope with only a date is copied with the wizard default, which is no expiry.
+  const expiryDays = source.expiryDays;
+
+  const alwaysCc = await getEsigningCcEmails(ctx.workspaceId);
 
   const stored: { id: string; storageKey: string }[] = [];
   const storedFileFor = new Map<string, string>();
@@ -90,11 +92,11 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                 deliveryMethod: source.deliveryMethod,
                 reminderStartDays: source.reminderStartDays,
                 reminderFrequencyDays: source.reminderFrequencyDays,
-                expiryWarningDays: source.expiryWarningDays,
+                // No expiry, so nothing to remind before.
+                expiryWarningDays: expiryDays === null ? null : source.expiryWarningDays,
                 reminderMaxCount: source.reminderMaxCount,
                 notifySignersOnCompletion: source.notifySignersOnCompletion,
                 copyCcOnCompletion: source.copyCcOnCompletion,
-                attachCertificate: source.attachCertificate,
                 saveToSharePoint: source.saveToSharePoint,
                 status: "DRAFT",
                 certificateId: generateCertificateId(),
@@ -150,6 +152,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
               });
               recipientFor.set(row.id, created.id);
             }
+            await addAlwaysCc(tx, ctx, envelope.id, alwaysCc);
             for (const row of recipientDocuments) {
               await tx.esigningRecipientDocument.create({
                 data: {

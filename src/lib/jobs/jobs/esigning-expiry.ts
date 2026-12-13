@@ -2,8 +2,11 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { getScopedDb } from "@/lib/db/scoped";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { completionStaleCutoff } from "@/server/esigning/public/completion-stale-cutoff";
+import { discardDraftFiles } from "@/server/esigning/public/discard-draft-files";
 import { finishEnvelopeCompletion } from "@/server/esigning/public/finish-envelope-completion";
 import { MAX_COMPLETION_ATTEMPTS } from "@/server/esigning/public/max-completion-attempts";
+import { sweepDraftFiles } from "@/server/esigning/public/sweep-draft-files";
+import { takeDrafts } from "@/server/esigning/public/take-drafts";
 import { writeSigningEvent } from "@/server/esigning/public/write-signing-event";
 import type { JobContext } from "../types";
 
@@ -26,13 +29,18 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
       for (const envelope of due) {
         const moved = await scoped.$transaction(async (tx) => {
           const result = await tx.esigningEnvelope.updateMany({
-            where: { id: envelope.id, workspaceId, status: { in: ["SENT", "IN_PROGRESS"] } },
+            // Still past due when it is written: staff may have moved the date since the list above was read.
+            where: { id: envelope.id, workspaceId, status: { in: ["SENT", "IN_PROGRESS"] }, expiresAt: { lte: now } },
             data: { status: "EXPIRED" },
           });
-          if (result.count === 1) await writeSigningEvent(tx, ctx, { envelopeId: envelope.id, recipientId: null, action: "EXPIRED", ip: null, userAgent: null });
-          return result.count;
+          if (result.count !== 1) return null;
+          await writeSigningEvent(tx, ctx, { envelopeId: envelope.id, recipientId: null, action: "EXPIRED", ip: null, userAgent: null });
+          // An expired envelope cannot be signed, so its saved progress goes.
+          return takeDrafts(tx, { envelopeId: envelope.id });
         });
-        expired += moved;
+        if (moved === null) continue;
+        expired++;
+        await discardDraftFiles(ctx, moved);
       }
       const failed = await scoped.esigningEnvelope.findMany({
         where: {
@@ -51,6 +59,12 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
         } catch (err) {
           jobCtx.log.warn("e-signing completion retry failed", { workspaceId, envelopeId: envelope.id, error: err instanceof Error ? err.message : String(err) });
         }
+      }
+      // Housekeeping goes last and on its own: a failure here must not stop any expiry or completion above.
+      try {
+        await sweepDraftFiles(ctx, now);
+      } catch (err) {
+        jobCtx.log.warn("e-signing draft file sweep failed", { workspaceId, error: err instanceof Error ? err.message : String(err) });
       }
     } catch (err) {
       jobCtx.log.warn("e-signing expiry failed for workspace", { workspaceId, error: err instanceof Error ? err.message : String(err) });

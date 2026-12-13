@@ -1,96 +1,61 @@
+import type { OtherSignatureRow } from "@/server/esigning/public/load-other-signatures";
 import type { SigningSessionView } from "@/server/esigning/public/load-signing-session";
 import type { FieldProblem } from "@/server/esigning/public/plan-field-values";
-import { Button } from "@/components/ui/Button";
+import type { DraftAnswers } from "@/server/esigning/public/load-draft-answers";
 import { formatDate } from "@/lib/time/format";
+import { formatDateTime } from "@/lib/time/format-date-time";
+import { buildSignDocuments } from "../_lib/build-sign-documents";
 import { fieldProblemText } from "../_lib/field-problem-text";
 import { orderSignerFields } from "../_lib/order-signer-fields";
+import { otherSignatureMarks } from "../_lib/other-signature-marks";
 import { problemFocusId } from "../_lib/problem-focus-id";
 import { suggestInitials } from "../_lib/suggest-initials";
-import { SignDocumentFields } from "./SignDocumentFields";
-import { SignDocumentPages, type SignDocumentView } from "./SignDocumentPages";
-import { SignForm } from "./SignForm";
-import { SignatureCanvas } from "./SignatureCanvas";
-import { DeclinePanel } from "./DeclinePanel";
+import { SigningSurface } from "./SigningSurface";
 
-// The signing screen: the signer's own documents with their field boxes, then one form that holds every answer, the
-// signature and (for Initials fields) the separate initials, drawn or typed, and the Sign button, so everything posts to the sign route together.
-// In a staff preview (previewEnvelopeId set) the PDFs are read through the staff route, not the signing link.
 export interface SignPanelProps {
   token: string;
   session: SigningSessionView;
   previewEnvelopeId?: string;
   // Fields a refused sign attempt named.
   problems?: FieldProblem[];
+  senderName?: string | null;
+  others?: OtherSignatureRow[];
+  /** The signer's saved progress; null when it could not be read. Not given in a staff preview. */
+  draft?: DraftAnswers | null;
 }
 
-export function SignPanel({ token, session, previewEnvelopeId, problems = [] }: SignPanelProps) {
-  const entries = orderSignerFields(session.documents);
-  const names = new Map(entries.map((e) => [e.id, e]));
-  const today = formatDate(new Date());
-  const signatureProblem = problems.find((p) => p.why === "signature");
-  const initialsProblem = problems.find((p) => p.why === "initials");
-  const fieldTypes = new Set(session.documents.flatMap((d) => d.fields).map((f) => f.type));
-  const needsSignature = fieldTypes.has("SIGNATURE");
-  const needsInitials = fieldTypes.has("INITIALS");
-  const pages: SignDocumentView[] = session.documents.map((doc) => ({
-    id: doc.id,
-    name: doc.fileName,
-    pageCount: doc.pageCount,
-    fileUrl: previewEnvelopeId
-      ? "/documents/esigning/" + encodeURIComponent(previewEnvelopeId) + "/documents/" + encodeURIComponent(doc.id) + "/file"
-      : "/s/" + encodeURIComponent(token) + "/documents/" + encodeURIComponent(doc.id) + "/file",
-    fields: doc.fields.map((f) => ({
-      id: f.id,
-      page: f.pageNumber,
-      x: f.xPercent,
-      y: f.yPercent,
-      width: f.widthPercent,
-      height: f.heightPercent,
-      type: f.type,
-      label: names.get(f.id)?.name ?? f.label,
-      value: f.type === "DATE_SIGNED" ? today : (f.value ?? ""),
-    })),
-  }));
+// The signing screen: the working surface (header, documents, fields), with nothing above it that would push the document down.
+// The sender's message is not shown here; it goes out in the invitation email. This part runs on the server and hands the surface plain data only, so no stored file id reaches the browser. In a staff preview (previewEnvelopeId set)
+// the PDFs are read through the staff route, not the signing link, and nothing can be written.
+export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [], draft }: SignPanelProps) {
+  const fileUrl = (documentId: string) =>
+    previewEnvelopeId
+      ? "/documents/esigning/" + encodeURIComponent(previewEnvelopeId) + "/documents/" + encodeURIComponent(documentId) + "/file"
+      : "/s/" + encodeURIComponent(token) + "/documents/" + encodeURIComponent(documentId) + "/file";
+  const documents = buildSignDocuments(session.documents, fileUrl, formatDate(new Date()));
+  const names = new Map(orderSignerFields(session.documents).map((entry) => [entry.id, entry]));
+  const notes = problems.flatMap((problem) => {
+    const entry = names.get(problem.fieldId);
+    return entry ? [{ fieldId: problem.fieldId, message: fieldProblemText(problem.why, entry) }] : [];
+  });
+  const company = session.envelope.companyName;
+  // The company is what the envelope is about, not the sender's firm, so the two are worded apart.
+  const from = [senderName ? "Sent by " + senderName : "", company ? "For " + company : ""].filter(Boolean).join(" · ");
   return (
-    <>
-      {session.envelope.message ? (
-        <section className="card">
-          <p className="auth-sub">{session.envelope.message}</p>
-        </section>
-      ) : null}
-      <SignDocumentPages documents={pages} />
-      <SignForm
-        token={token}
-        needsSignature={needsSignature}
-        needsInitials={needsInitials}
-        focusId={problemFocusId(problems, new Set(names.keys()))}
-      >
-        {session.documents.map((doc) => (
-          <SignDocumentFields key={doc.id} doc={doc} entries={entries} problems={problems} />
-        ))}
-        {needsSignature ? (
-          <div id="signature-area" tabIndex={-1}>
-            <SignatureCanvas kind="signature" />
-            {signatureProblem && names.get(signatureProblem.fieldId) ? (
-              <p className="form-error full" role="alert">
-                {fieldProblemText("signature", names.get(signatureProblem.fieldId)!)}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        {needsInitials ? (
-          <div id="initials-area" tabIndex={-1}>
-            <SignatureCanvas kind="initials" suggestion={suggestInitials(session.recipient.name)} />
-            {initialsProblem && names.get(initialsProblem.fieldId) ? (
-              <p className="form-error full" role="alert">
-                {fieldProblemText("initials", names.get(initialsProblem.fieldId)!)}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        <Button type="submit" variant="primary">Sign</Button>
-      </SignForm>
-      <DeclinePanel token={token} />
-    </>
+    <SigningSurface
+      token={token}
+      title={session.envelope.title}
+      from={from}
+      signerName={session.recipient.name}
+      initialsSuggestion={suggestInitials(session.recipient.name)}
+      documents={documents}
+      marks={otherSignatureMarks(others, token)}
+      problems={notes}
+      focusFieldId={problemFocusId(problems, new Set(names.keys()))}
+      frozen={previewEnvelopeId !== undefined}
+      draft={draft}
+      expiresLabel={session.envelope.expiresAt ? formatDateTime(session.envelope.expiresAt) : null}
+      requiresCode={session.recipient.requiresAccessCode}
+    />
   );
 }

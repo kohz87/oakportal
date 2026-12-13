@@ -4,9 +4,10 @@ import { useReducer, useRef, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui";
 import { useOverlay } from "@/components/ui/useOverlay";
-import { ZOOM_MAX, ZOOM_MIN } from "../_lib/step-zoom";
+import { ZOOM_FIT } from "../_lib/step-zoom";
 import { zoomReducer } from "../_lib/zoom-reducer";
 import { useFullScreenLock } from "./use-full-screen-lock";
+import { ZoomControls } from "./ZoomControls";
 
 export interface FullScreenFieldsProps {
   docName: string;
@@ -14,6 +15,8 @@ export interface FullScreenFieldsProps {
   pageCount: number;
   onPage: (page: number) => void;
   onDone: () => void;
+  // Escape first disarms the tool, then clears the selection; false when there was nothing left to clear.
+  onEscape: () => boolean;
   // The field type and signer lists.
   tools: ReactNode;
   // The actions for the selected field, when there is one.
@@ -23,12 +26,14 @@ export interface FullScreenFieldsProps {
 }
 
 // The page filling the screen for placing fields: zoom, page buttons and a top bar, with the tools and the selected field's
-// actions at the bottom. Escape or Done goes back to the same page and selection.
+// actions at the bottom. Done (or Escape, once nothing is armed or selected) goes back to the same page.
 export function FullScreenFields(props: FullScreenFieldsProps) {
-  const { docName, page, pageCount, onPage, onDone, tools, actions, children } = props;
+  const { docName, page, pageCount, onPage, onDone, onEscape, tools, actions, children } = props;
   const panelRef = useRef<HTMLDivElement>(null);
-  const [zoom, dispatch] = useReducer(zoomReducer, ZOOM_MIN);
-  useOverlay(true, panelRef, onDone);
+  const [zoom, dispatch] = useReducer(zoomReducer, ZOOM_FIT);
+  useOverlay(true, panelRef, () => {
+    if (!onEscape()) onDone();
+  });
   useFullScreenLock();
   return createPortal(
     <div className="fs-wrap" role="region" aria-label="Full screen page" ref={panelRef} tabIndex={-1}>
@@ -45,18 +50,7 @@ export function FullScreenFields(props: FullScreenFieldsProps) {
         <Button size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
           Previous
         </Button>
-        <span className="fs-zoom">
-          <Button size="sm" aria-label="Zoom out" disabled={zoom <= ZOOM_MIN} onClick={() => dispatch("out")}>
-            −
-          </Button>
-          <span aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <Button size="sm" aria-label="Zoom in" disabled={zoom >= ZOOM_MAX} onClick={() => dispatch("in")}>
-            +
-          </Button>
-          <Button size="sm" disabled={zoom === ZOOM_MIN} onClick={() => dispatch("fit")}>
-            Fit
-          </Button>
-        </span>
+        <ZoomControls zoom={zoom} onZoom={dispatch} />
         <Button size="sm" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
           Next
         </Button>

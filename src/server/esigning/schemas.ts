@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { internalId } from "@/lib/validation/internal-id";
 import { optionalText } from "./optional-text";
 import { keptText } from "./kept-text";
 import { ENVELOPE_SORT_KEYS } from "./envelope-sort-keys";
@@ -42,8 +43,8 @@ const uploadSource = z.object({
 // A file the server itself read from SharePoint (never bytes or IDs typed by the browser): the library and item it came from are kept as provenance.
 const sharePointSource = z.object({
   kind: z.literal("SHAREPOINT"),
-  driveId: id,
-  itemId: id,
+  driveId: internalId(512),
+  itemId: internalId(512),
   file: uploadSource.shape.file,
 });
 
@@ -122,13 +123,17 @@ export const setEnvelopeDeliverySchema = z.object({
   // Days from the moment of sending; when given, expiresAt is not used. expiresAt is a fixed date kept from an older draft.
   expiryDays: z.number().int().min(1).max(365).nullish().transform((value) => value ?? null),
   expiresAt: z.date().nullish().transform((value) => value ?? null),
+  // The older on/off form of the reminder before expiry (2 days), still accepted from agents and stored input.
   remindBeforeExpiry: z.boolean().default(false),
+  // Days before the expiry for that one reminder; null turns it off. Given, it wins over remindBeforeExpiry.
+  remindBeforeDays: z.number().int().min(1).max(60).nullable().optional(),
   remindersEnabled: z.boolean(),
   reminderEveryDays: z.number().int().min(1).max(60).nullish().transform((value) => value ?? null),
   reminderMaxCount: z.number().int().min(1).max(50).nullish().transform((value) => value ?? null),
   notifySignersOnCompletion: z.boolean(),
   copyCcOnCompletion: z.boolean(),
-  attachCertificate: z.boolean(),
+  /** Not used: the certificate goes with the signed documents to everyone. Still accepted from older callers. */
+  attachCertificate: z.boolean().optional(),
   // Not used: signed copies are filed whenever SharePoint is switched on (the filing rows say what happened). Still accepted, and stored when given.
   saveToSharePoint: z.boolean().optional(),
 });
@@ -146,6 +151,8 @@ export const fixRecipientEmailSchema = z.object({
   recipientId: id,
   email: z.string().trim().pipe(z.email("Enter a valid email address.").max(254)),
 });
+
+export const setEnvelopeDocumentOrderSchema = z.object({ envelopeId: id, envelopeDocumentIds: z.array(id).min(1).max(100) });
 
 export const envelopeDocumentRefSchema = z.object({ envelopeId: id, envelopeDocumentId: id });
 

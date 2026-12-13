@@ -30,6 +30,7 @@ describe("planCompletionCopies", () => {
     completionCopyEmails: ["Accounts@Kopi.example"],
     documents,
     assignments,
+    sender: null,
     recipients: [
       { id: "mei", name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", removedAt: null },
       { id: "ravi", name: "Ravi Kumar", email: "ravi@kopi.example", type: "SIGNER", removedAt: null },
@@ -47,9 +48,15 @@ describe("planCompletionCopies", () => {
     const plan = planCompletionCopies({ ...base, completionCopyEmails: ["Accounts@Kopi.example", "audit@kopi.example"] });
     expect(plan.map((p) => p.recipientId)).toEqual(["mei", "ravi", "cc", null]);
   });
-  it("marks signers, so only they are given the certificate", () => {
-    const plan = planCompletionCopies(base);
-    expect(plan.map((p) => [p.email, p.isSigner])).toEqual([["mei.ling@kopi.example", true], ["ravi@kopi.example", true], ["accounts@kopi.example", false]]);
+  it("always mails the sender every document, even with every switch off", () => {
+    const sender = { name: "Priya Nair", email: "priya@kopi.example" };
+    const plan = planCompletionCopies({ ...base, sender, notifySignersOnCompletion: false, copyCcOnCompletion: false, completionCopyEmails: [] });
+    expect(plan).toEqual([{ email: sender.email, name: sender.name, names: [], recipientId: null, documentIds: ["d1", "d2"], isSender: true }]);
+  });
+  it("gives a sender who is also a recipient one mail, matched without case, with every document", () => {
+    const plan = planCompletionCopies({ ...base, sender: { name: "Priya Nair", email: "RAVI@kopi.example" } });
+    expect(plan).toHaveLength(3);
+    expect(plan[1]).toEqual({ email: "ravi@kopi.example", name: "Ravi Kumar", names: ["Ravi Kumar"], recipientId: "ravi", documentIds: ["d1", "d2"], isSender: true });
   });
   it("respects the notify and CC switches", () => {
     const plan = planCompletionCopies({ ...base, notifySignersOnCompletion: false, copyCcOnCompletion: false, completionCopyEmails: [] });

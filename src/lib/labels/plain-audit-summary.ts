@@ -51,5 +51,5 @@ export function plainAuditSummary(summary: string): string {
   const words = (token: string) => (KNOWN.has(token) ? codeInSentence(token) : token);
   text = text.replace(STAGE, (_all, a: string, b: string, c: string, d: string) => a + words(b) + c + words(d));
   for (const place of PLACES) text = text.replace(place, (_all, a: string, b: string, c: string) => a + words(b) + c);
-  return text.replace(/\bSHARE_LINK\b/g, "share link").replace(/ to EMAIL\b/g, " to email");
+  return text.replace(/\bSHARE_LINK\b/g, "manual link").replace(/ to EMAIL\b/g, " to email");
 }

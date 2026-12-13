@@ -6,7 +6,7 @@ import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { signedText } from "../../../documents/esigning/_components/envelope-list-row";
 
 // The Signing tab (mockup): a list of this company's envelopes, each row opening the envelope, with "k of n signed ·
-// sent" under the name and the status on the right. New envelope (the card's button) opens the wizard with this company filled in, and ?back= returns here.
+// sent" under the name and the status on the right. The envelope's Back returns to this tab. New envelope (the card's button) opens the wizard with this company filled in, and ?back= returns here.
 export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: Ctx }) {
   let result: Awaited<ReturnType<typeof listEnvelopes>>;
   try {
@@ -33,7 +33,7 @@ export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: C
         {result.rows.map((row) => (
           <ListRow
             key={row.id}
-            href={"/documents/esigning/" + row.id}
+            href={"/documents/esigning/" + row.id + "?back=" + encodeURIComponent("/companies/" + companyId + "?tab=signing")}
             title={row.title}
             subtitle={signedText(row) + " · " + (row.sentAt ? "sent " + formatDate(row.sentAt) : "not sent")}
             right={<StatusPill status={row.status} />}

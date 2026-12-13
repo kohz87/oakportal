@@ -103,7 +103,7 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
   {
     name: "get_envelope",
     title: "Get an e-signing envelope",
-    description: "Read one envelope: its status, documents, signers' progress and history. No signer emails or links. In the history, EMAIL_NOT_SENT, REMINDER_NOT_EMAILED, EXPIRY_REMINDER_NOT_EMAILED or notEmailed means no email left Oakportal; maybeSent means it may have gone out; LINK_GIVEN_TO_STAFF means staff got the link to share.",
+    description: "Read one envelope: its status, documents, signers' progress and history. No signer emails or links. In the history, EMAIL_NOT_SENT, REMINDER_NOT_EMAILED, EXPIRY_REMINDER_NOT_EMAILED or notEmailed means no email left Oakportal; maybeSent means it may have gone out; LINK_GIVEN_TO_STAFF means staff got the link to share; noSender means there was no sender to mail, so nothing was tried; senderUnknown means the sender could not be looked up, so their copy was not sent.",
     kind: "read",
     resource: "esigning",
   },

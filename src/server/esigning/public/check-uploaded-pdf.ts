@@ -7,7 +7,8 @@ export interface PdfCheckResult {
   fileName: string | null;
 }
 
-// Compares the sha256 of an uploaded PDF with the signed copies issued for the envelope (current version only).
+// Compares the sha256 of an uploaded PDF with the signed copies issued for the envelope, with or without the certificate at
+// the end (current version only).
 export async function checkUploadedPdf(ctx: Ctx, bytes: Uint8Array): Promise<PdfCheckResult> {
   const envelopeId = ctx.linkId ?? "";
   const sha = createHash("sha256").update(bytes).digest("hex");
@@ -15,7 +16,7 @@ export async function checkUploadedPdf(ctx: Ctx, bytes: Uint8Array): Promise<Pdf
   const envelope = await scoped.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { currentArtifactVersion: true } });
   if (!envelope || envelope.currentArtifactVersion === null) return { matched: false, fileName: null };
   const artifact = await scoped.esigningIssuedArtifact.findFirst({
-    where: { envelopeId, kind: "SIGNED_DOCUMENT", version: envelope.currentArtifactVersion, sha256: sha },
+    where: { envelopeId, kind: { in: ["SIGNED_DOCUMENT", "DOCUMENT_WITH_CERTIFICATE"] }, version: envelope.currentArtifactVersion, sha256: sha },
     select: { documentId: true },
   });
   if (!artifact || !artifact.documentId) return { matched: false, fileName: null };

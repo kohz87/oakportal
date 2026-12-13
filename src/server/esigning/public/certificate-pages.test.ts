@@ -71,6 +71,14 @@ const bodyOf = (page: Line[][]) => rowsText(page).filter((text) => !text.startsW
 const isHeading = (text: string) => SECTIONS.some((s) => text === s || text === s + " (continued)");
 
 describe("certificate pages", () => {
+  it("does not print a role that only repeats the kind", async () => {
+    const [signer] = fixture().signers;
+    const made = await pages(await buildCertificatePdf(fixture({ signers: [{ ...signer!, name: "Alex Tan", role: "Signer" }] })));
+    const text = made.flatMap(rowsText).join("\n").replace(/[\u2068\u2069]/g, "");
+    expect(text).toContain("Alex Tan · signer");
+    expect(text).not.toContain("(Signer)");
+  });
+
   it("runs to more than two pages", async () => {
     expect((await pages(await buildCertificatePdf(fixture()))).length).toBeGreaterThan(2);
   });

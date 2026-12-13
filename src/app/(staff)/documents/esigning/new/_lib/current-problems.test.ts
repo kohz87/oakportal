@@ -12,10 +12,9 @@ const delivery = (overrides: Partial<WizardDelivery>): WizardDelivery => ({
   remindersOn: false,
   everyDays: 2,
   maxReminders: 3,
-  remindBeforeExpiry: false,
+  remindBeforeDays: null,
   notifySignersOnCompletion: true,
   copyCcOnCompletion: true,
-  attachCertificate: true,
   saveToSharePoint: false,
   ...overrides,
 });
@@ -29,7 +28,6 @@ const signer = (email: string): WizardSigner => ({
   contactId: null,
   officerId: null,
   group: "A",
-  documentIds: [],
 });
 
 describe("currentProblems", () => {

@@ -9,6 +9,8 @@ import { sourceIdFor } from "./source-id-for";
 import { eventChange } from "./event-change";
 import { eventMailOutcome } from "./event-mail-outcome";
 import { nextReminderAt } from "./next-reminder-at";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
+import { loadEnvelopeSender } from "./mail/load-envelope-sender";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
 
@@ -57,16 +59,29 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     }),
     scoped.esigningEnvelopeEvent.findMany({
       where: { envelopeId: envelope.id },
-      select: { action: true, createdAt: true, recipientId: true, metadata: true },
+      select: { action: true, createdAt: true, recipientId: true, actorUserId: true, metadata: true },
       orderBy: { createdAt: "asc" },
     }),
     scoped.esigningIssuedArtifact.findMany({
       where: { envelopeId: envelope.id },
-      select: { id: true, kind: true, version: true, byteSize: true, sha256: true, createdAt: true, documentId: true },
+      select: { id: true, kind: true, version: true, byteSize: true, sha256: true, createdAt: true, documentId: true, storedFileId: true },
       orderBy: { createdAt: "desc" },
     }),
   ]);
   const sent = events.find((event) => event.action === "SENT");
+  // Who is mailed as the sender; null when gone or without an address. Never part of what an agent sees.
+  const member = await loadEnvelopeSender(ctx, envelope).then(
+    (found) => found.member,
+    (err: unknown) => {
+      logUnexpectedError("esigning envelope sender", err);
+      return null;
+    },
+  );
+  // The names the issued files were stored under; none for an imported or deleted stored file.
+  const storedFiles = artifacts.length
+    ? await scoped.storedFile.findMany({ where: { id: { in: artifacts.map((artifact) => artifact.storedFileId) } }, select: { id: true, name: true } })
+    : [];
+  const fileNames = new Map(storedFiles.map((file) => [file.id, file.name]));
   return {
     id: envelope.id,
     // The stored title (what signers see), and the title staff screens show: a code or placeholder title reads as its first document, with ID numbers masked.
@@ -88,7 +103,6 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     reminderMaxCount: envelope.reminderMaxCount,
     notifySignersOnCompletion: envelope.notifySignersOnCompletion,
     copyCcOnCompletion: envelope.copyCcOnCompletion,
-    attachCertificate: envelope.attachCertificate,
     saveToSharePoint: envelope.saveToSharePoint,
     voidedAt: envelope.voidedAt,
     voidReason: envelope.voidReason,
@@ -100,6 +114,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     pdfGenerationError: envelope.pdfGenerationError,
     currentArtifactVersion: envelope.currentArtifactVersion,
     completionCopyEmails: envelope.completionCopyEmails,
+    sender: member && member.email.trim() ? { name: member.name.trim(), email: member.email } : null,
     createdAt: envelope.createdAt,
     sentAt: sent?.createdAt ?? null,
     documents: documents.map(({ vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId, ...doc }) => ({
@@ -110,13 +125,15 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       ...recipient,
       // When this signer can next be sent a reminder or resend; null means now.
       nextReminderAt: nextReminderAt(lastReminderAt, new Date()),
+      // When this signer was last emailed: staff only, never part of what an agent reads.
+      ...(ctx.actor === "person" ? { lastReminderAt } : {}),
       accessCodeLocked: recipient.requiresAccessCode && accessCodeAttempts >= ACCESS_CODE_MAX_ATTEMPTS,
       linkAvailable: accessTokenEncrypted !== null,
       documentIds: recipientDocuments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId),
     })),
     fields,
-    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, change: eventChange(event.metadata), ...eventMailOutcome(event.metadata) })),
-    artifacts,
+    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, actorUserId: event.actorUserId, change: eventChange(event.metadata), ...eventMailOutcome(event.metadata) })),
+    artifacts: artifacts.map(({ storedFileId, ...artifact }) => ({ ...artifact, fileName: fileNames.get(storedFileId) ?? null })),
   };
 }
 

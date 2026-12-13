@@ -21,7 +21,7 @@ export type AddDocumentOutcome =
   | ({ ok: true } & AddedDocument)
   | { ok: false; error: string; fieldErrors: Record<string, string[]>; envelopeId: string | null };
 
-// Adds a vault or generated document. The first document also starts the draft, titled from the document.
+// Adds a vault or generated document. The first document also starts the draft, titled as typed, or from the document.
 export async function addDocumentAction(input: unknown): Promise<AddDocumentOutcome> {
   let envelopeId: string | null = null;
   let created = false;
@@ -33,7 +33,7 @@ export async function addDocumentAction(input: unknown): Promise<AddDocumentOutc
     envelopeId = await ensureDraft(ctx, {
       envelopeId: parsed.envelopeId,
       companyId: parsed.companyId,
-      title: defaultEnvelopeTitle([parsed.name]),
+      title: parsed.title || defaultEnvelopeTitle([parsed.name]),
     });
     const source =
       parsed.source === "VAULT"

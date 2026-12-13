@@ -52,8 +52,12 @@ describe("dueReminderKind", () => {
     expect(dueReminderKind(input({ expiresAt: null }))).toBe("regular");
   });
 
-  it("is null when reminders are off", () => {
+  it("is null when regular reminders are off and the expiry is not near", () => {
     expect(dueReminderKind(input({ frequencyDays: null }))).toBeNull();
+  });
+
+  it("is expiry near the expiry with regular reminders off: the two work on their own", () => {
+    expect(dueReminderKind(input({ frequencyDays: null, expiresAt: new Date(now.getTime() + DAY_MS) }))).toBe("expiry");
   });
 
   it("is null when the signer was reminded 30 minutes ago", () => {

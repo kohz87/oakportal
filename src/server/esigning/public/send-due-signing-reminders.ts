@@ -11,18 +11,19 @@ import { buildLastReminderMail } from "../mail/build-last-reminder-mail";
 import { loadMailSender } from "../mail/load-mail-sender";
 import { recordMailProblem } from "../record-mail-problem";
 import { dueReminderKind } from "./due-reminder-kind";
+import { loadReminderHistory } from "./load-reminder-history";
 import { signingLinkUrl } from "./signing-link-url";
 import { writeSigningEvent } from "./write-signing-event";
 
-// Reminds open signers of an envelope with automatic reminders on: a regular reminder once the interval has passed, up to
-// reminderMaxCount, and one reminder before expiry when that switch is on (see due-reminder-kind). A signer no earlier email is
+// Reminds open signers of an envelope: a regular reminder once the interval has passed, up to reminderMaxCount, and one
+// reminder before expiry. Each has its own switch and works without the other (see due-reminder-kind). A signer no earlier email is
 // known to have reached gets the invitation or "your turn" instead; it counts as the reminder it replaces.
 // The ctx is a system ctx built by the job. Returns how many reminders were sent and how many failed. A reminder is recorded as an event, so a second run does not repeat it.
 export async function sendDueSigningReminders(ctx: Ctx, envelopeId: string, now: Date): Promise<{ sent: number; failed: number }> {
   const workspaceId = ctx.workspaceId;
   const scoped = getScopedDb(ctx);
   const envelope = await scoped.esigningEnvelope.findFirst({ where: { id: envelopeId } });
-  if (!envelope || !envelope.reminderFrequencyDays || envelope.deletedAt) return { sent: 0, failed: 0 };
+  if (!envelope || (!envelope.reminderFrequencyDays && !envelope.expiryWarningDays) || envelope.deletedAt) return { sent: 0, failed: 0 };
   if (envelope.status !== "SENT" && envelope.status !== "IN_PROGRESS") return { sent: 0, failed: 0 };
   if (envelope.expiresAt && envelope.expiresAt.getTime() <= now.getTime()) return { sent: 0, failed: 0 };
   const recipients = await scoped.esigningEnvelopeRecipient.findMany({
@@ -31,6 +32,7 @@ export async function sendDueSigningReminders(ctx: Ctx, envelopeId: string, now:
   const sender = await loadMailSender(ctx, envelope);
   // Only used to stop an unlimited schedule repeating into the local outbox; if it cannot be read, carry on and let the send say.
   const transportIsOutbox = (await resolveMailTransport(ctx).catch(() => null))?.kind === "outbox";
+  const history = await loadReminderHistory(scoped, [envelopeId]);
   let sent = 0;
   let failed = 0;
   for (const r of recipients) {
@@ -39,17 +41,17 @@ export async function sendDueSigningReminders(ctx: Ctx, envelopeId: string, now:
       const url = signingLinkUrl(r.accessTokenEncrypted);
       if (!r.email || !url || envelope.deliveryMethod !== "EMAIL") continue;
       const events = { envelopeId, recipientId: r.id };
+      const past = history.get(r.id);
       const kind = dueReminderKind({
         now,
         lastReminderAt: r.lastReminderAt,
         updatedAt: r.updatedAt,
         frequencyDays: envelope.reminderFrequencyDays,
         maxCount: envelope.reminderMaxCount,
-        // Only the regular reminders count towards the limit.
-        regularCount: await scoped.esigningEnvelopeEvent.count({ where: { ...events, action: "REMINDER_SENT" } }),
+        regularCount: past?.regularCount ?? 0,
         expiresAt: envelope.expiresAt,
         warningDays: envelope.expiryWarningDays,
-        expirySent: (await scoped.esigningEnvelopeEvent.count({ where: { ...events, action: "EXPIRY_REMINDER_SENT" } })) > 0,
+        expirySent: past?.expirySent ?? false,
       });
       if (!kind) continue;
       // With no limit and email not set up, one unsent reminder is recorded and no more. They resume once email is set up.

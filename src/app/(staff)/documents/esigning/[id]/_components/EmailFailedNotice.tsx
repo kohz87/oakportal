@@ -6,12 +6,12 @@ export function EmailFailedNotice({ names, maybeSentNames = [], notEmailedNames 
     <>
       {notEmailedNames.length > 0 ? (
         <p className="foot-note esg-amber full">
-          {"Nothing was emailed to " + notEmailedNames.join(", ") + ": email is not set up here. Copy their links from Signing links."}
+          {"Nothing was emailed to " + notEmailedNames.join(", ") + ": email is not set up here. Copy their links from the Signers list."}
         </p>
       ) : null}
       {names.length > 0 ? (
         <p role="alert" className="form-error full">
-          {"The email could not be sent to " + names.join(", ") + ". Their signing links still work: copy them from Signing links."}
+          {"The email could not be sent to " + names.join(", ") + ". Their signing links still work: copy them from the Signers list."}
         </p>
       ) : null}
       {maybeSentNames.length > 0 ? (

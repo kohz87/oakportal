@@ -12,6 +12,7 @@ vi.mock("./set-envelope-delivery", () => ({ setEnvelopeDelivery: vi.fn() }));
 vi.mock("./add-envelope-document", () => ({ addEnvelopeDocument: async () => ({ envelopeDocumentId: "d1" }) }));
 vi.mock("./set-envelope-recipients", () => ({ setEnvelopeRecipients: vi.fn() }));
 vi.mock("./auto-place-signature-fields", () => ({ autoPlaceSignatureFields: vi.fn() }));
+vi.mock("./load-draft-cc", () => ({ loadDraftCc: async () => [] }));
 vi.mock("./load-envelope", () => ({ loadEnvelope: async () => ({ id: "e1" }) }));
 vi.mock("./load-send-snapshot", () => ({
   loadSendSnapshot: async () => ({
@@ -20,7 +21,6 @@ vi.mock("./load-send-snapshot", () => ({
     deliveryMethod: "EMAIL",
     documents: [{ id: "d1", fileName: "Agreement.pdf" }],
     recipients: [{ id: "r1", name: "김민준", type: "SIGNER", email: "민@example.test", signingOrder: null, signingGroup: null }],
-    assignments: [{ recipientId: "r1", documentId: "d1" }],
     fields: [{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }],
   }),
 }));

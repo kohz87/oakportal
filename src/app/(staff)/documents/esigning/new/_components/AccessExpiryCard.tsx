@@ -17,7 +17,7 @@ export function AccessExpiryCard({ delivery, onChange }: AccessExpiryCardProps) 
   if (delivery.expiryDays > 0 && !days.includes(delivery.expiryDays)) days.push(delivery.expiryDays);
   const lapsed = delivery.expiryDays === -1 && fixed !== null && fixed.getTime() <= Date.now();
   return (
-    <Card title="Security and expiry">
+    <Card id="wizard-expiry" title="Security and expiry">
       <div className="grid esg-gap-12">
         <Field label="How signers open it">
           <SelectInput

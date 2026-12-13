@@ -22,6 +22,7 @@ import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { notifyActivatedSigners } from "@/server/esigning/public/notify-activated-signers";
+import { EXPIRY_CHANGED } from "@/server/esigning/public/load-reminder-history";
 import { sendDueSigningReminders } from "@/server/esigning/public/send-due-signing-reminders";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -181,7 +182,7 @@ describe("one reminder rule per signer (SIGN-11)", () => {
     await expect(remindSigners(staff.ctx, { envelopeId })).rejects.toThrow(/next can be reminded after .* SGT/);
   });
 
-  it("getEnvelope gives each signer nextReminderAt, and no lastReminderAt", async () => {
+  it("getEnvelope gives staff each signer's next and last reminder; an agent gets no last reminder", async () => {
     const { envelopeId, mei } = await sentEnvelope();
     const before = await getEnvelope(staff.ctx, { envelopeId });
     expect(before.recipients.find((r) => r.id === mei)!.nextReminderAt).toBeNull();
@@ -190,7 +191,18 @@ describe("one reminder rule per signer (SIGN-11)", () => {
     const after = await getEnvelope(staff.ctx, { envelopeId });
     const row = after.recipients.find((r) => r.id === mei)!;
     expect(row.nextReminderAt).toEqual(new Date(lastMei.getTime() + HOUR_MS));
-    expect(row).not.toHaveProperty("lastReminderAt");
+    expect(row.lastReminderAt).toEqual(lastMei);
+    const agent = await getEnvelope({ ...staff.ctx, actor: "agent" }, { envelopeId });
+    expect(agent.recipients.find((r) => r.id === mei)!).not.toHaveProperty("lastReminderAt");
+    // The agent tool's output is a fixed list of fields: nothing added for the envelope page reaches it.
+    const out = toAgentEnvelope(after);
+    const keys = (value: object) => Object.keys(value).sort();
+    expect(keys(out)).toEqual(
+      ["companyId", "companyName", "completedAt", "createdAt", "documents", "events", "expiresAt", "expiryDays", "id", "recipients", "sentAt", "signingOrder", "status", "title", "voidReason", "voidedAt"],
+    );
+    expect(keys(out.documents[0]!)).toEqual(["fileName", "id", "pageCount"]);
+    expect(keys(out.recipients[0]!)).toEqual(["declineReason", "declinedAt", "id", "name", "role", "signedAt", "signingOrder", "status", "type", "viewedAt"]);
+    expect(keys(out.events.find((event) => event.action === "SENT")!)).toEqual(["action", "createdAt", "mail", "maybeSent", "recipientId"]);
   });
 
   it("a failed bulk mail leaves the signer's slot as it was, records EMAIL_FAILED, and a retry sends", async () => {
@@ -292,11 +304,21 @@ describe("the expiry reminder (SIGN-02)", () => {
     expect(await sendDueSigningReminders(staff.ctx, envelopeId, new Date())).toEqual({ sent: 0, failed: 0 });
   });
 
-  it("with reminders off, nothing is sent even when the expiry is near", async () => {
+  it("with both reminders off, nothing is sent even when the expiry is near", async () => {
     const { envelopeId } = await sentEnvelope();
-    await setCadence(envelopeId, { reminderFrequencyDays: null, expiryWarningDays: 2, expiresAt: DAY_LEFT() });
+    await setCadence(envelopeId, { reminderFrequencyDays: null, expiryWarningDays: null, expiresAt: DAY_LEFT() });
     expect(await sendDueSigningReminders(staff.ctx, envelopeId, new Date())).toEqual({ sent: 0, failed: 0 });
     expect(await countEvents(envelopeId, "EXPIRY_REMINDER_SENT")).toBe(0);
+  });
+
+  it("the reminder before expiry works without regular reminders, once, and again after the expiry is moved", async () => {
+    const { envelopeId } = await sentEnvelope();
+    await setCadence(envelopeId, { reminderFrequencyDays: null, expiryWarningDays: 2, expiresAt: DAY_LEFT() });
+    expect((await sendDueSigningReminders(staff.ctx, envelopeId, new Date())).sent).toBe(2);
+    const later = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    expect((await sendDueSigningReminders(staff.ctx, envelopeId, later)).sent).toBe(0);
+    await db.esigningEnvelopeEvent.create({ data: { workspaceId: staff.workspaceId, envelopeId, action: "CORRECTED", metadata: { change: EXPIRY_CHANGED } } });
+    expect((await sendDueSigningReminders(staff.ctx, envelopeId, later)).sent).toBe(2);
   });
 });
 

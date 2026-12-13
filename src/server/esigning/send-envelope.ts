@@ -20,6 +20,7 @@ import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { recordMailProblem } from "./record-mail-problem";
 import { sendProblemsMessage } from "./send-problems-message";
 import { sendSigningEmail } from "./send-signing-email";
+import { syncSignerDocuments } from "./sync-signer-documents";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 interface Activated {
@@ -66,6 +67,8 @@ export async function sendEnvelope(
     const cutoff = policy?.expiryDays ? expiresAtFromDays(policy.expiryDays, now) : (policy?.expiresAt ?? null);
     if (cutoff && cutoff.getTime() <= now.getTime()) throw new ValidationError("The expiry date of this draft has passed. Choose a new expiry in the wizard before sending.");
     if (policy?.expiryDays) await tx.esigningEnvelope.update({ where: { id: envelope.id }, data: { expiresAt: cutoff } });
+    // An older draft may list signers on documents where they have no field; from here on they are listed only where they do.
+    await syncSignerDocuments(tx, ctx, envelope.id);
     const out: Activated[] = [];
     for (const recipient of snapshot.recipients) {
       if (!activeIds.has(recipient.id)) continue;

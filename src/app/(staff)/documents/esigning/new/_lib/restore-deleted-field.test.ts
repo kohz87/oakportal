@@ -17,7 +17,7 @@ function stateWith(overrides: Partial<WizardState> = {}): WizardState {
   return {
     step: 3,
     documents: [{ envelopeDocumentId: "d0" }, { envelopeDocumentId: "d1" }],
-    signers: [{ id: "s1", documentIds: ["d1"] } as WizardSigner],
+    signers: [{ id: "s1" } as WizardSigner],
     fields: [field("a"), field("c")],
     documentIndex: 0,
     page: 1,
@@ -48,6 +48,6 @@ describe("restoreDeletedField", () => {
 
   it("does nothing when the signer was removed or no longer signs that document", () => {
     expect(restoreDeletedField(stateWith({ signers: [] }), field("b"), 0)).toBeNull();
-    expect(restoreDeletedField(stateWith({ signers: [{ id: "s1", documentIds: ["d0"] } as WizardSigner] }), field("b"), 0)).toBeNull();
+    expect(restoreDeletedField(stateWith({ signers: [{ id: "s2" } as WizardSigner] }), field("b"), 0)).toBeNull();
   });
 });

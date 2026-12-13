@@ -12,7 +12,7 @@ export async function copySignerLink(input: {
   const copied = await input.copy(result.url);
   if (copied) return { toast: "Link for " + input.name + " copied", error: null, manualUrl: null };
   return {
-    toast: "Could not copy. The link for " + input.name + " is selected below: copy it from there.",
+    toast: "Could not copy. Copy the selected link for " + input.name + " yourself.",
     error: null,
     manualUrl: result.url,
   };

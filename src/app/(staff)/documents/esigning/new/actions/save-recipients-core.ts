@@ -23,7 +23,6 @@ export async function saveRecipientsCore(ctx: Ctx, payload: RecipientsPayload): 
       group: recipient.type === "SIGNER" ? recipient.group : undefined,
       order: recipient.order,
       requiresAccessCode: recipient.requiresAccessCode,
-      documentIds: recipient.documentIds,
     })),
   });
   return saved.recipients;

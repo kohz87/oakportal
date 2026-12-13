@@ -36,11 +36,25 @@ tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
+tests/integration/esigning-always-cc.test.ts — integration tests for the always-CC setting and the CC of new envelopes
+tests/integration/esigning-auto-place-overlap.test.ts — integration tests that auto-place never covers a placed box
+tests/integration/esigning-document-order.test.ts — integration tests for re-ordering a draft's documents
+tests/integration/esigning-draft.test.ts — integration tests for saved signing progress: restore, refusals, who can see it and clean-up
+tests/integration/esigning-expiry-sweep.test.ts — integration test that a failing draft sweep does not stop completion retries
+tests/integration/esigning-finish.test.ts — integration tests for the finish screen: phases, downloads, code signers and failures
+tests/integration/esigning-field-assignments.test.ts — integration tests for who signs what following from the placed fields, old drafts included
+tests/integration/esigning-generated-pdf.test.ts — integration tests for adding a generated document without a stored PDF
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search; Drafts and Needs attention agree with the badge
 tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
-tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft and why an envelope is closed; declined and expired copies, delivery saved as Never, the button action
-tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Completed on sort
-tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page breadcrumb and closed notice, the list notes, renaming a draft, Home on an expired one
+tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft (completed and closed envelopes) and why an envelope is closed; delivery saved as Never, the button action
+tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Sent/Completed sort
+tests/integration/esigning-list-screen.test.ts — Integration: the list's reminder date agrees with the daily job, Remind on every open envelope with a waiting signer, nothing leaks without the option, sorts and blocked documents
+tests/integration/esigning-row-reminder.test.ts — Integration: the list's Remind dialog says who is emailed, why nobody is and whose link to copy, without showing a link
+tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
+tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
+tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking an officer
+tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
+tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people without contacts read or with an archived contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
@@ -62,6 +76,8 @@ tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope
 tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
 tests/integration/onboarding-approval-flow.test.ts — integration: the real applyProposal for new company, add service and send envelope, with a weak and a full approver
 tests/integration/pipeline-choices.test.ts — Both Create task entry points get the same pipeline choices; none without pipeline permission
+tests/integration/sharepoint-picker-search.test.ts — integration tests for the SharePoint folder search staying inside the folder
+tests/integration/sharepoint-preview-route.test.ts — integration tests for the SharePoint preview route's checks
 tests/integration/task-company-required.test.ts — a task needs a company or an explicit internal choice, and does not need a title (schema, service, agent tool, form action)
 tests/integration/task-default-title.test.ts — Create task without a title names it "Pipeline - Company"
 tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
@@ -74,11 +90,13 @@ tests/integration/esigning-core.test.ts — covers the email-fix rotation and th
 tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent draft, and refusing to send an empty envelope
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
+tests/integration/esigning-other-signatures.test.ts — Other signers' signatures and the sender name on the signing page: who may see them and when, and the session-ended redirect
 tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
+tests/integration/esigning-completion-mail.test.ts — Completion mails end to end: attachments, one per address, the sender, large files and a failed combined file
 tests/integration/esigning-completion-retry.test.ts — Try again on a completion run that really failed: files, mail and audit made; refused while a run holds the claim
 tests/integration/esigning-field-answers.test.ts — Refused and accepted signing answers: too long, unticked, does not fit.
 tests/integration/esigning-wizard-field-save.test.ts — The wizard's save keeps field names and required choices.
-tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
+tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules (a signer sees only documents where they have a field).
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
 tests/integration/has-acra-data.test.ts — Whether a workspace holds ACRA data: tenant scope and permission
 tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox deletes the saved places of the old one
@@ -92,6 +110,7 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/keep-fields-off.ts — takes one signer's fields off one document, so that signer does not sign it
 tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
 tests/integration/helpers/microsoft/clear-sign-in-cache.ts — clearSignInCache(): forget the 30 second answer about which workspaces have Microsoft sign-in on
 tests/integration/helpers/microsoft/hold-sign-in-lock.ts — holdSignInLock(): a database lock so test files that switch sign-in on run one after the other
@@ -667,7 +686,7 @@ scripts/e2e/flows/f03-deadline-listed.mjs — flow 3: the deadline appears on De
 scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create a task for the company from the Client Onboarding pipeline, find it by its title
 scripts/e2e/flows/f05-document-request.mjs — flow 5: document request and Preview as client
 scripts/e2e/flows/f06-generate-document.mjs — finalised and vault copy checks use the status and "…" menu
-scripts/e2e/flows/f07-esign.mjs — Sends the finalised document for e-signing, signs from the outbox link, checks the signed copy in the header "…" menu and in the vault
+scripts/e2e/flows/f07-esign.mjs — Sends the finalised document for e-signing, signs from the outbox link, checks the signed copy on the Documents card and in the vault
 scripts/e2e/flows/f08-vault-invoice.mjs — uploads an invoice without AI, types the financial details and approves them
 scripts/e2e/flows/f09-log-communication.mjs — E2E: log a call from the Matched emails More menu.
 scripts/e2e/flows/f10-home-cards.mjs — flow 10: Home shows its cards
@@ -928,9 +947,13 @@ tests/lint/count-noun-helper.ts — Rule 9: counted nouns (3 documents) are buil
 tests/lint/count-noun-helper.test.ts — Tests rule 9 on examples and on all source
 tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" directive is the first statement of the file
 tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
+tests/lint/function-child-in-client.ts — Rule: a file that gives a component a function as its child starts with "use client"
+tests/lint/function-child-in-client.test.ts — Tests that rule on examples and on all source (the envelope page once failed to open)
 
 ## tests/helpers
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
+tests/helpers/find-elements.ts — finds elements in the tree a component returns
+tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test
 tests/helpers/stub-react-hooks.ts — stubReactHooks: stand-ins for React state hooks, to call a client component as a function in tests
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
 tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted
@@ -1033,7 +1056,7 @@ tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: work
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
 
 ## SharePoint (Phase 9.3)
-tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, and content (302 to the download host)
+tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, search, and content (302 to the download host)
 tests/helpers/fake-drive/fake-drive-post.ts — fake drive: POST new folder and createUploadSession (both refuse anything but conflictBehavior=fail; a clash is 409 for a folder, and shows at the last fragment for a file)
 tests/helpers/fake-drive/fake-app-id.ts — the app id the fake library gives files made through the code under test
 tests/helpers/fake-drive/fake-upload-cancel.ts — fake drive: DELETE of an upload session

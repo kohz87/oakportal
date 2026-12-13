@@ -2,256 +2,193 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "", canCreate: true, filings: [] as unknown[] }));
+const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", canCreate: true }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("not found");
   },
+  redirect: (href: string) => {
+    throw new Error("redirect " + href);
+  },
   useRouter: () => ({}),
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1" }) }));
-vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: vi.fn(async () => undefined) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => world.canCreate }));
+vi.mock("@/lib/workspace/load-user-names", () => ({ loadUserNames: async () => new Map() }));
 vi.mock("@/server/esigning/get-envelope-closure", () => ({
   getEnvelopeClosure: async () => {
     const status = world.envelope.status as string;
     return ["VOIDED", "DECLINED", "EXPIRED"].includes(status) ? { kind: status, at: null, actor: null, reason: null } : null;
   },
 }));
-vi.mock("./_components/CopyAsDraftButton", () => ({ CopyAsDraftButton: ({ envelopeId }: { envelopeId: string }) => <i>copy as new draft of {envelopeId}</i> }));
-vi.mock("@/lib/workspace/get-workspace-firm", () => ({ getWorkspaceFirm: async () => ({ name: "Sample Firm" }) }));
 vi.mock("@/lib/mail/resolve-mail-transport", () => ({ resolveMailTransport: async () => ({ kind: world.transport }) }));
-vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: async () => world.filings }));
-vi.mock("../actions/retry-filing-action", () => ({ retryFilingAction: vi.fn() }));
-vi.mock("../actions/resolve-filing-action", () => ({ resolveFilingAction: vi.fn() }));
+vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: async () => [] }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => null }));
 vi.mock("@/server/esigning/get-envelope", () => ({ getEnvelope: async () => world.envelope }));
-vi.mock("@/server/esigning/load-envelope", () => ({
-  loadEnvelope: async () => ({ id: "e1", status: "DRAFT", signingOrder: "PARALLEL", deliveryMethod: "EMAIL", title: "Sample", companyId: null }),
-}));
-vi.mock("@/lib/db/scoped", () => {
-  const many = (rows: () => unknown[]) => ({ findMany: async () => rows() });
-  return {
-    getScopedDb: () => ({
-      esigningEnvelopeDocument: many(() => [{ id: "d1", fileName: "Agreement.pdf" }]),
-      esigningEnvelopeRecipient: many(() => [{ id: "r1", name: world.name, type: "SIGNER", email: "a@example.test", role: null, signingOrder: null, signingGroup: null }]),
-      esigningRecipientDocument: many(() => [{ recipientId: "r1", documentId: "d1" }]),
-      esigningDocumentFieldDefinition: many(() => [{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }]),
-    }),
-  };
-});
-vi.mock("./actions/send-envelope-action", () => ({ sendEnvelopeAction: vi.fn() }));
-vi.mock("./actions/retry-completion-action", () => ({ retryCompletionAction: vi.fn() }));
-vi.mock("../../../_shared/use-toasted-action", () => ({ useToastedAction: (action: unknown) => action }));
-vi.mock("./_lib/draft-send-block", () => ({ draftSendBlock: () => null }));
-vi.mock("./_lib/issued-menu-items", () => ({ issuedMenuItems: () => [] }));
+vi.mock("@/server/esigning/load-next-reminder", () => ({ loadNextReminder: async () => null }));
 vi.mock("@/components/score/HandToScoreSlot", () => ({ HandToScoreSlot: () => null }));
 vi.mock("@/components/score/ScoreWorkingSlot", () => ({ ScoreWorkingSlot: () => null }));
-vi.mock("./_components/AuditTrailCard", () => ({ AuditTrailCard: () => null }));
-vi.mock("./_components/DeliveryRulesCard", () => ({ DeliveryRulesCard: () => null }));
-vi.mock("./_components/SignerPreviewCard", () => ({ SignerPreviewCard: () => null }));
-vi.mock("./_components/SignersCard", () => ({ SignersCard: () => null }));
+vi.mock("./_components/CopyAsDraftButton", () => ({
+  CopyAsDraftButton: ({ envelopeId, variant }: { envelopeId: string; variant: string }) => <i>{variant} copy as new draft of {envelopeId}</i>,
+}));
+vi.mock("./_components/CertificateIdCopy", () => ({ CertificateIdCopy: ({ certificateId }: { certificateId: string }) => <i>{certificateId}</i> }));
+vi.mock("./_components/AuditTrailCard", () => ({ AuditTrailCard: () => <i>audit card</i> }));
+vi.mock("./_components/DeliveryRulesCard", () => ({ DeliveryRulesCard: () => <i>delivery card</i> }));
+vi.mock("./_components/DocumentsCard", () => ({
+  DocumentsCard: ({ back, downloadFailure }: { back?: string; downloadFailure?: string | null }) => (
+    <i>{"documents card" + (back ? " back " + back : "") + (downloadFailure ? " said " + downloadFailure : "")}</i>
+  ),
+}));
+vi.mock("./_components/DistributionCard", () => ({ DistributionCard: () => <i>distribution card</i> }));
+vi.mock("./_components/ScheduleCard", () => ({ ScheduleCard: () => <i>schedule card</i> }));
+vi.mock("./_components/SignersCard", () => ({ SignersCard: ({ sendsBy }: { sendsBy: string }) => <i>signers by {sendsBy}</i> }));
 vi.mock("./_components/SendReminderButton", () => ({ SendReminderButton: () => <i>reminder button</i> }));
 vi.mock("./_components/VoidEnvelopeForm", () => ({ VoidEnvelopeForm: () => null }));
-vi.mock("./_components/DiscardDraftForm", () => ({ DiscardDraftForm: () => null }));
-vi.mock("./_components/CopyLinkButton", () => ({ CopyLinkButton: ({ name }: { name: string }) => <i>header copy for {name}</i> }));
-vi.mock("./_components/SigningLinksCard", () => ({ SigningLinksCard: ({ deliveryMethod }: { deliveryMethod: string }) => <i>links card by {deliveryMethod}</i> }));
-vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: ({ deliveryMethod }: { deliveryMethod: string }) => <i>menu by {deliveryMethod}</i> }));
-vi.mock("./_components/EmailFailedNotice", () => ({ EmailFailedNotice: ({ notEmailedNames }: { notEmailedNames: string[] }) => <i>not emailed: {notEmailedNames.join()}</i> }));
+vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: ({ previewHref }: { previewHref: string | null }) => <i data-preview={previewHref ?? "none"} /> }));
+vi.mock("./_components/EmailFailedNotice", () => ({
+  EmailFailedNotice: ({ names, maybeSentNames, notEmailedNames }: { names: string[]; maybeSentNames: string[]; notEmailedNames: string[] }) => (
+    <i>{"failed: " + names.join() + "; maybe: " + maybeSentNames.join() + "; not emailed: " + notEmailedNames.join()}</i>
+  ),
+}));
 
-const NO_COMPLETION = { documents: [] as { id: string; fileName: string; visibility: string }[], events: [], completionCopyEmails: [] as string[] };
-const MEI = { id: "a", name: "Mei Ling Tan", type: "SIGNER", status: "NOTIFIED", linkAvailable: true, sessionVersion: 0, email: "a@kopi.example", accessCodeLocked: false, documentIds: [] as string[] };
-const AHMAD = { ...MEI, id: "b", name: "Ahmad Faiz" };
-const AHMAD_QUEUED = { ...AHMAD, status: "QUEUED", linkAvailable: false };
+const MEI = { id: "a", name: "Mei Ling Tan", type: "SIGNER", status: "NOTIFIED", linkAvailable: true };
+const AHMAD = { id: "b", name: "Ahmad Faiz", type: "SIGNER", status: "QUEUED", linkAvailable: false };
 const SENT = {
-  ...NO_COMPLETION,
-  id: "e1", status: "SENT", deliveryMethod: "EMAIL", signingOrder: "PARALLEL", displayTitle: "Share transfer", companyName: null,
-  sentAt: null, expiresAt: null, recipients: [MEI, AHMAD_QUEUED], artifacts: [],
+  id: "e1", status: "SENT", deliveryMethod: "EMAIL", signingOrder: "PARALLEL", displayTitle: "Share transfer", companyName: "Kopi Pte. Ltd.",
+  certificateId: "CERT-000-SAMPLE", sentAt: null, completedAt: null, expiresAt: null, recipients: [MEI, AHMAD], events: [] as object[],
+  documents: [], artifacts: [], completionCopyEmails: [],
 };
-const renderSent = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
+const render = async (query: Record<string, string> = {}) =>
+  renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve(query) }));
 
-describe("the envelope page's signing links", () => {
+beforeEach(() => {
+  world.envelope = SENT;
+  world.transport = "smtp";
+  world.canCreate = true;
+});
+
+describe("the Back button", () => {
+  const backLink = (html: string) => /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Back</.exec(html)?.[1]?.replaceAll("&amp;", "&");
+
+  it("returns to the list as it was left, or to the company page, and falls back to the list", async () => {
+    expect(backLink(await render({ back: "/documents/esigning?tab=void&page=2" }))).toBe("/documents/esigning?tab=void&page=2#row-e1");
+    expect(backLink(await render({ back: "/companies/c1?tab=signing" }))).toBe("/companies/c1?tab=signing");
+    expect(backLink(await render({ back: "https://evil.example" }))).toBe("/documents/esigning#row-e1");
+    expect(backLink(await render())).toBe("/documents/esigning");
+  });
+});
+
+describe("a draft", () => {
   beforeEach(() => {
-    world.transport = "smtp";
-    world.envelope = SENT;
+    world.envelope = { ...SENT, status: "DRAFT" };
   });
 
-  it("shows the card on a live email envelope and names the one waiting signer in the header", async () => {
-    const html = await renderSent();
-    expect(html).toContain("links card by EMAIL");
-    expect(html).toContain("header copy for Mei Ling Tan");
-    expect(html).toContain("menu by EMAIL");
+  it("opens straight in the wizard", async () => {
+    await expect(render()).rejects.toThrow(/^redirect \/documents\/esigning\/new\?envelope=e1$/);
+    await expect(render({ back: "/companies/c1" })).rejects.toThrow("redirect /documents/esigning/new?envelope=e1&back=%2Fcompanies%2Fc1");
+  });
+
+  it("never tells the wizard to return to this page, so Cancel cannot loop", async () => {
+    await expect(render({ back: "/documents/esigning/e1" })).rejects.toThrow("back=%2Fdocuments%2Fesigning%23row-e1");
+  });
+});
+
+describe("a sent envelope's page", () => {
+  it("leads with the summary: company, progress, status and certificate ID", async () => {
+    const html = await render();
+    expect(html).toContain("Kopi Pte. Ltd.");
+    expect(html).toContain("0/2 signed");
+    expect(html).toContain("In progress");
+    expect(html).toContain("CERT-000-SAMPLE");
+    expect(html.indexOf("0/2 signed")).toBeLessThan(html.indexOf("signers by"));
+  });
+
+  it("has the schedule card, and no distribution, filing, preview or signing links card", async () => {
+    const html = await render();
+    expect(html).toContain("schedule card");
+    for (const gone of ["distribution card", "Who gets what", "Signing links", "What the signer sees", "SharePoint"]) expect(html).not.toContain(gone);
+  });
+
+  it("previews as the signer from the menu, coming back here with the return address kept", async () => {
+    const html = await render({ back: "/companies/c1" });
+    expect(html).toContain('data-preview="/preview/envelope/e1?back=%2Fdocuments%2Fesigning%2Fe1%3Fback%3D%252Fcompanies%252Fc1"');
   });
 
   it("has the reminder button only where a reminder would be emailed", async () => {
-    expect(await renderSent()).toContain("reminder button");
+    expect(await render()).toContain("reminder button");
     world.envelope = { ...SENT, deliveryMethod: "SHARE_LINK" };
-    expect(await renderSent()).not.toContain("reminder button");
+    expect(await render()).not.toContain("reminder button");
     world.envelope = SENT;
     world.transport = "outbox";
-    expect(await renderSent()).not.toContain("reminder button");
-  });
-
-  it("names the waiting signers whose invitation never left", async () => {
-    world.envelope = { ...SENT, events: [{ action: "EMAIL_FAILED", recipientId: MEI.id, mail: "invite", notEmailed: true }] };
-    expect(await renderSent()).toContain("not emailed: Mei Ling Tan");
-  });
-
-  it("drops the header button when two signers are waiting", async () => {
-    world.envelope = { ...SENT, recipients: [MEI, AHMAD] };
-    expect(await renderSent()).not.toContain("header copy for");
-  });
-
-  it("words the card and menu as hand-over when mail only goes to the local outbox", async () => {
-    world.transport = "outbox";
-    const html = await renderSent();
-    expect(html).toContain("links card by SHARE_LINK");
-    expect(html).toContain("menu by SHARE_LINK");
-  });
-
-  it("shows neither card nor header button on a completed envelope", async () => {
-    world.envelope = { ...SENT, status: "COMPLETED", recipients: [{ ...MEI, status: "SIGNED" }] };
-    const html = await renderSent();
-    expect(html).not.toContain("links card");
-    expect(html).not.toContain("header copy for");
+    const html = await render();
+    expect(html).not.toContain("reminder button");
+    expect(html).toContain("signers by SHARE_LINK");
   });
 });
 
-describe("a draft envelope's page", () => {
-  const renderDraft = async (name: string) => {
-    world.name = name;
-    world.envelope = {
-      id: "11111111-1111-4111-8111-111111111111",
-      status: "DRAFT",
-      displayTitle: "Sample",
-      signingOrder: "PARALLEL",
-      deliveryMethod: "EMAIL",
-      companyName: null,
-      sentAt: null,
-      expiresAt: null,
-      ...NO_COMPLETION,
-      recipients: [{ id: "r1", name, type: "SIGNER", status: "QUEUED", email: null, documentIds: ["d1"] }],
-      documents: [{ id: "d1", fileName: "Agreement.pdf", visibility: "EVERYONE" }],
-      artifacts: [],
-    };
-    return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
-  };
+describe("mail problems", () => {
+  const failed = { action: "EMAIL_FAILED", recipientId: "a", mail: "invite" };
 
-  it("warns about a name that cannot be printed and keeps Send enabled", async () => {
-    const html = await renderDraft("김민준");
-    expect(html).toContain("Check before sending");
-    expect(html).toContain("김민준");
-    expect(html).toContain("Send for signing");
-    expect(html).not.toContain("disabled");
+  it("are read from the recorded trail, so they survive a reload", async () => {
+    world.envelope = { ...SENT, events: [failed] };
+    expect(await render()).toContain("failed: Mei Ling Tan;");
   });
 
-  it("shows no warning for a supported name", async () => {
-    expect(await renderDraft("محمد علي")).not.toContain("Check before sending");
+  it("are cleared by a later send, and not taken from the address bar", async () => {
+    world.envelope = { ...SENT, events: [failed, { action: "LINK_RESENT", recipientId: "a", mail: "resend" }] };
+    expect(await render({ emailFailed: "a" })).toContain("failed: ;");
+  });
+
+  it("are not raised once the signer has opened the link", async () => {
+    const consented = { action: "CONSENTED", recipientId: "a" };
+    const opened = { ...MEI, viewedAt: new Date("2026-12-02T03:00:00Z") };
+    world.envelope = { ...SENT, recipients: [opened, AHMAD], events: [failed, consented] };
+    expect(await render()).toContain("failed: ;");
+    world.envelope = { ...world.envelope, events: [{ ...failed, notEmailed: true }, consented] };
+    expect(await render()).toContain("not emailed: </i>");
+  });
+
+  it("name a send that may have gone out, and an invitation that never left", async () => {
+    world.envelope = { ...SENT, events: [{ action: "MANUAL_REMINDER_SENT", recipientId: "a", mail: "reminder", maybeSent: true }] };
+    expect(await render()).toContain("maybe: Mei Ling Tan;");
+    world.envelope = { ...SENT, events: [{ ...failed, notEmailed: true }] };
+    expect(await render()).toContain("not emailed: Mei Ling Tan");
   });
 });
 
-const draft = {
-  ...NO_COMPLETION,
-  id: "e1",
-  status: "DRAFT",
-  displayTitle: "Loan agreement",
-  companyId: null,
-  companyName: null,
-  signingOrder: "PARALLEL",
-  sentAt: null,
-  expiresAt: null,
-  voidedAt: null,
-  documents: [],
-  recipients: [],
-  artifacts: [],
-  deliveryMethod: "SHARE_LINK",
-};
+describe("a failed Download all", () => {
+  it("is said by the documents card, with the reason, and the return address is kept", async () => {
+    expect(await render()).not.toContain(" said ");
+    expect(await render({ download: "failed" })).toContain("said The zip could not be made.");
+    expect(await render({ download: "denied", back: "/companies/c1" })).toContain("back /companies/c1 said You do not have access to these files.");
+    expect(await render({ download: "constructor" })).not.toContain(" said ");
+  });
+});
 
-describe("envelope page links into the wizard", () => {
-  const render = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
-
-  beforeEach(() => {
-    world.transport = "smtp";
-    world.name = "";
-    world.canCreate = true;
-    world.envelope = { ...draft };
+describe("closed and completed envelopes", () => {
+  it.each(["VOIDED", "DECLINED", "EXPIRED"])("offers a copy on a %s envelope, with no schedule card", async (status) => {
+    world.envelope = { ...SENT, status };
+    const html = await render();
+    expect(html).toContain("primary copy as new draft of e1");
+    expect(html).not.toContain("schedule card");
+    expect(html).not.toContain("distribution card");
   });
 
-  it("Continue editing on a draft returns to the envelope page", async () => {
+  it("offers a copy and shows the distribution card on a completed envelope", async () => {
+    world.envelope = { ...SENT, status: "COMPLETED" };
     const html = await render();
-    const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Continue editing/.exec(html)?.[1];
-    expect(href).toMatch(/back=%2Fdocuments%2Fesigning%2Fe1$/);
-  });
-
-  it.each(["VOIDED", "DECLINED", "EXPIRED"])("offers a copy, not an empty new envelope, on a %s envelope", async (status) => {
-    world.envelope = { ...draft, status };
-    const html = await render();
-    expect(html).toContain("copy as new draft of e1");
-    expect(html).not.toContain("/documents/esigning/new");
+    expect(html).toContain("default copy as new draft of e1");
+    expect(html).toContain("distribution card");
+    expect(html).not.toContain("schedule card");
   });
 
   it("offers no copy to someone who cannot create envelopes", async () => {
     world.canCreate = false;
-    world.envelope = { ...draft, status: "EXPIRED" };
+    world.envelope = { ...SENT, status: "EXPIRED" };
     expect(await render()).not.toContain("copy as new draft");
-  });
-});
-
-describe("a completed envelope's page", () => {
-  const render = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
-  const documents = [{ id: "d1", fileName: "Deed.pdf", visibility: "EVERYONE" }, { id: "d2", fileName: "Lease.pdf", visibility: "EVERYONE" }];
-  const artifact = (id: string, kind: string, documentId: string | null) => ({ id, kind, documentId, version: 1, byteSize: 2048, createdAt: new Date("2026-12-12T02:00:00Z") });
-  const completed = {
-    ...SENT, status: "COMPLETED", recipients: [{ ...MEI, status: "SIGNED" }], documents, pdfGenerationStatus: "COMPLETED", currentArtifactVersion: 1,
-    artifacts: [artifact("s1", "SIGNED_DOCUMENT", "d1"), artifact("s2", "SIGNED_DOCUMENT", "d2"), artifact("c", "CERTIFICATE", null)],
-  };
-  const button = (html: string, name: string) => new RegExp('<a [^>]*class="[^"]*btn[^"]*"[^>]*>(?:<[^>]*>)*\\s*' + name).test(html);
-
-  beforeEach(() => {
-    world.envelope = completed;
-  });
-
-  it("gives no header download for one of two signed files, and lists both", async () => {
-    const html = await render();
-    expect(button(html, "Signed: ")).toBe(false);
-    expect(html).toContain('aria-label="Signed: Deed.pdf"');
-    expect(html).toContain('aria-label="Signed: Lease.pdf"');
-    expect(button(html, "Certificate of completion")).toBe(true);
-  });
-
-  it("names the file on the header button when there is only one", async () => {
-    world.envelope = { ...completed, documents: [documents[0]], artifacts: [artifact("s1", "SIGNED_DOCUMENT", "d1")] };
-    expect(button(await render(), "Signed: Deed.pdf")).toBe(true);
-  });
-
-  it("shows who gets what, and each copy's filing", async () => {
-    world.filings = [{
-      id: "f1", documentId: "d2", title: "Lease", status: "COMPLETED", destinationKind: "ORPHAN", relativePath: "Ad hoc signing/2026",
-      closedByHand: false, folderName: null, filedAt: new Date("2026-12-12T02:00:00Z"), webUrl: "https://files.example/lease", lastError: null, canRetry: false, canClose: false,
-    }];
-    const html = await render();
-    world.filings = [];
-    expect(html).toContain("Who gets what");
-    expect(html).toContain("Open in SharePoint");
-    expect(html).toContain("Not filed in SharePoint");
-  });
-
-  it("promises no completion email when mail only goes to the local outbox, however the links are delivered", async () => {
-    world.transport = "outbox";
-    world.envelope = { ...completed, status: "SENT", deliveryMethod: "SHARE_LINK" };
-    expect(await render()).toContain("Email is not set up here, so no completion email is sent.");
-    world.transport = "smtp";
-    expect(await render()).not.toContain("Email is not set up here");
-  });
-
-  it("says the files could not be made and offers no download from a failed run", async () => {
-    world.envelope = { ...completed, pdfGenerationStatus: "FAILED", currentArtifactVersion: null };
-    const html = await render();
-    expect(html).toContain("Files could not be made");
-    expect(html).not.toContain("/artifacts/");
   });
 });

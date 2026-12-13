@@ -76,3 +76,13 @@ describe("titleSaver", () => {
     expect(seen).toEqual(["saving", "saved"]);
   });
 });
+
+describe("the saved note and an unsaved title", () => {
+  const input = { envelopeId: "e1", busy: null, error: null, snapshot: "new", titleUnsaved: true };
+
+  it("never says saved while the title on screen was not stored", () => {
+    const memory: DraftSaveMemory = { wasBusy: true, saved: "old" };
+    expect(nextDraftSaveMemory(memory, input).saved).toBe("old");
+    expect(draftSaveStatus({ wasBusy: false, saved: "new" }, input)).toBe("unsaved");
+  });
+});

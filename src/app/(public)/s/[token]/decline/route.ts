@@ -6,6 +6,7 @@ import { loadLinkContext } from "../_lib/load-link-context";
 import { noticeForError } from "../_lib/signing-notice";
 import { redirectToLink } from "../_lib/redirect-to-link";
 import { refused } from "../_lib/refused";
+import { sessionLapsed } from "../_lib/session-lapsed";
 import { tooLarge } from "../_lib/too-large";
 
 const SMALL_BODY_BYTES = 16 * 1024;
@@ -15,6 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const { token } = await params;
   const link = await loadLinkContext(token, request.headers.get("cookie"));
   if (!link) return redirectToLink(token, "conflict");
+  if (sessionLapsed(link.session)) return redirectToLink(token, "session");
   if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   const body = await readCappedForm(request, SMALL_BODY_BYTES);
   if (!body.ok) return body.status === 413 ? tooLarge() : refused(body.status);

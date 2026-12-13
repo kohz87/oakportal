@@ -1,5 +1,4 @@
 import { restoreField } from "./restore-field";
-import { signersForDocument } from "./signers-for-document";
 import type { WizardField, WizardState } from "./wizard-types";
 
 export type RestorePatch = Pick<WizardState, "fields" | "documentIndex" | "page" | "selectedFieldKey">;
@@ -10,6 +9,6 @@ export function restoreDeletedField(state: WizardState, field: WizardField, inde
   if (state.step !== 3) return null;
   const documentIndex = state.documents.findIndex((doc) => doc.envelopeDocumentId === field.documentId);
   if (documentIndex < 0) return null;
-  if (!signersForDocument(state.signers, field.documentId).some((signer) => signer.id === field.signerId)) return null;
+  if (!state.signers.some((signer) => signer.id === field.signerId)) return null;
   return { fields: restoreField(state.fields, field, index), documentIndex, page: field.page, selectedFieldKey: field.key };
 }

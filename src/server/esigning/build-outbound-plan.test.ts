@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildOutboundPlan, type OutboundPlanInput } from "./build-outbound-plan";
+import { MAIL_ATTACHMENT_TOTAL_BYTES } from "@/lib/mail/mail-attachments-fit";
+import { buildOutboundPlan, CERTIFICATE_PAGES_ALLOWANCE_BYTES, type OutboundPlanInput } from "./build-outbound-plan";
+import { buildCertificatePdf } from "./public/build-certificate-pdf";
 
 const sender = { senderName: "Priya Nair", firmName: "Kopi & Co" };
 const now = new Date("2026-12-12T02:00:00Z");
@@ -34,14 +36,13 @@ function makeInput(
       notifySignersOnCompletion: true,
       copyCcOnCompletion: true,
       completionCopyEmails: [],
-      attachCertificate: true,
       expiresAt: null,
       ...envelope,
     },
     recipients,
     documents: [
-      { id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE" },
-      { id: "d2", fileName: "Signers only.pdf", visibility: "SIGNERS_ONLY" },
+      { id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE", fileSize: 10 },
+      { id: "d2", fileName: "Signers only.pdf", visibility: "SIGNERS_ONLY", fileSize: 10 },
     ],
     assignments: [
       { recipientId: "r1", documentId: "d1" },
@@ -49,10 +50,16 @@ function makeInput(
       { recipientId: "r2", documentId: "d1" },
     ],
     sender,
+    senderPerson: null,
     linksUnavailable: false,
+    transport: "smtp",
     now,
   };
 }
+
+// The lines of a row as text, the documents of a line after a colon.
+const lines = (person: ReturnType<typeof buildOutboundPlan>[number]) =>
+  person.receives.map((line) => (line.documents ? line.text + ": " + line.documents.join(", ") : line.text));
 
 const byKey = (people: ReturnType<typeof buildOutboundPlan>, key: string) => {
   const person = people.find((item) => item.key === key);
@@ -63,62 +70,113 @@ const byKey = (people: ReturnType<typeof buildOutboundPlan>, key: string) => {
 describe("buildOutboundPlan", () => {
   it("sends the first signer now and the next one when their turn comes, with the your-turn subject", () => {
     const people = buildOutboundPlan(makeInput());
-    expect(byKey(people, "r1").receives).toContain("Invitation email now");
-    expect(byKey(people, "r2").receives).toContain("Invitation email when it is their turn");
+    expect(lines(byKey(people, "r1"))).toContain("Invitation email now");
+    expect(lines(byKey(people, "r2"))).toContain("Invitation email when it is their turn");
     expect(byKey(people, "r2").previews[0]).toEqual(expect.objectContaining({ label: "Your turn", subject: "Your turn to sign: Share transfer 2026" }));
   });
 
-  it("shows the link you share, with no invitation preview, on link delivery", () => {
+  it("says manual link, with no invitation preview, on link delivery", () => {
     const people = buildOutboundPlan(
       makeInput({ deliveryMethod: "SHARE_LINK" }, [recipient("r1", "Mei Ling", { email: null, signingOrder: 1 })]),
     );
-    expect(people[0]!.address).toBe("Link you share");
-    expect(people[0]!.receives).toContain("Link you share, now");
+    expect(people[0]!.address).toBe("Manual link");
+    expect(lines(people[0]!)).toContain("Manual link, now");
     expect(people[0]!.previews.some((preview) => preview.label === "Invitation")).toBe(false);
   });
 
   it("says a signer with no address needs one for email delivery, and promises no invitation", () => {
     const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { email: " ", signingOrder: 1 })]));
     expect(people[0]!.address).toBe("No email address: add one before sending");
-    expect(people[0]!.receives.some((line) => line.startsWith("Invitation email") || line.startsWith("Link you share"))).toBe(false);
+    expect(lines(people[0]!).some((line) => line.startsWith("Invitation email") || line.startsWith("Manual link"))).toBe(false);
     expect(people[0]!.previews.some((preview) => preview.label === "Invitation")).toBe(false);
   });
 
   it("promises a one-time code only to a signer with an address to send it to", () => {
-    const code = (email: string) => buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { email, signingOrder: 1, requiresAccessCode: true })]))[0]!.receives;
+    const code = (email: string) => lines(buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { email, signingOrder: 1, requiresAccessCode: true })]))[0]!);
     expect(code("mei@kopi.example").some((line) => line.startsWith("One-time code"))).toBe(true);
     expect(code("").some((line) => line.startsWith("One-time code"))).toBe(false);
   });
 
-  it("removes the certificate download line when attachCertificate is off, and CC never gets one", () => {
+  it("tells everyone, CC included, that the certificate is attached, worded for one document or several", () => {
     const cc = recipient("c1", "Ng CC", { type: "CC", email: "cc@kopi.example" });
-    const on = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), cc]));
-    expect(byKey(on, "r1").receives.some((line) => line.startsWith("Certificate download link"))).toBe(true);
-    expect(byKey(on, "c1").receives).toContain("Certificate check page only");
-    const off = buildOutboundPlan(makeInput({ attachCertificate: false }, [recipient("r1", "Mei Ling", { signingOrder: 1 })]));
-    expect(byKey(off, "r1").receives.some((line) => line.startsWith("Certificate download link"))).toBe(false);
+    const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), cc]));
+    expect(lines(byKey(people, "r1"))).toContain("Certificate of completion as the last pages of each, attached");
+    expect(lines(byKey(people, "c1"))).toContain("Certificate of completion as the last pages, attached");
+    expect(people.flatMap(lines).some((line) => /too large/i.test(line))).toBe(false);
+    const completion = byKey(people, "c1").previews.find((preview) => preview.label === "Completion");
+    expect(completion?.text).toContain("Attached, with the certificate of completion as its last pages:\n- Share transfer (signed).pdf");
+  });
+
+  it("says who will get links instead, when their originals are already too large to attach", () => {
+    const input = makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("c1", "Ng CC", { type: "CC", email: "cc@kopi.example" })]);
+    const documents = input.documents.map((doc) => (doc.id === "d2" ? { ...doc, fileSize: 30 * 1024 * 1024 } : doc));
+    const people = buildOutboundPlan({ ...input, documents });
+    expect(lines(byKey(people, "r1"))).toContain("Too large to attach: sent as download links");
+    expect(lines(byKey(people, "r1"))).toContain("Certificate of completion as the last pages of each");
+    expect(lines(byKey(people, "c1"))).toContain("Certificate of completion as the last pages, attached");
+    const unlinked = buildOutboundPlan({ ...input, documents, linksUnavailable: true });
+    expect(lines(byKey(unlinked, "r1"))).toContain("Too large to attach, and no links can be made: no public address is set up");
+  });
+
+  it("gives a sender who is not on the envelope a row of their own with every document", () => {
+    const people = buildOutboundPlan({ ...makeInput(), senderPerson: { name: "Priya Nair", email: "priya@kopi.example" } });
+    const row = byKey(people, "sender");
+    expect([row.name, row.address]).toEqual(["Priya Nair", "priya@kopi.example"]);
+    expect(lines(row)).toContain("On completion: Share transfer.pdf, Signers only.pdf");
+    expect(lines(row)).toContain("As the sender: every document");
+    expect(row.previews.map((preview) => preview.label)).toEqual(["Completion"]);
+  });
+
+  it("merges a sender who also signs into their own row", () => {
+    const people = buildOutboundPlan({ ...makeInput(), senderPerson: { name: "Priya Nair", email: "R2@kopi.example" } });
+    expect(people.map((person) => person.key)).toEqual(["r1", "r2"]);
+    expect(people).toHaveLength(2);
+    expect(lines(byKey(people, "r2"))).toContain("As the sender: every document");
+    expect(lines(byKey(people, "r2"))).toContain("On completion: Share transfer.pdf, Signers only.pdf");
   });
 
   it("says nothing on completion when signers are not told", () => {
     const people = buildOutboundPlan(makeInput({ notifySignersOnCompletion: false }));
-    expect(byKey(people, "r1").receives).toContain("Nothing on completion");
+    expect(lines(byKey(people, "r1"))).toContain("Nothing on completion");
   });
 
-  it("gives one email for a signer and a CC who share an address, and previews it once", () => {
+  it("lists the documents in the envelope's order, whatever order the signer was assigned them", () => {
+    const input = makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 })]);
+    input.assignments = [{ recipientId: "r1", documentId: "d2" }, { recipientId: "r1", documentId: "d1" }];
+    expect(lines(buildOutboundPlan(input)[0]!)).toContain("Signs: Share transfer.pdf, Signers only.pdf");
+  });
+
+  it("lists a signer and a CC who share an address once, with one email and one preview", () => {
     // Ng CC is a CC person at the same address as the signer (r1@kopi.example).
     const people = buildOutboundPlan(
-      makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("c1", "Ng CC", { type: "CC", email: "r1@kopi.example" })]),
+      makeInput({}, [recipient("c1", "Ng CC", { type: "CC", email: "r1@kopi.example" }), recipient("r1", "Mei Ling", { signingOrder: 1 })]),
     );
-    expect(byKey(people, "r1").receives).toContain("One email for Mei Ling and Ng CC, with both sets of documents");
-    expect(byKey(people, "c1").receives).toContain("One email for Mei Ling and Ng CC, with both sets of documents");
-    const completions = people.flatMap((person) => person.previews.filter((preview) => preview.label === "Completion"));
-    expect(completions).toHaveLength(1);
+    expect(people.map((person) => person.key)).toEqual(["r1", "sender"]);
+    expect(people[0]!.name).toBe("Mei Ling and Ng CC");
+    expect(lines(people[0]!)).toContain("One email for Ng CC and Mei Ling, with both sets of documents");
+    expect(lines(people[0]!)).toContain("Signs: Share transfer.pdf, Signers only.pdf");
+    expect(people[0]!.previews.map((preview) => preview.label)).toEqual(["Invitation", "Completion"]);
+  });
+
+  it("lists a person who is signer, CC and sender once", () => {
+    const people = buildOutboundPlan({
+      ...makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("c1", "Mei Ling", { type: "CC", email: "R1@kopi.example" })]),
+      senderPerson: { name: "Mei Ling", email: "r1@kopi.example" },
+    });
+    expect(people.map((person) => [person.key, person.name])).toEqual([["r1", "Mei Ling"]]);
+    expect(lines(people[0]!)).toContain("As the sender: every document");
+    expect(lines(people[0]!).filter((line) => line.startsWith("On completion"))).toHaveLength(1);
+  });
+
+  it("always lists the sender, also with no address to send a copy to", () => {
+    const row = byKey(buildOutboundPlan(makeInput()), "sender");
+    expect([row.name, row.address, lines(row)]).toEqual(["You, the sender", "No usable email address", ["No copy by email"]]);
   });
 
   it("never lists a signers-only file for a CC person", () => {
     const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("c1", "Ng CC", { type: "CC", email: "cc@kopi.example" })]));
-    expect(byKey(people, "r1").receives).toContain("On completion: Share transfer.pdf, Signers only.pdf");
-    expect(byKey(people, "c1").receives).toContain("On completion: Share transfer.pdf");
+    expect(lines(byKey(people, "r1"))).toContain("On completion: Share transfer.pdf, Signers only.pdf");
+    expect(lines(byKey(people, "c1"))).toContain("On completion: Share transfer.pdf");
   });
 
   it("uses custom subject and message in the preview, and never shows a signing path", () => {
@@ -127,5 +185,35 @@ describe("buildOutboundPlan", () => {
     expect(invite?.subject).toBe("Please read: Share");
     expect(invite?.text).toContain("Thanks for your time.");
     expect(JSON.stringify(people)).not.toContain("/s/");
+  });
+});
+
+describe("the preview's size allowance for the certificate", () => {
+  it("does not promise attachments for a file that only fits before the certificate is added", () => {
+    const receives = (fileSize: number) => {
+      const input = makeInput();
+      input.documents = [{ id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE", fileSize }];
+      input.assignments = [{ recipientId: "r1", documentId: "d1" }];
+      return lines(byKey(buildOutboundPlan(input), "r1"));
+    };
+    expect(receives(MAIL_ATTACHMENT_TOTAL_BYTES - 1000)).toContain("Too large to attach: sent as download links");
+    expect(receives(MAIL_ATTACHMENT_TOTAL_BYTES - CERTIFICATE_PAGES_ALLOWANCE_BYTES)).toContain("Certificate of completion as the last pages, attached");
+  });
+
+  it("is well above the size of a long certificate", async () => {
+    const at = new Date("2026-12-12T02:00:00Z");
+    const pdf = await buildCertificatePdf({
+      title: "Share transfer 2026",
+      certificateId: "CERT1",
+      completedAt: at,
+      companyName: "Kopi & Co",
+      documents: Array.from({ length: 5 }, (_, i) => ({ fileName: "Document " + i + ".pdf", pageCount: 3, originalSha256: "a".repeat(64), signedSha256: "b".repeat(64) })),
+      signers: Array.from({ length: 30 }, (_, i) => ({
+        name: "Signer " + i, role: "Director", email: "p" + i + "@kopi.example", type: "SIGNER", accessLabel: "Personal link",
+        viewedAt: at, consentedAt: at, signedAt: at, ip: "203.0.113.9", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      })),
+      events: Array.from({ length: 400 }, () => ({ action: "SIGNED", createdAt: at, who: "Signer", count: 1 })) as never,
+    });
+    expect(pdf.byteLength * 3).toBeLessThan(CERTIFICATE_PAGES_ALLOWANCE_BYTES);
   });
 });

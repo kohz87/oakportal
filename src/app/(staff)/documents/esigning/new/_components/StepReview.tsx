@@ -1,41 +1,56 @@
 "use client";
 
-import { Button, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
+import type { SendProblem } from "../actions/send-problem";
+import { focusWhenShown } from "../_lib/focus-when-shown";
+import { overlapNotes } from "../_lib/overlap-notes";
+import { problemTarget, type ProblemTarget } from "../_lib/problem-target";
+import { signerFieldSummary } from "../_lib/signer-field-summary";
 import { OutboundCard } from "./OutboundCard";
 import { ProblemsList } from "./ProblemsList";
 import { ReviewPreviews } from "./ReviewPreviews";
 import { ReviewSignersCard } from "./ReviewSignersCard";
 import { ReviewSummaryCard } from "./ReviewSummaryCard";
-import { WizardNav } from "./WizardNav";
 import type { WizardControls } from "./wizard-controls";
 
-// Step 5: page previews with the placed fields, the signers, the problems list, and the actions.
+// Step 5: page previews with the placed fields, the signers and the problems list. Sending is the wizard bar's primary button.
 export function StepReview({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
-  const linkMode = state.delivery.method === "link";
-  const sendLabel = linkMode ? "Create signing links" : "Send to " + state.signers.length + " signer" + (state.signers.length === 1 ? "" : "s");
-  const busy = ctl.busy !== null;
+  // Goes to the step and place that fixes something.
+  const go = (target: ProblemTarget | null) => {
+    if (!target) return;
+    ctl.goTo(target.step);
+    ctl.update(target.patch);
+    focusWhenShown(target.focusId);
+  };
+  const fix = (problem: SendProblem) => go(problemTarget(problem, state));
+  const showPage = (documentIndex: number, page: number) =>
+    go({ step: 3, patch: { documentIndex, page, selectedFieldKey: null }, focusId: "wizard-page" });
+  const fixSigner = (signerId: string) => {
+    if (!signerFieldSummary(state.fields, signerId).hasSignature) return fix({ code: "SIGNATURE_MISSING", message: "", recipientId: signerId });
+    const own = ctl.problems.find((problem) => problem.recipientId === signerId && problemTarget(problem, state));
+    if (own) fix(own);
+  };
   return (
     <div className="row">
       <div className="grow esg-col">
-        <Card title="Documents" subtitle={state.documents.length + (state.documents.length === 1 ? " document" : " documents") + " · first page with fields shown"}>
-          <ReviewPreviews state={state} onEdit={(index) => ctl.update({ documentIndex: index, page: 1, step: 3, selectedFieldKey: null })} />
+        <Card title="Documents" subtitle={countNoun(state.documents.length, "document") + " · with the placed fields"}>
+          <ReviewPreviews state={state} onEdit={(index) => showPage(index, 1)} />
         </Card>
-        <ReviewSignersCard state={state} />
+        <ReviewSignersCard state={state} problems={ctl.problems} onFix={fixSigner} />
         {state.envelopeId ? <OutboundCard envelopeId={state.envelopeId} /> : null}
       </div>
       <aside className="side-col wiz-side">
         <ReviewSummaryCard state={state} sharePointOn={ctl.pickers.sharePointOn} />
-        <ProblemsList problems={ctl.problems} checked={ctl.checked} warnings={ctl.warnings} />
-        <div className="acts esg-between">
-          <Button disabled={busy} onClick={() => void ctl.send("draft")}>
-            Save as draft
-          </Button>
-        </div>
-        <Button variant="primary" icon={linkMode ? "link" : "send"} disabled={busy} onClick={() => void ctl.send("send")} className="esg-send-big">
-          {sendLabel}
-        </Button>
-        <WizardNav onBack={() => ctl.goTo(4)} busy={busy} />
+        <ProblemsList
+          problems={ctl.problems}
+          checked={ctl.checked}
+          warnings={ctl.warnings}
+          overlaps={overlapNotes(state.documents, state.fields)}
+          onFix={fix}
+          onFixOverlap={(overlap) => showPage(overlap.documentIndex, overlap.page)}
+        />
       </aside>
     </div>
   );

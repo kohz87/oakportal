@@ -7,6 +7,10 @@ export interface UploadFilesInTurnInput {
   files: readonly File[];
   envelopeId: string | null;
   companyId: string | null;
+  /** The title typed before the first document; empty means name the envelope from the first file. */
+  title?: string;
+  /** Called before each file is sent, with how many there are. */
+  onProgress?: (done: number, total: number, name: string) => void;
   upload: (form: FormData) => Promise<UploadOutcome>;
   onAdded: (added: Added) => void;
   onDraft: (envelopeId: string) => void;
@@ -20,12 +24,14 @@ export async function uploadFilesInTurn(input: UploadFilesInTurnInput): Promise<
   const { pdfs, failures } = sortPickedFiles(input.files);
   const lines = [...failures];
   let current = input.envelopeId;
-  for (const file of pdfs) {
+  for (const [index, file] of pdfs.entries()) {
     if (input.stopped?.()) break;
+    input.onProgress?.(index, pdfs.length, file.name);
     const form = new FormData();
     form.set("file", file);
     form.set("envelopeId", current ?? "");
     form.set("companyId", input.companyId ?? "");
+    form.set("title", input.title ?? "");
     let result: UploadOutcome;
     try {
       result = await input.upload(form);

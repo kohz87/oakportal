@@ -48,7 +48,8 @@ describe("loadOutboundPlan", () => {
       },
     });
     const { people } = await loadOutboundPlan(staff.ctx, { envelopeId });
-    const completion = people.flatMap((person) => person.previews).filter((preview) => preview.label === "Completion");
+    // The sender's own mail is left aside; the shared address has one.
+    const completion = people.filter((person) => person.key !== "sender").flatMap((person) => person.previews).filter((preview) => preview.label === "Completion");
     expect(completion).toHaveLength(1);
     expect(completion[0]?.text.startsWith("Hello Mei Ling Tan,")).toBe(true);
   });

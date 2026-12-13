@@ -49,14 +49,12 @@ export async function loadSignerNextSteps(
     const mailLeaves = transport !== null && transport.kind !== "outbox";
     const email = recipient.email?.trim() ?? "";
 
-    let senderName: string | null = null;
-    if (!recipient.requiresAccessCode || input.accessVerified) {
-      const sender = await loadEnvelopeSender(ctx, { id: input.envelopeId, createdById: envelope.createdById });
-      senderName = sender.member?.name.trim() || sender.firmName;
-    }
+    const sender = await loadEnvelopeSender(ctx, { id: input.envelopeId, createdById: envelope.createdById });
+    const senderName = !recipient.requiresAccessCode || input.accessVerified ? sender.member?.name.trim() || sender.firmName : null;
 
     let copyByEmail = false;
-    if (mailLeaves && hasBase && email !== "") {
+    // The files are attached, so no public address is needed for the copy.
+    if (mailLeaves && email !== "") {
       const recipients = await scoped.esigningEnvelopeRecipient.findMany({
         where: { envelopeId: input.envelopeId },
         select: { id: true, name: true, email: true, type: true, removedAt: true },
@@ -68,6 +66,8 @@ export async function loadSignerNextSteps(
         recipients,
         documents: [],
         assignments: [],
+        // The sender is mailed whatever the settings say, so a signer who sent the envelope is promised a copy.
+        sender: sender.member ? { name: sender.member.name, email: sender.member.email } : null,
       });
       copyByEmail = copies.some((copy) => copy.email.trim().toLowerCase() === email.toLowerCase());
     }

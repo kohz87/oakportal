@@ -15,17 +15,24 @@ import { nextArtifactVersion } from "./next-artifact-version";
 import { planSignedCopyFilings } from "@/server/sharepoint/filing/plan-signed-copy-filings";
 import type { SignedCopyForFiling } from "@/server/sharepoint/filing/signed-copy-for-filing";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
-import { notifyCompletion, type IssuedForMail } from "./notify-completion";
+import type { IssuedForMail } from "./completion-files";
+import { makeDocumentsWithCertificate } from "./make-documents-with-certificate";
+import { notifyCompletion } from "./notify-completion";
 import { stampEnvelopeDocument } from "./stamp-envelope-document";
 import { storeIssuedArtifact } from "./store-issued-artifact";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export type CompletionOutcome = "done" | "skipped" | "failed";
 
-// The completion pipeline: stamp every document, fingerprint it, issue the certificate, file copies in the vault, mark
-// the run done and then mail the notices (a mail error is logged and does not fail the run). Runs once per claim.
+// The completion pipeline: stamp every document, fingerprint it, issue the certificate, make each document's copy with the
+// certificate at the end, file copies in the vault, mark the run done and then mail the notices (a mail error is logged and
+// does not fail the run). Runs once per claim. defer lets a request run the mails after its response; without it they run now.
 // On failure the envelope stays COMPLETED with status FAILED for a retry, which issues the next artifact version.
-export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Promise<CompletionOutcome> {
+export async function finishEnvelopeCompletion(
+  ctx: Ctx,
+  envelopeId: string,
+  options: { defer?: (task: () => Promise<void>) => Promise<void> } = {},
+): Promise<CompletionOutcome> {
   const workspaceId = ctx.workspaceId;
   const claimId = await claimCompletionRun(workspaceId, envelopeId);
   if (!claimId) return "skipped";
@@ -52,7 +59,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
       });
       fingerprints.push({ documentId: doc.id, signedSha256: issued.sha256 });
       signed.push({ documentId: doc.id, name, storedFileId: issued.storedFileId, originalFileName: doc.fileName });
-      mailDocs.push({ documentId: doc.id, artifactId: issued.artifact.id, name });
+      mailDocs.push({ documentId: doc.id, name, signed: { artifactId: issued.artifact.id, storedFileId: issued.storedFileId, size: bytes.byteLength }, combined: null });
       filingCopies.push({ documentId: doc.id, fileName: doc.fileName, sha256: issued.sha256, size: bytes.byteLength, fromGenerated: doc.sourceKind === "GENERATED" });
     }
     // APP_PUBLIC_URL only: the certificate is never reissued, so the staff address (APP_URL) must not be printed on it.
@@ -69,6 +76,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
       bytes: certBytes,
       sourceDigests: {},
     });
+    const documentsForMail = await makeDocumentsWithCertificate(ctx, { envelopeId, version, documents: mailDocs, certificateBytes: certBytes });
     // The vault copies and the "done" mark are one transaction: a failure between them files nothing, so a retry never
     // files the copies twice. Done is recorded before any mail goes out: a retry would mail people twice.
     // SharePoint filings are queued in the same transaction (none when SharePoint is not set up or cannot be read: that never stops a completion).
@@ -104,18 +112,24 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
     } catch (activationError) {
       logUnexpectedError("Agreement activation after e-signing failed", activationError);
     }
-    try {
-      const base = publicBaseUrl();
-      await notifyCompletion(
-        ctx,
-        bundle,
-        { documents: mailDocs, certificate: { artifactId: certificate.artifact.id, name: certName } },
-        base ? base.replace(/\/+$/, "") : null,
-        new Date(),
-      );
-    } catch (mailError) {
-      logUnexpectedError("E-signing completion mail failed", mailError);
-    }
+    const send = async () => {
+      try {
+        const base = publicBaseUrl();
+        await notifyCompletion(
+          ctx,
+          bundle,
+          {
+            documents: documentsForMail,
+            certificate: { artifactId: certificate.artifact.id, storedFileId: certificate.storedFileId, size: certBytes.byteLength, name: certName },
+          },
+          base ? base.replace(/\/+$/, "") : null,
+          new Date(),
+        );
+      } catch (mailError) {
+        logUnexpectedError("E-signing completion mail failed", mailError);
+      }
+    };
+    await (options.defer ?? ((task) => task()))(send);
     return "done";
   } catch (error) {
     logUnexpectedError("E-signing completion failed", error);

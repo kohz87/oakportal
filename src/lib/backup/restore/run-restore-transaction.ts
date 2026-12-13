@@ -16,6 +16,7 @@ import { insertModelRows } from "./insert-model-rows";
 import { pickInsertColumns } from "./pick-insert-columns";
 import { readTableColumns } from "./read-table-columns";
 import { KEPT_CREDENTIAL_MODELS, MERGE_FIRST, MERGE_LAST } from "./restore-model-sets";
+import { replayMigrationRowFixes } from "./replay-migration-row-fixes";
 import { resolveMissingUsers } from "./resolve-missing-users";
 import type { BackupRow, RestoreModelCount, RestoreReport, RestoreRun, UserReference } from "./restore-types";
 
@@ -34,6 +35,7 @@ export async function runRestoreTransaction(ctx: Ctx, run: RestoreRun): Promise<
   const workspaceId = ctx.workspaceId;
   return db.$transaction(
     async (tx) => {
+      if (run.upgrade) replayMigrationRowFixes(archive.rows, archive.schemaMigration);
       const membership = ctx.userId ? await ensureRestorerMembership(tx, workspaceId, ctx.userId, null) : null;
       const live = await tx.storedFile.findMany({ where: { workspaceId, workspaceBackups: { none: {} } }, select: { storageKey: true } });
       const capture = await captureRedactedValues(tx, workspaceId);

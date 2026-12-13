@@ -20,7 +20,8 @@ describe("readEnvelopeListParams", () => {
 describe("the list sort", () => {
   it("reads a sortable column and its direction, and ignores any other", () => {
     expect(readEnvelopeListParams({ sort: "title", dir: "desc" }).sort).toEqual({ key: "title", dir: "desc" });
-    expect(readEnvelopeListParams({ sort: "sentAt" }).sort).toEqual({ key: "sentAt", dir: "asc" });
+    expect(readEnvelopeListParams({ sort: "stageAt" }).sort).toEqual({ key: "stageAt", dir: "asc" });
+    expect(readEnvelopeListParams({ sort: "lastActivity", dir: "desc" }).sort).toEqual({ key: "lastActivity", dir: "desc" });
     expect(readEnvelopeListParams({ sort: "signedCount" }).sort).toBeUndefined();
   });
 
@@ -31,12 +32,12 @@ describe("the list sort", () => {
   });
 });
 
-describe("the Completed on sort and the Drafts tab", () => {
-  it("keeps the completion sort on the Completed tab only", () => {
-    const done = readEnvelopeListParams({ tab: "done", sort: "completedAt", dir: "desc" });
-    expect(done.sort).toEqual({ key: "completedAt", dir: "desc" });
-    expect(readEnvelopeListParams({ tab: "wait", sort: "completedAt" }).sort).toBeUndefined();
-    expect(buildEnvelopeListHref(done, { tab: "wait" })).toBe("/documents/esigning?tab=wait");
+describe("the Sent/Completed sort and the Drafts tab", () => {
+  it("keeps the sort on every tab, since the column is on every tab", () => {
+    const done = readEnvelopeListParams({ tab: "done", sort: "stageAt", dir: "desc" });
+    expect(done.sort).toEqual({ key: "stageAt", dir: "desc" });
+    expect(readEnvelopeListParams({ tab: "wait", sort: "stageAt" }).sort).toEqual({ key: "stageAt", dir: "asc" });
+    expect(buildEnvelopeListHref(done, { tab: "wait" })).toBe("/documents/esigning?tab=wait&sort=stageAt&dir=desc");
   });
 
   it("reads the Drafts tab", () => {

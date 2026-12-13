@@ -4,10 +4,11 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { loadCompletedFiles } from "./load-completed-files";
 import { loadEnvelope } from "./load-envelope";
 import { issuedArtifactRefSchema } from "./schemas";
 
-// The bytes of an issued artifact (signed PDF, certificate, package) for download.
+// The bytes of an issued artifact (signed PDF, certificate, package) for download, under the name the envelope page lists it by.
 export async function getIssuedArtifactFile(
   ctx: Ctx,
   input: unknown,
@@ -21,5 +22,7 @@ export async function getIssuedArtifactFile(
   });
   if (!artifact) throw new NotFoundError("Artifact not found.");
   const { file, bytes } = await readStoredFile(ctx, artifact.storedFileId);
-  return { bytes, mimeType: file.mimeType, name: file.name };
+  const listed = await loadCompletedFiles(ctx, envelope);
+  const match = [...listed.documents, ...(listed.certificate ? [listed.certificate] : []), ...listed.others].find((entry) => entry.artifactId === data.artifactId);
+  return { bytes, mimeType: file.mimeType, name: match?.name ?? file.name };
 }

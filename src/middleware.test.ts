@@ -62,6 +62,7 @@ describe("middleware on the public surface", () => {
   it("serves public paths", () => {
     vi.stubEnv("APP_SURFACE", "public");
     expect(passesThrough(middleware(request("/s/abc")))).toBe(true);
+    for (const path of ["/s/abc/status", "/s/abc/files", "/s/abc/files/a1"]) expect(passesThrough(middleware(request(path))), path).toBe(true);
     expect(passesThrough(middleware(request("/verify/OAK-7F3K-29QD")))).toBe(true);
   });
 
@@ -100,6 +101,11 @@ describe("middleware matcher", () => {
   it("skips the public upload route, so its body is not buffered by middleware", () => {
     expect(matcher.test("/r/some-token-value/upload")).toBe(false);
     expect(matcher.test("/verify/OAK-7F3K-29QD/check")).toBe(false);
+  });
+
+  it("skips the signing page's draft save route, which carries pictures", () => {
+    expect(matcher.test("/s/some-token-value/save")).toBe(false);
+    for (const path of ["/s/some-token-value", "/s/some-token-value/status", "/s/some-token-value/signatures/f1"]) expect(matcher.test(path), path).toBe(true);
   });
 
   it("skips the public form save-draft, upload and submit routes only", () => {

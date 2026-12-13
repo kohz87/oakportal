@@ -5,7 +5,9 @@ import { recordMailOutcome } from "../record-mail-outcome";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
+import { discardDraftFiles } from "./discard-draft-files";
 import { notifySenderOfDecline } from "./notify-sender-of-decline";
+import { takeDrafts } from "./take-drafts";
 import { loadSigningSession } from "./load-signing-session";
 import { signerCtx } from "./signer-ctx";
 import { writeSigningEvent } from "./write-signing-event";
@@ -31,7 +33,7 @@ export async function declineToSign(
     throw new ConflictError("Enter the code we sent you first.");
   }
   const sctx = signerCtx(ctx, session.recipient.name);
-  await db.$transaction(async (tx) => {
+  const draftFileIds = await db.$transaction(async (tx) => {
     const updated = await tx.esigningEnvelopeRecipient.updateMany({
       where: { id: input.recipientId, workspaceId: ctx.workspaceId, status: { notIn: ["SIGNED", "DECLINED"] } },
       data: { status: "DECLINED", declinedAt: input.now, declineReason: reason },
@@ -55,7 +57,10 @@ export async function declineToSign(
       resourceId: input.envelopeId,
       summary: "Declined by a signer on envelope " + session.envelope.title,
     });
+    // Nobody can sign now, so every unsigned signer's saved progress goes.
+    return takeDrafts(tx, { envelopeId: input.envelopeId });
   });
+  await discardDraftFiles(sctx, draftFileIds);
   let result: "sent" | "failed" | "maybe";
   let mailOff = false;
   let noSender = false;

@@ -164,17 +164,19 @@ describe("copy as new draft", () => {
     expect(after.status).toBe("VOIDED");
   });
 
-  it("keeps the old expiry in days, or uses the wizard default when the old envelope had only a date", async () => {
-    expect(initialWizardState(null, null).delivery.expiryDays).toBe(14);
+  it("keeps the old expiry in days, or uses the wizard default (never) when the old envelope had only a date", async () => {
+    expect(initialWizardState(null, null).delivery.expiryDays).toBe(0);
 
     const dated = await makeEnvelope("Dated pack");
-    await setState(dated.envelopeId, { status: "VOIDED", voidedAt: new Date(), expiresAt: PAST, expiryDays: null });
+    await setState(dated.envelopeId, { status: "VOIDED", voidedAt: new Date(), expiresAt: PAST, expiryDays: null, expiryWarningDays: 2 });
     const fromDate = await copyEnvelopeAsDraft(staff.ctx, { envelopeId: dated.envelopeId });
     const datedCopy = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: fromDate.envelopeId } });
-    expect(datedCopy.expiryDays).toBe(14);
+    expect(datedCopy.expiryDays).toBeNull();
     expect(datedCopy.expiresAt).toBeNull();
+    // Nothing to remind before without an expiry.
+    expect(datedCopy.expiryWarningDays).toBeNull();
     const wizardDays = async (id: string) => toWizardState(await loadEnvelopeView(staff.ctx, id)).delivery.expiryDays;
-    expect(await wizardDays(fromDate.envelopeId)).toBe(14);
+    expect(await wizardDays(fromDate.envelopeId)).toBe(0);
 
     const days = await makeEnvelope("Days pack");
     await setState(days.envelopeId, { status: "VOIDED", voidedAt: new Date(), expiryDays: 7, expiresAt: PAST });
@@ -200,7 +202,7 @@ describe("copy as new draft", () => {
   it("refuses a sent envelope and a draft", async () => {
     const sent = await makeEnvelope("Sent pack");
     await setState(sent.envelopeId, { status: "SENT" });
-    await expect(copyEnvelopeAsDraft(staff.ctx, { envelopeId: sent.envelopeId })).rejects.toThrow("Only a voided, declined or expired envelope can be copied.");
+    await expect(copyEnvelopeAsDraft(staff.ctx, { envelopeId: sent.envelopeId })).rejects.toThrow("Only a completed, voided, declined or expired envelope can be copied.");
     const draft = await makeEnvelope("Draft pack");
     await expect(copyEnvelopeAsDraft(staff.ctx, { envelopeId: draft.envelopeId })).rejects.toBeInstanceOf(ConflictError);
   });
@@ -243,6 +245,17 @@ describe("copy as new draft", () => {
 });
 
 describe("copying other closed envelopes", () => {
+  it("copies a completed one, changing nothing in the old envelope", async () => {
+    const done = await makeEnvelope("Completed pack");
+    await setState(done.envelopeId, { status: "COMPLETED", completedAt: new Date() });
+    const before = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: done.envelopeId } });
+    const { envelopeId } = await copyEnvelopeAsDraft(staff.ctx, { envelopeId: done.envelopeId });
+    expect(await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).toMatchObject({ status: "DRAFT", title: before.title, completedAt: null });
+    expect(await db.esigningEnvelope.findUniqueOrThrow({ where: { id: done.envelopeId } })).toEqual(before);
+    expect(await db.esigningEnvelopeRecipient.count({ where: { envelopeId, status: "QUEUED", accessTokenHash: null } })).toBe(2);
+    expect(await db.esigningIssuedArtifact.count({ where: { envelopeId } })).toBe(0);
+  });
+
   it("copies a declined one with its message and settings, without removed signers", async () => {
     const declined = await makeEnvelope("Declined copy pack");
     const [, second] = await db.esigningEnvelopeRecipient.findMany({ where: { envelopeId: declined.envelopeId }, orderBy: { createdAt: "asc" } });
@@ -254,7 +267,6 @@ describe("copying other closed envelopes", () => {
       reminderMaxCount: 2,
       notifySignersOnCompletion: false,
       copyCcOnCompletion: false,
-      attachCertificate: false,
     };
     // Addresses no screen shows: a copy must not go on mailing the signed PDFs to them.
     await setState(declined.envelopeId, { status: "DECLINED", ...settings, completionCopyEmails: ["hidden@kopi.example"] });

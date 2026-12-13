@@ -23,17 +23,13 @@ export interface SendOutcome {
   emailMaybeSent: string[];
 }
 
-// Save as draft keeps the envelope in draft. Create links or send checks the envelope, then sends it.
+// Saves the last edits, checks the envelope, then sends it. Keeping a draft is Save & Exit.
 export async function sendEnvelopeAction(input: unknown): Promise<ActionResult<SendOutcome>> {
   try {
     const ctx = await requireCtx();
     const parsed = parseOrThrow(sendPayloadSchema, input);
     await saveRecipientsCore(ctx, parsed);
     await setEnvelopeDelivery(ctx, { envelopeId: parsed.envelopeId, ...deliveryInput(parsed.delivery) });
-    if (parsed.mode === "draft") {
-      revalidatePath("/documents/esigning");
-      return { ok: true, sent: false, problems: [], links: [], emailFailed: [], emailMaybeSent: [] };
-    }
     const check = await validateEnvelopeForSend(ctx, { envelopeId: parsed.envelopeId });
     if (!check.ok) return { ok: true, sent: false, problems: check.problems, links: [], emailFailed: [], emailMaybeSent: [] };
     const result = await sendEnvelope(ctx, { envelopeId: parsed.envelopeId });

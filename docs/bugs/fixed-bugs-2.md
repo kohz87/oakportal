@@ -24,7 +24,7 @@ How "already covered" was judged: the test was added in the fix commit or later,
 | 3 | A reply that arrived after Cancel on a reveal still showed the ID number | 7667b09e (74) | src/app/(staff)/_shared/should-apply-reveal.test.ts |
 | 4 | An envelope was left behind when the first document was refused or the wizard was cancelled | 9860a332 (75) | tests/integration/esigning-discard-draft.test.ts ; src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.test.ts |
 | 5 | A discarded draft envelope could still be sent, and a user without update permission could create a draft | 9860a332 (75) | tests/integration/esigning-discard-draft.test.ts |
-| 6 | Send was enabled on a draft with no document or no signer | 9860a332 (75) | src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.test.ts |
+| 6 | Send was enabled on a draft with no document or no signer | 9860a332 (75) | src/server/esigning/find-send-problems.test.ts |
 | 7 | Deadline tiles (Overdue, To be confirmed, Pending filing) did not equal the lists they open, and a row could show two statuses | 6c5344ac (76) | tests/integration/deadline-tiles-agree.test.ts ; src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts ; src/lib/deadlines/deadline-needs-check.test.ts |
 | 8 | Home headline did not count every item that needs a fix | 6c5344ac (76) | src/server/home/need-fix-total.test.ts |
 | 9 | Vault files with no processing record were not counted and not shown as Pending review everywhere | 6c5344ac (76) | tests/integration/vault-status-agree.test.ts |

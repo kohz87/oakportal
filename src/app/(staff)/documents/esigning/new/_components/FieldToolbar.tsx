@@ -12,7 +12,7 @@ export interface FieldToolbarProps {
 }
 
 // The small bar attached to the selected field: what it is, and a Delete button big enough for a finger. It sits above
-// or below the field (whichever has room), never on the resize handle in the field's bottom right corner.
+// or below the field (whichever has room), so it does not sit on the field's corner handles.
 export function FieldToolbar({ field, summary, onDelete }: FieldToolbarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<ToolbarPlacement>({ vertical: "above", left: 0 });

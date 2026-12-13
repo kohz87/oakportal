@@ -8,6 +8,8 @@ import { assertEnvelopeState } from "./assert-envelope-state";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
+import { discardDraftFiles } from "./public/discard-draft-files";
+import { takeDrafts } from "./public/take-drafts";
 import { voidEnvelopeSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
@@ -21,7 +23,7 @@ export async function voidEnvelope(ctx: Ctx, input: unknown): Promise<{ ok: true
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can be voided.");
   const scoped = getScopedDb(ctx);
-  await scoped.$transaction(async (tx) => {
+  const draftFileIds = await scoped.$transaction(async (tx) => {
     const claimed = await tx.esigningEnvelope.updateMany({
       where: { id: envelope.id, status: { in: LIVE_STATUSES } },
       data: { status: "VOIDED", voidedAt: new Date(), voidReason: data.reason },
@@ -42,6 +44,9 @@ export async function voidEnvelope(ctx: Ctx, input: unknown): Promise<{ ok: true
       resourceId: envelope.id,
       summary: "Voided " + envelope.title,
     });
+    // Saved progress of those who had not signed is not kept.
+    return takeDrafts(tx, { envelopeId: envelope.id });
   });
+  await discardDraftFiles(ctx, draftFileIds);
   return { ok: true };
 }

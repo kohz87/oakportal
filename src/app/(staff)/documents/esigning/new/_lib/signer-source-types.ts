@@ -9,6 +9,12 @@ export interface SignerSource {
   address: string;
   contactId: string | null;
   officerId: string | null;
+  /** An officer record that is a company, so it is never saved to Contacts as a person. */
+  isCompany?: boolean;
+  /** The officer's contact cannot be read here (no permission, or it is archived), so no email comes with it and nothing can be saved. */
+  contactUnavailable?: boolean;
+  /** False where "Save to Contacts" starts unticked: an office often held by a firm, with no ID type to tell. */
+  saveByDefault?: boolean;
   group?: GroupLetter;
 }
 

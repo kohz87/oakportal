@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import LinkNotWorkingPage from "@/app/(public)/verify/link-not-working/page";
-import { DeclinePanel } from "../_components/DeclinePanel";
+import { DeclineDialog } from "../_components/DeclineDialog";
 import { SignerHeader } from "../_components/SignerHeader";
 import { type FinishedFacts, finishedText } from "./finished-text";
 
@@ -49,8 +49,8 @@ describe("finishedText", () => {
 });
 
 describe("finished page wording on neighbouring components", () => {
-  it("DeclinePanel warns before the reason is given", () => {
-    const markup = renderToStaticMarkup(createElement(DeclinePanel, { token: "tok" }));
+  it("DeclineDialog warns before the reason is given", () => {
+    const markup = renderToStaticMarkup(createElement(DeclineDialog, { token: "tok", onClose: () => undefined, onSubmitting: () => undefined }));
     expect(markup).toContain("stops the whole envelope for everyone");
     expect(markup).toContain("firm&#x27;s staff");
   });

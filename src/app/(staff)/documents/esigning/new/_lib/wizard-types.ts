@@ -17,6 +17,8 @@ export interface WizardDocument {
   // The vault or generated document it came from, when known.
   sourceId: string | null;
   visibility: CopyVisibility;
+  /** The company of the vault or generated document; null for uploads, SharePoint copies and documents with none. */
+  companyId: string | null;
 }
 
 export interface WizardSigner {
@@ -29,7 +31,6 @@ export interface WizardSigner {
   contactId: string | null;
   officerId: string | null;
   group: GroupLetter;
-  documentIds: string[];
 }
 
 export interface WizardCopyRecipient {
@@ -63,11 +64,10 @@ export interface WizardDelivery {
   remindersOn: boolean;
   everyDays: number;
   maxReminders: number;
-  // One reminder 2 days before the links expire. It only sends with automatic reminders on and an expiry set.
-  remindBeforeExpiry: boolean;
+  // One reminder this many days before the links expire; null is off. It needs an expiry, not the regular reminders.
+  remindBeforeDays: number | null;
   notifySignersOnCompletion: boolean;
   copyCcOnCompletion: boolean;
-  attachCertificate: boolean;
   saveToSharePoint: boolean;
 }
 
@@ -85,7 +85,8 @@ export interface WizardState {
   delivery: WizardDelivery;
   documentIndex: number;
   page: number;
-  tool: FieldKind;
+  // The field the next click places; null when nothing is armed.
+  tool: FieldKind | null;
   activeSignerId: string | null;
   selectedFieldKey: string | null;
 }

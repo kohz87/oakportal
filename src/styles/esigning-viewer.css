@@ -1,0 +1,85 @@
+/* The signing page's document viewer: pages, field boxes, other people's pictures, the thumbnail rail, and the signature pads.
+   Colours come only from tokens. The page is white in both themes, so its colours are the "paper" tokens. */
+
+.sgn-app{display:flex;flex-direction:column;gap:14px;width:100%}
+
+.sgn-docs{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* Tabs and zoom stay under the header, so a long document never has to be scrolled back up. */
+.sgn-bar{position:sticky;top:var(--sgn-head-h,90px);z-index:9;display:flex;flex-direction:column;gap:4px;padding:4px 0;background:var(--bg)}
+@media (max-height:560px){.sgn-bar{position:static}}
+.sgn-doc-name{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgn-doc{display:flex;gap:12px;align-items:flex-start}
+.sgn-pages{flex:1;min-width:0;overflow-x:auto;display:flex;flex-direction:column;gap:12px}
+.sgn-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+
+/* Its own stacking order, back to front: the drawing, the widened touch areas (touch.css), then the boxes and their words. */
+.sgn-page{position:relative;isolation:isolate;width:calc(var(--zoom,1)*100%);flex:0 0 auto;margin-inline:auto;scroll-margin-top:calc(var(--sgn-top,150px) + 8px);background:var(--paper);outline:1px solid var(--hair)}
+.sgn-canvas-wrap{position:absolute;inset:0;pointer-events:none}
+.sgn-page canvas{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+.sgn-page canvas[hidden]{display:none}
+.sgn-page-status{position:relative;z-index:3;margin:0;padding:12px;font-size:13px;color:var(--paper-optional)}
+/* The strip lets taps through to the boxes under it; only its button takes them. */
+.sgn-page-status button{pointer-events:auto}
+.sgn-page-status p{margin:0 0 8px}
+.sgn-page-status.bad{color:var(--paper-over)}
+/* A field's name, whether it is required, and any problem, beside its box. Taps pass through it. */
+.sgn-caption{position:absolute;z-index:3;margin-block:3px;padding:1px 6px;border-radius:6px;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-optional);font-size:11px;line-height:1.35;width:max-content;overflow-wrap:anywhere;pointer-events:none}
+.sgn-caption-problem{display:block;color:var(--paper-over)}
+
+.sgn-box{
+  position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);
+  padding:0;border:2px dashed var(--paper-todo);border-radius:8px;
+  background:var(--paper-todo-bg);color:var(--paper-ink);
+  scroll-margin:calc(var(--sgn-top,150px) + 8px) 0 24px;cursor:pointer;
+}
+/* The size container is the face, not the button: on the button it would stack each box's touch area over its neighbours. */
+.sgn-box-in{container-type:size;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden}
+.sgn-box[data-state=optional]{border-color:var(--paper-optional);background:var(--paper-optional-bg)}
+.sgn-box[data-state=filled]{border-style:solid;border-color:var(--paper-filled);background:transparent}
+.sgn-box:hover{background:var(--paper-todo-bg);border-color:var(--paper-current)}
+.sgn-box[data-state=filled]:hover{background:transparent}
+.sgn-box[data-invalid=true]{border-color:var(--paper-over)}
+/* The current box has a blue ring and a flag; the keyboard's ring is a separate dark dashed one further out. */
+.sgn-box[aria-current=step]{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--paper-current);animation:none}
+.sgn-box:focus-visible{outline:2px dashed var(--paper-ink);outline-offset:8px}
+.sgn-box[aria-current=step]::before{
+  content:"";position:absolute;right:100%;top:50%;translate:0 -50%;
+  border:7px solid transparent;border-right-color:var(--paper-current);
+}
+.sgn-box[data-type=DATE_SIGNED]{cursor:default}
+/* A tick box is tiny: its word takes the whole box and shrinks to fit rather than being cut off. */
+.sgn-box[data-type=CHECKBOX] .sgn-box-label{padding:0;font-size:min(10px,42cqw);text-overflow:clip}
+.sgn-box img{width:100%;height:100%;object-fit:contain}
+
+@media (prefers-reduced-motion:no-preference){
+  .sgn-box[data-state=todo]:not([aria-current=step]){animation:sgn-pulse 2.4s ease-in-out infinite}
+}
+@keyframes sgn-pulse{
+  0%,100%{box-shadow:0 0 0 0 var(--paper-todo-bg)}
+  50%{box-shadow:0 0 0 5px var(--paper-todo-bg)}
+}
+
+.sgn-other{position:absolute;margin:0;pointer-events:none}
+.sgn-other img{width:100%;height:100%;object-fit:contain;overflow:hidden;font-size:10px}
+.sgn-other figcaption{font-size:10px;color:var(--paper-optional);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.sgn-rail{display:none}
+@media (min-width:1100px){
+  .sgn-rail{display:flex;flex-direction:column;gap:10px;position:sticky;top:calc(var(--sgn-top,150px) + 8px);max-height:calc(100dvh - var(--sgn-top,150px) - 24px);overflow-y:auto;width:100px;padding:2px;flex:0 0 auto}
+}
+@container pv-phone (max-width: 560px){
+  .sgn-rail{display:none}
+}
+.sgn-thumb{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;
+  background:var(--paper);border:1px solid var(--hair);border-radius:8px;cursor:pointer;
+}
+.sgn-thumb canvas{width:100%;height:auto;display:block}
+.sgn-thumb.on,.sgn-thumb[aria-current=page]{box-shadow:0 0 0 2px var(--paper-current)}
+.sgn-thumb:focus-visible{outline:3px solid var(--paper-current);outline-offset:2px}
+.sgn-thumb-n{font-size:11px;color:var(--paper-optional)}
+.sgn-thumb-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--paper-todo)}
+.sgn-thumb-done{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--paper-filled);color:var(--paper)}
+
+.sgn-pad{width:100%;aspect-ratio:10/3;touch-action:none;background:var(--paper);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--faint)}
+.sgn-pic{display:block;width:100%;max-height:110px;object-fit:contain;background:var(--paper);border-radius:12px}

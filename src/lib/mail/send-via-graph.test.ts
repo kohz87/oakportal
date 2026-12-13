@@ -163,4 +163,21 @@ describe("sendViaGraph", () => {
     expect(err.code).toBe("MAIL_GRAPH_SIGN_IN");
     expect(err.message).not.toContain(SECRET);
   });
+
+  it("sends a mail with files once as JSON with each file as a fileAttachment, even when it has html", async () => {
+    const fake = installFakeGraph().on("POST", PATH, { status: 202 });
+    const bytes = new TextEncoder().encode("%PDF-made-up");
+    await sendViaGraph(setup, "outbox-id-4", msg, timing, [{ name: "A (signed).pdf", contentType: "application/pdf", bytes }]);
+    const posts = fake.calls("POST", PATH);
+    expect(posts).toHaveLength(1);
+    expect(posts[0]?.headers["content-type"]).toBe("application/json");
+    expect(posts[0]?.body).toMatchObject({
+      message: {
+        body: { contentType: "HTML", content: "<p>Rich words</p>" },
+        attachments: [
+          { "@odata.type": "#microsoft.graph.fileAttachment", name: "A (signed).pdf", contentType: "application/pdf", contentBytes: Buffer.from(bytes).toString("base64") },
+        ],
+      },
+    });
+  });
 });

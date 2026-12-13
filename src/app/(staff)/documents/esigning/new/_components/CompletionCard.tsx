@@ -1,8 +1,6 @@
 "use client";
 
 import { Card } from "@/components/ui";
-import { DAY_MS } from "@/lib/time/ms-constants";
-import { DOWNLOAD_TTL_MS } from "@/server/esigning/public/download-ttl";
 import type { WizardCopyRecipient, WizardDelivery } from "../_lib/wizard-types";
 import { ToggleRow } from "./ToggleRow";
 
@@ -15,11 +13,17 @@ export interface CompletionCardProps {
   onChange: (patch: Partial<WizardDelivery>) => void;
 }
 
-// What happens when everyone has signed: copies, CC, the certificate, and SharePoint filing (shown as it is: on or off for the whole workspace, not per envelope).
+// What happens when everyone has signed: copies (each carries the certificate), CC, and SharePoint filing (shown as it is: on or off for the whole workspace, not per envelope).
 export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChange }: CompletionCardProps) {
-  const ccNames = copyTo.map((copy) => copy.name).join(", ") || "No one in CC";
+  const ccNames = copyTo.map((copy) => copy.name).join(", ");
+  // Only the people whose copy is switched on; the sender always gets one.
+  const others = [delivery.notifySignersOnCompletion ? "signers" : null, delivery.copyCcOnCompletion && copyTo.length > 0 ? "people in CC" : null].filter(Boolean);
+  const recipients = others.length > 0 ? others.join(", ") + " and you" : "you";
   return (
     <Card title="When everyone has signed">
+      <p className="foot-note">
+        Signed documents, with the certificate of completion at the end, are attached for {recipients}. Files too large to attach are sent as download links.
+      </p>
       <ToggleRow
         checked={delivery.notifySignersOnCompletion}
         label="Send each signer their signed copies"
@@ -29,18 +33,8 @@ export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChang
       <ToggleRow
         checked={delivery.copyCcOnCompletion}
         label="Send a copy to CC"
-        detail={ccNames}
+        detail={ccNames || "Nobody is in CC. Add people on the Signers and CC step."}
         onChange={(copyCcOnCompletion) => onChange({ copyCcOnCompletion })}
-      />
-      <ToggleRow
-        checked={delivery.attachCertificate}
-        label="Include certificate download link for signers"
-        detail={
-          delivery.notifySignersOnCompletion
-            ? "In each signer's completion email; works for " + Math.round(DOWNLOAD_TTL_MS / DAY_MS) + " days. Signers only: people in CC get the public check page."
-            : "Not sent while signer copies are off."
-        }
-        onChange={(attachCertificate) => onChange({ attachCertificate })}
       />
       <ToggleRow
         checked={sharePointOn}

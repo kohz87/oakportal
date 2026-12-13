@@ -1,3 +1,5 @@
+import { SENT_CHANGE_LABELS } from "../sent-changes";
+
 // Plain-English label for each audit event on the certificate.
 const LABELS: Record<string, string> = {
   CREATED: "Envelope created",
@@ -26,7 +28,7 @@ export function certificateEventLabel(action: string, change?: string | null, dr
   // A reminder or resend that was in fact the invitation.
   if (invitation && ["REMINDER_SENT", "MANUAL_REMINDER_SENT", "EXPIRY_REMINDER_SENT", "LINK_RESENT"].includes(action)) return "Invitation sent";
   if (action === "CORRECTED" && draft) return "Draft edited";
-  if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
-  if (action === "CORRECTED" && change === "email") return "Signer email corrected";
+  const sentChange = action === "CORRECTED" && change ? SENT_CHANGE_LABELS[change] : undefined;
+  if (sentChange) return sentChange;
   return LABELS[action] ?? action;
 }

@@ -46,11 +46,12 @@ export function signerLinkOutcomeText(result: SignerLinkDelivery & { changed: bo
         copy,
       };
     case "not_waiting":
+      if (result.nobodyAhead) return { message: saved + "Their link has not been sent yet, so nothing was sent.", warning: false };
       return {
         message:
           saved +
           "It is not " + result.name + "'s turn to sign yet, so nothing was sent. " +
-          (result.byEmail && !result.mailOff ? "They are emailed their link when their turn comes." : "Copy their link from Signing links when their turn comes."),
+          (result.byEmail && !result.mailOff ? "They are emailed their link when their turn comes." : "Copy their link from the Signers list when their turn comes."),
         warning: false,
       };
   }

@@ -15,7 +15,8 @@ export async function f07Esign(page) {
   await send.click();
   await page.waitForURL(/\/documents\/esigning\/c[a-z0-9]+$/, { timeout: 30000 });
   state.envelopePath = new URL(page.url()).pathname;
-  check(/Sent/.test(await page.locator("main").innerText()), "the envelope shows Sent");
+  // The address changes before the page has loaded ("Loading the envelope…").
+  await page.locator("main").getByText(/^Sent \d/).first().waitFor({ timeout: 30000 });
   const outboxLink = new URL(await readOutboxLink(signerEmail));
   const origin = await signingOrigin();
   await signAsClient(page.context().browser(), origin + outboxLink.pathname, signerName);
@@ -26,9 +27,8 @@ export async function f07Esign(page) {
     text = await page.locator("main").innerText();
   }
   check(/Completed/.test(text), "the envelope shows Completed");
-  await page.getByRole("button", { name: "More actions", exact: true }).click();
-  // Inside the menu only: the header button also reads "Signed: …".
-  await page.locator(".pop").getByRole("link", { name: /^Signed: / }).waitFor();
+  // The Documents card lists the signed copy under its own file name.
+  await page.getByRole("link", { name: /^Download .*\(signed\)\.pdf$/ }).waitFor();
   await go(page, "/documents/vault?q=" + encodeURIComponent(state.stamp));
   const names = await page.locator('main a[href^="/documents/vault/c"]').allInnerTexts();
   check(names.some((name) => name.includes("(signed)")), "the signed copy in the vault");

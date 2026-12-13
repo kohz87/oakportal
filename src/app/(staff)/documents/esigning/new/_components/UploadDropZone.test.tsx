@@ -14,11 +14,11 @@ describe("UploadDropZone", () => {
     return { label, input: label.props.children.at(-1) as Input };
   }
 
-  it("says where an uploaded file is kept and what happens to it", () => {
+  it("says only what prevents a mistake: the type and size, and what happens to the file", () => {
     const html = renderToStaticMarkup(<UploadDropZone busy={false} onUpload={() => undefined} />);
-    expect(html).toContain("kept in Oakportal&#x27;s own storage, not in the vault or SharePoint");
-    expect(html).toContain("Removing a file from the draft deletes it");
-    expect(html).toContain("its files are not deleted");
+    expect(html).toContain("PDF only, up to 25 MB each. Convert Word or Excel files to PDF first.");
+    expect(html).toContain("Removing a file from the draft deletes it. Only the signed copy goes into the vault.");
+    expect(html.match(/esg-muted-small/g)).toHaveLength(2);
   });
 
   it("passes on every dropped file, not only the first", () => {

@@ -71,10 +71,13 @@ export async function loadSigningSession(
     }),
     scoped.esigningDocumentFieldValue.findMany({ where: { recipientId: recipient.id } }),
   ]);
+  // Until the signer has signed, the stored rows are drafts: they reach the signing page only through loadDraftAnswers, never
+  // through this view (which the staff preview also shows).
+  const finalValues = recipient.status === "SIGNED" ? values : [];
   // A signer sees only the documents assigned to them, never the names of the others.
   const assignedIds = new Set(assigned.map((row) => row.documentId));
   const documents = allDocuments.filter((doc) => assignedIds.has(doc.id));
-  const valueByField = new Map(values.map((v) => [v.fieldDefinitionId, v]));
+  const valueByField = new Map(finalValues.map((v) => [v.fieldDefinitionId, v]));
   const turnList: TurnRecipient[] = everyone.map((r) => ({
     id: r.id,
     type: r.type,

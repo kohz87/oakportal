@@ -14,7 +14,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const info = clientInfo(request);
   try {
     await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, accessVerified: link.accessVerified, ...info, now: link.now });
-    return redirectToLink(token, "consented");
+    // No notice: the next screen says enough, and a banner would push the document down.
+    return redirectToLink(token);
   } catch (err) {
     return redirectToLink(token, noticeForError(err));
   }

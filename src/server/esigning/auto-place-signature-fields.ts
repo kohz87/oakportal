@@ -5,14 +5,16 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { autoPlaceLayout } from "./auto-place-layout";
+import { findFreeBlock } from "./find-free-block";
 import { loadEnvelope } from "./load-envelope";
 import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
 import { envelopeOnlySchema } from "./schemas";
+import { syncSignerDocuments } from "./sync-signer-documents";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
-// Puts a signature and a date for each signer on the last page of each document they sign, stacked.
-// It replaces the signature blocks already on that last page; fields elsewhere are kept.
+// Puts a signature and a date for each signer on the last page of each document where they have no signature yet, stacked.
+// Fields already placed are never moved or deleted.
 export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(envelopeOnlySchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
@@ -30,34 +32,36 @@ export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promis
     select: { id: true },
     orderBy: { createdAt: "asc" },
   });
-  const signerIds = new Set(signers.map((signer) => signer.id));
-  const assignments = await scoped.esigningRecipientDocument.findMany({
-    where: { envelopeId: envelope.id, recipient: { removedAt: null } },
-    select: { recipientId: true, documentId: true },
+  // Every field already placed, of any type: a new block must not cover one.
+  const placed = await scoped.esigningDocumentFieldDefinition.findMany({
+    where: { envelopeId: envelope.id },
+    select: { recipientId: true, documentId: true, type: true, pageNumber: true, xPercent: true, yPercent: true, widthPercent: true, heightPercent: true },
   });
+  const has = new Set(placed.map((field) => field.documentId + "|" + field.recipientId + "|" + field.type));
+  // The usual rows of the block, one per signer.
+  const layout = autoPlaceLayout(signers.length);
 
   let count = 0;
   await scoped.$transaction(async (tx) => {
     for (const document of documents) {
-      const assigned = signers.filter((signer) =>
-        assignments.some((row) => row.documentId === document.id && row.recipientId === signer.id && signerIds.has(signer.id)),
-      );
-      await tx.esigningDocumentFieldDefinition.deleteMany({
-        where: {
-          envelopeId: envelope.id,
-          documentId: document.id,
-          pageNumber: document.pageCount,
-          type: { in: ["SIGNATURE", "DATE_SIGNED"] },
-        },
-      });
-      const blocks = autoPlaceLayout(assigned.length);
-      const rows = assigned.flatMap((signer, index) => {
-        const block = blocks[index];
-        if (!block) return [];
-        return [
-          { recipientId: signer.id, type: "SIGNATURE" as const, label: "Signature", rect: block.signature },
-          { recipientId: signer.id, type: "DATE_SIGNED" as const, label: "Date signed", rect: block.date },
-        ];
+      const taken = placed
+        .filter((field) => field.documentId === document.id && field.pageNumber === document.pageCount)
+        .map((field) => ({
+          xPercent: Number(field.xPercent),
+          yPercent: Number(field.yPercent),
+          widthPercent: Number(field.widthPercent),
+          heightPercent: Number(field.heightPercent),
+        }));
+      const rows = signers.flatMap((signer) => {
+        const key = document.id + "|" + signer.id + "|";
+        if (has.has(key + "SIGNATURE")) return [];
+        const needsDate = !has.has(key + "DATE_SIGNED");
+        const block = findFreeBlock(taken, layout, needsDate);
+        const signature = { recipientId: signer.id, type: "SIGNATURE" as const, label: "Signature", rect: block.signature };
+        taken.push(block.signature);
+        if (!needsDate) return [signature];
+        taken.push(block.date);
+        return [signature, { recipientId: signer.id, type: "DATE_SIGNED" as const, label: "Date signed", rect: block.date }];
       });
       if (rows.length > 0) {
         await tx.esigningDocumentFieldDefinition.createMany({
@@ -80,6 +84,7 @@ export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promis
         count += rows.length;
       }
     }
+    await syncSignerDocuments(tx, ctx, envelope.id);
     await writeAudit(tx, ctx, {
       action: "ESIGNING_FIELDS_AUTO_PLACED",
       resource: "esigning",

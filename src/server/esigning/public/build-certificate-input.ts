@@ -1,6 +1,7 @@
 import type { CompletionBundle } from "./load-completion-bundle";
 import { wasNotEmailed } from "./was-not-emailed";
 import { eventMailOutcome } from "../event-mail-outcome";
+import { SENT_CHANGE_LABELS } from "../sent-changes";
 import { restrictedDocumentLabel } from "./restricted-document-label";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
@@ -23,7 +24,8 @@ export interface DocumentFingerprint {
   signedSha256: string;
 }
 
-// Turns the completed bundle into the certificate's content. Full emails appear here (the certificate is for the signers).
+// Turns the completed bundle into the certificate's content. Full emails appear here (the certificate goes to everyone
+// who gets the completion mail).
 export function buildCertificateInput(
   bundle: CompletionBundle,
   fingerprints: DocumentFingerprint[],
@@ -50,7 +52,7 @@ export function buildCertificateInput(
     completedAt,
     verifyUrl,
     companyName: bundle.companyName,
-    // The one certificate goes to every signer, so a signers-only document is listed by a neutral label and its hashes; the
+    // The one certificate goes to everyone who gets the completion mail, so a signers-only document is listed by a neutral label and its hashes; the
     // signers of that document can match it by hash and page count, and staff see the real name in the portal.
     documents: bundle.documents.map((d, index) => ({
       fileName:
@@ -105,8 +107,8 @@ export function buildCertificateInput(
           ip: e.ipAddress,
           staff: STAFF_ACTIONS.has(e.action),
           to: TO_SIGNER_ACTIONS.has(e.action),
-          // Every correction folds; an unlock or email fix is its own line.
-          correction: e.action === "CORRECTED" && !["unlocked", "email"].includes(eventChange(e.metadata) ?? ""),
+          // Every correction folds; a change made after sending (unlock, email fix, expiry, reminders) is its own line.
+          correction: e.action === "CORRECTED" && !SENT_CHANGE_LABELS[eventChange(e.metadata) ?? ""],
           draft: isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt),
           actor: e.actorUserId,
         })),

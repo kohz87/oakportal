@@ -20,7 +20,6 @@ export function recipientInputs(
     contactId: signer.contactId,
     officerId: signer.officerId,
     group: signer.group,
-    documentIds: signer.documentIds,
     order: index + 1,
     requiresAccessCode: withCode,
   }));
@@ -34,7 +33,6 @@ export function recipientInputs(
     contactId: null,
     officerId: null,
     group: "A" as const,
-    documentIds: [] as string[],
     order: signerInputs.length + index + 1,
     requiresAccessCode: false,
   }));

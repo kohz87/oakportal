@@ -102,7 +102,7 @@ src/components/ui/Avatar.tsx — Initials circle
 src/components/ui/Badge.tsx — Small count badge
 src/components/ui/Button.tsx — Button with variants and sizes
 src/components/ui/ConfirmDialog.test.tsx — Tests for ConfirmDialog
-src/components/ui/ConfirmDialog.tsx — The one confirmation dialog: title, what happens, Cancel and the confirm button
+src/components/ui/ConfirmDialog.tsx — The one confirmation dialog: title, what happens, Cancel and the confirm button (left out when there is nothing to confirm)
 src/components/ui/DeferredControl.tsx — Disabled control for a feature decided for later; the note ("Comes after launch" or "Needs the X connector") is a tooltip and the accessible description, never a visible line
 src/components/ui/ButtonLink.tsx — Link styled as a button
 src/components/ui/Card.tsx — Card with title, subtitle, actions and an optional id
@@ -212,6 +212,7 @@ src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus.
 src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
+src/styles/esigning-dead-classes.test.ts — Tests that two dropped wizard classes stay gone
 src/styles/table-cards.css — A table in a ScrollBox that is narrower than its columns need becomes one card per row (with a Sort by row) on a desktop screen
 src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
@@ -224,8 +225,11 @@ src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
-src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
+src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading
+src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
+src/styles/esigning-viewer.css — Signing page document viewer: pages, field boxes and their states, other signatures, page list and signature pad
+src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
+src/styles/esigning-envelope-layout.test.ts — Tests that a document name reads as a title, and that a Back button crumb stands off the page title
 
 ## src/styles (work and filters)
 src/styles/work.css — Workload rows gap 0 (linked rows look like text), pipeline card header on one line, `.title-btn`
@@ -417,12 +421,13 @@ src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, 
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
-src/styles/esigning-sign-rules.test.ts — Tests the signing page rules for box labels and the Back to answer link
+src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, centred link buttons and the staff phone preview
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id
 src/styles/signline.test.ts — Tests that a script signature stays on one line inside its signature line
 src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on cards)
+src/styles/esigning-wizard-rules.test.ts — Tests the new envelope wizard style rules: corner handles, loading note, thumbnails, focus ring, preview heading and problem links
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
 src/components/ui/cell-title.test.ts — Tests the cell hover title

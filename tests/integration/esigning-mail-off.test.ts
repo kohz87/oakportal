@@ -213,7 +213,9 @@ describe("mail off (outbox only)", () => {
     const { envelopeId } = await emailEnvelope(["Tan Wei", "Sim Yao"], "PARALLEL");
     const plan = await loadOutboundPlan(staff.ctx, { envelopeId });
     expect(plan.mailOff).toBe(true);
-    expect(plan.people.map((person) => person.name)).toEqual(["Tan Wei", "Sim Yao"]);
+    // The sender, who is on no signer's row, has one of their own.
+    expect(plan.people.filter((person) => person.key !== "sender").map((person) => person.name)).toEqual(["Tan Wei", "Sim Yao"]);
+    expect(plan.people.filter((person) => person.key === "sender")).toHaveLength(1);
   });
 
   it("the certificate events leave out the emailed-false reminder and say signing link created, not sent for signature", async () => {

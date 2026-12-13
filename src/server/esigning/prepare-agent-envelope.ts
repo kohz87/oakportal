@@ -11,6 +11,7 @@ import { agentEnvelopeTitle } from "./agent-envelope-title";
 import { autoPlaceSignatureFields } from "./auto-place-signature-fields";
 import type { SendProblem } from "./find-send-problems";
 import { createEnvelopeDraft } from "./create-envelope-draft";
+import { loadDraftCc } from "./load-draft-cc";
 import { loadAgentEnvelopeSources } from "./load-agent-envelope-sources";
 import { prepareAgentEnvelopeSchema } from "./prepare-agent-envelope-schema";
 import { setEnvelopeDelivery } from "./set-envelope-delivery";
@@ -66,16 +67,20 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
     await setEnvelopeRecipients(ctx, {
       envelopeId,
       signingOrder: "PARALLEL",
-      recipients: target.recipients.map((recipient, index) => ({
-        type: "SIGNER",
-        name: recipient.name,
-        email: recipient.email,
-        contactId: recipient.contactId,
-        role: "Signer",
-        order: index + 1,
-        requiresAccessCode: true,
-        documentIds,
-      })),
+      recipients: [
+        ...target.recipients.map((recipient, index) => ({
+          type: "SIGNER" as const,
+          name: recipient.name,
+          email: recipient.email,
+          contactId: recipient.contactId,
+          role: "Signer",
+          order: index + 1,
+          requiresAccessCode: false,
+          documentIds,
+        })),
+        // The list replaces every recipient, so the CC copies the draft started with are passed on.
+        ...(await loadDraftCc(ctx, envelopeId)),
+      ],
     });
     await autoPlaceSignatureFields(ctx, { envelopeId });
     const check = await validateEnvelopeForSend(ctx, { envelopeId }, { withoutAddresses: true });

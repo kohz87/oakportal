@@ -2,8 +2,12 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import { formatDate } from "@/lib/time/format";
+import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
+import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
+import { senderPersonOf } from "@/server/esigning/mail/sender-person-of";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
@@ -11,16 +15,18 @@ import { loadCompanyChoices } from "../../../../_shared/load-company-choices";
 import { generatedBlockedReason } from "../_lib/generated-blocked-reason";
 import type { DocumentPickers } from "../_lib/picker-types";
 
-// The documents and companies the step 1 pickers offer. The company list is only the first few (typing finds any other);
+// What the wizard starts with: the documents and companies the step 1 pickers offer, the always-CC addresses, whether the
+// person using it can be mailed a completion copy, and whether they may save signers to Contacts. The company list is only the first few (typing finds any other);
 // the document lists are capped by their own services.
 // Generated documents come with the company name only, so they are matched to a company by name (any live company, not
 // only the ones in the picker list).
 export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
-  const [choices, vault, generated, sharePoint] = await Promise.all([
+  const [choices, vault, generated, sharePoint, members] = await Promise.all([
     loadCompanyChoices(ctx),
     listVaultDocuments(ctx, { limit: 500, withCounts: false }),
     listGeneratedDocuments(ctx, {}),
     loadSharePointConnector(ctx),
+    listWorkspaceMembers(ctx),
   ]);
   const companies = (choices ?? []).map((company) => ({ id: company.value, name: company.label }));
   const names = [...new Set(generated.flatMap((row) => (row.companyName ? [row.companyName] : [])))];
@@ -36,9 +42,15 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     where: { connectorId: sharePoint.id, ...(sharePoint.values.driveId ? { driveId: sharePoint.values.driveId } : {}) },
     select: { companyId: true, folderName: true } });
   const linkedFolders = Object.fromEntries(links.map((link) => [link.companyId, link.folderName]));
+  const canSaveContact = await hasPermission(ctx, "contacts", "create");
   return {
+    canSaveContact,
+    canLinkOfficer: canSaveContact && (await hasPermission(ctx, "companies", "update")),
     companies,
+    alwaysCc: await getEsigningCcEmails(ctx.workspaceId),
     sharePointOn: sharePoint !== null,
+    // Whoever is in the wizard is who will send, as the review step also takes it.
+    senderMailed: senderPersonOf(members.find((member) => member.id === ctx.userId)) !== null,
     linkedFolders,
     vault: vault.rows.map((row) => ({
       id: row.id,

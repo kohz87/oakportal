@@ -15,7 +15,7 @@ export async function esigningRemindersJob(jobCtx: JobContext): Promise<string> 
     const ctx = makeSystemCtx(workspaceId, "E-signing reminders", []);
     try {
       const envelopes = await getScopedDb(ctx).esigningEnvelope.findMany({
-        where: { status: { in: ["SENT", "IN_PROGRESS"] }, reminderFrequencyDays: { not: null } },
+        where: { status: { in: ["SENT", "IN_PROGRESS"] }, OR: [{ reminderFrequencyDays: { not: null } }, { expiryWarningDays: { not: null } }] },
         select: { id: true },
       });
       for (const envelope of envelopes) {

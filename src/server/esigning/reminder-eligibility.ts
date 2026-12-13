@@ -1,4 +1,6 @@
 import { nextReminderAt } from "./next-reminder-at";
+import { signersAhead } from "./signers-ahead";
+import { waitingForText } from "./waiting-for-text";
 
 export interface ReminderCandidate {
   id: string;
@@ -6,6 +8,8 @@ export interface ReminderCandidate {
   email: string | null;
   status: string;
   lastReminderAt: Date | null;
+  signingOrder: number | null;
+  signingGroup: string | null;
 }
 
 export interface ReminderPlan {
@@ -14,9 +18,10 @@ export interface ReminderPlan {
   skipped: { id: string; name: string; reason: string; nextAt: Date | null }[];
 }
 
-// Who a manual reminder emails and who it skips, with the reason. Signed and declined signers are not waiting; a queued signer
-// waits for an earlier one; a signer is emailed at most once an hour, so one reminded within the hour is skipped until it is due.
-export function reminderEligibility(signers: ReminderCandidate[], now: Date): ReminderPlan {
+// Who a manual reminder emails and who it skips, with the reason. Signed and declined signers are not waiting; a queued signer has
+// no link yet, and names who must sign first (nobody, when everyone signs at once); a signer is emailed at most once an hour, so
+// one reminded within the hour is skipped until it is due. signingOrder is the envelope's signing mode.
+export function reminderEligibility(signers: ReminderCandidate[], now: Date, signingOrder: string): ReminderPlan {
   const plan: ReminderPlan = { send: [], skipped: [] };
   for (const signer of signers) {
     if (signer.status === "SIGNED") {
@@ -28,7 +33,8 @@ export function reminderEligibility(signers: ReminderCandidate[], now: Date): Re
       continue;
     }
     if (signer.status === "QUEUED") {
-      plan.skipped.push({ id: signer.id, name: signer.name, reason: "Waiting for an earlier signer", nextAt: null });
+      const reason = waitingForText(signersAhead(signer, signers, signingOrder).map((other) => other.name)) ?? "Link not sent yet";
+      plan.skipped.push({ id: signer.id, name: signer.name, reason, nextAt: null });
       continue;
     }
     if (!signer.email) {

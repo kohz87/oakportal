@@ -8,6 +8,7 @@ import { noticeForError } from "../_lib/signing-notice";
 import { redirectToLink } from "../_lib/redirect-to-link";
 import { refreshedAccessHeaders } from "../_lib/refreshed-access-headers";
 import { refused } from "../_lib/refused";
+import { sessionLapsed } from "../_lib/session-lapsed";
 import { tooLarge } from "../_lib/too-large";
 
 const FIELD_PREFIX = "field-";
@@ -20,7 +21,9 @@ const SIGN_BODY_BYTES = 2 * 1024 * 1024;
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }): Promise<Response> {
   const { token } = await params;
   const link = await loadLinkContext(token, request.headers.get("cookie"));
-  if (!link || link.session.state !== "sign") return redirectToLink(token, "conflict");
+  if (!link || link.session.state !== "sign") {
+    return redirectToLink(token, link && sessionLapsed(link.session) ? "session" : "conflict");
+  }
   if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   const body = await readCappedForm(request, SIGN_BODY_BYTES);
   if (!body.ok) return body.status === 413 ? tooLarge() : refused(body.status);
@@ -41,9 +44,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       now: link.now,
       ...clientInfo(request),
     });
-    return redirectToLink(token, "signed");
+    // A code signer keeps the session for the finish screen and its files.
+    return redirectToLink(token, "signed", refreshedAccessHeaders(token, link));
   } catch (err) {
-    // A failed attempt keeps the code session alive; the answers are kept in the browser (SignForm).
+    // A failed attempt keeps the code session alive; the answers are kept in the browser (useSigningAnswers).
     const problems = err instanceof FieldProblemsError ? err.problems : [];
     return redirectToLink(token, noticeForError(err), refreshedAccessHeaders(token, link), problems);
   }
