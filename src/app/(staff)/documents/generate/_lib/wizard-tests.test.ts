@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fieldLabel } from "./field-label";
+import { fieldLabel } from "@/lib/labels/field-label";
 import { filterTemplates } from "./filter-templates";
 import { masterFieldKeys } from "./master-field-keys";
 import { missingMasterValues } from "./missing-master-values";

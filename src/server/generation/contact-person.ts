@@ -16,6 +16,7 @@ export function contactPerson(
   const uen = corporate && contact.corporateUen ? contact.corporateUen : null;
   return {
     name: contact.fullName,
+    ...(uen ? {} : { idKey: "contact:" + contact.id }),
     role: link.relationship,
     rawRole: link.relationship,
     email: details.get(contact.id)?.email ?? "",

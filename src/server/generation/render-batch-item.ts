@@ -6,13 +6,20 @@ import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftDocument } from "./assert-draft-document";
 import { claimBatchItem } from "./claim-batch-item";
 import { findMissingPlaceholders } from "./find-missing-placeholders";
-import { loadTemplateData } from "./load-template-data";
+import { loadPrintData } from "./load-print-data";
+import { idFieldsInTemplate } from "./id-numbers/id-fields-in-template";
+import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
+import { scrubIdNumbers } from "./id-numbers/scrub-id-numbers";
+import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
+import { loadBatchFieldSpecs } from "./load-batch-field-specs";
 import { loadBatchItemContext } from "./load-batch-item-context";
 import { loadLetterhead } from "./load-letterhead";
 import { loadPartials } from "./load-partials";
@@ -37,21 +44,34 @@ export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderI
   const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
   await requirePermission(ctx, "generation", "update");
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
-  const { batch, template, document } = await loadBatchItemContext(ctx, batchId, itemId);
+  const { batch, template, templateIds, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
   if (!(await claimBatchItem(ctx, batchId, itemId))) {
     throw new ConflictError("This document is already being generated. Wait for it to finish.");
   }
+  // The full ID numbers read during this render, so a failure that is logged or shown can be scrubbed of them.
+  const secrets = new Set<string>();
   try {
+    const master = (batch.masterFieldValues ?? {}) as Record<string, string>;
+    // The types of every template in the batch, so one typed value prints the same in each document.
+    const specs = await loadBatchFieldSpecs(ctx, templateIds, Object.keys(master));
     if (isOakDocTemplate(template.contentJson)) {
-      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document });
+      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs }, secrets);
       return { status: "GENERATED", missing, message: "" };
     }
     const [partials, letterhead] = await Promise.all([loadPartials(ctx), loadLetterhead(ctx)]);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
-    const data = withMasterValues(batch.masterFieldValues, await loadTemplateData(ctx, document.companyId));
-    const html = renderTemplateHtml({ contentJson: template.contentJson, contentHtml: template.content, data, partials });
+    const typed = formatFieldValues(master, specs).values;
+    const used = isTiptapNode(template.contentJson) ? templatePartialKeys(template.contentJson) : [];
+    const included = partials.filter((partial) => used.includes(partial.name)).map((partial) => JSON.stringify(partial.contentJson));
+    const loaded = await loadPrintData(ctx, document.companyId, {
+      idFields: idFieldsInTemplate({ content: template.content, partials: included, controlTags: null }),
+      mayPrint: await mayPrintFullIds(ctx),
+      secrets,
+    });
+    const data = withMasterValues(typed, loaded.data);
+    const html = renderTemplateHtml({ contentJson: template.contentJson, contentHtml: template.content, data: withMasterValues(typed, loaded.printData), partials });
     if (isBlankHtml(html)) {
       throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
@@ -78,11 +98,13 @@ export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderI
       pdfFileId: file.id,
       missing,
       contentJson: template.contentJson,
+      idAudit: loaded.idAudit,
     });
     return { status: "GENERATED", missing, message: "" };
   } catch (err) {
-    await markItemFailed(ctx, batchId, itemId, err);
-    return { status: "FAILED", missing: [], message: failureMessage(err) };
+    const safe = secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
+    await markItemFailed(ctx, batchId, itemId, safe);
+    return { status: "FAILED", missing: [], message: failureMessage(safe) };
   }
 }
 

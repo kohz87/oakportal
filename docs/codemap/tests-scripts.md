@@ -1090,6 +1090,12 @@ tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the loca
 tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
 tests/integration/esigning-outbound-order.test.ts — Tests the review step greets a shared address as the completion mail does
 tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
+tests/integration/full-id-numbers.test.ts — Full ID numbers print in documents; stored data, audit and vault text stay masked, unlabelled passport numbers too
+tests/integration/generation-field-keys.test.ts — A list entry is never offered as a shared value
+tests/integration/generation-parties.test.ts — People offered, searched (with what tells two apart), checked and printed for people lists
+tests/integration/generation-typed-values.test.ts — Typed values print by their field type (the same across a batch), stored types refuse bad values, saved types survive a template save
+tests/integration/template-field-types.test.ts — Saving a template's field types
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
+tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt

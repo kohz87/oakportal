@@ -1,0 +1,42 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { WizardTemplate } from "../_lib/wizard-types";
+import { GenerateWizard } from "./GenerateWizard";
+
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }) }));
+vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()), useToast: () => ({ toast: vi.fn() }), UnsavedChangesGuard: () => null }));
+vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemAction: vi.fn() }));
+vi.mock("../actions/start-generation-batch-action", () => ({ startGenerationBatchAction: vi.fn() }));
+vi.mock("../actions/load-person-questions-action", () => ({ loadPersonQuestionsAction: vi.fn() }));
+vi.mock("../actions/save-wizard-draft-action", () => ({ saveWizardDraftAction: vi.fn() }));
+vi.mock("../actions/delete-wizard-draft-action", () => ({ deleteWizardDraftAction: vi.fn() }));
+vi.mock("../actions/load-request-contacts-action", () => ({ loadRequestContactsAction: vi.fn() }));
+vi.mock("../actions/search-party-contacts-action", () => ({ searchPartyContactsAction: vi.fn() }));
+
+const companies = Array.from({ length: 25 }, (_, index) => ({ id: "c" + index, name: "ZZ UX TEST Co " + index, uen: "u" + index }));
+
+function review(templateCount: number, companyCount: number) {
+  const templates: WizardTemplate[] = Array.from({ length: templateCount }, (_, index) => ({
+    id: "t" + index,
+    name: "ZZ UX TEST t" + index,
+    category: "LETTER",
+    placeholderKeys: ["custom.agreed"],
+    fieldSpecs: [{ key: "custom.agreed", label: "Terms agreed", type: "boolean", choices: [], source: "set" }],
+    wordTemplate: false,
+    wordFileMissing: false,
+  }));
+  const state = { step: 4, templateIds: templates.map((row) => row.id), companyIds: companies.slice(0, companyCount).map((row) => row.id), category: "All", query: "", masterValues: {}, personAnswers: {}, people: {}, pickedContacts: {} };
+  return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} sessionScope="u:w" resume={{ id: "d1", state }} />);
+}
+
+describe("GenerateWizard review step", () => {
+  it("does not count an unticked yes-or-no box as still empty", () => {
+    expect(review(1, 1)).not.toContain("Still empty");
+  });
+
+  it("holds Generate back when there are more companies than one batch holds", () => {
+    expect(review(5, 25)).toContain("Remove 5 in Shared setup.");
+    expect(review(4, 25)).not.toContain("in Shared setup.");
+  });
+});

@@ -4,6 +4,7 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 const TITLES: Record<string, string> = {
   // Staff were shown the link; whether it was copied is not known. The stored code keeps its old name so old entries still read.
   ESIGNING_LINK_COPIED: "Signing link shown to staff",
+  GENERATION_ID_NUMBERS_INCLUDED: "ID numbers included in documents",
 };
 
 export function auditActionTitle(action: string): string {

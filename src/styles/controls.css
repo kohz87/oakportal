@@ -100,3 +100,10 @@ form:not(.acts)>.acts{margin-top:6px}
 .date-input-btn{position:absolute;right:6px;top:5px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}.date-input-btn:hover{background:var(--soft);color:var(--ink)}
 .date-input-native{position:absolute;right:0;top:36px;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .date-time-input{display:flex;flex-wrap:wrap;gap:8px;width:100%}.date-time-input>.date-input{flex:1 1 200px}.date-time-input>.input{flex:1 1 110px;min-width:0;width:auto}
+.time-input{position:relative;display:flex;width:100%;min-width:0}.time-input>.input{padding-right:48px;min-width:0}
+.time-input-button{position:absolute;right:2px;top:-1px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}.time-input-button:hover:not(:disabled){background:var(--soft);color:var(--ink)}.time-input-button:disabled{opacity:.5;cursor:default}
+.pop.time-pop{top:46px;right:0;min-width:160px;max-height:260px;overflow-y:auto;list-style:none;margin:0}
+.time-option{padding:9px 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}.time-option:hover,.time-option.on{background:var(--soft)}.time-option[aria-selected=true]{font-weight:700}
+.check-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:40px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+.field-check{display:flex;flex-direction:column;gap:6px}
+.money-input{display:flex;align-items:center;gap:8px;width:100%}.money-input>.input{flex:1 1 auto;min-width:0}.money-prefix{flex:0 0 auto;font-size:15px;font-weight:500;color:var(--muted)}

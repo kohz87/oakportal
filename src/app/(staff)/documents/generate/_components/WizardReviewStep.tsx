@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Button, ButtonLink, Card, Pill } from "@/components/ui";
 import { generatedBatchHref } from "@/lib/links/generated-batch-href";
-import { fieldLabel } from "../_lib/field-label";
 import { summariseRows } from "../_lib/summarise-rows";
 import type { RunRow } from "../_lib/wizard-types";
 import { RequestMissingPanel } from "./RequestMissingPanel";
@@ -11,9 +10,9 @@ import { WizardBatchProgress } from "./WizardBatchProgress";
 
 export interface WizardReviewStepProps {
   rows: RunRow[];
-  /** The shared values still empty (keys); they are named so the person knows what to fill in. */
+  /** The labels of the shared values still empty, so the person knows what to fill in. */
   missing: string[];
-  /** Answers about people that still need fixing (Word documents cannot be made without them): Generate waits until there are none. */
+  /** What still needs fixing (too many companies, a wrong value, an answer about a person): Generate waits until there is nothing. */
   personProblems: string[];
   /** The questions about people are still loading: Generate waits. */
   checkingPeople: boolean;
@@ -50,12 +49,12 @@ export function WizardReviewStep({ rows, missing, personProblems, checkingPeople
       </div>
       {missing.length > 0 ? (
         <p className="mut">
-          Still empty: {missing.map(fieldLabel).join(", ")}. The drafts show highlighted placeholders until these are filled in. Go back to Configure to add them.
+          Still empty: {missing.join(", ")}. The drafts show highlighted placeholders until these are filled in. Go back to Configure to add them.
         </p>
       ) : null}
       {personProblems.length > 0 && !finished ? (
         <div role="alert" className="form-error full">
-          <p>These answers need fixing before the documents can be made. Go back to Configure.</p>
+          <p>These need fixing before the documents can be made. Go back to fix them.</p>
           <ul>
             {personProblems.map((problem) => (
               <li key={problem}>{problem}</li>

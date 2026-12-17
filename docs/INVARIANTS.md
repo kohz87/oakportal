@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 81 invariants. PROPERTY-TESTED 31; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 8; PROVEN (exhaustive) 28; PROVEN (database) 4; PROVEN (static check) 6; PROVEN (types) 1.
+Counts: 82 invariants. PROPERTY-TESTED 31; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 8; PROVEN (exhaustive) 28; PROVEN (database) 4; PROVEN (static check) 7; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -106,9 +106,11 @@ Counts: 81 invariants. PROPERTY-TESTED 31; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPL
 | | **Words people read** | | | |
 | 80 | Every value of every database enum reads as non-empty words with no underscore and no edge spaces, through humanizeEnum and codeLabel | src/lib/labels/humanize-enum.ts, code-label.ts | PROVEN (exhaustive) | src/lib/labels/labels.invariants.test.ts |
 | 81 | Counts use the singular only for exactly one, and start with the count | src/lib/labels/count-noun.ts | PROPERTY-TESTED | src/lib/labels/labels.invariants.test.ts |
+| 82 | A full ID number is decrypted only by the reveal, intake, stored-form-answer and document-generation code | src/server/generation/id-numbers/load-full-id-numbers.ts | PROVEN (static check) | tests/decrypt-importers.test.ts |
 
 ## Not claimed
 
+- **ID numbers are never stored in plain text.** True for contact, officer and shareholder records only. A generated document prints the full number, so the document itself (its `content` or Word file, and its PDF, with the copies filed in the vault, SharePoint and backups) holds it. What is stored beside it (the data used, audit entries, vault page text) stays masked: tests/integration/full-id-numbers.test.ts.
 - **Every service that writes checks a permission.** The server actions and staff routes are proven to build a signed-in context (rows above), and the integration tests (tests/integration/permissions.test.ts and the other flow tests) cover the services one by one. A scan cannot prove the rest: roughly 177 files under src/server (a rough grep count) change data without a guard in the same file, because they are helpers that run under a guarded caller. Left open.
 - **Every query in src/server is scoped by workspaceId.** The raw database client may only be imported from the folders listed in eslint.config.mjs (docs/CONTRACTS.md section 2), and `npm run lint` enforces that in the gate; tests/integration/scoped-db.test.ts shows the scoped client at work. A lint rule is not one of the four kinds of proof above, so it is not counted.
 - **Public routes and /mcp.** The public signing, form, request and certificate routes and the MCP endpoint check a link token, a hash or an agent token instead of a session. No test scans them for that check; integration tests (esigning-public-routes, verify-public-routes, mcp-route and others) exercise them one by one.

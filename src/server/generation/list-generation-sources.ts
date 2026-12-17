@@ -1,8 +1,9 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
-import { readPlaceholderKeys } from "./read-placeholder-keys";
+import { askedFieldKeys } from "./asked-field-keys";
 
 // What the Generate wizard offers: active templates with their placeholder keys, presets and companies.
 export async function listGenerationSources(ctx: Ctx) {
@@ -23,25 +24,26 @@ export async function listGenerationSources(ctx: Ctx) {
     db.company.findMany({
       where: { deletedAt: null },
       orderBy: { name: "asc" },
-      take: 500,
       select: { id: true, name: true, uen: true },
     }),
     findWordTemplateStates(ctx),
   ]);
   return {
-    templates: templates.map((template) => ({
+    templates: templates.map((template) => {
+      // A Word template's per-person questions are asked person by person, and picked people supply their own details.
+      const placeholderKeys = askedFieldKeys(template.placeholders, word.get(template.id) ?? null);
+      return {
       id: template.id,
       name: template.name,
       category: template.category,
-      // A Word template's per-person questions ("item.<key>") are asked person by person, not as shared values.
-      placeholderKeys: [...new Set([...readPlaceholderKeys(template.placeholders), ...(word.get(template.id)?.customTags ?? [])])].filter(
-        (key) => !(word.has(template.id) && key.startsWith("item.")),
-      ),
+      placeholderKeys,
+      fieldSpecs: readFieldSpecs(template.placeholders, placeholderKeys),
       wordTemplate: word.has(template.id),
       wordFileMissing: word.has(template.id) && word.get(template.id)?.fileReady === false,
       // An engagement letter is made for an agreement (Money > Agreements), not in this wizard.
       wordNeeds: [...(word.get(template.id)?.needs ?? []), ...(word.get(template.id)?.needsAgreement ? ["an agreement (use New agreement)"] : [])],
-    })),
+      };
+    }),
     presets: presets.map((preset) => ({
       id: preset.id,
       name: preset.name,

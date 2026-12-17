@@ -1,6 +1,9 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
+import { maskKnownIdNumbers } from "@/lib/crypto/id-number/mask-known-id-numbers";
+import { loadKnownIdEnds } from "./load-known-id-ends";
 import type { UploadSource } from "@/generated/prisma/client";
 import type { VaultUploadSource } from "./vault-constants";
 import { recordVaultEvent } from "./record-vault-event";
@@ -17,6 +20,9 @@ export const UPLOAD_SOURCE_BY_VAULT_SOURCE: Record<VaultUploadSource, UploadSour
 export async function createVaultRows(ctx: Ctx, input: CreateVaultRowsInput): Promise<string> {
   const { workspaceId, userId } = ctx;
   const failed = input.set.failure !== null;
+  // A generated document prints ID numbers in full; the page text kept for reading and search masks them.
+  const masked = input.source === "GENERATED";
+  const known = masked ? await loadKnownIdEnds(ctx, input.links.companyId) : [];
   return getScopedDb(ctx).$transaction(async (tx) => {
     const doc = await tx.document.create({
       data: {
@@ -54,7 +60,7 @@ export async function createVaultRows(ctx: Ctx, input: CreateVaultRowsInput): Pr
     });
     if (input.set.pages.length > 0) {
       await tx.documentPage.createMany({
-        data: input.set.pages.map((page) => ({ ...page, workspaceId, processingDocumentId: processing.id })),
+        data: input.set.pages.map((page) => ({ ...page, ...(masked && typeof page.text === "string" ? { text: maskKnownIdNumbers(maskIdText(page.text), known) } : {}), workspaceId, processingDocumentId: processing.id })),
       });
     }
     if (input.links.contactId && userId) {

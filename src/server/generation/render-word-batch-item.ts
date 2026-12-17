@@ -11,7 +11,14 @@ import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-
 import { scanOakDocFile } from "@/lib/templates/oak-doc/scan-oak-doc-file";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { discardReplacedDocx } from "./discard-replaced-docx";
+import { findIdTargets } from "./id-numbers/find-id-targets";
+import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
+import { loadFullIdNumbers } from "./id-numbers/load-full-id-numbers";
+import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
+import { withFullIdNumbers } from "./id-numbers/with-full-id-numbers";
+import { readItemPeople } from "./person-answers/read-item-people";
 import { loadOakDocFill } from "./load-oak-doc-fill";
 import { readItemPersonAnswers } from "./person-answers/read-item-person-answers";
 import { DOCX_MIME_TYPE } from "./read-generated-docx";
@@ -21,6 +28,8 @@ import { writeRenderedWordItem } from "./write-rendered-word-item";
 // the company's data, kept as the document's Word file, and turned into a PDF when LibreOffice is installed. Without it the document is
 // Word-only. If the document cannot be saved (it changed meanwhile), the files just stored are removed again. Returns the field tags
 // that had no value.
+// Full ID numbers go into the files only (for a person allowed to generate); what is stored beside them stays masked. Each number read
+// is added to secrets, so the caller can scrub a failure of it.
 export async function renderWordBatchItem(
   ctx: Ctx,
   input: {
@@ -29,7 +38,10 @@ export async function renderWordBatchItem(
     batch: { masterFieldValues: unknown };
     template: { contentJson: unknown; category: string; placeholders: unknown };
     document: { id: string; title: string; companyId: string };
+    /** The types of the typed values, merged over the batch's templates. */
+    specs: FieldSpec[];
   },
+  secrets: Set<string>,
 ): Promise<string[]> {
   const file = await readWordTemplateFileState(input.template.contentJson);
   if (file.state === "missing") throw new ValidationError(WORD_TEMPLATE_REFUSAL);
@@ -47,8 +59,20 @@ export async function renderWordBatchItem(
     tags: scan.controlTags,
     personFields: personFieldsBySection(scan.personFields, readPersonFieldDefinitions(input.template.placeholders)),
     personAnswers: scan.personFields.length > 0 ? await readItemPersonAnswers(ctx, input.itemId) : undefined,
+    specs: input.specs,
+    picks: await readItemPeople(ctx, input.itemId),
   });
-  const filled = await fillOakDoc(file.bytes, fill);
+  let printed = fill;
+  let idAudit: { fields: string[]; count: number } | null = null;
+  const wanted = idKeysInFill(fill, scan.controlTags);
+  if (wanted.keys.length > 0 && (await mayPrintFullIds(ctx))) {
+    const targets = await findIdTargets(ctx, wanted.keys);
+    const numbers = loadFullIdNumbers(targets);
+    for (const number of numbers.values()) secrets.add(number);
+    printed = withFullIdNumbers(fill, numbers);
+    if (targets.length > 0) idAudit = { fields: wanted.fields, count: new Set(targets.map((target) => target.person)).size };
+  }
+  const filled = await fillOakDoc(file.bytes, printed);
   const pdf = await convertDocxToPdf(filled.bytes);
   const baseName = sanitizeFileName(input.document.title);
   const docx = await storeFile(ctx, { name: baseName + ".docx", mimeType: DOCX_MIME_TYPE, bytes: filled.bytes });
@@ -66,6 +90,7 @@ export async function renderWordBatchItem(
       missing: filled.unresolvedTags,
       blank: filled.blankedTags,
       contentJson: input.template.contentJson,
+      idAudit,
     });
   } catch (err) {
     await discardReplacedDocx(ctx, docx.id);

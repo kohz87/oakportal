@@ -7,7 +7,7 @@ import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormError } from "../../../_shared/FormError";
 import { createDocumentRequestAction } from "../../../companies/[id]/actions/create-document-request-action";
-import { fieldLabel } from "../_lib/field-label";
+import { fieldLabel } from "@/lib/labels/field-label";
 import { loadRequestContactsAction } from "../actions/load-request-contacts-action";
 
 export interface RequestMissingFormProps {

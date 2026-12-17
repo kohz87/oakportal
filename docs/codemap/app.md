@@ -1516,14 +1516,14 @@ src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: 
 src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
 src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate; Open generated documents shows only this batch
-src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message, its link to Generated documents, and a server error shown as a message
+src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message and its link, a server error shown as a message, and empty values named by label
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
 src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line under "This batch": templates until a company is picked, then documents
 src/app/(staff)/documents/generate/_lib/clear-wizard-sessions.ts — Forgets every kept batch on sign-out and workspace switch
-src/app/(staff)/documents/generate/_lib/field-label.ts — placeholder key to plain label text ("custom.agm_time" is "AGM time")
+src/app/(staff)/documents/generate/_lib/field-label.ts — Re-exports fieldLabel from src/lib/labels for the generated document page
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
@@ -2371,10 +2371,15 @@ src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save sits in the pa
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor; its Save is in the page head
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
 src/app/(staff)/setup/templates/[id]/_components/TemplateSaveButton.tsx — Page-head Save button that submits the template form
+src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
+src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
+src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
+src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type and choices
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet.
 src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template
+src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
@@ -2526,11 +2531,19 @@ src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the com
 src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
 src/app/(staff)/documents/generate/_components/SaveDraftButton.tsx — Save draft button
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
+src/app/(staff)/documents/generate/_components/FieldInput.test.tsx — Tests for FieldInput: the control drawn for each type, and its problem message inside the field and linked to it
+src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, tick box, textarea, dropdown or text
+src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the review step: an unticked box is not missing, and too many companies hold Generate back
+src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx — Search any contact (at least 2 characters) and tick them for a people list
+src/app/(staff)/documents/generate/_components/PartyPicker.tsx — Choose the source of a people list (officers, shareholders, any contact), then the people
+src/app/(staff)/documents/generate/_components/PartySourceList.tsx — Tick boxes for the officers or shareholders offered, with search and pages past 20
+src/app/(staff)/documents/generate/_components/PeopleCard.test.tsx — Tests for the People card: nobody by default, one row per person, company-only question, status pill, where problems show, labels
+src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People card: per list and company a picker, and the questions for each picked person
+src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
+src/app/(staff)/documents/generate/_components/SelectedCompanyChips.tsx — The chosen companies as removable chips
+src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies card: 20 a page, chips, the company limit
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
-src/app/(staff)/documents/generate/_lib/field-label.test.ts — Tests for fieldLabel
-src/app/(staff)/documents/generate/_lib/is-date-key.test.ts — Tests for isDateKey
-src/app/(staff)/documents/generate/_lib/is-date-key.ts — True for a placeholder key that asks for a day, so the wizard shows a date box
 src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
 src/app/(staff)/documents/generate/actions/save-wizard-draft-action.ts — Server action: save draft
 src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downloads the Word file.
@@ -2768,15 +2781,32 @@ src/app/(staff)/money/billing/_lib/can-reopen.test.ts — Test: only billed and 
 src/app/(staff)/money/billing/_lib/can-reopen.ts — Whether a billing line of this status can be reopened
 
 ## generate wizard: answers about each person
-src/app/(staff)/documents/generate/_components/WizardPersonAnswers.tsx — Step 3, below the shared values: the questions a Word template asks about each person (the shares each person transfers, a certificate number), one set of boxes per person, for each company in the batch.
-src/app/(staff)/documents/generate/_lib/person-answer-problems.ts — What is wrong with the answers about people so far (an answer that is required, a number that is not one, numbers that do not add up), by company, in plain words.
+src/app/(staff)/documents/generate/_lib/person-answer-problems.ts — What is wrong with the answers about the picked people, by company
 src/app/(staff)/documents/generate/_lib/set-person-answer.ts — The answers with one person's answer to one question set (a blank answer removes it), leaving the rest as they were.
-src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The per-person questions the chosen Word templates ask, loaded again whenever the chosen templates or companies change. Empty while loading, and when no template asks any.
-src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — The per-person questions the chosen Word templates ask, with the people in each chosen company.
-src/app/(staff)/documents/generate/_components/WizardPersonAnswers.test.tsx — Tests for the answers-about-each-person card in the Generate wizard.
+src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The people lists the chosen Word templates ask for, reloaded when templates or companies change
+src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — Server action: the people lists, their questions and who can be picked
+src/app/(staff)/documents/generate/actions/search-party-contacts-action.ts — Server action: search contacts for a people list
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
 src/app/(staff)/documents/generate/_lib/master-value-problems.test.ts — Checks time keys are recognised and a typed value that is not a time is flagged
-src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed in Configure (a time box holding something that is not a time), by key
+src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed so far, by key
+src/app/(staff)/documents/generate/_lib/company-limit.test.ts — Tests for companyLimit
+src/app/(staff)/documents/generate/_lib/company-limit.ts — How many companies one batch may hold for the chosen templates
+src/app/(staff)/documents/generate/_lib/filter-companies.test.ts — Tests for filterCompanies
+src/app/(staff)/documents/generate/_lib/filter-companies.ts — The companies a search (name or UEN) and the Selected view show
+src/app/(staff)/documents/generate/_lib/people-payload.ts — The picks Generate sends: every list shown for every chosen company, empty ones too
+src/app/(staff)/documents/generate/_lib/pick-problems.test.ts — Tests for pickProblems
+src/app/(staff)/documents/generate/_lib/pick-problems.ts — Lists that still need someone chosen before Generate
+src/app/(staff)/documents/generate/_lib/toggle-pick.test.ts — Tests for togglePick
+src/app/(staff)/documents/generate/_lib/toggle-pick.ts — Adds or removes one pick; a single picker replaces its pick
+src/app/(staff)/documents/generate/_lib/use-people-setup.ts — The People card state: lists, default picks, answers, problems and the payload
+src/app/(staff)/documents/generate/_lib/company-limit-problem.test.ts — Tests for company-limit-problem
+src/app/(staff)/documents/generate/_lib/company-limit-problem.ts — Why the chosen companies are too many for one batch with these templates, or null
+src/app/(staff)/documents/generate/_lib/draft-value-text.test.ts — Tests for draft-value-text
+src/app/(staff)/documents/generate/_lib/draft-value-text.ts — A saved draft value as the Saved drafts card shows it
+src/app/(staff)/documents/generate/_lib/filter-parties.test.ts — Tests for filter-parties
+src/app/(staff)/documents/generate/_lib/filter-parties.ts — The people matching the search in a list, and what to say when it is empty
+src/app/(staff)/documents/generate/_lib/master-payload.test.ts — Tests for master-payload
+src/app/(staff)/documents/generate/_lib/master-payload.ts — The shared values as sent: an unticked yes-or-no box is "no"
 
 ## src/app/(staff)/setup/about
 src/app/(staff)/setup/about/page.tsx — Setup › About page: the running version and the update check

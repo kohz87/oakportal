@@ -15,6 +15,7 @@ export function personFieldsBySection(slots: readonly OakDocPersonFieldSlot[], d
       type: defined?.type ?? "text",
       required: defined?.required ?? false,
       totalOf: defined?.totalOf ?? null,
+      ...(defined?.corporateOnly || slot.key === "authorised_signatory" ? { corporateOnly: true } : {}),
     });
   }
   return bySection;

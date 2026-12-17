@@ -211,7 +211,8 @@ src/server/generation/list-generated-documents.ts — Generated documents, newes
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
-src/server/generation/load-batch-item-context.ts — One batch item with its batch, template and generated document. The document must have a company
+src/server/generation/load-batch-item-context.ts — One batch item with its batch, template, generated document and the batch's template ids. The document must have a company
+src/server/generation/load-batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
 src/server/generation/load-contact-details.ts — Each contact's primary e-mail and phone, by contact id.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-left-blank.ts — The fields of a Word document that Oakportal holds no record of and so printed blank (a shareholder's address, say), from its generation record. Plain tags such as "shareholder.address"; empty for any other document.
@@ -351,6 +352,7 @@ src/server/vault/build-snippet.test.ts — tests for buildSnippet
 src/server/vault/build-snippet.ts — text snippet around a search term
 src/server/vault/build-upload-pages.ts — Page rows for a new file. Images count as one page; Word and Excel files have no pages here
 src/server/vault/create-vault-rows.ts — Writes the Document, its ProcessingDocument, pages, contact link, history and audit in one transaction
+src/server/vault/load-known-id-ends.ts — First character and last four of the non-NRIC/FIN ID numbers a generated document may print, for masking its page text
 src/server/vault/decide-vault-duplicate.ts — Records what a person decided about a suspected duplicate
 src/server/vault/delete-vault-document.ts — Moves a document to the bin. Its file and history stay until the bin is emptied
 src/server/vault/detect-vault-file.ts — Detects the real type from the bytes. Only PDF, PNG, JPEG, DOCX and XLSX are accepted
@@ -2235,11 +2237,10 @@ src/server/generation/agreement/agreement-entity-items.ts — The companies of a
 src/server/generation/agreement/agreement-fee-text.ts — What a fee line prints in an engagement letter: "S$1,500.00 per month", "Included" for a fee included at no charge, or the quantity tiers for a postpaid fee priced by quantity.
 src/server/generation/agreement/agreement-service-html.ts — The scope-of-work wording of one service with its own values filled in ({{service.variantName}}, {{service.startDate}}, {{service.fields.<name>}} and so on), as safe HTML. A value that is missing stays visible as its {{name}}.
 src/server/generation/agreement/load-oak-doc-agreement.ts — The agreement an engagement letter (a generated document) was drafted for: the companies it covers, and each service with its scope-of-work wording and fees, in the order drafted. A company is known by its company id.
-src/server/generation/person-answers/load-company-person-items.ts — The people each of the given sections lists for one company, built the way the document builds them, so what is asked is what prints.
-src/server/generation/person-answers/load-person-questions.ts — What the Generate wizard asks about each person: for every section of people in the chosen Word templates that has per-person questions, the questions and each chosen company's people in it.
-src/server/generation/person-answers/load-template-person-fields.ts — The per-person questions of each Word template (by section of people), read from its file and named by its stored field list. A template that is not a Word template, or whose file cannot be read, asks none.
+src/server/generation/person-answers/load-person-questions.ts — Every people list and single picker in the chosen Word templates, with who can be picked per company
+src/server/generation/person-answers/load-template-person-fields.ts — What each Word template asks about people: questions, lists and list names
 src/server/generation/person-answers/person-answers-schema.ts — What was typed for each person's questions: section tag, person key, field key, then the text.
-src/server/generation/person-answers/person-question-types.ts — One company's people in a section the template asks per-person questions about. A section of people (directors, a named contacts list) with the questions asked of each person in it, for every chosen company.
+src/server/generation/person-answers/person-question-types.ts — Types: a people list, its questions and who can be picked
 src/server/generation/person-answers/read-item-person-answers.ts — The answers to the per-person questions kept with one batch item when the batch was started. None when there are none (or they are damaged).
 src/server/generation/read-imported-word-file.ts — The Word file an Oakcloud generated document was imported with (metadata.oakDocGenerated), read from the document's own folder in storage and used only when it matches the recorded checksum and size.
 src/server/migration-import/template-files/collect-generated-assets.ts — The Word file a generated document's record points at (metadata.oakDocGenerated, as Oakcloud wrote it), tied to the document so the file can only be restored into that document's own folder.
@@ -2247,7 +2248,11 @@ src/server/migration-import/template-files/is-generated-asset-key.ts — A gener
 src/server/migration-import/template-files/is-plain-asset-key.ts — True when a storage key is a plain relative path: no absolute path, "..", backslash, NUL, percent-encoded character, empty or "." part.
 src/server/generation/agreement/word-partial-scope-error.ts — The one refusal for a service whose scope of work is a Word partial.
 src/server/generation/is-imported-word-document.ts — True for a document imported from Oakcloud as a Word file that has not been edited since.
+src/server/generation/asked-field-keys.ts — The keys a template asks a person for
+src/server/generation/load-oak-doc-items.ts — The people a Word template's sections and single pickers print, with picks applied
+src/server/generation/load-print-data.ts — An app-made document's data twice: masked to store, full ID numbers to print
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
+src/server/generation/person-answers/read-item-people.ts — The picks kept with one batch item
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 
 ## src/server/updates
@@ -2256,6 +2261,8 @@ src/server/updates/get-update-status.ts — Service: the saved update answer for
 src/server/updates/update-permissions.test.ts — Tests: Check now needs the permission, the About status and the bell notice
 src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Property tests for the same-origin rule with and without Sec-Fetch-Site (fixed bug)
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
+src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
+src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version
 src/server/forms/is-nric-fin-label.bugs.test.ts — Property tests that only whole-word NRIC/FIN/IC labels get the check letter (fixed bugs)
 src/server/forms/is-page-boundary.ts — A page break that starts a page, not a repeat-group marker
 src/server/forms/match-stored-value.ts — Finds the stored choice a posted answer means
@@ -2428,3 +2435,26 @@ src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (I
 
 ## src/server/workspace-settings
 src/server/workspace-settings/update-esigning-cc-emails.ts — saves the always-CC list; a signed-in person with workspace update
+
+## src/server/generation/id-numbers
+src/server/generation/id-numbers/find-id-targets.ts — The encrypted ID number behind each officer, shareholder or contact key
+src/server/generation/id-numbers/id-fields-in-template.test.ts — Tests for id-fields-in-template
+src/server/generation/id-numbers/id-fields-in-template.ts — The ID number fields a template prints
+src/server/generation/id-numbers/id-keys-in-fill.ts — The ID number fields a Word file really prints, and whose
+src/server/generation/id-numbers/list-batch-id-numbers.ts — Field names and count of ID numbers a new batch will print (nothing decrypted)
+src/server/generation/id-numbers/load-full-id-numbers.test.ts — Tests for load-full-id-numbers
+src/server/generation/id-numbers/load-full-id-numbers.ts — Decrypts the ID numbers a document prints (the only generation import of decrypt)
+src/server/generation/id-numbers/may-print-full-ids.test.ts — Tests for may-print-full-ids
+src/server/generation/id-numbers/may-print-full-ids.ts — Whether this actor may print full ID numbers
+src/server/generation/id-numbers/scrub-id-numbers.test.ts — Tests for scrub-id-numbers
+src/server/generation/id-numbers/scrub-id-numbers.ts — Removes decrypted numbers from an error before it is logged or shown
+src/server/generation/id-numbers/with-full-id-numbers.ts — A copy of a Word fill with full ID numbers, to print from
+src/server/generation/id-numbers/write-id-number-audit.ts — The one audit entry per run that printed ID numbers: fields and count
+
+## src/server/generation/people
+src/server/generation/people/check-picks.ts — Refuses picks the company does not offer
+src/server/generation/people/load-company-parties.ts — A company's officers and shareholders, one per person, without ID numbers
+src/server/generation/people/load-party-rows.ts — Officer and shareholder rows with the hash they are grouped by (server only)
+src/server/generation/people/load-picked-people.ts — The picked people as Word template items
+src/server/generation/people/search-party-contacts.ts — Contacts matching a search for a people list, each with an e-mail or company to tell them apart (never by ID number)
+src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list

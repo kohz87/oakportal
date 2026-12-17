@@ -1,0 +1,21 @@
+import { isoFromText } from "@/lib/templates/oak-doc/iso-from-text";
+import { parseTimeInput } from "@/lib/time/parse-time-input";
+import { TIME_MESSAGE } from "@/lib/time/time-message";
+import type { FieldSpec } from "./field-spec";
+
+// Why a typed value cannot be used, or null. A blank value is never a problem here (required values are checked elsewhere). An
+// inferred type never blocks: a guessed "fee" type must still take "waived".
+export function fieldValueProblem(spec: FieldSpec, value: string): string | null {
+  const typed = value.trim();
+  if (!typed || spec.source === "inferred") return null;
+  if (spec.type === "date") return isoFromText(typed) ? null : "Enter a date like 1 Dec 2026.";
+  if (spec.type === "time") return parseTimeInput(typed) ? null : TIME_MESSAGE;
+  if (spec.type === "number" || spec.type === "currency") {
+    const body = typed.replace(/^S\$/i, "").replace(/,/g, "").trim();
+    return /^[+-]?\d+(\.\d+)?$/.test(body) ? null : "Enter a number.";
+  }
+  if (spec.type === "choice") {
+    return spec.choices.some((choice) => choice.value === typed) ? null : "Choose one of the options.";
+  }
+  return null;
+}

@@ -1,6 +1,6 @@
 import { generateBatchItemAction } from "../actions/generate-batch-item-action";
 import { startGenerationBatchAction, type StartBatchInput } from "../actions/start-generation-batch-action";
-import { fieldLabel } from "./field-label";
+import { fieldLabel } from "@/lib/labels/field-label";
 import type { RunRow } from "./wizard-types";
 
 const LOST_CONTACT = "Oakportal could not be reached. Check your connection, then look in Generated documents before trying again.";

@@ -22,6 +22,7 @@ export function readPersonFieldDefinitions(placeholders: unknown): Map<string, O
       type,
       required: record.required === true,
       totalOf,
+      ...(record.corporateOnly === true || key === "authorised_signatory" ? { corporateOnly: true } : {}),
     });
   }
   return found;

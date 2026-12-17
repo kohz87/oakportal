@@ -4,16 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { Card, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
 import { batchCountText } from "../_lib/batch-count-text";
+import { companyLimitProblem } from "../_lib/company-limit-problem";
+import { masterPayload } from "../_lib/master-payload";
+import { fieldLabel } from "@/lib/labels/field-label";
 import { masterFieldKeys } from "../_lib/master-field-keys";
-import { fieldLabel } from "../_lib/field-label";
+import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { masterValueProblems } from "../_lib/master-value-problems";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
-import { personAnswerProblems } from "../_lib/person-answer-problems";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
 import { useSlowRun } from "../_lib/use-slow-run";
-import { setPersonAnswer } from "../_lib/set-person-answer";
-import { usePersonQuestions } from "../_lib/use-person-questions";
+import { usePeopleSetup } from "../_lib/use-people-setup";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
 import { toggleId } from "../_lib/toggle-id";
 import { useWizardSession } from "../_lib/use-wizard-session";
@@ -25,12 +26,12 @@ import {
   type WizardState,
   type WizardTemplate,
 } from "../_lib/wizard-types";
+import { PeopleCard } from "./PeopleCard";
 import { SaveDraftButton } from "./SaveDraftButton";
 import { WizardCompanyStep } from "./WizardCompanyStep";
 import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardMasterStep } from "./WizardMasterStep";
 import { WizardNav } from "./WizardNav";
-import { WizardPersonAnswers } from "./WizardPersonAnswers";
 import { WizardReviewStep } from "./WizardReviewStep";
 import { WizardTemplateStep } from "./WizardTemplateStep";
 
@@ -88,17 +89,22 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
   const chosenCompanies = state.companyIds.flatMap((id) => companies.filter((company) => company.id === id));
   const keys = masterFieldKeys(chosenTemplates);
-  const people = usePersonQuestions(state.templateIds, state.companyIds);
-  const personProblems = personAnswerProblems(people.sections, state.personAnswers, state.masterValues);
-  const missing = missingMasterValues(keys, state.masterValues);
-  const valueProblems = masterValueProblems(keys, state.masterValues);
-  const valueProblemLines = Object.entries(valueProblems).map(([key, message]) => fieldLabel(key) + ": " + message);
+  const merged = new Map(mergeFieldSpecs(chosenTemplates.map((template) => template.fieldSpecs)).map((spec) => [spec.key, spec]));
+  const specs = keys.flatMap((key) => merged.get(key) ?? []);
+  // Only Word templates ask about people.
+  const people = usePeopleSetup(state, update, chosenTemplates.filter((template) => template.wordTemplate).map((template) => template.id));
+  const personProblems = [...people.problems, ...people.answerProblems];
+  const masterValues = masterPayload(keys, state.masterValues, specs);
+  const missing = missingMasterValues(keys, masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key));
+  const limitProblem = companyLimitProblem(state.companyIds.length, state.templateIds.length);
+  const valueProblems = masterValueProblems(specs, state.masterValues);
+  const valueProblemLines = specs.flatMap((spec) => (valueProblems[spec.key] ? [spec.label + ": " + valueProblems[spec.key]] : []));
   const drafts = rows ?? reviewRows(chosenTemplates, chosenCompanies);
   const steps: StepperStep[] = [
     { n: 1, label: "Documents" },
     { n: 2, label: "Shared setup", disabled: state.templateIds.length === 0 },
-    { n: 3, label: "Configure", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 },
-    { n: 4, label: "Review and generate", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 },
+    { n: 3, label: "Configure", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 || limitProblem !== null },
+    { n: 4, label: "Review and generate", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 || limitProblem !== null },
   ];
 
   async function generate() {
@@ -108,8 +114,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       {
         templateIds: state.templateIds,
         companyIds: state.companyIds,
-        masterValues: Object.fromEntries(keys.map((key) => [key, state.masterValues[key] ?? ""])),
-        personAnswers: state.personAnswers,
+        masterValues,
+        ...people.payload,
         draftId: draftId ?? undefined,
       },
       setRows,
@@ -150,6 +156,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             companies={companies}
             selectedIds={state.companyIds}
             query={state.companyQuery}
+            templateCount={state.templateIds.length}
             onToggle={(id) => update({ companyIds: toggleId(state.companyIds, id) })}
             onQuery={(companyQuery) => update({ companyQuery })}
           />
@@ -159,8 +166,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             onBack={() => update({ step: 1 })}
             onNext={() => update({ step: 3 })}
             nextLabel="Next: configure"
-            nextDisabled={state.companyIds.length === 0}
-            hint="Pick at least one company to continue."
+            nextDisabled={state.companyIds.length === 0 || limitProblem !== null}
+            hint={limitProblem ?? "Pick at least one company to continue."}
           />
         ),
       };
@@ -170,16 +177,21 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         main: (
           <>
             <WizardMasterStep
-              keys={keys}
+              specs={specs}
               values={state.masterValues}
               problems={valueProblems}
               onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
             />
-            <WizardPersonAnswers
+            <PeopleCard
               sections={people.sections}
+              chosen={people.chosen}
               answers={state.personAnswers}
-              problems={personProblems.map((problem) => problem.message)}
-              onChange={(at, value) => update({ personAnswers: setPersonAnswer(state.personAnswers, at, value) })}
+              problems={people.problems.map((problem) => ({ companyId: problem.companyId, tag: problem.tag, message: problem.message }))}
+              answerProblems={people.answerProblems}
+              loading={people.loading}
+              error={people.error}
+              onToggle={people.toggle}
+              onAnswer={people.answer}
             />
           </>
         ),
@@ -199,7 +211,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         <WizardReviewStep
           rows={drafts}
           missing={missing}
-          personProblems={[...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
+          personProblems={[...(limitProblem ? [limitProblem] : []), ...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
           checkingPeople={people.loading}
           running={running}
           slow={slow}

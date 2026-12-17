@@ -8,7 +8,7 @@ export function officerRow(officer: OfficerSnapshot): Record<string, string | nu
   return {
     name: officer.name,
     role: formatOfficerRole(officer.role),
-    idNumber: maskedId(officer.identificationPrefix, officer.identificationLast4),
+    idNumber: officer.idNumberFull ?? maskedId(officer.identificationPrefix, officer.identificationLast4),
     nationality: officer.nationality,
     address: officer.address,
     appointmentDate: dateText(officer.appointmentDate),

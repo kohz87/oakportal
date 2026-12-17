@@ -989,6 +989,8 @@ src/lib/http/same-host-redirect.test.ts — Tests for the same-host redirect
 src/lib/crypto/id-number/id-number-shape.ts — The NRIC/FIN shape (S, T, F, G or M, seven digits, a letter; spaces, dashes and glued text allowed)
 src/lib/crypto/id-number/has-id-number-text.ts — True when text holds an NRIC/FIN-shaped number
 src/lib/crypto/id-number/mask-id-text.ts — Masks every NRIC/FIN-shaped number in text as S••••567A, through the same maskIdNumber rule as contacts
+src/lib/crypto/id-number/mask-known-id-numbers.test.ts — Tests for mask-known-id-numbers
+src/lib/crypto/id-number/mask-known-id-numbers.ts — Masks words matching the first character and last four of a number on record
 src/lib/crypto/id-number/mask-id-json.ts — Deep copy of a JSON value with NRIC/FIN-shaped strings masked; stored JSON is never changed
 src/lib/crypto/id-number/collect-id-number-strings.ts — The strings in a JSON value that hold an NRIC/FIN-shaped number, unmasked (for the audited reveal)
 src/lib/crypto/id-number/has-id-number-json.ts — True when a JSON value holds an NRIC/FIN-shaped string
@@ -1252,6 +1254,7 @@ src/lib/templates/oak-doc/word-table-cell.ts — One table cell of the standard 
 src/lib/templates/oak-doc/word-table-row.ts — A table row that does not split across pages (and repeats at the top of each page when it is the header).
 src/lib/templates/oak-doc/person-include-key.ts — The reserved answer that ticks a person into their section's list. A section with no one ticked lists everyone; with some ticked, only them.
 src/lib/templates/oak-doc/included-people.ts — The people who stay in a section's list: the ones ticked, or everyone when no one is ticked.
+src/lib/templates/oak-doc/is-corporate-item.ts — True for a listed person that is a company
 src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.
 
 ## src/lib/version
@@ -1302,6 +1305,8 @@ src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, che
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
+src/lib/labels/field-label.test.ts — Tests for fieldLabel
+src/lib/labels/field-label.ts — Placeholder key to plain label text ("custom.agm_time" is "AGM time")
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
 
 ## SharePoint (Phase 9.3)
@@ -1342,3 +1347,46 @@ src/lib/sharepoint/suffixed-file-name.ts — suffixedFileName(): "Deed (2).pdf" 
 src/lib/sharepoint/upload-new-file.ts — uploadNewFile(): puts a file under a free name (suffix on a clash), takes its own earlier upload as done
 src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
 src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on
+
+## src/lib/templates/fields
+src/lib/templates/fields/as-field-type.ts — The field type a stored value names, or null
+src/lib/templates/fields/definition-key.ts — The key a stored template field definition is for
+src/lib/templates/fields/field-spec.ts — Types: a field's type, choices, label and where the type came from
+src/lib/templates/fields/field-value-problem.test.ts — Tests for field-value-problem
+src/lib/templates/fields/field-value-problem.ts — Why a typed value does not suit its field type, or null (guessed types never refuse)
+src/lib/templates/fields/format-field-value.test.ts — Tests for format-field-value
+src/lib/templates/fields/format-field-value.ts — How a value of a field type prints (date, time, grouped amount and count, number as typed, yes or no)
+src/lib/templates/fields/format-field-values.test.ts — Tests for format-field-values
+src/lib/templates/fields/format-field-values.ts — Prints every typed value that has a field type, with the dates behind date fields
+src/lib/templates/fields/infer-field-type.test.ts — Tests for infer-field-type
+src/lib/templates/fields/infer-field-type.ts — Guesses a field type from its key and label
+src/lib/templates/fields/is-date-key.test.ts — Tests for is-date-key
+src/lib/templates/fields/is-date-key.ts — True for a placeholder key that asks for a day
+src/lib/templates/fields/is-list-definition.test.ts — Tests for is-list-definition
+src/lib/templates/fields/is-list-definition.ts — True for a template entry that names a repeating list, not a value to ask for
+src/lib/templates/fields/merge-field-settings.test.ts — Tests for merge-field-settings
+src/lib/templates/fields/merge-field-settings.ts — Writes the field types set in Oakportal into the template's definitions
+src/lib/templates/fields/merge-field-specs.test.ts — Tests for merge-field-specs
+src/lib/templates/fields/merge-field-specs.ts — One field spec per key across the chosen templates
+src/lib/templates/fields/normalise-field-value.test.ts — Tests for normalise-field-value
+src/lib/templates/fields/normalise-field-value.ts — A saved text value as its control holds it
+src/lib/templates/fields/parse-field-choices.ts — A definition's choice options, without blanks or repeats
+src/lib/templates/fields/read-field-specs.test.ts — Tests for read-field-specs
+src/lib/templates/fields/read-field-specs.ts — The type, label and choices of each asked key from a template's definitions
+src/lib/templates/fields/setting-matches-entry.ts — True when a template entry is the definition of a key
+
+## src/lib/templates/party
+src/lib/templates/party/default-picks.test.ts — Tests for default-picks
+src/lib/templates/party/default-picks.ts — Who is ticked when a people list opens
+src/lib/templates/party/single-picker-labels.ts — The plain names of the single-person pickers
+src/lib/templates/party/group-party-rows.ts — Groups officer and shareholder rows that are one person, under their pick key
+src/lib/templates/party/is-pick-supplied-key.test.ts — Tests for is-pick-supplied-key
+src/lib/templates/party/is-pick-supplied-key.ts — True for a value a picked person supplies (selectedContact.name and the like)
+src/lib/templates/party/legacy-answers-to-picks.test.ts — Tests for legacy-answers-to-picks
+src/lib/templates/party/legacy-answers-to-picks.ts — Moves answers saved by name onto people keys
+src/lib/templates/party/merge-parties.test.ts — Tests for merge-parties
+src/lib/templates/party/merge-parties.ts — One line per person across officers and shareholders
+src/lib/templates/party/party-rule.test.ts — Tests for party-rule
+src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
+src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks
+src/lib/templates/party/pick-tags-of.ts — The lists and single pickers a Word file asks people for

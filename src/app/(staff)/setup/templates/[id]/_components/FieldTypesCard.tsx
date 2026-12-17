@@ -1,0 +1,97 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { useToast } from "@/components/ui/useToast";
+import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
+import { saveFieldTypesAction } from "../actions/save-field-types-action";
+import { FieldTypeRow } from "./FieldTypeRow";
+
+type Draft = { type: FieldType | null; options: string };
+
+export interface FieldTypesCardProps {
+  templateId: string;
+  specs: FieldSpec[];
+  canEdit: boolean;
+  /** True when the page has no other primary button (a Word template has no Save in its head). */
+  primary?: boolean;
+}
+
+// The template's field types, set here for both Word and app-made templates. Only a type set here is saved; a type the template already
+// gives stays as it is when a field is left on Automatic.
+export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: FieldTypesCardProps) {
+  const toast = useToast();
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
+    Object.fromEntries(
+      specs.map((spec) => [
+        spec.key,
+        {
+          type: spec.source === "set" ? spec.type : null,
+          options: spec.source === "set" && spec.type === "choice" ? spec.choices.map((choice) => choice.label).join("\n") : "",
+        },
+      ]),
+    ),
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  if (specs.length === 0) {
+    return (
+      <Card id="field-types" title="Field types">
+        <p className="sub">This template asks for no values.</p>
+      </Card>
+    );
+  }
+
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    const result = await saveFieldTypesAction({
+      templateId,
+      fields: specs.map((spec) => {
+        const draft = drafts[spec.key] ?? { type: null, options: "" };
+        return {
+          key: spec.key,
+          valueType: draft.type,
+          options: draft.type === "choice" ? draft.options.split("\n").map((line) => line.trim()).filter((line) => line.length > 0) : [],
+        };
+      }),
+    });
+    setSaving(false);
+    if (result.ok) toast.toast("Field types saved.");
+    else setError(result.error);
+  };
+
+  return (
+    <Card id="field-types" title="Field types" subtitle="Set the type of each value so it gets the right box and prints the right way.">
+      <form onSubmit={(event) => void save(event)} className="field-types-form">
+        {specs.map((spec) => {
+          const draft = drafts[spec.key] ?? { type: null, options: "" };
+          return (
+            <FieldTypeRow
+              key={spec.key}
+              spec={spec}
+              type={draft.type}
+              options={draft.options}
+              disabled={!canEdit}
+              onChange={(next) => setDrafts((current) => ({ ...current, [spec.key]: next }))}
+            />
+          );
+        })}
+        {canEdit ? null : <p className="sub">Only people who can change templates can save field types.</p>}
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="field-types-actions">
+          <Button type="submit" variant={primary ? "primary" : undefined} disabled={!canEdit || saving}>
+            {saving ? "Saving…" : "Save field types"}
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
