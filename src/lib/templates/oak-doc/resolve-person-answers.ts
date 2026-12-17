@@ -35,7 +35,7 @@ export function resolvePersonAnswers(input: {
         if (value === "" && asked.length === 1 && totalText !== "") value = totalText;
         if (value === "") {
           complete = false;
-          if (field.required || field.totalOf) issues.push({ section, key: field.key, personKey: person.key, message: "Enter " + field.label.toLowerCase() + " for " + person.name + " (" + sectionName + ")." });
+          if (field.required || field.totalOf) issues.push({ section, key: field.key, personKey: person.key, message: "Missing for " + person.name + " (" + sectionName + "): " + field.label + "." });
           continue;
         }
         (target[person.key] ??= {})[field.key] = value;

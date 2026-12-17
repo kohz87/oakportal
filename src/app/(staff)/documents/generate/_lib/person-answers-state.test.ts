@@ -33,7 +33,7 @@ describe("answers about each person in the wizard", () => {
 
   it("lists what is still wrong, by company, in plain words", () => {
     expect(personAnswerProblems(sections, {}, {}, chosen).map((problem) => [problem.companyName, problem.message])).toEqual([
-      ["Kopi Lane Holdings Pte Ltd", "Enter shares transferred for Mei Ling Tan (Directors)."],
+      ["Kopi Lane Holdings Pte Ltd", "Missing for Mei Ling Tan (Directors): Shares transferred."],
     ]);
     expect(personAnswerProblems(sections, setPersonAnswer({}, at, "10"), {}, chosen)).toEqual([]);
   });

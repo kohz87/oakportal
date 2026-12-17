@@ -64,7 +64,7 @@ describe("PeopleCard", () => {
         problems={[]}
         answerProblems={[
           { companyId: "co1", section: "repeat.directors", key: "authorised_signatory", personKey: ANA.key, message: "Enter signatory." },
-          { companyId: "co1", section: "repeat.directors", key: "amount", personKey: ANA.key, message: "Enter amount for Ana." },
+          { companyId: "co1", section: "repeat.directors", key: "amount", personKey: ANA.key, message: "Missing for Ana (Directors): Amount." },
           { companyId: "co1", section: "repeat.directors", key: "amount", message: "Amounts do not add up." },
         ]}
         loading={false}
@@ -73,8 +73,8 @@ describe("PeopleCard", () => {
         onAnswer={vi.fn()}
       />,
     );
-    expect(html.indexOf("Enter amount for Ana.")).toBeLessThan(html.indexOf("</article>"));
-    expect(html.split("Enter amount for Ana.").length - 1).toBe(1);
+    expect(html.indexOf("Missing for Ana (Directors): Amount.")).toBeLessThan(html.indexOf("</article>"));
+    expect(html.split("Missing for Ana (Directors): Amount.").length - 1).toBe(1);
     expect(html.indexOf("Amounts do not add up.")).toBeGreaterThan(html.indexOf("</article>"));
     expect(html.indexOf("Enter signatory.")).toBeGreaterThan(html.indexOf("</article>"));
   });

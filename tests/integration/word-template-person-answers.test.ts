@@ -106,7 +106,7 @@ describe("per-person answers for a Word template", () => {
     const t = await setup("pa-missing");
     const { result } = await generate(t, { [t.company.id]: { "repeat.directors": { "mei ling tan": { shares: "10" } } } });
     expect(result.status).toBe("FAILED");
-    expect(result.message).toBe("Some answers about people need fixing before this document can be made. Enter shares transferred for Ravi Menon (Directors).");
+    expect(result.message).toBe("Some answers about people need fixing before this document can be made. Missing for Ravi Menon (Directors): Shares transferred.");
   });
 
   it("keeps one company's answers away from another's batch item", async () => {

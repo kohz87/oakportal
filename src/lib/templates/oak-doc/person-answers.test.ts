@@ -98,8 +98,8 @@ describe("what is typed for each person", () => {
   it("asks for a required answer, a real number, and numbers that add up to the shared total", () => {
     const base = { fields, people, shared: { "custom.total_shares": "100" } };
     expect(resolvePersonAnswers({ ...base, answers: {} }).issues.map((issue) => issue.message)).toEqual([
-      "Enter shares transferred for Mei Ling Tan (Transferor).",
-      "Enter shares transferred for Ravi Menon (Transferor).",
+      "Missing for Mei Ling Tan (Transferor): Shares transferred.",
+      "Missing for Ravi Menon (Transferor): Shares transferred.",
     ]);
     expect(resolvePersonAnswers({ ...base, answers: { "repeat.contacts.transferor": { a: { shares: "lots" }, b: { shares: "40" } } } }).issues.map((issue) => issue.message)).toEqual([
       "Shares transferred for Mei Ling Tan (Transferor) must be a number.",
@@ -109,6 +109,18 @@ describe("what is typed for each person", () => {
     const good = resolvePersonAnswers({ ...base, answers: { "repeat.contacts.transferor": { a: { shares: "60" }, b: { shares: "40" } } } });
     expect(good.issues).toEqual([]);
     expect(good.answers["repeat.contacts.transferor"]).toEqual({ a: { shares: "60" }, b: { shares: "40" } });
+  });
+
+  it("names a missing answer by its label as written, even one ending in \"for\" with S$ in it", () => {
+    const [issue] = resolvePersonAnswers({
+      fields: { "repeat.directors": [{ key: "amount", label: "Amount in S$ applied for", type: "currency", required: true, totalOf: null }] },
+      people: { "repeat.directors": [{ key: "a", name: "Hui Min Goh" }] },
+      answers: undefined,
+      shared: {},
+    }).issues;
+    expect(issue?.message).toBe("Missing for Hui Min Goh (Directors): Amount in S$ applied for.");
+    expect(issue?.message).not.toContain("for for");
+    expect(issue?.message).not.toContain("s$");
   });
 
   it("lets a single person's blank answer take the shared total, and skips a section with nobody in it", () => {
@@ -151,7 +163,7 @@ describe("who is listed in a section", () => {
 
   it("asks for answers only from the people who are listed", () => {
     const result = fillPersonAnswers({ items, fields, answers: { "repeat.contacts.transferor": { "ravi menon": { "@include": "yes" } } }, shared: {} });
-    expect(result.issues.map((issue) => issue.message)).toEqual(["Enter shares transferred for Ravi Menon (Transferor)."]);
+    expect(result.issues.map((issue) => issue.message)).toEqual(["Missing for Ravi Menon (Transferor): Shares transferred."]);
     expect(result.items["repeat.contacts.transferor"]).toHaveLength(1);
   });
 });
