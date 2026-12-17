@@ -58,8 +58,6 @@
 .esg-save-contact:has(input:disabled) { color: var(--muted); }
 .esg-check { display: flex; gap: 8px; align-items: center; }
 .esg-lock { display: flex; gap: 4px; align-items: center; }
-.esg-fingerprint { font-size: 12.5px; display: block; }
-.esg-hash { overflow-wrap: break-word; }
 .pdf.fpage { padding: 0; min-height: 0; cursor: default; touch-action: pan-y; }
 .pdf.fpage .fld { overflow: visible; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 /* Sizes of the toolbar and the phone bar, read by the code that places them. */

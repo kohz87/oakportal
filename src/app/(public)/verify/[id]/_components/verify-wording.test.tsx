@@ -34,4 +34,9 @@ describe("the verification page wording", () => {
     expect(html).toContain("signed PDF of one document, latest version, with or without the certificate at the end");
     expect(renderToStaticMarkup(<CheckResultNotice check="nomatch" />)).toContain("latest signed PDF of a document in this envelope, with or without its certificate");
   });
+
+  it("uses a page-width card for the certificate check, found or rate limited", async () => {
+    expect(await page("unknown")).toContain('class="auth-card wide"');
+    expect(await page("OAK-7F3K-29QD")).toContain('class="auth-card wide"');
+  });
 });

@@ -6,14 +6,18 @@ const none: SigningAnswers = { fields: {}, signature: "", initials: "" };
 const picture = "data:image/png;base64,AAAA";
 
 describe("isFieldDone", () => {
-  it("is done for a signature only when there is a signature picture", () => {
+  it("is done for a signature box only when the picture has been applied to that box", () => {
     expect(isFieldDone({ id: "s", type: "SIGNATURE" }, none)).toBe(false);
-    expect(isFieldDone({ id: "s", type: "SIGNATURE" }, { ...none, signature: picture })).toBe(true);
+    expect(isFieldDone({ id: "s", type: "SIGNATURE" }, { ...none, signature: picture })).toBe(false);
+    expect(isFieldDone({ id: "s", type: "SIGNATURE" }, { ...none, fields: { s: "on" } })).toBe(false);
+    expect(isFieldDone({ id: "s", type: "SIGNATURE" }, { ...none, signature: picture, fields: { s: "on" } })).toBe(true);
+    expect(isFieldDone({ id: "s2", type: "SIGNATURE" }, { ...none, signature: picture, fields: { s: "on" } })).toBe(false);
   });
 
   it("does not count a signature as the initials", () => {
-    expect(isFieldDone({ id: "i", type: "INITIALS" }, { ...none, signature: picture })).toBe(false);
-    expect(isFieldDone({ id: "i", type: "INITIALS" }, { ...none, initials: picture })).toBe(true);
+    const applied = { ...none, fields: { i: "on" } };
+    expect(isFieldDone({ id: "i", type: "INITIALS" }, { ...applied, signature: picture })).toBe(false);
+    expect(isFieldDone({ id: "i", type: "INITIALS" }, { ...applied, initials: picture })).toBe(true);
   });
 
   it("is done for a checkbox only when it is ticked", () => {

@@ -38,6 +38,8 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 - Toolbar: a .tools row holds the search and chips on the left and the right group (Filters, Columns) after it; a bare ColumnsChooser or a .tools-r keeps to the right when the toolbar wraps.
 - PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
 - Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
+- Many items with long names (the documents of an envelope on the signing page): a picker button "Document 1 of 3: <name>" that opens a list, not tabs. Names are one line with an ellipsis and the full name as a tooltip.
+- Public cards: AuthCard is narrow for forms; pass `wide` when the content is a record to read (the certificate check page).
 - Grids: .grid with --min; the classes .grid.min-120 / 160 / 200 / 230 / 260 / 280 / 300 / 340 / 420 replace inline --min styles. Do not add helper files that return a style object.
 
 ## Text

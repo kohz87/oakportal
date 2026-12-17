@@ -17,7 +17,8 @@ vi.mock("./use-signing-answers", () => ({
   useSigningAnswers: () => ({
     answers: state.answers,
     setField: vi.fn(),
-    setImage: vi.fn(),
+    signField: vi.fn(),
+    removePicture: vi.fn(),
     saved: state.answers,
     ready: true,
     noteSave: vi.fn(),
@@ -84,8 +85,8 @@ describe("SigningSurface", () => {
   const picture = "data:image/png;base64,AAAA";
 
   // The form's submit handler, from the surface's own tree.
-  function submit(signature: string) {
-    state.answers = { fields: { company: "Kopi Lane Pte" }, signature, initials: "" };
+  function submit(signature: string, applied = signature !== "") {
+    state.answers = { fields: { company: "Kopi Lane Pte", sig: applied ? "on" : "" }, signature, initials: "" };
     const tree = SigningSurface(base);
     const form = findElement<{ onSubmit(event: unknown): void }>(tree, "form")!;
     const event = { preventDefault: vi.fn() };
@@ -109,7 +110,7 @@ describe("SigningSurface", () => {
     state.answers = { fields: { company: "Kopi Lane Pte" }, signature: "", initials: "" };
     const html = renderToStaticMarkup(<SigningSurface {...base} />);
     expect(html).toContain('name="field-company" value="Kopi Lane Pte"');
-    expect(html).not.toContain('name="field-sig"');
+    expect(html).toContain('name="field-sig" value=""');
     expect(html).not.toContain('name="field-date"');
   });
 
@@ -146,6 +147,11 @@ describe("SigningSurface", () => {
     expect(state.allowLeave).toHaveBeenCalled();
   });
 
+  it("stops the post when a box has not been signed, although there is a signature", () => {
+    state.online = true;
+    expect(submit(picture, false).preventDefault).toHaveBeenCalled();
+  });
+
   it("stops the post while the browser is offline", () => {
     state.online = false;
     const event = submit(picture);
@@ -175,13 +181,13 @@ describe("SigningSurface", () => {
     expect(reload).toHaveBeenCalled();
   });
 
-  it("has no menu and no tabs in the staff preview", () => {
+  it("has no menu and no document picker in the staff preview", () => {
     const html = renderToStaticMarkup(<SigningSurface {...base} frozen />);
     expect(html).not.toContain("More actions");
     expect(html).toContain("Share transfer");
   });
 
-  it("opens the tab of the field it was asked to show", () => {
+  it("opens the document of the field it was asked to show", () => {
     const second: SignDocument = { id: "d2", name: "Terms.pdf", pageCount: 1, fileUrl: "/s/made-up/documents/d2/file", fields: [field({ id: "later", documentId: "d2" })] };
     const tree = SigningSurface({ ...base, documents: [...documents, second], focusFieldId: "later" });
     const documentsElement = findElement<{ activeId: string; jump: { id: string } | null }>(tree, SigningDocuments);

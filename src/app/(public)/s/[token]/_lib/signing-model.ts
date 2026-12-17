@@ -53,3 +53,15 @@ export interface FieldProblemNote {
 }
 
 export type SignatureKind = "signature" | "initials";
+
+/** The signature and initials box ids across every document. */
+export type PictureFieldIds = Record<SignatureKind, string[]>;
+
+/** What the guide under the current field shows: this signer's count across all documents, and where its buttons go. */
+export interface FieldGuide {
+  done: number;
+  total: number;
+  noun: "signed" | "done";
+  onNext(): void;
+  onFinish(): void;
+}

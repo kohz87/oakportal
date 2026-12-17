@@ -37,6 +37,7 @@ import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -101,7 +102,7 @@ async function signWithLink(url: string, name: string, now: Date) {
     envelopeId: link.envelopeId,
     recipientId: link.recipientId,
     signatureDataUrl: PNG_DATA_URL,
-    inputs: {},
+    inputs: await appliedBoxes(link.recipientId),
     accessVerified: false,
     ip,
     userAgent,
@@ -297,7 +298,7 @@ describe("e-signing flow, from send to certificate check", () => {
           envelopeId,
           recipientId: recipients[1]!.id,
           signatureDataUrl: PNG_DATA_URL,
-          inputs: {},
+          inputs: await appliedBoxes(recipients[1]!.id),
           accessVerified: false,
           ip,
           userAgent,
@@ -418,7 +419,8 @@ describe("e-signing flow, from send to certificate check", () => {
       await expect(
         declineToSign(ctx, { envelopeId, recipientId: meiId, reason: "Not mine", accessVerified: false, ip, userAgent, now: new Date() }),
       ).rejects.toBeInstanceOf(ConflictError);
-      const early = await post({ signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
+      const boxes = await appliedBoxes(meiId, "field-");
+      const early = await post({ ...boxes, signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
       expect(early.status, await early.clone().text()).toBe(303);
       expect(early.headers.get("location")).toContain("msg=session");
 
@@ -437,7 +439,7 @@ describe("e-signing flow, from send to certificate check", () => {
 
       // Without the code requirement the typed answer posts with the form and is saved.
       await db.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { requiresAccessCode: false } });
-      const res = await post({ signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
+      const res = await post({ ...boxes, signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
       expect(res.status, await res.clone().text()).toBe(303);
       expect(res.headers.get("location")).toContain("msg=signed");
       const saved = await db.esigningDocumentFieldValue.findFirstOrThrow({ where: { fieldDefinitionId: text.id } });

@@ -29,6 +29,7 @@ import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { SIGNING_GRANTS } from "./helpers/signing-constants";
 import { tokenFromLink } from "./helpers/token-from-link";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // Only the switches the tests need. Passthrough by default; a test turns one on.
 const state = vi.hoisted(() => ({ forceLarge: false, failCombine: false, holdAfter: false, held: [] as (() => Promise<void>)[] }));
@@ -142,7 +143,7 @@ async function completeEnvelope(options: { twice?: boolean; signer?: { name: str
     envelopeId,
     recipientId: link.recipientId,
     signatureDataUrl: PNG_DATA_URL,
-    inputs: {},
+    inputs: await appliedBoxes(link.recipientId),
     accessVerified: false,
     ip: "203.0.113.7",
     userAgent: "vitest",

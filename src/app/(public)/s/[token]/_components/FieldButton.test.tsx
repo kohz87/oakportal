@@ -51,7 +51,7 @@ describe("FieldButton", () => {
   });
 
   it("shows the picture once a signature is there", () => {
-    const html = render({}, { ...none, signature: picture });
+    const html = render({}, { ...none, signature: picture, fields: { f1: "on" } });
     expect(html).toContain('data-state="filled"');
     expect(html).toContain('<img src="' + picture + '" alt=""');
   });

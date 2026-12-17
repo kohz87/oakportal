@@ -140,29 +140,37 @@ src/app/(public)/s/[token]/_components/DrawPad.tsx — Pad to draw a signature o
 src/app/(public)/s/[token]/_components/DrawPad.test.tsx — Tests that a tap gives nothing, a stroke gives a picture and undo removes it.
 src/app/(public)/s/[token]/_components/FieldButton.tsx — One field as a real button on the page, showing its state and what will be printed.
 src/app/(public)/s/[token]/_components/FieldButton.test.tsx — Tests each field type and state and the button's name.
-src/app/(public)/s/[token]/_components/FieldCaption.tsx — The current field's name, whether it is required and any problem, under, above or beside its box.
-src/app/(public)/s/[token]/_components/FieldCaption.test.tsx — Tests the words and where the caption sits.
+src/app/(public)/s/[token]/_components/FieldCaption.tsx — The guide at the current field: name, required or not, any problem, the signed count with Next field, and Change; under, above or beside its box.
+src/app/(public)/s/[token]/_components/FieldCaption.test.tsx — Tests the words, the guide's buttons and where it sits.
+src/app/(public)/s/[token]/_components/MeasuredFieldCaption.tsx — The field guide measured once drawn, so it is placed by its real size.
+src/app/(public)/s/[token]/_components/MeasuredFieldCaption.test.tsx — Tests that the measured size reaches the guide.
+src/app/(public)/s/[token]/_components/RemovePictureDialog.tsx — Asks before the signer's signature or initials are removed from every box and from saved progress.
+src/app/(public)/s/[token]/_components/RemovePictureDialog.test.tsx — Tests the wording and that only the confirm button removes.
+src/app/(public)/s/[token]/_components/DocumentPicker.tsx — Names the open document and lists all of them with their progress to pick another.
+src/app/(public)/s/[token]/_components/DocumentPicker.test.tsx — Tests the closed button, the list and picking a document.
 src/app/(public)/s/[token]/_components/OtherSignature.tsx — Another signer's signature or initials on the page, read-only, with their name.
 src/app/(public)/s/[token]/_components/OtherSignature.test.tsx — Tests the picture's name and that it is not a button.
 src/app/(public)/s/[token]/_components/PageCanvas.tsx — Draws one page only while it is near the screen and frees it when far.
 src/app/(public)/s/[token]/_components/PageCanvas.test.tsx — Tests that far pages are not drawn, the width cap and the retry.
 src/app/(public)/s/[token]/_components/PageThumb.tsx — One page in the page list: small picture, number and a dot, or a tick once its fields are filled.
 src/app/(public)/s/[token]/_components/PageThumb.test.tsx — Tests the thumbnail's name and current mark.
-src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload.
-src/app/(public)/s/[token]/_components/SignatureDialog.test.tsx — Tests the labels, the note for several boxes and the disabled button.
-src/app/(public)/s/[token]/_components/SigningDocuments.tsx — The signer's documents with tabs, zoom and per-document progress.
-src/app/(public)/s/[token]/_components/SigningDocuments.test.tsx — Tests the tabs, hidden documents and the stacked preview.
+src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload, the current picture, Clear this box and Remove my signature.
+src/app/(public)/s/[token]/_components/SignatureDialog.test.tsx — Tests the labels, the current signature panel, the notes for several boxes, Clear this box and the disabled button.
+src/app/(public)/s/[token]/_components/SigningDocuments.tsx — The signer's documents with the document picker, zoom and per-document progress.
+src/app/(public)/s/[token]/_components/SigningDocuments.test.tsx — Tests the picker, hidden documents and the stacked preview.
 src/app/(public)/s/[token]/_components/SigningHeader.tsx — Sticky header: title, sender, save status, progress, the one primary action and the menu.
-src/app/(public)/s/[token]/_components/SigningHeader.test.tsx — Tests the texts, progress and busy state.
+src/app/(public)/s/[token]/_components/SigningHeader.test.tsx — Tests the texts, progress, the signed or done word, the primary button's id and busy state.
 src/app/(public)/s/[token]/_components/SigningMenu.tsx — The header menu: download the original, finish later and decline.
-src/app/(public)/s/[token]/_components/SigningMenu.test.tsx — Tests the menu entries.
-src/app/(public)/s/[token]/_components/SigningPageSheet.tsx — One page sheet: canvas, other signatures, field buttons and the current empty field's caption.
-src/app/(public)/s/[token]/_components/SigningPageSheet.test.tsx — Tests that boxes show before the page is drawn.
+src/app/(public)/s/[token]/_components/SigningMenu.test.tsx — Tests the menu entries and that long file names are cut with the full name on hover.
+src/app/(public)/s/[token]/_components/SigningPageSheet.tsx — One page sheet: canvas, other signatures, field buttons and the current field's guide right after its button.
+src/app/(public)/s/[token]/_components/SigningPageSheet.test.tsx — Tests that boxes show before the page is drawn, and when the current field has a caption.
+src/app/(public)/s/[token]/_components/use-shown-size.ts — The size on screen of a page sheet or the field guide, for placing the guide.
+src/app/(public)/s/[token]/_components/use-shown-size.test.ts — Tests for `use-shown-size`.
 src/app/(public)/s/[token]/_components/SigningProblems.tsx — The refused answers listed under the header, each with a Show button.
 src/app/(public)/s/[token]/_components/SigningProblems.test.tsx — Tests the list and Show.
 src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs, saved progress and the one form that posts the answers.
-src/app/(public)/s/[token]/_components/SigningSurface.test.tsx — Tests the posted inputs, the submit guards and the preview.
-src/app/(public)/s/[token]/_components/SigningSurface.flow.test.tsx — Tests the path from a box through its dialog to the posted form, across documents.
+src/app/(public)/s/[token]/_components/SigningSurface.test.tsx — Tests the posted inputs, the submit guards for unsigned boxes and the preview.
+src/app/(public)/s/[token]/_components/SigningSurface.flow.test.tsx — Tests the path from a box through its dialog to the posted form, across documents, and signing one box at a time.
 src/app/(public)/s/[token]/_components/TextFieldDialog.tsx — Dialog for a text, name, company or title box, with the length and fit limits.
 src/app/(public)/s/[token]/_components/TextFieldDialog.test.tsx — Tests the prefill, the 500-character limit and the problem line.
 src/app/(public)/s/[token]/_components/ThumbRail.tsx — The page list beside a document on wide screens.
@@ -212,6 +220,7 @@ src/app/(public)/s/[token]/_lib/redirect-to-link.test.ts — Tests that the addr
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
 src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
 src/app/(public)/s/[token]/_lib/field-problem-text.ts — Plain-words message for one field's problem, with its name and page.
+src/app/(public)/s/[token]/_lib/field-problem-text.test.ts — Tests the messages for a signature or initials box still to fill.
 src/app/(public)/s/[token]/_lib/finished-text.ts — Title and sentence of a signer's finished page, promising only what is planned.
 src/app/(public)/s/[token]/_lib/finished-text.test.ts — Tests the finished page wording and the decline, header and download-link pages.
 src/app/(public)/s/[token]/_lib/order-signer-fields.ts — The signer's fields in reading order, with name, document and page.
@@ -243,8 +252,16 @@ src/app/(public)/s/[token]/_lib/read-draft-form.test.ts — Tests revisions and 
 src/app/(public)/s/[token]/_lib/send-draft.ts — Posts one draft save and says whether it was saved, stale, failed or needs a reload
 src/app/(public)/s/[token]/_lib/send-draft.test.ts — Tests the answer for each response
 src/app/(public)/s/[token]/_lib/with-draft-answers.ts — The page's starting answers with the signer's saved draft over them
-src/app/(public)/s/[token]/_lib/restore-answers.ts — Lays this tab's unsaved changes over the server draft; otherwise the newer of the two
+src/app/(public)/s/[token]/_lib/restore-answers.ts — Lays this tab's unsaved changes over the server draft; otherwise the newer of the two. A copy from before per-box signing is applied to every box
 src/app/(public)/s/[token]/_lib/restore-answers.test.ts — Tests that a removed picture stays removed, an older copy loses and only this tab's changes are laid over
+src/app/(public)/s/[token]/_lib/mark-older-pictures.ts — Applies a copy's picture to every box when it was kept before boxes were signed one at a time.
+src/app/(public)/s/[token]/_lib/mark-older-pictures.test.ts — Tests older copies against this page's copies, directly and through restore.
+src/app/(public)/s/[token]/_lib/picture-field-ids.ts — The signature and initials box ids across all documents.
+src/app/(public)/s/[token]/_lib/picture-field-ids.test.ts — Tests for `picture-field-ids`.
+src/app/(public)/s/[token]/_lib/picture-kind.ts — Which picture a field type takes: signature, initials or none.
+src/app/(public)/s/[token]/_lib/picture-kind.test.ts — Tests for `picture-kind`.
+src/app/(public)/s/[token]/_lib/progress-noun.ts — Whether the counts say signed or done.
+src/app/(public)/s/[token]/_lib/progress-noun.test.ts — Tests for `progress-noun`.
 src/app/(public)/s/[token]/_lib/saved-revision.ts — The server revision noted in this tab's saved answers
 src/app/(public)/s/[token]/_lib/needs-code-for-files.ts — Whether a signer who has signed must pass the code again to reach the files
 src/app/(public)/s/[token]/_lib/needs-code-for-files.test.ts — Tests the four conditions
@@ -274,7 +291,7 @@ src/app/(public)/s/[token]/_lib/has-unsigned-answers.ts — Whether the answers 
 src/app/(public)/s/[token]/_lib/has-unsigned-answers.test.ts — Tests for `has-unsigned-answers`.
 src/app/(public)/s/[token]/_lib/initial-answers.ts — The answers the page starts with.
 src/app/(public)/s/[token]/_lib/initial-answers.test.ts — Tests for `initial-answers`.
-src/app/(public)/s/[token]/_lib/is-field-done.ts — Whether a field has its answer.
+src/app/(public)/s/[token]/_lib/is-field-done.ts — Whether a field has its answer; a signature or initials box needs the picture applied to that box.
 src/app/(public)/s/[token]/_lib/is-field-done.test.ts — Tests for `is-field-done`.
 src/app/(public)/s/[token]/_lib/is-field-needed.ts — Whether the signer must act on a field.
 src/app/(public)/s/[token]/_lib/is-field-needed.test.ts — Tests for `is-field-needed`.
@@ -290,7 +307,7 @@ src/app/(public)/s/[token]/_lib/scroll-to-field.ts — Focuses a field box and s
 src/app/(public)/s/[token]/_lib/scroll-to-field.test.ts — Tests for `scroll-to-field`.
 src/app/(public)/s/[token]/_lib/session-lapsed.ts — Whether the code is being asked for again after consent.
 src/app/(public)/s/[token]/_lib/session-lapsed.test.ts — Tests for `sessionLapsed`.
-src/app/(public)/s/[token]/_lib/signing-model.ts — Types for the signing page's documents, fields, answers and marks.
+src/app/(public)/s/[token]/_lib/signing-model.ts — Types for the signing page's documents, fields, answers, marks, the field guide and the picture box ids.
 src/app/(public)/s/[token]/_lib/signing-progress.ts — How many required fields are done.
 src/app/(public)/s/[token]/_lib/signing-progress.test.ts — Tests for `signing-progress`.
 src/app/(public)/s/[token]/_lib/typed-signature-image.ts — The typed name as a picture in the self-hosted script font.
@@ -329,7 +346,10 @@ src/app/(public)/verify/[id]/_components/CertificateCheckMenu.tsx — the certif
 src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a signed PDF, with or without the certificate, to compare its fingerprint (shown inside the "…" menu), saying which file is accepted
 src/app/(public)/verify/[id]/_components/CertificateDownloadButton.tsx — Disabled "Download certificate (PDF)" with where to get it: the completion email or the sender
 src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
-src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time, masked signers and the SHA-256 fingerprint of each signed copy
+src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time and masked signers, then the file fingerprints
+src/app/(public)/verify/[id]/_components/CertificateFingerprints.tsx — Each signed copy's file name and SHA-256 on the certificate check page.
+src/app/(public)/verify/[id]/_components/CertificateFingerprints.test.tsx — Tests the fingerprints, the copy button and the page's width rules.
+src/app/(public)/verify/[id]/_components/CopyHashButton.tsx — Copies one fingerprint and says whether it worked.
 src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Says whether the uploaded PDF is a current signed copy of the envelope
 src/app/(public)/verify/[id]/_components/verify-wording.test.tsx — Tests where the page says the ID is, which PDF the check accepts and where to get the certificate
 

@@ -91,6 +91,8 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
 tests/integration/esigning-other-signatures.test.ts — Other signers' signatures and the sender name on the signing page: who may see them and when, and the session-ended redirect
+tests/integration/esigning-per-box.test.ts — Each signature and initials box must be applied on its own: finish refusals, saved progress per box and older saved progress
+tests/integration/esigning-seed-sign.test.ts — The demo seed's signing step applies every signature box
 tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
 tests/integration/esigning-completion-mail.test.ts — Completion mails end to end: attachments, one per address, the sender, large files and a failed combined file
 tests/integration/esigning-completion-retry.test.ts — Try again on a completion run that really failed: files, mail and audit made; refused while a run holds the claim
@@ -110,6 +112,7 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/applied-boxes.ts — the posted "on" answers for every signature and initials box of one signer
 tests/integration/helpers/keep-fields-off.ts — takes one signer's fields off one document, so that signer does not sign it
 tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
 tests/integration/helpers/microsoft/clear-sign-in-cache.ts — clearSignInCache(): forget the 30 second answer about which workspaces have Microsoft sign-in on

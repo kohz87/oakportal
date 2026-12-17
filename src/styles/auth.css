@@ -32,3 +32,13 @@
 /* A previewed form inside its card fills the card (buttons not centred) and sits 8px lower than a bare title. */
 .auth-card .pv-frozen{align-items:stretch}
 .auth-card>h1+form,.auth-card>h1+.pv-frozen{margin-top:8px}
+/* The certificate check page is a proper page on a desktop, not a phone card. */
+.auth-card.wide{width:min(800px,100%)}
+@media(min-width:481px){.auth-card.wide .kv{grid-template-columns:140px minmax(0,1fr)}}
+.auth-card.wide .auth-download-row>.btn{flex:0 0 auto}
+.cert-files h2{margin:6px 0 0;font-size:15px}
+.cert-files ul{display:flex;flex-direction:column;gap:12px;margin:8px 0 0;padding:0;list-style:none}
+.cert-files li{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cert-name{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.cert-hash-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.cert-hash{flex:1 1 260px;min-width:0;font-size:12.5px;overflow-wrap:anywhere}

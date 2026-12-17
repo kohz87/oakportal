@@ -15,14 +15,18 @@ const MODES = [
   { value: "upload", label: "Upload" },
 ];
 
-// The one dialog for a signature or initials: draw it, type it or upload it. The picture goes to every box of its kind.
+// The one dialog for a signature or initials: draw it, type it or upload it. The picture becomes the current one of its kind
+// and is applied to the box that was opened; boxes already filled show it too.
 export function SignatureDialog({
   open,
   kind,
   current,
   count,
+  filled,
+  others,
   suggestion,
   onUse,
+  onClear,
   onRemove,
   onClose,
   problem,
@@ -31,8 +35,14 @@ export function SignatureDialog({
   kind: SignatureKind;
   current: string;
   count: number;
+  /** Whether the box that was opened already holds the picture. */
+  filled: boolean;
+  /** How many other boxes of this kind already hold it. */
+  others: number;
   suggestion: string;
   onUse(dataUrl: string): void;
+  onClear(): void;
+  /** Asks to remove the current picture from every box and from saved progress. */
   onRemove(): void;
   onClose(): void;
   /** What the server refused about this picture, if anything. */
@@ -41,8 +51,15 @@ export function SignatureDialog({
   const [mode, setMode] = useState<Mode>("draw");
   const [picture, setPicture] = useState("");
   const initials = kind === "initials";
-  const noun = initials ? "initials" : "signature";
   const label = initials ? "Your initials" : "Your signature";
+  const note =
+    others > 0
+      ? `The boxes you already ${initials ? "initialled" : "signed"} change to this one.`
+      : count > 1
+        ? initials
+          ? "Each initials box is filled one at a time."
+          : "Each signature box is signed one at a time."
+        : "";
 
   return (
     <Dialog open={open} onClose={onClose} label={label}>
@@ -53,7 +70,7 @@ export function SignatureDialog({
         </p>
       ) : null}
       {current ? (
-        <div>
+        <div className="sgn-current">
           <span className="foot-note">{initials ? "Current initials" : "Current signature"}</span>
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made in the browser */}
           <img className="sgn-pic" src={current} alt={initials ? "Current initials" : "Current signature"} />
@@ -71,13 +88,18 @@ export function SignatureDialog({
       {mode === "draw" ? <DrawPad kind={kind} onPicture={setPicture} /> : null}
       {mode === "type" ? <TypePad kind={kind} initial={initials ? suggestion : ""} onPicture={setPicture} /> : null}
       {mode === "upload" ? <UploadPad kind={kind} onPicture={setPicture} /> : null}
-      {count > 1 ? <p className="foot-note">{`This goes in ${count === 2 ? "both" : "all " + count} ${noun} boxes.`}</p> : null}
+      {note ? <p className="foot-note">{note}</p> : null}
       {initials ? <p className="foot-note">Initials are kept apart from your signature.</p> : null}
       <div className="acts">
-        <Button onClick={onClose}>Cancel</Button>
         {current ? (
-          <Button variant="danger" onClick={onRemove}>
-            {"Remove " + noun}
+          <Button variant="ghost" onClick={onRemove}>
+            {initials ? "Remove my initials" : "Remove my signature"}
+          </Button>
+        ) : null}
+        <Button onClick={onClose}>Cancel</Button>
+        {filled ? (
+          <Button variant="danger" onClick={onClear}>
+            Clear this box
           </Button>
         ) : null}
         <Button variant="primary" disabled={!picture} onClick={() => onUse(picture)}>

@@ -11,7 +11,9 @@ const empty: SigningAnswers = { fields: {}, signature: "", initials: "" };
 describe("donePages", () => {
   it("counts a page once everything that must be filled there is filled", () => {
     expect(donePages(fields, empty)).toEqual([3]);
-    expect(donePages(fields, { ...empty, signature: "data:image/png;base64,AAAA" })).toEqual([1, 3]);
+    const signature = "data:image/png;base64,AAAA";
+    expect(donePages(fields, { ...empty, signature })).toEqual([3]);
+    expect(donePages(fields, { ...empty, signature, fields: { sig: "on" } })).toEqual([1, 3]);
   });
 
   it("waits for the optional box on a page that has nothing else", () => {
