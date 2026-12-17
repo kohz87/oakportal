@@ -10,12 +10,13 @@ import { buildYourTurnMail } from "./mail/build-your-turn-mail";
 import { completionFiles, type IssuedForMail } from "./public/completion-files";
 import { DOWNLOAD_TTL_MS } from "./public/download-ttl";
 import { type CompletionCopy, planCompletionCopies } from "./public/plan-completion-copies";
+import { isUnnamedCc } from "./unnamed-cc";
 import { signedCopyName } from "./signed-copy-name";
 
 // What the preview adds to each file that will carry the certificate, so it does not say "attached" for files that end up
-// just over the limit. Certificate pages measured 2 to 19 KB; this leaves a wide margin over that. It does not measure
+// just over the limit. Certificate pages measured 10 to 100 KB (30 signers, 400 events); this leaves a wide margin over that. It does not measure
 // what signing adds to the document. An estimate: the mail itself is sized from the real files.
-export const CERTIFICATE_PAGES_ALLOWANCE_BYTES = 128 * 1024;
+export const CERTIFICATE_PAGES_ALLOWANCE_BYTES = 384 * 1024;
 
 /** One thing a person gets; documents are listed one to a line under it. */
 export interface OutboundLine {
@@ -111,7 +112,8 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     const wording = {
       title: envelope.title,
       certificateId: envelope.certificateId,
-      recipientName: copy.name,
+      // As the sending code does: a CC person with no name is not greeted by part of their address.
+      recipientName: active.some((r) => r.id === copy.recipientId && isUnnamedCc(r)) ? null : copy.name,
       documentCount: copy.documentIds.length > 0 ? copy.documentIds.length : input.documents.length,
       certificateInside,
       checkUrl: linksUnavailable ? null : PLACEHOLDER_CHECK,

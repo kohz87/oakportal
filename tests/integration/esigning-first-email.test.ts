@@ -32,7 +32,7 @@ import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { activateNextSigners } from "@/server/esigning/public/activate-next-signers";
 import { buildCertificateInput } from "@/server/esigning/public/build-certificate-input";
-import { certificateEventText } from "@/server/esigning/public/certificate-event-text";
+import { certificateEventCells } from "@/server/esigning/public/certificate-event-cells";
 import { loadCompletionBundle } from "@/server/esigning/public/load-completion-bundle";
 import { notifyActivatedSigners } from "@/server/esigning/public/notify-activated-signers";
 import { sendDueSigningReminders } from "@/server/esigning/public/send-due-signing-reminders";
@@ -203,7 +203,7 @@ describe("the certificate of an envelope whose links staff share", () => {
     expect(events).toHaveLength(3);
     expect(events.every((event) => (event.metadata as { shared?: boolean } | null)?.shared === true)).toBe(true);
     expect(events.some((event) => event.recipientId === ahmadId)).toBe(true);
-    const lines = buildCertificateInput(await loadCompletionBundle(staff.ctx, envelopeId), [], new Date()).events.map(certificateEventText).join("\n");
+    const lines = buildCertificateInput(await loadCompletionBundle(staff.ctx, envelopeId), [], new Date()).events.map((event) => [certificateEventCells(event).event, certificateEventCells(event).details].join(" · ")).join("\n");
     expect(lines).toContain("Signing link created · for Mei Ling Tan");
     expect(lines).toContain("Signing link created · for Ahmad Faiz");
     expect(lines).not.toContain("Sent for signature");

@@ -54,4 +54,23 @@ describe("notifyCompletion and the certificate", () => {
     expect(attachedTo("priya@kopi.example")).toEqual(["f-s1", "f-c2", "f-cert"]);
     expect(attachedTo("ng@kopi.example")).toEqual(["f-s1", "f-cert"]);
   });
+
+  const bodyTo = (to: string) => (sendMail.mock.calls.find((c) => (c[1] as { to: string[] }).to[0] === to)?.[1] as { text: string; html: string });
+
+  it("greets a CC person with no name by no name, not by part of their address", async () => {
+    const unnamed = { ...bundle, recipients: [bundle.recipients[0]!, { id: "ng", name: "jane_doe", email: "jane_doe@example.test", type: "CC", removedAt: null }] };
+    await notifyCompletion({} as Ctx, unnamed as never, issued, null, new Date());
+    expect(bodyTo("jane_doe@example.test").text.startsWith("Lease is complete")).toBe(true);
+    expect(bodyTo("jane_doe@example.test").html).not.toContain("Hello");
+    expect(bodyTo("mei@kopi.example").text.startsWith("Hello Mei, ")).toBe(true);
+  });
+
+  it("points the check button at the address it is given, and has none without one", async () => {
+    await notifyCompletion({} as Ctx, bundle as never, issued, "https://sign.example.test/", new Date());
+    expect(bodyTo("mei@kopi.example").html).toContain('href="https://sign.example.test/verify/C1"');
+    sendMail.mockClear();
+    await notifyCompletion({} as Ctx, bundle as never, issued, null, new Date());
+    expect(bodyTo("mei@kopi.example").text).not.toContain("/verify/");
+  });
+
 });

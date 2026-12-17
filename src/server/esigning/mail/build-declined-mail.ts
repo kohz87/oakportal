@@ -5,8 +5,14 @@ import { renderEsignMail } from "./render-esign-mail";
 export function buildDeclinedMail(input: { title: string; signerName: string; reason: string; recipientName: string; firmName: string | null }): EsignMail {
   const reason = input.reason.trim();
   const frame = renderEsignMail({
+    tag: { text: "Declined", tone: "red" },
+    heading: "Signature declined",
+    greetingName: input.recipientName,
+    document: input.title,
     intro: "Hello " + input.recipientName + ", " + input.signerName + " declined to sign " + input.title + ".",
-    paragraphs: ["The envelope has stopped; nobody else can sign it.", reason ? "Reason given: " + reason : "No reason was given."],
+    // Only a reason the signer gave is set apart in red.
+    paragraphs: ["The envelope has stopped; nobody else can sign it.", ...(reason ? [] : ["No reason was given."])],
+    callout: reason ? ["Reason given: " + reason] : [],
     button: null,
     deadline: null,
     personalLink: false,

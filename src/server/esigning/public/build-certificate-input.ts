@@ -2,6 +2,7 @@ import type { CompletionBundle } from "./load-completion-bundle";
 import { wasNotEmailed } from "./was-not-emailed";
 import { eventMailOutcome } from "../event-mail-outcome";
 import { SENT_CHANGE_LABELS } from "../sent-changes";
+import { isUnnamedCc } from "../unnamed-cc";
 import { restrictedDocumentLabel } from "./restricted-document-label";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
@@ -31,6 +32,7 @@ export function buildCertificateInput(
   fingerprints: DocumentFingerprint[],
   completedAt: Date,
   verifyUrl: string | null = null,
+  firmName: string | null = null,
 ): CertificateInput {
   const env = bundle.envelope;
   // A resend row from before metadata was written: not emailed when the envelope is share-link or the signer has no email.
@@ -44,13 +46,18 @@ export function buildCertificateInput(
   const notMailed = new Set(
     bundle.events.filter((e) => e.action === "EMAIL_FAILED").map((e) => e.recipientId + "|" + eventMailOutcome(e.metadata).mail),
   );
-  const recipientName = (id: string | null) =>
-    bundle.recipients.find((r) => r.id === id)?.name ?? null;
+  // A CC person added by address only is shown as "CC", never as the part of the address before "@". An audit line has no
+  // email beside it, so it carries the address: two such people stay apart, also when corrections are folded.
+  const recipientName = (id: string | null) => {
+    const found = bundle.recipients.find((r) => r.id === id);
+    return found ? (isUnnamedCc(found) ? "CC (" + found.email + ")" : found.name) : null;
+  };
   return {
     title: env.title,
     certificateId: env.certificateId,
     completedAt,
     verifyUrl,
+    firmName,
     companyName: bundle.companyName,
     // The one certificate goes to everyone who gets the completion mail, so a signers-only document is listed by a neutral label and its hashes; the
     // signers of that document can match it by hash and page count, and staff see the real name in the portal.
@@ -67,8 +74,8 @@ export function buildCertificateInput(
     signers: bundle.recipients
       .filter((r) => r.removedAt === null)
       .map((r) => ({
-        name: r.name,
-        role: r.role,
+        name: isUnnamedCc(r) ? "CC" : r.name,
+        role: isUnnamedCc(r) ? null : r.role,
         email: r.email,
         type: r.type,
         accessLabel: accessModeLabel(r.requiresAccessCode),
@@ -77,6 +84,9 @@ export function buildCertificateInput(
         signedAt: r.signedAt,
         ip: r.signedIp ?? r.consentIp,
         userAgent: r.signedUserAgent ?? r.consentUserAgent,
+        consentIp: r.consentIp,
+        consentUserAgent: r.consentUserAgent,
+        color: r.colorTag,
       })),
     // The envelope-level "sent" event repeats the per-signer ones, so it is left out when signers have their own.
     events: collapseCertificateEvents(

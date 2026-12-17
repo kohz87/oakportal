@@ -21,3 +21,14 @@ describe("wrapLine with a right-to-left value", () => {
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 });
+
+// Read from the rows themselves: pdf.js drops the leading spaces of a drawn row, so the PDF cannot show an indent.
+describe("wrapLine continuation rows", () => {
+  it("start where the first row does, between words and inside a long word", () => {
+    for (const value of ["build ".repeat(30).trim(), "Hash: " + "a".repeat(130)]) {
+      const rows = wrapLine(fonts, value, 10);
+      expect(rows.length).toBeGreaterThan(1);
+      for (const row of rows) expect(row).toBe(row.trimStart());
+    }
+  });
+});

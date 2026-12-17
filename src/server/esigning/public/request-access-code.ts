@@ -4,6 +4,8 @@ import { recordAttempt } from "@/lib/auth/rate-limit/record-attempt";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
+import { buildAccessCodeMail } from "../mail/build-access-code-mail";
 import { ACCESS_CODE_MAX_ATTEMPTS, ACCESS_CODE_TTL_MS, generateAccessCode, hashAccessCode } from "./access-code";
 import { ACCESS_CODE_LOCKED_MESSAGE } from "./access-code-locked-message";
 import { CODE_REQUEST_RULE, codeRequestKey } from "./code-request-rate";
@@ -50,10 +52,8 @@ export async function requestAccessCode(ctx: Ctx, input: { recipientId: string; 
       userAgent: null,
     });
   });
-  await sendMail(ctx, {
-    to: [recipient.email],
-    subject: "Your signing code",
-    text: "Your one-time code is " + code + ". It expires in 10 minutes. If you did not ask for it, you can ignore this email.",
-  });
+  // The firm name only signs the mail off: the code goes out without it when it cannot be read.
+  const firm = await getWorkspaceFirm(ctx.workspaceId).catch(() => null);
+  await sendMail(ctx, { to: [recipient.email], ...buildAccessCodeMail({ code, firmName: firm?.name.trim() || null }) });
   return { sentTo: recipient.email };
 }

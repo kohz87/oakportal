@@ -7,6 +7,10 @@ import { senderLabel } from "./sender-label";
 export function buildReminderMail(input: LinkMailInput): EsignMail {
   const who = senderLabel(input.sender);
   const frame = renderEsignMail({
+    tag: { text: "Reminder", tone: "amber" },
+    heading: "Still waiting for your signature",
+    greetingName: input.recipientName,
+    document: input.title,
     intro: "Hello " + input.recipientName + ", this is a reminder to sign " + input.title + (who ? ", sent by " + who : "") + ".",
     paragraphs: [],
     button: { label: "Review and sign", url: input.link },

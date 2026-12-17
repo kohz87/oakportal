@@ -53,4 +53,42 @@ describe("buildCertificateInput", () => {
     expect(buildCertificateInput(bundle as never, [], new Date()).verifyUrl).toBeNull();
     expect(buildCertificateInput(bundle as never, [], new Date(), "https://sign.example.test/verify/C1").verifyUrl).toBe("https://sign.example.test/verify/C1");
   });
+
+  it("shows a CC person who has no name as CC, never as part of their address, and keeps a real name", () => {
+    const at = new Date("2026-12-12T02:00:00Z");
+    const cc = (id: string, name: string, email: string) => ({ id, name, role: null, email, type: "CC", removedAt: null });
+    const bundle = {
+      envelope: { title: "ZZ UX TEST", certificateId: "C1", deliveryMethod: "EMAIL" },
+      companyName: null,
+      recipients: [cc("r1", "jane_doe", "jane_doe@example.test"), cc("r2", "ZZ UX TEST Copy", "zz.copy@example.test")],
+      events: [{ action: "SENT", createdAt: at, recipientId: "r1", ipAddress: null, actorUserId: null, metadata: null }],
+      documents: [],
+    };
+    const input = buildCertificateInput(bundle as never, [], at, null, "ZZ UX TEST Firm");
+    expect(input.signers.map((s) => [s.name, s.role])).toEqual([["CC", null], ["ZZ UX TEST Copy", null]]);
+    expect(input.events[0]!.who).toBe("CC (jane_doe@example.test)");
+    expect(input.firmName).toBe("ZZ UX TEST Firm");
+  });
+
+  it("carries each signer's stored colour, so it does not shift when another was removed", () => {
+    const signer = { id: "r1", name: "ZZ UX TEST", role: null, email: "zz@example.test", type: "SIGNER", removedAt: null, colorTag: "#0E9F6E" };
+    const bundle = { envelope: { title: "ZZ UX TEST", certificateId: "C1", deliveryMethod: "EMAIL" }, companyName: null, recipients: [signer], events: [], documents: [] };
+    expect(buildCertificateInput(bundle as never, [], new Date()).signers[0]!.color).toBe("#0E9F6E");
+  });
+
+  it("keeps the corrections of two CC people with no name apart", () => {
+    const at = new Date("2026-12-12T02:00:00Z");
+    const cc = (id: string) => ({ id, name: id, role: null, email: id + "@example.test", type: "CC", removedAt: null });
+    const corrected = (recipientId: string) => ({ action: "CORRECTED", createdAt: at, recipientId, ipAddress: "203.0.113.5", actorUserId: "u1", metadata: null });
+    const bundle = {
+      envelope: { title: "ZZ UX TEST", certificateId: "C1", deliveryMethod: "EMAIL" },
+      companyName: null,
+      recipients: [cc("jane_doe"), cc("john_doe")],
+      events: [corrected("jane_doe"), corrected("john_doe")],
+      documents: [],
+    };
+    const who = buildCertificateInput(bundle as never, [], at).events.map((line) => line.who);
+    expect(who).toEqual(["CC (jane_doe@example.test)", "CC (john_doe@example.test)"]);
+  });
+
 });

@@ -16,4 +16,9 @@ describe("certificateSignerHeading", () => {
     expect(certificateSignerHeading("Mei Ling Tan", "Director", "SIGNER")).toBe("Mei Ling Tan (Director) · signer");
     expect(certificateSignerHeading("Mei Ling Tan", null, "SIGNER")).toBe("Mei Ling Tan · signer");
   });
+
+  it("says CC once for a CC person with no name", () => {
+    expect(certificateSignerHeading("\u2068CC\u2069", null, "CC")).toBe("\u2068CC\u2069");
+  });
+
 });
