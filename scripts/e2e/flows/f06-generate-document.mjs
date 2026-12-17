@@ -9,7 +9,7 @@ export async function f06GenerateDocument(page) {
   await page.getByPlaceholder("Search templates by name").fill("resolution");
   await page.getByRole("button", { name: "Add" }).first().click();
   await page.getByRole("button", { name: "Next: shared setup" }).click();
-  await page.getByPlaceholder("Search companies").fill(state.stamp);
+  await page.getByPlaceholder("Search by name or UEN").fill(state.stamp);
   await page.locator('main input[type="checkbox"]:visible').first().check();
   await page.getByRole("button", { name: "Next: configure" }).click();
   await page.getByRole("button", { name: "Next: review" }).click();
