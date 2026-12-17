@@ -28,4 +28,10 @@ describe("pickProblems", () => {
     expect(pickProblems([section("selectedDirector", "Director", [PERSON])], {})).toEqual([]);
     expect(pickProblems([section("repeat.officers", "Officers", [PERSON])], { co1: { "repeat.officers": ["officer:o1"] } })).toEqual([]);
   });
+
+  it("ends with one full stop when the company name already has one", () => {
+    const applicant = section("repeat.contacts.applicant", "Applicant", []);
+    applicant.companies[0]!.companyName = "ZZ UX TEST Pte. Ltd.";
+    expect(pickProblems([applicant], {})[0]!.message).toBe("Choose who to list under Applicant for ZZ UX TEST Pte. Ltd.");
+  });
 });

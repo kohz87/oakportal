@@ -1,3 +1,4 @@
+import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
 import type { Party, PartyPicks, PartyRule } from "@/lib/templates/party/party-types";
 
 // A section the template asks people about, with each chosen company's officers and shareholders.
@@ -20,7 +21,7 @@ export function pickProblems(sections: readonly PickSection[], picks: PartyPicks
       const hasContacts = section.rule.sources.includes("contacts");
       const hasPeople = company.officers.length + company.shareholders.length > 0;
       if (hasContacts || hasPeople) {
-        problems.push({ companyId: company.companyId, tag: section.section, message: "Choose who to list under " + section.label + " for " + company.companyName + "." });
+        problems.push({ companyId: company.companyId, tag: section.section, message: "Choose who to list under " + section.label + " for " + dropDoubledStop(company.companyName, ".") + "." });
       }
     }
   }

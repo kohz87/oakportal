@@ -161,6 +161,7 @@ tests/integration/shared-crm.test.ts — Tests for ACRA, audit history, communic
 tests/integration/store-file.test.ts — File storage tests
 
 ## tests
+tests/search-box-height-css.test.ts — Checks the shared search box is capped at its own height, so a column parent cannot stretch it
 tests/setup.ts — Sets TZ to Asia/Singapore
 tests/contacts-screens-css.test.ts — Checks the layout rules for the duplicate pair row, the purpose ticks and the contact type label.
 
