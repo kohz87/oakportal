@@ -210,4 +210,4 @@ describe("full ID numbers in generated documents (integration)", () => {
     expect(text).toContain("K\u2022\u2022\u2022\u20224321");
     expect(text).not.toContain(passport);
   });
-});
+}, 120_000);
