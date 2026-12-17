@@ -1,6 +1,6 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
-import { isMissingFileError } from "../../../_lib/is-missing-file-error";
+import { isMissingFileError } from "@/lib/storage/is-missing-file-error";
 import { getVaultDocumentFile } from "@/server/vault/get-vault-document-file";
 import { buildVaultFileHeaders } from "./_lib/build-vault-file-headers";
 import { textResponse } from "@/app/(staff)/deadlines/proof/[id]/_lib/text-response";

@@ -27,6 +27,11 @@
 .tpl-partial .tpl-paper .ProseMirror{min-height:260px}
 .tpl-token{background:var(--violetBg);color:var(--violet);border-radius:6px;padding:0 5px;font-family:var(--font-geist-mono),"Geist Mono",ui-monospace,monospace;font-size:12.5px}
 .tpl-save-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+/* The document editor's save row stays in reach while the page scrolls, above the phone dock. */
+.tpl-save-row.stuck{position:sticky;bottom:12px;z-index:20;padding:10px 14px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}.tpl-save-row.stuck .tpl-status{margin-right:auto}
+.word-editor{height:calc(100vh - 260px);min-height:480px;min-width:0;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
+.bulk-list.stacked li{flex-direction:column;justify-content:flex-start;gap:2px}
+@media (max-width:900px){.tpl-save-row.stuck{bottom:calc(var(--dock-h) + 8px)}}
 .tpl-status{font-size:13px;color:var(--muted)}
 .tpl-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-form-grid{grid-template-columns:minmax(0,1fr)}}
 .tpl-form-grid .field:last-child{grid-column:1/-1}

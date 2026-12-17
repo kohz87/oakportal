@@ -7,12 +7,12 @@ import { FormError } from "../../../../_shared/FormError";
 import { finaliseGeneratedAction } from "../actions/finalise-generated-action";
 
 // Locks a draft and files its PDF in the company vault.
-export function FinaliseForm({ documentId }: { documentId: string }) {
+export function FinaliseForm({ documentId, primary = true }: { documentId: string; primary?: boolean }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(finaliseGeneratedAction, null);
   return (
     <form action={formAction} className="acts">
       <input type="hidden" name="documentId" value={documentId} />
-      <Button type="submit" variant="primary" icon="lock" disabled={pending}>
+      <Button type="submit" variant={primary ? "primary" : "default"} icon="lock" disabled={pending}>
         Finalize
       </Button>
       <FormError state={state} />

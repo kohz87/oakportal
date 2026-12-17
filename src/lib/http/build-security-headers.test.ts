@@ -41,8 +41,13 @@ describe("buildSecurityHeaders", () => {
     expect(valueOf({}, "Referrer-Policy")).toBe("same-origin");
   });
 
+  it("allows WebAssembly (the Word editor) on the staff surface only", () => {
+    expect(valueOf({}, "Content-Security-Policy")).toContain("'wasm-unsafe-eval'");
+    expect(valueOf({ APP_SURFACE: "public" }, "Content-Security-Policy")).not.toContain("wasm-unsafe-eval");
+  });
+
   it("allows eval only in development", () => {
-    expect(valueOf({}, "Content-Security-Policy")).not.toContain("unsafe-eval");
+    expect(valueOf({}, "Content-Security-Policy")).not.toContain("'unsafe-eval'");
     expect(buildSecurityHeaders({}, true).find((header) => header.key === "Content-Security-Policy")?.value).toContain("'unsafe-eval'");
   });
 });

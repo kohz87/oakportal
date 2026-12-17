@@ -1464,8 +1464,6 @@ src/app/(staff)/documents/forms/_components/NewFormButton.tsx — creates an Unt
 src/app/(staff)/documents/forms/_components/PresetListsButton.tsx — Preset lists dialog
 
 ## src/app/(staff)/documents/_lib
-src/app/(staff)/documents/_lib/is-missing-file-error.ts — True when a stored file is missing on disk (the file routes then answer 404)
-src/app/(staff)/documents/_lib/is-missing-file-error.test.ts — Tests for the missing-file check
 src/app/(staff)/documents/_lib/pdf-workers.test.ts — Regression: every pdf.js loader in the documents pages uses the legacy worker, and the worker is installed
 
 ## src/app/(staff)/documents/forms/_lib
@@ -1554,29 +1552,38 @@ src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — S
 src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
 
 ## src/app/(staff)/documents/generated
-src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table, limited to the header company (not on a batch link)
+src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table with bulk actions, limited to the header company (not on a batch link)
 
 ## src/app/(staff)/documents/generated/[id]
-src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on and SharePoint filing state in Details; Send for e-signing returns here on Cancel
-src/app/(staff)/documents/generated/[id]/page.test.tsx — Tests that Send for e-signing brings Cancel back to the document
+src/app/(staff)/documents/generated/[id]/page.tsx — One main action per status (Edit, Send for e-signing, Unarchive); Unlock to edit; Rename, Archive and Delete in the "…" menu; comments behind `?comments=1`
+src/app/(staff)/documents/generated/[id]/page.test.tsx — Tests the main action of each status and that Send for e-signing returns here
 
 ## src/app/(staff)/documents/generated/[id]/_components
 src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
-src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button
+src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button; the main button on an archived document
 src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comments with status
-src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — template editor in document mode with Save
+src/app/(staff)/documents/generated/[id]/_components/DeleteDocumentDialog.test.tsx — Tests the delete dialog: names the document; a blocked one links what stops it and has no Delete
+src/app/(staff)/documents/generated/[id]/_components/DeleteDocumentDialog.tsx — Confirms moving a generated document to the recycle bin, with a reason, or says why it cannot be deleted
+src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — Text editor in document mode with sticky save row, Ctrl/Cmd+S and unsaved warning
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the spelling of the empty envelopes card
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
-src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
+src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.test.tsx — Tests the three save states of the editor save row
+src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving or saved, Back to document and Save
+src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalize button form; secondary where Edit is the main action
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.test.tsx — Tests Delete needs permission and an archived document has no Archive in the menu
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
-src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — "Unlock to edit" card for non-draft documents
+src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — What a non-draft shows instead of the editor: Unlock to edit, or unarchive first
 src/app/(staff)/documents/generated/[id]/_components/RenameDialog.tsx — Dialog that renames a generated document; Save and Cancel, Escape closes it without saving
 src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form inside the dialog: Save stays off until the name changes, Cancel closes it
 src/app/(staff)/documents/generated/[id]/_components/ResolveCommentForm.tsx — resolve or reopen button
-src/app/(staff)/documents/generated/[id]/_components/UnlockButton.tsx — Unlock button with reason dialog
+src/app/(staff)/documents/generated/[id]/_components/UnlockButton.test.tsx — Tests what Unlock to edit says, and that it is blocked while out for signing
+src/app/(staff)/documents/generated/[id]/_components/UnlockButton.tsx — "Unlock to edit" button: says what unlocking does, asks the reason; blocked while out for signing
 src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
+src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.test.tsx — Tests the File menu, saving with the latest revision, edits made during a save and a failed save
+src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.tsx — In-app Word editor for a Word draft: loads the Word file, saves it back, warns before leaving unsaved edits
+src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditorLoader.tsx — Loads the Word editor only in the browser and only when a Word document is opened
 src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF pages at least 600px wide, scrolling sideways on a phone
-src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — header "…" menu: opens the rename dialog, archive, finalized note, vault copy link
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — Header "…" menu: rename, archive, delete, finalized note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
 src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on, SharePoint (filed, waiting, closed or needs a person)
@@ -1589,29 +1596,54 @@ src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a t
 ## src/app/(staff)/documents/generated/[id]/actions
 src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
 src/app/(staff)/documents/generated/[id]/actions/archive-generated-action.ts — Server action: archive a generated document
+src/app/(staff)/documents/generated/[id]/actions/delete-generated-action.test.ts — Tests the one-time message and plain list address after deleting
+src/app/(staff)/documents/generated/[id]/actions/delete-generated-action.ts — Server action: move a generated document to the recycle bin, then open the list
 src/app/(staff)/documents/generated/[id]/actions/finalise-generated-action.ts — finalise server action
 src/app/(staff)/documents/generated/[id]/actions/rename-generated-action.ts — Server action: rename a generated document
 src/app/(staff)/documents/generated/[id]/actions/save-document-content-action.ts — server action that saves edited content
+src/app/(staff)/documents/generated/[id]/actions/save-word-content-action.ts — Server action: save the Word file edited in the app
 src/app/(staff)/documents/generated/[id]/actions/set-document-comment-status-action.ts — resolve/reopen server action
 src/app/(staff)/documents/generated/[id]/actions/unarchive-generated-action.ts — Server action: unarchive a generated document
 src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — unlock server action
 
 ## src/app/(staff)/documents/generated/[id]/edit
-src/app/(staff)/documents/generated/[id]/edit/page.tsx — edit page for a generated document
+src/app/(staff)/documents/generated/[id]/edit/page.test.tsx — Tests which editor or notice the edit page shows for each kind and status
+src/app/(staff)/documents/generated/[id]/edit/page.tsx — Edit page for a draft: Word editor for Word documents, text editor otherwise
+
+## src/app/(staff)/documents/generated/[id]/editor-file
+src/app/(staff)/documents/generated/[id]/editor-file/route.ts — GET route that gives the in-app editor the Word file (not a download, not audited)
 
 ## src/app/(staff)/documents/generated/[id]/file
 src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline preview and download)
 
 ## src/app/(staff)/documents/generated/_components
+src/app/(staff)/documents/generated/_components/BulkResultDialog.test.tsx — Tests that the bulk result lists only the documents not done, with links, and how many more were left out
+src/app/(staff)/documents/generated/_components/BulkResultDialog.tsx — What a bulk action did not do, per document, with why and a link to what stops it
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.actions.test.tsx — Tests bulk action failures, the Finalize count, Send visibility and opening the wizard, and zip reasons
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.test.tsx — Tests which bulk actions show for the ticked documents and permissions
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.tsx — Bulk actions for ticked documents: finalize, archive, unarchive, delete, download zip, send for e-signing
+src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx — "Select all on this page" box above the generated documents table
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
-src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests that Signed on shows the signing date, not the finalized date
-src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
+src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests the Signed on column and the tick boxes
+src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table with tick boxes and the bulk action bar. Each row opens the document
 
 ## src/app/(staff)/documents/generated/_lib
+src/app/(staff)/documents/generated/_lib/bulk-result-text.test.ts — Tests the one-line summary of a bulk action
+src/app/(staff)/documents/generated/_lib/bulk-result-text.ts — One-line summary of a bulk action, for example "3 archived, 1 skipped: already archived"
+src/app/(staff)/documents/generated/_lib/download-generated-zip.test.ts — Tests the browser side of the zip download
+src/app/(staff)/documents/generated/_lib/download-generated-zip.ts — Fetches the zip of ticked documents and saves it; returns what was left out, why, and how many more
 src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests for it
 src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters (status, search, batch)
 src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
 src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status=, ?q= and ?batch= from the URL. Unknown values fall back to showing everything
+
+## src/app/(staff)/documents/generated/actions
+src/app/(staff)/documents/generated/actions/bulk-generated-action.ts — Server action: one bulk action over ticked documents, one outcome per document
+src/app/(staff)/documents/generated/actions/send-generated-for-signing-action.ts — Server action: start a draft envelope from ticked documents and return its id
+
+## src/app/(staff)/documents/generated/download
+src/app/(staff)/documents/generated/download/route.test.ts — Tests the zip route: file, refusal message, no error text on failure
+src/app/(staff)/documents/generated/download/route.ts — POST route: the PDFs of ticked documents as one zip
 
 ## src/app/(staff)/documents/intake
 src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from forms, BizFile, documents, email and agents; open one to accept or reject each change

@@ -25,7 +25,8 @@ export async function f06GenerateDocument(page) {
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" E2E edit line: reviewed by staff.");
   await page.getByRole("button", { name: "Save" }).click();
-  await page.getByText("Saved.").first().waitFor({ timeout: 20000 });
+  // The toast, not the "All changes saved." line under the editor, which is there before anything is saved.
+  await page.getByText("Document saved. The PDF was printed again.").waitFor({ timeout: 20000 });
   await go(page, state.generatedPath);
   await page.getByRole("button", { name: "Finalize" }).click();
   await page.getByRole("button", { name: "Finalize" }).waitFor({ state: "detached", timeout: 30000 });

@@ -1,11 +1,12 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { isWordDocument } from "./is-word-document";
 import { loadLiveDocument } from "./load-live-document";
 import { readEditableHtml } from "./read-editable-html";
 import { documentRefSchema } from "./schemas";
 
-// A document with the HTML the editor opens. Anyone who can read generated documents may open it; saving needs update.
+// A document with the HTML the editor opens (a Word document is edited as its Word file instead). Anyone who can read generated documents may open it; saving needs update.
 export async function getEditableDocument(ctx: Ctx, input: unknown) {
   const { documentId } = parseOrThrow(documentRefSchema, input);
   await requirePermission(ctx, "generation", "read");
@@ -16,6 +17,7 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
     status: doc.status,
     signed: doc.signedAt !== null,
     revision: doc.revision,
+    isWord: isWordDocument(doc),
     html: readEditableHtml(doc.content),
   };
 }

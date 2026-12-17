@@ -10,6 +10,12 @@ src/components/auth/PasswordInput.tsx — A password box with a Show / Hide butt
 src/components/auth/PasswordRules.test.tsx — Tests for the password rules checklist
 src/components/auth/PasswordRules.tsx — Live password rule checklist
 
+## src/components/editor
+src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the document editor
+src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
+src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
+src/components/editor/editor-extensions.test.ts — Tests that only document mode keeps pictures, colours and font sizes
+
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
 src/components/public/PublicFooter.test.tsx — Tests that the client page footer names the firm only when given one
@@ -237,8 +243,8 @@ src/styles/filters.css — Styles for the Filters popover, inline search and act
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
-src/components/editor/editor-extensions.ts — The editor's nodes and marks. Everything it can produce is rendered by src/lib/templates/render-node.ts
-src/components/editor/EditorToolbar.tsx — compact mode uses a flat toolbar with worded buttons and an optional control at its right end
+src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes
+src/components/editor/EditorToolbar.tsx — Formatting toolbar; document mode adds undo, redo and table editing, compact mode is flat with worded buttons
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph

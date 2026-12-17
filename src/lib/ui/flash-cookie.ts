@@ -12,6 +12,7 @@ export const FLASH_TEXT = {
   "agreement-created": "Agreement created",
   "prospect-added": "Added as a prospect",
   "rule-created": "Rule created",
+  "document-deleted": "Document deleted. An administrator can restore it from the recycle bin.",
 } as const;
 
 export type FlashCode = keyof typeof FLASH_TEXT;

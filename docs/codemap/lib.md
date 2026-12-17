@@ -333,6 +333,8 @@ src/lib/sharepoint/search-drive-items.ts — Graph search by name in a folder an
 src/lib/storage/assert-safe-key.ts — Rejects path-escaping keys
 src/lib/storage/build-storage-key.ts — Builds workspace/yyyy/mm/id-name key
 src/lib/storage/get-storage-provider.ts — Picks provider (local disk only)
+src/lib/storage/is-missing-file-error.test.ts — Tests the missing-file check
+src/lib/storage/is-missing-file-error.ts — True when a stored file is not on disk
 src/lib/storage/local-disk-provider.test.ts — Tests for local disk provider
 src/lib/storage/local-disk-provider.ts — Stores files under STORAGE_PATH
 src/lib/storage/read-file.ts — Reads stored file with checksum check
@@ -710,6 +712,9 @@ src/lib/templates/oak-doc/decode-xml-text.ts — Plain text from raw XML text: t
 src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable partials, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
 src/lib/templates/oak-doc/detach-node.ts — Takes a node out of its parent.
 src/lib/templates/oak-doc/element-text.ts — The text of a content control or run: every w:t below it, joined, as plain text.
+src/lib/templates/oak-doc/find-still-unfilled-tags.test.ts — Tests which edited fields still count as unfilled
+src/lib/templates/oak-doc/find-still-unfilled-tags.ts — Which previously unfilled fields of a Word file are still unfilled after an edit, judged by their text
+src/lib/templates/oak-doc/read-field-texts.ts — The text of every tagged content control of a Word file, and all of its text
 src/lib/templates/oak-doc/escape-xml-text.ts — Text made safe to place inside an XML element: &, < and > escaped, and characters XML forbids dropped.
 src/lib/templates/oak-doc/evaluate-condition.ts — Whether a condition holds for the values. "Has a value" is false for blank, "No", "0" and an amount of nothing such as "S$0.00".
 src/lib/templates/oak-doc/fill-oak-doc.test.ts — Tests for fillOakDoc fields, fillOakDoc conditions, fillOakDoc repeating sections, scanOakDocTags
