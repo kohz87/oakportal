@@ -10,7 +10,9 @@ export type OakDocCondition = { field: string; operator: "truthy" | "equals" | "
 // One person or row repeated by a repeating section: the printed value of each field tag, and the calendar date (YYYY-MM-DD) behind date fields.
 // person is the name the person is listed by, which keeps their answers to the template's per-person questions.
 // key is the key that name gives the person in their section's list (set when the section has per-person questions).
-export type OakDocItem = { values: Record<string, string>; dates: Record<string, string>; person?: string; key?: string };
+// recordKey is the officer or shareholder record the item was built from; idKey is the record whose full ID number the item may print
+// ("officer:<id>", "shareholder:<id>" or "contact:<id>"). Neither is printed.
+export type OakDocItem = { values: Record<string, string>; dates: Record<string, string>; person?: string; key?: string; recordKey?: string; idKey?: string };
 
 // Everything a Word template is filled with. Keys are Oakcloud field tags such as "company.name".
 export type OakDocFill = {
@@ -22,10 +24,12 @@ export type OakDocFill = {
   conditionValues?: Record<string, string>;
   // The agreement the letter is for (an engagement letter), which fills the services, fees and companies slots.
   agreement?: OakDocAgreement;
+  // For a printed value outside a repeating section that is an ID number: whose it is (see OakDocItem.idKey), by tag.
+  idKeys?: Record<string, string>;
 };
 
 // A person in a contact, officer, signer or authorised-representative list. Details Oakportal does not hold are "". The ID number is
-// the masked one; the full number is never read.
+// the masked one; a generation run swaps in the full number by idKey (see with-full-id-numbers.ts).
 export type OakDocPerson = {
   name: string;
   role: string;
@@ -38,6 +42,7 @@ export type OakDocPerson = {
   isCorporate: boolean;
   nationality: string;
   appointmentDate: Date | null;
+  idKey?: string;
 };
 
 export type OakDocPeople = {

@@ -13,5 +13,7 @@ describe("readPlaceholderKeys", () => {
     expect(readPlaceholderKeys(null)).toEqual([]);
     expect(readPlaceholderKeys({ key: "x" })).toEqual([]);
   });
+  it("leaves out an entry that names a repeating list", () => {
+    expect(readPlaceholderKeys([{ key: "repeat.contacts.applicant", fieldKind: "repeaterName" }, { key: "custom.agm_date" }])).toEqual(["custom.agm_date"]);
+  });
 });
-

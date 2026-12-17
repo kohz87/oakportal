@@ -10,6 +10,8 @@ export type OakDocPersonField = {
   type: OakDocPersonFieldType;
   required: boolean;
   totalOf: string | null;
+  // Asked only of a company (an authorised signatory signs for one).
+  corporateOnly?: boolean;
 };
 
 // Where an "item.<key>" control sits: in the repeating section with this tag ("repeat.contacts.transferor").

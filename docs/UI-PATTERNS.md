@@ -54,6 +54,13 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 - Every date field is a DateInput (src/components/ui/DateInput.tsx), a date and time field a DateTimeInput. They show and accept "1 Dec 2026" and day-first "01/12/2026" (never month first), have a calendar button, and post YYYY-MM-DD (or YYYY-MM-DDTHH:mm), so servers are unchanged. Text that is not a date is posted as typed so the server refuses it. A native type="date" or "datetime-local" input is banned (tests/no-native-date-inputs.test.ts).
 - Codes never reach the screen (audit 1.10). Turn a code into words with codeLabel (src/lib/labels/code-label.ts; corrections in code-label-map.ts); services write words into audit summaries. tests/no-raw-codes-in-ui.test.ts fails on an ALL_CAPS code written as JSX text.
 
+## Typed values and people (Generate documents)
+
+- A value's control comes from its field type (src/lib/templates/fields): DateInput, TimeInput (free typing plus a list of times, never a native time input), a number or "S$" amount box, a tick box for yes or no, a textarea, or a dropdown with "Choose…". A type is set on the template's "Field types" card; a type only guessed from the name picks the control and never refuses a value. FieldInput draws all of them.
+- A long pick list that stays on the page (no reload) is 20 to a page with `Pager` and its `onPage`; keep what is chosen in view (removable chips and a "Selected (N)" view).
+- A control's problem sits inside its `Field`, linked with `aria-describedby`. With `onPage`, `Pager` keeps both buttons (aria-disabled at the ends) so keyboard focus stays.
+- People are picked, not listed: choose the source (officers, shareholders, any contact), then tick; only picked people are asked their details.
+
 ## Deferred features
 
 DECISIONS.md still defers ACRA sync, MAS sync, mailbox ingestion and Sentroweb (SharePoint folders and filing are built: the folder card's Link a folder button says why it is off) (overwrite restore, CSV export and DOCX were built on 27 and 28 Nov). The mockup shows their controls, so keep them where the mockup puts them, disabled, with the note as its tooltip. Use DeferredControl (src/components/ui/DeferredControl.tsx):

@@ -375,7 +375,7 @@ src/components/ui/autosize-textarea.ts — JS autosize fallback for browsers wit
 src/components/ui/stat-columns.test.ts — Tests for the above
 src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
 src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel
-src/components/ui/Pager.tsx — Shared Previous/Next pager with a "x-y of N · page p of n" summary
+src/components/ui/Pager.tsx — Shared Previous/Next pager (links, or with onPage two buttons that stay and are aria-disabled at the ends) with a "x-y of N · page p of n" summary
 src/components/ui/pager-href.test.ts — Unit test for the pager link builder
 src/components/ui/pager-href.ts — Builds a list link with ?page=N, keeping the filters
 src/components/ui/MenuPop.test.tsx — Test for it
@@ -443,7 +443,7 @@ src/components/ui/sort-href.ts — Builds the link a sortable column header open
 src/components/ui/use-table-sort.test.tsx — Tests the browser-side table sort hook
 src/components/ui/use-table-sort.ts — Hook: sorts a client table from ?sort= and ?dir= (names without regard to capitals)
 src/components/ui/with-sort.ts — Adds the sort to a list link so pager links keep the order
-src/components/ui/Pager.test.tsx — Tests the pager range text and the cut-off plus
+src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plus and the onPage buttons, which stay on the last page
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
 src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)
 src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages
@@ -459,3 +459,7 @@ src/components/ui/date-input-sync.ts — The text a controlled date box should s
 src/components/ui/date-time-wire.ts — What a date-and-time field posts (a date with no time is 00:00)
 src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire
 src/components/ui/DateTimeInput.test.tsx — Checks the date and time box starts on a given moment and posts it unchanged
+src/components/ui/TimeInput.test.tsx — Tests for TimeInput
+src/components/ui/TimeInput.tsx — Time of day box: free typing plus a list of times, written as 2:30 pm
+src/components/ui/time-options.test.ts — Tests for timeOptions
+src/components/ui/time-options.ts — The times of day the TimeInput list offers

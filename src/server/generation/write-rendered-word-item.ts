@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { discardReplacedDocx } from "./discard-replaced-docx";
+import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 
 export interface RenderedWordItemWrite {
   batchId: string;
@@ -18,13 +19,15 @@ export interface RenderedWordItemWrite {
   // Section fields Oakportal holds no record of, printed blank. Not missing: they never block finalising.
   blank: string[];
   contentJson: unknown;
+  // The ID numbers printed in full in this document, when any (field names and how many, never the values).
+  idAudit?: { fields: string[]; count: number } | null;
 }
 
 // Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no
 // editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
 export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWrite): Promise<void> {
   const old = await getScopedDb(ctx).$transaction(async (tx) => {
-    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true } });
+    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true, revision: true } });
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },
       data: {
@@ -46,6 +49,8 @@ export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWri
         generationClaimedAt: null,
       },
     });
+    // The batch's first run is recorded when it starts; a document generated again records its own.
+    if (input.idAudit) await writeIdNumberAudit(tx, ctx, { batchId: input.batchId, ...input.idAudit, regenerated: (before?.revision ?? 0) > 0 });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_GENERATED",
       resource: "generation",

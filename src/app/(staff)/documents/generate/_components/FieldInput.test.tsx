@@ -1,0 +1,53 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
+import { FieldInput } from "./FieldInput";
+
+// Static markup only: typing and ticking are browser behaviour, checked by the unit tests of the value rules.
+describe("FieldInput", () => {
+  const spec = (type: FieldType, choices: FieldSpec["choices"] = []): FieldSpec => {
+  return { key: "custom.x", label: "Field", type, choices, source: "set" };
+}
+
+  const render = (field: FieldSpec, value = "", problem?: string) => {
+  return renderToStaticMarkup(<FieldInput spec={field} name="n" value={value} problem={problem} onChange={vi.fn()} />);
+}
+
+  it("gives a date a date box", () => {
+    expect(render(spec("date"))).toContain('placeholder="e.g. 1 Dec 2026"');
+  });
+
+  it("gives a time a time box with its clock button", () => {
+    expect(render(spec("time"))).toContain('aria-label="Choose a time"');
+  });
+
+  it("gives yes or no a tick box", () => {
+    const html = render(spec("boolean"), "yes");
+    expect(html).toContain('type="checkbox"');
+    expect(html).toContain("checked");
+  });
+
+  it("gives a choice a dropdown with Choose first", () => {
+    const html = render(spec("choice", [{ value: "Hall", label: "Hall" }]));
+    expect(html).toContain("<select");
+    expect(html.indexOf("Choose…")).toBeLessThan(html.indexOf("Hall"));
+  });
+
+  it("shows S$ before an amount", () => {
+    expect(render(spec("currency"))).toContain("S$");
+  });
+
+  it("shows a problem under the control and marks the control invalid", () => {
+    const html = render(spec("number"), "many", "Enter a number.");
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Enter a number.");
+    expect(html).toContain('aria-invalid="true"');
+  });
+
+  it("keeps the message inside its field and links it to the control", () => {
+    const html = render(spec("time"), "abc", "Enter a time.");
+    const id = /aria-describedby="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain('id="' + id + '" class="form-error"');
+    expect(html.indexOf("Enter a time.")).toBeLessThan(html.indexOf("</label>"));
+  });
+});

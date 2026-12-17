@@ -1,9 +1,13 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
+import { asFieldType } from "@/lib/templates/fields/as-field-type";
+import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings";
+import { parseFieldChoices } from "@/lib/templates/fields/parse-field-choices";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
@@ -25,6 +29,13 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown) {
     if (isOakDocTemplate(existing.contentJson)) throw new ValidationError(WORD_TEMPLATE_EDIT_REFUSAL);
     const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? existing.contentJson : EMPTY_TEMPLATE_DOC);
     const prepared = prepareTemplateWrite(doc);
+    // The field list is rebuilt from the text, so the types set on the Field types card are carried over by key.
+    const fieldKeys = new Set(prepared.placeholders.map((entry) => (entry as { key: string }).key));
+    const settings = (Array.isArray(existing.placeholders) ? existing.placeholders : []).flatMap((entry) => {
+      const record = entry as { key?: unknown; valueType?: unknown; options?: unknown } | null;
+      const valueType = asFieldType(record?.valueType);
+      return typeof record?.key === "string" && fieldKeys.has(record.key) && valueType ? [{ key: record.key, valueType, options: parseFieldChoices(record.options).map((choice) => choice.value) }] : [];
+    });
     const updated = await tx.documentTemplate.update({
       where: { id },
       data: {
@@ -34,7 +45,7 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown) {
         pageSize: data.pageSize,
         content: prepared.content,
         contentJson: prepared.contentJson,
-        placeholders: prepared.placeholders,
+        placeholders: mergeFieldSettings(prepared.placeholders, settings) as Prisma.InputJsonValue,
         version: { increment: 1 },
       },
     });

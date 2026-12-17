@@ -28,4 +28,8 @@ describe("WizardReviewStep while generating", () => {
     expect(html).toContain('role="alert"');
     expect(html).toContain("Oakportal could not be reached.");
   });
+  it("names the empty values by the labels it is given", () => {
+    const html = renderToStaticMarkup(<WizardReviewStep {...base} missing={["AGM date"]} running={false} slow={false} />);
+    expect(html).toContain("Still empty: AGM date.");
+  });
 });

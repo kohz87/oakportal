@@ -1,6 +1,9 @@
 // Plain snapshots of what a template can show. Filled from the database by the server layer
-// (src/server/templates/load-preview-snapshot.ts). Never carries decrypted ID numbers.
+// (src/server/templates/load-preview-snapshot.ts). Carries no decrypted ID number, except idNumberFull on the copy a generation run prints from.
 export type OfficerSnapshot = {
+  id?: string;
+  /** The full number, set only on the copy that is printed (see load-print-data.ts). */
+  idNumberFull?: string;
   name: string;
   role: string;
   identificationPrefix: string | null;
@@ -11,6 +14,14 @@ export type OfficerSnapshot = {
 };
 
 export type ShareholderSnapshot = {
+  id?: string;
+  identificationType?: string | null;
+  identificationPrefix?: string | null;
+  identificationLast4?: string | null;
+  address?: string | null;
+  isCorporate?: boolean;
+  /** A company's UEN, printed in full. */
+  uen?: string | null;
   name: string;
   shareClass: string;
   shares: number;

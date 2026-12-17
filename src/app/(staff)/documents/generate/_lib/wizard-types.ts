@@ -1,3 +1,5 @@
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
 import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
 
 export interface WizardTemplate {
@@ -5,6 +7,8 @@ export interface WizardTemplate {
   name: string;
   category: string;
   placeholderKeys: string[];
+  /** The type and label of each of those keys, from this template's definitions. */
+  fieldSpecs: FieldSpec[];
   /** An Oakcloud Word template. */
   wordTemplate: boolean;
   /** A Word template whose Word file has not been imported: it cannot be used to generate documents yet. */
@@ -36,6 +40,10 @@ export interface WizardState {
   masterValues: Record<string, string>;
   /** Answers to the Word templates' per-person questions, by company. */
   personAnswers: Record<string, OakDocPersonAnswers>;
+  /** Who was picked for each list, by company then section tag. */
+  people: PartyPicks;
+  /** People found by searching the contacts, kept so their names can be shown again. */
+  pickedContacts: Record<string, Party>;
 }
 
 export const INITIAL_WIZARD_STATE: WizardState = {
@@ -47,6 +55,8 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   companyQuery: "",
   masterValues: {},
   personAnswers: {},
+  people: {},
+  pickedContacts: {},
 };
 
 export type RunStatus = "NOT_STARTED" | "GENERATING" | "GENERATED" | "FAILED";

@@ -1,0 +1,38 @@
+import { fieldLabel } from "@/lib/labels/field-label";
+import type { FieldSpec, FieldType } from "./field-spec";
+import { inferFieldType } from "./infer-field-type";
+import { asFieldType } from "./as-field-type";
+import { definitionKey } from "./definition-key";
+import { parseFieldChoices } from "./parse-field-choices";
+import { isListDefinition } from "./is-list-definition";
+
+// Stored Oakcloud types that are a real type. "text" is not: Oakcloud stores a time as text, so the key decides.
+const STORED_TYPES: readonly FieldType[] = ["date", "number", "currency", "boolean", "textarea"];
+
+// One spec per key, in order. The template's definition of a key (when it has one) sets the type; a key with no definition, or a
+// definition with no usable type, is inferred from its key and label. Structural list entries and per-person entries are skipped.
+export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): FieldSpec[] {
+  const entries = (Array.isArray(placeholders) ? placeholders : []).filter(
+    (entry): entry is Record<string, unknown> =>
+      !!entry && typeof entry === "object" && !isListDefinition(entry) && (entry as { fieldKind?: unknown }).fieldKind !== "personField",
+  );
+  return keys.map((key) => {
+    const entry = entries.find((item) => definitionKey(item) === key || (item.source === "custom" && "custom." + String(item.key) === key));
+    const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : fieldLabel(key);
+    const choices = parseFieldChoices(entry?.options);
+    const setType = asFieldType(entry?.valueType);
+    if (setType) {
+      return { key, label, type: setType, choices: setType === "choice" ? choices : [], source: "set" };
+    }
+    if (choices.length > 0) {
+      const contact = entry?.fieldKind === "contact";
+      const mapped = contact ? choices.map((choice) => ({ value: choice.label, label: choice.label })) : choices;
+      return { key, label, type: "choice", choices: mapped, source: "stored" };
+    }
+    const storedType = asFieldType(entry?.type);
+    if (storedType && STORED_TYPES.includes(storedType)) {
+      return { key, label, type: storedType, choices: [], source: "stored" };
+    }
+    return { key, label, type: inferFieldType(key, label), choices: [], source: "inferred" };
+  });
+}

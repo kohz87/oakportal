@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button, Chip, describeEmpty, EmptyState, SearchField } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
-import { fieldLabel } from "../_lib/field-label";
+import { fieldLabel } from "@/lib/labels/field-label";
 import { filterTemplates } from "../_lib/filter-templates";
 import type { WizardPreset, WizardTemplate } from "../_lib/wizard-types";
 

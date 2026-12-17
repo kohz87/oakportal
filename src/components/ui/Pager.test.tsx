@@ -11,4 +11,14 @@ describe("Pager", () => {
     const html = renderToStaticMarkup(<Pager page={1} pageSize={50} total={2000} more baseHref="/x" noun={["line", "lines"]} />);
     expect(html).toContain("of 2000+ lines");
   });
+  it("uses buttons and no links when the list is paged on the page", () => {
+    const html = renderToStaticMarkup(<Pager page={2} pageSize={20} total={60} baseHref="" noun={["company", "companies"]} onPage={() => undefined} />);
+    expect(html.match(/<button/g)?.length).toBe(2);
+    expect(html).not.toContain("<a ");
+  });
+  it("keeps both buttons on the last page, so focus is not lost", () => {
+    const html = renderToStaticMarkup(<Pager page={3} pageSize={20} total={60} baseHref="" noun={["company", "companies"]} onPage={() => undefined} />);
+    expect(html.match(/<button/g)?.length).toBe(2);
+    expect(html).toMatch(/aria-disabled="true"[^>]*>Next</);
+  });
 });

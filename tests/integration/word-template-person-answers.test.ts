@@ -74,7 +74,9 @@ describe("per-person answers for a Word template", () => {
     const sections = await loadPersonQuestions(t.ctx, { templateIds: [t.template.id], companyIds: [t.company.id] });
     expect(sections).toHaveLength(1);
     expect(sections[0]).toMatchObject({ section: "repeat.directors", label: "Directors", fields: [{ key: "shares", label: "Shares transferred", type: "number", required: true }] });
-    expect(sections[0]?.companies).toEqual([{ companyId: t.company.id, companyName: "Kopi Lane Holdings Pte Ltd", people: [{ key: "mei ling tan", name: "Mei Ling Tan" }, { key: "ravi menon", name: "Ravi Menon" }] }]);
+    expect(sections[0]?.companies).toHaveLength(1);
+    expect(sections[0]?.companies[0]).toMatchObject({ companyId: t.company.id, companyName: "Kopi Lane Holdings Pte Ltd", officers: [{ name: "Mei Ling Tan", roles: ["Director"] }, { name: "Ravi Menon", roles: ["Director"] }], shareholders: [] });
+    expect(sections[0]?.companies[0]?.officers[0]?.key).toMatch(/^officer:/);
     const source = (await listGenerationSources(t.ctx)).templates.find((item) => item.id === t.template.id);
     expect(source).toMatchObject({ wordNeeds: [], placeholderKeys: [] });
   });

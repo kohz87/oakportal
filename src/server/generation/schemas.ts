@@ -30,6 +30,8 @@ export const startGenerationBatchSchema = z.object({
     .default({}),
   // Answers to the Word templates' per-person questions, by company.
   personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),
+  // Who each company's people sections and single pickers list, by company then section tag. Absent for agents and engagement letters.
+  people: z.record(z.string().max(64), z.record(z.string().max(120), z.array(z.string().max(80)).max(200))).optional(),
 });
 
 export const batchItemRefSchema = z.object({ batchId: id, itemId: id });

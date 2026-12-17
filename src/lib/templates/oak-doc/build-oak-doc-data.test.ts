@@ -81,6 +81,7 @@ describe("buildOakDocItems and dates", () => {
       "shareholder.shareClass": "Ordinary",
       "shareholder.numberOfShares": "50,000",
       "shareholder.percentageHeld": "100.00%",
+      "shareholder.isCorporate": "",
     });
   });
   it("gives the calendar day behind each date field", () => {
