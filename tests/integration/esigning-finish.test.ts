@@ -31,6 +31,7 @@ import { MAX_COMPLETION_ATTEMPTS } from "@/server/esigning/public/max-completion
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // A small RGBA PNG (the colour type the signing page sends), solid grey, built in memory. Its shade changes the bytes.
 function pngDataUrl(width: number, height: number, shade = 180): string {
@@ -99,8 +100,8 @@ async function signedEnvelope(label: string, options: { requiresAccessCode?: boo
   for (const [ctx, recipientId] of [[ctxA, t.recipientId], [ctxB, second.id]] as const) {
     await recordConsent(ctx, { recipientId, envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
   }
-  const sign = (ctx: typeof ctxA, recipientId: string, verified: boolean) =>
-    submitSignature(ctx, { envelopeId: t.envelopeId, recipientId, signatureDataUrl: pngDataUrl(40, 20), inputs: {}, accessVerified: verified, ip: IP, userAgent: "vitest", now: new Date() });
+  const sign = async (ctx: typeof ctxA, recipientId: string, verified: boolean) =>
+    submitSignature(ctx, { envelopeId: t.envelopeId, recipientId, signatureDataUrl: pngDataUrl(40, 20), inputs: await appliedBoxes(recipientId), accessVerified: verified, ip: IP, userAgent: "vitest", now: new Date() });
   await sign(ctxA, t.recipientId, true);
   if (!options.onlyFirst) await sign(ctxB, second.id, true);
   return { t, second, ctxA, ctxB };
@@ -302,7 +303,7 @@ describe("the finish screen after signing", () => {
     await recordConsent(ctx, { recipientId: t.recipientId, envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
     const row = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: t.recipientId } });
     const cookie = accessCookieName(t.recipientId) + "=" + makeAccessSessionValue(getEncryptionKey(), t.recipientId, row.sessionVersion, Date.now());
-    const res = await postSigningForm(signPost, t.token, "/sign", { signature: pngDataUrl(40, 20) }, { cookie });
+    const res = await postSigningForm(signPost, t.token, "/sign", { signature: pngDataUrl(40, 20), ...(await appliedBoxes(t.recipientId, "field-")) }, { cookie });
     expect(res.headers.get("location")).toContain("msg=signed");
     expect(res.headers.get("set-cookie")).toContain(accessCookieName(t.recipientId) + "=");
   });
@@ -334,10 +335,15 @@ describe("the finish screen after signing", () => {
     });
     for (const [token, recipientId, ctx] of [[t.token, t.recipientId, ctxA], [t.otherToken!, second.id, ctxB]] as const) {
       const answer: Record<string, string> = recipientId === t.recipientId ? { ["field-" + fieldId]: "Draftword" } : {};
-      expect((await postSigningForm(savePost, token, "/save", { revision: "1", signature: pngDataUrl(40, 20), ...answer })).status).toBe(200);
+      const boxes = await appliedBoxes(recipientId, "field-");
+      expect((await postSigningForm(savePost, token, "/save", { revision: "1", signature: pngDataUrl(40, 20), ...boxes, ...answer })).status).toBe(200);
       const draft = await loadDraftAnswers(ctx, { recipientId, accessVerified: true, now: new Date() });
       const final: Record<string, string> = recipientId === t.recipientId ? { ["field-" + fieldId]: "Finalword" } : {};
-      const signed = await postSigningForm(signPost, token, "/sign", { signature: draft.signature, ...final });
+      const signed = await postSigningForm(signPost, token, "/sign", {
+        signature: draft.signature,
+        ...Object.fromEntries(Object.keys(boxes).map((key) => [key, draft.fields[key.slice("field-".length)] ?? ""])),
+        ...final,
+      });
       expect(signed.headers.get("location")).toContain("msg=signed");
     }
     const finish = await loadSignerFinish(ctxA, { envelopeId: t.envelopeId, recipientId: t.recipientId, accessVerified: true, now: new Date() });

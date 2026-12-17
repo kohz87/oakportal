@@ -3,12 +3,18 @@
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src/components/auth
-src/components/auth/AuthCard.tsx — White card used by auth and public pages
+src/components/auth/AuthCard.tsx — White card used by auth and public pages; `wide` for a page-width card
 src/components/auth/AuthNotice.tsx — Tone-coloured notice box for auth pages
 src/components/auth/PasswordInput.test.tsx — Tests for the Show / Hide password box
 src/components/auth/PasswordInput.tsx — A password box with a Show / Hide button
 src/components/auth/PasswordRules.test.tsx — Tests for the password rules checklist
 src/components/auth/PasswordRules.tsx — Live password rule checklist
+
+## src/components/editor
+src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the document editor
+src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
+src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
+src/components/editor/editor-extensions.test.ts — Tests that only document mode keeps pictures, colours and font sizes
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
@@ -227,7 +233,7 @@ src/styles/utilities.css — Small shared utility classes (stack, row-center, so
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
 src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading
 src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
-src/styles/esigning-viewer.css — Signing page document viewer: pages, field boxes and their states, other signatures, page list and signature pad
+src/styles/esigning-viewer.css — Signing page document viewer: document picker, pages, field boxes and their states, the field guide, other signatures, page list, signature pad and current signature
 src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
 src/styles/esigning-envelope-layout.test.ts — Tests that a document name reads as a title, and that a Back button crumb stands off the page title
 
@@ -237,8 +243,8 @@ src/styles/filters.css — Styles for the Filters popover, inline search and act
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
-src/components/editor/editor-extensions.ts — The editor's nodes and marks. Everything it can produce is rendered by src/lib/templates/render-node.ts
-src/components/editor/EditorToolbar.tsx — compact mode uses a flat toolbar with worded buttons and an optional control at its right end
+src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes
+src/components/editor/EditorToolbar.tsx — Formatting toolbar; document mode adds undo, redo and table editing, compact mode is flat with worded buttons
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
@@ -375,7 +381,7 @@ src/components/ui/autosize-textarea.ts — JS autosize fallback for browsers wit
 src/components/ui/stat-columns.test.ts — Tests for the above
 src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
 src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel
-src/components/ui/Pager.tsx — Shared Previous/Next pager with a "x-y of N · page p of n" summary
+src/components/ui/Pager.tsx — Shared Previous/Next pager (links, or with onPage two buttons that stay and are aria-disabled at the ends) with a "x-y of N · page p of n" summary
 src/components/ui/pager-href.test.ts — Unit test for the pager link builder
 src/components/ui/pager-href.ts — Builds a list link with ?page=N, keeping the filters
 src/components/ui/MenuPop.test.tsx — Test for it
@@ -422,6 +428,7 @@ src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules 
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
 src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, centred link buttons and the staff phone preview
+src/styles/signing-layout-rules.test.ts — Tests the signing page layout rules: menu width, one-line names, signature panel spacing and the field guide
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id
@@ -443,7 +450,7 @@ src/components/ui/sort-href.ts — Builds the link a sortable column header open
 src/components/ui/use-table-sort.test.tsx — Tests the browser-side table sort hook
 src/components/ui/use-table-sort.ts — Hook: sorts a client table from ?sort= and ?dir= (names without regard to capitals)
 src/components/ui/with-sort.ts — Adds the sort to a list link so pager links keep the order
-src/components/ui/Pager.test.tsx — Tests the pager range text and the cut-off plus
+src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plus and the onPage buttons, which stay on the last page
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
 src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)
 src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages
@@ -459,3 +466,7 @@ src/components/ui/date-input-sync.ts — The text a controlled date box should s
 src/components/ui/date-time-wire.ts — What a date-and-time field posts (a date with no time is 00:00)
 src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire
 src/components/ui/DateTimeInput.test.tsx — Checks the date and time box starts on a given moment and posts it unchanged
+src/components/ui/TimeInput.test.tsx — Tests for TimeInput
+src/components/ui/TimeInput.tsx — Time of day box: free typing plus a list of times, written as 2:30 pm
+src/components/ui/time-options.test.ts — Tests for timeOptions
+src/components/ui/time-options.ts — The times of day the TimeInput list offers

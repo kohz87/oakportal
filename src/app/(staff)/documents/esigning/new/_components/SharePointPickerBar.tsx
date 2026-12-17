@@ -20,7 +20,7 @@ export function SharePointPickerBar({ depth, folderName, busy, onBack }: SharePo
           Back
         </Button>
       ) : null}
-      {folderName !== null ? <span className="mono">{folderName}</span> : null}
+      {folderName !== null ? <span>{folderName}</span> : null}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Page from "./page";
 
 const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", canCreate: true }));
 
+vi.mock("@/server/esigning/load-self-sign", () => ({ loadSelfSign: vi.fn(async () => null) }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({
   notFound: () => {

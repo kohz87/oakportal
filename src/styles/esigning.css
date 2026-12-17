@@ -58,8 +58,6 @@
 .esg-save-contact:has(input:disabled) { color: var(--muted); }
 .esg-check { display: flex; gap: 8px; align-items: center; }
 .esg-lock { display: flex; gap: 4px; align-items: center; }
-.esg-fingerprint { font-size: 12.5px; display: block; }
-.esg-hash { overflow-wrap: break-word; }
 .pdf.fpage { padding: 0; min-height: 0; cursor: default; touch-action: pan-y; }
 .pdf.fpage .fld { overflow: visible; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 /* Sizes of the toolbar and the phone bar, read by the code that places them. */
@@ -313,8 +311,19 @@ a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoratio
 .li.esg-wrap-row > .a { flex: 1 1 180px; }
 .esg-row-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }
 .li[draggable="true"] { cursor: grab; }
-.esg-person-email { max-width: 320px; }
-/* In a person row the muted text rule (.li .a span) would grey a refusal or a note; these keep their colours. */
+/* No linked SharePoint folder: "Link a folder" sits under the centred sentence. */
+.esg-no-folder:has(> .acts) > [role=status] > .empty { padding-bottom: 0; }
+.esg-no-folder > .acts { justify-content: center; padding-bottom: 28px; }
+/* A refused pin takes its own line under the row's buttons. */
+.esg-pin-error { flex-basis: 100%; text-align: right; }
+/* The email box under a signer with no email: its own line, level with the name. */
+.esg-signer-email { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-left: 54px; }
+.esg-signer-email > .input { max-width: 320px; }
+@media (max-width: 600px) { .esg-signer-email { padding-left: 0; } }
+/* In a person row the muted text rule (.li .a span) would grey a refusal; it keeps its colour. */
 .li.esg-wrap-row .a span.form-error { color: var(--red); }
-.li.esg-wrap-row .a span.esg-amber { color: var(--amber); }
-.li .a > .esg-save-contact { margin-top: 4px; }
+
+/* The signed-in signer's own "Sign now" card on the envelope page. */
+.esg-signnow p { margin: 0; }
+/* On a phone the choices stack, on the card and in the after-send dialog alike. */
+@media (max-width: 600px) { .esg-signnow-acts .btn { width: 100%; justify-content: center; } }

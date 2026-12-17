@@ -28,12 +28,12 @@ describe("RemindersCard", () => {
     expect(markup).not.toContain("How long before");
   });
 
-  it("says a manual link gets no reminder emails", () => {
-    expect(html({ method: "link" })).toContain("Manual link: no reminder emails are sent.");
-    expect(html({})).not.toContain("Manual link");
-    const chosen = html({ method: "link", remindersOn: true, remindBeforeDays: 3 });
-    expect(chosen.match(/type="checkbox"[^>]*disabled=""/g)).toHaveLength(2);
-    expect(chosen).not.toContain('checked=""');
-    expect(chosen).not.toContain("<select");
+  it("renders nothing on a manual link, and the choices show again on email", () => {
+    const chosen = { remindersOn: true, remindBeforeDays: 3 };
+    expect(html({ method: "link", ...chosen })).toBe("");
+    const back = html({ method: "email", ...chosen });
+    expect(back.match(/type="checkbox"[^>]*checked=""/g)).toHaveLength(2);
+    expect(back).toContain("Remind every");
+    expect(back).toContain("How long before");
   });
 });

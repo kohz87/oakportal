@@ -20,6 +20,7 @@ import { makeVaultUser } from "./helpers/make-vault-user";
 import { SIGNING_GRANTS } from "./helpers/signing-constants";
 import { postSigningForm } from "./helpers/post-signing-form";
 import { tokenFromLink } from "./helpers/token-from-link";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // A small real PNG with visible ink, so the signature passes the blank check.
 const PNG_DATA_URL =
@@ -111,8 +112,9 @@ async function setUp(label: string, only?: Extra[]) {
 
 type SetUp = Awaited<ReturnType<typeof setUp>>;
 
-function sign(s: SetUp, form: Record<string, string>): Promise<Response> {
-  return postSigningForm(signRoute, s.token, "/sign", { signature: PNG_DATA_URL, ...form });
+// The signature box is applied in every post, so each test is refused only for what it is about.
+async function sign(s: SetUp, form: Record<string, string>): Promise<Response> {
+  return postSigningForm(signRoute, s.token, "/sign", { signature: PNG_DATA_URL, ...(await appliedBoxes(s.recipientId, "field-")), ...form });
 }
 
 async function statusOf(s: SetUp): Promise<string> {

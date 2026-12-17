@@ -14,6 +14,8 @@ import { getTemplate } from "@/server/templates/get-template";
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
+import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
+import { FieldTypesCard } from "./_components/FieldTypesCard";
 import { TemplateEditor } from "./_components/TemplateEditor";
 import { TemplateSaveButton } from "./_components/TemplateSaveButton";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
@@ -32,7 +34,9 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const metadata = readOakDocMetadata(template.contentJson);
   const fileState = word ? ((await findWordTemplateStates(ctx, [template.id])).get(template.id)?.fileState ?? "missing") : "missing";
   const needs = word ? await checkWordTemplateNeeds(template.contentJson) : [];
-  const canReplace = word && ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
+  const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
+  const canReplace = word && canUpdate;
+  const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
   return (
     <>
       <PageHead
@@ -70,8 +74,10 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               Back to templates
             </ButtonLink>
           </div>
+          <FieldTypesCard templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} primary />
         </>
       ) : (
+        <>
         <TemplateEditor
           template={{
             id: template.id,
@@ -83,6 +89,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           }}
           partials={partials.map((partial) => ({ name: partial.name, label: partial.displayName ?? partial.name }))}
         />
+        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} />
+        </>
       )}
     </>
   );

@@ -86,6 +86,8 @@ src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
 
 ## src/lib/contacts
 src/lib/contacts/company-suffix-words.ts — The company-ending words ignored when two names are compared
+src/lib/contacts/compare-officer-role.test.ts — Tests the officer role order
+src/lib/contacts/compare-officer-role.ts — compareOfficerRole(): orders officer roles by the schema's declaration order
 src/lib/contacts/is-company-officer.test.ts — Tests which officer records count as companies
 src/lib/contacts/is-company-officer.ts — Whether an officer record is a company, not a person
 src/lib/contacts/is-often-firm-role.ts — Whether an office is one a firm often holds
@@ -96,6 +98,8 @@ src/lib/contacts/countries.ts — the countries offered for nationality and coun
 src/lib/contacts/country-aliases.ts — nationality words and short forms that stand for a country, for the cleanup
 src/lib/contacts/format-phone.test.ts — Tests for format-phone
 src/lib/contacts/format-phone.ts — shows a phone number in one format (+65 8849 5113)
+src/lib/contacts/group-same-person.test.ts — Tests which officer records are one person
+src/lib/contacts/group-same-person.ts — groupSamePerson(): records of one person, by contact, then ID number, then name when neither exists (joining the one contact of that name)
 src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
 src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
 src/lib/contacts/tel-href.test.ts — Tests for tel-href
@@ -329,6 +333,8 @@ src/lib/sharepoint/search-drive-items.ts — Graph search by name in a folder an
 src/lib/storage/assert-safe-key.ts — Rejects path-escaping keys
 src/lib/storage/build-storage-key.ts — Builds workspace/yyyy/mm/id-name key
 src/lib/storage/get-storage-provider.ts — Picks provider (local disk only)
+src/lib/storage/is-missing-file-error.test.ts — Tests the missing-file check
+src/lib/storage/is-missing-file-error.ts — True when a stored file is not on disk
 src/lib/storage/local-disk-provider.test.ts — Tests for local disk provider
 src/lib/storage/local-disk-provider.ts — Stores files under STORAGE_PATH
 src/lib/storage/read-file.ts — Reads stored file with checksum check
@@ -447,6 +453,7 @@ src/lib/workspace/is-workspace-member.ts — True when a user is an active membe
 src/lib/workspace/list-workspace-members.ts — Active members of the caller's workspace, sorted by name (owner pickers)
 src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
 src/lib/workspace/load-user-names.ts — Loads display names for user ids who are members of the workspace
+src/lib/workspace/load-active-member-email.ts — The account email of an active member, or null
 src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited (a Microsoft session only into a workspace with Microsoft sign-in on)
 src/lib/workspace/list-active-workspace-ids.ts — Ids of all ACTIVE workspaces, for background jobs
 src/lib/workspace/write-esigning-cc-emails.ts — saves the always-CC list with its audit entry in one transaction
@@ -706,6 +713,9 @@ src/lib/templates/oak-doc/decode-xml-text.ts — Plain text from raw XML text: t
 src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable partials, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
 src/lib/templates/oak-doc/detach-node.ts — Takes a node out of its parent.
 src/lib/templates/oak-doc/element-text.ts — The text of a content control or run: every w:t below it, joined, as plain text.
+src/lib/templates/oak-doc/find-still-unfilled-tags.test.ts — Tests which edited fields still count as unfilled
+src/lib/templates/oak-doc/find-still-unfilled-tags.ts — Which previously unfilled fields of a Word file are still unfilled after an edit, judged by their text
+src/lib/templates/oak-doc/read-field-texts.ts — The text of every tagged content control of a Word file, and all of its text
 src/lib/templates/oak-doc/escape-xml-text.ts — Text made safe to place inside an XML element: &, < and > escaped, and characters XML forbids dropped.
 src/lib/templates/oak-doc/evaluate-condition.ts — Whether a condition holds for the values. "Has a value" is false for blank, "No", "0" and an amount of nothing such as "S$0.00".
 src/lib/templates/oak-doc/fill-oak-doc.test.ts — Tests for fillOakDoc fields, fillOakDoc conditions, fillOakDoc repeating sections, scanOakDocTags
@@ -985,6 +995,8 @@ src/lib/http/same-host-redirect.test.ts — Tests for the same-host redirect
 src/lib/crypto/id-number/id-number-shape.ts — The NRIC/FIN shape (S, T, F, G or M, seven digits, a letter; spaces, dashes and glued text allowed)
 src/lib/crypto/id-number/has-id-number-text.ts — True when text holds an NRIC/FIN-shaped number
 src/lib/crypto/id-number/mask-id-text.ts — Masks every NRIC/FIN-shaped number in text as S••••567A, through the same maskIdNumber rule as contacts
+src/lib/crypto/id-number/mask-known-id-numbers.test.ts — Tests for mask-known-id-numbers
+src/lib/crypto/id-number/mask-known-id-numbers.ts — Masks words matching the first character and last four of a number on record
 src/lib/crypto/id-number/mask-id-json.ts — Deep copy of a JSON value with NRIC/FIN-shaped strings masked; stored JSON is never changed
 src/lib/crypto/id-number/collect-id-number-strings.ts — The strings in a JSON value that hold an NRIC/FIN-shaped number, unmasked (for the audited reveal)
 src/lib/crypto/id-number/has-id-number-json.ts — True when a JSON value holds an NRIC/FIN-shaped string
@@ -1147,6 +1159,17 @@ src/lib/pdf-fonts/unprintable-characters.ts — Characters of a text that no bun
 src/lib/pdf-fonts/visual-segments.test.ts — Tests visual spans: Latin, Arabic, numbers, brackets, isolates and a mixed-input property check
 src/lib/pdf-fonts/visual-segments.ts — Simplified UAX #9 for one line: logical text to visual spans with bidi levels
 src/lib/pdf-fonts/write-samples.test.ts — Writes the sample PDFs for review (only with SAMPLES_DIR set to a folder)
+
+## src/lib/qr
+src/lib/qr/add-qr-error-correction.ts — Splits the data into blocks and adds their error-correction bytes, for the certificate's QR code
+src/lib/qr/append-bits.ts — Appends a value to a bit list, for the certificate's QR code
+src/lib/qr/encode-qr-data.ts — Encodes a text of up to 106 bytes as data codewords, for the certificate's QR code
+src/lib/qr/generate-qr-matrix.ts — Builds the module matrix, for the certificate's QR code
+src/lib/qr/generate-qr-matrix.test.ts — Tests the QR matrix
+src/lib/qr/qr-constants.ts — Version, sizes and the matrix type, for the certificate's QR code
+src/lib/qr/reed-solomon-divisor.ts — The Reed-Solomon divisor polynomial, for the certificate's QR code
+src/lib/qr/reed-solomon-multiply.ts — Multiplication in the Reed-Solomon field, for the certificate's QR code
+src/lib/qr/reed-solomon-remainder.ts — The Reed-Solomon remainder of a data block, for the certificate's QR code
 src/lib/ui/flash-cookie.test.ts — Tests the contact flash wording ("Contact added", "Contact saved")
 src/lib/ui/flash-cookie.ts — Name and lifetime of the flash cookie that carries a saved message across a redirect
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing
@@ -1237,6 +1260,7 @@ src/lib/templates/oak-doc/word-table-cell.ts — One table cell of the standard 
 src/lib/templates/oak-doc/word-table-row.ts — A table row that does not split across pages (and repeats at the top of each page when it is the header).
 src/lib/templates/oak-doc/person-include-key.ts — The reserved answer that ticks a person into their section's list. A section with no one ticked lists everyone; with some ticked, only them.
 src/lib/templates/oak-doc/included-people.ts — The people who stay in a section's list: the ones ticked, or everyone when no one is ticked.
+src/lib/templates/oak-doc/is-corporate-item.ts — True for a listed person that is a company
 src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.
 
 ## src/lib/version
@@ -1287,6 +1311,8 @@ src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, che
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
+src/lib/labels/field-label.test.ts — Tests for fieldLabel
+src/lib/labels/field-label.ts — Placeholder key to plain label text ("custom.agm_time" is "AGM time")
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
 
 ## SharePoint (Phase 9.3)
@@ -1327,3 +1353,46 @@ src/lib/sharepoint/suffixed-file-name.ts — suffixedFileName(): "Deed (2).pdf" 
 src/lib/sharepoint/upload-new-file.ts — uploadNewFile(): puts a file under a free name (suffix on a clash), takes its own earlier upload as done
 src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
 src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on
+
+## src/lib/templates/fields
+src/lib/templates/fields/as-field-type.ts — The field type a stored value names, or null
+src/lib/templates/fields/definition-key.ts — The key a stored template field definition is for
+src/lib/templates/fields/field-spec.ts — Types: a field's type, choices, label and where the type came from
+src/lib/templates/fields/field-value-problem.test.ts — Tests for field-value-problem
+src/lib/templates/fields/field-value-problem.ts — Why a typed value does not suit its field type, or null (guessed types never refuse)
+src/lib/templates/fields/format-field-value.test.ts — Tests for format-field-value
+src/lib/templates/fields/format-field-value.ts — How a value of a field type prints (date, time, grouped amount and count, number as typed, yes or no)
+src/lib/templates/fields/format-field-values.test.ts — Tests for format-field-values
+src/lib/templates/fields/format-field-values.ts — Prints every typed value that has a field type, with the dates behind date fields
+src/lib/templates/fields/infer-field-type.test.ts — Tests for infer-field-type
+src/lib/templates/fields/infer-field-type.ts — Guesses a field type from its key and label
+src/lib/templates/fields/is-date-key.test.ts — Tests for is-date-key
+src/lib/templates/fields/is-date-key.ts — True for a placeholder key that asks for a day
+src/lib/templates/fields/is-list-definition.test.ts — Tests for is-list-definition
+src/lib/templates/fields/is-list-definition.ts — True for a template entry that names a repeating list, not a value to ask for
+src/lib/templates/fields/merge-field-settings.test.ts — Tests for merge-field-settings
+src/lib/templates/fields/merge-field-settings.ts — Writes the field types set in Oakportal into the template's definitions
+src/lib/templates/fields/merge-field-specs.test.ts — Tests for merge-field-specs
+src/lib/templates/fields/merge-field-specs.ts — One field spec per key across the chosen templates
+src/lib/templates/fields/normalise-field-value.test.ts — Tests for normalise-field-value
+src/lib/templates/fields/normalise-field-value.ts — A saved text value as its control holds it
+src/lib/templates/fields/parse-field-choices.ts — A definition's choice options, without blanks or repeats
+src/lib/templates/fields/read-field-specs.test.ts — Tests for read-field-specs
+src/lib/templates/fields/read-field-specs.ts — The type, label and choices of each asked key from a template's definitions
+src/lib/templates/fields/setting-matches-entry.ts — True when a template entry is the definition of a key
+
+## src/lib/templates/party
+src/lib/templates/party/default-picks.test.ts — Tests for default-picks
+src/lib/templates/party/default-picks.ts — Who is ticked when a people list opens
+src/lib/templates/party/single-picker-labels.ts — The plain names of the single-person pickers
+src/lib/templates/party/group-party-rows.ts — Groups officer and shareholder rows that are one person, under their pick key
+src/lib/templates/party/is-pick-supplied-key.test.ts — Tests for is-pick-supplied-key
+src/lib/templates/party/is-pick-supplied-key.ts — True for a value a picked person supplies (selectedContact.name and the like)
+src/lib/templates/party/legacy-answers-to-picks.test.ts — Tests for legacy-answers-to-picks
+src/lib/templates/party/legacy-answers-to-picks.ts — Moves answers saved by name onto people keys
+src/lib/templates/party/merge-parties.test.ts — Tests for merge-parties
+src/lib/templates/party/merge-parties.ts — One line per person across officers and shareholders
+src/lib/templates/party/party-rule.test.ts — Tests for party-rule
+src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
+src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks
+src/lib/templates/party/pick-tags-of.ts — The lists and single pickers a Word file asks people for

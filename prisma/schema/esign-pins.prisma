@@ -1,0 +1,13 @@
+// Contacts pinned for quick selection as signers in the new-envelope wizard; shared by the whole workspace.
+model EsigningPinnedSigner {
+  id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  contactId   String
+  contact     Contact   @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+  pinnedById  String
+  createdAt   DateTime  @default(now())
+
+  @@unique([workspaceId, contactId])
+  @@index([workspaceId])
+}

@@ -11,6 +11,11 @@ export const wizardStateSchema = z.object({
   masterValues: z.record(z.string().max(200), z.string().max(5000)),
   // Answers to the Word templates' per-person questions, by company.
   personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),
+  // The people picked, and the names of the ones found by searching the contacts (so they can be shown again).
+  people: z.record(z.string().max(64), z.record(z.string().max(120), z.array(z.string().max(80)).max(200))).default({}),
+  pickedContacts: z
+    .record(z.string().max(80), z.object({ key: z.string().max(80), name: z.string().max(300), roles: z.array(z.string().max(80)).max(20), sources: z.array(z.enum(["officers", "shareholders", "contacts"])).max(3), corporate: z.boolean() }))
+    .default({}),
 });
 
 export const saveWizardDraftSchema = z.object({

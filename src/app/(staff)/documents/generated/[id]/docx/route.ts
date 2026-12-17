@@ -2,7 +2,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { contentDisposition } from "@/lib/http/content-disposition";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { AppError } from "@/lib/errors";
-import { isMissingFileError } from "../../../_lib/is-missing-file-error";
+import { isMissingFileError } from "@/lib/storage/is-missing-file-error";
 import { DOCX_MIME_TYPE, readGeneratedDocx } from "@/server/generation/read-generated-docx";
 
 // The Word file of a generated document, saved by the browser.

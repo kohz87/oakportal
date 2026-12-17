@@ -7,10 +7,12 @@ import { FolderChooser } from "./FolderChooser";
 export interface LinkFolderButtonProps {
   companyId: string;
   label: string;
+  /** Called once a folder was linked or created, after the dialog closes. */
+  onLinked?: () => void;
 }
 
 // The "Link a folder" button; the choice opens in a dialog.
-export function LinkFolderButton({ companyId, label }: LinkFolderButtonProps) {
+export function LinkFolderButton({ companyId, label, onLinked }: LinkFolderButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
@@ -20,7 +22,7 @@ export function LinkFolderButton({ companyId, label }: LinkFolderButtonProps) {
       </Button>
       <Dialog open={open} onClose={close} label={label}>
         <h2>{label}</h2>
-        {open ? <FolderChooser companyId={companyId} onDone={close} /> : null}
+        {open ? <FolderChooser companyId={companyId} onDone={() => { close(); onLinked?.(); }} /> : null}
         <div className="acts end">
           <Button onClick={close}>Close</Button>
         </div>

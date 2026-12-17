@@ -1,7 +1,9 @@
+import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
+import { normaliseFieldValue } from "@/lib/templates/fields/normalise-field-value";
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-type SavedState = Pick<WizardState, "step" | "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers">>;
+type SavedState = Pick<WizardState, "step" | "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "people" | "pickedContacts">>;
 
 // The wizard state to start from when a saved draft is resumed. Templates that no longer exist or are Word templates without their Word file, and companies that no longer exist, are dropped,
 // and the step falls back so the person never lands on a step they cannot use.
@@ -9,6 +11,8 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
   const templateIds = saved.templateIds.filter((id) => templates.some((template) => template.id === id && !template.wordFileMissing && !template.wordNeeds?.length));
   const companyIds = saved.companyIds.filter((id) => companies.some((company) => company.id === id));
   const maxStep = templateIds.length === 0 ? 1 : companyIds.length === 0 ? 2 : 4;
+  // A value saved as typed text ("15 Mar 2027", "S$1,000") becomes what its control holds.
+  const specs = new Map(mergeFieldSpecs(templates.filter((template) => templateIds.includes(template.id)).map((template) => template.fieldSpecs)).map((spec) => [spec.key, spec]));
   return {
     ...INITIAL_WIZARD_STATE,
     step: Math.min(saved.step, maxStep),
@@ -16,7 +20,14 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
     companyIds,
     category: saved.category,
     query: saved.query,
-    masterValues: saved.masterValues,
+    masterValues: Object.fromEntries(
+      Object.entries(saved.masterValues).map(([key, value]) => {
+        const spec = specs.get(key);
+        return [key, spec ? normaliseFieldValue(spec, value) : value];
+      }),
+    ),
+    people: Object.fromEntries(Object.entries(saved.people ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
+    pickedContacts: saved.pickedContacts ?? {},
     personAnswers: Object.fromEntries(Object.entries(saved.personAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
   };
 }

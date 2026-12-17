@@ -51,9 +51,9 @@ describe("signers step layout", () => {
     expect(styles).toContain(".btn.esg-add-signer { grid-column: 2; grid-row: 2; height: 42px; }");
   });
 
-  it("keeps a refusal red and a note amber inside a person row, whose text rule is muted", () => {
+  it("keeps a refusal red inside a person row, whose text rule is muted, and puts the email box on its own line", () => {
     expect(styles).toContain(".li.esg-wrap-row .a span.form-error { color: var(--red); }");
-    expect(styles).toContain(".li.esg-wrap-row .a span.esg-amber { color: var(--amber); }");
+    expect(styles).toContain(".esg-signer-email { flex-basis: 100%;");
   });
 
   it("gives Someone else's messages a full line, and keeps the phone's button clear of Save to Contacts", () => {

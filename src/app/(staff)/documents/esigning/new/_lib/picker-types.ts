@@ -32,10 +32,16 @@ export interface DocumentPickers {
   sharePointOn: boolean;
   /** The person using the wizard has an address a completion copy can be mailed to. */
   senderMailed: boolean;
+  /** The signed-in person, for "I'm signing this document" on the Signers step. */
+  me?: { name: string; email: string } | null;
   /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */
   linkedFolders: Record<string, string>;
   /** The person may create contacts, so the Signers step offers "Save to Contacts". */
   canSaveContact: boolean;
   /** They may also edit officers, so an officer with no contact record can be saved and linked. */
   canLinkOfficer: boolean;
+  /** They may edit companies, so the SharePoint tab offers "Link a folder". */
+  canLinkFolder: boolean;
+  /** They may create envelopes and read contacts, so step 2 shows the pinned signers and the Pin buttons. */
+  canPinSigners: boolean;
 }

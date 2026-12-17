@@ -57,4 +57,19 @@ describe("findSameSigner", () => {
     const list = [signer("a", { contactId: "c1", email: "mei.one@kopi.example" })];
     expect(findSameSigner(list, { contactId: null, name: "Mei Ling Tan", email: "" })?.id).toBe("a");
   });
+
+  it("matches one of the person's officer records, whatever the name or email", () => {
+    const list = [signer("a", { officerId: "o2", name: "ZZ UX TEST Old spelling" })];
+    expect(findSameSigner(list, { contactId: null, name: "ZZ UX TEST New spelling", email: "new@kopi.example", officerIds: ["o1", "o2"] })?.id).toBe("a");
+  });
+
+  it("keeps apart two officers with one name: a signer from another record is someone else", () => {
+    const list = [signer("a", { officerId: "o1", name: "ZZ UX TEST Namesake" })];
+    expect(findSameSigner(list, { contactId: null, name: "ZZ UX TEST Namesake", email: "", officerIds: ["o2"] })).toBeNull();
+  });
+
+  it("still matches by name when no officer records are given", () => {
+    const list = [signer("a", { officerId: "o1", name: "ZZ UX TEST Namesake" })];
+    expect(findSameSigner(list, { contactId: null, name: "ZZ UX TEST Namesake", email: "" })?.id).toBe("a");
+  });
 });

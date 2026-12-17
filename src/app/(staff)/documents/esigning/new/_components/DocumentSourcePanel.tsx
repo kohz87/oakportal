@@ -24,6 +24,8 @@ export interface DocumentSourcePanelProps {
   /** The envelope's company, which decides the SharePoint folder to browse; null browses Clients. */
   envelopeId: string | null;
   companyId: string | null;
+  /** The person may link a SharePoint folder to the company from the SharePoint tab. */
+  canLinkFolder: boolean;
   onAddSharePoint: (items: { id: string; name: string }[]) => void;
   /** SharePoint is switched on; when off its tab is disabled. */
   sharePointOn: boolean;
@@ -67,7 +69,7 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
         {source === "upload" ? (
           <UploadDropZone busy={props.busy} onUpload={props.onUpload} />
         ) : source === "sharepoint" ? (
-          <SharePointPicker key={sharePointPickerKey(props.companyId)} envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} onAdd={props.onAddSharePoint} />
+          <SharePointPicker key={sharePointPickerKey(props.companyId)} envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} canLinkFolder={props.canLinkFolder} onAdd={props.onAddSharePoint} />
         ) : (
           <>
             {sourceRows.length > 0 || query ? <SearchField placeholder="Search documents" value={query} onChange={setQuery} /> : null}

@@ -3,7 +3,7 @@ import { readWizardSession } from "./wizard-session";
 import { wizardSessionKey } from "./wizard-session-key";
 import { wizardSessionValues } from "./wizard-session-values";
 
-const templates = [{ id: "t1", name: "Board resolution", category: "RESOLUTION", placeholderKeys: [], wordTemplate: false, wordFileMissing: false }];
+const templates = [{ id: "t1", name: "Board resolution", category: "RESOLUTION", placeholderKeys: [], fieldSpecs: [], wordTemplate: false, wordFileMissing: false }];
 const companies = [{ id: "c1", name: "Kopi Lane Holdings Pte. Ltd.", uen: "201812345K" }];
 const state = { step: 3, templateIds: ["t1"], companyIds: ["c1"], category: "All", query: "", masterValues: { a: "b" } };
 

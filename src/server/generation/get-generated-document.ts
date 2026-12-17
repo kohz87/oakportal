@@ -8,6 +8,7 @@ import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { findPdfFileId } from "./find-pdf-file-id";
 import { findSignedAt } from "./find-signed-at";
 import { findSignedEnvelope } from "./find-signed-envelope";
+import { isWordDocument } from "./is-word-document";
 import { loadLeftBlank } from "./load-left-blank";
 import { loadLiveDocument } from "./load-live-document";
 import { documentRefSchema } from "./schemas";
@@ -34,7 +35,9 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
   const signed = await findSignedEnvelope(ctx, doc);
   const pdfFileId = await findPdfFileId(ctx, doc, signed);
   // A document made from a Word template has no text of its own: its Word file (and PDF, when LibreOffice made one) is the document.
-  const wordFile = isOakDocTemplate(doc.contentJson);
+  const fromWordTemplate = isOakDocTemplate(doc.contentJson);
+  // Imported Word documents are Word files too, though one with no stored PDF can still be previewed from its text.
+  const wordFile = isWordDocument(doc);
   const blankTags = await loadLeftBlank(ctx, documentId);
   const metadata = doc.metadata && typeof doc.metadata === "object" ? (doc.metadata as Record<string, unknown>) : {};
   return {
@@ -46,10 +49,10 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       wordFile,
       // Fields of a Word document that Oakportal has no record of, printed blank.
       leftBlank: blankTags,
-      hasPdf: pdfFileId !== null || (!wordFile && !isBlankHtml(doc.content)),
+      hasPdf: pdfFileId !== null || (!fromWordTemplate && !isBlankHtml(doc.content)),
       signedPdf: pdfFileId !== null && pdfFileId === signed?.signedFileId,
       // True when no PDF was stored, so the preview is printed from the text each time it is opened.
-      printedOnDemand: pdfFileId === null && !wordFile && !isBlankHtml(doc.content),
+      printedOnDemand: pdfFileId === null && !fromWordTemplate && !isBlankHtml(doc.content),
       companyId: doc.companyId,
       companyName: company?.name ?? "",
       companyUen: company?.uen ?? "",

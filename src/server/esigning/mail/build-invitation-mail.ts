@@ -8,8 +8,12 @@ export function buildInvitationMail(input: LinkMailInput & { subject: string | n
   const who = senderLabel(input.sender);
   const message = input.message?.trim() ?? "";
   const frame = renderEsignMail({
+    heading: "You have a document to sign",
+    greetingName: input.recipientName,
+    document: input.title,
     intro: "Hello " + input.recipientName + ", " + (who ? who + " asks you to sign " : "you are asked to sign ") + input.title + ".",
-    paragraphs: message ? [message] : [],
+    paragraphs: [],
+    message,
     button: { label: "Review and sign", url: input.link },
     deadline: input.expiresAt ? "Sign by " + formatDateTimeSgt(input.expiresAt) + ". The link stops working then." : null,
     personalLink: true,

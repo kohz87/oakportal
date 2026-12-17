@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { FontReport } from "@/lib/pdf-fonts";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { certificateFileName } from "../certificate-file-name";
 import { signedCopyName } from "../signed-copy-name";
@@ -65,7 +66,13 @@ export async function finishEnvelopeCompletion(
     // APP_PUBLIC_URL only: the certificate is never reissued, so the staff address (APP_URL) must not be printed on it.
     const publicAddress = process.env.APP_PUBLIC_URL?.trim().replace(/\/+$/, "");
     const verifyUrl = publicAddress ? publicAddress + "/verify/" + bundle.envelope.certificateId : null;
-    const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt, verifyUrl), fontReport);
+    // The firm name heads the certificate. Failing to read it never fails a completion.
+    const firm = await getWorkspaceFirm(workspaceId).catch((error: unknown) => {
+      logUnexpectedError("esigning certificate firm name", error);
+      return null;
+    });
+    const content = buildCertificateInput(bundle, fingerprints, completedAt, verifyUrl, firm?.name.trim() || null);
+    const certBytes = await buildCertificatePdf(content, fontReport);
     const certName = certificateFileName(bundle.envelope.certificateId);
     const certificate = await storeIssuedArtifact(ctx, {
       envelopeId,

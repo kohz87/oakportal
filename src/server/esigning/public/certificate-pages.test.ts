@@ -3,7 +3,7 @@ import type { CertificateInput } from "./build-certificate-pdf";
 import { buildCertificatePdf } from "./build-certificate-pdf";
 
 const URL = "https://sign.example.test/verify/CERT-SAMPLE";
-const SECTIONS = ["Documents", "Signers", "Audit trail"];
+const SECTIONS = ["Documents", "Signers", "Audit trail", "Verification"];
 const hash = (n: number, c: string) => (n.toString(16).padStart(2, "0") + c).repeat(32).slice(0, 64);
 const SIGNER_NAMES = ["Alex Tan", "Priya Nair", "Lee Wei Ming", "Sara Khan", "Omar Haddad", "Mei Lin", "Ravi Kumar", "Jo Park"];
 
@@ -137,7 +137,7 @@ describe("certificate pages", () => {
     const input = fixture();
     const all = await pages(await buildCertificatePdf(input));
     for (const s of input.signers) {
-      const start = new RegExp("^" + s.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* · signer$");
+      const start = new RegExp("^" + s.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".* · signer(\\s+#\\d+)?$");
       const holder = all.find((page) => bodyOf(page).some((text) => start.test(text)));
       expect(holder, s.name).toBeDefined();
       const body = bodyOf(holder!);

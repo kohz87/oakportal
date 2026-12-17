@@ -43,7 +43,7 @@ export const REPEAT_BLOCKS: readonly RepeatBlock[] = [
     fields: [
       { key: "officer.name", label: "Name", group: "Company" },
       { key: "officer.role", label: "Role", group: "Company" },
-      { key: "officer.idNumber", label: "ID number (masked)", group: "Company" },
+      { key: "officer.idNumber", label: "ID number", group: "Company" },
       { key: "officer.nationality", label: "Nationality", group: "Company" },
       { key: "officer.address", label: "Address", group: "Company" },
       { key: "officer.appointmentDate", label: "Appointment date", group: "Company" },

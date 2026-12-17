@@ -79,6 +79,13 @@ describe("POST /s/[token]/code", () => {
     expect(await db.outboxEmail.count({ where: { workspaceId: t.staff.workspaceId, to: { has: "mei.ling@kopi.example" } } })).toBe(
       mailBefore + 1,
     );
+    // The mail goes out in the e-signing frame, not as bare text.
+    const sent = await db.outboxEmail.findFirstOrThrow({
+      where: { workspaceId: t.staff.workspaceId, subject: "Your signing code" },
+      orderBy: { createdAt: "desc" },
+      select: { htmlBody: true },
+    });
+    expect(sent.htmlBody).toContain(">Your signing code</h1>");
     const row = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: t.recipientId } });
     expect(row.accessCodeHash).toMatch(/^[0-9a-f]{64}$/);
     expect(row.accessCodeHash).not.toBe("123456");

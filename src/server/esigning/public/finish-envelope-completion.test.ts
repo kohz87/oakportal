@@ -4,6 +4,7 @@ import { finishEnvelopeCompletion } from "./finish-envelope-completion";
 const h = vi.hoisted(() => ({ certificate: vi.fn<(input: unknown) => Promise<Uint8Array>>(async () => new Uint8Array()), mail: vi.fn<(...args: unknown[]) => Promise<void>>(async () => undefined) }));
 
 vi.mock("@/lib/audit/write-audit", () => ({ writeAudit: vi.fn() }));
+vi.mock("@/lib/workspace/get-workspace-firm", () => ({ getWorkspaceFirm: async () => ({ name: "ZZ UX TEST Firm", address: null, uen: null }) }));
 vi.mock("./claim-completion-run", () => ({ claimCompletionRun: async () => "claim" }));
 vi.mock("./load-completion-bundle", () => ({
   loadCompletionBundle: async () => ({
@@ -55,6 +56,19 @@ describe("finishEnvelopeCompletion verification address", () => {
     expect(h.certificate.mock.calls[0][0]).toMatchObject({ verifyUrl: null });
     expect(h.mail.mock.calls[0][3]).toBe("http://staff.example.test:3100");
   });
+
+  it("links the completion mail to the public site when both addresses are set", async () => {
+    vi.stubEnv("APP_PUBLIC_URL", "https://sign.example.test");
+    vi.stubEnv("APP_URL", "http://staff.example.test:3100");
+    expect(await run()).toBe("done");
+    expect(h.mail.mock.calls[0][3]).toBe("https://sign.example.test");
+  });
+
+  it("heads the certificate with the firm's name", async () => {
+    expect(await run()).toBe("done");
+    expect(h.certificate.mock.calls[0][0]).toMatchObject({ firmName: "ZZ UX TEST Firm" });
+  });
+
 });
 
 describe("finishEnvelopeCompletion and the completion mails", () => {

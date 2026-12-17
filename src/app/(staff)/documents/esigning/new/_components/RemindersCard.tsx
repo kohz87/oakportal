@@ -15,23 +15,21 @@ export interface RemindersCardProps {
 const FIRST_BEFORE_DAYS = 2;
 
 // Two optional reminders, both off by default and independent of each other: regular ones, and one before the link
-// expires. Both go by email to signers who have not signed yet.
+// expires. Both go by email to signers who have not signed yet, so on a manual link the card is not shown. What was
+// chosen is kept for a change back to email.
 export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
+  if (delivery.method === "link") return null;
   const neverExpires = delivery.expiryDays === 0;
-  // A manual link gets no reminder emails, so its switches are greyed; what was chosen is kept for a change back to email.
-  const manual = delivery.method === "link";
   const before = neverExpires ? null : delivery.remindBeforeDays;
   return (
     <Card title="Reminders" subtitle="Optional. By email to signers who have not signed yet">
-      {manual ? <p className="foot-note esg-amber">Manual link: no reminder emails are sent.</p> : null}
       <ToggleRow
-        checked={delivery.remindersOn && !manual}
-        disabled={manual}
+        checked={delivery.remindersOn}
         label="Send reminders automatically"
         detail="Stops when they sign or decline"
         onChange={(remindersOn) => onChange({ remindersOn })}
       />
-      {delivery.remindersOn && !manual ? (
+      {delivery.remindersOn ? (
         <div className="grid esg-gap-12">
           <Field label="Remind every">
             <SelectInput
@@ -55,13 +53,13 @@ export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
         </div>
       ) : null}
       <ToggleRow
-        checked={before !== null && !manual}
-        disabled={neverExpires || manual}
+        checked={before !== null}
+        disabled={neverExpires}
         label="Remind before the link expires"
         detail={neverExpires ? "These links never expire, so there is nothing to remind before." : "One email to each signer, even after the limit is reached"}
         onChange={(on) => onChange({ remindBeforeDays: on ? FIRST_BEFORE_DAYS : null })}
       />
-      {before !== null && !manual ? (
+      {before !== null ? (
         <Field label="How long before">
           <SelectInput
             value={String(before)}
@@ -70,11 +68,9 @@ export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
           />
         </Field>
       ) : null}
-      {manual ? null : (
-        <p className="foot-note">
-          A signer is emailed at most once an hour. You can also send one from the envelope; it does not count towards the limit, and puts off the next automatic one.
-        </p>
-      )}
+      <p className="foot-note">
+        A signer is emailed at most once an hour. You can also send one from the envelope; it does not count towards the limit, and puts off the next automatic one.
+      </p>
     </Card>
   );
 }

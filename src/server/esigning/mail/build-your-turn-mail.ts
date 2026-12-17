@@ -8,8 +8,12 @@ export function buildYourTurnMail(input: LinkMailInput & { subject: string | nul
   const who = senderLabel(input.sender);
   const message = input.message?.trim() ?? "";
   const frame = renderEsignMail({
+    heading: "It is your turn to sign",
+    greetingName: input.recipientName,
+    document: input.title,
     intro: "Hello " + input.recipientName + ", it is now your turn to sign " + input.title + (who ? ", sent by " + who : "") + ".",
-    paragraphs: message ? [message] : [],
+    paragraphs: [],
+    message,
     button: { label: "Review and sign", url: input.link },
     deadline: input.expiresAt ? "Sign by " + formatDateTimeSgt(input.expiresAt) + ". The link stops working then." : null,
     personalLink: true,

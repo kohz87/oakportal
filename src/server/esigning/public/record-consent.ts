@@ -6,7 +6,7 @@ import { writeSigningEvent } from "./write-signing-event";
 // Records that the signer agreed to the electronic-signature consent, with the time, IP and browser.
 export async function recordConsent(
   ctx: Ctx,
-  input: { recipientId: string; envelopeId: string; accessVerified?: boolean; ip: string | null; userAgent: string | null; now: Date },
+  input: { recipientId: string; envelopeId: string; accessVerified?: boolean; ip: string | null; userAgent: string | null; now: Date; portal?: { userId: string } | null },
 ): Promise<void> {
   const db = getScopedDb(ctx);
   // Holding only the link is not enough where a code is required: consent is the signer's own act, so the code comes first.
@@ -29,6 +29,8 @@ export async function recordConsent(
       action: "CONSENTED",
       ip: input.ip,
       userAgent: input.userAgent,
+      // Opened through the staff hand-off, so the trail and the certificate can say so.
+      metadata: input.portal ? { access: "oakportal" } : undefined,
     });
   });
 }

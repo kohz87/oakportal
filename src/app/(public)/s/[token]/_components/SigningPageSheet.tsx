@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { OtherMark, PageSize, SignField, SigningAnswers } from "../_lib/signing-model";
+import { Fragment, useEffect, useRef } from "react";
+import type { FieldGuide, OtherMark, PageSize, SignField, SigningAnswers } from "../_lib/signing-model";
 import { isFieldDone } from "../_lib/is-field-done";
 import { FieldButton } from "./FieldButton";
-import { FieldCaption } from "./FieldCaption";
+import { MeasuredFieldCaption } from "./MeasuredFieldCaption";
 import { OtherSignature } from "./OtherSignature";
 import { PageCanvas } from "./PageCanvas";
 import { useNearScreen } from "./use-near-screen";
+import { useShownSize } from "./use-shown-size";
 
 // One page of a document: the picture (when the document is loaded and the page is near), then other people's pictures, then
 // the signer's field buttons. The boxes are always here, so a jump has something to land on before any canvas is drawn.
@@ -22,6 +23,7 @@ export function SigningPageSheet({
   currentId,
   invalidIds,
   currentProblem,
+  guide,
   onActivate,
   onVisible,
 }: {
@@ -36,10 +38,13 @@ export function SigningPageSheet({
   invalidIds: string[];
   /** What is wrong with the current field, if anything. */
   currentProblem?: string;
+  /** The count and the way on, shown under the current field. Absent in the staff preview. */
+  guide?: FieldGuide;
   onActivate(field: SignField, box: PageSize | null): void;
   onVisible(page: number): void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const shown = useShownSize(ref);
   const near = useNearScreen(ref, "100% 0px");
   const middle = useNearScreen(ref, "-45% 0px -45% 0px");
 
@@ -51,29 +56,38 @@ export function SigningPageSheet({
   }, [middle, pageNumber]);
 
   const aspectRatio = size ? size.width + " / " + size.height : "595 / 842";
+  // The sheet with the current field sits above the next one, so a guide at its foot is not painted over.
+  const holdsCurrent = fields.some((field) => field.id === currentId);
   return (
-    <div ref={ref} className="sgn-page" style={{ aspectRatio }} data-page={pageNumber}>
+    <div ref={ref} className="sgn-page" style={{ aspectRatio }} data-page={pageNumber} data-current={holdsCurrent ? "true" : undefined}>
       {ready ? <PageCanvas src={src} pageNumber={pageNumber} near={near} /> : null}
       {marks.map((mark) => (
         <OtherSignature key={mark.key} mark={mark} />
       ))}
       {fields.map((field) => (
-        <FieldButton
-          key={field.id}
-          field={field}
-          answers={answers}
-          current={field.id === currentId}
-          invalid={invalidIds.includes(field.id)}
-          size={size}
-          onActivate={onActivate}
-        />
+        <Fragment key={field.id}>
+          <FieldButton
+            field={field}
+            answers={answers}
+            current={field.id === currentId}
+            invalid={invalidIds.includes(field.id)}
+            size={size}
+            onActivate={onActivate}
+          />
+          {/* Right after its box, so Tab goes from the box to the guide. Without a guide a filled field has no caption. */}
+          {field.id === currentId && (guide || !isFieldDone(field, answers) || invalidIds.includes(field.id)) ? (
+            <MeasuredFieldCaption
+              field={field}
+              others={fields}
+              shown={shown}
+              problem={currentProblem}
+              guide={guide}
+              answers={answers}
+              onChange={guide ? () => onActivate(field, null) : undefined}
+            />
+          ) : null}
+        </Fragment>
       ))}
-      {/* A filled field has no caption, which would cover the words beside it; a problem with it is still shown. */}
-      {fields
-        .filter((field) => field.id === currentId && (!isFieldDone(field, answers) || invalidIds.includes(field.id)))
-        .map((field) => (
-          <FieldCaption key={field.id} field={field} others={fields} problem={currentProblem} />
-        ))}
     </div>
   );
 }

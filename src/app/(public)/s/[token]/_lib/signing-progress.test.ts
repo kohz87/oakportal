@@ -13,7 +13,7 @@ const fields: SignField[] = [
 
 describe("signingProgress", () => {
   it("counts the fields the signer must act on: two of three done when the signature is set and the text is empty", () => {
-    const answers: SigningAnswers = { fields: { t1: "", t2: "" }, signature: "data:image/png;base64,AAAA", initials: "" };
+    const answers: SigningAnswers = { fields: { s1: "on", s2: "on", t1: "", t2: "" }, signature: "data:image/png;base64,AAAA", initials: "" };
     expect(signingProgress(fields, answers)).toEqual({ done: 2, total: 3 });
   });
 

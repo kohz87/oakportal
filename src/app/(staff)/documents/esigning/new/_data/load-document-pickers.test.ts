@@ -74,3 +74,27 @@ describe("saving signers to Contacts", () => {
     expect(await flags("contacts:read", "companies:update")).toEqual({ canSaveContact: false, canLinkOfficer: false });
   });
 });
+
+describe("linking a SharePoint folder and pinning signers from the wizard", () => {
+  const flags = async (...held: string[]) => {
+    grants.held = held;
+    const { canLinkFolder, canPinSigners } = await loadDocumentPickers({} as never);
+    grants.held = [];
+    return { canLinkFolder, canPinSigners };
+  };
+
+  it("offers Link a folder with companies update, and pins with envelopes create plus contacts read", async () => {
+    expect(await flags("companies:update", "esigning:create", "contacts:read")).toEqual({ canLinkFolder: true, canPinSigners: true });
+    expect(await flags("companies:read", "esigning:create")).toEqual({ canLinkFolder: false, canPinSigners: false });
+    expect(await flags("contacts:read")).toEqual({ canLinkFolder: false, canPinSigners: false });
+  });
+});
+
+describe("the signed-in person", () => {
+  it("comes with the pickers by name and email, and is null when not a listed member", async () => {
+    world.members = [{ id: "u1", name: "ZZ UX TEST Mei Ling", email: "zz.ux.mei@example.test" }];
+    expect((await loadDocumentPickers({ userId: "u1" } as never)).me).toEqual({ name: "ZZ UX TEST Mei Ling", email: "zz.ux.mei@example.test" });
+    expect((await loadDocumentPickers({ userId: "u2" } as never)).me).toBeNull();
+    world.members = [];
+  });
+});

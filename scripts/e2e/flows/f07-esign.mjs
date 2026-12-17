@@ -13,7 +13,7 @@ export async function f07Esign(page) {
   const signerEmail = "e2e.signer." + state.stamp + "@example.test";
   const send = await buildEnvelope(page, signerName, signerEmail);
   await send.click();
-  await page.waitForURL(/\/documents\/esigning\/c[a-z0-9]+$/, { timeout: 30000 });
+  await page.waitForURL(/\/documents\/esigning\/c[a-z0-9]+(\?.*)?$/, { timeout: 30000 });
   state.envelopePath = new URL(page.url()).pathname;
   // The address changes before the page has loaded ("Loading the envelope…").
   await page.locator("main").getByText(/^Sent \d/).first().waitFor({ timeout: 30000 });

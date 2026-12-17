@@ -111,7 +111,8 @@ src/app/(public)/r/[token]/_components/PublicThanksCard.tsx — all-received sta
 src/app/(public)/r/[token]/upload/route.ts — POST upload, 303 back to the page
 
 ## src/app/(public)/s/[token]
-src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's documents and steps, or a plain card when the link is not active
+src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's documents and steps, or a plain card when the link is not active; ?auto=1 shows the saved-signature confirm screen to a hand-off session
+src/app/(public)/s/[token]/page.test.tsx — Tests that the signing page says when the saved signature asked for cannot be read
 src/app/(public)/s/[token]/save/route.ts — Saves a signer's answers as drafts while they work, with the checks of signing and its own limit
 src/app/(public)/s/[token]/status/route.ts — The finish screen's light status: a change stamp and whether to stop polling, naming nobody
 src/app/(public)/s/[token]/files/route.ts — Every file the signer is listed for, in one zip; a failure goes back to the page
@@ -119,15 +120,17 @@ src/app/(public)/s/[token]/files/[artifactId]/route.ts — One finished file the
 
 ## src/app/(public)/s/[token]/_components
 src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
+src/app/(public)/s/[token]/_components/AutoSignPanel.tsx — The confirm screen for signing with the saved signature: documents, box counts, consent wording, the pictures (saved, or initials already drawn) and one button
+src/app/(public)/s/[token]/_components/AutoSignPanel.test.tsx — Tests the confirm screen wording, pictures, counts and form
 src/app/(public)/s/[token]/_components/ConsentPanel.tsx — The step before signing: the documents, what agreeing means, I agree to continue, and Decline.
 src/app/(public)/s/[token]/_components/ConsentPanel.test.tsx — Tests that I agree stays off until the page is ready.
 src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card with what this signer may be promised; certificate link only when completed.
 src/app/(public)/s/[token]/_components/FinishedPanel.test.tsx — Tests the certificate button link the centring rule is written for
 src/app/(public)/s/[token]/_components/FieldPreviewText.tsx — The typed answer drawn inside its box, laid out as the signed PDF will be.
-src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing screen's server part: plain data for the signing surface.
+src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing screen's server part: plain data for the signing surface; passes a staff signer's saved pictures on
 src/app/(public)/s/[token]/_components/SignerHeader.tsx — Signing page header; names nothing for a code-protected link and asks for the code only on the code page.
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
-src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now, the finish screen after signing
+src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now, the finish screen after signing; the saved-signature confirm screen for a hand-off session
 src/app/(public)/s/[token]/_components/ClearSavedAnswers.tsx — Clears kept answers when signing is finished
 src/app/(public)/s/[token]/_components/SignPanel.test.tsx — Tests the field focused after a refusal, the sender line, the file addresses and the other signatures' data.
 src/app/(public)/s/[token]/_components/SigningPageView.test.tsx — Tests the finished pages, the finish screen, consent, the JavaScript and session-ended notices and Check again.
@@ -140,29 +143,37 @@ src/app/(public)/s/[token]/_components/DrawPad.tsx — Pad to draw a signature o
 src/app/(public)/s/[token]/_components/DrawPad.test.tsx — Tests that a tap gives nothing, a stroke gives a picture and undo removes it.
 src/app/(public)/s/[token]/_components/FieldButton.tsx — One field as a real button on the page, showing its state and what will be printed.
 src/app/(public)/s/[token]/_components/FieldButton.test.tsx — Tests each field type and state and the button's name.
-src/app/(public)/s/[token]/_components/FieldCaption.tsx — The current field's name, whether it is required and any problem, under, above or beside its box.
-src/app/(public)/s/[token]/_components/FieldCaption.test.tsx — Tests the words and where the caption sits.
+src/app/(public)/s/[token]/_components/FieldCaption.tsx — The guide at the current field: name, required or not, any problem, the signed count with Next field, and Change; under, above or beside its box.
+src/app/(public)/s/[token]/_components/FieldCaption.test.tsx — Tests the words, the guide's buttons and where it sits.
+src/app/(public)/s/[token]/_components/MeasuredFieldCaption.tsx — The field guide measured once drawn, so it is placed by its real size.
+src/app/(public)/s/[token]/_components/MeasuredFieldCaption.test.tsx — Tests that the measured size reaches the guide.
+src/app/(public)/s/[token]/_components/RemovePictureDialog.tsx — Asks before the signer's signature or initials are removed from every box and from saved progress.
+src/app/(public)/s/[token]/_components/RemovePictureDialog.test.tsx — Tests the wording and that only the confirm button removes.
+src/app/(public)/s/[token]/_components/DocumentPicker.tsx — Names the open document and lists all of them with their progress to pick another.
+src/app/(public)/s/[token]/_components/DocumentPicker.test.tsx — Tests the closed button, the list and picking a document.
 src/app/(public)/s/[token]/_components/OtherSignature.tsx — Another signer's signature or initials on the page, read-only, with their name.
 src/app/(public)/s/[token]/_components/OtherSignature.test.tsx — Tests the picture's name and that it is not a button.
 src/app/(public)/s/[token]/_components/PageCanvas.tsx — Draws one page only while it is near the screen and frees it when far.
 src/app/(public)/s/[token]/_components/PageCanvas.test.tsx — Tests that far pages are not drawn, the width cap and the retry.
 src/app/(public)/s/[token]/_components/PageThumb.tsx — One page in the page list: small picture, number and a dot, or a tick once its fields are filled.
 src/app/(public)/s/[token]/_components/PageThumb.test.tsx — Tests the thumbnail's name and current mark.
-src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload.
-src/app/(public)/s/[token]/_components/SignatureDialog.test.tsx — Tests the labels, the note for several boxes and the disabled button.
-src/app/(public)/s/[token]/_components/SigningDocuments.tsx — The signer's documents with tabs, zoom and per-document progress.
-src/app/(public)/s/[token]/_components/SigningDocuments.test.tsx — Tests the tabs, hidden documents and the stacked preview.
+src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload, the current picture, Clear this box and Remove my signature. A signed-in staff signer can also use their saved picture.
+src/app/(public)/s/[token]/_components/SignatureDialog.test.tsx — Tests the labels, the current signature panel, the notes for several boxes, Clear this box and the disabled button.
+src/app/(public)/s/[token]/_components/SigningDocuments.tsx — The signer's documents with the document picker, zoom and per-document progress.
+src/app/(public)/s/[token]/_components/SigningDocuments.test.tsx — Tests the picker, hidden documents and the stacked preview.
 src/app/(public)/s/[token]/_components/SigningHeader.tsx — Sticky header: title, sender, save status, progress, the one primary action and the menu.
-src/app/(public)/s/[token]/_components/SigningHeader.test.tsx — Tests the texts, progress and busy state.
+src/app/(public)/s/[token]/_components/SigningHeader.test.tsx — Tests the texts, progress, the signed or done word, the primary button's id and busy state.
 src/app/(public)/s/[token]/_components/SigningMenu.tsx — The header menu: download the original, finish later and decline.
-src/app/(public)/s/[token]/_components/SigningMenu.test.tsx — Tests the menu entries.
-src/app/(public)/s/[token]/_components/SigningPageSheet.tsx — One page sheet: canvas, other signatures, field buttons and the current empty field's caption.
-src/app/(public)/s/[token]/_components/SigningPageSheet.test.tsx — Tests that boxes show before the page is drawn.
+src/app/(public)/s/[token]/_components/SigningMenu.test.tsx — Tests the menu entries and that long file names are cut with the full name on hover.
+src/app/(public)/s/[token]/_components/SigningPageSheet.tsx — One page sheet: canvas, other signatures, field buttons and the current field's guide right after its button.
+src/app/(public)/s/[token]/_components/SigningPageSheet.test.tsx — Tests that boxes show before the page is drawn, and when the current field has a caption.
+src/app/(public)/s/[token]/_components/use-shown-size.ts — The size on screen of a page sheet or the field guide, for placing the guide.
+src/app/(public)/s/[token]/_components/use-shown-size.test.ts — Tests for `use-shown-size`.
 src/app/(public)/s/[token]/_components/SigningProblems.tsx — The refused answers listed under the header, each with a Show button.
 src/app/(public)/s/[token]/_components/SigningProblems.test.tsx — Tests the list and Show.
-src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs, saved progress and the one form that posts the answers.
-src/app/(public)/s/[token]/_components/SigningSurface.test.tsx — Tests the posted inputs, the submit guards and the preview.
-src/app/(public)/s/[token]/_components/SigningSurface.flow.test.tsx — Tests the path from a box through its dialog to the posted form, across documents.
+src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs, saved progress and the one form that posts the answers; passes a staff signer's saved pictures to the signature dialog
+src/app/(public)/s/[token]/_components/SigningSurface.test.tsx — Tests the posted inputs, the submit guards for unsigned boxes and the preview.
+src/app/(public)/s/[token]/_components/SigningSurface.flow.test.tsx — Tests the path from a box through its dialog to the posted form, across documents, and signing one box at a time.
 src/app/(public)/s/[token]/_components/TextFieldDialog.tsx — Dialog for a text, name, company or title box, with the length and fit limits.
 src/app/(public)/s/[token]/_components/TextFieldDialog.test.tsx — Tests the prefill, the 500-character limit and the problem line.
 src/app/(public)/s/[token]/_components/ThumbRail.tsx — The page list beside a document on wide screens.
@@ -205,13 +216,15 @@ src/app/(public)/s/[token]/_lib/access-cookie-name.ts — name of the per-recipi
 src/app/(public)/s/[token]/_lib/allow-link-get.ts — per-token and per-IP rate limit for signing-file GETs.
 src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST limit for signing links.
 src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
-src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context
+src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context, the code session and the staff hand-off session
+src/app/(public)/s/[token]/_lib/load-staff-signing.ts — What a hand-off session may use of the saved signature: the dialog pictures, and the confirm screen worked out against the saved progress
 src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
 src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code and any wrong field ids and reasons
 src/app/(public)/s/[token]/_lib/redirect-to-link.test.ts — Tests that the address carries at most as many wrong fields as the page reads.
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
-src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
+src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice, including the Sign now ones
 src/app/(public)/s/[token]/_lib/field-problem-text.ts — Plain-words message for one field's problem, with its name and page.
+src/app/(public)/s/[token]/_lib/field-problem-text.test.ts — Tests the messages for a signature or initials box still to fill.
 src/app/(public)/s/[token]/_lib/finished-text.ts — Title and sentence of a signer's finished page, promising only what is planned.
 src/app/(public)/s/[token]/_lib/finished-text.test.ts — Tests the finished page wording and the decline, header and download-link pages.
 src/app/(public)/s/[token]/_lib/order-signer-fields.ts — The signer's fields in reading order, with name, document and page.
@@ -243,8 +256,16 @@ src/app/(public)/s/[token]/_lib/read-draft-form.test.ts — Tests revisions and 
 src/app/(public)/s/[token]/_lib/send-draft.ts — Posts one draft save and says whether it was saved, stale, failed or needs a reload
 src/app/(public)/s/[token]/_lib/send-draft.test.ts — Tests the answer for each response
 src/app/(public)/s/[token]/_lib/with-draft-answers.ts — The page's starting answers with the signer's saved draft over them
-src/app/(public)/s/[token]/_lib/restore-answers.ts — Lays this tab's unsaved changes over the server draft; otherwise the newer of the two
+src/app/(public)/s/[token]/_lib/restore-answers.ts — Lays this tab's unsaved changes over the server draft; otherwise the newer of the two. A copy from before per-box signing is applied to every box
 src/app/(public)/s/[token]/_lib/restore-answers.test.ts — Tests that a removed picture stays removed, an older copy loses and only this tab's changes are laid over
+src/app/(public)/s/[token]/_lib/mark-older-pictures.ts — Applies a copy's picture to every box when it was kept before boxes were signed one at a time.
+src/app/(public)/s/[token]/_lib/mark-older-pictures.test.ts — Tests older copies against this page's copies, directly and through restore.
+src/app/(public)/s/[token]/_lib/picture-field-ids.ts — The signature and initials box ids across all documents.
+src/app/(public)/s/[token]/_lib/picture-field-ids.test.ts — Tests for `picture-field-ids`.
+src/app/(public)/s/[token]/_lib/picture-kind.ts — Which picture a field type takes: signature, initials or none.
+src/app/(public)/s/[token]/_lib/picture-kind.test.ts — Tests for `picture-kind`.
+src/app/(public)/s/[token]/_lib/progress-noun.ts — Whether the counts say signed or done.
+src/app/(public)/s/[token]/_lib/progress-noun.test.ts — Tests for `progress-noun`.
 src/app/(public)/s/[token]/_lib/saved-revision.ts — The server revision noted in this tab's saved answers
 src/app/(public)/s/[token]/_lib/needs-code-for-files.ts — Whether a signer who has signed must pass the code again to reach the files
 src/app/(public)/s/[token]/_lib/needs-code-for-files.test.ts — Tests the four conditions
@@ -255,6 +276,9 @@ src/app/(public)/s/[token]/_lib/finish-text.ts — The words of the finish scree
 src/app/(public)/s/[token]/_lib/finish-text.test.ts — Tests that no email is promised unless planned and a failure never blames the signer
 src/app/(public)/s/[token]/_lib/poll-delay.ts — How long the finish screen waits before its next poll, or to stop
 src/app/(public)/s/[token]/_lib/poll-delay.test.ts — Tests both back-off sequences and the give-up time
+src/app/(public)/s/[token]/_lib/portal-cookie-name.ts — Name of the sign-now hand-off cookie
+src/app/(public)/s/[token]/_lib/portal-cookie-header.ts — Set-Cookie header of the hand-off cookie
+src/app/(public)/s/[token]/_lib/portal-cookie-header.test.ts — Tests the hand-off cookie attributes
 src/app/(public)/s/[token]/_lib/answers-to-saved.test.ts — Tests for `answers-to-saved`.
 src/app/(public)/s/[token]/_lib/build-sign-documents.ts — The session's documents as plain data with fields in reading order.
 src/app/(public)/s/[token]/_lib/build-sign-documents.test.ts — Tests for `build-sign-documents`.
@@ -274,7 +298,7 @@ src/app/(public)/s/[token]/_lib/has-unsigned-answers.ts — Whether the answers 
 src/app/(public)/s/[token]/_lib/has-unsigned-answers.test.ts — Tests for `has-unsigned-answers`.
 src/app/(public)/s/[token]/_lib/initial-answers.ts — The answers the page starts with.
 src/app/(public)/s/[token]/_lib/initial-answers.test.ts — Tests for `initial-answers`.
-src/app/(public)/s/[token]/_lib/is-field-done.ts — Whether a field has its answer.
+src/app/(public)/s/[token]/_lib/is-field-done.ts — Whether a field has its answer; a signature or initials box needs the picture applied to that box.
 src/app/(public)/s/[token]/_lib/is-field-done.test.ts — Tests for `is-field-done`.
 src/app/(public)/s/[token]/_lib/is-field-needed.ts — Whether the signer must act on a field.
 src/app/(public)/s/[token]/_lib/is-field-needed.test.ts — Tests for `is-field-needed`.
@@ -290,7 +314,7 @@ src/app/(public)/s/[token]/_lib/scroll-to-field.ts — Focuses a field box and s
 src/app/(public)/s/[token]/_lib/scroll-to-field.test.ts — Tests for `scroll-to-field`.
 src/app/(public)/s/[token]/_lib/session-lapsed.ts — Whether the code is being asked for again after consent.
 src/app/(public)/s/[token]/_lib/session-lapsed.test.ts — Tests for `sessionLapsed`.
-src/app/(public)/s/[token]/_lib/signing-model.ts — Types for the signing page's documents, fields, answers and marks.
+src/app/(public)/s/[token]/_lib/signing-model.ts — Types for the signing page's documents, fields, answers, marks, the field guide and the picture box ids.
 src/app/(public)/s/[token]/_lib/signing-progress.ts — How many required fields are done.
 src/app/(public)/s/[token]/_lib/signing-progress.test.ts — Tests for `signing-progress`.
 src/app/(public)/s/[token]/_lib/typed-signature-image.ts — The typed name as a picture in the self-hosted script font.
@@ -304,7 +328,7 @@ src/app/(public)/s/[token]/_lib/zoom-step.test.ts — Tests for `zoom-step`.
 src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email, also to one who has signed and wants the files
 
 ## src/app/(public)/s/[token]/consent
-src/app/(public)/s/[token]/consent/route.ts — Records the consent
+src/app/(public)/s/[token]/consent/route.ts — Records the consent; notes a hand-off session
 
 ## src/app/(public)/s/[token]/decline
 src/app/(public)/s/[token]/decline/route.ts — Route handler for /s/[token]/decline
@@ -316,7 +340,7 @@ src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that se
 src/app/(public)/s/[token]/signatures/[fieldId]/route.ts — GET route that serves another signer's picture under the signing link's checks.
 
 ## src/app/(public)/s/[token]/sign
-src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images; keeps a code session for the finish screen.
+src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images; keeps a code session for the finish screen; notes a hand-off session
 
 ## src/app/(public)/s/[token]/verify-code
 src/app/(public)/s/[token]/verify-code/route.ts — Checks the one-time code and sets the access cookie, also for a signer who has signed
@@ -329,7 +353,10 @@ src/app/(public)/verify/[id]/_components/CertificateCheckMenu.tsx — the certif
 src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a signed PDF, with or without the certificate, to compare its fingerprint (shown inside the "…" menu), saying which file is accepted
 src/app/(public)/verify/[id]/_components/CertificateDownloadButton.tsx — Disabled "Download certificate (PDF)" with where to get it: the completion email or the sender
 src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
-src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time, masked signers and the SHA-256 fingerprint of each signed copy
+src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time and masked signers, then the file fingerprints
+src/app/(public)/verify/[id]/_components/CertificateFingerprints.tsx — Each signed copy's file name and SHA-256 on the certificate check page.
+src/app/(public)/verify/[id]/_components/CertificateFingerprints.test.tsx — Tests the fingerprints, the copy button and the page's width rules.
+src/app/(public)/verify/[id]/_components/CopyHashButton.tsx — Copies one fingerprint and says whether it worked.
 src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Says whether the uploaded PDF is a current signed copy of the envelope
 src/app/(public)/verify/[id]/_components/verify-wording.test.tsx — Tests where the page says the ID is, which PDF the check accepts and where to get the certificate
 
@@ -790,7 +817,7 @@ src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs
 src/app/(staff)/documents/esigning/page.test.tsx — Tests that the list's ways into the wizard bring Cancel back to the same view, who a draft opens the wizard for, and what shows when the list cannot be loaded
 
 ## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — One sent envelope (a draft redirects to the wizard): Back, summary card, signers, documents, schedule, delivery rules, completion mail and audit trail; failed-mail notice from the trail
+src/app/(staff)/documents/esigning/[id]/page.tsx — One sent envelope (a draft redirects to the wizard): Back, summary card, signers, documents, schedule, delivery rules, completion mail and audit trail; failed-mail notice from the trail; Sign now for a signer on their turn, and the prompt after sending
 src/app/(staff)/documents/esigning/[id]/page.test.tsx — Tests Back, the draft redirect, which cards each status shows and the mail notice
 src/app/(staff)/documents/esigning/[id]/loading.tsx — Shown while the envelope page loads
 
@@ -805,6 +832,11 @@ src/app/(staff)/documents/esigning/[id]/_components/EsigningMessage.tsx — The 
 src/app/(staff)/documents/esigning/[id]/_components/FixRecipientEmailForm.tsx — Fix email dialog opened from the signer menu: says what will happen, then what did, with a copy button when needed
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.tsx — header Send reminder button: previews who is emailed and skipped, then sends
 src/app/(staff)/documents/esigning/[id]/_components/SignersCard.tsx — Signers one line each with actions in the row, then the CC people in the same columns; Copy all links for shared links
+src/app/(staff)/documents/esigning/[id]/_components/SignNowButtons.tsx — Sign with my saved signature, Sign now and Later (stacked on a phone), with the save-a-signature and initials notes
+src/app/(staff)/documents/esigning/[id]/_components/SignNowNotice.tsx — The envelope page card for a signer whose turn it is
+src/app/(staff)/documents/esigning/[id]/_components/SignNowNotice.test.tsx — Tests that card
+src/app/(staff)/documents/esigning/[id]/_components/SignNowPrompt.tsx — The "You are a signer. Sign now?" dialog after sending
+src/app/(staff)/documents/esigning/[id]/_components/SignNowPrompt.test.tsx — Tests that dialog
 src/app/(staff)/documents/esigning/[id]/_components/SignersCard.test.tsx — Tests the signer and CC rows, the waiting words, mail problems and who gets actions
 src/app/(staff)/documents/esigning/[id]/_components/EnvelopeMoreMenu.test.tsx — Tests the preview entry
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.test.tsx — Tests that the copy button names the signer
@@ -822,7 +854,7 @@ src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.preview.t
 
 ## src/app/(staff)/documents/esigning/[id]/_lib
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
-src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links, or no sender to mail), decline notices (and why one was not sent) and links only given to staff
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links, or no sender to mail), decline notices (and why one was not sent) and links only given to staff; names signer events that came through Oakportal
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.ts — Fetches and copies one signer's link; says copied only when the clipboard accepted it
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.test.ts — Tests for copying and the refused-clipboard fallback
@@ -962,7 +994,7 @@ src/app/(staff)/documents/esigning/new/_components/DiscardDraftButton.test.tsx �
 src/app/(staff)/documents/esigning/new/_components/DiscardDraftButton.tsx — discards a never-sent draft after a confirmation and returns to where the person came from
 src/app/(staff)/documents/esigning/new/_components/DocumentCopiesCard.test.tsx — Tests the per-document "Copy goes to" selects
 src/app/(staff)/documents/esigning/new/_components/DocumentCopiesCard.tsx — step 4: who gets a copy of each document on completion, saved on each change
-src/app/(staff)/documents/esigning/new/_components/EnvelopeDocRow.tsx — one document in the envelope: Earlier, Later, drag, preview and Remove
+src/app/(staff)/documents/esigning/new/_components/EnvelopeDocRow.tsx — one document in the envelope: Up, Down, drag, preview and Remove
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.test.tsx — Tests the empty wording and that removing a document asks first
 src/app/(staff)/documents/esigning/new/_components/EnvelopeTitleField.test.tsx — Tests the title box's words before and after a draft exists
 src/app/(staff)/documents/esigning/new/_components/ManualSignerForm.test.tsx — Tests the Save to Contacts box on the Someone else form
@@ -971,7 +1003,8 @@ src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.test.tsx �
 src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; emptying the box does not make the envelope ad hoc
 src/app/(staff)/documents/esigning/new/_components/CompanyPicker.test.tsx — Tests for the wizard's CompanyPicker
 src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — completion options: who has the signed documents attached, signed copies, CC, SharePoint filing shown as it is
-src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — searches Contacts for signers to add, through the person row
+src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.test.tsx — Tests that nothing is listed or searched before two characters, and the matches, none and failed states
+src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — searches Contacts for signers to add, from two characters, through the person row
 src/app/(staff)/documents/esigning/new/_components/CopyToCard.tsx — CC recipients; the always-CC addresses marked "Always"
 src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — how signers get the envelope, manual link or email; lists the emails that still go out with a manual link, or says none go to signers or people in CC
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg and holds its tab panel; search beside a list with documents, showing every match, with Clear search when there are none; Show all under "…" on a long list; empty words name the company's list; the SharePoint tab shows the picker
@@ -983,20 +1016,25 @@ src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — one placed f
 src/app/(staff)/documents/esigning/new/_components/FieldCanvas.tsx — one page with its fields: tap (6 px slop) or Enter places the armed field, a tap with nothing armed deselects; shows the selected field's toolbar
 src/app/(staff)/documents/esigning/new/_components/FieldNameInput.tsx — The name box of a placed field; saves on leaving it or Enter.
 src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.test.tsx — Tests the company people loading state and Add everyone
-src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.state.test.tsx — Tests Add everyone with a typed row and a newly linked officer
+src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.state.test.tsx — Tests that Add everyone adds those not added yet and names who was left out
 src/app/(staff)/documents/esigning/new/_components/PageDropOverlay.tsx — the full-page "Drop to upload" cue while files are dragged over the window
 src/app/(staff)/documents/esigning/new/_components/PreviewLink.tsx — icon link that opens a document's PDF in a new tab
 src/app/(staff)/documents/esigning/new/_components/SaveToContactsBox.test.tsx — Tests the Save to Contacts tick box
 src/app/(staff)/documents/esigning/new/_components/SaveToContactsBox.tsx — the "Save to Contacts" tick box, with why it is greyed written beside it
 src/app/(staff)/documents/esigning/new/_components/SharePointFileRow.tsx — one SharePoint PDF with its place, preview and Pick box, for the listing and the search results
+src/app/(staff)/documents/esigning/new/_components/SharePointNoFolder.test.tsx — Tests the unlinked notice with Link a folder, or who can link one
+src/app/(staff)/documents/esigning/new/_components/SharePointNoFolder.tsx — the SharePoint tab for a company with no linked folder: a calm notice, and Link a folder for someone who may
+src/app/(staff)/documents/esigning/new/_components/SharePointPicker.layout.test.tsx — Tests the SharePoint tab with a fake connector (search input class and size rules, notice, reload after linking) and writes tests/output/esigning-sharepoint-tab.html to look at
 src/app/(staff)/documents/esigning/new/_components/SharePointSearchResults.test.tsx — Tests the SharePoint search loading, failure, empty and result states
 src/app/(staff)/documents/esigning/new/_components/SharePointSearchResults.tsx — SharePoint search results: status line, failure, no match, or the matching PDFs with their folders
 src/app/(staff)/documents/esigning/new/_components/SignerEditForm.test.tsx — Tests the edit form's pending state, duplicate email and Save to Contacts box
 src/app/(staff)/documents/esigning/new/_components/SignerEditForm.tsx — edits a signer's name, role and email in place, optionally saving the email to Contacts
-src/app/(staff)/documents/esigning/new/_components/SignerPersonRow.test.tsx — Tests the person row with and without an email, contact or not, and the officer Save to Contacts box
-src/app/(staff)/documents/esigning/new/_components/SignerPersonRow.tsx — one person from Contacts or the company's people, with a field for a missing email and Save to Contacts (creating an officer's contact)
-src/app/(staff)/documents/esigning/new/_components/SignerPersonRow.state.test.tsx — Tests what a person row says and shows before, during and after an add
-src/app/(staff)/documents/esigning/new/_components/SignerRow.test.tsx — Tests what a signer row shows and its Earlier, Later, Edit and Remove buttons
+src/app/(staff)/documents/esigning/new/_components/SignerEmailBox.test.tsx — Tests the email box under a signer: who gets Save to Contacts, refusals, saving and the kept note
+src/app/(staff)/documents/esigning/new/_components/SignerEmailBox.tsx — the email box under a signer who has none, with Save to Contacts and Add email
+src/app/(staff)/documents/esigning/new/_components/SignerPersonRow.test.tsx — Tests the compact person row: posts and email, Add, Added, and no email box
+src/app/(staff)/documents/esigning/new/_components/SignerPersonRow.tsx — one person from Contacts, the company's people or the pinned list: name, posts, email and Add on one row
+src/app/(staff)/documents/esigning/new/_components/SignerPersonRow.state.test.tsx — Tests that a person row says why someone was not added, until they are
+src/app/(staff)/documents/esigning/new/_components/SignerRow.test.tsx — Tests what a signer row shows and its Up, Down, Edit and Remove buttons
 src/app/(staff)/documents/esigning/new/_components/signers-step-layout.test.tsx — Tests step 2's avatar, level buttons, stacked order control, CC column, row message colours, the greyed Save to Contacts words and the Someone else form's layout
 src/app/(staff)/documents/esigning/new/_components/WizardNav.test.tsx — Tests the button order, the missing Back on step 1, the reason beside Next and the sending state
 src/app/(staff)/documents/esigning/new/_components/must-tick-toggle.test.tsx — Tests that Must be ticked shows for a checkbox only.
@@ -1006,24 +1044,30 @@ src/app/(staff)/documents/esigning/new/_components/FieldToolbar.tsx — small ba
 src/app/(staff)/documents/esigning/new/_components/FieldToolsCard.tsx — field types and who the next field is for, each signer's field count, the signature rule, gaps and overlap lines
 src/app/(staff)/documents/esigning/new/_components/ManualSignerForm.tsx — the "Someone else" form: name, role and email, with Save to Contacts
 src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — five-step wizard with one button bar (Back, Save & Exit, Next) and a leave warning for unsaved work; adds the PDFs dropped on the e-signing list; other steps are closed while busy; the breadcrumb and Cancel return to the page the person came from (?back=), else E-signing; shows the envelope reference once saved
-src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.tsx — the company's people to add as signers, one or everyone (rows with a typed email and people already signing are left out and named), with loading and failed states
+src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.tsx — the company's people, one row a person, to add as signers, one or everyone, with loading and failed states
 src/app/(staff)/documents/esigning/new/_components/PageThumbs.tsx — the column of page thumbnails, keeping the current page in view
 src/app/(staff)/documents/esigning/new/_components/PdfPageCanvas.tsx — draws one PDF page at the width of its box, with its loading and error lines
 src/app/(staff)/documents/esigning/new/_components/PickerDocumentList.tsx — Documents to add with a preview each, first page or all (the parent's "…" switches), with the parent's empty-list words; a generated document not yet finalised links to it
+src/app/(staff)/documents/esigning/new/_components/PinToggle.test.tsx — Tests Pin and Unpin, their names, and the reason when someone cannot be pinned
+src/app/(staff)/documents/esigning/new/_components/PinToggle.tsx — the Pin or Unpin button beside a person, with the reason when they cannot be pinned
+src/app/(staff)/documents/esigning/new/_components/PinnedCard.test.tsx — Tests the pinned card: loading, failed, empty, a person with Add and Unpin, and Added
+src/app/(staff)/documents/esigning/new/_components/PinnedCard.tsx — step 2: the people pinned for the whole workspace, each added in one click or unpinned
 src/app/(staff)/documents/esigning/new/_components/ProblemsList.tsx — what stops an envelope being sent (each linking to its fix), overlapping fields, then what else to check
 src/app/(staff)/documents/esigning/new/_components/ProblemsList.test.tsx — Tests the warnings, the Fix links and the overlap lines
 src/app/(staff)/documents/esigning/new/_components/StepReview.test.tsx — Tests that the review step shows the send warnings and who gets what
-src/app/(staff)/documents/esigning/new/_components/RemindersCard.tsx — two independent reminder settings: every so many days, and once before the link expires
-src/app/(staff)/documents/esigning/new/_components/RemindersCard.test.tsx — Tests the day choices, the never-expires reason and the manual link line
+src/app/(staff)/documents/esigning/new/_components/RemindersCard.tsx — two independent reminder settings: every so many days, and once before the link expires; not shown on a manual link
+src/app/(staff)/documents/esigning/new/_components/RemindersCard.test.tsx — Tests the day choices, the never-expires reason and that a manual link hides the card
 src/app/(staff)/documents/esigning/new/_components/ReviewPreviews.tsx — step 5: one same-size preview per document
 src/app/(staff)/documents/esigning/new/_components/ReviewSignersCard.tsx — step 5: one row per signer with the field count, and Ready or what is missing
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.tsx — The settings the envelope will be sent with, in one place for a last check
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.test.tsx — Tests the expiry and reminder lines on the review step
 src/app/(staff)/documents/esigning/new/_components/SelectedFieldCard.tsx — the selected field: signer, type, name, must tick, duplicate, copy to all pages and delete
+src/app/(staff)/documents/esigning/new/_components/SelfSignerButton.tsx — "I'm signing this document" on step 2: adds the signed-in person as a signer
+src/app/(staff)/documents/esigning/new/_components/SelfSignerButton.test.tsx — Tests when that button shows
 src/app/(staff)/documents/esigning/new/_components/SignerChip.tsx — Component: signer chip
-src/app/(staff)/documents/esigning/new/_components/SignerList.tsx — the signers in order, each as a signer row
+src/app/(staff)/documents/esigning/new/_components/SignerList.tsx — the signers in order, each as a signer row with its email box and Pin button
 src/app/(staff)/documents/esigning/new/_components/SignerOrderControl.tsx — Component: signer order control
-src/app/(staff)/documents/esigning/new/_components/SignerRow.tsx — one signer: name, role, email or "No email", order, edit and remove
+src/app/(staff)/documents/esigning/new/_components/SignerRow.tsx — one signer: name, role, email or "No email", order, pin, edit and remove, with room for the email box
 src/app/(staff)/documents/esigning/new/_components/StepDelivery.tsx — Step 4: how signers get the envelope, access and expiry, reminders, who gets each document's copy and completion options
 src/app/(staff)/documents/esigning/new/_components/StepDocuments.tsx — step 1: title, company and document sources as three cards, the documents in the envelope, drop anywhere and the company question
 src/app/(staff)/documents/esigning/new/_components/StepDocuments.test.tsx — Tests step 1's three cards, upload progress and the failed files list
@@ -1035,8 +1079,9 @@ src/app/(staff)/documents/esigning/new/_components/UploadFailures.test.tsx — T
 src/app/(staff)/documents/esigning/new/_components/StepFields.tsx — Step 3: place signature and other fields on each document, for each signer; document tabs keep the differing part of long names; toolbar, phone bar, keys, Undo and the full screen page
 src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: page previews, signer rows, who gets what, and problems that link to where they are fixed
 src/app/(staff)/documents/esigning/new/_components/StepFields.test.tsx — document tabs keep long and identical names apart; the title field shows on step 3
-src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — step 2: adds, edits, orders and removes signers and CC; removing a signer with fields asks first
-src/app/(staff)/documents/esigning/new/_components/StepSigners.flags.test.tsx — Tests that the Signers step passes the Save to Contacts permissions on
+src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — step 2: pinned people, signers from the company, Contacts or by hand, their order and CC; removing a signer with fields asks first; "I'm signing this document"
+src/app/(staff)/documents/esigning/new/_components/StepSigners.flags.test.tsx — Tests that the Signers step passes the Save to Contacts and pin permissions on
+src/app/(staff)/documents/esigning/new/_components/StepSigners.saved.test.tsx — Tests the signer rows' Pin reasons and that a saved email lands on the current signer list
 src/app/(staff)/documents/esigning/new/_components/ToggleRow.tsx — Component: toggle row
 src/app/(staff)/documents/esigning/new/_components/UploadDropZone.tsx — choose or drop PDFs to add to the envelope; says the type and size limit and what removing does
 src/app/(staff)/documents/esigning/new/_components/UploadDropZone.test.tsx — Tests the two hint lines, and that every dropped or chosen file is passed on
@@ -1051,11 +1096,13 @@ src/app/(staff)/documents/esigning/new/_components/use-field-keys.ts — the key
 src/app/(staff)/documents/esigning/new/_components/use-full-screen-lock.ts — locks body scroll and hides Ask Score while the full screen page is open
 src/app/(staff)/documents/esigning/new/_components/use-page-file-drop.test.ts — Tests which drops anywhere on the page are taken
 src/app/(staff)/documents/esigning/new/_components/use-page-file-drop.ts — takes files dropped anywhere on the page, so the browser never opens them
+src/app/(staff)/documents/esigning/new/_components/use-pinned-signers.test.ts — Tests loading, pinning, unpinning, refusals, double presses and reloading in place
+src/app/(staff)/documents/esigning/new/_components/use-pinned-signers.ts — the workspace's pinned signers on step 2, with pin and unpin
 src/app/(staff)/documents/esigning/new/_components/use-report-pending.ts — tells the wizard while something is typed in a form but not added yet
 src/app/(staff)/documents/esigning/new/_components/use-save-and-exit.test.ts — Tests that Save & Exit saves every changed part, then leaves, and stays on a failure
 src/app/(staff)/documents/esigning/new/_components/use-save-and-exit.ts — Save & Exit: saves title, signers, fields and delivery where changed, or a draft for a picked company, then leaves; a failure stays on the page; never to the draft's own page
 src/app/(staff)/documents/esigning/new/_components/use-sharepoint-search.ts — searches the chosen SharePoint folder as the person types, ignoring late answers
-src/app/(staff)/documents/esigning/new/_components/use-step-delivery.ts — step 4 saves (delivery, access, document copies) and the send from step 5, which cannot run twice
+src/app/(staff)/documents/esigning/new/_components/use-step-delivery.ts — step 4 saves (delivery, access, document copies) and the send from step 5, which cannot run twice; the envelope page is opened with sent=1
 src/app/(staff)/documents/esigning/new/_components/use-step-documents.ts — step 1 changes: add, remove, re-order and move documents, upload progress and the company question
 src/app/(staff)/documents/esigning/new/_components/use-step-fields.ts — step 3 field changes, checks, auto-place (no edits while it runs), undo and redo, and save
 src/app/(staff)/documents/esigning/new/_components/use-step-signers.ts — step 2 save of signers and CC, taking the saved ids into the wizard
@@ -1068,6 +1115,7 @@ src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source tab 
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.test.tsx — Tests the SharePoint tab's disabled state and the tab list's keyboard behaviour
 src/app/(staff)/documents/esigning/new/_components/use-wizard-controls-title.test.tsx — a title save has its own flag and shows its error
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.tsx — a quiet Saving or Draft saved line in the new envelope wizard
+src/app/(staff)/documents/esigning/new/_components/EnvelopeDocRow.test.tsx — Tests the Up and Down buttons, their arrow icons, labels and disabled ends
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — tests for DraftSavedNote
 src/app/(staff)/documents/esigning/new/_components/wizard-store.ts — the shared state the step hooks read and write (types only)
 src/app/(staff)/documents/esigning/new/_components/PageThumb.tsx — one page thumbnail drawn from the PDF when near view, with its fields marked; press retries a failed one
@@ -1088,13 +1136,15 @@ src/app/(staff)/documents/esigning/new/_components/ZoomControls.test.tsx — Tes
 src/app/(staff)/documents/esigning/new/_components/use-field-history.ts — the field undo history of step 3; one step per finished edit
 src/app/(staff)/documents/esigning/new/_components/use-field-history.test.ts — Tests undo, redo, a drag as one step and reset
 src/app/(staff)/documents/esigning/new/_components/use-near-view.ts — true once an element has come near the screen
+src/app/(staff)/documents/esigning/new/_components/use-officer-people.test.ts — Tests loading the company's people and showing a new link in place
+src/app/(staff)/documents/esigning/new/_components/use-officer-people.ts — loads the company's people for step 2 and patches one after a save
 src/app/(staff)/documents/esigning/new/_components/use-near-view.test.ts — Tests use near view
 src/app/(staff)/documents/esigning/new/_components/use-wizard-controls-send.test.tsx — Tests sending once, a failed send, and undo and redo (also after Auto-place) through the wizard controls
 
 ## src/app/(staff)/documents/esigning/new/_data
 src/app/(staff)/documents/esigning/new/_data/load-document-companies.ts — the company of each vault or generated document in an envelope
-src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date, the always-CC addresses, whether you get a completion copy, which library's folder links are used and who may save signers to Contacts
-src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents, companies and always-CC addresses the wizard starts with, whether the person using it can be mailed a completion copy, and whether they may save signers to Contacts
+src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date, the always-CC addresses, whether you get a completion copy, which library's folder links are used and who may save signers, link folders and pin
+src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents, companies and always-CC addresses the wizard starts with, whether the person using it can be mailed a completion copy, and whether they may save signers to Contacts, link a SharePoint folder or pin signers, and who is signed in
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId, officerId and each document's company from getEnvelope
 src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in
 
@@ -1102,12 +1152,12 @@ src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the com
 src/app/(staff)/documents/esigning/new/_lib/access-code.ts — whether signers need a one-time code
 src/app/(staff)/documents/esigning/new/_lib/add-manual-signer.test.ts — Tests adding Someone else: refusal first, then the save, then the add
 src/app/(staff)/documents/esigning/new/_lib/add-manual-signer.ts — adds "Someone else" as a signer: refusal first, then the Contacts save, then the add
-src/app/(staff)/documents/esigning/new/_lib/add-person.test.ts — Tests adding a person: refusal writes nothing, the email save, an officer's new contact and what is said
-src/app/(staff)/documents/esigning/new/_lib/add-person.ts — adds one person as a signer: refusal first, then the Contacts save, then the add
 src/app/(staff)/documents/esigning/new/_lib/add-signer.test.ts — Tests for add signer
 src/app/(staff)/documents/esigning/new/_lib/add-signer.ts — adds a signer unless that person is already listed
 src/app/(staff)/documents/esigning/new/_lib/apply-saved-recipient-ids.test.ts — Tests for apply saved recipient ids
 src/app/(staff)/documents/esigning/new/_lib/apply-saved-recipient-ids.ts — writes saved ids back into state
+src/app/(staff)/documents/esigning/new/_lib/apply-signer-email.test.ts — Tests giving a signer an email: refusals, the Contacts save, officer linking and the notes
+src/app/(staff)/documents/esigning/new/_lib/apply-signer-email.ts — gives a signer an email: checks it, saves or links the contact when ticked, and says what happened
 src/app/(staff)/documents/esigning/new/_lib/can-open-step.ts — which steps may be opened
 src/app/(staff)/documents/esigning/new/_lib/clamp-rect.ts — keeps a box on the page at minimum size
 src/app/(staff)/documents/esigning/new/_lib/default-title.test.ts — Tests for default title
@@ -1126,7 +1176,7 @@ src/app/(staff)/documents/esigning/new/_lib/field-key-action.ts — what a key p
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.test.ts — Tests for field preset for
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.ts — preset for a field kind
 src/app/(staff)/documents/esigning/new/_lib/find-same-signer.test.ts — Tests how a person already in the signer list is recognised, shared names included
-src/app/(staff)/documents/esigning/new/_lib/find-same-signer.ts — the signer already listed for a person: by contact, then email, then name where one side has neither
+src/app/(staff)/documents/esigning/new/_lib/find-same-signer.ts — the signer already listed for a person: by contact, officer record, email, then name where one side has neither
 src/app/(staff)/documents/esigning/new/_lib/first-open-step.test.ts — Tests which step a saved draft reopens on
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.test.ts — Tests for generated blocked reason
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.ts — Why a generated document cannot be added yet (not finalised)
@@ -1148,7 +1198,7 @@ src/app/(staff)/documents/esigning/new/_lib/prefill-blocked-reason.test.ts — T
 src/app/(staff)/documents/esigning/new/_lib/prefill-blocked-reason.ts — Why the document named in the link cannot start an envelope yet
 src/app/(staff)/documents/esigning/new/_lib/initial-wizard-state.ts — blank wizard with the defaults (manual link, link only, no expiry, no reminders) and the always-CC addresses
 src/app/(staff)/documents/esigning/new/_lib/patch-linked-officer.test.ts — Tests showing a newly linked officer in place
-src/app/(staff)/documents/esigning/new/_lib/patch-linked-officer.ts — gives a newly linked officer the contact and email without reloading
+src/app/(staff)/documents/esigning/new/_lib/patch-linked-officer.ts — gives a newly linked or emailed person the contact and email without reloading
 src/app/(staff)/documents/esigning/new/_lib/sharepoint-file-url.ts — the preview address of a SharePoint PDF
 src/app/(staff)/documents/esigning/new/_lib/should-take-drop.test.ts — Tests which page drags are taken as uploads
 src/app/(staff)/documents/esigning/new/_lib/should-take-drop.ts — whether a page drag is a file upload nothing else handled
@@ -1158,8 +1208,6 @@ src/app/(staff)/documents/esigning/new/_lib/signer-email-problem.test.ts — Tes
 src/app/(staff)/documents/esigning/new/_lib/signer-email-problem.ts — why a typed signer email is not taken: too long for Contacts, or not an address the server accepts
 src/app/(staff)/documents/esigning/new/_lib/split-new-signers.test.ts — Tests adding several people at once, shared names and emails
 src/app/(staff)/documents/esigning/new/_lib/split-new-signers.ts — several people at once: who can be added, and a line for each left out
-src/app/(staff)/documents/esigning/new/_lib/split-held-people.test.ts — Tests holding back typed rows, and their other rows, from Add everyone
-src/app/(staff)/documents/esigning/new/_lib/split-held-people.ts — keeps people with a typed email, in every office, out of Add everyone, with a line for each
 src/app/(staff)/documents/esigning/new/_lib/unsaved-parts.test.ts — Tests what counts as unsaved in the wizard
 src/app/(staff)/documents/esigning/new/_lib/unsaved-parts.ts — which parts of the wizard differ from what the server last had
 src/app/(staff)/documents/esigning/new/_lib/why-not-signer.ts — why a person cannot be added as a signer, in words for the screen
@@ -1176,7 +1224,7 @@ src/app/(staff)/documents/esigning/new/_lib/move-rect.ts — moves a box, keeps 
 src/app/(staff)/documents/esigning/new/_lib/order-choice.ts — stored signing order to the wizard word
 src/app/(staff)/documents/esigning/new/_lib/payload-inputs.ts — recipients as the saves take them
 src/app/(staff)/documents/esigning/new/_lib/picked-document.ts — a document picked on step 1
-src/app/(staff)/documents/esigning/new/_lib/picker-types.ts — step 1 picker types and what the wizard loads with them
+src/app/(staff)/documents/esigning/new/_lib/picker-types.ts — step 1 picker types and what the wizard loads with them; the signed-in person
 src/app/(staff)/documents/esigning/new/_lib/place-field.ts — new field for a click
 src/app/(staff)/documents/esigning/new/_lib/place-rect.test.ts — Tests for place rect
 src/app/(staff)/documents/esigning/new/_lib/place-rect.ts — centres a new box on a click
@@ -1200,7 +1248,7 @@ src/app/(staff)/documents/esigning/new/_lib/signer-colour.test.ts — Tests for 
 src/app/(staff)/documents/esigning/new/_lib/signer-colour.ts — signer colour by position
 src/app/(staff)/documents/esigning/new/_lib/signer-colours.ts — the mockup's six signer colours
 src/app/(staff)/documents/esigning/new/_lib/signer-from-recipient.ts — saved signer as the wizard keeps it
-src/app/(staff)/documents/esigning/new/_lib/signer-source-types.ts — a picker signer
+src/app/(staff)/documents/esigning/new/_lib/signer-source-types.ts — a picker signer, with the posts and officer records of one person
 src/app/(staff)/documents/esigning/new/_lib/signing-order-input.ts — signing order as the service takes it
 src/app/(staff)/documents/esigning/new/_lib/source-label.ts — how a document's source reads
 src/app/(staff)/documents/esigning/new/_lib/strip-extension.ts — file name without extension
@@ -1279,8 +1327,13 @@ src/app/(staff)/documents/esigning/new/actions/contact-signer-source.ts — a co
 src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.ts — Takes back a draft created by a refused first document
 src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.test.ts — Tests for discard fresh draft
 src/app/(staff)/documents/esigning/new/actions/ensure-draft.ts — creates the draft with default delivery
-src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.ts — The people the signer picker offers: current officers of the company (without their contact's email for someone without contacts read), and contacts matching the search text (or the first few alphabetically when asked to browse)
+src/app/(staff)/documents/esigning/new/actions/list-pinned-signers-action.ts — server action: the pinned signers, shaped as picker people
+src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.test.ts — Tests that a person added while the officers are being read does not break the list
+src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.ts — The people the signer picker offers: current officers of the company, one row a person (without their contact's email for someone without contacts read), and contacts matching the search text from two characters
+src/app/(staff)/documents/esigning/new/actions/officer-person-source.test.ts — Tests merging one person's posts into one picker row
+src/app/(staff)/documents/esigning/new/actions/officer-person-source.ts — one person holding several posts as one picker row: posts, officer ids, contact and email
 src/app/(staff)/documents/esigning/new/actions/officer-signer-source.ts — an officer as a signer: email from a contact that can be read, marked when the officer is a company or the box starts unticked
+src/app/(staff)/documents/esigning/new/actions/pin-signer-action.ts — server action: pins a contact as a quick signer
 src/app/(staff)/documents/esigning/new/actions/officer-signer-source.test.ts — Tests an officer as a signer: company, unticked and unreadable contact
 src/app/(staff)/documents/esigning/new/actions/primary-email.ts — primary email of a contact
 src/app/(staff)/documents/esigning/new/actions/read-upload-file.ts — reads and checks an uploaded PDF
@@ -1297,6 +1350,7 @@ src/app/(staff)/documents/esigning/new/actions/send-envelope-action.ts — serve
 src/app/(staff)/documents/esigning/new/actions/send-problem.ts — a send problem as the page shows it
 src/app/(staff)/documents/esigning/new/actions/set-document-order-action.ts — server action: saves the order of a draft's documents
 src/app/(staff)/documents/esigning/new/actions/set-document-visibility-action.ts — server action saving a document's copy visibility
+src/app/(staff)/documents/esigning/new/actions/unpin-signer-action.ts — server action: takes a contact off the quick signers
 src/app/(staff)/documents/esigning/new/actions/update-draft-company-action.ts — server action changing a draft's company, returning the signer links it cleared
 src/app/(staff)/documents/esigning/new/actions/upload-document-action.ts — server action: adds an uploaded PDF, starting the draft with the typed title if needed
 src/app/(staff)/documents/esigning/new/actions/upload-limits.ts — 25 MB limit and allowed upload types
@@ -1424,8 +1478,6 @@ src/app/(staff)/documents/forms/_components/NewFormButton.tsx — creates an Unt
 src/app/(staff)/documents/forms/_components/PresetListsButton.tsx — Preset lists dialog
 
 ## src/app/(staff)/documents/_lib
-src/app/(staff)/documents/_lib/is-missing-file-error.ts — True when a stored file is missing on disk (the file routes then answer 404)
-src/app/(staff)/documents/_lib/is-missing-file-error.test.ts — Tests for the missing-file check
 src/app/(staff)/documents/_lib/pdf-workers.test.ts — Regression: every pdf.js loader in the documents pages uses the legacy worker, and the worker is installed
 
 ## src/app/(staff)/documents/forms/_lib
@@ -1476,14 +1528,14 @@ src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: 
 src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
 src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate; Open generated documents shows only this batch
-src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message, its link to Generated documents, and a server error shown as a message
+src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message and its link, a server error shown as a message, and empty values named by label
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
 src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line under "This batch": templates until a company is picked, then documents
 src/app/(staff)/documents/generate/_lib/clear-wizard-sessions.ts — Forgets every kept batch on sign-out and workspace switch
-src/app/(staff)/documents/generate/_lib/field-label.ts — placeholder key to plain label text ("custom.agm_time" is "AGM time")
+src/app/(staff)/documents/generate/_lib/field-label.ts — Re-exports fieldLabel from src/lib/labels for the generated document page
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
@@ -1514,29 +1566,38 @@ src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — S
 src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
 
 ## src/app/(staff)/documents/generated
-src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table, limited to the header company (not on a batch link)
+src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table with bulk actions, limited to the header company (not on a batch link)
 
 ## src/app/(staff)/documents/generated/[id]
-src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on and SharePoint filing state in Details; Send for e-signing returns here on Cancel
-src/app/(staff)/documents/generated/[id]/page.test.tsx — Tests that Send for e-signing brings Cancel back to the document
+src/app/(staff)/documents/generated/[id]/page.tsx — One main action per status (Edit, Send for e-signing, Unarchive); Unlock to edit; Rename, Archive and Delete in the "…" menu; comments behind `?comments=1`
+src/app/(staff)/documents/generated/[id]/page.test.tsx — Tests the main action of each status and that Send for e-signing returns here
 
 ## src/app/(staff)/documents/generated/[id]/_components
 src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
-src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button
+src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button; the main button on an archived document
 src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comments with status
-src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — template editor in document mode with Save
+src/app/(staff)/documents/generated/[id]/_components/DeleteDocumentDialog.test.tsx — Tests the delete dialog: names the document; a blocked one links what stops it and has no Delete
+src/app/(staff)/documents/generated/[id]/_components/DeleteDocumentDialog.tsx — Confirms moving a generated document to the recycle bin, with a reason, or says why it cannot be deleted
+src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — Text editor in document mode with sticky save row, Ctrl/Cmd+S and unsaved warning
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the spelling of the empty envelopes card
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
-src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
+src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.test.tsx — Tests the three save states of the editor save row
+src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving or saved, Back to document and Save
+src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalize button form; secondary where Edit is the main action
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.test.tsx — Tests Delete needs permission and an archived document has no Archive in the menu
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
-src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — "Unlock to edit" card for non-draft documents
+src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — What a non-draft shows instead of the editor: Unlock to edit, or unarchive first
 src/app/(staff)/documents/generated/[id]/_components/RenameDialog.tsx — Dialog that renames a generated document; Save and Cancel, Escape closes it without saving
 src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form inside the dialog: Save stays off until the name changes, Cancel closes it
 src/app/(staff)/documents/generated/[id]/_components/ResolveCommentForm.tsx — resolve or reopen button
-src/app/(staff)/documents/generated/[id]/_components/UnlockButton.tsx — Unlock button with reason dialog
+src/app/(staff)/documents/generated/[id]/_components/UnlockButton.test.tsx — Tests what Unlock to edit says, and that it is blocked while out for signing
+src/app/(staff)/documents/generated/[id]/_components/UnlockButton.tsx — "Unlock to edit" button: says what unlocking does, asks the reason; blocked while out for signing
 src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
+src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.test.tsx — Tests the File menu, saving with the latest revision, edits made during a save and a failed save
+src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.tsx — In-app Word editor for a Word draft: loads the Word file, saves it back, warns before leaving unsaved edits
+src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditorLoader.tsx — Loads the Word editor only in the browser and only when a Word document is opened
 src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF pages at least 600px wide, scrolling sideways on a phone
-src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — header "…" menu: opens the rename dialog, archive, finalized note, vault copy link
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — Header "…" menu: rename, archive, delete, finalized note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
 src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on, SharePoint (filed, waiting, closed or needs a person)
@@ -1549,29 +1610,54 @@ src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a t
 ## src/app/(staff)/documents/generated/[id]/actions
 src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
 src/app/(staff)/documents/generated/[id]/actions/archive-generated-action.ts — Server action: archive a generated document
+src/app/(staff)/documents/generated/[id]/actions/delete-generated-action.test.ts — Tests the one-time message and plain list address after deleting
+src/app/(staff)/documents/generated/[id]/actions/delete-generated-action.ts — Server action: move a generated document to the recycle bin, then open the list
 src/app/(staff)/documents/generated/[id]/actions/finalise-generated-action.ts — finalise server action
 src/app/(staff)/documents/generated/[id]/actions/rename-generated-action.ts — Server action: rename a generated document
 src/app/(staff)/documents/generated/[id]/actions/save-document-content-action.ts — server action that saves edited content
+src/app/(staff)/documents/generated/[id]/actions/save-word-content-action.ts — Server action: save the Word file edited in the app
 src/app/(staff)/documents/generated/[id]/actions/set-document-comment-status-action.ts — resolve/reopen server action
 src/app/(staff)/documents/generated/[id]/actions/unarchive-generated-action.ts — Server action: unarchive a generated document
 src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — unlock server action
 
 ## src/app/(staff)/documents/generated/[id]/edit
-src/app/(staff)/documents/generated/[id]/edit/page.tsx — edit page for a generated document
+src/app/(staff)/documents/generated/[id]/edit/page.test.tsx — Tests which editor or notice the edit page shows for each kind and status
+src/app/(staff)/documents/generated/[id]/edit/page.tsx — Edit page for a draft: Word editor for Word documents, text editor otherwise
+
+## src/app/(staff)/documents/generated/[id]/editor-file
+src/app/(staff)/documents/generated/[id]/editor-file/route.ts — GET route that gives the in-app editor the Word file (not a download, not audited)
 
 ## src/app/(staff)/documents/generated/[id]/file
 src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline preview and download)
 
 ## src/app/(staff)/documents/generated/_components
+src/app/(staff)/documents/generated/_components/BulkResultDialog.test.tsx — Tests that the bulk result lists only the documents not done, with links, and how many more were left out
+src/app/(staff)/documents/generated/_components/BulkResultDialog.tsx — What a bulk action did not do, per document, with why and a link to what stops it
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.actions.test.tsx — Tests bulk action failures, the Finalize count, Send visibility and opening the wizard, and zip reasons
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.test.tsx — Tests which bulk actions show for the ticked documents and permissions
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.tsx — Bulk actions for ticked documents: finalize, archive, unarchive, delete, download zip, send for e-signing
+src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx — "Select all on this page" box above the generated documents table
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
-src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests that Signed on shows the signing date, not the finalized date
-src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
+src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests the Signed on column and the tick boxes
+src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table with tick boxes and the bulk action bar. Each row opens the document
 
 ## src/app/(staff)/documents/generated/_lib
+src/app/(staff)/documents/generated/_lib/bulk-result-text.test.ts — Tests the one-line summary of a bulk action
+src/app/(staff)/documents/generated/_lib/bulk-result-text.ts — One-line summary of a bulk action, for example "3 archived, 1 skipped: already archived"
+src/app/(staff)/documents/generated/_lib/download-generated-zip.test.ts — Tests the browser side of the zip download
+src/app/(staff)/documents/generated/_lib/download-generated-zip.ts — Fetches the zip of ticked documents and saves it; returns what was left out, why, and how many more
 src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests for it
 src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters (status, search, batch)
 src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
 src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status=, ?q= and ?batch= from the URL. Unknown values fall back to showing everything
+
+## src/app/(staff)/documents/generated/actions
+src/app/(staff)/documents/generated/actions/bulk-generated-action.ts — Server action: one bulk action over ticked documents, one outcome per document
+src/app/(staff)/documents/generated/actions/send-generated-for-signing-action.ts — Server action: start a draft envelope from ticked documents and return its id
+
+## src/app/(staff)/documents/generated/download
+src/app/(staff)/documents/generated/download/route.test.ts — Tests the zip route: file, refusal message, no error text on failure
+src/app/(staff)/documents/generated/download/route.ts — POST route: the PDFs of ticked documents as one zip
 
 ## src/app/(staff)/documents/intake
 src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from forms, BizFile, documents, email and agents; open one to accept or reject each change
@@ -2042,7 +2128,7 @@ src/app/(staff)/setup/audit/_lib/audit-columns.ts — Columns chooser options
 src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters; a patch replaces or drops any of them
 src/app/(staff)/setup/audit/_lib/audit-filter-items.ts — One "Filtered by" chip per active audit filter, in plain words
 src/app/(staff)/setup/audit/_lib/audit-filter-items.test.ts — Tests for it
-src/app/(staff)/setup/audit/_lib/audit-action-title.ts — An audit action in words for the detail heading and filter chip
+src/app/(staff)/setup/audit/_lib/audit-action-title.ts — An audit action in words for the detail heading and filter chip; the Sign now entries
 src/app/(staff)/setup/audit/_lib/audit-action-title.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built from a clean filter and the days it counts
 src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
@@ -2331,10 +2417,15 @@ src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save sits in the pa
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor; its Save is in the page head
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
 src/app/(staff)/setup/templates/[id]/_components/TemplateSaveButton.tsx — Page-head Save button that submits the template form
+src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
+src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
+src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
+src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type and choices
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet.
 src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template
+src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
@@ -2486,11 +2577,19 @@ src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the com
 src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
 src/app/(staff)/documents/generate/_components/SaveDraftButton.tsx — Save draft button
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
+src/app/(staff)/documents/generate/_components/FieldInput.test.tsx — Tests for FieldInput: the control drawn for each type, and its problem message inside the field and linked to it
+src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, tick box, textarea, dropdown or text
+src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the review step: an unticked box is not missing, and too many companies hold Generate back
+src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx — Search any contact (at least 2 characters) and tick them for a people list
+src/app/(staff)/documents/generate/_components/PartyPicker.tsx — Choose the source of a people list (officers, shareholders, any contact), then the people
+src/app/(staff)/documents/generate/_components/PartySourceList.tsx — Tick boxes for the officers or shareholders offered, with search and pages past 20
+src/app/(staff)/documents/generate/_components/PeopleCard.test.tsx — Tests for the People card: nobody by default, one row per person, company-only question, status pill, where problems show, labels
+src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People card: per list and company a picker, and the questions for each picked person
+src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
+src/app/(staff)/documents/generate/_components/SelectedCompanyChips.tsx — The chosen companies as removable chips
+src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies card: 20 a page, chips, the company limit
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
-src/app/(staff)/documents/generate/_lib/field-label.test.ts — Tests for fieldLabel
-src/app/(staff)/documents/generate/_lib/is-date-key.test.ts — Tests for isDateKey
-src/app/(staff)/documents/generate/_lib/is-date-key.ts — True for a placeholder key that asks for a day, so the wizard shows a date box
 src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
 src/app/(staff)/documents/generate/actions/save-wizard-draft-action.ts — Server action: save draft
 src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downloads the Word file.
@@ -2601,13 +2700,17 @@ src/app/(staff)/documents/esigning/[id]/_components/SignerActions.confirm.test.t
 src/app/(staff)/documents/esigning/[id]/_components/SignerActions.outcome.test.tsx — Tests that a row action's result is a toast, not text in the table cell
 src/app/(staff)/documents/esigning/[id]/_components/ManualLinkDialog.tsx — The signing link to copy by hand when the browser refuses to copy it
 src/app/(staff)/documents/esigning/[id]/_components/ManualLinkDialog.test.tsx — Tests that a refused copy opens the dialog with the link, and that it closes
+src/app/(staff)/documents/esigning/[id]/_components/use-sign-now.ts — Starts a hand-off and opens the signing page, once per press
+src/app/(staff)/documents/esigning/[id]/_components/use-sign-now.test.ts — Tests that hook
 src/app/(staff)/documents/esigning/[id]/actions/mail-off-actions.test.ts — Tests that the envelope actions never say sent where email is not set up
 src/app/(staff)/documents/esigning/[id]/actions/invitation-wording-actions.test.ts — Tests the reminder dialog and toasts when the mail is in fact the invitation
 src/app/(staff)/documents/esigning/[id]/actions/get-all-recipient-links-action.ts — Server action returning every waiting signer's link for Copy all links
 src/app/(staff)/documents/esigning/[id]/actions/set-envelope-schedule-action.test.ts — Tests the form field mapping and the messages
 src/app/(staff)/documents/esigning/[id]/actions/set-envelope-schedule-action.ts — Server action for Change the schedule
+src/app/(staff)/documents/esigning/[id]/actions/start-sign-now-action.ts — Server action: the hand-off address for the signed-in signer
 src/app/(staff)/documents/esigning/[id]/download-all/route.ts — One zip of a completed envelope's finished files; needs e-signing read
 src/app/(staff)/documents/esigning/[id]/download-all/route.test.ts — Tests the zip download and that each failure returns to the envelope page with its reason
+src/app/(staff)/documents/esigning/[id]/sign-now-page.test.tsx — Tests the envelope page notice and after-send prompt wiring
 src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.
@@ -2615,8 +2718,10 @@ src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signat
 src/app/(public)/s/[token]/_lib/render-ticket.test.ts — Tests for the render tickets with a slow font
 src/app/(public)/s/[token]/_lib/render-ticket.ts — Render tickets that let a typed signature render give way after Clear or a mode switch
 src/app/(public)/s/[token]/_lib/refreshed-access-headers.test.ts — Tests the cookie refresh
-src/app/(public)/s/[token]/_lib/refreshed-access-headers.ts — Builds the refreshed access cookie header
+src/app/(public)/s/[token]/_lib/refreshed-access-headers.ts — Builds the refreshed access cookie header (only the hand-off cookie for a hand-off session)
 src/app/(public)/s/[token]/_lib/saved-answers-key.ts — SessionStorage key for kept answers
+src/app/(public)/s/[token]/auto-sign/route.ts — POST: applies the saved signature for a hand-off session, naming any box that is refused
+src/app/(public)/s/[token]/enter/route.ts — GET: accepts a sign-now hand-off once and sets its cookie
 src/app/(public)/s/[token]/keepalive/route.ts — Extends the code session while the signer is reading
 src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.test.tsx — Render test for the marked field and message.
 src/app/(public)/f/[publicId]/_components/PublicFormView.test.tsx — Test: the staff rule note, the rule wrappers and the control names
@@ -2728,15 +2833,32 @@ src/app/(staff)/money/billing/_lib/can-reopen.test.ts — Test: only billed and 
 src/app/(staff)/money/billing/_lib/can-reopen.ts — Whether a billing line of this status can be reopened
 
 ## generate wizard: answers about each person
-src/app/(staff)/documents/generate/_components/WizardPersonAnswers.tsx — Step 3, below the shared values: the questions a Word template asks about each person (the shares each person transfers, a certificate number), one set of boxes per person, for each company in the batch.
-src/app/(staff)/documents/generate/_lib/person-answer-problems.ts — What is wrong with the answers about people so far (an answer that is required, a number that is not one, numbers that do not add up), by company, in plain words.
+src/app/(staff)/documents/generate/_lib/person-answer-problems.ts — What is wrong with the answers about the picked people, by company
 src/app/(staff)/documents/generate/_lib/set-person-answer.ts — The answers with one person's answer to one question set (a blank answer removes it), leaving the rest as they were.
-src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The per-person questions the chosen Word templates ask, loaded again whenever the chosen templates or companies change. Empty while loading, and when no template asks any.
-src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — The per-person questions the chosen Word templates ask, with the people in each chosen company.
-src/app/(staff)/documents/generate/_components/WizardPersonAnswers.test.tsx — Tests for the answers-about-each-person card in the Generate wizard.
+src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The people lists the chosen Word templates ask for, reloaded when templates or companies change
+src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — Server action: the people lists, their questions and who can be picked
+src/app/(staff)/documents/generate/actions/search-party-contacts-action.ts — Server action: search contacts for a people list
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
 src/app/(staff)/documents/generate/_lib/master-value-problems.test.ts — Checks time keys are recognised and a typed value that is not a time is flagged
-src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed in Configure (a time box holding something that is not a time), by key
+src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed so far, by key
+src/app/(staff)/documents/generate/_lib/company-limit.test.ts — Tests for companyLimit
+src/app/(staff)/documents/generate/_lib/company-limit.ts — How many companies one batch may hold for the chosen templates
+src/app/(staff)/documents/generate/_lib/filter-companies.test.ts — Tests for filterCompanies
+src/app/(staff)/documents/generate/_lib/filter-companies.ts — The companies a search (name or UEN) and the Selected view show
+src/app/(staff)/documents/generate/_lib/people-payload.ts — The picks Generate sends: every list shown for every chosen company, empty ones too
+src/app/(staff)/documents/generate/_lib/pick-problems.test.ts — Tests for pickProblems
+src/app/(staff)/documents/generate/_lib/pick-problems.ts — Lists that still need someone chosen before Generate
+src/app/(staff)/documents/generate/_lib/toggle-pick.test.ts — Tests for togglePick
+src/app/(staff)/documents/generate/_lib/toggle-pick.ts — Adds or removes one pick; a single picker replaces its pick
+src/app/(staff)/documents/generate/_lib/use-people-setup.ts — The People card state: lists, default picks, answers, problems and the payload
+src/app/(staff)/documents/generate/_lib/company-limit-problem.test.ts — Tests for company-limit-problem
+src/app/(staff)/documents/generate/_lib/company-limit-problem.ts — Why the chosen companies are too many for one batch with these templates, or null
+src/app/(staff)/documents/generate/_lib/draft-value-text.test.ts — Tests for draft-value-text
+src/app/(staff)/documents/generate/_lib/draft-value-text.ts — A saved draft value as the Saved drafts card shows it
+src/app/(staff)/documents/generate/_lib/filter-parties.test.ts — Tests for filter-parties
+src/app/(staff)/documents/generate/_lib/filter-parties.ts — The people matching the search in a list, and what to say when it is empty
+src/app/(staff)/documents/generate/_lib/master-payload.test.ts — Tests for master-payload
+src/app/(staff)/documents/generate/_lib/master-payload.ts — The shared values as sent: an unticked yes-or-no box is "no"
 
 ## src/app/(staff)/setup/about
 src/app/(staff)/setup/about/page.tsx — Setup › About page: the running version and the update check
@@ -2767,7 +2889,8 @@ src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx —
 src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
 src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: folders under Clients that look like the company (Link) or create Clients › company
 src/app/(staff)/companies/[id]/_components/documents/FolderManageButtons.tsx — linked folder: Check again, Change folder, Unlink (confirmed; the folder in SharePoint is left alone)
-src/app/(staff)/companies/[id]/_components/documents/LinkFolderButton.tsx — "Link a folder" button that opens the folder chooser in a dialog
+src/app/(staff)/companies/[id]/_components/documents/LinkFolderButton.test.tsx — Tests that a linked folder closes the dialog and tells the caller
+src/app/(staff)/companies/[id]/_components/documents/LinkFolderButton.tsx — "Link a folder" button that opens the folder chooser in a dialog, and tells the caller once a folder is linked
 src/app/(staff)/companies/[id]/_components/documents/sharepoint-folder-view.ts — type: the linked folder as the card shows it (name, https link, checked time)
 src/app/(staff)/companies/[id]/_components/documents/to-folder-view.ts — toFolderView(): the stored folder row as the card and header show it
 src/app/(staff)/companies/[id]/actions/create-sharepoint-folder-action.ts — server action: makes Clients › company in SharePoint and links it
@@ -2781,7 +2904,7 @@ src/app/(staff)/documents/esigning/_components/SharePointFilingCard.tsx — "Sha
 src/app/(staff)/documents/esigning/_lib/filing-status-text.ts — words and colour for a SharePoint filing status
 src/app/(staff)/documents/esigning/actions/resolve-filing-action.ts — server action: closes a filing with a note
 src/app/(staff)/documents/esigning/actions/retry-filing-action.ts — server action: queues a filing again
-src/app/(staff)/documents/esigning/new/_components/SharePointPicker.tsx — wizard step 1 SharePoint tab: browse or search the company's folder (Clients when ad hoc), preview and tick PDFs, add them; starts again when the company changes
+src/app/(staff)/documents/esigning/new/_components/SharePointPicker.tsx — wizard step 1 SharePoint tab: browse or search the company's folder (Clients when ad hoc), preview and tick PDFs, add them; a company with no linked folder gets a notice with Link a folder
 src/app/(staff)/documents/esigning/new/_components/share-point-picker-key.ts — sharePointPickerKey(): the picker's React key, the company only, so it starts again on a new company but not when the envelope is saved
 src/app/(staff)/documents/esigning/new/_components/share-point-picker-key.test.ts — the key follows the company
 src/app/(staff)/documents/esigning/new/_components/picker-back-visible.ts — pickerBackVisible(): Back shows whenever the person is inside a folder, also when the listing failed
@@ -2798,7 +2921,7 @@ src/app/(staff)/documents/esigning/new/_components/PageThumbs.test.tsx — Tests
 src/app/(staff)/documents/esigning/new/_components/PdfPageCanvas.test.tsx — Tests the drawing note and the message when a page cannot be drawn
 src/app/(staff)/documents/esigning/new/_components/use-field-keys.test.ts — Tests the step 3 key listener: delete, undo, redo, duplicate, arrow moves, Escape and keys left alone
 src/app/(staff)/documents/esigning/new/actions/add-sharepoint-documents-action.ts — server action: copies picked SharePoint PDFs into the envelope (starts the draft with the first, using the typed title)
-src/app/(staff)/documents/esigning/new/actions/list-sharepoint-folder-action.ts — server action: one folder of the picker
+src/app/(staff)/documents/esigning/new/actions/list-sharepoint-folder-action.ts — server action: one folder of the picker, or no listing when the company has no linked folder
 src/app/(staff)/documents/esigning/new/actions/rename-draft-action.ts — server action: renames a draft
 src/app/(staff)/documents/esigning/new/actions/load-outbound-plan-action.ts — Server action for the review step's who-gets-what list
 src/app/(staff)/setup/connectors/_components/SyncCalendarButton.tsx — "Sync calendar now" button and its result line on the Microsoft 365 connector

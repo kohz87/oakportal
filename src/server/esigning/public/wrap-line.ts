@@ -1,15 +1,15 @@
-// Wraps one line of certificate text to the page width, the way drawLine does, and returns the rows.
+// Wraps one line of certificate text and returns the rows.
 import type { PdfFontSet } from "@/lib/pdf-fonts";
 import { directionMark } from "./direction-mark";
-import { A4, MARGIN } from "./certificate-cursor";
+import { CONTENT_WIDTH } from "./certificate-cursor";
 import { sanitizePdfText } from "./sanitize-pdf-text";
 
-// Wraps between words to the page width (a continuation line is indented two more spaces; a single word wider than the page,
-// such as a long hash, is cut only as a last resort).
-export function wrapLine(fonts: PdfFontSet, text: string, size: number, bold?: boolean): string[] {
+// Wraps between words to the given width (the page width by default); a continuation row starts where the first one does. A
+// single word wider than the row, such as a long hash, is cut only as a last resort.
+export function wrapLine(fonts: PdfFontSet, text: string, size: number, bold?: boolean, width = CONTENT_WIDTH): string[] {
   const clean = sanitizePdfText(text);
   const indent = /^ */.exec(clean)?.[0] ?? "";
-  const fits = (s: string) => fonts.measure(s, size, bold) <= A4[0] - 2 * MARGIN;
+  const fits = (s: string) => fonts.measure(s, size, bold) <= width;
   const rows: string[] = [];
   let row = indent;
   for (let word of clean.trim().split(" ")) {
@@ -19,13 +19,13 @@ export function wrapLine(fonts: PdfFontSet, text: string, size: number, bold?: b
       continue;
     }
     if (row.trim()) rows.push(row);
-    row = rows.length ? indent + "  " : indent;
+    row = indent;
     while (!fits(row + word)) {
       let n = word.length - 1;
       while (n > 1 && !fits(row + word.slice(0, n))) n--;
       rows.push(row + word.slice(0, n));
       word = word.slice(n);
-      row = indent + "  ";
+      row = indent;
     }
     row += word;
   }

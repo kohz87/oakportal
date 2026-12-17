@@ -33,6 +33,7 @@ import { resolveSigningToken } from "@/server/esigning/public/resolve-signing-to
 import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // Signer-side behaviour: the initials pad, the decline mail outcome, the void after a signature, what the finished page
 // may promise, and the completion mail with no public address. Made-up people and addresses only. No test prints a
@@ -234,9 +235,8 @@ describe("separate initials image", () => {
     await submitSignature(publicSigningCtx(t.ws, "Signer", mei!.id), {
       envelopeId: t.envelopeId,
       recipientId: mei!.id,
-      signatureDataUrl: sig,
-      initialsDataUrl: init,
-      inputs: {},
+      signatureDataUrl: sig, initialsDataUrl: init,
+      inputs: await appliedBoxes(mei!.id),
       accessVerified: true,
       ip: null,
       userAgent: null,
@@ -261,7 +261,8 @@ describe("separate initials image", () => {
     const t = await sentEnvelope({ initials: true });
     const [mei] = t.signers;
     await postForm(consentPost, mei!.token, "/consent", {});
-    const res = await postForm(signPost, mei!.token, "/sign", { signature: pngUrl(strokeCanvas(40)) });
+    const signatureBox = await db.esigningDocumentFieldDefinition.findFirstOrThrow({ where: { recipientId: mei!.id, type: "SIGNATURE" } });
+    const res = await postForm(signPost, mei!.token, "/sign", { signature: pngUrl(strokeCanvas(40)), ["field-" + signatureBox.id]: "on" });
     const location = new URL(res.headers.get("location") ?? "", ORIGIN);
     expect(location.searchParams.get("msg")).toBe("check");
     expect((location.searchParams.get("f") ?? "").endsWith(".initials")).toBe(true);
@@ -274,7 +275,7 @@ describe("separate initials image", () => {
     const [mei] = t.signers;
     await postForm(consentPost, mei!.token, "/consent", {});
     const ctx = publicSigningCtx(t.ws, "Signer", mei!.id);
-    const base = { envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date() };
+    const base = { envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: await appliedBoxes(mei!.id), accessVerified: true, ip: null, userAgent: null, now: new Date() };
     const blank = pngUrl(new Uint8Array(WIDTH * HEIGHT * 4));
     const notPng = "data:image/png;base64," + Buffer.from("hello").toString("base64");
     for (const initialsDataUrl of [blank, notPng]) {
@@ -291,7 +292,7 @@ describe("separate initials image", () => {
     await db.esigningDocumentFieldDefinition.updateMany({ where: { envelopeId: t.envelopeId, type: "SIGNATURE" }, data: { type: "INITIALS" } });
     await postForm(consentPost, mei!.token, "/consent", {});
     const ctx = publicSigningCtx(t.ws, "Signer", mei!.id);
-    const base = { envelopeId: t.envelopeId, recipientId: mei!.id, inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date() };
+    const base = { envelopeId: t.envelopeId, recipientId: mei!.id, inputs: await appliedBoxes(mei!.id), accessVerified: true, ip: null, userAgent: null, now: new Date() };
     const refused: unknown = await submitSignature(ctx, { ...base, signatureDataUrl: pngUrl(strokeCanvas(40)), initialsDataUrl: null }).catch((err: unknown) => err);
     expect(refused).toBeInstanceOf(FieldProblemsError);
     await submitSignature(ctx, { ...base, signatureDataUrl: null, initialsDataUrl: pngUrl(strokeCanvas(120)) });
@@ -306,7 +307,7 @@ describe("the issued PDF", () => {
     await postForm(consentPost, mei!.token, "/consent", {});
     // The signature's stroke sits high in its picture and the initials' low, so the two can be told apart on the page.
     await submitSignature(publicSigningCtx(t.ws, "Signer", mei!.id), {
-      envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(30)), initialsDataUrl: pngUrl(strokeCanvas(140)), inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date(),
+      envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(30)), initialsDataUrl: pngUrl(strokeCanvas(140)), inputs: await appliedBoxes(mei!.id), accessVerified: true, ip: null, userAgent: null, now: new Date(),
     });
     const artifact = await db.esigningIssuedArtifact.findFirstOrThrow({ where: { envelopeId: t.envelopeId, kind: "SIGNED_DOCUMENT" } });
     const images = await imagesOnFirstPage((await readStoredFile(t.staff.ctx, artifact.storedFileId)).bytes);
@@ -372,7 +373,7 @@ describe("void after a signer has signed", () => {
     const [mei, wei] = t.signers;
     await postForm(consentPost, mei!.token, "/consent", {});
     await submitSignature(publicSigningCtx(t.ws, "Signer", mei!.id), {
-      envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date(),
+      envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: await appliedBoxes(mei!.id), accessVerified: true, ip: null, userAgent: null, now: new Date(),
     });
     await voidEnvelope(t.staff.ctx, { envelopeId: t.envelopeId });
     expect((await resolveSigningToken(mei!.token)) !== null).toBe(true);
@@ -481,7 +482,7 @@ describe("completion with no public address", () => {
     vi.stubEnv("APP_URL", "");
     mail.send.mockResolvedValue({ id: "made-up-1", mode });
     await submitSignature(publicSigningCtx(t.ws, "Signer", mei!.id), {
-      envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: {}, accessVerified: true, ip: null, userAgent: null, now: new Date(),
+      envelopeId: t.envelopeId, recipientId: mei!.id, signatureDataUrl: pngUrl(strokeCanvas(40)), inputs: await appliedBoxes(mei!.id), accessVerified: true, ip: null, userAgent: null, now: new Date(),
     });
     const events = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: { in: ["EMAIL_SENT", "EMAIL_FAILED"] } } });
     // The signer and the sender.

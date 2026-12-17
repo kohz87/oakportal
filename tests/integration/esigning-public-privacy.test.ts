@@ -17,6 +17,7 @@ import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -85,7 +86,7 @@ describe("e-signing public privacy", () => {
     try {
       await recordConsent(t.ctx, { recipientId: t.link.recipientId, envelopeId: t.envelopeId, ip: null, userAgent: null, now: new Date(), accessVerified: true });
       const done = await submitSignature(t.ctx, {
-        envelopeId: t.envelopeId, recipientId: t.link.recipientId, signatureDataUrl: PNG_DATA_URL, inputs: {},
+        envelopeId: t.envelopeId, recipientId: t.link.recipientId, signatureDataUrl: PNG_DATA_URL, inputs: await appliedBoxes(t.link.recipientId),
         accessVerified: true, ip: null, userAgent: null, now: new Date(),
       });
       expect(done.completed).toBe(true);

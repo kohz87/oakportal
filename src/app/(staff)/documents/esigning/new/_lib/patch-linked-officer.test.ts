@@ -14,3 +14,10 @@ describe("patchLinkedOfficer", () => {
     expect(patchLinkedOfficer([officer], { ...officer, email: "typed@kopi.example" })).toEqual([officer]);
   });
 });
+
+describe("patchLinkedOfficer for a linked contact with no email", () => {
+  it("shows the email just saved to that contact", () => {
+    const waiting = { ...officer, contactId: "c1" };
+    expect(patchLinkedOfficer([waiting], { ...waiting, email: "mei@kopi.example" })).toEqual([{ ...waiting, email: "mei@kopi.example" }]);
+  });
+});

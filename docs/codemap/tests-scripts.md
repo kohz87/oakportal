@@ -38,6 +38,7 @@ tests/integration/companies-crud.test.ts — Tests for the company services (con
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/esigning-always-cc.test.ts — integration tests for the always-CC setting and the CC of new envelopes
 tests/integration/esigning-auto-place-overlap.test.ts — integration tests that auto-place never covers a placed box
+tests/integration/esigning-auto-sign.test.ts — Integration tests of signing with the saved signature and what is recorded
 tests/integration/esigning-document-order.test.ts — integration tests for re-ordering a draft's documents
 tests/integration/esigning-draft.test.ts — integration tests for saved signing progress: restore, refusals, who can see it and clean-up
 tests/integration/esigning-expiry-sweep.test.ts — integration test that a failing draft sweep does not stop completion retries
@@ -52,10 +53,16 @@ tests/integration/esigning-list-screen.test.ts — Integration: the list's remin
 tests/integration/esigning-row-reminder.test.ts — Integration: the list's Remind dialog says who is emailed, why nobody is and whose link to copy, without showing a link
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
 tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
-tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking an officer
+tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking every post of an officer
+tests/integration/esigning-sign-now.test.ts — Integration tests of the sign-now hand-off and access rules
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
-tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people without contacts read or with an archived contact
+tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people: several posts in one row, no contacts read, archived contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
+tests/integration/generated-document-delete.test.ts — Delete rules, permission, recycle bin and restore for generated documents
+tests/integration/generated-document-word-edit.test.ts — Saving a Word document edited in the app: both downloads show the edit, and filled fields stop blocking finalise
+tests/integration/generated-documents-bulk.test.ts — Bulk actions on generated documents, per-document outcomes
+tests/integration/generated-documents-send.test.ts — Starting an envelope from ticked generated documents
+tests/integration/generated-documents-zip.test.ts — Zip download of generated documents
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
@@ -91,6 +98,8 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
 tests/integration/esigning-other-signatures.test.ts — Other signers' signatures and the sender name on the signing page: who may see them and when, and the session-ended redirect
+tests/integration/esigning-per-box.test.ts — Each signature and initials box must be applied on its own: finish refusals, saved progress per box and older saved progress
+tests/integration/esigning-seed-sign.test.ts — The demo seed's signing step applies every signature box
 tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
 tests/integration/esigning-completion-mail.test.ts — Completion mails end to end: attachments, one per address, the sender, large files and a failed combined file
 tests/integration/esigning-completion-retry.test.ts — Try again on a completion run that really failed: files, mail and audit made; refused while a run holds the claim
@@ -110,6 +119,7 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/applied-boxes.ts — the posted "on" answers for every signature and initials box of one signer
 tests/integration/helpers/keep-fields-off.ts — takes one signer's fields off one document, so that signer does not sign it
 tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
 tests/integration/helpers/microsoft/clear-sign-in-cache.ts — clearSignInCache(): forget the 30 second answer about which workspaces have Microsoft sign-in on
@@ -151,6 +161,7 @@ tests/integration/shared-crm.test.ts — Tests for ACRA, audit history, communic
 tests/integration/store-file.test.ts — File storage tests
 
 ## tests
+tests/search-box-height-css.test.ts — Checks the shared search box is capped at its own height, so a column parent cannot stretch it
 tests/setup.ts — Sets TZ to Asia/Singapore
 tests/contacts-screens-css.test.ts — Checks the layout rules for the duplicate pair row, the purpose ticks and the contact type label.
 
@@ -191,6 +202,15 @@ tests/integration/helpers/make-pdf-bytes.ts — builds a made-up PDF for tests
 tests/integration/helpers/make-png-bytes.ts — builds a PNG header for tests
 tests/integration/helpers/make-vault-user.ts — workspace, member and company fixture
 tests/integration/helpers/seed-two-company-lists.ts — one record per list for each of two companies, plus unlinked ones
+tests/integration/helpers/self-sign-envelope.ts — Fixture for the sign-now tests: a staff signer's sent envelope
+tests/integration/helpers/stroke-png.ts — A drawn stroke as a PNG data URL, for signature tests
+tests/integration/helpers/token-of.ts — The token of a signing address
+tests/integration/helpers/sign-now-origin.ts — The made-up public address of the sign-now tests
+tests/integration/helpers/handoff-url.ts — A sign-now hand-off address for a fixture
+tests/integration/helpers/enter-handoff.ts — Opens a hand-off address against the route
+tests/integration/helpers/open-sign-session.ts — A browser after a successful hand-off
+tests/integration/helpers/press-signing.ts — Posts one of the signing page forms
+tests/integration/helpers/notice-of.ts — The notice code of a route redirect
 tests/integration/helpers/add-ai-connector.ts — An enabled default AI connector with one enabled model, for the workspace
 tests/integration/helpers/make-real-png.ts — A small, fully valid RGB PNG (solid colour) built in memory, so the image can be embedded in a PDF
 tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test files
@@ -1073,7 +1093,7 @@ tests/integration/sharepoint-company-folder.test.ts — folder search, link, cre
 tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
 tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
 tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan routing, claim and lease, upload, name clash, lost answer, retries, limits, retry and resolve
-tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
+tests/integration/sharepoint-picker.test.ts — picker root and scoping, the unlinked company, reading a PDF, copying it into an envelope as SHAREPOINT
 tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
 tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, a failed clean-up of the old calendar is retried, foreign events, permission, tasks, job registration
 tests/integration/forms-imported-choices.test.ts — Imported choices: client page, submit, response, PDF, draft, preview and builder saves
@@ -1086,6 +1106,13 @@ tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches 
 tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the local outbox is never recorded as emailed
 tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
 tests/integration/esigning-outbound-order.test.ts — Tests the review step greets a shared address as the completion mail does
+tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
+tests/integration/full-id-numbers.test.ts — Full ID numbers print in documents; stored data, audit and vault text stay masked, unlabelled passport numbers too
+tests/integration/generation-field-keys.test.ts — A list entry is never offered as a shared value
+tests/integration/generation-parties.test.ts — People offered, searched (with what tells two apart), checked and printed for people lists
+tests/integration/generation-typed-values.test.ts — Typed values print by their field type (the same across a batch), stored types refuse bad values, saved types survive a template save
+tests/integration/template-field-types.test.ts — Saving a template's field types
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
+tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt

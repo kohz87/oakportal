@@ -10,7 +10,7 @@ import { personSectionLabel } from "./person-section-label";
 // with no people is skipped. shared holds the batch's typed values ("custom.<key>").
 export function resolvePersonAnswers(input: {
   fields: Readonly<Record<string, readonly OakDocPersonField[]>>;
-  people: Readonly<Record<string, readonly { key: string; name: string }[]>>;
+  people: Readonly<Record<string, readonly { key: string; name: string; corporate?: boolean }[]>>;
   answers: Readonly<OakDocPersonAnswers> | undefined;
   shared: Readonly<Record<string, string>>;
 }): { answers: OakDocPersonAnswers; issues: OakDocPersonAnswerIssue[] } {
@@ -28,12 +28,14 @@ export function resolvePersonAnswers(input: {
       const numeric = field.type === "number" || field.type === "currency";
       let sum = 0;
       let complete = true;
-      for (const person of people) {
+      // A question for companies only is never asked of a person, so their answer is dropped.
+      const asked = field.corporateOnly ? people.filter((person) => person.corporate === true) : people;
+      for (const person of asked) {
         let value = (input.answers?.[section]?.[person.key]?.[field.key] ?? "").trim();
-        if (value === "" && people.length === 1 && totalText !== "") value = totalText;
+        if (value === "" && asked.length === 1 && totalText !== "") value = totalText;
         if (value === "") {
           complete = false;
-          if (field.required || field.totalOf) issues.push({ section, key: field.key, personKey: person.key, message: "Enter " + field.label.toLowerCase() + " for " + person.name + " (" + sectionName + ")." });
+          if (field.required || field.totalOf) issues.push({ section, key: field.key, personKey: person.key, message: "Missing for " + person.name + " (" + sectionName + "): " + field.label + "." });
           continue;
         }
         (target[person.key] ??= {})[field.key] = value;

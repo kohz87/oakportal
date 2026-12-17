@@ -17,6 +17,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -116,7 +117,7 @@ describe("loadSignerDocumentFile access rules", () => {
         envelopeId,
         recipientId: mei!.id,
         signatureDataUrl: PNG_DATA_URL,
-        inputs: {},
+        inputs: await appliedBoxes(mei!.id),
         accessVerified: false,
         ip,
         userAgent,
@@ -139,7 +140,7 @@ describe("loadSignerDocumentFile access rules", () => {
         envelopeId,
         recipientId: ravi!.id,
         signatureDataUrl: PNG_DATA_URL,
-        inputs: {},
+        inputs: await appliedBoxes(ravi!.id),
         accessVerified: false,
         ip,
         userAgent,

@@ -37,4 +37,12 @@ describe("SigningMenu", () => {
     expect(html).toContain("Decline to sign");
     expect(html).toContain('type="button"');
   });
+
+  it("cuts each long file name to one line and keeps the full name on hover", () => {
+    const name = "ZZ UX TEST a very long made-up agreement name that would wrap.pdf";
+    const { html } = items([{ name, fileUrl: "/a" }, { name: "b.pdf", fileUrl: "/b" }]);
+    expect(html).toContain('title="' + name + '"');
+    expect(html).toContain('<span class="clip" title="Download ' + name + '">');
+    expect(html.match(/class="btn sgn-menu-item"/g)).toHaveLength(4);
+  });
 });

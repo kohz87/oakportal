@@ -3,7 +3,7 @@
 // are not reachable through getScopedDb; they are used raw inside the allowed folders only.
 export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile", "OutboxEmail", "Role",
   "Company", "CompanyFormerName", "CompanyAddress", "CompanySharePointFolder", "NoteTab", "CompanyOfficer",
-  "ShareCapital", "CompanyShareholder", "CompanyAuditor", "CompanyCharge", "Contact", "ContactDetail",
+  "ShareCapital", "CompanyShareholder", "CompanyAuditor", "CompanyCharge", "Contact", "ContactDetail", "EsigningPinnedSigner",
   "CompanyContact", "ContactDuplicateDecision", "ContactMergeOperation", "UserCompanyAssignment",
   "Communication", "AcraEntity", "AcraSyncState",
   "ServiceFamily", "ServiceVariant", "BusinessCalendar", "BusinessHoliday", "DeadlineRule", "DeadlineRuleVersion",

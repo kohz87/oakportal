@@ -17,7 +17,7 @@ export interface EnvelopeDocRowProps {
   onRemove: () => void;
 }
 
-// One document in "In this envelope": Earlier and Later move it (keyboard works), dragging moves it too, and Remove asks first (the caller shows that).
+// One document in "In this envelope": Up and Down move it (keyboard works), dragging moves it too, and Remove asks first (the caller shows that).
 export function EnvelopeDocRow({ document, index, count, busy, previewHref, onMove, onRemove }: EnvelopeDocRowProps) {
   const pages = countNoun(document.pageCount, "page");
   return (
@@ -49,19 +49,21 @@ export function EnvelopeDocRow({ document, index, count, busy, previewHref, onMo
         <PreviewLink href={previewHref} name={document.name} />
         <Button
           size="sm"
-          aria-label={"Move " + document.name + " earlier"}
+          icon="arrowUp"
+          aria-label={"Move up: " + document.name}
           disabled={busy || index === 0}
           onClick={() => onMove(index, index - 1)}
         >
-          Earlier
+          Up
         </Button>
         <Button
           size="sm"
-          aria-label={"Move " + document.name + " later"}
+          icon="arrowDown"
+          aria-label={"Move down: " + document.name}
           disabled={busy || index === count - 1}
           onClick={() => onMove(index, index + 1)}
         >
-          Later
+          Down
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={onRemove}>
           Remove

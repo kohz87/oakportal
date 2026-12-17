@@ -11,7 +11,7 @@ import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
 import { titleSaver } from "../_lib/title-saver";
 import { unsavedParts } from "../_lib/unsaved-parts";
 import { wizardResumeHref } from "../_lib/wizard-resume-href";
-import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import type { WizardSigner, WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import { useSaveAndExit } from "./use-save-and-exit";
 import { useStepDelivery } from "./use-step-delivery";
 import { useStepDocuments } from "./use-step-documents";
@@ -141,6 +141,10 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     setState((previous) => ({ ...previous, signers: inputs.reduce((list, input) => addSigner(list, input), previous.signers) }));
   }
 
+  function editSigner(signerId: string, patch: Partial<WizardSigner>): void {
+    setState((previous) => ({ ...previous, signers: previous.signers.map((signer) => (signer.id === signerId ? { ...signer, ...patch } : signer)) }));
+  }
+
   const setPending = (key: string, on: boolean) =>
     setPendingKeys((previous) => (previous.includes(key) === on ? previous : on ? [...previous, key] : previous.filter((item) => item !== key)));
   const hasPending = pendingKeys.length > 0;
@@ -171,6 +175,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     hasPending,
     setPending,
     addSigners,
+    editSigner,
     saveAndExit: guarded(exit.saveAndExit, undefined),
     addPicked: guarded(documents.addPicked, false),
     uploadFiles: guarded(documents.uploadFiles, undefined),

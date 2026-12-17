@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ActiveFilterChips, Button, ButtonLink, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { countGeneratedDocuments } from "@/server/generation/count-generated-documents";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
@@ -20,7 +21,8 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Generated documents with a status control and search; archived ones show only under Archived. Finalize and send for signing from the document page.
+// Generated documents with a status control and search; archived ones show only under Archived. Ticked rows get bulk actions (finalize,
+// archive, delete, download, send for signing).
 export default async function Page({ searchParams }: PageProps) {
   const filters = readGeneratedFilters(await searchParams);
   const ctx = await requireCtx();
@@ -32,6 +34,12 @@ export default async function Page({ searchParams }: PageProps) {
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
   ]);
   const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
+  const [canUpdate, canDelete, canCreateEnvelope, canUpdateEnvelope] = await Promise.all([
+    hasPermission(ctx, "generation", "update"),
+    hasPermission(ctx, "generation", "delete"),
+    hasPermission(ctx, "esigning", "create"),
+    hasPermission(ctx, "esigning", "update"),
+  ]);
   return (
     <>
       <PageHead
@@ -53,6 +61,9 @@ export default async function Page({ searchParams }: PageProps) {
       <section className="card" aria-label="Generated documents">
         <GeneratedTable rows={rows} statusFilter={filters.status} searchText={filters.q}
           companyLabel={companyLabel}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+          canSend={canCreateEnvelope && canUpdateEnvelope}
           clearHref={companyId ? clearCompanyScopeHref("/documents/generated") : "/documents/generated"}
           toolbar={
             <>

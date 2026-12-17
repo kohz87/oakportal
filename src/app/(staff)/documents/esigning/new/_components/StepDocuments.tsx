@@ -66,6 +66,7 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
               envelopeId={state.envelopeId}
               companyId={state.companyId}
               onAddSharePoint={(items) => void ctl.addFromSharePoint(items)}
+              canLinkFolder={pickers.canLinkFolder}
               sharePointOn={pickers.sharePointOn}
             />
           </Card>

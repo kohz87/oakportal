@@ -14,7 +14,7 @@ export type PreviewSnapshot = {
 };
 
 // The snapshot of one live company: its current officers, shareholders and primary contact, with the firm name, address and UEN
-// from the workspace. ID numbers are read as stored prefix and last four only. The single source of template data.
+// from the workspace. ID numbers are read as stored prefix and last four only (a company's UEN in full). The single source of template data.
 export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<PreviewSnapshot> {
   const db = getScopedDb(ctx);
   const company = await db.company.findFirst({
@@ -44,6 +44,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       where: { companyId: company.id, isCurrent: true },
       orderBy: { name: "asc" },
       select: {
+        id: true,
         name: true,
         role: true,
         idNumberPrefix: true,
@@ -56,7 +57,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
     db.companyShareholder.findMany({
       where: { companyId: company.id, isCurrent: true },
       orderBy: { name: "asc" },
-      select: { name: true, shareClass: true, numberOfShares: true, percentageHeld: true },
+      select: { id: true, contactId: true, shareholderType: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, address: true, name: true, shareClass: true, numberOfShares: true, percentageHeld: true },
     }),
     db.companyContact.findFirst({
       where: { companyId: company.id, isPrimary: true, deletedAt: null },
@@ -64,6 +65,11 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
     }),
     getWorkspaceFirm(ctx.workspaceId),
   ]);
+  const holderContactIds = holders.flatMap((holder) => (holder.contactId ? [holder.contactId] : []));
+  const companyContacts = holderContactIds.length
+    ? await db.contact.findMany({ where: { id: { in: holderContactIds }, contactType: "CORPORATE" }, select: { id: true, corporateUen: true } })
+    : [];
+  const uens = new Map(companyContacts.map((contact) => [contact.id, contact.corporateUen]));
   const contactRow = primary ? await loadPreviewContact(ctx, primary.contactId) : null;
   return {
     company: {
@@ -80,6 +86,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       financialYearEndMonth: company.financialYearEndMonth,
       lastAgmDate: company.lastAgmDate,
       officers: officers.map((o) => ({
+        id: o.id,
         name: o.name,
         role: o.role,
         identificationPrefix: o.idNumberPrefix,
@@ -89,6 +96,13 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
         appointmentDate: o.appointmentDate,
       })),
       shareholders: holders.map((h) => ({
+        id: h.id,
+        identificationType: h.identificationType,
+        identificationPrefix: h.idNumberPrefix,
+        identificationLast4: h.idNumberLast4,
+        address: h.address,
+        isCorporate: h.shareholderType === "CORPORATE" || uens.has(h.contactId ?? ""),
+        uen: uens.get(h.contactId ?? "") ?? null,
         name: h.name,
         shareClass: h.shareClass,
         shares: Number(h.numberOfShares),

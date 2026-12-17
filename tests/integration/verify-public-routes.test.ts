@@ -21,6 +21,7 @@ import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makePngBytes } from "./helpers/make-png-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // The certificate page's two POST and GET routes: the PDF hash check and the signed download. Each refuses a bad
 // certificate id, a bad or tampered link, and answers the same way whatever the cause.
@@ -95,7 +96,7 @@ async function completedEnvelope() {
     envelopeId,
     recipientId: link.recipientId,
     signatureDataUrl: PNG_DATA_URL,
-    inputs: {},
+    inputs: await appliedBoxes(link.recipientId),
     accessVerified: false,
     ip,
     userAgent,

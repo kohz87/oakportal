@@ -5,7 +5,7 @@ import { AuthNotice } from "@/components/auth/AuthNotice";
 import { Button } from "@/components/ui";
 import { donePages } from "../_lib/done-pages";
 import { scrollToField } from "../_lib/scroll-to-field";
-import type { OtherMark, SignDocument, SignField, SigningAnswers } from "../_lib/signing-model";
+import type { FieldGuide, OtherMark, SignDocument, SignField, SigningAnswers } from "../_lib/signing-model";
 import { SigningPageSheet } from "./SigningPageSheet";
 import { ThumbRail } from "./ThumbRail";
 import { useOnline } from "./use-online";
@@ -20,6 +20,7 @@ export function DocumentViewer({
   currentId,
   invalidIds,
   currentProblem,
+  guide,
   jump,
   zoom,
   visible,
@@ -32,6 +33,7 @@ export function DocumentViewer({
   currentId: string | null;
   invalidIds: string[];
   currentProblem?: string;
+  guide?: FieldGuide;
   jump: { id: string; nonce: number } | null;
   zoom: number;
   visible: boolean;
@@ -101,6 +103,7 @@ export function DocumentViewer({
             currentId={currentId}
             invalidIds={invalidIds}
             currentProblem={currentProblem}
+            guide={guide}
             onActivate={onActivate}
             onVisible={setPage}
           />

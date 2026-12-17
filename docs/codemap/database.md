@@ -102,6 +102,7 @@ prisma/schema/docs-templates.prisma — Document templates: Word-style templates
 prisma/schema/docs-vault.prisma — Document vault: files, the processing record the queue reads, pages with text, tags,
 prisma/schema/esign-enums.prisma — E-signing enums: envelope, recipient, field, event, delivery, source and visibility
 prisma/schema/esign-envelopes.prisma — E-signing envelopes, their documents, recipients (with officer link) and who signs which document
+prisma/schema/esign-pins.prisma — Contacts pinned as quick-pick signers in the new-envelope wizard, shared by the workspace
 prisma/schema/esign-events.prisma — E-signing audit events, issued PDFs and certificates, SharePoint filing, email deliveries and attempts
 prisma/schema/esign-fields.prisma — E-signing signature field placement and signer field values
 prisma/schema/money-enums.prisma — Money enums: billing, agreement activation, FX, chart of accounts, accounting provider

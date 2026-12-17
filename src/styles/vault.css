@@ -5,7 +5,7 @@
 .vpage canvas{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .vpage-empty{font-size:14px;color:var(--muted)}
 .vault-bigsearch{display:flex;flex-direction:column}
-.vault-bigsearch .filter{flex:0 0 auto;height:50px;max-width:none;box-shadow:inset 0 0 0 1.5px var(--oak)}
+.vault-bigsearch .filter{flex:0 0 auto;height:50px;max-height:50px;max-width:none;box-shadow:inset 0 0 0 1.5px var(--oak)}
 .vault-folders{flex:1 1 220px;gap:4px;padding:12px}
 .vault-folders-note{font-size:12.5px;color:var(--muted);padding:6px}
 .vault-folders-h{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 6px}

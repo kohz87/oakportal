@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import type { PlaceholderEntry, RepeatBlock } from "@/lib/templates/placeholder-catalogue";
 import { ToolbarButton } from "./ToolbarButton";
+import { EditorHistoryButtons } from "./EditorHistoryButtons";
+import { TableEditButtons } from "./TableEditButtons";
 import { PlaceholderMenu } from "./PlaceholderMenu";
 import { PartialMenu, type PartialOption } from "./PartialMenu";
 import { headingValue, type HeadingValue } from "./heading-value";
@@ -68,6 +70,7 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, com
   }
   return (
     <div className="tpl-toolbar" role="toolbar" aria-label="Formatting">
+      {documentMode ? <EditorHistoryButtons editor={editor} /> : null}
       <select
         className="input"
         aria-label="Paragraph style"
@@ -117,6 +120,7 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, com
       <ToolbarButton label="Horizontal line" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
         Line
       </ToolbarButton>
+      {documentMode ? <TableEditButtons editor={editor} /> : null}
       {documentMode ? null : (
         <>
           <span className="tpl-sep" aria-hidden="true" />

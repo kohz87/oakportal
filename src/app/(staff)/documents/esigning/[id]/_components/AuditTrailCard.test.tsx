@@ -76,4 +76,10 @@ describe("AuditTrailCard filter", () => {
     expect(out).toContain("Expiry date changed");
     expect(out).toContain("Reminder settings changed");
   });
+
+  it("says when a signer signed from Oakportal with the saved signature", () => {
+    const events = [{ ...event("SIGNED", "r1"), portal: true, savedSignature: true }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} staffNames={new Map()} />);
+    expect(out).toContain("Signed with saved signature (signed in to Oakportal)");
+  });
 });

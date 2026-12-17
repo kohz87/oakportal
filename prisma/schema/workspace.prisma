@@ -6,6 +6,7 @@ model Workspace {
   firmAddress                      String?
   firmUen                          String?
   // E-signing: always sent a copy of every completed envelope (Setup). New envelopes start with these addresses in CC.
+  esigningPinnedSigners            EsigningPinnedSigner[]
   esigningCcEmails                 String[]                          @default([])
   // Set while a backup restore runs in this workspace; the scoped client refuses writes until it is cleared.
   restoringSince                   DateTime?

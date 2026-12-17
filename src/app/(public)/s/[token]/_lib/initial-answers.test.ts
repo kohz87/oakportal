@@ -6,7 +6,7 @@ const base = { documentId: "d1", documentName: "Share transfer.pdf", page: 1, x:
 const field = (over: Partial<SignField>): SignField => ({ ...base, id: "f", type: "TEXT", value: "", ...over });
 
 describe("initialAnswers", () => {
-  it("starts text, tick and name answers from their saved values, and leaves pictures and dates out", () => {
+  it("starts text, tick and name answers from their saved values, and starts picture boxes unapplied, and leaves pictures and dates out", () => {
     const documents: SignDocument[] = [
       {
         id: "d1",
@@ -22,6 +22,6 @@ describe("initialAnswers", () => {
         ],
       },
     ];
-    expect(initialAnswers(documents)).toEqual({ fields: { t: "Kopi Lane", c: "on" }, signature: "", initials: "" });
+    expect(initialAnswers(documents)).toEqual({ fields: { t: "Kopi Lane", c: "on", s: "", i: "" }, signature: "", initials: "" });
   });
 });

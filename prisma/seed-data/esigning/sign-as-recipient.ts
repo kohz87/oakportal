@@ -1,4 +1,5 @@
 import type { Ctx } from "../../../src/lib/ctx/types";
+import { getScopedDb } from "../../../src/lib/db/scoped";
 import { getRecipientLink } from "../../../src/server/esigning/get-recipient-link";
 import { publicSigningCtx } from "../../../src/server/esigning/public/public-signing-ctx";
 import { recordConsent } from "../../../src/server/esigning/public/record-consent";
@@ -16,11 +17,16 @@ export async function signAsRecipient(staffCtx: Ctx, envelopeId: string, recipie
   const ctx = publicSigningCtx(resolved.workspaceId, name, recipientId);
   const now = new Date();
   await recordConsent(ctx, { recipientId, envelopeId, ip: "203.0.113.20", userAgent: "Seed browser", now });
+  // Each signature and initials box is applied on its own, as on the page.
+  const boxes = await getScopedDb(ctx).esigningDocumentFieldDefinition.findMany({
+    where: { recipientId, type: { in: ["SIGNATURE", "INITIALS"] } },
+    select: { id: true },
+  });
   const result = await submitSignature(ctx, {
     envelopeId,
     recipientId,
     signatureDataUrl: signatureDataUrl(),
-    inputs: {},
+    inputs: Object.fromEntries(boxes.map((box) => [box.id, "on"])),
     accessVerified: true,
     ip: "203.0.113.20",
     userAgent: "Seed browser",

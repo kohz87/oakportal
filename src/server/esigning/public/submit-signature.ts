@@ -13,9 +13,11 @@ import { rejectBlankSignature } from "./reject-blank-signature";
 import { FieldProblemsError } from "./field-problems-error";
 import { findUnfitAnswers } from "./find-unfit-answers";
 import { finishEnvelopeCompletion } from "./finish-envelope-completion";
+import { loadSavedSpecimen } from "./load-saved-specimen";
 import { loadSigningSession } from "./load-signing-session";
 import { notifyActivatedSigners } from "./notify-activated-signers";
 import { planFieldValues, type PlanField } from "./plan-field-values";
+import { savedPictureFlags } from "./saved-picture-flags";
 import { signUnderLock } from "./sign-under-lock";
 import { signerCtx } from "./signer-ctx";
 
@@ -30,6 +32,8 @@ export interface SubmitSignatureInput {
   ip: string | null;
   userAgent: string | null;
   now: Date;
+  /** Set when the session was opened through the staff hand-off. */
+  portal?: { userId: string } | null;
 }
 
 const NOT_READY: Record<string, string> = {
@@ -84,6 +88,10 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     for (const problem of unfit) fieldErrors[problem.fieldId] = ["This answer does not fit its box."];
     throw new FieldProblemsError(problems, fieldErrors);
   }
+  // The server decides whether a saved picture was used, by comparing it with the staff signer's own.
+  const eventMetadata = input.portal
+    ? { access: "oakportal", ...savedPictureFlags(await loadSavedSpecimen(sctx, input.portal.userId), { signature: signatureBytes, initials: initialsBytes }) }
+    : undefined;
   let signatureFileId: string | null = null;
   if (signatureBytes) {
     const stored = await storeFile(sctx, { name: "signature.png", mimeType: "image/png", bytes: signatureBytes });
@@ -104,6 +112,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     ip: input.ip,
     userAgent: input.userAgent,
     todayValue: formatDate(input.now),
+    eventMetadata,
   });
   await discardDraftFiles(sctx, outcome.draftFileIds);
   if (outcome.completed) {

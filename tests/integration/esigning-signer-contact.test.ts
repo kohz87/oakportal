@@ -189,6 +189,54 @@ describe("saveSignerContactAction: an officer with no contact", () => {
   });
 });
 
+describe("saveSignerContactAction: one person with several posts", () => {
+  const post = (role: "DIRECTOR" | "MANAGING_DIRECTOR" | "CEO", name: string, extra: { contactId?: string; idNumberHash?: string } = {}) =>
+    db.companyOfficer.create({ data: { workspaceId: staff.workspaceId, companyId: staff.company.id, role, name, ...extra } });
+  const contactOf = async (id: string) => (await db.companyOfficer.findUniqueOrThrow({ where: { id } })).contactId;
+  const linkAudits = (name: string) =>
+    db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "COMPANY_OFFICER_UPDATED", summary: "Linked officer " + name + " to a contact" } });
+
+  it("creates one contact and links every post, with an audit entry for each", async () => {
+    const name = "ZZ UX TEST Three Posts";
+    const posts = [await post("DIRECTOR", name), await post("MANAGING_DIRECTOR", name), await post("CEO", name)];
+    const contactId = await savedId(run(staff.ctx, { officerId: posts[0]!.id, email: "three.posts@kopi.example" }));
+    for (const officer of posts) expect(await contactOf(officer.id)).toBe(contactId);
+    expect(await contactNamed(staff.workspaceId, name)).toBe(1);
+    expect(await linkAudits(name)).toBe(3);
+  });
+
+  it("links the other posts to the contact one post already has, even under another spelling of the name", async () => {
+    const contactId = await makeContact(staff, "ZZ UX TEST Spelt Otherwise", "spelt@kopi.example");
+    const first = await post("DIRECTOR", "ZZ UX TEST Spelt", { idNumberHash: "zz-hash-spelt" });
+    const later = await post("CEO", "ZZ UX TEST Spelt Otherwise", { contactId, idNumberHash: "zz-hash-spelt" });
+    const before = await contactCount(staff.workspaceId);
+    expect(await savedId(run(staff.ctx, { officerId: first.id, email: "spelt@kopi.example" }))).toBe(contactId);
+    expect(await contactOf(first.id)).toBe(contactId);
+    expect(await contactOf(later.id)).toBe(contactId);
+    expect(await contactCount(staff.workspaceId)).toBe(before);
+  });
+
+  it("links a post with no contact and no ID number to the contact of the same name", async () => {
+    const name = "ZZ UX TEST Typed Twice";
+    const contactId = await makeContact(staff, name, "typed.twice@kopi.example");
+    const linked = await post("DIRECTOR", name, { contactId });
+    const bare = await post("CEO", name);
+    // Another address, so only the grouping can lead to the contact already held.
+    expect(await savedId(run(staff.ctx, { officerId: bare.id, email: "typed.other@kopi.example" }))).toBe(contactId);
+    expect(await contactOf(bare.id)).toBe(contactId);
+    expect(await contactOf(linked.id)).toBe(contactId);
+    expect(await contactNamed(staff.workspaceId, name)).toBe(1);
+  });
+
+  it("leaves a same-named record with a different ID number alone", async () => {
+    const name = "ZZ UX TEST Namesake";
+    const one = await post("DIRECTOR", name, { idNumberHash: "zz-hash-one" });
+    const two = await post("CEO", name, { idNumberHash: "zz-hash-two" });
+    await savedId(run(staff.ctx, { officerId: one.id, email: "namesake@kopi.example" }));
+    expect(await contactOf(two.id)).toBeNull();
+  });
+});
+
 describe("saveSignerContactAction: someone else", () => {
   it("creates an individual contact with the name and email as primary, with no officer link", async () => {
     const before = await contactCount(staff.workspaceId);
