@@ -13,7 +13,10 @@ export type SigningNoticeCode =
   | "conflict"
   | "session"
   | "rate"
-  | "failed";
+  | "failed"
+  | "handoff"
+  | "saved-applied"
+  | "saved-unreadable";
 
 // Maps a thrown error to a notice code. The page shows only the code, never the message or a stack.
 export function noticeForError(err: unknown): SigningNoticeCode {
@@ -39,4 +42,7 @@ export const SIGNING_NOTICE_TEXT: Record<SigningNoticeCode, string> = {
   session: "Your session ended. Get a new code to carry on.",
   rate: "Too many attempts. Try again later.",
   failed: "Something went wrong. Please try again.",
+  handoff: "We could not open your signing page from that link. Go back to Oakportal to see where the envelope stands, and press Sign now again if it is offered.",
+  "saved-applied": "Your saved signature is in place. Fill in what is left, then press Finish signing.",
+  "saved-unreadable": "We couldn't read your saved signature. Please sign by hand.",
 };

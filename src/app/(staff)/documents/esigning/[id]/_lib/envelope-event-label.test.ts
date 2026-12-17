@@ -87,4 +87,15 @@ describe("envelope wording", () => {
     expect(eventLabel("EMAIL_SENT", null, "completion", false, false, false, true)).toBe("Completion email sent" + note);
     expect(eventLabel("EMAIL_FAILED", null, "completion", false, true, false, true)).toBe("No completion email: email is not set up here" + note);
   });
+
+  it("says when the signer came in from Oakportal and used the saved signature", () => {
+    const label = (action: string, more: { portal?: boolean; savedSignature?: boolean; savedInitials?: boolean }) => eventLabel(action, null, null, false, false, false, false, more);
+    expect(label("VIEWED", { portal: true })).toBe("Opened while signed in to Oakportal");
+    expect(label("CONSENTED", { portal: true })).toBe("Consent given (signed in to Oakportal)");
+    expect(label("SIGNED", { portal: true })).toBe("Signature given (signed in to Oakportal)");
+    expect(label("SIGNED", { portal: true, savedSignature: true })).toBe("Signed with saved signature (signed in to Oakportal)");
+    expect(label("SIGNED", { portal: true, savedInitials: true })).toBe("Signed with saved initials (signed in to Oakportal)");
+    expect(label("SIGNED", { portal: true, savedSignature: true, savedInitials: true })).toBe("Signed with saved signature (signed in to Oakportal)");
+    expect(label("SIGNED", {})).toBe("Signed");
+  });
 });

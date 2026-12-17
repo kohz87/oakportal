@@ -67,7 +67,14 @@ const NOT_EMAILED_LABELS = {
 
 // A CORRECTED event with a change listed in SENT_CHANGE_LABELS (an unlock, an email fix, a new expiry or new reminder
 // settings) was made after sending and reads as that; it is not a draft edit.
-export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, notEmailed = false, invitation = false, noLinks = false, more: { noSender?: boolean; senderUnknown?: boolean; handedOver?: boolean } = {}): string {
+export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, notEmailed = false, invitation = false, noLinks = false, more: { noSender?: boolean; senderUnknown?: boolean; handedOver?: boolean; portal?: boolean; savedSignature?: boolean; savedInitials?: boolean } = {}): string {
+  // A signer who came in through the staff hand-off.
+  if (more.portal && action === "VIEWED") return "Opened while signed in to Oakportal";
+  if (more.portal && action === "CONSENTED") return "Consent given (signed in to Oakportal)";
+  if (more.portal && action === "SIGNED") {
+    const how = more.savedSignature ? "Signed with saved signature" : more.savedInitials ? "Signed with saved initials" : "Signature given";
+    return how + " (signed in to Oakportal)";
+  }
   // An older resend row that only gave staff the link: nothing was sent.
   if (action === "LINK_RESENT" && more.handedOver) return "Link given to staff";
   if (mail === "decline" && more.noSender) return "Decline notice not sent: the person who sent it is no longer active";

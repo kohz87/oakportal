@@ -30,6 +30,7 @@ export function SignatureDialog({
   onRemove,
   onClose,
   problem,
+  saved,
 }: {
   open: boolean;
   kind: SignatureKind;
@@ -47,6 +48,8 @@ export function SignatureDialog({
   onClose(): void;
   /** What the server refused about this picture, if anything. */
   problem?: string;
+  /** The signer's saved picture of this kind; only given to a signed-in staff signer. */
+  saved?: string;
 }) {
   const [mode, setMode] = useState<Mode>("draw");
   const [picture, setPicture] = useState("");
@@ -74,6 +77,14 @@ export function SignatureDialog({
           <span className="foot-note">{initials ? "Current initials" : "Current signature"}</span>
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made in the browser */}
           <img className="sgn-pic" src={current} alt={initials ? "Current initials" : "Current signature"} />
+        </div>
+      ) : null}
+      {saved && saved !== current ? (
+        <div className="sgn-current">
+          <span className="foot-note">{initials ? "Your saved initials" : "Your saved signature"}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from the server */}
+          <img className="sgn-pic" src={saved} alt={initials ? "Your saved initials" : "Your saved signature"} />
+          <Button onClick={() => onUse(saved)}>{initials ? "Use my saved initials" : "Use my saved signature"}</Button>
         </div>
       ) : null}
       <SegmentedControl

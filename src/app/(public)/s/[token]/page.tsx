@@ -11,6 +11,7 @@ import { loadSignerNextSteps } from "@/server/esigning/public/load-signer-next-s
 import { loadDraftAnswers } from "@/server/esigning/public/load-draft-answers";
 import { loadSignerFinish } from "@/server/esigning/public/load-signer-finish";
 import { loadLinkContext } from "./_lib/load-link-context";
+import { loadStaffSigning } from "./_lib/load-staff-signing";
 import { SIGNING_NOTICE_TEXT, type SigningNoticeCode } from "./_lib/signing-notice";
 import { parseFieldProblems } from "./_lib/parse-field-problems";
 import { SigningPageView } from "./_components/SigningPageView";
@@ -21,7 +22,7 @@ export const metadata: Metadata = { title: "Sign a document · Oakportal" };
 // the page sends as the signer works; filling the fields on the document needs JavaScript.
 export default async function SignLinkPage(props: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ msg?: string | string[]; f?: string | string[] }>;
+  searchParams: Promise<{ msg?: string | string[]; f?: string | string[]; auto?: string | string[] }>;
 }) {
   const { token } = await props.params;
   const search = await props.searchParams;
@@ -74,18 +75,21 @@ export default async function SignLinkPage(props: {
           },
         )
       : null;
+  const staff = await loadStaffSigning(link, firstParam(search.auto) === "1");
   return (
     <>
       <SigningPageView
         token={token}
         link={link}
-        notice={notice}
+        notice={staff.unreadable ? "saved-unreadable" : notice}
         problems={parseFieldProblems(search.f)}
         next={next}
         senderName={senderName}
         others={others}
         draft={draft}
         finish={finish}
+        saved={staff.saved}
+        auto={staff.auto}
       />
       <PublicFooter firmName={firm.name} />
     </>

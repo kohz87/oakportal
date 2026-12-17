@@ -25,6 +25,8 @@ export interface CertificateInput {
     email: string | null;
     type: string;
     accessLabel: string;
+    // Said under the access line when a saved picture was applied.
+    signatureNote?: string | null;
     viewedAt: Date | null;
     consentedAt: Date | null;
     signedAt: Date | null;

@@ -6,6 +6,8 @@ import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { formatRelativeDate } from "@/lib/time/format";
 import { NotFoundError } from "@/lib/errors";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
+import { firstParam } from "@/lib/url/first-param";
 import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
@@ -13,6 +15,7 @@ import { getEnvelopeClosure } from "@/server/esigning/get-envelope-closure";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
 import { loadNextReminder } from "@/server/esigning/load-next-reminder";
+import { loadSelfSign } from "@/server/esigning/load-self-sign";
 import { listEnvelopeFilings } from "@/server/sharepoint/filing/list-envelope-filings";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { ESIGNING_LIST_HREF } from "../new/_lib/esigning-list-href";
@@ -28,6 +31,8 @@ import { EnvelopeMoreMenu } from "./_components/EnvelopeMoreMenu";
 import { ScheduleCard } from "./_components/ScheduleCard";
 import { SendReminderButton } from "./_components/SendReminderButton";
 import { SignersCard } from "./_components/SignersCard";
+import { SignNowNotice } from "./_components/SignNowNotice";
+import { SignNowPrompt } from "./_components/SignNowPrompt";
 import { SummaryCard } from "./_components/SummaryCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
 import { downloadFailureText } from "./_lib/download-failure-text";
@@ -86,6 +91,20 @@ export default async function Page({ params, searchParams }: PageProps) {
     null,
   );
   const completed = envelope.status === "COMPLETED";
+  // A signed-in person who is a signer, on their turn, may sign from here. The page still opens when this cannot be read.
+  const selfSign = live
+    ? await loadSelfSign(ctx, { envelopeId: envelope.id }).catch((err: unknown) => {
+        logUnexpectedError("Could not check whether this person can sign", err);
+        return null;
+      })
+    : null;
+  // Where the after-send prompt leaves the address: the same page without "sent".
+  const kept = new URLSearchParams();
+  for (const key of ["back", "emailFailed", "emailMaybeSent"]) {
+    const value = firstParam(query[key]);
+    if (value) kept.set(key, value);
+  }
+  const closeHref = "/documents/esigning/" + envelope.id + (kept.size > 0 ? "?" + kept.toString() : "");
   const subtitle = [
     envelope.sentAt ? "Sent " + formatRelativeDate(envelope.sentAt) : null,
     completed && envelope.completedAt ? "completed " + formatRelativeDate(envelope.completedAt) : null,
@@ -113,6 +132,8 @@ export default async function Page({ params, searchParams }: PageProps) {
           </>
         }
       />
+      {selfSign ? <SignNowNotice envelopeId={envelope.id} selfSign={selfSign} /> : null}
+      {selfSign && firstParam(query.sent) === "1" ? <SignNowPrompt envelopeId={envelope.id} selfSign={selfSign} closeHref={closeHref} /> : null}
       <SummaryCard
         companyName={envelope.companyName}
         status={envelope.status}

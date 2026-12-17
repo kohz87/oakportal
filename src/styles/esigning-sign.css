@@ -21,6 +21,12 @@
 .sgn-head-notice { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--red); }
 /* A short button on its own line, centred rather than stretched across the card. */
 .sgn-again { justify-content: center; }
+/* The confirm screen for signing with a saved signature. */
+.sgn-auto { display: flex; flex-direction: column; gap: 14px; }
+.sgn-auto h2, .sgn-auto p { margin: 0; }
+.sgn-auto ul { margin: 6px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.sgn-auto-pics { display: flex; flex-wrap: wrap; gap: 12px; }
+.sgn-auto-pics figure { flex: 1 1 140px; min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--hair); border-radius: 14px; }
 /* The finish screen: what happened, in order, then the files. A step not yet done has an open ring where the tick goes. */
 .sgn-timeline { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .sgn-step { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }

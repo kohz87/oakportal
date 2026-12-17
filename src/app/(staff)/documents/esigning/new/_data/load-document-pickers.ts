@@ -48,7 +48,9 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     hasPermission(ctx, "esigning", "create"),
     hasPermission(ctx, "contacts", "read"),
   ]);
+  const me = members.find((member) => member.id === ctx.userId);
   return {
+    me: me ? { name: me.name, email: me.email } : null,
     canSaveContact,
     canLinkOfficer: canSaveContact && canLinkFolder,
     canLinkFolder,
@@ -57,7 +59,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     alwaysCc: await getEsigningCcEmails(ctx.workspaceId),
     sharePointOn: sharePoint !== null,
     // Whoever is in the wizard is who will send, as the review step also takes it.
-    senderMailed: senderPersonOf(members.find((member) => member.id === ctx.userId)) !== null,
+    senderMailed: senderPersonOf(me) !== null,
     linkedFolders,
     vault: vault.rows.map((row) => ({
       id: row.id,

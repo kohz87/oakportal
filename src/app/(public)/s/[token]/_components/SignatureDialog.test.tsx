@@ -68,4 +68,12 @@ describe("SignatureDialog", () => {
     expect(renderToStaticMarkup(<SignatureDialog {...base} current={current} />)).toContain("Remove my signature");
     expect(renderToStaticMarkup(<SignatureDialog {...base} kind="initials" current={current} />)).toContain("Remove my initials");
   });
+
+  it("offers the saved signature or initials only when a signed-in staff signer has one that is not in use", () => {
+    const saved = "data:image/png;base64,BBBB";
+    expect(renderToStaticMarkup(<SignatureDialog {...base} />)).not.toContain("saved signature");
+    expect(renderToStaticMarkup(<SignatureDialog {...base} saved={saved} />)).toContain("Use my saved signature");
+    expect(renderToStaticMarkup(<SignatureDialog {...base} kind="initials" saved={saved} />)).toContain("Use my saved initials");
+    expect(renderToStaticMarkup(<SignatureDialog {...base} current={saved} saved={saved} />)).not.toContain("Use my saved");
+  });
 });

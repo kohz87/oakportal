@@ -53,6 +53,7 @@ export function SigningSurface({
   draft,
   expiresLabel = null,
   requiresCode = false,
+  saved,
 }: {
   token: string;
   title: string;
@@ -68,6 +69,8 @@ export function SigningSurface({
   draft?: DraftAnswers | null;
   expiresLabel?: string | null;
   requiresCode?: boolean;
+  /** A staff signer's saved pictures, offered in the signature dialog. */
+  saved?: { signature?: string; initials?: string };
 }) {
   const allFields = documents.flatMap((doc) => doc.fields);
   const store = useSigningAnswers(token, documents, frozen, draft);
@@ -267,6 +270,7 @@ export function SigningSurface({
           open
           kind={dialog.kind}
           current={answers[dialog.kind]}
+          saved={saved?.[dialog.kind]}
           count={allFields.filter((field) => pictureKind(field.type) === dialog.kind).length}
           filled={answers[dialog.kind] !== "" && answers.fields[dialog.fieldId] === "on"}
           others={allFields.filter((field) => field.id !== dialog.fieldId && pictureKind(field.type) === dialog.kind && isFieldDone(field, answers)).length}

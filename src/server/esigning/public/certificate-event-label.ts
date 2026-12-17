@@ -24,7 +24,10 @@ const LABELS: Record<string, string> = {
 };
 
 // A draft edit (before the first send) reads "Draft edited"; "Corrected" is kept for a change after the envelope was sent.
-export function certificateEventLabel(action: string, change?: string | null, draft = false, invitation = false): string {
+export function certificateEventLabel(action: string, change?: string | null, draft = false, invitation = false, access: { portal?: true; savedSignature?: true; savedInitials?: true } = {}): string {
+  if (action === "VIEWED" && access.portal) return "Opened from Oakportal";
+  if (action === "SIGNED" && access.savedSignature) return "Signed with saved signature";
+  if (action === "SIGNED" && access.savedInitials) return "Signed with saved initials";
   // A reminder or resend that was in fact the invitation.
   if (invitation && ["REMINDER_SENT", "MANUAL_REMINDER_SENT", "EXPIRY_REMINDER_SENT", "LINK_RESENT"].includes(action)) return "Invitation sent";
   if (action === "CORRECTED" && draft) return "Draft edited";
