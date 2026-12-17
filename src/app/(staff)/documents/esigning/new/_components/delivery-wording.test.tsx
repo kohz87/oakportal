@@ -62,14 +62,14 @@ describe("delivery wording", () => {
     expect(line({}, [])).toContain("Nobody is in CC. Add people on the Signers and CC step.");
   });
 
-  it("calls the delivery Manual link and says it gets no reminder emails", () => {
+  it("calls the delivery Manual link, says on review it gets no reminder emails, and hides the Reminders card", () => {
     expect(method({})).toContain("Manual link");
     const summary = (patch: Partial<WizardDelivery>) =>
       renderToStaticMarkup(<ReviewSummaryCard state={{ ...state, delivery: { ...delivery, ...patch } }} sharePointOn={false} />);
     expect(summary({ remindersOn: false })).toContain("Off: none are sent automatically");
     expect(summary({ remindersOn: true })).toContain("None: a manual link gets no reminder emails");
     expect(summary({})).toContain("Manual link");
-    expect(renderToStaticMarkup(<RemindersCard delivery={delivery} onChange={() => {}} />)).toContain("Manual link: no reminder emails are sent.");
+    expect(renderToStaticMarkup(<RemindersCard delivery={delivery} onChange={() => {}} />)).toBe("");
   });
 
   const signerRows = (signer: object, extra: Partial<WizardDelivery>) =>

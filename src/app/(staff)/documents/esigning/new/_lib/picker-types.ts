@@ -38,4 +38,8 @@ export interface DocumentPickers {
   canSaveContact: boolean;
   /** They may also edit officers, so an officer with no contact record can be saved and linked. */
   canLinkOfficer: boolean;
+  /** They may edit companies, so the SharePoint tab offers "Link a folder". */
+  canLinkFolder: boolean;
+  /** They may create envelopes and read contacts, so step 2 shows the pinned signers and the Pin buttons. */
+  canPinSigners: boolean;
 }

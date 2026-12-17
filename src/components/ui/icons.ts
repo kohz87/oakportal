@@ -18,6 +18,8 @@ export const ICONS = {
   pen: "<path d=\"M4 20h4L19 9l-4-4L4 16z\"></path><path d=\"m13.5 6.5 4 4\"></path>",
   chevron: "<path d=\"m9 6 6 6-6 6\"></path>",
   down: "<path d=\"m6 9 6 6 6-6\"></path>",
+  arrowUp: "<path d=\"M12 19V5M5 12l7-7 7 7\"></path>",
+  arrowDown: "<path d=\"M12 5v14M5 12l7 7 7-7\"></path>",
   logout: "<path d=\"M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11\"></path>",
   plus: "<path d=\"M12 5v14M5 12h14\"></path>",
   chat: "<path d=\"M4 5h16v11H9l-5 4z\"></path>",

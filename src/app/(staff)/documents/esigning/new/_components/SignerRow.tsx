@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, SelectInput } from "@/components/ui";
 import { colourVar } from "./colour-var";
 import { initialsOf } from "../_lib/initials-of";
@@ -20,10 +20,13 @@ export interface SignerRowProps {
   onEdit: (patch: { name: string; role: string; email: string }) => void;
   onRemove: () => void;
   onPending: (pending: boolean) => void;
+  /** Under the row: the email box for a signer with none. */
+  below?: ReactNode;
+  pin?: ReactNode;
 }
 
 // One signer in the order list: number or initials, name, role, email, and the order, edit and remove controls.
-export function SignerRow({ signer, index, count, colour, order, others, onGroup, onMove, onEdit, onRemove, onPending }: SignerRowProps) {
+export function SignerRow({ signer, index, count, colour, order, others, onGroup, onMove, onEdit, onRemove, onPending, below, pin }: SignerRowProps) {
   const [editing, setEditing] = useState(false);
   const badge = order === "Sequential" ? String(index + 1) : initialsOf(signer.name);
   if (editing) {
@@ -66,14 +69,15 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
         ) : null}
         {order === "Sequential" ? (
           <>
-            <Button size="sm" disabled={index === 0} aria-label={"Move " + signer.name + " earlier"} onClick={() => onMove(-1)}>
-              Earlier
+            <Button size="sm" icon="arrowUp" disabled={index === 0} aria-label={"Move up: " + signer.name} onClick={() => onMove(-1)}>
+              Up
             </Button>
-            <Button size="sm" disabled={index === count - 1} aria-label={"Move " + signer.name + " later"} onClick={() => onMove(1)}>
-              Later
+            <Button size="sm" icon="arrowDown" disabled={index === count - 1} aria-label={"Move down: " + signer.name} onClick={() => onMove(1)}>
+              Down
             </Button>
           </>
         ) : null}
+        {pin}
         <Button size="sm" aria-label={"Edit " + signer.name} onClick={() => setEditing(true)}>
           Edit
         </Button>
@@ -81,6 +85,7 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
           Remove
         </Button>
       </span>
+      {below}
     </div>
   );
 }

@@ -16,7 +16,7 @@ import { generatedBlockedReason } from "../_lib/generated-blocked-reason";
 import type { DocumentPickers } from "../_lib/picker-types";
 
 // What the wizard starts with: the documents and companies the step 1 pickers offer, the always-CC addresses, whether the
-// person using it can be mailed a completion copy, and whether they may save signers to Contacts. The company list is only the first few (typing finds any other);
+// person using it can be mailed a completion copy, and whether they may save signers to Contacts, link a SharePoint folder or pin signers. The company list is only the first few (typing finds any other);
 // the document lists are capped by their own services.
 // Generated documents come with the company name only, so they are matched to a company by name (any live company, not
 // only the ones in the picker list).
@@ -42,10 +42,17 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     where: { connectorId: sharePoint.id, ...(sharePoint.values.driveId ? { driveId: sharePoint.values.driveId } : {}) },
     select: { companyId: true, folderName: true } });
   const linkedFolders = Object.fromEntries(links.map((link) => [link.companyId, link.folderName]));
-  const canSaveContact = await hasPermission(ctx, "contacts", "create");
+  const [canSaveContact, canLinkFolder, canCreateEnvelope, canReadContacts] = await Promise.all([
+    hasPermission(ctx, "contacts", "create"),
+    hasPermission(ctx, "companies", "update"),
+    hasPermission(ctx, "esigning", "create"),
+    hasPermission(ctx, "contacts", "read"),
+  ]);
   return {
     canSaveContact,
-    canLinkOfficer: canSaveContact && (await hasPermission(ctx, "companies", "update")),
+    canLinkOfficer: canSaveContact && canLinkFolder,
+    canLinkFolder,
+    canPinSigners: canCreateEnvelope && canReadContacts,
     companies,
     alwaysCc: await getEsigningCcEmails(ctx.workspaceId),
     sharePointOn: sharePoint !== null,

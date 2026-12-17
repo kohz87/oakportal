@@ -6,6 +6,7 @@ import { getDriveItem } from "@/lib/sharepoint/get-drive-item";
 import { findClientsFolder } from "../clients-folder";
 import { openSharePointOrRefuse } from "../open-sharepoint-or-refuse";
 import { refuseOnSharePointFailure } from "../refuse-on-sharepoint-failure";
+import { FolderNotLinkedError } from "./folder-not-linked-error";
 import { itemPathOf } from "./item-path-of";
 import type { PickerRoot } from "./picker-root";
 
@@ -17,7 +18,7 @@ export async function loadPickerRoot(ctx: Ctx, companyId: string | null): Promis
   let root;
   if (companyId) {
     const mapped = await getScopedDb(ctx).companySharePointFolder.findFirst({ where: { companyId, connectorId: access.connectorId, driveId: access.driveId } });
-    if (!mapped) throw new ConflictError("This company has no SharePoint folder linked. Link one on the company's Documents tab.");
+    if (!mapped) throw new FolderNotLinkedError("This company has no SharePoint folder linked. Link one on the company's Documents tab.");
     root = await refuseOnSharePointFailure(() => getDriveItem(access, mapped.folderItemId));
     if (!root?.folder) throw new ConflictError("The company's SharePoint folder is no longer there. Check it on the company's Documents tab.");
   } else {

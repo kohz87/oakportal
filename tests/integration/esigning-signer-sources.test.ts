@@ -58,4 +58,16 @@ describe("the company's people on the Signers step", () => {
     expect(listed[0]).toMatchObject({ name: "Linked Person", email: "", contactId: null, contactUnavailable: true });
     expect(listed).toHaveLength(2);
   });
+
+  it("lists a person with several posts once, with the posts in officer order and no ID hash", async () => {
+    const base = { workspaceId: reader.workspaceId, companyId: reader.company.id, name: "ZZ UX TEST Many Posts", idNumberHash: "zz-hash-many" };
+    // Made out of order, so the order shown is the officer order and not the order of the records.
+    const ceo = await db.companyOfficer.create({ data: { ...base, role: "CEO" } });
+    const managing = await db.companyOfficer.create({ data: { ...base, role: "MANAGING_DIRECTOR" } });
+    const director = await db.companyOfficer.create({ data: { ...base, role: "DIRECTOR" } });
+    const listed = (await officers(reader)).filter((row) => row.name === base.name);
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).toMatchObject({ role: "Director", posts: "Director, Managing director, CEO", officerIds: [director.id, managing.id, ceo.id] });
+    expect(JSON.stringify(listed)).not.toContain("zz-hash-many");
+  });
 });

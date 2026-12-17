@@ -67,3 +67,28 @@ describe("merging contacts moves the other things that point at the merged conta
     expect((await db.documentContactLink.findUniqueOrThrow({ where: { id: link.id } })).contactId).toBe(master.id);
   });
 });
+
+describe("merging contacts keeps the pinned signer", () => {
+  const pin = (contactId: string) => db.esigningPinnedSigner.create({ data: { workspaceId: staff.workspaceId, contactId, pinnedById: staff.userId } });
+  const pinned = async (ids: string[]) =>
+    (await db.esigningPinnedSigner.findMany({ where: { workspaceId: staff.workspaceId, contactId: { in: ids } } })).map((row) => row.contactId);
+
+  it("moves a source's pin to the master, once", async () => {
+    const master = await contact("ZZ UX TEST Master");
+    const one = await contact("ZZ UX TEST One");
+    const two = await contact("ZZ UX TEST Two");
+    await pin(one.id);
+    await pin(two.id);
+    await merge(master.id, [one.id, two.id]);
+    expect(await pinned([master.id, one.id, two.id])).toEqual([master.id]);
+  });
+
+  it("keeps the master's own pin and drops a source's", async () => {
+    const master = await contact("ZZ UX TEST Kept");
+    const source = await contact("ZZ UX TEST Dropped");
+    await pin(master.id);
+    await pin(source.id);
+    await merge(master.id, [source.id]);
+    expect(await pinned([master.id, source.id])).toEqual([master.id]);
+  });
+});

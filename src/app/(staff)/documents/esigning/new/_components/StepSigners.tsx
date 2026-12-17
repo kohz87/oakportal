@@ -16,16 +16,23 @@ import { ContactSearchCard } from "./ContactSearchCard";
 import { CopyToCard } from "./CopyToCard";
 import { ManualSignerForm } from "./ManualSignerForm";
 import { OfficerSourcesCard } from "./OfficerSourcesCard";
+import { PinnedCard } from "./PinnedCard";
+import { PinToggle } from "./PinToggle";
+import { SignerEmailBox } from "./SignerEmailBox";
 import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
+import { useOfficerPeople } from "./use-officer-people";
+import { usePinnedSigners } from "./use-pinned-signers";
 import type { WizardControls } from "./wizard-controls";
 
 // Step 2: signers from the company, Contacts or by hand; the order; and CC copies. Who signs what follows from the fields on step 3.
 export function StepSigners({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
   const [removing, setRemoving] = useState<WizardSigner | null>(null);
+  const officers = useOfficerPeople(state.companyId);
+  const pins = usePinnedSigners(ctl.pickers.canPinSigners);
   const isAdded = (source: SignerSource) => findSameSigner(state.signers, source) !== null;
-  const whyNot = (input: { contactId: string | null; name: string; email: string }) => whyNotSigner(state.signers, input);
+  const whyNot = (input: { contactId: string | null; name: string; email: string; officerIds?: string[] }) => whyNotSigner(state.signers, input);
   // Adds one person, or says why not.
   const add = (input: SignerInput): string | void => {
     const why = whyNot(input);
@@ -45,10 +52,45 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
     ctl.update({ signers: next.signers });
     ctl.setFields(next.fields, false);
   };
+  // The company officer a signer was added from, if any.
+  const personOf = (signer: WizardSigner) =>
+    officers.people.find(
+      (person) =>
+        (signer.officerId !== null && person.officerIds?.includes(signer.officerId)) || (signer.contactId !== null && person.contactId === signer.contactId),
+    ) ?? null;
+  // Pin buttons show once the pinned list is known, and only for someone with a contact. One with no email says why they cannot be pinned.
+  const pinFor = (name: string, contactId: string | null, email: string) => {
+    if (!ctl.pickers.canPinSigners || pins.status !== "done" || contactId === null) return null;
+    const pinned = pins.isPinned(contactId);
+    const reason = !pinned && email.trim() === "" ? "Add an email to pin" : null;
+    return (
+      <PinToggle
+        name={name}
+        pinned={pinned}
+        disabledReason={reason}
+        busy={pins.busyId === contactId}
+        error={pins.errorId === contactId && !pinned ? pins.error : null}
+        onToggle={() => void pins.toggle(contactId)}
+      />
+    );
+  };
   const count = removing ? fieldCount(removing.id) : 0;
   return (
     <div className="row">
       <div className="grow esg-col">
+        {ctl.pickers.canPinSigners ? (
+          <PinnedCard
+            pinned={pins.pinned}
+            status={pins.status}
+            busyId={pins.busyId}
+            // A refused pin is said beside its own button; the card says why someone could not be unpinned.
+            error={pins.errorId !== null && pins.isPinned(pins.errorId) ? pins.error : null}
+            isAdded={isAdded}
+            onAdd={add}
+            onUnpin={(contactId) => void pins.toggle(contactId)}
+            onRetry={pins.retry}
+          />
+        ) : null}
         <Card id="wizard-signers" title="Signers" subtitle={state.signers.length + " added"}>
           <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
           <SignerList
@@ -65,22 +107,36 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
               else remove(signerId);
             }}
             onPending={ctl.setPending}
+            pin={(signer) => pinFor(signer.name, signer.contactId, signer.email)}
+            below={(signer) => (
+              <SignerEmailBox
+                signer={signer}
+                person={personOf(signer)}
+                loading={officers.status === "loading"}
+                canLinkOfficer={ctl.pickers.canLinkOfficer}
+                others={state.signers.filter((other) => other.id !== signer.id)}
+                onSaved={(patch, kept) => {
+                  ctl.editSigner(signer.id, patch);
+                  // The People list shows only what Contacts holds: an email typed for this envelope alone stays on the signer.
+                  const person = personOf(signer);
+                  if (person && kept.saved) officers.patch({ ...person, ...patch, hasUnlinkedPost: kept.linked ? false : person.hasUnlinkedPost });
+                }}
+                onPending={(pending) => ctl.setPending("email:" + signer.id, pending)}
+              />
+            )}
           />
         </Card>
         {state.companyId ? (
           <OfficerSourcesCard
-            companyId={state.companyId}
             companyName={state.companyName}
+            people={officers.people}
+            status={officers.status}
             isAdded={isAdded}
-            whyNot={whyNot}
             onAddAll={addAll}
             onAdd={add}
-            onPending={ctl.setPending}
-            canLinkOfficer={ctl.pickers.canLinkOfficer}
-            signerContactIds={signerContactIds}
           />
         ) : null}
-        <ContactSearchCard isAdded={isAdded} whyNot={whyNot} onAdd={add} onPending={ctl.setPending} />
+        <ContactSearchCard isAdded={isAdded} onAdd={add} pin={(source) => pinFor(source.name, source.contactId, source.email)} />
         <ManualSignerForm
           onAdd={(input) => add({ ...input, address: "", officerId: null })}
           canSaveContact={ctl.pickers.canSaveContact}

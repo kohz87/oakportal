@@ -52,9 +52,9 @@ tests/integration/esigning-list-screen.test.ts — Integration: the list's remin
 tests/integration/esigning-row-reminder.test.ts — Integration: the list's Remind dialog says who is emailed, why nobody is and whose link to copy, without showing a link
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
 tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
-tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking an officer
+tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking every post of an officer
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
-tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people without contacts read or with an archived contact
+tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people: several posts in one row, no contacts read, archived contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
@@ -1073,7 +1073,7 @@ tests/integration/sharepoint-company-folder.test.ts — folder search, link, cre
 tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
 tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
 tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan routing, claim and lease, upload, name clash, lost answer, retries, limits, retry and resolve
-tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
+tests/integration/sharepoint-picker.test.ts — picker root and scoping, the unlinked company, reading a PDF, copying it into an envelope as SHAREPOINT
 tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
 tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, a failed clean-up of the old calendar is retried, foreign events, permission, tasks, job registration
 tests/integration/forms-imported-choices.test.ts — Imported choices: client page, submit, response, PDF, draft, preview and builder saves
@@ -1086,6 +1086,7 @@ tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches 
 tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the local outbox is never recorded as emailed
 tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
 tests/integration/esigning-outbound-order.test.ts — Tests the review step greets a shared address as the completion mail does
+tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see

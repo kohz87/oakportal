@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui";
 import { signerColour } from "../_lib/signer-colour";
 import type { GroupLetter, SigningOrderChoice, WizardSigner } from "../_lib/wizard-types";
@@ -13,10 +14,14 @@ export interface SignerListProps {
   onEdit: (signerId: string, patch: { name: string; role: string; email: string }) => void;
   onRemove: (signerId: string) => void;
   onPending: (key: string, pending: boolean) => void;
+  /** Shown under a signer's row: the email box for one with no email. */
+  below?: (signer: WizardSigner) => ReactNode;
+  /** A signer's Pin button. */
+  pin?: (signer: WizardSigner) => ReactNode;
 }
 
 // The signers in order. For groups, a heading starts each group. Colours match the field boxes on the page.
-export function SignerList({ signers, order, onGroup, onMove, onEdit, onRemove, onPending }: SignerListProps) {
+export function SignerList({ signers, order, onGroup, onMove, onEdit, onRemove, onPending, below, pin }: SignerListProps) {
   if (signers.length === 0) {
     return <EmptyState title="Add signers from the company, Contacts, or by email" />;
   }
@@ -41,6 +46,8 @@ export function SignerList({ signers, order, onGroup, onMove, onEdit, onRemove, 
               onEdit={(patch) => onEdit(signer.id, patch)}
               onRemove={() => onRemove(signer.id)}
               onPending={(pending) => onPending("edit:" + signer.id, pending)}
+              below={below?.(signer)}
+              pin={pin?.(signer)}
             />
           </div>
         );

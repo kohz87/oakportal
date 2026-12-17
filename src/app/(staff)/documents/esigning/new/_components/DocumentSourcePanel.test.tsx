@@ -47,6 +47,7 @@ function render(vaultRows: PickerDocument[], companyId: string | null = null): s
       onAddSharePoint={() => {}}
       envelopeId={null}
       companyId={companyId}
+      canLinkFolder={false}
       sharePointOn={false}
     />,
   );

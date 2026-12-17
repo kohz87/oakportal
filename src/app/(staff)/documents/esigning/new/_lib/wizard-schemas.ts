@@ -24,8 +24,6 @@ export const removeDocumentSchema = z.object({
 export const signerSourcesSchema = z.object({
   companyId: idSchema.nullable(),
   query: z.string().trim().max(120),
-  /** With a short or empty query, still list the first few contacts (the picker's list before anything is typed). */
-  browse: z.boolean().optional(),
 });
 
 export const recipientSchema = z.object({
