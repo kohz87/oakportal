@@ -78,7 +78,7 @@ describe("sending from the review step", () => {
     const ctl = render();
     await Promise.all([ctl.send(), ctl.send()]);
     expect(sendEnvelopeAction).toHaveBeenCalledTimes(1);
-    expect(router.push).toHaveBeenCalledWith("/documents/esigning/e1");
+    expect(router.push).toHaveBeenCalledWith("/documents/esigning/e1?sent=1");
     await render().send();
     expect(sendEnvelopeAction).toHaveBeenCalledTimes(1);
   });

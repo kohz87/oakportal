@@ -4,6 +4,8 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 const TITLES: Record<string, string> = {
   // Staff were shown the link; whether it was copied is not known. The stored code keeps its old name so old entries still read.
   ESIGNING_LINK_COPIED: "Signing link shown to staff",
+  ESIGNING_SIGN_NOW_STARTED: "Signer opened Sign now from Oakportal",
+  ESIGNING_SIGN_NOW_OPENED: "Signing page opened from Oakportal",
   GENERATION_ID_NUMBERS_INCLUDED: "ID numbers included in documents",
 };
 

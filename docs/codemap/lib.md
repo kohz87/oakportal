@@ -453,6 +453,7 @@ src/lib/workspace/is-workspace-member.ts — True when a user is an active membe
 src/lib/workspace/list-workspace-members.ts — Active members of the caller's workspace, sorted by name (owner pickers)
 src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
 src/lib/workspace/load-user-names.ts — Loads display names for user ids who are members of the workspace
+src/lib/workspace/load-active-member-email.ts — The account email of an active member, or null
 src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited (a Microsoft session only into a workspace with Microsoft sign-in on)
 src/lib/workspace/list-active-workspace-ids.ts — Ids of all ACTIVE workspaces, for background jobs
 src/lib/workspace/write-esigning-cc-emails.ts — saves the always-CC list with its audit entry in one transaction

@@ -81,12 +81,14 @@ export function useStepDelivery(store: WizardStore, deps: StepDeliveryDeps) {
         store.setError("Not sent. Fix the problems listed.");
         return;
       }
+      // "sent" lets the envelope's page ask a sender who is also a signer whether to sign now.
       const query = [
+        "sent=1",
         result.emailFailed.length > 0 ? "emailFailed=" + result.emailFailed.join(",") : "",
         result.emailMaybeSent.length > 0 ? "emailMaybeSent=" + result.emailMaybeSent.join(",") : "",
       ].filter(Boolean);
       leaving = true;
-      router.push("/documents/esigning/" + state.envelopeId + (query.length > 0 ? "?" + query.join("&") : ""));
+      router.push("/documents/esigning/" + state.envelopeId + "?" + query.join("&"));
     } catch {
       store.setError("We could not confirm that the envelope was sent. Open it from the e-signing list before trying again.");
     } finally {

@@ -38,6 +38,7 @@ tests/integration/companies-crud.test.ts — Tests for the company services (con
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/esigning-always-cc.test.ts — integration tests for the always-CC setting and the CC of new envelopes
 tests/integration/esigning-auto-place-overlap.test.ts — integration tests that auto-place never covers a placed box
+tests/integration/esigning-auto-sign.test.ts — Integration tests of signing with the saved signature and what is recorded
 tests/integration/esigning-document-order.test.ts — integration tests for re-ordering a draft's documents
 tests/integration/esigning-draft.test.ts — integration tests for saved signing progress: restore, refusals, who can see it and clean-up
 tests/integration/esigning-expiry-sweep.test.ts — integration test that a failing draft sweep does not stop completion retries
@@ -53,6 +54,7 @@ tests/integration/esigning-row-reminder.test.ts — Integration: the list's Remi
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page Back and closed notice, a draft opening the wizard, the list notes, renaming a draft, Home on an expired one
 tests/integration/esigning-sharepoint-long-id.test.ts — integration tests for long SharePoint IDs and their plain refusal
 tests/integration/esigning-signer-contact.test.ts — integration tests for saving a new signer to Contacts and linking every post of an officer
+tests/integration/esigning-sign-now.test.ts — Integration tests of the sign-now hand-off and access rules
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
 tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people: several posts in one row, no contacts read, archived contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
@@ -199,6 +201,15 @@ tests/integration/helpers/make-pdf-bytes.ts — builds a made-up PDF for tests
 tests/integration/helpers/make-png-bytes.ts — builds a PNG header for tests
 tests/integration/helpers/make-vault-user.ts — workspace, member and company fixture
 tests/integration/helpers/seed-two-company-lists.ts — one record per list for each of two companies, plus unlinked ones
+tests/integration/helpers/self-sign-envelope.ts — Fixture for the sign-now tests: a staff signer's sent envelope
+tests/integration/helpers/stroke-png.ts — A drawn stroke as a PNG data URL, for signature tests
+tests/integration/helpers/token-of.ts — The token of a signing address
+tests/integration/helpers/sign-now-origin.ts — The made-up public address of the sign-now tests
+tests/integration/helpers/handoff-url.ts — A sign-now hand-off address for a fixture
+tests/integration/helpers/enter-handoff.ts — Opens a hand-off address against the route
+tests/integration/helpers/open-sign-session.ts — A browser after a successful hand-off
+tests/integration/helpers/press-signing.ts — Posts one of the signing page forms
+tests/integration/helpers/notice-of.ts — The notice code of a route redirect
 tests/integration/helpers/add-ai-connector.ts — An enabled default AI connector with one enabled model, for the workspace
 tests/integration/helpers/make-real-png.ts — A small, fully valid RGB PNG (solid colour) built in memory, so the image can be embedded in a PDF
 tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test files

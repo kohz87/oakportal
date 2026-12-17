@@ -32,6 +32,8 @@ export interface DocumentPickers {
   sharePointOn: boolean;
   /** The person using the wizard has an address a completion copy can be mailed to. */
   senderMailed: boolean;
+  /** The signed-in person, for "I'm signing this document" on the Signers step. */
+  me?: { name: string; email: string } | null;
   /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */
   linkedFolders: Record<string, string>;
   /** The person may create contacts, so the Signers step offers "Save to Contacts". */

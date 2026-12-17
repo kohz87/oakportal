@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { envelopeOnlySchema } from "./schemas";
 import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { sourceIdFor } from "./source-id-for";
+import { signingAccess } from "./signing-access";
 import { eventChange } from "./event-change";
 import { eventMailOutcome } from "./event-mail-outcome";
 import { nextReminderAt } from "./next-reminder-at";
@@ -132,7 +133,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       documentIds: recipientDocuments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId),
     })),
     fields,
-    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, actorUserId: event.actorUserId, change: eventChange(event.metadata), ...eventMailOutcome(event.metadata) })),
+    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, actorUserId: event.actorUserId, change: eventChange(event.metadata), ...eventMailOutcome(event.metadata), ...signingAccess(event.metadata) })),
     artifacts: artifacts.map(({ storedFileId, ...artifact }) => ({ ...artifact, fileName: fileNames.get(storedFileId) ?? null })),
   };
 }

@@ -322,3 +322,8 @@ a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoratio
 @media (max-width: 600px) { .esg-signer-email { padding-left: 0; } }
 /* In a person row the muted text rule (.li .a span) would grey a refusal; it keeps its colour. */
 .li.esg-wrap-row .a span.form-error { color: var(--red); }
+
+/* The signed-in signer's own "Sign now" card on the envelope page. */
+.esg-signnow p { margin: 0; }
+/* On a phone the choices stack, on the card and in the after-send dialog alike. */
+@media (max-width: 600px) { .esg-signnow-acts .btn { width: 100%; justify-content: center; } }

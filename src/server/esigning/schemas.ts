@@ -99,6 +99,7 @@ export const setEnvelopeFieldsSchema = z.object({
 });
 
 export const envelopeOnlySchema = z.object({ envelopeId: id });
+export const signNowSchema = z.object({ envelopeId: id, mode: z.enum(["auto", "hand"]) });
 
 export const setEnvelopeDocumentVisibilitySchema = z.object({
   envelopeId: id,

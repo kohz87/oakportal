@@ -18,6 +18,7 @@ import { ManualSignerForm } from "./ManualSignerForm";
 import { OfficerSourcesCard } from "./OfficerSourcesCard";
 import { PinnedCard } from "./PinnedCard";
 import { PinToggle } from "./PinToggle";
+import { SelfSignerButton } from "./SelfSignerButton";
 import { SignerEmailBox } from "./SignerEmailBox";
 import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
@@ -93,6 +94,11 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
         ) : null}
         <Card id="wizard-signers" title="Signers" subtitle={state.signers.length + " added"}>
           <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
+          <SelfSignerButton
+            me={ctl.pickers.me ?? null}
+            signers={state.signers}
+            onAdd={(me) => add({ ...me, role: "", address: "", contactId: null, officerId: null })}
+          />
           <SignerList
             signers={state.signers}
             order={state.order}

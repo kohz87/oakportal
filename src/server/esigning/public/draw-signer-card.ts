@@ -31,6 +31,7 @@ export function drawSignerCard(c: Cursor, signer: CertificateInput["signers"][nu
       ? { x: 8, width: 480, text: "Receives a copy. Does not sign." }
       : { x: 8, width: 480, text: "Access: " + signer.accessLabel },
   ]);
+  if (signer.signatureNote) identity.push([{ x: 8, width: 480, text: signer.signatureNote }]);
 
   const table: RowCell[][] = [];
   const events: { label: string; at: Date | null; ip: string; device: string }[] = [];

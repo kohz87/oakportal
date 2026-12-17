@@ -7,7 +7,8 @@ import { restrictedDocumentLabel } from "./restricted-document-label";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
 import { isSharedLink } from "./is-shared-link";
-import { accessModeLabel } from "./access-mode-label";
+import { certificateAccess } from "./certificate-access";
+import { signingAccess } from "../signing-access";
 import { collapseCertificateEvents } from "./collapse-certificate-events";
 import { isDraftEdit } from "./is-draft-edit";
 import type { CertificateInput } from "./build-certificate-pdf";
@@ -78,7 +79,7 @@ export function buildCertificateInput(
         role: isUnnamedCc(r) ? null : r.role,
         email: r.email,
         type: r.type,
-        accessLabel: accessModeLabel(r.requiresAccessCode),
+        ...certificateAccess(bundle.events, r.id, r.requiresAccessCode),
         viewedAt: r.viewedAt,
         consentedAt: r.consentedAt,
         signedAt: r.signedAt,
@@ -111,7 +112,7 @@ export function buildCertificateInput(
         .map((e) => ({ e, linkOnly: e.action === "SENT" && (isSharedLink(e.metadata) || notMailed.has(e.recipientId + "|" + (eventMailOutcome(e.metadata).mail ?? "invite"))) }))
         .map(({ e, linkOnly }) => ({
           at: e.createdAt,
-          label: linkOnly ? "Signing link created" : certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt), eventMailOutcome(e.metadata).invitation),
+          label: linkOnly ? "Signing link created" : certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt), eventMailOutcome(e.metadata).invitation, signingAccess(e.metadata)),
           linkOnly,
           who: recipientName(e.recipientId),
           ip: e.ipAddress,

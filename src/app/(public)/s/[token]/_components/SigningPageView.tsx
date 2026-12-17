@@ -11,6 +11,7 @@ import type { SigningNoticeCode } from "../_lib/signing-notice";
 import { sessionLapsed } from "../_lib/session-lapsed";
 import { needsCodeForFiles } from "../_lib/needs-code-for-files";
 import { finishStamp } from "../_lib/finish-stamp";
+import { AutoSignPanel, type AutoSignView } from "./AutoSignPanel";
 import { ConsentPanel } from "./ConsentPanel";
 import { CodePanel } from "./CodePanel";
 import { SignPanel } from "./SignPanel";
@@ -39,12 +40,18 @@ export interface SigningPageViewProps {
   draft?: DraftAnswers | null;
   /** The finish screen of a signer who has signed; not given otherwise. */
   finish?: SignerFinish | null;
+  /** A staff signer's saved pictures, for the signature dialog. */
+  saved?: { signature?: string; initials?: string };
+  /** The one-press confirm screen, shown instead of the consent or signing panel. */
+  auto?: AutoSignView | null;
 }
 
 // Chooses the one panel the signer needs right now.
-export function SigningPageView({ token, link, notice, problems = [], preview, next, senderName = null, others = [], draft, finish = null }: SigningPageViewProps) {
+export function SigningPageView({ token, link, notice, problems = [], preview, next, senderName = null, others = [], draft, finish = null, saved, auto = null }: SigningPageViewProps) {
   const { session } = link;
-  const panels = (
+  const panels = auto ? (
+    <AutoSignPanel token={token} {...auto} />
+  ) : (
     <>
       {session.state === "consent" ? (
         <ConsentPanel token={token} documents={session.documents.map((doc) => doc.fileName)} consentText={consentText(session.documents.length)} />
@@ -59,12 +66,13 @@ export function SigningPageView({ token, link, notice, problems = [], preview, n
           senderName={senderName ?? next?.senderName}
           others={others}
           draft={draft}
+          saved={saved}
         />
       ) : null}
     </>
   );
   // The signing screen has its own sticky header; every other step keeps the plain one.
-  const signing = session.state === "sign";
+  const signing = session.state === "sign" && !auto;
   // Said on every load of the code page after a lapse, except when another notice (a code sent, a wrong code) has the floor.
   const sessionEnded = sessionLapsed(session) && (notice === null || notice === "session");
   const finished = preview ? null : finish;

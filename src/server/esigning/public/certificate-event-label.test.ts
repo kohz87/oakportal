@@ -20,3 +20,13 @@ describe("certificate event wording", () => {
     expect(certificateEventLabel("LINK_RESENT")).toBe("Signing link sent again");
   });
 });
+
+describe("a signing from Oakportal with saved pictures", () => {
+  it("names what was saved: the signature, or only the initials", () => {
+    const label = (access: { savedSignature?: true; savedInitials?: true }) => certificateEventLabel("SIGNED", null, false, false, access);
+    expect(label({ savedSignature: true })).toBe("Signed with saved signature");
+    expect(label({ savedSignature: true, savedInitials: true })).toBe("Signed with saved signature");
+    expect(label({ savedInitials: true })).toBe("Signed with saved initials");
+    expect(label({})).toBe("Signed");
+  });
+});

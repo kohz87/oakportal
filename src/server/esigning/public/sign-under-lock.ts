@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -19,6 +20,8 @@ export interface SignUnderLockInput {
   ip: string | null;
   userAgent: string | null;
   todayValue: string;
+  /** How the signer got in, kept on the SIGNED event. */
+  eventMetadata?: Prisma.InputJsonValue;
 }
 
 export interface SignOutcome {
@@ -79,6 +82,7 @@ export async function signUnderLock(ctx: Ctx, input: SignUnderLockInput): Promis
       action: "SIGNED",
       ip: input.ip,
       userAgent: input.userAgent,
+      metadata: input.eventMetadata,
     });
     await writeAudit(tx, ctx, {
       action: "SIGNED",

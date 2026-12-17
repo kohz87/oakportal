@@ -111,7 +111,8 @@ src/app/(public)/r/[token]/_components/PublicThanksCard.tsx — all-received sta
 src/app/(public)/r/[token]/upload/route.ts — POST upload, 303 back to the page
 
 ## src/app/(public)/s/[token]
-src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's documents and steps, or a plain card when the link is not active
+src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's documents and steps, or a plain card when the link is not active; ?auto=1 shows the saved-signature confirm screen to a hand-off session
+src/app/(public)/s/[token]/page.test.tsx — Tests that the signing page says when the saved signature asked for cannot be read
 src/app/(public)/s/[token]/save/route.ts — Saves a signer's answers as drafts while they work, with the checks of signing and its own limit
 src/app/(public)/s/[token]/status/route.ts — The finish screen's light status: a change stamp and whether to stop polling, naming nobody
 src/app/(public)/s/[token]/files/route.ts — Every file the signer is listed for, in one zip; a failure goes back to the page
@@ -119,15 +120,17 @@ src/app/(public)/s/[token]/files/[artifactId]/route.ts — One finished file the
 
 ## src/app/(public)/s/[token]/_components
 src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
+src/app/(public)/s/[token]/_components/AutoSignPanel.tsx — The confirm screen for signing with the saved signature: documents, box counts, consent wording, the pictures (saved, or initials already drawn) and one button
+src/app/(public)/s/[token]/_components/AutoSignPanel.test.tsx — Tests the confirm screen wording, pictures, counts and form
 src/app/(public)/s/[token]/_components/ConsentPanel.tsx — The step before signing: the documents, what agreeing means, I agree to continue, and Decline.
 src/app/(public)/s/[token]/_components/ConsentPanel.test.tsx — Tests that I agree stays off until the page is ready.
 src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card with what this signer may be promised; certificate link only when completed.
 src/app/(public)/s/[token]/_components/FinishedPanel.test.tsx — Tests the certificate button link the centring rule is written for
 src/app/(public)/s/[token]/_components/FieldPreviewText.tsx — The typed answer drawn inside its box, laid out as the signed PDF will be.
-src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing screen's server part: plain data for the signing surface.
+src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing screen's server part: plain data for the signing surface; passes a staff signer's saved pictures on
 src/app/(public)/s/[token]/_components/SignerHeader.tsx — Signing page header; names nothing for a code-protected link and asks for the code only on the code page.
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
-src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now, the finish screen after signing
+src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now, the finish screen after signing; the saved-signature confirm screen for a hand-off session
 src/app/(public)/s/[token]/_components/ClearSavedAnswers.tsx — Clears kept answers when signing is finished
 src/app/(public)/s/[token]/_components/SignPanel.test.tsx — Tests the field focused after a refusal, the sender line, the file addresses and the other signatures' data.
 src/app/(public)/s/[token]/_components/SigningPageView.test.tsx — Tests the finished pages, the finish screen, consent, the JavaScript and session-ended notices and Check again.
@@ -154,7 +157,7 @@ src/app/(public)/s/[token]/_components/PageCanvas.tsx — Draws one page only wh
 src/app/(public)/s/[token]/_components/PageCanvas.test.tsx — Tests that far pages are not drawn, the width cap and the retry.
 src/app/(public)/s/[token]/_components/PageThumb.tsx — One page in the page list: small picture, number and a dot, or a tick once its fields are filled.
 src/app/(public)/s/[token]/_components/PageThumb.test.tsx — Tests the thumbnail's name and current mark.
-src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload, the current picture, Clear this box and Remove my signature.
+src/app/(public)/s/[token]/_components/SignatureDialog.tsx — The signature or initials dialog with Draw, Type and Upload, the current picture, Clear this box and Remove my signature. A signed-in staff signer can also use their saved picture.
 src/app/(public)/s/[token]/_components/SignatureDialog.test.tsx — Tests the labels, the current signature panel, the notes for several boxes, Clear this box and the disabled button.
 src/app/(public)/s/[token]/_components/SigningDocuments.tsx — The signer's documents with the document picker, zoom and per-document progress.
 src/app/(public)/s/[token]/_components/SigningDocuments.test.tsx — Tests the picker, hidden documents and the stacked preview.
@@ -168,7 +171,7 @@ src/app/(public)/s/[token]/_components/use-shown-size.ts — The size on screen 
 src/app/(public)/s/[token]/_components/use-shown-size.test.ts — Tests for `use-shown-size`.
 src/app/(public)/s/[token]/_components/SigningProblems.tsx — The refused answers listed under the header, each with a Show button.
 src/app/(public)/s/[token]/_components/SigningProblems.test.tsx — Tests the list and Show.
-src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs, saved progress and the one form that posts the answers.
+src/app/(public)/s/[token]/_components/SigningSurface.tsx — The signing screen's state: header, documents, dialogs, saved progress and the one form that posts the answers; passes a staff signer's saved pictures to the signature dialog
 src/app/(public)/s/[token]/_components/SigningSurface.test.tsx — Tests the posted inputs, the submit guards for unsigned boxes and the preview.
 src/app/(public)/s/[token]/_components/SigningSurface.flow.test.tsx — Tests the path from a box through its dialog to the posted form, across documents, and signing one box at a time.
 src/app/(public)/s/[token]/_components/TextFieldDialog.tsx — Dialog for a text, name, company or title box, with the length and fit limits.
@@ -213,12 +216,13 @@ src/app/(public)/s/[token]/_lib/access-cookie-name.ts — name of the per-recipi
 src/app/(public)/s/[token]/_lib/allow-link-get.ts — per-token and per-IP rate limit for signing-file GETs.
 src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST limit for signing links.
 src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
-src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context
+src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context, the code session and the staff hand-off session
+src/app/(public)/s/[token]/_lib/load-staff-signing.ts — What a hand-off session may use of the saved signature: the dialog pictures, and the confirm screen worked out against the saved progress
 src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
 src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code and any wrong field ids and reasons
 src/app/(public)/s/[token]/_lib/redirect-to-link.test.ts — Tests that the address carries at most as many wrong fields as the page reads.
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
-src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
+src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice, including the Sign now ones
 src/app/(public)/s/[token]/_lib/field-problem-text.ts — Plain-words message for one field's problem, with its name and page.
 src/app/(public)/s/[token]/_lib/field-problem-text.test.ts — Tests the messages for a signature or initials box still to fill.
 src/app/(public)/s/[token]/_lib/finished-text.ts — Title and sentence of a signer's finished page, promising only what is planned.
@@ -272,6 +276,9 @@ src/app/(public)/s/[token]/_lib/finish-text.ts — The words of the finish scree
 src/app/(public)/s/[token]/_lib/finish-text.test.ts — Tests that no email is promised unless planned and a failure never blames the signer
 src/app/(public)/s/[token]/_lib/poll-delay.ts — How long the finish screen waits before its next poll, or to stop
 src/app/(public)/s/[token]/_lib/poll-delay.test.ts — Tests both back-off sequences and the give-up time
+src/app/(public)/s/[token]/_lib/portal-cookie-name.ts — Name of the sign-now hand-off cookie
+src/app/(public)/s/[token]/_lib/portal-cookie-header.ts — Set-Cookie header of the hand-off cookie
+src/app/(public)/s/[token]/_lib/portal-cookie-header.test.ts — Tests the hand-off cookie attributes
 src/app/(public)/s/[token]/_lib/answers-to-saved.test.ts — Tests for `answers-to-saved`.
 src/app/(public)/s/[token]/_lib/build-sign-documents.ts — The session's documents as plain data with fields in reading order.
 src/app/(public)/s/[token]/_lib/build-sign-documents.test.ts — Tests for `build-sign-documents`.
@@ -321,7 +328,7 @@ src/app/(public)/s/[token]/_lib/zoom-step.test.ts — Tests for `zoom-step`.
 src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email, also to one who has signed and wants the files
 
 ## src/app/(public)/s/[token]/consent
-src/app/(public)/s/[token]/consent/route.ts — Records the consent
+src/app/(public)/s/[token]/consent/route.ts — Records the consent; notes a hand-off session
 
 ## src/app/(public)/s/[token]/decline
 src/app/(public)/s/[token]/decline/route.ts — Route handler for /s/[token]/decline
@@ -333,7 +340,7 @@ src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that se
 src/app/(public)/s/[token]/signatures/[fieldId]/route.ts — GET route that serves another signer's picture under the signing link's checks.
 
 ## src/app/(public)/s/[token]/sign
-src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images; keeps a code session for the finish screen.
+src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images; keeps a code session for the finish screen; notes a hand-off session
 
 ## src/app/(public)/s/[token]/verify-code
 src/app/(public)/s/[token]/verify-code/route.ts — Checks the one-time code and sets the access cookie, also for a signer who has signed
@@ -810,7 +817,7 @@ src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs
 src/app/(staff)/documents/esigning/page.test.tsx — Tests that the list's ways into the wizard bring Cancel back to the same view, who a draft opens the wizard for, and what shows when the list cannot be loaded
 
 ## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — One sent envelope (a draft redirects to the wizard): Back, summary card, signers, documents, schedule, delivery rules, completion mail and audit trail; failed-mail notice from the trail
+src/app/(staff)/documents/esigning/[id]/page.tsx — One sent envelope (a draft redirects to the wizard): Back, summary card, signers, documents, schedule, delivery rules, completion mail and audit trail; failed-mail notice from the trail; Sign now for a signer on their turn, and the prompt after sending
 src/app/(staff)/documents/esigning/[id]/page.test.tsx — Tests Back, the draft redirect, which cards each status shows and the mail notice
 src/app/(staff)/documents/esigning/[id]/loading.tsx — Shown while the envelope page loads
 
@@ -825,6 +832,11 @@ src/app/(staff)/documents/esigning/[id]/_components/EsigningMessage.tsx — The 
 src/app/(staff)/documents/esigning/[id]/_components/FixRecipientEmailForm.tsx — Fix email dialog opened from the signer menu: says what will happen, then what did, with a copy button when needed
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.tsx — header Send reminder button: previews who is emailed and skipped, then sends
 src/app/(staff)/documents/esigning/[id]/_components/SignersCard.tsx — Signers one line each with actions in the row, then the CC people in the same columns; Copy all links for shared links
+src/app/(staff)/documents/esigning/[id]/_components/SignNowButtons.tsx — Sign with my saved signature, Sign now and Later (stacked on a phone), with the save-a-signature and initials notes
+src/app/(staff)/documents/esigning/[id]/_components/SignNowNotice.tsx — The envelope page card for a signer whose turn it is
+src/app/(staff)/documents/esigning/[id]/_components/SignNowNotice.test.tsx — Tests that card
+src/app/(staff)/documents/esigning/[id]/_components/SignNowPrompt.tsx — The "You are a signer. Sign now?" dialog after sending
+src/app/(staff)/documents/esigning/[id]/_components/SignNowPrompt.test.tsx — Tests that dialog
 src/app/(staff)/documents/esigning/[id]/_components/SignersCard.test.tsx — Tests the signer and CC rows, the waiting words, mail problems and who gets actions
 src/app/(staff)/documents/esigning/[id]/_components/EnvelopeMoreMenu.test.tsx — Tests the preview entry
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.test.tsx — Tests that the copy button names the signer
@@ -842,7 +854,7 @@ src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.preview.t
 
 ## src/app/(staff)/documents/esigning/[id]/_lib
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
-src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links, or no sender to mail), decline notices (and why one was not sent) and links only given to staff
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed, possibly sent and not emailed (email not set up) told apart, completion emails (with or without download links, or no sender to mail), decline notices (and why one was not sent) and links only given to staff; names signer events that came through Oakportal
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.ts — Fetches and copies one signer's link; says copied only when the clipboard accepted it
 src/app/(staff)/documents/esigning/[id]/_lib/copy-signer-link.test.ts — Tests for copying and the refused-clipboard fallback
@@ -1050,6 +1062,8 @@ src/app/(staff)/documents/esigning/new/_components/ReviewSignersCard.tsx — ste
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.tsx — The settings the envelope will be sent with, in one place for a last check
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.test.tsx — Tests the expiry and reminder lines on the review step
 src/app/(staff)/documents/esigning/new/_components/SelectedFieldCard.tsx — the selected field: signer, type, name, must tick, duplicate, copy to all pages and delete
+src/app/(staff)/documents/esigning/new/_components/SelfSignerButton.tsx — "I'm signing this document" on step 2: adds the signed-in person as a signer
+src/app/(staff)/documents/esigning/new/_components/SelfSignerButton.test.tsx — Tests when that button shows
 src/app/(staff)/documents/esigning/new/_components/SignerChip.tsx — Component: signer chip
 src/app/(staff)/documents/esigning/new/_components/SignerList.tsx — the signers in order, each as a signer row with its email box and Pin button
 src/app/(staff)/documents/esigning/new/_components/SignerOrderControl.tsx — Component: signer order control
@@ -1065,7 +1079,7 @@ src/app/(staff)/documents/esigning/new/_components/UploadFailures.test.tsx — T
 src/app/(staff)/documents/esigning/new/_components/StepFields.tsx — Step 3: place signature and other fields on each document, for each signer; document tabs keep the differing part of long names; toolbar, phone bar, keys, Undo and the full screen page
 src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: page previews, signer rows, who gets what, and problems that link to where they are fixed
 src/app/(staff)/documents/esigning/new/_components/StepFields.test.tsx — document tabs keep long and identical names apart; the title field shows on step 3
-src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — step 2: pinned people, signers from the company, Contacts or by hand, their order and CC; removing a signer with fields asks first
+src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — step 2: pinned people, signers from the company, Contacts or by hand, their order and CC; removing a signer with fields asks first; "I'm signing this document"
 src/app/(staff)/documents/esigning/new/_components/StepSigners.flags.test.tsx — Tests that the Signers step passes the Save to Contacts and pin permissions on
 src/app/(staff)/documents/esigning/new/_components/StepSigners.saved.test.tsx — Tests the signer rows' Pin reasons and that a saved email lands on the current signer list
 src/app/(staff)/documents/esigning/new/_components/ToggleRow.tsx — Component: toggle row
@@ -1088,7 +1102,7 @@ src/app/(staff)/documents/esigning/new/_components/use-report-pending.ts — tel
 src/app/(staff)/documents/esigning/new/_components/use-save-and-exit.test.ts — Tests that Save & Exit saves every changed part, then leaves, and stays on a failure
 src/app/(staff)/documents/esigning/new/_components/use-save-and-exit.ts — Save & Exit: saves title, signers, fields and delivery where changed, or a draft for a picked company, then leaves; a failure stays on the page; never to the draft's own page
 src/app/(staff)/documents/esigning/new/_components/use-sharepoint-search.ts — searches the chosen SharePoint folder as the person types, ignoring late answers
-src/app/(staff)/documents/esigning/new/_components/use-step-delivery.ts — step 4 saves (delivery, access, document copies) and the send from step 5, which cannot run twice
+src/app/(staff)/documents/esigning/new/_components/use-step-delivery.ts — step 4 saves (delivery, access, document copies) and the send from step 5, which cannot run twice; the envelope page is opened with sent=1
 src/app/(staff)/documents/esigning/new/_components/use-step-documents.ts — step 1 changes: add, remove, re-order and move documents, upload progress and the company question
 src/app/(staff)/documents/esigning/new/_components/use-step-fields.ts — step 3 field changes, checks, auto-place (no edits while it runs), undo and redo, and save
 src/app/(staff)/documents/esigning/new/_components/use-step-signers.ts — step 2 save of signers and CC, taking the saved ids into the wizard
@@ -1130,7 +1144,7 @@ src/app/(staff)/documents/esigning/new/_components/use-wizard-controls-send.test
 ## src/app/(staff)/documents/esigning/new/_data
 src/app/(staff)/documents/esigning/new/_data/load-document-companies.ts — the company of each vault or generated document in an envelope
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date, the always-CC addresses, whether you get a completion copy, which library's folder links are used and who may save signers, link folders and pin
-src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents, companies and always-CC addresses the wizard starts with, whether the person using it can be mailed a completion copy, and whether they may save signers to Contacts, link a SharePoint folder or pin signers
+src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents, companies and always-CC addresses the wizard starts with, whether the person using it can be mailed a completion copy, and whether they may save signers to Contacts, link a SharePoint folder or pin signers, and who is signed in
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId, officerId and each document's company from getEnvelope
 src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in
 
@@ -1210,7 +1224,7 @@ src/app/(staff)/documents/esigning/new/_lib/move-rect.ts — moves a box, keeps 
 src/app/(staff)/documents/esigning/new/_lib/order-choice.ts — stored signing order to the wizard word
 src/app/(staff)/documents/esigning/new/_lib/payload-inputs.ts — recipients as the saves take them
 src/app/(staff)/documents/esigning/new/_lib/picked-document.ts — a document picked on step 1
-src/app/(staff)/documents/esigning/new/_lib/picker-types.ts — step 1 picker types and what the wizard loads with them
+src/app/(staff)/documents/esigning/new/_lib/picker-types.ts — step 1 picker types and what the wizard loads with them; the signed-in person
 src/app/(staff)/documents/esigning/new/_lib/place-field.ts — new field for a click
 src/app/(staff)/documents/esigning/new/_lib/place-rect.test.ts — Tests for place rect
 src/app/(staff)/documents/esigning/new/_lib/place-rect.ts — centres a new box on a click
@@ -2114,7 +2128,7 @@ src/app/(staff)/setup/audit/_lib/audit-columns.ts — Columns chooser options
 src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters; a patch replaces or drops any of them
 src/app/(staff)/setup/audit/_lib/audit-filter-items.ts — One "Filtered by" chip per active audit filter, in plain words
 src/app/(staff)/setup/audit/_lib/audit-filter-items.test.ts — Tests for it
-src/app/(staff)/setup/audit/_lib/audit-action-title.ts — An audit action in words for the detail heading and filter chip
+src/app/(staff)/setup/audit/_lib/audit-action-title.ts — An audit action in words for the detail heading and filter chip; the Sign now entries
 src/app/(staff)/setup/audit/_lib/audit-action-title.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built from a clean filter and the days it counts
 src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
@@ -2686,13 +2700,17 @@ src/app/(staff)/documents/esigning/[id]/_components/SignerActions.confirm.test.t
 src/app/(staff)/documents/esigning/[id]/_components/SignerActions.outcome.test.tsx — Tests that a row action's result is a toast, not text in the table cell
 src/app/(staff)/documents/esigning/[id]/_components/ManualLinkDialog.tsx — The signing link to copy by hand when the browser refuses to copy it
 src/app/(staff)/documents/esigning/[id]/_components/ManualLinkDialog.test.tsx — Tests that a refused copy opens the dialog with the link, and that it closes
+src/app/(staff)/documents/esigning/[id]/_components/use-sign-now.ts — Starts a hand-off and opens the signing page, once per press
+src/app/(staff)/documents/esigning/[id]/_components/use-sign-now.test.ts — Tests that hook
 src/app/(staff)/documents/esigning/[id]/actions/mail-off-actions.test.ts — Tests that the envelope actions never say sent where email is not set up
 src/app/(staff)/documents/esigning/[id]/actions/invitation-wording-actions.test.ts — Tests the reminder dialog and toasts when the mail is in fact the invitation
 src/app/(staff)/documents/esigning/[id]/actions/get-all-recipient-links-action.ts — Server action returning every waiting signer's link for Copy all links
 src/app/(staff)/documents/esigning/[id]/actions/set-envelope-schedule-action.test.ts — Tests the form field mapping and the messages
 src/app/(staff)/documents/esigning/[id]/actions/set-envelope-schedule-action.ts — Server action for Change the schedule
+src/app/(staff)/documents/esigning/[id]/actions/start-sign-now-action.ts — Server action: the hand-off address for the signed-in signer
 src/app/(staff)/documents/esigning/[id]/download-all/route.ts — One zip of a completed envelope's finished files; needs e-signing read
 src/app/(staff)/documents/esigning/[id]/download-all/route.test.ts — Tests the zip download and that each failure returns to the envelope page with its reason
+src/app/(staff)/documents/esigning/[id]/sign-now-page.test.tsx — Tests the envelope page notice and after-send prompt wiring
 src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.
@@ -2700,8 +2718,10 @@ src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signat
 src/app/(public)/s/[token]/_lib/render-ticket.test.ts — Tests for the render tickets with a slow font
 src/app/(public)/s/[token]/_lib/render-ticket.ts — Render tickets that let a typed signature render give way after Clear or a mode switch
 src/app/(public)/s/[token]/_lib/refreshed-access-headers.test.ts — Tests the cookie refresh
-src/app/(public)/s/[token]/_lib/refreshed-access-headers.ts — Builds the refreshed access cookie header
+src/app/(public)/s/[token]/_lib/refreshed-access-headers.ts — Builds the refreshed access cookie header (only the hand-off cookie for a hand-off session)
 src/app/(public)/s/[token]/_lib/saved-answers-key.ts — SessionStorage key for kept answers
+src/app/(public)/s/[token]/auto-sign/route.ts — POST: applies the saved signature for a hand-off session, naming any box that is refused
+src/app/(public)/s/[token]/enter/route.ts — GET: accepts a sign-now hand-off once and sets its cookie
 src/app/(public)/s/[token]/keepalive/route.ts — Extends the code session while the signer is reading
 src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.test.tsx — Render test for the marked field and message.
 src/app/(public)/f/[publicId]/_components/PublicFormView.test.tsx — Test: the staff rule note, the rule wrappers and the control names

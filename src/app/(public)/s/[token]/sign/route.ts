@@ -41,6 +41,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       initialsDataUrl: typeof initialsRaw === "string" && initialsRaw !== "" ? initialsRaw : null,
       inputs,
       accessVerified: link.accessVerified,
+      portal: link.portal,
       now: link.now,
       ...clientInfo(request),
     });

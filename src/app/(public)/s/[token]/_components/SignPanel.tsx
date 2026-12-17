@@ -22,12 +22,14 @@ export interface SignPanelProps {
   others?: OtherSignatureRow[];
   /** The signer's saved progress; null when it could not be read. Not given in a staff preview. */
   draft?: DraftAnswers | null;
+  /** A staff signer's saved pictures. */
+  saved?: { signature?: string; initials?: string };
 }
 
 // The signing screen: the working surface (header, documents, fields), with nothing above it that would push the document down.
 // The sender's message is not shown here; it goes out in the invitation email. This part runs on the server and hands the surface plain data only, so no stored file id reaches the browser. In a staff preview (previewEnvelopeId set)
 // the PDFs are read through the staff route, not the signing link, and nothing can be written.
-export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [], draft }: SignPanelProps) {
+export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [], draft, saved }: SignPanelProps) {
   const fileUrl = (documentId: string) =>
     previewEnvelopeId
       ? "/documents/esigning/" + encodeURIComponent(previewEnvelopeId) + "/documents/" + encodeURIComponent(documentId) + "/file"
@@ -54,6 +56,7 @@ export function SignPanel({ token, session, previewEnvelopeId, problems = [], se
       focusFieldId={problemFocusId(problems, new Set(names.keys()))}
       frozen={previewEnvelopeId !== undefined}
       draft={draft}
+      saved={saved}
       expiresLabel={session.envelope.expiresAt ? formatDateTime(session.envelope.expiresAt) : null}
       requiresCode={session.recipient.requiresAccessCode}
     />
