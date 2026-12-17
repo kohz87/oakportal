@@ -72,7 +72,7 @@ describe("useSigningAnswers", () => {
     useHookOnce("tok", false);
     const result = useHookOnce("tok", false);
     result.setField("company", "Kopi Lane Pte");
-    expect(JSON.parse(store.get("oak-sign-answers:tok")!)).toEqual({ "field-company": "Kopi Lane Pte" });
+    expect(JSON.parse(store.get("oak-sign-answers:tok")!)).toEqual({ "field-company": "Kopi Lane Pte", "field-sig": "" });
   });
 
   it("reads and writes nothing when frozen (the staff preview)", async () => {
@@ -103,5 +103,14 @@ describe("useSigningAnswers", () => {
     });
     const result = useHookOnce("tok", false);
     expect(() => result.setField("company", "Kopi Lane Pte")).not.toThrow();
+  });
+
+  it("keeps the picture and the box it was applied to in one change", () => {
+    useHookOnce("tok", false);
+    useHookOnce("tok", false).signField("signature", "sig", "data:image/png;base64,AAAA");
+    const after = useHookOnce("tok", false);
+    expect(after.answers.fields.sig).toBe("on");
+    expect(after.answers.signature).toBe("data:image/png;base64,AAAA");
+    expect(JSON.parse(store.get("oak-sign-answers:tok")!)).toMatchObject({ "field-sig": "on", signature: "data:image/png;base64,AAAA" });
   });
 });

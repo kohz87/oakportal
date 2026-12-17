@@ -23,6 +23,7 @@ import { makeUser } from "./helpers/make-user";
 import { personCtx } from "./helpers/person-ctx";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { holdFixtureLock } from "../helpers/with-fixture-lock";
+import { appliedBoxes } from "./helpers/applied-boxes";
 holdFixtureLock();
 
 // A restore must never open a signing link again on an envelope closed since the backup. Made-up data; no link or token is
@@ -67,8 +68,8 @@ async function agreedEnvelope(label: string) {
   return { ...t, ctx, signer, adminCtx };
 }
 
-const sign = (t: Awaited<ReturnType<typeof agreedEnvelope>>) =>
-  submitSignature(t.ctx, { ...t.signer, signatureDataUrl: SIGNATURE, inputs: {}, now: new Date() });
+const sign = async (t: Awaited<ReturnType<typeof agreedEnvelope>>) =>
+  submitSignature(t.ctx, { ...t.signer, signatureDataUrl: SIGNATURE, inputs: await appliedBoxes(t.signer.recipientId), now: new Date() });
 
 async function restoreBackupTakenBefore(t: Awaited<ReturnType<typeof agreedEnvelope>>, since: () => Promise<unknown>) {
   const backup = await createWorkspaceBackup(t.adminCtx, {});

@@ -24,8 +24,16 @@ export async function signAsClient(browser, link, signerName) {
       // Nothing is current when the click came before hydration; the next round clicks again.
       if (!(await current.waitFor({ timeout: 3000 }).then(() => true, () => false))) continue;
       const type = await current.getAttribute("data-type");
+      // Held by id: which box is current can change under the locator.
+      const id = await current.getAttribute("id");
       await current.click();
       if (type === "SIGNATURE" || type === "INITIALS") {
+        // The first box of a kind opens the dialog; later ones take the current picture at once.
+        const got = await Promise.any([
+          dialog.waitFor().then(() => "dialog"),
+          page.locator(`#${id}[data-state="filled"]`).waitFor().then(() => "filled"),
+        ]);
+        if (got === "filled") continue;
         const signature = type === "SIGNATURE";
         await dialog.getByRole("tab", { name: "Type", exact: true }).click();
         await dialog.getByLabel(signature ? "Type your full name" : "Type your initials").fill(signature ? signerName : "ES");

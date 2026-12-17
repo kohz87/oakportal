@@ -11,7 +11,7 @@ describe("planFieldValues", () => {
         { id: "d", type: "DATE_SIGNED", required: true, label: null },
         { id: "n", type: "NAME", required: true, label: "Name" },
       ],
-      { n: "  Mei Ling Tan " },
+      { s: "on", n: "  Mei Ling Tan " },
       "25 Nov 2026",
       { signature: true, initials: false },
     );
@@ -56,11 +56,29 @@ describe("planFieldValues", () => {
       { id: "s", type: "SIGNATURE", required: true, label: null },
       { id: "i", type: "INITIALS", required: true, label: null },
     ];
-    const signatureOnly = planFieldValues(fields, {}, "25 Nov 2026", { signature: true, initials: false });
+    const applied = { s: "on", i: "on" };
+    const signatureOnly = planFieldValues(fields, applied, "25 Nov 2026", { signature: true, initials: false });
     expect(!signatureOnly.ok && signatureOnly.problems).toEqual([{ fieldId: "i", why: "initials" }]);
-    const initialsOnly = planFieldValues(fields, {}, "25 Nov 2026", { signature: false, initials: true });
+    const initialsOnly = planFieldValues(fields, applied, "25 Nov 2026", { signature: false, initials: true });
     expect(!initialsOnly.ok && initialsOnly.problems).toEqual([{ fieldId: "s", why: "signature" }]);
-    const both = planFieldValues(fields, {}, "25 Nov 2026", { signature: true, initials: true });
+    const both = planFieldValues(fields, applied, "25 Nov 2026", { signature: true, initials: true });
     expect(both.ok && both.writes.map((w) => w.image)).toEqual(["signature", "initials"]);
+  });
+
+  it("refuses every signature and initials box the picture was not applied to", () => {
+    const fields = [
+      { id: "s1", type: "SIGNATURE", required: true, label: null },
+      { id: "s2", type: "SIGNATURE", required: false, label: null },
+      { id: "s3", type: "SIGNATURE", required: true, label: null },
+      { id: "i1", type: "INITIALS", required: true, label: null },
+    ];
+    const plan = planFieldValues(fields, { s1: "on", s2: "" }, "25 Nov 2026", { signature: true, initials: true });
+    expect(!plan.ok && plan.problems).toEqual([
+      { fieldId: "s2", why: "signature" },
+      { fieldId: "s3", why: "signature" },
+      { fieldId: "i1", why: "initials" },
+    ]);
+    expect(!plan.ok && plan.fieldErrors.s2).toEqual(["Sign every signature box."]);
+    expect(!plan.ok && plan.fieldErrors.i1).toEqual(["Fill every initials box."]);
   });
 });

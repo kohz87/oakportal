@@ -11,6 +11,7 @@ import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients
 import { makePdfBytes } from "./make-pdf-bytes";
 import { tokenFromLink } from "./token-from-link";
 import type { makeVaultUser } from "./make-vault-user";
+import { appliedBoxes } from "./applied-boxes";
 
 const PNG_DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAUCAYAAADRA14pAAAAKklEQVR4nO3PAQ0AAAzCMPyb/nVA2mQClgAMuJEMGzbcnWHDhrszDFDlAd9M8hwFonkOAAAAAElFTkSuQmCC";
@@ -50,7 +51,7 @@ export async function completeEnvelope(staff: Awaited<ReturnType<typeof makeVaul
     envelopeId,
     recipientId: link.recipientId,
     signatureDataUrl: PNG_DATA_URL,
-    inputs: {},
+    inputs: await appliedBoxes(link.recipientId),
     accessVerified: false,
     ip: "203.0.113.7",
     userAgent: "vitest",

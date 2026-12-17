@@ -35,7 +35,7 @@ interface TxOutcome {
 }
 
 const PICTURE_NAMES: Record<PictureKind, string> = { SIGNATURE: "signature", INITIALS: "initials" };
-const NO_TEXT_TYPES = ["SIGNATURE", "INITIALS", "DATE_SIGNED"];
+const PICTURE_TYPES = ["SIGNATURE", "INITIALS"];
 
 // Stores or keeps the drafts of one signer's answers. Throws a ConflictError when the signer may not save now.
 export async function saveDraftAnswers(ctx: Ctx, input: SaveDraftInput): Promise<SaveDraftResult> {
@@ -43,10 +43,11 @@ export async function saveDraftAnswers(ctx: Ctx, input: SaveDraftInput): Promise
   if (session.state !== "sign") throw new ConflictError("This document is not ready to sign.");
   const sctx = signerCtx(ctx, session.recipient.name);
   const fields = session.documents.flatMap((doc) => doc.fields);
-  const textIds = new Set(fields.filter((f) => !NO_TEXT_TYPES.includes(f.type)).map((f) => f.id));
+  // A signature or initials box has an answer too: whether the current picture has been applied to it.
+  const answerIds = new Set(fields.filter((f) => f.type !== "DATE_SIGNED").map((f) => f.id));
   const answers: Record<string, string> = {};
   for (const [id, value] of Object.entries(input.fields)) {
-    if (!textIds.has(id)) continue;
+    if (!answerIds.has(id)) continue;
     if (value.length > MAX_DRAFT_TEXT) throw new ValidationError("An answer is too long.");
     answers[id] = value;
   }
@@ -103,7 +104,7 @@ export async function saveDraftAnswers(ctx: Ctx, input: SaveDraftInput): Promise
       }
       const existing = await tx.esigningDocumentFieldValue.findMany({
         where: { recipientId: input.recipientId },
-        select: { fieldDefinitionId: true, value: true, revision: true },
+        select: { fieldDefinitionId: true, value: true, revision: true, signatureFileId: true },
       });
       const current = existing.reduce((max, row) => Math.max(max, row.revision), 0);
       if (input.revision <= current) return { result: { kind: "stale", revision: current }, obsolete: storedNow };
@@ -128,7 +129,10 @@ export async function saveDraftAnswers(ctx: Ctx, input: SaveDraftInput): Promise
       for (const field of writes) {
         const kind: PictureKind | null = field.type === "SIGNATURE" || field.type === "INITIALS" ? field.type : null;
         const posted = answers[field.id];
-        const value = kind !== null ? null : draftValue(field.type, posted, fieldRows.get(field.id)?.value ?? null);
+        const stored = fieldRows.get(field.id);
+        // A row with a picture and a null value is from before boxes were signed one at a time: it meant applied.
+        const applied = posted !== undefined ? posted === "on" : Boolean(stored?.signatureFileId) && stored?.value !== "";
+        const value = PICTURE_TYPES.includes(field.type) ? (applied ? "on" : "") : draftValue(field.type, posted, stored?.value ?? null);
         const signatureFileId = kind !== null ? finalFile[kind] : null;
         const row = {
           value,

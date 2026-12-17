@@ -2,12 +2,16 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { DraftAnswers } from "@/server/esigning/public/load-draft-answers";
+import { isFieldDone } from "../_lib/is-field-done";
 import { nextNeededField } from "../_lib/next-needed-field";
+import { pictureKind } from "../_lib/picture-kind";
 import { primaryAction } from "../_lib/primary-action";
+import { progressNoun } from "../_lib/progress-noun";
 import { signingProgress } from "../_lib/signing-progress";
-import type { FieldProblemNote, OtherMark, PageSize, SignDocument, SignField, SignatureKind } from "../_lib/signing-model";
+import type { FieldGuide, FieldProblemNote, OtherMark, PageSize, SignDocument, SignField, SignatureKind } from "../_lib/signing-model";
 import { DeclineDialog } from "./DeclineDialog";
 import { FinishLaterDialog } from "./FinishLaterDialog";
+import { RemovePictureDialog } from "./RemovePictureDialog";
 import { SaveStatus } from "./SaveStatus";
 import { SignatureDialog } from "./SignatureDialog";
 import { SigningDocuments } from "./SigningDocuments";
@@ -23,14 +27,15 @@ import { useSigningAnswers } from "./use-signing-answers";
 import { useStickyOffsets } from "./use-sticky-offsets";
 
 type OpenDialog =
-  | { type: "image"; kind: SignatureKind }
+  | { type: "image" | "remove"; kind: SignatureKind; fieldId: string }
   | { type: "text"; field: SignField; box: PageSize | null }
   | { type: "decline" }
   | { type: "later" }
   | null;
 
-// Fields whose answer is not a form input: pictures are posted as signature and initials, and the server writes the date.
-const NOT_IN_FORM = new Set(["SIGNATURE", "INITIALS", "DATE_SIGNED"]);
+// The server writes the date. Every other field posts its answer; a signature or initials box posts "on" once applied, and
+// the pictures go as signature and initials.
+const NOT_IN_FORM = new Set(["DATE_SIGNED"]);
 
 // The signing page's working surface: the header, the problems, the documents, and the one form the answers post from. The form
 // is always rendered, so every answer reaches the post whichever document is showing. Dialogs sit beside the form, not inside it.
@@ -136,23 +141,44 @@ export function SigningSurface({
     if (next) goTo(next);
   }
 
+  const guide: FieldGuide | undefined = frozen
+    ? undefined
+    : {
+        ...progress,
+        noun: progressNoun(allFields),
+        onNext: () => {
+          const next = nextNeededField(allFields, answers, currentId);
+          if (next) goTo(next);
+        },
+        // Only points to the button: finishing stays the signer's own press.
+        onFinish: () => document.getElementById("sgn-primary")?.focus(),
+      };
+
+  // A note on a signature or initials box goes once that box is filled, however it was filled (a restored copy too).
+  const shownNotes = notes.filter((note) => {
+    const field = allFields.find((item) => item.id === note.fieldId);
+    return !field || pictureKind(field.type) === null || !isFieldDone(field, answers);
+  });
+
   // Any change to an answer drops the problem note on it, so a fixed answer stops being listed.
   function changeField(id: string, value: string) {
     store.setField(id, value);
     setNotes((previous) => previous.filter((note) => note.fieldId !== id));
   }
 
-  function changePicture(kind: SignatureKind, dataUrl: string) {
-    store.setImage(kind, dataUrl);
-    const type = kind === "signature" ? "SIGNATURE" : "INITIALS";
-    const ids = allFields.filter((field) => field.type === type).map((field) => field.id);
-    setNotes((previous) => previous.filter((note) => !ids.includes(note.fieldId)));
+  // Fills one box, and only that one, with the picture, which becomes the current one of its kind.
+  function signBox(kind: SignatureKind, fieldId: string, picture: string) {
+    store.signField(kind, fieldId, picture);
+    setNotes((previous) => previous.filter((note) => note.fieldId !== fieldId));
   }
 
   function activate(field: SignField, box: PageSize | null) {
     setCurrentId(field.id);
-    if (field.type === "SIGNATURE" || field.type === "INITIALS") {
-      setDialog({ type: "image", kind: field.type === "SIGNATURE" ? "signature" : "initials" });
+    const kind = pictureKind(field.type);
+    if (kind) {
+      // An empty box takes the current picture at once; with none yet, or on a filled box, the dialog opens.
+      if (answers[kind] !== "" && !isFieldDone(field, answers)) signBox(kind, field.id, answers[kind]);
+      else setDialog({ type: "image", kind, fieldId: field.id });
     } else if (field.type === "CHECKBOX") {
       changeField(field.id, answers.fields[field.id] === "on" ? "" : "on");
     } else if (field.type !== "DATE_SIGNED") {
@@ -167,14 +193,11 @@ export function SigningSurface({
       event.preventDefault();
       return;
     }
-    if (allFields.some((field) => field.type === "SIGNATURE") && answers.signature === "") {
+    const unsigned = allFields.find((field) => pictureKind(field.type) !== null && !isFieldDone(field, answers));
+    if (unsigned) {
       event.preventDefault();
-      setError("Add your signature before you finish.");
-      return;
-    }
-    if (allFields.some((field) => field.type === "INITIALS") && answers.initials === "") {
-      event.preventDefault();
-      setError("Add your initials before you finish.");
+      setError("Sign every signature and initials box before you finish.");
+      goTo(unsigned);
       return;
     }
     store.remember();
@@ -191,6 +214,7 @@ export function SigningSurface({
         title={title}
         from={from}
         progress={progress}
+        noun={progressNoun(allFields)}
         action={action}
         busy={submitting}
         onAction={onPrimary}
@@ -208,7 +232,7 @@ export function SigningSurface({
         }
       />
       <SigningProblems
-        notes={notes}
+        notes={shownNotes}
         onShow={(fieldId) => {
           const field = allFields.find((item) => item.id === fieldId);
           if (field) goTo(field);
@@ -221,8 +245,9 @@ export function SigningSurface({
         activeId={activeId}
         onActive={setActiveId}
         currentId={currentId}
-        invalidIds={notes.map((note) => note.fieldId)}
-        currentProblem={notes.find((note) => note.fieldId === currentId)?.message}
+        invalidIds={shownNotes.map((note) => note.fieldId)}
+        currentProblem={shownNotes.find((note) => note.fieldId === currentId)?.message}
+        guide={guide}
         jump={jump}
         frozen={frozen}
         onActivate={activate}
@@ -241,19 +266,36 @@ export function SigningSurface({
         <SignatureDialog
           open
           kind={dialog.kind}
-          current={dialog.kind === "signature" ? answers.signature : answers.initials}
-          count={allFields.filter((field) => field.type === (dialog.kind === "signature" ? "SIGNATURE" : "INITIALS")).length}
+          current={answers[dialog.kind]}
+          count={allFields.filter((field) => pictureKind(field.type) === dialog.kind).length}
+          filled={answers[dialog.kind] !== "" && answers.fields[dialog.fieldId] === "on"}
+          others={allFields.filter((field) => field.id !== dialog.fieldId && pictureKind(field.type) === dialog.kind && isFieldDone(field, answers)).length}
           suggestion={initialsSuggestion}
-          problem={notes.find((note) => allFields.some((field) => field.id === note.fieldId && field.type === (dialog.kind === "signature" ? "SIGNATURE" : "INITIALS")))?.message}
+          problem={shownNotes.find((note) => note.fieldId === dialog.fieldId)?.message}
           onUse={(dataUrl) => {
-            changePicture(dialog.kind, dataUrl);
+            signBox(dialog.kind, dialog.fieldId, dataUrl);
             setDialog(null);
           }}
-          onRemove={() => {
-            changePicture(dialog.kind, "");
+          onClear={() => {
+            changeField(dialog.fieldId, "");
             setDialog(null);
           }}
+          onRemove={() => setDialog({ ...dialog, type: "remove" })}
           onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.type === "remove" ? (
+        <RemovePictureDialog
+          kind={dialog.kind}
+          onConfirm={() => {
+            store.removePicture(
+              dialog.kind,
+              allFields.filter((field) => pictureKind(field.type) === dialog.kind).map((field) => field.id),
+            );
+            setDialog(null);
+          }}
+          // Back to where the signer was.
+          onCancel={() => setDialog({ ...dialog, type: "image" })}
         />
       ) : null}
       {dialog?.type === "text" ? (

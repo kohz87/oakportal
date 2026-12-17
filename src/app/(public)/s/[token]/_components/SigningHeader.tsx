@@ -8,6 +8,7 @@ export function SigningHeader({
   title,
   from,
   progress,
+  noun = "done",
   action,
   busy,
   onAction,
@@ -18,6 +19,8 @@ export function SigningHeader({
   title: string;
   from: string;
   progress: { done: number; total: number };
+  /** "signed" when the signer only signs, so the count matches the picker and the guide. */
+  noun?: "signed" | "done";
   action: { kind: string; label: string };
   busy: boolean;
   onAction(): void;
@@ -39,11 +42,11 @@ export function SigningHeader({
       </div>
       {progress.total > 0 ? (
         <div className="sgn-progress">
-          <span className="foot-note">{`${progress.done} of ${progress.total} done`}</span>
+          <span className="foot-note">{`${progress.done} of ${progress.total} ${noun}`}</span>
           <ProgressBar label="Signing progress" value={percent} />
         </div>
       ) : null}
-      <Button variant="primary" disabled={busy} onClick={onAction}>
+      <Button id="sgn-primary" variant="primary" disabled={busy} onClick={onAction}>
         {busy ? "Finishing…" : action.label}
       </Button>
       {menu}

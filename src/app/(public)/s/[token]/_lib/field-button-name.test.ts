@@ -27,7 +27,7 @@ describe("fieldButtonName", () => {
   });
 
   it("says filled once the signature is there", () => {
-    const answers = { ...none, signature: "data:image/png;base64,AAAA" };
+    const answers = { ...none, signature: "data:image/png;base64,AAAA", fields: { f: "on" } };
     expect(fieldButtonName(field({ type: "SIGNATURE", name: "Signature" }), answers)).toBe(
       "Sign here: Signature, filled, page 1 of Share transfer.pdf",
     );

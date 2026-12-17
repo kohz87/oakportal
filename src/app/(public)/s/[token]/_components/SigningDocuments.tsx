@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs } from "@/components/ui";
+import { progressNoun } from "../_lib/progress-noun";
 import { signingProgress } from "../_lib/signing-progress";
-import type { OtherMark, SignDocument, SignField, SigningAnswers } from "../_lib/signing-model";
+import type { FieldGuide, OtherMark, SignDocument, SignField, SigningAnswers } from "../_lib/signing-model";
+import { DocumentPicker } from "./DocumentPicker";
 import { DocumentViewer } from "./DocumentViewer";
 import { ViewerToolbar } from "./ViewerToolbar";
 
-// The signer's documents. With more than one, a tab for each shows its own progress. Every document stays mounted, so switching
-// tabs keeps the answers and the drawn pages; a hidden document only loads when its tab is opened. Preview shows them all, stacked.
+// The signer's documents. With more than one, a picker names the open one and lists them all with their progress. Every
+// document stays mounted, so switching keeps the answers and the drawn pages; a hidden document only loads when it is picked. Preview shows them all, stacked.
 export function SigningDocuments({
   documents,
   marks,
@@ -18,6 +19,7 @@ export function SigningDocuments({
   currentId,
   invalidIds,
   currentProblem,
+  guide,
   jump,
   frozen,
   onActivate,
@@ -31,6 +33,7 @@ export function SigningDocuments({
   currentId: string | null;
   invalidIds: string[];
   currentProblem?: string;
+  guide?: FieldGuide;
   jump: { id: string; nonce: number } | null;
   frozen: boolean;
   onActivate(field: SignField, box: { width: number; height: number } | null): void;
@@ -38,21 +41,23 @@ export function SigningDocuments({
 }) {
   const [zoom, setZoom] = useState(1);
   const active = documents.find((doc) => doc.id === activeId) ?? documents[0];
-  const tabs = documents.map((doc) => {
+  // One word for the whole envelope, so the picker says the same as the header.
+  const noun = progressNoun(documents.flatMap((doc) => doc.fields));
+  const entries = documents.map((doc) => {
     const progress = signingProgress(doc.fields, answers);
-    return { value: doc.id, label: progress.total > 0 ? `${doc.name} · ${progress.done} of ${progress.total}` : doc.name };
+    return { id: doc.id, name: doc.name, progress: progress.total > 0 ? `${progress.done} of ${progress.total} ${noun}` : "Nothing to fill" };
   });
 
-  // With tabs the open document is named by its tab; otherwise the toolbar names it. The staff preview stacks every document,
-  // so each has its own name and Open PDF.
-  const tabbed = !frozen && documents.length > 1;
+  // With several documents the open one is named by the picker; otherwise the toolbar names it. The staff preview stacks every
+  // document, so each has its own name and Open PDF.
+  const picking = !frozen && documents.length > 1;
 
   return (
     <div className="sgn-docs">
       {!frozen && active ? (
         <div className="sgn-bar">
-          {tabbed ? <Tabs label="Documents" items={tabs} value={active.id} onChange={onActive} /> : null}
-          <ViewerToolbar zoom={zoom} onZoom={setZoom} openHref={active.fileUrl} name={tabbed ? undefined : active.name} />
+          {picking ? <DocumentPicker documents={entries} activeId={active.id} onPick={onActive} /> : null}
+          <ViewerToolbar zoom={zoom} onZoom={setZoom} openHref={active.fileUrl} name={picking ? undefined : active.name} />
         </div>
       ) : null}
       {documents.map((doc) => {
@@ -67,6 +72,7 @@ export function SigningDocuments({
               currentId={currentId}
               invalidIds={invalidIds}
               currentProblem={currentProblem}
+              guide={guide}
               jump={jump}
               zoom={zoom}
               visible={visible}

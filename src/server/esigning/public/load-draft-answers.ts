@@ -13,7 +13,7 @@ export interface DraftAnswers {
 
 const EMPTY: DraftAnswers = { revision: 0, fields: {}, signature: "", initials: "" };
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
-const NO_TEXT_TYPES = ["SIGNATURE", "INITIALS", "DATE_SIGNED"];
+const PICTURE_TYPES = ["SIGNATURE", "INITIALS"];
 
 // The signer's saved draft, for the signing page to restore. Empty unless the code has been passed and the session is open
 // for signing. Reads only this recipient's rows. A picture that cannot be read, or is not a PNG, comes back as "".
@@ -32,7 +32,10 @@ export async function loadDraftAnswers(ctx: Ctx, input: { recipientId: string; a
   const revision = rows.reduce((max, row) => Math.max(max, row.revision), 0);
   const fields: Record<string, string> = {};
   for (const row of rows) {
-    if (row.value !== null && !NO_TEXT_TYPES.includes(typeOf.get(row.fieldDefinitionId) ?? "")) fields[row.fieldDefinitionId] = row.value;
+    const type = typeOf.get(row.fieldDefinitionId) ?? "";
+    // A signature or initials box is applied when its row holds the picture and is not marked "" (older drafts stored null).
+    if (PICTURE_TYPES.includes(type)) fields[row.fieldDefinitionId] = row.signatureFileId && row.value !== "" ? "on" : "";
+    else if (row.value !== null && type !== "DATE_SIGNED") fields[row.fieldDefinitionId] = row.value;
   }
   const pictureOf = async (type: "SIGNATURE" | "INITIALS"): Promise<string> => {
     const row = rows.find((r) => typeOf.get(r.fieldDefinitionId) === type && r.signatureFileId !== null);

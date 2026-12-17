@@ -26,7 +26,7 @@ export type FieldPlan =
 const MAX_TEXT = 500;
 
 // Turns the signer's inputs into one write per field. Signature fields use the signature image and Initials fields the
-// separate initials image (one never stands in for the other); date-signed is set to today's date in Singapore format; text fields come from the form, and required ones must be filled.
+// separate initials image (one never stands in for the other), and each such box must have been applied on its own ("on"); date-signed is set to today's date in Singapore format; text fields come from the form, and required ones must be filled.
 // A required checkbox must be ticked. A failed plan lists each wrong field with the reason.
 export function planFieldValues(
   fields: PlanField[],
@@ -42,13 +42,16 @@ export function planFieldValues(
     problems.push({ fieldId, why });
   };
   for (const field of fields) {
+    // A picture alone fills nothing: the signer applies it to each box, and the post says so with "on".
     if (field.type === "SIGNATURE") {
       if (!images.signature) refuse(field.id, "signature", "Draw or type your signature.");
+      else if (inputs[field.id] !== "on") refuse(field.id, "signature", "Sign every signature box.");
       writes.push({ fieldId: field.id, value: null, image: "signature" });
       continue;
     }
     if (field.type === "INITIALS") {
       if (!images.initials) refuse(field.id, "initials", "Draw or type your initials.");
+      else if (inputs[field.id] !== "on") refuse(field.id, "initials", "Fill every initials box.");
       writes.push({ fieldId: field.id, value: null, image: "initials" });
       continue;
     }

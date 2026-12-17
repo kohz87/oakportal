@@ -40,6 +40,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { postSigningForm } from "./helpers/post-signing-form";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // A small RGBA PNG (the colour type the signing page sends), solid grey, built in memory. Its shade changes the bytes.
 function pngDataUrl(width: number, height: number, shade = 180): string {
@@ -238,7 +239,7 @@ describe("saved progress on the signing page", () => {
       envelopeId: t.envelopeId,
       recipientId: t.recipientId,
       signatureDataUrl: pngDataUrl(50, 25),
-      inputs: { [fieldA]: "Final text" },
+      inputs: { ...(await appliedBoxes(t.recipientId)), [fieldA]: "Final text" },
       accessVerified: true,
       ip: IP,
       userAgent: "vitest",
@@ -336,7 +337,7 @@ describe("saved progress on the signing page", () => {
       envelopeId: signed.t.envelopeId,
       recipientId: signed.t.recipientId,
       signatureDataUrl: pngDataUrl(40, 20),
-      inputs: {},
+      inputs: await appliedBoxes(signed.t.recipientId),
       accessVerified: true,
       ip: IP,
       userAgent: "vitest",
@@ -439,7 +440,7 @@ describe("saved progress on the signing page", () => {
       envelopeId: t.envelopeId,
       recipientId: t.recipientId,
       signatureDataUrl: pngDataUrl(40, 20),
-      inputs: {},
+      inputs: await appliedBoxes(t.recipientId),
       accessVerified: true,
       ip: IP,
       userAgent: "vitest",

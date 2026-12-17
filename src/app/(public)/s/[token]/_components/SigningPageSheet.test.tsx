@@ -118,7 +118,7 @@ describe("SigningPageSheet", () => {
           ready={false}
           fields={[field]}
           marks={[]}
-          answers={{ ...answers, signature }}
+          answers={{ ...answers, signature, fields: signature ? { f1: "on" } : {} }}
           currentId="f1"
           invalidIds={invalidIds}
           currentProblem={invalidIds.length ? "Draw your signature again." : undefined}
@@ -129,5 +129,24 @@ describe("SigningPageSheet", () => {
     expect(render("")).toContain("sgn-caption");
     expect(render("data:image/png;base64,AAAA")).not.toContain("sgn-caption");
     expect(render("data:image/png;base64,AAAA", ["f1"])).toContain("Draw your signature again.");
+  });
+
+  it("keeps the guide under the current box after it is filled, right after its button, and lifts that sheet", () => {
+    const onActivate = vi.fn();
+    const guide = { done: 1, total: 3, noun: "signed" as const, onNext: vi.fn(), onFinish: vi.fn() };
+    const second = { ...field, id: "f2", y: 0.5 };
+    const signed = { fields: { f1: "on" }, signature: "data:image/png;base64,AAAA", initials: "" };
+    const html = renderToStaticMarkup(
+      <SigningPageSheet src="/a.pdf" pageNumber={1} size={null} ready={false} fields={[field, second]} marks={[]} answers={signed} currentId="f1" invalidIds={[]} guide={guide} onActivate={onActivate} onVisible={vi.fn()} />,
+    );
+    expect(html).toContain("1 of 3 signed · Next field");
+    expect(html).toContain(">Change</button>");
+    expect(html).toContain('data-current="true"');
+    expect(html.indexOf('id="box-f1"')).toBeLessThan(html.indexOf("sgn-caption"));
+    expect(html.indexOf("sgn-caption")).toBeLessThan(html.indexOf('id="box-f2"'));
+  });
+
+  it("does not lift a sheet that does not hold the current field", () => {
+    expect(sheet([field], null)).not.toContain("data-current");
   });
 });

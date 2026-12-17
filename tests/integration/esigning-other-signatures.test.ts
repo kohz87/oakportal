@@ -28,6 +28,7 @@ import { makeVaultUser } from "./helpers/make-vault-user";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_GRANTS, SIGNING_ORIGIN } from "./helpers/signing-constants";
 import { tokenFromLink } from "./helpers/token-from-link";
+import { appliedBoxes } from "./helpers/applied-boxes";
 
 // Other signers' pictures on a signing page: only after the code and consent, only on documents this signer may see, and only as
 // a PNG from the picture route. Made-up people and addresses only. No failure message carries a link or a token.
@@ -82,7 +83,7 @@ async function consentAndSign(ws: string, envelopeId: string, recipientId: strin
     recipientId,
     signatureDataUrl: pngUrl(strokeCanvas(40)),
     initialsDataUrl: null,
-    inputs: {},
+    inputs: await appliedBoxes(recipientId),
     accessVerified,
     ip,
     userAgent,

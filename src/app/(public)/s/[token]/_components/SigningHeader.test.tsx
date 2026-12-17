@@ -53,4 +53,10 @@ describe("SigningHeader", () => {
   it("keeps the full title on hover, since a long one is cut", () => {
     expect(renderToStaticMarkup(<SigningHeader {...base} />)).toContain('<h1 title="Share transfer">');
   });
+
+  it("says signed when the signer only signs, and names the primary button so the guide can point to it", () => {
+    const html = renderToStaticMarkup(<SigningHeader {...base} noun="signed" />);
+    expect(html).toContain("2 of 5 signed");
+    expect(html).toContain('id="sgn-primary"');
+  });
 });

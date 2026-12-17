@@ -74,3 +74,7 @@
 .pv-phone .phone-page{width:100%}
 @container pv-phone (max-width: 560px) { .sgn-box-label { font-size: 10px; padding: 0 3px; } }
 .pv-note{text-align:center}
+/* The "..." menu: a fixed width that fits a phone, with each long file name cut to one line. */
+.sgn-head .colsel .pop { width: min(320px, calc(100vw - 32px)); min-width: 0; }
+.sgn-head .colsel .pop .sgn-menu-item { width: 100%; min-width: 0; flex: 0 0 auto; justify-content: flex-start; }
+.sgn-menu-item .clip { min-width: 0; text-align: left; }
