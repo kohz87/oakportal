@@ -9,7 +9,10 @@ import { NotFoundError, PermissionError } from "@/lib/errors";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
 import { getDocumentFiling } from "@/server/sharepoint/filing/get-document-filing";
 import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
+import { loadDeleteBlockers } from "@/server/generation/load-delete-blockers";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { AddCommentForm } from "./_components/AddCommentForm";
+import { ArchiveToggleForm } from "./_components/ArchiveToggleForm";
 import { DocumentEnvelopesCard } from "./_components/DocumentEnvelopesCard";
 import { GeneratedMoreMenu } from "./_components/GeneratedMoreMenu";
 import { CommentList } from "./_components/CommentList";
@@ -22,7 +25,8 @@ import { noPdfText } from "./_lib/no-pdf-text";
 
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
 
-// One generated document: preview, comments, finalise and unlock, download, and send for e-signing.
+// One generated document: preview, comments, edit, finalise and unlock, download, send for e-signing and delete. Each status has one main
+// button: Edit for a draft, Send for e-signing once finalised, Unarchive once archived.
 export default async function Page(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -43,8 +47,12 @@ export default async function Page(props: {
     throw err;
   });
   const filing = await getDocumentFiling(ctx, id);
+  const canDelete = await hasPermission(ctx, "generation", "delete");
+  const deleteBlocker = canDelete ? ((await loadDeleteBlockers(ctx, [id])).get(id) ?? null) : null;
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
+  const isArchived = doc.status === "ARCHIVED";
+  const outForSigning = envelopes?.find((envelope) => envelope.status === "SENT" || envelope.status === "IN_PROGRESS") ?? null;
   const finalizedNote = doc.finalizedAt
     ? "Finalized " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
     : null;
@@ -58,22 +66,28 @@ export default async function Page(props: {
         actions={
           <>
             <StatusPill status={doc.status} />
-            {isDraft && !doc.wordFile ? (
-              <ButtonLink href={"/documents/generated/" + doc.id + "/edit"} icon="pen">
-                Edit content
+            {isDraft ? (
+              <ButtonLink href={"/documents/generated/" + doc.id + "/edit"} variant="primary" icon="pen">
+                Edit
               </ButtonLink>
             ) : null}
-            {isDraft ? <FinaliseForm documentId={doc.id} /> : null}
-            {isFinal ? <UnlockButton documentId={doc.id} /> : null}
+            {isDraft ? <FinaliseForm documentId={doc.id} primary={false} /> : null}
             {isFinal ? (
-              <ButtonLink href={"/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id)} icon="pen">
+              <ButtonLink
+                href={"/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id)}
+                variant="primary"
+                icon="pen"
+              >
                 Send for e-signing
               </ButtonLink>
-            ) : (
-              <Button icon="pen" disabled>
+            ) : null}
+            {isFinal ? <UnlockButton documentId={doc.id} outForSigning={outForSigning} /> : null}
+            {isDraft ? (
+              <Button icon="pen" reason="Finalize it first">
                 Send for e-signing
               </Button>
-            )}
+            ) : null}
+            {isArchived ? <ArchiveToggleForm documentId={doc.id} archived primary /> : null}
             {doc.hasPdf ? (
               <a className={buttonClasses({})} href={"/documents/generated/" + doc.id + "/file"} download>
                 Download PDF
@@ -85,13 +99,16 @@ export default async function Page(props: {
             <GeneratedMoreMenu
               documentId={doc.id}
               title={doc.title}
-              archived={doc.status === "ARCHIVED"}
+              archived={isArchived}
               finalizedNote={finalizedNote}
               vaultDocumentId={doc.vaultDocumentId}
+              canDelete={canDelete}
+              deleteBlocker={deleteBlocker}
             />
           </>
         }
       />
+      {isArchived ? <p className="gen-caption">Archived. Unarchive it to edit or send it.</p> : null}
       <div className="row">
         <section className="grow gen-main">
           <section className="card gen-stage">

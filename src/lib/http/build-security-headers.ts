@@ -4,13 +4,14 @@ export type HeaderEntry = { key: string; value: string };
 
 // Policy text lives in docs/CONTRACTS.md (Security headers). Scripts stay 'unsafe-inline' because Next's inline bootstrap
 // scripts would need a per-request nonce, which forces every page to render dynamically. No 'unsafe-eval' in production.
+// The staff surface adds 'wasm-unsafe-eval' (WebAssembly only, not eval) for the Word editor's text shaper.
 // The headers are fixed when the app is built (next.config.ts reads them once), so the environment values read here
 // (APP_SURFACE, COOKIE_SECURE, APP_URL) must be present at build time: see docs/DEPLOY.md. No imports beyond ./secure-from-env.
 export function buildSecurityHeaders(env: Record<string, string | undefined>, isDev: boolean): HeaderEntry[] {
   const isPublic = env.APP_SURFACE === "public";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${isPublic ? "" : " 'wasm-unsafe-eval'"}${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",

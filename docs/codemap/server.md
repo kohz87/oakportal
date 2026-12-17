@@ -200,11 +200,11 @@ src/server/generation/file-data-uri.ts — A stored image as a data URI for the 
 src/server/generation/finalise-generated-document.ts — Locks the document, files a copy of its PDF in the company's vault (source GENERATED) and, inside the lock, queues its SharePoint filing
 src/server/generation/find-missing-placeholders.test.ts — tests for find missing placeholders
 src/server/generation/find-missing-placeholders.ts — Keys with no text in the data, resolved the way the renderer resolves them. A blank value counts as missing
-src/server/generation/find-pdf-file-id.ts — The stored PDF to show for a document: signed copy, its own PDF, then the vault copy, each only if the person may read it
+src/server/generation/find-pdf-file-id.ts — The stored PDF to show: signed copy, its own PDF, then the vault copy (never for a draft)
 src/server/generation/find-signed-at.ts — When a document was signed, as the person may see it: needs e-signing read and ignores dates before the last unlock
 src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
-src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
+src/server/generation/get-generated-document.ts — One generated document with its company, template, author names, comments and whether it is a Word file
 src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
 src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
 src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its signed date
@@ -673,14 +673,34 @@ src/server/esigning/public/reject-animation-chunks.ts — refuses acTL, fcTL and
 src/server/esigning/public/upng.ts — loads the @pdf-lib/upng codec from its CJS default export.
 
 ## src/server/generation
+src/server/generation/add-task-blockers.ts — Blocks deleting a document that is the result of a live task stage, naming the task
 src/server/generation/assert-no-missing-placeholders.ts — refuses to finalise while the batch item still lists missing placeholders
+src/server/generation/build-generated-zip.ts — One zip of the PDFs of several generated documents, listing any left out
+src/server/generation/bulk-skip-reason.test.ts — Tests why each bulk action skips each status
+src/server/generation/bulk-skip-reason.ts — Why a bulk action leaves a document alone, by status
 src/server/generation/check-agent-answers.test.ts — Tests for check-agent-answers
 src/server/generation/check-agent-answers.ts — Refuses agent answers that are unknown keys, ID-number keys or carry an ID number or secret
+src/server/generation/check-signing-selection.test.ts — Tests which ticked documents can start one envelope
+src/server/generation/check-signing-selection.ts — Ticked documents must all be finalized and of one company to be sent together
+src/server/generation/delete-generated-document.ts — Moves a generated document to the recycle bin unless something uses it; audited with the reason
+src/server/generation/edited-word-content-json.test.ts — Tests the content record of an edited Word document
+src/server/generation/edited-word-content-json.ts — Content record of a Word document after an in-app edit: no engine mark, stays a Word document
 src/server/generation/ensure-generated-pdf.ts — stores a PDF for a finalised generated document before it joins an envelope, so its fingerprint stays
 src/server/generation/generate-agent-document.ts — Makes and renders one draft from a template for one company as an agent; never finalises or sends
 src/server/generation/is-person-only-answer-key.ts — True for an answer key that names an ID number, bare or dotted
+src/server/generation/is-word-document.test.ts — Tests telling Word documents from text documents
+src/server/generation/is-word-document.ts — True for a Word-template or imported Word document
+src/server/generation/load-delete-blockers.ts — Why a generated document cannot be deleted (envelope, agreement, task) and where to deal with it
 src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise)
 src/server/generation/make-stored-pdf.ts — the file to keep for a generated document: a copy of its filed PDF, or a fresh print
+src/server/generation/read-editor-docx.ts — A Word draft's Word file, for the in-app editor
+src/server/generation/run-bulk-generated-documents.ts — Runs finalize, archive, unarchive or delete over several documents, one outcome each
+src/server/generation/save-word-document-content.ts — Saves a Word document edited in the app, makes its PDF again, updates the unfilled fields, audited
+src/server/generation/rescan-word-missing.ts — The fields still unfilled in an edited Word file, out of those the generation record lists
+src/server/generation/skipped-header.test.ts — Tests the capped list of documents left out of a zip
+src/server/generation/skipped-header.ts — The documents left out of a zip as a response header value, cut to fit
+src/server/generation/start-envelope-from-generated.ts — Draft envelope from ticked finalized documents of one company; nothing is sent
+src/server/generation/zip-skip-text.ts — Why a document is left out of the zip, by code
 
 ## src/server/requests
 src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
@@ -1253,7 +1273,7 @@ src/server/recycle-bin/generated-bin-detail.ts — company, template and version
 src/server/recycle-bin/generated-bin-detail.test.ts — Tests for it
 src/server/recycle-bin/is-foreign-key-error.ts — detects a P2003 foreign-key failure
 src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts and who deleted each record
-src/server/recycle-bin/load-deleted-by.ts — who deleted each record, from the newest audit entry that says so
+src/server/recycle-bin/load-deleted-by.ts — Who deleted each record, from the newest audit entry that says so (generated documents: in-app and imported)
 src/server/recycle-bin/load-deleted-companies.ts — deleted companies for the bin
 src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin, merged ones excluded
 src/server/recycle-bin/load-deleted-forms.ts — deleted forms for the bin
@@ -1600,10 +1620,10 @@ src/server/backups/lock/take-password-check.ts — rate limit (5 a minute, 20 an
 ## src/server/generation
 src/server/generation/find-unfilled-placeholders.test.ts — unit tests for finding unfilled placeholders
 src/server/generation/find-unfilled-placeholders.ts — finds {{placeholder}} tokens still left as text in a document's HTML
-src/server/generation/get-editable-document.ts — service that returns a document with the HTML the editor opens
+src/server/generation/get-editable-document.ts — A document with what the edit page needs: its HTML, or isWord for a Word document
 src/server/generation/prepare-document-body.ts — sanitises edited HTML with the template rules and restores the print table class
 src/server/generation/read-editable-html.ts — extracts and cleans the editable body from stored content
-src/server/generation/refresh-missing-placeholders.ts — records the unfilled placeholders on the latest batch item after a content save, clearing the finalise block when none remain
+src/server/generation/refresh-missing-placeholders.ts — records the unfilled placeholders (and, for Word files, their placeholder text) on the latest batch item after a content save, keeping its other notes
 src/server/generation/render-document-pdf.ts — prints edited HTML to a stored PDF with page size and letterhead
 src/server/generation/update-document-content.ts — service that saves a draft's edited text, reprints the PDF, bumps the revision and audits
 src/server/generation/wrap-document-html.ts — wraps a body in the printable HTML shell

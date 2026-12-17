@@ -56,6 +56,11 @@ tests/integration/esigning-signer-contact.test.ts — integration tests for savi
 tests/integration/esigning-signer-email.test.ts — integration tests for saving a signer's email to Contacts
 tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people without contacts read or with an archived contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
+tests/integration/generated-document-delete.test.ts — Delete rules, permission, recycle bin and restore for generated documents
+tests/integration/generated-document-word-edit.test.ts — Saving a Word document edited in the app: both downloads show the edit, and filled fields stop blocking finalise
+tests/integration/generated-documents-bulk.test.ts — Bulk actions on generated documents, per-document outcomes
+tests/integration/generated-documents-send.test.ts — Starting an envelope from ticked generated documents
+tests/integration/generated-documents-zip.test.ts — Zip download of generated documents
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule

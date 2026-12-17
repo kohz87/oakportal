@@ -7,15 +7,19 @@ export async function refreshMissingPlaceholders(
   tx: ScopedTx,
   documentId: string,
   missing: readonly string[],
+  placeholderText?: Record<string, string[]>,
 ): Promise<void> {
   const item = await tx.documentGenerationBatchItem.findFirst({
     where: { generatedDocumentId: documentId },
     orderBy: { createdAt: "desc" },
-    select: { id: true },
+    select: { id: true, validationDiagnostics: true },
   });
   if (!item) return;
+  // The other notes on the item (the fields printed blank) are kept.
+  const diagnostics = item.validationDiagnostics;
+  const kept = diagnostics && typeof diagnostics === "object" && !Array.isArray(diagnostics) ? diagnostics : {};
   await tx.documentGenerationBatchItem.updateMany({
     where: { id: item.id },
-    data: { validationDiagnostics: { missing: [...missing] } },
+    data: { validationDiagnostics: { ...kept, missing: [...missing], ...(placeholderText ? { placeholderText } : {}) } },
   });
 }

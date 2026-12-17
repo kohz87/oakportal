@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown> }));
+const state = vi.hoisted(() => ({ doc: {} as Record<string, unknown>, menu: {} as Record<string, unknown> }));
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -21,11 +21,21 @@ vi.mock("@/server/sharepoint/filing/get-document-filing", () => ({ getDocumentFi
 vi.mock("./_lib/document-detail-pairs", () => ({ documentDetailPairs: () => [] }));
 vi.mock("./_components/AddCommentForm", () => ({ AddCommentForm: () => null }));
 vi.mock("./_components/DocumentEnvelopesCard", () => ({ DocumentEnvelopesCard: () => null }));
-vi.mock("./_components/GeneratedMoreMenu", () => ({ GeneratedMoreMenu: () => null }));
+vi.mock("./_components/GeneratedMoreMenu", () => ({
+  GeneratedMoreMenu: (props: Record<string, unknown>) => {
+    state.menu = props;
+    return null;
+  },
+}));
 vi.mock("./_components/CommentList", () => ({ CommentList: () => null }));
 vi.mock("./_components/FinaliseForm", () => ({ FinaliseForm: () => null }));
 vi.mock("./_components/GeneratedPdfPreview", () => ({ GeneratedPdfPreview: () => null }));
-vi.mock("./_components/UnlockButton", () => ({ UnlockButton: () => null }));
+vi.mock("./_components/UnlockButton", () => ({ UnlockButton: () => "UNLOCK BUTTON" }));
+vi.mock("./_components/ArchiveToggleForm", () => ({ ArchiveToggleForm: () => "UNARCHIVE BUTTON" }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+vi.mock("@/server/generation/load-delete-blockers", () => ({
+  loadDeleteBlockers: async () => new Map([["g1", { reason: "Used by an envelope, which is sent.", link: null }]]),
+}));
 
 async function render() {
   return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "g1" }), searchParams: Promise.resolve({}) }));
@@ -53,5 +63,38 @@ describe("generated document page", () => {
     const html = await render();
     const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Send for e-signing/.exec(html)?.[1];
     expect(href).toBe("/documents/esigning/new?generated=g1&amp;back=%2Fdocuments%2Fgenerated%2Fg1");
+  });
+
+  const editLink = /<a class="btn p" href="\/documents\/generated\/g1\/edit"/;
+
+  it("makes Edit the main button of a draft, a Word draft included", async () => {
+    for (const wordFile of [false, true]) {
+      state.doc.status = "DRAFT";
+      state.doc.wordFile = wordFile;
+      const html = await render();
+      expect(html).toMatch(editLink);
+      expect(html).toContain("Finalize it first");
+      expect(html).not.toContain("UNLOCK BUTTON");
+    }
+  });
+
+  it("offers Unlock to edit, not Edit, on a finalised document", async () => {
+    const html = await render();
+    expect(html).toContain("UNLOCK BUTTON");
+    expect(html).not.toContain("/g1/edit");
+  });
+
+  it("offers Unarchive on an archived document and says why nothing else is there", async () => {
+    state.doc.status = "ARCHIVED";
+    const html = await render();
+    expect(html).toContain("UNARCHIVE BUTTON");
+    expect(html).toContain("Unarchive it to edit or send it.");
+    expect(html).not.toContain("Send for e-signing");
+  });
+
+  it("gives the menu the delete permission and what stops the delete", async () => {
+    await render();
+    expect(state.menu.canDelete).toBe(true);
+    expect(state.menu.deleteBlocker).toEqual({ reason: "Used by an envelope, which is sent.", link: null });
   });
 });

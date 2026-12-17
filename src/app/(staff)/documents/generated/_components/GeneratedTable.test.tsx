@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { formatRelativeDate } from "@/lib/time/format";
 import { GeneratedTable } from "./GeneratedTable";
 
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("@/components/ui/useToast", () => ({ useToast: () => ({ toast: () => {} }) }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/documents/generated",
   useSearchParams: () => new URLSearchParams(),
@@ -43,5 +45,13 @@ describe("the generated documents table's signed-on column", () => {
     const html = render({ signedAt });
     expect(html).toContain(formatRelativeDate(signedAt));
     expect(html).not.toContain(formatRelativeDate(finalizedAt));
+  });
+});
+
+describe("the generated documents table's tick boxes", () => {
+  it("has a box for each document and one for the whole page", () => {
+    const html = render({});
+    expect(html).toContain('aria-label="Select Engagement letter"');
+    expect(html).toContain("Select all 1 on this page");
   });
 });

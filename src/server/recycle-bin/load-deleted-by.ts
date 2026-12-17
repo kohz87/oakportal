@@ -4,12 +4,13 @@ import { loadUserNames } from "@/lib/workspace/load-user-names";
 import type { DeletedItem } from "./deleted-item";
 import type { DeletedKind } from "./deleted-kinds";
 
-// The audit entries that mean "deleted". Companies, templates and partials have an Oakportal entry and an imported one (what the
-// Oakcloud import copies); contacts, generated documents and forms have only the imported one.
+// The audit entries that mean "deleted". Companies, generated documents, templates and partials have an Oakportal entry and an
+// imported one (what the Oakcloud import copies); contacts and forms have only the imported one.
 const DELETE_AUDIT_MATCHES: readonly { kind: DeletedKind; resource: string; action: string }[] = [
   { kind: "company", resource: "companies", action: "COMPANY_DELETED" },
   { kind: "company", resource: "Company", action: "DELETE" },
   { kind: "contact", resource: "Contact", action: "DELETE" },
+  { kind: "generated", resource: "generation", action: "GENERATED_DOCUMENT_DELETED" },
   { kind: "generated", resource: "GeneratedDocument", action: "DELETE" },
   { kind: "template", resource: "templates", action: "TEMPLATE_ARCHIVED" },
   { kind: "template", resource: "DocumentTemplate", action: "DOCUMENT_TEMPLATE_DELETED" },
