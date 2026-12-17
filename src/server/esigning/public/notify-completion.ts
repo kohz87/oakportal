@@ -8,6 +8,7 @@ import { sendMail } from "@/lib/mail/send-mail";
 import { buildCompletionMail } from "../mail/build-completion-mail";
 import { loadEnvelopeSender } from "../mail/load-envelope-sender";
 import { senderPersonOf } from "../mail/sender-person-of";
+import { isUnnamedCc } from "../unnamed-cc";
 import { recordMailOutcome } from "../record-mail-outcome";
 import { buildDownloadUrl } from "./build-download-url";
 import { completionFiles, type IssuedForMail } from "./completion-files";
@@ -54,7 +55,7 @@ export async function notifyCompletion(
     const wording = {
       title: env.title,
       certificateId: env.certificateId,
-      recipientName: copy.name,
+      recipientName: bundle.recipients.some((r) => r.id === copy.recipientId && isUnnamedCc(r)) ? null : copy.name,
       documentCount: copy.documentIds.length > 0 ? copy.documentIds.length : bundle.documents.length,
       certificateInside,
       sender,

@@ -45,14 +45,12 @@ export function buildCompletionMail(input: {
       const last = links.length > 1 ? " The certificate of completion is the last pages of each." : " The certificate of completion is its last pages.";
       paragraphs.push("The files are too large to attach. Download them with the links below." + (certificateInside ? last : ""));
     }
-  } else if (input.attached.length > 0) {
-    const lead = !certificateInside
-      ? "Attached:"
-      : input.attached.length > 1
-        ? "Attached, with the certificate of completion as the last pages of each:"
-        : "Attached, with the certificate of completion as its last pages:";
-    paragraphs.push([lead, ...input.attached.map((name) => "- " + name)].join("\n"));
   }
+  const attachedLead = !certificateInside
+    ? "Attached:"
+    : input.attached.length > 1
+      ? "Attached, with the certificate of completion as the last pages of each:"
+      : "Attached, with the certificate of completion as its last pages:";
   const check = input.checkUrl ? [{ label: "Check the certificate", url: input.checkUrl }] : [];
   const [first, ...rest] = links;
   const download = first ? { label: "Download " + first.label, url: first.url } : null;
@@ -60,6 +58,10 @@ export function buildCompletionMail(input: {
     ? "until " + formatDateTimeSgt(input.linksExpireAt)
     : input.linksExpireDays ? "for " + input.linksExpireDays + " days from completion" : null;
   const frame = renderEsignMail({
+    tag: { text: "Completed", tone: "green" },
+    heading: "All signatures collected",
+    greetingName: input.recipientName,
+    fileList: input.tooLarge ? null : { lead: attachedLead, names: input.attached },
     intro: greeting + input.title + " is complete: " + signed + " fully signed.",
     paragraphs,
     button: download ?? check[0] ?? null,

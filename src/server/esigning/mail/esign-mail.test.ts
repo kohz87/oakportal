@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ESIGN_COLORS } from "../brand-colors";
 import { buildCompletionMail } from "./build-completion-mail";
 import { buildDeclinedMail } from "./build-declined-mail";
 import { buildInvitationMail } from "./build-invitation-mail";
@@ -183,4 +184,92 @@ describe("e-signing mail builders", () => {
     expect(invite.text).toContain("Kopi & Co asks you to sign Share transfer 2026");
     for (const mail of allMails(bare)) expect(mail.text).not.toContain("@");
   });
+});
+
+describe("the shared e-signing mail layout", () => {
+  const headings = [
+    "You have a document to sign",
+    "It is your turn to sign",
+    "Still waiting for your signature",
+    "Your signing link expires soon",
+    "All signatures collected",
+    "Signature declined",
+  ];
+
+  it("gives each mail its heading, a signature before the help line, and the firm in the footer", () => {
+    allMails().forEach((mail, index) => {
+      expect(mail.html).toContain(">" + headings[index] + "</h1>");
+      expect(mail.html).toContain("Kopi &amp; Co · E-signing");
+      const blocks = mail.text.split("\n\n");
+      expect(blocks.at(-2)).toBe("Best regards,\nKopi & Co E-signing");
+      expect(blocks.at(-1)).toMatch(/^Questions\? Reply to this email/);
+    });
+  });
+
+  it("says just E-signing when the firm has no name", () => {
+    for (const mail of allMails({ senderName: null, firmName: null })) {
+      expect(mail.text).toContain("Best regards,\nE-signing");
+      expect(mail.html).not.toContain("null");
+    }
+  });
+
+  it("quotes the sender's message and escapes it", () => {
+    const invite = buildInvitationMail({ ...linkInput(), subject: null, message: tricky });
+    expect(invite.html).toMatch(/border-left:3px solid [^>]+>&lt;b&gt;/);
+  });
+
+  it("uses only the app's colours, and tables and inline styles", () => {
+    const allowed = Object.values(ESIGN_COLORS) as string[];
+    for (const mail of allMails()) {
+      for (const colour of mail.html.match(/#[0-9a-fA-F]{6}\b/g) ?? []) expect(allowed).toContain(colour);
+      expect(mail.html).not.toContain("<div class");
+      expect(mail.html).toContain('role="presentation"');
+    }
+  });
+  it("states the font in every cell, for Outlook, and lets a long name wrap", () => {
+    for (const mail of allMails()) {
+      const cells = [...mail.html.matchAll(/<td [^>]*style="([^"]*)"/g)];
+      // The one cell without a style is inside Outlook's conditional wrapper.
+      expect(cells.length).toBe(mail.html.split("<td ").length - 1);
+      for (const [, style] of cells) {
+        expect(style).toContain("font-family:Arial");
+        expect(style).toContain("overflow-wrap:anywhere");
+      }
+    }
+  });
+
+  it("centres the card, with a fixed width for Outlook", () => {
+    for (const mail of allMails()) {
+      expect(mail.html).toContain('align="center"');
+      expect(mail.html).toContain('<!--[if mso]><table role="presentation" width="600" align="center"');
+    }
+  });
+
+  it("has no document box on the completion mail, and words the link expiry quietly", () => {
+    const completion = allMails()[4]!;
+    expect(completion.html).not.toContain(">Document</div>");
+    expect(completion.html).toContain("color:" + ESIGN_COLORS.muted + ';">The download links work until');
+  });
+
+  it("sets apart only a reason the signer gave", () => {
+    const declined = (reason: string) => buildDeclinedMail({ title: "T", signerName: "S", reason, recipientName: "R", firmName: "F" });
+    // The reason itself sits in the red box (the "Declined" tag has the same background, so the colour alone proves nothing).
+    expect(declined("Wrong figures").html).toMatch(
+      new RegExp('bgcolor="' + ESIGN_COLORS.redBg + '" style="[^"]*"><div style="color:' + ESIGN_COLORS.red + ';">Reason given: Wrong figures</div>'),
+    );
+    const none = declined(" ");
+    expect(none.text).toContain("No reason was given.");
+    expect(none.html).toContain("No reason was given.");
+    expect(none.html.split('bgcolor="' + ESIGN_COLORS.redBg).length).toBe(declined("x").html.split('bgcolor="' + ESIGN_COLORS.redBg).length - 1);
+  });
+
+  it("gives the dark button an edge, so it still shows where a client darkens the card", () => {
+    const invite = allMails()[0]!;
+    expect(invite.html).toContain("border:1px solid " + ESIGN_COLORS.faint + ";border-radius:8px");
+  });
+
+  it("says just E-signing in the footer when the firm has no name", () => {
+    for (const mail of allMails({ senderName: null, firmName: null })) expect(mail.html).not.toContain("©");
+  });
+
 });

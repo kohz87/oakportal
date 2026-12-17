@@ -212,8 +212,16 @@ describe("the preview's size allowance for the certificate", () => {
         name: "Signer " + i, role: "Director", email: "p" + i + "@kopi.example", type: "SIGNER", accessLabel: "Personal link",
         viewedAt: at, consentedAt: at, signedAt: at, ip: "203.0.113.9", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
       })),
-      events: Array.from({ length: 400 }, () => ({ action: "SIGNED", createdAt: at, who: "Signer", count: 1 })) as never,
+      events: Array.from({ length: 400 }, () => ({ at, label: "Signed", who: "Signer", ip: "203.0.113.9" })),
     });
     expect(pdf.byteLength * 3).toBeLessThan(CERTIFICATE_PAGES_ALLOWANCE_BYTES);
+  });
+});
+
+describe("the completion preview of a CC person with no name", () => {
+  it("greets no one by part of their address", () => {
+    const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("jane_doe", "jane_doe", { type: "CC" })]));
+    const preview = byKey(people, "jane_doe").previews.find((item) => item.label === "Completion");
+    expect(preview?.text.startsWith("Share transfer 2026 is complete")).toBe(true);
   });
 });

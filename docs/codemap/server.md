@@ -547,16 +547,19 @@ src/server/esigning/public/access-session-cookie.test.ts — Tests for access se
 src/server/esigning/public/access-session-cookie.ts — Proof that this browser entered the right one-time code
 src/server/esigning/public/access-session-mac.ts — E-signing: access session mac
 src/server/esigning/public/activate-next-signers.ts — Moves every queued signer whose turn has come to NOTIFIED and gives each a fresh link (staff can copy it, and the email goes out when the...
-src/server/esigning/public/build-certificate-input.ts — Turns a completed envelope into the certificate content, with the verification page address; leaves out mail results and failed file runs, and a signing mail that failed or never left reads "Signing link created"
-src/server/esigning/public/build-certificate-pdf.ts — Builds the completion certificate: documents, signers and events kept together, ID and page numbers, and how to check it
+src/server/esigning/public/build-certificate-input.ts — Turns a completed envelope into the certificate content, with the verification page address and firm name; a CC person with no name is "CC"; leaves out mail results and failed file runs
+src/server/esigning/public/build-certificate-pdf.ts — Builds the completion certificate: header band, summary, signer cards, audit trail and document tables, verification; kept blocks, ID and page numbers
 src/server/esigning/public/build-download-url.ts — Builds a signed, time-limited link to one issued PDF
-src/server/esigning/public/certificate-cursor.ts — E-signing: certificate cursor (page, position, and the headings to restate on a new page)
+src/server/esigning/public/certificate-cursor.ts — E-signing: certificate page sizes and cursor (page, position, and the headings and column titles to restate on a new page)
+src/server/esigning/public/certificate-event-cells.ts — One audit event as its Event, Details and Date cells; no staff address is ever shown
+src/server/esigning/public/certificate-event-cells.test.ts — Tests for staff lines on the certificate input
+src/server/esigning/public/certificate-layout.test.ts — Tests the certificate layout with 10 signers and 10 documents, extreme values and long names
 src/server/esigning/public/certificate-event-label.ts — Plain-English label for each audit event on the certificate
 src/server/esigning/public/certificate-id.test.ts — Tests for certificate id
 src/server/esigning/public/certificate-id.ts — Public certificate id printed on the certificate, for example OAK-7F3K-29QD
-src/server/esigning/public/certificate-signer-heading.ts — A signer's line on the certificate, leaving out a role that only repeats the kind
+src/server/esigning/public/certificate-signer-heading.ts — A signer's line on the certificate, leaving out a role that only repeats the kind, and "CC" said twice
 src/server/esigning/public/certificate-signer-heading.test.ts — Tests the certificate's signer line
-src/server/esigning/public/certificate-pages.test.ts — Tests paging, page headers, continuation headings, kept blocks, right-to-left values and a role that repeats the kind
+src/server/esigning/public/certificate-pages.test.ts — Tests paging, page footers, continuation headings, kept blocks, right-to-left values and a role that repeats the kind
 src/server/esigning/public/check-access-session-value.ts — E-signing: check access session value
 src/server/esigning/public/check-download-signature.ts — True when the signature matches the artifact and expiry and the expiry has not passed
 src/server/esigning/public/check-uploaded-pdf.ts — E-signing: whether an uploaded PDF is a current signed copy, with or without the certificate
@@ -571,13 +574,28 @@ src/server/esigning/public/decode-signature-png.ts — E-signing: decode signatu
 src/server/esigning/public/document-ids-for-copy.ts — Which documents one recipient of the completion mail may be given
 src/server/esigning/public/download-link.test.ts — Tests for download link
 src/server/esigning/public/download-mac.ts — The signature of a download link: HMAC-SHA256 over the artifact id and the expiry, with a domain prefix so it can never be confused with ...
-src/server/esigning/public/draw-block.ts — Draws one certificate block whole when it fits, else lets it break and restates its label on the next page
-src/server/esigning/public/draw-line.ts — Draws one certificate line, wrapped to the page width, reading left to right, and moves the cursor down
-src/server/esigning/public/draw-page-headers.ts — Certificate ID and "Page x of y" at the top of every certificate page
-src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin, and restates the section and block headings there
+src/server/esigning/public/draw-page-headers.ts — Certificate ID and "Page x of y" at the foot of every certificate page, and an accent bar on later pages
+src/server/esigning/public/draw-audit-table.ts — The certificate's audit trail table with its timeline dots
+src/server/esigning/public/draw-certificate-band.ts — The certificate's first-page header band: title, company, firm and certificate ID
+src/server/esigning/public/draw-certificate-summary.ts — The certificate's summary strip and envelope line (and the company, when the band cut it)
+src/server/esigning/public/draw-document-table.ts — The certificate's document table with page counts and both SHA-256 values
+src/server/esigning/public/draw-qr.ts — Draws a QR code on a PDF page; false when the address does not fit
+src/server/esigning/public/draw-qr.test.ts — Tests drawing and skipping the QR code
+src/server/esigning/public/draw-row.ts — Draws one certificate table row, wrapped per cell, breaking only when taller than a page
+src/server/esigning/public/draw-section-icon.ts — The small line icon beside a certificate section heading
+src/server/esigning/public/draw-section.ts — Starts a certificate section, keeping its heading with what follows
+src/server/esigning/public/draw-signer-card.ts — One person's certificate card: who they are and when they viewed, agreed and signed
+src/server/esigning/public/draw-signer-card.test.ts — Tests that a certificate card stays whole, its colour and the dash for a missing address
+src/server/esigning/public/draw-verification.ts — The certificate's verification block with the check address and QR code
+src/server/esigning/public/hex-rgb.ts — A "#RRGGBB" colour as a pdf-lib colour
+src/server/esigning/public/row-height.ts — Wraps the cells of one certificate row and measures it
+src/server/esigning/public/summarize-user-agent.ts — A browser string in words, for the certificate's Device column
+src/server/esigning/public/summarize-user-agent.test.ts — Tests the browser wording
+src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin, and restates the section, block and column headings there
 src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
-src/server/esigning/public/finish-envelope-completion.test.ts — Tests the verification address on the certificate and that the completion mails can be deferred
+src/server/esigning/public/finish-envelope-completion.test.ts — Tests the verification address and firm name on the certificate, the address the completion mails link to, and that they can be deferred
 src/server/esigning/public/finish-envelope-completion.ts — Stamps, issues the certificate (with the verification address) and each copy with the certificate at the end, files the copies under the next version, queues the SharePoint filings in the same transaction, and marks the run done before mailing (now or deferred), tolerating mail errors
+src/server/esigning/public/fit-line.ts — Shortens certificate text to one line ending in "…"
 src/server/esigning/public/field-problems-error.ts — A refused sign attempt: which fields are wrong and why.
 src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not fit in their boxes, checked at signing.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
@@ -629,7 +647,7 @@ src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a
 src/server/esigning/public/read-signed-download.ts — E-signing: the file behind a signed download link, under the name the envelope page lists it by
 src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document (uploads and SharePoint copies are stored files)
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser
-src/server/esigning/public/request-access-code.ts — refuses new codes while locked; a signer who has signed may ask again while the envelope is open or completed.
+src/server/esigning/public/request-access-code.ts — Mails a fresh one-time code in the e-signing mail frame; refuses new codes while locked; a signer who has signed may ask again while the envelope is open or completed.
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
 src/server/esigning/public/resolve-signing-token.ts — CONTRACTS.md section 2: the one sanctioned raw read for a signing link
 src/server/esigning/public/sanitize-pdf-text.ts — pdf-lib's standard fonts only encode WinAnsi characters
@@ -656,8 +674,8 @@ src/server/esigning/public/completion-files.ts — Which files one completion ma
 src/server/esigning/public/completion-files.test.ts — Tests the files a completion mail carries
 src/server/esigning/public/submit-signature.ts — checks the answers and their fit, stores the normalised PNGs, signs and removes the draft pictures; completion mails go after the response.
 src/server/esigning/public/verify-access-code.ts — atomic attempt counting before comparing the code.
-src/server/esigning/public/wrap-line.ts — Wraps one certificate line to the page width and returns its rows
-src/server/esigning/public/wrap-line.test.ts — Tests that a wrapped right-to-left value keeps its direction on each row
+src/server/esigning/public/wrap-line.ts — Wraps one certificate line to a width (the page width by default) and returns its rows
+src/server/esigning/public/wrap-line.test.ts — Tests that a wrapped right-to-left value keeps its direction on each row, and that continuation rows are not indented
 src/server/esigning/public/write-signing-event.ts — E-signing: write signing event
 src/server/esigning/public/build-clean-png.ts — rebuilds a PNG from IHDR, IDAT and IEND only.
 src/server/esigning/public/check-png-header.ts — enforces the 8-bit RGBA, non-interlaced, 2000×1000 header rule.
@@ -2011,8 +2029,6 @@ src/server/templates/partial-usage.test.ts — Test for paging
 src/server/templates/word-file-cache.ts — What the last check of each Word template file found, so lists need not read every file each time. Keyed by storage key and checksum (a replaced file has a new key). Entries expire after ten minutes, and a generation that finds the file wrong forgets its entry.
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
-src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
-src/server/esigning/public/certificate-event-text.ts — Formats one audit line: "to <signer>", "for <signer>" when a link was only created, the signer's own IP, time span
 src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`
 src/server/contacts/id-type-applies.test.ts — Tests
 src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a contact type
@@ -2051,9 +2067,9 @@ src/server/backups/check-backup-restorable.ts — File-only refusals before the 
 src/server/esigning/public/notify-completion.test.ts — Tests that one bad address doesn't drop the rest, attaching or linking by size, the missing sender and that each outcome is recorded once
 src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
 src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.
-src/server/esigning/public/build-certificate-input.test.ts — Tests restricted names withheld with hashes kept, the expiry reminder listed with mail outcomes and failed file runs left out, a failed invitation never read as sent, and the verification address
+src/server/esigning/public/build-certificate-input.test.ts — Tests restricted names withheld with hashes kept, the expiry reminder listed with mail outcomes and failed file runs left out, a failed invitation never read as sent, and the verification address; a CC person with no name is "CC"
 src/server/esigning/public/lost-completion-claim.ts — Error that rolls back the filing when the completion claim is lost
-src/server/esigning/public/notify-completion-certificate.test.ts — Tests that everyone gets the certificate with the documents they may see
+src/server/esigning/public/notify-completion-certificate.test.ts — Tests that everyone gets the certificate with the documents they may see, the check button, and no greeting by part of an address
 src/server/esigning/public/restricted-document-label.ts — Neutral label for a signers-only document
 src/server/esigning/with-send-guard.ts — In-process guard against two parallel mail sends for the same envelope or signer
 src/server/esigning/envelope-sort-keys.ts — the envelope list columns that sort it
@@ -2258,17 +2274,19 @@ src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status,
 src/server/sharepoint/picker/picker-company-id.ts — pickerCompanyId(): the company whose folder the picker may browse (a saved envelope's own company, never the browser's)
 src/server/esigning/assert-not-already-picked.ts — a SharePoint file can be in an envelope once
 src/server/esigning/mail/mail-types.ts — The text and HTML of one e-signing mail, the sender it names and the input of a link mail
-src/server/esigning/mail/render-esign-mail.ts — The one frame of every e-signing mail: text and inline-styled HTML from the same parts, escaped, with no remote resources
+src/server/esigning/mail/render-esign-mail.ts — The one frame of every e-signing mail (accent bar, card, signature, footer with the firm): text and inline-styled HTML from the same parts, escaped, with no remote resources
 src/server/esigning/mail/build-invitation-mail.ts — The invitation to sign, keeping staff's own subject and message
 src/server/esigning/mail/build-your-turn-mail.ts — Tells the next signer it is their turn, keeping staff's own subject and message
 src/server/esigning/mail/build-reminder-mail.ts — The reminder to sign, the same for manual and automatic reminders
 src/server/esigning/mail/build-last-reminder-mail.ts — The last reminder before a signing link expires
 src/server/esigning/mail/build-completion-mail.ts — The completion notice naming its attached files, or with download links (or whom to ask; the sender is pointed to the envelope page) when they are too large to attach
 src/server/esigning/mail/build-declined-mail.ts — Tells the sender that a signer declined, with the reason
+src/server/esigning/mail/build-access-code-mail.ts — The one-time code mail of a signing link
+src/server/esigning/mail/build-access-code-mail.test.ts — Tests the one-time code mail
 src/server/esigning/mail/load-mail-sender.ts — The sender and firm names for the wording of an envelope's mails; never throws
 src/server/esigning/mail/sender-person-of.ts — The sender as someone a completion copy can be mailed to (an active member with an address), else null
 src/server/esigning/mail/load-envelope-sender.ts — The one answer to who sent an envelope (the person on its SENT event, else its creator), only while still active, and the firm's name
-src/server/esigning/mail/esign-mail.test.ts — Tests for the e-signing mail builders: wording, escaping, deadline, forward warning and no remote content
+src/server/esigning/mail/esign-mail.test.ts — Tests for the e-signing mail builders and layout: wording, headings, colours, escaping, deadline, forward warning and no remote content
 src/server/esigning/find-email-problems.ts — The "needs an email address" rules, shared by the send check and the wizard
 src/server/esigning/reminder-eligibility.ts — Who a manual reminder emails and who it skips, with the reason and next time
 src/server/esigning/reminder-eligibility.test.ts — Tests for who a reminder emails and skips
@@ -2276,6 +2294,11 @@ src/server/esigning/preview-reminders.ts — Read-only preview of who a reminder
 src/server/esigning/preview-row-reminder.ts — Read-only answer for the list's Remind dialog on any open envelope: who gets an email, who does not and why, whose link can be copied
 src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, one row per address and the sender always listed, decided by the sending rules, with mail previews
 src/server/esigning/build-outbound-plan.test.ts — Tests for who gets what on an envelope
+src/server/esigning/brand-colors.ts — The app's light-theme token colours, for the certificate PDF and e-signing mails (which cannot read CSS variables)
+src/server/esigning/brand-colors.test.ts — Tests that the colours match the app tokens
+src/server/esigning/unnamed-cc.ts — Whether a CC person has no real name (the stored name is just the part of the email before "@")
+src/server/esigning/unnamed-cc.test.ts — Tests which CC people count as having no name
+src/server/esigning/write-esign-samples.test.ts — Writes sample certificate PDFs and e-signing mails for review (off unless SAMPLES_DIR is set)
 src/server/esigning/load-signing-mail-kinds.ts — For each signer, whether their next link mail is a reminder, the invitation or "your turn"
 src/server/esigning/build-signing-link-mail.ts — Builds the invitation, "your turn" or reminder that carries a signer's link
 src/server/esigning/public/is-shared-link.ts — Whether a "sent" event records a link staff share themselves

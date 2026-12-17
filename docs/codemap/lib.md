@@ -1147,6 +1147,17 @@ src/lib/pdf-fonts/unprintable-characters.ts — Characters of a text that no bun
 src/lib/pdf-fonts/visual-segments.test.ts — Tests visual spans: Latin, Arabic, numbers, brackets, isolates and a mixed-input property check
 src/lib/pdf-fonts/visual-segments.ts — Simplified UAX #9 for one line: logical text to visual spans with bidi levels
 src/lib/pdf-fonts/write-samples.test.ts — Writes the sample PDFs for review (only with SAMPLES_DIR set to a folder)
+
+## src/lib/qr
+src/lib/qr/add-qr-error-correction.ts — Splits the data into blocks and adds their error-correction bytes, for the certificate's QR code
+src/lib/qr/append-bits.ts — Appends a value to a bit list, for the certificate's QR code
+src/lib/qr/encode-qr-data.ts — Encodes a text of up to 106 bytes as data codewords, for the certificate's QR code
+src/lib/qr/generate-qr-matrix.ts — Builds the module matrix, for the certificate's QR code
+src/lib/qr/generate-qr-matrix.test.ts — Tests the QR matrix
+src/lib/qr/qr-constants.ts — Version, sizes and the matrix type, for the certificate's QR code
+src/lib/qr/reed-solomon-divisor.ts — The Reed-Solomon divisor polynomial, for the certificate's QR code
+src/lib/qr/reed-solomon-multiply.ts — Multiplication in the Reed-Solomon field, for the certificate's QR code
+src/lib/qr/reed-solomon-remainder.ts — The Reed-Solomon remainder of a data block, for the certificate's QR code
 src/lib/ui/flash-cookie.test.ts — Tests the contact flash wording ("Contact added", "Contact saved")
 src/lib/ui/flash-cookie.ts — Name and lifetime of the flash cookie that carries a saved message across a redirect
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing

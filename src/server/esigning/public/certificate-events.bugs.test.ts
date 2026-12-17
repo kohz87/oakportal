@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { collapseCertificateEvents, type CertificateEventLine } from "./collapse-certificate-events";
-import { certificateEventText } from "./certificate-event-text";
+import { certificateEventCells } from "./certificate-event-cells";
 
 // Bugs (879e039b, 15b2b65d, 248711c8, 44): the certificate printed staff IPs, and runs of corrections by different people or from
 // different addresses were folded into one line.
@@ -21,11 +21,11 @@ const event = fc.record(
   { requiredKeys: ["at", "label", "who", "ip"] },
 ) as fc.Arbitrary<CertificateEventLine>;
 
-describe("certificateEventText", () => {
+describe("certificateEventCells", () => {
   it("shows an IP only for events the signer did themselves", () => {
     fc.assert(
       fc.property(event, (e) => {
-        const text = certificateEventText(e);
+        const text = Object.values(certificateEventCells(e)).join(" ");
         if (e.ip && !e.staff && !e.to) expect(text).toContain("IP " + e.ip);
         else expect(text).not.toMatch(/IP |10\.0\.0\./);
         if (e.who && (e.staff || e.to)) expect(text).toContain("to " + e.who);
