@@ -1,7 +1,7 @@
 import type { SignerInput } from "../_lib/add-signer";
 import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
 import type { PickedDocument } from "../_lib/picked-document";
-import type { CopyVisibility, WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import type { CopyVisibility, WizardField, WizardSigner, WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import type { SendProblem } from "../actions/send-problem";
 import type { CompanyChoice, UploadProgress } from "./use-step-documents";
 
@@ -28,6 +28,8 @@ export interface WizardControls {
   hasPending: boolean;
   setPending: (key: string, on: boolean) => void;
   addSigners: (inputs: SignerInput[]) => void;
+  /** Changes one signer as the list is now, for an answer that arrives after other changes. */
+  editSigner: (signerId: string, patch: Partial<WizardSigner>) => void;
   /** Saves every unsaved part, then leaves. A failure stays on the page. */
   saveAndExit: () => Promise<void>;
   uploadProgress: UploadProgress | null;

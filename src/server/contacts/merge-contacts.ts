@@ -120,6 +120,7 @@ export async function mergeContacts(ctx: Ctx, input: unknown, options: { expecte
       pendingProposals: references.proposals,
       requestRecipients: references.requestRecipients,
       documentLinks: references.documentLinks,
+      pinnedSigners: references.pinnedSigners,
       idNumber: idNumberMoved ? 1 : 0,
     };
     const operation = await tx.contactMergeOperation.create({

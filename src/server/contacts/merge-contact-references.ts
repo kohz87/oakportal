@@ -1,9 +1,10 @@
 import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Re-points everything else that references a source contact to the master: officer and shareholder positions,
-// charges held (chargeHolder), note tabs, live form links, pending intake items, document request recipients and vault
-// document links. Rows are moved as they are, deleted ones included, because the foreign keys restrict a contact
-// that is still referenced. A vault link the master (or an earlier source) already has for the same document is dropped, not duplicated.
+// charges held (chargeHolder), note tabs, live form links, pending intake items, document request recipients, vault
+// document links and pinned signers. Rows are moved as they are, deleted ones included, because the foreign keys restrict a contact
+// that is still referenced. A vault link the master (or an earlier source) already has for the same document is dropped, not duplicated, and
+// the master is pinned as a signer once if any of them was.
 export async function mergeContactReferences(tx: ScopedTx, masterId: string, sourceIds: readonly string[]) {
   const where = { contactId: { in: [...sourceIds] } };
   const officers = await tx.companyOfficer.updateMany({ where, data: { contactId: masterId } });
@@ -28,7 +29,17 @@ export async function mergeContactReferences(tx: ScopedTx, masterId: string, sou
   }
   await tx.documentContactLink.deleteMany({ where: { id: { in: duplicateIds } } });
   const documentLinks = await tx.documentContactLink.updateMany({ where, data: { contactId: masterId } });
+  // One pin per contact: the master keeps its own, else takes the first of the sources' pins.
+  const pins = await tx.esigningPinnedSigner.findMany({
+    where: { contactId: { in: [masterId, ...sourceIds] } },
+    select: { id: true, contactId: true },
+    orderBy: { id: "asc" },
+  });
+  const keptPin = pins.find((pin) => pin.contactId === masterId) ?? pins[0];
+  await tx.esigningPinnedSigner.deleteMany({ where: { id: { in: pins.filter((pin) => pin.id !== keptPin?.id).map((pin) => pin.id) } } });
+  const movedPins = await tx.esigningPinnedSigner.updateMany({ where, data: { contactId: masterId } });
   return {
+    pinnedSigners: movedPins.count,
     officers: officers.count,
     shareholders: shareholders.count,
     charges: charges.count,

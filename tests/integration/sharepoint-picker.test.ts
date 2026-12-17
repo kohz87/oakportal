@@ -1,5 +1,5 @@
 import "./load-test-env";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import { ConflictError } from "@/lib/errors";
 import { clearTokenCache } from "@/lib/graph/clear-token-cache";
@@ -8,6 +8,8 @@ import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { readSourceDocument } from "@/server/esigning/public/read-source-document";
 import { linkCompanyFolder } from "@/server/sharepoint/link-company-folder";
 import { listPickerFolder } from "@/server/sharepoint/picker/list-picker-folder";
+import { listSharePointFolderAction } from "@/app/(staff)/documents/esigning/new/actions/list-sharepoint-folder-action";
+import { FolderNotLinkedError } from "@/server/sharepoint/picker/folder-not-linked-error";
 import { loadPickerRoot } from "@/server/sharepoint/picker/load-picker-root";
 import { readPickedPdf } from "@/server/sharepoint/picker/read-picked-pdf";
 import { DOWNLOAD_HOST } from "../helpers/fake-drive/fake-drive-get";
@@ -17,6 +19,9 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeSharePointConnector } from "./helpers/make-sharepoint-connector";
 import { makeVaultUser } from "./helpers/make-vault-user";
+
+const mocks = vi.hoisted(() => ({ ctx: null as unknown }));
+vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => mocks.ctx }));
 
 const workspaces: string[] = [];
 
@@ -93,6 +98,10 @@ describe("browsing", () => {
     const { staff } = await setup("pk-unlinked");
     const other = await db.company.create({ data: { workspaceId: staff.workspaceId, uen: "201900003C", name: "ZZ Unlinked Pte. Ltd." } });
     await expect(loadPickerRoot(staff.ctx, other.id)).rejects.toThrow(/no SharePoint folder linked/);
+    await expect(loadPickerRoot(staff.ctx, other.id)).rejects.toBeInstanceOf(FolderNotLinkedError);
+    // The picker's action answers with no listing, so the tab shows a notice with "Link a folder" instead of an error.
+    mocks.ctx = staff.ctx;
+    expect(await listSharePointFolderAction(null, other.id)).toEqual({ ok: true, listing: null });
   });
 });
 

@@ -9,6 +9,8 @@ export interface SignerInput {
   address: string;
   contactId: string | null;
   officerId: string | null;
+  /** Every officer record of the person, so they are not added a second time under another post. */
+  officerIds?: string[];
 }
 
 // Adds a signer. A person already in the list (see findSameSigner) is not added twice.

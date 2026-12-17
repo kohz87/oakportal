@@ -155,7 +155,7 @@ src/server/contacts/list-duplicate-pairs.ts — Service: open duplicate pairs, m
 src/server/contacts/load-contact-company-links.ts — Active company links (id, name) for a batch of contacts; names need companies:read
 src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type
 src/server/contacts/merge-contact-id-number.ts — Gives the master a source's ID number if it has none and clears every source's ID columns
-src/server/contacts/merge-contact-references.ts — Re-points officer, shareholder, charge-holder and note references from merged contacts to the master
+src/server/contacts/merge-contact-references.ts — Re-points officer, shareholder, charge-holder, note and other references and pinned signers from merged contacts to the master
 src/server/contacts/merge-contacts.ts — Service: merges contacts into a master (needs contacts:delete) and records the merge
 src/server/contacts/order-pair-by-master.test.ts — Tests for orderPairByMaster
 src/server/contacts/order-pair-by-master.ts — Puts the record that stays (more company links, then older) on the left of a duplicate pair
@@ -476,6 +476,8 @@ src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the o
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders
+src/server/esigning/list-officer-groups.ts — the company's current officer ids grouped by person, in officer order (needs companies:read)
+src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their main email (needs esigning:create and contacts:read)
 src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
 src/server/esigning/load-envelope-follow-ups.test.ts — Tests what the latest activity says about its mail, the query count, when Remind is offered and that no token or address is carried
 src/server/esigning/envelope-event-dates.ts — when each envelope was first sent and last declined, from its events
@@ -514,7 +516,7 @@ src/server/esigning/resolve-generated-source.ts — requires a finalised generat
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
-src/server/esigning/save-signer-contact.ts — Saves a new signer to Contacts, reusing a match, and links an officer to it, in one transaction
+src/server/esigning/save-signer-contact.ts — Saves a new signer to Contacts, reusing a match, and links every officer record of that person to it, in one transaction
 src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server, with long IDs; document order)
 src/server/esigning/send-envelope.ts — Sends a draft: records who signs what from the fields, sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
 src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
@@ -1743,6 +1745,7 @@ src/server/migration-import/upload/wrong-magic-reason.ts — why a file without 
 src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
 src/server/esigning/remind-signers.ts — emails waiting signers their existing link again (a reminder, or the invitation or "your turn" to one never reached), each at most once an hour; returns who was skipped, not emailed or invited
 src/server/esigning/unlock-recipient.ts — lifts a signer's access-code lock, also for a signed signer after completion (audited; esigning:update)
+src/server/esigning/unpin-signer.ts — unpins a quick signer, audited (needs esigning:create and contacts:read)
 src/server/forms/assert-forms-person.ts — refuses agents and Score for mail sent to the public from forms
 src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one per draft per 24 hours, five per form per hour
 src/server/intake/accept-and-apply-proposal.ts — three-phase Apply accepted changes: claim and accept, run appliers with no transaction open, settle (undo if nothing applied)
@@ -1770,7 +1773,7 @@ tests/integration/billing-regenerate.test.ts — Tests for H3, M15, M16 and H4 b
 tests/integration/billing-legacy-duplicates.test.ts — Earlier-run rows adopted not repeated, banner count, and the duplicate repair
 tests/integration/cancel-request.test.ts — CancelRequest service and cancelDocumentRequestAction tests
 tests/integration/contact-id-check-schema.test.ts — Tests for the contact schema ID check
-tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references
+tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references and pinned signers
 tests/integration/deadline-periods-first-period.test.ts — Confirm, remove and list periods; worked-on deadlines kept; validation and permissions
 tests/integration/deadline-periods-fye-change.test.ts — FYE change keeps past deadlines, flags the gap period, stays stable
 tests/integration/deadline-reconcile-archived.test.ts — Archived company deadlines are not touched
@@ -2321,6 +2324,7 @@ src/server/esigning/finished-document-list.test.ts — Tests which files the lis
 src/server/esigning/load-finished-document-lists.ts — Swaps completed envelopes' listed originals for their finished files, two queries for the whole page
 src/server/esigning/load-next-reminder.ts — When the daily job will next mail a signer of one envelope, by the same rule as the list (an unsent unlimited reminder stops the schedule)
 src/server/esigning/picked-expiry-date.ts — 23:59 Singapore time on a picked day; impossible days refused
+src/server/esigning/pin-signer.ts — pins a contact with an email as a quick signer, audited (needs esigning:create and contacts:read)
 src/server/esigning/resolve-new-expiry.ts — The new expiry from a staff choice: later than the current one, in the future, within a year
 src/server/esigning/schedule-audit-summary.ts — The audit line of a schedule change in plain words
 src/server/esigning/sent-changes.ts — The changes made to an envelope after sending, and their plain words
@@ -2376,6 +2380,7 @@ src/server/sharepoint/link-company-folder.ts — Service: links a company to a p
 src/server/sharepoint/load-sharepoint-connector.ts — loadSharePointConnector(): the workspace's Microsoft 365 connector (enabled default, else the only enabled one) when SharePoint is switched on and it has a site, else null (never throws)
 src/server/sharepoint/open-sharepoint-or-refuse.ts — openSharePointOrRefuse(): token and library, or a plain refusal for a person
 src/server/sharepoint/open-sharepoint.ts — openSharePoint(): token and drive ID for the connector
+src/server/sharepoint/picker/folder-not-linked-error.ts — FolderNotLinkedError: the company has no SharePoint folder linked yet
 src/server/sharepoint/picker/is-inside-root.ts — isInsideRoot(): item is the root or under it, by whole path segments
 src/server/sharepoint/picker/item-path-of.ts — itemPathOf(): an item's decoded lower-case path
 src/server/sharepoint/picker/list-picker-folder.ts — Service: folders and PDFs in one folder under the picker's root (esigning:update)

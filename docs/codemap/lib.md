@@ -86,6 +86,8 @@ src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
 
 ## src/lib/contacts
 src/lib/contacts/company-suffix-words.ts — The company-ending words ignored when two names are compared
+src/lib/contacts/compare-officer-role.test.ts — Tests the officer role order
+src/lib/contacts/compare-officer-role.ts — compareOfficerRole(): orders officer roles by the schema's declaration order
 src/lib/contacts/is-company-officer.test.ts — Tests which officer records count as companies
 src/lib/contacts/is-company-officer.ts — Whether an officer record is a company, not a person
 src/lib/contacts/is-often-firm-role.ts — Whether an office is one a firm often holds
@@ -96,6 +98,8 @@ src/lib/contacts/countries.ts — the countries offered for nationality and coun
 src/lib/contacts/country-aliases.ts — nationality words and short forms that stand for a country, for the cleanup
 src/lib/contacts/format-phone.test.ts — Tests for format-phone
 src/lib/contacts/format-phone.ts — shows a phone number in one format (+65 8849 5113)
+src/lib/contacts/group-same-person.test.ts — Tests which officer records are one person
+src/lib/contacts/group-same-person.ts — groupSamePerson(): records of one person, by contact, then ID number, then name when neither exists (joining the one contact of that name)
 src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
 src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
 src/lib/contacts/tel-href.test.ts — Tests for tel-href

@@ -8,7 +8,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 
 const signer: WizardSigner = {
   id: "s1",
-  name: "Mei Ling Tan",
+  name: "ZZ UX TEST Mei Ling",
   role: "Director",
   email: "mei.ling@kopi.example",
   address: "1 Made-up Road",
@@ -38,7 +38,7 @@ function render(patch: Partial<WizardSigner>, index: number, count: number, orde
 describe("SignerRow", () => {
   it("shows the name, role and email", () => {
     const markup = render({}, 0, 2);
-    expect(markup).toContain("Mei Ling Tan");
+    expect(markup).toContain("ZZ UX TEST Mei Ling");
     expect(markup).toContain("Director");
     expect(markup).toContain("mei.ling@kopi.example");
   });
@@ -53,13 +53,17 @@ describe("SignerRow", () => {
     expect(markup.toLowerCase()).not.toContain("link");
   });
 
-  it("in sequential order shows Earlier and Later, with the ends disabled", () => {
+  it("in sequential order shows Up and Down with arrow icons and screen-reader labels, with the ends disabled", () => {
+    const button = (markup: string, label: string) => markup.match(new RegExp('<button[^>]*aria-label="' + label + ': ZZ UX TEST Mei Ling"[^>]*>'))![0];
     const first = render({}, 0, 2);
-    expect(first).toMatch(/<button[^>]*disabled=""[^>]*>\s*Earlier/);
-    expect(first).not.toMatch(/<button[^>]*disabled=""[^>]*>\s*Later/);
+    expect(first).toMatch(/<svg[\s\S]*?<\/svg>Up<\/button>/);
+    expect(first).toMatch(/<svg[\s\S]*?<\/svg>Down<\/button>/);
+    expect(first).not.toMatch(/Earlier|Later/);
+    expect(button(first, "Move up")).toContain('disabled=""');
+    expect(button(first, "Move down")).not.toContain('disabled=""');
     const last = render({}, 1, 2);
-    expect(last).toMatch(/<button[^>]*disabled=""[^>]*>\s*Later/);
-    expect(last).not.toMatch(/<button[^>]*disabled=""[^>]*>\s*Earlier/);
+    expect(button(last, "Move down")).toContain('disabled=""');
+    expect(button(last, "Move up")).not.toContain('disabled=""');
   });
 
   it("has Edit and Remove", () => {
