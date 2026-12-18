@@ -7,6 +7,7 @@ export const NEW_COMPANY_FIELDS = [
   "entityType",
   "status",
   "incorporationDate",
+  "registrationDate",
   "primarySsicCode",
   "primarySsicDescription",
   "financialYearEnd",

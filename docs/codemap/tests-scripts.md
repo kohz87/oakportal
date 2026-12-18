@@ -30,11 +30,16 @@ scripts/one-function-exceptions.json — Files allowed to hold more than one fun
 scripts/screen-paths.json — Paths visited by check-screens
 
 ## tests/integration
+tests/integration/actions-company-rename.test.ts — Company rename server action
+tests/integration/actions-ssic.test.ts — SSIC list server actions and the picker search
 tests/integration/advisory-lock.test.ts — Tests for the advisory lock helper
 tests/integration/assign-client-owner.test.ts — Assigning a client owner from Services: scope across services, audit, permission, and which panel the page opens
 tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
+tests/integration/company-first-fye.test.ts — First financial year end: saving the year writes a confirmed period
+tests/integration/company-name-change.test.ts — Company name change with former names
+tests/integration/company-share-capital-edit.test.ts — The share capital card's Edit action changes only the paid-up capital, and refuses a person without companies:update
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/contact-company-details.test.ts — integration tests for company-tied contact details
 tests/integration/contact-main-detail-lookups.test.ts — integration tests that company-tied details never count as Main, and e-signing prefers them
@@ -88,6 +93,7 @@ tests/integration/onboarding-approval-flow.test.ts — integration: the real app
 tests/integration/pipeline-choices.test.ts — Both Create task entry points get the same pipeline choices; none without pipeline permission
 tests/integration/sharepoint-picker-search.test.ts — the SharePoint file search stays inside the searched folder, and pages its matches
 tests/integration/sharepoint-preview-route.test.ts — integration tests for the SharePoint preview route's checks
+tests/integration/ssic-list.test.ts — SSIC list services: create, update, archive, search, import, permissions
 tests/integration/task-company-required.test.ts — a task needs a company or an explicit internal choice, and does not need a title (schema, service, agent tool, form action)
 tests/integration/task-default-title.test.ts — Create task without a title names it "Pipeline - Company"
 tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
@@ -233,6 +239,8 @@ tests/integration/forms-imported-rules.test.ts — Integration: imported show or
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
+tests/integration/intake-bizfile-new-company.test.ts — Integration tests for reading a BizFile as a new company: proposal, approval, existing UEN, clashes (mocked AI)
+tests/integration/intake-bizfile-new-company-review.test.ts — Integration tests for correcting a BizFile new company before creating it, the agent duplicate guard and the saved-reading offer
 tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, a draft edit closing it, and the audit wording for a cancelled draft.
 tests/integration/billing-engine.test.ts — engine integration tests (9)
 tests/integration/billing-seed.test.ts — seed integration test
@@ -261,7 +269,7 @@ tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
-tests/no-native-date-inputs.test.ts — Fails when a native date input appears outside DateInput
+tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
 tests/no-raw-codes-in-ui.test.ts — Fails when an ALL_CAPS code is written as visible text in a component
 

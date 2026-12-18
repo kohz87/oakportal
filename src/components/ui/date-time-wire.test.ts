@@ -18,6 +18,9 @@ describe("dateTimeWire", () => {
     expect(dateTimeWire("2026-12-01", "2026-12-01", "2.05pm")).toBe("2026-12-01T14:05");
     expect(dateTimeWire("", "1 Dec 2026", "9:30")).toBe("2026-12-01T09:30");
   });
+  it("reads a short year in the typed date", () => {
+    expect(dateTimeWire("", "1/12/26", "")).toBe("2026-12-01T00:00");
+  });
   it("posts unreadable text as typed so the server refuses it", () => {
     expect(dateTimeWire("", "banana", "14:05")).toBe("banana 14:05");
     expect(dateTimeWire("2026-12-01", "", "noon")).toBe("2026-12-01Tnoon");

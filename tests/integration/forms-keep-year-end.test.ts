@@ -9,7 +9,7 @@ import { makeUser } from "./helpers/make-user";
 import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
 
-// The edit-company form must never lose the financial year end. A failed save hands back everything typed (including
+// The edit-company form (no owner, capital or UEN fields) must never lose the financial year end. A failed save hands back everything typed (including
 // the year end), a failed save changes nothing, and a form that sends no year end field at all leaves the saved one alone.
 const mocks = vi.hoisted(() => ({ requireCtx: vi.fn() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: mocks.requireCtx }));
@@ -29,7 +29,7 @@ const none = {} as never;
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
-  const base: Record<string, string> = { companyId, name: "Year End Test Pte. Ltd.", uen: "201812399K", entityType: "PRIVATE_LIMITED", status: "LIVE", ownerUserId: "", addrPostalCode: "", addrStreetName: "", capShares: "", capAmount: "" };
+  const base: Record<string, string> = { companyId, name: "Year End Test Pte. Ltd.", entityType: "PRIVATE_LIMITED", status: "LIVE", addrPostalCode: "", addrStreetName: "" };
   for (const [key, value] of Object.entries({ ...base, ...fields })) data.set(key, value);
   return data;
 }

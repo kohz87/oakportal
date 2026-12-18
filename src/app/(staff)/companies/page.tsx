@@ -14,6 +14,7 @@ import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { listCompanies } from "@/server/companies/list-companies";
 import { countContacts } from "@/server/contacts/count-contacts";
 import { loadIfPermitted } from "./_lib/load-if-permitted";
+import { CompaniesBizfileLink } from "./_components/CompaniesBizfileLink";
 import { CompanyOwnerChip } from "./_components/CompanyOwnerChip";
 import { CompanySavedViews } from "./_components/CompanySavedViews";
 import { CompanyStageChips } from "./_components/CompanyStageChips";
@@ -53,7 +54,7 @@ export default async function Page({ searchParams }: PageProps) {
     sort,
   });
   const scopeName = scopeId ? (await loadShellCompanies(ctx, scopeId)).companies.find((c) => c.id === scopeId)?.name : undefined;
-  const [canUpdate, canDelete] = await Promise.all([hasPermission(ctx, "companies", "update"), hasPermission(ctx, "companies", "delete")]);
+  const [canUpdate, canDelete, canCreate] = await Promise.all([hasPermission(ctx, "companies", "update"), hasPermission(ctx, "companies", "delete"), hasPermission(ctx, "companies", "create")]);
   const ownerOptions = canUpdate ? buildOwnerOptions(await listWorkspaceMembers(ctx), ctx.userId) : [];
   const contactCount = await loadIfPermitted(() => countContacts(ctx));
   const total = Object.values(result.stageCounts).reduce((sum, count) => sum + count, 0);
@@ -64,9 +65,7 @@ export default async function Page({ searchParams }: PageProps) {
         subtitle={`${companySubtitleCount(total, filters.q)}${contactCount === null ? "" : ` · ${contactCount} ${contactCount === 1 ? "contact" : "contacts"}`}`}
         actions={
           <>
-            <ButtonLink href="/companies/bizfile" icon="upload">
-              Upload BizFile
-            </ButtonLink>
+            <CompaniesBizfileLink canCreate={canCreate} />
             <ButtonLink href="/companies/new" variant="primary" icon="plus">
               Add company
             </ButtonLink>

@@ -1,45 +1,34 @@
-import { Card, ListRow, Pill, StatusPill } from "@/components/ui";
+import Link from "next/link";
+import { Card, DataTable, Pill, type DataColumn } from "@/components/ui";
 import { formatDate } from "@/lib/time/format-date";
-import { queueStatusLabel } from "@/server/vault/queue-status-label";
-import { queueStatusTone } from "@/app/(staff)/documents/vault/_lib/queue-status-tone";
-import type { PipelineStatus } from "@/generated/prisma/client";
-import { categoryLabel } from "./documents/category-label";
 import type { OverviewData } from "./load-overview-data";
+import { overviewDocumentRows, type OverviewDocumentRow } from "./overview-document-rows";
 
 export interface SummaryDocumentsCardProps {
+  companyId: string;
   data: OverviewData;
+  className?: string;
 }
 
-// "Documents" (mockup): the latest generated documents, then the latest vault files, each linked.
-export function SummaryDocumentsCard({ data }: SummaryDocumentsCardProps) {
-  const generated = (data.generated ?? []).slice(0, 2);
-  const vault = (data.vault ?? []).slice(0, 2);
+const SHOWN = 6;
+
+const COLUMNS: DataColumn<OverviewDocumentRow>[] = [
+  { key: "title", label: "Document", width: "grow", sub: (row) => row.sub },
+  { key: "kind", label: "Kind", width: "nowrap" },
+  { key: "date", label: "Date", width: "nowrap", render: (row) => formatDate(row.date) },
+  { key: "status", label: "Status", width: "nowrap", render: (row) => <Pill tone={row.status.tone}>{row.status.label}</Pill> },
+];
+
+// "Documents": the latest generated documents and vault files as one table, newest first, each row opening the document.
+export function SummaryDocumentsCard({ companyId, data, className }: SummaryDocumentsCardProps) {
   return (
-    <Card title="Documents" subtitle="Vault and generated">
-      <div className="list">
-        {generated.map((g) => (
-          <ListRow
-            key={"g" + g.id}
-            href={"/documents/generated/" + g.id}
-            title={g.title}
-            subtitle={(g.templateName ? g.templateName + " · " : "") + formatDate(g.updatedAt)}
-            right={<StatusPill status={g.status} />}
-          />
-        ))}
-        {vault.map((v) => {
-          const label = queueStatusLabel(v.pipelineStatus as PipelineStatus, v.financialStatus);
-          return (
-            <ListRow
-              key={"v" + v.id}
-              href={"/documents/vault/" + v.id}
-              title={v.fileName}
-              subtitle={(v.category ? categoryLabel(v.category) : "Not sorted") + " · " + formatDate(v.createdAt)}
-              right={<Pill tone={queueStatusTone(label)}>{label}</Pill>}
-            />
-          );
-        })}
-        {generated.length + vault.length === 0 ? <div className="empty">No documents yet</div> : null}
-      </div>
+    <Card
+      title="Documents"
+      subtitle="Vault and generated"
+      className={className}
+      actions={<Link href={"/companies/" + companyId + "?tab=documents"}>All documents</Link>}
+    >
+      <DataTable columns={COLUMNS} rows={overviewDocumentRows(data, SHOWN)} rowKey={(row) => row.id} rowHref={(row) => row.href} emptyText="No documents yet" />
     </Card>
   );
 }

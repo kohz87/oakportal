@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import { allFieldErrors } from "../_lib/all-field-errors";
-import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
 import { fyeValueLabel } from "../_lib/fye-value-label";
 import { firstFieldError } from "../_lib/first-field-error";
 import { FieldError } from "./FieldError";
@@ -11,7 +10,16 @@ import { FieldError } from "./FieldError";
 // The financial year end select. When editing and the value is changed, staff must say whether the company changed its
 // year end (past periods and deadlines stay) or the old one was wrong (nothing is kept). Choosing "Not set" for a company
 // that had a year end asks for a written reason.
-export function CompanyFormFyeField({ values, errors, editing, options, original }: CompanyFormCardProps & { options: readonly SelectOption[]; original: string }) {
+export interface CompanyFormFyeFieldProps {
+  values: { fye: string; fyeChange?: string; fyeClearReason?: string };
+  errors: Record<string, string[]> | undefined;
+  /** True on the edit page: a changed year end asks why. */
+  editing: boolean;
+  options: readonly SelectOption[];
+  original: string;
+}
+
+export function CompanyFormFyeField({ values, errors, editing, options, original }: CompanyFormFyeFieldProps) {
   const [fye, setFye] = useState(values.fye);
   const choice = values.fyeChange;
   // A stored year end that is not in the list (29 Feb, or a day that is not a month end) is added so the form opens with it selected.

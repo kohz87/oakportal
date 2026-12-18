@@ -94,6 +94,7 @@ src/server/companies/assert-owner-is-member.ts — Refuses an owner id that is n
 src/server/companies/assign-company-owner.ts — Service: assigns the company owner
 src/server/companies/audit-json.ts — Converts a value for an audit before/after column
 src/server/companies/build-company-proposal-fields.ts — One newCompany. proposal field per value that is set, ACRA-sourced ones labelled as such
+src/server/companies/change-company-name.ts — Service: changes a company name, records the old name as a dated former name (no overlap, not before incorporation) and sets its own former-name columns, audited; a name held only in the company columns is first kept as a former-name row
 src/server/companies/company-filter-where.ts — Builds the company list where clause (name, UEN, former names, owner, stage)
 src/server/companies/company-stage-counts.ts — Service: counts companies per stage
 src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decimal to string)
@@ -101,6 +102,7 @@ src/server/companies/create-company.ts — Service: creates a company with optio
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
 src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, and the email and phone to use at this company) only with contacts:read, else a count
+src/server/companies/get-first-financial-year.ts — Service: the year of a company's first financial year end (stored period, else derived)
 src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/link-officer-contact.ts — Links an officer with no contact to one, inside the caller's transaction, audited for both
@@ -118,12 +120,17 @@ src/server/companies/set-company-address.ts — Service: sets a company address 
 src/server/companies/set-company-stage.ts — Service: moves a company to a new stage
 src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
 src/server/companies/to-plain.ts — Makes a row safe to return (BigInt and Decimal become strings)
-src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction; clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry
+src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction (and a changed first financial year as a confirmed period); clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry
 src/server/companies/without-id-secrets.ts — Removes ID number ciphertext and hash from a row
 src/server/companies/write-company-address.ts — Writes a current address inside a transaction (history kept, optional skip when unchanged)
 src/server/companies/full-address-of.ts — One-line Singapore address from address parts
 src/server/companies/write-company-owner.ts — Changes a company owner inside a transaction, with its audit entry
-src/server/companies/write-paid-up-capital.ts — Saves the paid-up ordinary-share line the company form edits
+src/server/companies/write-confirmed-period.ts — Writes a confirmed financial period inside a transaction (cap, overlap and audit rules)
+src/server/companies/assert-period-rules.ts — The rules every stored financial period follows (order, 18 months, not before incorporation, no overlap)
+src/server/companies/move-first-period-start.ts — Moves the stored first period's start to a changed incorporation date, or refuses on that field
+src/server/companies/save-share-capital-line.ts — Saves one share capital line's shares and amount by id (class, currency and flags kept), or adds the first line
+src/server/companies/write-first-financial-year.ts — Confirms the first financial period (incorporation date to the chosen year's year end), replacing the stored first period
+src/server/companies/write-paid-up-capital.ts — Saves the paid-up ordinary-share line the Add and edit company forms use
 src/server/companies/write-share-capital.ts — Creates or updates a share capital line inside a transaction and refreshes paid-up capital Removes ID number ciphertext and hash from a row
 
 ## src/server/contacts
@@ -303,6 +310,14 @@ src/server/requests/settle-request-after-receipt.ts — Moves the request to the
 src/server/requests/summarize-request-items.test.ts — tests for summarize request items
 src/server/requests/summarize-request-items.ts — How many checklist items are received, and the percentage for the progress bar
 src/server/requests/unique-text.ts — Trims each value, drops empty ones and removes repeats, keeping the first order
+src/server/ssic/archive-ssic-code.ts — Service: archives an SSIC code
+src/server/ssic/create-ssic-code.ts — Service: adds an SSIC code to the workspace list
+src/server/ssic/import-ssic-codes.ts — Service: loads SSIC codes in bulk (add, update, restore) with one audit entry
+src/server/ssic/list-ssic-codes.ts — Service: lists SSIC codes with search, active or archived, and counts
+src/server/ssic/restore-ssic-code.ts — Service: restores an archived SSIC code
+src/server/ssic/schemas.ts — Zod input schemas for the SSIC list services
+src/server/ssic/search-ssic-codes.ts — Service: searches active SSIC codes by code or description for the company picker
+src/server/ssic/update-ssic-code.ts — Service: changes an SSIC code or its description
 src/server/templates/archive-partial.ts — soft-deletes a partial with audit
 src/server/templates/archive-template.ts — soft-deletes a template with audit
 src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
@@ -1010,10 +1025,19 @@ src/server/intake/claim-pending-proposal.ts — Claims a pending proposal (APPRO
 src/server/intake/company-names.ts — Company names for a list of proposals
 src/server/intake/count-pending-intake.ts — Pending intake items, and those from agents, for the tab and dock badges
 src/server/intake/decide-proposal-field.ts — Accept or reject one field
+src/server/intake/bizfile-editable-fields.ts — The details of a BizFile new company that may be corrected before creating it
+src/server/intake/edit-bizfile-company-field.ts — Corrects one detail of a BizFile new company (checked like createCompany, audited with the old value)
 src/server/intake/extraction/address-same.ts — Address comparison
 src/server/intake/extraction/address-value.ts — Address value shape
 src/server/intake/extraction/bizfile-extraction-schema.ts — Zod schema of the AI reply
 src/server/intake/extraction/bizfile-field-drafts.test.ts — Tests for drafts and flags
+src/server/intake/extraction/bizfile-to-new-company-values.test.ts — Tests for bizfileToNewCompanyValues
+src/server/intake/extraction/bizfile-to-new-company-values.ts — The newCompany values a BizFile reading gives: only what it states, never officers or ID numbers
+src/server/intake/extraction/find-pending-new-company-proposal.ts — The id of a pending new-company proposal for a UEN, or null
+src/server/intake/extraction/propose-bizfile-for-existing-company.ts — Applies a saved BizFile reading to the existing company with the same UEN: files it and writes the normal BizFile proposal (or opens the one already waiting), no second AI read
+src/server/intake/load-created-company.ts — The company an intake item created, and whether its BizFile is filed under it
+src/server/intake/extraction/record-new-company-bizfile.ts — Saves a BizFile read for a new company: a proposal for review, or the reason none is made (company exists, clash, already waiting)
+src/server/intake/extraction/save-bizfile-reading.ts — Keeps a successful BizFile reading: the extraction row and the document cache
 src/server/intake/extraction/bizfile-field-drafts.ts — One draft per changed value
 src/server/intake/extraction/bizfile-flags.ts — UEN and duplicate flags
 src/server/intake/extraction/bizfile-prompt.ts — ACRA BizFile prompt (v1)
@@ -1049,6 +1073,7 @@ src/server/intake/parse-intake-kind-param.ts — Reads the ?source= search param
 src/server/intake/read-id-number-value.ts — Returns the clear ID number for the applier only
 src/server/intake/read-id-number-value.test.ts — Tests that the applier reads the clear ID number back and refuses a value with no encrypted part
 src/server/intake/read-intake-flags.ts — Reads flags from changes
+src/server/intake/refill-ssic-description.ts — A corrected SSIC code on the BizFile review brings its description from the workspace list
 src/server/intake/reject-proposal.ts — Reject an item and its fields
 src/server/intake/release-proposal-claim.ts — Puts a claimed proposal back to PENDING when nothing could be applied, so a person can try again
 src/server/intake/schemas.ts — Zod schemas for the intake services
@@ -1375,7 +1400,8 @@ src/server/workspace-settings/update-workspace-name.ts — renames the workspace
 ## src/server/intake/appliers
 src/server/intake/appliers/add-service-applier.ts — applier for agent add-service proposals
 src/server/intake/appliers/apply-add-service.ts — adds a service and generates its cycles as the approver, with a done-marker so a re-apply only finishes the cycles
-src/server/intake/appliers/apply-new-company.ts — creates a company as the approver from accepted newCompany. fields, rechecking the UEN and name
+src/server/intake/appliers/apply-new-company.ts — creates a company as the approver from accepted newCompany. fields, rechecking the UEN and name, then files the BizFile under it
+src/server/intake/appliers/link-bizfile-to-new-company.ts — After a new company is created from a BizFile, points the proposal and the vault document at it; never throws
 src/server/intake/appliers/apply-send-envelope.ts — sends an approved draft envelope as the approver, refusing a changed draft; done-marker stops a double send
 src/server/intake/appliers/build-new-company-input.test.ts — Tests for build-new-company-input
 src/server/intake/appliers/build-new-company-input.ts — builds the createCompany input from accepted newCompany. fields only; no party keys
@@ -1603,7 +1629,7 @@ src/server/companies/bulk-set-company-stage.ts — moves many companies to one s
 src/server/companies/run-bulk-companies.test.ts — tests for the bulk runner
 src/server/companies/run-bulk-companies.ts — runs a single-company service over many ids, skipping missing ones
 src/server/companies/archive-company-work.ts — Cancels a company's open document requests and pauses its active services inside the archive transaction, with permission checks and audit
-src/server/companies/confirm-financial-period.ts — Staff confirm a financial period (validation, audit, re-plan)
+src/server/companies/confirm-financial-period.ts — Staff confirm a financial period (permission, then write-confirmed-period, re-plan)
 src/server/companies/keep-past-financial-periods.ts — Saves periods that ended under the old year end when the FYE changes
 src/server/companies/list-financial-periods.ts — Lists stored and derived periods with review flags
 src/server/companies/remove-financial-period.ts — Removes a stored period, audit, re-plan
@@ -1819,7 +1845,8 @@ src/server/intake/accept-and-apply-proposal.ts — three-phase Apply accepted ch
 src/server/intake/format-agent-write-value.test.ts — tests the readable text of merge, owner and status values in intake
 src/server/intake/format-agent-write-value.ts — readable text for merge and owner values of agent proposals
 src/server/intake/format-intake-field-value.ts — text for one intake field, reading single-word agent statuses as words (not vault.request., setting. or delete. values)
-src/server/intake/is-agent-write-field.ts — true for agent write fields (task, merge, officer, deadline, newCompany, service, envelope and more) that need their own Accept
+src/server/intake/is-agent-write-field.ts — true for agent write fields (task, merge, officer, deadline, newCompany, service, envelope and more) that need their own Accept; a new company read from a BizFile is not one
+src/server/intake/is-agent-write-field.test.ts — Tests for isAgentWriteField
 src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
 src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
 src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind
@@ -1842,6 +1869,7 @@ tests/integration/cancel-request.test.ts — CancelRequest service and cancelDoc
 tests/integration/contact-id-check-schema.test.ts — Tests for the contact schema ID check
 tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references and pinned signers
 tests/integration/deadline-periods-first-period.test.ts — Confirm, remove and list periods; worked-on deadlines kept; validation and permissions
+tests/integration/overview-stored-financial-periods.test.ts — Tests that the overview reads only this company's stored financial periods in this workspace, earliest first
 tests/integration/deadline-periods-fye-change.test.ts — FYE change keeps past deadlines, flags the gap period, stays stable
 tests/integration/deadline-reconcile-archived.test.ts — Archived company deadlines are not touched
 tests/integration/document-request-actions.test.ts — Create and send document-request action refusal and happy-path tests

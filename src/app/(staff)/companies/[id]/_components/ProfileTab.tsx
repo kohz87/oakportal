@@ -17,12 +17,14 @@ export interface ProfileTabProps {
   view: CompanyView;
   /** Show the registers the mockup leaves out (revealed by the Compliance and capital card's button). */
   showMore?: boolean;
+  /** The person may update the company (companies:update): the share capital card gets its Edit action. */
+  canEdit?: boolean;
 }
 
 // The profile as in the mockup: three cards (identity, addresses and activity, compliance and capital), then officers
 // and shareholders side by side. The registers the mockup leaves out (share capital classes, former names, charges,
 // auditor, registrations) follow underneath once the Compliance and capital card's button shows them.
-export function ProfileTab({ companyId, view, showMore = false }: ProfileTabProps) {
+export function ProfileTab({ companyId, view, showMore = false, canEdit = false }: ProfileTabProps) {
   const contactOptions: SelectOption[] = view.contacts.flatMap((link) =>
     link.contact ? [{ value: link.contact.id, label: link.contact.fullName }] : [],
   );
@@ -44,7 +46,7 @@ export function ProfileTab({ companyId, view, showMore = false }: ProfileTabProp
           <FormerNamesCard view={view} />
           <ChargesCard view={view} />
           <AuditorCard view={view} />
-          <ShareCapitalCard view={view} />
+          <ShareCapitalCard companyId={companyId} view={view} canEdit={canEdit} />
         </StatRow>
         </div>
       ) : null}

@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Dates are typed and shown as "1 Dec 2026" (or day-first 01/12/2026). A native date box shows the browser's own order
-// (mm/dd/yyyy in some locales), so every date field uses DateInput or DateTimeInput. DateInput.tsx is the only file allowed
-// to hold the native control (it uses it only for the calendar button; DateTimeInput builds on DateInput).
-const ALLOWED = new Set(["src/components/ui/DateInput.tsx"]);
+// (mm/dd/yyyy in some locales), so every date field uses DateInput or DateTimeInput. No file is allowed
+// to hold the native control: the calendar is our own (DateCalendar), so no file holds one now.
+const ALLOWED = new Set<string>();
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -16,7 +16,7 @@ function files(dir: string): string[] {
 }
 
 describe("date fields", () => {
-  it("never use a native date or date-and-time input outside DateInput", () => {
+  it("never use a native date or date-and-time input", () => {
     const hits = files("src").filter((path) => !ALLOWED.has(path) && /type=(["'](date|datetime-local|time|month|week)["']|\{[^}]*["'](date|datetime-local|time|month|week)["'])/.test(readFileSync(path, "utf8")));
     expect(hits).toEqual([]);
   });

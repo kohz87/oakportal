@@ -31,3 +31,21 @@ export interface CompanyFormInput {
   /** Paid-up capital in cents; null when both capital fields are blank. */
   paidUpCapital: CompanyFormCapitalInput | null;
 }
+
+// What the edit page sends to the update service. It has no owner and no paid-up capital key at all (not null), so a save
+// leaves both as they are.
+export interface CompanyEditInput {
+  name: string;
+  entityType: string;
+  status: string;
+  primarySsicCode: string | null;
+  primarySsicDescription: string | null;
+  secondarySsicCode: string | null;
+  secondarySsicDescription: string | null;
+  incorporationDate: string | null;
+  financialYearEndDay?: number | null;
+  financialYearEndMonth?: number | null;
+  registeredAddress: CompanyFormAddressInput | null;
+  /** Only when the person typed a different first year; a string when it is not four digits (the schema refuses it). */
+  firstFinancialYear?: number | string;
+}

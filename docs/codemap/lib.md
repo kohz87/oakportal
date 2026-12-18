@@ -76,6 +76,9 @@ src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the 
 src/lib/auth/verify-session-claims.ts — verifySessionClaims(): the session id and whether the session was opened with Microsoft (the via claim), or null
 
 ## src/lib/companies
+src/lib/companies/first-fye-day.test.ts — Tests for the first year end rule
+src/lib/companies/first-fye-day.ts — The first financial year end day: the earliest stored period starting on the incorporation date, else the year end rule (shared by the overview and the edit page)
+src/lib/companies/unknown-former-name-day.ts — The day that stands for "date not recorded" on a former-name row kept without a date
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
 src/lib/companies/map-acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type (shared by the ACRA page and the new-company proposal)
 src/lib/companies/percent-to-hundredths.ts — A percentage as whole hundredths, so shareholding totals add up exactly
@@ -133,6 +136,8 @@ src/lib/crypto/id-number/normalize-id-number.test.ts — Tests for ID number nor
 src/lib/crypto/id-number/normalize-id-number.ts — Upper-cases and strips spaces and dashes from an ID number
 
 ## src/lib/ctx
+src/lib/csv/parse-csv-text.test.ts — Tests for parse-csv-text
+src/lib/csv/parse-csv-text.ts — Reads CSV text into rows of cells (quotes, doubled quotes, CRLF, BOM)
 src/lib/ctx/client-link-ctx.ts — Builds the Ctx for a public client link page
 src/lib/ctx/system-ctx.ts — Builds the Ctx for background jobs
 src/lib/ctx/types.ts — Ctx type (workspace, actor, role, channel)
@@ -336,6 +341,10 @@ src/lib/permissions/to-permission-action.ts — Normalises action names
 src/lib/sharepoint/search-drive-items.ts — Graph search by name in a folder and below it, with a page limit
 
 ## src/lib/storage
+src/lib/ssic/read-ssic-csv.test.ts — Tests for read-ssic-csv
+src/lib/ssic/read-ssic-csv.ts — Reads an SSIC CSV (code, description) into valid rows and counts what was skipped
+src/lib/ssic/ssic-option-label.test.ts — Tests for ssic-option-label
+src/lib/ssic/ssic-option-label.ts — Shows an SSIC code with its description ("62011 · Software development")
 src/lib/storage/assert-safe-key.ts — Rejects path-escaping keys
 src/lib/storage/build-storage-key.ts — Builds workspace/yyyy/mm/id-name key
 src/lib/storage/get-storage-provider.ts — Picks provider (local disk only)
@@ -493,12 +502,16 @@ src/lib/labels/risk-label.test.ts — Tests for risk-label
 src/lib/labels/risk-label.ts — Readable name for a risk rating
 src/lib/labels/risk-text.test.ts — Tests for risk-text
 src/lib/labels/risk-text.ts — Text for the risk pill ("High risk", "Not rated")
+src/lib/labels/risk-assessment-text.test.ts — Tests for risk-assessment-text
+src/lib/labels/risk-assessment-text.ts — Text for the client head's Risk assessment fact ("Not assessed", "High risk")
 src/lib/labels/risk-tone.test.ts — Tests for risk-tone
 src/lib/labels/risk-tone.ts — Pill colour for a risk rating
 src/lib/labels/is-not-yet-incorporated.test.ts — Tests for isNotYetIncorporated
 src/lib/labels/is-not-yet-incorporated.ts — True when a company's incorporation date is after today in Singapore (a label only; the stored status is not changed)
 src/lib/labels/short-company-name.test.ts — Tests for shortCompanyName
 src/lib/labels/short-company-name.ts — A company name for lists and pickers without the legal suffix (Pte. Ltd., Limited, LLP, Sdn. Bhd.); detail pages keep the full name
+src/lib/labels/ssic-line.test.ts — Tests for ssic-line
+src/lib/labels/ssic-line.ts — A labelled SSIC line such as "Primary · 73100 Advertising activities"
 src/lib/labels/stage-label.test.ts — Tests for stage-label
 src/lib/labels/stage-label.ts — Readable name for a company lifecycle stage
 src/lib/labels/stage-tone.test.ts — Tests for stage-tone

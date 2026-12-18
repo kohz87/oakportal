@@ -12,6 +12,7 @@ prisma/schema/crm-other.prisma — Models for communications, the ACRA register 
 prisma/schema/crm-structure.prisma — Models for officers, share capital, shareholders, auditor and charges
 prisma/schema/identity.prisma — Models for users, memberships, roles, role permissions, sessions and password-reset tokens
 prisma/schema/platform.prisma — Models for connectors, stored files, outbox email and job runs
+prisma/schema/setup-ssic.prisma — Model SsicCode: the SSIC codes a workspace keeps for its company forms
 prisma/schema/workspace.prisma — Workspace model
 
 ## prisma/seed-data

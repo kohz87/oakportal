@@ -10,7 +10,7 @@ export function SummaryTasksCard({ companyId, data, canCreate = false }: { compa
   if (!data.tasks) return null;
   const { rows: open, open: openCount } = data.tasks;
   return (
-    <Card title="Tasks" subtitle={openCount === 1 ? "1 open task" : openCount + " open tasks"} actions={<Link href={"/tasks?company=" + companyId}>All tasks</Link>}>
+    <Card title="Tasks" subtitle={openCount === 1 ? "1 open task" : openCount + " open tasks"} actions={<Link href={"/companies/" + companyId + "?tab=tasks"}>All tasks</Link>}>
       <div className="list">
         {open.slice(0, SHOWN).map((task) => {
           const view = taskStatusView(task.status);

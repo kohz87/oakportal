@@ -39,6 +39,7 @@ export { useTableSort } from "./use-table-sort";
 export { EditRowLink } from "./EditRowLink";
 export { MoreMenu, type MoreMenuProps } from "./MoreMenu";
 export { MenuPop, type MenuPopProps } from "./MenuPop";
+export { ValueMenu, type ValueMenuProps, type ValueMenuItem } from "./ValueMenu";
 export { PopDivider } from "./PopDivider";
 export { ListRow, type ListRowProps } from "./ListRow";
 export { KeyValue, type KeyValueProps, type KeyValuePair } from "./KeyValue";

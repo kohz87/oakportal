@@ -23,6 +23,7 @@ model Workspace {
   outbox                           OutboxEmail[]
   companies                        Company[]
   companyFormerNames               CompanyFormerName[]
+  ssicCodes                        SsicCode[]
   companyAddresses                 CompanyAddress[]
   companySharePointFolders         CompanySharePointFolder[]
   noteTabs                         NoteTab[]

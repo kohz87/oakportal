@@ -15,17 +15,15 @@ export interface CompanyFormComplianceCardProps extends CompanyFormCardProps {
   actions?: ReactNode;
   /** False on the add page until More is used: the issued shares then travel as a hidden field. */
   showShares?: boolean;
-  /** The year end the company had when the form opened (edit only): changing it asks why. */
-  originalFye?: string;
 }
 
 // "Compliance and capital" (mockup): financial year end, paid-up capital, issued shares and owner, in the mockup's order.
-export function CompanyFormComplianceCard({ values, errors, editing, ownerOptions, actions, showShares = true, originalFye }: CompanyFormComplianceCardProps) {
+export function CompanyFormComplianceCard({ values, errors, ownerOptions, actions, showShares = true }: CompanyFormComplianceCardProps) {
   return (
     <Card title="Compliance and capital">
       <div className="grid co-field-grid">
-        <CompanyFormFyeField key={values.fye + "|" + (values.fyeChange ?? "") + "|" + (values.fyeClearReason ?? "")} values={values} errors={errors} editing={editing} options={FYE_WITH_BLANK} original={originalFye ?? values.fye} />
-        <CompanyFormCapitalFields values={values} errors={errors} editing={editing} showShares={showShares} />
+        <CompanyFormFyeField key={values.fye + "|" + (values.fyeChange ?? "") + "|" + (values.fyeClearReason ?? "")} values={values} errors={errors} editing={false} options={FYE_WITH_BLANK} original={values.fye} />
+        <CompanyFormCapitalFields values={values} errors={errors} showShares={showShares} />
         <Field label="Owner">
           <SelectInput name="ownerUserId" options={ownerOptions} defaultValue={values.ownerUserId} />
           <FieldError name="ownerUserId" message={firstFieldError(errors, ["ownerUserId"])} />

@@ -25,6 +25,7 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261212150000_esigning_expiry_days",
   "20261212230000_esigning_review",
   "20261217020000_esigning_pinned_signers",
+  "20261218063520_ssic_codes",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

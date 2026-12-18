@@ -3,6 +3,42 @@
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src/app
+src/app/(staff)/companies/[id]/_components/former-name-period-text.test.ts — Tests for former-name-period-text
+src/app/(staff)/companies/[id]/_components/former-name-period-text.ts — Words for the dates of a former name ("from to to", or "until" when the start is not known)
+src/app/(staff)/companies/[id]/actions/rename-company-action.ts — Server action: changes a company's name and keeps the old one as a former name
+src/app/(staff)/companies/_components/CompanyEditAddressCard.test.tsx — Tests for CompanyEditAddressCard
+src/app/(staff)/companies/_components/CompanyEditAddressCard.tsx — Edit page Addresses card: block, street, building, level, unit, country (shown only) and postal code
+src/app/(staff)/companies/_components/CompanyEditComplianceCard.test.tsx — Tests for CompanyEditComplianceCard
+src/app/(staff)/companies/_components/CompanyEditComplianceCard.tsx — Edit page Compliance card: entity type, incorporated date, status, financial year end and first year end (year)
+src/app/(staff)/companies/_components/CompanyEditForm.test.tsx — Tests for CompanyEditForm
+src/app/(staff)/companies/_components/CompanyEditForm.tsx — The company edit page form: three cards, one Save/Cancel footer, the name change dialog outside the form
+src/app/(staff)/companies/_components/CompanyEditIdentityCard.tsx — Edit page Identity card: locked UEN, name with its New button, primary and secondary SSIC
+src/app/(staff)/companies/_components/CompanyEditSsicRow.test.tsx — Tests for CompanyEditSsicRow
+src/app/(staff)/companies/_components/CompanyEditSsicRow.tsx — One SSIC pair on the edit page: searchable code box and the activity description it fills in
+src/app/(staff)/companies/_components/CompanyNameField.tsx — The Name box on the edit page with the New button beside it
+src/app/(staff)/companies/_components/CompanyRenameDialog.tsx — The Change company name dialog
+src/app/(staff)/companies/_components/CompanyRenameForm.test.tsx — Tests for CompanyRenameForm
+src/app/(staff)/companies/_components/CompanyRenameForm.tsx — The new name and effective date form of the name change dialog
+src/app/(staff)/companies/_components/SsicCombobox.test.tsx — Tests for SsicCombobox
+src/app/(staff)/companies/_components/SsicCombobox.tsx — Searchable SSIC code box: searches code and description, choosing fills the description, a code not in the list is kept
+src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests centsToDollarsInput
+src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Integer cents as dollars for a text box ("10000000" shows "100000.00")
+src/app/(staff)/companies/_lib/company-edit-defaults.test.ts — Tests for company-edit-defaults
+src/app/(staff)/companies/_lib/company-edit-defaults.ts — Edit page form values for an existing company (strings only, no owner or capital)
+src/app/(staff)/companies/_lib/company-edit-shown-keys.test.ts — Tests for company-edit-shown-keys
+src/app/(staff)/companies/_lib/company-edit-shown-keys.ts — Field keys the edit page shows beside their inputs (the rest go to the summary)
+src/app/(staff)/companies/_lib/decide-ssic-key.test.ts — Tests for decide-ssic-key
+src/app/(staff)/companies/_lib/decide-ssic-key.ts — What Enter, Tab and Escape do in the SSIC box (Enter never saves the page, Tab takes the highlighted code)
+src/app/(staff)/companies/_lib/find-exact-ssic.test.ts — Tests for find-exact-ssic
+src/app/(staff)/companies/_lib/find-exact-ssic.ts — Looks a typed 5-digit code up in the SSIC list when the shown results had not caught up
+src/app/(staff)/companies/_lib/read-company-edit-input.test.ts — Tests for read-company-edit-input
+src/app/(staff)/companies/_lib/read-company-edit-input.ts — Reads the edit page form into the update input; never sets the owner or paid-up capital
+src/app/(staff)/companies/_lib/read-first-fye-year.test.ts — Tests for read-first-fye-year
+src/app/(staff)/companies/_lib/read-first-fye-year.ts — Reads the first year end year from the edit form, only when the person changed it
+src/app/(staff)/companies/_lib/resolve-ssic-leave.test.ts — Tests for resolve-ssic-leave
+src/app/(staff)/companies/_lib/resolve-ssic-leave.ts — What leaving or pressing Enter in the SSIC box does with the typed text (keep, clear, restore, fill)
+src/app/(staff)/companies/_lib/use-ssic-search.ts — Hook: debounced SSIC code search for the combobox, ignoring out-of-order replies
+src/app/(staff)/companies/actions/search-ssic-action.ts — Server action: searches the workspace's SSIC list for the combobox
 src/app/favicon.ico — Site icon
 src/app/fonts.ts — Google fonts (Geist, Geist Mono, signature script) and their CSS variables
 src/app/layout.tsx — Root layout: html/body, title, globals.css
@@ -462,10 +498,10 @@ src/app/(staff)/communication/actions/update-communication-action.ts — saves c
 src/app/(staff)/communication/actions/sync-mailbox-action.ts — Sync now action: syncMailbox for the person's workspace
 
 ## src/app/(staff)/companies
-src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
+src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card and the BizFile header action
 
 ## src/app/(staff)/companies/[id]
-src/app/(staff)/companies/[id]/page.tsx — Client page; reads `?more=1` for the Profile and Billing extras, and `?back=` for a Back to deadlines link.
+src/app/(staff)/companies/[id]/page.tsx — Client page; reads `?more=1` for the Profile and Billing extras, `?show=` for the Tasks tab, and `?back=` for a Back to deadlines link; stage and owner are menus only with companies:update.
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab: call log card, latest envelope and audit rows; one empty wording. The envelope's Back returns here
@@ -479,8 +515,48 @@ src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Company audit 
 src/app/(staff)/companies/[id]/_components/AuditRowsTable.test.tsx — Tests that the audit table draws its own kind chips
 src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
 src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
-src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the Not yet incorporated pill, the deferred Sentroweb check and the SharePoint pill in the client head
-src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name; a "Not yet incorporated" pill when the incorporation date is in the future; the SharePoint pill opens the linked folder.
+src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the head: title with the UEN, crumb, the five facts, Not yet incorporated pill, and that stage and owner are plain text without the right to update
+src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head: crumb, avatar, title "Name (UEN: …)", Edit, New task and a "…" menu, then the row of five facts (stage, ACRA entity status, owner, risk, SharePoint folder), then the tabs; a "Not yet incorporated" pill when the incorporation date is in the future.
+src/app/(staff)/companies/[id]/_components/CompanyFact.tsx — One labelled fact in the client head (label above value, optional hover text)
+src/app/(staff)/companies/[id]/_components/CompanyFacts.test.tsx — Tests a fact's label, value and hover text, and the group of facts
+src/app/(staff)/companies/[id]/_components/CompanyFacts.tsx — The group of facts under the client head's title
+src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.test.tsx — Tests the "…" menu items: Sentroweb check says it comes after launch
+src/app/(staff)/companies/[id]/_components/CompanyHeadMenuItems.tsx — Items of the client head's "…" menu: Hand to Score and the Sentroweb check
+src/app/(staff)/companies/[id]/_components/CompanyMoreMenu.test.tsx — Tests the "…" button is closed and hides its items
+src/app/(staff)/companies/[id]/_components/CompanyMoreMenu.tsx — The client head's "…" menu button around its items
+src/app/(staff)/companies/[id]/_components/OwnerFact.test.tsx — Tests the owner fact: name or Unassigned, plain text without the right to change, menu with it
+src/app/(staff)/companies/[id]/_components/OwnerFact.tsx — Relationship owner fact; a menu that saves the owner at once (toast) for a person who may change it
+src/app/(staff)/companies/[id]/_components/RiskFact.test.tsx — Tests the risk fact wording and its link to the Screening tab
+src/app/(staff)/companies/[id]/_components/RiskFact.tsx — Risk assessment fact: the rating with a chevron link to the Screening tab
+src/app/(staff)/companies/[id]/_components/SharePointFact.test.tsx — Tests the folder fact: opens only an https address while SharePoint is on; Not linked goes to Documents
+src/app/(staff)/companies/[id]/_components/SharePointFact.tsx — SharePoint folder fact: folder name (opens the folder in a new tab when allowed) or Not linked, chevron to Documents
+src/app/(staff)/companies/[id]/_components/StageFact.test.tsx — Tests the stage fact: menu with the right to change, plain text without, never a form
+src/app/(staff)/companies/[id]/_components/StageFact.tsx — Client stage fact: a menu of the stages; a pick opens the confirmation that names both stages
+src/app/(staff)/companies/[id]/_components/acra-entity-status-text.test.ts — Tests the ACRA entity status wording and fallbacks
+src/app/(staff)/companies/[id]/_components/acra-entity-status-text.ts — Text of the ACRA entity status fact: ACRA's status, else the company's from its BizFile, else Not available; with the source tooltip
+src/app/(staff)/companies/[id]/_components/use-stage-change.test.ts — Tests the stage hook's first render: labels, no pending change
+src/app/(staff)/companies/[id]/_components/use-stage-change.ts — Stage change behind the stage fact: pick, confirm (with the stage it expects), toast with Undo
+src/app/(staff)/companies/[id]/_components/TasksList.test.tsx — Tests the tasks table: empty wordings, Overdue, Unassigned, Ad hoc task, pipeline kept on done tasks
+src/app/(staff)/companies/[id]/_components/TasksList.tsx — The company's tasks as a table (cards on a phone), each row opening its task
+src/app/(staff)/companies/[id]/_components/TasksShowChips.test.tsx — Tests the Open, Done, All chips and which is pressed
+src/app/(staff)/companies/[id]/_components/TasksShowChips.tsx — Open, Done, All chips of the Tasks tab; replace ?show= in the address
+src/app/(staff)/companies/[id]/_components/TasksTab.test.tsx — Tests the Tasks tab: rows, no read right, New task only with create right, which tasks each filter asks for, the 50-row note
+src/app/(staff)/companies/[id]/_components/TasksTab.tsx — Tasks tab of the client page: the company's tasks, filter, New task, a note past 50 rows
+src/app/(staff)/companies/[id]/_components/load-company-tasks.test.ts — Tests Open, Done (latest first) and All (open before completed even past 50 rows), and the no-read-right case
+src/app/(staff)/companies/[id]/_components/load-company-tasks.ts — Loads the Tasks tab's tasks: open; done latest first; all as open, then completed, then cancelled, at most 50
+src/app/(staff)/companies/[id]/_components/load-head-controls.test.ts — Tests that without companies:update there are no menus and no members are loaded
+src/app/(staff)/companies/[id]/_components/load-head-controls.ts — Whether the person may change stage and owner, and the owner options (loaded only then)
+src/app/(staff)/companies/[id]/_components/owner-toast-text.test.ts — Tests the owner toast: new owner, cleared, nothing when unchanged, no (you)
+src/app/(staff)/companies/[id]/_components/owner-toast-text.ts — The toast after the owner menu (nothing when the owner is unchanged)
+src/app/(staff)/companies/[id]/_components/stage-move-form.test.ts — Tests the stage form carries the expected stage, also for Undo
+src/app/(staff)/companies/[id]/_components/stage-move-form.ts — The form the stage action reads (company, new stage, the stage the person expects)
+src/app/(staff)/companies/[id]/_components/stage-undo-text.test.ts — Tests the toast after Undo
+src/app/(staff)/companies/[id]/_components/stage-undo-text.ts — The toast after a stage Undo
+src/app/(staff)/companies/[id]/_components/task-show-href.test.ts — Tests the Tasks tab address for each filter
+src/app/(staff)/companies/[id]/_components/task-show-href.ts — The Tasks tab address for a filter (?show= left out for open)
+src/app/(staff)/companies/[id]/_components/TabBody.test.tsx — Tests the Tasks tab is picked for ?tab=tasks
+src/app/(staff)/companies/[id]/_components/task-show.test.ts — Tests reading ?show= on the Tasks tab
+src/app/(staff)/companies/[id]/_components/task-show.ts — Reads ?show= (open, done, all) on the Tasks tab; anything else is open
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person (the row opens the contact) with Role, mailto and tel links, and an Unlink on each row.
@@ -498,11 +574,10 @@ src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips 
 src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: the Link contact button (dialog).
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
 src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
-src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; the first tile is the next filing, or the overdue one in red, with the short filing label and period.
-src/app/(staff)/companies/[id]/_components/OverviewStats.test.tsx — Tests the overdue filing tile and the envelope label
-src/app/(staff)/companies/[id]/_components/OverviewTab.tsx — Overview tab
-src/app/(staff)/companies/[id]/_components/OwnerChangeButton.tsx — Small Change button beside the owner name that opens the owner dialog
-src/app/(staff)/companies/[id]/_components/OwnerForm.tsx — Owner picker in the dialog: any workspace member or unassigned
+src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; the first tile is the next filing, or the overdue one in red, with the short filing label and period. Open tasks opens the Tasks tab; Open envelopes counts those out for signing, with the completed count under it.
+src/app/(staff)/companies/[id]/_components/OverviewStats.test.tsx — Tests the overdue filing tile, the Open envelope label and counts, the Tasks tab link and the open billing total
+src/app/(staff)/companies/[id]/_components/OverviewTab.tsx — Overview tab: the figures, then the card grid (profile, share capital, people, tasks, compliance, services, billing, documents, activity)
+src/app/(staff)/companies/[id]/_components/OverviewTab.test.tsx — Tests the card order, the wide-card classes and that a card without permission leaves the grid whole
 src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Profile tab; the register cards show only with `?more=1`.
 src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
 src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
@@ -510,22 +585,35 @@ src/app/(staff)/companies/[id]/_components/ScreeningTab.test.tsx — Tests for S
 src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: Sentroweb comes after launch; people show Not run unless the company status is not Clear; risk rating row.
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
+src/app/(staff)/companies/[id]/_components/ShareCapitalCard.test.tsx — Tests the share capital card shows Edit only to a person who may update the company
+src/app/(staff)/companies/[id]/_components/ShareCapitalEditButton.tsx — The share capital card's Edit action: opens the paid-up capital dialog
+src/app/(staff)/companies/[id]/_components/ShareCapitalEditForm.tsx — The dialog form: paid-up capital in dollars and issued shares, both or neither
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
 src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; envelope rows and the New envelope button bring the person back to this tab
 src/app/(staff)/companies/[id]/_components/SigningTab.test.tsx — Tests that New envelope and envelope rows carry the way back
-src/app/(staff)/companies/[id]/_components/StageChips.test.tsx — Tests for the stage chips
-src/app/(staff)/companies/[id]/_components/StageChips.tsx — Stage chips; each move is confirmed, shows the current stage, and offers Undo in a toast
-src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile
-src/app/(staff)/companies/[id]/_components/TabBody.tsx — Picks the tab body; passes showMore and the company name.
+src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile: address, incorporated, First FYE and the primary and secondary activity
+src/app/(staff)/companies/[id]/_components/SummaryProfileCard.test.tsx — Tests First FYE after Incorporated, the primary and secondary activity lines and that paid-up capital moved out
+src/app/(staff)/companies/[id]/_components/SummaryShareCapitalCard.tsx — Overview Share capital card: paid-up capital, issued shares and share classes, with a link to the Profile tab
+src/app/(staff)/companies/[id]/_components/SummaryShareCapitalCard.test.tsx — Tests the share capital figures, the more-classes line and the empty state
+src/app/(staff)/companies/[id]/_components/first-fye-text.ts — First financial year end as a date: the stored first period's end, else derived from the year end, else Not recorded
+src/app/(staff)/companies/[id]/_components/first-fye-text.test.ts — Tests the stored, derived and not-recorded first year end
+src/app/(staff)/companies/[id]/_components/load-stored-financial-periods.ts — Reads a company's stored financial periods (start and end) for the overview
+src/app/(staff)/companies/[id]/_components/open-billing-summary.ts — Open billing count and total in cents, shared by the overview tile and the Billing card
+src/app/(staff)/companies/[id]/_components/open-billing-summary.test.ts — Tests that only open items count
+src/app/(staff)/companies/[id]/_components/overview-document-rows.ts — Merges generated documents and vault files into newest-first rows for the overview Documents card
+src/app/(staff)/companies/[id]/_components/overview-document-rows.test.ts — Tests the order, the cut, the links and empty sources
+src/app/(staff)/companies/[id]/_components/share-capital-summary.ts — Issued shares and one line per share class and currency, treasury shares left out, counts added as BigInt
+src/app/(staff)/companies/[id]/_components/share-capital-summary.test.ts — Tests the sums, the classes, treasury shares and large counts
+src/app/(staff)/companies/[id]/_components/TabBody.tsx — Picks the tab body; passes showMore, the company name and the Tasks tab's ?show=.
 src/app/(staff)/companies/[id]/_components/UnlinkContactButton.tsx — "Unlink <name> (<role>)" item of the contacts More menu.
 src/app/(staff)/companies/[id]/_components/audit-kind-filter.test.ts — Tests for audit-kind-filter
 src/app/(staff)/companies/[id]/_components/audit-kind-filter.ts — Reads the audit kind filter from the URL
 src/app/(staff)/companies/[id]/_components/audit-kind-options.ts — Options for the audit kind filter
 src/app/(staff)/companies/[id]/_components/audit-row-input.ts — Type of one audit row read for display
 src/app/(staff)/companies/[id]/_components/company-tabs.test.ts — Tests for company-tabs
-src/app/(staff)/companies/[id]/_components/company-tabs.ts — The client page tabs and tab name check
+src/app/(staff)/companies/[id]/_components/company-tabs.ts — The client page tabs (Tasks after Company profile) and tab name check
 src/app/(staff)/companies/[id]/_components/company-verification-text.test.ts — Tests for the ACRA and BizFile verification text
-src/app/(staff)/companies/[id]/_components/company-verification-text.ts — Header badge, tooltip and profile subtitle saying whether ACRA or BizFile backs the company (ACRA's own status, dates), or Not verified or Not checked; the tooltip says Oakportal holds no ACRA data yet while that copy is empty
+src/app/(staff)/companies/[id]/_components/company-verification-text.ts — Tooltip and profile subtitle saying whether ACRA or BizFile backs the company (ACRA's own status, dates), or Not verified or Not checked; the tooltip says Oakportal holds no ACRA data yet while that copy is empty
 src/app/(staff)/companies/[id]/_components/company-view.ts — Type of the company record the client page renders
 src/app/(staff)/companies/[id]/_components/form-error-text.ts — Message text from a form result
 src/app/(staff)/companies/[id]/_components/form-errors.ts — Field errors from a form result
@@ -574,6 +662,7 @@ src/app/(staff)/companies/[id]/actions/create-agreement-action.ts — Create agr
 src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — create and send a request
 src/app/(staff)/companies/[id]/actions/create-fee-line-action.ts — server action: add a fee line via createFeeLine.
 src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
+src/app/(staff)/companies/[id]/actions/update-share-capital-action.ts — Server action: saves paid-up capital and issued shares through updateCompany (only paidUpCapital is sent)
 src/app/(staff)/companies/[id]/actions/form-flag.test.ts — Tests for form-flag
 src/app/(staff)/companies/[id]/actions/form-flag.ts — Reads a checkbox from form data as true or false
 src/app/(staff)/companies/[id]/actions/link-contact-action.ts — Server action: links a contact to the company
@@ -596,7 +685,7 @@ src/app/(staff)/companies/[id]/actions/resend-failed-recipients-action.ts — Se
 src/app/(staff)/companies/[id]/audit/page.tsx — Company audit page; crumb uses the short company name.
 
 ## src/app/(staff)/companies/[id]/edit
-src/app/(staff)/companies/[id]/edit/page.tsx — Edit company page
+src/app/(staff)/companies/[id]/edit/page.tsx — Edit company page: three cards (Identity, Compliance, Addresses); no owner or capital
 
 ## src/app/(staff)/companies/_components
 src/app/(staff)/companies/_components/ChargeRow.tsx — One charge row of the add-company form
@@ -604,16 +693,18 @@ src/app/(staff)/companies/_components/CompanyBulkArchive.tsx — archive button 
 src/app/(staff)/companies/_components/CompanyBulkBar.tsx — bar shown when companies are ticked
 src/app/(staff)/companies/_components/CompanyBulkOwnerForm.tsx — bulk owner picker and apply button
 src/app/(staff)/companies/_components/CompanyBulkStageForm.tsx — bulk stage picker and apply button
-src/app/(staff)/companies/_components/CompanyForm.tsx — Company form; officers, shareholders, charges and issued shares open from a More menu on the add page.
+src/app/(staff)/companies/_components/CompanyForm.tsx — Add-company form; officers, shareholders, charges and issued shares open from a More menu.
 src/app/(staff)/companies/_components/address-started.test.ts — Checks the address stars switch on and off with the boxes
 src/app/(staff)/companies/_components/address-started.ts — Whether any address box has text, so postal code and street name are needed
 src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address; its postal code and street name get a star once any address box has text
 src/app/(staff)/companies/_components/CompanyFormCapitalFields.tsx — Paid-up capital and issued shares fields; shares can travel as a hidden field.
 src/app/(staff)/companies/_components/CompanyFormComplianceCard.tsx — Compliance and capital card; always holds Cancel/Create; passes showShares.
-src/app/(staff)/companies/_components/CompanyFormIdentityCard.tsx — Form card for identity fields (UEN fixed after creation)
+src/app/(staff)/companies/_components/CompanyFormIdentityCard.tsx — Add page card for identity fields
 src/app/(staff)/companies/_components/CompanyFormParties.tsx — Optional officer, shareholder and charge sections of the add-company form
 src/app/(staff)/companies/_components/CompanyMoreMenu.tsx — Views popover for the Companies and Contacts lists (my companies, saved views, bulk select, type filter)
 src/app/(staff)/companies/_components/CompanyOwnerChip.tsx — Chip that toggles the owner = me filter
+src/app/(staff)/companies/_components/CompaniesBizfileLink.test.tsx — Its test
+src/app/(staff)/companies/_components/CompaniesBizfileLink.tsx — The one BizFile action in the Companies header: From BizFile (opens on New company) or Upload BizFile
 src/app/(staff)/companies/_components/CompanySavedViews.tsx — per-person saved views of the list filters
 src/app/(staff)/companies/_components/CompanyStageChips.tsx — Stage filter chips with counts
 src/app/(staff)/companies/_components/CompanyTable.tsx — Companies list; Company column shows the full legal name.
@@ -624,7 +715,7 @@ src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: peopl
 src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
 src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card; says when no screening has run yet
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
-src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes, and a reason box when it is cleared
+src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select (edit page and add page) with the required radios when it changes, and a reason box when it is cleared
 src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select with a confirm line saying what will stop or resume
 src/app/(staff)/companies/_components/RelationshipsSection.tsx — Collapsible section with a count, open from the start when it has 3 items or fewer
 src/app/(staff)/companies/_components/SharedAddressItem.tsx — Collapsible address row with linked company bullets
@@ -640,22 +731,19 @@ src/app/(staff)/companies/_lib/build-owner-options.test.ts — Tests for build-o
 src/app/(staff)/companies/_lib/build-owner-options.ts — Owner choices: Unassigned plus every workspace member
 src/app/(staff)/companies/_lib/bulk-done-text.test.ts — tests for the toast text
 src/app/(staff)/companies/_lib/bulk-done-text.ts — toast text after a bulk change
-src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests for cents-to-dollars-input
-src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Shows integer cents as dollars for a text input
 src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
 src/app/(staff)/companies/_lib/company-action-state.ts — Form action state type and its initial value
 src/app/(staff)/companies/_lib/company-column-widths.ts — Column widths of the Companies list
 src/app/(staff)/companies/_lib/company-filter-labels.test.ts — Tests for companyFilterLabels
 src/app/(staff)/companies/_lib/company-filter-labels.ts — The stage and owner filters that are on, in plain words, for the empty list
 src/app/(staff)/companies/_lib/company-form-card-props.ts — Props type for company form cards
-src/app/(staff)/companies/_lib/company-form-defaults.test.ts — Tests for company-form-defaults
-src/app/(staff)/companies/_lib/company-form-defaults.ts — Form default values for an existing company
-src/app/(staff)/companies/_lib/company-form-input.ts — Type of the company form input the services take (incl. address and paid-up capital)
+src/app/(staff)/companies/_lib/company-form-defaults.ts — Blank address and capital defaults for the add page
+src/app/(staff)/companies/_lib/company-form-input.ts — Types of the company form input (add page) and the edit page input (no owner or capital keys)
 src/app/(staff)/companies/_lib/company-options.ts — Select options for entity type, status and year end
 src/app/(staff)/companies/_lib/company-saved-view-schema.ts — zod schema for a saved companies view
 src/app/(staff)/companies/_lib/company-saved-views-key.ts — browser storage key per workspace and person
 src/app/(staff)/companies/_lib/company-saved-views.test.ts — tests for saved views
-src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, form defaults
+src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, add form defaults, edit page defaults
 src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
 src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
 src/app/(staff)/_shared/echo-form-values.test.ts — Tests for echo-form-values
@@ -699,21 +787,24 @@ src/app/(staff)/companies/actions/bulk-archive-action.ts — form action for bul
 src/app/(staff)/companies/actions/bulk-assign-owner-action.ts — form action for the bulk owner change
 src/app/(staff)/companies/actions/bulk-set-stage-action.ts — form action for the bulk stage change
 src/app/(staff)/companies/actions/create-company-action.ts — Server action: creates a company and opens it
-src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, owner, address and capital in one service call
+src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, registered address and a changed first year end; never touches owner or capital
 
 ## src/app/(staff)/companies/bizfile
-src/app/(staff)/companies/bizfile/page.tsx — BizFile page; for the top-bar company, or the Company select in Extraction settings when none is set
+src/app/(staff)/companies/bizfile/page.tsx — BizFile page; for the top-bar company, or the Company select in Extraction settings when none is set; ?for=new opens on New company for people who may create companies
 src/app/(staff)/companies/bizfile/page.test.tsx — Tests that the screen starts fresh when the top-bar company changes
 
 ## src/app/(staff)/companies/bizfile/_components
-src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.tsx — BizFile drop zone; picking a file uploads and reads it.
+src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.tsx — BizFile drop zone; picking a file uploads and reads it. Shows the existing-company notice, the already-waiting link and the failed and not-set-up results
+src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.test.tsx — Tests for the exists and waiting results
 
 ## src/app/(staff)/companies/bizfile/_lib
 src/app/(staff)/companies/bizfile/_lib/bizfile-upload-state.ts — What the BizFile upload form gets back from its server action
 src/app/(staff)/companies/bizfile/_lib/text-form-field.ts — A trimmed text value from a submitted form, or "" when the field is missing or not text
 
 ## src/app/(staff)/companies/bizfile/actions
-src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.ts — Stores the BizFile in the vault as a BizFile sub-category of the company, reads it, and opens the intake item
+src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.ts — Stores the BizFile in the vault (filed under the company, or under none when read as a new company), reads it, and opens the intake item
+src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.test.ts — Tests for the new-company branch of the upload action
+src/app/(staff)/companies/bizfile/actions/review-for-existing-company-action.ts — Offers a BizFile read for a new company to the existing company with the same UEN, then opens the intake item
 
 ## src/app/(staff)/companies/new
 src/app/(staff)/companies/new/page.tsx — Add company page, with optional officers, shareholders and charges
@@ -1723,10 +1814,12 @@ src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from f
 src/app/(staff)/documents/intake/_components/IntakeAgentActions.tsx — Agent items have no field rows
 src/app/(staff)/documents/intake/_components/IntakeDecisionButtons.tsx — Accept and Reject for one field
 src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected item: its kind and target-record pills, what it would change, and the decision for each change
-src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value
+src/app/(staff)/documents/intake/_components/IntakeDetail.test.tsx — Tests for a BizFile new company: Create company, no Now column, edit buttons, permission reason
+src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value; a new company shows only what was read, with Edit
+src/app/(staff)/documents/intake/_components/IntakeFieldEdit.tsx — Edit control that corrects one detail of a new company read from a BizFile before it is created
 src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — the item card's "…" with Link to a record, which opens a dialog of company and contact pickers
 src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
-src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Accept all, Reject all and Apply accepted changes for one intake item
+src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Reject all and Apply accepted changes for one intake item; for a BizFile new company Discard and Create company, then opens the company
 src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
 src/app/(staff)/documents/intake/_components/VaultReviewLink.tsx — Line on the intake inbox that says how many vault files wait for review and links to them
 
@@ -1740,6 +1833,7 @@ src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inb
 ## src/app/(staff)/documents/intake/actions
 src/app/(staff)/documents/intake/actions/approve-agent-action.ts — Approves an agent item that has an applier; the approving person is recorded and the change is applied
 src/app/(staff)/documents/intake/actions/decide-field-action.ts — Accepts or rejects one field
+src/app/(staff)/documents/intake/actions/edit-field-action.ts — server action: corrects one detail of a BizFile new company
 src/app/(staff)/documents/intake/actions/link-record-action.ts — server action that links an intake item to a record.
 src/app/(staff)/documents/intake/actions/reject-proposal-action.ts — Reject all, or Reject on an agent item
 
@@ -2557,7 +2651,8 @@ src/app/fonts/mrs-saint-delafield-latin.woff2 — Mrs Saint Delafield signature 
 src/app/mcp/route.ts — Streamable HTTP endpoint (POST, GET, DELETE) for the MCP server
 src/app/(staff)/documents/esigning/_lib/with-relative-dates.ts — writes each listed envelope's dates, signing summary and button on the server, so the client table never computes "today"
 src/app/(staff)/documents/esigning/_lib/with-relative-dates.test.ts — tests who opens the wizard, the due-soon rule, which envelopes keep an expiry and the written dates
-src/app/(staff)/documents/intake/actions/accept-and-apply-action.ts — server action: accepts the changes the page showed and applies them in one step
+src/app/(staff)/documents/intake/actions/accept-and-apply-action.ts — server action: accepts the changes the page showed and applies them in one step; returns the company that was created
+src/app/(staff)/documents/intake/actions/accept-and-apply-action.test.ts — Its test
 src/app/(staff)/preview/_components/PreviewCompanySearch.tsx — company search box for the client-link preview, using the shared palette search action
 src/app/(staff)/preview/_components/PreviewFormPages.test.tsx — Test: the page status shows only a real section label
 src/app/(staff)/preview/_lib/load-preview-company.ts — loads the previewed company by id (permission checked); null when missing, never another company
@@ -2575,7 +2670,12 @@ src/app/(staff)/_shared/toast-on-failure.test.ts — Its test
 src/app/(staff)/_shared/toast-on-failure.ts — Runs a form action and toasts a failure
 src/app/(staff)/_shared/use-toasted-action.ts — Hook wrapping a form action with a failure toast
 src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.test.tsx — Tests for BizfileUploadScreen
-src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Settings card first (naming the top-bar company, or asking for one), then the upload card; the AI model choice only for connector admins
+src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Settings card first (naming the top-bar company, or asking for one, with New company for people who may create companies), then the upload card; the AI model choice only for connector admins
+src/app/(staff)/companies/bizfile/_components/BizfileExistsNotice.test.tsx — Tests for BizfileExistsNotice
+src/app/(staff)/companies/bizfile/_components/BizfileExistsNotice.tsx — Notice that a BizFile's UEN is already a company, with a button to review it for that company and a link to open it
+src/app/(staff)/companies/bizfile/_lib/new-company-choice.ts — The company field value and label for "New company (read from this BizFile)"
+src/app/(staff)/companies/bizfile/_lib/starting-company-choice.test.ts — Its test
+src/app/(staff)/companies/bizfile/_lib/starting-company-choice.ts — The company field's first value: New company when asked and allowed, else the top-bar company
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.test.ts — Its test
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.ts — Decides when a BizFile is sent
 src/app/(staff)/companies/bizfile/_lib/effective-bizfile-model.ts — the BizFile model really used: Auto unless the person can update connectors
@@ -2941,10 +3041,8 @@ src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps 
 src/app/(auth)/login/page.test.tsx — Test: email-off wording on sign-in
 
 ## SharePoint (Phase 9.3)
-src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address
 src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address, the whole sentence when none is linked, and the file counts (Treasury, Corporate secretarial, Generated, Signed documents) shown only with a folder
 src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx — statuses in words, buttons only on stuck rows for an editor, "and N more"
-src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
 src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: search client folders by name, the folders that look like the company, and the clients folder to browse with a new-folder box
 src/app/(staff)/companies/[id]/_components/documents/FolderManageButtons.tsx — linked folder: Check again, Change folder, Unlink (confirmed; the folder in SharePoint is left alone)
 src/app/(staff)/companies/[id]/_components/documents/LinkFolderButton.test.tsx — Tests that a linked folder closes the dialog and tells the caller

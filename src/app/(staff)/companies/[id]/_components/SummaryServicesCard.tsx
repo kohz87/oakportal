@@ -6,13 +6,14 @@ import type { OverviewData } from "./load-overview-data";
 
 export interface SummaryServicesCardProps {
   data: OverviewData;
+  className?: string;
 }
 
 // "Services" (mockup): what the firm is engaged for, with the next deadline of each service and its status.
-export function SummaryServicesCard({ data }: SummaryServicesCardProps) {
+export function SummaryServicesCard({ data, className }: SummaryServicesCardProps) {
   const services = (data.services ?? []).filter((s) => s.status !== "ENDED").slice(0, 4);
   return (
-    <Card title="Services" subtitle="What the firm is engaged for">
+    <Card title="Services" subtitle="What the firm is engaged for" className={className}>
       <div className="list">
         {services.map((s) => {
           const view = serviceStatusView(s.status);

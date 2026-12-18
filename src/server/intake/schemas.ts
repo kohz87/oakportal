@@ -16,8 +16,14 @@ export const decideFieldSchema = z.object({
   decision: z.enum(["ACCEPTED", "REJECTED"]),
 });
 
+export const editFieldSchema = z.object({ fieldId: id, value: z.string().trim().max(200, "Keep it under 200 characters.") });
+
+export const proposeForExistingSchema = z.object({ documentId: id });
+
 export const extractDocumentSchema = z.object({
   documentId: id,
+  // True when the BizFile is read for a company that does not exist yet (needs companies:create).
+  newCompany: z.boolean().default(false),
   aiModel: bizfileModelChoiceSchema.default("auto"),
   additionalContext: z
     .string()

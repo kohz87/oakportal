@@ -394,3 +394,18 @@ describe("before the table is measured", () => {
     expect(wide).toContain(".t-scroll[data-over][data-stretch]>table.t{min-width:var(--t-need)}");
   });
 });
+
+describe("client page facts row", () => {
+  const sheet = css("companies.css");
+  it("shows five columns with rules on a wide screen", () => {
+    expect(outsideMedia(sheet)).toContain(".co-facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))");
+  });
+  it("wraps to three columns on a tablet and two on a narrow tablet, never four and one", () => {
+    expect(blocks(sheet, COMPACT)).toContain(".co-facts{grid-template-columns:repeat(3,minmax(0,1fr))");
+    expect(blocks(sheet, "(min-width:768px) and (max-width:899.98px) and (min-height:561px)")).toContain(".co-facts{grid-template-columns:repeat(2,minmax(0,1fr))");
+    expect(sheet).not.toContain("auto-fit,minmax(200px");
+  });
+  it("stacks label and value pairs on a phone", () => {
+    expect(blocks(sheet, PHONE)).toContain(".co-facts{grid-template-columns:minmax(0,1fr)");
+  });
+});

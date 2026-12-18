@@ -17,10 +17,12 @@ export interface IntakeDetailProps {
   item: IntakeItemView | null;
   // Records the item can be linked to; given when a change needs a company or a contact.
   linkOptions?: LinkOptions;
+  // Whether the person may create companies; "Create company" is refused with a reason when they may not.
+  canCreateCompany?: boolean;
 }
 
 // The selected item: where it came from, what it would change, and the decision for each change.
-export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
+export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: IntakeDetailProps) {
   if (!item) {
     return (
       <section className="card grow">
@@ -34,9 +36,10 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
   }
   const open = item.status === "PENDING";
   // Undecided plain data changes count as accepted while the item is open; agent changes count only once a person accepts them.
-  const startsAccepted = (field: IntakeItemView["fields"][number]) => field.decision === "ACCEPTED" || (open && field.decision === "PENDING" && !isAgentWriteField(field.fieldKey));
+  const fromBizfile = item.kind === "BIZFILE";
+  const startsAccepted = (field: IntakeItemView["fields"][number]) => field.decision === "ACCEPTED" || (open && field.decision === "PENDING" && !isAgentWriteField(field.fieldKey, fromBizfile));
   const accepted = item.fields.filter(startsAccepted).length;
-  const needDecision = open ? item.fields.filter((field) => field.decision === "PENDING" && isAgentWriteField(field.fieldKey)).length : 0;
+  const needDecision = open ? item.fields.filter((field) => field.decision === "PENDING" && isAgentWriteField(field.fieldKey, fromBizfile)).length : 0;
   return (
     <section className="card grow intake-detail">
       <span className="intake-row-top">
@@ -75,7 +78,7 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
         <>
           <div className="list">
             {item.fields.map((field) => (
-              <IntakeFieldRow key={field.id} field={field} open={open} />
+              <IntakeFieldRow key={field.id} field={field} open={open} fromBizfile={fromBizfile} canEdit={canCreateCompany} />
             ))}
           </div>
           {open ? (
@@ -86,6 +89,8 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
                 acceptedCount={accepted}
                 total={item.fields.length}
                 needDecision={needDecision}
+                canCreateCompany={canCreateCompany}
+                createsCompany={fromBizfile && item.fields.some((field) => field.fieldKey.startsWith("newCompany."))}
                 fieldIds={item.fields.map((field) => field.id)}
               />
             </div>

@@ -13,6 +13,7 @@ import { effectiveBizfileModel } from "../_lib/effective-bizfile-model";
 import { updateVaultDocument } from "@/server/vault/update-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
 import type { BizfileUploadState } from "../_lib/bizfile-upload-state";
+import { NEW_COMPANY_CHOICE } from "../_lib/new-company-choice";
 import { textFormField } from "../_lib/text-form-field";
 
 const BIZFILE_CATEGORY = "CORPORATE_SECRETARIAL";
@@ -28,6 +29,7 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
   if (!companyId) {
     return { status: "error", error: "Choose the company first.", fieldErrors: { companyId: ["Choose the company this BizFile is for."] } };
   }
+  const isNewCompany = companyId === NEW_COMPANY_CHOICE;
   const choice = bizfileModelChoiceSchema.safeParse(textFormField(formData, "aiModel") || "auto");
   if (!choice.success) {
     return { status: "error", error: "Choose one of the listed AI models.", fieldErrors: { aiModel: ["Choose one of the listed AI models."] } };
@@ -38,13 +40,14 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
   try {
     const ctx = await requireCtx();
     // Permission first, then the chosen model is checked against the AI connector before the file is stored.
+    if (isNewCompany) await requirePermission(ctx, "companies", "create");
     await requirePermission(ctx, "vault", "create");
     const model = await effectiveBizfileModel(ctx, choice.data);
     await resolveBizfileModel(ctx, model);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const uploaded = await uploadVaultDocument(ctx, {
       file: { name: file.name, type: file.type, bytes },
-      companyId,
+      ...(isNewCompany ? {} : { companyId }),
       category: BIZFILE_CATEGORY,
       source: "STAFF",
     });
@@ -54,9 +57,9 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
       name: file.name,
       category: BIZFILE_CATEGORY,
       subCategory: "BIZFILE",
-      companyId,
+      ...(isNewCompany ? {} : { companyId }),
     });
-    result = await extractDocument(ctx, { documentId, additionalContext, aiModel: model });
+    result = await extractDocument(ctx, { documentId, additionalContext, aiModel: model, newCompany: isNewCompany });
   } catch (err) {
     if (err instanceof ValidationError || err instanceof AppError) {
       return { status: "error", error: err.message, fieldErrors: err instanceof ValidationError ? err.fieldErrors : {} };
@@ -66,5 +69,7 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
   revalidatePath("/documents/intake");
   if (result.status === "SUCCEEDED") redirect("/documents/intake?item=" + result.proposalId);
   if (result.status === "NOT_CONFIGURED") return { status: "notConfigured", documentId };
+  if (result.status === "EXISTS") return { status: "exists", documentId, companyId: result.companyId, companyName: result.companyName };
+  if (result.status === "WAITING") return { status: "waiting", documentId, proposalId: result.proposalId };
   return { status: "failed", documentId, error: result.message };
 }

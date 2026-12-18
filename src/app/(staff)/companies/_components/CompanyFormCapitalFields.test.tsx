@@ -6,7 +6,7 @@ import { CompanyFormCapitalFields } from "./CompanyFormCapitalFields";
 
 describe("paid-up capital and issued shares go together", () => {
   const render = (patch: Partial<CompanyFormDefaults>, showShares: boolean) =>
-    renderToStaticMarkup(<CompanyFormCapitalFields values={{ ...({} as CompanyFormDefaults), ...BLANK_EXTRA_DEFAULTS, ...patch }} errors={undefined} editing={false} showShares={showShares} />);
+    renderToStaticMarkup(<CompanyFormCapitalFields values={{ ...({} as CompanyFormDefaults), ...BLANK_EXTRA_DEFAULTS, ...patch }} errors={undefined} showShares={showShares} />);
   it("marks neither as required while both are blank", () => {
     const html = render({}, true);
     expect(html).not.toContain("required");

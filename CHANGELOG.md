@@ -2,6 +2,7 @@
 
 ## 0.3.1
 
+- Date fields: click anywhere in the box to open a calendar; two-digit years and "28sep25" are understood.
 - E-signing, sending: a link's expiry counts from the moment of sending; each signer gets at most one reminder or resend an hour; a reminder before expiry is sent once. Correcting an address or sending again says what really happened and offers the new link by the signer's name.
 - E-signing, emails: one set of emails (invitation, your turn, reminder, last reminder, completion, declined) in plain text and simple HTML, with the sender's name and the deadline in Singapore time. Review shows who gets what and the exact text. Someone no email has reached gets the invitation, never a "reminder". Where email is not set up, nothing is described as sent.
 - E-signing, signing: initials are given separately from the signature; boxes that must be ticked are enforced; fields have names; a refused attempt keeps what was typed. Declining says it stops the envelope for everyone. Someone who had signed can still open the link to read why the envelope did not finish, without access to the documents.

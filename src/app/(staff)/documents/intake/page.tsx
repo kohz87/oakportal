@@ -32,6 +32,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
   const linkOptions = needsLink ? await listLinkOptions(ctx, {}) : undefined;
   // The data request button needs the company picker list; a role that may not read companies simply does not see it.
   const companies = await loadCompanyChoices(ctx);
+  const canCreateCompany = await hasPermission(ctx, "companies", "create");
   // Vault files pending review live in the vault; a person who may not read it sees no link.
   const vaultReview = (await hasPermission(ctx, "vault", "read")) ? (await loadVaultStatusCounts(ctx).catch(() => null))?.review ?? 0 : 0;
   return (
@@ -58,7 +59,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
           <IntakeSourceChips counts={list.counts} active={source} />
           <div className="row">
             <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} />
-            <IntakeDetail item={detail} linkOptions={linkOptions} />
+            <IntakeDetail item={detail} linkOptions={linkOptions} canCreateCompany={canCreateCompany} />
           </div>
         </>
       )}

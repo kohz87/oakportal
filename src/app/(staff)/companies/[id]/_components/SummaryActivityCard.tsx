@@ -8,14 +8,15 @@ import type { OverviewData } from "./load-overview-data";
 export interface SummaryActivityCardProps {
   companyId: string;
   data: OverviewData;
+  className?: string;
 }
 
 // "Activity" (mockup): the latest signing envelope and the latest changes from the audit trail.
-export function SummaryActivityCard({ companyId, data }: SummaryActivityCardProps) {
+export function SummaryActivityCard({ companyId, data, className }: SummaryActivityCardProps) {
   const envelope = data.envelopes?.rows[0];
   const audit = data.audit ?? [];
   return (
-    <Card title="Activity" subtitle="Signing links, agents and staff">
+    <Card title="Activity" subtitle="Signing links, agents and staff" className={className}>
       <div className="list">
         {envelope ? (
           <ListRow

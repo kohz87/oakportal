@@ -87,7 +87,7 @@ src/components/shell/use-palette-search.ts — Hook: clients and people for the 
 src/components/shell/use-theme.ts — Hook: the current theme and a toggle, shared by every toggle on the page
 src/components/shell/toIconName.ts — Narrows nav icon name to a known IconName
 src/components/shell/types.ts — Shell types: ShellUser, WorkspaceOption, CompanyOption, BadgeInfo, NotificationItem, SearchExtraItem
-src/components/shell/useDismiss.ts — Hook: close popover on outside click, Escape, route change
+src/components/shell/useDismiss.ts — Hook: close popover on outside click (pressedOutside), Escape, route change
 src/components/shell/count-unread-notifications.ts — countUnreadNotifications(): how many bell items are not marked read
 src/components/shell/dock-section.ts — dockSection(): the dock item lit for a path (profile pages light nothing)
 src/components/shell/dock-section.test.ts — Test: dock highlight for profile (none), Home, preview, edit and unknown pages
@@ -142,6 +142,10 @@ src/components/ui/Icon.tsx — Renders an icon by name
 src/components/ui/KeyValue.tsx — Label/value pair list
 src/components/ui/ListRow.tsx — List row with title, subtitle, right slot, optional link and a boxed variant
 src/components/ui/MoreMenu.tsx — shared button (three dots, or words via `text`) that opens a small .pop menu
+src/components/ui/ValueMenu.tsx — a bold value with a chevron that opens a short list to change it (client stage, owner); arrow keys, Home, End, Escape
+src/components/ui/value-menu-step.test.ts — Tests arrow, Home and End steps
+src/components/ui/value-menu-step.ts — Which item a key moves to in an open value menu
+src/components/ui/ValueMenu.test.tsx — Tests the value menu button, hidden items and disabled state
 src/components/ui/PageHead.tsx — Page header: title, subtitle, actions; the breadcrumb shows only when it holds a link
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
@@ -199,7 +203,7 @@ src/components/ui/statusLabel.ts — Readable label for a status key (Finalized 
 src/components/ui/statusTone.ts — Status word to pill tone
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
 src/components/ui/use-live-search.ts — State of a search box that lives in the address: debounced typing, instant clear and Enter, follows outside changes, announces results
-src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert (through holdInert, so overlapping panels cannot leave it inert)
+src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert (through holdInert, so overlapping panels cannot leave it inert) (steps aside while focus is in an open date calendar)
 src/components/ui/hold-inert.ts — holdInert(): makes elements inert and returns a release function; counted, so overlapping panels closing in any order never leave the menu inert
 src/components/ui/hold-inert.test.ts — Test: nested panels closing in either order leave the elements usable
 src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape, focus trap; focus goes to the first field, with no ring when opened by a click
@@ -219,7 +223,7 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 ## src/styles
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
-src/styles/companies.css — Companies CSS; card-head rule for card More menus.
+src/styles/companies.css — Companies CSS; card-head rule for card More menus; the overview card grid (.ov-grid); the edit page grid and field rows.
 src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, the toggle pill, and the shared form-error and deferred-control classes
 src/styles/esigning-dead-classes.test.ts — Tests that two dropped wizard classes stay gone
@@ -236,7 +240,7 @@ src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet on wide screens, bottom sheet on phones, button in the top bar up to 1279px), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
-src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
+src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control (calendar buttons too)
 src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, wide-phone cards and compact phone cards (a table from 768px); fixed field bar below 960px (beside the rail on upright tablets); the wizard bar's foot spacing and stepper widths on tablets; signer avatar ring, level line buttons and stacked signing order; drop cue and wrapping rows; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading; the wizard bar scrolls with the page under the selected field bar
 src/styles/esigning-fields.css — Step 3 of the new envelope wizard: document tabs and their tooltip, the document card's view row, the keyboard disclosure and the column order below 960px (tools above the page on upright tablets) the fit of the narrow side column from 960 to 1279px, and the pinned side column that scrolls inside itself
 src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
@@ -431,13 +435,14 @@ src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty 
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules
+src/styles/company-overview-layout.test.ts — Pins the overview grid: one, two and four columns and the wide card spans
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (the phone cards' Sort by row, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
 src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, centred link buttons and the staff phone preview
 src/styles/signing-layout-rules.test.ts — Tests the signing page layout rules: menu width, one-line names, signature panel spacing, the field guide, the picker corners and the phone header and dialog buttons
 src/styles/esigning-fields.test.ts — Tests step 3's side cards on tablets and phones, the tab corners and the warning's reason on touch screens
-src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
+src/styles/touch-targets.test.ts — Tests that each control class (calendar buttons too) has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, the scroll box round every table, data-col on cols and cells, hover titles, the tap-size tick-box label that the empty row has no row id
 src/components/ui/data-table-empty.test.tsx — Tests what DataTable tells its box: an empty table still fits its columns with no note, and whether cells wrap
@@ -477,18 +482,57 @@ src/components/ui/with-sort.ts — Adds the sort to a list link so pager links k
 src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plus and the onPage buttons, which stay on the last page
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
 src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)
-src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages
-src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026 or day-first 01/12/2026, posts YYYY-MM-DD, with a calendar button
+src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages, wire, leave and sync rules
+src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026 and short years, posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar
 src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
-src/components/ui/date-input-message.ts — What is wrong with the text typed in a date box (not a date, before min, after max)
+src/components/ui/date-input-message.ts — What is wrong with the text typed in a date box, read by the full rule (not a date, before min, after max)
 src/components/ui/date-input-text.ts — A YYYY-MM-DD day as the text the date box shows
 src/components/ui/statusLabel.test.ts — Tests for statusLabel
-src/components/ui/date-input-wire.ts — What the date box posts: empty, an ISO day, or the text as typed
+src/components/ui/date-input-wire.ts — What the date box posts, read by the full rule: empty, an ISO day, or the text as typed
 src/components/ui/date-input-typing.ts — What a parent hears while the date box is typed in
-src/components/ui/date-input-leave.ts — What the date box does on leaving: app format, or keep and pass up unreadable text
-src/components/ui/date-input-sync.ts — The text a controlled date box should show for a new value, or null
-src/components/ui/date-time-wire.ts — What a date-and-time field posts (a date with no time is 00:00)
+src/components/ui/date-input-leave.ts — What the date box does on leaving: app format (short years read too), tell the parent a day typing did not tell, or keep unreadable text
+src/components/ui/date-input-sync.ts — The text a controlled date box should show for a new value (full reading rule), or null
+src/components/ui/date-time-wire.ts — What a date-and-time field posts (the date read by the full rule; a date with no time is 00:00)
 src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire
+src/components/ui/CalendarGrid.tsx — The calendar's weekday row and its 42 day buttons (one tab stop, focus follows the active day)
+src/components/ui/CalendarHeader.tsx — The calendar's month steps and month and year choosers
+src/components/ui/CalendarPopover.tsx — Draws the calendar over the page beside its box (measured height); closes on Escape (before a dialog sees it), on a press outside and when focus leaves it (calendarFocusLeft)
+src/components/ui/DateCalendar.tsx — The calendar panel (month header, day grid, Today); keyboard moves between days, knows nothing of the text box
+src/components/ui/DateInput.calendar.test.tsx — Tests that the date box itself opens the calendar, the native control is gone, and the calendar panel's markup and limits
+src/components/ui/inside-open-calendar.ts — Whether a press landed inside an open date calendar (so a popover holding the date box stays open)
+src/components/ui/inside-open-calendar.test.ts — Tests for insideOpenCalendar
+src/components/ui/announce-date-pick.ts — Tells the form a calendar pick is an edit (input and change events from the hidden field or the box's wrapper)
+src/components/ui/announce-date-pick.test.ts — Tests for announceDatePick
+src/components/ui/calendar-focus-left.ts — Whether focus has left the calendar and its date box (checked a tick after a blur)
+src/components/ui/calendar-focus-left.test.ts — Tests for calendarFocusLeft
+src/components/ui/date-input-wiring.test.ts — Pins, as text, where the date box and calendar are hooked into the dialog trap, popovers and form events
+src/components/shell/pressed-outside.ts — Whether a press is outside a popover (a press in an open date calendar is not)
+src/components/shell/pressed-outside.test.ts — Tests for pressedOutside
+src/components/ui/calendar-constants.ts — Sizes, year limits and month and weekday labels of the calendar
+src/components/ui/calendar-key-action.ts — What a key pressed in the date text box does to the calendar (open, move in, close, commit on Enter)
+src/components/ui/calendar-key-action.test.ts — Tests for calendarKeyAction
+src/components/ui/calendar-month-allowed.ts — Whether a month has any day between min and max
+src/components/ui/calendar-month-allowed.test.ts — Tests for calendarMonthAllowed
+src/components/ui/calendar-month-grid.ts — The 42 day keys a month shows, Sunday first
+src/components/ui/calendar-month-grid.test.ts — Tests for calendarMonthGrid
+src/components/ui/calendar-popover-position.ts — Where the calendar goes beside its box: below or above, kept 16px inside the screen
+src/components/ui/calendar-popover-position.test.ts — Tests for calendarPopoverPosition, including a 390px phone
+src/components/ui/calendar-start-day.ts — The day the calendar opens on (the typed day or today, inside min and max)
+src/components/ui/calendar-start-day.test.ts — Tests for calendarStartDay
+src/components/ui/calendar-years.ts — The years the calendar's year list holds, newest first
+src/components/ui/calendar-years.test.ts — Tests for calendarYears
+src/components/ui/clamp-day.ts — Keeps a YYYY-MM-DD day inside min and max
+src/components/ui/clamp-day.test.ts — Tests for clampDay
+src/components/ui/date-input-read.ts — The full reading rule of a typed date: the shared rule plus two-digit years (1/12/26, 28sep25), day first
+src/components/ui/date-input-read.test.ts — Tests for readDateInput
+src/components/ui/move-calendar-day.ts — Where focus goes in the calendar for an arrow, Home, End, PageUp or PageDown key
+src/components/ui/move-calendar-day.test.ts — Tests for moveCalendarDay
+src/components/ui/shift-day-months.ts — Moves a YYYY-MM-DD day by whole months, cutting to the month's last day
+src/components/ui/shift-day-months.test.ts — Tests for shiftDayMonths
+src/components/ui/watch-calendar-escape.ts — Closes the calendar on Escape before a dialog's own Escape listener sees it
+src/components/ui/watch-calendar-escape.test.ts — Tests that Escape stops at the calendar and other keys pass
+src/styles/calendar.css — The date calendar: popover card, month header, day buttons, Today (tokens only)
+src/styles/calendar-styles.test.ts — Tests that calendar.css has no hex colour, loads before touch.css, is 44px on touch and fits a phone
 src/components/ui/DateTimeInput.test.tsx — Checks the date and time box starts on a given moment and posts it unchanged
 src/components/ui/TimeInput.test.tsx — Tests for TimeInput
 src/components/ui/TimeInput.tsx — Time of day box: free typing plus a list of times, written as 2:30 pm

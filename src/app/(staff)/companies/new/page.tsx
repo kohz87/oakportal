@@ -31,10 +31,10 @@ export default async function Page() {
       <PageHead
         breadcrumb={<Link href="/companies">Companies</Link>}
         title="Add company"
-        subtitle="Fill in the profile. Once the company exists, upload its BizFile to read in the rest and review what it extracts."
+        subtitle="Fill in the profile, or start from a BizFile and review what is read."
         actions={
-          <ButtonLink href="/companies/bizfile" icon="upload">
-            Upload BizFile for an existing company
+          <ButtonLink href="/companies/bizfile?for=new" icon="upload">
+            From BizFile
           </ButtonLink>
         }
       />

@@ -11,16 +11,17 @@ import type { OverviewData } from "./load-overview-data";
 export interface SummaryComplianceCardProps {
   view: CompanyView;
   data: OverviewData;
+  className?: string;
 }
 
 // "Compliance" (mockup): the open filings built from the year end, each with its status, and a link to the matrix.
-export function SummaryComplianceCard({ view, data }: SummaryComplianceCardProps) {
+export function SummaryComplianceCard({ view, data, className }: SummaryComplianceCardProps) {
   const c = view.company;
   const fye = fyeLabel(c.financialYearEndDay, c.financialYearEndMonth);
   const rows = data.deadlines ?? [];
   const hasActiveService = (data.services ?? []).some((s) => s.status === "ACTIVE");
   return (
-    <Card title="Compliance" subtitle={fye ? "Built from the " + fye + " year end" : "Built from the year end"} actions={<Link href="/deadlines">Matrix</Link>}>
+    <Card title="Compliance" subtitle={fye ? "Built from the " + fye + " year end" : "Built from the year end"} className={className} actions={<Link href="/deadlines">Matrix</Link>}>
       <div className="list">
         {rows.slice(0, 4).map((d) => {
           const status = deadlineStatusView(d.status, d.timing);

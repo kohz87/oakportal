@@ -1,4 +1,4 @@
-import { parseDateInput } from "@/lib/time/parse-date-input";
+import { readDateInput } from "./date-input-read";
 import { REAL_DATE_MESSAGE } from "@/lib/validation/date-message";
 import { dateInputText } from "./date-input-text";
 
@@ -6,7 +6,7 @@ import { dateInputText } from "./date-input-text";
 // min and max are day keys.
 export function dateInputMessage(text: string, min?: string, max?: string): string | null {
   if (text.trim() === "") return null;
-  const day = parseDateInput(text);
+  const day = readDateInput(text);
   if (!day) return REAL_DATE_MESSAGE;
   if (min && day < min) return "Choose " + dateInputText(min) + " or later.";
   if (max && day > max) return "Choose " + dateInputText(max) + " or earlier.";

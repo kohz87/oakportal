@@ -10,6 +10,7 @@ const FIELD_LABELS: Record<NewCompanyKey, string> = {
   entityType: "Entity type",
   status: "Status",
   incorporationDate: "Incorporation date",
+  registrationDate: "Registration date",
   primarySsicCode: "SSIC code",
   primarySsicDescription: "SSIC description",
   financialYearEnd: "Financial year end",

@@ -14,7 +14,7 @@ import { mergeCompanyProposal } from "@/server/companies/merge-company-proposal"
 import { createCompanySchema, registeredAddressSchema } from "@/server/companies/schemas";
 import { createAgentProposal } from "../propose";
 import { defineMcpTool } from "../define-mcp-tool";
-import { findPendingAgentProposal } from "../find-pending-agent-proposal";
+import { findPendingNewCompanyProposal } from "@/server/intake/extraction/find-pending-new-company-proposal";
 
 // A whole amount as a number or a digit string. It is stored as a digit string, so the proposal row stays JSON-safe.
 const wholeAmount = z.union([z.number().int().nonnegative(), z.string().trim().regex(/^\d{1,19}$/, "Enter a whole number.")]);
@@ -68,7 +68,7 @@ export const createCompanyProposalTool = defineMcpTool({
     const clash = await findCompanyClash(ctx, { uen, name });
     if (clash) throw new ConflictError(clash);
     const dedupeKey = "newCompany:" + uen;
-    if (await findPendingAgentProposal(ctx, "companies", dedupeKey)) {
+    if (await findPendingNewCompanyProposal(ctx, uen)) {
       throw new ConflictError("A proposal for this company is already waiting in the inbox.");
     }
     const ownerName = args.ownerUserId ? ((await loadUserNames(ctx, [args.ownerUserId])).get(args.ownerUserId) ?? null) : null;

@@ -110,7 +110,8 @@ src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — Through cell: Ag
 src/app/(staff)/companies/[id]/_components/AuditThrough.test.tsx — Test: the Through cell per channel (MCP shows the shared audit channel label in violet, portal entries by area or Manual, client link)
 src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them; the total says when it leaves out waived and cancelled lines.
 src/app/(staff)/companies/[id]/_components/BillingTab.test.tsx — Test: the total's label and the card's plain wording
-src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers.
+src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers; issued shares are the total of the non-treasury lines.
+src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.test.tsx — Tests that the Profile tab and the overview show the same issued shares
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.test.tsx — Checks the template message and the Create button when every template is a Word template
@@ -118,17 +119,19 @@ src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreemen
 src/app/(staff)/companies/[id]/_components/NoOfficersNotice.tsx — Shown instead of the new-agreement form when the client has no current officers, with a link to add one
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date ("was due", in red, when overdue), plus the next step when it is not filing; Add service opens in place with this company filled in.
 src/app/(staff)/companies/[id]/_components/ServicesTab.test.tsx — Tests that the Services tab names the next step of an overdue deadline
-src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card; the envelope's Back returns to the company page
+src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card; the envelope's Back returns to the company page; takes a grid class
 src/app/(staff)/companies/[id]/_components/SummaryActivityCard.test.tsx — Tests that the latest envelope opens with the company page as the way back
+src/app/(staff)/companies/[id]/_components/SummaryBillingCard.tsx — overview Billing card: open billing total, the first open rows and a link to the Billing tab; hidden without billing access
+src/app/(staff)/companies/[id]/_components/SummaryBillingCard.test.tsx — Tests the open rows, the singular and empty states and the hidden card
 src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overview Compliance card; titles use short filing and period labels.
-src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card; vault files show the vault's status words
-src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.test.tsx — Tests the card's vault status words
+src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card: a table of the latest generated documents and vault files (vault status words), newest first
+src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.test.tsx — Tests the card's vault status words in the table
 src/app/(staff)/companies/[id]/_components/SummaryPeopleCard.tsx — overview People card
 src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing and its next step, the next filing in red when overdue.
 src/app/(staff)/companies/[id]/_components/next-deadline-text.ts — One service's next deadline in a line ("was due" when overdue), with the next step when it is not the filing
 src/app/(staff)/companies/[id]/_components/next-deadline-text.test.tsx — Tests the next-deadline line and the Overview Services card
 src/app/(staff)/companies/[id]/_components/SummaryTasksCard.tsx — Overview Tasks card: the company's open tasks, each opening its task page
-src/app/(staff)/companies/[id]/_components/load-overview-data.ts — Loads the overview data; now includes fee lines for the cadence.
+src/app/(staff)/companies/[id]/_components/load-overview-data.ts — Loads the overview data; includes fee lines for the cadence, six vault files and the stored financial periods
 
 ## src/app/(staff)/companies/[id]/_components/fee-lines
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineDialog.tsx — Add fee or Change button and dialog around the fee line form.
@@ -588,6 +591,22 @@ src/app/(staff)/setup/rules/actions/code-conflict.ts — Builds the code-field e
 src/app/(staff)/setup/_components/TableTools.tsx — toolbar with left slot and Columns chooser
 
 ## src/app/(staff)/tasks
+src/app/(staff)/setup/ssic/_components/SsicArchiveButton.test.tsx — Tests for SsicArchiveButton
+src/app/(staff)/setup/ssic/_components/SsicArchiveButton.tsx — Archive or Restore button for one SSIC code
+src/app/(staff)/setup/ssic/_components/SsicForm.test.tsx — Tests for SsicForm
+src/app/(staff)/setup/ssic/_components/SsicForm.tsx — Add or edit an SSIC code (code and description)
+src/app/(staff)/setup/ssic/_components/SsicFormDialog.tsx — Dialog (with its button) holding the SSIC code form
+src/app/(staff)/setup/ssic/_components/SsicImportDialog.tsx — Import CSV button and dialog for the SSIC list
+src/app/(staff)/setup/ssic/_components/SsicImportForm.test.tsx — Tests for SsicImportForm
+src/app/(staff)/setup/ssic/_components/SsicImportForm.tsx — CSV file form that loads SSIC codes and shows what changed
+src/app/(staff)/setup/ssic/_components/SsicTable.test.tsx — Tests for SsicTable
+src/app/(staff)/setup/ssic/_components/SsicTable.tsx — Table of SSIC codes with Edit and Archive or Restore
+src/app/(staff)/setup/ssic/actions/archive-ssic-action.ts — Server action: archives an SSIC code
+src/app/(staff)/setup/ssic/actions/import-ssic-csv-action.ts — Server action: imports SSIC codes from an uploaded CSV file
+src/app/(staff)/setup/ssic/actions/restore-ssic-action.ts — Server action: restores an archived SSIC code
+src/app/(staff)/setup/ssic/actions/save-ssic-action.ts — Server action: adds or changes an SSIC code
+src/app/(staff)/setup/ssic/page.test.tsx — Tests for page
+src/app/(staff)/setup/ssic/page.tsx — SSIC codes: the workspace's list of activity codes with search, add, edit, archive and CSV import
 src/app/(staff)/tasks/page.tsx — Tasks page; board toolbar has only chips, the view switch and the "…" menu
 
 ## src/app/(staff)/tasks/[id]

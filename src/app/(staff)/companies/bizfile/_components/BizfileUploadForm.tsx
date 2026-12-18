@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, type RefObject } from "react";
 import { Icon } from "@/components/ui";
+import { BizfileExistsNotice } from "./BizfileExistsNotice";
 import { uploadBizfileAction } from "../actions/upload-bizfile-action";
 import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
 import { formSummaryText } from "../../../_shared/form-summary-text";
@@ -59,6 +60,16 @@ export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting,
       {state.status === "failed" ? (
         <p role="alert" className="foot-note">
           {state.error} The file is kept in the{" "}
+          <Link href={"/documents/vault/" + state.documentId}>document vault</Link>.
+        </p>
+      ) : null}
+      {state.status === "exists" ? (
+        <BizfileExistsNotice documentId={state.documentId} companyId={state.companyId} companyName={state.companyName} />
+      ) : null}
+      {state.status === "waiting" ? (
+        <p role="status" className="foot-note">
+          A new company with this UEN is already waiting for review.{" "}
+          <Link href={"/documents/intake?item=" + state.proposalId}>Open it in the intake inbox</Link>. The file is saved in the{" "}
           <Link href={"/documents/vault/" + state.documentId}>document vault</Link>.
         </p>
       ) : null}

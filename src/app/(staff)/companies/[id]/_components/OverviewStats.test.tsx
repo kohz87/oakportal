@@ -7,12 +7,13 @@ import { OverviewStats } from "./OverviewStats";
 import type { OverviewData } from "./load-overview-data";
 
 // The overview figures for one company: its first deadline (when given) and the envelope count.
-function render(deadline: Record<string, unknown> | null, total = 2): string {
+function render(deadline: Record<string, unknown> | null, counts: Record<string, number> | null = { wait: 2, done: 0 }, extra: Record<string, unknown> = {}): string {
   const data = {
     deadlines: deadline ? [{ ruleCode: null, ruleName: "Annual return", periodKey: null, dueDay: "2026-11-30", timing: "OVERDUE", ...deadline }] : [],
     tasks: null,
-    envelopes: { total, rows: [] },
+    envelopes: counts ? { counts, rows: [] } : null,
     billing: null,
+    ...extra,
   } as unknown as OverviewData;
   return renderToStaticMarkup(<OverviewStats companyId="c1" data={data} />);
 }
@@ -39,14 +40,48 @@ describe("OverviewStats", () => {
     expect(render({ periodProvisional: true })).toContain("overdue · Check the financial period");
   });
 
-  it("uses the singular Envelope label for one envelope", () => {
-    const html = render(null, 1);
-    expect(html).toContain('<span class="l">Envelope</span>');
+  it("uses the singular Open envelope label for one open envelope", () => {
+    const html = render(null, { wait: 1, done: 0 });
+    expect(html).toContain('<span class="l">Open envelope</span>');
     expect(html).toContain("No open deadlines");
   });
 
-  it("uses the plural Envelopes label for two or none", () => {
-    expect(render(null, 2)).toContain('<span class="l">Envelopes</span>');
-    expect(render(null, 0)).toContain('<span class="l">Envelopes</span>');
+  it("uses the plural Open envelopes label for two or none", () => {
+    expect(render(null, { wait: 2, done: 0 })).toContain('<span class="l">Open envelopes</span>');
+    expect(render(null, { wait: 0, done: 0 })).toContain('<span class="l">Open envelopes</span>');
+  });
+
+  it("counts only envelopes out for signing, and links to the Signing tab", () => {
+    const html = render(null, { wait: 1, done: 3, draft: 4, void: 2, all: 10 });
+    expect(html).toContain('<span class="v">1</span>');
+    expect(html).toContain("3 completed");
+    expect(html).toContain('href="/companies/c1?tab=signing"');
+  });
+
+  it("takes the completed count from the list's own count, not from the first page of rows", () => {
+    expect(render(null, { wait: 0, done: 60 })).toContain("60 completed");
+  });
+
+  it("shows a dash and no completed text without envelope access", () => {
+    const html = render(null, null);
+    expect(html).not.toContain("completed");
+    expect(html).toContain('<span class="v">—</span>');
+  });
+
+  it("opens the company's Tasks tab from Open tasks", () => {
+    const html = render(null, { wait: 0, done: 0 }, { tasks: { open: 3, rows: [] } });
+    expect(html).toContain('href="/companies/c1?tab=tasks"');
+    expect(html).toContain('<span class="v">3</span>');
+  });
+
+  it("totals only the open billing", () => {
+    const rows = [
+      { status: "OPEN", amountCents: 500 },
+      { status: "OPEN", amountCents: 400 },
+      { status: "BILLED", amountCents: 900 },
+    ];
+    const html = render(null, { wait: 0, done: 0 }, { billing: rows });
+    expect(html).toContain("S$9.00");
+    expect(html).toContain("2 open occurrences");
   });
 });

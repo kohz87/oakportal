@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 // browser's checks off and moves focus to the first field with a message.
 const FORMS = [
   "src/app/(staff)/companies/_components/CompanyForm.tsx",
+  "src/app/(staff)/companies/_components/CompanyEditForm.tsx",
   "src/app/(staff)/companies/[id]/_components/AddShareholderForm.tsx",
   "src/app/(staff)/contacts/_components/ContactForm.tsx",
   "src/app/(staff)/contacts/_components/AddContactDetailForm.tsx",
@@ -50,5 +51,7 @@ describe("forms that keep what was typed after an error", () => {
   it("the company year end select is rebuilt from the typed values after an error", () => {
     const card = readFileSync("src/app/(staff)/companies/_components/CompanyFormComplianceCard.tsx", "utf8");
     expect(card).toMatch(/<CompanyFormFyeField key=\{values\.fye/);
+    const editCard = readFileSync("src/app/(staff)/companies/_components/CompanyEditComplianceCard.tsx", "utf8");
+    expect(editCard).toMatch(/<CompanyFormFyeField\s+key=\{values\.fye/);
   });
 });

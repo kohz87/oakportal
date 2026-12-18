@@ -7,21 +7,17 @@ import { firstFieldError } from "../_lib/first-field-error";
 import { FieldError } from "./FieldError";
 
 
-// Identity fields. The UEN is shown but not changed once the company exists.
-export function CompanyFormIdentityCard({ values, errors, editing }: CompanyFormCardProps) {
+// Identity fields of the add page.
+export function CompanyFormIdentityCard({ values, errors }: CompanyFormCardProps) {
   const uenHintId = useId();
   const uenErrorId = useId();
   const uenError = firstFieldError(errors, ["uen"]);
   return (
     <Card title="Identity">
       <div className="grid co-field-grid">
-        <Field label={editing ? "UEN (locked, cannot be changed)" : "UEN"}>
-          {editing ? (
-            <TextInput readOnly aria-readonly="true" defaultValue={values.uen} title="The UEN is set by ACRA and cannot be changed here." />
-          ) : (
-            <TextInput name="uen" required placeholder="e.g. 202512345A" defaultValue={values.uen} aria-describedby={uenError ? uenErrorId : uenHintId} aria-invalid={uenError ? true : undefined} />
-          )}
-          {editing || uenError ? null : (
+        <Field label="UEN">
+          <TextInput name="uen" required placeholder="e.g. 202512345A" defaultValue={values.uen} aria-describedby={uenError ? uenErrorId : uenHintId} aria-invalid={uenError ? true : undefined} />
+          {uenError ? null : (
             <span id={uenHintId} className="foot-note">
               8 to 10 letters and numbers with no spaces, for example 202512345A.
             </span>

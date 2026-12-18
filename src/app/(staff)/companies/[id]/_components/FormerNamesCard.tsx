@@ -1,6 +1,6 @@
 import { Card, EmptyState, ListRow } from "@/components/ui";
 import type { CompanyView } from "./company-view";
-import { dateText } from "@/lib/labels/date-text";
+import { formerNamePeriodText } from "./former-name-period-text";
 
 export interface FormerNamesCardProps {
   view: CompanyView;
@@ -17,7 +17,7 @@ export function FormerNamesCard({ view }: FormerNamesCardProps) {
             <ListRow
               key={name.id}
               title={name.formerName}
-              subtitle={dateText(name.effectiveFrom) + " to " + (name.effectiveTo ? dateText(name.effectiveTo) : "now")}
+              subtitle={formerNamePeriodText(name)}
             />
           ))}
         </div>

@@ -1,7 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError, ValidationError } from "@/lib/errors";
+import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
@@ -14,6 +14,8 @@ import { keepPastFinancialPeriods } from "./keep-past-financial-periods";
 import { writeCompanyAddress } from "./write-company-address";
 import { writeCompanyOwner } from "./write-company-owner";
 import { writePaidUpCapital } from "./write-paid-up-capital";
+import { moveFirstPeriodStart } from "./move-first-period-start";
+import { writeFirstFinancialYear } from "./write-first-financial-year";
 import { archiveCompanyWork } from "./archive-company-work";
 import { resumeArchivedServices } from "./resume-archived-services";
 import { isTerminalCompanyStatus } from "./terminal-company-status";
@@ -21,13 +23,17 @@ import { isTerminalCompanyStatus } from "./terminal-company-status";
 // Changes profile fields, and in the same transaction the owner, registered address and paid-up capital when they
 // are given (undefined leaves them alone). Stage and deletion have their own services. UEN is not editable.
 // With requireFyeChoice (the staff form) a year-end change without fyeChange is refused: staff must say which it is.
+// A firstFinancialYear confirms the first period after the profile is saved (people only).
 // Clearing a set year end is refused without fyeClearReason (5 to 200 characters), which goes into the audit entry.
 export async function updateCompany(ctx: Ctx, input: unknown, options: { requireFyeChoice?: boolean } = {}) {
-  const { companyId, ownerUserId, registeredAddress, paidUpCapital, fyeChange, fyeClearReason, ...patch } = parseOrThrow(
+  const { companyId, ownerUserId, registeredAddress, paidUpCapital, fyeChange, fyeClearReason, firstFinancialYear, ...patch } = parseOrThrow(
     updateCompanySchema,
     input,
   );
   await requirePermission(ctx, "companies", "update");
+  if (firstFinancialYear !== undefined && ctx.actor === "agent") {
+    throw new PermissionError("Agents cannot confirm financial periods directly.");
+  }
   await assertOwnerIsMember(ctx, ownerUserId);
   const keys = Object.keys(patch);
   let datesChanged = false;
@@ -56,6 +62,10 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
         financialYearEndDay: ["Choose whether the company changed its financial year end or the old year end was wrong."],
       });
     }
+    if (firstFinancialYear !== undefined && fyeChanges && hadFye && willHaveFye) {
+      const message = "Change the year end and the first FYE in two saves.";
+      throw new ValidationError(message, { firstFinancialYear: [message] });
+    }
     // Moving into struck off / dissolved (etc.) stops its requests and pauses its services; moving back resumes those.
     if (patch.status !== undefined) {
       const wasEnded = isTerminalCompanyStatus(before.status);
@@ -77,6 +87,7 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
         after: { financialYearEndDay: row.financialYearEndDay, financialYearEndMonth: row.financialYearEndMonth },
         fyeChange,
       });
+      await moveFirstPeriodStart(tx, ctx, row, before.incorporationDate, row.incorporationDate);
       await writeAudit(tx, ctx, {
         action: "COMPANY_UPDATED",
         resource: "companies",
@@ -89,6 +100,10 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
           ...(clearsFye ? { fyeClearReason } : {}),
         }),
       });
+    }
+    if (firstFinancialYear !== undefined) {
+      await writeFirstFinancialYear(tx, ctx, row, firstFinancialYear);
+      datesChanged = true;
     }
     if (ownerUserId !== undefined) row = await writeCompanyOwner(tx, ctx, row, ownerUserId);
     if (registeredAddress) await writeCompanyAddress(tx, ctx, companyId, "REGISTERED_OFFICE", registeredAddress, true);

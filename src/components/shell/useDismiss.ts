@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type RefObject } from "react";
+import { pressedOutside } from "./pressed-outside";
 
 /** Closes an open popover on an outside click, on Escape, and whenever the route changes. */
 export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void): void {
@@ -19,7 +20,7 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, cl
   useEffect(() => {
     if (!open) return;
     const onDown = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) closeRef.current();
+      if (pressedOutside(ref.current, event.target as Node)) closeRef.current();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeRef.current();

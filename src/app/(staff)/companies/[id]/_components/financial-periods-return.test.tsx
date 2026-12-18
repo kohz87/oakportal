@@ -15,8 +15,7 @@ vi.mock("./load-company", () => ({
 }));
 vi.mock("./CompanyHead", () => ({ CompanyHead: () => null }));
 vi.mock("./TabBody", () => ({ TabBody: () => null }));
-vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => [] }));
-vi.mock("../../_lib/build-owner-options", () => ({ buildOwnerOptions: () => [] }));
+vi.mock("./load-head-controls", () => ({ loadHeadControls: async () => ({ canUpdate: false, ownerOptions: [] }) }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => null }));
 vi.mock("../../../_shared/title-metadata", () => ({ titleMetadata: () => () => ({}) }));
 

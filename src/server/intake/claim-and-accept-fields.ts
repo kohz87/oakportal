@@ -34,7 +34,7 @@ export async function claimAndAcceptFields(ctx: Ctx, proposalId: string, fieldId
     if (undecided.some((field) => !shown.has(field.id))) {
       throw new ValidationError("This item changed after the page loaded. Reload it and check every change.");
     }
-    if (undecided.some((field) => isAgentWriteField(field.fieldKey))) {
+    if (undecided.some((field) => isAgentWriteField(field.fieldKey, proposal.source === "BIZFILE"))) {
       throw new ValidationError("Accept or reject each change proposed by an agent yourself before applying.");
     }
     if (undecided.some((field) => field.fieldKey === DOCUMENT_REQUEST_RECIPIENTS_KEY)) await requirePermission(ctx, "contacts", "read");
@@ -46,7 +46,7 @@ export async function claimAndAcceptFields(ctx: Ctx, proposalId: string, fieldId
     }
     const decided = fields.map((field) => (field.decision === "PENDING" ? { ...field, decision: "ACCEPTED" as const } : field));
     const refusal = refuseApply({ companyId: proposal.companyId, contactId: proposal.contactId, fields: decided });
-    if (refusal === "REJECT_ALL") throw new ValidationError("Accept at least one change, or use Reject all.");
+    if (refusal === "REJECT_ALL") throw new ValidationError("Accept at least one change, or discard the item.");
     if (refusal) throw refusal;
     if (undecided.length > 0) {
       await writeAudit(tx, ctx, {

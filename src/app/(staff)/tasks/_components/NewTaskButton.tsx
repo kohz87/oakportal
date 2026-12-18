@@ -19,14 +19,16 @@ export interface NewTaskButtonProps {
   fixedCompany?: FixedCompany;
   /** The button's words; "Create task" by default. */
   label?: string;
+  /** Secondary where another button on the screen is the primary action (the company page's Tasks tab). */
+  secondary?: boolean;
 }
 
 // The New task button and its dialog.
-export function NewTaskButton({ companies, owners, pipelines, defaultPipelineId, defaultCompanyId, defaultOwnerId, fixedCompany, label = "Create task" }: NewTaskButtonProps) {
+export function NewTaskButton({ companies, owners, pipelines, defaultPipelineId, defaultCompanyId, defaultOwnerId, fixedCompany, label = "Create task", secondary = false }: NewTaskButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
+      <Button variant={secondary ? "default" : "primary"} icon="plus" onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Create task">

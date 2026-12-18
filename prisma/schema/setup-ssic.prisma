@@ -1,0 +1,15 @@
+// SSIC codes a workspace keeps for its company forms (Setup > SSIC codes). Companies store the code as text, so a code
+// that is missing from or archived in this list stays valid on a company.
+model SsicCode {
+  id          String    @id @default(cuid())
+  workspaceId String
+  code        String    @db.VarChar(5)
+  description String    @db.VarChar(300)
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, code])
+  @@index([workspaceId, archivedAt])
+}

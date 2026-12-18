@@ -10,7 +10,6 @@ const TOASTING_FORMS = [
   "communication/_components/LogCommunicationForm.tsx",
   "companies/[id]/_components/AddOfficerForm.tsx",
   "companies/[id]/_components/fee-lines/FeeLineForm.tsx",
-  "companies/[id]/_components/OwnerForm.tsx",
   "companies/[id]/_components/SetPeriodForm.tsx",
   "companies/[id]/_components/documents/RequestDocumentsForm.tsx",
   "contacts/_components/AddContactDetailForm.tsx",
@@ -92,6 +91,7 @@ describe("dialogs", () => {
 describe("pages with edits warn before they are left", () => {
   const GUARDED = [
     "companies/_components/CompanyForm.tsx",
+    "companies/_components/CompanyEditForm.tsx",
     "contacts/_components/ContactForm.tsx",
     "tasks/[id]/_components/EditTaskForm.tsx",
     "documents/generated/[id]/_components/DocumentEditor.tsx",
@@ -99,5 +99,18 @@ describe("pages with edits warn before they are left", () => {
   ];
   it.each(GUARDED)("%s renders UnsavedChangesGuard", (path) => {
     expect(read(path)).toContain("<UnsavedChangesGuard");
+  });
+});
+
+describe("the SSIC code box", () => {
+  const source = read("companies/_components/SsicCombobox.tsx");
+  it("tells the form it changed when a code is picked with the mouse", () => {
+    expect(source).toContain("markDialogDirty(inputRef.current)");
+  });
+  it("routes its keys through decideSsicKey, which is unit-tested", () => {
+    expect(source).toContain("decideSsicKey(event.key");
+  });
+  it("keeps its notes inside the list and uses no block elements inside the field label", () => {
+    expect(source).not.toMatch(/<(div|p|ul|li)[\s>]/);
   });
 });

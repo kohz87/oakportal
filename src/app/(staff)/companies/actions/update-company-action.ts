@@ -9,10 +9,11 @@ import { readFyeChange } from "../_lib/read-fye-change";
 import { readFyeClearReason } from "../_lib/read-fye-clear-reason";
 import type { CompanyActionState } from "../_lib/company-action-state";
 import { echoFormValues } from "@/app/(staff)/_shared/echo-form-values";
-import { readCompanyFormInput } from "../_lib/read-company-form-input";
+import { readCompanyEditInput } from "../_lib/read-company-edit-input";
 import { toCompanyActionState } from "../_lib/to-company-action-state";
 
-// Saves a company's profile, owner, registered address and paid-up capital in one service call (one transaction).
+// Saves a company's profile, registered address and (when the person changed it) first financial period in one service call
+// (one transaction). The owner and paid-up capital are not on the edit page, so they are never sent and never change.
 // Redirects to the company.
 export async function updateCompanyAction(
   previous: CompanyActionState,
@@ -23,7 +24,7 @@ export async function updateCompanyAction(
     const ctx = await requireCtx();
     await updateCompany(
       ctx,
-      { ...readCompanyFormInput(formData), companyId, fyeChange: readFyeChange(formData), fyeClearReason: readFyeClearReason(formData) },
+      { ...readCompanyEditInput(formData), companyId, fyeChange: readFyeChange(formData), fyeClearReason: readFyeClearReason(formData) },
       { requireFyeChoice: true },
     );
   } catch (err) {

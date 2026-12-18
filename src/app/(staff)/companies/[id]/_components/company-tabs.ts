@@ -2,6 +2,7 @@
 export const COMPANY_TABS = [
   { value: "overview", label: "Overview" },
   { value: "profile", label: "Company profile" },
+  { value: "tasks", label: "Tasks" },
   { value: "contacts", label: "Contact details" },
   { value: "services", label: "Services" },
   { value: "screening", label: "Screening" },

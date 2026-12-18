@@ -1,35 +1,40 @@
 import Link from "next/link";
-import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
-import { Avatar, ButtonLink, DeferredControl, Pill, type SelectOption } from "@/components/ui";
+import { Avatar, ButtonLink, Pill, type SelectOption } from "@/components/ui";
 import type { CompanyTab } from "./company-tabs";
 import { CompanyTabs } from "./CompanyTabs";
 import type { CompanyView } from "./company-view";
-import { fyeLabel } from "@/lib/labels/fye-label";
-import { companyVerificationText } from "./company-verification-text";
+import { acraEntityStatusText } from "./acra-entity-status-text";
+import { CompanyFact } from "./CompanyFact";
+import { CompanyFacts } from "./CompanyFacts";
+import { CompanyHeadMenuItems } from "./CompanyHeadMenuItems";
+import { CompanyMoreMenu } from "./CompanyMoreMenu";
 import { CompanyNewTask } from "./CompanyNewTask";
-import { OwnerChangeButton } from "./OwnerChangeButton";
+import { OwnerFact } from "./OwnerFact";
+import { RiskFact } from "./RiskFact";
+import { SharePointFact } from "./SharePointFact";
+import { StageFact } from "./StageFact";
 import { isNotYetIncorporated, NOT_YET_INCORPORATED_TEXT } from "@/lib/labels/is-not-yet-incorporated";
-import { riskText } from "@/lib/labels/risk-text";
-import { riskTone } from "@/lib/labels/risk-tone";
-import { StageChips } from "./StageChips";
-import { SharePointPill } from "./SharePointPill";
-import { httpsUrlOrNull } from "@/lib/sharepoint/https-url-or-null";
 
 export interface CompanyHeadProps {
   companyId: string;
   view: CompanyView;
   tab: CompanyTab;
+  /** Unassigned plus every workspace member; empty when the person may not change the owner. */
   ownerOptions: readonly SelectOption[];
-  /** SharePoint is switched on; while off, the pill does not link to the folder. */
+  /** SharePoint is switched on; while off, the folder fact does not open the folder. */
   sharePointOn?: boolean;
+  /** The person may change the stage and the owner; without it both show as plain text. */
+  canUpdate: boolean;
 }
 
-// The card at the top of the client page: name, lifecycle stage, risk, owner, the actions and the tabs. The Sentroweb
-// check is a deferred feature (DeferredControl); the SharePoint pill shows only when the company has a folder mapped.
-export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn = false }: CompanyHeadProps) {
+// The card at the top of the client page: crumb, avatar, title with the UEN, Edit and New task with a "…" menu for the other
+// actions, then one row of five facts (stage, ACRA entity status, owner, risk, SharePoint folder), then the tabs.
+export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn = false, canUpdate }: CompanyHeadProps) {
   const c = view.company;
-  const verified = companyVerificationText(c.status, view.verification);
+  const uen = c.uen.trim();
+  const title = uen ? c.name + " (UEN: " + uen + ")" : c.name;
+  const acra = acraEntityStatusText(c.status, view.verification);
   return (
     <section className="card">
       <div className="co-head">
@@ -40,35 +45,49 @@ export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn =
               <Link href="/companies">Companies</Link>
               {" / " + c.name}
             </span>
-            <h1 title={c.name} data-client-name={c.name}>
+            <h1 title={title} data-client-name={c.name}>
               {c.name}
+              {uen ? (
+                <>
+                  {" "}
+                  <span className="co-uen">{"(UEN: " + uen + ")"}</span>
+                </>
+              ) : null}
             </h1>
-            <span className="co-meta-line">
-              <span>{"UEN " + c.uen}</span>
-              <span title={verified.tooltip}>{verified.badge}</span>
-              <span>{"FYE " + (fyeLabel(c.financialYearEndDay, c.financialYearEndMonth) ?? "Not set")}</span>
-              <span>{"Owner " + (c.ownerName ?? "Unassigned")}</span>
-            </span>
+            {isNotYetIncorporated(c.incorporationDate) ? (
+              <span>
+                <Pill tone="amber">{NOT_YET_INCORPORATED_TEXT}</Pill>
+              </span>
+            ) : null}
           </div>
         </div>
         <div className="acts">
-          <HandToScoreSlot kind="HAND_COMPANY" resource="companies" resourceId={companyId} />
-          <DeferredControl label="Sentroweb check" />
-          <OwnerChangeButton companyId={companyId} ownerUserId={c.ownerUserId} ownerOptions={ownerOptions} />
           <ButtonLink href={"/companies/" + companyId + "/edit"} icon="pen">
             Edit
           </ButtonLink>
           <CompanyNewTask companyId={companyId} companyName={c.name} />
+          <CompanyMoreMenu>
+            <CompanyHeadMenuItems companyId={companyId} />
+          </CompanyMoreMenu>
         </div>
       </div>
-      <div className="co-bar">
-        <StageChips companyId={companyId} stage={c.stage} />
-        <span className="co-pills">
-          <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
-          {isNotYetIncorporated(c.incorporationDate) ? <Pill tone="amber">{NOT_YET_INCORPORATED_TEXT}</Pill> : null}
-          {view.sharePointFolder ? <SharePointPill folderUrl={sharePointOn ? httpsUrlOrNull(view.sharePointFolder.folderWebUrl) : null} /> : null}
-        </span>
-      </div>
+      <CompanyFacts>
+        <CompanyFact label="Client stage">
+          <StageFact companyId={companyId} stage={c.stage} canChange={canUpdate} />
+        </CompanyFact>
+        <CompanyFact label="ACRA entity status" title={acra.tooltip}>
+          <b>{acra.value}</b>
+        </CompanyFact>
+        <CompanyFact label="Relationship owner">
+          <OwnerFact companyId={companyId} ownerUserId={c.ownerUserId} ownerName={c.ownerName} ownerOptions={ownerOptions} canChange={canUpdate} />
+        </CompanyFact>
+        <CompanyFact label="Risk assessment">
+          <RiskFact companyId={companyId} riskRating={c.riskRating} />
+        </CompanyFact>
+        <CompanyFact label="SharePoint folder">
+          <SharePointFact companyId={companyId} folder={view.sharePointFolder} sharePointOn={sharePointOn} />
+        </CompanyFact>
+      </CompanyFacts>
       <ScoreWorkingSlot resource="companies" resourceId={companyId} />
       <CompanyTabs companyId={companyId} value={tab} />
     </section>

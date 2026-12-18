@@ -20,7 +20,7 @@ export const RESOURCE_LABELS: Record<PermissionResource, string> = {
   coa: "Chart of accounts",
   users: "Users",
   roles: "Roles",
-  catalog: "Service catalog",
+  catalog: "Service catalog and SSIC codes",
   rules: "Deadline rules",
   calendar: "Business calendar",
   templates: "Document templates",

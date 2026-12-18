@@ -12,6 +12,8 @@ import { ProfileTab } from "./ProfileTab";
 import { ScreeningTab } from "./ScreeningTab";
 import { ServicesTab } from "./ServicesTab";
 import { SigningTab } from "./SigningTab";
+import type { TaskShow } from "./task-show";
+import { TasksTab } from "./TasksTab";
 
 export interface TabBodyProps {
   tab: CompanyTab;
@@ -22,12 +24,17 @@ export interface TabBodyProps {
   showMore?: boolean;
   /** ?sort= and ?dir= on the company page: the order of the Billing tab's occurrences. */
   sort?: SortState;
+  /** ?show= on the Tasks tab: open, done or all. */
+  show?: TaskShow;
+  /** companies:update: the Profile tab's share capital card shows its Edit action. */
+  canEdit?: boolean;
 }
 
 // Picks the body for the active tab.
-export function TabBody({ tab, companyId, view, ctx, showMore = false, sort }: TabBodyProps) {
+export function TabBody({ tab, companyId, view, ctx, showMore = false, sort, show = "open", canEdit = false }: TabBodyProps) {
   if (tab === "overview") return <OverviewTab companyId={companyId} view={view} ctx={ctx} />;
-  if (tab === "profile") return <ProfileTab companyId={companyId} view={view} showMore={showMore} />;
+  if (tab === "profile") return <ProfileTab companyId={companyId} view={view} showMore={showMore} canEdit={canEdit} />;
+  if (tab === "tasks") return <TasksTab companyId={companyId} companyName={view.company.name} ctx={ctx} show={show} />;
   if (tab === "contacts") return <ContactsTab companyId={companyId} view={view} />;
   if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} />;
   if (tab === "services") return <ServicesTab companyId={companyId} companyName={view.company.name} ctx={ctx} />;

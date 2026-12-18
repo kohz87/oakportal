@@ -1,4 +1,4 @@
-// Lifecycle stages in order, as the stage chips show them.
+// Lifecycle stages in order, as the Client stage menu lists them.
 export const STAGE_STEPS = [
   { value: "PROSPECT", label: "Prospect" },
   { value: "ONBOARDING", label: "Onboarding" },

@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from "react";
 import { holdInert } from "./hold-inert";
 import { hasNewerModal } from "./has-newer-modal";
+import { insideOpenCalendar } from "./inside-open-calendar";
 import { trapTargets } from "./trap-targets";
 import { visibleFocusables } from "./visible-focusables";
 
@@ -17,6 +18,8 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
+      // A date calendar opened from a field here is drawn outside this panel; Tab moves through it (it closes itself on leaving).
+      if (insideOpenCalendar(document.activeElement)) return;
       // A newer dialog or panel opened on top owns Tab; this one stays out of its way.
       if (hasNewerModal(container)) return;
       const focusables = visibleFocusables(container);

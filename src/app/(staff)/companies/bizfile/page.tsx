@@ -10,8 +10,10 @@ import { BizfileUploadScreen } from "./_components/BizfileUploadScreen";
 export const metadata: Metadata = { title: "Upload BizFile · Oakportal" };
 
 // BizFile upload. Choosing a file uploads it for the top-bar company; with none chosen there, the settings card asks for the company (a file chosen first waits for it). The file goes to the vault, AI reads the business profile, and every change waits in the intake inbox.
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams?: Promise<{ for?: string }> }) {
   const ctx = await requireCtx();
+  const startWithNew = (await searchParams)?.for === "new";
+  const canCreateCompany = await hasPermission(ctx, "companies", "create");
   const scopeId = await readCompanyScope(ctx);
   const canChooseModel = await hasPermission(ctx, "connectors", "update");
   const companies = (await loadCompanyChoices(ctx, [scopeId])) ?? [];
@@ -24,7 +26,7 @@ export default async function Page() {
         subtitle="The business profile is read for you; you review every change in the intake inbox before it is saved"
       />
       {/* Keyed on the company, so a change in the top bar never leaves the form holding the earlier one. */}
-      <BizfileUploadScreen key={chosenId ?? "none"} canChooseModel={canChooseModel} companies={companies.map((company) => ({ id: company.value, name: company.label }))}
+      <BizfileUploadScreen key={(chosenId ?? "none") + (startWithNew ? "-new" : "")} canChooseModel={canChooseModel} canCreateCompany={canCreateCompany} startWithNew={startWithNew} companies={companies.map((company) => ({ id: company.value, name: company.label }))}
         scopeCompanyId={chosenId}
       />
     </>

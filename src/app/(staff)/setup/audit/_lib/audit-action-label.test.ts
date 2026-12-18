@@ -19,6 +19,14 @@ describe("auditActionLabel", () => {
   it("calls a signing link shown to staff Shown, not Copied", () => {
     expect(auditActionLabel("ESIGNING_LINK_COPIED")).toBe("Shown");
   });
+  it("reads the company name change and the SSIC list actions in words", () => {
+    expect(auditActionLabel("COMPANY_NAME_CHANGED")).toBe("Updated");
+    expect(auditActionLabel("SSIC_CODE_ADDED")).toBe("Created");
+    expect(auditActionLabel("SSIC_CODE_CHANGED")).toBe("Updated");
+    expect(auditActionLabel("SSIC_CODE_ARCHIVED")).toBe("Archived");
+    expect(auditActionLabel("SSIC_CODE_RESTORED")).toBe("Restored");
+    expect(auditActionLabel("SSIC_LIST_IMPORTED")).toBe("Imported");
+  });
   it("falls back to the last word", () => {
     expect(auditActionLabel("SOMETHING_ODD")).toBe("Odd");
   });

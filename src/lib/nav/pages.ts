@@ -59,6 +59,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "users", label: "Users", section: "setup", setupGroup: "People", path: "/setup/users" },
   { id: "roles", label: "Roles", section: "setup", setupGroup: "People", path: "/setup/roles" },
   { id: "catalog", label: "Service catalog", section: "setup", setupGroup: "Services", path: "/setup/catalog" },
+  { id: "ssic", label: "SSIC codes", section: "setup", setupGroup: "Services", path: "/setup/ssic" },
   { id: "rules", label: "Deadline rules", section: "setup", setupGroup: "Services", path: "/setup/rules" },
   { id: "rule", label: "Deadline rule", section: "setup", setupGroup: "Services", path: "/setup/rules/[id]", hidden: true, parent: "rules" },
   { id: "calendar", label: "Business calendar", section: "setup", setupGroup: "Services", path: "/setup/calendar" },

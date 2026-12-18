@@ -6,8 +6,6 @@ import type { CompanyVerification } from "@/server/companies/load-company-verifi
 export type CompanyVerificationView = Omit<CompanyVerification, "bizfile"> & { bizfile: { at: Date | string } | null };
 
 export interface CompanyVerificationText {
-  /** Shown in the header line: a status with its source and date, "Not verified", or "Not checked". */
-  badge: string;
   /** Hover text saying where the details came from and when. */
   tooltip: string;
   /** The company profile card's subtitle. */
@@ -32,10 +30,9 @@ export function companyVerificationText(status: string, verification: CompanyVer
   const unchecked = !checked.acra || !checked.bizfile;
   if (!acra && !bizfile) {
     return unchecked
-      ? { badge: "Not checked", tooltip: "Not checked: you cannot read ACRA records or imported BizFiles.", profileSubtitle: "Not checked" }
-      : { badge: "Not verified", tooltip: verification.acraEmpty ? "Oakportal holds no ACRA data yet" : "Not verified: there is no ACRA record or BizFile import for this company yet.", profileSubtitle: "Not verified" };
+      ? { tooltip: "Not checked: you cannot read ACRA records or imported BizFiles.", profileSubtitle: "Not checked" }
+      : { tooltip: verification.acraEmpty ? "Oakportal holds no ACRA data yet" : "Not verified: there is no ACRA record or BizFile import for this company yet.", profileSubtitle: "Not verified" };
   }
-  const badge = acra ? acraStatus + " on ACRA, data as of " + acraDate : ours + " per BizFile, " + bizfileDate;
   const profileSubtitle = bizfile ? "From BizFile, " + bizfileDate : "From ACRA, data as of " + acraDate;
-  return { badge, tooltip: notes.join(" "), profileSubtitle };
+  return { tooltip: notes.join(" "), profileSubtitle };
 }

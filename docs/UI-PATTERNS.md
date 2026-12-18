@@ -12,6 +12,8 @@ The default look of every screen matches the mockup. A working feature the mocku
 
 Nothing users can do today is removed; only where it sits changes. Use MoreMenu (src/components/ui/MoreMenu.tsx, exported from "@/components/ui"): <MoreMenu label="More actions for X">{(close) => ...items...}</MoreMenu>. It is a small "..." button that opens a .pop menu and closes on an outside click or Escape. A rarely used form field the mockup lacks goes in a <details> fold inside its card (the workspace settings page folds Firm address, UEN and Time zone).
 
+A value that is changed from a short list (the client stage and the relationship owner in the client header) uses ValueMenu (src/components/ui/ValueMenu.tsx, exported from "@/components/ui"): <ValueMenu label="Change client stage" value="Active" items={[{ value, label, current }]} onPick={...} />. It shows the value in bold with a down chevron, opens the same .pop under it, marks the current item with a tick, and Escape, an outside click or picking closes it. For a person who may not change the value, show the plain bold text with no chevron. Do not use it for actions: those go in MoreMenu.
+
 ## Tables
 
 - DataTable (src/components/ui/DataTable.tsx) mirrors the mockup's table(). It is a server component: pass plain props, not client hooks.
@@ -49,8 +51,10 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 - PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
 - Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
 - Many items with long names (the documents of an envelope on the signing page): a picker button "Document 1 of 3: <name>" that opens a list, not tabs. Names are one line with an ellipsis and the full name as a tooltip.
+- Searchable code picker: a long reference list (the SSIC codes) is a combobox, not a select. SsicCombobox is one text box (role combobox) with a .cpick-list listbox of "62011 · Software development" rows; it searches on the server (200 ms after typing, 20 rows), matches code and description, and shows Searching…, No code matches and a failure line. Choosing fills the sibling description box, which stays editable; a code typed in full (5 digits) is kept even when the list does not have it. Arrows, Enter, Escape and Tab work; the list never grows wider than the screen.
 - Wizard step 3 (Place fields) is the exception: the tester asked for panel tabs there (DocumentTabs), which wrap into rows; a tab without a Signature field shows a warning icon with a tooltip.
 - Public cards: AuthCard is narrow for forms; pass `wide` when the content is a record to read (the certificate check page).
+- Company overview card grid: `.ov-grid` (companies.css) has 4 columns from 1280px, 2 on a tablet and 1 on a phone. A card's width is set by a class on the Card, not by the grid: `ov-2` (2 columns), `ov-3` (3 columns), `ov-last` (the closing card). Cards in a row stretch to one height; when Tasks or Billing hides itself (no permission), OverviewTab gives the neighbour `ov-2` (Compliance when Tasks hides, Services when Billing hides, both when both hide), so the row stays full. A card under 360px wide stacks each label above its value (container query).
 - Grids: .grid with --min; the classes .grid.min-120 / 160 / 200 / 230 / 260 / 280 / 300 / 340 / 420 replace inline --min styles. Do not add helper files that return a style object.
 
 ## Text
@@ -68,7 +72,7 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 ## Dates
 
 - One display format everywhere (UX audit 1.9): dates are "25 Nov 2026", date and time "25 Nov 2026, 11:24" (24-hour, Singapore time), money "S$1,234.00". formatRelativeDate and formatRelativeDateTime are the same as formatDate and formatDateTime: no "Today", no weekday, the year always shown. CSV exports and Ask Score answers use the same formats.
-- Every date field is a DateInput (src/components/ui/DateInput.tsx), a date and time field a DateTimeInput. They show and accept "1 Dec 2026" and day-first "01/12/2026" (never month first), have a calendar button, and post YYYY-MM-DD (or YYYY-MM-DDTHH:mm), so servers are unchanged. Text that is not a date is posted as typed so the server refuses it. A native type="date" or "datetime-local" input is banned (tests/no-native-date-inputs.test.ts).
+- Every date field is a DateInput (src/components/ui/DateInput.tsx), a date and time field a DateTimeInput. They show and accept "1 Dec 2026" and day-first "01/12/2026" (never month first), and short years ("1/12/26", "28sep25": the 100 years ending 20 years from now, so 85 is 1985 and 46 is 2046). A click anywhere in the box, or on the calendar button, opens our own calendar (DateCalendar, not the browser's); ArrowDown opens it and moves in, arrows move a day or week, PageUp and PageDown a month (Shift: a year), Home and End the week, Enter or Space picks, Escape closes (one press closes only the calendar, even in a dialog) and focus returns to the box, Tab moves on. They post YYYY-MM-DD (or YYYY-MM-DDTHH:mm), so servers are unchanged. Text that is not a date is posted as typed so the server refuses it. A native type="date" or "datetime-local" input is banned (tests/no-native-date-inputs.test.ts).
 - Codes never reach the screen (audit 1.10). Turn a code into words with codeLabel (src/lib/labels/code-label.ts; corrections in code-label-map.ts); services write words into audit summaries. tests/no-raw-codes-in-ui.test.ts fails on an ALL_CAPS code written as JSX text.
 
 ## Typed values and people (Generate documents)

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../actions/upload-bizfile-action", () => ({ uploadBizfileAction: vi.fn() }));
+vi.mock("../actions/review-for-existing-company-action", () => ({ reviewBizfileForExistingCompanyAction: vi.fn() }));
 vi.mock("../../../_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: vi.fn() }));
 
 import { BizfileUploadScreen } from "./BizfileUploadScreen";
@@ -36,5 +37,25 @@ describe("BizfileUploadScreen with a top-bar company", () => {
     expect(html).not.toContain("change it in the top bar");
     expect(html).not.toContain('value="gone"');
     expect(html).toContain("Choose a company");
+  });
+});
+
+describe("BizfileUploadScreen for a new company", () => {
+  const shell = { companies, canChooseModel: false };
+  it("offers New company only to people who may create companies", () => {
+    expect(renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId={null} canCreateCompany startWithNew />)).toContain('value="New company (read from this BizFile)"');
+    expect(renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId={null} startWithNew />)).not.toContain("New company (read from this BizFile)");
+  });
+  it("starts on New company when asked, with no company error", () => {
+    const html = renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId={null} canCreateCompany startWithNew />);
+    expect(html).toContain('form="bizfile-form" name="companyId" value="new"');
+  });
+  it("lets a top-bar company be read as a new company, only with the permission", () => {
+    expect(renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId="c1" canCreateCompany />)).toContain("Read it as a new company instead");
+    expect(renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId="c1" />)).not.toContain("Read it as a new company instead");
+  });
+  it("swaps the 'must already exist' note for the New company note only with the permission", () => {
+    expect(renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId={null} canCreateCompany />)).toContain("choose New company");
+    expect(renderToStaticMarkup(<BizfileUploadScreen {...shell} scopeCompanyId={null} />)).toContain("The company must already exist");
   });
 });

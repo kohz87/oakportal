@@ -26,7 +26,9 @@ describe("DateInput", () => {
     expect(html).toContain('name="dueDate" value="not a date"');
   });
   it("has no calendar button when it cannot be edited", () => {
-    expect(renderToStaticMarkup(<DateInput readOnly defaultValue="2026-12-01" />)).not.toContain("calendar");
+    const html = renderToStaticMarkup(<DateInput readOnly defaultValue="2026-12-01" />);
+    expect(html).not.toContain("calendar");
+    expect(html).not.toContain("aria-haspopup");
   });
 });
 
@@ -65,6 +67,16 @@ describe("date box behaviour", () => {
     expect(dateInputLeave("01/12/2026")).toEqual({ text: "1 Dec 2026", notify: null });
     expect(dateInputLeave("banana")).toEqual({ text: "banana", notify: "banana" });
     expect(dateInputLeave("")).toEqual({ text: "", notify: null });
+  });
+  it("reads a short year on leaving and tells the parent the day", () => {
+    expect(dateInputLeave("1/12/26")).toEqual({ text: "1 Dec 2026", notify: "2026-12-01" });
+    expect(dateInputLeave("28sep25")).toEqual({ text: "28 Sep 2025", notify: "2025-09-28" });
+  });
+  it("posts a short-year date as an ISO day, and keeps typing and messages on the rules they had", () => {
+    expect(dateInputWire("1/12/26")).toBe("2026-12-01");
+    expect(dateInputMessage("1/12/26")).toBeNull();
+    expect(dateInputTyping("1/12/26")).toBeNull();
+    expect(dateInputSync("2026-12-01", "1/12/26")).toBeNull();
   });
   it("shows a calendar pick in the app format", () => {
     expect(dateInputText("2026-12-05")).toBe("5 Dec 2026");

@@ -9,7 +9,7 @@ function render(pipelineStatus: string, financialStatus: string | null) {
     generated: [],
     vault: [{ id: "v1", fileName: "Accounts.pdf", category: null, createdAt: new Date("2026-12-01"), pipelineStatus, financialStatus }],
   } as unknown as OverviewData;
-  return renderToStaticMarkup(<SummaryDocumentsCard data={data} />);
+  return renderToStaticMarkup(<SummaryDocumentsCard companyId="c1" data={data} />);
 }
 
 describe("SummaryDocumentsCard", () => {

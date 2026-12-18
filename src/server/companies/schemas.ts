@@ -114,6 +114,9 @@ export const paidUpCapitalSchema = z.object({
   currency: currencyCode.default("SGD"),
 });
 
+// One share capital line's shares and amount: the id of the line, or none to add the first line of a company without any.
+export const shareCapitalLineSchema = paidUpCapitalSchema.omit({ currency: true }).extend({ companyId: idSchema });
+
 export const createCompanySchema = companyProfileFields
   .pick({
     name: true, displayAlias: true, entityType: true, status: true, riskRating: true,
@@ -137,6 +140,20 @@ export const updateCompanySchema = companyProfileFields.extend({
   fyeChange: z.enum(["changed", "corrected"]).optional(),
   // Why the year end is being cleared. Needed whenever an update takes a year end that was set back to not set.
   fyeClearReason: z.string().trim().min(5, "Say why in at least 5 characters.").max(200, "Keep the reason to 200 characters or fewer.").optional(),
+  // The year of the first financial year end; confirms the first period (incorporation date to that year's year end).
+  firstFinancialYear: z
+    .number({ error: "Enter the year as four digits, for example 2021." })
+    .int("Enter the year as four digits, for example 2021.")
+    .min(1900, "Enter the year as four digits, for example 2021.")
+    .max(2200, "Enter the year as four digits, for example 2021.")
+    .optional(),
+});
+
+// A new company name with the day it took effect; the old name is kept as a former name.
+export const changeCompanyNameSchema = z.object({
+  companyId: idSchema,
+  newName: textSchema,
+  effectiveDate: z.iso.date({ error: "Enter the date the new name took effect." }),
 });
 
 // A confirmed financial period: start and end days, optional years of assessment and a note.

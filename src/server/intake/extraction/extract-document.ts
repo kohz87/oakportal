@@ -12,6 +12,7 @@ import { loadDocumentText } from "./load-document-text";
 import { maskIdNumbers } from "./mask-id-numbers";
 import { parseBizfileReply } from "./parse-bizfile-reply";
 import { recordBizfileExtraction } from "./record-bizfile-extraction";
+import { recordNewCompanyBizfile } from "./record-new-company-bizfile";
 import { recordFailedExtraction } from "./record-failed-extraction";
 import { resolveBizfileModel } from "./resolve-bizfile-model";
 
@@ -22,7 +23,7 @@ const REQUEST_FAILED = "The AI request failed. Try again in a few minutes.";
 // Reads a vault BizFile: page text, then the AI connector, then a company Proposal for review.
 // No connector means NOT_CONFIGURED and no row is written. The model is never asked about an empty document.
 export async function extractDocument(ctx: Ctx, input: unknown): Promise<ExtractDocumentResult> {
-  const { documentId, additionalContext, aiModel } = parseOrThrow(extractDocumentSchema, input);
+  const { documentId, additionalContext, aiModel, newCompany } = parseOrThrow(extractDocumentSchema, input);
   await requirePermission(ctx, "vault", "update");
   await requirePermission(ctx, "intake", "create");
   const document = await getScopedDb(ctx).document.findFirst({
@@ -30,7 +31,10 @@ export async function extractDocument(ctx: Ctx, input: unknown): Promise<Extract
     select: { id: true, fileName: true, companyId: true },
   });
   if (!document) throw new NotFoundError("Document not found.");
-  if (!document.companyId) {
+  if (newCompany) {
+    if (document.companyId) throw new ValidationError("This BizFile is already filed under a company.");
+    await requirePermission(ctx, "companies", "create");
+  } else if (!document.companyId) {
     throw new ValidationError("Link the BizFile to a company first.", { companyId: ["Choose the company this BizFile is for."] });
   }
   // A model the connector does not have stops the read before anything is asked of the AI.
@@ -62,6 +66,13 @@ export async function extractDocument(ctx: Ctx, input: unknown): Promise<Extract
     await recordFailedExtraction(ctx, documentId, BAD_REPLY, reply.model);
     return { status: "FAILED", documentId, message: BAD_REPLY };
   }
+  if (newCompany) {
+    const read = await recordNewCompanyBizfile(ctx, { documentId, documentName: document.fileName, extracted: parsed.value, model: reply.model });
+    if (read.status === "FAILED") return { status: "FAILED", documentId, message: read.message };
+    if (read.status === "EXISTS") return { status: "EXISTS", documentId, companyId: read.companyId, companyName: read.companyName };
+    return { status: read.status, documentId, proposalId: read.proposalId };
+  }
+  if (!document.companyId) throw new ValidationError("Link the BizFile to a company first.");
   const { proposalId } = await recordBizfileExtraction(ctx, {
     documentId,
     documentName: document.fileName,
