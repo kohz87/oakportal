@@ -7,20 +7,15 @@ import { saveFieldsAction } from "../actions/save-fields-action";
 import type { SendProblem } from "../actions/send-problem";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
 import { changedField } from "../_lib/changed-field";
-import { defaultWording } from "../_lib/default-wording";
 import { fieldInputs } from "../_lib/field-inputs";
 import { keepFieldKeys } from "../_lib/keep-field-keys";
 import { restoreDeletedField } from "../_lib/restore-deleted-field";
-import type { WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import type { WizardField, WizardState } from "../_lib/wizard-types";
 import { useFieldHistory } from "./use-field-history";
 import type { WizardStore } from "./wizard-store";
 
-export interface StepFieldsDeps {
-  goTo(step: WizardStepNumber): void;
-}
-
-// Step 3: the fields placed on each document, their checks, auto-placing, and the save before step 4.
-export function useStepFields(store: WizardStore, deps: StepFieldsDeps) {
+// Step 3: the fields placed on each document, their checks, auto-placing and saving.
+export function useStepFields(store: WizardStore) {
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
@@ -42,10 +37,12 @@ export function useStepFields(store: WizardStore, deps: StepFieldsDeps) {
     // Some saves are not waited for (placing a field), so a thrown one is caught here.
     const result = await saveFieldsAction({ envelopeId, fields: fieldInputs(fields) }).catch(() => null);
     if (!result) {
+      store.failSave();
       store.setError("The fields could not be saved. Check your connection and try again.");
       return false;
     }
     if (!result.ok) {
+      store.failSave();
       store.setError(formSummaryText(result, []) || result.error);
       return false;
     }
@@ -95,43 +92,29 @@ export function useStepFields(store: WizardStore, deps: StepFieldsDeps) {
     if (store.latest.current.envelopeId) void persistFields(store.latest.current.envelopeId, fields);
   }
 
-  async function autoPlace(): Promise<void> {
+  // Returns the line that says what was placed, or null when nothing ran (the error is shown instead).
+  async function autoPlace(): Promise<string | null> {
     const envelopeId = store.state.envelopeId;
-    if (!envelopeId || placing.current) return;
+    if (!envelopeId || placing.current) return null;
     placing.current = true;
     store.setBusy("auto");
-    const result = await autoPlaceAction({ envelopeId }).catch(() => null);
+    // The answer replaces the list, so what is on screen is saved first (a field still being saved would otherwise be lost).
+    const saved = await persistFields(envelopeId, store.latest.current.fields);
+    const result = saved ? await autoPlaceAction({ envelopeId }).catch(() => null) : null;
     placing.current = false;
     store.setBusy(null);
-    if (!result) return store.setError("The signature blocks could not be placed. Check your connection and try again.");
-    if (!result.ok) return store.setError(result.error);
+    if (!saved) return null;
+    if (!result || !result.ok) {
+      store.setError(result ? result.error : "The signature blocks could not be placed. Check your connection and try again.");
+      return null;
+    }
     // Fields that were already there keep their keys, so a run that adds nothing leaves nothing to undo.
     const fields = keepFieldKeys(store.latest.current.fields, result.fields);
     history.commit(store.latest.current.fields, fields);
     showFields(fields);
     store.markSaved({ fields });
     void validateNow(envelopeId);
-  }
-
-  async function nextFromFields(): Promise<void> {
-    const { state } = store;
-    if (!state.envelopeId) return;
-    store.setBusy("save");
-    const ok = await persistFields(state.envelopeId, state.fields);
-    store.setBusy(null);
-    if (!ok) return;
-    store.setState((previous) => {
-      const wording = defaultWording(previous);
-      return {
-        ...previous,
-        delivery: {
-          ...previous.delivery,
-          subject: previous.delivery.subject || wording.subject,
-          message: previous.delivery.message || wording.message,
-        },
-      };
-    });
-    deps.goTo(4);
+    return result.notice;
   }
 
   return {
@@ -150,6 +133,5 @@ export function useStepFields(store: WizardStore, deps: StepFieldsDeps) {
     resetHistory: history.reset,
     persistFields,
     autoPlace,
-    nextFromFields,
   };
 }

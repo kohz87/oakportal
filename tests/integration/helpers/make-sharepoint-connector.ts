@@ -18,7 +18,7 @@ export const SHAREPOINT_VALUES = {
 };
 
 // The workspace's Microsoft 365 connector (stored type SHAREPOINT), enabled and the default, with made-up settings, the site set and SharePoint switched on.
-export async function makeSharePointConnector(workspaceId: string, values: Partial<typeof SHAREPOINT_VALUES> = {}) {
+export async function makeSharePointConnector(workspaceId: string, values: Partial<typeof SHAREPOINT_VALUES> & { clientsFolder?: string } = {}) {
   return db.connector.create({
     data: {
       workspaceId,

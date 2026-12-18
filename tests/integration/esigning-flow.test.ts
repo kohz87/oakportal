@@ -52,6 +52,8 @@ const ip = "203.0.113.7";
 const userAgent = "vitest";
 
 beforeAll(() => {
+  // The completion notices stay in the outbox: a test never sends mail.
+  process.env.MAIL_MODE = "outbox";
   process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
   process.env.APP_PUBLIC_URL = "https://sign.kopi.example";
 });

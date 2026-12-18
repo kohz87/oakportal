@@ -1,40 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { draftSaveStatus, type DraftSaveInput, type DraftSaveMemory } from "./draft-save-status";
-import { nextDraftSaveMemory } from "./next-draft-save-memory";
+import { draftSaveStatus } from "./draft-save-status";
 
-const idle: DraftSaveInput = { envelopeId: "e1", busy: null, error: null, snapshot: "A" };
+const base = { envelopeId: "e1", saving: false, unsaved: false, failed: false };
 
-// Walks the wizard through looks, the way the component does, and gives the status after each.
-function walk(start: DraftSaveMemory, looks: DraftSaveInput[]) {
-  let memory = start;
-  return looks.map((look) => {
-    memory = nextDraftSaveMemory(memory, look);
-    return draftSaveStatus(memory, look);
-  });
-}
-
-describe("draft save status", () => {
-  it("is none until a draft exists and has been saved", () => {
-    expect(walk({ wasBusy: false, saved: null }, [{ ...idle, envelopeId: null }])).toEqual(["none"]);
-    expect(walk({ wasBusy: false, saved: null }, [idle])).toEqual(["none"]);
+describe("draftSaveStatus", () => {
+  it("says nothing before there is a draft", () => {
+    expect(draftSaveStatus({ ...base, envelopeId: null, saving: true })).toBe("none");
   });
 
-  it("goes saving, then saved, when a save finishes", () => {
-    expect(walk({ wasBusy: false, saved: null }, [{ ...idle, busy: "save" }, idle])).toEqual(["saving", "saved"]);
+  it("says saving while a save runs", () => {
+    expect(draftSaveStatus({ ...base, saving: true, unsaved: true })).toBe("saving");
   });
 
-  it("shows changes after a save as not saved, and saved again after the next save", () => {
-    const edited = { ...idle, snapshot: "B" };
-    expect(walk({ wasBusy: false, saved: null }, [{ ...idle, busy: "save" }, idle, edited, { ...edited, busy: "save" }, edited])).toEqual(["saving", "saved", "unsaved", "saving", "saved"]);
+  it("says saved when nothing differs", () => {
+    expect(draftSaveStatus(base)).toBe("saved");
   });
 
-  it("counts a resumed draft as saved, and a failed save as not saved", () => {
-    expect(walk({ wasBusy: false, saved: "A" }, [idle])).toEqual(["saved"]);
-    expect(walk({ wasBusy: false, saved: null }, [{ ...idle, busy: "save" }, { ...idle, error: "Could not save" }])).toEqual(["saving", "unsaved"]);
+  it("says unsaved after a change", () => {
+    expect(draftSaveStatus({ ...base, unsaved: true })).toBe("unsaved");
   });
 
-  it("returns the same memory when nothing changed", () => {
-    const memory = { wasBusy: false, saved: "A" };
-    expect(nextDraftSaveMemory(memory, idle)).toBe(memory);
+  it("says failed when the change was refused", () => {
+    expect(draftSaveStatus({ ...base, unsaved: true, failed: true })).toBe("failed");
+  });
+
+  it("still says saved after an error with nothing unsaved", () => {
+    expect(draftSaveStatus({ ...base, failed: true })).toBe("saved");
   });
 });

@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { GENERAL_DETAIL_WHERE } from "@/lib/contacts/main-contact-detail";
 
 // Every email address on file for the workspace's live companies, lower case, mapped to the companies that hold it: a company's own email
 // addresses, and the email addresses of its live, active contacts through live links. The shared mailbox's address is left out, so it never
@@ -8,11 +9,12 @@ export async function loadAddressBook(ctx: Ctx, mailbox: string): Promise<Map<st
   const scoped = getScopedDb(ctx);
   const [companyDetails, contactDetails, links] = await Promise.all([
     scoped.contactDetail.findMany({
-      where: { detailType: "EMAIL", deletedAt: null, companyId: { not: null }, company: { deletedAt: null } },
+      // A contact's detail tied to the company counts only while that contact is live and active.
+      where: { detailType: "EMAIL", deletedAt: null, companyId: { not: null }, company: { deletedAt: null }, OR: [{ contactId: null }, { contact: { deletedAt: null, isActive: true } }] },
       select: { companyId: true, value: true },
     }),
     scoped.contactDetail.findMany({
-      where: { detailType: "EMAIL", deletedAt: null, contactId: { not: null }, contact: { deletedAt: null, isActive: true } },
+      where: { ...GENERAL_DETAIL_WHERE, detailType: "EMAIL", deletedAt: null, contactId: { not: null }, contact: { deletedAt: null, isActive: true } },
       select: { contactId: true, value: true },
     }),
     scoped.companyContact.findMany({ where: { deletedAt: null, company: { deletedAt: null } }, select: { companyId: true, contactId: true } }),

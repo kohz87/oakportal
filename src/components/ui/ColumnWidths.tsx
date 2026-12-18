@@ -8,7 +8,8 @@ export interface ColumnWidthsProps<T> {
   widths: ColumnWidthMap;
 }
 
-// The colgroup of a table with set column widths (class cols-fixed, from 901px up; below that rows stack and it is not used).
+// The colgroup of a table with set column widths (class cols-fixed, on every width but phones, where rows stack and it is not used).
+// data-col lets ScrollBox hide a column's col together with its cells.
 // Only the text columns carry a width, a percentage in proportion to their weights; the fixed columns (pills, dates, amounts,
 // select, actions) take the width of their content, never less than the rem on their header cell, and never shrink.
 // The browser then gives the text columns what is left, so the table never grows past its card.
@@ -19,9 +20,9 @@ export function ColumnWidths<T>({ columns, widths }: ColumnWidthsProps<T>) {
     <colgroup>
       {columns.map((column) =>
         isFixedWidth(column.key, widths) ? (
-          <col key={column.key} />
+          <col key={column.key} data-col={column.key} />
         ) : (
-          <col key={column.key} style={{ "--col-w": (((Number(widths[column.key]) || 1) / total) * 100).toFixed(3) + "%" } as CSSProperties} />
+          <col key={column.key} style={{ "--col-w": (((Number(widths[column.key]) || 1) / total) * 100).toFixed(3) + "%" } as CSSProperties} data-col={column.key} />
         ),
       )}
     </colgroup>

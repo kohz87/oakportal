@@ -5,7 +5,7 @@ import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field } from "@/components/ui";
+import { Button, Field, TogglePill } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { RoleSelectField } from "../../_shared/RoleSelectField";
 import type { ActionState } from "../../_shared/action-result";
@@ -35,12 +35,8 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
         <FieldMessages name="companyId" messages={errors.companyId} />
       </Field>
       <RoleSelectField errors={errors.relationship} />
-      <label className="tgl">
-        <input type="checkbox" name="isPrimary" /> Primary
-      </label>
-      <label className="tgl">
-        <input type="checkbox" name="isPoc" /> Point of contact
-      </label>
+      <TogglePill name="isPrimary" label="Primary" />
+      <TogglePill name="isPoc" label="Point of contact" />
       {message ? <p className="form-error" role="alert">{message}</p> : null}
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>

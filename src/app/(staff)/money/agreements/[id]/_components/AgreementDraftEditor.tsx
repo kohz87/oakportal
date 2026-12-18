@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Card, DateInput, Field, TextInput } from "@/components/ui";
+import { Button, Card, DateInput, Field, TextInput, TogglePill } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { buildDraftPayload, type DraftState } from "@/app/(staff)/money/agreements/_lib/build-draft-payload";
@@ -69,19 +69,17 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
                       }
                     />
                   </Field>
-                  <label className="field money-nocharge">
-                    <input
-                      type="checkbox"
-                      checked={fee.isIncluded}
-                      onChange={(e) =>
-                        setItem(index, (cur) => ({
-                          ...cur,
-                          fees: cur.fees.map((f, i) => (i === feeIndex ? { ...f, isIncluded: e.target.checked } : f)),
-                        }))
-                      }
-                    />{" "}
-                    Included at no charge
-                  </label>
+                  <TogglePill
+                    className="money-nocharge"
+                    label="Included at no charge"
+                    checked={fee.isIncluded}
+                    onChange={(isIncluded) =>
+                      setItem(index, (cur) => ({
+                        ...cur,
+                        fees: cur.fees.map((f, i) => (i === feeIndex ? { ...f, isIncluded } : f)),
+                      }))
+                    }
+                  />
                 </div>
               ))}
             </section>

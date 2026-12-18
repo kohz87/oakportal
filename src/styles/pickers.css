@@ -1,0 +1,80 @@
+/* The folder path (PathCrumbs) and the picker lists: a path wraps; under 600 px its middle folds into a menu. Colours come from the tokens, so dark theme follows. */
+.pk-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.pk-crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pk-crumb {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.pk-crumb:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.pk-crumb:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.pk-crumb:disabled {
+  cursor: default;
+}
+.pk-plain {
+  padding: 4px 2px;
+  color: var(--faint);
+}
+.pk-crumbs [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pk-crumbs li.pk-more {
+  display: none;
+}
+@media (max-width: 600px) {
+  .pk-crumbs li.pk-mid {
+    display: none;
+  }
+  .pk-crumbs li.pk-more {
+    display: flex;
+  }
+}
+
+/* The new-folder form: the name box takes the room, the button sits on its baseline. */
+.pk-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.pk-new-name {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 4px;
+}
+
+/* A list being refreshed keeps its rows, dimmed. */
+.pk-busy {
+  opacity: 0.6;
+}
+.pk-head {
+  margin: 0;
+  font-size: 14px;
+}

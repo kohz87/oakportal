@@ -15,6 +15,6 @@ export function drawPageHeaders(doc: PDFDocument, fonts: PdfFontSet, certificate
     const right = "Page " + (index + 1) + " of " + pages.length;
     fonts.draw(page, "Certificate ID: " + certificateId, { x: MARGIN, y, size: 8, color });
     fonts.draw(page, right, { x: A4[0] - MARGIN - fonts.measure(right, 8), y, size: 8, color });
-    if (index > 0) page.drawRectangle({ x: 0, y: A4[1] - 3, width: A4[0], height: 3, color: hexRgb(ESIGN_COLORS.ink) });
+    if (index > 0) page.drawRectangle({ x: 0, y: A4[1] - 3, width: A4[0], height: 3, color: hexRgb(ESIGN_COLORS.oaktree) });
   });
 }

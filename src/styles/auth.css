@@ -12,7 +12,6 @@
 .auth-card>h1+.auth-ok{margin-top:8px}
 .auth-card .brand{margin-bottom:6px}.auth-card .brand b{display:inline}
 .auth-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
-.auth-keep{display:flex;align-items:center;gap:8px;font-weight:400}
 .auth-lookup{display:flex;gap:8px}
 .auth-download{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:6px}
 .auth-download-row{display:flex;flex-wrap:wrap;min-width:0;gap:8px;align-items:center}.auth-download-row>.btn,.auth-download-row>.btn-reason>.btn{flex:1 1 auto;justify-content:center}

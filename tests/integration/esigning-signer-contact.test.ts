@@ -86,6 +86,18 @@ describe("saveSignerContactAction: an officer with no contact", () => {
     expect(officerAudit).not.toBeNull();
   });
 
+  it("gives a new contact the name typed for the officer, not the register's spelling", async () => {
+    const officer = await makeOfficer(staff, "ZZ UX TEST REGISTER SPELLING");
+    const contactId = await savedId(run(staff.ctx, { officerId: officer.id, name: "ZZ UX TEST Edited Spelling", email: "edited.spelling@example.com" }));
+    expect((await db.contact.findUniqueOrThrow({ where: { id: contactId } })).fullName).toBe("ZZ UX TEST Edited Spelling");
+  });
+
+  it("counts the typed name as a match for the contact that holds the email", async () => {
+    const contactId = await makeContact(staff, "ZZ UX TEST Married Name", "married.name@example.com");
+    const officer = await makeOfficer(staff, "ZZ UX TEST Maiden Name");
+    expect(await savedId(run(staff.ctx, { officerId: officer.id, name: "ZZ UX TEST Married Name", email: "married.name@example.com" }))).toBe(contactId);
+  });
+
   it("refuses a company officer and writes nothing", async () => {
     const officer = await makeOfficer(staff, "Kopi Services", { identificationType: "UEN" });
     const audit = await makeOfficer(staff, "Kopi Audit LLP");
@@ -251,19 +263,19 @@ describe("saveSignerContactAction: someone else", () => {
     expect(await db.auditLog.findFirst({ where: { workspaceId: staff.workspaceId, action: "CONTACT_CREATED", resourceId: contactId } })).not.toBeNull();
   });
 
-  it("reuses a contact with the same email under the same name, in other case", async () => {
+  it("links to a contact with the same email under the same name, in other case", async () => {
     const contactId = await makeContact(staff, "Ann Manual", "ann.manual@kopi.example");
     const before = await contactCount(staff.workspaceId);
-    expect(await savedId(run(staff.ctx, { name: "ann manual", email: "ANN.Manual@Kopi.example" }))).toBe(contactId);
+    expect(await run(staff.ctx, { name: "ann manual", email: "ANN.Manual@Kopi.example" })).toMatchObject({ ok: true, outcome: { kind: "existing", contactId } });
     expect(await contactCount(staff.workspaceId)).toBe(before);
   });
 
-  it("writes nothing and names the other contact when the email is held under another name", async () => {
+  it("links to the contact holding the email under another name, writing nothing", async () => {
     const contactId = await makeContact(staff, "Pat Seah", "pat.seah@kopi.example");
     const before = await contactCount(staff.workspaceId);
     expect(await run(staff.ctx, { name: "Pat Lee", email: "pat.seah@kopi.example" })).toEqual({
       ok: true,
-      outcome: { kind: "other-name", name: "Pat Seah" },
+      outcome: { kind: "existing", contactId, name: "Pat Seah" },
     });
     expect(await contactCount(staff.workspaceId)).toBe(before);
     expect(await db.contactDetail.count({ where: { contactId } })).toBe(1);
@@ -273,8 +285,7 @@ describe("saveSignerContactAction: someone else", () => {
     await makeContact(staff, "Mei Xling", "meixling@kopi.example");
     const created = await savedId(run(staff.ctx, { name: "Mei Ling", email: "mei_ling@kopi.example" }));
     expect((await db.contact.findUniqueOrThrow({ where: { id: created } })).fullName).toBe("Mei Ling");
-    const again = await savedId(run(staff.ctx, { name: "Mei Ling", email: "Mei_Ling@Kopi.example" }));
-    expect(again).toBe(created);
+    expect(await run(staff.ctx, { name: "Mei Ling", email: "Mei_Ling@Kopi.example" })).toMatchObject({ ok: true, outcome: { kind: "existing", contactId: created } });
   });
 
   it("does not reuse an archived contact", async () => {
@@ -295,12 +306,24 @@ describe("saveSignerContactAction: someone else", () => {
   });
 
   it("creates one contact when two saves with the same name and email run at once", async () => {
-    const [a, b] = await Promise.all([
-      savedId(run(staff.ctx, { name: "Kok Wei Lim", email: "kok.wei@kopi.example" })),
-      savedId(run(staff.ctx, { name: "Kok Wei Lim", email: "kok.wei@kopi.example" })),
+    const results = await Promise.all([
+      run(staff.ctx, { name: "Kok Wei Lim", email: "kok.wei@kopi.example" }),
+      run(staff.ctx, { name: "Kok Wei Lim", email: "kok.wei@kopi.example" }),
     ]);
-    expect(a).toBe(b);
+    expect(results.map((result) => (result.ok ? result.outcome.kind : "failed")).sort()).toEqual(["existing", "saved"]);
     expect(await contactNamed(staff.workspaceId, "Kok Wei Lim")).toBe(1);
+  });
+
+  it("creates a contact from the name alone when there is no email", async () => {
+    const contactId = await savedId(run(staff.ctx, { name: "ZZ UX TEST No Email", email: "" }));
+    expect(await db.contact.findUniqueOrThrow({ where: { id: contactId } })).toMatchObject({ fullName: "ZZ UX TEST No Email" });
+    expect(await db.contactDetail.count({ where: { contactId } })).toBe(0);
+  });
+
+  it("links to the contact that holds the email for one company only", async () => {
+    const contactId = await makeContact(staff, "ZZ UX TEST Tied", "tied.main@example.com");
+    await db.contactDetail.create({ data: { workspaceId: staff.workspaceId, contactId, companyId: staff.company.id, detailType: "EMAIL", value: "tied.company@example.com" } });
+    expect(await run(staff.ctx, { name: "ZZ UX TEST Other Name", email: "tied.company@example.com" })).toMatchObject({ ok: true, outcome: { kind: "existing", contactId } });
   });
 
   it("refuses a bad email and writes nothing", async () => {
@@ -339,7 +362,7 @@ describe("saveSignerContactAction: permissions", () => {
     const blind = await makeStaff("signer-contact-no-read", [["contacts", "CREATE"]]);
     const held = await makeContact(blind, "Pat Seah Blind", "pat.blind@kopi.example");
     expect(await savedId(run(blind.ctx, { name: "Pat Lee Blind", email: "pat.lee.blind@kopi.example" }))).toBeTruthy();
-    expect(await run(blind.ctx, { name: "Pat Lee", email: "pat.blind@kopi.example" })).toEqual({ ok: true, outcome: { kind: "other-name", name: null } });
+    expect(await run(blind.ctx, { name: "Pat Lee", email: "pat.blind@kopi.example" })).toEqual({ ok: true, outcome: { kind: "existing", contactId: held, name: null } });
     expect(await run(blind.ctx, { name: "Pat Seah Blind", email: "pat.blind@kopi.example", signerContactIds: [held] })).toEqual({
       ok: true,
       outcome: { kind: "already-signer", name: null },

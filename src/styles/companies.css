@@ -27,6 +27,7 @@
 
 /* Companies list: the tools row (search left, Views and Columns right) and the Views menu. */
 .co-tools-r { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.co-more-pop > .tpill { padding: 9px 12px; }
 .co-more-pop { width: 320px; min-width: 260px; max-width: min(340px, calc(100vw - 32px)); }
 @media (max-width: 600px) {
   /* Anchor to the right-hand tool group (not the narrow Views button) so the menu stays inside the card. */

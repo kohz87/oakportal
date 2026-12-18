@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { ScopedTx } from "@/lib/db/scoped-types";
+import { GENERAL_DETAIL_WHERE } from "@/lib/contacts/main-contact-detail";
 
 export type PurposeChange = { add: string[]; remove: string[]; all?: string[]; managed?: string[] };
 
@@ -17,7 +18,7 @@ export async function applyContactPurposes(tx: ScopedTx, ctx: Ctx, contact: { id
   for (const detailType of ["EMAIL", "PHONE"] as const) {
     if (!toggled && !changed[detailType]) continue;
     const [main] = await tx.contactDetail.findMany({
-      where: { contactId: contact.id, detailType, deletedAt: null },
+      where: { ...GENERAL_DETAIL_WHERE, contactId: contact.id, detailType, deletedAt: null },
       orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
       take: 1,
     });

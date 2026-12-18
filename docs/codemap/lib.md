@@ -88,9 +88,13 @@ src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
 src/lib/contacts/company-suffix-words.ts — The company-ending words ignored when two names are compared
 src/lib/contacts/compare-officer-role.test.ts — Tests the officer role order
 src/lib/contacts/compare-officer-role.ts — compareOfficerRole(): orders officer roles by the schema's declaration order
+src/lib/contacts/contact-detail-for-company.test.ts — Tests which email or phone is used at a company
+src/lib/contacts/contact-detail-for-company.ts — the email or phone to use at a company: its own, else Main, else general, else another company's
 src/lib/contacts/is-company-officer.test.ts — Tests which officer records count as companies
 src/lib/contacts/is-company-officer.ts — Whether an officer record is a company, not a person
 src/lib/contacts/is-often-firm-role.ts — Whether an office is one a firm often holds
+src/lib/contacts/main-contact-detail.test.ts — Tests picking the Main email or phone
+src/lib/contacts/main-contact-detail.ts — a contact's Main email or phone, never one tied to a company, and the where-clause for that rule
 src/lib/contacts/name-match-key.test.ts — Test for the forgiving contact-name key
 src/lib/contacts/name-match-key.ts — A forgiving key for comparing contact names: ignores case, spaces, punctuation, brackets and company endings
 src/lib/contacts/contact-role-options.ts — the roles offered in the Role drop-down
@@ -102,6 +106,8 @@ src/lib/contacts/group-same-person.test.ts — Tests which officer records are o
 src/lib/contacts/group-same-person.ts — groupSamePerson(): records of one person, by contact, then ID number, then name when neither exists (joining the one contact of that name)
 src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
 src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
+src/lib/contacts/order-for-company.test.ts — Tests that order
+src/lib/contacts/order-for-company.ts — the order a contact's details are used at a company: its own, then general, then another company's
 src/lib/contacts/tel-href.test.ts — Tests for tel-href
 src/lib/contacts/tel-href.ts — the tel: link for a phone number
 
@@ -357,7 +363,7 @@ src/lib/graph/fresh-graph-token.ts — a new token always asked of Microsoft, th
 src/lib/graph/get-graph-token.ts — cached token while fresh, else a new one (freshGraphToken) that is cached
 src/lib/graph/graph-collect.test.ts — paging, delta link, off-Graph links refused, page limit
 src/lib/graph/graph-collect.ts — reads every page into one list (small lists only) and returns the items and the @odata.deltaLink
-src/lib/graph/graph-constants.ts — Graph URLs, retry limits, page limit and its error code, upload limits, root folder name
+src/lib/graph/graph-constants.ts — Graph URLs, retry limits, page limit and its error code, upload limits, default clients folder name
 src/lib/graph/graph-credentials.ts — tenant, client and secret the Graph client signs in with
 src/lib/graph/graph-error-code-of.ts — Graph's short error code from an error answer, or null
 src/lib/graph/graph-error.ts — Graph error with status, Graph's error code and a fixed message (never a token or body)
@@ -400,6 +406,8 @@ src/lib/surface/safe-next-path.test.ts — Tests moved here, plus a backslash ca
 
 ## src/lib/time
 src/lib/time/days-between.ts — Whole Singapore calendar days between two dates
+src/lib/time/format-clock-sgt.test.ts — Tests the Singapore clock time, midnight included
+src/lib/time/format-clock-sgt.ts — The 24-hour Singapore clock time of a moment, "14:05"
 src/lib/time/format-constants.ts — Time zone, month names and shared date formatter
 src/lib/time/format-date-time.ts — Formats a date and time like "25 Nov 2026, 11:24"
 src/lib/time/format-date-time-sgt.ts — A date and time in Singapore time with the zone named: "15 Dec 2026, 14:00 SGT"
@@ -456,7 +464,7 @@ src/lib/workspace/load-user-names.ts — Loads display names for user ids who ar
 src/lib/workspace/load-active-member-email.ts — The account email of an active member, or null
 src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited (a Microsoft session only into a workspace with Microsoft sign-in on)
 src/lib/workspace/list-active-workspace-ids.ts — Ids of all ACTIVE workspaces, for background jobs
-src/lib/workspace/write-esigning-cc-emails.ts — saves the always-CC list with its audit entry in one transaction
+src/lib/workspace/write-esigning-cc-emails.ts — saves the always-CC list, made from the stored one under a row lock, with its audit entry in one transaction
 
 ## src
 src/middleware.test.ts — Tests for middleware
@@ -1189,7 +1197,7 @@ src/lib/validation/far-future-date-message.test.ts — Test for the far-future d
 src/lib/validation/far-future-date-message.ts — A warning for a date more than five years from today, or null
 src/lib/validation/reveal-reason-schema.ts — Zod schema for the reason given when revealing an ID number (5 to 200 characters, trimmed)
 src/lib/validation/reveal-reason-schema.test.ts — Tests for revealReasonSchema
-src/lib/validation/looks-like-email.ts — a quick shape check for an email address typed in a form
+src/lib/validation/looks-like-email.ts — whether an address typed in a form has the shape the server accepts
 src/lib/validation/looks-like-email.test.ts — tests for looksLikeEmail
 src/lib/validation/future-date-message.test.ts — Checks the warning for a day after today (and none for today, the past or blank)
 src/lib/validation/future-date-message.ts — Warns when a date that belongs in the past (date of incorporation) is after today in Singapore
@@ -1396,3 +1404,15 @@ src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
 src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks
 src/lib/templates/party/pick-tags-of.ts — The lists and single pickers a Word file asks people for
+src/lib/paging/picker-page-size.ts — rows per page in the pickers
+src/lib/paging/slice-page.test.ts — Tests slicePage
+src/lib/paging/slice-page.ts — slicePage(): one page of a list in memory, page clamped
+src/lib/sharepoint/clients-folder-label.ts — the clients folder setting as people read it
+src/lib/sharepoint/clients-folder-segments.ts — the folder names of the clients folder setting
+src/lib/sharepoint/folder-crumb.ts — type: one part of a folder path
+src/lib/sharepoint/folder-address.test.ts — Tests folderAddress
+src/lib/sharepoint/folder-address.ts — folderAddress(): a folder's web address in one comparable form
+src/lib/sharepoint/linked-folder-label.test.ts — Tests linkedFolderLabel
+src/lib/sharepoint/linked-folder-label.ts — a linked folder's path from the clients folder down, from its web address
+src/lib/sharepoint/new-folder-name-problem.test.ts — Tests newFolderNameProblem
+src/lib/sharepoint/new-folder-name-problem.ts — why SharePoint would not take a typed folder name, or null

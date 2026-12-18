@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { contactDetailForCompany } from "@/lib/contacts/contact-detail-for-company";
 
 export type ResolvedSigner = { officerId: string; contactId: string | null; name: string; role: string; email: string | null };
 
@@ -35,12 +36,13 @@ export async function resolveRepresentatives(
   const details = contactIds.length
     ? await scoped.contactDetail.findMany({
         where: { contactId: { in: contactIds }, deletedAt: null, detailType: { in: ["EMAIL", "PHONE"] } },
-        orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }],
-        select: { contactId: true, detailType: true, value: true },
+        orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
+        select: { contactId: true, detailType: true, value: true, companyId: true, isPrimary: true },
       })
     : [];
-  const contactOf = (contactId: string | null, type: "EMAIL" | "PHONE") =>
-    details.find((d) => d.contactId === contactId && d.detailType === type)?.value ?? null;
+  const detailsOf = (contactId: string | null) => (contactId === null ? [] : details.filter((d) => d.contactId === contactId));
+  // The primary company's email or phone when they have one, else their Main one (see contactDetailForCompany).
+  const contactOf = (contactId: string | null, type: "EMAIL" | "PHONE") => contactDetailForCompany({ details: detailsOf(contactId) }, type, primaryCompanyId) || null;
   const byId = new Map(officers.map((officer) => [officer.id, officer]));
   return {
     representatives: representativeOfficerIds.map((officerId) => {

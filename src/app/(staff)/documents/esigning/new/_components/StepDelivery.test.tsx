@@ -7,14 +7,16 @@ import type { WizardControls } from "./wizard-controls";
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 
 describe("StepDelivery", () => {
-  it("has who gets each document and names who is in CC, with no second place to add or remove them", () => {
+  it("has who gets each document and names who is in CC, where they can be added and removed", () => {
     const state = {
       ...initialWizardState(null, null, ["records@kopi.example"]),
       documents: [{ envelopeDocumentId: "d1", name: "Lease", pageCount: 1, sourceLabel: "", sourceId: null, visibility: "EVERYONE" as const, companyId: null }],
     };
-    const ctl = { state, busy: null, pickers: { alwaysCc: ["records@kopi.example"], linkedFolders: [], sharePointOn: false, senderMailed: true } } as unknown as WizardControls;
+    const alwaysCc = { list: [], busy: null, error: null, has: () => true, set: async () => undefined };
+    const ctl = { state, busy: null, alwaysCc, pickers: { canSetAlwaysCc: true, alwaysCc: ["records@kopi.example"], linkedFolders: [], sharePointOn: false, senderMailed: true } } as unknown as WizardControls;
     const html = renderToStaticMarkup(<StepDelivery ctl={ctl} />);
-    for (const text of ["Copy goes to", "Send a copy to CC", "records", 'id="wizard-expiry"']) expect(html).toContain(text);
-    for (const text of ["Copy when completed (CC)", 'aria-label="CC email address"', 'aria-label="Remove records@kopi.example"']) expect(html).not.toContain(text);
+    for (const text of ["Copy goes to", "Send a copy to CC", "1 person in CC", "records", 'id="wizard-expiry"', 'aria-label="Add someone to CC"', 'aria-label="Remove records@kopi.example from this envelope"', 'aria-label="Always CC records@kopi.example"']) expect(html).toContain(text);
+    // The search and the email box open in a dialog, so the card itself stays short.
+    expect(html).not.toContain('aria-label="CC email address"');
   });
 });

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button, ButtonLink, Card, Pill } from "@/components/ui";
-import { generatedBatchHref } from "@/lib/links/generated-batch-href";
+import { Card, Pill } from "@/components/ui";
 import { summariseRows } from "../_lib/summarise-rows";
 import type { RunRow } from "../_lib/wizard-types";
 import { RequestMissingPanel } from "./RequestMissingPanel";
@@ -14,20 +13,15 @@ export interface WizardReviewStepProps {
   missing: string[];
   /** What still needs fixing (too many companies, a wrong value, an answer about a person): Generate waits until there is nothing. */
   personProblems: string[];
-  /** The questions about people are still loading: Generate waits. */
-  checkingPeople: boolean;
   running: boolean;
   /** Generating has gone on past the time limit: the page says so and offers a way out. */
   slow?: boolean;
   finished: boolean;
-  /** The batch just generated; "Open generated documents" shows only its documents. */
-  batchId: string | null;
   error: string | null;
-  onGenerate: () => void;
 }
 
-// Step 4: the drafts and their status. Generate starts the batch; each draft is rendered in turn.
-export function WizardReviewStep({ rows, missing, personProblems, checkingPeople, running, slow = false, finished, batchId, error, onGenerate }: WizardReviewStepProps) {
+// Step 4: the drafts and their status. Generate, on the floating bar, starts the batch; each draft is rendered in turn.
+export function WizardReviewStep({ rows, missing, personProblems, running, slow = false, finished, error }: WizardReviewStepProps) {
   const started = rows.some((row) => row.status !== "NOT_STARTED");
   return (
     <Card
@@ -35,18 +29,6 @@ export function WizardReviewStep({ rows, missing, personProblems, checkingPeople
       subtitle={rows.length + (rows.length === 1 ? " draft" : " drafts")}
       actions={missing.length > 0 ? <Pill tone="amber">{missing.length} missing</Pill> : undefined}
     >
-      {/* The button comes first so it stays put when the warnings below it appear or go away. */}
-      <div className="acts">
-        {finished ? (
-          <ButtonLink href={batchId ? generatedBatchHref(batchId) : "/documents/generated"} variant="primary">
-            Open generated documents
-          </ButtonLink>
-        ) : (
-          <Button variant="primary" onClick={onGenerate} disabled={running || rows.length === 0 || personProblems.length > 0 || checkingPeople}>
-            {running ? "Generating…" : "Generate " + rows.length + (rows.length === 1 ? " draft" : " drafts")}
-          </Button>
-        )}
-      </div>
       {missing.length > 0 ? (
         <p className="mut">
           Still empty: {missing.join(", ")}. The drafts show highlighted placeholders until these are filled in. Go back to Configure to add them.

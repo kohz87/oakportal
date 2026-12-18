@@ -75,6 +75,14 @@ export const newContactDetailSchema = contactDetailFieldsSchema.superRefine(chec
 
 export const addContactDetailSchema = contactDetailFieldsSchema.extend({ contactId: id }).superRefine(checkDetailValue);
 
+// An email or phone used for one company only.
+export const addContactCompanyDetailSchema = z
+  .object({ contactId: id, companyId: id, detailType: z.enum(["EMAIL", "PHONE"]), value: z.string().trim().min(1).max(200), label: z.string().trim().max(60).optional() })
+  .superRefine(checkDetailValue);
+
+// The value and purpose of one saved detail. The value is checked for its type by the service, which knows the type.
+export const updateContactDetailSchema = z.object({ detailId: id, value: z.string().trim().min(1).max(200), label: z.string().trim().max(60).optional() });
+
 // An ID number needs its type, because uniqueness is per type.
 export const createContactSchema = contactFieldsSchema
   .extend({ details: z.array(newContactDetailSchema).max(10).default([]) })

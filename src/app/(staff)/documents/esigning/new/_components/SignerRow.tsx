@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button, SelectInput } from "@/components/ui";
 import { colourVar } from "./colour-var";
 import { initialsOf } from "../_lib/initials-of";
+import type { SignerEditContext } from "../_lib/signer-edit-context";
 import type { GroupLetter, SigningOrderChoice, WizardSigner } from "../_lib/wizard-types";
 import { SignerEditForm } from "./SignerEditForm";
 
@@ -17,17 +18,21 @@ export interface SignerRowProps {
   others: WizardSigner[];
   onGroup: (group: GroupLetter) => void;
   onMove: (by: -1 | 1) => void;
-  onEdit: (patch: { name: string; role: string; email: string }) => void;
+  onEdit: (patch: { name: string; email: string; contactId: string | null }) => void;
+  /** What the edit form needs from the step. */
+  edit: SignerEditContext;
+  /** Set when the email is one the contact keeps for another company. */
+  emailCompany?: string;
   onRemove: () => void;
   onPending: (pending: boolean) => void;
-  /** Under the row: the email box for a signer with none. */
-  below?: ReactNode;
   pin?: ReactNode;
 }
 
 // One signer in the order list: number or initials, name, role, email, and the order, edit and remove controls.
-export function SignerRow({ signer, index, count, colour, order, others, onGroup, onMove, onEdit, onRemove, onPending, below, pin }: SignerRowProps) {
+export function SignerRow({ signer, index, count, colour, order, others, onGroup, onMove, onEdit, edit, emailCompany, onRemove, onPending, pin }: SignerRowProps) {
   const [editing, setEditing] = useState(false);
+  // Said after an edit that Contacts did not take in full.
+  const [note, setNote] = useState<string | null>(null);
   const badge = order === "Sequential" ? String(index + 1) : initialsOf(signer.name);
   if (editing) {
     return (
@@ -36,10 +41,13 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
           <SignerEditForm
             signer={signer}
             others={others}
+            context={edit}
             onPending={onPending}
+            emailCompany={emailCompany}
             onCancel={() => setEditing(false)}
-            onSave={(patch) => {
+            onSave={(patch, said) => {
               onEdit(patch);
+              setNote(said);
               setEditing(false);
             }}
           />
@@ -55,7 +63,13 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
       </span>
       <span className="a">
         <b>{signer.name + " · " + signer.role}</b>
-        <span>{signer.email || "No email"}</span>
+        {signer.email ? <span>{signer.email}</span> : <span className="esg-amber">No email. Use Edit to add one.</span>}
+        {signer.email && emailCompany ? <span className="esg-amber">{"This email is kept for " + emailCompany}</span> : null}
+        {note ? (
+          <span className="esg-amber" role="status">
+            {note}
+          </span>
+        ) : null}
       </span>
       <span className="esg-row-acts">
         {order === "Groups" ? (
@@ -85,7 +99,6 @@ export function SignerRow({ signer, index, count, colour, order, others, onGroup
           Remove
         </Button>
       </span>
-      {below}
     </div>
   );
 }

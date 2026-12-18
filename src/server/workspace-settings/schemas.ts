@@ -15,6 +15,11 @@ export const workspaceFirmSchema = z.object({
     .transform((v) => (v === "" ? null : v.toUpperCase())),
 });
 
+export const esigningCcEntrySchema = z.object({
+  email: z.string().trim().pipe(z.email("Enter a valid email address.").max(254)),
+  always: z.boolean(),
+});
+
 export const esigningCcSchema = z.object({
   emails: z
     .array(z.string().trim().pipe(z.email("Enter a valid email address.").max(254)))

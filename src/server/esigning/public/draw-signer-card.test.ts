@@ -2,7 +2,7 @@ import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { createPdfFontSet } from "@/lib/pdf-fonts";
 import type { CertificateInput } from "./build-certificate-pdf";
-import { A4, MARGIN, type Cursor } from "./certificate-cursor";
+import { A4, CARD_GAP, MARGIN, type Cursor } from "./certificate-cursor";
 import { drawSignerCard } from "./draw-signer-card";
 import { hexRgb } from "./hex-rgb";
 
@@ -39,11 +39,12 @@ async function draw(one: CertificateInput["signers"][number], y = A4[1] - MARGIN
 describe("drawSignerCard", () => {
   it("moves a card that misses the page by the first row's padding to the next page whole", async () => {
     const roomy = await draw(signer());
-    const height = A4[1] - MARGIN - roomy.c.y - 10; // 10 is the gap after a card
-    const { c } = await draw(signer(), MARGIN + height - 1);
+    // A card that is not the first also leaves CARD_GAP above itself, except at the top of a new page.
+    const height = A4[1] - MARGIN - roomy.c.y - CARD_GAP;
+    const { c } = await draw(signer(), MARGIN + CARD_GAP + height - 1);
     expect(c.doc.getPageCount()).toBe(2);
     // The whole card is on the new page, so the cursor is as far down it as on an empty page.
-    expect(c.y).toBeCloseTo(roomy.c.y, 3);
+    expect(c.y).toBeCloseTo(roomy.c.y + CARD_GAP, 3);
   });
 
   it("uses the signer's stored colour, and the position's colour when that cannot be read", async () => {

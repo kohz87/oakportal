@@ -6,13 +6,8 @@ const css = (name: string) => readFileSync(join(__dirname, name), "utf8");
 
 // The narrow-width and zoom rules live in plain CSS, so these checks pin the rules the re-audit asked for.
 describe("narrow widths and zoom", () => {
-  it("turns a table that is narrower than its columns need into cards that can still be sorted", () => {
-    expect(css("index.css")).toContain('@import "./table-cards.css"');
-    const cards = css("table-cards.css");
-    expect(cards).toContain(".t-scroll[data-cards] table.t thead tr:has(a.th-sort)::before{content:\"Sort by:\"");
-    expect(cards).toContain(".t-scroll[data-cards] table.t thead th:has(a.th-sort){display:block}");
-    expect(cards).toContain("position:relative;z-index:1");
-    expect(cards).not.toContain("max-width:1180px");
+  it("keeps the Sort by row on phone cards, and has no second card sheet for a narrow desktop box", () => {
+    expect(css("index.css")).not.toContain("table-cards.css");
     expect(css("data.css")).toContain('table.t thead tr:has(a.th-sort)::before{content:"Sort by:"');
   });
   it("lets an email wrap at the @ before it breaks inside a word", () => {

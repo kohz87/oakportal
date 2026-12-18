@@ -19,6 +19,7 @@ vi.mock("@/server/requests/list-request-contacts", () => ({ listRequestContacts:
 vi.mock("./documents/load-company-generated", () => ({ loadCompanyGenerated: vi.fn() }));
 vi.mock("@/server/esigning/list-envelopes", () => ({ listEnvelopes: vi.fn(async () => ({ total: 7 })) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: vi.fn(async () => true) }));
+vi.mock("@/server/sharepoint/load-clients-folder-name", () => ({ loadClientsFolderName: vi.fn(async () => "Clients") }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: vi.fn(async () => ({})) }));
 vi.mock("../../_lib/load-if-permitted", () => ({ loadIfPermitted: async (load: () => Promise<unknown>) => load() }));
 vi.mock("./documents/DocumentDropZone", () => ({ DocumentDropZone: () => null }));
@@ -33,6 +34,7 @@ const THREE_GENERATED: CompanyGeneratedRow[] = [1, 2, 3].map((n) => ({
   id: "g" + n,
   title: "ZZ generated " + n,
   status: "DRAFT",
+  companyId: "co1",
   companyName: "ZZ Test Co",
   templateName: "",
   createdByName: "ZZ Tester",

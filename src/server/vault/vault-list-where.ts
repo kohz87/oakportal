@@ -12,6 +12,7 @@ export interface VaultListFilters {
   companyId?: string | null;
   tagId?: string | null;
   q?: string;
+  ids?: string[];
   folderMatch?: { category: DocumentCategory | null; documentType: string }[];
 }
 
@@ -33,6 +34,7 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
       clauses.push({ OR: [{ financialExtraction: { is: null } }, { financialExtraction: { is: { reviewStatus: { not: "APPROVED" } } } }] });
     }
   }
+  if (filters.ids) clauses.push({ id: { in: filters.ids } });
   if (filters.category) clauses.push({ category: filters.category });
   if (filters.companyId) clauses.push({ companyId: filters.companyId });
   if (filters.folderMatch) {

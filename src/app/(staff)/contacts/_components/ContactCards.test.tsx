@@ -8,6 +8,7 @@ import { ContactDetailsCard } from "./ContactDetailsCard";
 vi.mock("@/components/ui/useToast", () => ({ useToast: () => ({ toast: () => {} }) }));
 vi.mock("./RevealIdNumberButton", () => ({ RevealIdNumberButton: () => null }));
 vi.mock("./AddContactDetailForm", () => ({ AddContactDetailForm: () => null }));
+vi.mock("./EditContactDetailButton", () => ({ EditContactDetailButton: () => null }));
 vi.mock("./RemoveDetailButton", () => ({ RemoveDetailButton: () => null }));
 vi.mock("./LinkCompanyForm", () => ({ LinkCompanyForm: () => null }));
 vi.mock("./UnlinkCompanyButton", () => ({ UnlinkCompanyButton: () => null }));

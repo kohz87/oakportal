@@ -17,6 +17,8 @@ export interface EnvelopeFilingRow {
   closedByHand: boolean;
   /** The name of the company folder it goes into now, when that link is known. */
   folderName: string | null;
+  /** That folder's web address, which says which folders it sits in. */
+  folderWebUrl: string | null;
   filedAt: Date | null;
   /** The file in SharePoint, only once filed. */
   webUrl: string | null;
@@ -43,9 +45,10 @@ export async function listEnvelopeFilings(ctx: Ctx, envelopeId: string): Promise
     },
   });
   const folderIds = rows.flatMap((row) => (row.intendedCompanyFolderId ? [row.intendedCompanyFolderId] : []));
-  const links = folderIds.length === 0 ? [] : await scoped.companySharePointFolder.findMany({ where: { folderItemId: { in: folderIds } }, select: { folderItemId: true, folderName: true } });
+  const links = folderIds.length === 0 ? [] : await scoped.companySharePointFolder.findMany({ where: { folderItemId: { in: folderIds } }, select: { folderItemId: true, folderName: true, folderWebUrl: true } });
   return rows.map((row) => {
     const canRetry = row.resolvedAt === null && RETRYABLE.includes(row.status) && !row.lastError?.startsWith(MIGRATED_FILING_NOTE_START);
+    const link = links.find((entry) => entry.folderItemId === row.intendedCompanyFolderId);
     return {
       id: row.id,
       documentId: row.envelopeDocumentId,
@@ -54,7 +57,8 @@ export async function listEnvelopeFilings(ctx: Ctx, envelopeId: string): Promise
       destinationKind: row.destinationKind,
       relativePath: row.intendedRelativePath,
       closedByHand: row.resolvedAt !== null && row.status !== "COMPLETED",
-      folderName: links.find((link) => link.folderItemId === row.intendedCompanyFolderId)?.folderName ?? null,
+      folderName: link?.folderName ?? null,
+      folderWebUrl: link?.folderWebUrl ?? null,
       filedAt: row.filedAt,
       webUrl: row.status === "COMPLETED" ? row.uploadedWebUrl : null,
       lastError: row.lastError,

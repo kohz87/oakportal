@@ -5,6 +5,7 @@ import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError } from "@/lib/errors";
 import { comparableValue } from "./comparable-value";
 import type { contactFormDetailSchema } from "./schemas";
+import { GENERAL_DETAIL_WHERE } from "@/lib/contacts/main-contact-detail";
 
 export type PrimaryDetailResult = "unchanged" | "added" | "changed" | "removed";
 
@@ -21,7 +22,7 @@ export async function applyPrimaryContactDetail(
   const { detailType, value } = input;
   const word = detailType.toLowerCase();
   const live = await tx.contactDetail.findMany({
-    where: { contactId: contact.id, detailType, deletedAt: null },
+    where: { ...GENERAL_DETAIL_WHERE, contactId: contact.id, detailType, deletedAt: null },
     orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
   });
   const current = input.detailId ? live.find((detail) => detail.id === input.detailId) : undefined;
@@ -32,7 +33,7 @@ export async function applyPrimaryContactDetail(
   const audit = (action: string, summary: string, extra: { before?: { value: string }; after?: { value: string } } = {}) =>
     writeAudit(tx, ctx, { action, resource: "contacts", resourceId: contact.id, summary, ...extra });
   const makeMain = async (id: string) => {
-    await tx.contactDetail.updateMany({ where: { contactId: contact.id, detailType, deletedAt: null, id: { not: id }, isPrimary: true }, data: { isPrimary: false } });
+    await tx.contactDetail.updateMany({ where: { ...GENERAL_DETAIL_WHERE, contactId: contact.id, detailType, deletedAt: null, id: { not: id }, isPrimary: true }, data: { isPrimary: false } });
     await tx.contactDetail.update({ where: { id }, data: { isPrimary: true } });
   };
 

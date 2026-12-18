@@ -1,33 +1,71 @@
 "use client";
 
-import { Button } from "@/components/ui";
+import { useId, type ReactNode } from "react";
+import { Button, ButtonLink, FloatingBar } from "@/components/ui";
 
 export interface WizardNavProps {
+  /** Missing on the first step, and while drafts are being made: there is nothing to go back to. */
   onBack?: () => void;
-  onNext?: () => void;
-  nextLabel?: string;
-  nextDisabled?: boolean;
-  /** Said under the buttons while Next is off, so the person knows what to do. */
-  hint?: string;
+  /** Why the primary button is off; null when there is nothing to say. A reason turns the button off. */
+  reason: string | null;
+  /** The quiet "Draft saved" note; null when there is nothing to say. */
+  note: string | null;
+  noteFailed?: boolean;
+  /** The Discard draft button, once there is a draft. */
+  discard?: ReactNode;
+  saveExit?: { onClick: () => void; disabled: boolean; title?: string };
+  primary: { label: string; shortLabel: string; onClick?: () => void; href?: string; disabled?: boolean };
 }
 
-// Back and Next for a wizard step. Next is disabled until the step is complete, and the hint says what is still needed.
-export function WizardNav({ onBack, onNext, nextLabel = "Next", nextDisabled = false, hint }: WizardNavProps) {
-  return (
+// The batch's floating bar, the same place on every step: Back and why Next is off on the left; Discard draft, Save & Exit and the
+// primary button on the right.
+export function WizardNav({ onBack, reason, note, noteFailed = false, discard, saveExit, primary }: WizardNavProps) {
+  const reasonId = useId();
+  const label = (
     <>
-      <div className="acts">
-        {onBack ? <Button onClick={onBack}>Back</Button> : null}
-        {onNext ? (
-          <Button variant="primary" onClick={onNext} disabled={nextDisabled}>
-            {nextLabel}
-          </Button>
-        ) : null}
-      </div>
-      {nextDisabled && hint ? (
-        <p className="foot-note" role="status">
-          {hint}
-        </p>
-      ) : null}
+      <span className="floatbar-long">{primary.label}</span>
+      <span className="floatbar-short">{primary.shortLabel}</span>
     </>
+  );
+  return (
+    <FloatingBar
+      className="gen-nav"
+      label="Batch steps controls"
+      start={onBack ? <Button onClick={onBack}>Back</Button> : null}
+      hint={reason}
+      hintId={reasonId}
+      status={
+        note ? (
+          <span className={noteFailed ? "form-error" : "foot-note"} role="status">
+            {note}
+          </span>
+        ) : null
+      }
+      end={
+        <>
+          {discard}
+          {saveExit ? (
+            <Button onClick={saveExit.onClick} disabled={saveExit.disabled} title={saveExit.title}>
+              Save &amp; Exit
+            </Button>
+          ) : null}
+          {primary.href ? (
+            <ButtonLink href={primary.href} variant="primary" aria-label={primary.label}>
+              {label}
+            </ButtonLink>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={primary.onClick}
+              disabled={primary.disabled || reason !== null}
+              aria-label={primary.label}
+              aria-describedby={reason ? reasonId : undefined}
+            >
+              {label}
+            </Button>
+          )}
+        </>
+      }
+    />
   );
 }

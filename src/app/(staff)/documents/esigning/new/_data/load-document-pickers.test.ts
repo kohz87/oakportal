@@ -4,29 +4,13 @@ import { loadDocumentPickers } from "./load-document-pickers";
 const grants = vi.hoisted(() => ({ held: [] as string[] }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, resource: string, action: string) => grants.held.includes(resource + ":" + action) }));
 vi.mock("../../../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [] }));
-vi.mock("@/server/generation/list-generated-documents", () => ({ listGeneratedDocuments: async () => [] }));
-const world = vi.hoisted(() => ({ members: [] as { id: string; name: string; email: string }[], connector: null as { id: string; values: { driveId?: string } } | null, findLinks: vi.fn<(args: { where: unknown }) => Promise<never[]>>(async () => []) }));
+const ai = vi.hoisted(() => ({ connector: null as { id: string } | null }));
+vi.mock("@/server/connectors/load-default-connector", () => ({ loadDefaultConnector: async (_ctx: unknown, type: string) => (type === "AI" ? ai.connector : null) }));
+const world = vi.hoisted(() => ({ members: [] as { id: string; name: string; email: string }[], connector: null as { id: string; values: { driveId?: string; clientsFolder?: string } } | null, findLinks: vi.fn<(args: { where: unknown }) => Promise<unknown[]>>(async () => []) }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => world.connector }));
 vi.mock("@/lib/workspace/get-esigning-cc-emails", () => ({ getEsigningCcEmails: async () => ["records@example.com"] }));
 vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => world.members }));
 vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ companySharePointFolder: { findMany: world.findLinks } }) }));
-vi.mock("@/server/vault/list-vault-documents", () => ({
-  listVaultDocuments: async () => ({
-    rows: [
-      { id: "v1", fileName: "Resolution.pdf", originalFileName: "Resolution.pdf", category: null, companyId: null, companyName: null, createdAt: new Date("2026-11-25T03:00:00Z") },
-      { id: "v2", fileName: "Resolution.pdf", originalFileName: "Resolution.pdf", category: "CONTRACTS", companyId: null, companyName: null, createdAt: new Date("2026-11-25T03:00:00Z") },
-    ],
-  }),
-}));
-
-describe("the vault document picker's details", () => {
-  it("leaves out the category when a file has none, instead of saying Not set", async () => {
-    const { vault } = await loadDocumentPickers({} as never);
-    expect(vault[0].detail).toBe("25 Nov 2026");
-    expect(vault[1].detail).toBe("Contracts · 25 Nov 2026");
-  });
-});
-
 describe("the always-CC addresses", () => {
   it("come with the pickers, for the workspace of the person", async () => {
     expect((await loadDocumentPickers({} as never)).alwaysCc).toEqual(["records@example.com"]);
@@ -53,6 +37,13 @@ describe("the linked folders", () => {
     world.connector = null;
     return world.findLinks.mock.calls[0]?.[0].where;
   };
+
+  it("are named from the clients folder down, so step 4 shows where the signed copies go", async () => {
+    world.connector = { id: "c1", values: { clientsFolder: "0. ZZ Client Files" } };
+    world.findLinks.mockResolvedValueOnce([{ companyId: "co1", folderName: "ZZ UX TEST Kopi", folderWebUrl: "https://firm.sharepoint.example/sites/zz/Shared%20Documents/0.%20ZZ%20Client%20Files/ZZ%20Group/ZZ%20UX%20TEST%20Kopi" }]);
+    expect((await loadDocumentPickers({} as never)).linkedFolders).toEqual({ co1: "0. ZZ Client Files › ZZ Group › ZZ UX TEST Kopi" });
+    world.connector = null;
+  });
 
   it("come from the library now set up only, as filing does", async () => {
     expect(await where({ driveId: "drive-2" })).toEqual({ connectorId: "c1", driveId: "drive-2" });
@@ -83,6 +74,13 @@ describe("linking a SharePoint folder and pinning signers from the wizard", () =
     return { canLinkFolder, canPinSigners };
   };
 
+  it("offers Always CC only with workspace update", async () => {
+    grants.held = ["workspace:update"];
+    expect((await loadDocumentPickers({} as never)).canSetAlwaysCc).toBe(true);
+    grants.held = ["workspace:read", "esigning:create"];
+    expect((await loadDocumentPickers({} as never)).canSetAlwaysCc).toBe(false);
+  });
+
   it("offers Link a folder with companies update, and pins with envelopes create plus contacts read", async () => {
     expect(await flags("companies:update", "esigning:create", "contacts:read")).toEqual({ canLinkFolder: true, canPinSigners: true });
     expect(await flags("companies:read", "esigning:create")).toEqual({ canLinkFolder: false, canPinSigners: false });
@@ -96,5 +94,14 @@ describe("the signed-in person", () => {
     expect((await loadDocumentPickers({ userId: "u1" } as never)).me).toEqual({ name: "ZZ UX TEST Mei Ling", email: "zz.ux.mei@example.test" });
     expect((await loadDocumentPickers({ userId: "u2" } as never)).me).toBeNull();
     world.members = [];
+  });
+});
+
+describe("the AI connector", () => {
+  it("is on only when an enabled default AI connector exists", async () => {
+    expect((await loadDocumentPickers({} as never)).aiOn).toBe(false);
+    ai.connector = { id: "ai1" };
+    expect((await loadDocumentPickers({} as never)).aiOn).toBe(true);
+    ai.connector = null;
   });
 });

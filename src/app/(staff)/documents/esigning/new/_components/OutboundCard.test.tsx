@@ -23,18 +23,21 @@ describe("OutboundCard", () => {
     vi.mocked(loadOutboundPlanAction).mockReset();
   });
 
-  it("lists each person, what they receive and the text of each mail, and says when email is off", async () => {
+  it("lists each person closed, with what they receive inside and no mail previews, and says when email is off", async () => {
     const person = {
       key: "r1", name: "Mei Ling Tan", address: "mei.ling@kopi.example", receives: [{ text: "Invitation email now" }, { text: "Signs", documents: ["Lease.pdf", "Annex.pdf"] }],
-      previews: [{ label: "Invitation", subject: "Please sign: Share transfer", text: "Hello Mei Ling" }],
     };
     vi.mocked(loadOutboundPlanAction).mockResolvedValue({ ok: true, mailOff: true, senderMailed: true, linksOn: true, people: [person] });
     expect(render()).toContain("Loading...");
     await settle();
     const html = render();
-    for (const text of ["Mei Ling Tan", "mei.ling@kopi.example", "Invitation email now", "<li>Lease.pdf</li><li>Annex.pdf</li>", "Preview: Invitation", "Hello Mei Ling", "nothing will leave this computer"]) {
+    for (const text of ["Mei Ling Tan", "mei.ling@kopi.example", "Invitation email now", "<li>Lease.pdf</li><li>Annex.pdf</li>", "nothing will leave this computer"]) {
       expect(html).toContain(text);
     }
+    // Name and address are the summary; the details start closed.
+    expect(html).toContain('<details class="esg-who"><summary><b>Mei Ling Tan</b><span>mei.ling@kopi.example</span></summary>');
+    expect(html.split("<details").length - 1).toBe(1);
+    expect(html).not.toContain("Preview");
     // Nothing is sent, so nothing is promised about who gets files or links.
     for (const gone of ["The sender", "too large to attach"]) expect(html).not.toContain(gone);
   });
@@ -53,7 +56,7 @@ describe("OutboundCard", () => {
     mailOff: false,
     senderMailed,
     linksOn,
-    people: [{ key: "sender", name: "Priya Nair", address: "priya@kopi.example", receives: [{ text: "As the sender: every document" }], previews: [] }],
+    people: [{ key: "sender", name: "Priya Nair", address: "priya@kopi.example", receives: [{ text: "As the sender: every document" }] }],
   });
 
   it("never says the sender gets nothing above the row that lists what they get", async () => {

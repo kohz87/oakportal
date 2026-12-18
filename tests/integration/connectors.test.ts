@@ -190,6 +190,14 @@ describe("connectors in the database", () => {
     };
     expect(again.secretsSet.clientSecret).toBe(true);
     expect(again.values.sendMail).toBe(false);
+    // The clients folder defaults to Clients; a path is tidied, saved and written to the audit entry with the old value.
+    expect(again.values.clientsFolder).toBe("Clients");
+    const moved = (await svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: { tenantId: "tenant-made-up", clientId: "client-made-up", clientSecret: "", mailbox: "office@firm.example", clientsFolder: " /0. ZZ Client Files/ " } })) as { values: Record<string, unknown> };
+    expect(moved.values.clientsFolder).toBe("0. ZZ Client Files");
+    const entry = await db.auditLog.findFirst({ where: { workspaceId: ws.workspaceId, action: "CONNECTOR_UPDATED", resourceId: saved.id }, orderBy: { at: "desc" } });
+    expect(JSON.stringify([entry?.before, entry?.after])).toContain('"clientsFolder":"Clients"');
+    expect(JSON.stringify(entry?.after)).toContain('"clientsFolder":"0. ZZ Client Files"');
+    await expect(svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: { tenantId: "tenant-made-up", clientId: "client-made-up", clientSecret: "", clientsFolder: "Ops/.hidden" } })).rejects.toMatchObject({ fieldErrors: { clientsFolder: [expect.any(String)] } });
     // Moving to another tenant needs the secret typed again.
     await expect(svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: { tenantId: "other-tenant", clientId: "client-made-up", clientSecret: "" } })).rejects.toMatchObject({
       fieldErrors: { clientSecret: [expect.any(String)] },

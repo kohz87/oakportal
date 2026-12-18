@@ -1,0 +1,13 @@
+/* New envelope wizard: the "what you have chosen" tint, row spacing, the narrow form and the people on step 5. */
+.card.card-chosen .avatar.esg-signer-avatar { box-shadow: 0 0 0 2px var(--chosenBg), 0 0 0 4px var(--c); }
+/* Holds the narrow column open when a row has no narrow card; takes no height or gap once the row wraps. */
+.row:has(> .wiz-gap) { row-gap: 0; }
+.row > .wiz-gap { height: 0; }
+.wiz-narrow-form .grid.esg-signer-form { grid-template-columns: minmax(0, 1fr); }
+.esg-who > summary { cursor: pointer; padding: 10px 8px; border-radius: 10px; overflow-wrap: anywhere; }
+.esg-who > summary:hover { background: var(--soft); }
+.esg-who > summary:focus-visible { outline: 2px solid var(--violet); outline-offset: -2px; }
+.esg-who > summary > b { font-size: 14.5px; margin-right: 8px; }
+.esg-who > summary > span { font-size: 13px; color: var(--muted); }
+.esg-who > ul { margin: 0 8px 10px; }
+.esg-who + .esg-who { border-top: 1px solid var(--hair); }

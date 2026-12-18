@@ -5,6 +5,7 @@ const scope = vi.hoisted(() => ({ companyId: undefined as string | undefined }))
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./_data/load-document-pickers", () => ({ loadDocumentPickers: async () => ({}) }));
+vi.mock("./_data/load-prefill-documents", () => ({ loadPrefillDocuments: async () => ({ vault: [], generated: [] }) }));
 vi.mock("./_data/load-prefill-company", () => ({ loadPrefillCompany: async (_ctx: unknown, id: string | undefined) => (id ? { id, name: id } : null) }));
 vi.mock("../../../_shared/read-company-scope", () => ({ readCompanyScope: async () => scope.companyId }));
 vi.mock("./_lib/find-prefill", () => ({ findPrefill: () => null }));

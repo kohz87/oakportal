@@ -19,7 +19,7 @@ export function TotalsRow<T>({ columns, totals, label, hasActions }: TotalsRowPr
     <tfoot>
       <tr className="totals">
         {columns.map((column, index) => (
-          <td key={column.key} data-l={column.label} className={columnClass(column)}>
+          <td key={column.key} data-l={column.label} className={columnClass(column)} data-col={column.key}>
             {index === first && totals[column.key] === undefined ? <b>{label}</b> : totals[column.key]}
           </td>
         ))}

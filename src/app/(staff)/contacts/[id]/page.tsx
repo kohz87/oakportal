@@ -21,16 +21,19 @@ export const generateMetadata = titleMetadata("contact");
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
-  const { contact, details, companies } = await loadContactOrNotFound(ctx, id);
-  const [candidates, companyOptions, canMerge, roles, kycForms] = await Promise.all([
+  const { contact, details, detailCompanies, companies } = await loadContactOrNotFound(ctx, id);
+  const [candidates, companyOptions, canMerge, canEdit, roles, kycForms] = await Promise.all([
     findDuplicateContacts(ctx, { contactId: id }),
     loadCompanyOptions(ctx),
     hasPermission(ctx, "contacts", "delete"),
+    hasPermission(ctx, "contacts", "update"),
     loadIfPermitted(() => listContactRoles(ctx, id)),
     loadIfPermitted(() => listContactFormLinks(ctx, id)),
   ]);
   // The companies this contact is linked to, once each (a person with two roles at a company is one company).
   const linkedCompanies = [...new Map(companies.map((link) => [link.companyId, { value: link.companyId, label: link.name }])).values()];
+  // Add detail offers the linked companies first, then the others; no list without companies read.
+  const detailOptions = companyOptions && [...new Map([...linkedCompanies, ...companyOptions].map((option) => [option.value, option])).values()];
   const typeLabel = contact.contactType === "CORPORATE" ? "Corporate" : "Individual";
   return (
     <>
@@ -52,11 +55,14 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <StatRow min={340}>
         <ContactDetailsCard
           contactId={id}
+          canEdit={canEdit}
           corporate={contact.contactType === "CORPORATE"}
           idNumberMasked={contact.idNumberMasked}
           identificationType={contact.identificationType}
           nationality={contact.nationality}
           details={details}
+          detailCompanies={detailCompanies}
+          companyOptions={detailOptions}
         />
         <CompanyLinksCard contactId={id} links={companies} companyOptions={companyOptions} roles={roles ?? undefined} />
         <CommunicationLogCard

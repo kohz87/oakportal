@@ -27,12 +27,12 @@ export async function loadSignerSourcesAction(input: unknown): Promise<ActionRes
       const canReadContacts = await hasPermission(ctx, "contacts", "read");
       // The two lists are read one after the other: a person added in between has no record yet and is left for the next load.
       const people = groups.map((ids) => ids.flatMap((id) => byId.get(id) ?? [])).filter((records) => records.length > 0);
-      officers = await Promise.all(people.map((records) => officerPersonSource(ctx, records, canReadContacts)));
+      officers = await Promise.all(people.map((records) => officerPersonSource(ctx, records, canReadContacts, parsed.companyId)));
     }
     let contacts: SignerSources["contacts"] = [];
     if (parsed.query.length >= 2) {
       const found = await listContacts(ctx, { search: parsed.query, limit: 8 });
-      contacts = await Promise.all(found.map((row) => contactSignerSource(ctx, row.id)));
+      contacts = await Promise.all(found.map((row) => contactSignerSource(ctx, row.id, parsed.forCompanyId ?? parsed.companyId)));
     }
     return { ok: true, officers, contacts };
   } catch (err) {

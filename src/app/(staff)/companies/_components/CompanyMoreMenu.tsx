@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@/components/ui";
+import { Icon, TogglePill } from "@/components/ui";
 
 export interface CompanyMoreMenuProps {
   /** Whether the tick boxes for bulk actions are shown. */
@@ -45,10 +45,7 @@ export function CompanyMoreMenu({ selecting, onSelecting, canSelect, activeCount
         <div className="pop co-more-pop" id="co-more-pop">
           {children}
           {canSelect ? (
-            <label>
-              <input type="checkbox" checked={selecting} onChange={(event) => onSelecting(event.target.checked)} />
-              Select rows for bulk actions
-            </label>
+            <TogglePill label="Select rows for bulk actions" checked={selecting} onChange={onSelecting} />
           ) : null}
         </div>
       ) : null}

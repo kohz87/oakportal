@@ -4,8 +4,9 @@ import type { EsignMail, MailSender } from "./mail-types";
 import { renderEsignMail } from "./render-esign-mail";
 
 // The completion notice. The files are attached and named in the text. When they are too large to attach, the mail carries
-// time-limited download links instead (the first one is the button), never some of each. The public check page is the button
-// when there is nothing to download, and a link otherwise.
+// time-limited download links instead, never some of each: one link is a button, several are a list with a link each. The
+// public check page is the button when there is nothing to download, and a link otherwise. The text part names the first
+// download as the button.
 export function buildCompletionMail(input: {
   title: string;
   certificateId: string;
@@ -31,7 +32,8 @@ export function buildCompletionMail(input: {
   const greeting = input.recipientName ? "Hello " + input.recipientName + ", " : "";
   const signed = input.documentCount > 1 ? "the " + countNoun(input.documentCount, "document") + " are" : "the document is";
   const { sender, certificateInside } = input;
-  const paragraphs = ["Certificate ID: " + input.certificateId];
+  const idParagraph = "Certificate ID: " + input.certificateId;
+  const paragraphs = [idParagraph];
   const links = input.tooLarge && !input.linksUnavailable ? input.links : [];
   if (input.tooLarge) {
     if (input.linksUnavailable) {
@@ -58,7 +60,7 @@ export function buildCompletionMail(input: {
     ? "until " + formatDateTimeSgt(input.linksExpireAt)
     : input.linksExpireDays ? "for " + input.linksExpireDays + " days from completion" : null;
   const frame = renderEsignMail({
-    tag: { text: "Completed", tone: "green" },
+    tag: { text: "Completed", tone: "oaktree" },
     heading: "All signatures collected",
     greetingName: input.recipientName,
     fileList: input.tooLarge ? null : { lead: attachedLead, names: input.attached },
@@ -69,6 +71,7 @@ export function buildCompletionMail(input: {
     deadline: download && lasts ? "The download links work " + lasts + "." : null,
     personalLink: links.length > 0,
     sender,
+    completion: { certificateId: input.certificateId, idParagraph, checkUrl: input.checkUrl, downloads: links },
   });
   return { subject: "Completed: " + input.title, text: frame.text, html: frame.html };
 }

@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { DEFAULT_CLIENTS_FOLDER } from "@/lib/graph/graph-constants";
+import { clientsFolderSegments } from "@/lib/sharepoint/clients-folder-segments";
+import { newFolderNameProblem } from "@/lib/sharepoint/new-folder-name-problem";
 import { secretText } from "./secret-text";
 import { trimmedText } from "./trimmed-text";
 
@@ -19,6 +22,13 @@ export const microsoft365ValuesSchema = z
     driveId: trimmedText(500).default(""),
     // Off until an admin turns it on: a site alone (for example one brought over from Oakcloud) never starts filing into client folders.
     sharePointEnabled: z.boolean().default(false),
+    // The folder of the library that client folders live under, as a path ("0. ZZ Client Files", "Operations/Clients"). Blank means "Clients".
+    clientsFolder: trimmedText(255)
+      .default(DEFAULT_CLIENTS_FOLDER)
+      .transform((value) => clientsFolderSegments(value).join("/") || DEFAULT_CLIENTS_FOLDER)
+      .refine((value) => clientsFolderSegments(value).every((part) => newFolderNameProblem(part) === null), {
+        error: "Enter folder names SharePoint accepts, with / between folders.",
+      }),
     mailbox: trimmedText(254)
       .default("")
       .refine((value) => value === "" || z.email().safeParse(value).success, { error: "Enter the shared mailbox as an email address." })

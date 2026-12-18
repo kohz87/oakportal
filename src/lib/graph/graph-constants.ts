@@ -34,5 +34,5 @@ export const UPLOAD_FRAGMENT_LIMIT_BYTES = 60 * 1024 * 1024;
 // A cached token is refreshed this long before it expires.
 export const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;
 
-// Every client folder lives under this folder of the document library.
-export const ROOT_FOLDER_NAME = "Clients";
+// The folder client folders live under when the SharePoint connector setting "clients folder" is left blank.
+export const DEFAULT_CLIENTS_FOLDER = "Clients";

@@ -23,6 +23,7 @@ import { wizardResumeHref } from "../new/_lib/wizard-resume-href";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
 import { ClosedNotice } from "./_components/ClosedNotice";
 import { CopyAsDraftButton } from "./_components/CopyAsDraftButton";
+import { loadClientsFolderName } from "@/server/sharepoint/load-clients-folder-name";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { DistributionCard } from "./_components/DistributionCard";
 import { DocumentsCard } from "./_components/DocumentsCard";
@@ -173,7 +174,7 @@ export default async function Page({ params, searchParams }: PageProps) {
               canUpdate={canUpdate}
             />
           ) : null}
-          <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} />
+          <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} clientsFolder={filings.length > 0 ? await loadClientsFolderName(ctx) : undefined} />
           {completed ? <DistributionCard envelope={envelope} /> : null}
         </div>
         <aside className="side-col">

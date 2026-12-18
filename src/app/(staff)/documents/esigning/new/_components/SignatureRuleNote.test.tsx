@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { SignatureRuleNote } from "./SignatureRuleNote";
 
 describe("SignatureRuleNote", () => {
-  it("states the signature rule and that initials never replace a signature", () => {
-    const html = renderToStaticMarkup(<SignatureRuleNote />);
-    expect(html).toContain("needs at least one Signature field");
-    expect(html).toContain("every document needs one");
-    expect(html).toContain("only the documents that hold their fields");
-    expect(html).toContain("never instead of one");
+  it("states the rule in one line on the documents step", () => {
+    expect(renderToStaticMarkup(<SignatureRuleNote brief />)).toContain("Every signer and every document needs a Signature field (step 3).");
+  });
+
+  it("says nothing otherwise", () => {
+    expect(renderToStaticMarkup(<SignatureRuleNote />)).toBe("");
   });
 });

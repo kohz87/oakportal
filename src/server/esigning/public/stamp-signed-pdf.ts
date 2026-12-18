@@ -1,9 +1,11 @@
 import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { fitTextBox } from "@/lib/esigning-fields/fit-text-box";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { createPdfFontSet, type FontReport } from "@/lib/pdf-fonts";
 import { directionMark } from "./direction-mark";
 import { mapViewToPage } from "./map-view-to-page";
 import { sanitizePdfText } from "./sanitize-pdf-text";
+import { stampCertificateId } from "./stamp-certificate-id";
 
 interface PlacementBox {
   pageNumber: number;
@@ -21,11 +23,25 @@ export type StampPlacement =
 // (top-left origin, after the page rotation and CropBox), so each box is mapped back into the page's own space and the
 // drawing is turned with the page so it reads upright.
 // Text outside Latin-1 uses the bundled Noto fonts; characters no font covers are added to report.unsupported.
-export async function stampSignedPdf(original: Uint8Array, placements: StampPlacement[], report?: FontReport): Promise<Uint8Array> {
+// With a certificateId, every page also gets the certificate ID line, before the file is saved (and so before it is hashed).
+export async function stampSignedPdf(original: Uint8Array, placements: StampPlacement[], report?: FontReport, certificateId?: string): Promise<Uint8Array> {
   const pdf = await PDFDocument.load(original);
   const fonts = await createPdfFontSet(pdf, report);
   await fonts.prepare(placements.flatMap((p) => (p.kind === "text" ? [sanitizePdfText(p.text)] : [])));
   const pages = pdf.getPages();
+  // Each page's own content is enclosed in a save and restore before anything is drawn, so a transform it leaves changed
+  // cannot move the stamps. pdf-lib adds one such pair itself; this second one also covers content with one save or
+  // restore too many. A page that cannot be wrapped is logged and stamped as it is.
+  const save = pdf.context.getPushGraphicsStateContentStream();
+  const restore = pdf.context.getPopGraphicsStateContentStream();
+  for (const page of pages) {
+    try {
+      page.node.normalize();
+      page.node.wrapContentStreams(save, restore);
+    } catch (error) {
+      logUnexpectedError("esigning page content wrap", error);
+    }
+  }
   for (const p of placements) {
     const page = pages[p.pageNumber - 1];
     if (!page) throw new Error("A field sits on a page that does not exist.");
@@ -56,5 +72,6 @@ export async function stampSignedPdf(original: Uint8Array, placements: StampPlac
       fonts.draw(page, text, { x: at.x, y: at.y, size: layout.size, color: rgb(0.05, 0.05, 0.2), rotate: turn, baseDirection: wrapped ? "ltr" : "auto" });
     }
   }
+  if (certificateId) stampCertificateId(pdf, fonts, certificateId);
   return pdf.save();
 }

@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Button, Field, SelectInput, TextArea, TextInput, TogglePill } from "@/components/ui";
 import { addFormFieldAction } from "../actions/add-form-field-action";
 import type { FormActionState } from "../../../_lib/form-action-state";
 import { CHOICE_TYPES, FIELD_TYPE_OPTIONS } from "../../../_lib/field-type-label";
@@ -41,9 +41,7 @@ export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () 
         />
         <FieldMessages id={labelErrorId} name="label" messages={errors.label} />
       </Field>
-      <label className="field row-center">
-        <input type="checkbox" name="isRequired" /> Required
-      </label>
+      <TogglePill name="isRequired" label="Required" />
       {CHOICE_TYPES.some((choiceType) => choiceType === type) ? (
         <Field label={type === "DROPDOWN" ? "Choices, one per line" : "Choices, one per line (at least 2 different)"}>
           <TextArea name="choices" rows={3} />

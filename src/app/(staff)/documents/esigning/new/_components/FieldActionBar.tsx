@@ -20,8 +20,8 @@ export interface FieldActionBarProps {
   inline?: boolean;
 }
 
-// Phones only (the stylesheet hides it on wider screens): a bar at the bottom of the screen while a field is selected,
-// because the side cards sit below the whole page there. It stays clear of the Ask Score button and the phone dock.
+// Below 960px (the stylesheet hides it on wider screens): a bar at the bottom of the screen while a field is selected,
+// because the side cards sit below the whole page there. It stays clear of the side rail, the Ask Score button and the phone dock.
 export function FieldActionBar({ summary, signerId, signers, onSigner, onDelete, onDuplicate, onDone, kind, required, onRequired, inline = false }: FieldActionBarProps) {
   return (
     <div className={"fld-actbar" + (inline ? " inline" : "")} role="region" aria-label="Selected field actions">

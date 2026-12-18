@@ -38,7 +38,7 @@ export function SigningPageSheet({
   invalidIds: string[];
   /** What is wrong with the current field, if anything. */
   currentProblem?: string;
-  /** The count and the way on, shown under the current field. Absent in the staff preview. */
+  /** The count and the way on, shown beside the current field. Absent in the staff preview. */
   guide?: FieldGuide;
   onActivate(field: SignField, box: PageSize | null): void;
   onVisible(page: number): void;
@@ -75,7 +75,11 @@ export function SigningPageSheet({
             onActivate={onActivate}
           />
           {/* Right after its box, so Tab goes from the box to the guide. Without a guide a filled field has no caption. */}
-          {field.id === currentId && (guide || !isFieldDone(field, answers) || invalidIds.includes(field.id)) ? (
+          {field.id === currentId &&
+          // With nothing to count, a done field has a caption only if it keeps its own line.
+          ((guide && (guide.total > 0 || field.type === "CHECKBOX" || field.type === "DATE_SIGNED")) ||
+            !isFieldDone(field, answers) ||
+            invalidIds.includes(field.id)) ? (
             <MeasuredFieldCaption
               field={field}
               others={fields}
@@ -83,7 +87,6 @@ export function SigningPageSheet({
               problem={currentProblem}
               guide={guide}
               answers={answers}
-              onChange={guide ? () => onActivate(field, null) : undefined}
             />
           ) : null}
         </Fragment>

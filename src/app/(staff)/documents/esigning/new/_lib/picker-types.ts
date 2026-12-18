@@ -1,4 +1,4 @@
-// Rows for the document pickers on step 1. Loaded once by the page, then filtered in the browser.
+// Rows for the document pickers on step 1, loaded a page at a time.
 export interface PickerDocument {
   id: string;
   name: string;
@@ -22,22 +22,31 @@ export interface PrefillSource {
   companyName: string | null;
 }
 
+/** The documents a link names (?doc= or ?generated=). */
+export type PrefillRows = { vault: PickerDocument[]; generated: PickerDocument[] };
+
 export interface DocumentPickers {
-  vault: PickerDocument[];
-  generated: PickerDocument[];
   companies: PickerCompany[];
   /** Addresses every new envelope starts with in CC (Setup › Workspace). */
   alwaysCc: string[];
+  /** The person may change workspace settings, so the CC list offers "Always CC". */
+  canSetAlwaysCc: boolean;
   /** SharePoint is switched on in the Microsoft 365 connector (a site is set and the filing switch is on). */
   sharePointOn: boolean;
+  /** An AI connector is set up, so step 3 says what Auto-place sends to it. */
+  aiOn?: boolean;
   /** The person using the wizard has an address a completion copy can be mailed to. */
   senderMailed: boolean;
   /** The signed-in person, for "I'm signing this document" on the Signers step. */
   me?: { name: string; email: string } | null;
-  /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */
+  /** The linked SharePoint folder (its path from the clients folder) of each company that has one, by company ID (empty while SharePoint is off). */
   linkedFolders: Record<string, string>;
   /** The person may create contacts, so the Signers step offers "Save to Contacts". */
   canSaveContact: boolean;
+  /** They may edit contacts, so a signer's edit offers "Update the contact". */
+  canUpdateContact: boolean;
+  /** They may read contacts, so a signer's edit offers "Open contact". */
+  canReadContacts: boolean;
   /** They may also edit officers, so an officer with no contact record can be saved and linked. */
   canLinkOfficer: boolean;
   /** They may edit companies, so the SharePoint tab offers "Link a folder". */

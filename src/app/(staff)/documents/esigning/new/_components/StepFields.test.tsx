@@ -33,15 +33,48 @@ describe("the wizard's documents", () => {
   it("keeps the differing end of long names on the tabs and gives the full name", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
     for (const name of NAMES) expect(html).toContain('aria-label="' + name + '"');
-    expect(html).toMatch(/>[^<]*…[^<]*2025[^<]*<\/button>/);
-    expect(html).toMatch(/>[^<]*…[^<]*2026[^<]*<\/button>/);
-    expect(html).toContain('<b class="esg-doc-name">' + NAMES[0] + "</b>");
+    expect(html).toMatch(/>[^<]*…[^<]*2025[^<]*<\/span>/);
+    expect(html).toMatch(/>[^<]*…[^<]*2026[^<]*<\/span>/);
+    expect(html).toContain('<b class="esg-view-name">' + NAMES[0] + "</b>");
   });
 
   it("numbers two documents with the same name for screen readers", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1", ["Lease.pdf", "Lease.pdf"])} />);
     expect(html).toContain('aria-label="Lease.pdf (1)"');
     expect(html).toContain('aria-label="Lease.pdf (2)"');
+  });
+
+  it("warns on every tab while no signature field is placed", () => {
+    const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
+    expect(html.match(/No signature field yet/g)).toHaveLength(2);
+    expect(html).toContain('role="tabpanel" aria-labelledby="doc-tab-d0"');
+  });
+
+  it("shows the document card and Auto-place in the right column, with no toolbar between the tabs and the page", () => {
+    const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
+    const [page, side] = html.split("<aside");
+    expect(page).not.toContain("Full screen");
+    expect(page).not.toContain("Undo");
+    expect(page).not.toContain("Zoom out");
+    expect(side).toContain("Full screen");
+    expect(side).toContain("Zoom out");
+    expect(side).toContain("Auto-place signature block");
+    expect(side).toContain(">Stop</button>");
+  });
+
+  it("announces the wait from outside the step, which is inert while auto-place runs", () => {
+    const html = renderToStaticMarkup(<StepFields ctl={{ ...(controls("e1") as object), busy: "auto" } as never} />);
+    const region = '<p class="sr-only" role="status">Placing the signature fields. With an AI connector this can take a minute.</p>';
+    expect(html).toContain(region);
+    expect(html.indexOf(region)).toBeLessThan(html.indexOf('inert=""'));
+    // The same line is shown in the card.
+    expect(html).toContain('<p class="foot-note">Placing the signature fields.');
+  });
+
+  it("keeps its screen-reader lines clipped out of sight", () => {
+    const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
+    expect(html.match(/class="sr-only" role="status"/g)).toHaveLength(2);
+    expect(html).not.toContain("esg-sr-only");
   });
 
   it("takes no clicks while signature blocks are being placed", () => {
@@ -56,5 +89,22 @@ describe("the wizard's documents", () => {
     expect(html).toContain("Envelope title");
     expect(html).toContain('value="Lease pack"');
     expect(renderToStaticMarkup(<StepDocuments ctl={controls(null)} />)).toContain("Envelope title");
+  });
+});
+
+describe("the lines of step 3 that come and go", () => {
+  it("are outside the tools card, which sits above the page on an upright tablet", () => {
+    const field = (key: string) => ({ key, documentId: "d0", page: 1, signerId: "a", kind: "SIGNATURE", rect: { x: 0.1, y: 0.1, width: 0.2, height: 0.05 }, required: true, label: "" });
+    const base = controls("e1") as unknown as { state: object };
+    const signer = { id: "a", name: "ZZ UX TEST Person", role: "", email: "", address: "", contactId: null, officerId: null, group: "A" };
+    const ctl = { ...base, state: { ...base.state, signers: [signer], fields: [field("1"), field("2")] }, problems: [{ code: "EMAIL_MISSING", message: "ZZ UX TEST Person needs an email." }] } as never;
+    const html = renderToStaticMarkup(<StepFields ctl={ctl} />);
+    const tools = /<section[^>]*class="card esg-tools-card"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const notes = /<section class="card esg-field-notes"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(tools).toContain("Place fields");
+    for (const line of ["some fields overlap", "ZZ UX TEST Person needs an email."]) {
+      expect(notes).toContain(line);
+      expect(tools).not.toContain(line);
+    }
   });
 });

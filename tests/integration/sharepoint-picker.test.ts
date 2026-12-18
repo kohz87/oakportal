@@ -60,10 +60,12 @@ describe("browsing", () => {
   it("starts at the company's linked folder and shows folders and PDFs only", async () => {
     const { staff, mine, sub } = await setup("pk-list");
     const top = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id });
-    expect(top.folder).toMatchObject({ id: mine.id, isRoot: true });
+    expect(top.folder).toMatchObject({ id: mine.id });
+    // The library and the folders above the clients folder are text; from the clients folder down each part can be opened.
+    expect(top.trail.map((crumb) => [crumb.name, crumb.plain])).toEqual([["ZZ Shared – Documents", true], ["Clients", false], ["ZZ Test", false]]);
     expect(top.entries.map((entry) => [entry.kind, entry.name])).toEqual([["folder", "Old"], ["pdf", "Deed.pdf"]]);
     const inside = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: sub.id });
-    expect(inside.folder.isRoot).toBe(false);
+    expect(inside.trail.map((crumb) => crumb.name)).toEqual(["ZZ Shared – Documents", "Clients", "ZZ Test", "Old"]);
     expect(inside.entries.map((entry) => entry.name)).toEqual(["Old deed.pdf"]);
   });
 
@@ -74,12 +76,49 @@ describe("browsing", () => {
     expect(top.entries.map((entry) => entry.name)).toEqual(["ZZ Test", "ZZ Test Two", "Loose.pdf"]);
   });
 
-  it("refuses a folder outside the root, including a sibling whose name starts the same", async () => {
-    const { staff, drive, clients } = await setup("pk-outside");
+  it("lets a company's envelope browse up to the clients folder, and no higher", async () => {
+    const { staff, drive, clients } = await setup("pk-up");
     const sibling = drive.find(clients.id, "ZZ Test Two")!;
-    for (const id of [sibling.id, clients.id, drive.rootId, "no-such-item"]) {
+    const elsewhere = drive.addFolder(drive.rootId, "ZZ Accounts");
+    for (const id of [clients.id, sibling.id]) {
+      expect((await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: id })).folder.id).toBe(id);
+    }
+    for (const id of [elsewhere.id, drive.rootId, "no-such-item"]) {
       await expect(listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: id })).rejects.toBeInstanceOf(ConflictError);
     }
+  });
+
+  it("keeps a linked folder from outside the clients folder as its own top", async () => {
+    const { staff, drive, clients, pdf } = await setup("pk-legacy");
+    const elsewhere = drive.addFolder(drive.rootId, "ZZ Old Area");
+    const legacy = drive.addFolder(elsewhere.id, "ZZ Test");
+    await db.companySharePointFolder.updateMany({ where: { companyId: staff.company.id }, data: { folderItemId: legacy.id } });
+    const top = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id });
+    expect(top.folder.id).toBe(legacy.id);
+    expect(top.trail.map((crumb) => crumb.plain)).toEqual([true, true, false]);
+    for (const id of [elsewhere.id, clients.id]) {
+      await expect(listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: id })).rejects.toBeInstanceOf(ConflictError);
+    }
+    const picker = await loadPickerRoot(staff.ctx, staff.company.id);
+    await expect(readPickedPdf(picker, pdf.id)).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("reads the path and the library's name only when asked, not for another page", async () => {
+    const { staff, sub, fake } = await setup("pk-quick");
+    const before = fake.requests.length;
+    const page = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: sub.id, page: 2, withTrail: false });
+    expect(page.trail).toEqual([]);
+    const asked = fake.requests.slice(before).map((request) => request.url);
+    expect(asked.filter((url) => /\$select=(displayName|name)$/.test(url))).toEqual([]);
+  });
+
+  it("lists a long folder ten at a time", async () => {
+    const { staff, drive, mine } = await setup("pk-pages");
+    for (let n = 1; n <= 22; n++) drive.addFile(mine.id, "Paper " + String(n).padStart(2, "0") + ".pdf", new Uint8Array(3));
+    const first = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id });
+    expect([first.entries.length, first.total, first.page, first.pageSize]).toEqual([10, 24, 1, 10]);
+    const last = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, page: 3 });
+    expect(last.entries.map((entry) => entry.name)).toEqual(["Paper 19.pdf", "Paper 20.pdf", "Paper 21.pdf", "Paper 22.pdf"]);
   });
 
   it("takes the company from the saved envelope, not from what the browser says", async () => {
@@ -106,12 +145,14 @@ describe("browsing", () => {
 });
 
 describe("copying a file into the envelope", () => {
-  it("reads a file under the root, and refuses one outside it, a non-PDF, and an oversize file before downloading", async () => {
+  it("reads a file inside the clients folder, and refuses one outside it, a non-PDF, and an oversize file before downloading", async () => {
     const { staff, drive, mine, pdf, deep, foreign, loose, fake } = await setup("pk-read");
     const picker = await loadPickerRoot(staff.ctx, staff.company.id);
     expect((await readPickedPdf(picker, pdf.id)).name).toBe("Deed.pdf");
     expect((await readPickedPdf(picker, deep.id)).itemId).toBe(deep.id);
-    for (const id of [foreign.id, loose.id]) await expect(readPickedPdf(picker, id)).rejects.toBeInstanceOf(ConflictError);
+    for (const id of [foreign.id, loose.id]) expect((await readPickedPdf(picker, id)).itemId).toBe(id);
+    const outside = drive.addFile(drive.addFolder(drive.rootId, "ZZ Accounts").id, "Ledger.pdf", await makePdfBytes(["Not a client file"]));
+    for (const id of [outside.id]) await expect(readPickedPdf(picker, id)).rejects.toBeInstanceOf(ConflictError);
     const text = drive.find(mine.id, "notes.txt")!;
     await expect(readPickedPdf(picker, text.id)).rejects.toBeInstanceOf(ConflictError);
     const huge = drive.addFile(mine.id, "Huge.pdf", new Uint8Array(26 * 1024 * 1024));

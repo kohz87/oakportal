@@ -23,7 +23,7 @@
 .stack.vault-panel{gap:12px}
 /* A panel that is not a .stack (the financial lines and totals) lays out as a column itself; tables and lists fill the width. */
 .vault-panel:not(.stack){display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.vault-panel:not(.stack)>.t,.vault-panel:not(.stack)>dl,.vault-panel:not(.stack)>ul{align-self:stretch}
+.vault-panel:not(.stack)>.t,.vault-panel:not(.stack)>.t-scroll,.vault-panel:not(.stack)>.t-own,.vault-panel:not(.stack)>dl,.vault-panel:not(.stack)>ul{align-self:stretch}
 /* Upload form and financial review: fields breathe like the mockup forms (14px); utilities.css loads last, so these need two classes. */
 .stack.vault-upload-form,.stack.vault-form-fin{gap:14px}
 .vault-fin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}

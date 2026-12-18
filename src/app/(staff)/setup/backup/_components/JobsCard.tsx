@@ -15,27 +15,29 @@ export function JobsCard({ rows }: { rows: readonly JobStatusRow[] }) {
   if (rows.length === 0) return null;
   return (
     <Card title="Jobs" subtitle="Scheduled work that runs on its own, and when it last ran">
-      <table className="t">
-        <thead>
-          <tr>
-            <th>Job</th>
-            <th>Last run</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.name}>
-              <td data-l="Job">{row.label}</td>
-              <td data-l="Last run">{row.lastStartedAt ? formatDateTime(row.lastStartedAt) : "Not yet"}</td>
-              <td data-l="Status">
-                <Pill tone={HEALTH[row.health].tone}>{HEALTH[row.health].text}</Pill>
-                {row.detail ? <span className="s"> {row.detail}</span> : null}
-              </td>
+      <div className="t-own">
+        <table className="t">
+          <thead>
+            <tr>
+              <th>Job</th>
+              <th>Last run</th>
+              <th>Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.name}>
+                <td data-l="Job">{row.label}</td>
+                <td data-l="Last run">{row.lastStartedAt ? formatDateTime(row.lastStartedAt) : "Not yet"}</td>
+                <td data-l="Status">
+                  <Pill tone={HEALTH[row.health].tone}>{HEALTH[row.health].text}</Pill>
+                  {row.detail ? <span className="s"> {row.detail}</span> : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Card>
   );
 }

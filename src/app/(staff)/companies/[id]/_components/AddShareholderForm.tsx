@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput, useToast } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput, TogglePill, useToast } from "@/components/ui";
 import { CountrySelect } from "../../../_shared/CountrySelect";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormSummary } from "../../../_shared/FormSummary";
@@ -91,10 +91,7 @@ export function AddShareholderForm({ companyId, contacts, currentTotal, onDone }
       <Field label="Address">
         <TextArea name="address" rows={2} maxLength={2000} />
       </Field>
-      <label className="tgl">
-        <input type="checkbox" name="isNominee" />
-        Holds as a nominee
-      </label>
+      <TogglePill name="isNominee" label="Holds as a nominee" />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={blocked}>

@@ -20,7 +20,7 @@ export interface WizardSessionOptions {
   onRestore: (state: WizardState, draftId: string | null) => void;
 }
 
-// Keeps the batch in this browser tab (not on the server) so a refresh or a trip to another page brings it back. ID numbers
+// Keeps a batch with no saved draft in this browser tab (not on the server) so a refresh or a trip to another page brings it back. ID numbers
 // are never kept, and neither are the answers about people (they may hold ID numbers); those stay in saved drafts only. It is read after the page has loaded, so the first paint matches the server's. A browser with no storage keeps nothing.
 export function useWizardSession({ scope, restore, started, state, draftId, templates, companies, onRestore }: WizardSessionOptions) {
   const [ready, setReady] = useState(false);
@@ -29,7 +29,9 @@ export function useWizardSession({ scope, restore, started, state, draftId, temp
     try {
       if (restore) {
         const kept = readWizardSession(window.sessionStorage.getItem(key), templates, companies);
-        if (kept) onRestore(kept.state, kept.draftId);
+        // Once a draft is saved on the server it is the only copy: this tab's copy has no ID numbers or answers, and saving it would erase them.
+        if (kept?.draftId) window.sessionStorage.removeItem(key);
+        else if (kept) onRestore(kept.state, kept.draftId);
       }
     } catch {
       // Storage is not available: start fresh.
@@ -42,7 +44,7 @@ export function useWizardSession({ scope, restore, started, state, draftId, temp
     if (!ready) return;
     try {
       const empty = JSON.stringify(state) === JSON.stringify(INITIAL_WIZARD_STATE);
-      if (started || empty) window.sessionStorage.removeItem(key);
+      if (started || empty || draftId) window.sessionStorage.removeItem(key);
       else window.sessionStorage.setItem(key, JSON.stringify({ state: { ...state, masterValues: wizardSessionValues(state.masterValues), personAnswers: {} }, draftId }));
     } catch {
       // Storage is full or blocked: the batch is simply not kept.

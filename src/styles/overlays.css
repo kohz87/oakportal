@@ -3,7 +3,7 @@
 .toast-act{pointer-events:auto;margin-left:14px;background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .toast-x{pointer-events:auto;margin-left:10px;background:none;border:0;padding:0 2px;color:inherit;font:inherit;font-size:18px;line-height:1;opacity:.75;cursor:pointer}.toast-x:hover,.toast-x:focus-visible{opacity:1}
 .toast{background:var(--ink);color:var(--onOak);padding:11px 18px;border-radius:22px;max-width:100%;text-align:center;overflow-wrap:anywhere;font-weight:600;font-size:14px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
-@media(max-width:900px){.toast-wrap{bottom:calc(var(--dock-h) + var(--fab-h) + 6px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:767.98px),(max-width:900px) and (max-height:560px){.toast-wrap{bottom:calc(var(--dock-h) + var(--fab-h) + 6px + env(safe-area-inset-bottom,0px))}}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(15,15,20,.35);backdrop-filter:blur(2px);display:flex;justify-content:center;align-items:flex-start;padding:max(60px,8vh) 16px 16px;overflow-y:auto}
 .modal{position:relative;width:min(640px,100%);margin-bottom:auto;max-height:calc(100vh - max(60px,8vh) - 16px);max-height:calc(100dvh - max(60px,8vh) - 16px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
 .modal>p,.drawer>p{margin:0}

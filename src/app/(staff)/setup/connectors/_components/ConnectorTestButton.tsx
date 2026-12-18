@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
+import { Button, TogglePill } from "@/components/ui";
 import { testConnectorAction } from "../actions/test-connector-action";
 
 export interface ConnectorTestButtonProps {
@@ -9,7 +9,7 @@ export interface ConnectorTestButtonProps {
   disabled?: boolean;
   /** Email connectors can also send one test message to the signed-in person. */
   offerSendToMe?: boolean;
-  /** The words of the send-to-me box. Default: "Also send a test message to me". */
+  /** The words of the send-to-me switch. Default: "Also send a test message to me". */
   sendToMeLabel?: string;
   lastStatus: "PASSED" | "FAILED" | null;
   lastMessage: string | null;
@@ -32,11 +32,7 @@ export function ConnectorTestButton({ connectorId, disabled, offerSendToMe, send
   return (
     <div className="stack">
       {offerSendToMe ? (
-        <label className="field">
-          <span>
-            <input type="checkbox" checked={sendToMe} onChange={(event) => setSendToMe(event.target.checked)} /> {sendToMeLabel ?? "Also send a test message to me"}
-          </span>
-        </label>
+        <TogglePill label={sendToMeLabel ?? "Also send a test message to me"} checked={sendToMe} onChange={setSendToMe} />
       ) : null}
       <div>
         <Button size="sm" disabled={disabled || pending} onClick={run}>

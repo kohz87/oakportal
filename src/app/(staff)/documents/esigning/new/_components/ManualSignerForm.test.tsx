@@ -6,15 +6,15 @@ vi.mock("../actions/save-signer-contact-action", () => ({ saveSignerContactActio
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 
 describe("ManualSignerForm Save to Contacts box", () => {
-  it("shows the box, disabled and unticked, under the email box and before Add signer when the user may save contacts", () => {
+  it("shows the toggle on and usable while the email is empty, after the email field and before Add signer", () => {
     const html = renderToStaticMarkup(<ManualSignerForm onAdd={() => {}} onPending={() => {}} canSaveContact />);
-    expect(html).toContain("Save to Contacts");
-    const box = html.indexOf("Save to Contacts");
-    expect(box).toBeGreaterThan(html.indexOf('name="email"'));
-    expect(box).toBeLessThan(html.indexOf("Add signer"));
-    const input = html.slice(html.lastIndexOf("<input", box), box);
-    expect(input).toContain('disabled=""');
-    expect(input).not.toContain('checked=""');
+    const label = html.indexOf("Save to Contacts");
+    expect(label).toBeGreaterThan(html.indexOf('name="email"'));
+    expect(label).toBeLessThan(html.indexOf("Add signer"));
+    const toggle = html.slice(html.lastIndexOf("<label", label), label);
+    expect(toggle).toContain('role="switch"');
+    expect(toggle).toContain('checked=""');
+    expect(toggle).not.toContain("disabled");
   });
 
   it("has no box without the permission", () => {

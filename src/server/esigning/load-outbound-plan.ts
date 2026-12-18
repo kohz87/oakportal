@@ -6,7 +6,6 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { buildOutboundPlan, type OutboundPerson } from "./build-outbound-plan";
-import { expiresAtFromDays } from "./expires-at-from-days";
 import { loadEnvelope } from "./load-envelope";
 import { loadEnvelopeSender } from "./mail/load-envelope-sender";
 import { senderPersonOf } from "./mail/sender-person-of";
@@ -21,13 +20,12 @@ export async function loadOutboundPlan(
   const { envelopeId } = parseOrThrow(envelopeOnlySchema, input);
   await requirePermission(ctx, "esigning", "read");
   const envelope = await loadEnvelope(ctx, envelopeId);
-  const now = new Date();
   const scoped = getScopedDb(ctx);
   const [recipients, documents, assignments, found] = await Promise.all([
     scoped.esigningEnvelopeRecipient.findMany({
       where: { envelopeId: envelope.id },
       select: { id: true, name: true, email: true, type: true, removedAt: true, requiresAccessCode: true, signingOrder: true, signingGroup: true },
-      // The order the completion mail loads people in, so a shared address is greeted by the same name.
+      // The order the completion mail loads people in, so a shared address names its people in the same order.
       orderBy: [{ signingOrder: "asc" }, { createdAt: "asc" }],
     }),
     scoped.esigningEnvelopeDocument.findMany({
@@ -54,15 +52,12 @@ export async function loadOutboundPlan(
   const people = buildOutboundPlan({
     envelope: {
       title: envelope.title,
-      emailSubject: envelope.emailSubject,
-      message: envelope.message,
       deliveryMethod: envelope.deliveryMethod,
       signingOrder: envelope.signingOrder,
       certificateId: envelope.certificateId,
       notifySignersOnCompletion: envelope.notifySignersOnCompletion,
       copyCcOnCompletion: envelope.copyCcOnCompletion,
       completionCopyEmails: envelope.completionCopyEmails,
-      expiresAt: envelope.expiryDays ? expiresAtFromDays(envelope.expiryDays, now) : envelope.expiresAt,
     },
     recipients,
     documents,
@@ -71,7 +66,6 @@ export async function loadOutboundPlan(
     senderPerson,
     linksUnavailable: !linksOn,
     transport,
-    now,
   });
   return { mailOff: transport === "outbox", senderMailed: senderPerson !== null, linksOn, people };
 }

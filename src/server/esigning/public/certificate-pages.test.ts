@@ -146,23 +146,23 @@ describe("certificate pages", () => {
     }
   });
 
-  it("prints the verification address and the latest-version rule", async () => {
+  it("prints the verification address", async () => {
     const all = await pages(await buildCertificatePdf(fixture()));
     const last = rowsText(all[all.length - 1]).join("\n");
     expect(last).toContain(URL);
-    expect(last).toContain("latest version");
+    expect(last).not.toContain("latest version");
   });
 
   it("still prints the closing note when there are no events", async () => {
     const all = await pages(await buildCertificatePdf({ ...fixture(), events: [] }));
-    expect(rowsText(all[all.length - 1]).join("\n")).toContain("latest version");
+    expect(rowsText(all[all.length - 1]).join("\n")).toContain("This certificate records the signing process.");
   });
 
   it("prints no address when none is configured", async () => {
     const all = await pages(await buildCertificatePdf(fixture({ verifyUrl: null })));
     const text = all.map((page) => rowsText(page).join("\n")).join("\n");
     expect(text).not.toContain("http");
-    expect(text).toContain("latest version");
+    expect(text).toContain("Check this certificate at the verification page");
   });
 
   it("restates a signer whose details run longer than a page", async () => {

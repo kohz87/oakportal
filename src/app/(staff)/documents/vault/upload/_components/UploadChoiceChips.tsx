@@ -1,4 +1,5 @@
 import type { UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
+import { TogglePill } from "@/components/ui";
 
 export interface UploadChoiceChipsProps {
   value: UploadOptionsValue;
@@ -11,21 +12,15 @@ export interface UploadChoiceChipsProps {
 // The yes-or-no choices under the drop zone: merge the files into one PDF, and (when an AI connector is set up) upload without AI extraction.
 export function UploadChoiceChips({ value, disabled, hasAi, onChange }: UploadChoiceChipsProps) {
   return (
-    <div className="chips">
-      <label className="chip row-center">
-        <input type="checkbox" checked={value.merge} disabled={disabled} onChange={(event) => onChange({ merge: event.target.checked })} />
-        Merge into one PDF
-      </label>
+    <div className="acts">
+      <TogglePill label="Merge into one PDF" checked={value.merge} disabled={disabled} onChange={(merge) => onChange({ merge })} />
       {hasAi ? (
-        <label className="chip row-center">
-          <input
-            type="checkbox"
-            checked={value.aiMode === "NONE"}
-            disabled={disabled}
-            onChange={(event) => onChange({ aiMode: event.target.checked ? "NONE" : "AUTO" })}
-          />
-          Upload without AI extraction
-        </label>
+        <TogglePill
+          label="Upload without AI extraction"
+          checked={value.aiMode === "NONE"}
+          disabled={disabled}
+          onChange={(off) => onChange({ aiMode: off ? "NONE" : "AUTO" })}
+        />
       ) : null}
     </div>
   );

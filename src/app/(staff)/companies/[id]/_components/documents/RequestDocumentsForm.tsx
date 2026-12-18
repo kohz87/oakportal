@@ -53,7 +53,7 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
             <input type="checkbox" name="contactId" value={contact.contactId} />
             <span>
               <b>{contact.name}</b>
-              <span>{contact.email}</span>
+              <span>{contact.emailCompany ? contact.email + " · " + contact.emailCompany : contact.email}</span>
             </span>
           </label>
         ))}

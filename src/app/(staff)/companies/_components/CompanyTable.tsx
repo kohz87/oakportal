@@ -134,7 +134,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         columns={columns}
         visibleKeys={showSelect ? ["select", ...visible] : visible}
         columnWidths={COMPANY_COLUMN_WIDTHS}
-        reservePx={360}
+        keepKeys={["stage"]}
         sort={sort}
         rows={views}
         rowKey={(row) => row.id}

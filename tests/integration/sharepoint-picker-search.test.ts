@@ -69,9 +69,16 @@ describe("searching a company's SharePoint folder", () => {
     expect(found.hits.map((hit) => hit.id)).toEqual([deep.id]);
   });
 
-  it("refuses a folder outside the company's root", async () => {
-    const { staff, clients } = await setup("ps-refuse");
-    await expect(searchPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: clients.id, query: "deed" })).rejects.toThrow(ConflictError);
+  it("refuses a folder above the clients folder", async () => {
+    const { staff, drive } = await setup("ps-refuse");
+    await expect(searchPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, folderItemId: drive.rootId, query: "deed" })).rejects.toThrow(ConflictError);
+  });
+
+  it("answers every match at once, for the browser to page", async () => {
+    const { staff, drive, mine } = await setup("ps-pages");
+    for (let n = 1; n <= 12; n++) drive.addFile(mine.id, "Minute " + String(n).padStart(2, "0") + ".pdf", new Uint8Array(3));
+    const found = await searchPickerFolder(staff.ctx, { envelopeId: null, companyId: staff.company.id, query: "minute" });
+    expect(found.hits).toHaveLength(12);
   });
 
   it("drops files that are not PDFs", async () => {

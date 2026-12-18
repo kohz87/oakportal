@@ -91,6 +91,8 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
       <DataTable
         columns={columns}
         columnWidths={COLUMN_WIDTHS}
+        keepKeys={["status"]}
+        hideFirst={["billing", "start", "family", "cadence", "warnings"]}
         sort={sort}
         rows={canAssignOwner && !archived ? rows.map((row) => ({ ...row, ownerHref: row.assignOwnerHref })) : rows}
         rowKey={(row) => row.id}

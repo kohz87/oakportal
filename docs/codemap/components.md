@@ -43,7 +43,7 @@ src/components/shell/focus-score-opener.ts — focusScoreOpener(): hands focus t
 src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise (keeps the typed question) and Close (discards it); sits below the top bar and keeps it usable beside the side sheet; modal (focus trap, rest of the page inert, Escape minimises) when it covers the page; hides itself when minimised; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
-src/components/shell/TopBarPickers.tsx — Workspace and company pickers: inline on wide screens, one icon button that opens them as a row under the bar on phones and at high zoom (closes on Escape, outside click, page change and after a pick)
+src/components/shell/TopBarPickers.tsx — Workspace and company pickers: inline from 1100px, one icon button below that (a popover on tablets, a row under the bar on phones and at high zoom; closes on Escape, outside click, page change and after a pick)
 src/components/shell/TopBarPickers.test.tsx — Tests the narrow-screen company button icon
 src/components/shell/company-scope-cookie.test.ts — Tests for the company choice cookie text
 src/components/shell/company-scope-cookie.ts — Cookie text that keeps the top-bar company choice, or removes it for all companies
@@ -119,11 +119,15 @@ src/components/ui/CompanyMark.tsx — Solid-colour company initials tile with wh
 src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row; the label hides at 761-1180px to leave the pen icon
 src/components/ui/EmptyClear.test.tsx — Tests for the Clear button under an emptied list
 src/components/ui/EmptyClear.tsx — The Clear button under a list that a search or filter emptied
+src/components/ui/FloatingBar.test.tsx — Tests the order of the floating bar parts and the bar without hint or note
+src/components/ui/FloatingBar.tsx — The action bar at the foot of a multi-step screen: Back and hint left, saved note and buttons right; two rows on a phone
 src/components/ui/SearchField.test.tsx — Tests for the search box: clear button and spinner
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
+src/components/ui/TogglePill.test.tsx — Tests the toggle pill
+src/components/ui/TogglePill.tsx — On/off switch with a label: a real checkbox drawn as a pill (role="switch")
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, always in a ScrollBox, which hides the least important columns until the rest fit (keepKeys, hideFirst), data-col on every col and cell, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned when the box scrolls): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -171,7 +175,7 @@ src/components/ui/data-table-types.ts — Column type for DataTable (label, nume
 src/components/ui/default-column-keys.test.ts — Tests for default-column-keys
 src/components/ui/default-column-keys.ts — Column keys shown before the person chooses (those not marked defaultHidden)
 src/components/ui/icons.ts — ICONS map of SVG markup from the prototype
-src/components/ui/index.ts — barrel now also exports MoreMenu
+src/components/ui/index.ts — barrel of the shared UI components
 src/components/ui/initials.ts — Initials from a name
 src/components/ui/is-company-scope-href.test.ts — Tests for isCompanyScopeHref
 src/components/ui/is-company-scope-href.ts — True for a link through the route that clears the top-bar company, which must be a plain link
@@ -217,23 +221,26 @@ src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus.
 src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note
-src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
+src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, the toggle pill, and the shared form-error and deferred-control classes
 src/styles/esigning-dead-classes.test.ts — Tests that two dropped wizard classes stay gone
-src/styles/table-cards.css — A table in a ScrollBox that is narrower than its columns need becomes one card per row (with a Sort by row) on a desktop screen
-src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark
+src/styles/esigning-wizard-layout.test.ts — Tests the chosen tint, the stacked narrow form and the floating bar rules as sheet text
+src/styles/esigning-wizard.css — New envelope wizard: chosen-card avatar ring, the empty narrow column, the stacked Someone else form and the people on step 5
+src/styles/floating-bar.css — The floating action bar: one row, two on a phone, above the dock
+src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress, public FAQ)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
-src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
-src/styles/nav.css — Dock, top bar (icon row and picker row at 600px and below), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
+src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows (main and side column side by side from 960px) and the .tools toolbar (right-hand group keeps right when it wraps)
+src/styles/nav.css — Side rail (compact on tablets) or bottom dock (phones), one-row top bar from 768px (pickers fold up to 1099px; icon row on phones), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
 src/styles/overlays.css — Scrim, modal, drawer, toast
-src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901px, bottom sheet below), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
+src/styles/score.css — Ask Score window (docked from 1700px, side sheet on wide screens, bottom sheet on phones, button in the top bar up to 1279px), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, tablet cards and compact phone cards; signer avatar ring, level line buttons and stacked signing order; wizard button bar, drop cue and wrapping rows; on a phone the bar is one row with short words; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading
+src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, wide-phone cards and compact phone cards (a table from 768px); fixed field bar below 960px (beside the rail on upright tablets); the wizard bar's foot spacing and stepper widths on tablets; signer avatar ring, level line buttons and stacked signing order; drop cue and wrapping rows; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading; the wizard bar scrolls with the page under the selected field bar
+src/styles/esigning-fields.css — Step 3 of the new envelope wizard: document tabs and their tooltip, the document card's view row, the keyboard disclosure and the column order below 960px (tools above the page on upright tablets) the fit of the narrow side column from 960 to 1279px, and the pinned side column that scrolls inside itself
 src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
-src/styles/esigning-viewer.css — Signing page document viewer: document picker, pages, field boxes and their states, the field guide, other signatures, page list, signature pad and current signature
+src/styles/esigning-viewer.css — Signing page document viewer: document picker, pages, field boxes and their states, the field guide and its count bubble, other signatures, page list, signature pad and current signature
 src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
 src/styles/esigning-envelope-layout.test.ts — Tests that a document name reads as a title, and that a Back button crumb stands off the page title
 
@@ -258,7 +265,7 @@ src/styles/vault.css — folders note style; the 390 rule that hid the page canv
 
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
-src/styles/billing.css — Billing coverage banner tints, row actions, the wrapping totals label and hidden empty cells on cards
+src/styles/billing.css — Billing coverage banner tints, row actions, the wrapping totals label and hidden empty cells on phone cards
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/about.css — Setup › About page and the profile menu's version line
@@ -365,7 +372,7 @@ src/components/shell/palette-items.test.ts — Tests for the palette result list
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
 src/components/shell/badge-text.ts — the words a tab count stands for, used as the badge tooltip
 src/components/shell/badge-text.test.ts — tests for badgeText
-src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
+src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative text-column weights as percentages, data-col on each col so a hidden column's col hides with it
 src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit
 src/components/ui/DateRangeFields.tsx — From and To date boxes with visible labels, that hold back the form when To is before From
 src/components/ui/Dialog.test.tsx — Tests for Dialog and Drawer: the X button and leaving it out
@@ -424,16 +431,18 @@ src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty 
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules
-src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
+src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (the phone cards' Sort by row, pinned dialog footers, bottom bar names, bell panel, company names wrap, thumbnail outline)
 src/styles/work-layout.test.ts — Tests that the task board footer, overdue pill and phone card rules are in work.css
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
 src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, centred link buttons and the staff phone preview
-src/styles/signing-layout-rules.test.ts — Tests the signing page layout rules: menu width, one-line names, signature panel spacing and the field guide
+src/styles/signing-layout-rules.test.ts — Tests the signing page layout rules: menu width, one-line names, signature panel spacing, the field guide, the picker corners and the phone header and dialog buttons
+src/styles/esigning-fields.test.ts — Tests step 3's side cards on tablets and phones, the tab corners and the warning's reason on touch screens
 src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
-src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles, the tap-size tick-box label and that the empty row has no row id
+src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, the scroll box round every table, data-col on cols and cells, hover titles, the tap-size tick-box label that the empty row has no row id
+src/components/ui/data-table-empty.test.tsx — Tests what DataTable tells its box: an empty table still fits its columns with no note, and whether cells wrap
 src/styles/signline.test.ts — Tests that a script signature stays on one line inside its signature line
-src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on cards)
+src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on phone cards)
 src/styles/esigning-wizard-rules.test.ts — Tests the new envelope wizard style rules: corner handles, loading note, thumbnails, focus ring, preview heading and problem links
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
@@ -441,10 +450,25 @@ src/components/ui/cell-title.test.ts — Tests the cell hover title
 src/components/ui/cell-title.ts — The hover text of a DataTable cell that may be cut off
 src/components/ui/node-text.test.tsx — Tests reading plain text out of React content
 src/components/ui/node-text.ts — The plain text of React content, for hover titles
-src/components/ui/scroll-width.test.ts — Tests the width a table needs before it scrolls sideways
-src/components/ui/scroll-width.ts — The width a DataTable needs on a desktop screen; more than the narrowest desktop room puts the table in a ScrollBox, which turns it into cards when the box is narrower than that
-src/components/ui/ScrollBox.tsx — The box round a table that may not fit: measures itself and marks data-cards when narrower than the columns need
-src/components/ui/ScrollBox.test.tsx — Tests that ScrollBox keeps its need as --t-need and starts as a table
+src/components/ui/ScrollBox.tsx — The box round a DataTable: measures itself and its table (again when fonts load) and draws what fit-table (set column widths) or fit-wrapped-table (wrapping cells: tight first) decides, with the note under it
+src/components/ui/ScrollBox.test.tsx — Tests that ScrollBox starts as a plain table box with nothing hidden and keeps the width its columns need as --t-need
+src/components/ui/column-min-width.ts — The width in px a table column needs (tick box, fixed rem width, number, no-wrap or text)
+src/components/ui/column-min-width.test.ts — Tests the width each kind of column needs
+src/components/ui/columns-to-hide.ts — Which columns a table hides so the rest fit (hideFirst, then from the right, just-ticked ones last; kept columns never)
+src/components/ui/columns-to-hide.test.ts — Tests the order columns are hidden in and that kept columns stay
+src/components/ui/fit-table.ts — What a table box draws at its width: hidden columns, their labels, Show all, and whether it scrolls sideways
+src/components/ui/fit-table.test.ts — Tests hiding, Show all, its reset, and when the box scrolls
+src/components/ui/fit-wrapped-table.ts — For a table whose cells wrap: by its measured width, draws it tight, then hides one column at a time
+src/components/ui/fit-wrapped-table.test.ts — Tests the measured steps, Share capital's short values included
+src/components/ui/use-font-loads.ts — Counts finished web font loads, so a table measured with the fallback font is measured again
+src/components/ui/track-added-columns.ts — Remembers the columns ticked since a table first showed, so fitting hides them last
+src/components/ui/track-added-columns.test.ts — Tests which columns count as just ticked
+src/components/ui/hidden-column-css.ts — The CSS that hides chosen columns of one table box from 768px up (phone cards keep all)
+src/components/ui/hidden-column-css.test.ts — Tests the column-hiding CSS, the re-spread text-column shares and that unsafe keys are dropped
+src/components/ui/HiddenColumnsNote.tsx — The line under a table naming the hidden columns, with Show all columns or Fit to width
+src/components/ui/HiddenColumnsNote.test.tsx — Tests the hidden-columns line in both states
+src/styles/tablet-layout.test.ts — Tests the tablet breakpoints: rail and tables from 768px, one-row top bar, two columns from 960px, one-line stepper, e-signing wizard, list and envelope page, the floating bar above the dock on phones only
+src/components/shell/scroll-pop-into-room.test.ts — Tests that a low menu scrolls into view, clear of the phone dock only on phones
 src/components/ui/sort-href.test.ts — Tests the sort header and pager sort links
 src/components/ui/sort-href.ts — Builds the link a sortable column header opens (asc, desc, back to default)
 src/components/ui/use-table-sort.test.tsx — Tests the browser-side table sort hook
@@ -470,3 +494,6 @@ src/components/ui/TimeInput.test.tsx — Tests for TimeInput
 src/components/ui/TimeInput.tsx — Time of day box: free typing plus a list of times, written as 2:30 pm
 src/components/ui/time-options.test.ts — Tests for timeOptions
 src/components/ui/time-options.ts — The times of day the TimeInput list offers
+src/components/ui/PathCrumbs.test.tsx — Tests the folder path: buttons, plain parts, the narrow-screen menu
+src/components/ui/PathCrumbs.tsx — a folder path as buttons with the middle folded into a menu when narrow
+src/styles/pickers.css — folder path, new-folder form and refreshing-list styles

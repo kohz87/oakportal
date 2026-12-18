@@ -5,6 +5,7 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { addContactDetailSchema } from "./schemas";
+import { GENERAL_DETAIL_WHERE } from "@/lib/contacts/main-contact-detail";
 
 // Adds an email, phone, website or other detail to a live contact. Setting isPrimary clears the old primary of that type.
 export async function addContactDetail(ctx: Ctx, input: unknown) {
@@ -15,7 +16,7 @@ export async function addContactDetail(ctx: Ctx, input: unknown) {
     if (!contact) throw new NotFoundError("Contact not found.");
     if (data.isPrimary) {
       await tx.contactDetail.updateMany({
-        where: { contactId: data.contactId, detailType: data.detailType, deletedAt: null, isPrimary: true },
+        where: { ...GENERAL_DETAIL_WHERE, contactId: data.contactId, detailType: data.detailType, deletedAt: null, isPrimary: true },
         data: { isPrimary: false },
       });
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useTransition, type ChangeEvent } from "react";
-import { Dialog } from "@/components/ui";
+import { Dialog, TogglePill } from "@/components/ui";
 import { SCORE_WORK_KINDS } from "@/lib/score/trigger-kinds";
 import type { ScoreTriggerView } from "@/server/score/score-trigger-view";
 import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
@@ -12,7 +12,7 @@ export interface ScoreTriggerRowProps {
   trigger: ScoreTriggerView;
 }
 
-// One Score trigger as a mockup row: the trigger name, a line under it, and the on/off checkbox on the right, which
+// One Score trigger as a mockup row: the trigger name, a line under it, and the on/off switch on the right, which
 // saves at once. The address and secret open in a dialog when the row is clicked.
 export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
   const [open, setOpen] = useState(false);
@@ -30,7 +30,7 @@ export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
   };
   const [enabled, setEnabled] = useState(trigger.enabled);
   // The page can send a new "enabled" without this row being touched ("Use for all work kinds" switches the other rows on),
-  // so the checkbox follows the prop whenever it changes (adjusted during render, not in an effect).
+  // so the switch follows the prop whenever it changes (adjusted during render, not in an effect).
   const [seenEnabled, setSeenEnabled] = useState(trigger.enabled);
   if (seenEnabled !== trigger.enabled) {
     setSeenEnabled(trigger.enabled);
@@ -64,12 +64,12 @@ export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
           <b>{trigger.label}</b>
           <span>{error ?? sub}</span>
         </button>
-        <input
-          type="checkbox"
-          aria-label={trigger.label + " switched on"}
+        <TogglePill
+          hideLabel
+          label={trigger.label + " switched on"}
           checked={enabled}
           disabled={pending || !trigger.configured}
-          onChange={(event) => toggle(event.target.checked)}
+          onChange={toggle}
         />
       </div>
       <Dialog open={open} onClose={close} label={trigger.label}>

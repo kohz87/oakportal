@@ -45,6 +45,8 @@ export function DeadlineTable({ rows, sort, empty, clearHref }: { rows: Deadline
     <section className="card dl-table">
       <DataTable
         columns={COLUMNS}
+        keepKeys={["status", "due"]}
+        hideFirst={["period"]}
         rows={rows}
         sort={sort}
         rowKey={(row) => row.id}

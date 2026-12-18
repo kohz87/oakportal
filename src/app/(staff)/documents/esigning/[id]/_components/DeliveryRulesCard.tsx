@@ -7,7 +7,7 @@ import { saveToText } from "../_lib/save-to-text";
 import { signingOrderLabel } from "../_lib/signing-order-label";
 
 // How the envelope goes out: by what, in what order, how long the links last, and where the signed copies go.
-export function DeliveryRulesCard({ envelope, filings, sharePointOn }: { envelope: EnvelopeView; filings: EnvelopeFilingRow[]; sharePointOn: boolean }) {
+export function DeliveryRulesCard({ envelope, filings, sharePointOn, clientsFolder }: { envelope: EnvelopeView; filings: EnvelopeFilingRow[]; sharePointOn: boolean; clientsFolder?: string }) {
   const files = completionState(envelope, new Date())?.kind;
   const filesPending = files === "preparing" || files === "failed";
   const pairs: KeyValuePair[] = [
@@ -16,7 +16,7 @@ export function DeliveryRulesCard({ envelope, filings, sharePointOn }: { envelop
     ["Expiry setting", expirySettingText(envelope)],
     ["Fields placed", String(envelope.fields.length)],
     // From the filing rows, not from a stored choice: every completed envelope is filed while SharePoint is switched on.
-    ["Save to", saveToText({ completed: envelope.status === "COMPLETED", filesPending, rows: filings, companyName: envelope.companyName, sharePointOn })],
+    ["Save to", saveToText({ completed: envelope.status === "COMPLETED", filesPending, rows: filings, companyName: envelope.companyName, sharePointOn, clientsFolder })],
   ];
   return (
     <Card title="Delivery and rules" subtitle="How this envelope was set up">

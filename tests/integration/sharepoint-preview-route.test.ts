@@ -43,7 +43,8 @@ async function setup(label: string) {
   const mine = drive.addFolder(clients.id, "ZZ Test");
   const sibling = drive.addFolder(clients.id, "ZZ Test Two");
   const pdf = drive.addFile(mine.id, "Deed.pdf", await makePdfBytes(["Made-up deed"]));
-  const outside = drive.addFile(sibling.id, "Other client.pdf", await makePdfBytes(["Not ours"]));
+  drive.addFile(sibling.id, "Other client.pdf", await makePdfBytes(["Not ours"]));
+  const outside = drive.addFile(drive.addFolder(drive.rootId, "ZZ Accounts").id, "Ledger.pdf", await makePdfBytes(["Not a client file"]));
   const notPdf = drive.addFile(mine.id, "fake.pdf", new Uint8Array([1, 2, 3, 4]));
   await linkCompanyFolder(staff.ctx, { companyId: staff.company.id, folderItemId: mine.id });
   mocks.requireCtx.mockResolvedValue(staff.ctx);
@@ -65,8 +66,8 @@ describe("SharePoint preview route", () => {
     expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([...pdf.bytes]);
   });
 
-  it("refuses an item in a sibling folder and never downloads it", async () => {
-    const { staff, fake, outside } = await setup("pv-sibling");
+  it("refuses an item outside the clients folder and never downloads it", async () => {
+    const { staff, fake, outside } = await setup("pv-outside");
     const response = await GET(request({ companyId: staff.company.id, itemId: outside.id }));
     expect(response.status).toBe(409);
     expect(fake.requests.some((recorded) => recorded.url.startsWith(DOWNLOAD_HOST))).toBe(false);

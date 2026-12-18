@@ -24,7 +24,7 @@ export function drawCertificateBand(
       baseDirection: "ltr",
     });
 
-  c.page.drawRectangle({ x: 0, y: height - 100, width, height: 100, color: hexRgb(ESIGN_COLORS.ink) });
+  c.page.drawRectangle({ x: 0, y: height - 100, width, height: 100, color: hexRgb(ESIGN_COLORS.oaktree) });
   text("Certificate of completion", MARGIN, height - 36, 20, { bold: true });
 
   const main = input.companyName ?? input.firmName;

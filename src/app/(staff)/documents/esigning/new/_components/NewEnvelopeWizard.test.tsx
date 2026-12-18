@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
@@ -13,7 +14,23 @@ const seen = vi.hoisted(() => ({
   steps: [] as readonly StepperStep[],
   uploadFiles: vi.fn(),
   savingTitle: false,
-  noteBusy: undefined as string | null | undefined,
+  noteStatus: undefined as string | undefined,
+  error: null as string | null,
+  unsaved: false,
+  nav: null as null | { onBack: () => void },
+  stepTo: vi.fn(),
+  goTo: vi.fn(),
+}));
+vi.mock("./WizardNav", () => ({
+  WizardNav: (props: { onBack: () => void; status?: ReactNode; discard?: ReactNode }) => {
+    seen.nav = props;
+    return (
+      <>
+        {props.status}
+        {props.discard}
+      </>
+    );
+  },
 }));
 
 // The server renderer skips effects; running them shows what the wizard does when it opens.
@@ -37,7 +54,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./use-wizard-controls", () => ({
   useWizardControls: (input: { backHref?: string }) => {
     seen.input = input;
-    return { state: seen.state, busy: seen.busy, savingTitle: seen.savingTitle, error: null, uploadFiles: seen.uploadFiles };
+    return { state: seen.state, busy: seen.busy, savingTitle: seen.savingTitle, savedAt: null, unsaved: seen.unsaved, saveFailed: false, error: seen.error, uploadFiles: seen.uploadFiles, stepTo: seen.stepTo, goTo: seen.goTo };
   },
 }));
 vi.mock("./DiscardDraftButton", () => ({
@@ -47,8 +64,8 @@ vi.mock("./DiscardDraftButton", () => ({
   },
 }));
 vi.mock("./DraftSavedNote", () => ({
-  DraftSavedNote: (props: { busy: string | null }) => {
-    seen.noteBusy = props.busy;
+  DraftSavedNote: (props: { status: string }) => {
+    seen.noteStatus = props.status;
     return null;
   },
 }));
@@ -79,15 +96,44 @@ describe("NewEnvelopeWizard", () => {
     expect(seen.discard).toBe("/companies/c1?tab=signing");
   });
 
-  it("counts a title save in the header note", () => {
-    const initial = initialWizardState(null, null);
+  it("counts a title save on the floating bar", () => {
+    const initial = { ...initialWizardState(null, null), envelopeId: "e1" };
     seen.state = initial;
     seen.savingTitle = true;
     renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
-    expect(seen.noteBusy).toBe("title");
+    expect(seen.noteStatus).toBe("saving");
     seen.savingTitle = false;
     renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
-    expect(seen.noteBusy).toBeNull();
+    expect(seen.noteStatus).toBe("saved");
+  });
+
+  it("does not call a change Not saved for a message that is not about saving", () => {
+    const initial = { ...initialWizardState(null, null), envelopeId: "e1" };
+    seen.state = initial;
+    seen.error = "The document named in the link could not be added.";
+    seen.unsaved = true;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(seen.noteStatus).toBe("unsaved");
+    seen.error = null;
+    seen.unsaved = false;
+  });
+
+  it("names the page after the envelope, with no line under it", () => {
+    const initial = { ...initialWizardState(null, null), envelopeId: "e1", title: "ZZ UX TEST pack" };
+    seen.state = initial;
+    const html = renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(html).toContain('<h1 title="ZZ UX TEST pack">ZZ UX TEST pack</h1>');
+    expect(html).not.toContain('class="sub"');
+    expect(html).not.toContain("of 5");
+  });
+
+  it("saves on Back: it moves through stepTo, not goTo", () => {
+    const initial = { ...initialWizardState(null, null), envelopeId: "e1", step: 3 as const };
+    seen.state = initial;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    seen.nav?.onBack();
+    expect(seen.stepTo).toHaveBeenCalledWith(2);
+    expect(seen.goTo).not.toHaveBeenCalled();
   });
 
   it("says Back when the back address is no known page", () => {

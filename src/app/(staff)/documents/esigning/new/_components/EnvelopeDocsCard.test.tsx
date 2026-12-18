@@ -18,8 +18,8 @@ vi.mock("react", async (original) => ({
   },
 }));
 vi.mock("@/components/ui", () => ({
-  Card: ({ subtitle, children }: { subtitle?: string; children: React.ReactNode }) => (
-    <div>
+  Card: ({ subtitle, className, children }: { subtitle?: string; className?: string; children: React.ReactNode }) => (
+    <div className={className}>
       {subtitle}
       {children}
     </div>
@@ -66,5 +66,11 @@ describe("EnvelopeDocsCard", () => {
     expect(seen.confirm).toMatchObject({ open: true, title: "Remove Loan?" });
     seen.confirm?.onConfirm();
     expect(onRemove).toHaveBeenCalledWith("d1");
+  });
+
+  it("carries the tint of what you have chosen", () => {
+    seen.index = 0;
+    const html = renderToStaticMarkup(<EnvelopeDocsCard envelopeId={null} documents={[]} busy={false} onMove={() => {}} onRemove={() => {}} />);
+    expect(html).toContain('<div class="card-chosen">');
   });
 });

@@ -6,6 +6,8 @@ export interface ContactLinkInput {
   contact: { id: string; fullName: string; contactType: string } | null;
   email: string | null;
   phone: string | null;
+  emailCompany?: string;
+  phoneCompany?: string;
 }
 
 export interface ContactRole {
@@ -23,6 +25,9 @@ export interface ContactPersonRow {
   contactType: string;
   email: string;
   phone: string;
+  /** Set when the email or phone is one kept for another company only. */
+  emailCompany?: string;
+  phoneCompany?: string;
   roles: ContactRole[];
 }
 
@@ -44,6 +49,8 @@ export function groupContactLinks(links: readonly ContactLinkInput[]): ContactPe
       contactType: link.contact?.contactType ?? "",
       email: link.email ?? "",
       phone: link.phone ?? "",
+      ...(link.emailCompany ? { emailCompany: link.emailCompany } : {}),
+      ...(link.phoneCompany ? { phoneCompany: link.phoneCompany } : {}),
       roles: [role],
     });
   }

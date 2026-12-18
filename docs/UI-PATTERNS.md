@@ -21,13 +21,23 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
   - rowActions fills the last cell, class "num act". Put EditRowLink there: its label sits in span.lbl, hidden at 761-1180px so only the pen icon shows (mockup .t td.act .lbl).
   - emptyText and emptyHint: the empty row is the mockup's table empty state (inbox icon, bold emptyText, the hint under it). Give a hint only when it helps, for example "Change the filters or the company selector to see more." on a filterable table.
   - ColumnsChooser and useColumnVisibility: a column option with defaultHidden: true stays off until ticked (defaultColumnKeys gives the starting keys; pass defaultKeys only to override).
-- Phone layout: one breakpoint, 900px, in data.css (table.t becomes cards, td::before shows data-l). Never write a second copy in a module file. A colspan empty-state cell is centred automatically.
+- Phone or wide: two media queries, copied exactly (styles/tablet-layout.test.ts pins them). PHONE `(max-width:767.98px),(max-width:900px) and (max-height:560px)` is the bottom dock and card rows; WIDE `(min-width:768px) and (min-height:561px),(min-width:901px)` is the side rail and real tables. Never write a second card layout in a module file. A colspan empty-state cell is centred automatically.
+- Tables from 768px stay tables. DataTable's box (ScrollBox) hides columns from the right until the rest fit, names them under the table with "Show all columns", and scrolls sideways only when nothing else can go. With columnWidths it goes by estimated widths; without them by the table's measured width, drawing it tight (wrapped headings, closer cells) before hiding anything. Pass hideFirst (least important first) and keepKeys (never hidden: the status, the date people act on); the tick box, the row-link column, actions and unlabelled columns are always kept. A hand-written table.t goes in `<div className="t-own">`.
+- Tablets (768 to 1279px): compact rail, Ask Score in the top bar. Pickers fold into one button up to 1099px; the top bar is one row from 768px.
+- Main and side column: a `.row` with a `.side-col` sits side by side from 960px (side column narrower); nothing to add on the page. A stepper with long labels goes in `<div className="steps-line">` so each label stays on one line.
 - .mut: muted text anywhere (colour only). Inside a table it is also 13px (.t .mut).
 
 ## Lists and rows
 
 - ListRow (src/components/ui/ListRow.tsx) mirrors li(): bold ink title, muted subtitle, right slot; with href the whole row is the link. boxed adds the .li.boxed look (padding 12px 14px, radius 14px, no bottom hairline, 8px gap between rows), the class form of the mockup's .li[style*="background"] and .li[style*="border:"] rules. Give a boxed row its own background or border through a module class (the mockup sets them inline). Rows that still carry the mockup's inline-style selectors keep working, but new code uses boxed.
 - CompanyMark (src/components/ui/CompanyMark.tsx) mirrors .cmk: a solid-colour tile with white initials, 28px; inside .irow (the dashboard rows, HomeItemRow) it is 36px with radius 11px. The colour is stable per id.
+
+## Toggle pill
+
+- TogglePill (src/components/ui/TogglePill.tsx): an on/off switch with its label, for every setting or option that is on or off (settings pages, connector forms, wizard options, builder options, on/off filters and view modes).
+- A checkbox stays only for: picking rows or several things from a list (including the role permission grid and the checklist ticks), a consent or acknowledgement, and yes/no fields on forms, PDFs and document values. tests/no-stray-checkboxes.test.ts lists the files allowed one.
+- Props: label, checked with onChange(next), or defaultChecked; description (muted second line), disabled, name and value (posted by the checkbox itself), id, className, title, hideLabel (label for screen readers only), aria-label.
+- It is a label around a real checkbox with role="switch", so forms post, reset and report changes natively, and Space and Enter toggle it. Never put it inside another label or a Field. Focus ring, disabled state and dark theme come from controls.css; touch screens get 44px.
 
 ## Stats, heads, tabs
 
@@ -39,6 +49,7 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 - PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
 - Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
 - Many items with long names (the documents of an envelope on the signing page): a picker button "Document 1 of 3: <name>" that opens a list, not tabs. Names are one line with an ellipsis and the full name as a tooltip.
+- Wizard step 3 (Place fields) is the exception: the tester asked for panel tabs there (DocumentTabs), which wrap into rows; a tab without a Signature field shows a warning icon with a tooltip.
 - Public cards: AuthCard is narrow for forms; pass `wide` when the content is a record to read (the certificate check page).
 - Grids: .grid with --min; the classes .grid.min-120 / 160 / 200 / 230 / 260 / 280 / 300 / 340 / 420 replace inline --min styles. Do not add helper files that return a style object.
 
@@ -50,6 +61,10 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 - .acts: the page-head and card button row; .fs and .tgl for fieldsets and checkbox rows; .stack for a tight column.
 - Pills are always 24px high and one line (no pill-wrap).
 
+## Brand green
+
+- --oaktreeGreen is the firm brand green for the signing certificate and the completion email (ESIGN_COLORS.oaktree, which cannot read CSS variables); --green stays the status colour.
+
 ## Dates
 
 - One display format everywhere (UX audit 1.9): dates are "25 Nov 2026", date and time "25 Nov 2026, 11:24" (24-hour, Singapore time), money "S$1,234.00". formatRelativeDate and formatRelativeDateTime are the same as formatDate and formatDateTime: no "Today", no weekday, the year always shown. CSV exports and Ask Score answers use the same formats.
@@ -59,8 +74,9 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 ## Typed values and people (Generate documents)
 
 - A value's control comes from its field type (src/lib/templates/fields): DateInput, TimeInput (free typing plus a list of times, never a native time input), a number or "S$" amount box, a tick box for yes or no, a textarea, or a dropdown with "Choose…". A type is set on the template's "Field types" card; a type only guessed from the name picks the control and never refuses a value. FieldInput draws all of them.
-- A long pick list that stays on the page (no reload) is 20 to a page with `Pager` and its `onPage`; keep what is chosen in view (removable chips and a "Selected (N)" view).
+- A long pick list that stays on the page (no reload) is 20 to a page with `Pager` and its `onPage`; keep what is chosen in view (removable chips and a "Selected (N)" view). The lists in the e-signing "Add documents" card and the SharePoint folder dialog are 10 to a page: rows are two lines, inside a card or dialog.
 - A control's problem sits inside its `Field`, linked with `aria-describedby`. With `onPage`, `Pager` keeps both buttons (aria-disabled at the ends) so keyboard focus stays.
+- A folder path is `PathCrumbs` (src/components/ui/PathCrumbs.tsx): every part but the current one is a button, a part above where the person may go is plain text, and on a narrow screen the middle folds into a "…" menu.
 - People are picked, not listed: choose the source (officers, shareholders, any contact), then tick; only picked people are asked their details.
 
 ## Deferred features
@@ -75,7 +91,7 @@ The note is the tooltip and the accessible description (aria-describedby), not a
 ## Shell (already done; modules rely on it)
 
 - Profile menu: name and role header (.pop-head), Signature specimen, Business Assistant (off), Preview a client link, Dark mode toggle, Change password, red Log out (.pop-out). Paths are in src/components/shell/profile-menu-links.ts: /profile/assistant and /preview. Both pages exist (the Business Assistant stub and the client-link preview start page) with hidden entries in src/lib/nav/pages.ts.
-- Workspace switcher (.cosel.ws-sel) shows only when the user belongs to 2 or more workspaces. The top bar wraps at 900px as in the mockup; only the brand name hides at 600px.
+- Workspace switcher (.cosel.ws-sel) shows only when the user belongs to 2 or more workspaces. The top bar is one row from 768px; the brand name hides where the bar is tight and on phones.
 - Search palette (Ctrl K): visible pages first (the home entry reads "Dashboard"), then hidden jump pages, plus clients and people, fetched as you type through searchPaletteAction (permission-checked, uses listCompanies and listContacts).
 - Dock and tab badges: loadDockBadges (src/app/(staff)/_shared/load-dock-badges.ts) fills the dock (work, docs) and the page tabs by badgeKey (overdue, envelopes, forms, intake, mcp). A page that shows tab counts of its own calls loadTabCounts(ctx) from _shared/load-tab-counts.ts (cached per request): overdue, envelopes (sent or in progress), envelopeAttention (declined), forms (still drafts), intake (pending items), mcp (pending agent items). Documents dock badge = the intake count, as in the mockup.
 - Ask Score window: not connected it is one block (Connect Score); connected it shows the intro, the questions asked with Score's note, question chips by page and the question box (Enter sends). Score's answer shows under the question as formatted Markdown (ScoreMarkdown: tables, lists, headings, bold, code, http/https/mailto links; raw HTML stays text; tables wrap, no sideways scroll; five columns or fewer draw as a table, wider or longer-worded tables as stacked rows, and the Maximise button in the header makes the same floating window fill most of the viewport (clear of the dock, same layer, Esc unchanged, remembered for the session) where up to ten columns draw as a real table when their estimated width fits). The notifications popover is a .card.notif-card with a .list of .li rows; the bell has no count badge. The workspace picker is .cosel.ws-sel.
@@ -85,3 +101,10 @@ The note is the tooltip and the accessible description (aria-describedby), not a
 - Controls that every module may use and must not copy: .field>.filter, .tools-search, .tools-l.fill, .input[type=file] (controls.css).
 - Touch screens (pointer: coarse): every control is at least 44px, set in touch.css; DataTable puts a row's tick box in label.tick-hit. A new control class, or a rule that makes a control smaller, needs its line there.
 - Theme: useTheme (src/components/shell/use-theme.ts) is the one source for every toggle.
+
+## Floating action bar, chosen card, collapsed person rows
+
+- A multi-step screen keeps its actions in `FloatingBar` (`@/components/ui`): Back on the left with why the next button is off right beside it, then the saved note, a red (danger) Discard, Save & Exit and one primary button. Below 600px it is two rows; give long button words a `.floatbar-long` and a `.floatbar-short` span and keep the full name in `aria-label`. The e-signing wizard and Document generation's batch use it; Document generation saves a resumed draft on each step and a new batch only on Save & Exit.
+- A card that holds what the person has chosen (documents in the envelope, signers) takes `className="card-chosen"`: an accent tint from the tokens (`--chosenBg`). Cards to choose from stay white.
+- A list of people with long details shows name and address closed, in a native `<details>` (`.esg-who`), so it opens by click, Enter or Space.
+

@@ -16,6 +16,8 @@ import { writeContactRow } from "@/server/contacts/write-contact-row";
 // What saving a signer to Contacts did. A name is given only when the caller may read contacts.
 export type SignerContactOutcome =
   | { kind: "saved"; contactId: string }
+  // Someone else's email is already in Contacts: the signer is linked to that contact and nothing is written.
+  | { kind: "existing"; contactId: string; name: string | null }
   | { kind: "other-name"; name: string | null }
   | { kind: "already-signer"; name: string | null };
 
@@ -23,15 +25,16 @@ const saveSignerContactSchema = z
   .object({
     officerId: z.string().min(1).max(100).optional(),
     name: z.string().trim().min(1).max(200).optional(),
-    email: z.string().trim().pipe(z.email("Enter a valid email address.").max(200)),
+    // Empty when there is none: the contact is then made from the name alone.
+    email: z.union([z.literal(""), z.string().trim().pipe(z.email("Enter a valid email address.").max(200))]).default(""),
     signerContactIds: z.array(z.string().min(1).max(100)).max(200).default([]),
   })
   .refine((input) => input.officerId !== undefined || input.name !== undefined, { message: "Give a name or an officer." });
 
-// Saves a signer's email to Contacts: an officer's person gets a contact and every officer record of that person is linked to it, or someone
-// else gets a contact. A live contact that already has the email under the same name is reused; under another name nothing is written. A person
-// with one post already linked has the other posts linked to that contact. Runs in one transaction; a company lock and an email lock stop two
-// saves making two contacts.
+// Saves a signer to Contacts. An officer's person gets a contact (under the name typed, else the register's) and every officer record of that person is linked to it: a live contact with
+// the email under the same name is reused; under another name nothing is written. A person with one post already linked has the other posts
+// linked to that contact. Someone else gets a contact from the name and the email if there is one, or is linked to the live contact that
+// already has the email. Runs in one transaction; a company lock and an email (else name) lock stop two saves making two contacts.
 export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<SignerContactOutcome> {
   const data = parseOrThrow(saveSignerContactSchema, input);
   await requirePermission(ctx, "contacts", "create");
@@ -79,13 +82,20 @@ export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<Signe
       }
       if (isCompanyOfficer(found)) throw new ValidationError(found.name + " is a company, so it is not saved to Contacts as a person.");
     }
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"signer-contact:" + ctx.workspaceId + ":" + email.toLowerCase()}))`;
-    const found = await findContactByEmail(tx, email, name);
-    if (found?.kind === "other") return { kind: "other-name", name: shown(found.name) };
-    if (found?.kind === "same" && signerContactIds.includes(found.id)) return { kind: "already-signer", name: shown(found.name) };
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"signer-contact:" + ctx.workspaceId + ":" + (email || name).toLowerCase()}))`;
+    const someoneElse = data.officerId === undefined;
+    let found = email === "" ? null : await findContactByEmail(tx, email, name);
+    // An officer renamed in the edit form: a contact under the typed name is that person too.
+    if (found?.kind === "other" && !someoneElse && data.name !== undefined) {
+      const typed = await findContactByEmail(tx, email, data.name);
+      if (typed?.kind === "same") found = typed;
+    }
+    if (found?.kind === "other" && !someoneElse) return { kind: "other-name", name: shown(found.name) };
+    if (found && signerContactIds.includes(found.id)) return { kind: "already-signer", name: shown(found.name) };
+    if (found && someoneElse) return { kind: "existing", contactId: found.id, name: shown(found.name) };
     const contact = found
       ? { id: found.id, fullName: found.name }
-      : await writeContactRow(tx, ctx, parseOrThrow(createContactSchema, { contactType: "INDIVIDUAL", fullName: name, details: [{ detailType: "EMAIL", value: email, isPrimary: true }] }));
+      : await writeContactRow(tx, ctx, parseOrThrow(createContactSchema, { contactType: "INDIVIDUAL", fullName: data.name ?? name, details: email === "" ? [] : [{ detailType: "EMAIL", value: email, isPrimary: true }] }));
     for (const officer of unlinked) await linkOfficerContact(tx, ctx, officer, companyName, contact);
     return { kind: "saved", contactId: contact.id };
   });

@@ -20,7 +20,8 @@ export function LinkFolderButton({ companyId, label, onLinked }: LinkFolderButto
       <Button size="sm" onClick={() => setOpen(true)}>
         {label}
       </Button>
-      <Dialog open={open} onClose={close} label={label}>
+      {/* A search box and a folder name are not work to lose, so closing never asks. */}
+      <Dialog open={open} onClose={close} label={label} keepWhenTyped>
         <h2>{label}</h2>
         {open ? <FolderChooser companyId={companyId} onDone={() => { close(); onLinked?.(); }} /> : null}
         <div className="acts end">

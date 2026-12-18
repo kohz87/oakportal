@@ -1,6 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { WizardCopyRecipient, WizardDelivery } from "../_lib/wizard-types";
 import { ToggleRow } from "./ToggleRow";
 
@@ -11,11 +13,14 @@ export interface CompletionCardProps {
   /** SharePoint is switched on in the Microsoft 365 connector. */
   sharePointOn: boolean;
   onChange: (patch: Partial<WizardDelivery>) => void;
+  /** The list of people in CC, shown under the CC switch. */
+  cc: ReactNode;
 }
 
 // What happens when everyone has signed: copies (each carries the certificate), CC, and SharePoint filing (shown as it is: on or off for the whole workspace, not per envelope).
-export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChange }: CompletionCardProps) {
-  const ccNames = copyTo.map((copy) => copy.name).join(", ");
+export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChange, cc }: CompletionCardProps) {
+  // The names are listed under the switch, so its line only counts them.
+  const ccCount = copyTo.length === 0 ? "Nobody is in CC yet." : countNoun(copyTo.length, "person", "people") + " in CC";
   // Only the people whose copy is switched on; the sender always gets one.
   const others = [delivery.notifySignersOnCompletion ? "signers" : null, delivery.copyCcOnCompletion && copyTo.length > 0 ? "people in CC" : null].filter(Boolean);
   const recipients = others.length > 0 ? others.join(", ") + " and you" : "you";
@@ -33,9 +38,10 @@ export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChang
       <ToggleRow
         checked={delivery.copyCcOnCompletion}
         label="Send a copy to CC"
-        detail={ccNames || "Nobody is in CC. Add people on the Signers and CC step."}
+        detail={ccCount}
         onChange={(copyCcOnCompletion) => onChange({ copyCcOnCompletion })}
       />
+      {cc}
       <ToggleRow
         checked={sharePointOn}
         disabled

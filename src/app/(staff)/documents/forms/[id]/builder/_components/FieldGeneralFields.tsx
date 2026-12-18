@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Field, FieldWarning, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Field, FieldWarning, SelectInput, TextArea, TextInput, TogglePill } from "@/components/ui";
 import type { EditableField, RuleSourceField } from "../_lib/editable-field";
 import { repeatMarkerLabel } from "../_lib/repeat-marker-label";
 import { ImportedRuleFields } from "./ImportedRuleFields";
@@ -38,9 +38,7 @@ export function FieldGeneralFields({ formId = "", field, earlierFields, labelErr
           </span>
         ) : null}
       </Field>
-      <label className="field row-center">
-        <input type="checkbox" name="isRequired" defaultChecked={field.isRequired} /> Required
-      </label>
+      <TogglePill name="isRequired" label="Required" defaultChecked={field.isRequired} />
       {isChoice ? (
         <>
           <Field label="Choices, one per line">

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, CountedTextInput, Field, SelectInput, type SelectOption, useToast, WarnedDateInput } from "@/components/ui";
+import { Button, CountedTextInput, Field, SelectInput, type SelectOption, TogglePill, useToast, WarnedDateInput } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
 import { FieldMessages } from "../../_shared/FieldMessages";
 import { FormSummary } from "../../_shared/FormSummary";
@@ -64,10 +64,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultPipelineId, d
             <CompanyPicker name="companyId" options={companies} value={noCompany ? "" : companyId} onChange={setCompanyId} disabled={noCompany} />
             <FieldMessages name="companyId" messages={errors.companyId} />
           </Field>
-          <label className="tgl">
-            <input type="checkbox" name="noCompany" checked={noCompany} onChange={(event) => setNoCompany(event.target.checked)} />
-            Internal task (no company)
-          </label>
+          <TogglePill name="noCompany" label="Internal task (no company)" checked={noCompany} onChange={setNoCompany} />
         </>
       ) : defaultCompanyId ? (
         <input type="hidden" name="companyId" value={defaultCompanyId} />

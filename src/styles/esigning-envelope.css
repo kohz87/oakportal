@@ -28,7 +28,7 @@
 /* The signers table starts and ends where every card's text does: no inset of its own at the card's edges, as a table or as cards. */
 .esg-signers table.t th:first-child, .esg-signers table.t td:first-child { padding-left: 0; }
 .esg-signers table.t th:last-child, .esg-signers table.t td:last-child { padding-right: 0; }
-@media (max-width: 900px) {
+@media (max-width:767.98px),(max-width:900px) and (max-height:560px) {
   .esg-signers table.t tr, .esg-signers table.t thead tr { padding-inline: 0; }
   .esg-signers table.t td { padding-inline: 0; }
   .esg-signers table.t tbody tr:last-child { border-bottom: 0; }

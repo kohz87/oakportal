@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ColumnsChooser, TableToolbar, DataTable, describeEmpty, EditRowLink, EmptyClear, Pill, useColumnVisibility, type DataColumn, type DataTableSort } from "@/components/ui";
+import { ContactTiedValue } from "./ContactTiedValue";
 
 export interface ContactListRow {
   id: string;
@@ -12,6 +13,9 @@ export interface ContactListRow {
   nationality: string | null;
   email: string | null;
   phone: string | null;
+  /** Set when the email or phone shown is one kept for this company only. */
+  emailCompany?: string;
+  phoneCompany?: string;
   companies: string[];
 }
 
@@ -33,8 +37,8 @@ const columns: DataColumn<ContactListRow>[] = [
   },
   { key: "idNumber", label: "ID number", sortable: false },
   { key: "nationality", label: "Nationality" },
-  { key: "email", label: "Email", sortable: false },
-  { key: "phone", label: "Phone", sortable: false },
+  { key: "email", label: "Email", sortable: false, render: (row) => <ContactTiedValue value={row.email} company={row.emailCompany} /> },
+  { key: "phone", label: "Phone", sortable: false, render: (row) => <ContactTiedValue value={row.phone} company={row.phoneCompany} /> },
   {
     key: "companies",
     label: "Companies",
@@ -90,6 +94,7 @@ export function ContactsTable({ rows, search, typeFilter, searchText, filterLabe
         columns={columns}
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}
+        hideFirst={["idNumber", "nationality", "companies", "contactType", "phone"]}
         sort={sort}
         rows={rows}
         rowKey={(row) => row.id}

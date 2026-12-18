@@ -11,13 +11,10 @@ export function drawVerification(c: Cursor, verifyUrl: string | null): void {
   const check = verifyUrl
     ? "Check this certificate at " + verifyUrl + " using the certificate ID above."
     : "Check this certificate at the verification page with the certificate ID above.";
-  const note =
-    "The file check accepts the latest version of the signed PDF of a document in this envelope, with or without this certificate at the end. This certificate on its own and earlier versions do not match.";
   const width = verifyUrl ? 415 : CONTENT_WIDTH;
   const rows: RowCell[][] = [
     [{ x: 0, width, text: "This certificate records the signing process.", size: 9 }],
     [{ x: 0, width, text: check, size: 9 }],
-    [{ x: 0, width, text: note, size: 8.5, color: ESIGN_COLORS.muted }],
   ];
   const rowsHeight = rows.reduce((sum, row) => sum + rowHeight(c.fonts, row).height, 0);
   startSection(c, "Verification", Math.max(rowsHeight, verifyUrl ? 80 : 0));

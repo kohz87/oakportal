@@ -1,4 +1,5 @@
 import { Button, Card, ListRow } from "@/components/ui";
+import { linkedFolderLabel } from "@/lib/sharepoint/linked-folder-label";
 import { FolderManageButtons } from "./FolderManageButtons";
 import { LinkFolderButton } from "./LinkFolderButton";
 import type { SharePointFolderView } from "./sharepoint-folder-view";
@@ -7,6 +8,8 @@ export interface SharePointFolderCardProps {
   companyId: string;
   /** The mapped folder, or null when none is linked. */
   folder: SharePointFolderView | null;
+  /** The clients folder setting, so the linked folder reads from there down. */
+  clientsFolder: string;
   /** The Microsoft 365 connector has a SharePoint site. */
   ready: boolean;
   /** The person may change the company (link, check, unlink). */
@@ -23,11 +26,12 @@ export interface SharePointFolderCardProps {
 const SHAREPOINT_OFF = "SharePoint is switched off, so nothing is saved to this folder. An admin turns it on in Setup › Connectors › Microsoft 365.";
 
 // "SharePoint folder" (mockup): where files here are also saved, with a file count per folder. A company with no folder gets "Link a folder"
-// (search Clients, or create Clients › <company>); without a SharePoint site (or with SharePoint switched off), or without the right to change the company, the button is off and says why, and a
+// (search or browse the clients folder, or create a folder there); without a SharePoint site (or with SharePoint switched off), or without the right to change the company, the button is off and says why, and a
 // linked folder is only shown (no link, no Check), with a note: only Unlink, which never calls SharePoint, stays.
-export function SharePointFolderCard({ companyId, folder, ready, canEdit, treasury, corporateSecretarial, generated, signed }: SharePointFolderCardProps) {
+export function SharePointFolderCard({ companyId, folder, clientsFolder, ready, canEdit, treasury, corporateSecretarial, generated, signed }: SharePointFolderCardProps) {
   // With SharePoint on, a signed copy of a company with no folder still goes there, under Ad hoc signing.
   const unlinked = "No folder linked yet. " + (ready ? "Signed copies are saved under Ad hoc signing." : "Files are kept in Oakportal only.");
+  const path = folder ? linkedFolderLabel({ name: folder.name, webUrl: folder.url }, clientsFolder) : "";
   return (
     <Card title="SharePoint folder" subtitle={folder ? "Files here are also saved to" : unlinked}>
       {folder ? (
@@ -35,10 +39,10 @@ export function SharePointFolderCard({ companyId, folder, ready, canEdit, treasu
           <div className="mono co-path">
             {folder.url && ready ? (
               <a href={folder.url} target="_blank" rel="noopener noreferrer">
-                {"Clients › " + folder.name}
+                {path}
               </a>
             ) : (
-              "Clients › " + folder.name
+              path
             )}
           </div>
           {ready ? (

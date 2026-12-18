@@ -4,21 +4,18 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
 import type { SendProblem } from "../actions/send-problem";
-import { saveDeliveryAction } from "../actions/save-delivery-action";
 import { sendEnvelopeAction } from "../actions/send-envelope-action";
 import { setDocumentVisibilityAction } from "../actions/set-document-visibility-action";
 import { recipientInputs } from "../_lib/payload-inputs";
-import type { CopyVisibility, WizardStepNumber } from "../_lib/wizard-types";
+import type { CopyVisibility } from "../_lib/wizard-types";
 import type { WizardStore } from "./wizard-store";
 
 export interface StepDeliveryDeps {
-  goTo(step: WizardStepNumber): void;
-  validateNow(envelopeId: string): Promise<void>;
   setProblems(problems: SendProblem[]): void;
   setChecked(checked: boolean): void;
 }
 
-// Step 4: delivery, access and copies, saved before step 5; and the send from step 5, which goes to the sent page or shows what is wrong.
+// Who gets each document (step 4); and the send from step 5, which goes to the sent page or shows what is wrong.
 export function useStepDelivery(store: WizardStore, deps: StepDeliveryDeps) {
   const router = useRouter();
   // Set from the first press until the send is refused, so a second press never sends twice.
@@ -37,24 +34,6 @@ export function useStepDelivery(store: WizardStore, deps: StepDeliveryDeps) {
       documents.map((document) => (document.envelopeDocumentId === envelopeDocumentId ? { ...document, visibility } : document));
     store.setState((previous) => ({ ...previous, documents: mapDocuments(previous.documents) }));
     store.markSaved({ documents: mapDocuments(store.latest.current.documents) });
-  }
-
-  async function nextFromDelivery(): Promise<void> {
-    const { state } = store;
-    if (!state.envelopeId) return;
-    store.setBusy("save");
-    store.setError(null);
-    const result = await saveDeliveryAction({
-      envelopeId: state.envelopeId,
-      signingOrder: state.order,
-      recipients: recipientInputs(state.signers, state.copyTo, state.delivery.access),
-      delivery: state.delivery,
-    });
-    store.setBusy(null);
-    if (!result.ok) return store.setError(formSummaryText(result, []) || result.error);
-    store.markSaved({ signers: state.signers, copyTo: state.copyTo, order: state.order, delivery: state.delivery });
-    deps.goTo(5);
-    void deps.validateNow(state.envelopeId);
   }
 
   // Sends the envelope. Problems that stop it are shown on step 5; otherwise the person goes to the envelope's page.
@@ -99,5 +78,5 @@ export function useStepDelivery(store: WizardStore, deps: StepDeliveryDeps) {
     }
   }
 
-  return { setVisibility, nextFromDelivery, send };
+  return { setVisibility, send };
 }

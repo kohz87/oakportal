@@ -1,5 +1,7 @@
 "use client";
 
+import { TogglePill } from "@/components/ui";
+
 export interface ToggleRowProps {
   checked: boolean;
   label: string;
@@ -8,15 +10,11 @@ export interface ToggleRowProps {
   onChange: (checked: boolean) => void;
 }
 
-// A checkbox row with a bold label and an optional line of detail, as in the mockup.
+// A setting row with a toggle pill: a bold label and an optional line of detail, as in the mockup.
 export function ToggleRow({ checked, label, detail, disabled, onChange }: ToggleRowProps) {
   return (
-    <label className="tgl">
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.currentTarget.checked)} />
-      <span>
-        <b>{label}</b>
-        {detail ? <span>{detail}</span> : null}
-      </span>
-    </label>
+    <div className="tgl">
+      <TogglePill label={<b>{label}</b>} description={detail} checked={checked} disabled={disabled} onChange={onChange} />
+    </div>
   );
 }

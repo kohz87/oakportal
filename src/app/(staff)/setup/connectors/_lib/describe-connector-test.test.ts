@@ -29,7 +29,7 @@ describe("describeConnectorTest", () => {
       mailbox: "office@firm.example",
       sendMail: true,
     });
-    expect(full).toContain("only if you tick the box below and real email goes through this connector");
+    expect(full).toContain("only if you switch on the option below and real email goes through this connector");
   });
 
   it("says only the sign-in is checked when no site or mailbox feature is set", () => {
@@ -41,7 +41,7 @@ describe("describeConnectorTest", () => {
     const { full } = describeConnectorTest("SMTP", { host: "smtp.firm.example", port: 587, user: "office@firm.example" });
     expect(full).toContain("smtp.firm.example port 587");
     expect(full).toContain("signs in as");
-    expect(full).toContain("unless you tick");
+    expect(full).toContain("unless you switch on the option below");
   });
 
   it("says an OpenRouter test may be billed and names the model", () => {

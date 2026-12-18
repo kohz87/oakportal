@@ -40,7 +40,7 @@ export function describeConnectorTest(type: ConnectorType, values: Record<string
         ? " and reads " + joinList(targets) + ". Nothing is written there."
         : ". No site, inbox or calendar is switched on, so only the sign-in is checked. Nothing is written there.";
       full += values.sendMail === true && mailbox
-        ? " An email is sent from " + mailbox + " to you only if you tick the box below and real email goes through this connector."
+        ? " An email is sent from " + mailbox + " to you only if you switch on the option below and real email goes through this connector."
         : " No email is sent.";
       return { short: "Read-only check", full };
     }
@@ -51,7 +51,7 @@ export function describeConnectorTest(type: ConnectorType, values: Record<string
       return {
         short: "Read-only check",
         full: "Connects to " + host + (port ? " port " + port : "") + (user ? " and signs in as " + user : "")
-          + ". No mail is sent unless you tick the box below; then one test message goes to you.",
+          + ". No mail is sent unless you switch on the option below; then one test message goes to you.",
       };
     }
     case "AI": {

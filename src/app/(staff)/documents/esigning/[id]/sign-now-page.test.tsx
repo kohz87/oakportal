@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   getEnvelope: vi.fn(),
 }));
 
+vi.mock("@/server/sharepoint/load-clients-folder-name", () => ({ loadClientsFolderName: async () => "Clients" }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn(), redirect: vi.fn() }));
 vi.mock("@/lib/auth/require-ctx", () => ({
   requireCtx: vi.fn(async () => ({ userId: "zzUserMei", workspaceId: "zzWs", roleId: null, actor: "person", channel: "portal" })),

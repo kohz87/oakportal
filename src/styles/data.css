@@ -1,10 +1,11 @@
 /* Oakportal data: tables, lists, key-value, stats, bars, empty states, avatars, steppers, matrix */
 .card{background:light-dark(rgba(255,255,255,.92),rgba(23,23,27,.92));border:0;border-radius:22px;box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
 .card.flush{padding:8px}
+.card.card-chosen{background:var(--chosenBg)}
 .card>p{margin:0}.card>p.auth-sub:last-child{margin-bottom:0}
 /* Tables given columnWidths (DataTable): the browser lays the table out against its card, so it never grows past it.
    Fixed columns (.fx: pills, dates, amounts, select, actions) keep their content's width; text columns (.tx) share the rest by their <col> percentage and clip with an ellipsis. */
-@media(min-width:901px){table.t.cols-fixed{table-layout:auto}table.t.cols-fixed col{width:var(--col-w)}table.t.cols-fixed td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed td.tx .cell-stack>*,table.t.cols-fixed td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed th.fx,table.t.cols-fixed td.fx{white-space:nowrap}table.t.cols-fixed td.tx :focus-visible{outline-offset:-2px}}
+@media(min-width:768px) and (min-height:561px),(min-width:901px){table.t.cols-fixed{table-layout:auto}table.t.cols-fixed col{width:var(--col-w)}table.t.cols-fixed td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed td.tx .cell-stack>*,table.t.cols-fixed td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed th.fx,table.t.cols-fixed td.fx{white-space:nowrap}table.t.cols-fixed td.tx :focus-visible{outline-offset:-2px}}
 .card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .card-h .s{font-size:13.5px;color:var(--muted)}
 .perm{display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(4,minmax(44px,1fr));align-items:center;justify-items:center;font-size:13.5px;border-top:1px solid var(--hair)}
@@ -41,8 +42,17 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t td.num,.t th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .t .strong{font-weight:600}
 .t td.act{width:1%}
-/* A table with more columns than the room: it keeps its columns (never cards on a desktop screen) and scrolls sideways in its own box; --t-need is the width its columns need. */
-@media(min-width:901px){.t-scroll{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%}.t-scroll>table.t{min-width:var(--t-need)}}
+/* From 768px a table stays a table (ScrollBox): it hides its least important columns until the rest fit and names them under itself, and scrolls sideways in its own box only when nothing else can go (data-over); --t-need is the width the shown columns need. A table that fits is never a scroll box, so row menus are not clipped. A hand-written table (.t-own) scrolls sideways if it must. */
+.t-scroll{position:relative;max-width:100%}
+.t-own{max-width:100%}
+.t-hidden-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:0 4px}
+@media(min-width:768px) and (min-height:561px),(min-width:901px){.t-scroll[data-over]{overflow-x:auto;overflow-y:hidden}.t-scroll[data-over][data-stretch]>table.t{min-width:var(--t-need)}.t-scroll:not([data-ready]){overflow-x:auto;overflow-y:hidden}
+/* A table without set column widths: words break only when they must, so a table too wide for its card shows it (ScrollBox). Before any column goes it is drawn tight: headings wrap, cells are closer, and a very long word breaks sooner. */
+.t-scroll>table.t:not(.cols-fixed) :is(.cell-clip,.cell-wrap){overflow-wrap:break-word}
+.t-scroll[data-tight]>table.t th{white-space:normal}.t-scroll[data-tight]>table.t th,.t-scroll[data-tight]>table.t td{padding-inline:4px}.t-scroll[data-tight]>table.t :is(.cell-clip,.cell-wrap){max-width:24ch}.t-own{overflow-x:auto}}
+@media(min-width:768px) and (max-width:1279.98px) and (min-height:561px){.t th,.t td{padding-left:8px;padding-right:8px}.steps-line .stepper{display:flex}.steps-line .step{flex:1 1 auto;white-space:nowrap;justify-content:center}}
+/* The narrowest tablets: four or five labels do not fit beside their numbers, so each number sits over its label. */
+@media(min-width:768px) and (max-width:899.98px) and (min-height:561px){.steps-line .step{flex:1 1 0;flex-direction:column;gap:4px;padding:8px 4px;font-size:13px;text-align:center}}
 /* Sortable header: a link in the header's own look, with an arrow for the active column. */
 .t th a.th-sort{color:inherit;font-weight:inherit;display:inline-flex;align-items:center;gap:4px}.t th a.th-sort:hover{color:var(--ink);text-decoration:none}
 .t th a.th-sort::after{content:"\2195";opacity:.35;font-size:11px}.t th a.th-sort[data-dir=asc]::after{content:"\2191";opacity:1}.t th a.th-sort[data-dir=desc]::after{content:"\2193";opacity:1}
@@ -50,7 +60,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 /* The bulk bar (BulkBar) floats over the bottom of the page, so ticking a row never moves the table. It sits just above the row of the Ask Score button (whatever its width), clear of the dock on the left, and wraps onto more rows when its actions do not fit. */
 .bulk-bar{position:fixed;z-index:46;left:16px;right:16px;width:fit-content;margin:0 auto;bottom:calc(var(--fab-h) + 38px);max-width:calc(100vw - 240px);flex-wrap:wrap;gap:10px;padding:10px 16px;border-radius:20px;background:var(--card);box-shadow:0 12px 40px -8px rgba(0,0,0,.35),0 0 0 1px var(--hair)}
 .bulk-bar>*{min-width:0}.bulk-bar form{flex-wrap:nowrap}.bulk-bar select{width:auto;min-width:9rem}
-@media(max-width:900px){.bulk-bar{bottom:calc(var(--dock-h) + var(--fab-h) + 12px);max-width:calc(100vw - 24px)}}
+@media(max-width:767.98px),(max-width:900px) and (max-height:560px){.bulk-bar{bottom:calc(var(--dock-h) + var(--fab-h) + 12px);max-width:calc(100vw - 24px)}}
+@media(min-width:768px) and (max-width:1279.98px) and (min-height:561px){.bulk-bar{left:calc(var(--rail-edge) + 12px);right:12px;max-width:none;bottom:20px}}
 /* The foot row of totals. On a phone it stacks like the rows: cells with nothing in them and the column labels are left out. */
 .t tfoot td{border-top:1px solid var(--hair);border-bottom:0;font-weight:600;font-variant-numeric:tabular-nums}
 /* whole-row link: the first cell's link stretches over the row (see UI-PATTERNS) */
@@ -77,6 +88,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .li .a b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.li .a span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .kv{display:grid;grid-template-columns:minmax(110px,45%) minmax(0,1fr);gap:10px 16px;align-items:baseline;margin:0;font-size:14px}
 .side-col .kv{grid-template-columns:minmax(0,1fr);gap:2px}.side-col .kv dd{margin-bottom:10px}
+.kv-group{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.kv .kv-edit{margin-left:auto}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500;overflow-wrap:break-word;min-width:0}
 .empty h1{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:0}
 .empty{padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -105,7 +118,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .mx-cell span{font-weight:500}
 .cmk{width:44px;height:44px;border-radius:13px;color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;flex:0 0 auto}
 .cmk.sm{width:28px;height:28px;border-radius:9px;font-size:11px}
-@media(max-width:900px){
+@media(max-width:767.98px),(max-width:900px) and (max-height:560px){
+ .t-hidden-note{display:none}
  table.t thead{display:block}
  table.t thead tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 8px 8px;border-bottom:1px solid var(--hair)}
  table.t thead tr:not(:has(a.th-sort)){display:none}
@@ -149,6 +163,6 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .t td.w-nowrap .cell-wrap{max-width:34ch;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
 .cell-wrap>a:not([class]):not(:has(*)),.cell-wrap>a.row-link:not(:has(.pill)),.cell-wrap>b:not(:has(*)),.cell-wrap>span:not([class]):not(:has(*)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 /* A table that scrolls sideways keeps its action column (Edit, Remove) pinned at the right edge, so the buttons are always reachable. */
-@media(min-width:901px){.t-scroll table.t th.act,.t-scroll table.t td.act,.t-scroll table.t tr.click td.act{position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-10px 0 8px -8px rgba(0,0,0,.12)}.t-scroll table.t tr.click:hover td.act{background:light-dark(#FAFAFB,#1D1D22)}}
+@media(min-width:768px) and (min-height:561px),(min-width:901px){.t-scroll[data-over] table.t th.act,.t-scroll[data-over] table.t td.act,.t-scroll[data-over] table.t tr.click td.act{position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-10px 0 8px -8px rgba(0,0,0,.12)}.t-scroll[data-over] table.t tr.click:hover td.act{background:light-dark(#FAFAFB,#1D1D22)}}
 /* Phones and narrow windows: a row is a card, so a long name in a row link stops at three lines. */
-@media(max-width:900px){.cell-clip,.cell-wrap,.t td.w-nowrap .cell-clip,.t td.w-nowrap .cell-wrap{max-width:100%}table.t td{min-width:0}table.t td.tx a.row-link,table.t td.tx .cell-stack>a.row-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}}
+@media(max-width:767.98px),(max-width:900px) and (max-height:560px){.cell-clip,.cell-wrap,.t td.w-nowrap .cell-clip,.t td.w-nowrap .cell-wrap{max-width:100%}table.t td{min-width:0}table.t td.tx a.row-link,table.t td.tx .cell-stack>a.row-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}}

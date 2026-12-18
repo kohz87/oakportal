@@ -3,7 +3,7 @@
 import { codeLabel } from "@/lib/labels/code-label";
 import { useState } from "react";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { Button, Field, SelectInput } from "@/components/ui";
+import { Button, Field, SelectInput, TogglePill } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { attachRuleAction } from "../actions/attach-rule-action";
@@ -38,10 +38,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
         />
         <FieldMessages name="ruleId" messages={errors.ruleId} />
       </Field>
-      <label className="svc-check">
-        <input type="checkbox" name="enabledByDefault" defaultChecked />
-        Enabled by default
-      </label>
+      <TogglePill name="enabledByDefault" label="Enabled by default" defaultChecked />
       {current.parameters.length > 0 ? (
         <div className="svc-two">
           {current.parameters.map((parameter) => (

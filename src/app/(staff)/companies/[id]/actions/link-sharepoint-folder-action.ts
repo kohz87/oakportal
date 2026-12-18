@@ -6,7 +6,7 @@ import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
-// Links the company to the folder a person picked under Clients.
+// Links the company to the folder a person picked inside the clients folder.
 export async function linkSharePointFolderAction(companyId: string, folderItemId: string): Promise<ActionResult> {
   try {
     await linkCompanyFolder(await requireCtx(), { companyId, folderItemId });

@@ -73,6 +73,8 @@ export function TaskTable({ rows, hrefBase, search, filters, searchText, filterL
       <DataTable
         columns={columns}
         columnWidths={COLUMN_WIDTHS}
+        keepKeys={["statusLabel", "dueLabel"]}
+        hideFirst={["latest", "stageLabel", "ownerName"]}
         rows={rows}
         sort={sort}
         rowKey={(row) => row.id}

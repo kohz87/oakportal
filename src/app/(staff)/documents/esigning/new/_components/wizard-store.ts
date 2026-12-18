@@ -15,4 +15,6 @@ export interface WizardStore {
   markSaved(patch: Partial<WizardState> | ((saved: WizardState) => Partial<WizardState>)): void;
   /** Sends a title through the one title queue; false when it was refused or could not be sent. */
   saveTitle(envelopeId: string, title: string): Promise<boolean>;
+  /** Notes that a save was refused or could not be sent, until something is saved. */
+  failSave(): void;
 }

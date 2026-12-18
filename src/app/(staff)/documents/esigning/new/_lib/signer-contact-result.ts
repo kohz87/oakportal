@@ -10,6 +10,12 @@ export function signerContactResult(result: ActionResult<{ outcome: SignerContac
   if (!result.ok) return { contactId: null, refused: null, note: notSavedNote(result.error) };
   const outcome = result.outcome;
   if (outcome.kind === "saved") return { contactId: outcome.contactId, refused: null, note: null };
+  if (outcome.kind === "existing") {
+    const who = outcome.name
+      ? outcome.name + " is already in Contacts with this email, so this signer was linked to that contact."
+      : "This email is already in Contacts, so this signer was linked to that contact.";
+    return { contactId: outcome.contactId, refused: null, note: who };
+  }
   if (outcome.kind === "already-signer") {
     return { contactId: null, refused: outcome.name ? outcome.name + " is already a signer." : "This person is already a signer.", note: null };
   }

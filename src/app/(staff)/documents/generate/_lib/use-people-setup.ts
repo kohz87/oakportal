@@ -15,7 +15,7 @@ import type { WizardState } from "./wizard-types";
 
 // The People card's state: the lists the chosen templates ask about, the picks, and the answers per picked person. When the lists load,
 // one with no picks yet gets its defaults, and answers saved by name (before people had keys) move to their keys.
-export function usePeopleSetup(state: WizardState, update: (patch: Partial<WizardState>) => void, wordTemplateIds: readonly string[]) {
+export function usePeopleSetup(state: WizardState, update: (patch: Partial<WizardState>) => void, wordTemplateIds: readonly string[], onFilled?: (patch: Partial<WizardState>) => void) {
   const { sections, loading, error } = usePersonQuestions(wordTemplateIds, state.companyIds);
 
   useEffect(() => {
@@ -33,7 +33,10 @@ export function usePeopleSetup(state: WizardState, update: (patch: Partial<Wizar
         }
       }
     }
-    if (people !== state.people) update({ people, personAnswers });
+    if (people !== state.people) {
+      update({ people, personAnswers });
+      onFilled?.({ people, personAnswers });
+    }
     // Runs when a new set of lists arrives (and when a restored batch replaces the picks), not on every answer typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sections, state.people]);

@@ -17,13 +17,13 @@ export function FormBehaviourCard({ formId, saveAndContinue, canEdit, hasAiConne
   return (
     <Card title="How this form behaves">
       <div className="list">
-        <label className="li">
+        <div className="li">
           <span className="a">
             <b>Clients can save and come back</b>
             <span>Answers are kept for 30 days</span>
           </span>
           <SaveLaterToggle formId={formId} initial={saveAndContinue} disabled={!canEdit} />
-        </label>
+        </div>
         <div className="li">
           <span className="a">
             <b>Prefill from the client record</b>

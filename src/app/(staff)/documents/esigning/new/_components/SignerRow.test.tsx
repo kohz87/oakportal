@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { WizardSigner } from "../_lib/wizard-types";
 import { SignerRow } from "./SignerRow";
 
-vi.mock("../actions/save-signer-email-action", () => ({ saveSignerEmailAction: async () => ({ ok: true }) }));
+vi.mock("../actions/update-signer-contact-action", () => ({ updateSignerContactAction: async () => ({ ok: true }) }));
+vi.mock("../actions/save-signer-contact-action", () => ({ saveSignerContactAction: async () => ({ ok: true }) }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 
 const signer: WizardSigner = {
@@ -17,7 +18,7 @@ const signer: WizardSigner = {
   group: "A",
 };
 
-function render(patch: Partial<WizardSigner>, index: number, count: number, order: "Parallel" | "Sequential" = "Sequential") {
+function render(patch: Partial<WizardSigner>, index: number, count: number, order: "Parallel" | "Sequential" = "Sequential", emailCompany?: string) {
   return renderToStaticMarkup(
     <SignerRow
       signer={{ ...signer, ...patch }}
@@ -31,6 +32,8 @@ function render(patch: Partial<WizardSigner>, index: number, count: number, orde
       onEdit={() => undefined}
       onRemove={() => undefined}
       onPending={() => undefined}
+      emailCompany={emailCompany}
+      edit={{ companyId: null, myEmail: "", person: null, loading: false, canSaveContact: true, canUpdateContact: true, canLinkOfficer: true, canReadContacts: true, signerContactIds: [], onSaved: () => undefined }}
     />,
   );
 }
@@ -43,8 +46,16 @@ describe("SignerRow", () => {
     expect(markup).toContain("mei.ling@kopi.example");
   });
 
-  it("shows No email when the signer has none", () => {
-    expect(render({ email: "" }, 0, 1)).toContain("No email");
+  it("says the email is missing and how to add it, with no inline box", () => {
+    const markup = render({ email: "" }, 0, 1);
+    expect(markup).toContain("No email. Use Edit to add one.");
+    expect(markup).not.toContain("<input");
+    expect(markup).not.toContain("Add email");
+  });
+
+  it("marks an email the contact keeps for another company", () => {
+    expect(render({}, 0, 1, "Parallel", "ZZ UX TEST Harbour")).toContain("This email is kept for ZZ UX TEST Harbour");
+    expect(render({}, 0, 1)).not.toContain("kept for");
   });
 
   it("never shows the address or any link wording", () => {

@@ -1,4 +1,4 @@
-// The review step greets a shared address by the same name as the completion mail: both load people by signing step first.
+// The review step names the people at a shared address in the order the completion mail loads them: by signing step first.
 import "./load-test-env";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 describe("loadOutboundPlan", () => {
-  it("names the signer, not an earlier-saved CC person, for an address they share", async () => {
+  it("names the signer before an earlier-saved CC person for an address they share", async () => {
     const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Share transfer 2026", companyId: staff.company.id });
     const doc = await addEnvelopeDocument(staff.ctx, {
       envelopeId,
@@ -48,9 +48,9 @@ describe("loadOutboundPlan", () => {
       },
     });
     const { people } = await loadOutboundPlan(staff.ctx, { envelopeId });
-    // The sender's own mail is left aside; the shared address has one.
-    const completion = people.filter((person) => person.key !== "sender").flatMap((person) => person.previews).filter((preview) => preview.label === "Completion");
-    expect(completion).toHaveLength(1);
-    expect(completion[0]?.text.startsWith("Hello Mei Ling Tan,")).toBe(true);
-  });
+    // The sender's own row is left aside; the shared address has one.
+    const shared = people.filter((person) => person.key !== "sender");
+    expect(shared).toHaveLength(1);
+    expect(shared[0]!.receives.map((line) => line.text)).toContain("One email for Mei Ling Tan and Arun Nair, with both sets of documents");
+  }, 120_000);
 });

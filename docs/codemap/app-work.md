@@ -132,7 +132,7 @@ src/app/(staff)/companies/[id]/_components/load-overview-data.ts — Loads the o
 
 ## src/app/(staff)/companies/[id]/_components/fee-lines
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineDialog.tsx — Add fee or Change button and dialog around the fee line form.
-src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineForm.tsx — add or change a fee line: amount, cadence, timing, filing trigger, start date, included checkbox, tiers.
+src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineForm.tsx — add or change a fee line: amount, cadence, timing, filing trigger, start date, included toggle, tiers.
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineList.tsx — a client service's fee lines with Change, Remove and Add fee.
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineTiers.tsx — quantity tier table fieldset (five rows).
 src/app/(staff)/companies/[id]/_components/fee-lines/RemoveFeeLineDialog.tsx — Remove button and dialog for one fee line.

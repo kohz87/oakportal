@@ -19,11 +19,18 @@ describe("addManualSigner", () => {
     expect(add).toHaveBeenCalledWith({ name: "Ann Lim", role: "Signer", email: "ann.lim@kopi.example", contactId: null });
   });
 
-  it("does not save to Contacts when there is no email", async () => {
+  it("saves the name alone to Contacts when there is no email", async () => {
     const { value, saveContact, add } = input({ email: "", save: true });
     expect(await addManualSigner(value)).toEqual({ added: true, message: null });
-    expect(saveContact).not.toHaveBeenCalled();
-    expect(add).toHaveBeenCalledWith({ name: "Ann Lim", role: "Signer", email: "", contactId: null });
+    expect(saveContact).toHaveBeenCalledWith({ name: "Ann Lim", email: "", signerContactIds: ["c9"] });
+    expect(add).toHaveBeenCalledWith({ name: "Ann Lim", role: "Signer", email: "", contactId: "c1" });
+  });
+
+  it("links the signer to the contact that already has the email, and says so", async () => {
+    const saveContact = vi.fn(async () => ({ ok: true, outcome: { kind: "existing", contactId: "c5", name: "ZZ UX TEST Ravi" } }) as const);
+    const { value, add } = input({ saveContact });
+    expect(await addManualSigner(value)).toEqual({ added: true, message: "ZZ UX TEST Ravi is already in Contacts with this email, so this signer was linked to that contact." });
+    expect(add).toHaveBeenCalledWith({ name: "Ann Lim", role: "Signer", email: "ann.lim@kopi.example", contactId: "c5" });
   });
 
   it("writes nothing when the person is refused", async () => {

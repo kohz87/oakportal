@@ -1,4 +1,4 @@
-import { DateInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { DateInput, Field, SelectInput, TextArea, TextInput, TogglePill } from "@/components/ui";
 import { firstFieldError } from "../_lib/first-field-error";
 import { ID_TYPE_OPTIONS, SHAREHOLDER_TYPE_OPTIONS } from "../_lib/party-options";
 import type { PartyRowProps } from "../_lib/party-row-props";
@@ -50,12 +50,10 @@ export function ShareholderRow({ position, values, errors }: PartyRowProps) {
         <TextArea name={name("address")} rows={2} maxLength={2000} defaultValue={values?.[name("address")]} />
         {error("address")}
       </Field>
-      <label className="field">
+      <div className="field">
         <span>Nominee</span>
-        <span className="acts">
-          <input type="checkbox" name={name("isNominee")} defaultChecked={values?.[name("isNominee")] === "on"} /> Holds the shares for someone else
-        </span>
-      </label>
+        <TogglePill name={name("isNominee")} label="Holds the shares for someone else" defaultChecked={values?.[name("isNominee")] === "on"} />
+      </div>
     </div>
   );
 }

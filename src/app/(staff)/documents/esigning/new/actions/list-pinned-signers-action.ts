@@ -7,9 +7,9 @@ import type { ActionResult } from "../../../../_shared/action-result";
 import { mapActionError } from "../../../../_shared/map-action-error";
 
 // The people pinned as quick signers, shaped as the signer picker's people. Permissions are the service's.
-export async function listPinnedSignersAction(): Promise<ActionResult<{ pinned: SignerSource[] }>> {
+export async function listPinnedSignersAction(companyId: string | null = null): Promise<ActionResult<{ pinned: SignerSource[] }>> {
   try {
-    const rows = await listPinnedSigners(await requireCtx());
+    const rows = await listPinnedSigners(await requireCtx(), { companyId });
     const pinned = rows.map((row) => ({
       key: "pinned-" + row.contactId,
       name: row.name,

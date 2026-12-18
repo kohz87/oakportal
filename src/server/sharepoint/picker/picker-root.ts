@@ -7,4 +7,6 @@ export interface PickerRoot {
   root: DriveItem;
   /** The root folder's own path, lower case and decoded, for the "is it inside" check. */
   rootPath: string;
+  /** Where browsing starts: the company's linked folder, or the root itself. */
+  start: DriveItem;
 }

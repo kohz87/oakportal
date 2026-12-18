@@ -23,6 +23,8 @@ export const removeDocumentSchema = z.object({
 
 export const signerSourcesSchema = z.object({
   companyId: idSchema.nullable(),
+  // The envelope's company when only contacts are searched.
+  forCompanyId: idSchema.nullable().optional(),
   query: z.string().trim().max(120),
 });
 

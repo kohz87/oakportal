@@ -131,19 +131,28 @@ describe("SigningPageSheet", () => {
     expect(render("data:image/png;base64,AAAA", ["f1"])).toContain("Draw your signature again.");
   });
 
-  it("keeps the guide under the current box after it is filled, right after its button, and lifts that sheet", () => {
+  it("keeps the guide beside the current box after it is filled, right after its button, and lifts that sheet", () => {
     const onActivate = vi.fn();
-    const guide = { done: 1, total: 3, noun: "signed" as const, onNext: vi.fn(), onFinish: vi.fn() };
+    const guide = { done: 1, total: 3, noun: "signed" as const, onNext: vi.fn() };
     const second = { ...field, id: "f2", y: 0.5 };
     const signed = { fields: { f1: "on" }, signature: "data:image/png;base64,AAAA", initials: "" };
     const html = renderToStaticMarkup(
       <SigningPageSheet src="/a.pdf" pageNumber={1} size={null} ready={false} fields={[field, second]} marks={[]} answers={signed} currentId="f1" invalidIds={[]} guide={guide} onActivate={onActivate} onVisible={vi.fn()} />,
     );
-    expect(html).toContain("1 of 3 signed · Next field");
-    expect(html).toContain(">Change</button>");
+    expect(html).toContain("1 out of 3 signed");
+    expect(html).not.toContain(" · required");
+    expect(html).not.toContain(">Change<");
     expect(html).toContain('data-current="true"');
     expect(html.indexOf('id="box-f1"')).toBeLessThan(html.indexOf("sgn-caption"));
     expect(html.indexOf("sgn-caption")).toBeLessThan(html.indexOf('id="box-f2"'));
+  });
+
+  it("draws no empty guide on a filled optional field when there is nothing to count", () => {
+    const note: SignField = { ...field, type: "TEXT", name: "ZZ UX TEST note", required: false };
+    const html = renderToStaticMarkup(
+      <SigningPageSheet src="/a.pdf" pageNumber={1} size={null} ready={false} fields={[note]} marks={[]} answers={{ fields: { f1: "typed" }, signature: "", initials: "" }} currentId="f1" invalidIds={[]} guide={{ done: 0, total: 0, noun: "done", onNext: vi.fn() }} onActivate={vi.fn()} onVisible={vi.fn()} />,
+    );
+    expect(html).not.toContain("sgn-caption");
   });
 
   it("does not lift a sheet that does not hold the current field", () => {

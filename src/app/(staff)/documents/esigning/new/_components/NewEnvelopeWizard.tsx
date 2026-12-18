@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink, ConfirmDialog, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
-import { envelopeReference } from "@/lib/labels/envelope-reference";
 import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
+import { draftSaveStatus } from "../_lib/draft-save-status";
 import { ESIGNING_LIST_HREF } from "../_lib/esigning-list-href";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
 import { wizardNavFor } from "../_lib/wizard-nav-for";
@@ -21,7 +21,7 @@ import { StepSigners } from "./StepSigners";
 import { useWizardControls } from "./use-wizard-controls";
 import { WizardNav } from "./WizardNav";
 
-const LABELS = ["Documents", "Signers and CC", "Place fields", "Delivery and rules", "Review and send"];
+const LABELS = ["Documents", "Signers", "Place fields", "Delivery and rules", "Review and send"];
 
 export interface NewEnvelopeWizardProps {
   initial: WizardState;
@@ -68,13 +68,14 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     else action();
   };
   const nav = wizardNavFor(state, ctl.busy !== null);
-  const forward: Record<WizardStepNumber, () => void> = {
-    1: () => void ctl.stepTo(2),
-    2: () => void ctl.nextFromSigners(),
-    3: () => void ctl.nextFromFields(),
-    4: () => void ctl.nextFromDelivery(),
-    5: () => void ctl.send(),
-  };
+  const forward = () => void (state.step === 5 ? ctl.send() : ctl.stepTo((state.step + 1) as WizardStepNumber));
+  const status = draftSaveStatus({
+    envelopeId: state.envelopeId,
+    // Sending is said on the button, not as a save.
+    saving: ctl.savingTitle || (ctl.busy !== null && ctl.busy !== "send"),
+    unsaved: ctl.unsaved,
+    failed: ctl.saveFailed,
+  });
   const steps: StepperStep[] = LABELS.map((label, index) => {
     const n = (index + 1) as WizardStepNumber;
     const open = canOpenStep(state, n);
@@ -96,31 +97,17 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
             <Link href={backHref}>{backLabel}</Link> / New envelope
           </>
         }
-        title="New envelope"
-        subtitle={(state.companyName ?? "Ad hoc signing, no company") + (state.envelopeId ? " · Ref " + envelopeReference(state.envelopeId) : "") + " · step " + state.step + " of 5"}
-        actions={
-          <>
-            <DraftSavedNote
-              envelopeId={state.envelopeId}
-              busy={ctl.busy ?? (ctl.savingTitle ? "title" : null)}
-              error={ctl.error}
-              titleUnsaved={ctl.titleUnsaved}
-              snapshot={JSON.stringify([state.title, state.order, state.signers, state.copyTo, state.delivery])}
-            />
-            {state.envelopeId ? (
-              <DiscardDraftButton envelopeId={state.envelopeId} backHref={backHref} />
-            ) : (
-              <ButtonLink href={backHref}>Cancel</ButtonLink>
-            )}
-          </>
-        }
+        title={state.title.trim() || "New envelope"}
+        actions={state.envelopeId ? undefined : <ButtonLink href={backHref}>Cancel</ButtonLink>}
       />
       {ctl.error ? (
         <p role="alert" className="form-error full" ref={errorRef}>
           {ctl.error}
         </p>
       ) : null}
-      <Stepper steps={steps} current={state.step} onStep={(n) => unlessTyped(() => void ctl.stepTo(n as WizardStepNumber))} />
+      <div className="steps-line esg-steps">
+        <Stepper steps={steps} current={state.step} onStep={(n) => unlessTyped(() => void ctl.stepTo(n as WizardStepNumber))} />
+      </div>
       {body}
       <WizardNav
         back={nav.back}
@@ -130,9 +117,15 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
         reason={nav.reason}
         busy={ctl.busy !== null}
         working={ctl.busy === "send" ? (state.delivery.method === "link" ? "Creating links…" : "Sending…") : undefined}
-        onBack={() => unlessTyped(() => (nav.back ? ctl.goTo(nav.back) : undefined))}
+        onBack={() =>
+          unlessTyped(() => {
+            if (nav.back) void ctl.stepTo(nav.back);
+          })
+        }
         onSaveExit={() => unlessTyped(() => void ctl.saveAndExit())}
-        onPrimary={() => unlessTyped(forward[state.step])}
+        onPrimary={() => unlessTyped(forward)}
+        status={status === "none" ? undefined : <DraftSavedNote status={status} savedAt={ctl.savedAt} />}
+        discard={state.envelopeId ? <DiscardDraftButton envelopeId={state.envelopeId} backHref={backHref} /> : undefined}
       />
       <UnsavedChangesGuard dirty={ctl.dirty} />
       <ConfirmDialog

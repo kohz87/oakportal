@@ -5,6 +5,7 @@ import { fieldActionLabel } from "../_lib/field-action-label";
 import { fieldButtonName } from "../_lib/field-button-name";
 import { isFieldDone } from "../_lib/is-field-done";
 import { isFieldNeeded } from "../_lib/is-field-needed";
+import { pictureKind } from "../_lib/picture-kind";
 import type { PageSize, SignField, SigningAnswers } from "../_lib/signing-model";
 import { FieldPreviewText } from "./FieldPreviewText";
 
@@ -39,6 +40,8 @@ export function FieldButton({
   const optional = state === "optional" && field.type !== "CHECKBOX" ? " (optional)" : "";
   const words = <span className="sgn-box-label">{fieldActionLabel(field.type) + optional}</span>;
   const typed = answers.fields[field.id] ?? "";
+  // A signed box is changed by pressing it.
+  const hint = done && pictureKind(field.type) ? "click to change" : need;
   let content = words;
   if (field.type === "SIGNATURE" || field.type === "INITIALS") {
     const picture = field.type === "SIGNATURE" ? answers.signature : answers.initials;
@@ -61,7 +64,7 @@ export function FieldButton({
       style={style}
       aria-current={current ? "step" : undefined}
       aria-label={fieldButtonName(field, answers)}
-      title={field.type === "DATE_SIGNED" ? field.name : field.name + " (" + need + ")"}
+      title={field.type === "DATE_SIGNED" ? field.name : field.name + " (" + hint + ")"}
       data-invalid={invalid ? "true" : undefined}
       aria-describedby={invalid ? "error-" + field.id : undefined}
       aria-pressed={field.type === "CHECKBOX" ? done : undefined}

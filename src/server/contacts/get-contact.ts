@@ -19,7 +19,8 @@ export async function getContact(ctx: Ctx, input: unknown) {
     orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
   });
   const links = await db.companyContact.findMany({ where: { contactId, deletedAt: null }, orderBy: { createdAt: "asc" } });
-  const companyIds = links.map((link) => link.companyId);
+  // The linked companies, and any other a detail is tied to.
+  const companyIds = [...new Set([...links.map((link) => link.companyId), ...details.flatMap((detail) => (detail.companyId ? [detail.companyId] : []))])];
   // Company names are shown only to people who may read companies.
   const canReadCompanies = await hasPermission(ctx, "companies", "read");
   const companies =
@@ -56,7 +57,10 @@ export async function getContact(ctx: Ctx, input: unknown) {
       description: detail.description,
       isPrimary: detail.isPrimary,
       isPoc: detail.isPoc,
+      companyId: detail.companyId,
     })),
+    // The names of the companies the details are tied to; empty without companies read.
+    detailCompanies: companies.map((company) => ({ id: company.id, name: company.name })),
     companies: links.flatMap((link) => {
       const company = companyById.get(link.companyId);
       if (!company) return [];

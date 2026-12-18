@@ -2,7 +2,7 @@
 
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useEffect } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, Field, TextInput, TogglePill } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
@@ -33,10 +33,7 @@ export function ScoreTriggerForm({ trigger, onDone }: ScoreTriggerFormProps) {
         <TextInput name="secret" type="password" autoComplete="off" maxLength={500} placeholder={trigger.configured ? "Saved. Enter it again to change it." : "Paste the secret Score shows"} />
         <FieldMessages name="secret" messages={state.fieldErrors?.secret} />
       </Field>
-      <label className="row-center">
-        <input type="checkbox" name="enabled" defaultChecked={trigger.enabled} />
-        <span className="s">Switched on</span>
-      </label>
+      <TogglePill name="enabled" label="Switched on" defaultChecked={trigger.enabled} />
       {trigger.lastStatus ? <span className="foot-note">Last call: {trigger.lastStatus}</span> : null}
       <FormError state={state} shownKeys={["triggerUrl", "secret"]} />
       <div className="acts">

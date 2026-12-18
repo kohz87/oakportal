@@ -61,6 +61,8 @@ export function EsigningQueueTable({ rows, search, views, empty, emptyAction, so
         visibleKeys={titleShown ? visible : [...visible, "open"]}
         linkKey={titleShown ? "title" : "open"}
         columnWidths={COLUMN_WIDTHS}
+        keepKeys={["status"]}
+        hideFirst={["documents", "nextReminder", "lastActivity", "expiresAt", "stageAt"]}
         rows={rows}
         sort={sort}
         rowKey={(row) => row.id}

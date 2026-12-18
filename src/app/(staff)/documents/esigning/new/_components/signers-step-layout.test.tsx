@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { CopyToCard } from "./CopyToCard";
 import { ManualSignerForm } from "./ManualSignerForm";
 import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
@@ -18,7 +17,7 @@ const styles = readFileSync("src/styles/esigning.css", "utf8");
 const signer = { id: "s1", name: "Mei Ling Tan", role: "Signer", email: "", group: "A" } as unknown as WizardSigner;
 const list = (order: "Parallel" | "Sequential") =>
   renderToStaticMarkup(
-    <SignerList signers={[signer]} order={order} onGroup={() => undefined} onMove={() => undefined} onEdit={() => undefined} onRemove={() => undefined} onPending={() => undefined} />,
+    <SignerList signers={[signer]} order={order} onGroup={() => undefined} onMove={() => undefined} onEdit={() => undefined} onRemove={() => undefined} onPending={() => undefined} edit={() => ({ companyId: null, myEmail: "", person: null, loading: false, canSaveContact: false, canUpdateContact: false, canLinkOfficer: false, canReadContacts: false, signerContactIds: [], onSaved: () => undefined })} />,
   );
 
 describe("signers step layout", () => {
@@ -33,42 +32,18 @@ describe("signers step layout", () => {
     expect(styles).toContain(".list > .esg-contents:last-child > .li { border-bottom: 0; }");
   });
 
-  it("levels the CC Add button with its box, at the normal size, with no empty list above", () => {
-    const html = renderToStaticMarkup(<CopyToCard copyTo={[]} alwaysCc={[]} onChange={() => undefined} onPending={() => undefined} />);
-    expect(html).toContain('<form class="esg-inline esg-add-line"');
-    expect(html).toContain('<button class="btn" type="submit">Add</button>');
-    expect(html).not.toContain('class="list"');
-    expect(styles).toContain(".esg-add-line > .btn { height: auto; }");
-  });
-
-  it("keeps Add signer beside the email box at every width, with a message under the box only", () => {
-    const html = renderToStaticMarkup(<ManualSignerForm onAdd={() => undefined} onPending={() => undefined} />);
-    // Email and the button are one cell of the form's grid, so the button cannot drop to a row of its own when the grid fits three.
-    expect(html).toMatch(/<div class="esg-email-line"><label class="field">.*name="email".*<\/label><button class="btn esg-add-signer"[^>]*>.*Add signer<\/button><\/div>/);
-    expect(styles).toContain(".grid.esg-signer-form { gap: 10px; align-items: start; }");
-    // The field takes the line's label, box and message rows; the button takes the box's row, so a message cannot push it down.
-    expect(styles).toContain(".esg-email-line > .field { grid-column: 1; grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 6px; }");
-    expect(styles).toContain(".btn.esg-add-signer { grid-column: 2; grid-row: 2; height: 42px; }");
-  });
-
-  it("keeps a refusal red inside a person row, whose text rule is muted, and puts the email box on its own line", () => {
-    expect(styles).toContain(".li.esg-wrap-row .a span.form-error { color: var(--red); }");
-    expect(styles).toContain(".esg-signer-email { flex-basis: 100%;");
-  });
-
-  it("gives Someone else's messages a full line, and keeps the phone's button clear of Save to Contacts", () => {
-    expect(styles).toContain(".esg-signer-form > .full { grid-column: 1 / -1; }");
-    expect(styles).toContain(".esg-email-line > .esg-save-contact { grid-column: 1; grid-row: 4; margin-top: 6px; }");
-    expect(styles).toContain(".btn.esg-add-signer { grid-column: 1; grid-row: 5; justify-self: start; margin-top: 4px; }");
-  });
-
-  it("keeps the same line when Save to Contacts is offered: the box sits between the email field and the button", () => {
+  it("gives Someone else's button, toggle and messages a full line each, at any width", () => {
     const html = renderToStaticMarkup(<ManualSignerForm onAdd={() => undefined} onPending={() => undefined} canSaveContact />);
-    expect(html).toMatch(/<div class="esg-email-line"><label class="field">.*name="email".*<\/label><label class="row-center esg-save-contact">.*Save to Contacts.*<\/label><button class="btn esg-add-signer"/);
+    // The toggle is its own row after the email field, before the button.
+    expect(html).toMatch(/name="email".*<\/label><label class="tpill full"><input type="checkbox" role="switch"[^>]*.*Save to Contacts.*<button class="btn full esg-add-signer"/);
+    expect(styles).toContain(".grid.esg-signer-form { gap: 10px; align-items: start; }");
+    expect(styles).toContain(".esg-signer-form > .full { grid-column: 1 / -1; }");
+    expect(styles).toContain(".esg-signer-form > .btn.esg-add-signer { justify-self: start; }");
   });
 
-  it("greys the words of a Save to Contacts box that cannot be ticked yet", () => {
-    expect(styles).toContain(".esg-save-contact:has(input:disabled) { color: var(--muted); }");
+  it("keeps a refusal red and a missing email amber inside a person row, whose text rule is muted", () => {
+    expect(styles).toContain(".li.esg-wrap-row .a span.form-error { color: var(--red); }");
+    expect(styles).toContain(".li.esg-wrap-row .a span.esg-amber { color: var(--amber); }");
   });
 
   it("stacks the signing order one choice to a line on a phone", () => {
@@ -77,18 +52,35 @@ describe("signers step layout", () => {
     expect(styles).toContain("@media (max-width: 600px) { .esg-order .seg { flex-direction: column; align-items: stretch; } }");
   });
 
-  it("puts CC beside Signers from the top, not sticking down the page", () => {
+  it("puts Pinned beside Signers, and Signers carries the chosen tint", () => {
     const ctl = {
       state: initialWizardState(null, null),
-      pickers: { alwaysCc: [] },
+      pickers: { canPinSigners: true },
       update: () => undefined,
       addSigners: () => undefined,
       setPending: () => undefined,
       setFields: () => undefined,
     } as unknown as WizardControls;
     const html = renderToStaticMarkup(<StepSigners ctl={ctl} />);
-    // The same width class as step 1's side column, so the column edge does not move between steps; only the sticking is off.
-    expect(html).toContain('<aside class="side-col wiz-side esg-col-still">');
+    expect(html).not.toContain("Copy when completed");
+    expect(html).toContain('<section id="wizard-signers" class="card card-chosen">');
+    // The same width class as step 1's narrow column, so the column edge does not move between steps; only the sticking is off.
+    expect(html).toMatch(/<div class="grow esg-col"><section id="wizard-signers".*<div class="side-col wiz-side esg-col-still"><section/);
     expect(styles).toContain(".wiz-side.esg-col-still { position: static; }");
+  });
+
+  it("stacks Someone else's fields one to a line in step 2's narrow column, with no row placing left to put a message above the button", () => {
+    const ctl = {
+      state: initialWizardState(null, null),
+      pickers: { canPinSigners: false },
+      update: () => undefined,
+      addSigners: () => undefined,
+      setPending: () => undefined,
+      setFields: () => undefined,
+    } as unknown as WizardControls;
+    expect(renderToStaticMarkup(<StepSigners ctl={ctl} />)).toMatch(/<div class="wiz-narrow-form"><section.*class="grid esg-signer-form"/);
+    const narrow = readFileSync("src/styles/esigning-wizard.css", "utf8");
+    expect(narrow).toContain(".wiz-narrow-form .grid.esg-signer-form { grid-template-columns: minmax(0, 1fr); }");
+    expect(narrow).not.toMatch(/\.wiz-narrow-form[^{]*(esg-email-line|\{[^}]*grid-row)/);
   });
 });

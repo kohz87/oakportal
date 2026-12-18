@@ -7,12 +7,11 @@ vi.mock("../actions/request-missing-action", () => ({ requestMissingAction: vi.f
 const { WizardReviewStep } = await import("./WizardReviewStep");
 
 const rows = [{ title: "T", companyId: "c", companyName: "Co", templateName: "Tpl", status: "GENERATING" as const, message: "", missing: [] }];
-const base = { rows, missing: [], personProblems: [], checkingPeople: false, finished: false, batchId: null, error: null, onGenerate: () => undefined };
+const base = { rows, missing: [], personProblems: [], finished: false, error: null };
 
 describe("WizardReviewStep while generating", () => {
   it("says nothing extra before the time limit", () => {
     const html = renderToStaticMarkup(<WizardReviewStep {...base} running slow={false} />);
-    expect(html).toContain("Generating…");
     expect(html).not.toContain("taking longer than usual");
   });
   it("past the time limit, says so and links to Generated documents", () => {

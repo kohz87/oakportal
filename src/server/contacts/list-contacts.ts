@@ -11,6 +11,8 @@ import { loadContactCompanyLinks } from "./load-contact-company-links";
 import { CONTACT_LIST_SELECT } from "./contact-list-select";
 import { contactSortValue } from "./contact-sort-value";
 import { listContactsSchema } from "./schemas";
+import { orderForCompany } from "@/lib/contacts/order-for-company";
+import { loadCompanyLabel } from "@/server/contacts/load-company-label";
 
 // Lists live contacts. Search matches full name, corporate name, email or phone. Only when the caller sets options.matchIdNumber (default false; the Contacts page does, the palette never) does it also match an exact ID number (on the keyed hash, never decrypted; never for agents, so an agent cannot confirm whether a number belongs to a client).
 // Each row carries the nationality and the active company links (id, name); names need companies:read.
@@ -36,10 +38,16 @@ export async function listContacts(ctx: Ctx, input: unknown, options: { matchIdN
   const details = await db.contactDetail.findMany({
     where: { deletedAt: null, contactId: { in: rows.map((row) => row.id) }, detailType: { in: ["EMAIL", "PHONE"] } },
     orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { id: "asc" }],
-    select: { contactId: true, detailType: true, value: true },
+    select: { contactId: true, detailType: true, value: true, companyId: true },
   });
-  const primary = pickPrimaryDetails(details);
-  return rows.map((row) => ({
+  // General details first; one tied to a company is shown, with its company, only for a contact with no general one.
+  const ordered = orderForCompany(details, null);
+  const primary = pickPrimaryDetails(ordered);
+  const labelOf = await loadCompanyLabel(ctx, ordered.map((detail) => detail.companyId));
+  const tiedTo = (contactId: string, type: "EMAIL" | "PHONE") => ordered.find((detail) => detail.contactId === contactId && detail.detailType === type)?.companyId;
+  return rows.map((row) => {
+    const [emailOf, phoneOf] = [tiedTo(row.id, "EMAIL"), tiedTo(row.id, "PHONE")];
+    return {
     id: row.id,
     contactType: row.contactType,
     fullName: row.fullName,
@@ -49,8 +57,11 @@ export async function listContacts(ctx: Ctx, input: unknown, options: { matchIdN
     nationality: row.nationality,
     email: primary.get(row.id)?.email ?? null,
     phone: primary.get(row.id)?.phone ?? null,
+    ...(emailOf ? { emailCompany: labelOf(emailOf) } : {}),
+    ...(phoneOf ? { phoneCompany: labelOf(phoneOf) } : {}),
     companies: links.get(row.id) ?? [],
     isActive: row.isActive,
     updatedAt: row.updatedAt,
-  }));
+    };
+  });
 }

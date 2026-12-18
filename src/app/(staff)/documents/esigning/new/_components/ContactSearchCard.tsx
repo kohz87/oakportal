@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Card, SearchField } from "@/components/ui";
 import type { SignerSource } from "../_lib/signer-source-types";
-import { loadSignerSourcesAction } from "../actions/load-signer-sources-action";
 import { SignerPersonRow } from "./SignerPersonRow";
+import { useContactSearch } from "./use-contact-search";
 
 export interface ContactSearchCardProps {
+  /** The envelope's company: its email for a contact comes first. */
+  companyId?: string | null;
   isAdded: (source: SignerSource) => boolean;
   /** Adds a person; a returned sentence says why they were not added. */
   onAdd: (source: SignerSource) => string | void;
@@ -14,47 +16,11 @@ export interface ContactSearchCardProps {
   pin?: (source: SignerSource) => ReactNode;
 }
 
-const WAIT_MS = 250;
-
 // Searches Contacts. Name, email and address are filled in from the contact record when added. Nothing is listed until two characters are
 // typed; typing waits a moment, then searches. A loading line shows while a list is on its way, and a failure says so.
-export function ContactSearchCard({ isAdded, onAdd, pin }: ContactSearchCardProps) {
+export function ContactSearchCard({ companyId = null, isAdded, onAdd, pin }: ContactSearchCardProps) {
   const [query, setQuery] = useState("");
-  const [contacts, setContacts] = useState<SignerSource[]>([]);
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "failed">("idle");
-  const [problem, setProblem] = useState("");
-  useEffect(() => {
-    const term = query.trim();
-    if (term.length < 2) {
-      setContacts([]);
-      setStatus("idle");
-      return;
-    }
-    let cancelled = false;
-    setStatus("loading");
-    const timer = setTimeout(() => {
-      loadSignerSourcesAction({ companyId: null, query: term })
-        .then((result) => {
-          if (cancelled) return;
-          if (result.ok) {
-            setContacts(result.contacts);
-            setStatus("done");
-          } else {
-            setProblem(result.error);
-            setStatus("failed");
-          }
-        })
-        .catch(() => {
-          if (cancelled) return;
-          setProblem("The contacts could not be loaded. Try again.");
-          setStatus("failed");
-        });
-    }, WAIT_MS);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [query]);
+  const { contacts, status, problem } = useContactSearch(query, companyId);
   return (
     <Card title="Anyone in Contacts" subtitle="Name, email and address are filled in from the contact record">
       <SearchField placeholder="Search contacts by name or email" value={query} onChange={setQuery} />

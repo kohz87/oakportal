@@ -10,5 +10,5 @@ export async function updateEsigningCcEmails(ctx: Ctx, input: unknown): Promise<
   const values = parseOrThrow(esigningCcSchema, input);
   requirePersonActor(ctx);
   await requirePermission(ctx, "workspace", "update");
-  return writeEsigningCcEmails(ctx, values.emails);
+  return writeEsigningCcEmails(ctx, () => values.emails);
 }

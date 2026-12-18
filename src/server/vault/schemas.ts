@@ -32,6 +32,8 @@ export const listVaultSchema = z.object({
   page: z.number().int().min(1).max(100000).optional(),
   // True only for a caller that shows the status counts; otherwise they are not read and come back as zeros.
   withCounts: z.boolean().default(false),
+  // Only these documents (a link that names one).
+  ids: z.array(id).max(20).optional(),
   // The documents of one client folder: the (category, document type) pairs that file into it.
   folderMatch: z.array(z.object({ category: z.enum(DocumentCategory).nullable(), documentType: z.string().max(200) })).max(300).optional(),
   // A column sort of the queue (see VAULT_SORT_KEYS); without it the newest come first.

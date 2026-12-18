@@ -51,7 +51,7 @@ export async function FinancialPeriodsCard({ companyId, ctx }: FinancialPeriodsC
       subtitle={data.missingFinancialYearEnd ? "Set the financial year end on the Profile tab first" : "Deadlines follow these periods"}
       actions={<SetPeriodButton companyId={companyId} />}
     >
-      <DataTable columns={columns} rows={data.periods} rowKey={(row) => row.id ?? row.end} emptyText="No financial periods yet" />
+      <DataTable columns={columns} keepKeys={["id"]} rows={data.periods} rowKey={(row) => row.id ?? row.end} emptyText="No financial periods yet" />
     </Card>
   );
 }

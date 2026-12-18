@@ -7,6 +7,7 @@ import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { loadDraftCc } from "@/server/esigning/load-draft-cc";
 import { planCompletionCopies } from "@/server/esigning/public/plan-completion-copies";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
+import { setEsigningCcEmail } from "@/server/workspace-settings/set-esigning-cc-email";
 import { updateEsigningCcEmails } from "@/server/workspace-settings/update-esigning-cc-emails";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -56,6 +57,18 @@ describe("always send a copy to", () => {
       await expect(updateEsigningCcEmails(reader.ctx, { emails: ["x@example.com"] })).rejects.toThrow(PermissionError);
     } finally {
       await deleteTestWorkspace(db, reader.workspaceId);
+    }
+  });
+
+  it("keeps both of two addresses marked at the same moment", async () => {
+    await updateEsigningCcEmails(staff.ctx, { emails: ALWAYS });
+    const marked = ["one@example.com", "two@example.com", "three@example.com", "four@example.com"];
+    try {
+      await Promise.all(marked.map((email) => setEsigningCcEmail(staff.ctx, { email, always: true })));
+      const row = await db.workspace.findUniqueOrThrow({ where: { id: staff.workspaceId }, select: { esigningCcEmails: true } });
+      expect([...row.esigningCcEmails].sort()).toEqual([...ALWAYS, ...marked].sort());
+    } finally {
+      await updateEsigningCcEmails(staff.ctx, { emails: ALWAYS });
     }
   });
 

@@ -77,7 +77,7 @@ describe("readConnectorFormValues", () => {
     form.set("purpose_bizfile-extraction", " example/model-b ");
     const parsed = readConnectorFormValues(form);
     expect(parsed.id).toBe("conn-9");
-    expect(parsed.values.purposeModels).toEqual({ "bizfile-extraction": "example/model-b" });
+    expect(parsed.values.purposeModels).toEqual({ "bizfile-extraction": "example/model-b", "signature-placement": "" });
   });
 });
 

@@ -15,4 +15,17 @@ describe("UndoRedoButtons", () => {
     expect(countDisabled(html)).toBe(1);
     expect(html).toMatch(/<button[^>]*title="Undo \(Ctrl\+Z\)"[^>]*>Undo<\/button>/);
   });
+
+  it("has Stop only where asked for, unavailable while no tool is armed but still focusable", () => {
+    const render = (armed?: boolean) =>
+      renderToStaticMarkup(
+        <UndoRedoButtons canUndo canRedo onUndo={() => undefined} onRedo={() => undefined} stop={armed === undefined ? undefined : { armed, onStop: () => undefined }} />,
+      );
+    expect(render()).not.toContain("Stop");
+    // Never the disabled attribute: that would drop keyboard focus when Stop is pressed.
+    expect(countDisabled(render(false))).toBe(0);
+    expect(render(false)).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Stop<\/button>/);
+    expect(render(true)).toMatch(/<button[^>]*aria-disabled="false"[^>]*>Stop<\/button>/);
+    expect(render(true)).toContain(">Stop</button>");
+  });
 });

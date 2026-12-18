@@ -1,5 +1,5 @@
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
-import { Field, TextInput } from "@/components/ui";
+import { Field, TextInput, TogglePill } from "@/components/ui";
 import { fieldText } from "../_lib/field-value";
 import type { ConnectorFieldProps } from "./connector-field-props";
 import { SecretField } from "./SecretField";
@@ -16,11 +16,7 @@ export function SmtpFields({ values, secretsSet, errors }: ConnectorFieldProps) 
         <TextInput name="port" inputMode="numeric" defaultValue={fieldText(values, "port") || "587"} required />
         <FieldMessages name="port" messages={errors.port} />
       </Field>
-      <label className="field">
-        <span>
-          <input type="checkbox" name="secure" defaultChecked={values.secure === true} /> Use TLS from the start (port 465)
-        </span>
-      </label>
+      <TogglePill name="secure" label="Use TLS from the start (port 465)" defaultChecked={values.secure === true} />
       <Field label="User name">
         <TextInput name="user" defaultValue={fieldText(values, "user")} maxLength={255} />
         <FieldMessages name="user" messages={errors.user} />

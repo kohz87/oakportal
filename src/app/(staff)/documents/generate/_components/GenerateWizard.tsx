@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Card, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { Card, PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
+import { generatedBatchHref } from "@/lib/links/generated-batch-href";
 import { batchCountText } from "../_lib/batch-count-text";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
 import { masterPayload } from "../_lib/master-payload";
@@ -13,6 +15,7 @@ import { masterValueProblems } from "../_lib/master-value-problems";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
+import { useBatchDraft } from "../_lib/use-batch-draft";
 import { useSlowRun } from "../_lib/use-slow-run";
 import { usePeopleSetup } from "../_lib/use-people-setup";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
@@ -26,12 +29,12 @@ import {
   type WizardState,
   type WizardTemplate,
 } from "../_lib/wizard-types";
+import { DiscardBatchDraftButton } from "./DiscardBatchDraftButton";
 import { PeopleCard } from "./PeopleCard";
-import { SaveDraftButton } from "./SaveDraftButton";
 import { WizardCompanyStep } from "./WizardCompanyStep";
 import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardMasterStep } from "./WizardMasterStep";
-import { WizardNav } from "./WizardNav";
+import { WizardNav, type WizardNavProps } from "./WizardNav";
 import { WizardReviewStep } from "./WizardReviewStep";
 import { WizardTemplateStep } from "./WizardTemplateStep";
 
@@ -69,6 +72,11 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [batchId, setBatchId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const slow = useSlowRun(running, (rows ?? []).map((row) => row.status).join(","));
+  const router = useRouter();
+  const { toast } = useToast();
+  // A draft opened with Resume counts as saved as it stood when the page opened.
+  const [resumedState] = useState(() => (resume ? state : null));
+  const draft = useBatchDraft({ state, draftId, resumed: resumedState, onSaved: setDraftId, onGone: () => setDraftId(null) });
 
   // The batch is kept in this tab, so a refresh brings it back (unless the page was opened with a template, a company or a saved draft).
   useWizardSession({
@@ -92,7 +100,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const merged = new Map(mergeFieldSpecs(chosenTemplates.map((template) => template.fieldSpecs)).map((spec) => [spec.key, spec]));
   const specs = keys.flatMap((key) => merged.get(key) ?? []);
   // Only Word templates ask about people.
-  const people = usePeopleSetup(state, update, chosenTemplates.filter((template) => template.wordTemplate).map((template) => template.id));
+  const people = usePeopleSetup(state, update, chosenTemplates.filter((template) => template.wordTemplate).map((template) => template.id), draft.absorb);
   const personProblems = [...people.problems, ...people.answerProblems];
   const masterValues = masterPayload(keys, state.masterValues, specs);
   const missing = missingMasterValues(keys, masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key));
@@ -100,12 +108,34 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const valueProblems = masterValueProblems(specs, state.masterValues);
   const valueProblemLines = specs.flatMap((spec) => (valueProblems[spec.key] ? [spec.label + ": " + valueProblems[spec.key]] : []));
   const drafts = rows ?? reviewRows(chosenTemplates, chosenCompanies);
+  const reviewProblems = [...(limitProblem ? [limitProblem] : []), ...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])];
   const steps: StepperStep[] = [
     { n: 1, label: "Documents" },
     { n: 2, label: "Shared setup", disabled: state.templateIds.length === 0 },
     { n: 3, label: "Configure", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 || limitProblem !== null },
     { n: 4, label: "Review and generate", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 || limitProblem !== null },
   ];
+
+  // A draft opened with Resume is saved again on every step change, so it stays up to date. A new batch is only saved by Save & Exit.
+  function goTo(step: WizardState["step"]) {
+    if (step === state.step) return;
+    update({ step });
+    if (resume && draftId === resume.id && !running && !finished) void draft.save({ ...state, step });
+  }
+
+  async function saveAndExit() {
+    if (!(await draft.save())) return;
+    toast("Draft saved. Find it under Saved drafts on Generate documents.");
+    router.push("/documents/generated");
+  }
+
+  function discarded() {
+    setDraftId(null);
+    setState(INITIAL_WIZARD_STATE);
+    toast("Draft discarded");
+    router.replace("/documents/generate", { scroll: false });
+    router.refresh();
+  }
 
   async function generate() {
     setRunning(true);
@@ -130,7 +160,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     else setError(outcome.error);
   }
 
-  const { main, nav } = (() => {
+  const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "primary"> } = (() => {
     if (state.step === 1) {
       return {
         main: (
@@ -146,7 +176,10 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             onQuery={(query) => update({ query })}
           />
         ),
-        nav: <WizardNav onNext={() => update({ step: 2 })} nextLabel="Next: shared setup" nextDisabled={state.templateIds.length === 0} hint="Add at least one template to continue." />,
+        nav: {
+          reason: state.templateIds.length === 0 ? "Add at least one template to continue." : null,
+          primary: { label: "Next: shared setup", shortLabel: "Next", onClick: () => goTo(2) },
+        },
       };
     }
     if (state.step === 2) {
@@ -161,15 +194,11 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             onQuery={(companyQuery) => update({ companyQuery })}
           />
         ),
-        nav: (
-          <WizardNav
-            onBack={() => update({ step: 1 })}
-            onNext={() => update({ step: 3 })}
-            nextLabel="Next: configure"
-            nextDisabled={state.companyIds.length === 0 || limitProblem !== null}
-            hint={limitProblem ?? "Pick at least one company to continue."}
-          />
-        ),
+        nav: {
+          onBack: () => goTo(1),
+          reason: state.companyIds.length === 0 || limitProblem !== null ? (limitProblem ?? "Pick at least one company to continue.") : null,
+          primary: { label: "Next: configure", shortLabel: "Next", onClick: () => goTo(3) },
+        },
       };
     }
     if (state.step === 3) {
@@ -195,33 +224,41 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             />
           </>
         ),
-        nav: (
-          <WizardNav
-            onBack={() => update({ step: 2 })}
-            onNext={() => update({ step: 4 })}
-            nextLabel="Next: review"
-            nextDisabled={valueProblemLines.length > 0}
-            hint={"Fix this first: " + valueProblemLines.join(" ")}
-          />
-        ),
+        nav: {
+          onBack: () => goTo(2),
+          reason: valueProblemLines.length > 0 ? "Fix this first: " + valueProblemLines.join(" ") : null,
+          primary: { label: "Next: review", shortLabel: "Next", onClick: () => goTo(4) },
+        },
       };
+    }
+    const count = drafts.length + (drafts.length === 1 ? " draft" : " drafts");
+    let reason: string | null = null;
+    if (!running && !finished) {
+      if (people.loading) reason = "Checking the people details…";
+      else if (reviewProblems.length > 0) reason = "Fix the problems above before generating.";
+      else if (drafts.length === 0) reason = "Add a template and a company first.";
     }
     return {
       main: (
         <WizardReviewStep
           rows={drafts}
           missing={missing}
-          personProblems={[...(limitProblem ? [limitProblem] : []), ...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
-          checkingPeople={people.loading}
+          personProblems={reviewProblems}
           running={running}
           slow={slow}
           finished={finished}
-          batchId={batchId}
           error={error}
-          onGenerate={generate}
         />
       ),
-      nav: <WizardNav onBack={running && !slow ? undefined : () => update({ step: 3 })} />,
+      nav: {
+        onBack: running && !slow ? undefined : () => goTo(3),
+        reason,
+        primary: finished
+          ? { label: "Open generated documents", shortLabel: "Open", href: batchId ? generatedBatchHref(batchId) : "/documents/generated" }
+          : running
+            ? { label: "Generating…", shortLabel: "Generating…", disabled: true }
+            : { label: "Generate " + count, shortLabel: "Generate", onClick: generate, disabled: draft.saving },
+      },
     };
   })();
 
@@ -233,17 +270,22 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
         subtitle="Batch: pick documents, set them up once, check the data, then generate"
-        actions={<SaveDraftButton state={state} draftId={draftId} disabled={running || finished} onSaved={setDraftId} />}
       />
-      {finished ? null : <WizardDraftsCard drafts={savedDrafts} activeId={draftId} />}
-      <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />
+      {finished ? null : <WizardDraftsCard
+        drafts={savedDrafts}
+        activeId={draftId}
+        onDeleted={(id) => {
+          if (id === draftId) setDraftId(null);
+        }}
+      />}
+      <div className="steps-line">
+        <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />
+      </div>
       <div className="row">
         <section className="grow" aria-label="Batch steps">
           {main}
         </section>
         <aside className="side-col gen-side" aria-label="This batch">
-          {/* Back and Next come first so they stay where they are while the list under them grows. */}
-          {nav}
           <Card title="This batch" subtitle={batchCountText(chosenTemplates.length, chosenCompanies.length)}>
             {chosenTemplates.length === 0 ? (
               <div className="empty">Pick templates from the catalogue</div>
@@ -261,6 +303,21 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           </Card>
         </aside>
       </div>
+      <WizardNav
+        {...nav}
+        note={finished ? null : draft.note}
+        noteFailed={draft.failed}
+        discard={draftId && !finished ? <DiscardBatchDraftButton draftId={draftId} disabled={running || draft.saving} onDiscarded={discarded} /> : null}
+        saveExit={
+          finished
+            ? undefined
+            : {
+                onClick: saveAndExit,
+                disabled: running || draft.saving || state.templateIds.length === 0,
+                title: state.templateIds.length === 0 ? "Add a template first, then save the draft." : undefined,
+              }
+        }
+      />
     </>
   );
 }

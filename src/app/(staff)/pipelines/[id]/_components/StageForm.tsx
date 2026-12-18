@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
+import { Button, Field, SelectInput, type SelectOption, TextArea, TextInput, TogglePill } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormSummary } from "../../../_shared/FormSummary";
 import { useKeptForm } from "../../../_shared/use-kept-form";
@@ -59,10 +59,7 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
         <TextInput name="limitDays" type="number" min={1} max={365} step={1} defaultValue={stage?.limitDays ? String(stage.limitDays) : ""} />
         <FieldMessages name="limitDays" messages={errors.limitDays} />
       </Field>
-      <label className="foot-note row-center">
-        <input type="checkbox" name="isRequired" defaultChecked={stage ? stage.isRequired : true} /> Required before the
-        task can complete
-      </label>
+      <TogglePill name="isRequired" label="Required before the task can complete" defaultChecked={stage ? stage.isRequired : true} />
       <Field label="Branch to (optional)">
         <SelectInput name="branchTargetId" options={branchChoices} defaultValue={stage?.branchTargetId ?? ""} />
       </Field>

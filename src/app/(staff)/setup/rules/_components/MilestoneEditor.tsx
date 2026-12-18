@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Button, Field, SelectInput, TextArea, TextInput, TogglePill } from "@/components/ui";
 import type { BusinessDayMode, MilestoneDraft, MilestoneType } from "../_lib/milestone-draft";
 import { BUSINESS_DAY_OPTIONS, MILESTONE_TYPE_OPTIONS } from "../_lib/milestone-options";
 import { InlineErrors } from "./InlineErrors";
@@ -42,10 +42,7 @@ export function MilestoneEditor({ index, value, errors, onChange, onRemove }: Mi
       <Field label="Description">
         <TextArea rows={2} value={value.description} onChange={(event) => set({ description: event.target.value })} />
       </Field>
-      <label className="field">
-        <input type="checkbox" checked={value.isActive} onChange={(event) => set({ isActive: event.target.checked })} />
-        Active
-      </label>
+      <TogglePill label="Active" checked={value.isActive} onChange={(isActive) => set({ isActive })} />
       <MilestoneExpressionField value={value} onChange={onChange} />
       <InlineErrors messages={errors} />
     </div>

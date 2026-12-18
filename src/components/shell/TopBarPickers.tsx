@@ -14,7 +14,7 @@ export interface TopBarPickersProps {
   children: ReactNode;
 }
 
-/** The workspace and company pickers. On a wide screen they sit in the top bar as before; on a phone or at high zoom they fold into one icon button that opens them as a row under the bar. The row closes on Escape, on a click outside, on a page change and after a pick. */
+/** The workspace and company pickers. From 1100px they sit in the top bar; from 768 to 1099px they fold into one icon button that opens them as a popover, and on a phone or at high zoom as a row under the bar. It closes on Escape, on a click outside, on a page change and after a pick. */
 export function TopBarPickers({ summary, filtered, hasWorkspaces, children }: TopBarPickersProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);

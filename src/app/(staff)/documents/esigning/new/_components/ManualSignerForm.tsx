@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
-import { Button, Card, Field, TextInput } from "@/components/ui";
+import { Button, Card, Field, TextInput, TogglePill } from "@/components/ui";
 import { saveSignerContactAction } from "../actions/save-signer-contact-action";
 import { addManualSigner } from "../_lib/add-manual-signer";
 import { signerEmailProblem } from "../_lib/signer-email-problem";
-import { SaveToContactsBox } from "./SaveToContactsBox";
 import { useReportPending } from "./use-report-pending";
+import { isOwnEmail } from "../_lib/is-own-email";
 
 export interface ManualSignerFormProps {
   /** Adds the person; a returned sentence says why they were not added, and the typed values stay. */
@@ -18,21 +18,25 @@ export interface ManualSignerFormProps {
   /** Why this person cannot be added, asked before anything is written. */
   whyNot?: (person: { contactId: string | null; name: string; email: string }) => string | null;
   signerContactIds?: string[];
+  /** The signed-in person's email, which is never saved to Contacts. */
+  myEmail?: string;
 }
 
-// Someone who is not in Contacts. Email is optional when the link is shared by hand; with one, they can be saved to Contacts.
-export function ManualSignerForm({ onAdd, onPending, canSaveContact = false, whyNot = () => null, signerContactIds = [] }: ManualSignerFormProps) {
+// Someone who is not in Contacts. Email is optional when the link is shared by hand. "Save to Contacts", on by default, makes a contact from
+// the name and any email, or links the contact that already has the email.
+export function ManualSignerForm({ onAdd, onPending, canSaveContact = false, whyNot = () => null, signerContactIds = [], myEmail = "" }: ManualSignerFormProps) {
   const [name, setName] = useState("");
   const [role, setRole] = useState("Signer");
   const [email, setEmail] = useState("");
   const [missing, setMissing] = useState(false);
   const [emailProblem, setEmailProblem] = useState<string | null>(null);
   const [refused, setRefused] = useState("");
-  const [save, setSave] = useState(false);
+  const [save, setSave] = useState(true);
   const [saving, setSaving] = useState(false);
   // Said after the person was added, when nothing was saved to Contacts.
   const [note, setNote] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const offerSave = canSaveContact && !isOwnEmail(email, myEmail);
   const quiet = () => {
     setRefused("");
     setNote("");
@@ -51,7 +55,7 @@ export function ManualSignerForm({ onAdd, onPending, canSaveContact = false, why
       name: name.trim(),
       role: role.trim() || "Signer",
       email: email.trim(),
-      save: canSaveContact && save,
+      save: offerSave && save,
       signerContactIds,
       whyNot,
       saveContact: saveSignerContactAction,
@@ -65,7 +69,7 @@ export function ManualSignerForm({ onAdd, onPending, canSaveContact = false, why
     setNote(answer.message ?? "");
     setName("");
     setEmail("");
-    setSave(false);
+    setSave(true);
     // Ready for the next person, wherever the focus was when they were added.
     form.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
   }
@@ -90,18 +94,15 @@ export function ManualSignerForm({ onAdd, onPending, canSaveContact = false, why
         <Field label="Role">
           <TextInput value={role} readOnly={saving} onChange={(event) => setRole(event.target.value)} />
         </Field>
-        {/* Email and the button are one cell, on shared rows: the button sits beside the box; a message and Save to Contacts go under it. */}
-        <div className="esg-email-line">
-          <Field label="Email (optional)">
-            <TextInput type="email" name="email" placeholder="name@client.example" value={email} readOnly={saving} onChange={(event) => { setEmail(event.target.value); setEmailProblem(null); quiet(); if (!event.target.value.trim()) setSave(false); }} aria-invalid={emailProblem ? true : undefined} />
-            {emailProblem ? <FieldMessages name="email" messages={[emailProblem]} /> : null}
-          </Field>
-          {/* Before the button, so the keyboard reaches the box before adding. */}
-          {canSaveContact ? <SaveToContactsBox checked={save} disabled={!email.trim()} reason="Type an email first" onChange={(on) => (saving ? undefined : setSave(on))} /> : null}
-          <Button type="submit" icon="plus" className="esg-add-signer" aria-disabled={saving}>
-            {saving ? "Adding…" : "Add signer"}
-          </Button>
-        </div>
+        <Field label="Email (optional)">
+          <TextInput type="email" name="email" placeholder="name@client.example" value={email} readOnly={saving} onChange={(event) => { setEmail(event.target.value); setEmailProblem(null); quiet(); }} aria-invalid={emailProblem ? true : undefined} />
+          {emailProblem ? <FieldMessages name="email" messages={[emailProblem]} /> : null}
+        </Field>
+        {/* Before the button, so the keyboard reaches the toggle before adding. */}
+        {offerSave ? <TogglePill className="full" label="Save to Contacts" checked={save} onChange={(on) => (saving ? undefined : setSave(on))} /> : null}
+        <Button type="submit" icon="plus" className="full esg-add-signer" aria-disabled={saving}>
+          {saving ? "Adding…" : "Add signer"}
+        </Button>
         {refused ? (
           <p className="form-error full" role="alert">
             {refused}

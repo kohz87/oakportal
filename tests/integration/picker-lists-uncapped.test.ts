@@ -1,6 +1,7 @@
 import "./load-test-env";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
+import { loadPickerDocumentsPage } from "@/app/(staff)/documents/esigning/new/_data/load-picker-documents-page";
 import { loadDocumentPickers } from "@/app/(staff)/documents/esigning/new/_data/load-document-pickers";
 import { listCompanyOptions as listCoaCompanyOptions } from "@/server/coa/list-company-options";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -32,7 +33,8 @@ describe("company pickers no longer list a whole workspace", () => {
     });
     const pickers = await loadDocumentPickers(user.ctx);
     expect(pickers.companies.length).toBeLessThanOrEqual(20);
-    const generated = pickers.generated.find((row) => row.name === "Engagement letter");
+    const listed = await loadPickerDocumentsPage(user.ctx, { source: "GENERATED", companyId: null, query: "", page: 1 });
+    const generated = listed.rows.find((row) => row.name === "Engagement letter");
     expect(generated?.companyId).toBe(user.company.id);
   });
 });

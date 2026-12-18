@@ -11,29 +11,32 @@ import { PageDropOverlay } from "./PageDropOverlay";
 import { SignatureRuleNote } from "./SignatureRuleNote";
 import { UploadFailures } from "./UploadFailures";
 import { usePageFileDrop } from "./use-page-file-drop";
+import { WizardRow } from "./WizardRow";
 import type { WizardControls } from "./wizard-controls";
 
-// Step 1: the title, the company, and the documents from the vault, generated documents, SharePoint or an upload. Files can be dropped anywhere.
+// Step 1: what is in the envelope beside the company, then the documents to add (from the vault, generated documents, SharePoint or an upload) beside the title. Files can be dropped anywhere.
 export function StepDocuments({ ctl }: { ctl: WizardControls }) {
   const { state, pickers } = ctl;
   const busy = ctl.busy !== null;
   const over = usePageFileDrop({ busy, onFiles: (files) => void ctl.uploadFiles(files) });
   const addedSourceIds = new Set(state.documents.flatMap((document) => (document.sourceId ? [document.sourceId] : [])));
-  const forCompany = (rows: typeof pickers.vault) =>
-    state.companyId ? rows.filter((row) => row.companyId === state.companyId) : rows;
   const progress = ctl.uploadProgress;
   return (
     <>
-      <div className="row">
-        <div className="grow esg-col">
-          <Card title="Envelope title" subtitle="Signers see this title">
-            <EnvelopeTitleField
-              title={state.title}
-              saved={state.envelopeId !== null}
-              onChange={(title) => ctl.update({ title })}
-              onSave={(title) => void ctl.renameTitle(title)}
+      <WizardRow
+        wide={
+          <>
+            <EnvelopeDocsCard
+              envelopeId={state.envelopeId}
+              documents={state.documents}
+              busy={busy}
+              onMove={(from, to) => void ctl.moveDocument(from, to)}
+              onRemove={(id) => void ctl.removeDocument(id)}
             />
-          </Card>
+            <SignatureRuleNote brief />
+          </>
+        }
+        narrow={
           <Card title="Company">
             <CompanyPicker
               companies={pickers.companies}
@@ -48,6 +51,10 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
               </p>
             ) : null}
           </Card>
+        }
+      />
+      <WizardRow
+        wide={
           <Card id="wizard-documents" title="Add documents" subtitle="Drop PDF files anywhere on this page">
             <UploadFailures lines={ctl.uploadFailures} />
             {progress ? (
@@ -57,8 +64,6 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
               </div>
             ) : null}
             <DocumentSourcePanel
-              vaultRows={forCompany(pickers.vault)}
-              generatedRows={forCompany(pickers.generated)}
               addedSourceIds={addedSourceIds}
               busy={busy}
               onPick={(row, source) => void addPickedFromPanel(ctl, row, source)}
@@ -70,18 +75,18 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
               sharePointOn={pickers.sharePointOn}
             />
           </Card>
-        </div>
-        <aside className="side-col wiz-side">
-          <EnvelopeDocsCard
-            envelopeId={state.envelopeId}
-            documents={state.documents}
-            busy={busy}
-            onMove={(from, to) => void ctl.moveDocument(from, to)}
-            onRemove={(id) => void ctl.removeDocument(id)}
-          />
-          <SignatureRuleNote brief />
-        </aside>
-      </div>
+        }
+        narrow={
+          <Card title="Envelope title" subtitle="Signers see this title">
+            <EnvelopeTitleField
+              title={state.title}
+              saved={state.envelopeId !== null}
+              onChange={(title) => ctl.update({ title })}
+              onSave={(title) => void ctl.renameTitle(title)}
+            />
+          </Card>
+        }
+      />
       <PageDropOverlay over={over} busy={busy} />
       <CompanyChangeDialog
         open={Boolean(ctl.companyChoice)}

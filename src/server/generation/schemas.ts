@@ -52,6 +52,11 @@ export const listGeneratedDocumentsSchema = z.object({
   companyId: id.optional(),
   /** Only the documents made by this generation batch. */
   batchId: id.optional(),
+  /** Only these documents (a link that names one). */
+  ids: z.array(id).max(20).optional(),
+  /** Which page of `limit` rows; without them the newest 200 are listed. */
+  page: z.number().int().min(1).max(100000).default(1),
+  limit: z.number().int().min(1).max(200).default(200),
 });
 
 export const renameDocumentSchema = z.object({

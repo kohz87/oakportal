@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Pager, PathCrumbs } from "@/components/ui";
 import { findElements } from "../../../../../../../tests/helpers/find-elements";
 import { SharePointNoFolder } from "./SharePointNoFolder";
 import { SharePointPicker } from "./SharePointPicker";
@@ -20,7 +21,15 @@ vi.mock("../../../../companies/[id]/_components/documents/LinkFolderButton", () 
 }));
 
 const listing: PickerListing = {
-  folder: { id: "root", name: "ZZ UX TEST Pte Ltd", isRoot: true },
+  folder: { id: "mine", name: "ZZ UX TEST Pte Ltd" },
+  trail: [
+    { id: "root", name: "ZZ Shared – Documents", plain: true },
+    { id: "clients", name: "Clients", plain: false },
+    { id: "mine", name: "ZZ UX TEST Pte Ltd", plain: false },
+  ],
+  total: 4,
+  page: 1,
+  pageSize: 10,
   entries: [
     { id: "f2025", name: "2025", kind: "folder", size: null },
     { id: "f2026", name: "2026", kind: "folder", size: null },
@@ -36,7 +45,7 @@ describe("SharePointPicker layout", () => {
   // Calls the picker as a function. Its effects run once; a second call, after the answer, gives the tree to render.
   const call = (props: Partial<Parameters<typeof SharePointPicker>[0]> = {}) => {
     slots.next = 0;
-    return SharePointPicker({ envelopeId: null, companyId: "c1", busy: false, canLinkFolder: true, onAdd: () => undefined, ...props } as Parameters<typeof SharePointPicker>[0]);
+    return SharePointPicker({ envelopeId: null, companyId: "c1", busy: false, canLinkFolder: true, addedSourceIds: new Set<string>(), onAdd: () => undefined, ...props } as Parameters<typeof SharePointPicker>[0]);
   };
   const renderAfterAnswer = async (props: Partial<Parameters<typeof SharePointPicker>[0]> = {}) => {
     call(props);
@@ -50,13 +59,42 @@ describe("SharePointPicker layout", () => {
     vi.mocked(listSharePointFolderAction).mockResolvedValue({ ok: true, listing });
   });
 
-  it("draws the app's search input, with the folder name in the normal text style", async () => {
+  it("draws the app's search input under the folder path", async () => {
     const html = await renderAfterAnswer();
     expect(html).toMatch(/class="filter search-field"/);
     expect(html).toContain('type="search"');
     expect(html).toContain('aria-label="Search this folder and everything in it"');
     expect(html).toContain("ZZ UX TEST Pte Ltd");
     expect(html).not.toContain('class="mono"');
+    expect(html).toContain('aria-label="Folder path"');
+    expect(html).toContain('aria-current="page">ZZ UX TEST Pte Ltd');
+    expect(html).not.toContain(">Back<");
+  });
+
+  it("gives each PDF Add, or Added once it is in the envelope, with no tick boxes and no bulk button", async () => {
+    const html = await renderAfterAnswer({ addedSourceIds: new Set(["p2"]) });
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).not.toContain("Add selected");
+    expect(html.match(/>Added</g)).toHaveLength(1);
+    expect(html.match(/>Add</g)).toHaveLength(1);
+  });
+
+  it("asks for another page of the same folder without its path", async () => {
+    vi.mocked(listSharePointFolderAction).mockResolvedValue({ ok: true, listing: { ...listing, total: 25 } });
+    await renderAfterAnswer();
+    findElements(call(), (element) => element.type === Pager)[0]!.props.onPage(2);
+    call();
+    await settle();
+    expect(vi.mocked(listSharePointFolderAction).mock.calls.at(-1)).toEqual([null, "c1", undefined, 2, false]);
+  });
+
+  it("opens a part of the path when it is chosen", async () => {
+    await renderAfterAnswer();
+    const crumbs = findElements(call(), (element) => element.type === PathCrumbs)[0]!;
+    crumbs.props.onJump("clients", 1);
+    call();
+    await settle();
+    expect(vi.mocked(listSharePointFolderAction).mock.calls.at(-1)).toEqual([null, "c1", "clients", 1, true]);
   });
 
   it("pins the search input's size rules in the stylesheet", () => {
@@ -70,7 +108,7 @@ describe("SharePointPicker layout", () => {
     const html = await renderAfterAnswer();
     expect(html).toContain("No SharePoint folder linked yet");
     expect(html).not.toContain('type="search"');
-    expect(html).not.toContain("Add selected");
+    expect(html).not.toContain("Search this folder");
     const asked = await renderAfterAnswer({ canLinkFolder: false });
     expect(asked).toContain("Ask someone who can edit companies");
   });
@@ -119,7 +157,7 @@ describe("SharePointPicker layout", () => {
     const first = renderToStaticMarkup(call());
     expect(first).toContain("Looking in SharePoint…");
     expect(first).not.toContain('type="search"');
-    expect(first).not.toContain("Add selected");
+    expect(first).not.toContain("Folder path");
     slots.values.length = 0;
     vi.mocked(listSharePointFolderAction).mockRejectedValue(new Error("offline"));
     expect(await renderAfterAnswer()).toContain("SharePoint could not be reached. Try again.");

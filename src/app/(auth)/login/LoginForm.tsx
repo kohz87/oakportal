@@ -7,6 +7,7 @@ import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { TextInput } from "@/components/ui/TextInput";
+import { TogglePill } from "@/components/ui/TogglePill";
 import { signInAction, type SignInState } from "./actions/sign-in-action";
 import { signInProblems, type SignInProblems } from "./sign-in-problems";
 
@@ -62,9 +63,7 @@ export function LoginForm({ next, mailOn = true }: { next: string; mailOn?: bool
         <span className="auth-slot">{problems.password ? <span className="form-error" id="password-problem" role="alert">{problems.password}</span> : null}</span>
       </Field>
       <div className="auth-row">
-        <label className="auth-keep">
-          <input type="checkbox" name="remember" defaultChecked /> Keep me signed in
-        </label>
+        <TogglePill name="remember" label="Keep me signed in" defaultChecked />
         {mailOn ? <Link href="/forgot-password">Forgot password?</Link> : <span className="auth-ask">Forgot password? Ask an admin</span>}
       </div>
       <div className="auth-slot-note">{state.error && !staleError ? <AuthNotice tone="bad" title={state.error} /> : null}</div>

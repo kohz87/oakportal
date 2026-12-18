@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { tableScrollWidth } from "@/components/ui/scroll-width";
+import { columnMinWidth } from "@/components/ui/column-min-width";
 
 const hidden = vi.hoisted(() => ({ keys: [] as string[], tableId: "", required: 0 }));
 
@@ -117,7 +117,7 @@ describe("the e-signing list's table and cards", () => {
   it("need no more room than a 1366 px screen gives the card, so it shows the table and not cards", () => {
     const keys = Object.keys(COLUMN_WIDTHS).filter((key) => key !== "open");
     // 1366 less the page padding (130 + 84), the card padding (44) and a scrollbar (17).
-    expect(tableScrollWidth(keys, COLUMN_WIDTHS, false) ?? 0).toBeLessThanOrEqual(1091);
+    expect(keys.reduce((sum, key) => sum + columnMinWidth(key, COLUMN_WIDTHS), 0)).toBeLessThanOrEqual(1091);
   });
 
   it("make one compact card per envelope on a phone, with no labels and no empty cells", () => {
@@ -138,11 +138,10 @@ describe("the e-signing list's table and cards", () => {
     }
   });
 
-  it("keep labelled cards with several cells to a row on a tablet and a narrow desktop, without empty cells", () => {
+  it("keep labelled cards with several cells to a row on a wide phone, without empty cells", () => {
     const css = readFileSync("src/styles/esigning.css", "utf8");
-    expect(css).toContain(".esg-list .t-scroll[data-cards] table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }");
-    expect(css).toContain("@media (min-width: 641px) and (max-width: 900px) {\n  .esg-list table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }");
-    expect(css).toContain(".esg-list .t-scroll[data-cards] table.t td:has(> .esg-none) { display: none; }");
+    expect(css).toContain("@media (min-width:641px) and (max-width:767.98px),(min-width:641px) and (max-width:900px) and (max-height:560px) {\n  .esg-list table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }");
+    expect(css).toContain(".esg-list table.t td:has(> .esg-none) { display: none; }");
   });
 
   it("give Envelope then Company the width, hold the buttons to one width and keep Next reminder clear", () => {

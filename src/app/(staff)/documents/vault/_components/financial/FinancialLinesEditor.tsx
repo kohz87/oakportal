@@ -17,35 +17,37 @@ export interface FinancialLinesEditorProps {
 export function FinancialLinesEditor({ lines, mismatchKeys, onLineChange, onLineRemove, onLineAdd }: FinancialLinesEditorProps) {
   return (
     <div className="vault-panel">
-      <table className="t">
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>Description</th>
-            <th>Quantity</th>
-            <th>Unit price</th>
-            <th>Amount</th>
-            <th>
-              <span className="sr-only">Check</span>
-            </th>
-            <th>
-              <span className="sr-only">Remove</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((line, index) => (
-            <FinancialLineRow
-              key={line.key}
-              line={line}
-              position={index + 1}
-              mismatch={mismatchKeys.includes(line.key)}
-              onChange={(patch) => onLineChange(line.key, patch)}
-              onRemove={() => onLineRemove(line.key)}
-            />
-          ))}
-        </tbody>
-      </table>
+      <div className="t-own">
+        <table className="t">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Description</th>
+              <th>Quantity</th>
+              <th>Unit price</th>
+              <th>Amount</th>
+              <th>
+                <span className="sr-only">Check</span>
+              </th>
+              <th>
+                <span className="sr-only">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line, index) => (
+              <FinancialLineRow
+                key={line.key}
+                line={line}
+                position={index + 1}
+                mismatch={mismatchKeys.includes(line.key)}
+                onChange={(patch) => onLineChange(line.key, patch)}
+                onRemove={() => onLineRemove(line.key)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
       <Button size="sm" icon="plus" onClick={onLineAdd}>
         Add line
       </Button>

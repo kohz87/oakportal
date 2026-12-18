@@ -50,13 +50,16 @@
   .sgn-head { padding: 12px; }
   .sgn-head-title { flex-basis: 100%; }
   .sgn-head-title h1 { -webkit-line-clamp: 1; }
-  .sgn-progress { flex: 1 1 100px; width: auto; }
-  .sgn-head > .btn.p { flex: 1 1 140px; min-width: 0; }
+  .sgn-progress { flex: 1 1 90px; width: auto; }
+  .sgn-head > .btn.p { flex: 1 1 120px; min-width: max-content; }
+  /* The signature dialog's buttons make an even grid rather than ragged rows. */
+  /* A long label wraps inside its half rather than running to the button's edges; the pair stays the same height. */
+  .sgn-acts > .btn { flex: 1 1 130px; justify-content: center; align-self: stretch; height: auto; min-height: 44px; padding-block: 6px; white-space: normal; text-align: center; }
 }
 @container pv-phone (max-width: 560px) {
   .sgn-head-title { flex-basis: 100%; }
-  .sgn-progress { flex: 1 1 100px; width: auto; }
-  .sgn-head > .btn.p { flex: 1 1 140px; min-width: 0; }
+  .sgn-progress { flex: 1 1 90px; width: auto; }
+  .sgn-head > .btn.p { flex: 1 1 120px; min-width: max-content; }
 }
 /* The problems list and the consent step's document list. */
 .sgn-problems ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }

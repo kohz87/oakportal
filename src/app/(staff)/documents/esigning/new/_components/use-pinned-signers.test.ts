@@ -115,4 +115,37 @@ describe("usePinnedSigners reloading", () => {
     expect(useCall(true)).toMatchObject({ status: "done" });
     expect(listPinnedSignersAction).toHaveBeenCalledTimes(2);
   });
+
+  it("loads again with the new company, for its emails", async () => {
+    slots.values.length = 0;
+    vi.clearAllMocks();
+    vi.mocked(listPinnedSignersAction).mockResolvedValue({ ok: true, pinned: [] });
+    const useFor = (companyId: string) => {
+      slots.next = 0;
+      return usePinnedSigners(true, companyId);
+    };
+    useFor("co1");
+    await settle();
+    useFor("co2");
+    await settle();
+    expect(vi.mocked(listPinnedSignersAction).mock.calls).toEqual([["co1"], ["co2"]]);
+  });
+
+  it("ignores a failure that arrives for a company no longer chosen", async () => {
+    slots.values.length = 0;
+    vi.clearAllMocks();
+    let fail: (reason: Error) => void = () => undefined;
+    vi.mocked(listPinnedSignersAction).mockReturnValueOnce(new Promise((_resolve, reject) => (fail = reject)));
+    vi.mocked(listPinnedSignersAction).mockResolvedValue({ ok: true, pinned: [] });
+    const useFor = (companyId: string) => {
+      slots.next = 0;
+      return usePinnedSigners(true, companyId);
+    };
+    useFor("co1");
+    useFor("co2");
+    await settle();
+    fail(new Error("offline"));
+    await settle();
+    expect(useFor("co2").status).toBe("done");
+  });
 });

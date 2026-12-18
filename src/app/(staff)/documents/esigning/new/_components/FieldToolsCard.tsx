@@ -1,14 +1,14 @@
 "use client";
 
-import { Card, Icon } from "@/components/ui";
+import type { ReactNode } from "react";
+import { Button, Card, Icon } from "@/components/ui";
 import { FIELD_PRESETS } from "../_lib/field-presets";
 import { signerFieldSummary } from "../_lib/signer-field-summary";
 import { countNoun } from "@/lib/labels/count-noun";
 import { signerColour } from "../_lib/signer-colour";
 import type { FieldKind, WizardField, WizardSigner } from "../_lib/wizard-types";
-import type { SendProblem } from "../actions/send-problem";
 import { colourVar } from "./colour-var";
-import { SignatureRuleNote } from "./SignatureRuleNote";
+import { KeyboardShortcuts } from "./KeyboardShortcuts";
 import { SignerChip } from "./SignerChip";
 
 export interface FieldToolsCardProps {
@@ -20,20 +20,41 @@ export interface FieldToolsCardProps {
   onActive: (signerId: string) => void;
   // Every placed field, for the count beside each signer.
   fields: WizardField[];
-  // One line for each page where fields overlap.
-  overlaps: { message: string }[];
-  gaps: string[];
-  problems: SendProblem[];
+  // Undo, Redo and Stop.
+  actions: ReactNode;
+  autoPlacing: boolean;
+  busy: boolean;
+  onAutoPlace: () => void;
+  // What auto-place is doing or last did (StepFields announces it to screen readers). It changes only on a button press, never during a drag.
+  notice: string | null;
+  // An AI connector is set up, so auto-place sends it the page text.
+  aiOn: boolean;
 }
 
-// The sticky field tool: pick a field, pick a signer, then click on the page. Shows the client gaps and the server problems.
+// The sticky field tool: auto-place, or pick a field and a signer and click on the page. Its height holds while a field is dragged: overlaps and server problems are in FieldToolsNotes.
 export function FieldToolsCard(props: FieldToolsCardProps) {
-  const { tool, onTool, signers, activeSignerId, onActive, fields, overlaps, gaps, problems } = props;
+  const { tool, onTool, signers, activeSignerId, onActive, fields } = props;
+  const { actions, autoPlacing, busy, onAutoPlace, notice, aiOn } = props;
+  // With no connector, a result line repeats the standing note, so it replaces it. What the AI is sent stays in view. "Placing…" is not a result.
+  const resultShown = !aiOn && !!notice && !autoPlacing;
   return (
-    <Card
-      title="Place fields"
-      subtitle="Pick a field and who the next one is for, then click on the page or press Enter. Drag a field to move it; drag a corner to resize"
-    >
+    <Card title="Place fields" className="esg-tools-card">
+      {actions}
+      <Button
+        icon="spark"
+        className="esg-auto-place"
+        disabled={busy}
+        onClick={onAutoPlace}
+        aria-describedby={resultShown ? undefined : "esg-auto-place-about"}
+      >
+        {autoPlacing ? "Placing…" : "Auto-place signature block"}
+      </Button>
+      {resultShown ? null : (
+        <p id="esg-auto-place-about" className="foot-note">
+          {aiOn ? "Uses your AI connector: sends page text and signer names" : "No AI connector is set up, so the standard placement is used"}
+        </p>
+      )}
+      {notice ? <p className="foot-note">{notice}</p> : null}
       <div className="ftools">
         {FIELD_PRESETS.map((preset) => (
           <button
@@ -70,27 +91,7 @@ export function FieldToolsCard(props: FieldToolsCardProps) {
           );
         })}
       </div>
-      <SignatureRuleNote />
-      {gaps.map((gap, index) => (
-        <p key={gap + index} className="foot-note esg-amber">
-          {gap}
-        </p>
-      ))}
-      {gaps.length === 0 ? <p className="foot-note esg-green">Every signer and every document has a signature field.</p> : null}
-      {overlaps.map((note) => (
-        <p key={note.message} className="foot-note esg-amber">
-          {note.message}
-        </p>
-      ))}
-      <p className="foot-note">Arrow keys move the selected field (Shift for bigger steps), Delete removes it, Ctrl+D duplicates it.</p>
-      {/* The server's signature problems say the same as the lines above, so they are not shown twice. */}
-      {problems
-        .filter((problem) => problem.code !== "SIGNATURE_MISSING" && problem.code !== "DOCUMENT_WITHOUT_SIGNER")
-        .map((problem, index) => (
-          <p key={problem.code + index} className="foot-note esg-amber">
-            {problem.message}
-          </p>
-        ))}
+      <KeyboardShortcuts />
     </Card>
   );
 }

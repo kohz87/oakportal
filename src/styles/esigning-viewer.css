@@ -22,12 +22,18 @@
 .sgn-page-status button{pointer-events:auto}
 .sgn-page-status p{margin:0 0 8px}
 .sgn-page-status.bad{color:var(--paper-over)}
-/* The guide at the current field: its name, any problem, the count and the way on. Taps pass through the words; only its buttons take them. */
-.sgn-caption{position:absolute;z-index:3;margin-block:3px;padding:1px 6px;border-radius:6px;background:var(--paper);color:var(--paper-ink);border:1px solid var(--paper-optional);font-size:11px;line-height:1.35;width:max-content;min-width:min(180px,100%);overflow-wrap:anywhere;pointer-events:none}
-.sgn-caption-problem{display:block;color:var(--paper-over)}
-.sgn-caption-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.sgn-caption-acts .btn{pointer-events:auto;white-space:normal;height:auto;min-height:28px;font-size:11px;padding:2px 10px;background:var(--paper);color:var(--paper-ink)}
-.sgn-caption-acts .btn:hover{background:var(--paper-optional-bg);border-color:var(--paper-current)}
+/* The guide at the current field: its name, any problem, and the count bubble that leads on. Taps pass through; only the bubble takes them. */
+.sgn-caption{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:max-content;min-width:min(140px,100%);max-width:min(240px,100%);color:var(--paper-ink);font-size:11px;line-height:1.35;overflow-wrap:anywhere;pointer-events:none}
+/* Left of its box, a narrower bubble stays against the box when a long line has widened the caption. */
+.sgn-caption[data-side=left]{align-items:flex-end}
+.sgn-caption-need,.sgn-caption-problem{display:block;padding:1px 6px;border-radius:6px;background:var(--paper)}
+.sgn-caption-problem{color:var(--paper-over)}
+.sgn-caption .sgn-caption-bubble{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;width:140px;max-width:100%;height:auto;min-height:58px;padding:6px 10px;border:1px solid var(--paper-optional);border-radius:10px;background:var(--paper);color:var(--paper-ink);box-shadow:none;font-size:11px;font-weight:600;line-height:1.25;text-align:left;white-space:normal;pointer-events:auto}
+.sgn-caption-bubble>span{text-wrap:balance}
+.sgn-caption-bubble>span+span{font-weight:500}
+.sgn-caption span.sgn-caption-bubble{cursor:default}
+.sgn-caption button.sgn-caption-bubble:hover{background:var(--paper-optional-bg);border-color:var(--paper-current)}
+.sgn-caption button.sgn-caption-bubble:focus-visible{outline:2px solid var(--paper-current);outline-offset:2px}
 .sgn-page[data-current]{z-index:1}
 
 .sgn-box{
@@ -42,6 +48,8 @@
 .sgn-box[data-state=filled]{border-style:solid;border-color:var(--paper-filled);background:transparent}
 .sgn-box:hover{background:var(--paper-todo-bg);border-color:var(--paper-current)}
 .sgn-box[data-state=filled]:hover{background:transparent}
+/* A signed box is pressed to change it, so it answers the pointer. */
+.sgn-box[data-state=filled]:is([data-type=SIGNATURE],[data-type=INITIALS]):hover{background:var(--paper-optional-bg)}
 .sgn-box[data-invalid=true]{border-color:var(--paper-over)}
 /* The current box has a blue ring and a flag; the keyboard's ring is a separate dark dashed one further out. */
 .sgn-box[aria-current=step]{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--paper-current);animation:none}
@@ -91,7 +99,7 @@
 .sgn-current .sgn-pic{box-sizing:border-box;padding:8px}
 /* The document picker: one line for the open document, and a list of all of them. */
 .sgn-picker{position:relative;min-width:0;max-width:100%;align-self:flex-start}
-.sgn-picker>.btn{max-width:100%;min-width:0}
+.sgn-picker>.btn{max-width:100%;min-width:0;border-radius:14px}
 .sgn-picker-count{flex:0 0 auto}
 .sgn-picker-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgn-picker .pop{left:0;right:auto;top:calc(100% + 6px);width:min(360px,calc(100vw - 32px));min-width:0;max-height:60dvh;overflow-y:auto}

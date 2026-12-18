@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card, ConfirmDialog } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { SignerInput } from "../_lib/add-signer";
+import type { SignerEditContext } from "../_lib/signer-edit-context";
 import { findSameSigner } from "../_lib/find-same-signer";
 import { moveSigner } from "../_lib/move-signer";
 import { removeSigner } from "../_lib/remove-signer";
@@ -13,25 +14,26 @@ import { splitNewSigners } from "../_lib/split-new-signers";
 import { whyNotSigner } from "../_lib/why-not-signer";
 import type { GroupLetter, WizardSigner } from "../_lib/wizard-types";
 import { ContactSearchCard } from "./ContactSearchCard";
-import { CopyToCard } from "./CopyToCard";
 import { ManualSignerForm } from "./ManualSignerForm";
 import { OfficerSourcesCard } from "./OfficerSourcesCard";
 import { PinnedCard } from "./PinnedCard";
 import { PinToggle } from "./PinToggle";
 import { SelfSignerButton } from "./SelfSignerButton";
-import { SignerEmailBox } from "./SignerEmailBox";
 import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
 import { useOfficerPeople } from "./use-officer-people";
 import { usePinnedSigners } from "./use-pinned-signers";
+import { WizardRow } from "./WizardRow";
 import type { WizardControls } from "./wizard-controls";
+import { useSignerEmailCompanies } from "./use-signer-email-companies";
 
-// Step 2: signers from the company, Contacts or by hand; the order; and CC copies. Who signs what follows from the fields on step 3.
+// Step 2: signers from the company, Contacts or by hand, and the order. Who signs what follows from the fields on step 3; CC is on step 4.
 export function StepSigners({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
   const [removing, setRemoving] = useState<WizardSigner | null>(null);
   const officers = useOfficerPeople(state.companyId);
-  const pins = usePinnedSigners(ctl.pickers.canPinSigners);
+  const emailCompanies = useSignerEmailCompanies(state.signers, state.companyId);
+  const pins = usePinnedSigners(ctl.pickers.canPinSigners, state.companyId);
   const isAdded = (source: SignerSource) => findSameSigner(state.signers, source) !== null;
   const whyNot = (input: { contactId: string | null; name: string; email: string; officerIds?: string[] }) => whyNotSigner(state.signers, input);
   // Adds one person, or says why not.
@@ -75,91 +77,101 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
       />
     );
   };
+  const editContext = (signer: WizardSigner): SignerEditContext => ({
+    companyId: state.companyId,
+    myEmail: ctl.pickers.me?.email ?? "",
+    person: personOf(signer),
+    loading: officers.status === "loading",
+    canSaveContact: ctl.pickers.canSaveContact,
+    canUpdateContact: ctl.pickers.canUpdateContact,
+    canLinkOfficer: ctl.pickers.canLinkOfficer,
+    canReadContacts: ctl.pickers.canReadContacts,
+    signerContactIds: state.signers.flatMap((other) => (other.id !== signer.id && other.contactId ? [other.contactId] : [])),
+    onSaved: () => {
+      officers.reload();
+      pins.reload();
+    },
+  });
   const count = removing ? fieldCount(removing.id) : 0;
+  const signersCard = (
+    <Card id="wizard-signers" className="card-chosen" title="Signers" subtitle={state.signers.length + " added"}>
+      <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
+      <SelfSignerButton
+        me={ctl.pickers.me ?? null}
+        signers={state.signers}
+        onAdd={(me) => add({ ...me, role: "", address: "", contactId: null, officerId: null })}
+      />
+      <SignerList
+        signers={state.signers}
+        order={state.order}
+        onGroup={(signerId: string, group: GroupLetter) => ctl.update({ signers: setSignerGroup(state.signers, signerId, group) })}
+        onMove={(index, by) => ctl.update({ signers: moveSigner(state.signers, index, by) })}
+        // The edit waits on the server, so it is put on the signers as they are by then.
+        onEdit={ctl.editSigner}
+        edit={editContext}
+        emailCompany={(signer) => emailCompanies[signer.id]}
+        onRemove={(signerId) => {
+          const signer = state.signers.find((item) => item.id === signerId);
+          if (signer && fieldCount(signerId) > 0) setRemoving(signer);
+          else remove(signerId);
+        }}
+        onPending={ctl.setPending}
+        pin={(signer) => pinFor(signer.name, signer.contactId, signer.email)}
+      />
+    </Card>
+  );
+  const pinnedCard = ctl.pickers.canPinSigners ? (
+    <PinnedCard
+      pinned={pins.pinned}
+      status={pins.status}
+      busyId={pins.busyId}
+      // A refused pin is said beside its own button; the card says why someone could not be unpinned.
+      error={pins.errorId !== null && pins.isPinned(pins.errorId) ? pins.error : null}
+      isAdded={isAdded}
+      onAdd={add}
+      onUnpin={(contactId) => void pins.toggle(contactId)}
+      onRetry={pins.retry}
+    />
+  ) : null;
+  const contactsCard = (
+    <ContactSearchCard companyId={state.companyId} isAdded={isAdded} onAdd={add} pin={(source) => pinFor(source.name, source.contactId, source.email)} />
+  );
+  const someoneElse = (
+    <div className="wiz-narrow-form">
+      <ManualSignerForm
+        onAdd={(input) => add({ ...input, address: "", officerId: null })}
+        canSaveContact={ctl.pickers.canSaveContact}
+        whyNot={whyNot}
+        signerContactIds={signerContactIds}
+        myEmail={ctl.pickers.me?.email ?? ""}
+        onPending={(on) => ctl.setPending("manual", on)}
+      />
+    </div>
+  );
   return (
-    <div className="row">
-      <div className="grow esg-col">
-        {ctl.pickers.canPinSigners ? (
-          <PinnedCard
-            pinned={pins.pinned}
-            status={pins.status}
-            busyId={pins.busyId}
-            // A refused pin is said beside its own button; the card says why someone could not be unpinned.
-            error={pins.errorId !== null && pins.isPinned(pins.errorId) ? pins.error : null}
-            isAdded={isAdded}
-            onAdd={add}
-            onUnpin={(contactId) => void pins.toggle(contactId)}
-            onRetry={pins.retry}
-          />
-        ) : null}
-        <Card id="wizard-signers" title="Signers" subtitle={state.signers.length + " added"}>
-          <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
-          <SelfSignerButton
-            me={ctl.pickers.me ?? null}
-            signers={state.signers}
-            onAdd={(me) => add({ ...me, role: "", address: "", contactId: null, officerId: null })}
-          />
-          <SignerList
-            signers={state.signers}
-            order={state.order}
-            onGroup={(signerId: string, group: GroupLetter) => ctl.update({ signers: setSignerGroup(state.signers, signerId, group) })}
-            onMove={(index, by) => ctl.update({ signers: moveSigner(state.signers, index, by) })}
-            onEdit={(signerId, patch) =>
-              ctl.update({ signers: state.signers.map((signer) => (signer.id === signerId ? { ...signer, ...patch } : signer)) })
-            }
-            onRemove={(signerId) => {
-              const signer = state.signers.find((item) => item.id === signerId);
-              if (signer && fieldCount(signerId) > 0) setRemoving(signer);
-              else remove(signerId);
-            }}
-            onPending={ctl.setPending}
-            pin={(signer) => pinFor(signer.name, signer.contactId, signer.email)}
-            below={(signer) => (
-              <SignerEmailBox
-                signer={signer}
-                person={personOf(signer)}
-                loading={officers.status === "loading"}
-                canLinkOfficer={ctl.pickers.canLinkOfficer}
-                others={state.signers.filter((other) => other.id !== signer.id)}
-                onSaved={(patch, kept) => {
-                  ctl.editSigner(signer.id, patch);
-                  // The People list shows only what Contacts holds: an email typed for this envelope alone stays on the signer.
-                  const person = personOf(signer);
-                  if (person && kept.saved) officers.patch({ ...person, ...patch, hasUnlinkedPost: kept.linked ? false : person.hasUnlinkedPost });
-                }}
-                onPending={(pending) => ctl.setPending("email:" + signer.id, pending)}
+    <>
+      <WizardRow wide={signersCard} narrow={pinnedCard} />
+      {state.companyId ? (
+        <>
+          <WizardRow
+            wide={
+              <OfficerSourcesCard
+                companyName={state.companyName}
+                people={officers.people}
+                status={officers.status}
+                isAdded={isAdded}
+                onAddAll={addAll}
+                onAdd={add}
               />
-            )}
+            }
+            narrow={someoneElse}
           />
-        </Card>
-        {state.companyId ? (
-          <OfficerSourcesCard
-            companyName={state.companyName}
-            people={officers.people}
-            status={officers.status}
-            isAdded={isAdded}
-            onAddAll={addAll}
-            onAdd={add}
-          />
-        ) : null}
-        <ContactSearchCard isAdded={isAdded} onAdd={add} pin={(source) => pinFor(source.name, source.contactId, source.email)} />
-        <ManualSignerForm
-          onAdd={(input) => add({ ...input, address: "", officerId: null })}
-          canSaveContact={ctl.pickers.canSaveContact}
-          whyNot={whyNot}
-          signerContactIds={signerContactIds}
-          onPending={(on) => ctl.setPending("manual", on)}
-        />
-      </div>
-      {/* Not sticky: it starts level with the Signers card and stays there. */}
-      <aside className="side-col wiz-side esg-col-still">
-        <CopyToCard
-          copyTo={state.copyTo}
-          alwaysCc={ctl.pickers.alwaysCc}
-          onChange={(copyTo) => ctl.update({ copyTo })}
-          onPending={(on) => ctl.setPending("cc", on)}
-        />
-      </aside>
+          <WizardRow wide={contactsCard} />
+        </>
+      ) : (
+        // With no company there are no people of one to show, so Contacts takes their place.
+        <WizardRow wide={contactsCard} narrow={someoneElse} />
+      )}
       <ConfirmDialog
         open={removing !== null}
         title={"Remove " + (removing?.name ?? "this signer") + "?"}
@@ -173,6 +185,6 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
       >
         <p className="mut">{countNoun(count, "field") + " placed for this signer will be removed too."}</p>
       </ConfirmDialog>
-    </div>
+    </>
   );
 }

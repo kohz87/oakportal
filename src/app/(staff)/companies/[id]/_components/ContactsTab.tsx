@@ -37,8 +37,18 @@ const columns: DataColumn<ContactPersonRow>[] = [
     ),
   },
   { key: "contactType", label: "Type", render: (row) => (row.contactType ? humanizeEnum(row.contactType) : "—") },
-  { key: "email", label: "Email", render: (row) => <ContactValueLink kind="email" value={row.email} /> },
-  { key: "phone", label: "Phone", render: (row) => <ContactValueLink kind="phone" value={row.phone} /> },
+  { key: "email", label: "Email", render: (row) => (
+    <>
+      <ContactValueLink kind="email" value={row.email} />
+      {row.emailCompany ? <span className="mut">{" · " + row.emailCompany}</span> : null}
+    </>
+  ) },
+  { key: "phone", label: "Phone", render: (row) => (
+    <>
+      <ContactValueLink kind="phone" value={row.phone} />
+      {row.phoneCompany ? <span className="mut">{" · " + row.phoneCompany}</span> : null}
+    </>
+  ) },
 ];
 
 // Contacts linked to the company: one row per person with their role or roles here, primary email and phone, and an Unlink

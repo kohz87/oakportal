@@ -28,6 +28,9 @@ export function installFakeDrive(): InstalledDrive {
   fake.on("GET", UPLOAD_HOST + ":id", (request) => fakeUploadStatus(drive, request.path.slice(UPLOAD_HOST.length)));
   fake.on("DELETE", UPLOAD_HOST + ":id", (request) => fakeUploadCancel(drive, request.path.slice(UPLOAD_HOST.length)));
   fake.on("GET", "/sites/:site/drives", { json: { value: [{ id: drive.driveId }] } });
+  // The names the folder path starts with: the site's and the library's.
+  fake.on("GET", "/sites/:site", { json: { displayName: "ZZ Shared" } });
+  fake.on("GET", "/drives/:drive", { json: { name: "Documents" } });
   // The download host is not Graph: it answers the file's bytes (the fake Graph's replies are text or JSON only).
   const graphFetch = fake.fetch;
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {

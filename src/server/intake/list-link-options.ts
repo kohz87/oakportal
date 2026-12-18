@@ -4,6 +4,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { escapeLike } from "@/lib/db/escape-like";
+import { orderForCompany } from "@/lib/contacts/order-for-company";
+import { loadCompanyLabel } from "@/server/contacts/load-company-label";
 
 export interface LinkOption {
   id: string;
@@ -48,12 +50,14 @@ export async function listLinkOptions(ctx: Ctx, input: unknown): Promise<LinkOpt
     ? await scoped.contactDetail.findMany({
         where: { contactId: { in: contactRows.map((row) => row.id) }, detailType: "EMAIL", deletedAt: null },
         orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { id: "asc" }],
-        select: { contactId: true, value: true },
+        select: { contactId: true, value: true, companyId: true },
       })
     : [];
   const emailByContact = new Map<string, string>();
-  for (const row of emails) {
-    if (row.contactId && !emailByContact.has(row.contactId)) emailByContact.set(row.contactId, row.value);
+  const ordered = orderForCompany(emails, null);
+  const labelOf = await loadCompanyLabel(ctx, ordered.map((row) => row.companyId));
+  for (const row of ordered) {
+    if (row.contactId && !emailByContact.has(row.contactId)) emailByContact.set(row.contactId, row.companyId ? row.value + " · " + labelOf(row.companyId) : row.value);
   }
   return {
     companies: companyRows.map((row) => ({ id: row.id, name: row.name, detail: row.uen })),

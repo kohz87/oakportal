@@ -1,14 +1,10 @@
 import { mailAttachmentsFit } from "@/lib/mail/mail-attachments-fit";
 import type { MailTransportName } from "@/lib/mail/transport-types";
-import { DAY_MS } from "@/lib/time/ms-constants";
 import { certificateFileName } from "./certificate-file-name";
 import { firstActiveSignerIds } from "./first-active-signers";
 import { buildCompletionMail } from "./mail/build-completion-mail";
-import { buildInvitationMail } from "./mail/build-invitation-mail";
 import type { MailSender } from "./mail/mail-types";
-import { buildYourTurnMail } from "./mail/build-your-turn-mail";
 import { completionFiles, type IssuedForMail } from "./public/completion-files";
-import { DOWNLOAD_TTL_MS } from "./public/download-ttl";
 import { type CompletionCopy, planCompletionCopies } from "./public/plan-completion-copies";
 import { isUnnamedCc } from "./unnamed-cc";
 import { signedCopyName } from "./signed-copy-name";
@@ -29,21 +25,17 @@ export interface OutboundPerson {
   name: string;
   address: string;
   receives: OutboundLine[];
-  previews: { label: string; subject: string; text: string }[];
 }
 
 export interface OutboundPlanInput {
   envelope: {
     title: string;
-    emailSubject: string | null;
-    message: string | null;
     deliveryMethod: string;
     signingOrder: string;
     certificateId: string;
     notifySignersOnCompletion: boolean;
     copyCcOnCompletion: boolean;
     completionCopyEmails: string[];
-    expiresAt: Date | null;
   };
   recipients: {
     id: string;
@@ -65,14 +57,10 @@ export interface OutboundPlanInput {
   linksUnavailable: boolean;
   /** The way mail leaves, which sets how much can be attached. */
   transport: MailTransportName;
-  now: Date;
 }
 
-// Placeholders stand in for the real links in previews: nothing here is a live link.
-const PLACEHOLDER_LINK = "[their personal link]";
+// Stands for the certificate check page, so the completion mail is sized as long as the real one.
 const PLACEHOLDER_CHECK = "[certificate check page]";
-const PLACEHOLDER_DOWNLOAD = "[download link]";
-const DOWNLOAD_DAYS = Math.round(DOWNLOAD_TTL_MS / DAY_MS);
 
 // Who gets what, and when, for the review step. It asks the same rules the sending code uses (the first signers, the completion
 // copy plan and the mail builders), so the list cannot drift from what is sent. Writes nothing.
@@ -107,9 +95,10 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     }),
     certificate: { ...noFile, size: CERTIFICATE_PAGES_ALLOWANCE_BYTES, name: certificateFileName(envelope.certificateId) },
   };
-  const completionMail = (copy: CompletionCopy) => {
+  // Whether the completion mail cannot carry its files, asked of the mail builder and the size rule the sending code uses.
+  const tooLargeFor = (copy: CompletionCopy): boolean => {
     const { files, certificateInside } = completionFiles(copy.documentIds, issued);
-    const wording = {
+    const mail = buildCompletionMail({
       title: envelope.title,
       certificateId: envelope.certificateId,
       // As the sending code does: a CC person with no name is not greeted by part of their address.
@@ -119,21 +108,18 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
       checkUrl: linksUnavailable ? null : PLACEHOLDER_CHECK,
       linksExpireAt: null,
       sender,
-    };
-    const attached = buildCompletionMail({ ...wording, attached: files.map((file) => file.name), links: [] });
-    const message = { to: [copy.email], ...attached, attachments: files.map(({ name, storedFileId }) => ({ name, storedFileId })) };
-    const tooLarge = !mailAttachmentsFit(input.transport, message, files.map((file) => file.size));
-    if (!tooLarge) return { mail: attached, tooLarge };
-    const links = linksUnavailable ? [] : files.map((file) => ({ label: file.name, url: PLACEHOLDER_DOWNLOAD }));
-    const linked = buildCompletionMail({ ...wording, attached: [], links, tooLarge, linksUnavailable, linksExpireDays: DOWNLOAD_DAYS, isSender: copy.isSender });
-    return { mail: linked, tooLarge };
+      attached: files.map((file) => file.name),
+      links: [],
+    });
+    const message = { to: [copy.email], ...mail, attachments: files.map(({ name, storedFileId }) => ({ name, storedFileId })) };
+    return !mailAttachmentsFit(input.transport, message, files.map((file) => file.size));
   };
   const completionLines = (copy: CompletionCopy | undefined): OutboundLine[] => {
     if (!copy) return [{ text: "Nothing on completion" }];
     const lines: OutboundLine[] = [];
     const names = namesOf(copy.documentIds);
     if (names.length > 0) lines.push({ text: "On completion", documents: names });
-    const { tooLarge } = completionMail(copy);
+    const tooLarge = tooLargeFor(copy);
     const certificate =
       names.length === 0 ? "Certificate of completion" : "Certificate of completion as the last pages" + (names.length === 1 ? "" : " of each");
     lines.push({ text: tooLarge ? certificate : certificate + ", attached" });
@@ -148,42 +134,18 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     return lines;
   };
 
-  // One preview per completion mail: the first person who gets it carries it, so a shared address is not shown twice.
-  const shownCompletion = new Set<string>();
-  const completionPreview = (copy: CompletionCopy): OutboundPerson["previews"] => {
-    const key = keyOf(copy.email);
-    if (shownCompletion.has(key)) return [];
-    shownCompletion.add(key);
-    const { mail } = completionMail(copy);
-    return [{ label: "Completion", subject: mail.subject, text: mail.text }];
-  };
-
-  // What a signer gets before completion, and the invitation that carries it.
-  const signerPart = (recipient: (typeof active)[number]): { receives: OutboundLine[]; previews: OutboundPerson["previews"] } => {
+  // What a signer gets before completion.
+  const signerLines = (recipient: (typeof active)[number]): OutboundLine[] => {
     const email = recipient.email?.trim() ?? "";
     const hasEmail = email !== "";
     const now = firstIds.has(recipient.id);
     const receives: OutboundLine[] = [];
-    const previews: OutboundPerson["previews"] = [];
     if (emailed && hasEmail) receives.push({ text: now ? "Invitation email now" : "Invitation email when it is their turn" });
     else if (!emailed) receives.push({ text: now ? "Manual link, now" : "Manual link, when it is their turn" });
     if (recipient.requiresAccessCode && hasEmail) receives.push({ text: "One-time code by email when they open the link" });
     const signs = namesOf(input.assignments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId));
     if (signs.length > 0) receives.push({ text: "Signs", documents: signs });
-    if (emailed && hasEmail) {
-      const mail = {
-        title: envelope.title,
-        recipientName: recipient.name,
-        link: PLACEHOLDER_LINK,
-        expiresAt: envelope.expiresAt,
-        sender,
-        subject: envelope.emailSubject,
-        message: envelope.message,
-      };
-      const invite = now ? buildInvitationMail(mail) : buildYourTurnMail(mail);
-      previews.push({ label: now ? "Invitation" : "Your turn", subject: invite.subject, text: invite.text });
-    }
-    return { receives, previews };
+    return receives;
   };
 
   // One row for each address: a person who is a signer, in CC and the sender is listed once, as the signer.
@@ -199,17 +161,16 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     const email = main.email?.trim() ?? "";
     const missing = emailed ? "No email address: add one before sending" : "Manual link";
     const address = email !== "" ? email : main.type === "SIGNER" ? missing : "No email address";
-    const parts = ordered.filter((recipient) => recipient.type === "SIGNER").map(signerPart);
+    const signing = ordered.filter((recipient) => recipient.type === "SIGNER").flatMap(signerLines);
     const copy = copyFor(main.email);
-    const lines = [...parts.flatMap((part) => part.receives), ...completionLines(copy)];
+    const lines = [...signing, ...completionLines(copy)];
     const names = copy?.names ?? [];
     if (names.length > 1) {
       const joined = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
       lines.push({ text: "One email for " + joined + (names.length === 2 ? ", with both sets of documents" : ", with all of their documents") });
     }
     const receives = [...new Map(lines.map((line) => [JSON.stringify(line), line])).values()];
-    const previews = [...parts.flatMap((part) => part.previews), ...(copy ? completionPreview(copy) : [])];
-    return { key: main.id, name: [...new Set(ordered.map((recipient) => recipient.name))].join(" and "), address, receives, previews };
+    return { key: main.id, name: [...new Set(ordered.map((recipient) => recipient.name))].join(" and "), address, receives };
   });
 
   // Extra completion addresses and a sender who belong to nobody on the envelope get a row of their own.
@@ -221,12 +182,11 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
       name: copy.isSender ? copy.name ?? "Sender" : "Extra copy address",
       address: copy.email,
       receives: completionLines(copy),
-      previews: completionPreview(copy),
     });
   }
   // The sender is always listed, also when there is no address to send their copy to.
   if (!input.senderPerson) {
-    people.push({ key: "sender", name: "You, the sender", address: "No usable email address", receives: [{ text: "No copy by email" }], previews: [] });
+    people.push({ key: "sender", name: "You, the sender", address: "No usable email address", receives: [{ text: "No copy by email" }] });
   }
   return people;
 }

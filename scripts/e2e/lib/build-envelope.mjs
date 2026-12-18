@@ -16,10 +16,12 @@ export async function buildEnvelope(page, signerName, signerEmail) {
   await page.locator('input[placeholder="name@client.example"]').fill(signerEmail);
   await page.getByRole("button", { name: "Add signer" }).click();
   await page.getByText("1 added").waitFor({ timeout: 20000 });
-  const auto = page.getByRole("button", { name: "Auto-place signature blocks" });
-  await clickUntil(page.getByRole("button", { name: "Next: place fields" }), auto);
-  await auto.click();
-  await page.waitForTimeout(2500);
+  // The signature is placed by hand (Enter on the page, Signature being armed), not with Auto-place: that uses the workspace's
+  // AI connector when one is set up, and a test run must not send anything to it.
+  const documentPage = page.locator("#wizard-page");
+  await clickUntil(page.getByRole("button", { name: "Next: place fields" }), documentPage);
+  await documentPage.press("Enter");
+  await page.getByText("1 field", { exact: true }).first().waitFor({ timeout: 20000 });
   const email = page.getByRole("tab", { name: "Email the signers" });
   await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), email);
   await email.click();

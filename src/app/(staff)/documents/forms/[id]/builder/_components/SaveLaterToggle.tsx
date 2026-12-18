@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useToast } from "@/components/ui";
+import { TogglePill, useToast } from "@/components/ui";
 import { actionFailureText } from "@/app/(staff)/_shared/action-failure-text";
 import { setFormSaveLaterAction } from "../actions/set-form-save-later-action";
 
@@ -17,14 +17,12 @@ export function SaveLaterToggle({ formId, initial, disabled = false }: SaveLater
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   return (
-    <input
-      type="checkbox"
-      role="switch"
-      aria-label="Clients can save and come back"
+    <TogglePill
+      hideLabel
+      label="Clients can save and come back"
       checked={on}
       disabled={disabled || pending}
-      onChange={(event) => {
-        const next = event.target.checked;
+      onChange={(next) => {
         setOn(next);
         start(async () => {
           const result = await setFormSaveLaterAction(formId, next);

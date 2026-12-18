@@ -1,0 +1,66 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// Checkboxes are for picking several items, a consent tick and form fields. On/off settings use TogglePill, which is a real
+// checkbox styled as a switch. Each file below may hold this many checkbox inputs; a new one needs a reason added here.
+const CHECKBOX = /\btype=(?:"checkbox"|\{[^}]*["']checkbox["'])/g;
+
+const EXPECTED: Record<string, number> = {
+  "src/components/ui/TogglePill.tsx": 1,
+  "src/components/ui/ColumnsChooser.tsx": 1,
+  "src/app/(public)/s/[token]/_components/ConsentPanel.tsx": 1,
+  "src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx": 1,
+  "src/app/(staff)/money/billing/_components/BillingSelectAll.tsx": 1,
+  "src/app/(staff)/money/billing/_components/BillingTable.tsx": 1,
+  "src/app/(staff)/companies/[id]/_components/CheckGroup.tsx": 1,
+  "src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx": 2,
+  "src/app/(staff)/companies/_components/CompanyTable.tsx": 1,
+  "src/app/(staff)/documents/generate/_components/FieldInput.tsx": 1,
+  "src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx": 2,
+  "src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx": 1,
+  "src/app/(staff)/documents/generate/_components/PartySourceList.tsx": 1,
+  "src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx": 1,
+  "src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx": 1,
+  "src/app/(staff)/documents/vault/_components/financial/FinancialReviewForm.tsx": 1,
+  "src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx": 1,
+  "src/app/(staff)/documents/generated/_components/GeneratedTable.tsx": 1,
+  "src/app/(staff)/contacts/_components/ContactContactFields.tsx": 1,
+  "src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx": 1,
+  "src/app/(staff)/setup/catalog/_components/VariantForm.tsx": 1,
+  "src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx": 1,
+  // The permission grid stays checkboxes: it is a grid of several picks, not a set of on/off settings.
+  "src/app/(staff)/setup/roles/_components/PermissionRow.tsx": 1,
+};
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return files(path);
+    return /\.tsx$/.test(name) && !/\.test\.tsx$/.test(name) ? [path] : [];
+  });
+}
+
+function checkboxCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const path of files("src")) {
+    const hits = readFileSync(path, "utf8").match(CHECKBOX);
+    if (hits) counts[path] = hits.length;
+  }
+  return counts;
+}
+
+describe("checkboxes", () => {
+  it("are only where a selection, consent or form field needs one", () => {
+    expect(checkboxCounts(), "Use TogglePill for on/off settings; add here only for selection, consent or form fields.").toEqual(EXPECTED);
+  });
+
+  it("the pattern catches type=\"checkbox\" and a checkbox chosen by a condition", () => {
+    expect('<input type="checkbox" />'.match(CHECKBOX)).toHaveLength(1);
+    expect('<input type={on ? "checkbox" : "radio"} />'.match(CHECKBOX)).toHaveLength(1);
+  });
+
+  it("the pattern ignores a type property in an object", () => {
+    expect('const kind = { type: "checkbox" };'.match(CHECKBOX)).toBeNull();
+  });
+});

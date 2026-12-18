@@ -1,10 +1,14 @@
-import type { DriveAccess } from "@/lib/sharepoint/drive-access";
 import type { DriveItem } from "@/lib/sharepoint/drive-item-types";
 import { findChildItem } from "@/lib/sharepoint/find-child-item";
-import { ROOT_FOLDER_NAME } from "@/lib/graph/graph-constants";
+import type { OpenSharePoint } from "./open-sharepoint";
 
-// The Clients folder at the top of the library, or null when it is not there yet.
-export async function findClientsFolder(access: DriveAccess): Promise<DriveItem | null> {
-  const found = await findChildItem(access, "root", ROOT_FOLDER_NAME);
-  return found?.folder ? found : null;
+// The clients folder of the library (the connector's "clients folder" setting, read one folder at a time), or null when it is not there yet.
+export async function findClientsFolder(access: OpenSharePoint): Promise<DriveItem | null> {
+  let folder: DriveItem | null = null;
+  for (const name of access.clientsFolder) {
+    const found: DriveItem | null = await findChildItem(access, folder?.id ?? "root", name);
+    if (!found?.folder) return null;
+    folder = found;
+  }
+  return folder;
 }

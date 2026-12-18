@@ -45,7 +45,7 @@ describe("delivery wording", () => {
   });
 
   it("has no certificate switch: one line says the signed documents carry it and who gets them", () => {
-    const html = renderToStaticMarkup(<CompletionCard delivery={delivery} copyTo={cc} folder="" sharePointOn={false} onChange={() => {}} />);
+    const html = renderToStaticMarkup(<CompletionCard cc={null} delivery={delivery} copyTo={cc} folder="" sharePointOn={false} onChange={() => {}} />);
     expect(html).not.toMatch(/<b>[^<]*certificate/i);
     expect(html).toContain("Signed documents, with the certificate of completion at the end, are attached for signers, people in CC and you.");
     expect(html).toContain("Files too large to attach are sent as download links.");
@@ -54,12 +54,12 @@ describe("delivery wording", () => {
 
   it("lists only the people whose copy is switched on, and always the sender", () => {
     const line = (patch: Partial<WizardDelivery>, copyTo = cc) =>
-      renderToStaticMarkup(<CompletionCard delivery={{ ...delivery, ...patch }} copyTo={copyTo} folder="" sharePointOn={false} onChange={() => {}} />);
+      renderToStaticMarkup(<CompletionCard cc={null} delivery={{ ...delivery, ...patch }} copyTo={copyTo} folder="" sharePointOn={false} onChange={() => {}} />);
     expect(line({ copyCcOnCompletion: false })).toContain("are attached for signers and you.");
     expect(line({ notifySignersOnCompletion: false })).toContain("are attached for people in CC and you.");
     expect(line({ notifySignersOnCompletion: false, copyCcOnCompletion: false })).toContain("are attached for you.");
     expect(line({}, [])).toContain("are attached for signers and you.");
-    expect(line({}, [])).toContain("Nobody is in CC. Add people on the Signers and CC step.");
+    expect(line({}, [])).toContain("Nobody is in CC yet.");
   });
 
   it("calls the delivery Manual link, says on review it gets no reminder emails, and hides the Reminders card", () => {

@@ -4,8 +4,8 @@ import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
 import { ColumnWidths } from "./ColumnWidths";
-import type { ColumnWidthMap } from "./column-width-kind";
-import { tableScrollWidth } from "./scroll-width";
+import { isFixedWidth, type ColumnWidthMap } from "./column-width-kind";
+import { columnMinWidth } from "./column-min-width";
 import { sortRows } from "@/lib/sort/sort-rows";
 import type { SortState } from "@/lib/sort/sort-types";
 import { cellTitle } from "./cell-title";
@@ -25,6 +25,8 @@ export type { DataColumn };
 // In a table with set column widths, a cell whose own text (the second line does not count) is longer than this may be clipped, so it
 // carries the full text as a hover title from the start. TruncationTitles adds the title to shorter text that turns out to be cut.
 const LONG_TEXT = 20;
+// The width of the row-actions cell (two small buttons).
+const ACTIONS_PX = 104;
 
 /** Sortable headers. The table sorts the rows it is given, unless presorted (a list the page already sorted before cutting it into pages). */
 export interface DataTableSort {
@@ -61,8 +63,10 @@ export interface DataTableProps<T> {
    * "7.5rem" marks a fixed column (pill, date, amount): it keeps its content's width, never less than that, and is never clipped.
    */
   columnWidths?: ColumnWidthMap;
-  /** Width of whatever sits beside the table (a side card). A table whose columns need more than the room it really gets turns into cards (ScrollBox); one that needs more than the narrowest desktop room, but fits where it is, stays a table. */
-  reservePx?: number;
+  /** Columns never hidden to fit a narrow card (besides the tick box, the row-link column, actions and unlabelled ones). */
+  keepKeys?: readonly string[];
+  /** Columns hidden first when the card is too narrow; the others go from the right (ScrollBox). */
+  hideFirst?: readonly string[];
   /** Makes the column headers sort (the select column and columns with sortable: false excepted). */
   sort?: DataTableSort;
   /** A foot row of totals under the amount columns, by column key. */
@@ -84,17 +88,25 @@ export function DataTable<T>({
   emptyAction,
   scroll = true,
   columnWidths,
-  reservePx,
+  keepKeys,
+  hideFirst,
   sort,
   totals,
   totalsLabel = "Total",
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
-  const scrollWidth = columnWidths ? tableScrollWidth(columns.map((column) => column.key), columnWidths, rowActions !== undefined, reservePx) : undefined;
   const span = columns.length + (rowActions ? 1 : 0);
   // The cell that carries the whole-row link is the linkKey column, else the first one that is not the tick box.
   const keyedIndex = columns.findIndex((column) => column.key === linkKey);
   const linkIndex = keyedIndex >= 0 ? keyedIndex : columns.findIndex((column) => column.key !== SELECT_COLUMN_KEY);
+  // What ScrollBox may hide on a narrow card: never the tick box, the row's link, actions, unlabelled columns or a kept key.
+  const fit = columns.map((column, index) => ({
+    key: column.key,
+    label: column.label,
+    px: columnMinWidth(column.key, columnWidths, column),
+    weight: columnWidths && !isFixedWidth(column.key, columnWidths) ? Number(columnWidths[column.key]) || 1 : undefined,
+    keep: column.key === SELECT_COLUMN_KEY || index === linkIndex || column.key === "action" || column.key === "actions" || !column.label || keepKeys?.includes(column.key),
+  }));
   const shown =
     sort?.current && !sort.presorted
       ? sortRows(rows, sort.current, (row, key) => {
@@ -114,6 +126,7 @@ export function DataTable<T>({
               style={minWidthStyle(column.key, columnWidths)}
               title={columnWidths && column.key !== SELECT_COLUMN_KEY ? column.label : undefined}
               aria-sort={sort?.current?.key === column.key ? (sort.current.dir === "asc" ? "ascending" : "descending") : undefined}
+              data-col={column.key}
             >
               {columnWidths && column.key === SELECT_COLUMN_KEY ? (
                 <span className="sr-only">{column.label}</span>
@@ -156,7 +169,7 @@ export function DataTable<T>({
                       content
                     );
                   return (
-                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} data-full={full} title={columnWidths && full && own && own.length > LONG_TEXT ? full : undefined}>
+                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} data-full={full} title={columnWidths && full && own && own.length > LONG_TEXT ? full : undefined} data-col={column.key}>
                       {sub ? (
                         <div className="cell-stack">
                           {columnWidths ? body : wrapCell(body)}
@@ -181,11 +194,11 @@ export function DataTable<T>({
       {totals && rows.length > 0 ? <TotalsRow columns={columns} totals={totals} label={totalsLabel} hasActions={rowActions !== undefined} /> : null}
     </table>
   );
-  // Columns that may need more room than the card has: the table sits in a box that turns it into cards when the box is narrower than the
-  // columns need (ScrollBox), and scrolls sideways only when it is wider than that but still short of the full width.
-  return scrollWidth ? (
-    <ScrollBox need={scrollWidth}>{table}</ScrollBox>
-  ) : (
-    table
+  // Every table sits in a box that hides its least important columns when the card is too narrow for them all (ScrollBox).
+  // An empty table still hides what does not fit (its headings alone can be too wide), but has nothing to name under it (quiet).
+  return (
+    <ScrollBox columns={fit} extraPx={rowActions ? ACTIONS_PX : 0} hideFirst={hideFirst} wrapping={!columnWidths} quiet={rows.length === 0}>
+      {table}
+    </ScrollBox>
   );
 }

@@ -22,8 +22,9 @@ export function DiscardDraftButton({ envelopeId, backHref = ESIGNING_LIST_HREF }
   }
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen(true)}>
-        Discard draft
+      <Button variant="danger" aria-label="Discard draft" onClick={() => setOpen(true)}>
+        <span className="floatbar-long">Discard draft</span>
+        <span className="floatbar-short">Discard</span>
       </Button>
       <ConfirmDialog
         open={open}

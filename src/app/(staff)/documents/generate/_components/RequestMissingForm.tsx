@@ -44,7 +44,7 @@ export function RequestMissingForm({ companyId, companyName, keys, onSent, onCan
             <input type="checkbox" name="contactId" value={contact.contactId} defaultChecked={index === 0} />
             <span>
               <b>{contact.name}</b>
-              <span>{contact.email}</span>
+              <span>{contact.emailCompany ? contact.email + " · " + contact.emailCompany : contact.email}</span>
             </span>
           </label>
         ))}

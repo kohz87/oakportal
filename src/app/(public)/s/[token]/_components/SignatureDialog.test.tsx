@@ -76,4 +76,8 @@ describe("SignatureDialog", () => {
     expect(renderToStaticMarkup(<SignatureDialog {...base} kind="initials" saved={saved} />)).toContain("Use my saved initials");
     expect(renderToStaticMarkup(<SignatureDialog {...base} current={saved} saved={saved} />)).not.toContain("Use my saved");
   });
+
+  it("marks its button row, so a phone lays the buttons out evenly", () => {
+    expect(renderToStaticMarkup(<SignatureDialog open kind="signature" current="" count={1} filled={false} others={0} suggestion="" onUse={vi.fn()} onClear={vi.fn()} onRemove={vi.fn()} onClose={vi.fn()} />)).toContain("acts sgn-acts");
+  });
 });

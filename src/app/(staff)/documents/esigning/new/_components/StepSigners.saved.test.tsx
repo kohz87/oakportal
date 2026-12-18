@@ -2,30 +2,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { initialWizardState } from "../_lib/initial-wizard-state";
 import { StepSigners } from "./StepSigners";
+import type { SignerEditContext } from "../_lib/signer-edit-context";
 import type { WizardControls } from "./wizard-controls";
 
-const seen = vi.hoisted(() => ({ box: {} as Record<string, (...values: unknown[]) => void>, patched: vi.fn(), pins: {} as Record<string, Record<string, unknown> | null> }));
-vi.mock("./SignerEmailBox", () => ({
-  SignerEmailBox: (props: Record<string, (...values: unknown[]) => void>) => {
-    seen.box = props;
-    return null;
-  },
-}));
+const seen = vi.hoisted(() => ({ onEdit: null as unknown as (id: string, patch: unknown) => void, context: null as unknown as SignerEditContext, officersReload: vi.fn(), pinsReload: vi.fn(), pins: {} as Record<string, Record<string, unknown> | null> }));
 vi.mock("./SignerList", () => ({
-  SignerList: ({ signers, pin, below }: { signers: { id: string }[]; pin: (s: unknown) => { props: Record<string, unknown> } | null; below: (s: unknown) => React.ReactNode }) => {
+  SignerList: ({ signers, pin, edit, onEdit }: { signers: { id: string }[]; pin: (s: unknown) => { props: Record<string, unknown> } | null; edit: (s: unknown) => SignerEditContext; onEdit: (id: string, patch: unknown) => void }) => {
     for (const signer of signers) seen.pins[signer.id] = pin(signer)?.props ?? null;
-    return <>{signers.map((signer) => below(signer))}</>;
+    seen.onEdit = onEdit;
+    seen.context = edit(signers[3]);
+    return null;
   },
 }));
 vi.mock("./use-officer-people", () => ({
   useOfficerPeople: () => ({
-    people: [{ key: "officer-o1", name: "ZZ UX TEST pinned", role: "Director", email: "", address: "", contactId: "c-pinned", officerId: "o1", hasUnlinkedPost: true }],
+    people: [{ key: "officer-o1", name: "ZZ UX TEST pinned", role: "Director", email: "", address: "", contactId: "c-pinned", officerId: "o1" }],
     status: "done",
-    patch: seen.patched,
+    reload: seen.officersReload,
   }),
 }));
 vi.mock("./use-pinned-signers", () => ({
-  usePinnedSigners: () => ({ pinned: [], status: "done", busyId: null, error: "Save an email to Contacts first.", errorId: "c2", isPinned: (id: string) => id === "c-pinned", toggle: async () => undefined }),
+  usePinnedSigners: () => ({ pinned: [], status: "done", busyId: null, error: "Save an email to Contacts first.", errorId: "c2", isPinned: (id: string) => id === "c-pinned", toggle: async () => undefined, reload: seen.pinsReload }),
 }));
 vi.mock("./PinnedCard", () => ({ PinnedCard: () => null }));
 vi.mock("./ContactSearchCard", () => ({ ContactSearchCard: () => null }));
@@ -56,22 +53,19 @@ describe("the signer rows of step 2", () => {
     expect(seen.pins.ready).toBeNull();
   });
 
-  it("puts a saved email on the signer as the list is then, not as it was when the save began", () => {
+  it("puts an edit on the signers as they are then, not as they were when the save began", () => {
     render(true);
-    seen.box.onSaved!({ email: "late@kopi.example", contactId: "c9" }, { saved: true, linked: true });
-    expect(editSigner).toHaveBeenCalledWith("pinned", { email: "late@kopi.example", contactId: "c9" });
+    seen.onEdit("pinned", { name: "ZZ UX TEST pinned", email: "late@kopi.example", contactId: "c9" });
+    expect(editSigner).toHaveBeenCalledWith("pinned", { name: "ZZ UX TEST pinned", email: "late@kopi.example", contactId: "c9" });
     expect(update).not.toHaveBeenCalled();
   });
 
-  it("shows an email in the People list only once Contacts holds it, and keeps a post to link until it is linked", () => {
+  it("reloads the officers and the pinned signers after a contact changed", () => {
     render(true);
-    const patch = { email: "typed@kopi.example", contactId: "c-pinned" };
-    seen.patched.mockClear();
-    seen.box.onSaved!(patch, { saved: false, linked: false });
-    expect(seen.patched).not.toHaveBeenCalled();
-    seen.box.onSaved!(patch, { saved: true, linked: false });
-    expect(seen.patched).toHaveBeenLastCalledWith(expect.objectContaining({ ...patch, hasUnlinkedPost: true }));
-    seen.box.onSaved!(patch, { saved: true, linked: true });
-    expect(seen.patched).toHaveBeenLastCalledWith(expect.objectContaining({ ...patch, hasUnlinkedPost: false }));
+    seen.context.onSaved();
+    expect(seen.officersReload).toHaveBeenCalledOnce();
+    expect(seen.pinsReload).toHaveBeenCalledOnce();
+    expect(seen.context.person).toMatchObject({ contactId: "c-pinned" });
+    expect(seen.context.signerContactIds).toEqual(["c1", "c2"]);
   });
 });

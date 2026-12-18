@@ -1,0 +1,20 @@
+/* The floating action bar: stays at the foot of the screen; one row, two on a phone. */
+.floatbar { position: sticky; bottom: 16px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 12px 30px -18px rgba(0, 0, 0, .45); }
+.floatbar-start { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; min-width: 0; }
+.floatbar-hint { min-width: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.floatbar-status { flex: 0 0 auto; font-size: 13px; color: var(--muted); }
+.floatbar-end { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-left: auto; min-width: 0; }
+.floatbar-short { display: none; }
+@media (max-width: 767.98px), (max-width: 900px) and (max-height: 560px) {
+  .floatbar { bottom: calc(var(--dock-h) + var(--fab-h) + 12px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px; }
+  .floatbar .btn { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .floatbar { gap: 8px; }
+  .floatbar-start { flex-basis: 120px; }
+  .floatbar-end { flex: 1 0 100%; gap: 8px; }
+  .floatbar .btn { padding-inline: 14px; }
+  .floatbar .btn svg { display: none; }
+  .floatbar-long { display: none; }
+  .floatbar-short { display: inline; }
+}

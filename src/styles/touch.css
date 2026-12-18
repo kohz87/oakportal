@@ -3,15 +3,17 @@
 .tick-hit{display:contents}
 @media (pointer: coarse) {
   /* Buttons, chips, segmented tabs and section tabs, icon buttons, menu and list entries grow to 44px. */
-  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.coa-head{min-width:44px;min-height:44px}
+  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.coa-head,.tpill,.pk-crumb{min-width:44px;min-height:44px}
   summary,select,.input,.filter,.filter input{min-height:44px}
   /* Rules with a more specific smaller size. */
-  .sgn-caption .sgn-caption-acts .btn{min-width:44px;min-height:44px}
-  .fs-top .btn,.fs-nav .btn,.esg-fields-step .tools .btn,.fld-bar .btn,.btn.esg-copy-btn,.btn.sm.esg-copy-btn{min-width:44px;min-height:44px}
+  .sgn-caption .sgn-caption-bubble{min-width:44px;min-height:58px}
+  .fs-top .btn,.fs-nav .btn,.esg-view-row .btn,.esg-fields-step .acts .btn,.btn.esg-auto-place,.fld-bar .btn,.btn.esg-copy-btn,.btn.sm.esg-copy-btn{min-width:44px;min-height:44px}
   /* The envelope list's signature progress button and the documents in its layer. */
   .esg-sig,a.esg-layer-item{min-width:44px;min-height:44px}
   /* A problem that links to where it is fixed. */
   .esg-fix{min-height:44px}
+  /* The document tabs of step 3. */
+  .esg-doc-tab{min-height:44px;min-width:44px}
   /* A field box on a signing page is sized by the document, so its tap area is widened to 44px around it, behind every box. */
   .sgn-box::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:100%;height:100%;min-width:44px;min-height:44px;transform:translate(-50%,-50%)}
   /* The e-sign field toolbar grows with its buttons; the code that places it reads this height. */

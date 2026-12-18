@@ -65,14 +65,19 @@ describe("DataTable", () => {
     expect(html).toMatch(/data-l="Select"[^>]*><div class="cell-wrap"><label class="tick-hit"><input type="checkbox"/);
     expect(html.match(/tick-hit/g)).toHaveLength(1);
   });
-  it("keeps a table with too many columns a table in a sideways-scrolling box instead of cards", () => {
+  it("puts every table in a scroll box that hides columns to fit, however few columns it has", () => {
     const many: DataColumn<Record<string, string>>[] = Array.from({ length: 14 }, (_, i) => ({ key: "k" + i, label: "C" + i }));
     const html = renderToStaticMarkup(<DataTable columns={many} rows={[{ k0: "a" }]} columnWidths={{}} />);
     expect(html).toContain('class="t-scroll"');
-    expect(html).toContain("--t-need");
+    expect(html).toContain("--t-need:1680px");
     expect(html).not.toContain("cards-");
-    const fits = renderToStaticMarkup(<DataTable columns={columns.slice(1)} rows={rows} columnWidths={{ name: 10, amount: "6rem" }} />);
-    expect(fits).not.toContain("t-scroll");
+    const small = renderToStaticMarkup(<DataTable columns={columns.slice(1)} rows={rows} />);
+    expect(small).toContain('class="t-scroll"');
+  });
+  it("names the column on every cell and col, so a column can be hidden", () => {
+    const html = renderToStaticMarkup(<DataTable columns={columns} rows={rows.slice(0, 1)} columnWidths={{ name: 1, amount: "6rem" }} totals={{ amount: "1" }} />);
+    // col, th, body td and totals td of each of the three columns
+    for (const key of ["select", "name", "amount"]) expect(html.split(`data-col="${key}"`).length - 1, key).toBe(4);
   });
   it("cuts a very long name in a table without set widths, so it cannot push the buttons off the card", () => {
     const long = "W".repeat(200);

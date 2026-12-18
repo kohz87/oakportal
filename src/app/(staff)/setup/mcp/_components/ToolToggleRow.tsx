@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pill } from "@/components/ui";
+import { Pill, TogglePill } from "@/components/ui";
 import type { McpToolState } from "@/lib/mcp/tool-types";
 import { setToolEnabledAction } from "../actions/set-tool-enabled-action";
 import { toolKindLabel } from "../_lib/tool-kind-label";
 
-// One tool's switch: a checkbox, the tool name, and a pill for write (Approval), report (Report-back) and act (Acts directly)
+// One tool's switch: a toggle pill, the tool name, and a pill for write (Approval), report (Report-back) and act (Acts directly)
 // tools. An act tool also shows its one-line description, because it runs with no approval. The switch moves at once and goes back if the server refuses the change.
 export function ToolToggleRow({ tool }: { tool: McpToolState }) {
   const [enabled, setEnabled] = useState(tool.enabled);
@@ -26,11 +26,19 @@ export function ToolToggleRow({ tool }: { tool: McpToolState }) {
   const kind = toolKindLabel(tool.kind);
   return (
     <>
-      <label className={pending ? "mcp-tool wait" : "mcp-tool"} title={tool.description}>
-        <input type="checkbox" checked={enabled} disabled={pending} onChange={(event) => toggle(event.target.checked)} />
-        <code>{tool.name}</code>
-        {kind ? <Pill tone={tool.kind === "act" ? "amber" : tool.kind === "write" ? "violet" : "blue"}>{kind}</Pill> : null}
-      </label>
+      <TogglePill
+        className={pending ? "mcp-tool wait" : "mcp-tool"}
+        title={tool.description}
+        checked={enabled}
+        disabled={pending}
+        onChange={toggle}
+        label={
+          <>
+            <code>{tool.name}</code>
+            {kind ? <Pill tone={tool.kind === "act" ? "amber" : tool.kind === "write" ? "violet" : "blue"}>{kind}</Pill> : null}
+          </>
+        }
+      />
       {tool.kind === "act" ? <span className="sub">{tool.description}</span> : null}
       {error ? <span role="alert" className="notice">{error}</span> : null}
     </>

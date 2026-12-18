@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ActionResult } from "../../../../_shared/action-result";
-import { draftSaveStatus, type DraftSaveMemory } from "./draft-save-status";
-import { nextDraftSaveMemory } from "./next-draft-save-memory";
+import { draftSaveStatus } from "./draft-save-status";
 import { titleSaver } from "./title-saver";
 
 const io = (save: (input: { envelopeId: string; title: string }) => Promise<ActionResult>) => ({ save: vi.fn(save), busy: vi.fn(), fail: vi.fn(), saved: vi.fn() });
@@ -53,36 +52,22 @@ describe("titleSaver", () => {
     expect(calls.fail).toHaveBeenLastCalledWith(null);
   });
 
-  it("leaves the header note at Draft saved after a rename", async () => {
-    let title = "Old";
-    let busy: string | null = null;
-    let memory: DraftSaveMemory = { wasBusy: false, saved: "Old" };
-    const look = () => {
-      const input = { envelopeId: "e1", busy, error: null, snapshot: title };
-      memory = nextDraftSaveMemory(memory, input);
-      return draftSaveStatus(memory, input);
-    };
-    const seen: string[] = [];
+  it("leaves the saved note at Draft saved after a rename", async () => {
+    let stored = "Old";
+    const typed = "New";
+    let saving = false;
+    const look = () => draftSaveStatus({ envelopeId: "e1", saving, unsaved: stored !== typed, failed: false });
+    const seen = [look()];
     const save = titleSaver({
       save: async () => ({ ok: true }),
       busy: (on) => {
-        busy = on ? "title" : null;
+        saving = on;
         seen.push(look());
       },
       fail: () => {},
-      saved: (next) => (title = next),
+      saved: (next) => (stored = next),
     });
-    await save("e1", "New", title);
-    expect(seen).toEqual(["saving", "saved"]);
-  });
-});
-
-describe("the saved note and an unsaved title", () => {
-  const input = { envelopeId: "e1", busy: null, error: null, snapshot: "new", titleUnsaved: true };
-
-  it("never says saved while the title on screen was not stored", () => {
-    const memory: DraftSaveMemory = { wasBusy: true, saved: "old" };
-    expect(nextDraftSaveMemory(memory, input).saved).toBe("old");
-    expect(draftSaveStatus({ wasBusy: false, saved: "new" }, input)).toBe("unsaved");
+    await save("e1", typed, stored);
+    expect(seen).toEqual(["unsaved", "saving", "saved"]);
   });
 });

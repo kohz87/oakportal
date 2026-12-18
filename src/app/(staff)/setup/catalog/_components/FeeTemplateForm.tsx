@@ -3,7 +3,7 @@
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useEffect, useState } from "react";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, Field, SelectInput, TextInput, TogglePill } from "@/components/ui";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import type { FeeTemplateRow } from "@/server/billing/fee-templates/list-fee-templates";
 import { BILLING_FREQUENCY_LABELS, POSTPAID_TRIGGER_LABELS, POSTPAID_TRIGGERS } from "@/server/billing/billing-constants";
@@ -69,10 +69,7 @@ export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateForm
           <FieldMessages name="postpaidTrigger" messages={errors.postpaidTrigger} />
         </Field>
       </div>
-      <label className="svc-check">
-        <input type="checkbox" name="tiered" checked={tiered} onChange={(event) => setTiered(event.target.checked)} />
-        Priced by quantity (postpaid tiers)
-      </label>
+      <TogglePill name="tiered" label="Priced by quantity (postpaid tiers)" checked={tiered} onChange={setTiered} />
       {tiered ? (
         <fieldset className="svc-form fieldset-plain">
           <legend className="foot-note">Tiers</legend>

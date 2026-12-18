@@ -2,6 +2,7 @@ import { Card, EmptyState } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadClientsFolderName } from "@/server/sharepoint/load-clients-folder-name";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { listRequestContacts } from "@/server/requests/list-request-contacts";
 import { listRequestsForCompany } from "@/server/requests/list-requests-for-company";
@@ -28,7 +29,7 @@ export interface DocumentsTabProps {
 // The company's Documents tab: the vault with its drop zone and request button, then open requests and the SharePoint folder. Generated documents sit in the same table.
 export async function DocumentsTab({ companyId, ctx, folder }: DocumentsTabProps) {
   try {
-    const [vault, requests, contacts, generated, envelopes, canEdit, ready] = await Promise.all([
+    const [vault, requests, contacts, generated, envelopes, canEdit, ready, clientsFolder] = await Promise.all([
       listVaultDocuments(ctx, { companyId, withCounts: false }),
       listRequestsForCompany(ctx, companyId),
       listRequestContacts(ctx, companyId),
@@ -36,6 +37,7 @@ export async function DocumentsTab({ companyId, ctx, folder }: DocumentsTabProps
       loadIfPermitted(() => listEnvelopes(ctx, { companyId, status: "COMPLETED" })),
       hasPermission(ctx, "companies", "update"),
       loadSharePointConnector(ctx).then((connector) => connector !== null),
+      loadClientsFolderName(ctx),
     ]);
     const rows = [...toVaultRows(vault.rows), ...toGeneratedRows(generated ?? [])];
     const inCategory = (category: string) => vault.rows.filter((doc) => doc.category === category).length;
@@ -56,6 +58,7 @@ export async function DocumentsTab({ companyId, ctx, folder }: DocumentsTabProps
           <SharePointFolderCard
             companyId={companyId}
             folder={folder}
+            clientsFolder={clientsFolder}
             ready={ready}
             canEdit={canEdit}
             treasury={inCategory("TREASURY")}

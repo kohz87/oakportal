@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, ListRow } from "@/components/ui";
+import { Card } from "@/components/ui";
 import type { OutboundPerson } from "@/server/esigning/build-outbound-plan";
 import { loadOutboundPlanAction } from "../actions/load-outbound-plan-action";
 
-// "Who gets what" on the review step: each person, their address, what they receive and when, and the exact text of each mail.
+// "Who gets what" on the review step: each person and their address; opening one shows what they receive and when.
 export function OutboundCard({ envelopeId }: { envelopeId: string }) {
   const [plan, setPlan] = useState<{ mailOff: boolean; senderMailed: boolean; linksOn: boolean; people: OutboundPerson[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function OutboundCard({ envelopeId }: { envelopeId: string }) {
     };
   }, [envelopeId]);
   return (
-    <Card title="Who gets what" subtitle="What each person receives, and when, with the exact text of each email.">
+    <Card title="Who gets what" subtitle="What each person receives, and when. Select a person to see the details.">
       {error ? <p className="form-error">{error}</p> : null}
       {!plan && !error ? <p>Loading...</p> : null}
       {plan?.mailOff ? <p>Email is not set up here: nothing will leave this computer.</p> : null}
@@ -35,10 +35,15 @@ export function OutboundCard({ envelopeId }: { envelopeId: string }) {
           The sender always gets every signed document.
         </p>
       ) : null}
-      {plan
-        ? plan.people.map((person) => (
-            <div key={person.key}>
-              <ListRow title={person.name} subtitle={person.address} />
+      {plan ? (
+        <div className="list">
+          {plan.people.map((person) => (
+            // A native disclosure: closed to start, opened with a click, Enter or Space.
+            <details key={person.key} className="esg-who">
+              <summary>
+                <b>{person.name}</b>
+                <span>{person.address}</span>
+              </summary>
               <ul>
                 {person.receives.map((line, index) => (
                   <li key={index}>
@@ -53,16 +58,10 @@ export function OutboundCard({ envelopeId }: { envelopeId: string }) {
                   </li>
                 ))}
               </ul>
-              {person.previews.map((preview, index) => (
-                <details key={person.key + preview.label + index}>
-                  <summary>{"Preview: " + preview.label}</summary>
-                  <p>{"Subject: " + preview.subject}</p>
-                  <div className="esg-pre">{preview.text}</div>
-                </details>
-              ))}
-            </div>
-          ))
-        : null}
+            </details>
+          ))}
+        </div>
+      ) : null}
       {plan && !plan.mailOff ? (
         <p className="foot-note">
           {plan.linksOn

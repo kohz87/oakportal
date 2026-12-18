@@ -61,6 +61,8 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
     email: row.email,
     phone: row.phone ? formatPhone(row.phone) : null,
     companies: row.companies.map((company) => shortCompanyName(company.name)),
+    emailCompany: row.emailCompany,
+    phoneCompany: row.phoneCompany,
   }));
   const query = new URLSearchParams();
   if (search) query.set("q", search);

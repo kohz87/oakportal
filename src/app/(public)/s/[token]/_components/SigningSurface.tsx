@@ -153,8 +153,6 @@ export function SigningSurface({
           const next = nextNeededField(allFields, answers, currentId);
           if (next) goTo(next);
         },
-        // Only points to the button: finishing stays the signer's own press.
-        onFinish: () => document.getElementById("sgn-primary")?.focus(),
       };
 
   // A note on a signature or initials box goes once that box is filled, however it was filled (a restored copy too).

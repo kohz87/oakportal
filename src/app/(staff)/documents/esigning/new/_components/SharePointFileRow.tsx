@@ -1,30 +1,37 @@
 "use client";
 
-import { ListRow } from "@/components/ui";
+import { Button, ListRow } from "@/components/ui";
 import { PreviewLink } from "./PreviewLink";
 
 export interface SharePointFileRowProps {
   name: string;
   subtitle: string;
-  checked: boolean;
+  /** The file is already in the envelope. */
+  added: boolean;
   disabled: boolean;
   previewHref: string;
-  onToggle: () => void;
+  onAdd: () => void;
 }
 
-// One PDF in SharePoint: its name, where it is, a preview icon and the Pick tick box. Used by the folder listing and the search results.
-export function SharePointFileRow({ name, subtitle, checked, disabled, previewHref, onToggle }: SharePointFileRowProps) {
+// One PDF in SharePoint: its name, where it is, a preview icon and the same Add or Added button as the vault list. Used by the folder listing and
+// the search results.
+export function SharePointFileRow({ name, subtitle, added, disabled, previewHref, onAdd }: SharePointFileRowProps) {
   return (
     <ListRow
       title={name}
       subtitle={subtitle}
       right={
-        <span className="row-center">
+        <span className="esg-row-acts">
           <PreviewLink href={previewHref} name={name} />
-          <label className="row-center">
-            <input type="checkbox" aria-label={"Pick " + name} checked={checked} onChange={onToggle} disabled={disabled} />
-            <span>Pick</span>
-          </label>
+          {added ? (
+            <Button size="sm" icon="check" disabled>
+              Added
+            </Button>
+          ) : (
+            <Button size="sm" icon="plus" disabled={disabled} onClick={onAdd}>
+              Add
+            </Button>
+          )}
         </span>
       }
     />

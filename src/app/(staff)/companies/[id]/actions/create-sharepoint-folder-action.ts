@@ -6,7 +6,7 @@ import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
-// Makes Clients › <company> in SharePoint and links the company to it.
+// Makes <clients folder> › <company> in SharePoint and links the company to it.
 export async function createSharePointFolderAction(companyId: string): Promise<ActionResult> {
   try {
     await createCompanyFolder(await requireCtx(), { companyId });

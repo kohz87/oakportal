@@ -40,10 +40,15 @@ describe("useOfficerPeople", () => {
     expect(loadSignerSourcesAction).not.toHaveBeenCalled();
   });
 
-  it("gives the matching officer the contact and email after a link", async () => {
+  it("reloads after a contact changed, keeping the list on screen meanwhile", async () => {
     useCall("c1");
     await settle();
-    useCall("c1").patch({ ...officer, contactId: "k1", email: "mei@kopi.example" });
-    expect(useCall("c1").people).toEqual([{ ...officer, contactId: "k1", email: "mei@kopi.example" }]);
+    const fresh = { ...officer, contactId: "k1", email: "mei@kopi.example" };
+    vi.mocked(loadSignerSourcesAction).mockResolvedValue({ ok: true, officers: [fresh], contacts: [] });
+    useCall("c1").reload();
+    expect(useCall("c1")).toMatchObject({ people: [officer], status: "done" });
+    await settle();
+    expect(useCall("c1").people).toEqual([fresh]);
+    expect(loadSignerSourcesAction).toHaveBeenCalledTimes(2);
   });
 });

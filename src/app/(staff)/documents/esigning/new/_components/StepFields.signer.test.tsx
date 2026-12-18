@@ -39,6 +39,7 @@ function wizard(extra: Partial<WizardState> = {}) {
     ({
       state,
       busy: null,
+      pickers: {},
       problems: [],
       canUndo: false,
       canRedo: false,

@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 const read = (path: string): string => readFileSync(path, "utf8");
 
 describe("work screen assets", () => {
-  it("keeps the Stage bar on the right of the Due column between 641px and 900px", () => {
+  it("keeps the Stage bar on the right of the Due column on cards wider than 640px", () => {
     const css = read("src/styles/work.css");
-    expect(css).toContain("@media(min-width:641px) and (max-width:900px){table.t td>.segs{margin:0 0 0 auto}");
+    expect(css).toContain("@media(min-width:641px) and (max-width:767.98px),(min-width:641px) and (max-width:900px) and (max-height:560px){table.t td>.segs{margin:0 0 0 auto}");
     expect(css).not.toMatch(/@media\(max-width:900px\)\{table\.t td>\.segs/);
   });
 

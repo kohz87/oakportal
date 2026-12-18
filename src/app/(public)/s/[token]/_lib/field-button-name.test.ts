@@ -26,11 +26,14 @@ describe("fieldButtonName", () => {
     );
   });
 
-  it("says filled once the signature is there", () => {
-    const answers = { ...none, signature: "data:image/png;base64,AAAA", fields: { f: "on" } };
+  it("says a signed signature or initials box is filled and can be changed", () => {
+    const picture = "data:image/png;base64,AAAA";
+    const answers = { signature: picture, initials: picture, fields: { f: "on" } };
     expect(fieldButtonName(field({ type: "SIGNATURE", name: "Signature" }), answers)).toBe(
-      "Sign here: Signature, filled, page 1 of Share transfer.pdf",
+      "Sign here: Signature, filled, can be changed, page 1 of Share transfer.pdf",
     );
+    expect(fieldButtonName(field({ type: "INITIALS", name: "Initials" }), answers)).toContain("Initials, filled, can be changed,");
+    expect(fieldButtonName(field({}), { ...none, fields: { f: "typed" } })).toContain("Company, filled, page 1");
   });
 
   it("says optional for an optional text field", () => {

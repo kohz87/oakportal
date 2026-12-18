@@ -17,7 +17,7 @@ export function drawCertificateSummary(c: Cursor, input: CertificateInput, compa
     { x: 400, width: 99, text: "Audit events", size: 7.5, color: ESIGN_COLORS.muted },
   ];
   const values = [
-    { x: 0, width: 95, text: "Completed", size: 11, bold: true, color: ESIGN_COLORS.green },
+    { x: 0, width: 95, text: "Completed", size: 11, bold: true, color: ESIGN_COLORS.oaktree },
     { x: 100, width: 170, text: formatDateTime(input.completedAt), size: 11 },
     { x: 275, width: 120, text: signed + " of " + signers.length, size: 11 },
     { x: 400, width: 99, text: String(input.events.length), size: 11 },

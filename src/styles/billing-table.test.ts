@@ -12,10 +12,8 @@ describe("billing table styles", () => {
   it("lets the totals label wrap, with a selector that outranks the fixed column's nowrap", () => {
     expect(billing).toContain(".billing-table table.t.cols-fixed tfoot td:not(.num) { white-space: normal; }");
   });
-  it("hides the empty Select cell on phone widths", () => {
-    expect(billing).toContain("@media(max-width:900px){.billing-table table.t tbody td:empty{display:none}}");
-  });
-  it("hides the empty Select cell on cards", () => {
-    expect(billing).toContain(".billing-table .t-scroll[data-cards] table.t tbody td:empty{display:none}");
+  it("hides the empty Select cell on phone cards only, where a hidden cell cannot shift a column", () => {
+    expect(billing).toContain("@media(max-width:767.98px),(max-width:900px) and (max-height:560px){.billing-table table.t tbody td:empty{display:none}}");
+    expect(billing.match(/td:empty\{display:none\}/g)).toHaveLength(1);
   });
 });

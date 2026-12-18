@@ -115,12 +115,13 @@ describe("useWizardControls and unsaved work", () => {
     render().update({ title: "" });
     await render().stepTo(2);
     expect(render().state.step).toBe(1);
-    await render().nextFromSigners();
+    await render().stepTo(3);
     await render().send();
     expect(saveSignersStep).not.toHaveBeenCalled();
     expect(sendEnvelopeAction).not.toHaveBeenCalled();
     expect(render().error).toBe("Give the envelope a title.");
-    expect(render().titleUnsaved).toBe(true);
+    expect(render().unsaved).toBe(true);
+    expect(render().saveFailed).toBe(true);
     expect(render().busy).toBeNull();
   });
 
@@ -135,7 +136,7 @@ describe("useWizardControls and unsaved work", () => {
     // Removing a signer drops their fields on screen at once; saving the signers deletes them on the server.
     vi.mocked(saveSignersStep).mockResolvedValue({ ok: true, ids: { signers: ["r2"], copyTo: [] } } as never);
     render().update({ signers: [other], fields: render().state.fields.filter((item) => item.signerId === "r2") });
-    await render().nextFromSigners();
+    await render().stepTo(3);
     expect(saveSignersStep).toHaveBeenCalled();
     expect(render().dirty).toBe(false);
   });

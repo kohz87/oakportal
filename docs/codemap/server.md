@@ -100,7 +100,7 @@ src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decima
 src/server/companies/create-company.ts — Service: creates a company with optional address, paid-up capital, officers, shareholders and charges in one transaction (rejects a duplicate UEN or a non-member owner)
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
 src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
-src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
+src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, and the email and phone to use at this company) only with contacts:read, else a count
 src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/link-officer-contact.ts — Links an officer with no contact to one, inside the caller's transaction, audited for both
@@ -127,6 +127,7 @@ src/server/companies/write-paid-up-capital.ts — Saves the paid-up ordinary-sha
 src/server/companies/write-share-capital.ts — Creates or updates a share capital line inside a transaction and refreshes paid-up capital Removes ID number ciphertext and hash from a row
 
 ## src/server/contacts
+src/server/contacts/add-contact-company-detail.ts — adds an email or phone used for one company; contacts update and companies read, audited
 src/server/contacts/add-contact-detail.ts — Service: adds an email, phone, website or other detail to a contact
 src/server/contacts/canonical-text.ts — Lower-cases and strips accents and punctuation for name matching
 src/server/contacts/collect-duplicate-pairs.test.ts — Tests for collectDuplicatePairs
@@ -141,7 +142,7 @@ src/server/contacts/decided-candidate-ids.ts — Finds duplicate candidates alre
 src/server/contacts/duplicate-pair-key.ts — Stable key for a pair of contact ids
 src/server/contacts/find-duplicate-contacts.ts — Service: finds contacts that may be the same person or company, minus ruled-out pairs
 src/server/contacts/get-contact-merge-summaries.ts — Service: the records of a possible merge side by side (name, masked ID, emails, phones, companies, created date)
-src/server/contacts/get-contact.ts — Service: one contact with its details and linked companies (company names need companies:read)
+src/server/contacts/get-contact.ts — Service: one contact with its details, linked companies and the companies details are tied to (company names need companies:read)
 src/server/contacts/group-contacts-by.ts — Groups contacts by a key
 src/server/contacts/hide-decided-candidates.test.ts — Tests for hideDecidedCandidates
 src/server/contacts/hide-decided-candidates.ts — Drops candidates ruled out by a stored decision while fingerprints still match
@@ -152,8 +153,9 @@ src/server/contacts/list-contact-form-links.ts — KYC/CDD forms offered to one 
 src/server/contacts/list-contact-roles.ts — current officer roles and shareholdings of a contact, by company
 src/server/contacts/list-contacts.ts — Service: lists contacts (of one company when given) with masked ID numbers, nationality and active company links; search also matches an exact ID number by hash
 src/server/contacts/list-duplicate-pairs.ts — Service: open duplicate pairs, master record on the left
+src/server/contacts/load-company-label.ts — what to call the company a detail is tied to, beside a value shown from it
 src/server/contacts/load-contact-company-links.ts — Active company links (id, name) for a batch of contacts; names need companies:read
-src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type
+src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type and company
 src/server/contacts/merge-contact-id-number.ts — Gives the master a source's ID number if it has none and clears every source's ID columns
 src/server/contacts/merge-contact-references.ts — Re-points officer, shareholder, charge-holder, note and other references and pinned signers from merged contacts to the master
 src/server/contacts/merge-contacts.ts — Service: merges contacts into a master (needs contacts:delete) and records the merge
@@ -165,12 +167,12 @@ src/server/contacts/rethrow-unique-conflict.test.ts — Tests for rethrowUniqueC
 src/server/contacts/rethrow-unique-conflict.ts — Turns a Prisma unique violation (P2002) into a ConflictError
 src/server/contacts/reveal-id-number.ts — Service: decrypts and returns an ID number (needs contacts:update), with an audit row that holds the required reason
 src/server/contacts/schemas.ts — Zod schemas for all contact services, including create-time details
-src/server/contacts/set-primary-contact-email.ts — makes an address a contact's main email, adding it if new; contacts update, audited
 src/server/contacts/shared-identity-ids.ts — Ids of contacts that share an identity value with another
 src/server/contacts/count-by.ts — Counts items per non-empty key
 src/server/contacts/shares-a-value.ts — True when two value sets share an entry
 src/server/contacts/snapshot-of.ts — Contact snapshot for a merge record, without secrets or any ID digits
 src/server/contacts/unlink-contact-from-company.ts — Service: ends a contact's company links (audits contact and company)
+src/server/contacts/update-contact-detail.ts — edits a detail's value and purpose; contacts update, audited
 src/server/contacts/update-contact.ts — Service: updates a contact, re-encrypting a changed ID number
 src/server/contacts/write-contact-row.ts — Writes one contact, its details and the audit entry inside the caller's transaction
 
@@ -207,13 +209,13 @@ src/server/generation/generate-batch-item.ts — Validates then renders one item
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names, comments and whether it is a Word file
 src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
 src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
-src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its signed date
+src/server/generation/list-generated-documents.ts — Generated documents, newest first, a page or named IDs when asked; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its company ID and signed date
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, template, generated document and the batch's template ids. The document must have a company
 src/server/generation/load-batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
-src/server/generation/load-contact-details.ts — Each contact's primary e-mail and phone, by contact id.
+src/server/generation/load-contact-details.ts — Each contact's e-mail and phone, by contact id: general first, else one kept for a company.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-left-blank.ts — The fields of a Word document that Oakportal holds no record of and so printed blank (a shareholder's address, say), from its generation record. Plain tags such as "shareholder.address"; empty for any other document.
 src/server/generation/load-letterhead-chrome.ts — The running header and footer for a letterhead, with its images embedded
@@ -240,7 +242,7 @@ src/server/generation/render-batch-item.ts — Renders one draft to PDF and keep
 src/server/generation/render-word-batch-item.ts — Generates one draft from an Oakcloud Word template: the Word file is read from storage (checked against its checksum), filled with the company's data, kept as the document's Word file, and turned into a PDF when LibreOffice is installed. Without it the document is
 src/server/generation/representative-person.ts — An authorised representative as the agreement pinned it (name, role, and the e-mail and phone copied when it was drafted).
 src/server/generation/schemas.test.ts — Tests for batch master values
-src/server/generation/schemas.ts — Schemas
+src/server/generation/schemas.ts — Schemas of the generation services, including the list's filters, IDs and page
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
 src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template, each draft taking a copy of the template's SharePoint folder route. Nothing is rendered yet; a person or the generate_document act
@@ -395,7 +397,7 @@ src/server/vault/record-vault-event.ts — One history line for a vault document
 src/server/vault/remove-vault-tag.ts — Takes a tag off a document. The tag itself stays for other documents
 src/server/vault/resolve-upload-links.ts — Checks the company, contact and request item ids inside the workspace. A request item fixes the company to the
 src/server/vault/restore-vault-document.ts — Takes a document back out of the bin
-src/server/vault/schemas.ts — Schemas
+src/server/vault/schemas.ts — Schemas of the vault services, including the list's filters and IDs
 src/server/vault/set-vault-deleted.ts — Soft-deletes (deleted = true) or restores (deleted = false) a document. Files and history are kept
 src/server/vault/sha256-hex.ts — Sha256 hex
 src/server/vault/sync-vault-contact-links.ts — Makes the document's contact links match contactIds: adds the new ones and removes the rest
@@ -405,7 +407,7 @@ src/server/vault/upload-vault-document.ts — Files one document into the vault.
 src/server/vault/vault-constants.ts — Accepted vault file kinds and their MIME types. The kind is detected from the bytes, never from the file name
 src/server/vault/vault-db.ts — The scoped client, or the scoped transaction client inside a write. Helpers accept either
 src/server/vault/vault-list-where.test.ts — tests for vault list where
-src/server/vault/vault-list-where.ts — The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
+src/server/vault/vault-list-where.ts — The Prisma where for the vault list (latest versions, not deleted; status, category, company, tag, IDs and text)
 src/server/vault/vault-status-groups.ts — Queue filter groups of pipeline states, the filter keys, and the state a document with no processing record shows as
 src/server/vault/vault-types.ts — Vault types
 src/server/vault/filed-copy-processing-data.ts — fields of the processing record for copies filed outside upload
@@ -414,6 +416,8 @@ src/server/vault/pdf-worker-url.test.ts — checks the worker address points at 
 src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF reads work under Next
 
 ## src/server/esigning
+src/server/esigning/accept-placements.test.ts — Tests which AI proposals are kept and where date boxes go
+src/server/esigning/accept-placements.ts — Keeps the AI's signature proposals that are known, on the page and not overlapping, and adds date boxes
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
 src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working), marks them notified, and notes on the event a link staff share
 src/server/esigning/add-always-cc.ts — adds the always-CC addresses as CC rows, skipping any already on the envelope
@@ -421,12 +425,16 @@ src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelop
 src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
 src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
 src/server/esigning/agent-envelope-title.ts — The envelope title from its documents, by the wizard rule
+src/server/esigning/ask-for-placements.test.ts — Tests the AI call's time limit, unreadable files and documents without text
+src/server/esigning/ask-for-placements.ts — Sends the documents' page text and signers to the AI and returns its proposals, auditing counts first
 src/server/esigning/assert-draft-envelope.ts — Only a draft can be edited; a sent envelope is changed by voiding it or correcting a signer
 src/server/esigning/assert-envelope-state.ts — Throws a conflict unless the envelope is in one of the allowed statuses
 src/server/esigning/assert-recipient-links.ts — E-signing: assert recipient links
 src/server/esigning/auto-place-layout.test.ts — Tests for auto place layout
 src/server/esigning/auto-place-layout.ts — E-signing: auto place layout
 src/server/esigning/auto-place-signature-fields.ts — Puts a signature (and a date) for each signer on the last page of each document where they have no signature, never moving or covering placed fields; a person or the prepare_envelope act
+src/server/esigning/build-placement-messages.test.ts — Tests the placement prompt: refs, masked ID numbers, text limit
+src/server/esigning/build-placement-messages.ts — The AI messages for signature placement, within the text limit, with ID numbers masked
 src/server/esigning/build-signing-link.test.ts — Tests for build signing link
 src/server/esigning/build-signing-link.ts — E-signing: build signing link
 src/server/esigning/count-by-tab.ts — Counts for the six tabs from counts by status
@@ -436,7 +444,17 @@ src/server/esigning/deliver-signer-link.ts — Delivers one waiting signer's lin
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
 src/server/esigning/find-free-block.ts — where a new signature block goes on a page without covering a box already there
+src/server/esigning/list-signer-email-companies.ts — which signers' emails are kept for another company than the envelope's (needs esigning:create and contacts:read)
+src/server/esigning/group-text-lines.test.ts — Tests grouping PDF text into lines
+src/server/esigning/group-text-lines.ts — Groups PDF text items into lines, keeping columns apart
 src/server/esigning/load-draft-cc.ts — the live CC rows of a draft, in the shape the recipients save takes
+src/server/esigning/parse-placement-reply.test.ts — Tests reading the AI's placement reply, bad JSON included
+src/server/esigning/parse-placement-reply.ts — Reads the AI's placement reply, dropping bad items
+src/server/esigning/placement-notice.test.ts — Tests the auto-place result lines
+src/server/esigning/placement-notice.ts — The line shown after Auto-place signature block
+src/server/esigning/placement-types.ts — Types of the AI signature placement
+src/server/esigning/read-page-lines.test.ts — Tests reading PDF text with positions
+src/server/esigning/read-page-lines.ts — The text lines of a PDF's last pages with positions, as the page is seen
 src/server/esigning/record-mail-problem.ts — Records on the envelope trail a mail that failed, may have been sent, or stayed in the outbox, giving back the reminder hour when asked
 src/server/esigning/event-mail-outcome.test.ts — Tests reading mail outcomes from events
 src/server/esigning/event-mail-outcome.ts — Reads the mail kind (invitation, reminder, resend, completion, decline notice, older completion-without-links summaries), "may have been sent", the address of a completion copy, "not emailed", "no download links", "no sender to tell", "sender could not be looked up", "only handed to staff" and "was in fact the invitation" from a signing event
@@ -479,7 +497,7 @@ src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders
 src/server/esigning/list-officer-groups.ts — the company's current officer ids grouped by person, in officer order (needs companies:read)
-src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their main email (needs esigning:create and contacts:read)
+src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their email for the company (needs esigning:create and contacts:read)
 src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
 src/server/esigning/load-envelope-follow-ups.test.ts — Tests what the latest activity says about its mail, the query count, when Remind is offered and that no token or address is carried
 src/server/esigning/envelope-event-dates.ts — when each envelope was first sent and last declined, from its events
@@ -519,7 +537,8 @@ src/server/esigning/resolve-generated-source.ts — requires a finalised generat
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
-src/server/esigning/save-signer-contact.ts — Saves a new signer to Contacts, reusing a match, and links every officer record of that person to it, in one transaction
+src/server/esigning/save-signer-contact.ts — Saves a new signer to Contacts, or links the contact that has the email, and links every officer record of that person, in one transaction
+src/server/esigning/save-signature-placements.ts — Saves the AI's valid proposals as fields in one transaction, with audit and event
 src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server, with long IDs; document order); the sign-now request
 src/server/esigning/send-envelope.ts — Sends a draft: records who signs what from the fields, sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
 src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
@@ -538,8 +557,10 @@ src/server/esigning/signing-access.test.ts — Tests that reader
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
+src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: AI placement when a connector is set up, else the standard placement
 src/server/esigning/sync-signer-documents.ts — rewrites who signs which document from the fields placed
 src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft and says which recipient links it cleared
+src/server/esigning/update-signer-contact.ts — saves a signer's name and email to the contact: the company's email, else Main; audited
 src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it, and lists non-blocking warnings (without addresses on request)
 src/server/esigning/validate-envelope-for-send.test.ts — Tests that unprintable title, company and role warn without blocking
 src/server/esigning/void-envelope.ts — Voids a sent or in-progress envelope and clears saved progress; only signers who had signed keep a link, which says so.
@@ -558,7 +579,7 @@ src/server/esigning/public/activate-next-signers.ts — Moves every queued signe
 src/server/esigning/public/build-certificate-input.ts — Turns a completed envelope into the certificate content, with the verification page address and firm name; a CC person with no name is "CC"; leaves out mail results and failed file runs; access line and saved-signature note from the signer's events
 src/server/esigning/public/build-certificate-pdf.ts — Builds the completion certificate: header band, summary, signer cards, audit trail and document tables, verification; kept blocks, ID and page numbers; a signer may carry a saved-signature note
 src/server/esigning/public/build-download-url.ts — Builds a signed, time-limited link to one issued PDF
-src/server/esigning/public/certificate-cursor.ts — E-signing: certificate page sizes and cursor (page, position, and the headings and column titles to restate on a new page)
+src/server/esigning/public/certificate-cursor.ts — E-signing: certificate page size (A4), spacing constants and cursor (page, position, and the headings and column titles to restate on a new page)
 src/server/esigning/public/certificate-access.ts — The certificate's access line and saved-signature note for one signer
 src/server/esigning/public/certificate-access.test.ts — Tests that wording, old events included
 src/server/esigning/public/certificate-event-cells.ts — One audit event as its Event, Details and Date cells; no staff address is ever shown
@@ -570,6 +591,7 @@ src/server/esigning/public/certificate-id.ts — Public certificate id printed o
 src/server/esigning/public/certificate-signer-heading.ts — A signer's line on the certificate, leaving out a role that only repeats the kind, and "CC" said twice
 src/server/esigning/public/certificate-signer-heading.test.ts — Tests the certificate's signer line
 src/server/esigning/public/certificate-pages.test.ts — Tests paging, page footers, continuation headings, kept blocks, right-to-left values and a role that repeats the kind
+src/server/esigning/public/certificate-design.test.ts — Tests the certificate's green, A4 pages, section spacing and closing text
 src/server/esigning/public/check-access-session-value.ts — E-signing: check access session value
 src/server/esigning/public/check-download-signature.ts — True when the signature matches the artifact and expiry and the expiry has not passed
 src/server/esigning/public/check-handoff.ts — Verifies a hand-off query against one recipient
@@ -682,8 +704,10 @@ src/server/esigning/public/signing-link-url.ts — The full signing link for a r
 src/server/esigning/public/signing-page-state.test.ts — Tests for signing page state
 src/server/esigning/public/signing-page-state.ts — E-signing: signing page state
 src/server/esigning/public/stamp-envelope-document.ts — verifies the source sha256 against `originalHash` before stamping.
-src/server/esigning/public/stamp-signed-pdf.ts — stamps field values using the rotation- and CropBox-aware mapping; text wraps and shrinks to its box, every wrapped row in the answer's direction.
+src/server/esigning/public/stamp-signed-pdf.ts — stamps field values and the certificate ID on every page, using the rotation- and CropBox-aware mapping; text wraps and shrinks to its box, every wrapped row in the answer's direction.
 src/server/esigning/public/stamp-signed-pdf.test.ts — Tests that stamped text stays inside its box and page, and that nothing is dropped.
+src/server/esigning/public/stamp-certificate-id.ts — Prints the certificate ID at the foot of every page of a signed document
+src/server/esigning/public/stamp-certificate-id.test.ts — Tests where the certificate ID sits on signed pages
 src/server/esigning/public/store-issued-artifact.ts — E-signing: store an issued artifact (signed copy, certificate, or signed copy with the certificate)
 src/server/esigning/public/append-certificate-pages.ts — Appends the certificate's pages to the end of a signed PDF
 src/server/esigning/public/append-certificate-pages.test.ts — Tests the appended pages, sizes and rotation
@@ -1178,7 +1202,7 @@ src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
 src/server/connectors/microsoft-365-refusal-text.ts — plain words for a failed Graph call (refused (403): ...)
 src/server/connectors/microsoft-365-test-part.ts — what the test of one Microsoft 365 part found
-src/server/connectors/microsoft-365-values-schema.ts — Microsoft 365 connector settings (stored type SHAREPOINT): app registration, optional site, shared mailbox, four switches, look-back, calendar name
+src/server/connectors/microsoft-365-values-schema.ts — Microsoft 365 connector settings (stored type SHAREPOINT): app registration, optional site, shared mailbox, four switches, look-back, calendar name, clients folder
 src/server/connectors/microsoft-365-values-schema.test.ts — Microsoft 365 settings: defaults, old settings, mailbox rule, ranges
 src/server/connectors/secret-text.ts — a secret setting that defaults to blank
 src/server/connectors/test-microsoft-365-calendar.ts — calendar test: lists the mailbox's calendars
@@ -1341,7 +1365,9 @@ src/server/workspace-settings/read-workspace-logo.ts — logo bytes for the prev
 src/server/workspace-settings/remove-workspace-logo.ts — clears the logo, audited
 src/server/workspace-settings/require-person-actor.ts — refuses agents, client links and system work
 src/server/workspace-settings/save-workspace-logo.ts — stores a logo and points the letterhead at it, audited
-src/server/workspace-settings/schemas.ts — zod schemas for the workspace name and the always-CC list
+src/server/workspace-settings/schemas.ts — zod schemas for the workspace name, the always-CC list and one Always CC change
+src/server/workspace-settings/set-esigning-cc-email.test.ts — Tests adding, removing, the ten-address limit and the permission
+src/server/workspace-settings/set-esigning-cc-email.ts — Adds or removes one Always CC address, with the permission and limits of the list and its audit entry
 src/server/workspace-settings/timezone.ts — fixed Asia/Singapore time zone
 src/server/workspace-settings/update-workspace-firm.ts — Saves the firm address and UEN
 src/server/workspace-settings/update-workspace-name.ts — renames the workspace (firm name), audited
@@ -1533,7 +1559,7 @@ src/server/profile/read-specimen-image.ts — reads one stored specimen file as 
 src/server/profile/discard-specimen-file.ts — deletes a replaced or removed specimen file row and bytes
 
 ## src/server/sharepoint/picker
-src/server/sharepoint/picker/search-picker-folder.ts — searches PDFs in a picker folder and below, returning only what is proved inside it
+src/server/sharepoint/picker/search-picker-folder.ts — searches PDFs in a picker folder and below (first 200 matches), returning only what is proved inside it
 
 ## src/server/shell
 src/server/shell/notification-cap.ts — caps for the bell: ten in all, five per source
@@ -1853,7 +1879,7 @@ tests/integration/esigning-public-routes.test.ts — Decline, consent and keepal
 tests/integration/esigning-signer-side.test.ts — Signer-side tests: initials, decline notice, void after signing, next steps, no public address.
 tests/integration/esigning-envelope-sender.test.ts — When someone else sends an envelope, the signer's pages and the decline notice use the sender; an inactive one is never named or replaced
 tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
-tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company
+tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company; a generated row finds its company
 tests/integration/resend-failed-recipients.test.ts — Partly sent request shows the unsent recipient and resends only to them
 tests/integration/unlink-microsoft-account.test.ts — unlinking a Microsoft account: permission, audit without the id, no-op when none, and the role guard (nobody unlinks a member whose role holds more than their own)
 tests/integration/sign-in-global-limit.test.ts — Burst and success-not-counted tests for the global limit
@@ -2047,7 +2073,7 @@ src/server/migration-import/run/created-workspace-entry.ts — Type and parser f
 src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role
 src/server/migration-import/run/is-active-admin-of.ts — True when a person is an active Admin of a workspace
 src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to 6.
-src/server/shell/palette-contact-emails.ts — The first email of each palette contact, for the second line
+src/server/shell/palette-contact-emails.ts — The email shown for each palette contact's second line: Main or general, else one kept for a company, named
 src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.
 src/server/shell/palette-forms.ts — Forms whose title matches the typed text, for the search palette
 src/server/shell/palette-deadlines.ts — Open deadlines whose rule name matches the typed text, for the search palette
@@ -2323,12 +2349,15 @@ src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status,
 src/server/sharepoint/picker/picker-company-id.ts — pickerCompanyId(): the company whose folder the picker may browse (a saved envelope's own company, never the browser's)
 src/server/esigning/assert-not-already-picked.ts — a SharePoint file can be in an envelope once
 src/server/esigning/mail/mail-types.ts — The text and HTML of one e-signing mail, the sender it names and the input of a link mail
-src/server/esigning/mail/render-esign-mail.ts — The one frame of every e-signing mail (accent bar, card, signature, footer with the firm): text and inline-styled HTML from the same parts, escaped, with no remote resources
+src/server/esigning/mail/render-esign-mail.ts — The one frame of every e-signing mail (accent bar, card, signature, footer with the firm; the completion mail adds a firm band, document list and certificate panel): text and inline-styled HTML from the same parts, escaped, with no remote resources
 src/server/esigning/mail/build-invitation-mail.ts — The invitation to sign, keeping staff's own subject and message
 src/server/esigning/mail/build-your-turn-mail.ts — Tells the next signer it is their turn, keeping staff's own subject and message
 src/server/esigning/mail/build-reminder-mail.ts — The reminder to sign, the same for manual and automatic reminders
 src/server/esigning/mail/build-last-reminder-mail.ts — The last reminder before a signing link expires
 src/server/esigning/mail/build-completion-mail.ts — The completion notice naming its attached files, or with download links (or whom to ask; the sender is pointed to the envelope page) when they are too large to attach
+src/server/esigning/mail/completion-mail-design.test.ts — Tests the completion email's layout and that its text part is unchanged
+src/server/esigning/mail/other-mails-unchanged.test.ts — Pins the other e-signing mails byte for byte
+src/server/esigning/mail/__snapshots__/other-mails-unchanged.test.ts.snap — The other e-signing mails as they are sent (generated by the test beside it)
 src/server/esigning/mail/build-declined-mail.ts — Tells the sender that a signer declined, with the reason
 src/server/esigning/mail/build-access-code-mail.ts — The one-time code mail of a signing link
 src/server/esigning/mail/build-access-code-mail.test.ts — Tests the one-time code mail
@@ -2343,13 +2372,13 @@ src/server/esigning/reminder-eligibility.ts — Who a manual reminder emails and
 src/server/esigning/reminder-eligibility.test.ts — Tests for who a reminder emails and skips
 src/server/esigning/preview-reminders.ts — Read-only preview of who a reminder would email (and who would get the invitation) and skip
 src/server/esigning/preview-row-reminder.ts — Read-only answer for the list's Remind dialog on any open envelope: who gets an email, who does not and why, whose link can be copied
-src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, one row per address and the sender always listed, decided by the sending rules, with mail previews
+src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, one row per address and the sender always listed, decided by the sending rules
 src/server/esigning/build-outbound-plan.test.ts — Tests for who gets what on an envelope
-src/server/esigning/brand-colors.ts — The app's light-theme token colours, for the certificate PDF and e-signing mails (which cannot read CSS variables)
+src/server/esigning/brand-colors.ts — The app's light-theme token colours and the firm's brand green, for the certificate PDF and e-signing mails (which cannot read CSS variables)
 src/server/esigning/brand-colors.test.ts — Tests that the colours match the app tokens
 src/server/esigning/unnamed-cc.ts — Whether a CC person has no real name (the stored name is just the part of the email before "@")
 src/server/esigning/unnamed-cc.test.ts — Tests which CC people count as having no name
-src/server/esigning/write-esign-samples.test.ts — Writes sample certificate PDFs and e-signing mails for review (off unless SAMPLES_DIR is set)
+src/server/esigning/write-esign-samples.test.ts — Writes sample certificate PDFs, a stamped signed page, e-signing mails and a phone and dark review page (off unless SAMPLES_DIR is set)
 src/server/esigning/load-signing-mail-kinds.ts — For each signer, whether their next link mail is a reminder, the invitation or "your turn"
 src/server/esigning/build-signing-link-mail.ts — Builds the invitation, "your turn" or reminder that carries a signer's link
 src/server/esigning/public/is-shared-link.ts — Whether a "sent" event records a link staff share themselves
@@ -2359,7 +2388,7 @@ src/server/esigning/signed-copy-name.ts — The file name of a signed copy
 src/server/esigning/certificate-file-name.ts — The file name of the certificate of completion
 src/server/esigning/mail/sender-label.ts — How a mail names who sent it, from the sender and firm names that are known
 src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm names, blank or unreadable
-src/server/esigning/public/completion-preview-matches.test.ts — Tests that the completion preview is the mail that is sent, the sender included, with and without a public address
+src/server/esigning/public/completion-preview-matches.test.ts — Tests the review step names who the completion mail goes to, and whether files are linked, as sending does
 src/server/esigning/load-outbound-plan.ts — Loads a draft for the review step's "who gets what" (the sender and the way mail leaves included), people in the order the completion mail loads them
 src/server/esigning/build-completed-zip.ts — Zips a completed envelope's files under the names the page shows, certificate included
 src/server/esigning/completed-files.test.ts — Tests which files are listed, under which names
@@ -2385,9 +2414,9 @@ src/server/esigning/unique-file-names.test.ts — Tests the numbering
 src/server/esigning/unique-file-names.ts — Numbers repeated file names and removes path characters
 src/server/esigning/waiting-for-text.test.ts — Tests the joining
 src/server/esigning/waiting-for-text.ts — "Waiting for A, B and C"
-src/server/sharepoint/clients-folder.ts — findClientsFolder(): the Clients folder at the top of the library
-src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company
-src/server/sharepoint/create-company-folder.ts — Service: makes Clients › company and links it (companies:update, audited)
+src/server/sharepoint/clients-folder.ts — findClientsFolder(): the folder named in the clients folder setting
+src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company, with the linked folder and whether the suggested name is taken
+src/server/sharepoint/create-company-folder.ts — Service: makes the company's folder in the clients folder, or links the one there (companies:update, audited)
 src/server/sharepoint/filing/cancel-generated-document-filings.ts — cancelGeneratedDocumentFilings(): in the reopen transaction, closes the document's unstarted, stuck or given-up filings as not needed (COMPLETED, filedAt empty); one with a saved file name or being uploaded stays
 src/server/sharepoint/filing/count-unlisted-sharepoint-filings.ts — Service: how many open filings the status list leaves out (esigning:read)
 src/server/sharepoint/filing/open-filing-where.ts — openFilingWhere(): the filings the status list is about, and how many it shows
@@ -2422,21 +2451,21 @@ src/server/sharepoint/filing/run-sharepoint-filings.ts — runSharePointFilings(
 src/server/sharepoint/filing/signed-copy-for-filing.ts — type: one signed PDF as the filing queue needs it
 src/server/sharepoint/filing/signed-file-name.ts — signedFileName(): "<title> (signed).pdf"
 src/server/sharepoint/filing/takeable-filing-where.ts — takeableFilingWhere(): the filings a worker may take now (waiting, due, or a dead worker's with tries left)
-src/server/sharepoint/find-company-folder-candidates.ts — Service: folders under Clients that look like the company, best match first (companies:update)
+src/server/sharepoint/find-company-folder-candidates.ts — Service: folders in the clients folder that look like the company, best match first (companies:update)
 src/server/sharepoint/refuse-on-sharepoint-failure.ts — refuseOnSharePointFailure(): turns a Graph refusal or a name problem into a plain ConflictError for a person
 src/server/sharepoint/graph-failure-text.ts — graphFailureText(): plain words for a failed SharePoint call
-src/server/sharepoint/link-company-folder.ts — Service: links a company to a picked folder directly under Clients (companies:update, audited)
+src/server/sharepoint/link-company-folder.ts — Service: links a company to a folder inside the clients folder that is no other company's (companies:update, audited)
 src/server/sharepoint/load-sharepoint-connector.ts — loadSharePointConnector(): the workspace's Microsoft 365 connector (enabled default, else the only enabled one) when SharePoint is switched on and it has a site, else null (never throws)
 src/server/sharepoint/open-sharepoint-or-refuse.ts — openSharePointOrRefuse(): token and library, or a plain refusal for a person
-src/server/sharepoint/open-sharepoint.ts — openSharePoint(): token and drive ID for the connector
+src/server/sharepoint/open-sharepoint.ts — openSharePoint(): token, site, drive ID and clients folder of the connector
 src/server/sharepoint/picker/folder-not-linked-error.ts — FolderNotLinkedError: the company has no SharePoint folder linked yet
 src/server/sharepoint/picker/is-inside-root.ts — isInsideRoot(): item is the root or under it, by whole path segments
 src/server/sharepoint/picker/item-path-of.ts — itemPathOf(): an item's decoded lower-case path
-src/server/sharepoint/picker/list-picker-folder.ts — Service: folders and PDFs in one folder under the picker's root (esigning:update)
-src/server/sharepoint/picker/load-picker-root.ts — loadPickerRoot(): the company's linked folder, or Clients for no company, worked out on the server
-src/server/sharepoint/picker/picker-root.ts — type: the folder the picker may browse
+src/server/sharepoint/picker/list-picker-folder.ts — Service: one page of folders and PDFs in a folder under the picker's top, with its path (esigning:update)
+src/server/sharepoint/picker/load-picker-root.ts — loadPickerRoot(): the folders the picker may browse (the clients folder, or a linked folder outside it) and where it starts
+src/server/sharepoint/picker/picker-root.ts — type: the folder the picker may browse from, and where browsing starts
 src/server/sharepoint/picker/read-picked-pdf.ts — readPickedPdf(): one picked PDF under the root, size checked before download
-src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services, including the picker search
+src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services, including the picker's folder, page and search
 src/server/sharepoint/unlink-company-folder.ts — Service: forgets the company's folder; the folder is left alone (companies:update, audited)
 src/server/sharepoint/verify-company-folder.ts — Service: checks the linked folder still exists and refreshes its name (companies:update, audited)
 src/server/sharepoint/write-company-folder.ts — writeCompanyFolder(): stores the link with who checked it and the audit entry; one folder, one company
@@ -2500,3 +2529,14 @@ src/server/generation/people/load-party-rows.ts — Officer and shareholder rows
 src/server/generation/people/load-picked-people.ts — The picked people as Word template items
 src/server/generation/people/search-party-contacts.ts — Contacts matching a search for a people list, each with an e-mail or company to tell them apart (never by ID number)
 src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list
+src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
+src/server/generation/generated-list-where.ts — the where clause of the generated documents list
+src/server/sharepoint/browse-library-folders.ts — Service: one page of folders inside the clients folder (companies:update)
+src/server/sharepoint/create-library-folder.ts — Service: makes a named folder inside the clients folder, outside other companies' folders, and links it (companies:update, audited)
+src/server/sharepoint/holds-other-company-folder.ts — whether another company's linked folder sits inside a folder
+src/server/sharepoint/is-in-other-company-folder.ts — whether a folder is, or is inside, another company's linked folder
+src/server/sharepoint/library-folder-types.ts — types: folder listing and search results of the link dialog
+src/server/sharepoint/load-clients-folder-name.ts — the clients folder setting, for wording on pages
+src/server/sharepoint/load-folder-trail.ts — the folders from the library's top down to one folder
+src/server/sharepoint/load-library-label.ts — the library's name as "site – library"
+src/server/sharepoint/search-library-folders.ts — Service: finds folders by name inside the clients folder (companies:update)

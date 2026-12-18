@@ -2,17 +2,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { initialWizardState } from "../_lib/initial-wizard-state";
 import { FieldToolsCard } from "./FieldToolsCard";
+import { FieldToolsNotes } from "./FieldToolsNotes";
 import { FullScreenTools } from "./FullScreenTools";
 import { StepDocuments } from "./StepDocuments";
 import type { WizardControls } from "./wizard-controls";
 
-// Each caller of SignatureRuleNote must show the rule, so removing one fails here.
+// What each place on the fields and documents steps says about missing signatures.
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./DocumentSourcePanel", () => ({ DocumentSourcePanel: () => null }));
 vi.mock("./CompanyPicker", () => ({ CompanyPicker: () => null }));
 vi.mock("./EnvelopeDocsCard", () => ({ EnvelopeDocsCard: () => null }));
-
-const RULE = "every document needs one";
 
 describe("signature rule callers", () => {
   it("the documents step says the rule in one line", () => {
@@ -32,8 +31,9 @@ describe("signature rule callers", () => {
     expect(html).not.toContain("Initials are added");
   });
 
-  it("the fields card shows the rule", () => {
+  it("the fields card leaves the rule and missing signatures to the tabs and chips", () => {
     const html = renderToStaticMarkup(
+      <>
       <FieldToolsCard
         tool="SIGNATURE"
         onTool={() => undefined}
@@ -41,18 +41,25 @@ describe("signature rule callers", () => {
         activeSignerId={null}
         onActive={() => undefined}
         fields={[]}
+        actions={null}
+        autoPlacing={false}
+        busy={false}
+        onAutoPlace={() => undefined}
+        notice={null}
+        aiOn={false}
+      />
+      <FieldToolsNotes
         overlaps={[]}
-        gaps={["Annex needs a signature field."]}
         problems={[
           { code: "DOCUMENT_WITHOUT_SIGNER", message: "Annex.pdf needs a signature field." },
           { code: "SIGNATURE_MISSING", message: "Mei Ling Tan needs a signature field." },
           { code: "EMAIL_MISSING", message: "Ravi Kumar needs an email." },
         ]}
-      />,
+      />
+      </>,
     );
-    expect(html).toContain(RULE);
-    // Each gap once: the server's signature problems are not repeated under the live lines.
-    expect(html).toContain("Annex needs a signature field.");
+    expect(html).not.toContain("every document needs one");
+    // The server's signature problems are not repeated either; other problems are shown.
     expect(html).not.toContain("Annex.pdf needs a signature field.");
     expect(html).not.toContain("Mei Ling Tan needs a signature field.");
     expect(html).toContain("Ravi Kumar needs an email.");

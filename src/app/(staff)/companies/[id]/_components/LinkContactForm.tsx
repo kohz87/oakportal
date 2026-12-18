@@ -2,7 +2,7 @@
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { startTransition, useActionState, useEffect, useState, type FormEvent } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, Field, TextInput, TogglePill } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import type { LinkContactResult } from "../actions/link-contact-action";
 import { linkContactAction } from "../actions/link-contact-action";
@@ -91,14 +91,8 @@ export function LinkContactForm({ companyId, canReadContacts = false, onDone }: 
       ) : null}
       <FieldErrorText name="contactId" errors={missing.contactId ?? errors.contactId} />
       <RoleSelectField errors={missing.relationship ?? errors.relationship} />
-      <label className="tgl">
-        <input type="checkbox" name="isPrimary" />
-        Primary contact
-      </label>
-      <label className="tgl">
-        <input type="checkbox" name="isPoc" />
-        Point of contact for the firm
-      </label>
+      <TogglePill name="isPrimary" label="Primary contact" />
+      <TogglePill name="isPoc" label="Point of contact for the firm" />
       <FormMessage message={formErrorText(state, ["contactId", "relationship"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>

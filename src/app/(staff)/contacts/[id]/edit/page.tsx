@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/ui";
+import { mainContactDetail } from "@/lib/contacts/main-contact-detail";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { updateContactAction } from "../../actions/update-contact-action";
 import { CONTACT_PURPOSES } from "../../_lib/contact-purposes";
@@ -14,8 +15,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
   const { contact, details } = await loadContactOrNotFound(ctx, id);
-  // The main email and phone: the primary one of each kind, or the first.
-  const main = (type: string) => details.find((detail) => detail.detailType === type && detail.isPrimary) ?? details.find((detail) => detail.detailType === type);
+  // The main email and phone: the primary general one of each kind, or the first.
+  const main = (type: "EMAIL" | "PHONE") => mainContactDetail(details, type);
   const initial: ContactFormInitial = {
     contactId: contact.id,
     contactType: contact.contactType,

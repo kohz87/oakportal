@@ -21,22 +21,23 @@ export interface PickerHit {
 }
 
 export interface PickerSearch {
+  /** Every match kept, by name; the browser shows them a page at a time, so turning a page does not search again. */
   hits: PickerHit[];
   truncated: boolean;
 }
 
 // Most results a search returns, and most parent folders it reads to prove where a hit sits.
-const MAX_RESULTS = 50;
+const MAX_RESULTS = 200;
 const MAX_PARENT_READS = 50;
 
-// Searches the PDFs in the folder a person chose and everything below it. Only what can be proved to sit inside that folder (and inside the company's
-// root) is returned; anything unprovable is dropped. Read only: nothing is audited.
+// Searches the PDFs in the folder a person chose (or the one browsing starts in) and everything below it. Only what can be proved
+// to sit inside that folder (and inside the folder the person may browse from) is returned; anything unprovable is dropped. Read only: nothing is audited.
 export async function searchPickerFolder(ctx: Ctx, input: unknown): Promise<PickerSearch> {
   const { envelopeId, companyId, folderItemId, query } = parseOrThrow(pickerSearchSchema, input);
-  const { access, root, rootPath } = await loadPickerRoot(ctx, await pickerCompanyId(ctx, { envelopeId, companyId }));
-  const folder = !folderItemId || folderItemId === root.id ? root : await refuseOnSharePointFailure(() => getDriveItem(access, folderItemId));
+  const { access, root, rootPath, start } = await loadPickerRoot(ctx, await pickerCompanyId(ctx, { envelopeId, companyId }));
+  const folder = !folderItemId || folderItemId === start.id ? start : await refuseOnSharePointFailure(() => getDriveItem(access, folderItemId));
   if (!folder?.folder || !isInsideRoot(folder, root, rootPath)) throw new ConflictError("That folder is not available here.");
-  // The root's own path is rootPath; any other folder that passed isInsideRoot has a path.
+  // The top folder's own path is rootPath; any other folder that passed isInsideRoot has a path.
   const folderPath = itemPathOf(folder) ?? rootPath;
   const found = await refuseOnSharePointFailure(() => searchDriveItems(access, folder.id, query));
   let truncated = found.truncated;

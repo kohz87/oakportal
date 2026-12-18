@@ -82,7 +82,8 @@ export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersL
         rowKey={(row) => row.id}
         visibleKeys={anyOpen ? ["select", ...visible] : visible}
         columnWidths={COLUMN_WIDTHS}
-        reservePx={360}
+        keepKeys={["timingLabel", "companyName", "amountLabel", "statusLabel"]}
+        hideFirst={["familyName", "billedLabel", "serviceName", "expectedLabel", "periodLabel", "feeDescription"]}
         sort={sort}
         totals={totals}
         totalsLabel={totalsLabel}

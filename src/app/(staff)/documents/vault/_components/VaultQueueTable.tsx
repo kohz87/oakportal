@@ -85,6 +85,8 @@ export function VaultQueueTable({ rows, q, toolbar, more, filterLabels, clearHre
         columns={COLUMNS}
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}
+        keepKeys={["statusLabel"]}
+        hideFirst={["pages", "documentType", "subCategory", "documentNumber", "vendor", "category", "uploaded", "documentDate", "financialStatus"]}
         rows={rows}
         sort={sort}
         rowKey={(row) => row.id}

@@ -3,6 +3,7 @@
 // Every name, address and ID is made up; the links are example addresses.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { PDFDocument, degrees } from "pdf-lib";
 import { describe, it } from "vitest";
 import type { FontReport } from "@/lib/pdf-fonts";
 import { buildAccessCodeMail } from "./mail/build-access-code-mail";
@@ -16,6 +17,7 @@ import type { MailSender } from "./mail/mail-types";
 import { buildCertificateInput } from "./public/build-certificate-input";
 import { buildCertificatePdf, type CertificateInput } from "./public/build-certificate-pdf";
 import type { CompletionBundle } from "./public/load-completion-bundle";
+import { stampSignedPdf } from "./public/stamp-signed-pdf";
 
 const DIR = process.env.SAMPLES_DIR ?? "";
 const LINK = "https://sign.example.test/s/SAMPLE-TOKEN";
@@ -101,6 +103,14 @@ function nameCertificate(): CertificateInput {
   };
 }
 
+// An upright page and a turned one, stamped with the certificate ID as a signed document is.
+async function signedPages(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.addPage([595.28, 841.89]);
+  doc.addPage([595.28, 841.89]).setRotation(degrees(90));
+  return stampSignedPdf(await doc.save(), [], undefined, "CERT-SAMPLE");
+}
+
 function write(name: string, bytes: Uint8Array | string, ext: string): void {
   writeFileSync(path.join(DIR, name + ext), bytes);
 }
@@ -115,6 +125,19 @@ function writeMail(name: string, mail: { html: string; text: string }): void {
   write(name, mail.text, ".txt");
 }
 
+// Attached files, several downloads and one download, each at desktop width, at phone width and inverted (a rough stand-in for a dark mail client).
+const REVIEW = page(
+  ["completion", "completion-links", "completion-long-links", "completion-links-long"]
+    .map((name) =>
+      '<h2>' + name + '</h2><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;">' +
+      [[600, ""], [390, ""], [390, "filter:invert(1) hue-rotate(180deg);"]]
+        .map(([width, style]) => '<iframe src="' + name + '.html" width="' + width + '" height="900" style="border:1px solid;' + style + '"></iframe>')
+        .join("") +
+      "</div>",
+    )
+    .join(""),
+);
+
 describe.skipIf(!process.env.SAMPLES_DIR)("write e-signing samples", () => {
   it("writes the certificates and the e-signing mails", async () => {
     mkdirSync(DIR, { recursive: true });
@@ -124,6 +147,8 @@ describe.skipIf(!process.env.SAMPLES_DIR)("write e-signing samples", () => {
     write("certificate", await buildCertificatePdf(certificate, report), ".pdf");
     write("certificate-10x10", await buildCertificatePdf(longCertificate(), report), ".pdf");
     write("certificate-names", await buildCertificatePdf(nameCertificate(), report), ".pdf");
+
+    write("signed-page-id", await signedPages(), ".pdf");
 
     const invitation = { ...linkInput, subject: null, message: "Please review the agreement before Friday." };
     writeMail("invitation", buildInvitationMail(invitation));
@@ -147,12 +172,20 @@ describe.skipIf(!process.env.SAMPLES_DIR)("write e-signing samples", () => {
       ...completed,
       attached: [],
       tooLarge: true,
-      links: [{ label: "ZZ UX TEST agreement.pdf", url: DOWNLOAD }],
+      links: [{ label: "ZZ UX TEST agreement.pdf", url: DOWNLOAD }, { label: "ZZ UX TEST schedule.pdf", url: DOWNLOAD }],
       linksExpireAt: expiresAt,
     }));
     const longName = "ZZ_UX_TEST_" + "annual_return_and_financial_statements_".repeat(3) + "final.pdf";
     writeMail("completion-long", buildCompletionMail({ ...completed, attached: [longName], tooLarge: false }));
     writeMail("completion-long-links", buildCompletionMail({ ...completed, attached: [], tooLarge: true, links: [{ label: longName, url: DOWNLOAD }], linksExpireAt: expiresAt }));
+    writeMail("completion-links-long", buildCompletionMail({
+      ...completed,
+      attached: [],
+      tooLarge: true,
+      links: [{ label: longName, url: DOWNLOAD }, { label: "ZZ UX TEST schedule.pdf", url: DOWNLOAD }],
+      linksExpireAt: expiresAt,
+    }));
+    write("completion-review", REVIEW, ".html");
     writeMail("declined", buildDeclinedMail({
       title: "ZZ UX TEST services agreement",
       signerName: "ZZ UX TEST Signer Two",

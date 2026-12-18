@@ -45,7 +45,7 @@ export async function stampEnvelopeDocument(
     if (text === "") continue;
     placements.push({ ...box, kind: "text", text });
   }
-  const bytes = await stampSignedPdf(originalBytes, placements, report);
+  const bytes = await stampSignedPdf(originalBytes, placements, report, bundle.envelope.certificateId);
   return { bytes, originalBytes };
 }
 

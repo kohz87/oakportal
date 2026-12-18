@@ -30,20 +30,16 @@ const recipients = [person("mei", "SIGNER"), person("ng", "CC")];
 const documents = [{ id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE", fileSize: 10 }];
 const assignments = [{ recipientId: "mei", documentId: "d1" }];
 
-// The links differ (a preview has none to show) and so does the deadline (no completion date yet); nothing else may.
-const comparable = (text: string) =>
-  text.replace(/https?:\/\/\S+|\[download link\]|\[certificate check page\]/g, "LINK").replace(/The download links work [^\n]+\./g, "DEADLINE");
-
 const file = (id: string, size = 10) => ({ artifactId: "a-" + id, storedFileId: "f-" + id, size });
 
-describe("the completion preview on the review step", () => {
+describe("the completion lines on the review step", () => {
   it.each([
     ["with a public address", "https://sign.kopi.example", documents, "smtp"],
     ["without a public address", null, documents, "smtp"],
     ["with a signers-only document and a sender who is not a recipient", "https://sign.kopi.example", [...documents, { id: "d2", fileName: "Side letter.pdf", visibility: "SIGNERS_ONLY", fileSize: 10 }], "smtp"],
     ["with a 5 MB scan, too large for Microsoft 365", "https://sign.kopi.example", [{ ...documents[0]!, fileSize: 5_000_000 }], "graph"],
     ["with a 5 MB scan and no public address", null, [{ ...documents[0]!, fileSize: 5_000_000 }], "graph"],
-  ] as const)("is the mail that is sent, apart from the links and the date: %s", async (_name, base, docs, kind) => {
+  ] as const)("name who is mailed and whether the files fit, as the sending code does: %s", async (_name, base, docs, kind) => {
     sent.length = 0;
     way.kind = kind;
     // A made-up key: the download links in the real mail are signed with it.
@@ -55,7 +51,7 @@ describe("the completion preview on the review step", () => {
     };
     await notifyCompletion({} as Ctx, bundle as never, issued, base, new Date());
     const people = buildOutboundPlan({
-      envelope: { ...envelope, emailSubject: null, message: null, deliveryMethod: "EMAIL", signingOrder: "PARALLEL", expiresAt: null },
+      envelope: { ...envelope, deliveryMethod: "EMAIL", signingOrder: "PARALLEL" },
       recipients,
       documents: [...docs],
       assignments,
@@ -63,16 +59,15 @@ describe("the completion preview on the review step", () => {
       senderPerson,
       linksUnavailable: base === null,
       transport: kind,
-      now: new Date(),
     });
-    const previews = people.map((p) => ({ to: p.address, mail: p.previews.find((preview) => preview.label === "Completion")! }));
-    expect(previews.map((p) => p.to).sort()).toEqual(sent.map((m) => m.to[0]).sort());
-    expect(previews.map((p) => p.to)).toContain(senderPerson.email);
-    for (const { to, mail } of previews) {
-      const real = sent.find((m) => m.to[0] === to)!;
-      expect(mail.subject).toBe(real.subject);
-      expect(comparable(mail.text) === comparable(real.text)).toBe(true);
-      expect(real.text.includes("too large to attach")).toBe(kind === "graph");
+    const mailed = people.filter((p) => p.receives.every((line) => line.text !== "Nothing on completion"));
+    expect(mailed.map((p) => p.address).sort()).toEqual(sent.map((m) => m.to[0]).sort());
+    expect(mailed.map((p) => p.address)).toContain(senderPerson.email);
+    for (const person of mailed) {
+      const real = sent.find((m) => m.to[0] === person.address)!;
+      const linked = person.receives.some((line) => line.text.startsWith("Too large to attach"));
+      expect(linked).toBe(real.text.includes("too large to attach"));
+      expect(linked).toBe(kind === "graph");
     }
   });
 });

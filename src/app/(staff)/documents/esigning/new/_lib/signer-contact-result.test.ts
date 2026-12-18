@@ -6,6 +6,14 @@ describe("signerContactResult", () => {
     expect(signerContactResult({ ok: true, outcome: { kind: "saved", contactId: "c1" } })).toEqual({ contactId: "c1", refused: null, note: null });
   });
 
+  it("links to the contact that already has the email, naming it only when a name is given", () => {
+    expect(signerContactResult({ ok: true, outcome: { kind: "existing", contactId: "c5", name: null } })).toEqual({
+      contactId: "c5",
+      refused: null,
+      note: "This email is already in Contacts, so this signer was linked to that contact.",
+    });
+  });
+
   it("refuses an existing signer by name", () => {
     expect(signerContactResult({ ok: true, outcome: { kind: "already-signer", name: "Mei Ling Tan" } })).toEqual({
       contactId: null,

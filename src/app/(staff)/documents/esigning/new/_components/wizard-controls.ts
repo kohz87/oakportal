@@ -3,6 +3,7 @@ import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/pick
 import type { PickedDocument } from "../_lib/picked-document";
 import type { CopyVisibility, WizardField, WizardSigner, WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import type { SendProblem } from "../actions/send-problem";
+import type { AlwaysCc } from "./use-always-cc";
 import type { CompanyChoice, UploadProgress } from "./use-step-documents";
 
 // Everything the step components may do. The hook in use-wizard-controls.ts implements it.
@@ -10,10 +11,16 @@ export interface WizardControls {
   state: WizardState;
   pickers: DocumentPickers;
   busy: string | null;
-  /** A title save is running. The header note counts it; the controls do not wait for it. */
+  /** A title save is running. The saved note counts it; the controls do not wait for it. */
   savingTitle: boolean;
-  /** The title on screen is not the one stored for this draft. */
-  titleUnsaved: boolean;
+  /** When the draft was last stored since the wizard opened; null before that. */
+  savedAt: Date | null;
+  /** The saved draft differs from what is on screen. */
+  unsaved: boolean;
+  /** The workspace's Always CC list, which lasts across steps. */
+  alwaysCc: AlwaysCc;
+  /** The last save was refused or could not be sent, and nothing has been saved since. */
+  saveFailed: boolean;
   error: string | null;
   problems: SendProblem[];
   // Things to check before sending that do not stop it (text that cannot be printed).
@@ -51,9 +58,10 @@ export interface WizardControls {
   /** Saves a new title on a saved draft. */
   renameTitle: (title: string) => Promise<void>;
   setVisibility: (envelopeDocumentId: string, visibility: CopyVisibility) => Promise<void>;
+  /** Shows a step without saving, for a step with nothing unsaved (the review's Fix and Edit links). */
   goTo: (step: WizardStepNumber) => void;
+  /** Saves what changed, then shows the step: the stepper, Next and Back. Forward only to a step whose earlier steps are complete. */
   stepTo: (step: WizardStepNumber) => Promise<void>;
-  nextFromSigners: () => Promise<void>;
   setFields: (fields: WizardField[], save: boolean) => void;
   // Undo after Delete. False when the field can no longer be put back (the person moved on, or its document or signer went).
   restoreDeleted: (field: WizardField, index: number) => boolean;
@@ -64,8 +72,6 @@ export interface WizardControls {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  autoPlace: () => Promise<void>;
-  nextFromFields: () => Promise<void>;
-  nextFromDelivery: () => Promise<void>;
+  autoPlace: () => Promise<string | null>;
   send: () => Promise<void>;
 }

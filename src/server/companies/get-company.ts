@@ -10,6 +10,8 @@ import { getCompanySchema } from "./schemas";
 import { toPlain } from "./to-plain";
 import { pickPrimaryDetails } from "./pick-primary-details";
 import { withoutIdSecrets } from "./without-id-secrets";
+import { orderForCompany } from "@/lib/contacts/order-for-company";
+import { loadCompanyLabel } from "@/server/contacts/load-company-label";
 
 // Loads one live company with its related records. Each child list is a separate scoped query. Linked contacts are
 // listed only for callers with contacts:read; others get contactCount and an empty contacts list.
@@ -49,13 +51,20 @@ export async function getCompany(ctx: Ctx, input: unknown) {
       : db.contactDetail.findMany({
           where: { contactId: { in: contactIds }, detailType: { in: ["EMAIL", "PHONE"] }, deletedAt: null },
           orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
-          select: { contactId: true, detailType: true, value: true },
+          select: { contactId: true, detailType: true, value: true, companyId: true },
         }),
     loadUserNames(ctx, company.ownerUserId ? [company.ownerUserId] : []),
     loadCompanyVerification(ctx, company),
   ]);
   const contactById = new Map(contacts.map((contact) => [contact.id, contact]));
-  const detailsById = pickPrimaryDetails(details);
+  // This company's own email and phone come first; one kept for another company is shown, with that company, only when there is nothing else.
+  const ordered = orderForCompany(details, companyId);
+  const detailsById = pickPrimaryDetails(ordered);
+  const otherOf = (contactId: string, type: string) => {
+    const tied = ordered.find((detail) => detail.contactId === contactId && detail.detailType === type)?.companyId;
+    return tied && tied !== companyId ? tied : null;
+  };
+  const labelOf = await loadCompanyLabel(ctx, ordered.map((detail) => detail.companyId));
 
   return toPlain({
     company: { ...company, ownerName: company.ownerUserId ? (owners.get(company.ownerUserId) ?? null) : null },
@@ -68,7 +77,9 @@ export async function getCompany(ctx: Ctx, input: unknown) {
     auditor,
     canReadContacts,
     contactCount: links.length,
-    contacts: (canReadContacts ? links : []).map((link) => ({
+    contacts: (canReadContacts ? links : []).map((link) => {
+      const [emailOf, phoneOf] = [otherOf(link.contactId, "EMAIL"), otherOf(link.contactId, "PHONE")];
+      return {
       id: link.id,
       relationship: link.relationship,
       isPrimary: link.isPrimary,
@@ -76,7 +87,10 @@ export async function getCompany(ctx: Ctx, input: unknown) {
       contact: contactById.get(link.contactId) ?? null,
       email: detailsById.get(link.contactId)?.email ?? null,
       phone: detailsById.get(link.contactId)?.phone ?? null,
-    })),
+      ...(emailOf ? { emailCompany: labelOf(emailOf) } : {}),
+      ...(phoneOf ? { phoneCompany: labelOf(phoneOf) } : {}),
+      };
+    }),
     sharePointFolder,
     notes,
     verification,

@@ -141,16 +141,17 @@ describe("undo after Auto-place", () => {
   const mine: WizardField = { key: "local-1", ...placed };
   const saved: WizardField = { key: "db-1", ...placed };
   const added: WizardField = { key: "db-2", ...placed, page: 2 };
-  const placeReturns = (fields: WizardField[]) => vi.mocked(autoPlaceAction).mockResolvedValue({ ok: true, fields });
+  const placeReturns = (fields: WizardField[]) => vi.mocked(autoPlaceAction).mockResolvedValue({ ok: true, fields, notice: "Placed 1 field; check them before sending." });
 
   it("leaves nothing to undo when nothing was added, and a later save holds each field once", async () => {
     placeReturns([saved]);
-    const render = wizard({ step: 3, fields: [mine], selectedFieldKey: "local-1" });
+    const signers = [{ id: "a", name: "ZZ UX TEST Signer", role: "", email: "", address: "", contactId: null, officerId: null, group: "A" as const }];
+    const render = wizard({ step: 3, signers, fields: [mine], selectedFieldKey: "local-1" });
     await render().autoPlace();
     expect(render().canUndo).toBe(false);
     expect(render().state.fields).toEqual([mine]);
     expect(render().state.selectedFieldKey).toBe("local-1");
-    await render().nextFromFields();
+    await render().stepTo(4);
     expect(vi.mocked(saveFieldsAction).mock.lastCall![0]).toMatchObject({ fields: [{ key: "local-1" }] });
     expect((vi.mocked(saveFieldsAction).mock.lastCall![0] as { fields: unknown[] }).fields).toHaveLength(1);
   });
@@ -172,18 +173,20 @@ describe("edits while Auto-place is running", () => {
   const added: WizardField = { key: "db-2", ...placed, page: 2 };
 
   it("takes none, so nothing is lost when the answer replaces the list, and takes them again after", async () => {
-    let answer: (value: { ok: true; fields: WizardField[] }) => void = () => {};
+    let answer: (value: { ok: true; fields: WizardField[]; notice: string }) => void = () => {};
     vi.mocked(autoPlaceAction).mockReturnValue(new Promise((resolve) => (answer = resolve)));
     const render = wizard({ step: 3, fields: [], signers: [{ id: "a", name: "Mei Ling" }] as never });
     render().setFields([mine], true);
     const running = render().autoPlace();
+    // Let the save that comes first finish, so only the call itself is waiting.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     vi.mocked(saveFieldsAction).mockClear();
     render().setFields([mine, { key: "local-9", ...placed, page: 2 }], true);
     render().undo();
     expect(render().restoreDeleted({ key: "local-8", ...placed }, 0)).toBe(false);
     expect(render().state.fields).toEqual([mine]);
     expect(saveFieldsAction).not.toHaveBeenCalled();
-    answer({ ok: true, fields: [mine, added] });
+    answer({ ok: true, fields: [mine, added], notice: "" });
     await running;
     // The same restore is taken once the answer is in.
     expect(render().restoreDeleted({ key: "local-8", ...placed }, 0)).toBe(true);
@@ -199,6 +202,29 @@ describe("edits while Auto-place is running", () => {
     expect(render().error).toBe("The signature blocks could not be placed. Check your connection and try again.");
     expect(render().busy).toBeNull();
     render().setFields([mine], true);
+    expect(render().state.fields).toEqual([mine]);
+  });
+});
+
+describe("Auto-place saves the fields first", () => {
+  const mine: WizardField = { key: "local-1", ...placed };
+
+  beforeEach(() => vi.mocked(autoPlaceAction).mockReset());
+
+  it("saves what is on screen before it asks, and resolves to the line to show", async () => {
+    vi.mocked(autoPlaceAction).mockResolvedValue({ ok: true, fields: [mine], notice: "Placed 1 field; check them before sending." });
+    const render = wizard({ step: 3, fields: [mine] });
+    await expect(render().autoPlace()).resolves.toBe("Placed 1 field; check them before sending.");
+    expect(vi.mocked(saveFieldsAction).mock.invocationCallOrder[0]!).toBeLessThan(vi.mocked(autoPlaceAction).mock.invocationCallOrder[0]!);
+    expect(vi.mocked(saveFieldsAction).mock.calls[0]![0]).toMatchObject({ fields: [{ key: "local-1" }] });
+  });
+
+  it("asks nothing when the save fails", async () => {
+    vi.mocked(saveFieldsAction).mockRejectedValueOnce(new Error("offline"));
+    const render = wizard({ step: 3, fields: [mine] });
+    await expect(render().autoPlace()).resolves.toBeNull();
+    expect(autoPlaceAction).not.toHaveBeenCalled();
+    expect(render().busy).toBeNull();
     expect(render().state.fields).toEqual([mine]);
   });
 });

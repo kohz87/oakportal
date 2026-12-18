@@ -1,5 +1,5 @@
 import { ESIGN_COLORS } from "../brand-colors";
-import { MARGIN, A4, type Cursor } from "./certificate-cursor";
+import { MARGIN, A4, CARD_GAP, type Cursor } from "./certificate-cursor";
 import type { CertificateInput } from "./build-certificate-pdf";
 import { certificateSignerHeading } from "./certificate-signer-heading";
 import { drawRow } from "./draw-row";
@@ -67,7 +67,10 @@ export function drawSignerCard(c: Cursor, signer: CertificateInput["signers"][nu
   const label = heading.lastIndexOf(" · ") >= 0 ? heading.slice(0, heading.lastIndexOf(" · ")) : heading;
 
   if (first) startSection(c, "Signers", whole ? total : 45);
-  else ensureRoom(c, whole ? total : 45);
+  else {
+    c.y -= CARD_GAP;
+    ensureRoom(c, whole ? total : 45);
+  }
   if (!whole) c.item = label;
 
   identity.forEach((row, n) => drawRow(c, row, { fill: ESIGN_COLORS.soft, pad: n === 0 ? 4 : 3 }));
@@ -78,11 +81,10 @@ export function drawSignerCard(c: Cursor, signer: CertificateInput["signers"][nu
     // Level with the first line of the row, also when a cell wraps.
     const dotY = c.y + height - 9;
     const e = events[n]!;
-    const dot = e.at ? { color: hexRgb(ESIGN_COLORS.green) } : { borderColor: hexRgb(ESIGN_COLORS.faint), borderWidth: 0.5 };
+    const dot = e.at ? { color: hexRgb(ESIGN_COLORS.oaktree) } : { borderColor: hexRgb(ESIGN_COLORS.faint), borderWidth: 0.5 };
     c.page.drawCircle({ x: MARGIN + 8, y: dotY, size: 2.5, ...dot });
   });
   if (browser) drawRow(c, browser);
 
   c.item = undefined;
-  c.y -= 10;
 }

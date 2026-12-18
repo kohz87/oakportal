@@ -98,6 +98,12 @@ describe("FieldButton", () => {
     expect(render({})).toContain('title="Signature (required)"');
   });
 
+  it("says on hover that a signed box is changed by clicking it", () => {
+    const html = render({}, { ...none, signature: picture, fields: { f1: "on" } });
+    expect(html).toContain('title="Signature (click to change)"');
+    expect(html).toContain("filled, can be changed");
+  });
+
   it("shows the mark the signed PDF prints for a ticked box", () => {
     const html = render({ type: "CHECKBOX", name: "Confirm" }, { ...none, fields: { f1: "on" } });
     expect(html).toContain('<span aria-hidden="true">X</span>');

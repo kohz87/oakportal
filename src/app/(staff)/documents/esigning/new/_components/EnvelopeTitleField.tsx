@@ -23,6 +23,8 @@ export function EnvelopeTitleField({ title, saved, onChange, onSave }: EnvelopeT
   return (
     <TextInput
       aria-label="Envelope title"
+      // A long title is cut by the narrow column; hovering shows all of it.
+      title={title || undefined}
       placeholder={saved ? "Give the envelope a title" : "Leave empty to name it from the first document"}
       value={title}
       maxLength={200}

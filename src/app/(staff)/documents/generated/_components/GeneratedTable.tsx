@@ -89,6 +89,8 @@ export function GeneratedTable({ rows, toolbar, statusFilter, searchText, compan
       <DataTable
         columns={[selectColumn, ...COLUMNS]}
         visibleKeys={["select", ...visible]}
+        keepKeys={["status"]}
+        hideFirst={["signedAt", "templateName", "createdByName"]}
         rows={sorted}
         sort={sort}
         rowKey={(row) => row.id}

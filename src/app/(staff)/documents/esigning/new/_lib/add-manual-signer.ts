@@ -20,7 +20,7 @@ export async function addManualSigner(input: AddManualSignerInput): Promise<{ ad
   if (refused) return { added: false, message: refused };
   let contactId: string | null = null;
   let note: string | null = null;
-  if (save && email !== "") {
+  if (save) {
     const result = signerContactResult(await saveContact({ name, email, signerContactIds }).catch(() => null));
     if (result.refused) return { added: false, message: result.refused };
     contactId = result.contactId;

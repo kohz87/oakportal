@@ -30,6 +30,27 @@ function review(templateCount: number, companyCount: number) {
   return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} sessionScope="u:w" resume={{ id: "d1", state }} />);
 }
 
+const draftState = { step: 1, templateIds: ["t0"], companyIds: ["c0"], category: "All", query: "", masterValues: {}, personAnswers: {}, people: {}, pickedContacts: {} };
+const template: WizardTemplate = { id: "t0", name: "ZZ UX TEST t0", category: "LETTER", placeholderKeys: [], fieldSpecs: [], wordTemplate: false, wordFileMissing: false };
+
+describe("GenerateWizard floating bar", () => {
+  const page = (resume: boolean) =>
+    renderToStaticMarkup(<GenerateWizard templates={[template]} presets={[]} companies={companies} sessionScope="u:w" resume={resume ? { id: "d1", state: draftState } : undefined} />);
+
+  it("has one floating bar after the side column, with Save & Exit in place of Save draft", () => {
+    const html = page(true);
+    expect(html.match(/class="floatbar gen-nav"/g)).toHaveLength(1);
+    expect(html.indexOf('class="floatbar gen-nav"')).toBeGreaterThan(html.indexOf("</aside>"));
+    expect(html).toContain("Save &amp; Exit");
+    expect(html).not.toContain("Save draft");
+  });
+
+  it("offers Discard draft only once there is a draft", () => {
+    expect(page(true)).toContain("Discard draft");
+    expect(page(false)).not.toContain("Discard draft");
+  });
+});
+
 describe("GenerateWizard review step", () => {
   it("does not count an unticked yes-or-no box as still empty", () => {
     expect(review(1, 1)).not.toContain("Still empty");

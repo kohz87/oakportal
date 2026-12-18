@@ -101,7 +101,7 @@ export function SignatureDialog({
       {mode === "upload" ? <UploadPad kind={kind} onPicture={setPicture} /> : null}
       {note ? <p className="foot-note">{note}</p> : null}
       {initials ? <p className="foot-note">Initials are kept apart from your signature.</p> : null}
-      <div className="acts">
+      <div className="acts sgn-acts">
         {current ? (
           <Button variant="ghost" onClick={onRemove}>
             {initials ? "Remove my initials" : "Remove my signature"}

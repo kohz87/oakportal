@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, Field, SelectInput, TextInput, TogglePill } from "@/components/ui";
 import { PARAMETER_TYPE_OPTIONS, type ParameterDraft, type ParameterType } from "../_lib/parameter-draft";
 import { InlineErrors } from "./InlineErrors";
 
@@ -25,10 +25,7 @@ export function ParameterRow({ value, errors, onChange, onRemove }: ParameterRow
       <Field label="Type">
         <SelectInput options={PARAMETER_TYPE_OPTIONS} value={value.type} onChange={(event) => set({ type: event.target.value as ParameterType })} />
       </Field>
-      <label className="field">
-        <input type="checkbox" checked={value.required} onChange={(event) => set({ required: event.target.checked })} />
-        Required
-      </label>
+      <TogglePill label="Required" checked={value.required} onChange={(required) => set({ required })} />
       <Field label="Help text">
         <TextInput value={value.description} onChange={(event) => set({ description: event.target.value })} />
       </Field>

@@ -8,8 +8,9 @@ export async function officerPersonSource(
   ctx: Ctx,
   records: Parameters<typeof officerSignerSource>[1][],
   canReadContacts: boolean,
+  companyId: string | null = null,
 ): Promise<SignerSource> {
-  const sources = await Promise.all(records.map((record) => officerSignerSource(ctx, record, canReadContacts)));
+  const sources = await Promise.all(records.map((record) => officerSignerSource(ctx, record, canReadContacts, companyId)));
   const first = sources[0]!;
   const linked =
     sources.find((source) => source.contactId !== null && !source.contactUnavailable) ??

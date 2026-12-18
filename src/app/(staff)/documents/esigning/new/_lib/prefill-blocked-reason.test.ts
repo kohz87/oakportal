@@ -5,7 +5,7 @@ const reason = "Finalise this document before sending it for signing.";
 const pickers = {
   sharePointOn: false,
   senderMailed: true,
-  linkedFolders: {}, canSaveContact: false, canLinkOfficer: false, canLinkFolder: false, canPinSigners: false, alwaysCc: [],
+  linkedFolders: {}, canSaveContact: false, canLinkOfficer: false, canLinkFolder: false, canUpdateContact: false, canReadContacts: false, canPinSigners: false, alwaysCc: [], canSetAlwaysCc: false,
   companies: [],
   vault: [],
   generated: [

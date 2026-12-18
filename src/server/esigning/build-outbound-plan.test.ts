@@ -4,7 +4,6 @@ import { buildOutboundPlan, CERTIFICATE_PAGES_ALLOWANCE_BYTES, type OutboundPlan
 import { buildCertificatePdf } from "./public/build-certificate-pdf";
 
 const sender = { senderName: "Priya Nair", firmName: "Kopi & Co" };
-const now = new Date("2026-12-12T02:00:00Z");
 
 const recipient = (id: string, name: string, extra: Partial<OutboundPlanInput["recipients"][number]> = {}) => ({
   id,
@@ -28,15 +27,12 @@ function makeInput(
   return {
     envelope: {
       title: "Share transfer 2026",
-      emailSubject: null,
-      message: null,
       deliveryMethod: "EMAIL",
       signingOrder: "SEQUENTIAL",
       certificateId: "CERT123",
       notifySignersOnCompletion: true,
       copyCcOnCompletion: true,
       completionCopyEmails: [],
-      expiresAt: null,
       ...envelope,
     },
     recipients,
@@ -53,7 +49,6 @@ function makeInput(
     senderPerson: null,
     linksUnavailable: false,
     transport: "smtp",
-    now,
   };
 }
 
@@ -68,27 +63,24 @@ const byKey = (people: ReturnType<typeof buildOutboundPlan>, key: string) => {
 };
 
 describe("buildOutboundPlan", () => {
-  it("sends the first signer now and the next one when their turn comes, with the your-turn subject", () => {
+  it("sends the first signer now and the next one when their turn comes", () => {
     const people = buildOutboundPlan(makeInput());
     expect(lines(byKey(people, "r1"))).toContain("Invitation email now");
     expect(lines(byKey(people, "r2"))).toContain("Invitation email when it is their turn");
-    expect(byKey(people, "r2").previews[0]).toEqual(expect.objectContaining({ label: "Your turn", subject: "Your turn to sign: Share transfer 2026" }));
   });
 
-  it("says manual link, with no invitation preview, on link delivery", () => {
+  it("says manual link on link delivery", () => {
     const people = buildOutboundPlan(
       makeInput({ deliveryMethod: "SHARE_LINK" }, [recipient("r1", "Mei Ling", { email: null, signingOrder: 1 })]),
     );
     expect(people[0]!.address).toBe("Manual link");
     expect(lines(people[0]!)).toContain("Manual link, now");
-    expect(people[0]!.previews.some((preview) => preview.label === "Invitation")).toBe(false);
   });
 
   it("says a signer with no address needs one for email delivery, and promises no invitation", () => {
     const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { email: " ", signingOrder: 1 })]));
     expect(people[0]!.address).toBe("No email address: add one before sending");
     expect(lines(people[0]!).some((line) => line.startsWith("Invitation email") || line.startsWith("Manual link"))).toBe(false);
-    expect(people[0]!.previews.some((preview) => preview.label === "Invitation")).toBe(false);
   });
 
   it("promises a one-time code only to a signer with an address to send it to", () => {
@@ -103,8 +95,6 @@ describe("buildOutboundPlan", () => {
     expect(lines(byKey(people, "r1"))).toContain("Certificate of completion as the last pages of each, attached");
     expect(lines(byKey(people, "c1"))).toContain("Certificate of completion as the last pages, attached");
     expect(people.flatMap(lines).some((line) => /too large/i.test(line))).toBe(false);
-    const completion = byKey(people, "c1").previews.find((preview) => preview.label === "Completion");
-    expect(completion?.text).toContain("Attached, with the certificate of completion as its last pages:\n- Share transfer (signed).pdf");
   });
 
   it("says who will get links instead, when their originals are already too large to attach", () => {
@@ -124,7 +114,6 @@ describe("buildOutboundPlan", () => {
     expect([row.name, row.address]).toEqual(["Priya Nair", "priya@kopi.example"]);
     expect(lines(row)).toContain("On completion: Share transfer.pdf, Signers only.pdf");
     expect(lines(row)).toContain("As the sender: every document");
-    expect(row.previews.map((preview) => preview.label)).toEqual(["Completion"]);
   });
 
   it("merges a sender who also signs into their own row", () => {
@@ -146,7 +135,7 @@ describe("buildOutboundPlan", () => {
     expect(lines(buildOutboundPlan(input)[0]!)).toContain("Signs: Share transfer.pdf, Signers only.pdf");
   });
 
-  it("lists a signer and a CC who share an address once, with one email and one preview", () => {
+  it("lists a signer and a CC who share an address once, with one email", () => {
     // Ng CC is a CC person at the same address as the signer (r1@kopi.example).
     const people = buildOutboundPlan(
       makeInput({}, [recipient("c1", "Ng CC", { type: "CC", email: "r1@kopi.example" }), recipient("r1", "Mei Ling", { signingOrder: 1 })]),
@@ -155,7 +144,6 @@ describe("buildOutboundPlan", () => {
     expect(people[0]!.name).toBe("Mei Ling and Ng CC");
     expect(lines(people[0]!)).toContain("One email for Ng CC and Mei Ling, with both sets of documents");
     expect(lines(people[0]!)).toContain("Signs: Share transfer.pdf, Signers only.pdf");
-    expect(people[0]!.previews.map((preview) => preview.label)).toEqual(["Invitation", "Completion"]);
   });
 
   it("lists a person who is signer, CC and sender once", () => {
@@ -179,12 +167,11 @@ describe("buildOutboundPlan", () => {
     expect(lines(byKey(people, "c1"))).toContain("On completion: Share transfer.pdf");
   });
 
-  it("uses custom subject and message in the preview, and never shows a signing path", () => {
-    const people = buildOutboundPlan(makeInput({ emailSubject: "Please read: Share", message: "Thanks for your time." }));
-    const invite = byKey(people, "r1").previews.find((preview) => preview.label === "Invitation");
-    expect(invite?.subject).toBe("Please read: Share");
-    expect(invite?.text).toContain("Thanks for your time.");
-    expect(JSON.stringify(people)).not.toContain("/s/");
+});
+
+describe("the review step's list", () => {
+  it("never carries a signing path", () => {
+    expect(JSON.stringify(buildOutboundPlan(makeInput()))).not.toContain("/s/");
   });
 });
 
@@ -215,13 +202,5 @@ describe("the preview's size allowance for the certificate", () => {
       events: Array.from({ length: 400 }, () => ({ at, label: "Signed", who: "Signer", ip: "203.0.113.9" })),
     });
     expect(pdf.byteLength * 3).toBeLessThan(CERTIFICATE_PAGES_ALLOWANCE_BYTES);
-  });
-});
-
-describe("the completion preview of a CC person with no name", () => {
-  it("greets no one by part of their address", () => {
-    const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("jane_doe", "jane_doe", { type: "CC" })]));
-    const preview = byKey(people, "jane_doe").previews.find((item) => item.label === "Completion");
-    expect(preview?.text.startsWith("Share transfer 2026 is complete")).toBe(true);
   });
 });

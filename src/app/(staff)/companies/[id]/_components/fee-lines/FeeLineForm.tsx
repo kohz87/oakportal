@@ -3,7 +3,7 @@
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useEffect, useState } from "react";
-import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, TextInput, TogglePill } from "@/components/ui";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
 import { FieldMessages } from "../../../../_shared/FieldMessages";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -68,14 +68,8 @@ export function FeeLineForm({ companyId, clientServiceId, line, onDone }: FeeLin
         <DateInput name="billingStartDate" defaultValue={line?.billingStartDate ?? ""} />
         <FieldMessages name="billingStartDate" messages={errors.billingStartDate} />
       </Field>
-      <label className="svc-check">
-        <input type="checkbox" name="isIncluded" defaultChecked={line?.isIncluded ?? false} />
-        Included at no charge (a zero amount is intended)
-      </label>
-      <label className="svc-check">
-        <input type="checkbox" name="tiered" checked={tiered} onChange={(event) => setTiered(event.target.checked)} />
-        Priced by quantity (postpaid tiers)
-      </label>
+      <TogglePill name="isIncluded" label="Included at no charge (a zero amount is intended)" defaultChecked={line?.isIncluded ?? false} />
+      <TogglePill name="tiered" label="Priced by quantity (postpaid tiers)" checked={tiered} onChange={setTiered} />
       {tiered ? <FeeLineTiers tiers={tiers} /> : null}
       <FormError state={state} shownKeys={FEE_LINE_SHOWN_KEYS} />
       <div className="svc-actions">

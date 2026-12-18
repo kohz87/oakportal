@@ -6,7 +6,7 @@ vi.mock("./LinkFolderButton", () => ({ LinkFolderButton: (props: { label: string
 
 import { SharePointFolderCard } from "./SharePointFolderCard";
 
-const base = { companyId: "co1", treasury: 1, corporateSecretarial: 2, generated: 3, signed: 0 };
+const base = { companyId: "co1", clientsFolder: "Clients", treasury: 1, corporateSecretarial: 2, generated: 3, signed: 0 };
 const folder = { name: "ZZ Test", url: "https://firm.sharepoint.example/Clients/ZZ%20Test", checked: "8 Dec 2026, 10:00" };
 
 describe("SharePointFolderCard", () => {
@@ -41,6 +41,12 @@ describe("SharePointFolderCard", () => {
     expect(renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready canEdit={false} />)).not.toContain("manage");
   });
 
+  it("reads the path from the clients folder setting, with the folders between", () => {
+    const nested = { ...folder, name: "ZZ Test", url: "https://firm.sharepoint.example/sites/zz/Shared%20Documents/0.%20ZZ%20Client%20Files/ZZ%20Group/ZZ%20Test" };
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} clientsFolder="0. ZZ Client Files" folder={nested} ready canEdit />);
+    expect(html).toContain("0. ZZ Client Files › ZZ Group › ZZ Test");
+  });
+
   it("shows a linked folder as plain text, with a note and Unlink only, while SharePoint is switched off", () => {
     const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready={false} canEdit />);
     expect(html).toContain("Clients › ZZ Test");
@@ -60,9 +66,9 @@ describe("SharePointFolderCard", () => {
     expect(renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready canEdit />)).toContain("Files here are also saved to");
   });
 
-  it("shows the name without a link when the stored address is not https", () => {
+  it("shows the name alone, without a link, when the stored address is not https", () => {
     const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={{ ...folder, url: null }} ready canEdit={false} />);
-    expect(html).toContain("Clients › ZZ Test");
+    expect(html).toContain("ZZ Test");
     expect(html).not.toContain("<a ");
   });
 

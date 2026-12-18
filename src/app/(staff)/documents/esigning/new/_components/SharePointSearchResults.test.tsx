@@ -15,10 +15,14 @@ function render(overrides: Partial<SharePointSearchResultsProps>): string {
       hits={hits}
       truncated={false}
       problem=""
-      ticked={{}}
+      total={2}
+      page={1}
+      pageSize={10}
+      onPage={() => undefined}
+      addedSourceIds={new Set()}
       busy={false}
       previewHref={(id) => "/documents/esigning/new/sharepoint-file?itemId=" + id}
-      onToggle={() => undefined}
+      onAdd={() => undefined}
       {...overrides}
     />,
   );
@@ -42,6 +46,14 @@ describe("SharePointSearchResults", () => {
     expect(html).toContain("Try another word, or open a folder.");
   });
 
+  it("offers Add for a match, Added for one already in the envelope, and a pager past ten", () => {
+    const html = render({ addedSourceIds: new Set(["item-2"]), total: 12 });
+    expect(html.match(/>Added</g)).toHaveLength(1);
+    expect(html.match(/>Add</g)).toHaveLength(1);
+    expect(html).toContain("1-10 of 12 files");
+    expect(html).not.toContain('type="checkbox"');
+  });
+
   it("shows each hit with its folder, a preview in a new tab, and the truncation note", () => {
     const html = render({ truncated: true });
     expect(html).toContain("In this folder");
@@ -49,5 +61,13 @@ describe("SharePointSearchResults", () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('aria-label="Preview Old deed.pdf in a new tab"');
     expect(html).toContain("Only the first matches are shown. Type more to narrow them.");
+  });
+
+  it("keeps the last results, dimmed, while the next page is searched", () => {
+    const html = render({ status: "loading" });
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("Old deed.pdf");
+    // What is dimmed belongs to the search before: it cannot be added.
+    expect(html.match(/<button[^>]*disabled=""[^>]*>(<[^>]+>)*Add</g)).toHaveLength(2);
   });
 });

@@ -22,10 +22,12 @@ export interface DraftListItem {
 export interface WizardDraftsCardProps {
   drafts: DraftListItem[];
   activeId: string | null;
+  /** A draft was deleted here, so the page can stop saving into it. */
+  onDeleted?: (id: string) => void;
 }
 
 // The person's saved drafts: resume one (it reopens at the step they left) or delete it. Values shown here have ID numbers masked.
-export function WizardDraftsCard({ drafts, activeId }: WizardDraftsCardProps) {
+export function WizardDraftsCard({ drafts, activeId, onDeleted }: WizardDraftsCardProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -39,6 +41,7 @@ export function WizardDraftsCard({ drafts, activeId }: WizardDraftsCardProps) {
       return;
     }
     toast("Draft deleted");
+    onDeleted?.(id);
     if (activeId === id) router.replace("/documents/generate", { scroll: false });
     router.refresh();
   }

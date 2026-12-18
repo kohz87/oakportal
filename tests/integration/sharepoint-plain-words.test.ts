@@ -54,7 +54,7 @@ async function setup(label: string, link = true) {
   const pdf = drive.addFile(mine.id, "Deed.pdf", await makePdfBytes(["Made-up deed"]));
   const deep = drive.addFile(drive.addFolder(mine.id, "Old").id, "Old deed.pdf", await makePdfBytes(["Made-up old deed"]));
   const fakePdf = drive.addFile(mine.id, "Fake.pdf", new Uint8Array([1, 2, 3, 4]));
-  const foreign = drive.addFile(drive.addFolder(clients.id, "Other").id, "Other.pdf", await makePdfBytes(["Not ours"]));
+  const foreign = drive.addFile(drive.addFolder(drive.rootId, "ZZ Accounts").id, "Other.pdf", await makePdfBytes(["Not ours"]));
   if (link) await linkCompanyFolder(staff.ctx, { companyId: staff.company.id, folderItemId: mine.id });
   return { staff, ...installed, clients, mine, pdf, deep, fakePdf, foreign };
 }

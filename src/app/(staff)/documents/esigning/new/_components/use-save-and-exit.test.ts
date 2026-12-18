@@ -38,6 +38,7 @@ function fakeStore(state: WizardState): WizardStore {
     setError: vi.fn(),
     markSaved: vi.fn(),
     saveTitle: vi.fn(async () => true),
+    failSave: vi.fn(),
   };
 }
 

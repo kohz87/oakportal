@@ -81,7 +81,7 @@ How "already covered" was judged: the test was added in the fix commit or later,
 | 60 | Pages had no title, or showed record names the person could not read | 16617b00 (92) | src/app/page-titles.test.ts ; src/app/(staff)/_shared/page-title.test.ts |
 | 61 | Ticked rows stayed ticked after a page, sort or filter change, so a bulk action could reach rows not on screen | 97317151 (93) | **new:** src/lib/sort/sort.regressions.test.ts (also: src/lib/sort/prune-selection.test.ts, src/components/ui/DataTable.test.tsx) |
 | 62 | Sorting was case-sensitive and put "Unit 10" before "Unit 2" | 97317151 (93) | **new:** src/lib/sort/sort.regressions.test.ts (also: src/lib/sort/compare-values.test.ts) |
-| 63 | Long names made tables scroll sideways | 97317151 (93) | not unit-testable: visual: overflow (cell-title.test.ts and scroll-width.test.ts cover the helpers) |
+| 63 | Long names made tables scroll sideways | 97317151 (93) | not unit-testable: visual: overflow (cell-title.test.ts and columns-to-hide.test.ts cover the helpers) |
 | 64 | Closing a dialog with something typed lost it without asking | 17f3519f (94) | src/components/ui/Dialog.test.tsx ; src/components/ui/counts-as-typed.test.ts |
 | 65 | The page behind a dialog scrolled | 17f3519f (94) | src/components/ui/lock-page-scroll.test.ts |
 | 66 | A failed save dropped the discard protection | 17f3519f (94) | src/components/ui/mark-dialog-dirty.test.ts |

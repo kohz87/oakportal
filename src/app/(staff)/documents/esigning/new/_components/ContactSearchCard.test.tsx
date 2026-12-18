@@ -69,6 +69,19 @@ describe("ContactSearchCard", () => {
     expect(rows()).toHaveLength(1);
   });
 
+  it("searches with the envelope's company, and again when the company changes", async () => {
+    props = { ...props, companyId: "co1" };
+    typeInto("zz");
+    await vi.advanceTimersByTimeAsync(250);
+    props = { ...props, companyId: "co2" };
+    card();
+    await vi.advanceTimersByTimeAsync(250);
+    expect(vi.mocked(loadSignerSourcesAction).mock.calls.map((call) => call[0])).toEqual([
+      { companyId: null, forCompanyId: "co1", query: "zz" },
+      { companyId: null, forCompanyId: "co2", query: "zz" },
+    ]);
+  });
+
   it("says no contact matches when nothing is found", async () => {
     vi.mocked(loadSignerSourcesAction).mockResolvedValue({ ok: true, officers: [], contacts: [] });
     typeInto("qq");

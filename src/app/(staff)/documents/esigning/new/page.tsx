@@ -8,6 +8,7 @@ import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { NewEnvelopeWizard } from "./_components/NewEnvelopeWizard";
 import { loadDocumentPickers } from "./_data/load-document-pickers";
 import { loadPrefillCompany } from "./_data/load-prefill-company";
+import { loadPrefillDocuments } from "./_data/load-prefill-documents";
 import { loadEnvelopeView } from "./_data/load-envelope-view";
 import type { EnvelopeViewData } from "./_lib/envelope-view-data";
 import { ESIGNING_LIST_HREF } from "./_lib/esigning-list-href";
@@ -30,11 +31,12 @@ export default async function Page({ searchParams }: PageProps) {
   const pickers = await loadDocumentPickers(ctx);
   const backHref = safeBackHref(params.back, ESIGNING_LIST_HREF);
   if (!envelopeId) {
-    const prefill = findPrefill(pickers, firstParam(params.doc), firstParam(params.generated));
+    const rows = await loadPrefillDocuments(ctx, firstParam(params.doc), firstParam(params.generated));
+    const prefill = findPrefill(rows, firstParam(params.doc), firstParam(params.generated));
     const fromDocument = firstParam(params.doc) || firstParam(params.generated);
     const wanted = firstParam(params.company) || (fromDocument ? undefined : await readCompanyScope(ctx));
     const company = await loadPrefillCompany(ctx, wanted);
-    const notice = prefillBlockedReason(pickers, firstParam(params.generated), firstParam(params.doc));
+    const notice = prefillBlockedReason(rows, firstParam(params.generated), firstParam(params.doc));
     return (
       <NewEnvelopeWizard
         initial={initialWizardState(company?.id ?? null, company?.name ?? null, pickers.alwaysCc)}

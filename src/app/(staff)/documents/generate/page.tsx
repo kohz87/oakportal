@@ -11,7 +11,7 @@ import { GenerateWizard } from "./_components/GenerateWizard";
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
 
 // Four steps: choose templates, choose companies, fill in shared values, then review and generate.
-// Save draft keeps the wizard's choices; ?draft=<id> resumes one of the person's own drafts.
+// Save & Exit keeps the wizard's choices; ?draft=<id> resumes one of the person's own drafts.
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };

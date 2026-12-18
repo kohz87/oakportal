@@ -10,20 +10,23 @@ import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
 import { tabDocumentNames } from "../_lib/tab-document-names";
 import { signatureGaps } from "../_lib/signature-gaps";
+import { documentsWithoutSignature } from "../_lib/documents-without-signature";
 import { overlapNotes } from "../_lib/overlap-notes";
 import { pageMarks } from "../_lib/page-marks";
 import { ZOOM_FIT } from "../_lib/step-zoom";
 import { zoomReducer } from "../_lib/zoom-reducer";
 import type { FieldKind } from "../_lib/wizard-types";
+import { DocumentTabs } from "./DocumentTabs";
 import { FieldActionBar } from "./FieldActionBar";
 import { FieldCanvas } from "./FieldCanvas";
 import { FieldToolsCard } from "./FieldToolsCard";
+import { FieldToolsNotes } from "./FieldToolsNotes";
+import { FieldViewCard } from "./FieldViewCard";
 import { FullScreenFields } from "./FullScreenFields";
 import { FullScreenTools } from "./FullScreenTools";
 import { PageThumbs } from "./PageThumbs";
 import { PlacingNote } from "./PlacingNote";
 import { UndoRedoButtons } from "./UndoRedoButtons";
-import { ZoomControls } from "./ZoomControls";
 import { useDeleteField } from "./use-delete-field";
 import { useFieldKeys } from "./use-field-keys";
 import { SelectedFieldCard } from "./SelectedFieldCard";
@@ -34,6 +37,7 @@ import type { WizardControls } from "./wizard-controls";
 export function StepFields({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
   const [full, setFull] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const deleteSelected = useDeleteField(ctl);
   const [zoom, dispatchZoom] = useReducer(zoomReducer, ZOOM_FIT);
@@ -47,6 +51,15 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   const edits = fieldEdits(ctl, { documentId, page: state.page, pageCount: doc?.pageCount ?? 0, signerId: active?.id ?? null });
   const disarm = () => ctl.update({ tool: null });
   const deselect = () => ctl.update({ selectedFieldKey: null });
+  // The line about the last auto-place would be wrong after an undo or redo, so both clear it.
+  const undo = () => {
+    setNotice(null);
+    ctl.undo();
+  };
+  const redo = () => {
+    setNotice(null);
+    ctl.redo();
+  };
   // Escape in full screen: disarm first, then let go of the field; false lets the full screen page close.
   const escape = () => {
     if (state.tool) disarm();
@@ -62,8 +75,8 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
     onDelete: deleteSelected,
     onDeselect: deselect,
     onDisarm: disarm,
-    onUndo: ctl.undo,
-    onRedo: ctl.redo,
+    onUndo: undo,
+    onRedo: redo,
     onDuplicate: edits.duplicate,
     onNudge: edits.nudge,
     onNudgeEnd: edits.endNudge,
@@ -80,6 +93,13 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   // Whole names, numbered when two are the same, so screen readers can tell those tabs apart too.
   const fullNames = tabDocumentNames(names, Infinity);
   const src = envelopeFileUrl(state.envelopeId, documentId);
+  const unsigned = documentsWithoutSignature(state.documents, signers, state.fields);
+  const tabs = state.documents.map((item, index) => ({
+    id: item.envelopeDocumentId,
+    label: tabNames[index]!,
+    fullName: fullNames[index]!,
+    missing: unsigned.has(item.envelopeDocumentId),
+  }));
 
   // Choosing a signer only decides who the next field is for. A placed field changes signer in its own controls.
   const changeActive = (signerId: string) => ctl.update({ activeSignerId: signerId });
@@ -106,8 +126,10 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         onRequired={(required) => edits.patchSelected({ required }, true)}
       />
     ) : null;
-  const history = <UndoRedoButtons canUndo={ctl.canUndo} canRedo={ctl.canRedo} onUndo={ctl.undo} onRedo={ctl.redo} />;
-  const placing = <PlacingNote tool={state.tool} signerName={active?.name ?? null} onStop={disarm} />;
+  const autoPlace = async () => {
+    setNotice(null);
+    setNotice(await ctl.autoPlace());
+  };
 
   const canvas = (
     <FieldCanvas
@@ -127,130 +149,120 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
     />
   );
 
+  const status = autoPlacing ? "Placing the signature fields. With an AI connector this can take a minute." : notice;
+
   return (
-    <div className="row esg-fields-step" ref={rootRef} inert={autoPlacing}>
-      <section className="card grow esg-soft esg-fields-card">
-        <div className="tools">
-          <span className="acts">
-            {state.documents.length > 1 ? (
-              state.documents.map((item, index) => (
-                <Button
-                  key={item.envelopeDocumentId}
-                  size="sm"
-                  variant={index === state.documentIndex ? "primary" : "default"}
-                  onClick={() => ctl.update({ documentIndex: index, page: 1, selectedFieldKey: null })}
-                  title={fullNames[index]}
-                  aria-label={fullNames[index]}
-                  aria-pressed={index === state.documentIndex}
-                >
-                  {tabNames[index]}
-                </Button>
-              ))
-            ) : (
-              <b className="esg-doc-name">{doc.name}</b>
-            )}
-          </span>
-          {state.documents.length > 1 ? <b className="esg-doc-name">{doc.name}</b> : null}
-          <span className="acts">
-            <Button size="sm" icon="spark" disabled={busy} onClick={() => void ctl.autoPlace()}>
-              {autoPlacing ? "Placing…" : "Auto-place signature blocks"}
-            </Button>
-            <Button size="sm" icon="maximise" onClick={() => setFull(true)}>
-              Full screen
-            </Button>
-          </span>
-        </div>
-        <div className="tools">
-          {history}
-          {full ? null : <ZoomControls zoom={zoom} onZoom={dispatchZoom} />}
-        </div>
-        {full ? null : placing}
-        <div className="vview">
-          <PageThumbs key={documentId} src={src} pageCount={doc.pageCount} page={state.page} marks={pageMarks(state.fields, signers, documentId)} onPage={goToPage} />
-          <div className="esg-page-col">
-            {full ? null : (
-              <div className="esg-zoom">
-                <div className="esg-zoom-page" style={{ "--zoom": zoom } as CSSProperties}>
-                  {canvas}
+    <>
+      {/* Outside the step, which is inert (and so not read out) while auto-place runs; always mounted so it is announced. */}
+      <p className="sr-only" role="status">
+        {status}
+      </p>
+      <div className="row esg-fields-step" ref={rootRef} inert={autoPlacing}>
+        <section className="card grow esg-soft esg-fields-card esg-doc-panel">
+          <DocumentTabs
+            tabs={tabs}
+            current={state.documents.indexOf(doc)}
+            panelId="esg-doc-panel"
+            onSelect={(index) => ctl.update({ documentIndex: index, page: 1, selectedFieldKey: null })}
+          />
+          <div id="esg-doc-panel" role="tabpanel" aria-labelledby={"doc-tab-" + documentId} className="esg-doc-body">
+            {/* Said to screen readers only: the armed field button and the signer chip show it on screen. */}
+            <p className="sr-only" role="status">
+              {tool && active && !full ? "Placing: " + tool.label + " for " + active.name : ""}
+            </p>
+            <div className="vview">
+              <PageThumbs key={documentId} src={src} pageCount={doc.pageCount} page={state.page} marks={pageMarks(state.fields, signers, documentId)} onPage={goToPage} />
+              <div className="esg-page-col">
+                {full ? null : (
+                  <div className="esg-zoom">
+                    <div className="esg-zoom-page" style={{ "--zoom": zoom } as CSSProperties}>
+                      {canvas}
+                    </div>
+                  </div>
+                )}
+                <div className="vnav">
+                  <Button size="sm" disabled={state.page <= 1} onClick={() => goToPage(state.page - 1)}>
+                    Previous
+                  </Button>
+                  <span>
+                    Page <b>{state.page}</b> of {doc.pageCount}
+                  </span>
+                  <Button size="sm" disabled={state.page >= doc.pageCount} onClick={() => goToPage(state.page + 1)}>
+                    Next
+                  </Button>
                 </div>
               </div>
-            )}
-            <div className="vnav">
-              <Button size="sm" disabled={state.page <= 1} onClick={() => goToPage(state.page - 1)}>
-                Previous
-              </Button>
-              <span>
-                Page <b>{state.page}</b> of {doc.pageCount}
-              </span>
-              <Button size="sm" disabled={state.page >= doc.pageCount} onClick={() => goToPage(state.page + 1)}>
-                Next
-              </Button>
             </div>
           </div>
-        </div>
-      </section>
-      <aside className="side-col wiz-side">
-        <FieldToolsCard
-          tool={state.tool}
-          onTool={chooseTool}
-          signers={signers}
-          activeSignerId={active?.id ?? null}
-          onActive={changeActive}
-          fields={state.fields}
-          overlaps={overlapNotes(state.documents, state.fields)}
-          gaps={gaps}
-          problems={ctl.problems}
-        />
-        {selected ? (
-          <SelectedFieldCard
-            field={selected}
+        </section>
+        <aside className="side-col wiz-side">
+          <FieldViewCard docName={doc.name} zoom={zoom} onZoom={dispatchZoom} onFullScreen={() => setFull(true)} showZoom={!full} />
+          <FieldToolsCard
+            tool={state.tool}
+            onTool={chooseTool}
             signers={signers}
-            onSigner={(signerId) => edits.patchSelected({ signerId }, true)}
-            onKind={(kind) => edits.patchSelected(changeFieldKind(selected, kind), true)}
-            onName={(label) => edits.patchSelected({ label }, false)}
-            onNameCommit={() => ctl.setFields(ctl.latestFields(), true)}
-            onRequired={(required) => edits.patchSelected({ required }, true)}
-            onDelete={deleteSelected}
-            onDuplicate={edits.duplicate}
-            onCopyToAll={doc.pageCount > 1 ? copyToAll : undefined}
-            onDone={deselect}
+            activeSignerId={active?.id ?? null}
+            onActive={changeActive}
+            fields={state.fields}
+            actions={<UndoRedoButtons canUndo={ctl.canUndo} canRedo={ctl.canRedo} onUndo={undo} onRedo={redo} stop={{ armed: state.tool !== null, onStop: disarm }} />}
+            autoPlacing={autoPlacing}
+            busy={busy}
+            onAutoPlace={() => void autoPlace()}
+            notice={status}
+            aiOn={ctl.pickers.aiOn === true}
           />
+          <FieldToolsNotes overlaps={overlapNotes(state.documents, state.fields)} problems={ctl.problems} />
+          {selected ? (
+            <SelectedFieldCard
+              field={selected}
+              signers={signers}
+              onSigner={(signerId) => edits.patchSelected({ signerId }, true)}
+              onKind={(kind) => edits.patchSelected(changeFieldKind(selected, kind), true)}
+              onName={(label) => edits.patchSelected({ label }, false)}
+              onNameCommit={() => ctl.setFields(ctl.latestFields(), true)}
+              onRequired={(required) => edits.patchSelected({ required }, true)}
+              onDelete={deleteSelected}
+              onDuplicate={edits.duplicate}
+              onCopyToAll={doc.pageCount > 1 ? copyToAll : undefined}
+              onDone={deselect}
+            />
+          ) : null}
+        </aside>
+        {selected && !full ? (
+          <>
+            <div className="fld-actbar-pad" aria-hidden="true" />
+            {actionBar(false)}
+          </>
         ) : null}
-      </aside>
-      {selected && !full ? (
-        <>
-          <div className="fld-actbar-pad" aria-hidden="true" />
-          {actionBar(false)}
-        </>
-      ) : null}
-      {full ? (
-        <FullScreenFields
-          docName={doc.name}
-          page={state.page}
-          pageCount={doc.pageCount}
-          onPage={goToPage}
-          onDone={() => setFull(false)}
-          onEscape={escape}
-          tools={
-            <>
-              {history}
-              {placing}
-              <FullScreenTools
-                tool={state.tool}
-                onTool={chooseTool}
-                signers={signers}
-                activeSignerId={active?.id ?? null}
-                onActive={changeActive}
-                fields={state.fields}
-                gaps={gaps}
-              />
-            </>
-          }
-          actions={actionBar(true)}
-        >
-          {canvas}
-        </FullScreenFields>
-      ) : null}
-    </div>
+        {full ? (
+          <FullScreenFields
+            docName={doc.name}
+            page={state.page}
+            pageCount={doc.pageCount}
+            onPage={goToPage}
+            onDone={() => setFull(false)}
+            onEscape={escape}
+            tools={
+              <>
+                <UndoRedoButtons canUndo={ctl.canUndo} canRedo={ctl.canRedo} onUndo={undo} onRedo={redo} />
+                <PlacingNote tool={state.tool} signerName={active?.name ?? null} onStop={disarm} />
+                <FullScreenTools
+                  tool={state.tool}
+                  onTool={chooseTool}
+                  signers={signers}
+                  activeSignerId={active?.id ?? null}
+                  onActive={changeActive}
+                  fields={state.fields}
+                  gaps={gaps}
+                />
+              </>
+            }
+            actions={actionBar(true)}
+          >
+            {canvas}
+          </FullScreenFields>
+        ) : null}
+      </div>
+    </>
   );
 }

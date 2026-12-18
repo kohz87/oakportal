@@ -11,7 +11,7 @@
 .perm.perm-5>:nth-child(6n+1){justify-content:flex-start}
 .roles-side{flex:1 1 280px;max-width:360px;gap:6px;padding:12px}
 .roles-side a.role-i{text-decoration:none}
-@media(max-width:900px){.roles-side{max-width:none}}
+@media(max-width:959.98px){.roles-side{max-width:none}}
 .roles-title{display:flex;flex-direction:column;gap:2px}
 .roles-form{display:flex;flex-direction:column;gap:12px}
 /* Signature specimen: one typed-signature card; drawing pads and initials open from the card's "…". */
@@ -68,10 +68,12 @@
 .mcp-agent .who{display:flex;gap:10px;align-items:center}
 .avatar.mcp-bot{background:var(--violetBg);color:var(--violet)}
 .mcp-meta{font-size:12.5px;color:var(--muted)}
-.mcp-tool{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
-.mcp-tool.wait{cursor:wait}
+.tpill.mcp-tool{width:100%;font-size:12.5px}
+.tpill.mcp-tool .tpill-text>.tpill-label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px}
+.tpill.mcp-tool.wait{cursor:wait}
 .mcp-tool code{overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
-@media(max-width:560px){.mcp-tool{flex-wrap:wrap}.mcp-tool code{flex:1 1 calc(100% - 40px)}.mcp-tool>.pill{margin-left:28px}}
+.mcp-tool .tpill-text{flex:1 1 auto}
+@media(max-width:560px){.mcp-tool code{flex:1 1 100%}}
 .mcp-trigger{cursor:pointer}
 code.wrap{overflow-wrap:anywhere}
 /* Backup and restore: the full-width card button and the schedule grid. */

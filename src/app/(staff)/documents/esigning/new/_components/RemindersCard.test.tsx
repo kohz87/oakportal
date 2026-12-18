@@ -24,7 +24,7 @@ describe("RemindersCard", () => {
   it("is off and disabled, with the reason, when the links never expire", () => {
     const markup = html({ expiryDays: 0, remindBeforeDays: 3 });
     expect(markup).toContain("These links never expire, so there is nothing to remind before.");
-    expect(markup).toMatch(/disabled=""[^>]*\/><span><b>Remind before the link expires/);
+    expect(markup).toMatch(/disabled=""[^>]*\/><span class="tpill-track".*?<b>Remind before the link expires/);
     expect(markup).not.toContain("How long before");
   });
 

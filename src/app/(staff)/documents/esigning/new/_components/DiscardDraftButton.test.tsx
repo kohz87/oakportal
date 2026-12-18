@@ -33,9 +33,9 @@ describe("DiscardDraftButton", () => {
     seen.discard.mockClear();
   });
 
-  it("is a quiet button, and the confirmation says what happens to uploaded files", () => {
+  it("is a red button beside Save & Exit, and the confirmation says what happens to uploaded files", () => {
     renderToStaticMarkup(<DiscardDraftButton envelopeId="e1" />);
-    expect(seen.variant).toBe("ghost");
+    expect(seen.variant).toBe("danger");
     expect(seen.confirm?.children?.props.children).toContain("Uploaded files are not deleted from storage.");
   });
 

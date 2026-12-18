@@ -151,6 +151,8 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
         required={required}
         disabled={disabled}
         value={text}
+        // A long name is cut in a narrow column; hovering shows all of it.
+        title={text || undefined}
         onClick={() => setOpen(true)}
         onChange={(event) => {
           setText(event.target.value);

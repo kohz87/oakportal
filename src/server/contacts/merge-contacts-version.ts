@@ -13,7 +13,7 @@ export async function mergeContactsVersion(db: VersionDb, contactIds: readonly s
     db.contact.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, updatedAt: true } }),
     db.contactDetail.findMany({
       where: { contactId: { in: ids }, deletedAt: null, detailType: { in: ["EMAIL", "PHONE"] } },
-      select: { id: true, contactId: true, detailType: true, value: true },
+      select: { id: true, contactId: true, companyId: true, detailType: true, value: true },
     }),
     db.companyContact.findMany({
       where: { contactId: { in: ids }, deletedAt: null },
@@ -24,7 +24,7 @@ export async function mergeContactsVersion(db: VersionDb, contactIds: readonly s
   const payload = JSON.stringify([
     ids,
     byId(contacts).map((row) => [row.id, row.updatedAt.toISOString()]),
-    byId(details).map((row) => [row.id, row.contactId, row.detailType, row.value]),
+    byId(details).map((row) => [row.id, row.contactId, row.companyId, row.detailType, row.value]),
     byId(links).map((row) => [row.id, row.contactId, row.companyId, row.relationship, row.isPrimary, row.isPoc]),
   ]);
   return createHash("sha256").update(payload).digest("hex");
