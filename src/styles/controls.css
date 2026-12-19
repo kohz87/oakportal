@@ -3,6 +3,18 @@
 .btn-reason{position:relative;display:inline-flex;align-items:flex-start;min-width:0;max-width:100%}
 .reason-note{display:none;position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:30;width:max-content;padding:6px 9px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);font-size:12.5px;line-height:1.35;color:var(--muted);max-width:min(260px,calc(100vw - 32px));white-space:normal;text-align:left;font-weight:500}
 .btn-reason:hover>.reason-note,.btn-reason:focus-within>.reason-note{display:block}
+/* SectionLabel: a small uppercase muted heading for a group inside a card. */
+.sec-label{margin:0;font-size:12px;font-weight:600;line-height:1.3;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+/* InfoTip: an (i) icon button with a tooltip under it, right-aligned. Shown on hover, on keyboard focus of the button, or when open (a click). */
+.info-tip{position:relative;display:inline-flex;align-items:center;max-width:100%}
+/* (0,3,0) so .btn.sm's padding and height, written later, cannot squeeze the icon. */
+.info-tip>.btn.info-tip-btn{padding:0;width:28px;min-width:0;height:28px}
+.info-tip-btn>svg{flex:none}
+.info-tip-pop{display:none;position:absolute;top:calc(100% + 4px);inset-inline-end:0;z-index:30;width:max-content;max-width:min(280px,80vw);padding:6px 9px;border-radius:8px;background:var(--card);box-shadow:var(--shadow);font-size:12.5px;line-height:1.35;color:var(--muted);text-align:start;white-space:normal;font-weight:500;pointer-events:none}
+.info-tip:hover>.info-tip-pop,.info-tip-btn:focus-visible~.info-tip-pop,.info-tip-pop.open{display:block}
+.info-tip-pop.open{pointer-events:auto}
+/* After Escape the tip stays hidden until focus leaves the button and returns. */
+.info-tip.dismissed>.info-tip-pop{display:none}
 .badge{font-size:11.5px;font-weight:600;min-width:20px;text-align:center;padding:0 7px;line-height:18px;border-radius:9px;background:var(--oakSoft);color:var(--ink)}
 .badge.red{background:var(--red);color:var(--onOak)}
 .dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px light-dark(#DCFCE7,#14301F);display:inline-block}
@@ -98,7 +110,7 @@ div.tgl:has(+.acts,+.fld-actbar-acts){border-bottom:0}div.tgl:has(+.field){borde
 form:not(.acts)>.acts{margin-top:6px}
 .fs>.field+.field,.fs>.field+.tgl,.fs>.tgl+.field{margin-top:14px}
 /* A small button in a card head is centred on the title line instead of making the head taller than its neighbours' heads. */
-.card-h>.btn.sm,.card-h>.btn-reason>.btn.sm,.card-h>.acts:has(>.btn.sm),.card-h>.acts:has(>.btn-reason>.btn.sm){align-self:flex-start;margin-block:-3px}
+.card-h>.btn.sm,.card-h>.btn-reason>.btn.sm,.card-h>.acts:has(>.btn.sm),.card-h>.acts:has(>.btn-reason>.btn.sm){align-self:flex-start;margin-block:-5.5px -5.25px}
 .date-input{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;min-width:0}.date-input>.input{padding-right:42px;min-width:0}.date-input>.form-error{flex-basis:100%}
 .date-input-btn{position:absolute;right:6px;top:5px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}.date-input-btn:hover{background:var(--soft);color:var(--ink)}
 .date-time-input{display:flex;flex-wrap:wrap;gap:8px;width:100%}.date-time-input>.date-input{flex:1 1 200px}.date-time-input>.input{flex:1 1 110px;min-width:0;width:auto}

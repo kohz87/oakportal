@@ -1,6 +1,7 @@
 import type { FakeReply, RecordedRequest } from "../fake-graph/fake-graph-types";
 import { graphErrorReply } from "../fake-graph/graph-error-reply";
 import type { FakeDrive } from "./fake-drive-types";
+import { fakeChildrenReply } from "./fake-children-reply";
 import { fakeItemJson } from "./fake-item-json";
 
 export const DOWNLOAD_HOST = "https://download.firm.sharepoint.example/dl/";
@@ -28,7 +29,7 @@ export function fakeDriveGet(drive: FakeDrive, request: RecordedRequest): FakeRe
   const id = kind ? rest.slice(0, -(kind.length + 1)) : rest;
   const item = drive.items.get(id === "root" ? drive.rootId : id);
   if (!item) return notFound;
-  if (kind === "children") return { json: { value: drive.children(item.id).map((child) => fakeItemJson(drive, child)) } };
+  if (kind === "children") return fakeChildrenReply(drive, item.id, request);
   if (kind === "content") return { status: 302, headers: { Location: DOWNLOAD_HOST + item.id } };
   return { json: fakeItemJson(drive, item) };
 }

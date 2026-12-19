@@ -27,7 +27,7 @@
   min-width: 0;
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 6px;
   padding: 10px 12px;
   margin: 0;
@@ -57,13 +57,16 @@
   box-shadow: inset 0 3px 0 var(--ink);
   border-bottom-color: transparent;
 }
+/* The name is one line, next to the warning icon, cut with an ellipsis; the whole name is in the tab's title and accessible name. */
 .esg-doc-tab-label {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
+  flex: 0 1 auto;
   min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.esg-doc-tab-num {
+  flex: none;
 }
 .esg-doc-tab-warn {
   flex: none;
@@ -106,8 +109,10 @@
   .esg-doc-tab.on {
     flex-wrap: wrap;
   }
+  /* The name keeps its own width (not the whole line), so the number stays next to it; the room left is for the icon and the number. */
   .esg-doc-tab.on .esg-doc-tab-label {
-    flex: 1 1 0;
+    flex: 0 1 auto;
+    max-width: calc(100% - 60px);
   }
   .esg-doc-tab.on .esg-doc-tab-tip {
     display: block;

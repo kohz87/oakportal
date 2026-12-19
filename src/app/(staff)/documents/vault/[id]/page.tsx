@@ -11,7 +11,7 @@ import { readableFileName } from "@/lib/labels/readable-file-name";
 import { firstParam } from "@/lib/url/first-param";
 import { getFinancialExtraction } from "@/server/vault/financial/get-financial-extraction";
 import { getVaultDocument } from "@/server/vault/get-vault-document";
-import { hasVaultAi } from "@/server/vault/has-vault-ai";
+import { getVaultAiState } from "@/server/vault/get-vault-ai-state";
 import { vaultFileKind } from "@/server/vault/vault-file-kind";
 import { VAULT_CONTACT_OPTION_CAP } from "@/server/vault/option-cap";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
@@ -63,14 +63,15 @@ export default async function Page({ params, searchParams }: PageProps) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const [canApprove, companies, contacts, others, aiAvailable] = await Promise.all([
+  const [canApprove, companies, contacts, others, aiState] = await Promise.all([
     hasPermission(ctx, "vault", "approve"),
     loadCompanyChoices(ctx, [detail.document.companyId]),
     // A document with a company is linked to that company's contacts; without one, to anyone.
     listVaultContactOptions(ctx, { companyId: detail.document.companyId }),
     listVaultDocuments(ctx, { limit: 200, withCounts: false }),
-    hasVaultAi(ctx),
+    getVaultAiState(ctx),
   ]);
+  const aiAvailable = aiState === "ready";
   const { document: doc, processing } = detail;
   const view = doc.deletedAt ? null : await getFinancialExtraction(ctx, { documentId: doc.id });
   const financialMode = financialPanelMode({
@@ -160,7 +161,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           <p className="mut">This document is hidden from the vault. Its file and history are kept.</p>
         </Card>
       ) : null}
-      {!aiAvailable && !doc.deletedAt && view === null ? <VaultNoAiNotice place="document" /> : null}
+      {!aiAvailable && !doc.deletedAt && view === null ? <VaultNoAiNotice place="document" needsDefault={aiState === "needsDefault"} /> : null}
       {detail.duplicates.status === "SUSPECTED" ? (
         <VaultDuplicateCard
           documentId={doc.id}

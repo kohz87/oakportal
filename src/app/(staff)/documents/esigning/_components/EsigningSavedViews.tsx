@@ -15,7 +15,7 @@ export interface EsigningSavedViewsProps {
   storageKey: string;
 }
 
-// Named views of the envelope list (tab, search and table or cards). They show as chips; the current filters can
+// Named views of the envelope list (tab, search, company and table or cards). They show as chips; the current filters can
 // be saved under a name. They are read after the page loads, so the first paint matches the server.
 export function EsigningSavedViews({ params, storageKey }: EsigningSavedViewsProps) {
   const [views, setViews] = useState<SavedView[]>([]);
@@ -30,11 +30,11 @@ export function EsigningSavedViews({ params, storageKey }: EsigningSavedViewsPro
     event.preventDefault();
     const trimmed = name.trim().slice(0, 40);
     if (!trimmed) return;
-    const entry: SavedView = { name: trimmed, tab: params.tab, q: params.q, view: params.view };
+    const entry: SavedView = { name: trimmed, tab: params.tab, q: params.q, company: params.company, view: params.view };
     update([...views.filter((v) => v.name !== trimmed), entry].slice(-MAX_SAVED_VIEWS));
     setName("");
   }
-  const isCurrent = (v: SavedView) => v.tab === params.tab && v.q === params.q && v.view === params.view;
+  const isCurrent = (v: SavedView) => v.tab === params.tab && v.q === params.q && v.company === params.company && v.view === params.view;
   return (
     <div className="tools">
       {views.length > 0 ? (
@@ -42,7 +42,7 @@ export function EsigningSavedViews({ params, storageKey }: EsigningSavedViewsPro
           {views.map((v) => (
             <span key={v.name} className="acts">
               <Link
-                href={buildEnvelopeListHref(params, { tab: v.tab, q: v.q, view: v.view })}
+                href={buildEnvelopeListHref(params, { tab: v.tab, q: v.q, company: v.company, view: v.view })}
                 className={cx("chip", isCurrent(v) && "on")}
                 aria-current={isCurrent(v) ? "page" : undefined}
               >

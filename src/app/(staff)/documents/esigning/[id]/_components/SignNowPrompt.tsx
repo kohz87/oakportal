@@ -19,7 +19,7 @@ export function SignNowPrompt({ envelopeId, selfSign, closeHref }: { envelopeId:
     <Dialog open={open} onClose={close} label="You are a signer. Sign now?">
       <h2>You are a signer. Sign now?</h2>
       <p className="foot-note">You can also sign later from this page.</p>
-      <SignNowButtons envelopeId={envelopeId} selfSign={selfSign} onLater={close} />
+      <SignNowButtons envelopeId={envelopeId} selfSign={selfSign} onLater={close} onOpened={close} />
     </Dialog>
   );
 }

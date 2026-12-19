@@ -36,6 +36,7 @@ export function BackupsTable({ rows }: { rows: readonly BackupDisplayRow[] }) {
     <div className="stack">
       <TableTools tableId={BACKUP_TABLE_ID} columns={BACKUP_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
       <DataTable
+        tableId={BACKUP_TABLE_ID}
         columns={COLUMNS}
         rows={sorted}
         sort={sort}

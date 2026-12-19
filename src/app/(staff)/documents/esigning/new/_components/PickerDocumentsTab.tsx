@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Button, describeEmpty, Pager, SearchField } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
@@ -14,11 +15,17 @@ export interface PickerDocumentsTabProps {
   addedSourceIds: ReadonlySet<string>;
   busy: boolean;
   onPick: (row: PickerDocument) => void;
+  /** Called once the list is known (loaded or failed), so the tab panel can stop holding its height. */
+  onSettled?: () => void;
 }
 
 // One page of the vault or generated documents, with the search box above it and the pager below. A search or a change of company starts at page 1.
-export function PickerDocumentsTab({ source, companyId, query, onQuery, addedSourceIds, busy, onPick }: PickerDocumentsTabProps) {
+export function PickerDocumentsTab({ source, companyId, query, onQuery, addedSourceIds, busy, onPick, onSettled }: PickerDocumentsTabProps) {
   const docs = usePickerDocuments(source, companyId, query);
+  const loading = docs.status === "loading";
+  useEffect(() => {
+    if (!loading) onSettled?.();
+  }, [loading, onSettled]);
   const listed = source === "VAULT" ? "vault documents" : "generated documents";
   // With a company chosen the list is that company's only, so an empty one says nothing about the whole vault.
   const firstRunTitle = companyId ? "No " + listed + " for this company yet" : source === "VAULT" ? "Nothing in this vault yet" : "No generated documents yet";

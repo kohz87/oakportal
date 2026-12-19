@@ -21,6 +21,12 @@ describe("placementNotice", () => {
     expect(text).toContain("No readable text in Scan A.pdf, Scan B.pdf: place those fields yourself.");
   });
 
+  it("several connectors and none the default", () => {
+    expect(placementNotice({ kind: "FALLBACK", reason: "NEEDS_DEFAULT", count: 2 })).toBe(
+      "More than one AI connector is switched on and none is the default, so the standard placement was used. In Setup › Connectors, open the one to use and choose Make default. Placed 2 fields; check them before sending.",
+    );
+  });
+
   it("no connector", () => {
     expect(placementNotice({ kind: "FALLBACK", reason: "NOT_SET_UP", count: 1 })).toBe(
       "No AI connector is set up, so the standard placement was used. Placed 1 field; check it before sending.",

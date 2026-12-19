@@ -1089,7 +1089,8 @@ tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: work
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
 
 ## SharePoint (Phase 9.3)
-tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, search, and content (302 to the download host)
+tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken
+tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children (paged with $top and @odata.nextLink), by name, search, and content (302 to the download host)
 tests/helpers/fake-drive/fake-drive-post.ts — fake drive: POST new folder and createUploadSession (both refuse anything but conflictBehavior=fail; a clash is 409 for a folder, and shows at the last fragment for a file)
 tests/helpers/fake-drive/fake-app-id.ts — the app id the fake library gives files made through the code under test
 tests/helpers/fake-drive/fake-upload-cancel.ts — fake drive: DELETE of an upload session
@@ -1118,6 +1119,7 @@ tests/integration/partial-draft-wording.test.ts — Partial saves with no wordin
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
 tests/integration/esigning-mail-off.test.ts — Tests that mail kept in the local outbox is never recorded as emailed
 tests/integration/esigning-first-email.test.ts — Tests that the header reminder and daily job send the invitation to a signer never reached, and the shared-link certificate wording
+tests/integration/esigning-list-company.test.ts — Integration test: the envelope list's Company search narrows the rows and every tab count, and combines with the search and the top-bar company
 tests/integration/esigning-outbound-order.test.ts — Tests the review step names a shared address in the order the completion mail does
 tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
 tests/integration/full-id-numbers.test.ts — Full ID numbers print in documents; stored data, audit and vault text stay masked, unlabelled passport numbers too
@@ -1132,3 +1134,4 @@ tests/decrypt-importers.test.ts — Only named files may import the ID number de
 tests/integration/picker-documents-paging.test.ts — server paging and search of the step 1 document lists
 tests/integration/sharepoint-folder-browse.test.ts — browse, search and create of client folders against a fake drive
 tests/integration/sharepoint-folder-trail.test.ts — the folder path and library name
+tests/integration/esigning-send-needs-signature.test.ts — Tests that sending is refused, and nothing is mailed, when a document has no signature field

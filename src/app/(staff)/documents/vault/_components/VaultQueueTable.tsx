@@ -82,6 +82,7 @@ export function VaultQueueTable({ rows, q, toolbar, more, filterLabels, clearHre
     <>
       <TableToolbar search={toolbar} more={more} columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />} />
       <DataTable
+        tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}

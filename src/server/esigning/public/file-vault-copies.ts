@@ -11,22 +11,19 @@ export interface VaultCopyInput {
   originalFileName: string;
 }
 
-// Files the signed copies and the certificate into the vault: the envelope's company, or no company for ad hoc envelopes.
+// Files the signed copies into the vault: the envelope's company, or no company for ad hoc envelopes. The caller passes each document's
+// combined file (signed copy with the certificate appended), so the certificate is never filed as a document of its own.
 // All copies, their processing records and the caller's closing step (afterFiled, for example marking the run done) are
 // one transaction: a failure files nothing, so a retry never leaves the client's vault with the copies twice.
 export async function fileVaultCopies(
   ctx: Ctx,
   bundle: CompletionBundle,
   signed: VaultCopyInput[],
-  certificate: { name: string; storedFileId: string },
   afterFiled?: (tx: ScopedTx) => Promise<void>,
 ): Promise<void> {
   const scoped = getScopedDb(ctx);
   const companyId = bundle.envelope.companyId;
-  const copies = [
-    ...signed.map((copy) => ({ storedFileId: copy.storedFileId, documentType: "E-signed document", fileName: copy.name, originalFileName: copy.originalFileName })),
-    { storedFileId: certificate.storedFileId, documentType: "Signing certificate", fileName: certificate.name, originalFileName: certificate.name },
-  ];
+  const copies = signed.map((copy) => ({ storedFileId: copy.storedFileId, documentType: "E-signed document", fileName: copy.name, originalFileName: copy.originalFileName }));
   const files = await scoped.storedFile.findMany({
     where: { id: { in: copies.map((copy) => copy.storedFileId) } },
     select: { id: true, sha256: true },

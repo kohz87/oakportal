@@ -1,4 +1,4 @@
-import { Button, TogglePill } from "@/components/ui";
+import { InfoTip, TogglePill } from "@/components/ui";
 import type { WizardCopyRecipient } from "../_lib/wizard-types";
 
 export interface CcRowProps {
@@ -13,26 +13,27 @@ export interface CcRowProps {
   onRemove: () => void;
 }
 
-// One person copied on this envelope: name and email, the Always CC switch and Remove.
+// One person copied on this envelope: name in bold with the email under it, a × to remove them, and a small Always CC switch with a tip.
 export function CcRow({ copy, always, busy, canSetAlwaysCc, onAlways, onRemove }: CcRowProps) {
   return (
-    <div className="li esg-wrap-row">
-      <span className="a">
-        <b>{copy.name}</b>
-        <span>{copy.email}</span>
-      </span>
-      <span className="esg-row-acts">
-        <TogglePill
-          label="Always CC"
-          aria-label={"Always CC " + copy.email}
-          checked={always}
-          disabled={busy || !canSetAlwaysCc}
-          onChange={onAlways}
-        />
-        <Button size="sm" aria-label={"Remove " + copy.email + " from this envelope"} onClick={onRemove}>
-          Remove
-        </Button>
-      </span>
+    <div className="esg-cc-row">
+      <div className="esg-cc-top">
+        <span className="a">
+          <b>{copy.name}</b>
+          <span>{copy.email}</span>
+        </span>
+        <button type="button" className="esg-x" aria-label={"Remove " + copy.email + " from this envelope"} onClick={onRemove}>
+          ×
+        </button>
+      </div>
+      <div className="esg-cc-sub">
+        <TogglePill label="Always CC" aria-label={"Always CC " + copy.email} checked={always} disabled={busy || !canSetAlwaysCc} onChange={onAlways} />
+        <InfoTip label="About Always CC">
+          {canSetAlwaysCc
+            ? "Adds this person to every new envelope, for the whole workspace. Switch it off to stop."
+            : "Only people who can change workspace settings can set Always CC."}
+        </InfoTip>
+      </div>
     </div>
   );
 }

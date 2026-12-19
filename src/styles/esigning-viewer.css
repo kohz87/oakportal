@@ -5,12 +5,16 @@
 
 .sgn-docs{display:flex;flex-direction:column;gap:10px;min-width:0}
 /* Tabs and zoom stay under the header, so a long document never has to be scrolled back up. */
-.sgn-bar{position:sticky;top:var(--sgn-head-h,90px);z-index:9;display:flex;flex-direction:column;gap:4px;padding:4px 0;background:var(--bg)}
+.sgn-bar{position:sticky;top:var(--sgn-head-h,90px);z-index:9;display:flex;flex-direction:column;gap:4px;padding:4px 0;pointer-events:none}
+/* The bar paints no full-width band (the page ground is a gradient); each control sits on its own rounded surface, and the empty part passes taps to the page. */
+.sgn-bar>*{pointer-events:auto}
 @media (max-height:560px){.sgn-bar{position:static}}
 .sgn-doc-name{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sgn-doc{display:flex;gap:12px;align-items:flex-start}
 .sgn-pages{flex:1;min-width:0;overflow-x:auto;display:flex;flex-direction:column;gap:12px}
 .sgn-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
+/* On the signer's page the toolbar sits on its own rounded surface, so the white page never shows through its words and disabled buttons. The staff preview keeps its plain row. */
+.pub-frame .sgn-tools{align-self:flex-end;max-width:100%;padding:4px 8px;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
 
 /* Its own stacking order, back to front: the drawing, the widened touch areas (touch.css), then the boxes and their words. */
 .sgn-page{position:relative;isolation:isolate;width:calc(var(--zoom,1)*100%);flex:0 0 auto;margin-inline:auto;scroll-margin-top:calc(var(--sgn-top,150px) + 8px);background:var(--paper);outline:1px solid var(--hair)}

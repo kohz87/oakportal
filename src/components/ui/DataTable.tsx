@@ -67,6 +67,8 @@ export interface DataTableProps<T> {
   keepKeys?: readonly string[];
   /** Columns hidden first when the card is too narrow; the others go from the right (ScrollBox). */
   hideFirst?: readonly string[];
+  /** The table's id for saved column choices: the widths a person drags are saved under it too. Without it they last for the visit only. */
+  tableId?: string;
   /** Makes the column headers sort (the select column and columns with sortable: false excepted). */
   sort?: DataTableSort;
   /** A foot row of totals under the amount columns, by column key. */
@@ -90,6 +92,7 @@ export function DataTable<T>({
   columnWidths,
   keepKeys,
   hideFirst,
+  tableId,
   sort,
   totals,
   totalsLabel = "Total",
@@ -197,7 +200,7 @@ export function DataTable<T>({
   // Every table sits in a box that hides its least important columns when the card is too narrow for them all (ScrollBox).
   // An empty table still hides what does not fit (its headings alone can be too wide), but has nothing to name under it (quiet).
   return (
-    <ScrollBox columns={fit} extraPx={rowActions ? ACTIONS_PX : 0} hideFirst={hideFirst} wrapping={!columnWidths} quiet={rows.length === 0}>
+    <ScrollBox columns={fit} extraPx={rowActions ? ACTIONS_PX : 0} hideFirst={hideFirst} tableId={tableId} wrapping={!columnWidths} quiet={rows.length === 0}>
       {table}
     </ScrollBox>
   );

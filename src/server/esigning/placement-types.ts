@@ -22,7 +22,7 @@ export interface PlacementProposal {
   y: number;
 }
 
-export type FallbackReason = "NOT_SET_UP" | "UNREADABLE" | "FAILED" | "UNUSABLE" | "NO_TEXT";
+export type FallbackReason = "NOT_SET_UP" | "NEEDS_DEFAULT" | "UNREADABLE" | "FAILED" | "UNUSABLE" | "NO_TEXT";
 
 // What the AI answered, with the refs it was given. documents holds only the pages sent; signers maps ref to recipient id.
 export interface PlacementAnswer {

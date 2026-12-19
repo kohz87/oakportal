@@ -204,7 +204,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
   Generated documents the system retired itself (GeneratedDocument.discardedBySystem, for example a failed agreement draft) are clean-up, not user deletions, so the bin does not list them; the purge still removes them.
 - Backups are built in memory today. Streaming for large workspaces is deferred to deployment hardening.
 - Audit export: capped at 5,000 rows (AUDIT_EXPORT_LIMIT); the service reports truncated, the page shows a note and the route sends X-Export-Truncated.
-- Connectors: MAS sync reads the default MAS_RATES connector through loadDefaultConnector(ctx, "MAS_RATES") and refuses when none is set up.
+- Connectors: MAS sync reads the default MAS_RATES connector and refuses when none is set up.
   AI settings carry an optional per-purpose model map (purposeModels, in the encrypted AI config): complete() uses the purpose's model, else the default.
   Every AI call writes a ConnectorUsageLog row (purpose as operation, model, tokens if returned, success or a short failure code); the prompt and the answer are never stored.
 

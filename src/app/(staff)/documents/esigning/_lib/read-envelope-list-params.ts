@@ -10,6 +10,8 @@ export type EnvelopeListView = "table" | "cards";
 export interface EnvelopeListParams {
   tab: EnvelopeTabKey;
   q: string;
+  /** The Company search: a part of the company name. */
+  company: string;
   view: EnvelopeListView;
   page: number;
   /** The column the list is sorted on (?sort=&dir=), or none for the newest first. */
@@ -24,7 +26,8 @@ export function readEnvelopeListParams(raw: RawSearchParams): EnvelopeListParams
   const tab: EnvelopeTabKey = isEnvelopeTab(tabText) ? tabText : "all";
   const view: EnvelopeListView = firstSearchValue(raw, "view") === "cards" ? "cards" : "table";
   const q = firstSearchValue(raw, "q").trim().slice(0, 200);
+  const company = firstSearchValue(raw, "company").trim().slice(0, 200);
   const page = Math.max(1, Number.parseInt(firstSearchValue(raw, "page"), 10) || 1);
   const sort = readSort(raw, ENVELOPE_SORT_KEYS);
-  return sort ? { tab, q, view, page, sort } : { tab, q, view, page };
+  return sort ? { tab, q, company, view, page, sort } : { tab, q, company, view, page };
 }

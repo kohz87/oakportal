@@ -12,6 +12,9 @@
 .esg-split { display: flex; justify-content: space-between; gap: 8px; }
 .esg-inline { display: flex; gap: 8px; }
 .esg-wrap { flex-wrap: wrap; }
+/* The tab panel of the Add documents card keeps the height of the tab it replaces while the new one loads, then settles to its own. */
+.esg-source-panel { min-height: 0; transition: min-height 0.15s ease; }
+@media (prefers-reduced-motion: reduce) { .esg-source-panel { min-height: 0; transition: none; } }
 .esg-gap-12 { gap: 12px; }
 /* .row-center centres and loads later, so the pair is named too. */
 .esg-form-end, .row-center.esg-form-end { gap: 10px; align-items: end; }
@@ -214,6 +217,8 @@
 .esg-list table.t td, .esg-list table.t td a.row-link, .esg-list table.t td .btn, .esg-list table.t td .pill { font-size: 14px; font-weight: 400; }
 /* View, Remind and Continue are one width, so the column reads as one. */
 .btn.esg-act { min-width: 4.625rem; justify-content: center; }
+/* The app's small-control radius, not a pill. */
+.btn.esg-act{border-radius:8px}
 /* "Next reminder" stands clear of the "Last activity" heading and its sort arrows. */
 @media (min-width:768px) and (min-height:561px),(min-width:901px) { .esg-list table.t th[title="Next reminder"], .esg-list table.t td[data-l="Next reminder"] { padding-left: 10px; } }
 /* Sits above the row's (or card's) link, so its hover text shows and its button takes the click. */
@@ -222,8 +227,10 @@
 .esg-cell-link, .esg-cell-link:hover { color: inherit; font-weight: inherit; text-decoration: none; }
 .esg-sig { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 .esg-sig:hover { text-decoration: underline; }
-.esg-sig .bar { width: 24px; }
-.esg-card-link .esg-sig .bar { width: 120px; }
+.esg-docs{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 6px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.esg-docs:hover{background:var(--soft)}
+.esg-docs:focus-visible{outline-offset:0}
+.esg-search-pair{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 220px;min-width:0}
 .esg-soon { display: inline-flex; vertical-align: bottom; align-items: center; gap: 4px; color: var(--amber); }
 .esg-layer { position: fixed; z-index: 49; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; min-width: 220px; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: min(320px, calc(100vh - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow), 0 0 0 1px var(--hair); font-size: 14px; overflow-wrap: anywhere; }
 .esg-layer p { margin: 0; }
@@ -291,3 +298,29 @@ a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoratio
 .esg-signnow p { margin: 0; }
 /* On a phone the choices stack, on the card and in the after-send dialog alike. */
 @media (max-width: 600px) { .esg-signnow-acts .btn { width: 100%; justify-content: center; } }
+
+/* Add to CC dialog and the completion card. */
+.esg-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; }
+.esg-or::before, .esg-or::after { content: ""; flex: 1; border-top: 1px solid var(--hair); }
+.esg-dlg-sub{margin-bottom:8px}
+.esg-rule { border: 0; border-top: 1px solid var(--hair); margin: 0; }
+.esg-inset { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--soft); }
+.esg-inset p { margin: 0; }
+.esg-staged { display: flex; flex-direction: column; gap: 6px; }
+.esg-staged .a, .esg-inset .a { overflow-wrap: anywhere; min-width: 0; }
+.esg-x { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.esg-x:hover { background: var(--hair); color: var(--ink); }
+.esg-info { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; color: var(--muted); }
+.esg-info > svg { flex: none; margin-top: 1px; }
+.esg-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--muted); font-size: 13px; }
+.esg-cc-sub { position: relative; display: flex; align-items: center; gap: 4px; }
+.esg-lbl { display: block; margin: 0; font-size: 13px; font-weight: 600; }
+.esg-dlg-acts { justify-content: flex-end; }
+div.tgl:has(+ .esg-rule) { border-bottom: 0; }
+.esg-cc-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
+.esg-cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.esg-cc-top .a { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.esg-cc-top .a span { color: var(--muted); font-size: 12.5px; }
+.esg-inset .list { display: flex; flex-direction: column; }
+.esg-cc-sub .info-tip { position: static; }
+.esg-cc-sub .info-tip-pop { inset-inline: 0; width: auto; max-width: none; }

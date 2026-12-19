@@ -52,7 +52,7 @@ describe("signers step layout", () => {
     expect(styles).toContain("@media (max-width: 600px) { .esg-order .seg { flex-direction: column; align-items: stretch; } }");
   });
 
-  it("puts Pinned beside Signers, and Signers carries the chosen tint", () => {
+  it("puts the side column (Pinned) beside the main column (Signers), and Signers carries the chosen tint", () => {
     const ctl = {
       state: initialWizardState(null, null),
       pickers: { canPinSigners: true },
@@ -67,6 +67,27 @@ describe("signers step layout", () => {
     // The same width class as step 1's narrow column, so the column edge does not move between steps; only the sticking is off.
     expect(html).toMatch(/<div class="grow esg-col"><section id="wizard-signers".*<div class="side-col wiz-side esg-col-still"><section/);
     expect(styles).toContain(".wiz-side.esg-col-still { position: static; }");
+  });
+
+  it("stacks Someone else straight under Pinned, and never pairs a side card with a main card in a row", () => {
+    const ctl = {
+      state: initialWizardState("c1", "ZZ UX TEST Company"),
+      pickers: { canPinSigners: true },
+      update: () => undefined,
+      addSigners: () => undefined,
+      setPending: () => undefined,
+      setFields: () => undefined,
+    } as unknown as WizardControls;
+    const html = renderToStaticMarkup(<StepSigners ctl={ctl} />);
+    expect(html.split('class="row"').length - 1).toBe(1);
+    const side = html.slice(html.indexOf('<div class="side-col wiz-side esg-col-still">'));
+    expect(side.indexOf("Pinned signers")).toBeGreaterThan(-1);
+    expect(side.indexOf("Pinned signers")).toBeLessThan(side.indexOf("wiz-narrow-form"));
+    // Nothing sits between the two side cards: Someone else opens right where Pinned's card closes.
+    expect(side).toMatch(/<\/section><div class="wiz-narrow-form">/);
+    const main = html.slice(html.indexOf('<div class="grow esg-col">'), html.indexOf('<div class="side-col'));
+    expect(main).toContain('id="wizard-signers"');
+    expect(main).not.toContain("wiz-narrow-form");
   });
 
   it("stacks Someone else's fields one to a line in step 2's narrow column, with no row placing left to put a message above the button", () => {

@@ -22,6 +22,12 @@ describe("DocumentsButton", () => {
     expect(html).toContain("</svg>1</button>");
   });
 
+  it("is a plain button without the outlined button look, so the count has no border", () => {
+    const html = renderToStaticMarkup(<DocumentsButton envelopeId="e1" documents={[doc("a")]} title="Lantern pack" />);
+    expect(html).toContain('class="esg-docs"');
+    expect(html).not.toContain("btn");
+  });
+
   it("says 3 documents for three, and names the envelope for a screen reader", () => {
     const html = renderToStaticMarkup(
       <DocumentsButton

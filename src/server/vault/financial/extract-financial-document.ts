@@ -17,11 +17,13 @@ import { loadLiveDocument } from "./load-live-document";
 import { maskFinancialInput } from "./mask-financial-input";
 import { parseFinancialReply } from "./parse-financial-reply";
 import { recordFinancialReading } from "./record-financial-reading";
+import { isAiNeedsDefault } from "@/lib/ai/is-ai-needs-default";
+import { isAiNotSetUp } from "@/lib/ai/is-ai-not-set-up";
 
 export type ExtractFinancialResult =
   | { status: "SUCCEEDED"; documentId: string }
   | { status: "FAILED"; documentId: string; message: string }
-  | { status: "NOT_CONFIGURED" };
+  | { status: "NOT_CONFIGURED"; needsDefault?: true };
 
 // Reads an invoice, receipt or bill from the page text of a vault document with the AI connector, then saves the reading
 // for review. ID numbers are masked before anything is sent. A document with no page text (a scan) is not sent.
@@ -49,7 +51,7 @@ export async function extractFinancialDocument(ctx: Ctx, input: unknown): Promis
       model,
     });
   } catch (err) {
-    if (err instanceof AppError && err.code === "AI_NOT_SET_UP") return { status: "NOT_CONFIGURED" };
+    if (isAiNotSetUp(err)) return isAiNeedsDefault(err) ? { status: "NOT_CONFIGURED", needsDefault: true } : { status: "NOT_CONFIGURED" };
     const message = err instanceof AppError ? err.message : REQUEST_FAILED_MESSAGE;
     return { status: "FAILED", documentId, message };
   }

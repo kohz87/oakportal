@@ -15,6 +15,8 @@ import { recordBizfileExtraction } from "./record-bizfile-extraction";
 import { recordNewCompanyBizfile } from "./record-new-company-bizfile";
 import { recordFailedExtraction } from "./record-failed-extraction";
 import { resolveBizfileModel } from "./resolve-bizfile-model";
+import { isAiNeedsDefault } from "@/lib/ai/is-ai-needs-default";
+import { isAiNotSetUp } from "@/lib/ai/is-ai-not-set-up";
 
 const NO_TEXT = "No text could be read from this file. Scanned images are not read yet.";
 const BAD_REPLY = "The AI reply could not be read as BizFile details. Try again.";
@@ -56,7 +58,7 @@ export async function extractDocument(ctx: Ctx, input: unknown): Promise<Extract
       maxTokens: 2000,
     });
   } catch (err) {
-    if (err instanceof AppError && err.code === "AI_NOT_SET_UP") return { status: "NOT_CONFIGURED" };
+    if (isAiNotSetUp(err)) return isAiNeedsDefault(err) ? { status: "NOT_CONFIGURED", needsDefault: true } : { status: "NOT_CONFIGURED" };
     const message = err instanceof AppError ? err.message : REQUEST_FAILED;
     await recordFailedExtraction(ctx, documentId, message, "");
     return { status: "FAILED", documentId, message };

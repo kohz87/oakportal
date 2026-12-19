@@ -68,7 +68,7 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
   }
   revalidatePath("/documents/intake");
   if (result.status === "SUCCEEDED") redirect("/documents/intake?item=" + result.proposalId);
-  if (result.status === "NOT_CONFIGURED") return { status: "notConfigured", documentId };
+  if (result.status === "NOT_CONFIGURED") return result.needsDefault ? { status: "notConfigured", documentId, needsDefault: true } : { status: "notConfigured", documentId };
   if (result.status === "EXISTS") return { status: "exists", documentId, companyId: result.companyId, companyName: result.companyName };
   if (result.status === "WAITING") return { status: "waiting", documentId, proposalId: result.proposalId };
   return { status: "failed", documentId, error: result.message };

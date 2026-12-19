@@ -84,6 +84,13 @@ describe("financial extraction", () => {
     expect(await getFinancialExtraction(user.ctx, { documentId })).toBeNull();
   });
 
+  it("reports NOT_CONFIGURED with needsDefault when several connectors are on and none is the default", async () => {
+    completeMock.mockRejectedValueOnce(new AppError("More than one AI connector is switched on and none is the default.", "AI_NEEDS_DEFAULT", 422));
+    const documentId = await uploadInvoice("Invoice-needs-default.pdf");
+    expect(await extractFinancialDocument(user.ctx, { documentId })).toEqual({ status: "NOT_CONFIGURED", needsDefault: true });
+    expect(await getFinancialExtraction(user.ctx, { documentId })).toBeNull();
+  });
+
   it("does not send a scan with no page text to the model", async () => {
     completeMock.mockClear();
     const result = await uploadVaultDocument(user.ctx, {

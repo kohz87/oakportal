@@ -42,6 +42,7 @@ export function ContactAuditTable({ rows }: { rows: readonly AuditRowView[] }) {
         </div>
       </div>
       <DataTable
+        tableId={TABLE_ID}
         columns={columns}
         visibleKeys={visible}
         rows={sorted}

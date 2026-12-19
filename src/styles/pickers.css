@@ -16,25 +16,52 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.pk-crumb {
+/* Clickable path parts and folder names are underlined (always, and on hover and focus); the current folder and text-only parts are not. */
+.pk-crumb,
+.pk-link {
   background: none;
   border: 0;
   padding: 4px 2px;
   color: var(--muted);
   font: inherit;
   text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
   cursor: pointer;
   border-radius: 6px;
 }
-.pk-crumb:hover {
+.pk-link {
+  padding: 0;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.pk-crumb:hover,
+.pk-link:hover {
   color: var(--ink);
   text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
-.pk-crumb:focus-visible {
+.pk-crumb:focus-visible,
+.pk-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
   outline: 2px solid var(--violet);
   outline-offset: 2px;
 }
-.pk-crumb:disabled {
+.pk-link:hover {
+  color: var(--violet);
+}
+.pk-link:disabled,
+.pk-link:disabled:hover {
+  color: var(--muted);
+  text-decoration-thickness: auto;
+}
+.pk-crumb:disabled,
+.pk-link:disabled {
   cursor: default;
 }
 .pk-plain {

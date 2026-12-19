@@ -77,6 +77,7 @@ export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersL
       {filtersLine}
       <BillingSelectAll rows={views} />
       <DataTable
+        tableId={BILLING_TABLE_ID}
         columns={columns}
         rows={views}
         rowKey={(row) => row.id}

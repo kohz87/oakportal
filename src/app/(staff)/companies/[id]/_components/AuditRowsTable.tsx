@@ -40,7 +40,7 @@ export function AuditRowsTable({ rows, emptyText, emptyHint, kind, sort }: Audit
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
         </div>
       </div>
-      <DataTable sort={sort} columns={COLUMNS} visibleKeys={visible} rows={views} rowKey={(row) => row.id} emptyText={emptyText ?? "Nothing here"} emptyHint={emptyHint} />
+      <DataTable tableId={TABLE_ID} sort={sort} columns={COLUMNS} visibleKeys={visible} rows={views} rowKey={(row) => row.id} emptyText={emptyText ?? "Nothing here"} emptyHint={emptyHint} />
     </>
   );
 }

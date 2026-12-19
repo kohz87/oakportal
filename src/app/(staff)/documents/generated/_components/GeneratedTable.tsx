@@ -87,6 +87,7 @@ export function GeneratedTable({ rows, toolbar, statusFilter, searchText, compan
       </div>
       <GeneratedSelectAll ids={sorted.map((row) => row.id)} selected={selected} onChange={setTicked} />
       <DataTable
+        tableId={TABLE_ID}
         columns={[selectColumn, ...COLUMNS]}
         visibleKeys={["select", ...visible]}
         keepKeys={["status"]}

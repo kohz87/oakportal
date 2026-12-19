@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findElements } from "../../../../../../../tests/helpers/find-elements";
 import type { WizardCopyRecipient } from "../_lib/wizard-types";
 import type { AlwaysCc } from "./use-always-cc";
 import { CcRecipients, type CcRecipientsProps } from "./CcRecipients";
+import { AddCcDialog } from "./AddCcDialog";
 import { CcRow } from "./CcRow";
 
 const hooks = vi.hoisted(() => ({ slots: [] as unknown[], next: 0, dispatched: [] as unknown[] }));
@@ -19,13 +21,14 @@ const copies: WizardCopyRecipient[] = [
 ];
 
 describe("CcRecipients", () => {
-  function alwaysCcOf(list: string[] = ["pm@example.com"]): AlwaysCc & { set: ReturnType<typeof vi.fn> } {
+  function alwaysCcOf(list: string[] = ["pm@example.com"]): AlwaysCc & { set: ReturnType<typeof vi.fn>; setMany: ReturnType<typeof vi.fn> } {
     return {
       list,
       busy: null,
       error: null,
       has: (email: string) => list.some((item) => item.toLowerCase() === email.toLowerCase()),
       set: vi.fn(async () => undefined),
+      setMany: vi.fn(async () => undefined),
     };
   }
 
@@ -56,7 +59,8 @@ describe("CcRecipients", () => {
     expect(html).toContain("ZZ UX TEST Pm");
     expect(html).toContain("ZZ UX TEST Ops");
     expect(html).toContain('aria-label="Remove PM@example.com from this envelope"');
-    expect(html).toContain('aria-label="Add someone to CC"');
+    expect(html).toContain("Add CC recipient");
+    expect(html).toContain('aria-label="About Always CC"');
     // The list holds pm@example.com in lower case; the row for PM@example.com (other letter case) is ticked.
     expect(html).toMatch(/aria-label="Always CC PM@example\.com"[^>]*checked/);
     expect(html).not.toMatch(/aria-label="Always CC ops@example\.com"[^>]*checked/);
@@ -91,7 +95,44 @@ describe("CcRecipients", () => {
     expect(props.onChange).not.toHaveBeenCalled();
   });
 
-  it("says to switch Always CC off, not to untick it", () => {
-    expect(renderToStaticMarkup(<CcRecipients {...propsOf()} />)).toContain("on every new envelope until you switch it off.");
+  it("explains Always CC in its tip, saying to switch it off", () => {
+    expect(renderToStaticMarkup(<CcRecipients {...propsOf()} />)).toContain("Switch it off to stop.");
+  });
+
+  const dialogOf = (props: CcRecipientsProps) => {
+    hooks.next = 0;
+    return findElements(CcRecipients(props), (element) => element.type === AddCcDialog)[0].props as { onDone: (people: { name: string; email: string }[], always: boolean) => Promise<void> };
+  };
+  const two = [
+    { name: "ZZ UX TEST A", email: "a@example.com" },
+    { name: "ZZ UX TEST B", email: "b@example.com" },
+  ];
+
+  it("Done adds everyone picked in one change and saves them to Always CC in one batch", async () => {
+    const props = propsOf();
+    await dialogOf(props).onDone(two, true);
+    expect(props.onChange).toHaveBeenCalledTimes(1);
+    const next = vi.mocked(props.onChange).mock.calls[0][0];
+    expect(next.slice(0, 2)).toEqual(copies);
+    expect(next.slice(2).map((copy) => copy.email)).toEqual(["a@example.com", "b@example.com"]);
+    expect(props.alwaysCc.setMany).toHaveBeenCalledWith(["a@example.com", "b@example.com"], true);
+  });
+
+  it("Done without the toggle, or without permission, never touches the workspace list", async () => {
+    const off = propsOf();
+    await dialogOf(off).onDone(two, false);
+    expect(off.onChange).toHaveBeenCalledTimes(1);
+    expect(off.alwaysCc.setMany).not.toHaveBeenCalled();
+    const limited = propsOf({ canSetAlwaysCc: false });
+    await dialogOf(limited).onDone(two, true);
+    expect(limited.alwaysCc.setMany).not.toHaveBeenCalled();
+  });
+
+  it("anchors the Always CC tooltip to the panel row, so it fits the panel at every width", () => {
+    const css = readFileSync("src/styles/esigning.css", "utf8");
+    expect(css).toMatch(/\.esg-cc-sub \{[^}]*position: relative/);
+    expect(css).toContain(".esg-cc-sub .info-tip { position: static; }");
+    expect(css).toContain(".esg-cc-sub .info-tip-pop { inset-inline: 0; width: auto; max-width: none; }");
+    expect(renderToStaticMarkup(<CcRecipients {...propsOf()} />)).toMatch(/class="esg-cc-sub"><label[\s\S]*class="info-tip"/);
   });
 });

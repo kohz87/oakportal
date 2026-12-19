@@ -76,6 +76,28 @@ describe("browsing", () => {
     expect(top.entries.map((entry) => entry.name)).toEqual(["ZZ Test", "ZZ Test Two", "Loose.pdf"]);
   });
 
+  it("with no company lists everything in Clients, following Graph's next pages, and never anything above it", async () => {
+    const { staff, drive, clients } = await setup("pk-all");
+    for (let n = 1; n <= 450; n++) drive.addFolder(clients.id, "ZZ Client " + String(n).padStart(3, "0"));
+    drive.addFolder(drive.rootId, "ZZ Accounts");
+    const first = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: null });
+    // 3 from setup and 450 more: 453 items, more than the 200 Graph sends in one page.
+    expect([first.total, first.truncated, first.entries.length]).toEqual([453, false, 10]);
+    const names: string[] = [];
+    for (let page = 1; page <= 46; page++) names.push(...(await listPickerFolder(staff.ctx, { envelopeId: null, companyId: null, page, withTrail: false })).entries.map((entry) => entry.name));
+    expect(names).toHaveLength(453);
+    expect(names).toContain("ZZ Client 450");
+    expect(names).toContain("Loose.pdf");
+    expect(names).not.toContain("ZZ Accounts");
+  }, 60_000);
+
+  it("says when Clients holds more than the 5,000 items that are read", async () => {
+    const { staff, drive, clients } = await setup("pk-cap");
+    for (let n = 1; n <= 5100; n++) drive.addFolder(clients.id, "ZZ Client " + n);
+    const top = await listPickerFolder(staff.ctx, { envelopeId: null, companyId: null });
+    expect([top.total, top.truncated]).toEqual([5000, true]);
+  }, 120_000);
+
   it("lets a company's envelope browse up to the clients folder, and no higher", async () => {
     const { staff, drive, clients } = await setup("pk-up");
     const sibling = drive.find(clients.id, "ZZ Test Two")!;

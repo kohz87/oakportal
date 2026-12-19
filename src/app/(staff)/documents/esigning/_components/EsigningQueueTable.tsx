@@ -57,6 +57,7 @@ export function EsigningQueueTable({ rows, search, views, empty, emptyAction, so
     <>
       <TableToolbar search={search} more={views} columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />} />
       <DataTable
+        tableId={TABLE_ID}
         columns={envelopeColumns(listHref)}
         visibleKeys={titleShown ? visible : [...visible, "open"]}
         linkKey={titleShown ? "title" : "open"}

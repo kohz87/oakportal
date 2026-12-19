@@ -24,20 +24,15 @@ beforeEach(() => {
 });
 
 describe("fileVaultCopies", () => {
-  it("creates a done processing record with the file hash for every filed document", async () => {
-    await fileVaultCopies(
-      ctx,
-      bundle,
-      [{ documentId: "d1", name: "Lease signed.pdf", storedFileId: "f1", originalFileName: "Lease.pdf" }],
-      { name: "Certificate.pdf", storedFileId: "f2" },
-    );
-    expect(documentCreate).toHaveBeenCalledTimes(2);
+  it("files one document and one processing record per signed copy, and none for the certificate", async () => {
+    await fileVaultCopies(ctx, bundle, [{ documentId: "d1", name: "Lease signed.pdf", storedFileId: "f1", originalFileName: "Lease.pdf" }]);
+    expect(documentCreate).toHaveBeenCalledTimes(1);
+    expect(documentCreate.mock.calls[0]?.[0].data).toEqual(expect.objectContaining({ fileId: "f1", documentType: "E-signed document", fileName: "Lease signed.pdf" }));
+    for (const call of documentCreate.mock.calls) expect(call[0].data.documentType).not.toBe("Signing certificate");
     expect(scoped.$transaction).toHaveBeenCalledTimes(1);
-    expect(processingCreate).toHaveBeenNthCalledWith(1, {
+    expect(processingCreate).toHaveBeenCalledTimes(1);
+    expect(processingCreate).toHaveBeenCalledWith({
       data: expect.objectContaining({ documentId: "doc1", fileHash: "hash-one", pipelineStatus: "EXTRACTION_DONE", uploadSource: "API" }),
-    });
-    expect(processingCreate).toHaveBeenNthCalledWith(2, {
-      data: expect.objectContaining({ documentId: "doc2", fileHash: "hash-two", pipelineStatus: "EXTRACTION_DONE" }),
     });
   });
 
@@ -46,7 +41,7 @@ describe("fileVaultCopies", () => {
       throw new Error("run no longer ours");
     });
     await expect(
-      fileVaultCopies(ctx, bundle, [], { name: "Certificate.pdf", storedFileId: "f2" }, closing),
+      fileVaultCopies(ctx, bundle, [], closing),
     ).rejects.toThrow("run no longer ours");
     expect(scoped.$transaction).toHaveBeenCalledTimes(1);
     expect(closing).toHaveBeenCalledWith(tx);

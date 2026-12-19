@@ -131,6 +131,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />}
       />
       <DataTable
+        tableId={TABLE_ID}
         columns={columns}
         visibleKeys={showSelect ? ["select", ...visible] : visible}
         columnWidths={COMPANY_COLUMN_WIDTHS}

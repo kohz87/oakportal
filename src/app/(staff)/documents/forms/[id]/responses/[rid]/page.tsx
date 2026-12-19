@@ -11,7 +11,7 @@ import { readIntakeFlags } from "@/server/intake/read-intake-flags";
 import { getSubmission } from "@/server/forms/get-submission";
 import { givenCompanyName } from "@/server/forms/given-company-name";
 import { hasPermission } from "@/lib/permissions/has-permission";
-import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
+import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { responseCompanyLabel } from "../../../_lib/response-company-label";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
 import { MarkReviewedButton } from "./_components/MarkReviewedButton";
@@ -26,6 +26,7 @@ export const metadata: Metadata = { title: "Form response · Oakportal" };
 export default async function Page(props: { params: Promise<{ id: string; rid: string }> }) {
   const { id, rid } = await props.params;
   const ctx = await requireCtx();
+  const aiInUse = await findConnectorInUse(ctx, "AI");
   let view;
   try {
     view = await getSubmission(ctx, { formId: id, submissionId: rid });
@@ -66,7 +67,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           <ResponseAnswersCard fields={fields} answers={answers} />
         </div>
         <div className="side-col">
-          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={(await loadDefaultConnector(ctx, "AI")) !== null} canSetUpConnector={await hasPermission(ctx, "connectors", "update")} />
+          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={aiInUse.connector !== null} aiNeedsDefault={aiInUse.needsDefault} canSetUpConnector={await hasPermission(ctx, "connectors", "update")} />
           <ResponseAttachmentsCard
             formId={id}
             submissionId={rid}

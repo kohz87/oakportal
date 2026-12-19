@@ -4,7 +4,7 @@ import Page from "./page";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ userId: "u1", workspaceId: "ws1" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => false }));
-vi.mock("@/server/connectors/load-default-connector", () => ({ loadDefaultConnector: async () => null }));
+vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null, needsDefault: false }) }));
 vi.mock("@/server/forms/list-option-presets", () => ({ listOptionPresets: async () => [] }));
 vi.mock("@/server/forms/build-form-public-url", () => ({ buildFormPublicUrl: () => "https://example.test/f/made-up" }));
 vi.mock("@/server/forms/get-form", () => ({

@@ -36,4 +36,23 @@ describe("step 3 document tabs", () => {
     const touch = css.slice(css.indexOf("@media (hover: none)"));
     expect(touch).toMatch(/\.esg-doc-tab\.on \.esg-doc-tab-tip \{[^}]*display: block;[^}]*position: static;/);
   });
+
+  it("keeps the number of an equal name next to the name on touch screens, not at the far edge", () => {
+    const touch = css.slice(css.indexOf("@media (hover: none)"));
+    expect(touch.match(/\.esg-doc-tab\.on \.esg-doc-tab-label \{([^}]*)\}/)![1]).toContain("flex: 0 1 auto");
+    expect(css).not.toMatch(/\.esg-doc-tab-num \{[^}]*margin-left/);
+  });
+
+  it("keeps a tab's name on one line, cut with an ellipsis, beside a warning icon that never shrinks", () => {
+    const label = css.match(/\n\.esg-doc-tab-label \{([^}]*)\}/)![1]!;
+    expect(label).toContain("white-space: nowrap");
+    expect(label).toContain("text-overflow: ellipsis");
+    expect(label).toContain("overflow: hidden");
+    expect(label).toContain("min-width: 0");
+    expect(label).not.toContain("line-clamp");
+    expect(label).not.toContain("overflow-wrap");
+    expect(css.match(/\n\.esg-doc-tab-num \{([^}]*)\}/)![1]).toContain("flex: none");
+    expect(css.match(/\n\.esg-doc-tab-warn \{([^}]*)\}/)![1]).toContain("flex: none");
+    expect(css.match(/\n\.esg-doc-tab \{([^}]*)\}/)![1]).toContain("align-items: center");
+  });
 });

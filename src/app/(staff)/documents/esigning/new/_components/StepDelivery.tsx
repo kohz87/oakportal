@@ -1,7 +1,7 @@
 "use client";
 
 import { singaporeParts } from "@/lib/time/singapore-parts";
-import { filingFolderText } from "../_lib/filing-folder-text";
+import { filingDestination } from "../_lib/filing-destination";
 import { AccessExpiryCard } from "./AccessExpiryCard";
 import { CcRecipients } from "./CcRecipients";
 import { CompletionCard } from "./CompletionCard";
@@ -15,7 +15,7 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
   const { state, pickers } = ctl;
   const delivery = state.delivery;
   const change = (patch: Partial<typeof delivery>) => ctl.update({ delivery: { ...delivery, ...patch } });
-  const folder = filingFolderText({ companyId: state.companyId, linkedFolders: pickers.linkedFolders, year: singaporeParts(new Date()).year });
+  const destination = filingDestination({ companyId: state.companyId, companyName: state.companyName, linkedFolders: pickers.linkedFolders, year: singaporeParts(new Date()).year });
   return (
     <div className="row">
       <div className="grow esg-col">
@@ -29,8 +29,10 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
         <CompletionCard
           delivery={delivery}
           copyTo={state.copyTo}
-          folder={folder}
+          destination={destination}
           sharePointOn={pickers.sharePointOn}
+          senderMailed={pickers.senderMailed}
+          linksOn={pickers.linksOn}
           onChange={change}
           cc={
             <CcRecipients

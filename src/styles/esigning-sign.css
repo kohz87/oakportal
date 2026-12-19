@@ -46,6 +46,8 @@
 .sgn-form { display: flex; flex-direction: column; gap: 12px; }
 .sgn-progress { display: flex; flex-direction: column; gap: 4px; width: 160px; }
 .sgn-head > .btn.p { justify-content: center; min-width: 140px; }
+/* On a phone the header card starts at the top of the screen, not 32px below it. */
+@media (max-width: 560px) { .auth:has(> .phone-page.sgn-wide) { padding-top: 8px; justify-content: flex-start; } }
 @media (max-width: 560px) {
   .sgn-head { padding: 12px; }
   .sgn-head-title { flex-basis: 100%; }

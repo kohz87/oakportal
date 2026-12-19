@@ -9,11 +9,12 @@ export interface FormBehaviourCardProps {
   canEdit: boolean;
   /** Whether an AI connector is set up in Setup. */
   hasAiConnector: boolean;
+  aiNeedsDefault?: boolean;
 }
 
 // "How this form behaves". Saving and coming back is a real switch. Prefilling from the client record and the AI check of
 // answers are not switches: the form does not do either yet, so they say so instead of showing a switch that does nothing.
-export function FormBehaviourCard({ formId, saveAndContinue, canEdit, hasAiConnector }: FormBehaviourCardProps) {
+export function FormBehaviourCard({ formId, saveAndContinue, canEdit, hasAiConnector, aiNeedsDefault = false }: FormBehaviourCardProps) {
   return (
     <Card title="How this form behaves">
       <div className="list">
@@ -39,7 +40,8 @@ export function FormBehaviourCard({ formId, saveAndContinue, canEdit, hasAiConne
                 "Not available for forms yet"
               ) : (
                 <>
-                  Needs an AI connector. <Link href="/setup/connectors">Set one up</Link>
+                  {aiNeedsDefault ? "Needs a default AI connector. " : "Needs an AI connector. "}
+                  <Link href="/setup/connectors">{aiNeedsDefault ? "Choose the default" : "Set one up"}</Link>
                 </>
               )}
             </span>

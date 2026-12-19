@@ -30,11 +30,11 @@ const controls = (envelopeId: string | null, names: string[] = NAMES) =>
   }) as never;
 
 describe("the wizard's documents", () => {
-  it("keeps the differing end of long names on the tabs and gives the full name", () => {
+  it("gives each tab the whole document name, for the CSS to cut with an ellipsis", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
     for (const name of NAMES) expect(html).toContain('aria-label="' + name + '"');
-    expect(html).toMatch(/>[^<]*…[^<]*2025[^<]*<\/span>/);
-    expect(html).toMatch(/>[^<]*…[^<]*2026[^<]*<\/span>/);
+    for (const name of NAMES) expect(html).toContain('<span class="esg-doc-tab-label">' + name + "</span>");
+    expect(html).not.toContain("…");
     expect(html).toContain('<b class="esg-view-name">' + NAMES[0] + "</b>");
   });
 

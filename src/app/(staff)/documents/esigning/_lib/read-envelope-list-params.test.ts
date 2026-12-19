@@ -4,13 +4,14 @@ import { readEnvelopeListParams } from "./read-envelope-list-params";
 
 describe("readEnvelopeListParams", () => {
   it("falls back to the defaults for unknown values", () => {
-    expect(readEnvelopeListParams({ tab: "SENT", view: "grid", page: "-4" })).toEqual({ tab: "all", q: "", view: "table", page: 1 });
+    expect(readEnvelopeListParams({ tab: "SENT", view: "grid", page: "-4" })).toEqual({ tab: "all", q: "", company: "", view: "table", page: 1 });
   });
 
   it("reads a valid tab, view, search and page", () => {
     expect(readEnvelopeListParams({ tab: "wait", view: "cards", q: "  Tan ", page: "3" })).toEqual({
       tab: "wait",
       q: "Tan",
+      company: "",
       view: "cards",
       page: 3,
     });
@@ -26,7 +27,7 @@ describe("the list sort", () => {
   });
 
   it("keeps the sort in the link, in both directions", () => {
-    const base = { tab: "all" as const, q: "", view: "table" as const, page: 1 };
+    const base = { tab: "all" as const, q: "", company: "", view: "table" as const, page: 1 };
     expect(buildEnvelopeListHref({ ...base, sort: { key: "title", dir: "asc" } })).toBe("/documents/esigning?sort=title");
     expect(buildEnvelopeListHref({ ...base, sort: { key: "createdAt", dir: "desc" } }, { tab: "wait" })).toBe("/documents/esigning?tab=wait&sort=createdAt&dir=desc");
   });
@@ -46,7 +47,7 @@ describe("the Sent/Completed sort and the Drafts tab", () => {
 });
 
 describe("buildEnvelopeListHref", () => {
-  const base = { tab: "all" as const, q: "", view: "table" as const, page: 1 };
+  const base = { tab: "all" as const, q: "", company: "", view: "table" as const, page: 1 };
 
   it("leaves defaults out of the link", () => {
     expect(buildEnvelopeListHref(base)).toBe("/documents/esigning");
@@ -55,5 +56,18 @@ describe("buildEnvelopeListHref", () => {
   it("keeps the other filters and goes back to page 1 when the tab changes", () => {
     const href = buildEnvelopeListHref({ ...base, q: "Consent", view: "cards", page: 4 }, { tab: "done" });
     expect(href).toBe("/documents/esigning?tab=done&q=Consent&view=cards");
+  });
+});
+
+describe("the Company search", () => {
+  it("reads the company text, trimmed and cut at 200 characters, and defaults to none", () => {
+    expect(readEnvelopeListParams({}).company).toBe("");
+    expect(readEnvelopeListParams({ company: "  ZZ UX TEST Alpha  " }).company).toBe("ZZ UX TEST Alpha");
+    expect(readEnvelopeListParams({ company: "x".repeat(300) }).company).toHaveLength(200);
+  });
+
+  it("goes back to page 1 and keeps the other filters when the company changes", () => {
+    const params = readEnvelopeListParams({ tab: "wait", q: "one", page: "3" });
+    expect(buildEnvelopeListHref(params, { company: "ZZ UX TEST" })).toBe("/documents/esigning?tab=wait&q=one&company=ZZ+UX+TEST");
   });
 });

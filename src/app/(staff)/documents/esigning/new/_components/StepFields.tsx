@@ -89,15 +89,14 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   // While signature blocks are being placed the step takes no clicks or keys (see useStepFields).
   const autoPlacing = ctl.busy === "auto";
   const names = state.documents.map((item) => item.name);
+  // Whole names; two that are the same carry a number apart from the name, and the tab cuts a long name with an ellipsis.
   const tabNames = tabDocumentNames(names);
-  // Whole names, numbered when two are the same, so screen readers can tell those tabs apart too.
-  const fullNames = tabDocumentNames(names, Infinity);
   const src = envelopeFileUrl(state.envelopeId, documentId);
   const unsigned = documentsWithoutSignature(state.documents, signers, state.fields);
   const tabs = state.documents.map((item, index) => ({
     id: item.envelopeDocumentId,
-    label: tabNames[index]!,
-    fullName: fullNames[index]!,
+    name: tabNames[index]!.name,
+    suffix: tabNames[index]!.suffix,
     missing: unsigned.has(item.envelopeDocumentId),
   }));
 
@@ -210,6 +209,8 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             onAutoPlace={() => void autoPlace()}
             notice={status}
             aiOn={ctl.pickers.aiOn === true}
+            aiNeedsDefault={ctl.pickers.aiNeedsDefault === true}
+            canSetUpConnectors={ctl.pickers.canSetUpConnectors === true}
           />
           <FieldToolsNotes overlaps={overlapNotes(state.documents, state.fields)} problems={ctl.problems} />
           {selected ? (

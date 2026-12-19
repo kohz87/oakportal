@@ -213,6 +213,43 @@ describe("AI signature placement (step 3 Auto-place signature block)", () => {
     }
   });
 
+  it("the only enabled connector is used even when it is not marked default", { timeout: 120_000 }, async () => {
+    mocks.complete.mockReset();
+    mocks.complete.mockResolvedValue(reply(goodFields));
+    await db.connector.update({ where: { id: connectorId }, data: { isDefault: false } });
+    try {
+      const envelopeId = await draft();
+      const result = await suggestSignatureFields(ctx, { envelopeId });
+      expect(mocks.complete).toHaveBeenCalledTimes(1);
+      expect(result).toEqual({ count: 4, notice: NOTE_OK });
+    } finally {
+      await db.connector.update({ where: { id: connectorId }, data: { isDefault: true } });
+    }
+  });
+
+  it("two enabled connectors and none the default: the provider is not called and the notice says to make one the default", { timeout: 120_000 }, async () => {
+    mocks.complete.mockReset();
+    const other = await db.connector.create({
+      data: { workspaceId: staff.workspaceId, type: "AI", name: "ZZ UX TEST AI two", provider: "openrouter", isDefault: false, status: "ENABLED", configEncrypted: encryptText("{}") },
+    });
+    await db.connector.update({ where: { id: connectorId }, data: { isDefault: false } });
+    try {
+      const envelopeId = await draft();
+      const result = await suggestSignatureFields(ctx, { envelopeId });
+      expect(mocks.complete).not.toHaveBeenCalled();
+      expect(result.notice).toContain("none is the default");
+      expect(result.notice).toContain("Make default");
+      expect(result.notice).not.toContain("No AI connector is set up");
+      const audits = await db.auditLog.findMany({
+        where: { workspaceId: staff.workspaceId, action: "ESIGNING_AI_PLACEMENT_REQUESTED", resourceId: envelopeId },
+      });
+      expect(audits).toHaveLength(0);
+    } finally {
+      await db.connector.update({ where: { id: connectorId }, data: { isDefault: true } });
+      await db.connector.delete({ where: { id: other.id } });
+    }
+  });
+
   it("a scan with no text is not sent: the provider is not called", { timeout: 120_000 }, async () => {
     mocks.complete.mockReset();
     const envelopeId = await draft([""]);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FieldWarning, PageHead, Pill } from "@/components/ui";
 import { hasPermission } from "@/lib/permissions/has-permission";
-import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
+import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
@@ -35,6 +35,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   const { id } = await props.params;
   const params = await props.searchParams;
   const ctx = await requireCtx();
+  const aiInUse = await findConnectorInUse(ctx, "AI");
   let form;
   try {
     form = await getForm(ctx, id);
@@ -82,7 +83,8 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
               formId={id}
               saveAndContinue={parseFormSettings(form.settings).saveAndContinue}
               canEdit={await hasPermission(ctx, "forms", "update")}
-              hasAiConnector={(await loadDefaultConnector(ctx, "AI")) !== null}
+              hasAiConnector={aiInUse.connector !== null}
+              aiNeedsDefault={aiInUse.needsDefault}
             />
           </aside>
         </div>

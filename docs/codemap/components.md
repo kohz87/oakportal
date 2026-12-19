@@ -127,7 +127,7 @@ src/components/ui/TogglePill.test.tsx — Tests the toggle pill
 src/components/ui/TogglePill.tsx — On/off switch with a label: a real checkbox drawn as a pill (role="switch")
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, always in a ScrollBox, which hides the least important columns until the rest fit (keepKeys, hideFirst), data-col on every col and cell, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned when the box scrolls): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, always in a ScrollBox, which hides the least important columns until the rest fit (keepKeys, hideFirst), data-col on every col and cell, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned when the box scrolls): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link, tableId saves dragged column widths with the column choice, every table has column grips and striped rows
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -139,9 +139,14 @@ src/components/ui/describe-empty.ts — The words for an empty list: names the a
 src/components/ui/empty-line.ts — The one-line empty text: title and description as two sentences
 src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
+src/components/ui/InfoTip.tsx — An (i) icon button with a short tooltip under it: shows on hover, keyboard focus or a click, closes on Escape (and stays closed until focus leaves and returns) or an outside click
+src/components/ui/InfoTip.test.tsx — Tests the InfoTip button, its tooltip markup and the style that hides it after Escape
+src/components/ui/InfoTip.state.test.tsx — Tests that Escape hides the tip while the button keeps focus, and a blur or click shows it again
 src/components/ui/KeyValue.tsx — Label/value pair list
 src/components/ui/ListRow.tsx — List row with title, subtitle, right slot, optional link and a boxed variant
 src/components/ui/MoreMenu.tsx — shared button (three dots, or words via `text`) that opens a small .pop menu
+src/components/ui/SectionLabel.tsx — A small uppercase muted heading for a group of rows inside a card
+src/components/ui/SectionLabel.test.tsx — Tests the section label markup and its style
 src/components/ui/ValueMenu.tsx — a bold value with a chevron that opens a short list to change it (client stage, owner); arrow keys, Home, End, Escape
 src/components/ui/value-menu-step.test.ts — Tests arrow, Home and End steps
 src/components/ui/value-menu-step.ts — Which item a key moves to in an open value menu
@@ -178,8 +183,8 @@ src/components/ui/cx.ts — Class-name joiner
 src/components/ui/data-table-types.ts — Column type for DataTable (label, numeric, width, render, sub)
 src/components/ui/default-column-keys.test.ts — Tests for default-column-keys
 src/components/ui/default-column-keys.ts — Column keys shown before the person chooses (those not marked defaultHidden)
-src/components/ui/icons.ts — ICONS map of SVG markup from the prototype
-src/components/ui/index.ts — barrel of the shared UI components
+src/components/ui/icons.ts — ICONS map of SVG markup from the prototype, plus the pin and info icons
+src/components/ui/index.ts — barrel of the shared UI components; ResizableTableBox is exported here too
 src/components/ui/initials.ts — Initials from a name
 src/components/ui/is-company-scope-href.test.ts — Tests for isCompanyScopeHref
 src/components/ui/is-company-scope-href.ts — True for a link through the route that clears the top-bar company, which must be a plain link
@@ -224,26 +229,27 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus; the overview card grid (.ov-grid); the edit page grid and field rows.
-src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note
-src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, the toggle pill, and the shared form-error and deferred-control classes
-src/styles/esigning-dead-classes.test.ts — Tests that two dropped wizard classes stay gone
+src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note, and a striped comparison table
+src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, the toggle pill, and the shared form-error and deferred-control classes, the InfoTip tooltip
+src/styles/card-padding.test.ts — Tests that a card has equal padding above and below, and nothing adds space under its last child or over its title
+src/styles/esigning-dead-classes.test.ts — Tests that the dropped wizard classes (including the empty placeholder column) stay gone
 src/styles/esigning-wizard-layout.test.ts — Tests the chosen tint, the stacked narrow form and the floating bar rules as sheet text
-src/styles/esigning-wizard.css — New envelope wizard: chosen-card avatar ring, the empty narrow column, the stacked Someone else form and the people on step 5
+src/styles/esigning-wizard.css — New envelope wizard: chosen-card avatar ring, the stacked Someone else form, the compact Pinned card and the people on step 5
 src/styles/floating-bar.css — The floating action bar: one row, two on a phone, above the dock
-src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card
+src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress, public FAQ)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows (main and side column side by side from 960px) and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Side rail (compact on tablets) or bottom dock (phones), one-row top bar from 768px (pickers fold up to 1099px; icon row on phones), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
 src/styles/overlays.css — Scrim, modal, drawer, toast
-src/styles/score.css — Ask Score window (docked from 1700px, side sheet on wide screens, bottom sheet on phones, button in the top bar up to 1279px), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
-src/styles/tokens.css — Design tokens (light-dark colours, radii)
+src/styles/score.css — Ask Score window (docked from 1700px, side sheet on wide screens, bottom sheet on phones, button in the top bar up to 1279px), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip, and striped answer tables
+src/styles/tokens.css — Design tokens (light-dark colours, radii; stripe and hover tints for table rows; public pages follow the device theme)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
-src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control (calendar buttons too)
-src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, wide-phone cards and compact phone cards (a table from 768px); fixed field bar below 960px (beside the rail on upright tablets); the wizard bar's foot spacing and stepper widths on tablets; signer avatar ring, level line buttons and stacked signing order; drop cue and wrapping rows; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading; the wizard bar scrolls with the page under the selected field bar
-src/styles/esigning-fields.css — Step 3 of the new envelope wizard: document tabs and their tooltip, the document card's view row, the keyboard disclosure and the column order below 960px (tools above the page on upright tablets) the fit of the narrow side column from 960 to 1279px, and the pinned side column that scrolls inside itself
-src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
+src/styles/touch.css — Folder-name tap area on a pseudo-element, Touch screens only: 44px minimum size or tap area for every tappable control (calendar buttons too) (the column grip and Documents button sizes included)
+src/styles/esigning.css — Add documents tab panel min-height hold, Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, wide-phone cards and compact phone cards (a table from 768px); fixed field bar below 960px (beside the rail on upright tablets); the wizard bar's foot spacing and stepper widths on tablets; signer avatar ring, level line buttons and stacked signing order; drop cue and wrapping rows; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading; the wizard bar scrolls with the page under the selected field bar, the Documents button without a border, 8px action buttons, and the two search boxes
+src/styles/esigning-fields.css — Step 3 of the new envelope wizard: one-line document tabs with an ellipsis and their tooltip, the document card's view row, the keyboard disclosure and the column order below 960px (tools above the page on upright tablets) the fit of the narrow side column from 960 to 1279px, and the pinned side column that scrolls inside itself
+src/styles/esigning-sign.css — Signing page: its wider frame, sticky header and save line, phone top spacing, finish screen, problem and consent lists, signature dialog insides and the words in field boxes
 src/styles/esigning-viewer.css — Signing page document viewer: document picker, pages, field boxes and their states, the field guide and its count bubble, other signatures, page list, signature pad and current signature
 src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, signers table inset, schedule chips, document rows
 src/styles/esigning-envelope-layout.test.ts — Tests that a document name reads as a title, and that a Back button crumb stands off the page title
@@ -441,7 +447,8 @@ src/styles/work-layout.test.ts — Tests that the task board footer, overdue pil
 src/styles/seg-thirds.test.ts — Tests that the phone rule for three tabs to a line (thirds) is in the controls style sheet
 src/styles/esigning-sign-rules.test.ts — Tests the signing page rules: box labels, clickable boxes in token colours, centred link buttons and the staff phone preview
 src/styles/signing-layout-rules.test.ts — Tests the signing page layout rules: menu width, one-line names, signature panel spacing, the field guide, the picker corners and the phone header and dialog buttons
-src/styles/esigning-fields.test.ts — Tests step 3's side cards on tablets and phones, the tab corners and the warning's reason on touch screens
+src/styles/public-frame-rules.test.ts — Tests that public pages follow the device theme, the signing header starts at the top on a phone and the sticky bar paints no band
+src/styles/esigning-fields.test.ts — Tests step 3's side cards on tablets and phones, the tab corners and the warning's reason on touch screens and the one-line tab names
 src/styles/touch-targets.test.ts — Tests that each control class (calendar buttons too) has its 44px touch rule and mouse sizes stay
 src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, the scroll box round every table, data-col on cols and cells, hover titles, the tap-size tick-box label that the empty row has no row id
@@ -455,7 +462,7 @@ src/components/ui/cell-title.test.ts — Tests the cell hover title
 src/components/ui/cell-title.ts — The hover text of a DataTable cell that may be cut off
 src/components/ui/node-text.test.tsx — Tests reading plain text out of React content
 src/components/ui/node-text.ts — The plain text of React content, for hover titles
-src/components/ui/ScrollBox.tsx — The box round a DataTable: measures itself and its table (again when fonts load) and draws what fit-table (set column widths) or fit-wrapped-table (wrapping cells: tight first) decides, with the note under it
+src/components/ui/ScrollBox.tsx — The box round a DataTable: measures itself and its table (again when fonts load) and draws what fit-table (set column widths) or fit-wrapped-table (wrapping cells: tight first) decides, with the note under it, also places the column grips and writes the resized widths (use-column-resize)
 src/components/ui/ScrollBox.test.tsx — Tests that ScrollBox starts as a plain table box with nothing hidden and keeps the width its columns need as --t-need
 src/components/ui/column-min-width.ts — The width in px a table column needs (tick box, fixed rem width, number, no-wrap or text)
 src/components/ui/column-min-width.test.ts — Tests the width each kind of column needs
@@ -497,6 +504,8 @@ src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire
 src/components/ui/CalendarGrid.tsx — The calendar's weekday row and its 42 day buttons (one tab stop, focus follows the active day)
 src/components/ui/CalendarHeader.tsx — The calendar's month steps and month and year choosers
 src/components/ui/CalendarPopover.tsx — Draws the calendar over the page beside its box (measured height); closes on Escape (before a dialog sees it), on a press outside and when focus leaves it (calendarFocusLeft)
+src/components/ui/ColumnResizeHandle.test.tsx — Tests the column grip: drag, arrow keys, Home and double-click reset, and that a click never sorts
+src/components/ui/ColumnResizeHandle.tsx — The grip on a table header's right edge: drag or arrow keys move the column border, double-click or Home resets; named for screen readers
 src/components/ui/DateCalendar.tsx — The calendar panel (month header, day grid, Today); keyboard moves between days, knows nothing of the text box
 src/components/ui/DateInput.calendar.test.tsx — Tests that the date box itself opens the calendar, the native control is gone, and the calendar panel's markup and limits
 src/components/ui/inside-open-calendar.ts — Whether a press landed inside an open date calendar (so a popover holding the date box stays open)
@@ -540,4 +549,26 @@ src/components/ui/time-options.test.ts — Tests for timeOptions
 src/components/ui/time-options.ts — The times of day the TimeInput list offers
 src/components/ui/PathCrumbs.test.tsx — Tests the folder path: buttons, plain parts, the narrow-screen menu
 src/components/ui/PathCrumbs.tsx — a folder path as buttons with the middle folded into a menu when narrow
-src/styles/pickers.css — folder path, new-folder form and refreshing-list styles
+src/components/ui/ResizableTableBox.test.tsx — Tests the resizable box around a hand-built table
+src/components/ui/ResizableTableBox.tsx — The box around a hand-built table (.t-own) whose header cells get column grips; saves widths when given a table id
+src/components/ui/column-resize-css.test.ts — Tests the resized-width CSS: wide screens only, safe keys only, child selectors only
+src/components/ui/column-resize-css.ts — The CSS that pins one table's resized columns to percent widths from 768px up (phone cards keep their layout)
+src/components/ui/column-resize-step.test.ts — Tests the arrow-key step of a column grip
+src/components/ui/column-resize-step.ts — How far an arrow key moves a column border: 16px, 64px with Shift
+src/components/ui/column-widths-storage-key.test.ts — Tests the saved-widths key and that it never collides with the visible-columns key
+src/components/ui/column-widths-storage-key.ts — The localStorage key that holds one table's resized column widths
+src/components/ui/measure-columns.test.tsx — Tests reading a table's drawn columns as percents, which can resize and their minimums
+src/components/ui/measure-columns.ts — Reads a table's drawn header cells: width as a percent, which ones can be resized, and each one's minimum
+src/components/ui/read-stored-widths.test.ts — Tests reading saved column widths, including bad or hostile saved text
+src/components/ui/read-stored-widths.ts — Reads a table's saved column widths; null when nothing usable is saved
+src/components/ui/resize-columns.test.ts — Tests moving a column border: neighbour partner, minimums, total kept
+src/components/ui/resize-columns.ts — Moves the border between a column and its neighbour, keeping the total and every minimum
+src/components/ui/same-columns.test.ts — Tests the check that saved widths are for the columns now drawn
+src/components/ui/same-columns.ts — Says whether saved column widths are for exactly the columns now drawn (a column that came or went means they are not applied)
+src/components/ui/use-column-resize.test.tsx — Tests column resizing of a table box: handles, keys, drag, saving, reset, hidden columns
+src/components/ui/use-column-resize.tsx — Column resizing for one table box: places the grips in the header cells, holds the widths, saves them and writes their CSS (only while the columns drawn are the ones the widths were made for)
+src/components/ui/write-stored-widths.test.ts — Tests saving and clearing column widths, and that storage errors are ignored
+src/components/ui/write-stored-widths.ts — Saves a table's resized column widths; null clears them
+src/styles/pickers.css — folder path (clickable parts and folder names underlined), new-folder form and refreshing-list styles
+src/styles/pickers-links.test.ts — Tests that clickable path parts and folder names are underlined with theme colours only, have a 44 px touch tap area on a pseudo-element, and are muted when disabled
+src/styles/table-rows.test.ts — Tests the table row colours (stripe, hover, ticked), the column grip rules and the e-signing list button styles

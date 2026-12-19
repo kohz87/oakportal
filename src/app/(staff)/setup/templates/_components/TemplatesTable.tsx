@@ -66,6 +66,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { 
       </div>
       {editing ? <span className="foot-note">Rows open the editor. Choose Use template to go back to generating documents.</span> : null}
       <DataTable
+        tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
         rows={sorted}

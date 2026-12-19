@@ -22,6 +22,14 @@ const columns: DataColumn<Row>[] = [
 const cellsOf = (html: string) => [...html.matchAll(/<td[^>]*data-l="Name"[^>]*>(?:<(?:a|span|div)[^>]*>)*([^<]*)/g)].map((match) => match[1]);
 
 describe("DataTable", () => {
+  it("keeps data-col on every header cell, and a table id changes none of the table's markup (stripes are CSS only)", () => {
+    const plain = renderToStaticMarkup(<DataTable columns={columns} rows={rows} />);
+    const saved = renderToStaticMarkup(<DataTable tableId="zz-ux-test" columns={columns} rows={rows} />);
+    expect(saved).toBe(plain);
+    expect(plain).toContain('data-col="name"');
+    expect(plain).toContain('data-col="amount"');
+    expect(plain).not.toMatch(/<tr class="[^"]*(stripe|odd|even)/);
+  });
   it("sorts the rows it is given without regard to capitals and marks the active header", () => {
     const html = renderToStaticMarkup(<DataTable columns={columns} rows={rows} sort={{ current: { key: "name", dir: "asc" }, baseHref: "/x" }} />);
     expect(cellsOf(html)).toEqual(["abzon", "AI Labs", "Zeta"]);

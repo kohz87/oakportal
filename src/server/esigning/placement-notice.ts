@@ -1,3 +1,4 @@
+import { AI_MAKE_DEFAULT_HINT, AI_NEEDS_DEFAULT_CLAUSE } from "@/lib/ai/ai-needs-default-text";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { FallbackReason } from "./placement-types";
 
@@ -9,6 +10,8 @@ export type PlacementOutcome =
 
 const FALLBACK_START: Record<FallbackReason, string> = {
   NOT_SET_UP: "No AI connector is set up, so the standard placement was used.",
+  NEEDS_DEFAULT:
+    AI_NEEDS_DEFAULT_CLAUSE + ", so the standard placement was used. " + AI_MAKE_DEFAULT_HINT,
   UNREADABLE: "A document could not be read, so the standard placement was used.",
   FAILED: "The AI could not be used, so the standard placement was used.",
   UNUSABLE: "The AI suggested no usable places, so the standard placement was used.",

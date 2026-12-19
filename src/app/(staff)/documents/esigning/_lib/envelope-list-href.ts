@@ -1,12 +1,13 @@
 import type { EnvelopeListParams } from "./read-envelope-list-params";
 
-// The list link for a set of params. Defaults are left out of the URL; changing the tab or search starts at page 1.
+// The list link for a set of params. Defaults are left out of the URL; changing the tab, search or company starts at page 1.
 export function buildEnvelopeListHref(params: EnvelopeListParams, changes: Partial<EnvelopeListParams> = {}): string {
   const next: EnvelopeListParams = { ...params, ...changes };
-  if (changes.tab !== undefined || changes.q !== undefined) next.page = 1;
+  if (changes.tab !== undefined || changes.q !== undefined || changes.company !== undefined) next.page = 1;
   const query = new URLSearchParams();
   if (next.tab !== "all") query.set("tab", next.tab);
   if (next.q) query.set("q", next.q);
+  if (next.company) query.set("company", next.company);
   if (next.view !== "table") query.set("view", next.view);
   if (next.sort) {
     query.set("sort", next.sort.key);

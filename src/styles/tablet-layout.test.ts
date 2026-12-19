@@ -239,8 +239,9 @@ describe("hand-written tables", () => {
     "src/app/(staff)/setup/backup/_components/JobsCard.tsx",
     "src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx",
     "src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx",
-  ])("%s uses the shared table-own class", (path) => {
-    expect(repo(path)).toContain('className="t-own"');
+  ])("%s sits in the shared resizable table box (class t-own)", (path) => {
+    // Was className="t-own"; the box now comes from ResizableTableBox, which draws that class and the column grips.
+    expect(repo(path)).toContain("<ResizableTableBox>");
   });
 });
 

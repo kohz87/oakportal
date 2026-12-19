@@ -8,6 +8,7 @@ import { countsByTab } from "./count-by-tab";
 import { isEnvelopeTab } from "./is-envelope-tab";
 import { TAB_STATUSES } from "./envelope-tabs";
 import { listEnvelopesSchema } from "./schemas";
+import { buildEnvelopeCompanyWhere } from "./build-envelope-company-where";
 import { buildEnvelopeSearchWhere } from "./build-envelope-search-where";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { effectiveStatusWhere } from "./effective-status-where";
@@ -23,7 +24,7 @@ import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { loadEnvelopeMatchLines } from "./load-envelope-match-lines";
 import { ENVELOPE_PAGE_SIZE, loadEnvelopePage } from "./load-envelope-page";
 
-// The envelope list: rows for one page, the total that matches, and the tab counts (which follow the search, but not the tab).
+// The envelope list: rows for one page, the total that matches, and the tab counts (which follow the search and the company text, but not the tab).
 // Relations are read in separate scoped queries: the scoped client does not allow nested selects.
 // With options.matchLines, each row also says what the search matched when its title does not hold the text; it is opt-in, so the agent tool
 // that shares this list never returns file or recipient names.
@@ -39,9 +40,11 @@ export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLi
   const q = data.q;
   const now = new Date();
   const searchWhere = buildEnvelopeSearchWhere(q);
-  // The tab counts follow the search, so they agree with the list under it; they never follow the tab.
-  const counted = searchWhere ? { AND: [searchWhere] as never } : {};
-  const and = [statuses ? effectiveStatusWhere(statuses, now) : null, searchWhere].filter((part) => part !== null);
+  const companyWhere = buildEnvelopeCompanyWhere(data.companyName);
+  // The tab counts follow the search and the company text, so they agree with the list under it; they never follow the tab.
+  const filters = [searchWhere, companyWhere].filter((part) => part !== null);
+  const counted = filters.length > 0 ? { AND: filters as never } : {};
+  const and = [statuses ? effectiveStatusWhere(statuses, now) : null, ...filters].filter((part) => part !== null);
   const where = { ...scope, ...(and.length > 0 ? { AND: and as never } : {}) };
   const [total, grouped, lapsed, rows] = await Promise.all([
     scoped.esigningEnvelope.count({ where }),

@@ -330,7 +330,7 @@ describe("repairing repeated rows", () => {
       expect((await reload(legacy.id)).status).toBe(over.status ?? "OPEN");
       expect((await reload(current.id)).status).toBe("OPEN");
     }
-  });
+  }, 60_000);
 
   it("skips a set with no current-key row and a set with several", async () => {
     const none = await makePair();

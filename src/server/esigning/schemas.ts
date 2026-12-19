@@ -163,6 +163,8 @@ export const listEnvelopesSchema = z.object({
   status: z.enum([...ENVELOPE_STATUSES, ...ENVELOPE_TABS]).nullish().transform((value) => value ?? null),
   companyId: optionalId,
   q: optionalText(200),
+  // The list's Company search: a part of the company name.
+  companyName: optionalText(200),
   page: z.number().int().min(1).nullish().transform((value) => value ?? 1),
   // A column sort of the list (see ENVELOPE_SORT_KEYS); without it the newest come first.
   sort: z.object({ key: z.enum(ENVELOPE_SORT_KEYS), dir: z.enum(["asc", "desc"]) }).optional(),

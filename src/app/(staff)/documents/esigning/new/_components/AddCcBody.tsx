@@ -5,116 +5,97 @@ import { Button, Dialog, DiscardChangesDialog, SearchField, TextInput, TogglePil
 import { nameFromEmail } from "@/lib/labels/name-from-email";
 import type { WizardCopyRecipient } from "../_lib/wizard-types";
 import { ccEmailProblem } from "../_lib/cc-email-problem";
+import { ContactResults } from "./ContactResults";
+import { OrDivider } from "./OrDivider";
+import { StagedCcList } from "./StagedCcList";
 import { useContactSearch } from "./use-contact-search";
+
+type Person = { name: string; email: string };
 
 export interface AddCcBodyProps {
   copyTo: WizardCopyRecipient[];
   canSetAlwaysCc: boolean;
   saving: boolean;
-  /** Why the last Always CC save was refused; null when it was not. */
-  error: string | null;
-  onAdd: (person: { name: string; email: string }, always: boolean) => void;
+  onDone: (people: Person[], always: boolean) => Promise<void>;
   onClose: () => void;
 }
 
-// The open Add to CC dialog: a Contacts search, a typed email, and the Always CC switch for both. It stays open after an Add.
-// Closing it any way adds a good address still in the box, and asks before dropping one that is not.
-export function AddCcBody({ copyTo, canSetAlwaysCc, saving, error, onAdd, onClose }: AddCcBodyProps) {
+// The open Add to CC dialog: search Contacts, or type an address; the people picked stay listed here until Done. Nothing reaches the envelope
+// before Done, so Cancel (or closing, after a question) leaves it as it was. Done also adds a good address still in the box.
+export function AddCcBody({ copyTo, canSetAlwaysCc, saving, onDone, onClose }: AddCcBodyProps) {
   const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<Person[]>([]);
   const [always, setAlways] = useState(false);
   const [email, setEmail] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const [added, setAdded] = useState<string | null>(null);
-  // A refusal from before this opening is not about anyone added here.
-  const [askedAlways, setAskedAlways] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const search = useContactSearch(query);
-  // While an Always CC save runs with the tick on, both kinds of Add wait for it.
-  const locked = saving && always;
+  const busy = finishing || saving;
+  // Picking writes nothing, so only Done's own save holds the Add buttons.
+  const locked = finishing;
+  const taken = [...copyTo, ...picked].map((person) => person.email);
 
-  const onCc = (address: string) => copyTo.some((copy) => copy.email.toLowerCase() === address.toLowerCase());
-
-  function add(person: { name: string; email: string }) {
-    onAdd(person, always);
-    setAdded(person.email);
-    if (always) setAskedAlways(true);
+  function pick(person: Person) {
+    setPicked((list) => (list.some((item) => item.email.toLowerCase() === person.email.toLowerCase()) ? list : [...list, person]));
   }
 
-  // Adds the address in the box; false when it is refused, with the reason under the box.
-  function addBoxed(): boolean {
-    const found = ccEmailProblem(email, copyTo.map((copy) => copy.email));
+  // Stages the address in the box; false when it is refused, with the reason under the box.
+  function stageBoxed(): boolean {
+    const found = ccEmailProblem(email, taken);
     setProblem(found);
     if (found) return false;
     const address = email.trim();
-    add({ name: nameFromEmail(address), email: address });
+    pick({ name: nameFromEmail(address), email: address });
     setEmail("");
     return true;
   }
 
   function addTyped(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    addBoxed();
+    stageBoxed();
   }
 
-  // An address typed and not yet added is added, not thrown away.
-  function done() {
-    if (email.trim() !== "" && !addBoxed()) return;
+  async function done() {
+    if (busy) return;
+    const boxed = email.trim() !== "";
+    if (boxed && ccEmailProblem(email, taken)) return setProblem(ccEmailProblem(email, taken));
+    const address = email.trim();
+    const people = boxed ? [...picked, { name: nameFromEmail(address), email: address }] : picked;
+    if (people.length === 0) return onClose();
+    setFinishing(true);
+    try {
+      await onDone(people, always && canSetAlwaysCc);
+    } finally {
+      setFinishing(false);
+    }
     onClose();
   }
 
-  // Escape, the X and a click outside.
+  // Cancel, the X, Escape and a click outside: ask first when something would be thrown away.
   function close() {
-    if (email.trim() === "") return onClose();
-    if (ccEmailProblem(email, copyTo.map((copy) => copy.email))) return setAsking(true);
-    // As for Done, which is off while the tick is on and a save runs.
-    if (!locked) done();
+    if (finishing) return;
+    if (picked.length === 0 && email.trim() === "") return onClose();
+    setAsking(true);
   }
 
   const content = (
     <div className="stack">
       <h2>Add to CC</h2>
-      <p className="foot-note">They get the signed documents, not a signing link.</p>
-      {canSetAlwaysCc ? (
-        <TogglePill label="Always CC the people I add here" checked={always} onChange={setAlways} />
-      ) : null}
-      <SearchField placeholder="Search contacts by name or email" value={query} onChange={setQuery} />
-      {search.status === "idle" ? <p className="foot-note">Type at least 2 characters of a name or email.</p> : null}
-      {search.status === "loading" ? <p className="foot-note" role="status">Loading contacts…</p> : null}
-      {search.status === "failed" ? <p className="form-error" role="alert">{search.problem}</p> : null}
-      {search.status === "done" && search.contacts.length === 0 ? <p className="foot-note">No contact matches.</p> : null}
-      {search.status === "done" && search.contacts.length > 0 ? (
-        <div className="list">
-          {search.contacts.map((contact) => {
-            const unusable = contact.email !== "" && ccEmailProblem(contact.email, []) !== null;
-            return (
-              <div className="li" key={contact.key}>
-                <span className="a">
-                  <b>{contact.name}</b>
-                  <span>{contact.email ? contact.email + (unusable ? " · not a valid email address" : "") : "No email on record"}</span>
-                </span>
-                {onCc(contact.email) ? (
-                  <Button size="sm" disabled>
-                    Added
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    aria-label={"Add " + contact.name + " to CC"}
-                    disabled={!contact.email || unusable || locked}
-                    onClick={() => add({ name: contact.name, email: contact.email })}
-                  >
-                    Add
-                  </Button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
+      <p className="foot-note esg-dlg-sub">Recipients receive signed documents, not a signing link.</p>
+      <p className="esg-lbl" id="cc-search-label">Search existing contacts</p>
+      <div role="group" aria-labelledby="cc-search-label">
+        <SearchField placeholder="Search by name or email" value={query} onChange={setQuery} />
+      </div>
+      <ContactResults search={search} copyTo={copyTo} picked={picked} locked={locked} onPick={pick} />
+      <OrDivider />
+      <label className="esg-lbl" htmlFor="cc-email">
+        Add by email address
+      </label>
       <form className="esg-inline esg-add-line" noValidate onSubmit={addTyped}>
         <TextInput
           type="email"
-          aria-label="CC email address"
+          id="cc-email"
           placeholder="name@example.com"
           value={email}
           aria-invalid={problem ? true : undefined}
@@ -133,19 +114,24 @@ export function AddCcBody({ copyTo, canSetAlwaysCc, saving, error, onAdd, onClos
           {problem}
         </p>
       ) : null}
-      {added ? (
-        <p className="foot-note" role="status">
-          {"Added " + added}
-        </p>
-      ) : null}
-      {askedAlways && error ? (
-        <p className="form-error" role="alert">
-          {"Not set to Always CC: " + error}
-        </p>
-      ) : null}
-      <div>
-        <Button variant="primary" disabled={locked && email.trim() !== ""} onClick={done}>
-          Done
+      <StagedCcList people={picked} onRemove={(address) => setPicked((list) => list.filter((item) => item.email !== address))} />
+      <hr className="esg-rule" />
+      <div className="tgl">
+        <TogglePill
+          label={<b>Always CC these recipients</b>}
+          description={canSetAlwaysCc ? "Automatically include them in every new envelope." : "Only people who can change workspace settings can set this."}
+          checked={always && canSetAlwaysCc}
+          disabled={!canSetAlwaysCc || busy}
+          onChange={setAlways}
+        />
+      </div>
+      <hr className="esg-rule" />
+      <div className="acts esg-dlg-acts">
+        <Button disabled={finishing} onClick={close}>
+          Cancel
+        </Button>
+        <Button variant="primary" disabled={busy} onClick={() => void done()}>
+          {finishing ? "Saving…" : "Done"}
         </Button>
       </div>
     </div>

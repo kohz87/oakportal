@@ -12,6 +12,8 @@ export interface AlwaysCc {
   has(email: string): boolean;
   /** Puts the address on the list, or takes it off. */
   set(email: string, always: boolean): Promise<void>;
+  /** Puts several addresses on the list (or takes them off) one after another; stops at the first refusal. */
+  setMany(emails: string[], always: boolean): Promise<void>;
 }
 
 // The workspace's Always CC list, changed one person at a time. A tick made while a save runs does nothing, so two quick ticks cannot both go.
@@ -40,5 +42,27 @@ export function useAlwaysCc(initial: string[] = []): AlwaysCc {
     }
   }
 
-  return { list, busy, error, has, set };
+  async function setMany(emails: string[], always: boolean): Promise<void> {
+    if (running.current || emails.length === 0) return;
+    running.current = true;
+    setError(null);
+    try {
+      for (const email of emails) {
+        setBusy(email);
+        const result = await setAlwaysCcAction({ email, always });
+        if (!result.ok) {
+          setError(Object.values(result.fieldErrors).flat()[0] ?? result.error);
+          return;
+        }
+        setList(result.emails);
+      }
+    } catch {
+      setError("The list could not be saved. Check your connection and try again.");
+    } finally {
+      running.current = false;
+      setBusy(null);
+    }
+  }
+
+  return { list, busy, error, has, set, setMany };
 }

@@ -58,7 +58,7 @@ export default async function Page({ searchParams }: PageProps) {
   );
   let list: Awaited<ReturnType<typeof listEnvelopes>>;
   try {
-    list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page, sort: params.sort, companyId }, { matchLines: true, followUp: true });
+    list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, companyName: params.company || null, page: params.page, sort: params.sort, companyId }, { matchLines: true, followUp: true });
   } catch (err) {
     unstable_rethrow(err);
     if (err instanceof PermissionError) throw err;
@@ -86,15 +86,20 @@ export default async function Page({ searchParams }: PageProps) {
   const empty = describeEmpty({
     noun: "envelopes",
     search: params.q,
-    filters: [...(companyLabel ? [companyLabel] : []), ...envelopeFilterLabels(params.tab)],
+    filters: [...(companyLabel ? [companyLabel] : []), ...envelopeFilterLabels(params)],
     firstRun: { title: "No envelopes to show", hint: "Start a new envelope to send a document for signature." },
   });
-  const clearHref = buildEnvelopeListHref(params, { tab: "all", q: "" });
+  const clearHref = buildEnvelopeListHref(params, { tab: "all", q: "", company: "" });
   const clear = <EmptyClear empty={empty} href={companyId ? clearCompanyScopeHref(clearHref) : clearHref} />;
   const search = (
-    <Suspense fallback={null}>
-      <InlineSearch maxLength={200} placeholder="Search envelopes, documents, recipients" />
-    </Suspense>
+    <div className="esg-search-pair">
+      <Suspense fallback={null}>
+        <InlineSearch maxLength={200} placeholder="Search envelopes, documents, recipients" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <InlineSearch param="company" maxLength={200} placeholder="Search company" />
+      </Suspense>
+    </div>
   );
   return (
     <>

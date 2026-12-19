@@ -64,6 +64,10 @@ describe("SigningPageView steps before and around signing", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*type="submit"[^>]*>Continue/);
     expect(html).toContain("Decline to sign");
   });
+  it("makes the signing screen the frame's direct child, so the phone top spacing applies", () => {
+    // The phone rule .auth:has(> .phone-page.sgn-wide) needs this element to have no wrapper around it.
+    expect(page("sign", "VIEWED").startsWith('<div class="phone-page sgn-wide"')).toBe(true);
+  });
   it("says plainly that signing needs JavaScript", () => {
     expect(page("sign", "VIEWED")).toContain("Signing needs JavaScript");
     expect(page("consent", "VIEWED")).toContain("Signing needs JavaScript");

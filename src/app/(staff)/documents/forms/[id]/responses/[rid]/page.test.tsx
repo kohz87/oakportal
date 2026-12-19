@@ -9,7 +9,7 @@ vi.mock("@/lib/permissions/has-permission", () => ({
   hasPermission: async (_ctx: unknown, resource: string, action: string) =>
     resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : false,
 }));
-vi.mock("@/server/connectors/load-default-connector", () => ({ loadDefaultConnector: async () => null }));
+vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null, needsDefault: false }) }));
 vi.mock("@/server/forms/get-submission", () => ({
   getSubmission: async () => ({
     submission: { answers: {}, hasUnresolvedAiWarning: false, respondentName: "Mei Ling Tan", submittedAt: new Date("2026-12-01T02:00:00Z"), respondentEmail: null },

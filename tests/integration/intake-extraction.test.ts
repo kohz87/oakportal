@@ -83,6 +83,13 @@ describe("BizFile extraction", () => {
     expect(await db.documentExtraction.count({ where: { documentId } })).toBe(0);
   });
 
+  it("reports NOT_CONFIGURED with needsDefault when several connectors are on and none is the default", async () => {
+    completeMock.mockRejectedValueOnce(new AppError("More than one AI connector is switched on and none is the default.", "AI_NEEDS_DEFAULT", 422));
+    const documentId = await uploadBizfile("BizFile-needs-default.pdf");
+    expect(await extractDocument(user.ctx, { documentId })).toEqual({ status: "NOT_CONFIGURED", needsDefault: true });
+    expect(await db.documentExtraction.count({ where: { documentId } })).toBe(0);
+  });
+
   it("builds a company proposal with one field per changed value and stores no ID number", async () => {
     completeMock.mockResolvedValueOnce({ text: AI_REPLY, model: "openai/gpt-4o-mini" });
     const documentId = await uploadBizfile("BizFile-kopi-lane.pdf");

@@ -54,6 +54,7 @@ export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps
         </div>
       </div>
       <DataTable
+        tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}

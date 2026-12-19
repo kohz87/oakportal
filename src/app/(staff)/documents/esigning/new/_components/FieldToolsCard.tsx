@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button, Card, Icon } from "@/components/ui";
+import { AI_MAKE_DEFAULT_HINT, AI_NEEDS_DEFAULT_CLAUSE } from "@/lib/ai/ai-needs-default-text";
 import { FIELD_PRESETS } from "../_lib/field-presets";
 import { signerFieldSummary } from "../_lib/signer-field-summary";
 import { countNoun } from "@/lib/labels/count-noun";
@@ -29,12 +30,16 @@ export interface FieldToolsCardProps {
   notice: string | null;
   // An AI connector is set up, so auto-place sends it the page text.
   aiOn: boolean;
+  // Several AI connectors are switched on and none is the default, so the standard placement is used until one is chosen.
+  aiNeedsDefault?: boolean;
+  // The person may open Setup, so the line says where; otherwise it says to ask an administrator.
+  canSetUpConnectors?: boolean;
 }
 
 // The sticky field tool: auto-place, or pick a field and a signer and click on the page. Its height holds while a field is dragged: overlaps and server problems are in FieldToolsNotes.
 export function FieldToolsCard(props: FieldToolsCardProps) {
   const { tool, onTool, signers, activeSignerId, onActive, fields } = props;
-  const { actions, autoPlacing, busy, onAutoPlace, notice, aiOn } = props;
+  const { actions, autoPlacing, busy, onAutoPlace, notice, aiOn, aiNeedsDefault, canSetUpConnectors = false } = props;
   // With no connector, a result line repeats the standing note, so it replaces it. What the AI is sent stays in view. "Placing…" is not a result.
   const resultShown = !aiOn && !!notice && !autoPlacing;
   return (
@@ -51,7 +56,12 @@ export function FieldToolsCard(props: FieldToolsCardProps) {
       </Button>
       {resultShown ? null : (
         <p id="esg-auto-place-about" className="foot-note">
-          {aiOn ? "Uses your AI connector: sends page text and signer names" : "No AI connector is set up, so the standard placement is used"}
+          {aiOn
+            ? "Uses your AI connector: sends page text and signer names"
+            : aiNeedsDefault
+              ? AI_NEEDS_DEFAULT_CLAUSE + ", so the standard placement is used. " +
+                (canSetUpConnectors ? AI_MAKE_DEFAULT_HINT.slice(0, -1) : "Ask an administrator to choose the default")
+              : "No AI connector is set up, so the standard placement is used"}
         </p>
       )}
       {notice ? <p className="foot-note">{notice}</p> : null}

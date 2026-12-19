@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { ResizableTableBox } from "@/components/ui/ResizableTableBox";
 import type { DraftLine } from "./financial-draft";
 import { FinancialLineRow } from "./FinancialLineRow";
 
@@ -17,15 +18,15 @@ export interface FinancialLinesEditorProps {
 export function FinancialLinesEditor({ lines, mismatchKeys, onLineChange, onLineRemove, onLineAdd }: FinancialLinesEditorProps) {
   return (
     <div className="vault-panel">
-      <div className="t-own">
+      <ResizableTableBox>
         <table className="t">
           <thead>
             <tr>
-              <th>No.</th>
-              <th>Description</th>
-              <th>Quantity</th>
-              <th>Unit price</th>
-              <th>Amount</th>
+              <th data-col="no">No.</th>
+              <th data-col="description">Description</th>
+              <th data-col="quantity">Quantity</th>
+              <th data-col="unitPrice">Unit price</th>
+              <th data-col="amount">Amount</th>
               <th>
                 <span className="sr-only">Check</span>
               </th>
@@ -47,7 +48,7 @@ export function FinancialLinesEditor({ lines, mismatchKeys, onLineChange, onLine
             ))}
           </tbody>
         </table>
-      </div>
+      </ResizableTableBox>
       <Button size="sm" icon="plus" onClick={onLineAdd}>
         Add line
       </Button>

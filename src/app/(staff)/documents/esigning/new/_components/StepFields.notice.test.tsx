@@ -46,6 +46,14 @@ describe("the auto-place line on step 3", () => {
     renderToStaticMarkup(<StepFields ctl={ctl} />);
     return seen.tools as FieldToolsCardProps;
   };
+  it("passes the AI connector facts from the pickers to the Place fields card", () => {
+    const withPickers = { ...(ctl as object), pickers: { aiOn: false, aiNeedsDefault: true, canSetUpConnectors: true } } as never;
+    seen.next = 0;
+    renderToStaticMarkup(<StepFields ctl={withPickers} />);
+    const tools = seen.tools as FieldToolsCardProps;
+    expect([tools.aiOn, tools.aiNeedsDefault, tools.canSetUpConnectors]).toEqual([false, true, true]);
+  });
+
   const buttons = (tools: FieldToolsCardProps) => (isValidElement<UndoRedoButtonsProps>(tools.actions) ? tools.actions.props : null)!;
 
   beforeEach(() => {

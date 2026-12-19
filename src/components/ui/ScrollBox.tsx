@@ -7,6 +7,7 @@ import { fitWrappedTable } from "./fit-wrapped-table";
 import { hiddenColumnCss } from "./hidden-column-css";
 import { HiddenColumnsNote } from "./HiddenColumnsNote";
 import { trackAddedColumns, type SeenColumns } from "./track-added-columns";
+import { useColumnResize } from "./use-column-resize";
 import { useFontLoads } from "./use-font-loads";
 
 export interface ScrollBoxProps {
@@ -20,6 +21,8 @@ export interface ScrollBoxProps {
   wrapping?: boolean;
   /** No note under the table (it has no rows). */
   quiet?: boolean;
+  /** Where dragged column widths are saved (the table's column-choice id); none keeps them for the visit only. */
+  tableId?: string;
   children: ReactNode;
 }
 
@@ -27,9 +30,10 @@ export interface ScrollBoxProps {
 // names them under the table with "Show all columns", and marks itself data-over (scroll sideways) only when the table is still
 // too wide (fit-table.ts decides, or fit-wrapped-table.ts for wrapping cells; this only measures). The Columns chooser and its saved choice are never touched; phone cards
 // keep every column. Until the first measure (no data-ready) a wide table can be scrolled, so nothing is cut off.
-export function ScrollBox({ columns, extraPx, hideFirst, wrapping, quiet, children }: ScrollBoxProps) {
+export function ScrollBox({ columns, extraPx, hideFirst, wrapping, quiet, tableId, children }: ScrollBoxProps) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
+  const resize = useColumnResize({ boxRef: ref, boxId: id, tableId, refresh: children });
   const [width, setWidth] = useState(0);
   const [measured, setMeasured] = useState(0);
   const [showAll, setShowAll] = useState(false);
@@ -103,7 +107,9 @@ export function ScrollBox({ columns, extraPx, hideFirst, wrapping, quiet, childr
         style={{ "--t-need": fit.need + "px" } as CSSProperties}
       >
         {fit.hidden.length ? <style>{hiddenColumnCss(id, fit.hidden, columns)}</style> : null}
+        {resize.css ? <style>{resize.css}</style> : null}
         {children}
+        {resize.handles}
       </div>
       <HiddenColumnsNote labels={quiet ? [] : fit.labels} showAll={fit.showAll} onToggle={() => setShowAll((value) => !value)} />
     </>

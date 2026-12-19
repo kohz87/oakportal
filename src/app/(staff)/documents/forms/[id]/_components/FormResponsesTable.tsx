@@ -57,6 +57,7 @@ export function FormResponsesTable({ formId, rows, hasAiConnector = true }: Form
         <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
       </div>
       <DataTable
+        tableId={TABLE_ID}
         columns={columns}
         visibleKeys={visible}
         rows={sorted}

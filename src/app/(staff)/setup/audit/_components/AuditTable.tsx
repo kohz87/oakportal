@@ -48,6 +48,7 @@ export function AuditTable({ rows, toolbarLeft, sort, empty, emptyHref }: AuditT
     <div className="stack">
       <TableTools left={toolbarLeft} tableId={AUDIT_TABLE_ID} columns={AUDIT_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
       <DataTable
+        tableId={AUDIT_TABLE_ID}
         columns={COLUMNS}
         rows={rows}
         rowKey={(row) => row.id}

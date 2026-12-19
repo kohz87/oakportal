@@ -6,7 +6,7 @@ import { SignNowButtons } from "./SignNowButtons";
 export function SignNowNotice({ envelopeId, selfSign }: { envelopeId: string; selfSign: SelfSign }) {
   return (
     <Card className="esg-signnow" title="It is your turn to sign" subtitle="You are a signer on this envelope.">
-      <SignNowButtons envelopeId={envelopeId} selfSign={selfSign} />
+      <SignNowButtons envelopeId={envelopeId} selfSign={selfSign} standing />
     </Card>
   );
 }

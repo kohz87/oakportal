@@ -23,7 +23,7 @@ import { SignerList } from "./SignerList";
 import { SignerOrderControl } from "./SignerOrderControl";
 import { useOfficerPeople } from "./use-officer-people";
 import { usePinnedSigners } from "./use-pinned-signers";
-import { WizardRow } from "./WizardRow";
+import { WizardColumns } from "./WizardColumns";
 import type { WizardControls } from "./wizard-controls";
 import { useSignerEmailCompanies } from "./use-signer-email-companies";
 
@@ -148,30 +148,35 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
       />
     </div>
   );
+  const officersCard = (
+    <OfficerSourcesCard
+      companyName={state.companyName}
+      people={officers.people}
+      status={officers.status}
+      isAdded={isAdded}
+      onAddAll={addAll}
+      onAdd={add}
+    />
+  );
+  // Main column: who signs, then where to find people. Side column: Pinned, then Someone else, directly under each other. With no
+  // company there are no people of one to show, so Contacts follows Signers.
   return (
     <>
-      <WizardRow wide={signersCard} narrow={pinnedCard} />
-      {state.companyId ? (
-        <>
-          <WizardRow
-            wide={
-              <OfficerSourcesCard
-                companyName={state.companyName}
-                people={officers.people}
-                status={officers.status}
-                isAdded={isAdded}
-                onAddAll={addAll}
-                onAdd={add}
-              />
-            }
-            narrow={someoneElse}
-          />
-          <WizardRow wide={contactsCard} />
-        </>
-      ) : (
-        // With no company there are no people of one to show, so Contacts takes their place.
-        <WizardRow wide={contactsCard} narrow={someoneElse} />
-      )}
+      <WizardColumns
+        main={
+          <>
+            {signersCard}
+            {state.companyId ? officersCard : null}
+            {contactsCard}
+          </>
+        }
+        side={
+          <>
+            {pinnedCard}
+            {someoneElse}
+          </>
+        }
+      />
       <ConfirmDialog
         open={removing !== null}
         title={"Remove " + (removing?.name ?? "this signer") + "?"}

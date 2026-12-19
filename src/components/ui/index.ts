@@ -30,6 +30,7 @@ export { SelectInput, type SelectInputProps, type SelectOption } from "./SelectI
 export { TextArea, type TextAreaProps } from "./TextArea";
 export { SearchBox, type SearchBoxProps } from "./SearchBox";
 export { DataTable, type DataTableProps, type DataTableSort, type DataColumn } from "./DataTable";
+export { ResizableTableBox } from "./ResizableTableBox";
 export { ClipText, type ClipTextProps } from "./ClipText";
 export { ClipName, type ClipNameProps } from "./ClipName";
 export { BulkBar, type BulkBarProps } from "./BulkBar";
@@ -38,6 +39,8 @@ export { withSort } from "./with-sort";
 export { useTableSort } from "./use-table-sort";
 export { EditRowLink } from "./EditRowLink";
 export { MoreMenu, type MoreMenuProps } from "./MoreMenu";
+export { InfoTip, type InfoTipProps } from "./InfoTip";
+export { SectionLabel, type SectionLabelProps } from "./SectionLabel";
 export { MenuPop, type MenuPopProps } from "./MenuPop";
 export { ValueMenu, type ValueMenuProps, type ValueMenuItem } from "./ValueMenu";
 export { PopDivider } from "./PopDivider";

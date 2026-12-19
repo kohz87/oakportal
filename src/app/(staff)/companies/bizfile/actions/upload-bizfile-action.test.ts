@@ -58,4 +58,10 @@ describe("uploadBizfileAction for a new company", () => {
     extractDocument.mockResolvedValueOnce({ status: "WAITING", documentId: "d1", proposalId: "p9" });
     expect(await uploadBizfileAction({ status: "idle" }, form("new"))).toEqual({ status: "waiting", documentId: "d1", proposalId: "p9" });
   });
+  it("says a default is needed when several AI connectors are on and none is the default", async () => {
+    extractDocument.mockResolvedValueOnce({ status: "NOT_CONFIGURED", needsDefault: true });
+    expect(await uploadBizfileAction({ status: "idle" }, form("c1"))).toEqual({ status: "notConfigured", documentId: "d1", needsDefault: true });
+    extractDocument.mockResolvedValueOnce({ status: "NOT_CONFIGURED" });
+    expect(await uploadBizfileAction({ status: "idle" }, form("c1"))).toEqual({ status: "notConfigured", documentId: "d1" });
+  });
 });

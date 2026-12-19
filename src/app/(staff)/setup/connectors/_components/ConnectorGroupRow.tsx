@@ -8,11 +8,13 @@ import { ConnectorTestButton } from "./ConnectorTestButton";
 
 export interface ConnectorGroupRowProps {
   connector: ConnectorDto;
+  /** This is the connector the features use although it is not marked default. */
+  inUse?: boolean;
 }
 
 // One saved connector as a clickable row (it opens the configure drawer): provider, scope, status, calls (a link to
 // the usage log), last used and a Test button with a line saying what the test does.
-export function ConnectorGroupRow({ connector }: ConnectorGroupRowProps) {
+export function ConnectorGroupRow({ connector, inUse = false }: ConnectorGroupRowProps) {
   const enabled = connector.status === "ENABLED";
   return (
     <tr className="click">
@@ -25,7 +27,7 @@ export function ConnectorGroupRow({ connector }: ConnectorGroupRowProps) {
         <Pill tone="blue">Workspace</Pill>
       </td>
       <td data-l="Status">
-        <ConnectorStatusPill status={connector.status} isDefault={connector.isDefault} />
+        <ConnectorStatusPill status={connector.status} isDefault={connector.isDefault} inUse={inUse} />
       </td>
       <td data-l="Calls" className="num">
         <Link href="/setup/connectors?tab=usage" title="Open the usage log">{connector.calls}</Link>

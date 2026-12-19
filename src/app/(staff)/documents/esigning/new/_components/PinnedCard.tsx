@@ -1,9 +1,8 @@
 "use client";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Icon, InfoTip } from "@/components/ui";
 import type { SignerSource } from "../_lib/signer-source-types";
-import { PinToggle } from "./PinToggle";
-import { SignerPersonRow } from "./SignerPersonRow";
+import { PinnedRow } from "./PinnedRow";
 
 export interface PinnedCardProps {
   pinned: SignerSource[];
@@ -18,10 +17,21 @@ export interface PinnedCardProps {
   onRetry: () => void;
 }
 
-// The people pinned for quick selection, one click to add each. Unpin takes someone off the list for everyone in the workspace.
+// The people pinned for quick selection, one click to add each. Unpin (in each row's More menu) takes someone off the list for everyone in
+// the workspace. The header holds a pin icon, the count and an (i) that says what pinned signers are.
 export function PinnedCard({ pinned, status, busyId, error, isAdded, onAdd, onUnpin, onRetry }: PinnedCardProps) {
   return (
-    <Card title="Pinned" subtitle="Signers the firm uses often, pinned for the whole workspace">
+    <Card
+      className="esg-pin-card"
+      title={
+        <span className="esg-pin-title">
+          <Icon name="pin" size={16} />
+          Pinned signers
+          {status === "done" ? <span className="esg-pin-count">{pinned.length}</span> : null}
+        </span>
+      }
+      actions={<InfoTip label="About pinned signers">Signers the firm uses often, pinned for the whole workspace</InfoTip>}
+    >
       {error ? (
         <p className="form-error" role="alert">
           {error}
@@ -29,13 +39,13 @@ export function PinnedCard({ pinned, status, busyId, error, isAdded, onAdd, onUn
       ) : null}
       {status === "loading" ? (
         <p className="foot-note" role="status">
-          Loading pinned people…
+          Loading pinned signers…
         </p>
       ) : null}
       {status === "failed" ? (
         <>
           <p className="form-error" role="alert">
-            The pinned people could not be loaded.
+            The pinned signers could not be loaded.
           </p>
           <div className="acts">
             <Button size="sm" onClick={onRetry}>
@@ -48,23 +58,15 @@ export function PinnedCard({ pinned, status, busyId, error, isAdded, onAdd, onUn
       {status === "done" && pinned.length > 0 ? (
         <div className="list">
           {pinned.map((person) => (
-            <SignerPersonRow
+            <PinnedRow
               key={person.key}
               person={person}
-              showRole={false}
               added={isAdded(person)}
+              busy={busyId === person.contactId}
               onAdd={onAdd}
-              pin={
-                <PinToggle
-                  name={person.name}
-                  pinned
-                  disabledReason={null}
-                  busy={busyId === person.contactId}
-                  onToggle={() => {
-                    if (person.contactId !== null) onUnpin(person.contactId);
-                  }}
-                />
-              }
+              onUnpin={(who) => {
+                if (who.contactId !== null) onUnpin(who.contactId);
+              }}
             />
           ))}
         </div>

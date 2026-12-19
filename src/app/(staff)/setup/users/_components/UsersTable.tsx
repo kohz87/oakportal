@@ -44,6 +44,7 @@ export function UsersTable({ rows, roles, canUpdate, canRemove }: UsersTableProp
         onChange={setVisible}
       />
       <DataTable
+        tableId={USER_TABLE_ID}
         columns={COLUMNS}
         rows={shown}
         sort={sort}

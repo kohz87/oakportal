@@ -8,7 +8,7 @@ import { getForm } from "@/server/forms/get-form";
 import { listDrafts } from "@/server/forms/list-drafts";
 import { listSubmissions } from "@/server/forms/list-submissions";
 import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
-import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
+import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { CopyLinkButton } from "../_components/CopyLinkButton";
 import { completionPercent } from "@/server/forms/completion-percent";
@@ -51,7 +51,8 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   const url = buildFormPublicUrl(form.publicId);
   const published = form.status === "PUBLISHED";
   const settings = parseFormSettings(form.settings);
-  const hasAiConnector = (await loadDefaultConnector(ctx, "AI")) !== null;
+  const aiInUse = await findConnectorInUse(ctx, "AI");
+  const hasAiConnector = aiInUse.connector !== null;
   const tabs = TABS.map((value) => ({
     value,
     label: value === "overview" ? "Overview" : value === "responses" ? "Responses " + form.submissionsCount : value === "drafts" ? "Saved drafts " + drafts.length : "Settings",
@@ -87,7 +88,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
               <Card title="Where answers go">
                 <div className="list">
                   <ListRow title="Intake inbox" subtitle="Each response is checked there before it changes a record" href="/documents/intake" right={<Pill tone="violet">On</Pill>} />
-                  <ListRow title="AI check of answers" subtitle={hasAiConnector ? "Not available for forms yet" : "Needs an AI connector in Setup"} right={<Pill tone="grey">Off</Pill>} />
+                  <ListRow title="AI check of answers" subtitle={hasAiConnector ? "Not available for forms yet" : aiInUse.needsDefault ? "Needs a default AI connector in Setup" : "Needs an AI connector in Setup"} right={<Pill tone="grey">Off</Pill>} />
                 </div>
               </Card>
             </div>

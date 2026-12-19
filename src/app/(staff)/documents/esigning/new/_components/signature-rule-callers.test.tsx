@@ -14,7 +14,7 @@ vi.mock("./CompanyPicker", () => ({ CompanyPicker: () => null }));
 vi.mock("./EnvelopeDocsCard", () => ({ EnvelopeDocsCard: () => null }));
 
 describe("signature rule callers", () => {
-  it("the documents step says the rule in one line", () => {
+  it("the documents step shows no signature-rule line (the check on sending stays)", () => {
     const ctl = {
       state: initialWizardState(null, null),
       pickers: { companies: [], vault: [], generated: [], sharePointOn: false, senderMailed: true },
@@ -27,7 +27,7 @@ describe("signature rule callers", () => {
       goTo: () => undefined,
     } as unknown as WizardControls;
     const html = renderToStaticMarkup(<StepDocuments ctl={ctl} />);
-    expect(html).toContain("Every signer and every document needs a Signature field (step 3).");
+    expect(html).not.toContain("needs a Signature field");
     expect(html).not.toContain("Initials are added");
   });
 

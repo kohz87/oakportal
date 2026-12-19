@@ -1,4 +1,4 @@
-import { Card, Icon, Pill } from "@/components/ui";
+import { Card, Icon, Pill, ResizableTableBox } from "@/components/ui";
 import { formatMoneyCents } from "@/lib/time/format-money-cents";
 import { formatDateTime } from "@/lib/time/format";
 import type { ConnectorUsageDto } from "@/server/connectors/connector-dto";
@@ -11,17 +11,17 @@ export interface ConnectorUsageCardProps {
 export function ConnectorUsageCard({ rows }: ConnectorUsageCardProps) {
   return (
     <Card title="Usage log" subtitle="Connection tests and AI calls, newest first">
-      <div className="t-own">
+      <ResizableTableBox>
         <table className="t">
           <thead>
             <tr>
-              <th>When</th>
-              <th>Connector</th>
-              <th>Operation</th>
-              <th>Model</th>
-              <th>Result</th>
-              <th className="num">Tokens</th>
-              <th className="num">Cost</th>
+              <th data-col="when">When</th>
+              <th data-col="connector">Connector</th>
+              <th data-col="operation">Operation</th>
+              <th data-col="model">Model</th>
+              <th data-col="result">Result</th>
+              <th className="num" data-col="tokens">Tokens</th>
+              <th className="num" data-col="cost">Cost</th>
             </tr>
           </thead>
           <tbody>
@@ -52,7 +52,7 @@ export function ConnectorUsageCard({ rows }: ConnectorUsageCardProps) {
             ) : null}
           </tbody>
         </table>
-      </div>
+      </ResizableTableBox>
     </Card>
   );
 }

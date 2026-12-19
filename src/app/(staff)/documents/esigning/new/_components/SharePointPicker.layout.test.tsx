@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Pager, PathCrumbs } from "@/components/ui";
 import { findElements } from "../../../../../../../tests/helpers/find-elements";
+import { SharePointFolderRow } from "./SharePointFolderRow";
 import { SharePointNoFolder } from "./SharePointNoFolder";
 import { SharePointPicker } from "./SharePointPicker";
 import { listSharePointFolderAction } from "../actions/list-sharepoint-folder-action";
@@ -95,6 +96,53 @@ describe("SharePointPicker layout", () => {
     call();
     await settle();
     expect(vi.mocked(listSharePointFolderAction).mock.calls.at(-1)).toEqual([null, "c1", "clients", 1, true]);
+  });
+
+  it("with no company says it is showing the folders and PDFs in Clients, and with a company does not", async () => {
+    const clients: PickerListing = { ...listing, folder: { id: "clients", name: "ZZ Clients" }, total: 3, entries: listing.entries.slice(0, 3) };
+    vi.mocked(listSharePointFolderAction).mockResolvedValue({ ok: true, listing: clients });
+    const none = await renderAfterAnswer({ companyId: null });
+    expect(none).toContain("No company chosen: showing the folders and PDFs in ZZ Clients. 2 folders, 1 PDF.");
+    slots.values.length = 0;
+    const some = await renderAfterAnswer({ companyId: "c1" });
+    expect(some).not.toContain("No company chosen");
+    expect(some).toContain("2 folders, 1 PDF.");
+  });
+
+  it("gives the total when the folder runs over one page, and says when only the first 5,000 are read", async () => {
+    vi.mocked(listSharePointFolderAction).mockResolvedValue({ ok: true, listing: { ...listing, total: 5000, truncated: true } });
+    const html = await renderAfterAnswer();
+    expect(html).toContain("5,000+ items.");
+    expect(html).toContain("of 5,000+ items");
+    expect(html).toContain("This folder holds more than 5,000 items, so not all are listed. Search to find the rest.");
+  });
+
+  it("shows the scope note at the Clients folder only, not in a folder opened from it", async () => {
+    vi.mocked(listSharePointFolderAction).mockResolvedValue({ ok: true, listing: { ...listing, folder: { id: "clients", name: "ZZ Clients" } } });
+    expect(await renderAfterAnswer({ companyId: null })).toContain("No company chosen");
+    slots.values.length = 0;
+    const inside: PickerListing = { ...listing, folder: { id: "f2025", name: "2025" }, trail: [...listing.trail.slice(0, 2), { id: "f2025", name: "2025", plain: false }] };
+    vi.mocked(listSharePointFolderAction).mockResolvedValue({ ok: true, listing: inside });
+    call({ companyId: null });
+    await settle();
+    // Open a folder from the list: the path now runs through Clients down to it.
+    findElements(call({ companyId: null }), (element) => element.type === SharePointFolderRow)[0]!.props.onOpen();
+    call({ companyId: null });
+    await settle();
+    const html = renderToStaticMarkup(call({ companyId: null }));
+    expect(html).not.toContain("No company chosen");
+  });
+
+  it("opens a folder from its name the same as from Open, and tells the picker is done looking", async () => {
+    const settled = vi.fn();
+    await renderAfterAnswer({ onSettled: settled });
+    const rows = findElements(call({ onSettled: settled }), (element) => element.type === SharePointFolderRow);
+    expect(rows.map((row) => row.props.name)).toEqual(["2025", "2026"]);
+    rows[0]!.props.onOpen();
+    call();
+    await settle();
+    expect(vi.mocked(listSharePointFolderAction).mock.calls.at(-1)).toEqual([null, "c1", "f2025", 1, true]);
+    expect(settled).toHaveBeenCalled();
   });
 
   it("pins the search input's size rules in the stylesheet", () => {

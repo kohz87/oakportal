@@ -1,4 +1,4 @@
-import { Card, Pill } from "@/components/ui";
+import { Card, Pill, ResizableTableBox } from "@/components/ui";
 import type { PillTone } from "@/components/ui";
 import type { JobStatusRow } from "@/lib/jobs/list-job-status";
 import { formatDateTime } from "@/lib/time/format";
@@ -15,13 +15,13 @@ export function JobsCard({ rows }: { rows: readonly JobStatusRow[] }) {
   if (rows.length === 0) return null;
   return (
     <Card title="Jobs" subtitle="Scheduled work that runs on its own, and when it last ran">
-      <div className="t-own">
+      <ResizableTableBox>
         <table className="t">
           <thead>
             <tr>
-              <th>Job</th>
-              <th>Last run</th>
-              <th>Status</th>
+              <th data-col="job">Job</th>
+              <th data-col="lastRun">Last run</th>
+              <th data-col="status">Status</th>
             </tr>
           </thead>
           <tbody>
@@ -37,7 +37,7 @@ export function JobsCard({ rows }: { rows: readonly JobStatusRow[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ResizableTableBox>
     </Card>
   );
 }

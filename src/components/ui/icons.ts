@@ -47,6 +47,8 @@ export const ICONS = {
   restore: "<path d=\"M14 10h6M14 10V4M10 14H4M10 14v6M20 4l-6 6M4 20l6-6\"></path>",
   eye: "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>",
   columns: "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"></rect><path d=\"M9 4v16M15 4v16\"></path>",
+  pin: "<path d=\"M8.5 3.5h7l-1 6 2.5 2.5v1.5h-10V12L9.5 9.5z\"></path><path d=\"M12 13.5V21\"></path>",
+  info: "<circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M12 11v5M12 8h.01\"></path>",
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -56,3 +56,10 @@ describe("RowAction", () => {
     expect(html).toContain('data-title="Lantern pack"');
   });
 });
+
+describe("RowAction look", () => {
+  it("draws View and Continue with the shared action class, so they are one width and one radius", () => {
+    expect(render("view")).toContain("esg-act");
+    expect(render("continue", "DRAFT")).toContain("esg-act");
+  });
+});

@@ -14,7 +14,7 @@ import { placementNotice } from "./placement-notice";
 import { envelopeOnlySchema } from "./schemas";
 import { saveSignaturePlacements } from "./save-signature-placements";
 
-// The person's "Auto-place signature block": the AI places signatures when a connector is set up, else (or on any AI failure)
+// The person's "Auto-place signature block": the AI places signatures when an AI connector is in use, else (or on any AI failure)
 // the standard placement. Nothing is sent to the AI unless this runs. Check and permission errors are thrown, not turned into a fallback.
 export async function suggestSignatureFields(ctx: Ctx, input: unknown): Promise<{ count: number; notice: string }> {
   const data = parseOrThrow(envelopeOnlySchema, input);
@@ -57,7 +57,8 @@ export async function suggestSignatureFields(ctx: Ctx, input: unknown): Promise<
   try {
     await getAiProvider(ctx);
   } catch (err) {
-    return fallback(err instanceof AppError && err.code === "AI_NOT_SET_UP" ? "NOT_SET_UP" : "FAILED");
+    const code = err instanceof AppError ? err.code : "";
+    return fallback(code === "AI_NOT_SET_UP" ? "NOT_SET_UP" : code === "AI_NEEDS_DEFAULT" ? "NEEDS_DEFAULT" : "FAILED");
   }
 
   const asked = await askForPlacements(

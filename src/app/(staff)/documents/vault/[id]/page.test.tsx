@@ -5,6 +5,8 @@ import Page from "./page";
 const state = vi.hoisted(() => ({
   deletedAt: null as Date | null,
   reviewStatus: "APPROVED" as string,
+  aiState: "ready" as string,
+  noReading: false,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -44,17 +46,16 @@ vi.mock("@/server/vault/get-vault-document", () => ({
   }),
 }));
 vi.mock("@/server/vault/financial/get-financial-extraction", () => ({
-  getFinancialExtraction: async () => ({ reviewStatus: state.reviewStatus, vendorName: null, documentNumber: null }),
+  getFinancialExtraction: async () => (state.noReading ? null : { reviewStatus: state.reviewStatus, vendorName: null, documentNumber: null }),
 }));
 vi.mock("@/server/vault/load-financial-summaries", () => ({
   loadFinancialSummaries: async () => new Map([["d1", { status: state.reviewStatus }]]),
 }));
 vi.mock("@/server/vault/list-vault-documents", () => ({ listVaultDocuments: async () => ({ rows: [] }) }));
 vi.mock("@/server/vault/list-vault-contact-options", () => ({ listVaultContactOptions: async () => [] }));
-vi.mock("@/server/vault/has-vault-ai", () => ({ hasVaultAi: async () => true }));
+vi.mock("@/server/vault/get-vault-ai-state", () => ({ getVaultAiState: async () => state.aiState }));
 vi.mock("../../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [] }));
 vi.mock("@/components/score/HandToScoreSlot", () => ({ HandToScoreSlot: () => null }));
-vi.mock("../_components/VaultNoAiNotice", () => ({ VaultNoAiNotice: () => null }));
 vi.mock("../_components/financial/FinancialSection", () => ({ FinancialSection: () => null }));
 vi.mock("./_components/VaultBinButton", () => ({ VaultBinButton: () => null }));
 vi.mock("./_components/VaultMoreMenu", () => ({ VaultMoreMenu: () => null }));
@@ -76,6 +77,8 @@ async function render() {
 beforeEach(() => {
   state.deletedAt = null;
   state.reviewStatus = "APPROVED";
+  state.aiState = "ready";
+  state.noReading = false;
 });
 
 describe("a vault document's status", () => {
@@ -102,5 +105,15 @@ describe("a vault document's status", () => {
 describe("a vault document's e-signing link", () => {
   it("brings Cancel back to the document", async () => {
     expect(await render()).toContain('href="/documents/esigning/new?doc=d1&amp;back=%2Fdocuments%2Fvault%2Fd1"');
+  });
+});
+
+describe("a vault document when AI cannot be used", () => {
+  it("says a default is needed when several AI connectors are on and none is the default", async () => {
+    state.aiState = "needsDefault";
+    state.noReading = true;
+    const html = await render();
+    expect(html).toContain("none is the default");
+    expect(html).not.toContain("No AI connector is set up.");
   });
 });

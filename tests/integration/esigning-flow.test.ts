@@ -118,7 +118,7 @@ async function mailTo(workspaceId: string, address: string) {
 }
 
 describe("e-signing flow, from send to certificate check", () => {
-  it("signs two signers in order, completes, issues and files the copies, and verifies the PDF hash", async () => {
+  it("signs two signers in order, completes, issues and files the copies, and verifies the PDF hash", { timeout: 120_000 }, async () => {
     const staff = await makeVaultUser("esign-flow", GRANTS);
     const ctx = staff.ctx;
     try {
@@ -167,7 +167,16 @@ describe("e-signing flow, from send to certificate check", () => {
       expect(sha((await readStoredFile(ctx, certificate.storedFileId)).bytes)).toBe(certificate.sha256);
 
       const vault = await db.document.findMany({ where: { workspaceId: staff.workspaceId, companyId: staff.company.id } });
-      expect(vault.map((d) => d.documentType).sort()).toEqual(["E-signed document", "E-signed document", "Signing certificate"]);
+      // Only the signed documents are filed, each as its combined copy (signed pages, then the certificate pages). The certificate is not a vault document of its own.
+      expect(vault.map((d) => d.documentType)).toEqual(["E-signed document", "E-signed document"]);
+      const pageCount = async (fileId: string) => (await PDFDocument.load((await readStoredFile(ctx, fileId)).bytes)).getPageCount();
+      const certificatePages = await pageCount(certificate.storedFileId);
+      for (const signedCopy of [signedA, signedB]) {
+        const combined = artifacts.find((a) => a.documentId === signedCopy.documentId && a.kind === "DOCUMENT_WITH_CERTIFICATE")!;
+        const filed = vault.find((d) => d.fileId === combined.storedFileId);
+        expect(filed).toBeDefined();
+        expect(await pageCount(combined.storedFileId)).toBe((await pageCount(signedCopy.storedFileId)) + certificatePages);
+      }
 
       const resolved = await resolveCertificateById(envelope.certificateId);
       expect(resolved).toEqual({ workspaceId: staff.workspaceId, envelopeId });

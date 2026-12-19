@@ -19,6 +19,7 @@ import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import type { IssuedForMail } from "./completion-files";
 import { makeDocumentsWithCertificate } from "./make-documents-with-certificate";
 import { notifyCompletion } from "./notify-completion";
+import { vaultCopiesWithCertificate } from "./vault-copies-with-certificate";
 import { stampEnvelopeDocument } from "./stamp-envelope-document";
 import { storeIssuedArtifact } from "./store-issued-artifact";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
@@ -26,7 +27,7 @@ import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 export type CompletionOutcome = "done" | "skipped" | "failed";
 
 // The completion pipeline: stamp every document, fingerprint it, issue the certificate, make each document's copy with the
-// certificate at the end, file copies in the vault, mark the run done and then mail the notices (a mail error is logged and
+// certificate at the end, file those combined copies in the vault (the certificate is not filed on its own), mark the run done and then mail the notices (a mail error is logged and
 // does not fail the run). Runs once per claim. defer lets a request run the mails after its response; without it they run now.
 // On failure the envelope stays COMPLETED with status FAILED for a retry, which issues the next artifact version.
 export async function finishEnvelopeCompletion(
@@ -88,8 +89,13 @@ export async function finishEnvelopeCompletion(
     // files the copies twice. Done is recorded before any mail goes out: a retry would mail people twice.
     // SharePoint filings are queued in the same transaction (none when SharePoint is not set up or cannot be read: that never stops a completion).
     const filings = await planSignedCopyFilings(ctx, bundle.envelope, bundle.companyName, filingCopies);
+    // The vault gets each document's combined copy (signed copy with the certificate appended), never the certificate as a document of its own.
+    const vault = vaultCopiesWithCertificate(signed, documentsForMail);
+    if (vault.withoutCertificate.length > 0) {
+      logUnexpectedError("E-signing vault copy filed without the certificate", new Error("Document ids: " + vault.withoutCertificate.join(", ")));
+    }
     let lostClaim = false;
-    await fileVaultCopies(ctx, bundle, signed, { name: certName, storedFileId: certificate.storedFileId }, async (tx) => {
+    await fileVaultCopies(ctx, bundle, vault.copies, async (tx) => {
       const marked = await tx.esigningEnvelope.updateMany({
         where: { id: envelopeId, workspaceId, pdfGenerationClaimId: claimId },
         data: { pdfGenerationStatus: "COMPLETED", currentArtifactVersion: version, pdfGenerationClaimId: null, pdfGenerationError: null },

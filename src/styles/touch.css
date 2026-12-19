@@ -4,9 +4,17 @@
 @media (pointer: coarse) {
   /* The picker's days: 44px tall (outranks the picker's 38px height), and as wide as their column. */
   .cal-pop .cal-day{min-height:44px;min-width:0}
+  /* A folder name inside a list row: a 44px tap area on a pseudo-element, so the row is no taller than a PDF row and the three-line clamp never shows a fourth line. */
+  .pk-link{position:relative}
+  .pk-link::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;min-width:44px;transform:translateY(-50%)}
   /* Buttons, chips, segmented tabs and section tabs, icon buttons, menu and list entries grow to 44px. */
-  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.cal-day,.cal-step,.cal-today,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.value-menu,.co-fact-link,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.coa-head,.tpill,.pk-crumb{min-width:44px;min-height:44px}
+  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.cal-day,.cal-step,.cal-today,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.value-menu,.co-fact-link,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.esg-docs,.coa-head,.tpill,.pk-crumb,.info-tip-btn,.esg-x{min-width:44px;min-height:44px}
   summary,select,.input,.filter,.filter input{min-height:44px}
+  /* The column grip: a 44px-high, 20px-wide target, its line always faintly shown. */
+  .col-grip{top:50%;bottom:auto;width:20px;min-height:44px;transform:translateY(-50%)}
+  .col-grip::after{opacity:.4}
+  /* The (i) button's own size rule is (0,3,0); match it so the 44px wins on touch. */
+  .info-tip>.btn.info-tip-btn{min-width:44px;min-height:44px}
   /* Rules with a more specific smaller size. */
   .sgn-caption .sgn-caption-bubble{min-width:44px;min-height:58px}
   .fs-top .btn,.fs-nav .btn,.esg-view-row .btn,.esg-fields-step .acts .btn,.btn.esg-auto-place,.fld-bar .btn,.btn.esg-copy-btn,.btn.sm.esg-copy-btn{min-width:44px;min-height:44px}
@@ -52,3 +60,5 @@
 @media (pointer: coarse) and (max-width:363px) {
   .cal-day{min-width:0}
 }
+/* A header cell keeps its text clear of the touch grip; wide screens only, as on phones the sort chips have no padding and the grip is hidden. */
+@media (pointer: coarse) and (min-width:768px) and (min-height:561px),(pointer: coarse) and (min-width:901px){.t thead th:has(>.col-grip){padding-right:20px!important}}

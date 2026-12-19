@@ -9,7 +9,7 @@ describe("Pager", () => {
   });
   it("marks a total that is cut off with a plus", () => {
     const html = renderToStaticMarkup(<Pager page={1} pageSize={50} total={2000} more baseHref="/x" noun={["line", "lines"]} />);
-    expect(html).toContain("of 2000+ lines");
+    expect(html).toContain("of 2,000+ lines");
   });
   it("uses buttons and no links when the list is paged on the page", () => {
     const html = renderToStaticMarkup(<Pager page={2} pageSize={20} total={60} baseHref="" noun={["company", "companies"]} onPage={() => undefined} />);

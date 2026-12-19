@@ -91,6 +91,7 @@ export function ContactsTable({ rows, search, typeFilter, searchText, filterLabe
         columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={(next) => setChosen(noIds && chosen.includes("idNumber") && !next.includes("idNumber") ? [...next, "idNumber"] : next)} />}
       />
       <DataTable
+        tableId={TABLE_ID}
         columns={columns}
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}

@@ -22,4 +22,16 @@ describe("new envelope wizard layout styles", () => {
     expect(css("floating-bar.css")).toContain(".floatbar-end { flex: 1 0 100%;");
     expect(css("esigning.css")).toContain("body:has(.fld-actbar:not(.inline)) .esg-nav { position: static; }");
   });
+
+  it("sizes the Pinned row's plus, check mark and More button alike, and shows the count as plain muted text", () => {
+    const wizard = css("esigning-wizard.css");
+    const block = (selector: string) => wizard.match(new RegExp("(?:^|\\n)" + selector.replace(/[.>]/g, "\\$&") + " \\{([^}]*)\\}"))?.[1] ?? "";
+    expect(block(".btn.sm.esg-pin-add")).toContain("width: 32px");
+    expect(block(".esg-pin-row .colsel > .btn")).toMatch(/width: 32px[^}]*box-shadow: none/);
+    expect(block(".esg-pin-added")).toContain("width: 32px");
+    expect(block(".esg-pin-added")).toContain("height: 32px");
+    expect(wizard).toMatch(/@media \(pointer: coarse\) \{ \.esg-pin-added \{ width: 44px; height: 44px; \} \}/);
+    expect(block(".esg-pin-count")).toContain("color: var(--muted)");
+    expect(block(".esg-pin-count")).not.toContain("background");
+  });
 });

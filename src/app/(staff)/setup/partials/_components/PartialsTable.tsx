@@ -33,6 +33,7 @@ export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
         <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
       </div>
       <DataTable
+        tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
         rows={sorted}

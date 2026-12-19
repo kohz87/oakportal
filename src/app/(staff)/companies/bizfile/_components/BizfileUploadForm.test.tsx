@@ -25,4 +25,13 @@ describe("BizfileUploadForm results for a new company", () => {
     expect(html).toContain("already waiting for review");
     expect(html).toContain('href="/documents/intake?item=p1"');
   });
+  it("says a default AI connector is needed, not that reading is not set up", () => {
+    state = { status: "notConfigured", documentId: "d1", needsDefault: true };
+    const html = render();
+    expect(html).toContain("none is the default");
+    expect(html).toContain("Ask an administrator to choose one");
+    expect(html).not.toContain("Document reading is not set up");
+    state = { status: "notConfigured", documentId: "d1" };
+    expect(render()).toContain("Document reading is not set up");
+  });
 });

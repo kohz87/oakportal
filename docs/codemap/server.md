@@ -466,7 +466,7 @@ src/server/esigning/load-draft-cc.ts — the live CC rows of a draft, in the sha
 src/server/esigning/parse-placement-reply.test.ts — Tests reading the AI's placement reply, bad JSON included
 src/server/esigning/parse-placement-reply.ts — Reads the AI's placement reply, dropping bad items
 src/server/esigning/placement-notice.test.ts — Tests the auto-place result lines
-src/server/esigning/placement-notice.ts — The line shown after Auto-place signature block
+src/server/esigning/placement-notice.ts — The line shown after Auto-place signature block, including when a default AI connector is needed
 src/server/esigning/placement-types.ts — Types of the AI signature placement
 src/server/esigning/read-page-lines.test.ts — Tests reading PDF text with positions
 src/server/esigning/read-page-lines.ts — The text lines of a PDF's last pages with positions, as the page is seen
@@ -510,7 +510,7 @@ src/server/esigning/get-recipient-link.ts — requires a person and `esigning:up
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
-src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders
+src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders (the rows and tab counts also follow a Company text)
 src/server/esigning/list-officer-groups.ts — the company's current officer ids grouped by person, in officer order (needs companies:read)
 src/server/esigning/list-pinned-signers.ts — the workspace's pinned signers with their email for the company (needs esigning:create and contacts:read)
 src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder, whether to offer Remind and documents of listed envelopes, names masked, one query per kind of data
@@ -554,7 +554,7 @@ src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
 src/server/esigning/save-signer-contact.ts — Saves a new signer to Contacts, or links the contact that has the email, and links every officer record of that person, in one transaction
 src/server/esigning/save-signature-placements.ts — Saves the AI's valid proposals as fields in one transaction, with audit and event
-src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server, with long IDs; document order); the sign-now request
+src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server, with long IDs; document order); the sign-now request and the list's Company text
 src/server/esigning/send-envelope.ts — Sends a draft: records who signs what from the fields, sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
 src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
 src/server/esigning/send-signing-email.ts — Emails one signer the invitation, "your turn" or reminder with their link, and returns what the mail module did
@@ -572,7 +572,7 @@ src/server/esigning/signing-access.test.ts — Tests that reader
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
-src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: AI placement when a connector is set up, else the standard placement
+src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: AI placement when an AI connector is in use, else the standard placement
 src/server/esigning/sync-signer-documents.ts — rewrites who signs which document from the fields placed
 src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft and says which recipient links it cleared
 src/server/esigning/update-signer-contact.ts — saves a signer's name and email to the contact: the company's email, else Main; audited
@@ -641,9 +641,12 @@ src/server/esigning/public/row-height.ts — Wraps the cells of one certificate 
 src/server/esigning/public/summarize-user-agent.ts — A browser string in words, for the certificate's Device column
 src/server/esigning/public/summarize-user-agent.test.ts — Tests the browser wording
 src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin, and restates the section, block and column headings there
-src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
+src/server/esigning/public/file-vault-copies.ts — files the signed copies in the vault (each with the certificate appended, never the certificate on its own), one transaction with a processing record per document
 src/server/esigning/public/finish-envelope-completion.test.ts — Tests the verification address and firm name on the certificate, the address the completion mails link to, and that they can be deferred
-src/server/esigning/public/finish-envelope-completion.ts — Stamps, issues the certificate (with the verification address) and each copy with the certificate at the end, files the copies under the next version, queues the SharePoint filings in the same transaction, and marks the run done before mailing (now or deferred), tolerating mail errors
+src/server/esigning/public/finish-envelope-completion-vault.test.ts — Tests that the vault gets each document's combined copy, the plain one when it is missing, and never the certificate alone
+src/server/esigning/public/vault-copies-with-certificate.ts — swaps each signed copy for its combined file (with the certificate) for filing, listing any without one
+src/server/esigning/public/vault-copies-with-certificate.test.ts — Tests that swap
+src/server/esigning/public/finish-envelope-completion.ts — Stamps, issues the certificate (with the verification address) and each copy with the certificate at the end, files the combined copies in the vault (not the certificate alone) under the next version, queues the SharePoint filings in the same transaction, and marks the run done before mailing (now or deferred), tolerating mail errors
 src/server/esigning/public/fit-line.ts — Shortens certificate text to one line ending in "…"
 src/server/esigning/public/field-problems-error.ts — A refused sign attempt: which fields are wrong and why.
 src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not fit in their boxes, checked at signing.
@@ -1089,7 +1092,7 @@ src/server/esigning/public/map-view-to-page.ts — maps wizard-view coordinates 
 src/server/esigning/public/map-view-to-page.test.ts — unit tests for the mapper and for stamping a rotated, cropped page.
 src/server/esigning/public/completion-stale-cutoff.ts — the 15-minute stale-claim cutoff for completion runs.
 src/server/esigning/public/next-artifact-version.ts — the next issued-artifact version, highest existing plus 1.
-src/server/esigning/public/file-vault-copies.test.ts — test for file-vault-copies
+src/server/esigning/public/file-vault-copies.test.ts — test for file-vault-copies: one document per signed copy, no certificate document
 src/server/admin-identity/all-grant-keys.ts — Every resource and action pair a role can hold
 src/server/admin-identity/assert-admin-remains.ts — Refuses a change that would leave the workspace with no active Admin who can sign in
 src/server/admin-identity/assert-holds-grants.ts — Nobody can give out, or manage, a permission they do not hold themselves
@@ -1202,12 +1205,15 @@ src/server/connectors/list-connector-model-ids.ts — model ids set up for one c
 src/server/connectors/list-connector-usage.ts — usage log rows
 src/server/connectors/list-connectors.ts — lists redacted connectors
 src/server/connectors/load-connector-row.ts — loads one connector in the workspace or reports not found
-src/server/connectors/load-default-connector.ts — default enabled connector of a type
+src/server/connectors/choose-enabled-connector.ts — chooseEnabledConnector(): the pure rule AI and Microsoft 365 features use: the default one, else the only enabled one
+src/server/connectors/choose-enabled-connector.test.ts — Tests that rule
+src/server/connectors/find-connector-in-use.ts — findConnectorInUse(): the enabled connector of a type that features use, and whether a default must be chosen
+src/server/connectors/find-connector-in-use.test.ts — Tests that lookup with mocked rows
 src/server/connectors/mailbox-of-config.ts — the shared mailbox address saved in a connector's settings, lower case
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
 src/server/connectors/pick-microsoft-365-connector.ts — the Microsoft 365 connector every feature uses for one workspace (chooseMicrosoft365Connector over its enabled ones)
-src/server/connectors/choose-microsoft-365-connector.ts — chooseMicrosoft365Connector(): the pure rule every Microsoft 365 feature (and sign-in) uses: the default one, else the only one
+src/server/connectors/choose-microsoft-365-connector.ts — chooseMicrosoft365Connector(): the pure rule every Microsoft 365 feature (and sign-in) uses: the default one, else the only one (delegates to chooseEnabledConnector)
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
 src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
 src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
@@ -1245,7 +1251,7 @@ src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no se
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
 src/server/connectors/to-usage-dto.ts — usage row to DTO
 src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
-src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; refuses Microsoft 365 sign-in on a non-https site, a tenant that is not a GUID, or a sign-in entry (after the save) whose tenant or client ID differs from another workspace's; deletes the saved mailbox-sync places when the shared mailbox changes (a running sync then stops); clears the sign-in mail cache
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; refuses Microsoft 365 sign-in on a non-https site, a tenant that is not a GUID, or a sign-in entry (after the save) whose tenant or client ID differs from another workspace's; deletes the saved mailbox-sync places when the shared mailbox changes (a running sync then stops); clears the sign-in mail cache; the first AI connector becomes the default
 src/server/connectors/address-class.ts — types for address classes and allowed-host options
 src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
@@ -1897,6 +1903,7 @@ tests/integration/task-generated-document-outcome.test.ts — Tests the document
 tests/integration/actions-backup-restore.test.ts — Restore backup server action
 tests/integration/actions-companies-update.test.ts — Update company server action
 tests/integration/actions-connectors-save.test.ts — Save connector server action
+tests/integration/connector-first-default.test.ts — integration tests that the first AI connector is the default (SMTP is not), and the AI rule (default, only enabled, needs a default) with a mocked provider
 tests/integration/actions-contacts-merge.test.ts — Merge contacts server action
 tests/integration/actions-money-fx.test.ts — Create and delete manual rate server actions
 tests/integration/actions-users.test.ts — Invite user and remove member server actions
@@ -1951,6 +1958,7 @@ src/server/intake/extraction/bizfile-model-choice.ts — The BizFile AI model ch
 src/server/intake/extraction/pick-configured-model.test.ts — Its test
 src/server/intake/extraction/pick-configured-model.ts — Picks the connector model that names the chosen family
 src/server/intake/extraction/resolve-bizfile-model.ts — Checks the chosen BizFile AI model against the AI connector and returns its model id
+src/server/intake/extraction/resolve-bizfile-model.test.ts — Tests Auto, no connector, a default needed, and other connector errors
 src/server/forms/public/build-form-view-cookie.ts — Builds the session cookie that marks a browser as already counted for a form.
 src/server/forms/public/check-form-view-rate.ts — Per-address (salted hash) and per-form limit for counted form views.
 src/server/forms/public/default-choice-answers.test.ts — Tests preselected choices and the adding of locked ones to a post
@@ -2082,7 +2090,7 @@ src/server/vault/file-vault-document-without-reading.ts — Service: file a pend
 src/server/vault/leave-filed-not-read.ts — Helper: leaves FILED_NOT_READ for pending review when a financial reading is saved
 src/server/vault/move-vault-document-back-to-review.ts — Undo of File without reading: FILED_NOT_READ back to Pending review (vault:approve, audit, history event)
 src/server/vault/vault-sort-keys.ts — the vault queue columns that sort the list
-src/server/vault/has-vault-ai.ts — whether the workspace has an AI connector that can read vault documents
+src/server/vault/get-vault-ai-state.ts — whether the vault can read with AI: ready, needs a default (several on, none default), or none
 src/server/vault/has-indexed-vault-text.ts — whether any vault page has text, so search inside can explain an empty result
 src/server/vault/sort-vault-ids.ts — the ids of one page of the vault queue in a column sort order
 src/server/vault/vault-file-sort-name.ts — the file name the vault list shows (masked, then readable), used as the name sort key
@@ -2419,6 +2427,8 @@ src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm 
 src/server/esigning/public/completion-preview-matches.test.ts — Tests the review step names who the completion mail goes to, and whether files are linked, as sending does
 src/server/esigning/load-outbound-plan.ts — Loads a draft for the review step's "who gets what" (the sender and the way mail leaves included), people in the order the completion mail loads them
 src/server/esigning/build-completed-zip.ts — Zips a completed envelope's files under the names the page shows, certificate included
+src/server/esigning/build-envelope-company-where.test.ts — Tests the Company search condition of the envelope list
+src/server/esigning/build-envelope-company-where.ts — The envelope list's Company search: the company name contains the typed text; an envelope with no company never matches
 src/server/esigning/completed-files.test.ts — Tests which files are listed, under which names
 src/server/esigning/completed-files.ts — The downloadable files of a completed envelope: one per document (combined file first), certificate, imported packages; names made unique
 src/server/esigning/current-artifact-version.ts — The artifact version to list, when some file has the envelope's current one

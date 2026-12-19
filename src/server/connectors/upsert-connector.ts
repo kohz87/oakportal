@@ -65,9 +65,12 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
   const modelIds = req.type === "AI" ? aiModelIdsOf(stored as { defaultModel: string; purposeModels: Record<string, string> }) : [];
 
   const row = await getScopedDb(ctx).$transaction(async (tx) => {
+    // The first AI connector becomes the default, so the features find it without a second step. Other types are never made default by a save,
+    // so creating one cannot start sending mail or change sign-in by itself.
+    const firstOfType = !existingRow && req.type === "AI" && (await tx.connector.count({ where: { type: req.type } })) === 0;
     const connector = existingRow
       ? await tx.connector.update({ where: { id: existingRow.id }, data })
-      : await tx.connector.create({ data: { ...data, workspaceId: ctx.workspaceId, type: req.type } });
+      : await tx.connector.create({ data: { ...data, workspaceId: ctx.workspaceId, type: req.type, isDefault: firstOfType } });
     if (req.type === "AI") {
       await tx.connectorModelConfig.deleteMany({ where: { connectorId: connector.id, modelId: { notIn: modelIds } } });
       for (const modelId of modelIds) {
@@ -88,7 +91,7 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
       action: existingRow ? "CONNECTOR_UPDATED" : "CONNECTOR_CREATED",
       resource: "connectors",
       resourceId: connector.id,
-      summary: (existingRow ? "Changed " : "Set up ") + name + (replaced.length > 0 ? " (secret saved)" : ""),
+      summary: (existingRow ? "Changed " : "Set up ") + name + (replaced.length > 0 ? " (secret saved)" : "") + (firstOfType ? " (default)" : ""),
       before: existingRow
         ? (redactConnectorConfig(req.type, savedConfig).values as Prisma.InputJsonObject)
         : undefined,

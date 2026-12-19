@@ -9,7 +9,12 @@ src/instrumentation.ts — Next.js startup hook: validates the environment once 
 src/lib/ai/ai-connector-config-schema.ts — Zod schema for decrypted AI connector config
 src/lib/ai/complete-request-schema.ts — Zod schema for complete() options
 src/lib/ai/complete.ts — Runs one AI completion for a workspace, counts usage
-src/lib/ai/get-ai-provider.ts — Builds provider from default AI connector
+src/lib/ai/get-ai-provider.ts — Builds provider from the AI connector in use (the default, else the only enabled one)
+src/lib/ai/is-ai-not-set-up.ts — whether an AI error means no connector can be used yet (none set up, or a default is needed)
+src/lib/ai/is-ai-not-set-up.test.ts — Tests that check
+src/lib/ai/is-ai-needs-default.ts — whether an AI error means several connectors are on and none is the default
+src/lib/ai/is-ai-needs-default.test.ts — Tests that check
+src/lib/ai/ai-needs-default-text.ts — the one sentence and hint every screen uses when a default AI connector must be chosen
 src/lib/ai/openrouter-provider.test.ts — Tests for OpenRouter provider
 src/lib/ai/openrouter-provider.ts — OpenRouter chat completion provider
 src/lib/ai/openrouter-request.ts — Builds OpenRouter request body

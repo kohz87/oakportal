@@ -4,8 +4,8 @@ import { loadDocumentPickers } from "./load-document-pickers";
 const grants = vi.hoisted(() => ({ held: [] as string[] }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, resource: string, action: string) => grants.held.includes(resource + ":" + action) }));
 vi.mock("../../../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [] }));
-const ai = vi.hoisted(() => ({ connector: null as { id: string } | null }));
-vi.mock("@/server/connectors/load-default-connector", () => ({ loadDefaultConnector: async (_ctx: unknown, type: string) => (type === "AI" ? ai.connector : null) }));
+const ai = vi.hoisted(() => ({ connector: null as { id: string } | null, needsDefault: false }));
+vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: ai.connector, needsDefault: ai.needsDefault }) }));
 const world = vi.hoisted(() => ({ members: [] as { id: string; name: string; email: string }[], connector: null as { id: string; values: { driveId?: string; clientsFolder?: string } } | null, findLinks: vi.fn<(args: { where: unknown }) => Promise<unknown[]>>(async () => []) }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => world.connector }));
 vi.mock("@/lib/workspace/get-esigning-cc-emails", () => ({ getEsigningCcEmails: async () => ["records@example.com"] }));
@@ -97,11 +97,44 @@ describe("the signed-in person", () => {
   });
 });
 
+describe("download links", () => {
+  it("are on when the public base URL is set, as the completion mail decides", async () => {
+    const saved = { pub: process.env.APP_PUBLIC_URL, app: process.env.APP_URL };
+    try {
+      process.env.APP_PUBLIC_URL = "";
+      process.env.APP_URL = "";
+      expect((await loadDocumentPickers({} as never)).linksOn).toBe(false);
+      process.env.APP_PUBLIC_URL = "https://sign.example.com";
+      expect((await loadDocumentPickers({} as never)).linksOn).toBe(true);
+    } finally {
+      if (saved.pub === undefined) delete process.env.APP_PUBLIC_URL; else process.env.APP_PUBLIC_URL = saved.pub;
+      if (saved.app === undefined) delete process.env.APP_URL; else process.env.APP_URL = saved.app;
+    }
+  });
+});
+
 describe("the AI connector", () => {
-  it("is on only when an enabled default AI connector exists", async () => {
+  it("tells whether the person may change connectors", async () => {
+    grants.held = [];
+    expect((await loadDocumentPickers({} as never)).canSetUpConnectors).toBe(false);
+    grants.held = ["connectors:update"];
+    expect((await loadDocumentPickers({} as never)).canSetUpConnectors).toBe(true);
+    grants.held = [];
+  });
+
+  it("is on only when an AI connector is in use", async () => {
     expect((await loadDocumentPickers({} as never)).aiOn).toBe(false);
     ai.connector = { id: "ai1" };
     expect((await loadDocumentPickers({} as never)).aiOn).toBe(true);
     ai.connector = null;
+  });
+
+  it("says a default is needed when several are switched on and none is the default", async () => {
+    ai.needsDefault = true;
+    const pickers = await loadDocumentPickers({} as never);
+    expect(pickers.aiOn).toBe(false);
+    expect(pickers.aiNeedsDefault).toBe(true);
+    ai.needsDefault = false;
+    expect((await loadDocumentPickers({} as never)).aiNeedsDefault).toBe(false);
   });
 });

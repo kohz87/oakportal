@@ -20,6 +20,14 @@ describe("ResponseAiCard", () => {
     expect(plain).toContain("Ask an administrator");
   });
 
+  it("says a default is needed, not that none is set up, when several AI connectors are on and none is the default", () => {
+    const admin = renderToStaticMarkup(<ResponseAiCard flags={[]} hasAiConnector={false} aiNeedsDefault canSetUpConnector />);
+    expect(admin).toContain("none is the default");
+    expect(admin).not.toContain("no AI connector is set up");
+    expect(admin).toContain("Choose the default");
+    expect(renderToStaticMarkup(<ResponseAiCard flags={[]} hasAiConnector={false} aiNeedsDefault />)).toContain("Ask an administrator to choose the default.");
+  });
+
   it("still lists flags found without a connector", () => {
     expect(renderToStaticMarkup(<ResponseAiCard flags={["Name does not match"]} hasAiConnector={false} />)).toContain("Name does not match");
   });

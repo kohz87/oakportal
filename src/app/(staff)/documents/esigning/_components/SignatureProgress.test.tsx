@@ -10,12 +10,13 @@ const signing = (total: number, signed: number) => ({
 });
 
 describe("SignatureProgress", () => {
-  it("shows a bar half full and 1/2 signed for one of two", () => {
+  it("shows 1/2 signed for one of two, and no progress bar (the bar was removed on purpose)", () => {
     const html = renderToStaticMarkup(
       <SignatureProgress signing={signing(2, 1)} title="Lantern pack" />,
     );
     expect(html).toContain("1/2 signed");
-    expect(html).toContain("width:50%");
+    expect(html).not.toContain("bar");
+    expect(html).not.toContain("width:");
     expect(html).toContain(
       'aria-label="1 of 2 signed, Lantern pack. Show who is still to sign"',
     );

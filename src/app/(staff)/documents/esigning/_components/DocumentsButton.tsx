@@ -26,7 +26,7 @@ export function DocumentsButton({
       label="Documents"
       buttonLabel={`${text} in ${title}`}
       buttonTitle={text}
-      buttonClassName="btn sm"
+      buttonClassName="esg-docs"
       button={
         <>
           <Icon name="docs" size={14} />

@@ -12,7 +12,7 @@
 --blue:light-dark(#1D4ED8,#93B4FF);--blueBg:light-dark(#E8EFFE,#1A2440);--violet:light-dark(#6D28D9,#C4B5FD);--violetBg:light-dark(#F1EDFE,#2A2142);--grey:light-dark(#52525B,#A1A1AA);--greyBg:light-dark(#F1F1F3,#26262C);
 --green:light-dark(#15803D,#6EE7A0);--greenBg:light-dark(#DCFCE7,#14301F);
 --oaktreeGreen:light-dark(#138168,#3CC2A3);
---chosenBg:color-mix(in srgb,var(--blueBg) 60%,var(--card));
+--chosenBg:color-mix(in srgb,var(--blueBg) 60%,var(--card));--stripe:color-mix(in srgb,var(--ink) 3.5%,var(--card));--rowHover:color-mix(in srgb,var(--ink) 7%,var(--card));
 --hero:linear-gradient(135deg,light-dark(#27272A,#2A2A30) 0%,light-dark(#09090B,#141418) 100%);
 --shadow:0 0 0 1px light-dark(rgba(24,24,27,.06),rgba(255,255,255,.12)),0 10px 30px light-dark(rgba(24,24,27,.05),rgba(0,0,0,.3));
 --ground:radial-gradient(1400px 560px at 50% -160px,light-dark(#E6ECFF,#1A1D33) 0%,light-dark(#F4F0FF,#15131F) 45%,light-dark(#F7F7FA,#0D0D10) 78%)}
@@ -22,3 +22,5 @@
 --paper:#FFFFFF;--paper-ink:#18181B;--paper-todo:#B45309;--paper-todo-bg:rgba(180,83,9,.14);--paper-optional:#52525B;--paper-optional-bg:rgba(82,82,91,.08);--paper-current:#1D4ED8;--paper-filled:#15803D;--paper-text:#0D0D33;--paper-over:#B91C1C;
 --signer-0:#4F46E5;--signer-1:#0E9F6E;--signer-2:#D9480F;--signer-3:#BE185D;--signer-4:#0E7490;--signer-5:#A16207}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Public pages have no theme toggle, so a choice stored by the staff toggle must not win there: they follow the device, and are light when it gives none. */
+:root[data-theme]:has(.pub-frame){color-scheme:light dark}

@@ -42,6 +42,22 @@ describe("FieldToolsCard", () => {
     expect(render(true)).toContain('aria-describedby="esg-auto-place-about"');
   });
 
+  it("says to choose a default when several AI connectors are switched on and none is the default", () => {
+    const render = (aiOn: boolean) =>
+      renderToStaticMarkup(<FieldToolsCard tool={null} onTool={() => {}} signers={signers} activeSignerId="a" onActive={() => {}} fields={[]} {...extra} aiOn={aiOn} aiNeedsDefault />);
+    expect(render(false)).toContain("More than one AI connector is switched on and none is the default");
+    expect(render(false)).not.toContain("No AI connector is set up");
+    expect(render(true)).toContain("sends page text");
+  });
+
+  it("sends the wizard line to Setup only for someone who may open it", () => {
+    const render = (can: boolean) =>
+      renderToStaticMarkup(<FieldToolsCard tool={null} onTool={() => {}} signers={signers} activeSignerId="a" onActive={() => {}} fields={[]} {...extra} aiNeedsDefault canSetUpConnectors={can} />);
+    expect(render(true)).toContain("In Setup › Connectors, open the one to use and choose Make default");
+    expect(render(false)).toContain("Ask an administrator to choose the default");
+    expect(render(false)).not.toContain("Setup › Connectors");
+  });
+
   it("replaces the no-connector note with the result line, but not while placing or with AI on", () => {
     const render = (notice: string, autoPlacing: boolean, aiOn = false) =>
       renderToStaticMarkup(<FieldToolsCard tool={null} onTool={() => {}} signers={signers} activeSignerId="a" onActive={() => {}} fields={[]} {...extra} notice={notice} autoPlacing={autoPlacing} aiOn={aiOn} />);

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { DocumentTabs } from "./DocumentTabs";
 
 const tabs = [
-  { id: "D1", label: "Lease.pdf", fullName: "ZZ UX TEST Lease.pdf", missing: false },
-  { id: "D2", label: "Minutes.pdf", fullName: "ZZ UX TEST Minutes.pdf", missing: true },
+  { id: "D1", name: "ZZ UX TEST Lease.pdf", suffix: "", missing: false },
+  { id: "D2", name: "ZZ UX TEST Minutes.pdf", suffix: "", missing: true },
 ];
 
 describe("DocumentTabs", () => {
@@ -21,12 +21,17 @@ describe("DocumentTabs", () => {
     expect(html).toContain('role="tooltip"');
     expect(html).toContain('aria-describedby="doc-tab-tip-D2"');
     expect(html).toContain('id="doc-tab-tip-D2"');
+    // The custom tooltip names the document, so the browser's title would say it twice.
     expect(html).not.toContain('title="ZZ UX TEST Minutes.pdf"');
+    expect(html).toContain('<span>ZZ UX TEST Minutes.pdf</span><span>No signature field yet</span>');
   });
 
-  it("a complete tab carries its full name as a title and has no tooltip", () => {
+  it("every tab carries its whole name as accessible name, a complete one also as title and without a tooltip", () => {
     const html = renderToStaticMarkup(<DocumentTabs tabs={tabs} current={0} panelId="esg-doc-panel" onSelect={() => undefined} />);
     expect(html).toContain('title="ZZ UX TEST Lease.pdf"');
+    expect(html).toContain('aria-label="ZZ UX TEST Lease.pdf"');
+    expect(html).toContain('aria-label="ZZ UX TEST Minutes.pdf"');
+    expect(html).toContain('<span class="esg-doc-tab-label">ZZ UX TEST Lease.pdf</span>');
     expect(html).not.toContain('aria-describedby="doc-tab-tip-D1"');
   });
 
@@ -35,6 +40,20 @@ describe("DocumentTabs", () => {
       <DocumentTabs tabs={[tabs[0]!]} current={0} panelId="esg-doc-panel" onSelect={() => undefined} />,
     );
     expect(html).toContain('role="tab"');
-    expect(html).toContain("Lease.pdf");
+    expect(html).toContain("ZZ UX TEST Lease.pdf");
+  });
+
+  it("keeps the number of an equal name outside the part the ellipsis cuts, in the title and accessible name too", () => {
+    const html = renderToStaticMarkup(
+      <DocumentTabs
+        tabs={[{ id: "D1", name: "ZZ UX TEST Lease.pdf", suffix: " (2)", missing: false }]}
+        current={0}
+        panelId="esg-doc-panel"
+        onSelect={() => undefined}
+      />,
+    );
+    expect(html).toContain('<span class="esg-doc-tab-label">ZZ UX TEST Lease.pdf</span><span class="esg-doc-tab-num"> (2)</span>');
+    expect(html).toContain('aria-label="ZZ UX TEST Lease.pdf (2)"');
+    expect(html).toContain('title="ZZ UX TEST Lease.pdf (2)"');
   });
 });

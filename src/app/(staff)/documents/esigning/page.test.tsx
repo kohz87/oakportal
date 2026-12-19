@@ -1,18 +1,20 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PermissionError } from "@/lib/errors";
+import { InlineSearch } from "@/components/ui";
 import { findElement } from "../../../../../tests/helpers/find-element";
 import { EsigningQueueTable } from "./_components/EsigningQueueTable";
 import Page from "./page";
 
-const seen = vi.hoisted(() => ({ newHref: "", fails: null as Error | null, rows: [] as object[], refused: "" }));
+const seen = vi.hoisted(() => ({ newHref: "", fails: null as Error | null, rows: [] as object[], refused: "", input: null as Record<string, unknown> | null }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}), unstable_rethrow: () => {}, usePathname: () => "/documents/esigning", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1", userId: "u1" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, area: string) => area !== seen.refused }));
 vi.mock("@/server/esigning/list-envelopes", () => ({
-  listEnvelopes: async () => {
+  listEnvelopes: async (_ctx: unknown, input: Record<string, unknown>) => {
+    seen.input = input;
     if (seen.fails) throw seen.fails;
     return { rows: seen.rows, counts: {}, total: seen.rows.length, pageSize: 25 };
   },
@@ -38,6 +40,33 @@ describe("the e-signing list's ways into the wizard", () => {
     const href = "/documents/esigning/new?back=%2Fdocuments%2Fesigning%3Fq%3Dloan";
     expect(html).toContain('href="' + href + '"');
     expect(seen.newHref).toBe(href);
+  });
+});
+
+describe("the Company search on the e-signing list", () => {
+  it("hands the company text to the list as its own filter, apart from the main search", async () => {
+    await Page({ searchParams: Promise.resolve({ q: "loan", company: " ZZ UX TEST " }) });
+    expect(seen.input).toMatchObject({ q: "loan", companyName: "ZZ UX TEST" });
+    await Page({ searchParams: Promise.resolve({}) });
+    expect(seen.input).toMatchObject({ q: null, companyName: null });
+  });
+
+  it("draws two search boxes next to each other: the main one and one for the company", async () => {
+    const tree = await Page({ searchParams: Promise.resolve({}) });
+    const search = findElement<{ search: React.ReactElement }>(tree, EsigningQueueTable)!.props.search;
+    const html = renderToStaticMarkup(search);
+    expect(html).toContain("esg-search-pair");
+    const boxes: { param?: string; placeholder?: string }[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object" || !("props" in node)) return;
+      const element = node as React.ReactElement<{ children?: unknown; param?: string; placeholder?: string }>;
+      if (element.type === InlineSearch) boxes.push(element.props);
+      walk(element.props.children);
+    };
+    walk(search);
+    expect(boxes.map((box) => box.param ?? "q")).toEqual(["q", "company"]);
+    expect(boxes[1]!.placeholder).toBe("Search company");
   });
 });
 

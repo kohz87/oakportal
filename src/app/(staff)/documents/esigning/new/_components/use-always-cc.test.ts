@@ -64,4 +64,40 @@ describe("useAlwaysCc", () => {
     await Promise.all([first, second]);
     expect(setAlwaysCcAction).toHaveBeenCalledTimes(1);
   });
+
+  it("setMany saves each address in order and ends with the last list", async () => {
+    vi.mocked(setAlwaysCcAction)
+      .mockResolvedValueOnce({ ok: true, emails: ["a@example.com"] })
+      .mockResolvedValueOnce({ ok: true, emails: ["a@example.com", "b@example.com"] })
+      .mockResolvedValueOnce({ ok: true, emails: ["a@example.com", "b@example.com", "c@example.com"] });
+    await call().setMany(["a@example.com", "b@example.com", "c@example.com"], true);
+    expect(vi.mocked(setAlwaysCcAction).mock.calls.map(([input]) => (input as { email: string }).email)).toEqual(["a@example.com", "b@example.com", "c@example.com"]);
+    const after = call();
+    expect(after.list).toEqual(["a@example.com", "b@example.com", "c@example.com"]);
+    expect(after.busy).toBeNull();
+  });
+
+  it("setMany stops at the first refusal and shows its reason", async () => {
+    vi.mocked(setAlwaysCcAction)
+      .mockResolvedValueOnce({ ok: true, emails: ["a@example.com"] })
+      .mockResolvedValueOnce({ ok: false, error: "Check the form.", fieldErrors: { emails: ["Use at most 10 addresses."] } });
+    await call().setMany(["a@example.com", "b@example.com", "c@example.com"], true);
+    expect(setAlwaysCcAction).toHaveBeenCalledTimes(2);
+    const after = call();
+    expect(after.error).toBe("Use at most 10 addresses.");
+    expect(after.list).toEqual(["a@example.com"]);
+    expect(after.busy).toBeNull();
+  });
+
+  it("setMany and set do nothing while a batch runs", async () => {
+    let finish: (value: { ok: true; emails: string[] }) => void = () => undefined;
+    vi.mocked(setAlwaysCcAction).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const cc = call();
+    const batch = cc.setMany(["a@example.com"], true);
+    await cc.set("b@example.com", true);
+    await cc.setMany(["c@example.com"], true);
+    finish({ ok: true, emails: ["a@example.com"] });
+    await batch;
+    expect(setAlwaysCcAction).toHaveBeenCalledTimes(1);
+  });
 });

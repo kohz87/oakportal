@@ -5,7 +5,8 @@ import { linkedFolderLabel } from "@/lib/sharepoint/linked-folder-label";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
-import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
+import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
+import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { senderPersonOf } from "@/server/esigning/mail/sender-person-of";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { loadCompanyChoices } from "../../../../_shared/load-company-choices";
@@ -29,14 +30,16 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   const linkedFolders = Object.fromEntries(
     links.map((link) => [link.companyId, linkedFolderLabel({ name: link.folderName, webUrl: link.folderWebUrl }, sharePoint?.values.clientsFolder ?? DEFAULT_CLIENTS_FOLDER)]),
   );
-  const [canSaveContact, canUpdateContact, canLinkFolder, canCreateEnvelope, canReadContacts, canSetAlwaysCc] = await Promise.all([
+  const [canSaveContact, canUpdateContact, canLinkFolder, canCreateEnvelope, canReadContacts, canSetAlwaysCc, canSetUpConnectors] = await Promise.all([
     hasPermission(ctx, "contacts", "create"),
     hasPermission(ctx, "contacts", "update"),
     hasPermission(ctx, "companies", "update"),
     hasPermission(ctx, "esigning", "create"),
     hasPermission(ctx, "contacts", "read"),
     hasPermission(ctx, "workspace", "update"),
+    hasPermission(ctx, "connectors", "update"),
   ]);
+  const aiInUse = await findConnectorInUse(ctx, "AI");
   const me = members.find((member) => member.id === ctx.userId);
   return {
     me: me ? { name: me.name, email: me.email } : null,
@@ -50,9 +53,12 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     companies,
     alwaysCc: await getEsigningCcEmails(ctx.workspaceId),
     sharePointOn: sharePoint !== null,
-    aiOn: (await loadDefaultConnector(ctx, "AI")) !== null,
+    aiOn: aiInUse.connector !== null,
+    aiNeedsDefault: aiInUse.needsDefault,
+    canSetUpConnectors,
     // Whoever is in the wizard is who will send, as the review step also takes it.
     senderMailed: senderPersonOf(me) !== null,
+    linksOn: publicBaseUrl() !== undefined,
     linkedFolders,
   };
 }

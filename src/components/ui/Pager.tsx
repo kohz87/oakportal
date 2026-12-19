@@ -28,7 +28,7 @@ export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", 
   return (
     <nav className="tools-l" aria-label={label}>
       <span className="sub">
-        {first}-{last} of {total}{more ? "+" : ""} {total === 1 ? noun[0] : noun[1]} · page {current} of {pageCount}
+        {first}-{last} of {total.toLocaleString("en-SG")}{more ? "+" : ""} {total === 1 ? noun[0] : noun[1]} · page {current} of {pageCount}
       </span>
       {onPage ? (
         // Both buttons stay, so the one just pressed keeps the keyboard focus on the first and last page.

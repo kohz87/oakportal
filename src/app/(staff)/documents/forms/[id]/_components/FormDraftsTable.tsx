@@ -45,6 +45,7 @@ export function FormDraftsTable({ formId, rows }: FormDraftsTableProps) {
         <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
       </div>
       <DataTable
+        tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
         rows={sorted}

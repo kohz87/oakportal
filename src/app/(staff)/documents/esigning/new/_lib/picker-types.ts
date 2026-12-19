@@ -35,8 +35,14 @@ export interface DocumentPickers {
   sharePointOn: boolean;
   /** An AI connector is set up, so step 3 says what Auto-place sends to it. */
   aiOn?: boolean;
+  /** Several AI connectors are switched on and none is the default, so none is used until one is made the default. */
+  aiNeedsDefault?: boolean;
+  /** The person may change connectors (Setup), so the note about choosing a default AI connector can send them there. */
+  canSetUpConnectors?: boolean;
   /** The person using the wizard has an address a completion copy can be mailed to. */
   senderMailed: boolean;
+  /** Large files can go as download links: a public base URL is set (as the completion mail decides). */
+  linksOn: boolean;
   /** The signed-in person, for "I'm signing this document" on the Signers step. */
   me?: { name: string; email: string } | null;
   /** The linked SharePoint folder (its path from the clients folder) of each company that has one, by company ID (empty while SharePoint is off). */

@@ -4,7 +4,7 @@ import { DocumentCategory } from "@/generated/prisma/enums";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
-import { hasVaultAi } from "@/server/vault/has-vault-ai";
+import { getVaultAiState } from "@/server/vault/get-vault-ai-state";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { VaultFilterForm } from "./_components/VaultFilterForm";
 import { VaultFoldersView } from "./_components/VaultFoldersView";
@@ -35,7 +35,7 @@ export default async function Page({ searchParams }: PageProps) {
   const params = readVaultListParams(rawParams);
   const page = readPage(rawParams.page);
   const ctx = await requireCtx();
-  const [list, companyRows, aiAvailable] = await Promise.all([
+  const [list, companyRows, aiState] = await Promise.all([
     params.view === "queue"
       ? listVaultDocuments(ctx, {
           status: params.status,
@@ -49,8 +49,9 @@ export default async function Page({ searchParams }: PageProps) {
         })
       : Promise.resolve(null),
     loadCompanyChoices(ctx, [params.companyId]),
-    hasVaultAi(ctx),
+    getVaultAiState(ctx),
   ]);
+  const aiAvailable = aiState === "ready";
   // The first few companies plus the one filtered on; the pickers find any other company by typing.
   const companies = companyRows ?? [];
   const categories = Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }));
@@ -68,7 +69,7 @@ export default async function Page({ searchParams }: PageProps) {
           </>
         }
       />
-      {aiAvailable ? null : <VaultNoAiNotice place="list" />}
+      {aiAvailable ? null : <VaultNoAiNotice place="list" needsDefault={aiState === "needsDefault"} />}
       <div className="tools">
         <VaultViewTabs params={params} />
       </div>

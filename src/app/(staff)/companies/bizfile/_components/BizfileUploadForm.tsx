@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, type RefObject } from "react";
 import { Icon } from "@/components/ui";
+import { AI_NEEDS_DEFAULT_TEXT } from "@/lib/ai/ai-needs-default-text";
 import { BizfileExistsNotice } from "./BizfileExistsNotice";
 import { uploadBizfileAction } from "../actions/upload-bizfile-action";
 import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
@@ -73,7 +74,24 @@ export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting,
           <Link href={"/documents/vault/" + state.documentId}>document vault</Link>.
         </p>
       ) : null}
-      {state.status === "notConfigured" ? (
+      {state.status === "notConfigured" && state.needsDefault ? (
+        <div className="li">
+          <span className="a">
+            <b>Document reading needs a default AI connector</b>
+            <span>
+              {AI_NEEDS_DEFAULT_TEXT} The file is saved in the <Link href={"/documents/vault/" + state.documentId}>document vault</Link>.{" "}
+              {canOpenSetup ? (
+                <>
+                  In <Link href="/setup/connectors">Setup › Connectors</Link>, open the one to use and choose Make default, then upload the file again.
+                </>
+              ) : (
+                "Ask an administrator to choose one, then upload the file again."
+              )}
+            </span>
+          </span>
+        </div>
+      ) : null}
+      {state.status === "notConfigured" && !state.needsDefault ? (
         <div className="li">
           <span className="a">
             <b>Document reading is not set up</b>

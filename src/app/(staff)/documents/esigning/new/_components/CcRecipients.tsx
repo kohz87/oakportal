@@ -17,7 +17,8 @@ export interface CcRecipientsProps {
   onChange: (copyTo: WizardCopyRecipient[]) => void;
 }
 
-// The people copied on this envelope: each can be marked Always CC (kept on the workspace list), removed from this envelope, or added from Contacts or by email.
+// The inset panel of people copied on this envelope: each can be marked Always CC (kept on the workspace list) or removed from this envelope,
+// and Add CC recipient opens the dialog that adds more from Contacts or by email.
 export function CcRecipients({ copyTo, alwaysCc, canSetAlwaysCc, copiesOn, onChange }: CcRecipientsProps) {
   const [adding, setAdding] = useState(false);
 
@@ -25,13 +26,14 @@ export function CcRecipients({ copyTo, alwaysCc, canSetAlwaysCc, copiesOn, onCha
     onChange(copyTo.filter((copy) => copy.id !== id));
   }
 
-  function addPerson(person: { name: string; email: string }, always: boolean) {
-    onChange([...copyTo, { id: localId(), name: person.name, email: person.email }]);
-    if (always) void alwaysCc.set(person.email, true);
+  // Everyone picked in the dialog joins the envelope at once; with the toggle on they are also saved to the workspace list.
+  async function addPeople(people: { name: string; email: string }[], always: boolean) {
+    onChange([...copyTo, ...people.map((person) => ({ id: localId(), name: person.name, email: person.email }))]);
+    if (always && canSetAlwaysCc) await alwaysCc.setMany(people.map((person) => person.email), true);
   }
 
   return (
-    <div className="stack">
+    <div className="esg-inset">
       {copyTo.length > 0 ? (
         <div className="list">
           {copyTo.map((copy) => (
@@ -47,13 +49,12 @@ export function CcRecipients({ copyTo, alwaysCc, canSetAlwaysCc, copiesOn, onCha
           ))}
         </div>
       ) : null}
+      {copyTo.length > 0 ? <hr className="esg-rule" /> : null}
       <div>
-        <Button size="sm" icon="plus" aria-label="Add someone to CC" onClick={() => setAdding(true)}>
-          Add
+        <Button size="sm" icon="plus" onClick={() => setAdding(true)}>
+          Add CC recipient
         </Button>
       </div>
-      {copyTo.length > 0 ? <p className="foot-note">Always CC puts a person on every new envelope until you switch it off.</p> : null}
-      {copyTo.length > 0 && !canSetAlwaysCc ? <p className="foot-note">Only people who can change workspace settings can set Always CC.</p> : null}
       {copyTo.length > 0 && !copiesOn ? <p className="foot-note esg-amber">Copies to CC are switched off, so these people get nothing.</p> : null}
       {alwaysCc.error ? <p className="form-error" role="alert">{alwaysCc.error}</p> : null}
       <AddCcDialog
@@ -61,8 +62,7 @@ export function CcRecipients({ copyTo, alwaysCc, canSetAlwaysCc, copiesOn, onCha
         copyTo={copyTo}
         canSetAlwaysCc={canSetAlwaysCc}
         saving={alwaysCc.busy !== null}
-        error={alwaysCc.error}
-        onAdd={addPerson}
+        onDone={addPeople}
         onClose={() => setAdding(false)}
       />
     </div>

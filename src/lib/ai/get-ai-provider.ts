@@ -1,7 +1,8 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { decryptText } from "@/lib/crypto/decrypt-text";
-import { getScopedDb } from "@/lib/db/scoped";
 import { AppError } from "@/lib/errors";
+import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
+import { AI_MAKE_DEFAULT_HINT, AI_NEEDS_DEFAULT_TEXT } from "./ai-needs-default-text";
 import { aiConnectorConfigSchema } from "./ai-connector-config-schema";
 import { createOpenRouterProvider } from "./openrouter-provider";
 import type { AiProvider } from "./types";
@@ -13,11 +14,12 @@ export interface LoadedAiProvider {
   purposeModels: Record<string, string>;
 }
 
-// Loads the workspace's default AI connector and builds its provider. Only OpenRouter is available now.
+// Loads the AI connector in use (the default, else the only enabled one) and builds its provider. Only OpenRouter is available now.
 export async function getAiProvider(ctx: Ctx): Promise<LoadedAiProvider> {
-  const connector = await getScopedDb(ctx).connector.findFirst({
-    where: { type: "AI", isDefault: true, status: "ENABLED" },
-  });
+  const { connector, needsDefault } = await findConnectorInUse(ctx, "AI");
+  if (needsDefault) {
+    throw new AppError(AI_NEEDS_DEFAULT_TEXT + " " + AI_MAKE_DEFAULT_HINT, "AI_NEEDS_DEFAULT", 422);
+  }
   if (!connector) {
     throw new AppError("No AI connector is set up yet. Add one in Setup › Connectors.", "AI_NOT_SET_UP", 422);
   }
