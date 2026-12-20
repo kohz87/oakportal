@@ -11,6 +11,8 @@ let getJob: typeof import("@/lib/jobs/registry").getJob;
 let runJob: typeof import("@/lib/jobs/run-job").runJob;
 let withAdvisoryLock: typeof import("@/lib/jobs/with-advisory-lock").withAdvisoryLock;
 let sweepStaleRuns: typeof import("@/lib/jobs/sweep-stale-runs").sweepStaleRuns;
+let isAdvisoryLockHeld: typeof import("@/lib/jobs/is-advisory-lock-held").isAdvisoryLockHeld;
+let advisoryLockKey: typeof import("@/lib/jobs/advisory-lock-key").advisoryLockKey;
 let STALE_RUN_DETAIL: string;
 let cleanupAuthJob: typeof import("@/lib/jobs/jobs/cleanup-auth").cleanupAuthJob;
 let ws: TestWorkspace;
@@ -22,6 +24,8 @@ beforeAll(async () => {
   ({ runJob } = await import("@/lib/jobs/run-job"));
   ({ withAdvisoryLock } = await import("@/lib/jobs/with-advisory-lock"));
   ({ sweepStaleRuns, STALE_RUN_DETAIL } = await import("@/lib/jobs/sweep-stale-runs"));
+  ({ isAdvisoryLockHeld } = await import("@/lib/jobs/is-advisory-lock-held"));
+  ({ advisoryLockKey } = await import("@/lib/jobs/advisory-lock-key"));
   ({ cleanupAuthJob } = await import("@/lib/jobs/jobs/cleanup-auth"));
   ws = await createTestWorkspace(db, "run-job");
 });
@@ -142,6 +146,36 @@ describe("runJob", () => {
     expect(oldRow.detail).toBe(STALE_RUN_DETAIL);
     const recentRow = await db.jobRun.findUniqueOrThrow({ where: { id: recent.id } });
     expect(recentRow.status).toBe("RUNNING");
+  });
+
+  // The lock key is a signed 32-bit number: a negative one shows in pg_locks with classid 4294967295, so both signs are tried.
+  it.each([["positive", 1], ["negative", -1]])("does not sweep a long RUNNING row while its job holds the advisory lock (%s key)", async (_label, sign) => {
+    let name = "";
+    for (let n = 0; name === ""; n += 1) {
+      const candidate = "test-sweep-alive-" + suffix + "-" + n;
+      if (Math.sign(advisoryLockKey("job:" + candidate)) === sign) name = candidate;
+    }
+    const old = await db.jobRun.create({
+      data: { name, status: "RUNNING", startedAt: new Date(Date.now() - 5 * 3600 * 1000) },
+    });
+
+    expect(await isAdvisoryLockHeld("job:" + name)).toBe(false);
+    const held = await withAdvisoryLock("job:" + name, async () => {
+      const seen = await isAdvisoryLockHeld("job:" + name);
+      await sweepStaleRuns();
+      return { seen, status: (await db.jobRun.findUniqueOrThrow({ where: { id: old.id } })).status };
+    });
+
+    expect(held).toEqual({ ran: true, value: { seen: true, status: "RUNNING" } });
+    expect(await isAdvisoryLockHeld("job:" + name)).toBe(false);
+    await sweepStaleRuns();
+    expect((await db.jobRun.findUniqueOrThrow({ where: { id: old.id } })).status).toBe("FAILED");
+  });
+
+  it("does not take a lock on another name for the lock of this one", async () => {
+    const name = "job:test-other-" + suffix;
+    const held = await withAdvisoryLock("job:test-held-" + suffix, async () => isAdvisoryLockHeld(name));
+    expect(held).toEqual({ ran: true, value: false });
   });
 
   it("cleanup-auth deletes old rows only", async () => {

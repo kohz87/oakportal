@@ -19,6 +19,7 @@ vi.mock("@/server/esigning/load-self-sign", () => ({ loadSelfSign: mocks.loadSel
 vi.mock("@/server/esigning/get-envelope", () => ({ getEnvelope: mocks.getEnvelope }));
 vi.mock("@/server/esigning/get-envelope-closure", () => ({ getEnvelopeClosure: vi.fn(async () => null) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: vi.fn(async () => false) }));
+vi.mock("@/lib/workspace/load-user-emails", () => ({ loadUserEmails: async () => new Map() }));
 vi.mock("@/lib/workspace/load-user-names", () => ({ loadUserNames: vi.fn(async () => new Map()) }));
 vi.mock("@/server/esigning/load-next-reminder", () => ({ loadNextReminder: vi.fn(async () => null) }));
 vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: vi.fn(async () => []) }));

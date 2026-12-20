@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearTokenCache } from "@/lib/graph/clear-token-cache";
+import { ACRA_METADATA_URL } from "@/server/acra/sync/acra-sync-config";
 import { runConnectorTest } from "./run-connector-test";
 
 vi.mock("./assert-allowed-host", () => ({ resolveAllowedHost: vi.fn(async (host: string) => host) }));
@@ -103,10 +104,30 @@ describe("rate and screening tests", () => {
     expect(outcome.ok).toBe(true);
   });
 
-  it("gives the HTTP status but not the body when the endpoint fails", async () => {
+  it("gives the HTTP status but not the body when the ACRA collection cannot be read", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("down " + SECRET_KEY, { status: 503 })));
     const outcome = await runConnectorTest("ACRA", { datasetId: "d_example", apiKey: SECRET_KEY });
-    expect(outcome).toEqual({ ok: false, message: "The ACRA dataset could not be read (HTTP 503)." });
+    expect(outcome).toEqual({ ok: false, message: "The ACRA collection could not be read (HTTP 503)." });
+  });
+
+  it("reads the collection metadata with x-api-key when a key is saved, and without it otherwise", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const withKey = await runConnectorTest("ACRA", { datasetId: "d_old", apiKey: SECRET_KEY });
+    const withoutKey = await runConnectorTest("ACRA", { apiKey: "" });
+    expect(withKey).toEqual({
+      ok: true,
+      message: "The ACRA collection on data.gov.sg was found. This read does not check the API key itself; the key is sent with every sync.",
+    });
+    expect(withoutKey).toEqual({ ok: true, message: "The ACRA collection on data.gov.sg was found." });
+    const calls = fetchMock.mock.calls as unknown as [string, { headers: Record<string, string> }][];
+    expect(calls[0]![0]).toBe(ACRA_METADATA_URL);
+    expect(calls[0]![1].headers["x-api-key"]).toBe(SECRET_KEY);
+    expect(calls[1]![0]).toBe(ACRA_METADATA_URL);
+    expect(calls[1]![1].headers).not.toHaveProperty("x-api-key");
+    // The same browser-like User-Agent as the sync, which the government endpoints expect.
+    expect(calls[0]![1].headers["User-Agent"]).toContain("Mozilla/5.0");
+    expect(calls[1]![1].headers["User-Agent"]).toContain("Mozilla/5.0");
   });
 
   it("counts the screening service as reachable on any HTTP answer below 500", async () => {

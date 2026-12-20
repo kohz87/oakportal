@@ -44,7 +44,7 @@ Oakcloud table `contact_merge_operations`. Treatment: **COPY**. Merge history. B
 
 ### Step 32. AcraEntity → AcraEntity
 
-Oakcloud table `acra_entity`. Treatment: **COPY**. ACRA cache. Re-syncable, but copied so the register is complete on day one.
+Oakcloud table `acra_entity`. Treatment: **COPY**. ACRA cache. Re-syncable. The mapping is kept for a database copy, but Oakcloud backup files do not contain this table, so an imported workspace starts with an empty register and waits for its first Sync now.
 
 | Oakcloud column | Oakcloud type | Oakportal field | Transform |
 |---|---|---|---|
@@ -75,11 +75,11 @@ Oakcloud table `acra_entity`. Treatment: **COPY**. ACRA cache. Re-syncable, but 
 | created_at | DateTime | createdAt | T1 copy |
 | updated_at | DateTime | updatedAt | T1 copy |
 
-New in Oakportal with no Oakcloud source (default, or set by the migrator): `workspaceId`.
+New in Oakportal with no Oakcloud source (default, or set by the migrator): `workspaceId`, `syncRunId`.
 
 ### Step 33. AcraSyncState → AcraSyncState
 
-Oakcloud table `acra_sync_state`. Treatment: **COPY**. 
+Oakcloud table `acra_sync_state`. Treatment: **COPY**. Oakcloud backup files do not contain this table either, so an imported workspace has no completed sync until its first Sync now.
 
 | Oakcloud column | Oakcloud type | Oakportal field | Transform |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Oakcloud table `acra_sync_state`. Treatment: **COPY**.
 | last_error | String? | lastError | T1 copy |
 | updated_at | DateTime | updatedAt | T1 copy |
 
-New in Oakportal with no Oakcloud source (default, or set by the migrator): `workspaceId`.
+New in Oakportal with no Oakcloud source (default, or set by the migrator): `workspaceId`, `lockRunId`, `lockHeartbeatAt`, `datasetCounts`, `refusedDrops`, `refusedCounts`, `smallerAccepted`.
 
 ### Step 34. Communication → Communication
 

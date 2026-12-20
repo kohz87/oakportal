@@ -47,10 +47,9 @@ export const masRatesValuesSchema = z.object({
   apiKey: secretText,
 });
 
+// The sync reads one fixed data.gov.sg collection, so only the key is kept. An older saved config that still has a datasetId is
+// accepted; the extra field is dropped.
 export const acraValuesSchema = z.object({
-  datasetId: trimmedText(120)
-    .min(1, { error: "Enter the data.gov.sg dataset ID." })
-    .regex(/^[A-Za-z0-9_-]+$/, { error: "The dataset ID has letters, digits, - or _ only." }),
   apiKey: secretText,
 });
 

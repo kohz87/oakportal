@@ -9,6 +9,7 @@ import { getEncryptionKey } from "@/lib/crypto/encryption-key";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { db } from "@/lib/db/client";
 import { ConflictError, PermissionError } from "@/lib/errors";
+import { getEnvelope } from "@/server/esigning/get-envelope";
 import { loadSelfSign } from "@/server/esigning/load-self-sign";
 import { mintRecipientToken } from "@/server/esigning/mint-recipient-token";
 import { startSignNow } from "@/server/esigning/start-sign-now";
@@ -81,7 +82,10 @@ describe("who may start a sign-now hand-off", () => {
     expect(noticeOf(res)).toBeNull();
     expect(res.headers.get("set-cookie") !== null).toBe(true);
     const viewed = await db.esigningEnvelopeEvent.findFirst({ where: { envelopeId: t.envelopeId, action: "VIEWED" } });
-    expect(viewed?.metadata).toEqual({ access: "oakportal" });
+    expect(viewed?.metadata).toEqual({ access: "oakportal", portalUserId: t.staff.userId });
+    // The staff view of the envelope carries the id on to the audit trail.
+    const shown = await getEnvelope(t.staff.ctx, { envelopeId: t.envelopeId });
+    expect(shown.events.find((event) => event.action === "VIEWED")?.portalUserId).toBe(t.staff.userId);
     const actions = await db.auditLog.findMany({ where: { workspaceId: t.staff.workspaceId, action: { startsWith: "ESIGNING_SIGN_NOW" } } });
     expect(actions.map((row) => row.action).sort()).toEqual(["ESIGNING_SIGN_NOW_OPENED", "ESIGNING_SIGN_NOW_STARTED"]);
     expect(mail.send).not.toHaveBeenCalled();

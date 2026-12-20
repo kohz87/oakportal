@@ -61,6 +61,8 @@ model AcraEntity {
   formerEntityName1           String?
   uenOfAuditFirm1             String?
   dataAsOf                    String
+  // The sync run that wrote the row; a finished run deletes every row it did not write.
+  syncRunId                   String?
   createdAt                   DateTime  @default(now())
   updatedAt                   DateTime  @updatedAt
   workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
@@ -77,6 +79,17 @@ model AcraSyncState {
   lastStartedAt           DateTime?
   lastCompletedAt         DateTime?
   lastError               String?
+  // The run that holds the sync lock (a fresh token per claim) and when it last said it was alive. Free when the heartbeat is older than 15 minutes.
+  lockRunId               String?
+  lockHeartbeatAt         DateTime?
+  // The rows kept from each dataset at the last finished sync ({ datasetId: count }); a later run is checked against it dataset by dataset.
+  datasetCounts           Json?
+  // The last run refused for a drop in rows: every drop that was found ([{ dataset, previous, kept }], dataset null for the whole register) and the
+  // rows that run kept per dataset. Cleared when the next run starts importing. smallerAccepted lets exactly that next run keep the smaller
+  // register ("Accept the smaller register"); that run is checked against refusedCounts instead of the counts on file.
+  refusedDrops            Json?
+  refusedCounts           Json?
+  smallerAccepted         Boolean   @default(false)
   updatedAt               DateTime  @updatedAt
   workspace               Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 

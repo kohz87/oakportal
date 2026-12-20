@@ -69,13 +69,8 @@ export function describeConnectorTest(type: ConnectorType, values: Record<string
     }
     case "MAS_RATES":
       return { short: "Read-only check", full: "Read-only: sends one request to " + hostOf("endpoint") + "." };
-    case "ACRA": {
-      const datasetId = text("datasetId");
-      return {
-        short: "Read-only check",
-        full: "Read-only: looks up " + (datasetId ? "the dataset " + datasetId : "the ACRA dataset") + " on data.gov.sg.",
-      };
-    }
+    case "ACRA":
+      return { short: "Read-only check", full: "Read-only: reads the details of the ACRA collection on data.gov.sg, using the API key if one is saved." };
     case "SCREENING":
       return {
         short: "Read-only check",

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { backupModelNames } from "../backup-models";
+import { ACRA_MODELS, backupModelNames } from "../backup-models";
 import { MANIFEST_ENTRY } from "../backup-format";
 import { dataEntryName } from "../data-entry-name";
 import { isRestorableWordFileKey } from "./is-restorable-word-file-key";
@@ -28,7 +28,8 @@ export function readRestoreArchive(gzipped: Uint8Array, workspaceId: string, max
   if (manifest.workspaceId !== workspaceId) throw new Error("This backup belongs to another workspace.");
   const known = new Set(backupModelNames());
   for (const model of Object.keys(manifest.models)) {
-    if (!known.has(model)) throw new Error("This backup holds a kind of record this version does not know: " + model + ".");
+    // An older backup may list the ACRA models, which backups no longer carry. They are skipped, and the current rows stay as they are.
+    if (!known.has(model) && !ACRA_MODELS.includes(model)) throw new Error("This backup holds a kind of record this version does not know: " + model + ".");
   }
   const rows: RestoreArchive["rows"] = {};
   for (const model of known) {

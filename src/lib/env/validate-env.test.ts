@@ -48,6 +48,17 @@ describe("validateEnv", () => {
     expect(() => validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_MAX_BYTES: "50GB" })).toThrow("OAKCLOUD_IMPORT_MAX_BYTES must be a whole number of bytes");
   });
 
+  it("checks the ACRA sync pause", () => {
+    expect(validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "0" })).toEqual({ ok: true });
+    expect(validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "" })).toEqual({ ok: true });
+    expect(() => validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "soon" })).toThrow("ACRA_SYNC_SLEEP_MS must be a whole number of milliseconds");
+    expect(() => validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "-5" })).toThrow("ACRA_SYNC_SLEEP_MS");
+    // The lock has no heartbeat during the pause, so a pause near the lock expiry is refused.
+    expect(validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "300000" })).toEqual({ ok: true });
+    expect(() => validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "300001" })).toThrow("at most 300000");
+    expect(() => validateEnv({ ...GOOD_ENV, ACRA_SYNC_SLEEP_MS: "900000" })).toThrow("ACRA_SYNC_SLEEP_MS");
+  });
+
   it("accepts OAK_CHROME as an optional path", () => {
     expect(validateEnv({ ...GOOD_ENV, OAK_CHROME: "/usr/bin/chromium" })).toEqual({ ok: true });
   });

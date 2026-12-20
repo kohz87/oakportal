@@ -8,7 +8,7 @@ import { AuditTrailPanel } from "./AuditTrailPanel";
 
 // Signer events, oldest first, with the signer each concerns, and who the list can be filtered by. Repeated draft edits are behind
 // the card's "…".
-export function AuditTrailCard({ envelope, staffNames }: { envelope: EnvelopeView; staffNames: ReadonlyMap<string, string> }) {
+export function AuditTrailCard({ envelope, staffNames, staffEmails }: { envelope: EnvelopeView; staffNames: ReadonlyMap<string, string>; staffEmails: ReadonlyMap<string, string> }) {
   const names = new Map(envelope.recipients.map((recipient) => [recipient.id, recipient.name]));
   // The envelope-level "sent" event repeats the per-signer ones, so it is dropped when signers have their own.
   const perSigner = envelope.events.some((event) => event.action === "SENT" && event.recipientId);
@@ -18,7 +18,9 @@ export function AuditTrailCard({ envelope, staffNames }: { envelope: EnvelopeVie
   const doubted = new Set(envelope.events.filter((event) => event.action !== "SENT" && event.mail).map((event) => event.recipientId + "|" + event.mail));
   // Links staff share are created, never sent.
   const shared = envelope.deliveryMethod === "SHARE_LINK";
-  const { rowPeople, options } = auditPeople({ events, recipients: envelope.recipients, staffNames });
+  // A repeated draft edit: hidden by the panel until asked for, so the people list is worked out without it too.
+  const isDraft = (event: (typeof events)[number]) => event.action === "CORRECTED" && !(event.change && SENT_CHANGE_LABELS[event.change]);
+  const { rowPeople, options } = auditPeople({ events: events.map((event) => ({ ...event, draft: isDraft(event) })), recipients: envelope.recipients, staffNames, staffEmails });
   const rows = events.map((event, index) => ({
     title:
       event.action === "SENT" && (shared || doubted.has(event.recipientId + "|" + (event.mail ?? "invite")))
@@ -28,7 +30,7 @@ export function AuditTrailCard({ envelope, staffNames }: { envelope: EnvelopeVie
     subtitle: [formatRelativeDateTime(event.createdAt), event.recipientId ? names.get(event.recipientId) : event.to].filter(Boolean).join(" · "),
     tooltip: formatDateTimeSgt(event.createdAt),
     people: rowPeople[index] ?? [],
-    draftChange: event.action === "CORRECTED" && !(event.change && SENT_CHANGE_LABELS[event.change]),
+    draftChange: isDraft(event),
   }));
   return <AuditTrailPanel rows={rows} options={options} />;
 }

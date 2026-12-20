@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
 import { Client } from "pg";
 import { assertOakportalDatabaseUrl } from "@/lib/db/assert-oakportal-db";
 import { logger } from "@/lib/log/logger";
+import { advisoryLockKey } from "./advisory-lock-key";
 
 export type AdvisoryLockResult<T> = { ran: true; value: T } | { ran: false };
 
@@ -12,7 +12,7 @@ export async function withAdvisoryLock<T>(
   name: string,
   fn: () => Promise<T>,
 ): Promise<AdvisoryLockResult<T>> {
-  const key = createHash("sha256").update(name).digest().readInt32BE(0);
+  const key = advisoryLockKey(name);
   const client = new Client({ ...assertOakportalDatabaseUrl(process.env.DATABASE_URL), keepAlive: true });
   client.on("error", (err) => {
     logger.warn("The advisory lock connection failed; the lock is released", { lock: name, error: err.message });

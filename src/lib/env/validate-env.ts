@@ -8,6 +8,7 @@ const SESSION_SECRET_PLACEHOLDER = "change-me-32-bytes-min";
 const ENCRYPTION_KEY_PATTERN = /^[0-9a-fA-F]{64}$/;
 // The value shipped in .env.example. It is all zeros, so the all-zeros check covers it.
 const ENCRYPTION_KEY_ALL_ZEROS = /^0+$/;
+// The lock has no heartbeat during the ACRA pause between datasets, so the pause stays well under the 15 minute lock expiry.
 const DATABASE_URL_LABEL = "DATABASE_URL";
 
 const databaseUrl = z
@@ -69,6 +70,11 @@ const schema = z.object({
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),
   OAKCLOUD_IMPORT_ENABLED: z.enum(["true", "false"], { error: "OAKCLOUD_IMPORT_ENABLED must be true or false" }).optional(),
   RESTORE_MAX_BYTES: z.string().regex(/^[1-9][0-9]{0,15}$/, { error: "RESTORE_MAX_BYTES must be a whole number of bytes" }).optional(),
+  ACRA_SYNC_SLEEP_MS: z
+    .string()
+    .regex(/^[0-9]{1,9}$/, { error: "ACRA_SYNC_SLEEP_MS must be a whole number of milliseconds (0 turns the pause between datasets off)" })
+    .refine((value) => Number(value) <= 300_000, { error: "ACRA_SYNC_SLEEP_MS must be at most 300000 (5 minutes)" })
+    .optional(),
   OAKCLOUD_IMPORT_MAX_BYTES: z.string().regex(/^[1-9][0-9]{0,15}$/, { error: "OAKCLOUD_IMPORT_MAX_BYTES must be a whole number of bytes" }).optional(),
 });
 

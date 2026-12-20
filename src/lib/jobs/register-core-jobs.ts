@@ -1,3 +1,4 @@
+import { acraSyncJob } from "./jobs/acra-sync";
 import { billingReconcileJob } from "./jobs/billing-reconcile";
 import { binPurgeJob } from "./jobs/bin-purge";
 import { cleanupAuthJob } from "./jobs/cleanup-auth";
@@ -27,6 +28,9 @@ export function registerCoreJobs(): void {
   if (!getJob("billing-reconcile")) registerJob("billing-reconcile", "23 3 * * *", billingReconcileJob);
   // 03:47 Singapore time: purges expired form drafts and orphan form uploads.
   if (!getJob("forms-cleanup")) registerJob("forms-cleanup", "47 3 * * *", formsCleanupJob);
+  // 04:40 Singapore time (off peak): re-imports the ACRA records of every workspace that has synced before (the first sync is Sync now) when data.gov.sg has a newer copy.
+  // It can overlap the 15-minute backup job, which is harmless: backups leave out the ACRA records.
+  if (!getJob("acra-sync")) registerJob("acra-sync", "40 4 * * *", acraSyncJob);
   // 04:27 Singapore time: removes bin records deleted more than 30 days ago.
   if (!getJob("bin-purge")) registerJob("bin-purge", "27 4 * * *", binPurgeJob);
   // Hourly at :11: completes due Wait until a date stages and answered Form and Document request stages.

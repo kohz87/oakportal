@@ -28,6 +28,11 @@ describe("backup helpers", () => {
     expect(backupFileName(new Date("2026-11-27T04:05:06Z"))).toBe("oakportal-workspace-20261127T040506.tar.gz");
   });
 
+  it("leaves out the ACRA mirror and its sync state", () => {
+    expect(backupModelNames()).not.toContain("AcraEntity");
+    expect(backupModelNames()).not.toContain("AcraSyncState");
+  });
+
   it("leaves out WorkspaceBackup and keeps the other workspace models", () => {
     const names = backupModelNames();
     expect(names).not.toContain("WorkspaceBackup");

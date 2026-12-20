@@ -75,10 +75,11 @@ describe("describeConnectorTest", () => {
     }
   });
 
-  it("names the ACRA dataset on data.gov.sg", () => {
-    const { full } = describeConnectorTest("ACRA", { datasetId: "zz_dataset" });
-    expect(full).toContain("zz_dataset");
+  it("says the ACRA test reads the collection on data.gov.sg", () => {
+    const { full } = describeConnectorTest("ACRA", { datasetId: "zz_old_saved_dataset" });
+    expect(full).toContain("ACRA collection");
     expect(full).toContain("data.gov.sg");
+    expect(full).not.toContain("zz_old_saved_dataset");
   });
 
   it("says the screening test runs no search", () => {

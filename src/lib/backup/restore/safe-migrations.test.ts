@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SAFE_TO_CROSS, firstUnsafeMigration } from "./safe-migrations";
 
@@ -36,5 +38,22 @@ describe("safe migrations", () => {
     expect(SAFE_TO_CROSS).toContain("20261208100000_microsoft_365");
     const applied = ["20261201160000_ask_score_hidden", "20261208100000_microsoft_365"];
     expect(firstUnsafeMigration(applied, "20261201160000_ask_score_hidden", "20261208100000_microsoft_365")).toBeNull();
+  });
+
+  // Regression: the ACRA sync columns were added without listing the migration, so every older backup was refused as a gap.
+  it("lists the ACRA sync migration (columns on models backups no longer carry), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261220090000_acra_sync_state");
+    const applied = ["20261218063520_ssic_codes", "20261220090000_acra_sync_state"];
+    expect(firstUnsafeMigration(applied, "20261218063520_ssic_codes", "20261220090000_acra_sync_state")).toBeNull();
+  });
+  // Regression: two ACRA migrations in a row were added without listing them, and every older backup was refused as a gap (the full test run caught it late).
+  // Every migration after the first restorable one must be listed here or named in the unsafe list in the test, so a new one cannot be forgotten.
+  it("lists every migration on disk after the oldest restorable one, so a new additive migration is not forgotten", () => {
+    const unsafe: string[] = [];
+    const onDisk = readdirSync(join(process.cwd(), "prisma", "migrations"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name > "20261129110000_pipeline_stage_types")
+      .map((entry) => entry.name);
+    expect(onDisk.length).toBeGreaterThan(20);
+    expect(onDisk.filter((name) => !SAFE_TO_CROSS.includes(name) && !unsafe.includes(name))).toEqual([]);
   });
 });

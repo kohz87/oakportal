@@ -10,6 +10,7 @@ import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { firstParam } from "@/lib/url/first-param";
 import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadUserEmails } from "@/lib/workspace/load-user-emails";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { getEnvelopeClosure } from "@/server/esigning/get-envelope-closure";
 import { getEnvelope } from "@/server/esigning/get-envelope";
@@ -68,14 +69,16 @@ export default async function Page({ params, searchParams }: PageProps) {
   const backHref = envelopeBackHref(query.back, envelope.id);
   if (envelope.status === "DRAFT") redirect(wizardResumeHref(envelope.id, query.back ? backHref : ESIGNING_LIST_HREF));
   const live = LIVE_STATUSES.includes(envelope.status);
-  const [filings, sharePoint, transport, closure, canCreate, canUpdate, staffNames, nextReminderAt] = await Promise.all([
+  const actorIds = envelope.events.flatMap((event) => (event.actorUserId ? [event.actorUserId] : []));
+  const [filings, sharePoint, transport, closure, canCreate, canUpdate, staffNames, staffEmails, nextReminderAt] = await Promise.all([
     listEnvelopeFilings(ctx, envelope.id),
     loadSharePointConnector(ctx),
     live ? resolveMailTransport(ctx).catch(() => null) : null,
     getEnvelopeClosure(ctx, { envelopeId: envelope.id }),
     hasPermission(ctx, "esigning", "create"),
     hasPermission(ctx, "esigning", "update"),
-    loadUserNames(ctx, envelope.events.flatMap((event) => (event.actorUserId ? [event.actorUserId] : []))),
+    loadUserNames(ctx, actorIds),
+    loadUserEmails(ctx, actorIds),
     live ? loadNextReminder(ctx, envelope.id) : null,
   ]);
   const sendsBy = shownDeliveryMethod(envelope.deliveryMethod, live ? (transport?.kind ?? null) : null);
@@ -178,7 +181,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           {completed ? <DistributionCard envelope={envelope} /> : null}
         </div>
         <aside className="side-col">
-          <AuditTrailCard envelope={envelope} staffNames={staffNames} />
+          <AuditTrailCard envelope={envelope} staffNames={staffNames} staffEmails={staffEmails} />
         </aside>
       </div>
     </>

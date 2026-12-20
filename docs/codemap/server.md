@@ -11,6 +11,74 @@ src/server/acra/schemas.ts — Zod schema for ACRA search input
 src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix; returns one row past the 50 limit so the page can say there are more
 src/server/acra/search-acra-entities.test.ts — Tests the search asks for 51 rows and refuses people without ACRA read access
 
+## src/server/acra/sync
+src/server/acra/sync/acra-sync-config.ts — Fixed ACRA sync settings: hosts, the 27 dataset ids, batch size, timeouts, lock window and the sync's grants
+src/server/acra/sync/acra-sleep-override.ts — Reads the ACRA_SYNC_SLEEP_MS override (0 turns the request spacing off) for tests and backfills
+src/server/acra/sync/get-acra-dataset-spacing-ms.ts — Pause between dataset downloads: 3 s with an API key, 13 s without
+src/server/acra/sync/get-acra-poll-backoff-ms.ts — Wait between polls of a dataset download that is still being prepared (10 s)
+src/server/acra/sync/sleep-ms.ts — Resolves after a number of milliseconds
+src/server/acra/sync/acra-api-headers.ts — Headers for the data.gov.sg API calls; the x-api-key header only when there is a key
+src/server/acra/sync/fetch-acra-json.ts — One GET to the data.gov.sg API with a timeout that covers the body and no redirects (the key must not follow one); returns status and parsed JSON
+src/server/acra/sync/fetch-acra-json.test.ts — Regression test: a redirect is an error, so the API key never follows one to another host
+src/server/acra/sync/fetch-acra-collection-updated-at.ts — Reads the ACRA collection's lastUpdatedAt from its metadata, or null when it cannot
+src/server/acra/sync/is-allowed-acra-download-url.ts — Download host allowlist: https, no credentials or port, data.gov.sg domains or the one S3 bucket path
+src/server/acra/sync/is-allowed-acra-download-url.test.ts — Tests the download host allowlist, including a property over other hosts
+src/server/acra/sync/request-acra-download-url.ts — Gets one dataset's presigned CSV URL by initiate, then poll, refusing a URL off the allowed hosts
+src/server/acra/sync/request-acra-download-url.test.ts — Tests the download URL flow and the download stream with fetch mocked: key placement, polling, refused hosts, no redirects
+src/server/acra/sync/open-acra-download-stream.ts — Opens one dataset CSV as a byte stream with no API key and redirects refused
+src/server/acra/sync/parse-csv-stream.ts — Streaming RFC 4180 CSV reader over a byte stream; yields objects keyed by the header row
+src/server/acra/sync/parse-csv-stream.test.ts — Tests the CSV reader, and a property test: random tables written out and read back in random chunks
+src/server/acra/sync/trim-acra-value.ts — Trims a CSV value and cuts it to its column limit
+src/server/acra/sync/normalize-csv-date.ts — Turns a DD/MM/YYYY CSV date into YYYY-MM-DD; other text is returned trimmed
+src/server/acra/sync/derive-acra-address.ts — Builds the displayed address from the ACRA address parts
+src/server/acra/sync/is-dead-entity-status.ts — True for a missing, "na", struck off, deregistered, dissolved or amalgamated status
+src/server/acra/sync/is-allowed-entity-type.ts — True for local and foreign companies, the entity types the mirror stores
+src/server/acra/sync/map-acra-csv-row.ts — Maps one CSV row to a stored ACRA row; keeps a row whose UEN is a company in the workspace whatever its type or status
+src/server/acra/sync/map-acra-csv-row.test.ts — Tests row mapping, the type and status filter, the workspace keep rule, the header check, dates and addresses
+src/server/acra/sync/read-acra-iso-date.ts — A stored ACRA date as YYYY-MM-DD, or null for a missing or non-date value such as "na"
+src/server/acra/sync/is-later-acra-date.ts — True when an ACRA date is later than a company's stored date, or the company has none
+src/server/acra/sync/is-later-acra-date.test.ts — Tests that a company date only moves forward, and the ACRA date reader
+src/server/acra/sync/load-acra-api-key.ts — Reads the workspace's enabled ACRA connector API key in memory; null when there is no connector or key
+src/server/acra/sync/load-acra-workspace-uens.ts — The upper-case UENs of every company in the workspace, so their ACRA rows are kept
+src/server/acra/sync/write-acra-sync-state.ts — Saves part of the sync state row (error, completion, refused drops and counts, acceptance) for the run that holds the lock; a run that lost it throws and writes nothing
+src/server/acra/sync/claim-acra-sync-lock.ts — Takes the sync lock with one conditional update and returns the run's token: free, or its heartbeat older than 15 minutes
+src/server/acra/sync/release-acra-sync-lock.ts — Frees the sync lock only if the run's token still holds it
+src/server/acra/sync/make-acra-lock-beat.ts — The run's heartbeat: says still alive on the state row and throws when the token no longer holds the lock
+src/server/acra/sync/is-acra-lock-held.ts — True while a sync lock's heartbeat is under 15 minutes old (the sync and the ACRA page use the same rule)
+src/server/acra/sync/is-acra-lock-held.test.ts — Property test of the 15-minute heartbeat rule
+src/server/acra/sync/acra-lock-lost-error.ts — Error thrown when a run finds that another run took the sync lock over
+src/server/acra/sync/commit-acra-snapshot.ts — In one transaction: checks the lock token, refuses no rows, a total under 90% of the count on file or one dataset under 90% of its own last count, deletes the rows this run did not write (stamped with the run id) and saves the state and per-dataset counts; an accepted run is checked against the refused run's counts only for the drops that were listed
+src/server/acra/sync/acra-shrunk-error.ts — Error for a run refused for a drop in records; carries every drop found (whole register and each dataset, with both counts) and the rows kept per dataset
+src/server/acra/sync/find-shrunk-acra-datasets.ts — Every dataset that kept under 90% of its own last count and more than 10 rows less (down to none kept)
+src/server/acra/sync/find-shrunk-acra-datasets.test.ts — Tests the per-dataset drop rule with examples and a property test, and the dataset labels
+src/server/acra/sync/read-acra-refused-drops.ts — Reads the saved drops of a refused run (a stored Json), keeping only well-formed entries; a dataset that kept none is a real drop
+src/server/acra/sync/read-acra-refused-drops.test.ts — Tests reading the drops, with a property test that the result is always well-formed and stable
+src/server/acra/sync/sum-acra-counts.ts — The total of a stored per-dataset counts record
+src/server/acra/sync/label-acra-dataset.ts — A dataset's name for people: A to Z or Others
+src/server/acra/sync/accept-smaller-acra-register.ts — "Accept the smaller register": after a run refused for a drop, a person with acra:update accepts it for the next run only (the refusal the page showed must still be the one on file); audited with every count, refused with nothing refused or while a sync runs
+src/server/acra/sync/lock-company-dates.ts — Locks a live company's row (SELECT ... FOR UPDATE) and returns its two compliance dates
+src/server/acra/sync/has-completed-acra-sync.ts — True once a workspace has finished a sync (the daily job syncs only those)
+src/server/acra/sync/acra-sync-error-text.ts — Cleaned detail of a failure for the server log only: URLs and the API key are replaced, and the text is cut to 500 characters
+src/server/acra/sync/acra-sync-error-text.test.ts — Regression tests: a presigned URL or the API key never reaches the log detail
+src/server/acra/sync/acra-sync-error.ts — Failure of the sync with a fixed plain message; the technical detail stays in its cause
+src/server/acra/sync/acra-sync-messages.ts — The fixed plain messages a failed sync saves as lastError
+src/server/acra/sync/tag-acra-read-errors.ts — Passes a download body through, raising a failed read (a dropped connection) as the download failure so the parser only raises format errors
+src/server/acra/sync/to-acra-sync-error.ts — Wraps a failure of one stage with that stage's fixed message; a stopped download says it took too long
+src/server/acra/sync/acra-sync-failure-message.ts — The message saved as lastError: the fixed text of an AcraSyncError, else the generic one
+src/server/acra/sync/acra-sync-failure-message.test.ts — Regression tests: raw internal errors never become the saved message
+src/server/acra/sync/write-acra-batch.ts — Writes one batch of ACRA rows in one transaction: checks the run still holds the lock, deletes the batch's UENs, then inserts them
+src/server/acra/sync/to-stored-acra-row.ts — Stored form of a mapped ACRA row: empty optional columns become null, required text stays
+src/server/acra/sync/to-stored-acra-row.test.ts — Tests that an empty optional column is stored as null
+src/server/acra/sync/get-acra-dataset-spacing-ms.test.ts — Tests the 3 s and 13 s dataset spacing, the poll backoff and the ACRA_SYNC_SLEEP_MS override
+src/server/acra/sync/import-acra-dataset.ts — Streams one dataset CSV into the workspace mirror in batches of 2,000 under one download timeout, beating the lock each batch; an empty file or changed columns fail with a plain message
+src/server/acra/sync/import-acra-dataset.test.ts — Tests the import: batches and beats, empty or header-only file, renamed column, dropped connection, plain failure messages
+src/server/acra/sync/update-companies-from-acra.ts — Moves company last annual return and accounts due dates forward from ACRA (the later-than test is inside the update, after a row lock on the company), one audit entry per changed company, then re-dates deadlines; one failing company is logged and skipped (needs companies:update)
+src/server/acra/sync/update-companies-best-effort.ts — Runs the company update without failing the sync; a lost lock still stops the run
+src/server/acra/sync/update-companies-from-acra.test.ts — Tests that one failing company does not stop the rest, the date test is part of each update, and the company is locked before its dates are read
+src/server/acra/sync/start-acra-sync.ts — Sync now: checks acra:update, refuses while a sync's heartbeat is fresh, writes an audit entry for the person, then starts a forced system sync in the background (afterAccepting words the audit entry for an accepted smaller register)
+src/server/acra/sync/start-acra-sync.test.ts — Tests Sync now: no start without acra:update, refused while the heartbeat is fresh, started after a dead run, audit entry as the person
+src/server/acra/sync/sync-acra-workspace.ts — Re-imports one workspace's ACRA mirror under the token lock when the collection changed (or forced); updates companies while still holding it, also when up to date; saves the result or a fixed failure message
+
 ## src/server/audit-history
 src/server/audit-history/audit-kind-rules.ts — History kinds and the channel and action prefixes that define them
 src/server/audit-history/audit-kind-where.ts — Prisma filter for one audit history kind
@@ -573,7 +641,7 @@ src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft, 
 src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft, deleting only fields of signers that are gone; a person or the prepare_envelope act
 src/server/esigning/signer-colors.ts — E-signing: signer colors
 src/server/esigning/signing-base-url.ts — The base for signing links
-src/server/esigning/signing-access.ts — Reads how a signing event was reached from its metadata
+src/server/esigning/signing-access.ts — Reads how a signing event was reached (and as which signed-in user) from its metadata
 src/server/esigning/signing-access.test.ts — Tests that reader
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
@@ -1589,7 +1657,7 @@ src/server/connectors/apply-sign-in-change.ts — applySignInChange(): a workspa
 src/server/connectors/assert-sign-in-after-change.ts — assertSignInAfterChange(): before a Microsoft 365 connector is saved, switched on or off or made the default, works out this workspace's sign-in entry after the change (same rule as sign-in) and refuses one that differs in tenant or client ID from another workspace's
 src/server/connectors/set-connector-default.ts — makes a connector the default of its type (checks the sign-in entry after the change first)
 src/server/connectors/set-connector-enabled.ts — switches a connector on or off (switching on or off checks the sign-in entry after the change first)
-src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
+src/server/connectors/test-acra-connection.ts — Reads the metadata of the data.gov.sg ACRA collection (x-api-key when a key is saved)
 src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
 src/server/connectors/microsoft-365-refusal-text.ts — plain words for a failed Graph call (refused (403): ...)

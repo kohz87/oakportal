@@ -11,6 +11,7 @@ import { openBackupForRestore } from "./lock/open-backup-for-restore";
 import { countModelRows } from "./count-model-rows";
 import { classifyBackupMigration } from "./classify-backup-migration";
 import { describeBackupMigration } from "./describe-backup-migration";
+import { EXCLUDED_MODELS } from "@/lib/backup/backup-models";
 import { REPLACED_MODELS } from "@/lib/backup/restore/restore-model-sets";
 import type { RestorePreview } from "./restore-preview-types";
 
@@ -34,7 +35,8 @@ export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise
   const { relation, current, blockedBy } = await classifyBackupMigration(ctx, manifest.schemaMigration);
   const scoped = getScopedDb(ctx);
   const models: RestorePreview["models"] = [];
-  for (const model of Object.keys(manifest.models).sort()) {
+  // A model that backups no longer carry (the ACRA mirror, in an older backup) is skipped by the restore, so the preview does not list it.
+  for (const model of Object.keys(manifest.models).filter((name) => !EXCLUDED_MODELS.includes(name)).sort()) {
     const inBackup = manifest.models[model] ?? 0;
     const current = await countModelRows(scoped, model);
     models.push({ model, inBackup, current, change: inBackup - current });

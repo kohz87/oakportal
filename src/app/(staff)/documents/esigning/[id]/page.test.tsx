@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", canCreate: true }));
+const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", canCreate: true, emails: new Map<string, string>(), emailIds: [] as string[] }));
 
 vi.mock("@/server/esigning/load-self-sign", () => ({ loadSelfSign: vi.fn(async () => null) }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
@@ -19,6 +19,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => world.canCreate }));
+vi.mock("@/lib/workspace/load-user-emails", () => ({
+  loadUserEmails: async (_ctx: unknown, ids: string[]) => {
+    world.emailIds = ids;
+    return world.emails;
+  },
+}));
 vi.mock("@/lib/workspace/load-user-names", () => ({ loadUserNames: async () => new Map() }));
 vi.mock("@/server/esigning/get-envelope-closure", () => ({
   getEnvelopeClosure: async () => {
@@ -37,7 +43,9 @@ vi.mock("./_components/CopyAsDraftButton", () => ({
   CopyAsDraftButton: ({ envelopeId, variant }: { envelopeId: string; variant: string }) => <i>{variant} copy as new draft of {envelopeId}</i>,
 }));
 vi.mock("./_components/CertificateIdCopy", () => ({ CertificateIdCopy: ({ certificateId }: { certificateId: string }) => <i>{certificateId}</i> }));
-vi.mock("./_components/AuditTrailCard", () => ({ AuditTrailCard: () => <i>audit card</i> }));
+vi.mock("./_components/AuditTrailCard", () => ({
+  AuditTrailCard: ({ staffEmails }: { staffEmails: ReadonlyMap<string, string> }) => <i>{"audit card emails " + [...staffEmails].map(([id, email]) => id + "=" + email).join()}</i>,
+}));
 vi.mock("./_components/DeliveryRulesCard", () => ({ DeliveryRulesCard: () => <i>delivery card</i> }));
 vi.mock("./_components/DocumentsCard", () => ({
   DocumentsCard: ({ back, downloadFailure }: { back?: string; downloadFailure?: string | null }) => (
@@ -70,6 +78,8 @@ beforeEach(() => {
   world.envelope = SENT;
   world.transport = "smtp";
   world.canCreate = true;
+  world.emails = new Map();
+  world.emailIds = [];
 });
 
 describe("the Back button", () => {
@@ -128,6 +138,15 @@ describe("a sent envelope's page", () => {
     const html = await render();
     expect(html).not.toContain("reminder button");
     expect(html).toContain("signers by SHARE_LINK");
+  });
+});
+
+describe("the audit trail card", () => {
+  it("is given the staff emails loaded for the people who acted, so a team member can be matched to their signer row", async () => {
+    world.envelope = { ...SENT, events: [{ action: "SENT", actorUserId: "u1" }, { action: "LINK_RESENT", actorUserId: "u1" }, { action: "VIEWED", actorUserId: null }] };
+    world.emails = new Map([["u1", "koh@example.test"]]);
+    expect(await render()).toContain("audit card emails u1=koh@example.test");
+    expect(new Set(world.emailIds)).toEqual(new Set(["u1"]));
   });
 });
 

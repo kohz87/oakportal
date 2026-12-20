@@ -63,8 +63,8 @@ describe("one press with the saved signature", () => {
     expect((await db.esigningEnvelope.findUniqueOrThrow({ where: { id: t.envelopeId } })).status).toBe("COMPLETED");
     const row = await db.esigningEnvelopeRecipient.findUniqueOrThrow({ where: { id: t.recipientId } });
     expect(row.consentedAt !== null && row.signedAt !== null).toBe(true);
-    expect(await metadataOf(t, "CONSENTED")).toEqual({ access: "oakportal" });
-    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", savedSignature: true });
+    expect(await metadataOf(t, "CONSENTED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId });
+    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId, savedSignature: true });
     const certificate = await certificateOf(t);
     expect(certificate.signers[0]!.accessLabel).toBe("Signed in to Oakportal");
     expect(certificate.signers[0]!.signatureNote).toBe("Signature: applied from saved signature");
@@ -86,7 +86,7 @@ describe("one press with the saved signature", () => {
   it("fills initials too when initials are saved", async () => {
     const t = await make({ extra: ["INITIALS"], saved: "both" });
     expect(noticeOf(await pressSigning(await openSignSession(t, "auto"), "auto-sign"))).toBe("signed");
-    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", savedSignature: true, savedInitials: true });
+    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId, savedSignature: true, savedInitials: true });
   });
 
   it("leaves initials for the signer to draw when none are saved", async () => {
@@ -116,7 +116,7 @@ describe("one press with the saved signature", () => {
       ["field-" + tickId]: "on",
     };
     expect(noticeOf(await pressSigning(browser, "sign", form))).toBe("signed");
-    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", savedSignature: true });
+    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId, savedSignature: true });
   });
 
   it("signs at once when the required boxes and initials were already filled in saved progress", async () => {
@@ -135,7 +135,7 @@ describe("one press with the saved signature", () => {
     expect(Boolean(screen.auto?.initials)).toBe(true);
     expect(noticeOf(await pressSigning(browser, "auto-sign"))).toBe("signed");
     // The initials were drawn, not saved, so they are not marked as saved ones.
-    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", savedSignature: true });
+    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId, savedSignature: true });
   });
 
   it("names the box when a saved answer is refused", async () => {
@@ -217,8 +217,8 @@ describe("saved pictures on the page", () => {
     await pressSigning(browser, "consent");
     const form = { signature: strokePng(100), ["field-" + t.idsOf("SIGNATURE")[0]]: "on" };
     expect(noticeOf(await pressSigning(browser, "sign", form))).toBe("signed");
-    expect(await metadataOf(t, "CONSENTED")).toEqual({ access: "oakportal" });
-    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal" });
+    expect(await metadataOf(t, "CONSENTED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId });
+    expect(await metadataOf(t, "SIGNED")).toEqual({ access: "oakportal", portalUserId: t.staff.userId });
     expect((await certificateOf(t)).signers[0]!.signatureNote).toBeNull();
   });
 

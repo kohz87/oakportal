@@ -210,11 +210,16 @@ src/lib/ids/new-id.ts — cuid-style id generator
 
 ## src/lib/jobs
 src/lib/jobs/child-logger.ts — Logger for a job run that adds the run's base fields
+src/lib/jobs/advisory-lock-key.ts — The 32-bit Postgres advisory lock key for a lock name
+src/lib/jobs/advisory-lock-key.test.ts — Property test that the lock key is a stable 32-bit integer
 src/lib/jobs/get-job.ts — Looks up a registered job by name
 src/lib/jobs/get-registered-jobs.ts — Lists all registered jobs
+src/lib/jobs/is-advisory-lock-held.ts — True when a session holds the advisory lock of a name (reads pg_locks); the sweep uses it to tell a live run
 src/lib/jobs/job-store.ts — In-memory job registry map
 
 ## src/lib/jobs/jobs
+src/lib/jobs/jobs/acra-sync.ts — Daily job: re-imports the ACRA mirror of every active workspace that has synced before, under a system ctx with the ACRA grants; one failing workspace does not stop the rest; fails when all that were tried failed
+src/lib/jobs/jobs/acra-sync.test.ts — Tests that the ACRA job syncs each workspace as the system, leaves a never-synced one to Sync now, carries on past a failing one, and fails when all fail
 src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — expires envelopes and clears their saved progress, retries PENDING and stale PROCESSING completions, sweeps orphan draft files.
@@ -223,12 +228,14 @@ src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads
 
 ## src/lib/jobs
 src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice), including sharepoint-filing every 2 minutes
+src/lib/jobs/register-core-jobs.test.ts — Tests that acra-sync is registered daily at 04:40 and has a label
 src/lib/jobs/register-job.ts — Adds a job to the registry after validating its cron expression (a different cron replaces the job with a warning)
 src/lib/jobs/registry.ts — Registers jobs with validated cron
 src/lib/jobs/run-job.ts — Runs a job once, records JobRun
 src/lib/jobs/skipped.ts — Builds a "skipped" job outcome
 src/lib/jobs/start-scheduler.ts — node-cron scheduler (SCHEDULER_ENABLED)
-src/lib/jobs/sweep-stale-runs.ts — Marks old RUNNING job rows as FAILED after a restart
+src/lib/jobs/sweep-stale-runs.ts — Marks old RUNNING job rows as FAILED after a restart, except jobs whose advisory lock is still held
+src/lib/jobs/sweep-stale-runs.test.ts — Tests that the sweep leaves a run alone while its job lock is held
 src/lib/jobs/types.ts — Job handler and definition types
 src/lib/jobs/with-advisory-lock.ts — Runs a function under a Postgres session advisory lock
 
@@ -475,6 +482,8 @@ src/lib/workspace/last-used-ctx.ts — The workspace the person used last (from 
 src/lib/workspace/is-workspace-member.ts — True when a user is an active member of the caller's workspace (owner checks in services)
 src/lib/workspace/list-workspace-members.ts — Active members of the caller's workspace, sorted by name (owner pickers)
 src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
+src/lib/workspace/load-user-emails.test.ts — Tests the email loader is limited to the workspace and selects only id and email
+src/lib/workspace/load-user-emails.ts — Loads email addresses for user ids who are members of the workspace
 src/lib/workspace/load-user-names.ts — Loads display names for user ids who are members of the workspace
 src/lib/workspace/load-active-member-email.ts — The account email of an active member, or null
 src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited (a Microsoft session only into a workspace with Microsoft sign-in on)
@@ -860,7 +869,7 @@ src/lib/audit-diff/is-secret-key.ts — Keys whose values never appear in the au
 src/lib/audit-diff/types.ts — One changed path between two audit snapshots
 src/lib/backup/backup-file-name.ts — File name for a downloaded backup, in UTC: oakportal-workspace-20261127T040000.tar.gz
 src/lib/backup/backup-format.ts — Fixed names and types of a workspace backup file
-src/lib/backup/backup-models.ts — Models that a backup leaves out
+src/lib/backup/backup-models.ts — Models that a backup leaves out (earlier backups and the ACRA mirror and its sync state)
 src/lib/backup/backup-units.test.ts — Backup units tests
 src/lib/backup/build-manifest.ts — The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
 src/lib/backup/data-entry-name.ts — The archive entry that holds one model's rows, one JSON object per line
@@ -1148,7 +1157,7 @@ src/lib/backup/restore/pick-insert-columns.ts — Works out the insert columns f
 src/lib/backup/restore/replay-migration-row-fixes.ts — Makes a migration's row changes on the rows of an older backup
 src/lib/backup/restore/replay-migration-row-fixes.test.ts — Test of the e-signing expiry reminder row change
 src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a restore may cross, plus `firstUnsafeMigration`
-src/lib/backup/restore/safe-migrations.test.ts — Test that the migration is listed
+src/lib/backup/restore/safe-migrations.test.ts — Test that the migration is listed; every migration on disk after the oldest restorable one must be listed
 src/lib/http/content-disposition.test.ts — Tests for that helper.
 src/lib/http/content-disposition.ts — Shared Content-Disposition builder (ASCII fallback plus RFC 5987 UTF-8 name).
 src/lib/http/extra-origins.test.ts — Tests for APP_EXTRA_ORIGINS parsing and redirects keeping a listed host
@@ -1239,6 +1248,7 @@ src/lib/backup/restore/stage-template-files.ts — Puts a backup's template file
 ## template files follow-ups
 src/lib/storage/local-disk-provider-put-new.test.ts — putNew creates once and cleans up a failed write.
 src/lib/backup/restore/older-manifest-template-files.test.ts — A backup without template file lists still reads and restores.
+src/lib/backup/restore/older-backup-with-acra-models.test.ts — An older backup that lists the ACRA models still opens, skips them, and a restore never replaces the mirror
 src/lib/sort/compare-values.test.ts — Tests the sort comparison
 src/lib/sort/compare-values.ts — Compares two values for sorting: numbers and dates by value, text without regard to capitals
 src/lib/sort/paginate-rows.test.ts — Tests cutting a page from a sorted list

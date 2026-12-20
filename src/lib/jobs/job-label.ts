@@ -6,6 +6,7 @@ const LABELS: Record<string, string> = {
   "deadlines-reconcile": "Deadline updates",
   "billing-reconcile": "Billing and coverage updates",
   "forms-cleanup": "Form draft clean-up",
+  "acra-sync": "ACRA records sync",
   "bin-purge": "Bin clean-up",
   "task-stages-advance": "Task stage updates",
   "workspace-backups": "Scheduled backups",

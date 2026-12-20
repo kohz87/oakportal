@@ -12,6 +12,13 @@ describe("signingAccess", () => {
     expect(signingAccess({ savedInitials: true })).toEqual({ savedInitials: true });
   });
 
+  it("reads which user signed in, only with the Oakportal access and only as a non-empty string", () => {
+    expect(signingAccess({ access: "oakportal", portalUserId: "u1" })).toEqual({ portal: true, portalUserId: "u1" });
+    expect(signingAccess({ portalUserId: "u1" })).toEqual({});
+    expect(signingAccess({ access: "oakportal", portalUserId: "" })).toEqual({ portal: true });
+    expect(signingAccess({ access: "oakportal", portalUserId: 5 })).toEqual({ portal: true });
+  });
+
   it("refuses a flag that is not the boolean true", () => {
     expect(signingAccess({ access: "email", savedSignature: "true" })).toEqual({});
   });

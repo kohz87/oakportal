@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
-import { ButtonLink, DeferredControl, InlineSearch, PageHead } from "@/components/ui";
+import { ButtonLink, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { firstParam } from "@/lib/url/first-param";
 import { findClientCompanyIds } from "@/server/acra/find-client-company-ids";
 import { getAcraSyncState } from "@/server/acra/get-acra-sync-state";
 import { hasAcraData } from "@/server/acra/has-acra-data";
+import { readAcraRefusedDrops } from "@/server/acra/sync/read-acra-refused-drops";
 import { ACRA_SEARCH_LIMIT, searchAcraEntities } from "@/server/acra/search-acra-entities";
 import { AcraProspectDialog } from "./_components/AcraProspectDialog";
+import { AcceptSmallerRegisterButton } from "./_components/AcceptSmallerRegisterButton";
 import { AcraTable, type AcraRow } from "./_components/AcraTable";
+import { SyncNowButton } from "./_components/SyncNowButton";
+import { describeAcraRefusal } from "./_lib/describe-acra-refusal";
 import { describeAcraSync } from "./_lib/describe-acra-sync";
+import { describeAcraSyncError } from "./_lib/describe-acra-sync-error";
+import { isAcraSyncRunning } from "./_lib/is-acra-sync-running";
 import { formatAcraDate } from "./_lib/format-acra-date";
 
 export const metadata: Metadata = { title: "ACRA records · Oakportal" };
@@ -22,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const query = typed.length >= 2 ? typed : "";
   const adding = (firstParam(raw.add) ?? "").trim().slice(0, 40);
   const ctx = await requireCtx();
-  const syncState = await getAcraSyncState(ctx);
+  const [syncState, canSync] = await Promise.all([getAcraSyncState(ctx), hasPermission(ctx, "acra", "update")]);
   const fetched = await searchAcraEntities(ctx, { query });
   const more = fetched.length > ACRA_SEARCH_LIMIT;
   const found = more ? fetched.slice(0, ACRA_SEARCH_LIMIT) : fetched;
@@ -42,6 +49,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   });
   const prospect = adding ? found.find((row) => row.uen === adding && !clientIds.has(row.uen)) : undefined;
   const sync = describeAcraSync(syncState);
+  const syncError = describeAcraSyncError(syncState, canSync);
   const hasData = found.length > 0 || (await hasAcraData(ctx));
   return (
     <>
@@ -50,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         subtitle={"A local copy of ACRA entity data, used to verify company records and to fill in new companies an agent proposes · " + sync.charAt(0).toLowerCase() + sync.slice(1)}
         actions={
           <>
-            <DeferredControl label="Sync now" />
+            {canSync ? <SyncNowButton running={isAcraSyncRunning(syncState)} /> : null}
             <ButtonLink href={"/acra/export" + (query ? "?q=" + encodeURIComponent(query) : "")} icon="docs" prefetch={false}>
               Export CSV
             </ButtonLink>
@@ -61,9 +69,11 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         <AcraTable
           rows={rows}
           search={<InlineSearch maxLength={100} placeholder="Search entity name or UEN" />}
-          emptyText={!hasData ? "No ACRA data in Oakportal yet; sync comes after launch" : query ? "No ACRA entities match" : "No ACRA entities yet"}
+          emptyText={!hasData ? canSync ? "No ACRA data in Oakportal yet. Use Sync now to download it." : "No ACRA data in Oakportal yet. Ask an admin to run Sync now." : query ? "No ACRA entities match" : "No ACRA entities yet"}
           emptyHint={hasData && query ? "Try part of the name or the first digits of the UEN." : undefined}
         />
+        {syncError ? <p role="alert" className="foot-note">{syncError}</p> : null}
+        {syncError && canSync && describeAcraRefusal(syncState) ? <AcceptSmallerRegisterButton refusal={JSON.stringify(readAcraRefusedDrops(syncState?.refusedDrops))} /> : null}
         {more ? <p className="foot-note">Showing the first {ACRA_SEARCH_LIMIT} by name. Search by name or UEN to find others.</p> : null}
       </section>
       {prospect ? (

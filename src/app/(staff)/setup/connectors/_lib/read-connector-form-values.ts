@@ -13,7 +13,7 @@ export interface ConnectorFormValues {
 
 const TEXT_FIELDS = [
   "name", "provider", "port", "host", "user", "pass", "fromAddress", "fromName", "apiKey", "defaultModel",
-  "tenantId", "clientId", "clientSecret", "siteId", "driveId", "clientsFolder", "mailbox", "lookbackDays", "calendarName", "endpoint", "datasetId", "baseUrl",
+  "tenantId", "clientId", "clientSecret", "siteId", "driveId", "clientsFolder", "mailbox", "lookbackDays", "calendarName", "endpoint", "baseUrl",
 ] as const;
 
 // Reads the configure drawer's FormData into the values the service expects. Text is trimmed.

@@ -171,6 +171,13 @@ tests/integration/rate-limit.test.ts — Tests for rate limiting
 tests/integration/run-job.test.ts — Job runner tests
 tests/integration/scoped-coverage.test.ts — Checks every business model is covered by the scoped client
 tests/integration/scoped-db.test.ts — Workspace scoping tests
+tests/integration/acra-sync-workspace.test.ts — Tests the ACRA sync against the test database with fetch mocked: the made-up register, skip, token lock and heartbeat, a taken-over run, purge, empty and shrunk downloads, company updates, failure messages, permission
+tests/integration/acra-sync-retry-and-takeover.test.ts — Tests the ACRA sync against the test database with fetch mocked: a full run that loses its lock mid-download, retries after a partial failure, a cut-down file on a forced run, and a first sync that keeps nothing
+tests/integration/acra-sync-drop-guard.test.ts — Tests the ACRA sync drop guard against the test database with fetch mocked: one dataset cut down while the total holds (clean run and retry), the allowance, refused then accepted then normal with the audit entry (also on an unchanged date, and for a dataset down to none kept), every drop listed, and a further drop refused in the accepted run
+tests/integration/acra-write-batch.test.ts — Tests writeAcraBatch against the test database: a repeated UEN counts once and keeps the last row, rows are stamped with the run id and re-stamped by a later run
+tests/integration/acra-company-date-lock.test.ts — Tests the company row is locked before its dates are read, so an earlier date a person is saving shows as the audit entry's before, and a company deleted meanwhile is left alone
+tests/integration/backup-acra-mirror.test.ts — Tests that a backup leaves out the ACRA mirror and a restore leaves the current mirror as it is
+tests/integration/workspace-restore-older-acra.test.ts — Tests that an older backup that lists the ACRA models previews without them, restores the rest and leaves the current ACRA rows as they are
 tests/integration/acra-communication-fixes.test.ts — Tests for ACRA client lookup and communications of deleted companies
 tests/integration/shared-crm.test.ts — Tests for ACRA, audit history, communications and relationship services
 tests/integration/store-file.test.ts — File storage tests

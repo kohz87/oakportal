@@ -44,7 +44,7 @@ export async function acceptHandoff(
       action: "VIEWED",
       ip: input.ip,
       userAgent: input.userAgent,
-      metadata: { access: "oakportal" },
+      metadata: { access: "oakportal", portalUserId: handoff.userId },
     });
     await writeAudit(tx, sctx, {
       action: "ESIGNING_SIGN_NOW_OPENED",

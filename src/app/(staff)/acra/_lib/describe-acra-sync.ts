@@ -1,14 +1,25 @@
 import { formatDateTime } from "@/lib/time/format";
+import { describeAcraDataAsOf } from "./describe-acra-data-as-of";
+import { isAcraSyncRunning } from "./is-acra-sync-running";
 
 export interface AcraSyncSnapshot {
+  collectionLastUpdatedAt?: string | null;
+  lastStartedAt?: Date | null;
+  lockHeartbeatAt?: Date | null;
   lastCompletedAt: Date | null;
   entityCount: number;
   lastError: string | null;
+  /** The drops of a run refused for a drop in records, as saved by the sync (see describeAcraRefusal). */
+  refusedDrops?: unknown;
 }
 
-// The sync line under the ACRA page title. "Never synced" until a sync has completed.
-export function describeAcraSync(state: AcraSyncSnapshot | null): string {
-  if (!state || !state.lastCompletedAt) return "Never synced";
-  const base = "Last synced " + formatDateTime(state.lastCompletedAt) + " · " + String(state.entityCount) + " entities";
-  return state.lastError ? base + " · last sync failed" : base;
+// The sync line under the ACRA page title: running since, or when the last sync finished, the day of the data and the entity count.
+// "Never synced" until a sync has completed.
+export function describeAcraSync(state: AcraSyncSnapshot | null, now: Date = new Date()): string {
+  const running = isAcraSyncRunning(state, now) ? "Sync running since " + formatDateTime((state!.lastStartedAt ?? state!.lockHeartbeatAt)!) : "";
+  if (!state || !state.lastCompletedAt) return running || "Never synced";
+  const asOf = describeAcraDataAsOf(state.collectionLastUpdatedAt);
+  const last =
+    "Last finished " + formatDateTime(state.lastCompletedAt) + (asOf ? " · data as of " + asOf : "") + " · " + state.entityCount.toLocaleString("en-SG") + " entities";
+  return running ? running + " · " + last : last;
 }

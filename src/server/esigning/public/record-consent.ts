@@ -30,7 +30,7 @@ export async function recordConsent(
       ip: input.ip,
       userAgent: input.userAgent,
       // Opened through the staff hand-off, so the trail and the certificate can say so.
-      metadata: input.portal ? { access: "oakportal" } : undefined,
+      metadata: input.portal ? { access: "oakportal", portalUserId: input.portal.userId } : undefined,
     });
   });
 }

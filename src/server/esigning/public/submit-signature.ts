@@ -90,7 +90,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
   }
   // The server decides whether a saved picture was used, by comparing it with the staff signer's own.
   const eventMetadata = input.portal
-    ? { access: "oakportal", ...savedPictureFlags(await loadSavedSpecimen(sctx, input.portal.userId), { signature: signatureBytes, initials: initialsBytes }) }
+    ? { access: "oakportal", portalUserId: input.portal.userId, ...savedPictureFlags(await loadSavedSpecimen(sctx, input.portal.userId), { signature: signatureBytes, initials: initialsBytes }) }
     : undefined;
   let signatureFileId: string | null = null;
   if (signatureBytes) {

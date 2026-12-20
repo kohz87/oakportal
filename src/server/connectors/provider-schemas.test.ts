@@ -40,9 +40,11 @@ describe("connector settings", () => {
     expect(screeningValuesSchema.safeParse({ baseUrl: "http://localhost:8080", apiKey: "k" }).success).toBe(true);
   });
 
-  it("accepts only plain dataset ids for ACRA", () => {
-    expect(acraValuesSchema.safeParse({ datasetId: "d_example-1", apiKey: "" }).success).toBe(true);
-    expect(acraValuesSchema.safeParse({ datasetId: "bad id; drop", apiKey: "" }).success).toBe(false);
+  it("takes only an optional key for ACRA and still accepts an old saved config with a datasetId", () => {
+    expect(acraValuesSchema.parse({ apiKey: "" })).toEqual({ apiKey: "" });
+    expect(acraValuesSchema.parse({})).toEqual({ apiKey: "" });
+    expect(acraValuesSchema.parse({ datasetId: "d_example-1", apiKey: "k" })).toEqual({ apiKey: "k" });
+    expect(acraValuesSchema.safeParse({ datasetId: "bad id; drop", apiKey: "" }).success).toBe(true);
   });
 
   it("refuses an SMTP from address that is not an email", () => {

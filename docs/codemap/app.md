@@ -534,15 +534,28 @@ src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and with
 ## src/app/(staff)/acra/_components
 src/app/(staff)/acra/_components/AcraTable.tsx — ACRA entity table with fixed column widths; a row opens the client or the Add as prospect dialog.
 src/app/(staff)/acra/_components/AcraTable.test.tsx — Tests that the ACRA table keeps its column widths across searches.
+src/app/(staff)/acra/_components/use-acra-sync-watch.ts — Hook that refreshes the ACRA page every 10 seconds while a sync runs and for 30 seconds after a click, not in a hidden tab
+src/app/(staff)/acra/_components/AcceptSmallerRegisterButton.test.tsx — Tests the accept button sends the refusal it was given, shows that the sync started and keeps refreshing, and shows the refusal reason
+src/app/(staff)/acra/_components/AcceptSmallerRegisterButton.tsx — "Accept the smaller register" button, shown only after a sync was refused for a drop in records, to people with acra:update; accepts it and starts the sync, then refreshes the page until it shows the sync running
 src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an ACRA entity as a prospect company
+src/app/(staff)/acra/_components/SyncNowButton.tsx — Sync now button for people with acra:update; refreshes the page every 10 seconds (not while the tab is hidden) while a sync runs and stops when it ends; shows why a start was refused
+src/app/(staff)/acra/_components/SyncNowButton.test.tsx — Tests for the Sync now button states
+src/app/(staff)/acra/_components/SyncNowButton.polling.test.tsx — Tests that the page is refreshed while a sync runs and for a short while after a click, not while the tab is hidden, then stops
 
 ## src/app/(staff)/acra/_lib
 src/app/(staff)/acra/_lib/describe-acra-sync.test.ts — Tests for describe-acra-sync
-src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title
+src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title: running since, last finished, data as of and entity count
+src/app/(staff)/acra/_lib/describe-acra-data-as-of.ts — Singapore day of the ACRA collection the data is as of, or empty
+src/app/(staff)/acra/_lib/describe-acra-sync-error.ts — Last ACRA sync error in plain words for the note under the table; hidden while a sync runs; only people who can sync are told to press Sync now; a refusal for a drop shows every count and points to Accept the smaller register
+src/app/(staff)/acra/_lib/describe-acra-refusal.ts — One sentence per drop behind a sync refused for a drop in records (the whole register and each dataset, down to none kept), or null; decides whether the page offers Accept the smaller register
+src/app/(staff)/acra/_lib/is-acra-sync-running.ts — True while an ACRA sync's heartbeat is under 15 minutes old
 src/app/(staff)/acra/_lib/format-acra-date.test.ts — Tests for format-acra-date
 src/app/(staff)/acra/_lib/format-acra-date.ts — Shows an ACRA ISO date as 27 Nov 2013
 
 ## src/app/(staff)/acra/actions
+src/app/(staff)/acra/actions/accept-smaller-acra-register-action.ts — Server action for Accept the smaller register: accepts the refusal the person saw for the next sync, then starts that sync (none when accepting is refused)
+src/app/(staff)/acra/actions/accept-smaller-acra-register-action.test.ts — Tests the accept action accepts before it starts the sync, starts none when accepting is refused, and returns a permission error as a message
+src/app/(staff)/acra/actions/sync-acra-now-action.ts — Server action for Sync now: takes the user's ctx and calls startAcraSync; returns at once
 src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: creates a prospect company from an ACRA entity (entity type mapped by lib/companies)
 
 ## src/app/(staff)/actions
@@ -1018,6 +1031,7 @@ src/app/(staff)/documents/esigning/[id]/page.test.tsx — Tests Back, the draft 
 src/app/(staff)/documents/esigning/[id]/loading.tsx — Shown while the envelope page loads
 
 ## src/app/(staff)/documents/esigning/[id]/_components
+src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.person.test.tsx — Tests that picking a person in the trail filter shows only their rows, with the right counts
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — The audit trail rows with their people and exact times
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.test.tsx — Tests the trail wording, the person filter and counts, and the time tooltip
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.tsx — Fetches one signer's link and copies it, naming the signer; shows it selected when the browser refuses
@@ -2670,7 +2684,7 @@ src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore ser
 src/app/(staff)/setup/connectors/page.tsx — Connectors: AI, storage, email and accounting groups with the setup drawer and usage
 
 ## src/app/(staff)/setup/connectors/_components
-src/app/(staff)/setup/connectors/_components/AcraFields.tsx — ACRA dataset and key
+src/app/(staff)/setup/connectors/_components/AcraFields.tsx — ACRA connector fields: the optional data.gov.sg API key
 src/app/(staff)/setup/connectors/_components/AiFields.tsx — AI provider, key, models
 src/app/(staff)/setup/connectors/_components/ConnectorDefaultButton.tsx — make-default button
 src/app/(staff)/setup/connectors/_components/ConnectorDrawer.tsx — configure and add drawer
@@ -3104,7 +3118,8 @@ src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.test.ts — Tes
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.ts — IDLE_ESIGNING_STATE in its own file
 src/app/(staff)/documents/esigning/[id]/_lib/not-emailed-ids.ts — Signers whose invitation never left because email is not set up here, and on request those whose invitation failed
 src/app/(staff)/documents/esigning/[id]/_lib/not-emailed-ids.test.ts — Tests for signers never emailed
-src/app/(staff)/documents/esigning/[id]/_lib/audit-people.test.ts — Tests the filter keys, labels and counts
+src/app/(staff)/documents/esigning/[id]/_lib/audit-people.test.ts — Tests the filter keys, labels, counts, and the email and portal-id merge rules
+src/app/(staff)/documents/esigning/[id]/_lib/audit-people.property.test.ts — Property tests: unique labels and keys, counts match rows, a clear email or portal proof merges, no proof never does
 src/app/(staff)/documents/esigning/[id]/_lib/audit-people.ts — Who each audit row is about, and the people the trail can be filtered by with counts
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-outcomes.test.ts — Tests the completion mail outcomes, the sender's own copy and a run with no sender included
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-outcomes.ts — Who the completion emails reached, failed, may not have reached or never left for, from the latest event of each; names the sender for their own copy, and notes a run with no sender apart from failed mails
