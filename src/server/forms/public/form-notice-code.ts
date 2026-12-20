@@ -2,6 +2,7 @@
 export type FormNoticeCode =
   | "saved"
   | "uploaded"
+  | "removed"
   | "resumed"
   | "invalid"
   | "saved-invalid"
@@ -9,11 +10,22 @@ export type FormNoticeCode =
   | "rate"
   | "closed"
   | "failed"
-  | "draft-expired";
+  | "stopped"
+  | "ids-dropped"
+  | "draft-expired"
+  | "draft-emailed"
+  | "draft-email-invalid"
+  | "draft-email-failed"
+  | "draft-email-rate"
+  | "entries"
+  | "copy-sent"
+  | "copy-failed"
+  | "copy-limit";
 
 export const FORM_NOTICE_CODES: readonly FormNoticeCode[] = [
   "saved",
   "uploaded",
+  "removed",
   "resumed",
   "invalid",
   "saved-invalid",
@@ -21,5 +33,15 @@ export const FORM_NOTICE_CODES: readonly FormNoticeCode[] = [
   "rate",
   "closed",
   "failed",
+  "stopped",
+  "ids-dropped",
   "draft-expired",
+  "draft-emailed",
+  "draft-email-invalid",
+  "draft-email-failed",
+  "draft-email-rate",
+  "entries",
+  "copy-sent",
+  "copy-failed",
+  "copy-limit",
 ];

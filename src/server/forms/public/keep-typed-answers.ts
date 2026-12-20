@@ -1,13 +1,15 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { asJsonRecord } from "@/server/forms/as-json-record";
+import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
 import { toInputJson } from "@/server/forms/to-input-json";
+import { answerClipLimit } from "./answer-clip-limit";
 import { clipAnswer } from "./clip-answer";
+import { keptChoiceAnswer } from "./kept-choice-answer";
 import type { PublicFormField } from "./public-form-view";
 
 // A draft only takes valid answers, so a wrong typed answer (a mistyped email, a date that is not a date) would be lost.
 // This writes the typed text of the wrong questions back onto the draft so the page can show it with the right reason.
-// Never an ID number (it is not kept as text anywhere), a file, or a list: only plain text of a question the person typed.
+// Never an ID number (it is not kept as text anywhere) or a file. Choices keep their real picks, Other text and nested picks.
 // A wrong ID number leaves a marker instead ({ cleared: true }), so the page can mark the question again on a later resume.
 export async function keepTypedAnswers(
   ctx: Ctx,
@@ -24,10 +26,16 @@ export async function keepTypedAnswers(
       keep[key] = { masked: "Not valid, asked again", cleared: true };
       continue;
     }
+    if (field && (field.type === "DROPDOWN" || field.type === "SINGLE_CHOICE" || field.type === "MULTIPLE_CHOICE")) {
+      // A choice that is not one of the options cannot be shown and would count as answered: only the real picks are kept.
+      const picked = keptChoiceAnswer(field, value);
+      if (picked !== undefined) keep[key] = picked;
+      continue;
+    }
     if (!field || field.type === "FILE_UPLOAD" || typeof value !== "string") continue;
-    // A choice that is not one of the options cannot be shown and would count as answered: leave it off.
-    if ((field.type === "DROPDOWN" || field.type === "SINGLE_CHOICE") && !field.options.some((option) => option.value === value)) continue;
-    const text = clipAnswer(value);
+    // A drawn picture is never cut to the length of a text answer (a cut picture is not a picture): only a typed name is kept.
+    if (field.type === "SIGNATURE" && value.startsWith("data:")) continue;
+    const text = clipAnswer(value, answerClipLimit(field));
     if (text !== "") keep[key] = text;
   }
   if (Object.keys(keep).length === 0) return;

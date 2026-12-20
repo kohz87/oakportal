@@ -1,9 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { completionText } from "../_lib/completion-text";
 import { FormListCard } from "./FormListCard";
 
-const base = { id: "f1", title: "Intake", status: "PUBLISHED", fieldCount: 3, submissionsCount: 5, completion: null, updatedAt: new Date("2026-12-01"), createdAt: new Date("2026-11-03T04:00:00Z"), description: null, tags: [] } as unknown as Parameters<typeof FormListCard>[0];
+vi.mock("./FormCardMenu", () => ({ FormCardMenu: () => <button type="button">Menu</button> }));
+
+const base = { id: "f1", title: "Intake", status: "PUBLISHED", fieldCount: 3, submissionsCount: 5, completion: null, updatedAt: new Date("2026-12-01"), createdAt: new Date("2026-11-03T04:00:00Z"), description: null, tags: [], url: null, canCreate: true, canUpdate: true, canDelete: true } as unknown as Parameters<typeof FormListCard>[0];
 
 describe("FormListCard new-response pill", () => {
   it("uses the same words as the Forms tab badge, in its tooltip and for screen readers", () => {
@@ -34,5 +36,14 @@ describe("FormListCard completion pill", () => {
   it("shows completion once there are responses", () => {
     const html = renderToStaticMarkup(<FormListCard {...base} submissionsCount={5} completion={80} />);
     expect(html).toContain(completionText(5, 80));
+  });
+});
+
+describe("FormListCard link and menu", () => {
+  it("makes the title the link, with the menu beside it and not inside the link", () => {
+    const html = renderToStaticMarkup(<FormListCard {...base} />);
+    expect(html).toMatch(/<a class="frm-card-link" href="\/documents\/forms\/f1"><b[^>]*>Intake<\/b><\/a>/);
+    expect(html).toContain("Menu");
+    expect(html.startsWith("<div")).toBe(true);
   });
 });

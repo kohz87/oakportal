@@ -32,6 +32,7 @@ const base: PublicFormPageForm = {
   notice: null,
   fieldErrors: {},
   resumeUrl: null,
+  resumeExpiresText: null,
   storedIdKeys: [],
 };
 
@@ -55,5 +56,18 @@ describe("PreviewFormPages page status", () => {
     const html = renderToStaticMarkup(<PreviewFormPages form={{ ...base, fields: fields as PublicFormPageForm["fields"] }} />).replaceAll("<!-- -->", "");
     expect(html).not.toContain("Form pages");
     expect(html).not.toContain("End people");
+  });
+
+  it("counts the review step and tells staff clients see it", () => {
+    const fields = [question("a"), { ...question("break"), type: "PAGE_BREAK", label: "Contact" }, question("b")];
+    const html = renderToStaticMarkup(<PreviewFormPages form={{ ...base, fields: fields as PublicFormPageForm["fields"] }} reviewStep />).replaceAll("<!-- -->", "");
+    expect(html).toContain("Page 1 of 3");
+    expect(html).toContain("Clients see a review page after the last page.");
+  });
+
+  it("does not split at a block divider, and shows the break's label as the page heading", () => {
+    const fields = [question("a"), { ...question("line"), type: "PAGE_BREAK", label: null, inputType: "block_divider" }, question("b"), { ...question("break"), type: "PAGE_BREAK", label: "Contact" }, question("c")];
+    const html = renderToStaticMarkup(<PreviewFormPages form={{ ...base, fields: fields as PublicFormPageForm["fields"] }} />).replaceAll("<!-- -->", "");
+    expect(html).toContain("Page 1 of 2");
   });
 });

@@ -5,15 +5,19 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { countNewResponsesByForm } from "@/server/forms/count-new-responses-by-form";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
+import { listFormsNeedingAttention } from "@/server/forms/list-forms-needing-attention";
 import { listForms } from "@/server/forms/list-forms";
 import { listOptionPresets } from "@/server/forms/list-option-presets";
 import { listRecentSubmissions } from "@/server/forms/list-recent-submissions";
+import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
 import { FormListCard } from "./_components/FormListCard";
+import { FormSortMenu } from "./_components/FormSortMenu";
 import { FormStatusTabs } from "./_components/FormStatusTabs";
 import { FormsSideColumn } from "./_components/FormsSideColumn";
 import { NewFormButton } from "./_components/NewFormButton";
 import { PresetListsButton } from "./_components/PresetListsButton";
 import { matchFormSearch } from "./_lib/match-form-search";
+import { readFormSort } from "./_lib/read-form-sort";
 import { readTab } from "./_lib/read-tab";
 
 export const metadata: Metadata = { title: "Forms · Oakportal" };
@@ -26,13 +30,17 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   const ctx = await requireCtx();
   const active = readTab(params.status, TABS);
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
-  const [canCreate, allForms, completion, recent, presets, newByForm] = await Promise.all([
+  const sort = readFormSort(params.sort);
+  const [canCreate, canUpdate, canDelete, allForms, completion, recent, presets, newByForm, attention] = await Promise.all([
     hasPermission(ctx, "forms", "create"),
-    listForms(ctx, { status: "all" }),
+    hasPermission(ctx, "forms", "update"),
+    hasPermission(ctx, "forms", "delete"),
+    listForms(ctx, { status: "all", sort }),
     listFormCompletion(ctx),
-    listRecentSubmissions(ctx),
+    listRecentSubmissions(ctx, 8),
     listOptionPresets(ctx),
     countNewResponsesByForm(ctx),
+    listFormsNeedingAttention(ctx),
   ]);
   const forms = allForms.filter((form) => matchFormSearch(form, search));
   const counts = {
@@ -59,7 +67,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
         subtitle="Multi-step forms with public links, saved drafts and file uploads"
         actions={
           <>
-            <PresetListsButton presets={presets.map((p) => ({ id: p.id, name: p.name, optionCount: p.optionCount }))} />
+            <PresetListsButton presets={presets} canEdit={canUpdate} />
             {canCreate ? <NewFormButton /> : null}
           </>
         }
@@ -67,6 +75,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
       <div className="tools">
         <Suspense fallback={null}>
           <InlineSearch maxLength={200} placeholder="Search forms by name or tag" />
+          <FormSortMenu />
         </Suspense>
       </div>
       <Suspense fallback={null}>
@@ -92,13 +101,14 @@ export default async function Page(props: { searchParams: Promise<Record<string,
               completion={completion.get(form.id) ?? null}
               warning={isWarning(form)}
               newResponses={newByForm.get(form.id) ?? 0}
+              url={form.status === "PUBLISHED" ? buildFormPublicUrl(form.publicId) : null}
+              canCreate={canCreate}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
             />
           ))}
         </section>
-        <FormsSideColumn
-          warnings={allForms.filter(isWarning).map((form) => ({ id: form.id, title: form.title }))}
-          recent={recent}
-        />
+        <FormsSideColumn attention={attention} recent={recent} />
       </div>
     </>
   );

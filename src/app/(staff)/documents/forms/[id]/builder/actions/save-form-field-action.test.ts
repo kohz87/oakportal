@@ -30,49 +30,55 @@ const post = (extra: Record<string, string>) => {
   return fd;
 };
 
-const sentCondition = () => {
-  const input = mocks.saveFormField.mock.calls[0]?.[1] as Record<string, unknown>;
-  return input;
-};
+const sent = () => mocks.saveFormField.mock.calls[0]?.[1] as Record<string, unknown>;
 
-describe("saveFormFieldAction sends a condition only when the builder changed it", () => {
-  it("leaves an imported condition alone when the person did not change it", async () => {
-    await saveFormFieldAction(null, post({ conditionFieldKey: "", originalConditionFieldKey: "", originalConditionEquals: "" }));
-    expect(sentCondition()).not.toHaveProperty("condition");
-  });
-
-  it("leaves a supported condition alone when it is unchanged", async () => {
-    await saveFormFieldAction(null, post({ conditionFieldKey: "company_status", conditionEquals: "Dormant", originalConditionFieldKey: "company_status", originalConditionEquals: "Dormant" }));
-    expect(sentCondition()).not.toHaveProperty("condition");
-  });
-
-  it("sends the new answer when the equals value changed", async () => {
-    await saveFormFieldAction(null, post({ conditionFieldKey: "company_status", conditionEquals: "Active", originalConditionFieldKey: "company_status", originalConditionEquals: "Dormant" }));
-    expect(sentCondition()).toMatchObject({ condition: { fieldKey: "company_status", equals: "Active" } });
-  });
-
-  it("clears the condition when the person chose Always shown", async () => {
-    await saveFormFieldAction(null, post({ conditionFieldKey: "", conditionEquals: "", originalConditionFieldKey: "company_status", originalConditionEquals: "Dormant" }));
-    expect(sentCondition()).toMatchObject({ condition: null });
-  });
-
-  it("sends a condition the person newly chose", async () => {
-    await saveFormFieldAction(null, post({ conditionFieldKey: "company_status", conditionEquals: "Dormant", originalConditionFieldKey: "", originalConditionEquals: "" }));
-    expect(sentCondition()).toMatchObject({ condition: { fieldKey: "company_status", equals: "Dormant" } });
-  });
-
-  it("says the person chose to replace an imported rule", async () => {
-    await saveFormFieldAction(null, post({ replaceRule: "1", conditionFieldKey: "company_status", conditionEquals: "Dormant", originalConditionFieldKey: "", originalConditionEquals: "" }));
-    expect(sentCondition()).toMatchObject({ replaceRule: true, condition: { fieldKey: "company_status", equals: "Dormant" } });
-  });
-
-  it("keeps the imported rule when Replace was opened but nothing was chosen", async () => {
-    await saveFormFieldAction(null, post({ replaceRule: "1", conditionFieldKey: "", originalConditionFieldKey: "", originalConditionEquals: "" }));
-    expect(sentCondition()).not.toHaveProperty("condition");
-  });
-
-  it("sends no condition at all when the panel did not post one", async () => {
+describe("saveFormFieldAction sends the rule and the setup only when the person changed them", () => {
+  it("sends no rule when the Conditions tab posted none, so a stored rule is kept", async () => {
     await saveFormFieldAction(null, post({}));
-    expect(sentCondition()).not.toHaveProperty("condition");
+    expect(sent()).not.toHaveProperty("condition");
+  });
+
+  it("sends the rule the Conditions tab posted", async () => {
+    const rule = { logic: "or", rules: [{ fieldKey: "company_status", operator: "is_empty" }] };
+    await saveFormFieldAction(null, post({ conditionJson: JSON.stringify(rule) }));
+    expect(sent()).toMatchObject({ condition: rule });
+  });
+
+  it("clears the rule when the editor posted null", async () => {
+    await saveFormFieldAction(null, post({ conditionJson: "null" }));
+    expect(sent()).toMatchObject({ condition: null });
+  });
+
+  it("sends the setup patch when one was posted, and none otherwise", async () => {
+    await saveFormFieldAction(null, post({ setupPatch: JSON.stringify({ subtext: "A hint" }) }));
+    expect(sent()).toMatchObject({ setupPatch: { subtext: "A hint" } });
+    vi.clearAllMocks();
+    await saveFormFieldAction(null, post({}));
+    expect(sent()).not.toHaveProperty("setupPatch");
+  });
+
+  it("sends no label when the panel showed no label box, so an information block keeps its label", async () => {
+    const fd = post({});
+    fd.delete("label");
+    await saveFormFieldAction(null, fd);
+    expect(sent()).not.toHaveProperty("label");
+  });
+});
+
+describe("saveFormFieldAction layout", () => {
+  it("sends neither layout field when the panel did not post them (an older post)", async () => {
+    await saveFormFieldAction(null, post({}));
+    expect(sent()).not.toHaveProperty("layoutWidth");
+    expect(sent()).not.toHaveProperty("layoutBreakBefore");
+  });
+
+  it("sends the width and a new row that is on", async () => {
+    await saveFormFieldAction(null, post({ layoutWidth: "50", layoutPosted: "1", layoutBreakBefore: "on" }));
+    expect(sent()).toMatchObject({ layoutWidth: 50, layoutBreakBefore: true });
+  });
+
+  it("an unticked new row is off only when the panel marked its layout as posted", async () => {
+    await saveFormFieldAction(null, post({ layoutWidth: "33", layoutPosted: "1" }));
+    expect(sent()).toMatchObject({ layoutWidth: 33, layoutBreakBefore: false });
   });
 });

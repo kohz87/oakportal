@@ -125,7 +125,7 @@ describe("remind a form draft", () => {
     const live = await makeForm();
     const expired = await makeDraft(live.id, { expiresAt: new Date(Date.now() - 1000) });
     await expect(remindDraft(staff.ctx, { formId: live.id, draftId: expired.id })).rejects.toThrow(/expired/);
-    await expect(extendDraft(staff.ctx, { formId: live.id, draftId: expired.id })).rejects.toBeInstanceOf(ConflictError);
+    await expect(extendDraft(staff.ctx, { formId: live.id, draftId: expired.id, expiresOn: new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10), reason: "Late" })).rejects.toBeInstanceOf(ConflictError);
     const bad = await makeDraft(live.id, { respondentEmail: "not-an-address" });
     await expect(remindDraft(staff.ctx, { formId: live.id, draftId: bad.id })).rejects.toThrow(/not valid/);
     const fine = await makeDraft(live.id);
@@ -133,6 +133,6 @@ describe("remind a form draft", () => {
     const archived = await makeForm("ARCHIVED");
     const draft = await makeDraft(archived.id);
     await expect(remindDraft(staff.ctx, { formId: archived.id, draftId: draft.id })).rejects.toThrow(/not live/);
-    await expect(extendDraft(staff.ctx, { formId: archived.id, draftId: draft.id })).rejects.toBeInstanceOf(ConflictError);
+    await expect(extendDraft(staff.ctx, { formId: archived.id, draftId: draft.id, expiresOn: new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10), reason: "Archived" })).rejects.toBeInstanceOf(ConflictError);
   });
 });

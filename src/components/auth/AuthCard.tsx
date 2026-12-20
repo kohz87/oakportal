@@ -6,18 +6,29 @@ export interface AuthCardProps {
   foot?: ReactNode;
   /** A page-width card on a desktop, for content that reads badly in a narrow column. */
   wide?: boolean;
+  /** "form": the wider column of a public form (about 900px on a desktop, full width on a phone). */
+  size?: "form";
+  /** What sits above the title: left out = the Oakportal mark, a node = shown instead (a firm's logo), null = nothing. */
+  brand?: ReactNode | null;
   children?: ReactNode;
 }
 
 // The white card used by every sign-in, reset and public check page. Matches the prototype's authBox.
-export function AuthCard({ title, subtitle, foot, wide = false, children }: AuthCardProps) {
+export function AuthCard({ title, subtitle, foot, wide = false, size, brand, children }: AuthCardProps) {
+  const className = ["auth-card", wide ? "wide" : "", size === "form" ? "form" : ""].filter(Boolean).join(" ");
+  const mark =
+    brand === undefined ? (
+      <div className="brand">
+        <span className="mk" aria-hidden="true">O</span>
+        <b>Oakportal</b>
+      </div>
+    ) : brand === null ? null : (
+      <div className="auth-brand">{brand}</div>
+    );
   return (
     <>
-      <div className={wide ? "auth-card wide" : "auth-card"}>
-        <div className="brand">
-          <span className="mk" aria-hidden="true">O</span>
-          <b>Oakportal</b>
-        </div>
+      <div className={className}>
+        {mark}
         <h1>{title}</h1>
         {subtitle ? <p className="auth-sub">{subtitle}</p> : null}
         {children}

@@ -1,4 +1,6 @@
+import { publicOption } from "../../../../tests/helpers/public-option";
 import { describe, expect, it } from "vitest";
+import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { pageFieldErrors } from "./page-field-errors";
 import type { PublicFormField } from "./public-form-view";
 
@@ -11,14 +13,19 @@ function field(key: string, over: Partial<PublicFormField> = {}): PublicFormFiel
 
 describe("pageFieldErrors", () => {
   it("never marks a read-only question the person cannot correct", () => {
-    const fixed = field("r", { type: "DROPDOWN", isRequired: false, isReadOnly: true, options: [{ value: "Yes", label: "Yes" }] });
+    const fixed = field("r", { type: "DROPDOWN", isRequired: false, isReadOnly: true, options: [publicOption("Yes")] });
     expect(pageFieldErrors([fixed], { r: "Maybe" }, [])).toEqual({});
+  });
+  it("counts a read-only question with its default, so a question that depends on it is asked", () => {
+    const fixed = field("r", { isRequired: false, isReadOnly: true, validation: readFieldValidation({ defaultValue: "Yes" }) });
+    const shown = field("d", { condition: { fieldKey: "r", equals: "Yes" } });
+    expect(pageFieldErrors([fixed, shown], {}, [])).toEqual({ d: "This question is required." });
   });
   it("flags an unanswered required question", () => {
     expect(pageFieldErrors([field("a"), field("b")], { a: "x" }, [])).toEqual({ b: "This question is required." });
   });
   it("flags a choice that is not on the list", () => {
-    const pick = field("c", { type: "DROPDOWN", options: [{ value: "Yes", label: "Yes" }] });
+    const pick = field("c", { type: "DROPDOWN", options: [publicOption("Yes")] });
     expect(pageFieldErrors([pick], { c: "Maybe" }, [])).toEqual({ c: "Choose one of the options." });
   });
   it("counts a file kept on the draft as answered", () => {
@@ -64,5 +71,11 @@ describe("pageFieldErrors", () => {
   });
   it("is empty when everything is fine", () => {
     expect(pageFieldErrors([field("a")], { a: "ok" }, [])).toEqual({});
+  });
+  it("names the question's own types and size for a refused file, and the count limit when several files are allowed", () => {
+    const one = field("f", { type: "FILE_UPLOAD", validation: readFieldValidation({ maxFileSizeMb: 10, allowedMimeTypes: ["application/pdf"] }) });
+    expect(pageFieldErrors([one], {}, [], ["f"])).toEqual({ f: "Upload a PDF file under 10 MB." });
+    const many = field("f", { type: "FILE_UPLOAD", validation: readFieldValidation({ allowMultipleFiles: true }) });
+    expect(pageFieldErrors([many], {}, [], ["f"]).f).toBe("Upload a PDF, PNG, JPEG, DOCX or XLSX under 25 MB. You can add up to 10 files here.");
   });
 });

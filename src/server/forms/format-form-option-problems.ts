@@ -4,10 +4,10 @@ import { listFieldOptionProblems } from "@/server/forms/list-field-option-proble
 import { optionProblemText } from "@/server/forms/option-problem-text";
 import { findRulesOnNestedChoices } from "@/server/forms/rules/find-rules-on-nested-choices";
 
-const NESTED_RULE_TEXT = "Its show or hide rule waits for a choice that is not shown to the client, so the rule may not work as intended.";
+const NESTED_RULE_TEXT = "Its show or hide rule waits for a choice nested under another choice, which rules cannot see, so the rule never matches.";
 
 export function formatFormOptionProblems(
-  fields: readonly { key: string; label: string | null; type: string; options: unknown; condition: unknown }[],
+  fields: readonly { key: string; label: string | null; type: string; options: unknown; condition: unknown; validation?: unknown }[],
 ): string[] {
   const lines: string[] = [];
   for (const field of fields) {

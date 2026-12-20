@@ -3,10 +3,14 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { loadCompanyNames } from "./load-company-names";
-import { readSubmissionMeta } from "./read-submission-meta";
+import { readResponseTags } from "./responses/read-response-tags";
+import { readReviewState } from "./responses/read-review-state";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { submissionRefSchema } from "./schemas";
 import { listSubmissionUploads } from "./list-submission-uploads";
+import { resolvePresetOptions } from "./resolve-preset-options";
+import { nameSubmissionFiles } from "./pdf/name-submission-files";
+import { maskedAnswerRecord } from "./export/masked-answer-record";
 import { hasIdNumberJson } from "@/lib/crypto/id-number/has-id-number-json";
 import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
@@ -22,22 +26,31 @@ export async function getSubmission(ctx: Ctx, input: unknown) {
     where: { id: data.submissionId, formId: data.formId, deletedAt: null },
   });
   if (!submission) throw new NotFoundError("Response not found");
-  const [form, fields, companies, proposal, files] = await Promise.all([
-    scoped.form.findFirst({ where: { id: data.formId }, select: { id: true, title: true, submissionsCount: true } }),
+  const [form, storedFields, companies, proposal, files] = await Promise.all([
+    scoped.form.findFirst({ where: { id: data.formId }, select: { id: true, title: true, slug: true, description: true, submissionsCount: true } }),
     scoped.formField.findMany({ where: { formId: data.formId }, orderBy: { position: "asc" } }),
     loadCompanyNames(ctx, submission.companyId ? [submission.companyId] : []),
     scoped.proposal.findFirst({ where: { sourceKind: "FORM", sourceRef: submission.id }, select: { id: true, status: true, changes: true } }),
     listSubmissionUploads(ctx, submission.id),
   ]);
+  // A question linked to a list shows the list's wording for its choices.
+  const fields = await resolvePresetOptions(ctx, storedFields);
+  const downloadNames = nameSubmissionFiles({
+    form: { title: form?.title ?? "", slug: form?.slug ?? "" },
+    fields,
+    submission: { id: submission.id, submittedAt: submission.submittedAt, answers: maskedAnswerRecord(submission.answers) },
+    files,
+  });
   return {
     submission: { ...submission, answers: maskIdJson(submission.answers), metadata: maskIdJson(submission.metadata) },
     idNumbersMasked: hasIdNumberJson(submission.answers),
     form,
     fields,
     companyName: submission.companyId ? (companies.get(submission.companyId) ?? null) : null,
-    review: readSubmissionMeta(submission.metadata),
+    reviewState: readReviewState(submission.metadata),
+    tags: readResponseTags(submission.metadata),
     proposal: proposal ? { ...proposal, changes: maskIdJson(proposal.changes) } : null,
-    // File names are masked like the answers (a download keeps the real name).
-    files: files.map((file) => ({ ...file, fileName: maskIdText(file.fileName) })),
+    // File names are the download names (a question's file-name template filled in), masked like the answers.
+    files: files.map((file) => ({ ...file, fileName: maskIdText(downloadNames.get(file.uploadId) ?? file.fileName) })),
   };
 }

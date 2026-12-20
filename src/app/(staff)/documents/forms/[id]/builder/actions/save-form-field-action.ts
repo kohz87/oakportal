@@ -1,38 +1,45 @@
 "use server";
 
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { readRulesPatch } from "../_lib/read-rules-patch";
 import { saveFormField } from "@/server/forms/save-form-field";
 import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
 import type { FormActionState } from "@/app/(staff)/documents/forms/_lib/form-action-state";
+import { readChoiceSettings } from "../_lib/read-choice-settings";
+import { readOptionRows } from "../_lib/read-option-rows";
 import { readLines } from "@/app/(staff)/documents/forms/_lib/read-lines";
 import { readText } from "@/app/(staff)/documents/forms/_lib/read-text";
 import { revalidateForms } from "@/app/(staff)/documents/forms/_lib/revalidate-forms";
 
 // Saves everything in the question panel at once (one server change, all rules checked first). The record mapping, option
-// list and condition are sent only when they differ from what was loaded, so a condition the panel cannot show is kept.
+// list, rule (conditionJson) and setup (setupPatch) are sent only when the person changed them, so what the panel did not touch is kept.
 export async function saveFormFieldAction(_previous: FormActionState, formData: FormData): Promise<FormActionState> {
   const formId = readText(formData, "formId");
   try {
     const ctx = await requireCtx();
-    const conditionKey = readText(formData, "conditionFieldKey");
-    const conditionValue = readText(formData, "conditionEquals");
     const mapTo = readText(formData, "mapTo");
     const presetId = readText(formData, "presetId");
     const mappingChanged = formData.has("mapTo") && mapTo !== readText(formData, "originalMapTo");
     const presetChanged = formData.has("presetId") && presetId !== readText(formData, "originalPresetId");
-    const sendCondition =
-      formData.has("conditionFieldKey") &&
-      (conditionKey !== readText(formData, "originalConditionFieldKey") || conditionValue !== readText(formData, "originalConditionEquals"));
     await saveFormField(ctx, {
       formId,
       fieldId: readText(formData, "fieldId"),
-      label: readText(formData, "label"),
+      // A box the panel did not show (the text of an information block) is not sent, so that content is left as stored.
+      ...(formData.has("label") ? { label: readText(formData, "label") } : {}),
       isRequired: formData.get("isRequired") === "on",
       ...(formData.has("choices") ? { choices: readLines(readText(formData, "choices")) } : {}),
-      ...(sendCondition ? { condition: conditionKey && conditionValue ? { fieldKey: conditionKey, equals: conditionValue } : null } : {}),
-      ...(formData.get("replaceRule") === "1" ? { replaceRule: true } : {}),
+      ...(formData.has("optionRows") ? { options: readOptionRows(readText(formData, "optionRows")) } : {}),
+      ...(formData.has("optionsOpenedWith") ? { optionsOpenedWith: readOptionRows(readText(formData, "optionsOpenedWith")) } : {}),
+      ...readChoiceSettings(formData),
+      // The panel marks that it posted its layout, so an older post without these never clears the new-row flag.
+      ...(formData.has("layoutWidth") ? { layoutWidth: Number(readText(formData, "layoutWidth")) } : {}),
+      ...(formData.get("layoutPosted") === "1" ? { layoutBreakBefore: formData.get("layoutBreakBefore") === "on" } : {}),
+      // Sent only after the person changed the rule (the Conditions tab posts nothing otherwise), so a stored rule is never rewritten.
+      ...(formData.has("conditionJson") ? { condition: JSON.parse(readText(formData, "conditionJson")) as unknown } : {}),
+      ...(formData.has("setupPatch") ? { setupPatch: JSON.parse(readText(formData, "setupPatch")) as unknown } : {}),
       ...(mappingChanged ? { mapTo: mapTo || null } : {}),
       ...(presetChanged ? { presetId: presetId || null } : {}),
+      ...readRulesPatch(formData),
     });
     return { ok: true, formId };
   } catch (err) {

@@ -1,0 +1,72 @@
+/* Public form content: question hints and tooltips, info blocks, headings that start a card, FAQ tools, the resume link. Tokens only. */
+
+.pub-group { display: grid; gap: 12px; }
+.pub-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: var(--card);
+}
+/* A card whose every child is a hidden rule wrapper stays hidden, so no empty card shows. */
+.pub-card:not(:has(> :not(fieldset[hidden]))) { display: none; }
+
+.pub-heading { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.pub-heading-1 { font-size: 22px; }
+.pub-heading-2 { font-size: 18px; }
+.pub-heading-3 { font-size: 16px; }
+
+.pub-label-line { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pub-label-line .info-tip { position: static; }
+.pub-label-line .info-tip-pop { inset-inline: 0; width: auto; max-width: none; }
+.pub-hint { margin-top: 2px; overflow-wrap: anywhere; }
+.pub-plain { white-space: pre-wrap; margin: 0; }
+
+.pub-rich { overflow-wrap: anywhere; }
+.pub-rich a { color: var(--blue); }
+.pub-rich table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.pub-rich th,
+.pub-rich td { border: 1px solid var(--hair); padding: 6px 8px; text-align: left; vertical-align: top; }
+.pub-rich img { max-width: 100%; height: auto; }
+
+.pub-info { border: 1px solid var(--hair); border-radius: 10px; padding: 8px 12px; background: var(--card); overflow-wrap: anywhere; }
+.pub-info-bare { border: 0; padding: 0; background: none; }
+.pub-info-image { margin: 0; display: grid; gap: 0; padding: 0; overflow: hidden; }
+.pub-info-image img { display: block; width: 100%; max-height: 384px; object-fit: contain; }
+.pub-info-image figcaption { border-top: 1px solid var(--hair); padding: 8px 12px; font-size: 12px; color: var(--muted); }
+
+.pub-more { margin-top: 4px; border-radius: 10px; }
+.pub-more[class*="pub-tint-"] { padding: 8px 12px; }
+.pub-more summary { cursor: pointer; color: var(--blue); }
+.pub-more summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .pub-more summary { padding-block: 12px; }
+}
+
+.pub-tint-grey { background: var(--greyBg); }
+.pub-tint-blue { background: var(--blueBg); }
+.pub-tint-green { background: var(--greenBg); }
+.pub-tint-amber { background: var(--amberBg); }
+.pub-tint-red { background: var(--redBg); }
+.pub-tint-violet { background: var(--violetBg); }
+
+.pub-faq { display: grid; gap: 8px; }
+.pub-faq details { border: 1px solid var(--hair); border-radius: 10px; padding: 8px 12px; }
+.pub-faq summary { cursor: pointer; font-weight: 600; }
+.pub-faq summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pub-faq-list { display: grid; gap: 8px; }
+summary.pub-faq-head { display: list-item; cursor: pointer; }
+summary.pub-faq-head > div { display: inline; }
+summary.pub-faq-head:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pub-faq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pub-faq-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+
+.pub-email-link { display: grid; gap: 8px; max-width: 420px; }
+
+.pub-resume { display: grid; gap: 10px; }
+.pub-resume .pub-resume-row { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 480px) {
+  .pub-resume .pub-resume-row,
+  .pub-acts { flex-direction: column; align-items: stretch; }
+}

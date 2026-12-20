@@ -108,9 +108,9 @@ describe("middleware matcher", () => {
     for (const path of ["/s/some-token-value", "/s/some-token-value/status", "/s/some-token-value/signatures/f1"]) expect(matcher.test(path), path).toBe(true);
   });
 
-  it("skips the public form save-draft, upload and submit routes only", () => {
-    for (const action of ["save-draft", "upload", "submit"]) expect(matcher.test("/f/hl-abc123/" + action), action).toBe(false);
-    for (const path of ["/f/hl-abc123", "/f/hl-abc123/other"]) expect(matcher.test(path), path).toBe(true);
+  it("skips the public form post routes only", () => {
+    for (const action of ["save-draft", "upload", "submit", "step", "entries", "remove-file", "email-draft", "email-copy"]) expect(matcher.test("/f/hl-abc123/" + action), action).toBe(false);
+    for (const path of ["/f/hl-abc123", "/f/hl-abc123/other", "/f/hl-abc123/seen"]) expect(matcher.test(path), path).toBe(true);
   });
 
   it("skips the staff Oakcloud backup upload route only", () => {

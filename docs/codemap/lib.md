@@ -137,6 +137,7 @@ src/lib/crypto/id-number/id-number-last4.ts — Last four characters of a normal
 src/lib/crypto/id-number/id-number-prefix.ts — First character of a long ID number, kept for masks
 src/lib/crypto/id-number/mask-id-number.test.ts — Tests for ID number masks
 src/lib/crypto/id-number/mask-id-number.ts — Builds a display mask such as S••••421D; bare •••• for a recorded short number, null when no ID is recorded
+src/lib/crypto/id-number/mask-id-text.test.ts — Tests: maskIdText
 src/lib/crypto/id-number/normalize-id-number.test.ts — Tests for ID number normalizing
 src/lib/crypto/id-number/normalize-id-number.ts — Upper-cases and strips spaces and dashes from an ID number
 
@@ -668,10 +669,10 @@ src/lib/proposals/is-proposed.test.ts — Tests for isProposed
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
-src/lib/jobs/jobs/document-request-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/document-request-reminders.ts — reminder job (registered at 15 9 * * *)
 src/lib/jobs/jobs/billing-reconcile.ts — nightly billing reconcile job (registered at 23 3 * * *)
 src/lib/jobs/jobs/forms-cleanup.ts — purges expired form drafts and orphan form uploads, and their stored files.
-src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (not registered)
+src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (registered at 27 4 * * *)
 src/lib/jobs/jobs/workspace-backups.ts — Job: runs every workspace backup schedule that is due (every 15 minutes)
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
@@ -829,10 +830,21 @@ src/lib/templates/word-template-option-label.test.ts — Test: the template pick
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
 src/lib/templates/money-text-or-null.ts — MoneyTextOrNull (renamed from money-text.ts)
 src/lib/uploads/accepted-upload-types.ts — accepted real MIME types
+src/lib/uploads/detect-form-upload-type.test.ts — Tests for detectFormUploadType
+src/lib/uploads/detect-form-upload-type.ts — The real type of a form upload, read from its bytes
 src/lib/uploads/detect-upload-type.ts — MIME type from file content
+src/lib/uploads/fold-mime-types.ts — Folds a stored list of allowed file types into the types Oakportal can check and the rest
+src/lib/uploads/form-upload-types.test.ts — Tests for FORM_UPLOAD_TYPES
+src/lib/uploads/form-upload-types.ts — The file types a form question can accept, with aliases, labels and extensions
+src/lib/uploads/looks-like-csv.test.ts — Tests for looksLikeCsv
+src/lib/uploads/looks-like-csv.ts — Safety check for a CSV upload (no signature): .csv name, valid UTF-8, no control characters
 src/lib/uploads/max-upload-bytes.ts — 25 MB upload limit
+src/lib/uploads/read-cfb-kind.test.ts — Tests for readCfbKind
+src/lib/uploads/read-cfb-kind.ts — Tells an old Word file from an old Excel file by its directory (found by the header pointer); any other is neither
 src/lib/uploads/read-upload-file.ts — reads and checks a form file
 src/lib/uploads/upload-file.ts — checked upload type
+src/lib/uploads/upload-type-allowed.test.ts — Tests for uploadTypeAllowed
+src/lib/uploads/upload-type-allowed.ts — Whether a file's real type is one the question takes
 src/lib/uploads/validate-upload-size.test.ts — tests for validate upload size
 src/lib/uploads/validate-upload-size.ts — size check
 src/lib/workspace/get-workspace-firm.ts — The firm details documents show: the workspace name, address and UEN
@@ -997,7 +1009,7 @@ src/lib/workspace/list-all-workspace-ids.ts — Ids of every workspace, suspende
 src/lib/crypto/derive-subkey.test.ts — Tests subkey derivation
 src/lib/crypto/derive-subkey.ts — Derives a purpose-specific 32-byte key from ENCRYPTION_KEY with HKDF and a label
 src/lib/http/build-security-headers.test.ts — Tests the header builder, the secure rule and the build input check
-src/lib/http/build-security-headers.ts — Builds the CSP, COOP, CORP, HSTS and other response headers from the environment for next.config.ts
+src/lib/http/build-security-headers.ts — Builds the CSP (images from the app, data:, blob: and https), COOP, CORP, HSTS and other response headers from the environment for next.config.ts
 src/lib/http/check-build-inputs.ts — Build-time log lines and errors for APP_SURFACE, COOKIE_SECURE and APP_URL
 src/lib/http/ip-bucket.test.ts — Tests IPv4 and IPv6 bucketing
 src/lib/http/ip-bucket.ts — The rate-limit bucket of an address (an IPv6 visitor is one /64)
@@ -1020,7 +1032,7 @@ src/lib/http/trusted-redirect-base.ts — The origin for a redirect: request hos
 src/lib/http/same-host-redirect.test.ts — Tests for the same-host redirect
 src/lib/crypto/id-number/id-number-shape.ts — The NRIC/FIN shape (S, T, F, G or M, seven digits, a letter; spaces, dashes and glued text allowed)
 src/lib/crypto/id-number/has-id-number-text.ts — True when text holds an NRIC/FIN-shaped number
-src/lib/crypto/id-number/mask-id-text.ts — Masks every NRIC/FIN-shaped number in text as S••••567A, through the same maskIdNumber rule as contacts
+src/lib/crypto/id-number/mask-id-text.ts — Masks every NRIC/FIN-shaped number in text as S••••567A, through the same maskIdNumber rule as contacts (a drawn signature image is left as it is)
 src/lib/crypto/id-number/mask-known-id-numbers.test.ts — Tests for mask-known-id-numbers
 src/lib/crypto/id-number/mask-known-id-numbers.ts — Masks words matching the first character and last four of a number on record
 src/lib/crypto/id-number/mask-id-json.ts — Deep copy of a JSON value with NRIC/FIN-shaped strings masked; stored JSON is never changed
@@ -1332,6 +1344,8 @@ src/lib/sort/sort.regressions.test.ts — Property tests for sorting, selection 
 src/lib/validation/validation.regressions.test.ts — Property tests for shareholding total, SSIC, name match, choices, date range and reveal reason
 src/lib/time/money.invariants.test.ts — Money invariants: cents and amount text, shown money, percentages
 src/lib/time/calendar.invariants.test.ts — Calendar invariants checked for every day 2000 to 2100: date text, Singapore day, months, holidays, business days
+src/lib/time/singapore-local-to-iso.test.ts — Test: singaporeLocalToIso
+src/lib/time/singapore-local-to-iso.ts — "YYYY-MM-DDTHH:mm" read as Singapore wall-clock time (UTC+8, no daylight saving), returned as the ISO instant
 src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
@@ -1434,3 +1448,156 @@ src/lib/sharepoint/linked-folder-label.test.ts — Tests linkedFolderLabel
 src/lib/sharepoint/linked-folder-label.ts — a linked folder's path from the clients folder down, from its web address
 src/lib/sharepoint/new-folder-name-problem.test.ts — Tests newFolderNameProblem
 src/lib/sharepoint/new-folder-name-problem.ts — why SharePoint would not take a typed folder name, or null
+
+## src/lib/forms
+src/lib/forms/input-type.test.ts — Tests for inputType
+src/lib/forms/checks/characters-text.test.ts — Tests for charactersText
+src/lib/forms/checks/characters-text.ts — A character count as a short phrase: "1 character", "5 characters" (and "0 characters")
+src/lib/forms/checks/check-date-rules.test.ts — Tests for checkDateRules
+src/lib/forms/checks/check-date-rules.ts — Checks a typed date against a date question's bounds
+src/lib/forms/checks/check-email.test.ts — Tests for checkEmail
+src/lib/forms/checks/check-email.ts — Checks a typed email address: one "@", no spaces, a dot after it, at most 254 characters
+src/lib/forms/checks/check-field-answer.test.ts — Tests for checkFieldAnswer
+src/lib/forms/checks/check-field-answer.ts — Checks one typed answer against its question's type, answer type and rules; returns a plain message or null
+src/lib/forms/checks/check-number-rules.test.ts — Tests for checkNumberRules
+src/lib/forms/checks/check-number-rules.ts — Checks a typed number against a number question's fixed minimum, maximum and exact value
+src/lib/forms/checks/check-phone.test.ts — Tests for checkPhone
+src/lib/forms/checks/check-phone.ts — Checks a stored phone value ("+65 91234567", the code included): digits, spaces and the signs + and -, 6 to 15 digits after the code
+src/lib/forms/checks/check-text-rules.test.ts — Tests for checkTextRules
+src/lib/forms/checks/check-text-rules.ts — Length and text checks (starts, ends, includes, leaves out) in Oakcloud's order
+src/lib/forms/checks/check-time-zone.test.ts — Tests for checkTimeZone
+src/lib/forms/checks/check-time-zone.ts — Checks a joined time answer: HH:MM from 00:00 to 23:59 and a time zone the system knows
+src/lib/forms/checks/date-bounds.test.ts — Tests for dateBounds
+src/lib/forms/checks/date-bounds.ts — The allowed range of a date question: fixed, today or relative to another date
+src/lib/forms/checks/day-offset.test.ts — Tests for dayOffset
+src/lib/forms/checks/day-offset.ts — Days to add to the other date of a relative bound, including the conditional offset
+src/lib/forms/checks/field-default-answer.test.ts — Tests for fieldDefaultAnswer
+src/lib/forms/checks/field-default-answer.ts — The answer a question starts with, from its default settings (a hidden question too), or null for none
+src/lib/forms/checks/input-attributes.test.ts — Tests for inputAttributes
+src/lib/forms/checks/input-attributes.ts — The browser attributes of a question (type, length, number and date range) from the same rules the server checks
+src/lib/forms/checks/join-phone.test.ts — Tests for joinPhone
+src/lib/forms/checks/join-phone.ts — Joins a country code and a phone number into the stored answer, "+65 91234567"
+src/lib/forms/checks/join-time-zone.test.ts — Tests for joinTimeZone
+src/lib/forms/checks/join-time-zone.ts — Joins a typed time and its zone into the stored answer text, "14:30 Asia/Singapore"
+src/lib/forms/checks/read-number-text.test.ts — Tests for readNumberText
+src/lib/forms/checks/read-number-text.ts — Reads a typed number the way Oakcloud did (commas and spaces ignored; hex forms refused)
+src/lib/forms/checks/read-referenced-answers.test.ts — Tests for readReferencedAnswers
+src/lib/forms/checks/read-referenced-answers.ts — Reads the answers a date box depends on from the form's controls, the way the person sees them, skipping switched-off boxes
+src/lib/forms/checks/read-time-zone-answer.test.ts — Tests for readTimeZoneAnswer
+src/lib/forms/checks/read-time-zone-answer.ts — Reads a stored time answer into its time and zone
+src/lib/forms/checks/relative-day-bound.test.ts — Tests for relativeDayBound
+src/lib/forms/checks/relative-day-bound.ts — A date bound relative to another date question: months first, then days
+src/lib/forms/checks/resolve-day-bound.test.ts — Tests for resolveDayBound
+src/lib/forms/checks/resolve-day-bound.ts — Reads one fixed date bound: "today" or a real day
+src/lib/forms/checks/split-phone.test.ts — Tests for splitPhone
+src/lib/forms/checks/split-phone.ts — Splits a stored phone value into its country code and number
+src/lib/forms/checks/time-zone-answer-text.test.ts — Tests for timeZoneAnswerText
+src/lib/forms/checks/time-zone-answer-text.ts — A stored time answer as plain text for the staff page and PDF ("2:30 pm, Tokyo")
+src/lib/forms/checks/time-zone-label.test.ts — Tests for timeZoneLabel
+src/lib/forms/checks/time-zone-label.ts — A time zone name in plain words (Kuala Lumpur, New York)
+src/lib/forms/input-type.ts — The input types a form field can carry (Oakcloud's list) and a reader that returns null for anything else
+
+## src/lib/forms/options
+src/lib/forms/info-tints.test.ts — Test: INFO_TINTS
+src/lib/forms/info-tints.ts — The background tints a builder info block can take
+src/lib/forms/is-list-input-type.ts — Whether a stored input type is one of the two imported list questions (shareholdings, positions)
+src/lib/forms/signature-image.test.ts — Tests for readSignatureImage
+src/lib/forms/signature-image.ts — Reads a stored signature answer as a PNG or JPEG data URL (up to 1,000,000 characters); anything else is not an image
+src/lib/forms/tint-of-colour.test.ts — Tests for tintOfColour
+src/lib/forms/tint-of-colour.ts — Maps a stored colour to the nearest soft tint token (red, amber, green, blue, violet or grey), never printing the colour
+src/lib/forms/options/field-choice.ts — One choice of a question as stored, whichever shape it was written in
+src/lib/forms/options/read-field-option.test.ts — Tests for readFieldOption
+src/lib/forms/options/read-field-option.ts — Reads the choices of a question from its stored options column, whichever shape the import or the builder wrote
+src/lib/forms/options/read-one-option.ts — One stored option read as a FieldChoice, leniently
+src/lib/forms/options/read-stored-list.ts — The list of choice entries in a stored options column, untouched
+
+## src/lib/forms/read-json
+src/lib/forms/read-json/as-json-record.test.ts — Tests for asJsonRecord
+src/lib/forms/read-json/as-json-record.ts — A stored Json value as a plain record; anything else is an empty record
+src/lib/forms/read-json/read-enum.test.ts — Tests for readEnum
+src/lib/forms/read-json/read-enum.ts — One of a fixed list of strings, matched exactly (no trimming, no case folding)
+src/lib/forms/read-json/read-hex-colour.test.ts — Tests for readHexColour
+src/lib/forms/read-json/read-hex-colour.ts — A hex colour from a stored string, trimmed
+src/lib/forms/read-json/read-int.test.ts — Tests for readInt
+src/lib/forms/read-json/read-int.ts — A whole number from a stored value
+src/lib/forms/read-json/read-percent.test.ts — Tests for readPercent
+src/lib/forms/read-json/read-percent.ts — A percentage from a stored number, rounded and kept between 0 and 100
+src/lib/forms/read-json/read-string-list.test.ts — Tests for readStringList
+src/lib/forms/read-json/read-string-list.ts — A list of short texts from a stored array
+src/lib/forms/read-json/read-text.test.ts — Tests for readText
+src/lib/forms/read-json/read-text.ts — Trimmed text from a stored value
+
+## src/lib/forms/settings
+src/lib/forms/settings/form-settings-patch-schema.test.ts — Tests for formSettingsPatchSchema
+src/lib/forms/settings/form-settings-patch-schema.ts — The shape a staff save may send for a form's settings
+src/lib/forms/settings/form-settings.ts — Types and defaults for a form's settings (the Form.settings JSON)
+src/lib/forms/settings/is-default-completion.ts — True when a completion section holds only Oakcloud's defaults
+src/lib/forms/settings/merge-form-settings.test.ts — Tests for mergeFormSettings
+src/lib/forms/settings/merge-form-settings.ts — Applies a settings patch to the stored settings, keeping the two draft keys in step
+src/lib/forms/settings/merge-settings-section.test.ts — Tests for mergeSettingsSection
+src/lib/forms/settings/merge-settings-section.ts — One settings section with a patch applied
+src/lib/forms/settings/normalize-recipient-emails.ts — Recipient emails as stored: trimmed, lower-cased, blanks and repeats dropped
+src/lib/forms/settings/read-access-settings.test.ts — Tests for readAccessSettings
+src/lib/forms/settings/read-access-settings.ts — Whether the form takes responses, and when it closes
+src/lib/forms/settings/read-ai-parsing-settings.test.ts — Tests for readAiParsingSettings
+src/lib/forms/settings/read-ai-parsing-settings.ts — The AI parsing settings (Oakcloud parseFormAiSettings)
+src/lib/forms/settings/read-appearance-settings.test.ts — Tests for readAppearanceSettings
+src/lib/forms/settings/read-appearance-settings.ts — The look of the public form (Oakcloud parseFormAppearanceSettings)
+src/lib/forms/settings/read-background-image-url.ts — The background image address: http(s) or a plain path; Oakcloud storage routes and keys read as none
+src/lib/forms/settings/read-column-widths.ts — Response table column widths from a stored record (Oakcloud parseFormResponseTableSettings)
+src/lib/forms/settings/read-completion-settings.test.ts — Tests for readCompletionSettings
+src/lib/forms/settings/read-completion-settings.ts — The completion page settings (Oakcloud parseFormCompletionSettings)
+src/lib/forms/settings/read-draft-settings.test.ts — Tests for readDraftSettings
+src/lib/forms/settings/read-draft-settings.ts — The draft settings (Oakcloud parseFormDraftSettings)
+src/lib/forms/settings/read-file-naming-settings.test.ts — Tests for readFileNamingSettings
+src/lib/forms/settings/read-file-naming-settings.ts — The uploaded file naming settings (Oakcloud parseFormFileNameSettings)
+src/lib/forms/settings/read-form-settings.test.ts — Tests for readFormSettings
+src/lib/forms/settings/read-form-settings.ts — The whole settings object of a form, read section by section with each section's own defaults
+src/lib/forms/settings/read-i18n-field-translations.test.ts — Tests for readI18nFieldTranslations
+src/lib/forms/settings/read-i18n-field-translations.ts — The field translations of one locale (Oakcloud parseI18nFieldTranslations)
+src/lib/forms/settings/read-i18n-option-list.ts — The option translations of one field translation (first 500, each read on its own)
+src/lib/forms/settings/read-i18n-option.ts — One option translation (Oakcloud normalizeI18nOptionList)
+src/lib/forms/settings/read-i18n-settings.test.ts — Tests for readI18nSettings
+src/lib/forms/settings/read-i18n-settings.ts — The i18n settings (Oakcloud parseFormI18nSettings)
+src/lib/forms/settings/read-i18n-translations.test.ts — Tests for readI18nTranslations
+src/lib/forms/settings/read-i18n-translations.ts — The translations of every locale (Oakcloud parseI18nTranslations)
+src/lib/forms/settings/read-i18n-ui.ts — The ui text translations of one locale (Oakcloud parseI18nUiTranslations)
+src/lib/forms/settings/read-locale-code.test.ts — Tests for readLocaleCode
+src/lib/forms/settings/read-locale-code.ts — A locale code in its canonical form (Oakcloud normalizeLocaleCode), so "en-sg" reads as "en-SG"
+src/lib/forms/settings/read-notification-settings.test.ts — Tests for readNotificationSettings
+src/lib/forms/settings/read-notification-settings.ts — The notification settings (Oakcloud parseFormNotificationSettings)
+src/lib/forms/settings/read-response-table-settings.test.ts — Tests for readResponseTableSettings
+src/lib/forms/settings/read-response-table-settings.ts — Reads the response table settings: summary fields, column order and column widths
+src/lib/forms/settings/read-save-and-continue.test.ts — Tests for readSaveAndContinue
+src/lib/forms/settings/read-save-and-continue.ts — Whether the form offers "save and finish later"
+src/lib/forms/settings/read-template-binding.test.ts — Tests for readTemplateBinding
+src/lib/forms/settings/read-template-binding.ts — The template this form was installed from (Oakcloud buildPublicFormSettings and the template service)
+
+## src/lib/forms/validation
+src/lib/forms/validation/field-validation.ts — The stored validation keys of a form field (FormField.validation), as Oakcloud names them, typed after reading
+src/lib/forms/validation/merge-field-validation.test.ts — Tests for mergeFieldValidation
+src/lib/forms/validation/merge-field-validation.ts — Applies a patch to a stored validation value, changing only the patched keys (null removes one) and keeping the rest exactly
+src/lib/forms/validation/phone-country-codes.ts — The dial codes a phone field can default to (Oakcloud's list) and the Singapore default
+src/lib/forms/validation/read-choice-rules.test.ts — Tests for readChoiceRules
+src/lib/forms/validation/read-choice-rules.ts — Reads the choice rules of a field: layout, minimum ticks, custom option, options from a repeat section, name check mode
+src/lib/forms/validation/read-conditional-offset.test.ts — Tests for readConditionalOffset
+src/lib/forms/validation/read-conditional-offset.ts — A date offset that applies only when another field has a given answer, from a stored object
+src/lib/forms/validation/read-date-rules.test.ts — Tests for readDateRules
+src/lib/forms/validation/read-date-rules.ts — Reads the date rules of a date field: fixed bounds, bounds from another field, day and month offsets
+src/lib/forms/validation/read-default-rules.test.ts — Tests for readDefaultRules
+src/lib/forms/validation/read-default-rules.ts — Reads the default rules of a field: default text, today switches, phone and time zone defaults
+src/lib/forms/validation/read-field-validation.test.ts — Tests for readFieldValidation
+src/lib/forms/validation/read-field-validation.ts — Reads a whole FormField.validation value into one flat object with every key set (the default when absent)
+src/lib/forms/validation/read-info-rules.test.ts — Tests for readInfoRules
+src/lib/forms/validation/read-info-rules.ts — Reads the rules of an info block: layout flags, background, padding and the FAQ switches
+src/lib/forms/validation/read-padding-px.test.ts — Tests for readPaddingPx
+src/lib/forms/validation/read-padding-px.ts — A padding in pixels from a stored value (Oakcloud's reading), or null outside 0 to 80
+src/lib/forms/validation/read-repeat-rules.test.ts — Tests for readRepeatRules
+src/lib/forms/validation/read-repeat-rules.ts — Reads the rules of a repeat section: row limits, labels, total line and summary keys
+src/lib/forms/validation/read-text-rules.test.ts — Tests for readTextRules
+src/lib/forms/validation/read-text-rules.ts — Reads the text rules of a field: length limits, number bounds, formulas and text matches
+src/lib/forms/validation/read-tooltip-rules.test.ts — Tests for readTooltipRules
+src/lib/forms/validation/read-tooltip-rules.ts — Reads the tooltip rules of a field: switch, mode, background and padding
+src/lib/forms/validation/read-upload-rules.test.ts — Tests for readUploadRules
+src/lib/forms/validation/read-upload-rules.ts — Reads the upload rules of a file field: size limit, several files, allowed types, file name template
+src/lib/forms/validation/timezone-values.ts — The time zones a time field can carry (Oakcloud's list) and the Singapore default

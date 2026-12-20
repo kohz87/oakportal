@@ -33,7 +33,7 @@ export function evaluateFieldRule(
 
   // Oakportal's own simple rule: a choice list matches when it includes the value.
   if (typeof condition.equals === "string" && condition.operator === undefined) {
-    return Array.isArray(actual) ? actual.includes(condition.equals) : actual === condition.equals;
+    return Array.isArray(actual) ? actual.map((item) => unwrap(item)).includes(condition.equals) : actual === condition.equals;
   }
 
   const operator = condition.operator;

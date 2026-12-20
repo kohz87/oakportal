@@ -9,7 +9,6 @@ import { publishForm } from "@/server/forms/publish-form";
 import { saveFormField } from "@/server/forms/save-form-field";
 import { setFieldMapping } from "@/server/forms/set-field-mapping";
 import { setFieldOptionPreset } from "@/server/forms/set-field-option-preset";
-import { updateFormField } from "@/server/forms/update-form-field";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -86,7 +85,7 @@ describe("saving an imported question", () => {
     const made = await importedQuestion("DROPDOWN", "Carried");
     const list = [...IMPORTED, {}];
     await db.formField.update({ where: { id: made.fieldId }, data: { options: list } });
-    await updateFormField(ctx, { formId: made.formId, fieldId: made.fieldId, choices: made.base.choices });
+    await saveFormField(ctx, { formId: made.formId, fieldId: made.fieldId, choices: made.base.choices });
     expect((await stored(made.fieldId)).options).toEqual(list);
     await setFieldOptionPreset(ctx, { formId: made.formId, fieldId: made.fieldId, presetId: null });
     expect((await stored(made.fieldId)).options).toMatchObject({ choices: list });

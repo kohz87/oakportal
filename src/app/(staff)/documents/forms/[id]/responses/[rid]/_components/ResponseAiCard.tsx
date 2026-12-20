@@ -15,7 +15,7 @@ export interface ResponseAiCardProps {
 // Checks found on this response (intake flags). Nothing is changed by these; a person decides in intake.
 export function ResponseAiCard({ flags, hasAiConnector = true, canSetUpConnector = false, aiNeedsDefault = false }: ResponseAiCardProps) {
   return (
-    <Card title="AI review">
+    <Card title="Intake checks">
       {flags.length === 0 ? (
         hasAiConnector ? (
           <p className="foot-note">No issues found.</p>

@@ -125,4 +125,45 @@ describe("required questions a client cannot fill", () => {
     const row = await db.formSubmission.findUniqueOrThrow({ where: { id: result.submissionId } });
     expect(row.answers).toMatchObject({ [snapshotKey]: "Prefilled" });
   });
+
+  it("keeps a prefilled read-only answer when the question also has a default, and fills the default only where nothing was kept", async () => {
+    await db.formField.updateMany({ where: { formId, key: snapshotKey }, data: { validation: { defaultValue: "Default snapshot" } } });
+    await db.formField.updateMany({ where: { formId, key: sourceKey }, data: { validation: { defaultValue: "Default source" } } });
+    const saved = await saveFormDraft(respondentCtx(), { formId, answers: { [nameKey]: "Mei Ling Tan", [snapshotKey]: "Prefilled" }, recovery: true });
+    const draft = await db.formDraft.findUniqueOrThrow({ where: { id: saved.draftId } });
+    expect(draft.answers).toMatchObject({ [snapshotKey]: "Prefilled" });
+
+    const fd = new FormData();
+    fd.set(answerInputName(nameKey), "Mei Ling Tan");
+    const fields = await loadFormFields(respondentCtx(), formId);
+    const result = await submitPublicForm(respondentCtx(), { formId, answers: answersFromFormData(fd, fields), uploads: [], draftId: saved.draftId, contactLinkId: null });
+    const row = await db.formSubmission.findUniqueOrThrow({ where: { id: result.submissionId } });
+    expect(row.answers).toMatchObject({ [snapshotKey]: "Prefilled", [sourceKey]: "Default source" });
+
+    const fresh = await submitPublicForm(respondentCtx(), { formId, answers: answersFromFormData(fd, fields), uploads: [], draftId: null, contactLinkId: null });
+    const freshRow = await db.formSubmission.findUniqueOrThrow({ where: { id: fresh.submissionId } });
+    expect(freshRow.answers).toMatchObject({ [snapshotKey]: "Default snapshot", [sourceKey]: "Default source" });
+  });
+
+  it("treats a question that depends on a hidden default as shown, when saving a draft and when submitting", async () => {
+    const extra = await db.formField.create({
+      data: { workspaceId, formId, key: "extra_detail", type: "SHORT_TEXT", label: "Extra detail", isRequired: true, position: 99, condition: { fieldKey: sourceKey, equals: "Default source" } },
+    });
+    // A real post: the hidden question has no box, so it comes through as a blank answer.
+    const posted = new FormData();
+    posted.set(answerInputName(nameKey), "Mei Ling Tan");
+    posted.set(answerInputName("extra_detail"), "Typed detail");
+    const postedFields = await loadFormFields(respondentCtx(), formId);
+    const saved = await saveFormDraft(respondentCtx(), { formId, answers: answersFromFormData(posted, postedFields), recovery: true });
+    const draft = await db.formDraft.findUniqueOrThrow({ where: { id: saved.draftId } });
+    expect(draft.answers).toMatchObject({ extra_detail: "Typed detail" });
+
+    const fields = await loadFormFields(respondentCtx(), formId);
+    const missing = new FormData();
+    missing.set(answerInputName(nameKey), "Mei Ling Tan");
+    const attempt = submitPublicForm(respondentCtx(), { formId, answers: answersFromFormData(missing, fields), uploads: [], draftId: null, contactLinkId: null });
+    await expect(attempt).rejects.toThrow(ValidationError);
+    expect(Object.keys(((await attempt.catch((err: unknown) => err)) as ValidationError).fieldErrors)).toEqual(["extra_detail"]);
+    await db.formField.delete({ where: { id: extra.id } });
+  });
 });

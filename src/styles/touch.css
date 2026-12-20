@@ -10,6 +10,8 @@
   /* Buttons, chips, segmented tabs and section tabs, icon buttons, menu and list entries grow to 44px. */
   .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.cal-day,.cal-step,.cal-today,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.value-menu,.co-fact-link,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.esg-docs,.coa-head,.tpill,.pk-crumb,.info-tip-btn,.esg-x{min-width:44px;min-height:44px}
   summary,select,.input,.filter,.filter input{min-height:44px}
+  /* The question panel's width choices. */
+  .frm-width-opt{min-height:44px}
   /* The column grip: a 44px-high, 20px-wide target, its line always faintly shown. */
   .col-grip{top:50%;bottom:auto;width:20px;min-height:44px;transform:translateY(-50%)}
   .col-grip::after{opacity:.4}

@@ -6,6 +6,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { countNewResponses } from "@/server/forms/count-new-responses";
 import { countNewResponsesByForm } from "@/server/forms/count-new-responses-by-form";
+import { readReviewState } from "@/server/forms/responses/read-review-state";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -75,6 +76,24 @@ describe("countNewResponses", () => {
     expect(byForm.has(gone.id)).toBe(false);
     expect(byForm.has(foreign.id)).toBe(false);
     expect([...byForm.values()].reduce((sum, n) => sum + n, 0)).toBe(5);
+  });
+
+  it("reads Oakcloud's review words: reviewed and archived do not wait, needs follow-up does, in step with the status reader", async () => {
+    const f = await form(workspaceId, "form-imported-states");
+    const shapes: { metadata: unknown; waits: boolean }[] = [
+      { metadata: { responseReviewStatus: "reviewed" }, waits: false },
+      { metadata: { responseReviewStatus: "archived" }, waits: false },
+      { metadata: { responseReviewStatus: "needs_follow_up" }, waits: true },
+      { metadata: { responseReviewStatus: "new", reviewedAt: "2026-01-02T00:00:00.000Z" }, waits: false },
+      { metadata: { responseReviewStatus: "something-else" }, waits: true },
+      { metadata: { responseReviewStatus: "reviewed", responseTags: ["a"] }, waits: false },
+      { metadata: [], waits: true },
+    ];
+    for (const shape of shapes) await response(workspaceId, f.id, { metadata: shape.metadata });
+    const byForm = await countNewResponsesByForm(ctx);
+    expect(byForm.get(f.id)).toBe(shapes.filter((shape) => shape.waits).length);
+    const waiting = shapes.filter((shape) => shape.waits && readReviewState(shape.metadata).status !== "reviewed" && readReviewState(shape.metadata).status !== "archived");
+    expect(waiting.length).toBe(byForm.get(f.id));
   });
 
   it("needs permission to read forms", async () => {

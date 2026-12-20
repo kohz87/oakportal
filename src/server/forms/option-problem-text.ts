@@ -3,9 +3,10 @@ import type { OptionProblem } from "@/server/forms/list-field-option-problems";
 
 const TEXT: Record<OptionProblem, string> = {
   duplicate_value: "Two choices save the same answer, so a client's pick can show as the other one.",
-  text_box_not_shown: "A choice that should open a text box has none, so the client has nowhere to type.",
-  nested_choices: "Some choices sit under other choices and are not shown to the client.",
-  choice_rule: "A choice has its own show or hide rule, which is ignored, so it shows to everyone.",
+  min_selected_too_high: "The minimum number of choices is more than the choices there are, so nobody can finish this question.",
+  required_on_single: "A choice is set to stay ticked, but only a multiple choice question can keep one ticked, so it is ignored.",
+  other_text_on_mapped: "This question fills in a client record, which only takes the choice itself. Text typed in an Other box or a nested pick is kept in the response only.",
+  extras_on_dropdown: "A dropdown cannot show an Other box, nested choices or a show rule on a choice, so they are ignored. Use a single choice question to offer them.",
 };
 
 export function optionProblemText(problem: OptionProblem): string {

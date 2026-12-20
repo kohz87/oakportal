@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import type { UploadFile } from "@/lib/uploads/upload-file";
 import { storeFile } from "@/lib/storage/store-file";
+import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
 import { discardFormUpload } from "./discard-form-upload";
 import { loadPublishedForm } from "./load-published-form";
@@ -43,8 +44,9 @@ export async function storeFormUpload(
     },
   });
   // One file per question on a draft: a new upload replaces the earlier one, so the page, the answers and the firm agree.
-  // keepEarlier: a submit in progress keeps the old file until the response is stored (the caller removes it then).
-  if (input.draftId && !input.keepEarlier) {
+  // A question that takes several files keeps them all. keepEarlier: a submit in progress keeps the old file until the
+  // response is stored (the caller removes it then).
+  if (input.draftId && !input.keepEarlier && !readFieldValidation(field.validation).allowMultipleFiles) {
     const earlier = await scoped.formUpload.findMany({
       where: { draftId: input.draftId, fieldKey: input.fieldKey, submissionId: null, id: { not: uploadId } },
       select: { id: true, fileId: true },

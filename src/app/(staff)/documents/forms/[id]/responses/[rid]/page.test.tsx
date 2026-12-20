@@ -2,21 +2,22 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ canUpdate: false }));
+const state = vi.hoisted(() => ({ canUpdate: false, canEditForms: false, flagged: false, metadata: null as unknown }));
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({
   hasPermission: async (_ctx: unknown, resource: string, action: string) =>
-    resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : false,
+    resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : resource === "forms" && action === "update" ? state.canEditForms : false,
 }));
 vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null, needsDefault: false }) }));
 vi.mock("@/server/forms/get-submission", () => ({
   getSubmission: async () => ({
-    submission: { answers: {}, hasUnresolvedAiWarning: false, respondentName: "Mei Ling Tan", submittedAt: new Date("2026-12-01T02:00:00Z"), respondentEmail: null },
+    submission: { id: "cabcdef0123456789", answers: {}, metadata: state.metadata, hasUnresolvedAiWarning: state.flagged, respondentName: "Mei Ling Tan", submittedAt: new Date("2026-12-01T02:00:00Z"), respondentEmail: null },
     form: { title: "ZZ Test form" },
     fields: [],
     companyName: null,
-    review: { reviewedAt: null },
+    reviewState: { status: "new", at: null, byId: null },
+    tags: [],
     proposal: null,
     files: [],
     idNumbersMasked: false,
@@ -24,9 +25,14 @@ vi.mock("@/server/forms/get-submission", () => ({
 }));
 vi.mock("@/server/forms/derive-response-status", () => ({ deriveResponseStatus: () => "New" }));
 vi.mock("@/server/forms/given-company-name", () => ({ givenCompanyName: () => null }));
-vi.mock("./_components/MarkReviewedButton", () => ({ MarkReviewedButton: () => null }));
+vi.mock("@/lib/workspace/load-user-names", () => ({ loadUserNames: async () => new Map() }));
+vi.mock("@/server/forms/responses/list-response-history", () => ({ listResponseHistory: async () => [] }));
+vi.mock("./_components/ResponseReviewCard", () => ({ ResponseReviewCard: () => null }));
+vi.mock("./_components/ResponseDeleteButton", () => ({ ResponseDeleteButton: () => null }));
+vi.mock("./_components/ResponseHistoryCard", () => ({ ResponseHistoryCard: () => null }));
 vi.mock("./_components/ResponseAnswersCard", () => ({ ResponseAnswersCard: () => null }));
 vi.mock("./_components/ResponseAttachmentsCard", () => ({ ResponseAttachmentsCard: () => null }));
+vi.mock("./_components/ResolveAiWarningButton", () => ({ ResolveAiWarningButton: () => <button type="button">Resolve warning</button> }));
 vi.mock("./_components/RevealResponseIdsButton", () => ({ RevealResponseIdsButton: () => null }));
 
 async function render() {
@@ -35,6 +41,37 @@ async function render() {
 
 beforeEach(() => {
   state.canUpdate = false;
+  state.canEditForms = false;
+  state.flagged = false;
+  state.metadata = null;
+});
+
+const REVIEW = { aiReview: { status: "completed", reviewRequired: true, severity: "high", summary: "The date looks wrong.", tags: ["date"], sections: [], warningSignature: "s1" } };
+
+describe("form response page imported AI review", () => {
+  it("shows the imported review in plain words, and the Resolve button for a person who can edit forms", async () => {
+    state.flagged = true;
+    state.metadata = REVIEW;
+    state.canEditForms = true;
+    const html = await render();
+    expect(html).toContain("The date looks wrong.");
+    expect(html).toContain("Needs a look");
+    expect(html).toContain("Severity: High");
+    expect(html).toContain("Resolve warning");
+  });
+
+  it("does not offer Resolve to a person who cannot edit forms, or when there is no warning", async () => {
+    state.flagged = true;
+    state.metadata = REVIEW;
+    expect(await render()).not.toContain("Resolve warning");
+    state.canEditForms = true;
+    state.flagged = false;
+    expect(await render()).not.toContain("Resolve warning");
+  });
+
+  it("shows no review card for a response without one", async () => {
+    expect(await render()).not.toContain("old system");
+  });
 });
 
 describe("form response page AI card setup link", () => {

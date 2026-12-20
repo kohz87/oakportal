@@ -11,9 +11,9 @@ import { CHOICE_TYPES, FIELD_TYPE_OPTIONS } from "../../../_lib/field-type-label
 
 const SHOWN_KEYS = ["type", "label", "choices"];
 
-// Adds a question at the end of the form. Choices are read only for choice types. A missing label shows its message under the
+// Adds a question at the end of the form, or directly below the question it is opened from. Choices are read only for choice types. A missing label shows its message under the
 // box (no browser pop-up), and the typed text stays after a refusal.
-export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () => void }) {
+export function AddFieldForm({ formId, afterFieldId, onClose }: { formId: string; afterFieldId?: string; onClose: () => void }) {
   const { state, blocked, formProps } = useKeptForm<FormActionState>(addFormFieldAction, null, "Question added");
   const [type, setType] = useState("SHORT_TEXT");
   const labelErrorId = useId();
@@ -26,6 +26,7 @@ export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () 
     <form {...formProps} className="stack">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="formId" value={formId} />
+      {afterFieldId ? <input type="hidden" name="afterFieldId" value={afterFieldId} /> : null}
       <Field label="Question type">
         <SelectInput name="type" options={FIELD_TYPE_OPTIONS} value={type} onChange={(event) => setType(event.target.value)} />
         <FieldMessages name="type" messages={errors.type} />
@@ -34,7 +35,7 @@ export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () 
         <TextInput
           name="label"
           required
-          maxLength={200}
+          maxLength={1000}
           placeholder="For example: Full name"
           aria-invalid={errors.label?.length ? true : undefined}
           aria-describedby={errors.label?.length ? labelErrorId : undefined}

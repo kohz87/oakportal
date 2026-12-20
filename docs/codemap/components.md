@@ -3,7 +3,8 @@
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src/components/auth
-src/components/auth/AuthCard.tsx — White card used by auth and public pages; `wide` for a page-width card
+src/components/auth/AuthCard.tsx — White card used by auth and public pages; `wide` for a page-width card, `size="form"` for a public form, `brand` for a logo or no mark
+src/components/auth/AuthCard.test.tsx — Test: the card's size, brand and mark options
 src/components/auth/AuthNotice.tsx — Tone-coloured notice box for auth pages
 src/components/auth/PasswordInput.test.tsx — Tests for the Show / Hide password box
 src/components/auth/PasswordInput.tsx — A password box with a Show / Hide button
@@ -139,7 +140,7 @@ src/components/ui/describe-empty.ts — The words for an empty list: names the a
 src/components/ui/empty-line.ts — The one-line empty text: title and description as two sentences
 src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
-src/components/ui/InfoTip.tsx — An (i) icon button with a short tooltip under it: shows on hover, keyboard focus or a click, closes on Escape (and stays closed until focus leaves and returns) or an outside click
+src/components/ui/InfoTip.tsx — An (i) icon button with a short tooltip under it: shows on hover, keyboard focus or a click, closes on Escape (and stays closed until focus leaves and returns) or an outside click; an optional id names the tip text for a field
 src/components/ui/InfoTip.test.tsx — Tests the InfoTip button, its tooltip markup and the style that hides it after Escape
 src/components/ui/InfoTip.state.test.tsx — Tests that Escape hides the tip while the button keeps focus, and a blur or click shows it again
 src/components/ui/KeyValue.tsx — Label/value pair list
@@ -155,8 +156,8 @@ src/components/ui/PageHead.tsx — Page header: title, subtitle, actions; the br
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
-src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones)
-src/components/ui/SegmentedControl.test.tsx — Test: the thirds and compact classes, and the plain pill without them
+src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line)
+src/components/ui/SegmentedControl.test.tsx — Test: the thirds, grid and compact classes, and the plain pill without them
 src/components/ui/SelectInput.tsx — Select element from options
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
@@ -238,7 +239,9 @@ src/styles/esigning-wizard.css — New envelope wizard: chosen-card avatar ring,
 src/styles/floating-bar.css — The floating action bar: one row, two on a phone, above the dock
 src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
-src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress, public FAQ)
+src/styles/forms.css — forms screens styles (list cards, builder, builder canvas widths, drop-off, progress, public FAQ, drawn signature, repeating sections on the public form, builder and response pages)
+src/styles/forms-info.css — Public form content: question hints and tooltips, info blocks, headings that start a card, FAQ tools, the resume link. Tokens only.
+src/styles/forms-info.test.ts — Tests: forms-info.css
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows (main and side column side by side from 960px) and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Side rail (compact on tablets) or bottom dock (phones), one-row top bar from 768px (pickers fold up to 1099px; icon row on phones), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
@@ -572,3 +575,6 @@ src/components/ui/write-stored-widths.ts — Saves a table's resized column widt
 src/styles/pickers.css — folder path (clickable parts and folder names underlined), new-folder form and refreshing-list styles
 src/styles/pickers-links.test.ts — Tests that clickable path parts and folder names are underlined with theme colours only, have a 44 px touch tap area on a pseudo-element, and are muted when disabled
 src/styles/table-rows.test.ts — Tests the table row colours (stripe, hover, ticked), the column grip rules and the e-signing list button styles
+src/styles/forms-choices.css — choices on the public form and in the builder: option boxes, buttons and cards, nested choices, signature box, searchable list, option lists dialog
+src/styles/forms-choices.test.ts — Test: the choices stylesheet uses no hex colours, has a phone rule, a pill focus style, equal-height pills and cards, and a locked-option style
+src/styles/forms-layout.test.ts — Test: repeat section spans the form grid, labels break between words, review control is a 2-column grid, answer labels align to the row top

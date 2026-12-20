@@ -3,7 +3,7 @@
 // key, so earlier answers and rules still match it. Any other line is a new choice, whose value no kept choice already holds.
 // Inputs are not changed.
 import { choiceEditorLabel } from "@/server/forms/choice-editor-label";
-import type { FieldChoice } from "@/server/forms/field-choice";
+import type { FieldChoice } from "@/lib/forms/options/field-choice";
 
 export function mergeEditedChoices(lines: readonly string[], entries: readonly FieldChoice[]): unknown[] {
   const used = entries.map(() => false);

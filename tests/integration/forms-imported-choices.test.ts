@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { ToastContext } from "@/components/ui/ToastContext";
 import type { PermissionAction } from "@/generated/prisma/client";
 import type { FormFieldType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db/client";
@@ -15,7 +16,6 @@ import { renderResponsePdf } from "@/server/forms/render-response-pdf";
 import { saveFormField } from "@/server/forms/save-form-field";
 import { setFieldMapping } from "@/server/forms/set-field-mapping";
 import { setFieldOptionPreset } from "@/server/forms/set-field-option-preset";
-import { updateFormField } from "@/server/forms/update-form-field";
 import { loadFormPreview } from "@/app/(staff)/preview/_lib/load-form-preview";
 import { loadFormPageState } from "@/app/(public)/f/[publicId]/_lib/load-form-page-state";
 import { POST as saveDraftPost } from "@/app/(public)/f/[publicId]/save-draft/route";
@@ -207,7 +207,7 @@ describe("a published form with imported choices", () => {
     ]);
     const submission = await db.formSubmission.findFirstOrThrow({ where: { formId: made.formId } });
     const fields = await db.formField.findMany({ where: { formId: made.formId }, orderBy: { position: "asc" } });
-    const html = renderToStaticMarkup(createElement(ResponseAnswersCard, { fields, answers: submission.answers as Record<string, unknown> }));
+    const html = renderToStaticMarkup(createElement(ToastContext.Provider, { value: { toast: () => undefined } }, createElement(ResponseAnswersCard, { fields, answers: submission.answers as Record<string, unknown> })));
     expect(html).toContain("I confirm the details are correct");
     expect(html).toContain("Catalist");
     expect(html).toContain("Adopt the statements");
@@ -322,7 +322,7 @@ describe("builder saves of imported choices", () => {
       choices: ["I confirm the details are correct", "I cannot confirm"],
     });
     const fields = await db.formField.findMany({ where: { formId: made.formId }, orderBy: { position: "asc" } });
-    expect(renderToStaticMarkup(createElement(ResponseAnswersCard, { fields, answers: earlier.answers as Record<string, unknown> }))).toContain("I cannot confirm");
+    expect(renderToStaticMarkup(createElement(ToastContext.Provider, { value: { toast: () => undefined } }, createElement(ResponseAnswersCard, { fields, answers: earlier.answers as Record<string, unknown> })))).toContain("I cannot confirm");
     await submit(made.publicId, post);
     const rows = await db.formSubmission.findMany({ where: { formId: made.formId } });
     expect(rows.map((row) => row.answers)).toEqual([{ declare: "No", why: "Details changed" }, { declare: "No", why: "Details changed" }]);
@@ -342,9 +342,9 @@ describe("builder saves of imported choices", () => {
     const made = await makeForm("Harbourline choices single edit", [{ key: "ack", type: "MULTIPLE_CHOICE", label: "Acknowledgement", options }]);
     const fieldId = made.ids.get("ack") ?? "";
     const stored = async () => (await db.formField.findUniqueOrThrow({ where: { id: fieldId } })).options;
-    await updateFormField(ctx, { formId: made.formId, fieldId, choices: ["I have read the notice"] });
+    await saveFormField(ctx, { formId: made.formId, fieldId, choices: ["I have read the notice"] });
     expect(await stored()).toEqual(options);
-    await updateFormField(ctx, { formId: made.formId, fieldId, choices: ["I read it"] });
+    await saveFormField(ctx, { formId: made.formId, fieldId, choices: ["I read it"] });
     expect(await stored()).toEqual([{ label: "I read it", value: "read", requiredSelected: true }]);
   });
 
@@ -397,9 +397,9 @@ describe("builder saves of imported choices", () => {
     const stored = async () => (await db.formField.findUniqueOrThrow({ where: { id: fieldId } })).options;
     await saveFormField(ctx, { formId: made.formId, fieldId, label: "Declaration", isRequired: true, choices: ["I agree to the terms", "No"] });
     expect(await stored()).toEqual(options);
-    await updateFormField(ctx, { formId: made.formId, fieldId, choices: ["I agree to the terms", "No"] });
+    await saveFormField(ctx, { formId: made.formId, fieldId, choices: ["I agree to the terms", "No"] });
     expect(await stored()).toEqual(options);
-    await updateFormField(ctx, { formId: made.formId, fieldId, choices: ["No", "I agree to the terms"] });
+    await saveFormField(ctx, { formId: made.formId, fieldId, choices: ["No", "I agree to the terms"] });
     expect(await stored()).toEqual([options[1], options[0]]);
   });
 });

@@ -8,7 +8,7 @@ import { readText } from "@/app/(staff)/documents/forms/_lib/read-text";
 import { revalidateForms } from "@/app/(staff)/documents/forms/_lib/revalidate-forms";
 import { readLines } from "@/app/(staff)/documents/forms/_lib/read-lines";
 
-// Adds a question to the end of the form from the builder's add panel.
+// Adds a question to the end of the form (or below the one named in afterFieldId) from the builder's add panel.
 export async function addFormFieldAction(_previous: FormActionState, formData: FormData): Promise<FormActionState> {
   try {
     const ctx = await requireCtx();
@@ -17,6 +17,7 @@ export async function addFormFieldAction(_previous: FormActionState, formData: F
       formId,
       type: readText(formData, "type"),
       label: readText(formData, "label"),
+      ...(readText(formData, "afterFieldId") ? { afterFieldId: readText(formData, "afterFieldId") } : {}),
       isRequired: formData.get("isRequired") === "on",
       choices: readLines(readText(formData, "choices")),
     });

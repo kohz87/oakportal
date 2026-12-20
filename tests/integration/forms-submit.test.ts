@@ -19,7 +19,7 @@ import { storeFormUpload } from "@/server/forms/store-form-upload";
 import { submitFormAnswers } from "@/server/forms/submit-form-answers";
 import { listSubmissions } from "@/server/forms/list-submissions";
 import { getSubmission } from "@/server/forms/get-submission";
-import { markSubmissionReviewed } from "@/server/forms/mark-submission-reviewed";
+import { setResponseReviewStatus } from "@/server/forms/responses/set-response-review-status";
 import { listDrafts } from "@/server/forms/list-drafts";
 import { deleteDraft } from "@/server/forms/delete-draft";
 import { makePngBytes } from "./helpers/make-png-bytes";
@@ -168,13 +168,13 @@ describe("form submissions", () => {
   });
 
   it("lists, reviews and reads responses, keeping the ID masked", async () => {
-    const rows = await listSubmissions(staff.ctx, { formId, filter: "all" });
+    const { rows } = await listSubmissions(staff.ctx, { formId });
     expect(rows.length).toBeGreaterThanOrEqual(3);
     const first = rows[0]!;
-    const marked = await markSubmissionReviewed(staff.ctx, { formId, submissionId: first.id, reviewed: true });
-    expect(marked.reviewed).toBe(true);
+    const marked = await setResponseReviewStatus(staff.ctx, { formId, submissionId: first.id, status: "reviewed" });
+    expect(marked.status).toBe("reviewed");
     const detail = await getSubmission(staff.ctx, { formId, submissionId: first.id });
-    expect(detail.review.reviewedById).toBe(staff.userId);
+    expect(detail.reviewState.byId).toBe(staff.userId);
     expect(JSON.stringify(detail.submission.answers)).not.toContain("1234567");
   });
 
@@ -182,7 +182,7 @@ describe("form submissions", () => {
     const saved = await saveFormDraft(respondentCtx(formId), { formId, answers: { [fields.name]: "Draft Only Pte. Ltd." } });
     const drafts = await listDrafts(staff.ctx, formId);
     expect(drafts.map((row) => row.id)).toContain(saved.draftId);
-    await deleteDraft(staff.ctx, { formId, draftId: saved.draftId });
+    await deleteDraft(staff.ctx, { formId, draftId: saved.draftId, reason: "Test clean-up" });
     expect((await listDrafts(staff.ctx, formId)).map((row) => row.id)).not.toContain(saved.draftId);
   });
 });

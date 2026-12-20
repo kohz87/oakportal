@@ -6,10 +6,12 @@ export interface RuleRoot {
 }
 
 // Shows or hides the questions of a public form in the browser, with the same rules the server applies. A hidden question
-// is hidden and disabled, so its controls are not posted and it is not required.
-export function applyFieldRules(root: RuleRoot, fields: readonly RuleField[], keptKeys: readonly string[]): void {
+// is hidden and disabled, so its controls are not posted and it is not required. known holds saved answers of questions that
+// are on other pages of a paged form: they sit under what the page's own controls say, so a rule that reads an earlier
+// page still works (a hidden question's default has no box, so it comes in here too). Returns the keys of the questions the rules hide.
+export function applyFieldRules(root: RuleRoot, fields: readonly RuleField[], keptKeys: readonly string[], known: Readonly<Record<string, unknown>> = {}): Set<string> {
   const controls = Array.from(root.querySelectorAll("input, select, textarea")) as RuleControl[];
-  const answers = readRuleAnswers(controls, fields, new Set(keptKeys));
+  const answers = { ...known, ...readRuleAnswers(controls, fields, new Set(keptKeys)) };
   const { hidden } = pruneHiddenAnswers(fields, answers);
   const wrappers = Array.from(root.querySelectorAll("fieldset[data-rule-key]")) as {
     getAttribute(name: string): string | null;
@@ -21,4 +23,5 @@ export function applyFieldRules(root: RuleRoot, fields: readonly RuleField[], ke
     wrapper.hidden = isHidden;
     wrapper.disabled = isHidden;
   }
+  return hidden;
 }

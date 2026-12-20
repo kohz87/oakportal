@@ -115,3 +115,47 @@ describe("pruneHiddenAnswers", () => {
     );
   });
 });
+
+
+describe("pruneHiddenAnswers inside a repeating section", () => {
+  const section = [
+    { key: "rs", type: "PAGE_BREAK", inputType: "repeat_start" },
+    plain("role"),
+    plain("detail", { condition: equalsRule("role", "Corporate") }),
+    { key: "re", type: "PAGE_BREAK", inputType: "repeat_end" },
+  ];
+
+  it("does not judge a question inside a shown section against the whole list of entries", () => {
+    // The stored answers are one list per question. Judged as a whole, ["Individual", "Corporate"] would "include" Corporate and
+    // show the question for every entry; judged as nothing at all, it would drop the list. Entries are judged one by one elsewhere.
+    const result = pruneHiddenAnswers(section, { role: ["Individual", "Individual"], detail: ["x", "y"] });
+    expect(result.hidden.has("detail")).toBe(false);
+    expect(result.answers.detail).toEqual(["x", "y"]);
+  });
+
+  it("still hides every question of a section whose start is hidden, and an unclosed one only up to the next page break", () => {
+    const gated = [{ ...section[0]!, condition: equalsRule("a", "yes") }, ...section.slice(1)];
+    expect(pruneHiddenAnswers([plain("a"), ...gated], { a: "no", role: ["x"] }).hidden).toEqual(new Set(["rs", "role", "detail", "re"]));
+    const open = [{ key: "rs", type: "PAGE_BREAK", inputType: "repeat_start", condition: equalsRule("a", "yes") }, plain("s1"), { key: "pb", type: "PAGE_BREAK" }, plain("after")];
+    expect(pruneHiddenAnswers([plain("a"), ...open], { a: "no", s1: ["x"], after: "kept" }).answers).toEqual({ a: "no", after: "kept" });
+  });
+});
+
+describe("pruneHiddenAnswers: a rule outside a section reads only the entries that show the question", () => {
+  const fields = [
+    { key: "dirs", type: "PAGE_BREAK", inputType: "repeat_start" },
+    { key: "kind", type: "SINGLE_CHOICE" },
+    { key: "corp", type: "SHORT_TEXT", condition: { fieldKey: "kind", equals: "Corporate" } },
+    { key: "dirs_end", type: "PAGE_BREAK", inputType: "repeat_end" },
+    { key: "note", type: "SHORT_TEXT", condition: { fieldKey: "corp", equals: "Acme" } },
+  ];
+  it("hides the outside question when the value that would show it sits in an entry where the question is hidden", () => {
+    // Entry 1's company is hidden (its kind is Individual) though it still holds a value.
+    const { hidden } = pruneHiddenAnswers(fields, { kind: ["Corporate", "Individual"], corp: ["Zed", "Acme"], note: "x" });
+    expect(hidden.has("note")).toBe(true);
+  });
+  it("shows it when an entry that shows the question holds the value", () => {
+    const { hidden } = pruneHiddenAnswers(fields, { kind: ["Corporate", "Individual"], corp: ["Acme", ""], note: "x" });
+    expect(hidden.has("note")).toBe(false);
+  });
+});

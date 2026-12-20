@@ -30,7 +30,7 @@ describe("answerDisplay", () => {
       { fullName: "Arjun Nair", role: "Shareholder", idNumber: { masked: "S••••421D" } },
     ];
     expect(answerDisplay(rows)).toBe(
-      "1. Full name: Mei Ling Tan, Role: Director, Shareholding percent: 60, Date of birth: 4 Mar 1980; 2. Full name: Arjun Nair, Role: Shareholder, ID number: S••••421D",
+      "1. Full name: Mei Ling Tan, Role: Director, Shareholding percent: 60, Date of birth: 4 Mar 1980\n2. Full name: Arjun Nair, Role: Shareholder, ID number: S••••421D",
     );
     expect(answerDisplay([rows[0]])).toBe("Full name: Mei Ling Tan, Role: Director, Shareholding percent: 60, Date of birth: 4 Mar 1980");
     expect(answerDisplay([{}, {}])).toBe("");

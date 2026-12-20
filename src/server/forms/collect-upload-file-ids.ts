@@ -5,7 +5,7 @@ export function collectUploadFileIds(fields: readonly AnswerField[], values: Val
   const ids: string[] = [];
   for (const field of fields) {
     const value = values[field.key];
-    if (field.type === "FILE_UPLOAD" && Array.isArray(value)) ids.push(...value);
+    if (field.type === "FILE_UPLOAD" && Array.isArray(value)) ids.push(...(value as unknown[]).filter((id): id is string => typeof id === "string"));
   }
   return [...new Set(ids)];
 }

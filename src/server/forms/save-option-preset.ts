@@ -6,7 +6,7 @@ import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { saveOptionPresetSchema } from "./schemas";
-import { slugify } from "./slugify";
+import { normalizePresetKey } from "./normalize-preset-key";
 import { toInputJson } from "./to-input-json";
 
 // Creates a reusable option list, or renames and rewrites one. Protected built-in lists cannot be changed.
@@ -14,7 +14,7 @@ export async function saveOptionPreset(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(saveOptionPresetSchema, input);
   await requirePermission(ctx, "forms", "update");
   const scoped = getScopedDb(ctx);
-  const normalizedKey = slugify(data.name);
+  const normalizedKey = normalizePresetKey(data.name);
   const duplicate = await scoped.formOptionPreset.findFirst({ where: { normalizedKey }, select: { id: true } });
   if (duplicate && duplicate.id !== data.presetId) throw new ConflictError("A list with this name already exists.");
   const fields = {

@@ -1,0 +1,391 @@
+/* Choice options on the public form and in the builder: option boxes, buttons and cards, nested choices, the signature box and the
+   searchable list. Colours come from the app tokens only. Used by the public form and the builder; not imported here. */
+
+.pub-opt {
+  display: block;
+  padding: 8px 0;
+}
+
+.pub-opt input[type="checkbox"],
+.pub-opt input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: var(--oak);
+}
+
+.pub-opt > label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pub-opt[hidden] {
+  display: none;
+}
+
+.pub-opt-more {
+  margin: 6px 0 0 24px;
+}
+
+.pub-opt > .pub-opt-detail {
+  margin: 6px 0 0 24px;
+}
+
+/* The Other box and the nested choices of an option show while its own box is ticked. A browser that cannot tell shows them always,
+   which is harmless: the server ignores them for an option that is not ticked. */
+@supports selector(:has(*)) {
+  .pub-opt-more,
+  .pub-opt > .pub-opt-detail {
+    display: none;
+  }
+
+  .pub-opt:has(> label > input:checked) > .pub-opt-more,
+  .pub-opt:has(> label > input:checked) > .pub-opt-detail {
+    display: block;
+  }
+}
+
+.pub-opt-body {
+  margin: 4px 0 0 24px;
+}
+
+.pub-opt-detail-field {
+  display: grid;
+  gap: 4px;
+}
+
+.pub-opt-detail-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pub-opt-detail textarea {
+  width: 100%;
+}
+
+.pub-opt-pill {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 6px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.pub-opt-pill:hover {
+  border-color: var(--oak);
+}
+
+.pub-opt-pill:focus-within {
+  outline: 2px solid var(--oak);
+  outline-offset: 2px;
+}
+
+.pub-opt-pill:has(> label > input:checked) {
+  background: var(--oakSoft);
+  border-color: var(--oak);
+}
+
+.pub-opt-pill:has(> .pub-opt-more),
+.pub-opt-pill:has(> .pub-opt-detail) {
+  border-radius: 12px;
+}
+
+.pub-opt-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.pub-choice-buttons {
+  border: 0;
+  padding: 0;
+  /* The group also has .fs, a column; buttons sit side by side and wrap. */
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.pub-opt-pill > label {
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Buttons layout, as Oakcloud's chips: one row of equal pills (36px high, tick inside) that wraps; an option with detail text is a card that fills its row. The group's gap is set with the .fs.pub-choice selector, which would otherwise win (gap: 0). */
+fieldset.fs.pub-choice.pub-choice-buttons {
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.pub-choice-buttons > .pub-opt-pill {
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 14px;
+}
+
+.pub-choice-buttons > .pub-opt-pill > .pub-opt-body,
+.pub-choice-buttons > .pub-opt-pill > .pub-opt-more {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* The display above would otherwise beat .pub-opt[hidden]: a choice hidden by a rule stays hidden. */
+.pub-choice-buttons > .pub-opt-pill[hidden] {
+  display: none;
+}
+
+.pub-choice-buttons > .pub-opt-card {
+  align-content: flex-start;
+  flex: 1 1 220px;
+  align-self: stretch;
+  justify-content: flex-start;
+  padding: 10px 14px;
+}
+
+.pub-opt-pill:has(> label > input:disabled) > label {
+  opacity: 0.7;
+}
+
+.pub-opt-pill:has(> label > input:disabled),
+.pub-opt-pill:has(> label > input:disabled) > label {
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .pub-choice-buttons > .pub-opt-pill {
+    flex: 1 1 100%;
+    border-radius: 12px;
+  }
+}
+
+.pub-children {
+  border: 0;
+  margin: 6px 0 0 16px;
+  padding: 0;
+}
+
+.pub-combo {
+  position: relative;
+}
+
+.pub-combo-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  min-width: 28px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pub-combo-clear:hover {
+  background: var(--rowHover);
+  color: var(--ink);
+}
+
+.pub-combo-clear:focus-visible {
+  outline: 2px solid var(--oak);
+}
+
+.pub-combo input {
+  padding-right: 40px;
+}
+
+.pub-combo-list {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.pub-combo-list [role="option"] {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.pub-combo-list [role="option"]:hover,
+.pub-combo-active {
+  background: var(--rowHover);
+}
+
+.pub-sig-box {
+  width: 100%;
+  cursor: pointer;
+  color: var(--paper-optional);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  margin-top: 8px;
+  border: 1px dashed var(--hair);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.pub-sig-box:hover {
+  border-color: var(--oak);
+}
+
+.pub-sig-box:focus-visible {
+  outline: 2px solid var(--oak);
+  outline-offset: 2px;
+}
+
+.pub-sig-preview {
+  max-width: 100%;
+  max-height: 160px;
+}
+
+.opt-editor {
+  display: grid;
+  gap: 8px;
+}
+
+.opt-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.opt-row.drag-over {
+  border-color: var(--oak);
+  background: var(--oakSoft);
+}
+
+.opt-row-main,
+.opt-row-flags,
+.opt-row-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.opt-row-main input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.opt-handle {
+  cursor: grab;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+
+.opt-handle:focus-visible {
+  outline: 2px solid var(--oak);
+  outline-offset: 2px;
+}
+
+.opt-children {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.opt-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+@media (max-width: 390px) {
+  .opt-row-main input {
+    flex-basis: 100%;
+  }
+
+  .pub-combo-list {
+    max-height: 40vh;
+  }
+
+  .pub-opt-more,
+  .pub-opt > .pub-opt-detail {
+    margin-left: 16px;
+  }
+}
+
+/* Choices on the right of the question: label left, choices right from 640px; stacked on a phone. */
+@media (min-width: 640px) {
+  .pub-row-inline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .pub-row-inline > * {
+    grid-column: 1;
+  }
+
+  .pub-row-inline > .pub-choice {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+}
+
+/* The option lists dialog: one block per list, with its name, count, use and actions. */
+.preset-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.preset-row {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.preset-row:hover {
+  border-color: var(--oak);
+}
+
+.preset-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.preset-form {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.preset-form label {
+  display: grid;
+  gap: 4px;
+}

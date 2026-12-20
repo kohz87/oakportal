@@ -19,6 +19,12 @@ describe("InfoTip", () => {
     expect(html).toContain("ZZ UX TEST explanation");
   });
 
+  it("uses a given id for the tip text, so a field can list it in its aria-describedby", () => {
+    const html = renderToStaticMarkup(<InfoTip label="About it" id="pf-name-help">Words</InfoTip>);
+    expect(html).toContain('<span role="tooltip" id="pf-name-help"');
+    expect(html).toContain('aria-describedby="pf-name-help"');
+  });
+
   it("is hidden until used", () => {
     const html = render();
     expect(html).not.toMatch(/class="[^"]*\bopen\b/);

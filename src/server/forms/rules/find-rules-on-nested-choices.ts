@@ -1,7 +1,7 @@
 // The questions whose show or hide rule compares with a choice that only exists nested under another choice. The client never
 // sees that choice, so the rule can never be met. Returns each such question's label once, in form order.
-import { readStoredChoices } from "@/server/forms/read-stored-choices";
-import { readStoredList } from "@/server/forms/read-stored-list";
+import { readFieldOptions } from "@/lib/forms/options/read-field-option";
+import { readStoredList } from "@/lib/forms/options/read-stored-list";
 
 const CHOICE_TYPES: readonly string[] = ["SINGLE_CHOICE", "MULTIPLE_CHOICE", "DROPDOWN"];
 
@@ -17,7 +17,7 @@ export function findRulesOnNestedChoices(
         if (item === null || typeof item !== "object" || Array.isArray(item)) continue;
         const children = (item as Record<string, unknown>).childOptions;
         if (!Array.isArray(children) || children.length === 0) continue;
-        for (const child of readStoredChoices(children)) found.add(child.value);
+        for (const child of readFieldOptions(children)) found.add(child.value);
         visit(children);
       }
     };
@@ -54,7 +54,7 @@ export function findRulesOnNestedChoices(
       const controller = byKey.get(fieldKey);
       // A question that is not a choice question has no choices to hide: its clients type the value.
       if (!controller || !CHOICE_TYPES.includes(controller.type)) return false;
-      const topLevel = readStoredChoices(controller.options).some((entry) => entry.value === value);
+      const topLevel = readFieldOptions(controller.options).some((entry) => entry.value === value);
       return !topLevel && nestedValuesOf(controller.options).has(value);
     });
     if (flagged) labels.push(field.label !== null && field.label.trim() !== "" ? field.label : "Untitled question");

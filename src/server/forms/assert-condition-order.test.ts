@@ -42,4 +42,13 @@ describe("assertConditionOrder", () => {
       expect(Object.keys((err as ValidationError).fieldErrors)).toEqual(["directorName"]);
     }
   });
+
+  it("refuses a group rule that reads a later question (a group rule was never checked before)", () => {
+    expect(() =>
+      assertConditionOrder([
+        { key: "a", position: 1, condition: { logic: "and", rules: [{ fieldKey: "b", operator: "not_empty" }] } },
+        { key: "b", position: 2, condition: null },
+      ]),
+    ).toThrow(ValidationError);
+  });
 });

@@ -43,3 +43,201 @@ fieldset.pub-rule[hidden] { display: none; }
 
 /* An imported FAQ block on the public form. */
 .pub-faq summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+
+/* Public form page: the form is a container, its questions are cells of a 12-column grid. A narrow width sits beside its
+   neighbours only when the form itself is 640px wide or more (a desktop or tablet; a narrowed preview and a phone stack). */
+.pub-form { container: pub-form / inline-size; }
+.pub-cells { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.pub-cells > .pub-group { grid-column: 1 / -1; }
+.pub-card { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.pub-cell { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+@container pub-form (min-width: 640px) {
+  .pub-cells > .pub-w-25, .pub-card > .pub-w-25, .pub-rep-entry > .pub-w-25 { grid-column: span 3; }
+  .pub-cells > .pub-w-33, .pub-card > .pub-w-33, .pub-rep-entry > .pub-w-33 { grid-column: span 4; }
+  .pub-cells > .pub-w-50, .pub-card > .pub-w-50, .pub-rep-entry > .pub-w-50 { grid-column: span 6; }
+  .pub-cells > .pub-w-66, .pub-card > .pub-w-66, .pub-rep-entry > .pub-w-66 { grid-column: span 8; }
+  .pub-cells > .pub-w-75, .pub-card > .pub-w-75, .pub-rep-entry > .pub-w-75 { grid-column: span 9; }
+  .pub-cells > .pub-w-25.pub-new, .pub-card > .pub-w-25.pub-new, .pub-rep-entry > .pub-w-25.pub-new { grid-column: 1 / span 3; }
+  .pub-cells > .pub-w-33.pub-new, .pub-card > .pub-w-33.pub-new, .pub-rep-entry > .pub-w-33.pub-new { grid-column: 1 / span 4; }
+  .pub-cells > .pub-w-50.pub-new, .pub-card > .pub-w-50.pub-new, .pub-rep-entry > .pub-w-50.pub-new { grid-column: 1 / span 6; }
+  .pub-cells > .pub-w-66.pub-new, .pub-card > .pub-w-66.pub-new, .pub-rep-entry > .pub-w-66.pub-new { grid-column: 1 / span 8; }
+  .pub-cells > .pub-w-75.pub-new, .pub-card > .pub-w-75.pub-new, .pub-rep-entry > .pub-w-75.pub-new { grid-column: 1 / span 9; }
+}
+fieldset.pub-rule.pub-cell:not([hidden]) { display: flex; }
+
+/* Progress: "Page 2 of 3", the bar and the page's heading. */
+.pub-progress { display: flex; flex-direction: column; gap: 8px; }
+.pub-progress-text { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.pub-progress-percent { font-weight: 400; }
+.pub-page-title { margin: 6px 0 0; font-size: 20px; overflow-wrap: anywhere; }
+
+/* The review step: one card per page with an Edit link, answers as a list of label and value. */
+.pub-review { display: flex; flex-direction: column; gap: 14px; }
+.pub-review h2 { margin: 0; font-size: 20px; }
+.pub-review-intro, .pub-review-note { margin: 0; color: var(--muted); font-size: 14px; }
+.pub-review-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 16px; background: var(--card); }
+.pub-review-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pub-review-head h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.pub-review-card dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.pub-review-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pub-review-row dt { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.pub-review-row dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.pub-muted { color: var(--muted); }
+@container pub-form (min-width: 640px) {
+  .pub-review-row { flex-direction: row; gap: 16px; }
+  .pub-review-row dt { flex: 0 0 38%; }
+  .pub-review-row dd { flex: 1 1 auto; }
+}
+
+/* An info block that stops the person going on: amber frame, icon, message and a note. */
+.pub-stop { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--amberBg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--amber); }
+.pub-stop > svg { color: var(--amber); margin-top: 2px; }
+.pub-stop-body { overflow-wrap: anywhere; }
+.pub-stop-note { grid-column: 2; margin: 0; font-size: 12.5px; color: var(--amber); font-weight: 600; }
+/* With script, a showing stop block takes Continue and Submit away at once (the server still refuses them). */
+.pub-form[data-stopped] [data-advance] { display: none; }
+
+/* The firm's logo above the form title. */
+.auth-brand { display: flex; }
+
+/* P5 builder layout: the canvas shows widths side by side when it is 640px wide or more (container query, so a narrowed
+   preview stacks too); the width picker in the question panel. Tokens only. */
+.frm-section { container-type: inline-size; container-name: frm-canvas; }
+.frm-canvas { display: flex; flex-direction: column; gap: 8px; }
+.frm-canvas > .frm-field, .frm-canvas > .frm-row { width: 100%; min-width: 0; }
+.frm-canvas > h3 { margin: 8px 0 0; font-size: 14px; }
+@container frm-canvas (min-width: 640px) {
+  .frm-canvas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .frm-canvas > .frm-field, .frm-canvas > .frm-row, .frm-canvas > h3 { grid-column: span 12; }
+  .frm-canvas > .frm-w-25 { grid-column: span 3; }
+  .frm-canvas > .frm-w-33 { grid-column: span 4; }
+  .frm-canvas > .frm-w-50 { grid-column: span 6; }
+  .frm-canvas > .frm-w-66 { grid-column: span 8; }
+  .frm-canvas > .frm-w-75 { grid-column: span 9; }
+  .frm-canvas > .frm-w-25.frm-new { grid-column: 1 / span 3; }
+  .frm-canvas > .frm-w-33.frm-new { grid-column: 1 / span 4; }
+  .frm-canvas > .frm-w-50.frm-new { grid-column: 1 / span 6; }
+  .frm-canvas > .frm-w-66.frm-new { grid-column: 1 / span 8; }
+  .frm-canvas > .frm-w-75.frm-new { grid-column: 1 / span 9; }
+}
+.frm-layout { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.frm-layout > legend { font-weight: 600; font-size: 13.5px; padding: 0; margin-bottom: 6px; }
+.frm-width { align-self: flex-start; }
+.frm-width-opt { height: 32px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; color: var(--muted); font-weight: 600; font-size: 13.5px; cursor: pointer; position: relative; }
+.frm-width-opt:hover { color: var(--ink); }
+.frm-width-opt.on { background: var(--ink); color: var(--onOak); }
+.frm-width-opt:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* A drawn signature on the staff response and draft pages: the ink is transparent, so it sits on the paper token. */
+.frm-signature { margin: 0; display: inline-block; max-width: 100%; padding: 6px; border-radius: 10px; background: var(--paper); }
+.frm-signature img { display: block; max-height: 160px; max-width: 100%; height: auto; width: auto; }
+.pub-split { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 480px) { .pub-split { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); } }
+/* Repeating sections on the public form: a heading, a card per entry, the running total and the add button. */
+.pub-rep { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* The section is one item of the page's 12-column grid and takes the whole line (its entries have their own 12 columns inside), also inside a rule wrapper. */
+.pub-cells > .pub-rep, .pub-card > .pub-rep { grid-column: 1 / -1; }
+/* Apart from the rule above: a browser without :has() drops this whole list, and must still keep the plain one. */
+.pub-cells > fieldset.pub-rule:has(> .pub-rep), .pub-card > fieldset.pub-rule:has(> .pub-rep) { grid-column: 1 / -1; }
+/* A label may wrap between words, and breaks inside a word only when one word is wider than the line. */
+.pub-rep-entry .pub-label { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+.pub-rep-title { margin: 0; font-size: 16px; }
+.pub-rep-entry { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; padding: 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--card); min-width: 0; }
+.pub-rep-entry:target { box-shadow: inset 0 0 0 1.5px var(--hair); }
+.pub-rep-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.pub-rep-total { margin: 0; font-size: 14px; color: var(--muted); }
+.pub-rep-total.is-off { color: var(--amber); }
+.pub-rep > .btn { align-self: flex-start; }
+@media (max-width: 480px) { .pub-rep > .btn, .pub-rep-head .btn { width: 100%; justify-content: center; } }
+
+/* Repeating sections on the builder canvas and the staff response pages. */
+.frm-canvas > .frm-field.frm-rep, .frm-canvas > .frm-row.frm-rep > .frm-field { border-left: 3px solid var(--hair); }
+/* A list of rows (shareholdings, positions) is one line per row, so the answer keeps its line breaks and is not cut at five lines. */
+.rsp-list .kv dd { white-space: pre-line; }
+/* A label sits at the top of its row, also beside a drawn signature (the image's baseline is its bottom edge). */
+.rsp-list .kv { align-items: start; }
+.rsp-list .kv dd:not(:has(*)) { display: block; overflow: visible; }
+.rsp-repeat { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 8px; }
+.rsp-entry { padding: 12px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--soft); min-width: 0; }
+.rsp-entry-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+/* Form card: the title link stretches over the card (as a table row's link does) and the menu sits above it. */
+.frm-card { position: relative; transition: background .12s; }
+.frm-card:hover { background: var(--soft); }
+.frm-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.frm-card-link { color: inherit; text-decoration: none; min-width: 0; }
+.frm-card-link:hover { color: inherit; text-decoration: none; }
+.frm-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.frm-card-link:focus-visible { outline: none; }
+.frm-card-link:focus-visible::after { outline: 2px solid var(--violet); outline-offset: -2px; }
+.frm-card-menu { position: relative; z-index: 1; flex: none; }
+/* An open menu rises above the next card's own menu button. */
+.frm-card-menu:focus-within, .frm-card-menu:has([aria-expanded="true"]) { z-index: 20; }
+
+/* Builder list: a row is the grip, the question button and its menu; a drag shows a line where the question will land. */
+.frm-row { display: flex; align-items: stretch; gap: 6px; position: relative; }
+.frm-row > .frm-field { flex: 1 1 auto; min-width: 0; width: auto; }
+.frm-row.frm-dragging { opacity: .5; }
+.frm-row.frm-drop-before::before, .frm-row.frm-drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--violet); }
+.frm-row.frm-drop-before::before { top: -5px; }
+.frm-row.frm-drop-after::after { bottom: -5px; }
+.frm-grip { align-self: center; flex: none; cursor: grab; padding-inline: 8px; }
+.frm-grip:active { cursor: grabbing; }
+.frm-search { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+
+/* Conditions editor: a group card, and a row of question, check and answer that wraps to one column on a phone. */
+.condition-group { border: 1px solid var(--hair); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; background: var(--card); }
+.condition-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.condition-group-toggle { display: flex; align-items: center; gap: 8px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 4px; border-radius: 8px; min-width: 0; text-align: left; }
+.condition-group-toggle:hover { background: var(--soft); }
+.condition-group-title { font-weight: 600; }
+.condition-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.condition-row > .field { flex: 1 1 160px; min-width: 0; }
+@media (max-width: 600px) { .condition-row > .field { flex-basis: 100%; } }
+
+/* Info block editor: the small rich text box, the display switch that stops the form, and the background swatches. */
+.info-text-editor { border: 1px solid var(--hair); border-radius: 12px; background: var(--card); overflow: hidden; }
+.info-text-editor:focus-within { outline: 2px solid var(--violet); outline-offset: 1px; }
+.info-text-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; border-bottom: 1px solid var(--hair); background: var(--soft); }
+.info-text-area { padding: 8px 12px; }
+.info-text-area .ProseMirror { outline: none; min-height: inherit; }
+.builder-warn-tint { background: var(--amberBg); border-radius: 12px; padding: 6px 10px; }
+.tint-picker { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tint-picker legend { padding: 0; font-size: 13px; margin-bottom: 6px; }
+.tint-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.tint-option { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--hair); border-radius: 999px; cursor: pointer; background: var(--card); }
+.tint-option:hover { background: var(--soft); }
+.tint-radio { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tint-option:has(.tint-radio:checked) { border-color: var(--violet); box-shadow: 0 0 0 1px var(--violet); }
+.tint-option:has(.tint-radio:focus-visible) { outline: 2px solid var(--violet); outline-offset: 2px; }
+.tint-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--hair); flex: none; }
+.tint-name { font-size: 13px; }
+.tint-none { background: var(--card); border-style: dashed; }
+.tint-blue { background: var(--blueBg); }
+.tint-green { background: var(--greenBg); }
+.tint-amber { background: var(--amberBg); }
+.tint-red { background: var(--redBg); }
+.tint-violet { background: var(--violetBg); }
+.tint-grey { background: var(--greyBg); }
+/* Responses list: search and status chips above the table, tags, files, and an answer with its copy button. Tokens only. */
+.responses-toolbar { display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; }
+.responses-search { display: flex; gap: 8px; align-items: center; }
+.responses-search .input { flex: 1 1 auto; min-width: 0; }
+.responses-status-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.responses-status-chips .chip { flex: 0 0 auto; }
+.responses-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.tag-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.files-button { font: inherit; background: none; border: 0; padding: 0; color: var(--violet); cursor: pointer; text-decoration: underline; }
+.files-button:hover { color: var(--ink); }
+.answer-line { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.answer-text { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.answer-copy { flex: 0 0 auto; }
+.attachment-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.attachment-row .a { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.attachment-row .a:hover b { text-decoration: underline; }
+@media (max-width: 480px) { .responses-search { flex-wrap: wrap; } .responses-search .input { flex-basis: 100%; } .answer-line { flex-direction: column; gap: 4px; } }
+
+/* The confirmation page after a submit: the reference and the two actions. Buttons stack on a phone. */
+.pub-reference { margin: 4px 0 12px; color: var(--muted); }
+.pub-receipt-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.pub-receipt-actions form { margin: 0; }
+@media (max-width: 480px) { .pub-receipt-actions > *, .pub-receipt-actions .btn { width: 100%; justify-content: center; } }

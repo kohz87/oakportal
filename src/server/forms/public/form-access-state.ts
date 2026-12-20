@@ -1,11 +1,11 @@
-import type { FormPublicSettings } from "./form-settings";
+import type { FormSettings } from "@/lib/forms/settings/form-settings";
 
 export type FormAccessState = "open" | "closed" | "hidden";
 
 export interface FormAccessInput {
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   deleted: boolean;
-  settings: FormPublicSettings;
+  settings: FormSettings;
 }
 
 // Unpublished (draft) and deleted forms do not exist publicly (404). Archived, paused or past its closing time shows the

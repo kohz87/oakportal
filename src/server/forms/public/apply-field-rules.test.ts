@@ -46,6 +46,15 @@ describe("applyFieldRules", () => {
     expect(wrappers[0].disabled).toBe(false);
   });
 
+  it("uses an answer given for a question with no box, such as a hidden default, and lets a box override it", () => {
+    const { root, wrappers } = fakeForm([], ["dependent"]);
+    applyFieldRules(root, [controller, dependent], [], { controller: "yes" });
+    expect(wrappers[0].hidden).toBe(false);
+    const again = fakeForm([radio("answer:controller", "yes", false), radio("answer:controller", "no", true)], ["dependent"]);
+    applyFieldRules(again.root, [controller, dependent], [], { controller: "yes" });
+    expect(again.wrappers[0].hidden).toBe(true);
+  });
+
   it("reads a checkbox list and applies contains", () => {
     const fields = [
       { key: "services", type: "MULTIPLE_CHOICE" },
@@ -121,5 +130,25 @@ describe("applyFieldRules", () => {
     const noFile = fakeForm([{ name: "file:upload", type: "file", value: "", files: { length: 0 } }], ["dependent"]);
     applyFieldRules(noFile.root, fields, []);
     expect(noFile.wrappers[0].hidden).toBe(true);
+  });
+
+  it("returns the keys the rules hide", () => {
+    const { root } = fakeForm([radio("answer:controller", "yes", false), radio("answer:controller", "no", false)], ["dependent"]);
+    expect([...applyFieldRules(root, [controller, dependent], [])]).toEqual(["dependent"]);
+  });
+
+  it("uses the saved answer of a question on another page when the page has no control for it", () => {
+    const { root, wrappers } = fakeForm([], ["dependent"]);
+    applyFieldRules(root, [dependent], [], { controller: "yes" });
+    expect(wrappers[0].hidden).toBe(false);
+    const other = fakeForm([], ["dependent"]);
+    applyFieldRules(other.root, [dependent], [], { controller: "no" });
+    expect(other.wrappers[0].hidden).toBe(true);
+  });
+
+  it("lets what the page's own control says win over the saved answer", () => {
+    const { root, wrappers } = fakeForm([radio("answer:controller", "no", true)], ["dependent"]);
+    applyFieldRules(root, [controller, dependent], [], { controller: "yes" });
+    expect(wrappers[0].hidden).toBe(true);
   });
 });

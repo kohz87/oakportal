@@ -47,6 +47,8 @@
 @media(max-width:600px){.seg{display:flex;width:100%;border-radius:20px}.seg button,.seg a{flex:1 1 auto;justify-content:center;padding:0 10px;font-size:13px;white-space:nowrap}}
 /* Compact: keeps the mockup's left-packed pill on phones (E-signing and Billing tabs, the Table/Cards switch). */
 @media(max-width:600px){.seg.seg-compact{display:inline-flex;width:auto;border-radius:999px}.seg.seg-compact button,.seg.seg-compact a{flex:0 0 auto;padding:0 14px;font-size:13.5px}}
+/* Grid: two buttons to a line at every width, each cell the same size, so a long label never wraps inside a pill (Review state on a response). */
+.seg.seg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border-radius:20px}.seg.seg-grid button{justify-content:center;min-width:0;padding:0 10px;white-space:nowrap}
 /* Thirds: a long group of tabs wraps three to a line, each line filled evenly (Billing status). */
 @media(max-width:600px){.seg.seg-thirds button,.seg.seg-thirds a{flex:1 1 30%}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}

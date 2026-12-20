@@ -15,11 +15,13 @@ export interface SegmentedControlProps {
   compact?: boolean;
   /** On phones, three buttons to a line that share it evenly (a long group of tabs that must wrap). */
   thirds?: boolean;
+  /** Two buttons to a line at every width, in equal cells (a short list in a narrow card). */
+  grid?: boolean;
 }
 
-export function SegmentedControl({ items, value, onChange, label, compact, thirds }: SegmentedControlProps) {
+export function SegmentedControl({ items, value, onChange, label, compact, thirds, grid }: SegmentedControlProps) {
   return (
-    <div className={["seg", compact ? "seg-compact" : "", thirds ? "seg-thirds" : ""].filter(Boolean).join(" ")} role="tablist" aria-label={label}>
+    <div className={["seg", compact ? "seg-compact" : "", thirds ? "seg-thirds" : "", grid ? "seg-grid" : ""].filter(Boolean).join(" ")} role="tablist" aria-label={label}>
       {items.map((item) => {
         const on = item.value === value;
         return (

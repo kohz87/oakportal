@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnsChooser, DataTable, ProgressBar, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
+import { DraftRowActions } from "../drafts/[did]/_components/DraftRowActions";
 import { responseCompanyLabel } from "../../_lib/response-company-label";
 import type { DraftTableRow } from "../_lib/with-draft-times";
 
@@ -29,11 +30,15 @@ const DEFAULT_KEYS = OPTIONS.map((option) => option.key);
 
 export interface FormDraftsTableProps {
   formId: string;
+  /** The person may extend a draft (forms update). */
+  canExtend: boolean;
+  /** The person may delete a draft (forms delete). */
+  canDelete: boolean;
   rows: DraftTableRow[];
 }
 
 // Saved drafts that are still in date, with a Columns chooser. A row opens the draft.
-export function FormDraftsTable({ formId, rows }: FormDraftsTableProps) {
+export function FormDraftsTable({ formId, rows, canExtend, canDelete }: FormDraftsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
     key === "lastSavedText" ? row.lastSavedAtMs : key === "expiresText" ? row.expiresAtMs : key === "respondentEmail" ? (row.respondentEmail ?? row.respondentName ?? "Unnamed") : key === "companyName" ? responseCompanyLabel(row.companyName) : (row as unknown as Record<string, unknown>)[key],
@@ -52,8 +57,9 @@ export function FormDraftsTable({ formId, rows }: FormDraftsTableProps) {
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/forms/" + formId + "/drafts/" + row.id}
+        rowActions={(row) => <DraftRowActions formId={formId} row={{ id: row.id, expiresOn: row.expiresOn, who: row.respondentEmail ?? row.respondentName ?? "Unnamed" }} canExtend={canExtend} canDelete={canDelete} />}
         emptyText="No saved drafts"
-        emptyHint="People who save part of the form appear here for 30 days."
+        emptyHint="People who save part of the form appear here until their link runs out."
       />
     </>
   );

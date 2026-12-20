@@ -188,6 +188,12 @@ src/server/contacts/values-by-contact.ts — Email and phone values grouped by c
 src/server/contacts/merge-contacts-guard-rows.ts — conditional touch of the contact rows (new)
 src/server/contacts/merge-contacts-id-guard.ts — refuses agent merges that would move an ID number (new)
 src/server/contacts/merge-contacts-version.ts — hash of contact rows, emails, phones and company links (new)
+src/server/forms/assert-id-field-stays-encrypted.ts — Refuses a change that would stop an ID number question counting as one (mapping, type, key or label), so answers stay encrypted
+src/server/forms/rules/assert-no-new-blank-answers.test.ts — Test: assertNoNewBlankAnswers
+src/server/forms/rules/assert-no-new-blank-answers.ts — Refuses a rule with a blank answer unless the stored rule already had it
+src/server/forms/rules/list-blank-condition-answers.ts — Lists the leaves of a show or hide rule that compare against an empty answer
+src/server/forms/same-text.test.ts — Test: sameText
+src/server/forms/same-text.ts — True when two stored texts differ only in edge spaces and line-break style
 src/server/relationships/list-shared-addresses.ts — Service: addresses used by two or more companies
 src/server/relationships/list-shared-people.ts — Service: contacts linked to two or more companies
 src/server/relationships/normalize-address.ts — Comparison key for addresses
@@ -796,20 +802,23 @@ src/server/requests/public/read-limited-form.ts — Reads a multipart body as Fo
 src/server/requests/resend-failed-recipients.ts — "send again" only to recipients who were never emailed
 
 ## Forms and intake (added with the forms and intake build)
-src/server/forms/add-form-field.ts — Adds a question at the end of the form
+src/server/forms/add-form-field.ts — Adds a question at the end of the form, or directly below another
+src/server/forms/add-repeat-section.ts — Adds a repeating section at the end of a form: start marker, one sample question and end marker, with an audit entry
+src/server/forms/ai-review-status-text.test.ts — Tests: aiReviewStatusText
+src/server/forms/ai-review-status-text.ts — The plain-words status of a response's AI review, shown on its page and in its list
 src/server/forms/answer-choices-for.ts — The choices a response is read against, taken from the form's questions (own and by key)
 src/server/forms/answer-choices.ts — Types for the choices a response is read against
-src/server/forms/answer-length-limit.ts — Most characters a typed answer to this question may have
+src/server/forms/answer-length-limit.test.ts — Tests for answerLengthLimit
+src/server/forms/answer-length-limit.ts — Most characters a typed answer may have: the question's own longest length (1 to 5,000) when it stores one, else 500, 20,000 or 200
 src/server/forms/answer-required-message.ts — The line shown when a required question has no answer
-src/server/forms/answer-types.ts — The shape of one field as the answer validator sees it
+src/server/forms/answer-row-text.test.ts — Tests: answerRowText
+src/server/forms/answer-typed-text.ts — The typed text of an answer
+src/server/forms/answer-types.ts — The shape of one field as the answer validator sees it, and of a validated answer (a section's answer is a list with a slot per entry)
 src/server/forms/answerable-types.ts — Field types that only display content
 src/server/forms/archive-form.ts — Archives the form: it stops taking answers and leaves the active list
-src/server/forms/as-json-record.ts — A stored Json value as a plain record; anything else is an empty record
 src/server/forms/assert-can-submit-form.ts — Checks that the caller may submit this form: a client link for it, or staff with the right permission
 src/server/forms/assert-field-removable.test.ts — Test: simple and nested rules block removal, naming the questions
 src/server/forms/assert-field-removable.ts — Refuses removing a question that another question's show or hide rule reads
-src/server/forms/assert-form-publishable-choices.test.ts — Test: only those two problems block publishing
-src/server/forms/assert-form-publishable-choices.ts — Refuses publishing for duplicate choice values or a rule on a nested choice
 src/server/forms/build-form-public-url.ts — The public address of a form
 src/server/forms/build-id-number-value.test.ts — Tests for the stored ID number value
 src/server/forms/build-id-number-value.ts — What an ID number answer holds in storage: the mask for display and the encrypted value
@@ -819,26 +828,70 @@ src/server/forms/completion-percent.test.ts — test for completion-percent
 src/server/forms/completion-percent.ts — finished responses as a percentage of finished plus open drafts
 src/server/forms/count-new-responses.ts — One database count of form responses waiting for review (not reviewed, and flagged or not sent to intake), for the Forms tab badge
 src/server/forms/count-new-responses-by-form.ts — The same responses counted form by form, for the "N new" pill on the Forms list
+src/server/forms/draft-expiry.test.ts — Tests: draftExpiresAt
+src/server/forms/draft-lifetime-days.test.ts — Tests: draftLifetimeDays
+src/server/forms/draft-lifetime-days.ts — How many days a saved draft lasts
+src/server/forms/export/build-xlsx.test.ts — Tests for build-xlsx
+src/server/forms/export/build-xlsx.ts — A .xlsx file (an Office Open XML zip) with the given sheets, written by hand so no spreadsheet package is needed
+src/server/forms/export/draft-export-row.ts — One row of the Drafts sheet: saved time, respondent, email, attachment count and names, the question cells, then the locale the
+src/server/forms/export/export-columns.ts — The question columns of an export, in form order: answerable questions only, labels unique ("(2)", "(3)"), the key when a question has no label
+src/server/forms/export/export-details-rows.ts — The rows of the Export details sheet: who exported, when, the scope and the filters used
+src/server/forms/export/export-field-templates.ts — The file-name templates of a form's upload questions, by question key
+src/server/forms/export/export-file-name.test.ts — Tests for export-file-name
+src/server/forms/export/export-file-name.ts — The download name of an export: <form slug>-responses-<yyyy-mm-dd>.xlsx, with the date in Singapore time
+src/server/forms/export/export-responses.ts — Builds the staff export: a Responses sheet, a Drafts sheet when asked, and an Export details sheet
+src/server/forms/export/export-row-limit.ts — The most responses one export holds
+src/server/forms/export/export-types.ts — What an export asks for: the scope, the list's filter words, the selected ids (for "selected"), and whether drafts go in
+src/server/forms/export/load-export-drafts.ts — The saved drafts an export's Drafts sheet holds, last saved first, within the filter's date range
+src/server/forms/export/load-export-rows.ts — The responses (and, when asked, the saved drafts) an export covers, answers masked and file names worked out
+src/server/forms/export/masked-answer-record.ts — Stored answers as a plain record with every ID number masked, as the screen shows them
+src/server/forms/export/name-owner-files.ts — The download names of one owner's files (a response or a saved draft), by upload id, from the form's file-name templates
+src/server/forms/export/response-export-row.ts — One row of the Responses sheet: reference, status, submitted time, respondent, email, tags, attachment count and names, then one cell per
+src/server/forms/export/upload-name-map.ts — The download name of each file, keyed by both its upload id and its file id, so an answer holding either id reads as the name
+src/server/forms/export/xlsx-cell-xml.ts — One cell as an inline string, so text that starts with "=" stays text
+src/server/forms/export/xlsx-clean-text.ts — Characters a spreadsheet cell cannot hold: control characters other than tab, line feed and carriage return, the two non-characters, and lone
+src/server/forms/export/xlsx-column-letter.test.ts — Tests for xlsx-column-letter
+src/server/forms/export/xlsx-column-letter.ts — The spreadsheet column letters for a 0-based column index: 0 is A, 25 is Z, 26 is AA, 51 is AZ, 52 is BA
+src/server/forms/export/xlsx-parts.ts — Fixed parts of the workbook package
+src/server/forms/export/xlsx-sheet-name.ts — A worksheet name Excel accepts: no [ ] : * ? / \, at most 31 characters, "Sheet" when nothing is left, and unique without regard to case
+src/server/forms/export/xlsx-sheet-xml.ts — One worksheet part: the header row frozen (ySplit 1), columns sized from their widths or their longest text (12 to 60 characters), body cells
+src/server/forms/export/xlsx-types.ts — One worksheet of an export
+src/server/forms/extend-day-end.test.ts — Tests: extendDayEnd
+src/server/forms/extend-day-end.ts — The last moment of a Singapore calendar day (UTC+8), as an instant
 src/server/forms/format-form-option-problems.test.ts — Test: lines in form order, unlabelled questions named
 src/server/forms/format-form-option-problems.ts — One plain line per question that has a choice problem or a rule on a nested choice
+src/server/forms/field-answer-context.ts — The optional context of an answer check: other answers, fields, today and whether the save is half-finished
+src/server/forms/later-of.test.ts — Tests: laterOf
+src/server/forms/later-of.ts — The later of two dates
+src/server/forms/list-draft-uploads.ts — The files a saved draft holds, oldest first, with the name and size from storage
+src/server/forms/encode-answers.test.ts — Tests for encodeAnswers
+src/server/forms/field-rules/list-rule-conflicts.test.ts — Tests for listRuleConflicts
+src/server/forms/field-rules/list-rule-conflicts.ts — The plain problem with each rule that cannot work as given (minimum above maximum, offset with no date question, ...)
+src/server/forms/field-rules/plan-rules-save.test.ts — Tests for planRulesSave
+src/server/forms/field-rules/plan-rules-save.ts — What a question save writes for the Rules tab: the answer type and the merged rules, refusing conflicts the save brings
+src/server/forms/field-rules/rules-patch-schema.test.ts — Tests for rulesPatchSchema
+src/server/forms/field-rules/rules-patch-schema.ts — The rule values a builder save may send, with Oakcloud's limits
+src/server/forms/is-answer-required.test.ts — Tests for isAnswerRequired
+src/server/forms/lock-submission-meta.test.ts — Tests for lockSubmissionMeta
+src/server/forms/lock-submission-meta.ts — Changes a response's metadata under a row lock, setting the returned keys and keeping every other key
+src/server/forms/is-page-boundary.test.ts — Tests for isPageBoundary
 src/server/forms/list-field-option-problems.test.ts — Test: each problem code on its own and together
-src/server/forms/list-field-option-problems.ts — Lists a choice question's problems: duplicate value, text box not shown, nested choices, choice rule
+src/server/forms/list-field-option-problems.ts — Lists a choice question's problems: duplicate value, minimum above the options, required on a single choice, Other box on a mapped question or a dropdown
 src/server/forms/new-responses-from.ts — The shared SQL (FROM and WHERE) of the responses waiting for review
 src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
-src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
+src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions (text ids only)
 src/server/forms/create-contact-form-link.ts — A personal link for one contact to fill in a form
 src/server/forms/create-form.ts — Creates an unpublished form with a fresh public id
-src/server/forms/delete-draft.ts — Deletes a saved draft and its resume link
+src/server/forms/delete-draft.ts — Deletes a saved draft, its link and its files (the draft goes first, then the stored bytes; a stuck file is left for the nightly cleanup), with the reason in the audit history
 src/server/forms/derive-response-status.test.ts — Tests for the response status word
 src/server/forms/derive-response-status.ts — The status word shown on a response
-src/server/forms/draft-expiry.ts — Saved drafts and their resume links keep answers for 30 days from the last save
+src/server/forms/draft-expiry.ts — Saved drafts and their resume links keep answers for 30 days from the last save, or the form's own number of days
 src/server/forms/draft-progress.test.ts — Tests for draft progress
 src/server/forms/draft-progress.ts — Share of the answerable questions that have an answer, as a whole percentage (0 to 100)
-src/server/forms/encode-answers.ts — The answers as stored on the submission
+src/server/forms/encode-answers.ts — The answers as stored on the submission: ID numbers as a mask (encrypted, one slot at a time inside a repeating section), a time as { time, timezone }
 src/server/forms/ensure-unique-field-key.ts — The first answer key not used in this form: base, then base_2, base_3 and so on
 src/server/forms/ensure-unique-form-slug.ts — The first free slug for a form in the workspace: base, then base-2, base-3 and so on
-src/server/forms/extend-draft.ts — gives a saved draft 30 more days
-src/server/forms/field-options.ts — The one reader of a FormField's options column: Oakportal's own shape or an imported list
+src/server/forms/extend-draft.ts — gives a saved draft a later last day (chosen, within a year) with a reason in the audit history
 src/server/forms/find-duplicate-contact-id.ts — True when another live contact in the workspace already holds this ID number (compared by its keyed hash)
 src/server/forms/find-respondent-email.ts — The respondent's email: the first short text question whose label asks for an email
 src/server/forms/generate-form-token.ts — A personal or resume token for a form link: 32 random bytes, URL-safe
@@ -848,18 +901,95 @@ src/server/forms/get-draft-resume-url.ts — The resume link of a draft, rebuilt
 src/server/forms/get-draft.ts — One saved draft with the form's questions and how far it got
 src/server/forms/get-form.ts — One form with its questions in position order
 src/server/forms/get-submission.ts — One response with the form's questions
-src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a non-empty list
+src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a list with something in it (a list of blank entries has nothing)
 src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
 src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list
 src/server/forms/is-id-number-field.test.ts — Tests for ID number question detection
 src/server/forms/is-id-number-field.ts — Tells whether a short text question asks for an ID number, from its label or key
-src/server/forms/list-drafts.ts — Saved drafts that have not expired, most recently saved first, with how far each person has got
-src/server/forms/list-form-completion.ts — completion percentage per form
-src/server/forms/list-forms.ts — The workspace's forms, newest change first, each with its question count
-src/server/forms/list-option-presets.ts — The workspace's reusable option lists, by name
+src/server/forms/carry-draft-expiry.ts — A carry draft is kept for a week
+src/server/forms/list-drafts.ts — Saved drafts that have not expired (not carry drafts), most recently saved first, with how far each person has got
+src/server/forms/list-form-completion.ts — completion percentage per form (saved drafts only)
+src/server/forms/list-forms.ts — The workspace's forms in the order asked (last changed, newest, or name), each with its question count
+src/server/forms/list-option-presets.ts — The workspace's option lists with usage, protection and what each may do
+src/server/forms/notify/build-staff-notice-mail.ts — The staff notice: the form, the reference, when it came in, who sent it, a link, and what is attached
+src/server/forms/notify/discard-temporary-notice-pdf.ts — Removes the temporary PDF of a staff notice
+src/server/forms/notify/notice-limits.ts — The limits on the files a staff notice carries, as Oakcloud sets them: at most 20 files (the PDF counts), and 20 MB in all
+src/server/forms/notify/notify-staff-of-response.ts — Emails the form's staff about a new response, after the submit has committed
+src/server/forms/notify/pick-notice-attachments.ts — Chooses the files a staff notice carries: the PDF first, then the uploads in order
+src/server/forms/notify/plan-staff-notice.test.ts — Tests for plan-staff-notice
+src/server/forms/notify/plan-staff-notice.ts — Whether a staff notice goes out for a form, to whom, and with what attachments
+src/server/forms/notify/store-notice-pdf.ts — Stores the response PDF for one staff notice
+src/server/forms/pdf/apply-file-name-template.ts — Fills a file name template: each [key] (letters, digits and underscores, any case) becomes its value, looked up in lower case; an unknown key
+src/server/forms/pdf/build-pdf-items.test.ts — Tests for build-pdf-items
+src/server/forms/pdf/build-pdf-items.ts — The items of a response PDF, in form order: a repeating section from buildRepeatEntries (section-fed names, signature pictures, widths), other answers through answerCellText
+src/server/forms/pdf/file-extension.ts — The extension a downloaded file gets: the one on its stored name, in lower case (IMG_1.JPG gives ".jpg"), else the one its file type
+src/server/forms/pdf/load-response-pdf-data.ts — Loads what one response's PDF is drawn from: the form, the answers, the logo, the footer and the file name
+src/server/forms/pdf/name-submission-files.ts — The download name of each file of one response, by upload id: the question's file-name template filled in, or the stored name
+src/server/forms/pdf/pdf-col-span.ts — The number of columns (of 12) a question of this width spans in the PDF grid
+src/server/forms/pdf/pdf-logo-data-uri.ts — The workspace logo as a data URI for the PDF header
+src/server/forms/pdf/pdf-style.ts — The stylesheet of the response PDF: a 12-column grid, labels above value boxes, signature boxes, info blocks, FAQ and repeat cards
+src/server/forms/pdf/pdf-types.ts — The plain data the response PDF is drawn from
+src/server/forms/pdf/render-pdf-field.ts — One question: its label, then the value in a box
+src/server/forms/pdf/render-pdf-info-block.ts — An info block: a heading, a text block, or a FAQ
+src/server/forms/pdf/render-pdf-repeat.ts — A repeating section: its title and hint, then one card per entry with the entry's questions laid out by width
+src/server/forms/pdf/response-name-variables.test.ts — Tests for response-name-variables
+src/server/forms/pdf/response-name-variables.ts — The placeholders a response file-name template can use: the form and response, the submit time in Singapore (as Oakcloud's stamps), and
+src/server/forms/pdf/response-pdf-file-name.ts — The download name of a response's PDF
+src/server/forms/pdf/safe-file-name.test.ts — Tests for safe-file-name
+src/server/forms/pdf/safe-file-name.ts — A file name that is safe on every system: no < > " / \ | ? * or control characters, spaces collapsed, dots and spaces trimmed at the ends,
+src/server/forms/pdf/strip-trailing-extension.ts — A name without the extension it already ends in (compared without regard to case), so a template that spells the extension out does not
+src/server/forms/pdf/upload-download-names.test.ts — Tests for upload-download-names
+src/server/forms/pdf/upload-download-names.ts — The download name of each file of one response (or draft), by upload id
+src/server/forms/public/answerable-section-members.ts — The questions of a section that take an answer in each entry (not display rows, uploads, signatures or name checks)
+src/server/forms/public/receipt/build-copy-mail.test.ts — Tests for build-copy-mail
+src/server/forms/public/receipt/build-copy-mail.ts — The email a respondent gets when they ask for a copy of their answers: a short line, the reference, and a link that works for 7 days
+src/server/forms/public/receipt/check-receipt-rate.ts — The limits on the two things a stranger can ask for: a PDF (20 per address and 10 per response per hour) and a copy email (3 per response and
+src/server/forms/public/receipt/check-receipt-token.ts — Reads a receipt token for this form and these allowed scopes
+src/server/forms/public/receipt/handle-email-copy-post.ts — "Email me a copy": the respondent's own stored email gets a link (7 days) to the answers
+src/server/forms/public/receipt/load-receipt-view.ts — The confirmation page's receipt for a token from the address bar, or null when there is no valid token or the response is gone
+src/server/forms/public/receipt/make-receipt-token.ts — A token for one response of one form, in one scope: <scope>.<submissionId>.<expiresAtSec>.<mac>
+src/server/forms/public/receipt/plausible-receipt-token.ts — A receipt token that has the right shape, or null
+src/server/forms/public/receipt/receipt-scope.ts — What a receipt token may be used for: "page" for the confirmation page's download and copy (30 minutes), "mail" for the link in the copy
+src/server/forms/public/receipt/receipt-text.test.ts — Tests for receipt-text
+src/server/forms/public/receipt/receipt-text.ts — The words on the confirmation page: the form's own title and message (settings.completion) or the plain defaults
+src/server/forms/public/receipt/receipt-view.ts — What the confirmation page shows of a receipt: the reference, the download link and the email button (each only when its actions are on),
+src/server/forms/responses/answer-cell-text.ts — One answer as the text of a list or export cell; a dropdown fed from a repeating section shows the person's name (give it the answers), a signature reads Signed
+src/server/forms/responses/answer-cell-text.test.ts — Tests: a section-fed dropdown cell shows names, a signature reads Signed, lists of rows read as lines
+src/server/forms/responses/answer-columns.ts — One column per answerable question, in the order of the form's responseTable settings
+src/server/forms/responses/company-answer-key.ts — The key of the question mapped to "Company name", the one rule givenCompanyName also uses
+src/server/forms/responses/date-range-bounds.test.ts — Tests for date-range-bounds
+src/server/forms/responses/date-range-bounds.ts — The instants bounding a Singapore day range (UTC+8, no daylight saving): gte is the start of the first day, lt the start of the day after
+src/server/forms/responses/delete-response-attachment.ts — Deletes one file from a live response: its bytes first, then, in one transaction, the answer that named it, the upload and the stored file,
+src/server/forms/responses/delete-response.ts — Deletes one response (soft: deletedAt is set), with its uploaded files and the stored files behind them
+src/server/forms/responses/delete-responses.ts — Deletes several responses, one at a time (each with its own transaction and audit entry)
+src/server/forms/responses/find-matching-ids.ts — The ids of the responses a where-piece matches, newest first, and the total
+src/server/forms/responses/list-response-history.ts — The audit entries of one response, newest first (at most 50), for its History card
+src/server/forms/responses/load-attachment-rows.ts — The files of many responses, grouped by response id, with no bytes: two queries (the uploads, then their stored files)
+src/server/forms/responses/load-response-files.ts — The uploads of one response with the storage fields of each stored file (the bytes are not read here)
+src/server/forms/responses/normalize-response-tags.ts — Tags as Oakcloud keeps them: trimmed, runs of spaces collapsed, cut at 48 characters, no empty or case-insensitive duplicates (the first
+src/server/forms/responses/order-column-keys.ts — The column keys in the order the form's table settings name them
+src/server/forms/responses/parse-response-filter.ts — The list's query words (status, q, tag, notTag, from, to, page, size) read into a filter
+src/server/forms/responses/read-response-tags.ts — The tags stored on a response (metadata.responseTags, Oakcloud's key), normalised for reading
+src/server/forms/responses/read-review-state.test.ts — Tests for reading the review state from stored words
+src/server/forms/responses/read-review-state.ts — Reads a response's review state from Oakcloud's stored words (responseReviewStatus, else reviewedAt)
+src/server/forms/responses/remove-file-bytes.ts — Removes one stored file's bytes from the provider that holds them
+src/server/forms/responses/remove-upload-from-answers.ts — A copy of the answers with each id removed: a string answer equal to an id becomes "", an id inside a list is dropped, and repeat-group
+src/server/forms/responses/response-filter.ts — The words a response list can be filtered by
+src/server/forms/responses/response-reference.ts — The reference a person quotes for a response: the last 8 characters of its id, in upper case (the whole id when it is shorter)
+src/server/forms/responses/response-schemas.ts — The filter words of the responses list, shared by the list, the export and the bulk actions
+src/server/forms/responses/response-where-sql.ts — The FROM and WHERE of a response list, export or bulk action, as one SQL piece: this workspace, this form, live responses only, then the
+src/server/forms/responses/review-status-sql.ts — The review state of a response as one SQL CASE over s."metadata" (the FormSubmission alias)
+src/server/forms/responses/review-status.ts — The review states a staff person sets on a response
+src/server/forms/responses/search-filter-sql.ts — The search box: a respondent's name or email, the linked company's name, the company name typed on the form, a tag, or the reference
+src/server/forms/responses/set-response-review-status.ts — Sets a response's review state, or undoes it with New
+src/server/forms/responses/set-response-tags.ts — Replaces a response's tags (metadata.responseTags, deleted when empty)
+src/server/forms/responses/status-filter-sql.ts — The status chip as SQL (null for All)
+src/server/forms/responses/tag-filter-sql.ts — One condition per tag: an include tag must be on the response, an exclude tag must not be
+src/server/forms/responses/to-submission-row.ts — One raw response as a list row: reference, masked answers, review state, tags, attachments and the derived status
+src/server/forms/saved-drafts-only.ts — Filter that leaves a carry draft (Continue or Back on a paged form) out of what staff see
 src/server/forms/list-recent-submissions.ts — most recent responses across forms
 src/server/forms/list-submission-uploads.ts — The files a response holds, with the name and size from storage
-src/server/forms/list-submissions.ts — Responses to one form, newest first, with the status word derived for each
+src/server/forms/list-submissions.ts — Responses to one form, filtered, searched and paged in SQL, with answer columns, tags, attachments and status
 src/server/forms/load-company-current-values.ts — What the company holds now for the mapped company fields
 src/server/forms/load-company-names.ts — Company names for the ids given, keyed by id
 src/server/forms/load-contact-current-values.ts — What the contact holds now for the mapped contact fields
@@ -872,111 +1002,341 @@ src/server/forms/load-open-contact-link.ts — A personal link that has not been
 src/server/forms/load-published-form.ts — A form that people can answer: published, not deleted, with its fields in position order
 src/server/forms/mapping-target-label.ts — Human label for a mapping target, shown in the builder and in intake rows
 src/server/forms/mapping-targets.ts — The record fields a form answer can be mapped onto, each one an intake applier can write
-src/server/forms/mark-submission-reviewed.ts — Stamps a response as reviewed by the signed-in person, or clears the stamp
-src/server/forms/matches-submission-filter.ts — Whether a response row belongs under the chosen filter tab
 src/server/forms/move-item.test.ts — Tests for moving a question up or down
 src/server/forms/move-item.ts — Returns a copy of the list with one item moved one place up or down
 src/server/forms/option-problem-text.test.ts — Test: one sentence per problem, none with code words
 src/server/forms/option-problem-text.ts — The plain sentence for each choice problem
 src/server/forms/parse-field-condition.ts — Reads the condition column: { fieldKey, equals } or null
 src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
+src/server/forms/public/answer-clip-limit.test.ts — Tests: answerClipLimit
+src/server/forms/public/answer-clip-limit.ts — The most characters read from one posted answer before validation (one over the limit, so too long is refused, never cut): typed text by its own limit, a choice or nested pick up to 5,001, an Other box 5,000, a signature picture its image cap
 src/server/forms/public/answer-input-name.ts — Input name for an answer
 src/server/forms/public/answers-from-form-data.test.ts — Tests for reading answers from a posted form
-src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices (trimmed like posted ones)
+src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions through readPostedValue, up to one over each limit (never cut), adding the always-ticked choices; a repeating section is read entry by entry
+src/server/forms/public/apply-dynamic-options.test.ts — Tests for apply-dynamic-options: browser side.
+src/server/forms/public/apply-dynamic-options.ts — Browser side: rebuilds the choices of a section-sourced dropdown from the names typed in the entries
+src/server/forms/public/apply-entries-change.test.ts — Tests for apply-entries-change: adds or removes one entry across every question of a section.
+src/server/forms/public/apply-entries-change.ts — Adds or removes one entry across every question of a section (new entries start with preselected choices, prefilled read-only answers stay), keeping the limits and never changing the input
+src/server/forms/public/apply-entry-rules.test.ts — Tests for apply-entry-rules: browser side.
+src/server/forms/public/apply-entry-rules.ts — Browser side: shows or hides the questions inside each entry of each section with the rules the server applies
+src/server/forms/public/column-members.test.ts — Tests for column-members: a read-only question and a display row are left out.
+src/server/forms/public/column-members.ts — The questions of a section an add or a remove rewrites: answerable ones, not read-only (prefilled) ones.
+src/server/forms/public/default-answer-of.test.ts — Tests for default-answer-of: single and multiple choice defaults, and none for read-only or text questions.
+src/server/forms/public/default-answer-of.ts — The preselected choice or choices of a question, or null when nothing is preselected.
+src/server/forms/public/is-used-control.test.ts — Tests for is-used-control: unticked, disabled and fieldset-disabled controls are skipped.
+src/server/forms/public/is-used-control.ts — Whether a posted control counts: not an unticked radio or checkbox, not a disabled control.
+src/server/forms/public/shift-person-choices.test.ts — Tests for shift-person-choices: a later person moves up one, the removed person's choice is cleared, others stay.
+src/server/forms/public/shift-person-choices.ts — Moves a "new-person" choice of a section-sourced dropdown (outside the section, or one per entry inside it) up when an earlier entry is removed, clears the removed person's choice, and clears every choice when the removed place is not known
 src/server/forms/public/apply-field-rules.test.ts — Test: the browser rules hide and disable questions from what is entered
-src/server/forms/public/apply-field-rules.ts — Hides and disables the public form's questions whose rules fail (runs in the browser)
+src/server/forms/public/apply-field-rules.ts — Hides and disables the public form's questions whose rules fail, also from answers saved on other pages, and returns the hidden keys (runs in the browser)
+src/server/forms/public/apply-always-today.test.ts — Tests for applyAlwaysToday
+src/server/forms/public/apply-always-today.ts — Sets today on every date question that is always today, whatever was posted; in a repeating section every entry gets today (counted from the section's other questions)
+src/server/forms/public/answers-for-rules.ts — The answers the rules and page planning see: posted and kept answers plus hidden and read-only defaults and file markers
+src/server/forms/public/page-problem-keys.ts — The questions that stop Continue on a page: ones with an error (an entry error counts for its question) and ones whose ID number was typed wrong and cleared (or any cleared ID of a required question)
+src/server/forms/public/page-problem-keys.test.ts — Tests for page-problem-keys.
+src/server/forms/public/dropped-id-keys.ts — The questions holding an ID dropped for an out-of-date page (for the plain notice)
+src/server/forms/public/dropped-id-keys.test.ts — Tests for dropped-id-keys.
+src/server/forms/public/section-entry-counts.ts — How many entries each repeating section holds, from its start count or its members
+src/server/forms/public/spread-section-defaults.ts — Gives every entry of a section the default of a question in it, keeping what an entry already holds
+src/server/forms/public/text-default-of.ts — A text question's default as an answer (typed text or today), or nothing
+src/server/forms/public/apply-unposted-defaults.test.ts — Tests for applyUnpostedDefaults
+src/server/forms/public/apply-unposted-defaults.ts — Gives every hidden or read-only question with no answer its default (a read-only date that is always today gets today); in a section every blank slot gets it, and a list one slot short is padded to its entries
+src/server/forms/public/fill-fixed-answers.ts — A saved draft's answers over the fixed defaults of read-only and hidden questions: a blank answer or a missing slot of a later entry shows the default
+src/server/forms/public/fill-fixed-answers.test.ts — Tests for fill-fixed-answers.
 src/server/forms/public/as-answer-record.ts — Stored answers as a record
+src/server/forms/public/build-render-groups.test.ts — Tests: buildRenderGroups
+src/server/forms/public/build-render-groups.ts — Groups the fields of a page into cards: a heading starts a card, an inline note joins (or starts) one, and a stand-alone paragraph or page break closes it
+src/server/forms/public/check-draft-email-rate.ts — Says whether one more draft-link email is within the per-draft and per-form limits
 src/server/forms/public/check-form-post-rate.ts — Per-address and per-form post limit
-src/server/forms/public/clip-answer.ts — Trims and caps a typed answer
+src/server/forms/public/clip-answer.ts — Trims a typed answer, turns CR LF into one line break and caps it at the length given (the caller always says which)
 src/server/forms/public/contact-link-id-from-form.ts — Contact link id for a token, if it belongs to this form
+src/server/forms/public/decrypt-stored-slot.ts — The ID number held in one stored entry slot, decrypted, or blank when it cannot be read
+src/server/forms/public/draft-email-rate-rules.test.ts — Tests: draft email limits
+src/server/forms/public/draft-email-rate-rules.ts — Emails sent with a saved draft's link: per draft and per form, in an hour
 src/server/forms/public/draft-id-from-form.ts — Draft id for a token, if it belongs to this form
 src/server/forms/public/draft-token-from-form.ts — Draft token from a posted form
+src/server/forms/public/entry-columns.ts — Each question of a section as a list of exactly the given number of slots, so add and remove keep every question in step
+src/server/forms/public/entry-id-state.test.ts — Tests for entry-id-state: per entry: whether the draft holds an ID number, a cleared one.
+src/server/forms/public/entry-id-state.ts — Per entry: whether the draft holds an ID number, a cleared one, or none (the page never gets the ID itself)
+src/server/forms/public/entry-id-states.test.ts — Tests for entry-id-states: per ID number question inside a section: what the draft holds for each entry.
+src/server/forms/public/entry-id-states.ts — Per ID number question inside a section: what the draft holds for each entry
 src/server/forms/public/file-input-name.ts — Input name for a file answer
+src/server/forms/public/filter-faq-items.test.ts — Tests: filterFaqItems
+src/server/forms/public/filter-faq-items.ts — Which FAQ questions match a search
+src/server/forms/public/first-wrong-key.test.ts — Tests for first-wrong-key: the first question with an error in the order the page shows them.
+src/server/forms/public/first-wrong-key.ts — The first question with an error in the order the page shows them, a section's own line first, then its entries
 src/server/forms/public/form-access-for.ts — Open, closed or hidden for a post
 src/server/forms/public/form-access-state.test.ts — Tests for the form access state
 src/server/forms/public/form-access-state.ts — Access rule: draft or deleted hidden, archived or paused closed
 src/server/forms/public/form-body-limit.ts — 60 MB cap on form post bodies
-src/server/forms/public/form-notice-code.ts — Notice codes for the public page
-src/server/forms/public/form-notice-text.ts — Sentence for each notice code
+src/server/forms/public/form-notice-code.ts — Notice codes for the public page (including stopped, entries kept after an add or remove, and ids-dropped)
+src/server/forms/public/form-notice-text.ts — Sentence for each notice code, including emailing the saved link
 src/server/forms/public/form-page-path.test.ts — Tests for public form page addresses
-src/server/forms/public/form-page-path.ts — Builds /f/<publicId> paths
+src/server/forms/public/form-page-path.ts — Builds /f/<publicId> paths, with ?page=, ?review=1 and ?step=1
 src/server/forms/public/form-post-target.ts — Resolved form target of a post
 src/server/forms/public/form-rate-rules.ts — Post limits per address and per form
-src/server/forms/public/form-settings.test.ts — Tests for reading form settings
-src/server/forms/public/form-settings.ts — Parses the settings JSON with defaults
 src/server/forms/public/form-string.ts — Non-empty text from a posted form
-src/server/forms/public/handle-save-draft-post.ts — Save-draft post: answers and attached files
-src/server/forms/public/handle-submit-post.ts — Submit post: calls submitPublicForm
-src/server/forms/public/handle-upload-post.ts — Upload post: one file answer
+src/server/forms/public/handle-save-draft-post.ts — Save-draft post: answers and attached files (a page's own questions on a paged form)
+src/server/forms/public/handle-submit-post.ts — Submit post: calls submitPublicForm (a date that is always today is set to today); on a paged form the other pages' answers come from the draft; goes on to a later page that an answer has just brought in; refuses a page or review post whose draft is gone
+src/server/forms/public/handle-upload-post.ts — Upload post: one question's files (a page's own questions on a paged form), counted against the files already kept
+src/server/forms/public/handle-email-draft-post.ts — "Email me this link": sends a saved draft's resume link to an address the respondent types; every answer keeps the page the person was on
+src/server/forms/public/handle-remove-file-post.ts — Removes one kept file from a draft; on a paged form only the page posted is replaced (the other pages stay) and the page parameter is kept
+src/server/forms/public/initial-answers.test.ts — Tests for initialAnswers
+src/server/forms/public/initial-answers.ts — The answers a page starts with: a fresh page gets defaults and preselected choices; a resumed draft keeps what it holds and gets the fixed defaults of read-only and hidden questions under it
 src/server/forms/public/is-contact-link-open.test.ts — Tests for the personal link open check
 src/server/forms/public/is-contact-link-open.ts — Open check for a personal link
+src/server/forms/public/kept-file-counts.ts — How many files the posted draft already keeps for each file question (nothing without a live draft)
 src/server/forms/public/load-contact-link.ts — Personal link row for a form
-src/server/forms/public/load-draft-uploads.ts — Files kept on a draft
-src/server/forms/public/load-form-draft.ts — Live draft answers
-src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag, choices and FAQ blocks
+src/server/forms/public/load-draft-uploads.ts — Files kept on a draft, with name and size
+src/server/forms/public/load-form-draft.ts — Live draft answers and expiry, whether it is only a carry draft, which questions its pages have shown, and its personal link
+src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag, choices, hint, tooltip, info block, FAQ blocks, width and stored rules
 src/server/forms/public/load-form-row.ts — Form row in the ctx workspace
 src/server/forms/public/make-form-public-ctx.ts — Form-link ctx for public work
+src/server/forms/public/merge-stored-entry-ids.test.ts — Tests for merge-stored-entry-ids: a blank ID number slot in a section takes the one saved on the draft for the same entry.
+src/server/forms/public/merge-stored-entry-ids.ts — A blank ID number slot in a section takes the one saved on the draft for the same entry, so the one submit path can encrypt it again
 src/server/forms/public/merge-stored-id-answers.test.ts — Tests for keeping a stored ID answer when the field is left blank
-src/server/forms/public/merge-stored-id-answers.ts — Blank ID keeps the stored value, decrypted for submit
-src/server/forms/public/notice-code-of-form-error.ts — Maps an error to a notice code
+src/server/forms/public/merge-stored-id-answers.ts — Blank ID keeps the stored value, decrypted for submit (IDs inside a repeating section are merged slot by slot elsewhere)
+src/server/forms/public/notice-code-of-form-error.ts — Maps an error to a notice code (a stop block is stopped)
 src/server/forms/public/omit-id-number-answers.test.ts — Tests for dropping ID answers before a page is shown
 src/server/forms/public/omit-id-number-answers.ts — Drops ID answers before showing a page
 src/server/forms/public/parse-form-notice.test.ts — Tests for reading the notice code in the page address
 src/server/forms/public/parse-form-notice.ts — Notice code from the query
-src/server/forms/public/public-form-view.ts — Types for a public question
+src/server/forms/public/entry-id-stamps.test.ts — Tests for entry-id-stamps: empty with no saved ID, set with one.
+src/server/forms/public/entry-id-stamps.ts — The stamp of the saved ID numbers of each section, for the page to post back.
+src/server/forms/public/plain-text-of-html.test.ts — Tests: plainTextOfHtml
+src/server/forms/public/plain-text-of-html.ts — Every tag removed, script and style text dropped, entities decoded once, whitespace collapsed
+src/server/forms/public/posted-entry-count.ts — The entry count a post carries for a section (0 to 50), or null when the post does not carry the section
+src/server/forms/public/public-form-view.ts — Types for a public question: hint, tooltip, info block, FAQ, width and stored rules
+src/server/forms/public/read-attached-uploads.test.ts — Tests for readAttachedUploads
+src/server/forms/public/read-attached-uploads.ts — Reads the files attached to a post, each held to its question's size, types and file count
+src/server/forms/public/read-entries-change.ts — The button pressed: add:<start> or remove:<start>:<entry>; anything else is no change
+src/server/forms/public/read-entries-of.test.ts — Tests for read-entries-of: only ticked radios and checkboxes count, and a disabled control is left out.
+src/server/forms/public/read-entries-of.ts — The posted values of one question by entry, or its single legacy control
+src/server/forms/public/read-entry-rule-answers.ts — A question inside a section as one answer per entry, so a rule outside the section reads the same list the server does.
+src/server/forms/public/read-field-hint.test.ts — Tests: readFieldHint
+src/server/forms/public/read-field-hint.ts — The subtext of a question, shown under its label (Oakcloud showed it as the hint)
+src/server/forms/public/read-field-tooltip.test.ts — Tests: readFieldTooltip
+src/server/forms/public/read-field-tooltip.ts — The help text as a tooltip
+src/server/forms/public/read-form-upload-file.test.ts — Tests for readFormUploadFile
+src/server/forms/public/read-form-upload-file.ts — Reads one posted file and holds it to its question's size and types, by its content
+src/server/forms/public/read-id-stamps.test.ts — Tests for read-id-stamps: reads idstamp:<key> fields only.
+src/server/forms/public/read-id-stamps.ts — The stamps of saved ID numbers the page was drawn with, one per section.
+src/server/forms/public/read-info-block.test.ts — Tests: readInfoBlock
+src/server/forms/public/read-info-block.ts — A stored info block (a PARAGRAPH or HTML field) as the public page and the preview read it
+src/server/forms/public/read-posted-answer.test.ts — Tests for readPostedAnswer
+src/server/forms/public/read-posted-answer.ts — Reads the posted value of one text-like question (a split phone and a time with its zone are joined)
+src/server/forms/public/read-rule-answers.test.ts — Test: typed text is trimmed like the server before rules run
+src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules, trimmed like the server (runs in the browser); a dropdown's typed wording is read as its stored value
 src/server/forms/public/relax-rule-fields.test.ts — Test: every question is kept and one with a rule is never browser-required
 src/server/forms/public/relax-rule-fields.ts — Every question for a page, with those a rule affects not browser-required
-src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules, trimmed like the server (runs in the browser)
-src/server/forms/public/read-rule-answers.test.ts — Test: typed text is trimmed like the server before rules run
-src/server/forms/public/read-attached-uploads.ts — Reads files attached to a post
+src/server/forms/public/repeat-anchor-id.test.ts — Tests for repeat-anchor-id: the page id of a repeating section or one of its entries.
+src/server/forms/public/repeat-anchor-id.ts — The page id of a repeating section or one of its entries, for the link back after an add or remove
+src/server/forms/public/run-page-rules.test.ts — Tests for run-page-rules: a question hidden in an entry stays hidden after the whole sequence, and an outside question follows the entries that show it.
+src/server/forms/public/run-page-rules.ts — One pass of the page's browser rules in the order the page runs them: form rules, entry rules, section-fed dropdown choices.
 src/server/forms/public/resolve-contact-link-token.ts — RAW read: contact link by token hash, ids only
 src/server/forms/public/resolve-draft-token.ts — RAW read: draft by token hash, ids only
 src/server/forms/public/resolve-form-by-public-id.ts — RAW read: form by public id, ids only
-src/server/forms/public/run-form-post.ts — Shared order for public form posts
-src/server/forms/public/sanitize-form-html.ts — Sanitizes HTML question content
+src/server/forms/public/run-form-post.ts — Shared order for public form posts; page steps have their own rate limit (a step with a file also counts against the post limit); a failed post opens the page it came from; remembers or forgets the carry draft's cookie
+src/server/forms/public/sanitize-form-html.ts — Sanitizes HTML form content to what Oakcloud used: tables, spans, lists, headings, links (new tab, noopener) and https images; no style, class or script
+src/server/forms/public/sanitize-form-html.test.ts — Tests: sanitizeFormHtml: content that must survive
 src/server/forms/public/schemas.ts — Zod for public id and token
-src/server/forms/public/see-other.ts — 303 response helper
+src/server/forms/public/see-other.ts — A 303 back to a page, with an optional cookie
 src/server/forms/public/static-field-types.ts — Question types that take no answer
-src/server/forms/public/submit-public-form.ts — Assembles answers and files, calls submitFormAnswers
-src/server/forms/public/save-draft-after-invalid.ts — Save draft after invalid (forms).
+src/server/forms/public/answers-with-unvisited-defaults.test.ts — Test: defaults on unvisited pages, never put back once cleared
+src/server/forms/public/answers-with-unvisited-defaults.ts — A draft's answers plus the preselected choices of questions its pages have not shown
+src/server/forms/public/build-form-draft-cookie.test.ts — Test: a session cookie while it holds a draft, removed when there is none
+src/server/forms/public/build-form-draft-cookie.ts — The session cookie that keeps a carry draft's token, or removes it
+src/server/forms/public/check-form-step-rate.test.ts — Test: limits, separate buckets, no address
+src/server/forms/public/check-form-step-rate.ts — Says whether a Continue or Back post is within its limits, and records it
+src/server/forms/public/draft-cookie-for-redirect.test.ts — Test: remembering, forgetting and reading the draft cookie
+src/server/forms/public/draft-cookie-for-redirect.ts — The cookie to send with a post's redirect: remember a step's draft, forget a finished response
+src/server/forms/public/form-draft-cookie-name.ts — Name of the cookie that remembers a form's carry draft
+src/server/forms/public/form-has-file.test.ts — Test: empty file inputs do not count
+src/server/forms/public/form-has-file.ts — Whether a posted form carries a file
+src/server/forms/public/form-step-rate-rules.ts — Rate limits for Continue and Back posts
+src/server/forms/public/form-stopped-error.test.ts — Test: the error carries its keys and maps to the stopped notice
+src/server/forms/public/form-stopped-error.ts — The error for a Continue or submit refused by a stop block
+src/server/forms/public/handle-form-logo.ts — The firm's logo for a public form's page (404 unless the form shows it)
+src/server/forms/public/handle-step-post.ts — Continue and Back on a paged form: saves the page on a carry draft, checks it, opens the next page, the review, or (when later pages are all hidden) the same page to submit
+src/server/forms/public/has-later-page.ts — Whether a visible page comes after the page a post came from, with the answers as they stand
+src/server/forms/public/has-later-page.test.ts — Tests for has-later-page.
+src/server/forms/public/has-public-form-logo.ts — Whether the form's workspace has a logo to show
+src/server/forms/public/has-submission-for-token.ts — Whether the response a page's one-time token stands for is already stored
+src/server/forms/public/keep-answers-on-draft.test.ts — Test: what is kept, wrong answers, files, onlyKeys
+src/server/forms/public/keep-answers-on-draft.ts — Keeps typed answers and files on a draft (valid ones saved, wrong ones' text kept); used by a failed post and by Continue and Back
+src/server/forms/public/page-of-failed-post.ts — The page to open again after a post that did not go through
+src/server/forms/public/pages/find-active-stops.test.ts — Test: showing, hidden, HTML never stops
+src/server/forms/public/pages/find-active-stops.ts — The info blocks that stop progress and are showing
+src/server/forms/public/pages/find-page-of-field.test.ts — Test: found, not found, static block, repeat entry
+src/server/forms/public/pages/find-page-of-field.ts — The page that holds a question (a repeat entry's error finds its section's page)
+src/server/forms/public/pages/first-stop-page.test.ts — Test: none, a stop, a hidden page
+src/server/forms/public/pages/first-stop-page.ts — The first visible page that holds a showing stop block
+src/server/forms/public/pages/merge-page-answers.test.ts — Test: the posted page wins, the rest comes from the draft
+src/server/forms/public/pages/merge-page-answers.ts — A page post's answers on top of the draft's other answers (ID numbers merged separately)
+src/server/forms/public/pages/neighbour-page.test.ts — Test: skipping hidden pages, the ends
+src/server/forms/public/pages/neighbour-page.ts — The next or previous visible page
+src/server/forms/public/pages/pick-current-page.test.ts — Test: unknown, hidden and past-stop pages
+src/server/forms/public/pages/pick-current-page.ts — The page to show for ?page= (skips hidden pages, stops at a stop block)
+src/server/forms/public/pages/plan-form-pages.test.ts — Test: breaks, hidden breaks, dividers, repeat markers, visible pages
+src/server/forms/public/pages/plan-form-pages.ts — Splits a form into pages at its page breaks (a rule-hidden break does not split; a divider is not a page)
+src/server/forms/public/pages/read-post-scope.test.ts — Test: scopes, forged keys, a page with no question
+src/server/forms/public/pages/read-post-scope.ts — Which part of the form a post carries: all, one page's questions (a page post never becomes a whole-form post; the markers of a repeating section on the page ride along), or the review
+src/server/forms/public/read-form-draft-cookie.ts — The draft token a request's cookie carries for a form
+src/server/forms/public/read-public-form-logo.test.ts — Test: no logo, a logo
+src/server/forms/public/read-public-form-logo.ts — Reads the workspace logo for a public form page, with no staff permission
+src/server/forms/public/read-seen-keys.ts — The questions a draft's pages have already shown
+src/server/forms/public/save-draft-after-invalid.ts — Keeps the answers of a post that did not go through on a draft and answers the page to open (the first wrong page of a paged form)
+src/server/forms/public/scoped-fields-of.ts — The questions a post carries: all, one page's, or none (review)
+src/server/forms/public/submit-public-form.ts — Assembles answers and files (a hidden question's default, several files per question, restoring saved ID numbers, in sections too), refuses while a stop block shows, calls submitFormAnswers
+src/server/forms/public/with-file-markers.test.ts — Test: files count as answers, the input is unchanged
+src/server/forms/public/with-file-markers.ts — The answers with a marker for each question that has a stored file, for the rules
 src/server/forms/publish-form.ts — Publishes the form: its public link serves the current questions
+src/server/forms/read-ai-review.test.ts — Tests: readAiReview
+src/server/forms/read-ai-review.ts — The review an earlier system stored in metadata.aiReview, read with its limits
+src/server/forms/read-draft-upload.ts — The bytes of one file a saved draft holds
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
+src/server/forms/read-options-column.test.ts — Tests for readOptionsColumn
+src/server/forms/read-options-column.ts — Reads the options column of a question: the choices (through the lib reader), the record mapping and the preset
 src/server/forms/read-preset-options.ts — The entries of a preset list as stored
-src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
 src/server/forms/remind-draft.ts — emails the resume link of a saved draft; the audit row is written first as a reservation (throttles count it at once, a certain failure cancels it); a send that may have gone out keeps it and returns maybeSent
+src/server/forms/remove-draft-upload.ts — Removes one file a draft kept for a file question, before the draft is submitted
 src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
-src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order; refused while another rule reads it
+src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order; refused while another rule reads it; a repeating section marker goes with its partner
+src/server/forms/remove-repeat-section.ts — Removes a repeating section's two markers (or a lone one), keeps the questions and closes the positions, with an audit entry
 src/server/forms/remove-field-rule.ts — Removes an imported show or hide rule on purpose, with an audit entry
-src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
-src/server/forms/rules/assert-imported-rule-kept.ts — Refuses a save that would lose an imported rule without Replace
-src/server/forms/rules/classify-field-rule.test.ts — Test: which stored rules can be checked, and the reason when not
+src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given; refuses only a move that newly breaks a rule, or that unpairs a repeating section or puts an upload, signature or name check inside one
+src/server/forms/repeat-schemas.test.ts — Tests for repeat-schemas: zod schemas for adding, saving and removing a repeating section.
+src/server/forms/repeat-schemas.ts — Zod schemas for adding, saving and removing a repeating section
+src/server/forms/repeat/assert-allowed-in-section.test.ts — Tests for assert-allowed-in-section: refuses a reorder that puts an upload.
+src/server/forms/repeat/assert-allowed-in-section.ts — Refuses a reorder that puts an upload, signature or name check inside a repeating section
+src/server/forms/repeat/assert-sections-paired.test.ts — Tests for assert-sections-paired: refuses a reorder that leaves a repeating section without its start or end (an odd imported form can still be reordered).
+src/server/forms/repeat/assert-sections-paired.ts — Refuses a reorder that leaves a repeating section without its start or end (an odd imported form can still be reordered)
+src/server/forms/repeat/blank-entry-value.test.ts — Tests for blank-entry-value: the empty value of one entry slot: an empty list for multiple choice.
+src/server/forms/repeat/blank-entry-value.ts — The empty value of one entry slot: an empty list for multiple choice, otherwise empty text
+src/server/forms/repeat/blank-hidden-entries.test.ts — Tests for blank-hidden-entries: the hidden slot is emptied and the input is not changed.
+src/server/forms/repeat/blank-hidden-entries.ts — The answers with the slots a question's own rule hides in an entry emptied, for judging rules outside the section.
+src/server/forms/repeat/build-repeat-entries.test.ts — Tests for build-repeat-entries: the staff view of a section.
+src/server/forms/repeat/build-repeat-entries.ts — The staff view of a section: one card per stored entry titled with the entry label, with readable values (also an imported file, signature or name check), a drawn signature's picture and section-sourced names; each row carries its question key
+src/server/forms/repeat/count-entries.test.ts — Tests for count-entries: how many entries are stored for a section (the longest list), not clamped.
+src/server/forms/repeat/count-entries.ts — How many entries are stored for a section (the longest list), not clamped
+src/server/forms/repeat/draft-slot-value.ts — What a draft keeps for one entry slot: typed text kept (up to its own limit), a wrong choice cleared, a wrong ID number marked cleared, a blank ID keeps the saved one (an optional ID asked again may be left blank)
+src/server/forms/repeat/draft-slot-value.test.ts — Tests for draft-slot-value.
+src/server/forms/repeat/dropped-id-mask.ts — What a draft shows for a saved ID number dropped because the page was out of date
+src/server/forms/repeat/drop-id-number-link.ts — Takes the link to an ID number question out of a section-fed dropdown, so people are offered by place (new-person:<n>), never by number
+src/server/forms/repeat/drop-id-number-link.test.ts — Tests for drop-id-number-link.
+src/server/forms/repeat/entry-context.test.ts — Tests for entry-context: the answers as one entry sees them.
+src/server/forms/repeat/entry-context.ts — The answers as one entry sees them: the section's questions replaced by that entry's slot, everything else as is
+src/server/forms/repeat/entry-field-key.test.ts — Tests for entry-field-key: the control and error key of a question inside entry n (name#1).
+src/server/forms/repeat/entry-field-key.ts — The control and error key of a question inside entry n (name#1)
+src/server/forms/repeat/entry-hard-max.test.ts — Tests for entry-hard-max: the most entries a repeating section can ever hold (50)
+src/server/forms/repeat/entry-hard-max.ts — The most entries a repeating section can ever hold (50)
+src/server/forms/repeat/format-scaled.ts — Writes a scaled whole number back as a plain decimal with trailing zeros cut
+src/server/forms/repeat/has-entry-content.test.ts — Tests for has-entry-content: true when an entry slot holds something: visible text, a number.
+src/server/forms/repeat/has-entry-content.ts — True when an entry slot holds something: visible text, a number, an object or a list with something in it
+src/server/forms/repeat/has-role-entry.ts — True when a role answer for one entry is filled in
+src/server/forms/repeat/id-stamp.test.ts — Tests for id-stamp: empty with no saved ID, changes on a remove and an add, never holds the encrypted text.
+src/server/forms/repeat/id-stamp.ts — A short stamp of which saved ID numbers a draft holds in one section and in which entry (a blank slot at the end does not count), so an out of date page cannot pair an ID with the wrong person.
+src/server/forms/repeat/initial-entry-total.ts — The running total as the server draws it: the total question summed over the entries no rule hides
+src/server/forms/repeat/is-cleared-slot.test.ts — Tests for is-cleared-slot: only the cleared marker counts.
+src/server/forms/repeat/is-cleared-slot.ts — True for the marker a draft keeps for an ID number slot the person cleared.
+src/server/forms/repeat/is-object-record.ts — True for a plain object (not a list, not null)
+src/server/forms/repeat/is-refused-in-section.test.ts — Tests for is-refused-in-section: true for the question types Oakcloud refused inside a section: upload.
+src/server/forms/repeat/is-refused-in-section.ts — True for the question types Oakcloud refused inside a section: upload, signature and name check
+src/server/forms/repeat/is-repeat-end.ts — True for a repeating section's end marker
+src/server/forms/repeat/is-repeat-start.ts — True for a repeating section's start marker
+src/server/forms/repeat/is-repeat-unsupported.test.ts — Tests for is-repeat-unsupported: true for the types not answered inside a section: upload, signature.
+src/server/forms/repeat/is-repeat-unsupported.ts — True for the types not answered inside a section: upload, signature, name check and hidden
+src/server/forms/repeat/is-stored-id-slot.test.ts — Tests for is-stored-id-slot: true for an ID number slot already kept on the draft ({ masked, encrypted }).
+src/server/forms/repeat/is-stored-id-slot.ts — True for an ID number slot already kept on the draft ({ masked, encrypted })
+src/server/forms/repeat/name-repeat-choice.ts — A dropdown fed from a repeating section stores an id: this gives the person's name for one answer or one slot per entry
+src/server/forms/repeat/name-repeat-choice.test.ts — Tests: a section-fed dropdown shows the name, per slot too, and a plain dropdown is left alone
+src/server/forms/repeat/label-of.ts — A question's label, or its key when it has none
+src/server/forms/repeat/list-section-problems.test.ts — Tests for list-section-problems: plain-words problems with a form's sections: a start with no end.
+src/server/forms/repeat/list-section-problems.ts — Plain-words problems with a form's sections: a start with no end, an end with no start, an upload or signature inside one
+src/server/forms/repeat/parse-scaled.ts — Reads a typed number as a whole number scaled by a million (no float), or null when it is not a number
+src/server/forms/repeat/prune-entry-answers.test.ts — Tests for prune-entry-answers: which questions each entry's own rules hide (the keys name#1 and so on).
+src/server/forms/repeat/prune-entry-answers.ts — Which questions each entry's own rules hide (the keys name#1 and so on)
+src/server/forms/repeat/read-entry-value.test.ts — Tests for read-entry-value: one entry's stored value from a section list, an older single row.
+src/server/forms/repeat/read-entry-value.ts — One entry's stored value from a section list, an older single row, or a flat multiple-choice list
+src/server/forms/repeat/read-repeat-sections.test.ts — Tests for read-repeat-sections: groups a form's questions into repeating sections between their start and end markers.
+src/server/forms/repeat/read-repeat-sections.ts — Groups a form's questions into repeating sections between their start and end markers
+src/server/forms/repeat/read-repeat-settings.test.ts — Tests for read-repeat-settings: a section's fewest and most entries.
+src/server/forms/repeat/read-repeat-settings.ts — A section's fewest and most entries, labels and running total from its start marker, with Oakcloud's limits and defaults
+src/server/forms/repeat/repeat-dropdown-options.test.ts — Tests for repeat-dropdown-options: the choices of a dropdown that reads a section's names.
+src/server/forms/repeat/repeat-dropdown-options.ts — The choices of a dropdown that reads a section's names, leaving out corporate and role-less entries
+src/server/forms/repeat/repeat-types.ts — Types of a repeating section and its settings
+src/server/forms/repeat/resolve-dynamic-choices.test.ts — Tests for resolve-dynamic-choices: gives each section-sourced dropdown its choices from the answers; returns the same list when nothing changes.
+src/server/forms/repeat/resolve-dynamic-choices.ts — Gives each section-sourced dropdown its choices from the answers (a person with a known ID is accepted by ID or as new-person:<n>); returns the same list when nothing changes
+src/server/forms/repeat/resolve-repeat-choice-label.test.ts — Tests for resolve-repeat-choice-label: the name a section-sourced dropdown's stored id or new-person place stands for.
+src/server/forms/repeat/resolve-repeat-choice-label.ts — The name a section-sourced dropdown's stored value stands for: an ID, or a place ("new-person:<n>") read from the names
+src/server/forms/repeat/reimpose-dropped-ids.ts — After an out-of-date page is saved, keeps its dropped ID slots marked asked again when they came back blank, never more slots than people
+src/server/forms/repeat/reimpose-dropped-ids.test.ts — Tests for reimpose-dropped-ids.
+src/server/forms/repeat/shift-stored-entries.test.ts — Tests for shift-stored-entries: closes the gap one removed entry leaves in a section's stored lists.
+src/server/forms/repeat/shift-stored-entries.ts — Closes the gap one removed entry leaves in a section's stored lists
+src/server/forms/repeat/stale-id-sections.test.ts — Tests for stale-id-sections: a differing stamp is stale, a missing or matching one is not checked.
+src/server/forms/repeat/stale-id-sections.ts — The sections whose posted stamp no longer matches the stored draft.
+src/server/forms/repeat/stored-value-text.test.ts — Tests for stored-value-text: file, signature and plain values.
+src/server/forms/repeat/stored-value-text.ts — One stored slot of a section question as text for staff, with an imported file as a count and a signature as Signed (a typed name as typed).
+src/server/forms/repeat/sum-entry-total.test.ts — Tests for sum-entry-total: adds the entries' numbers exactly (no float) and says whether they match the target.
+src/server/forms/repeat/sum-entry-total.ts — Adds the entries' numbers exactly (no float) and says whether they match the target
+src/server/forms/repeat/validate-repeat-entries.test.ts — Tests for validate-repeat-entries: checks every entry of every shown section: required, rules.
+src/server/forms/repeat/validate-repeat-entries.ts — Checks every entry of every shown section: required, rules, choices and the fewest and most; a draft keeps what was typed
+src/server/forms/repeat/wrong-id-mask.ts — What a draft shows for an ID number typed wrong and cleared
+src/server/forms/repeat/walk-answer-items.test.ts — Tests for walk-answer-items: a form's rows for a staff view with each repeating section as one item holding its entry cards.
+src/server/forms/repeat/walk-answer-items.ts — A form's rows for a staff view with each repeating section as one item holding its entry cards
+src/server/forms/repeat/without-section-ids.test.ts — Tests for without-section-ids: each saved ID becomes the marker, the rest stays, the input is unchanged.
+src/server/forms/repeat/without-section-ids.ts — The stored answers with every saved ID number of one section, and every entry the posted page showed, turned into the "asked again" marker
+src/server/forms/rules/assert-uneditable-rule-kept.test.ts — Test: assertUneditableRuleKept
+src/server/forms/rules/assert-uneditable-rule-kept.ts — Keeps a rule the editor cannot change unless the person asks to replace it
+src/server/forms/rules/classify-field-rule.test.ts — Test: which stored rules can be checked, the reason when not, and which rules the editor cannot hold
 src/server/forms/rules/classify-field-rule.ts — Says whether a show or hide rule is none, supported, or why it cannot be checked
+src/server/forms/rules/condition-input-schema.test.ts — Test: conditionInputSchema
+src/server/forms/rules/condition-input-schema.ts — The show or hide rule a client may send with a question: Oakportal's { fieldKey, equals } shape, or an and/or group of up to 25 such leaves, nested at most four group
+src/server/forms/rules/condition-model.ts — The editable shape of a show or hide rule: one or more groups, each group joins its rules with and/or, and the groups are joined with or
 src/server/forms/rules/describe-field-rule.test.ts — Test: rules in plain words
 src/server/forms/rules/describe-field-rule.ts — A show or hide rule in plain words for the builder
 src/server/forms/rules/evaluate-field-rule.test.ts — Table and property tests for the rule evaluator, both formats
 src/server/forms/rules/evaluate-field-rule.ts — The one evaluator of show or hide rules, as Oakcloud evaluates them
+src/server/forms/rules/find-condition-order-problems.test.ts — Test: findConditionOrderProblems
+src/server/forms/rules/find-condition-order-problems.ts — Finds the questions whose show or hide rule reads a question that is missing, below it, or itself
 src/server/forms/rules/find-rules-on-nested-choices.test.ts — Test: nested, top-level and and-rule cases
 src/server/forms/rules/find-rules-on-nested-choices.ts — Questions whose rule waits for a choice nested under another choice
 src/server/forms/rules/is-empty-rule-value.ts — Whether an answer counts as empty for a rule
-src/server/forms/rules/is-imported-rule.ts — True for a rule that is not Oakportal's own simple condition
+src/server/forms/rules/is-uneditable-rule.test.ts — Test: isUneditableRule
+src/server/forms/rules/is-uneditable-rule.ts — True for a rule that is there (not "none") but cannot be shown in the editor: an imported or malformed rule the model cannot hold
 src/server/forms/rules/prune-hidden-answers.test.ts — Table and property tests for dropping hidden answers
-src/server/forms/rules/prune-hidden-answers.ts — Drops the answers of hidden questions and says which questions are hidden
+src/server/forms/rules/prune-hidden-answers.ts — Drops the answers of hidden questions and says which questions are hidden; the questions inside a shown repeating section are judged entry by entry elsewhere
+src/server/forms/rules/read-condition-groups.test.ts — Test: readConditionGroups
+src/server/forms/rules/read-condition-groups.ts — Reads a stored show or hide rule into the editable model
+src/server/forms/rules/resolve-condition-tree-values.test.ts — Test: resolveConditionTreeValues
+src/server/forms/rules/resolve-condition-tree-values.ts — Turns the wording a person typed or picked in a rule into the stored value, leaf by leaf, through the choice list of the question the leaf reads
 src/server/forms/rules/resolve-condition-value.test.ts — Test: value kept, wording resolved, unknown or ambiguous refused
 src/server/forms/rules/resolve-condition-value.ts — Turns a rule's picked choice wording into the choice's stored value (text kept for non-choice questions); refuses unknown text
+src/server/forms/rules/rewrite-rule-key.test.ts — Test: rewriteRuleKey
+src/server/forms/rules/rewrite-rule-key.ts — Renames every fieldKey in a condition (a group, or a rule in either leaf shape) and returns a copy
 src/server/forms/rules/rule-affected-keys.ts — Keys of the questions a show or hide rule can affect
 src/server/forms/rules/rule-field-keys.test.ts — Test: simple, nested and garbage rules
 src/server/forms/rules/rule-field-keys.ts — Every question key a show or hide rule reads, at any depth
+src/server/forms/rules/rule-field-of.test.ts — Test: a dropdown carries its choices, other questions do not
+src/server/forms/rules/rule-field-of.ts — The part of a question the browser rules need, with a dropdown's choices
 src/server/forms/rules/view-hidden-keys.ts — Hidden and unanswered questions to leave out of a staff view
-src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
+src/server/forms/resolve-ai-warning.ts — Clears a response's AI warning with a reason
+src/server/forms/rules/write-condition-groups.roundtrip.test.ts — Test: the writer must not change what a rule means
+src/server/forms/rules/write-condition-groups.test.ts — Test: writeConditionGroups
+src/server/forms/rules/write-condition-groups.ts — Writes the editable model back to the stored shape
+src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token and the form's lifetime, and a save never cuts back a later date staff gave; a page post replaces only its own questions and notes which it has shown; a carry draft lasts a week until the person saves; a removed entry closes the gap in a section's saved ID numbers
 src/server/forms/save-option-preset.ts — Creates a reusable option list, or renames and rewrites one
-src/server/forms/schemas.ts — Zod schemas for the forms services
+src/server/forms/save-repeat-section.ts — Saves a repeating section's settings on its start marker in one transaction with its audit entry, keeping every other stored key
+src/server/forms/schemas.ts — Zod schemas for the forms services (the question save takes the answer type and a rules patch)
 src/server/forms/set-field-mapping.ts — Maps a question onto a record field, or clears the mapping
 src/server/forms/set-field-option-preset.ts — Fills a choice question from a preset list (copying its entries), or detaches the question from its preset
-src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish rules it cannot check, duplicate choice values or rules on nested choices
+src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; publishing is refused for the blockers the readiness list names
+src/server/forms/signature-answer-text.test.ts — Tests: signatureAnswerText
+src/server/forms/signature-answer-text.ts — A drawn signature as plain words, so base64 never reaches a page, a PDF line or a search
 src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
-src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft
+src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft; a question that takes one file replaces the earlier one
 src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
-src/server/forms/to-answer-fields.ts — The validator's view of each form field, in position order
+src/server/forms/to-answer-fields.ts — The validator's view of each form field (with its stored rules), in position order
 src/server/forms/to-field-key.test.ts — Tests for answer key creation from a label
 src/server/forms/to-field-key.ts — The answer key for a field, derived from its label: "Full name" becomes "full_name"
 src/server/forms/to-field-options-json.ts — The Json value written to the FormField.options column
@@ -985,18 +1345,19 @@ src/server/forms/to-json-or-db-null.ts — Nullable Json columns need the Prisma
 src/server/forms/to-proposal-field-rows.test.ts — Tests for proposal rows made from mapped answers
 src/server/forms/to-proposal-field-rows.ts — One proposal field per mapped answer
 src/server/forms/unpublish-form.ts — Takes the form back to draft: the public link stops taking answers
-src/server/forms/update-form-field.ts — Edits a question's wording, help, rules (stored as the choice value) and choices
 src/server/forms/update-form-settings.ts — Changes the name, description and tags of a form
 src/server/forms/validate-draft-answers.test.ts — Test: a hidden question's answer is not checked on a draft
-src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere: a draft is saved before it is finished
-src/server/forms/validate-field-answer.ts — Checks one answer against its field
+src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere and the rules an unfinished answer fails are skipped; a repeating section keeps every entry, blank ones too
+src/server/forms/validate-field-answer-context.test.ts — Tests: the answer check with a context (a half-finished save asks for nothing; no context changes nothing)
+src/server/forms/validate-field-answer-rules.test.ts — Tests for validateFieldAnswer with the stored rules
+src/server/forms/validate-field-answer.ts — Checks one answer against its field and its stored rules (length, text, number, date, email, phone, time zone) through the shared checker; a stored time reads as text
 src/server/forms/validate-form-answers.test.ts — Tests for answer validation
-src/server/forms/validate-form-answers.ts — Checks every visible answer against its field; a read-only question never blocks
+src/server/forms/validate-form-answers.ts — Checks every visible answer against its field and rules, with the other answers and today, a repeating section entry by entry; a read-only question never blocks
 src/server/forms/validate-list-answer.ts — Checks an answer that is a list of strings (check boxes, file ids): blanks dropped, choices must be on the list
 src/server/forms/verify-upload-answers.ts — Checks that a file answer names only files this form stored for that question and not yet used
 src/server/forms/write-field-positions.ts — Type of the scoped transaction client that sets question positions
-src/server/forms/assert-condition-order.test.ts — tests for the condition-order check.
-src/server/forms/assert-condition-order.ts — refuses form conditions that point at a missing or later question.
+src/server/forms/assert-condition-order.test.ts — Test: the condition-order check, for simple and group rules
+src/server/forms/assert-condition-order.ts — Refuses form conditions (simple or group) that point at a missing or later question
 src/server/forms/discard-form-upload.ts — Removes a form upload row and its stored bytes.
 src/server/intake/appliers/applier-registry.ts — List of appliers (includes new company, add service and send envelope)
 src/server/intake/appliers/build-company-profile-patch.ts — Builds company patch
@@ -1546,12 +1907,14 @@ src/server/score/to-trigger-view.ts — Drops the secret to make the trigger vie
 src/server/forms/build-response-pdf-html.ts — Plain print-ready HTML of one form response, every value escaped
 src/server/forms/build-response-pdf-html.test.ts — tests for build response pdf html
 src/server/forms/render-response-pdf.ts — A PDF of one response (answers masked, attachment names) via htmlToPdf; forms read applies
-src/server/forms/response-answer-text.ts — One stored answer as plain text (files as a count, ID numbers as their mask)
+src/server/forms/entry-list-text.ts — A list kept one slot per entry as text: ID numbers as their mask only, choices per entry and one answer per entry as numbered lines (blank entries left out).
+src/server/forms/response-answer-text.ts — One stored answer as plain text (files as a count, ID numbers as their mask, a drawn signature as "Drawn signature", a time with its zone, a list of rows, a list of lists of rows (one per entry) or of choices per entry as one numbered line each)
+src/server/forms/nested-rows-text.ts — A list of lists of rows (shareholders or officers of each entry) as one numbered line per entry, its rows joined with "; "
 src/server/forms/read-submission-upload.ts — Bytes of one file sent with a response, checked against form and response, forms read
 src/server/forms/compute-dropoff.ts — Per question: how many people reached it (submissions plus drafts that got there) and how many drafts stopped there
 src/server/forms/compute-dropoff.test.ts — tests for compute dropoff
 src/server/forms/is-answered.ts — True when a stored draft answer holds something (an ID number object counts)
-src/server/forms/get-form-dropoff.ts — Where people stop: per-question drop-off from the drafts still kept, plus submitted count
+src/server/forms/get-form-dropoff.ts — Where people stop: per-question drop-off from the saved drafts still kept, plus submitted count
 src/server/forms/match-choice.test.ts — Tests for matchChoice and for reading answers against the form's choices
 src/server/forms/match-choice.ts — Finds the form's own choice wording for a stored answer or code
 src/server/forms/response-answer-text.test.ts — Tests for responseAnswerText
@@ -1563,6 +1926,18 @@ src/server/generation/status-before-archive.test.ts — Tests for statusBeforeAr
 src/server/generation/status-before-archive.ts — The status an archived document had
 tests/integration/clients-mockup-services.test.ts — integration tests for the new services and officer search
 tests/integration/contact-merge-summaries.test.ts — integration tests for the merge comparison records
+tests/integration/forms-draft-email-rate.test.ts — Tests: draft email rate limit
+tests/integration/forms-draft-email.test.ts — Tests: emailing a saved-draft link, keeping the page
+tests/integration/forms-merge-wiring.test.ts — Integration test: an entry add or a file removal on a later page keeps the earlier pages, the page parameter and the step limit; an always-today date is today in every entry
+tests/integration/forms-intrev-fixes.test.ts — Integration test: removing a person moves another page's person choice, Continue stops on entry errors and cleared IDs, hidden defaults plan pages, always-today dates at submit, remove-file stamp check, the ten-file limit
+tests/integration/forms-intrev2-fixes.test.ts — Integration test: the same Remove posted twice moves another page's person choice once, an optional ID asked again may be left blank, an entry added after a save is sent with the read-only default
+tests/integration/forms-intrev3-fixes.test.ts — Integration test: a read-only default kept for added entries (Continue and Save), an ID-number dropdown stores new-person:N (same page and another), dropped IDs stop Continue once, a double Remove keeps read-only answers aligned, the page of a failed post, the entries route file limit
+tests/integration/forms-id-shifting-property.test.ts — Property test: random Add, Remove, Save and out-of-date posts over a section with ID numbers never attach a person's saved ID number to another person
+tests/integration/forms-draft-lifetime.test.ts — Tests: draft lifetime from settings.drafts
+tests/integration/forms-draft-staff.test.ts — Tests: extending a draft
+tests/integration/forms-public-content.test.ts — Tests: public question content from stored shapes
+tests/integration/forms-public-limits.test.ts — Tests: public text limits
+tests/integration/forms-resolve-ai-warning.test.ts — Tests: resolving an AI warning
 tests/integration/generated-documents-manage.test.ts — tests for rename, archive, unarchive and the document's envelope list
 tests/integration/mcp-read-tools.test.ts — Tests for MCP read tools for e-signing, forms, billing and deadlines
 tests/integration/password-history.test.ts — Integration tests for password reuse refusal and history trimming
@@ -1962,14 +2337,18 @@ src/server/intake/extraction/resolve-bizfile-model.test.ts — Tests Auto, no co
 src/server/forms/public/build-form-view-cookie.ts — Builds the session cookie that marks a browser as already counted for a form.
 src/server/forms/public/check-form-view-rate.ts — Per-address (salted hash) and per-form limit for counted form views.
 src/server/forms/public/default-choice-answers.test.ts — Tests preselected choices and the adding of locked ones to a post
-src/server/forms/public/default-choice-answers.ts — The preselected choices a fresh form page starts with
+src/server/forms/public/default-choice-answers.ts — The preselected choices a fresh form page starts with, and for each entry of a repeating section up to its fewest
 src/server/forms/public/form-view-cookie-name.ts — The name of the per-form view cookie.
 src/server/forms/public/form-view-cookie.test.ts — Tests for the view cookie, the pixel and the salted address hash.
 src/server/forms/public/form-view-pixel.ts — The one-pixel GIF answer for a form view, with an optional cookie.
 src/server/forms/public/form-view-rate-rules.ts — Rate rules for counted form views.
+src/server/forms/public/group-public-fields.test.ts — Tests for group-public-fields: the public page's rows in order, each repeating section as one item.
+src/server/forms/public/group-public-fields.ts — The public page's rows in order, each repeating section as one item
+src/server/forms/public/handle-entries-post.ts — Add or remove an entry from the button pressed: reads the page posted (the whole form when it is not paged), changes the count, saves only that page on the draft (even when saving for later is off) and returns to the section on the same page
 src/server/forms/public/handle-form-view.ts — Handles GET /f/<publicId>/seen: resolve, cookie, access, rate limit, then count one view.
 src/server/forms/public/has-form-view-cookie.ts — Whether a Cookie header carries the form's view cookie.
 src/server/forms/public/hash-view-address.ts — Daily salted HMAC of a visitor address, used only as a rate-limit key.
+src/server/forms/public/hidden-entry-keys.ts — The entry keys a rule hides, entry by entry, written over plain fields so the browser can run it
 src/server/forms/public/record-form-view.ts — Adds one to Form.viewsCount without touching updatedAt.
 src/server/vault/count-vault-folders.ts — Counts documents per mockup folder, in the mockup's order.
 src/server/vault/vault-folder-map.ts — The seven mockup vault folders and the table mapping the eleven categories onto them.
@@ -2147,16 +2526,27 @@ src/server/contacts/name-match-reason.ts — Says why two contacts with matching
 src/server/esigning/public/is-draft-edit.test.ts — Tests for it
 src/server/esigning/public/is-draft-edit.ts — Decides whether a CORRECTED event is a pre-send draft edit
 src/server/forms/public/page-field-errors.test.ts — Tests it.
-src/server/forms/public/page-field-errors.ts — Which questions a draft's answers still get wrong, one line each.
-src/server/forms/public/keep-typed-answers.ts — Writes a wrong answer's typed text back onto the draft (never an ID)
+src/server/forms/public/keep-typed-answers.ts — Writes a wrong answer's typed text back onto the draft (never an ID), uncut
+src/server/forms/public/page-field-errors.ts — Which questions (and which entries of a section) a draft's answers still get wrong (rules included), one line each
 src/server/forms/public/parse-bad-keys.test.ts — Test
 src/server/forms/public/parse-bad-keys.ts — Checks bad keys against the form's keys
 src/server/forms/public/read-faq-block.test.ts — Tests reading an imported FAQ block
-src/server/forms/public/read-faq-block.ts — The FAQ block an imported paragraph shows on the public form
+src/server/forms/public/read-faq-block.ts — The FAQ block an imported paragraph shows: sanitised questions and answers, search text, search on by default, and the main fold toggle
+src/server/forms/public/read-repeat-answers.test.ts — Tests for read-repeat-answers: the entries posted for each repeating section: one list per question.
+src/server/forms/public/read-repeat-answers.ts — The entries posted for each repeating section: one list per question, one slot per entry, read from names built from the form's own definition
+src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
+src/server/forms/public/to-rich-content.test.ts — Tests: toRichContent
+src/server/forms/public/to-rich-content.ts — Stored help or body text as shown to the public: plain text (line breaks kept) or sanitised HTML
+src/server/forms/public/upload-accept.test.ts — Tests for uploadAccept
+src/server/forms/public/upload-accept.ts — The accept attribute of a file box: the default extensions or those of the question's types
+src/server/forms/public/upload-limits.test.ts — Tests for uploadLimits
+src/server/forms/public/upload-limits.ts — The upload rules of one file question: size (25 MB at most), types, and one file or up to ten
+src/server/forms/public/upload-rejected-text.test.ts — Tests for uploadRejectedText
+src/server/forms/public/upload-rejected-text.ts — The reason line under a file question whose file failed the type or size check, naming the question's types and size limit
+src/server/forms/public/with-dynamic-options.test.ts — Tests for with-dynamic-options: gives a section-sourced dropdown the names typed so far as its choices; other questions unchanged.
+src/server/forms/public/with-dynamic-options.ts — Gives a section-sourced dropdown the names typed so far as its choices; other questions unchanged
 src/server/mcp/error-message-for-agent.test.ts — Tests
 src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
-src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
-src/server/forms/public/upload-rejected-text.ts — The reason line shown under a file question whose file failed the type or size check.
 src/server/forms/public/submit-token-from-form.ts — Reads the hidden "submit" token from a posted public form
 src/server/forms/choice-count-message.test.ts — Test for the two-choices rule on choice questions
 src/server/forms/choice-count-message.ts — The message for a Single or Multiple choice question with fewer than two choices, or null
@@ -2310,20 +2700,27 @@ src/server/contacts/contact-list-select.ts — The contact fields a list row nee
 src/server/forms/answer-plain-text.ts — A typed or chosen text answer as shown: days and stored codes in words
 src/server/forms/answer-row-text.ts — One entry of a repeating group as readable text
 src/server/forms/assert-choices-mappable.ts — Refuses a record mapping while a choice's stored value differs from its wording
+src/server/forms/assert-choices-mappable.test.ts — Test: an Other box refuses a record mapping except on a dropdown; a differing code is refused everywhere
+src/server/forms/assert-rows-current.ts — Refuses a save from a question panel opened before the choices changed, instead of putting a stored value on the wrong wording
+src/server/forms/assert-rows-current.test.ts — Test: rows find their stored value, a moved or removed one is refused, an older panel passes
+src/server/forms/assert-list-current.ts — Refuses a save when the stored list of choices is no longer the one the panel opened with
+src/server/forms/assert-list-current.test.ts — Test: the list it opened with passes; a gained, lost or reordered choice is refused
 src/server/forms/assert-form-title-free.ts — Refuses a form name another form already has
 src/server/forms/attachment-names.test.ts — test for the attachment names
 src/server/forms/attachment-names.ts — Names a response's attached files after their question, numbering look-alikes
 src/server/forms/choice-editor-label.ts — The text of one choice as one line of the builder's choices box
+src/server/forms/drop-off-locked-picks.ts — The answers without any always-ticked choice that is not on offer, so a rule waiting for it is judged as the page judges it
 src/server/forms/classify-field-options.test.ts — Tests the reason code for each stored options shape
 src/server/forms/classify-field-options.ts — Reason code for the state of a question's stored options
-src/server/forms/field-choice.ts — Type for one stored choice of a question
 src/server/forms/given-company-name.test.ts — test for the typed company name
 src/server/forms/given-company-name.ts — The company name a respondent typed on a response not yet linked to a company
+src/server/forms/has-answer.test.ts — Test: whether an answer holds something, a choice kept with Other text included, a section's blank entries not
 src/server/forms/has-unsupported-condition.test.ts — Test: both imported rule shapes pass; malformed, unknown-operator and missing-question rules are flagged
 src/server/forms/has-unsupported-condition.ts — True when a stored show or hide rule cannot be checked
-src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one, or a choice question with no choices)
-src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change; a rule stores the choice's value
-src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings
+src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one, an imported list question, or a choice question with no choices)
+src/server/forms/layout-width.test.ts — Test: the six widths, anything else reads as full width
+src/server/forms/layout-width.ts — The six question widths (25 to 100) and a reader that falls back to full width
+src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change: wording, setup, key, type, rule, choices, mapping and list, rules and answer type; a rule stores the choice's value; also the width and new-row flag (a page break may have no label)
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
 src/server/contacts/save-contact-form.ts — saves the contact edit form (fields, main email and phone) in one transaction
 src/server/contacts/update-contact-in-tx.ts — the contact update, inside a transaction the caller holds
@@ -2364,15 +2761,61 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version
+src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
+src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
+src/server/forms/assert-condition-order-not-worse.ts — A reorder or move is refused only when it newly breaks a question's condition
+src/server/forms/assert-field-key-change.test.ts — Test: assertFieldKeyChange
+src/server/forms/assert-field-key-change.ts — Refuses a new answer key that is malformed, already used by another question, or changed while answers are stored under the current key
+src/server/forms/assert-field-type-change.test.ts — Test: assertFieldTypeChange
+src/server/forms/assert-field-type-change.ts — Refuses a type change the stored answers cannot follow, or one that breaks a record mapping
+src/server/forms/assert-setup-allowed.ts — Checks a new answer key and a new type against the form: a key may not be taken, and neither may change once answers are stored
+src/server/forms/build-field-setup-data.test.ts — Test: buildFieldSetupData
+src/server/forms/build-field-setup-data.ts — Turns a question setup patch into column writes: cleans HTML, checks addresses, writes the help-text switch (tooltipEnabled) explicitly, merges validation
+src/server/forms/compatible-field-types.test.ts — Test: compatibleFieldTypes
+src/server/forms/compatible-field-types.ts — The types a question may change to without losing or reshaping stored answers
+src/server/forms/delete-form.ts — Moves an archived form to the recycle bin
+src/server/forms/describe-settings-change.test.ts — Test: describeSettingsChange
+src/server/forms/describe-settings-change.ts — The one-line audit sentence for a settings save
+src/server/forms/duplicate-form-field-schema.ts — Input check for duplicating a question
+src/server/forms/duplicate-form-field.ts — Copies a question and puts the copy right below the original
+src/server/forms/duplicate-form-schema.ts — Input check for duplicating a form
+src/server/forms/duplicate-form.ts — Makes a draft copy of a live form under "<name> (copy)"
+src/server/forms/field-setup-patch-schema.test.ts — Test: fieldSetupPatchSchema
+src/server/forms/field-setup-patch-schema.ts — The question setup the builder saves
+src/server/forms/file-name-variables.test.ts — Test: FILE_NAME_VARIABLES
+src/server/forms/file-name-variables.ts — The names a file name template may use for a response and for an uploaded file, with plain descriptions
+src/server/forms/find-publishable-choice-problems.test.ts — Test: findPublishableChoiceProblems
+src/server/forms/find-publishable-choice-problems.ts — The choice problems that stop publishing: duplicate stored values and rules on a nested choice
+src/server/forms/form-ref-schema.ts — Input check for a service that takes only a form id
+src/server/forms/has-stored-answers.ts — True when the form has any response or saved draft
 src/server/forms/is-nric-fin-label.bugs.test.ts — Property tests that only whole-word NRIC/FIN/IC labels get the check letter (fixed bugs)
-src/server/forms/is-page-boundary.ts — A page break that starts a page, not a repeat-group marker
+src/server/forms/is-page-boundary.ts — A page break that starts a page, not a repeat-group marker or a divider line
+src/server/forms/list-publish-readiness.test.ts — Test: listPublishReadiness
+src/server/forms/list-publish-readiness.ts — What stands between a form and publishing, for the builder's readiness card and the publish check
 src/server/forms/match-stored-value.ts — Finds the stored choice a posted answer means
 src/server/forms/merge-edited-choices.test.ts — Tests merging edited choice lines and matching stored values
 src/server/forms/merge-edited-choices.ts — Turns the builder's choice lines into stored choices, keeping unchanged entries and reworded values
-src/server/forms/read-stored-choices.test.ts — Tests reading each stored options shape
-src/server/forms/read-stored-choices.ts — Reads the choices from every stored shape of the options column
-src/server/forms/read-stored-list.ts — The untouched list of choice entries in a stored options column
+src/server/forms/next-copy-title.test.ts — Test: nextCopyTitle
+src/server/forms/next-copy-title.ts — The name for a copy of a form: "T (copy)", then "T (copy 2)", "T (copy 3)" and so on, the first one not already taken
+src/server/forms/order-keys-by-form.test.ts — Test: orderKeysByForm
+src/server/forms/order-keys-by-form.ts — Puts answer keys in the order of the form's questions
+src/server/forms/plain-label.test.ts — Test: plainLabel
+src/server/forms/plain-label.ts — A question label as plain text: every tag goes (and the text inside script or style), entities are decoded once, runs of spaces collapse, and an empty result gives
+src/server/forms/prepare-field-condition.ts — Checks the rule a save sends and returns what to store
+src/server/forms/prepare-field-label.ts — The label to store
+src/server/forms/readiness-types.ts — What the publish check and the builder's readiness card show
+src/server/forms/rewrite-field-key-references.test.ts — Test: rewriteFieldKeyReferences
+src/server/forms/rewrite-field-key-references.ts — Renames an answer key inside a question's rule, option rules, date keys and upload name template
+src/server/forms/rewrite-settings-key-references.test.ts — Test: rewriteSettingsKeyReferences
+src/server/forms/rewrite-settings-key-references.ts — Renames an answer key wherever the form settings name it: the response table (summary keys, column order and widths), the PDF file name template, and the per-field
+src/server/forms/save-form-settings.ts — Saves a settings patch (see formSettingsPatchSchema) and returns the form, or null when nothing changed (no write, no audit)
+src/server/forms/set-field-validation-schema.ts — Input check for the upload file name template save (the only key allowed)
+src/server/forms/set-field-validation.ts — Changes the upload file name template of an upload question
+src/server/forms/set-summary-key.test.ts — Test: setSummaryKey
+src/server/forms/set-summary-key.ts — Adds or removes a question's key in the response table's summary list; an added key goes at the end and the stored order is kept
 src/server/forms/stored-choice-answers.test.ts — Tests validating, showing and requiring answers to stored choices
+src/server/forms/find-respondent-email.test.ts — Tests for find-respondent-email
+src/server/forms/list-forms-needing-attention.ts — The live forms with at least one reason to look: unresolved AI warnings on live responses, or published with no questions
 src/server/esigning/effective-envelope-status.bugs.test.ts — Property test that only live overdue envelopes read Expired (fixed bugs)
 src/server/vault/financial/financial-totals.bugs.test.ts — Property tests for the totals check and for restoring masked ID tokens on save (fixed bugs)
 src/server/esigning/public/certificate-events.bugs.test.ts — Property tests for certificate lines: no staff IP, correct folding (fixed bugs)
@@ -2578,3 +3021,101 @@ src/server/sharepoint/load-clients-folder-name.ts — the clients folder setting
 src/server/sharepoint/load-folder-trail.ts — the folders from the library's top down to one folder
 src/server/sharepoint/load-library-label.ts — the library's name as "site – library"
 src/server/sharepoint/search-library-folders.ts — Service: finds folders by name inside the clients folder (companies:update)
+src/server/forms/apply-editor-keys.ts — applyEditorKeys(base, row): the flags the option editor owns written onto a stored choice with Oakcloud's key names; other keys kept
+src/server/forms/build-country-list.test.ts — Test: buildCountryList(): the countries as {value, label}, names from Intl, sorted
+src/server/forms/build-country-list.ts — buildCountryList(): the countries as {value, label}, names from Intl, sorted
+src/server/forms/build-currency-list.test.ts — Test: buildCurrencyList(): the ISO currencies as {value: code, label: "CODE - name"}
+src/server/forms/build-currency-list.ts — buildCurrencyList(): the ISO currencies as {value: code, label: "CODE - name"}
+src/server/forms/build-option-list-row.ts — buildOptionListRow(list, workspaceId, userId): the row to insert for one built-in option list (protected)
+src/server/forms/built-in-country-codes.ts — COUNTRY_REGION_CODES: the region codes of Oakcloud's country list
+src/server/forms/built-in-nationalities.test.ts — Test: nATIONALITIES: Oakcloud's list of nationalities
+src/server/forms/built-in-nationalities.ts — NATIONALITIES: Oakcloud's list of nationalities
+src/server/forms/built-in-option-lists.test.ts — Test: bUILT_IN_OPTION_LISTS: the four built-in lists (countries, nationalities, currencies, SSIC) with Oakcloud's names and keys
+src/server/forms/built-in-option-lists.ts — BUILT_IN_OPTION_LISTS: the four built-in lists (countries, nationalities, currencies, SSIC) with Oakcloud's names and keys
+src/server/forms/check-signature-answer.test.ts — Test: checkSignatureAnswer(text, isRequired): a typed name (200 characters) or a drawn PNG within the size cap, re-encoded clean; anything else is refused
+src/server/forms/check-signature-answer.ts — checkSignatureAnswer(text, isRequired): a typed name (200 characters) or a drawn PNG within the size cap, re-encoded clean; anything else is refused
+src/server/forms/choice-settings-patch.test.ts — Test: choiceSettingsPatch(settings): the four choice validation keys in Oakcloud's names (off removes the key), for mergeFieldValidation
+src/server/forms/choice-settings-patch.ts — choiceSettingsPatch(settings): the four choice validation keys in Oakcloud's names (off removes the key), for mergeFieldValidation
+src/server/forms/choices/check-choice-answer.test.ts — Test: checkChoiceAnswer(field, raw, answers, fields, partial): checks a choice answer and returns it in Oakcloud's stored shape
+src/server/forms/choices/check-choice-answer.ts — checkChoiceAnswer(field, raw, answers, fields, partial): checks a choice answer and returns it in Oakcloud's stored shape
+src/server/forms/choices/check-choice-entry.test.ts — Test: checkChoiceEntry(option, entry, partial): one pick against its option: Other text, nested picks, one-choice mode, locked children
+src/server/forms/choices/check-choice-entry.ts — checkChoiceEntry(option, entry, partial): one pick against its option: Other text, nested picks, one-choice mode, locked children
+src/server/forms/choices/choice-answer-types.ts — Types of a stored choice answer: the read entry, the stored shape and a label node
+src/server/forms/choices/format-choice-answer.test.ts — Test: formatChoiceAnswer(raw, options): a choice answer as people read it, "Label (detail; child)"
+src/server/forms/choices/format-choice-answer.ts — formatChoiceAnswer(raw, options): a choice answer as people read it, "Label (detail; child)"
+src/server/forms/choices/format-choice-entry.ts — formatChoiceEntry(entry, options): one pick as text with its Other text and nested picks
+src/server/forms/choices/has-choice-object.test.ts — Test: hasChoiceObject(value): whether a stored answer is a choice object or a list holding one
+src/server/forms/choices/has-choice-object.ts — hasChoiceObject(value): whether a stored answer is a choice object or a list holding one
+src/server/forms/choices/is-choice-type.test.ts — Test: isChoiceType(type): whether a question type is single choice, multiple choice or dropdown
+src/server/forms/choices/is-choice-type.ts — isChoiceType(type): whether a question type is single choice, multiple choice or dropdown
+src/server/forms/choices/is-option-shown.test.ts — Test: isOptionShown(option, answers, fields): whether a choice's own show rule holds
+src/server/forms/choices/is-option-shown.ts — isOptionShown(option, answers, fields): whether a choice's own show rule holds
+src/server/forms/choices/match-choice-label.ts — matchChoiceLabel(options, text): the option a typed label means, or null
+src/server/forms/choices/match-choice-option.test.ts — Test: matchChoiceOption(options, text): the option whose stored value matches, exactly then trimmed
+src/server/forms/choices/match-choice-option.ts — matchChoiceOption(options, text): the option whose stored value matches, exactly then trimmed
+src/server/forms/choices/min-selected-message.test.ts — Test: minSelectedMessage(label, minimum): the line for too few ticks
+src/server/forms/choices/min-selected-message.ts — minSelectedMessage(label, minimum): the line for too few ticks
+src/server/forms/choices/read-choice-answer.test.ts — Test: readChoiceAnswer(raw): a stored choice answer (text, object or list) as entries; never throws
+src/server/forms/choices/read-choice-answer.ts — readChoiceAnswer(raw): a stored choice answer (text, object or list) as entries; never throws
+src/server/forms/choices/read-one-choice-entry.ts — readOneChoiceEntry(raw, depth): one stored pick as an entry, nesting capped at two levels
+src/server/forms/choices/serialize-choice-entry.test.ts — Test: serializeChoiceEntry(entry): an entry in Oakcloud's stored shape (plain text when nothing else is in it)
+src/server/forms/choices/serialize-choice-entry.ts — serializeChoiceEntry(entry): an entry in Oakcloud's stored shape (plain text when nothing else is in it)
+src/server/forms/count-preset-usage.ts — countPresetUsage(db, ids): how many questions use each option list (linked, or holding an old copied id)
+src/server/forms/create-option-preset.ts — createOptionPreset(ctx, input): makes an option list from a name and CSV; any bad row saves nothing; audited
+src/server/forms/delete-option-preset.ts — deleteOptionPreset(ctx, input): deletes an unused, unprotected option list; refused with the count when used; audited
+src/server/forms/ensure-built-in-option-lists.ts — ensureBuiltInOptionLists(ctx): adds the built-in lists a workspace lacks; never edits an existing list; audited when it adds
+src/server/forms/entry-choice-text.ts — A choice question kept one slot per entry as text: one numbered line per entry, Other text and nested picks worded as elsewhere
+src/server/forms/load-ssic-option-list.ts — loadSsicOptionList(ctx): the workspace's live SSIC codes as an option list "code - description"
+src/server/forms/merge-child-rows.ts — mergeChildRows(children, stored): the nested choices of one option back to their stored shape
+src/server/forms/merge-edited-options.test.ts — Test: mergeEditedOptions(rows, entries): the option editor's rows back to stored options; a reworded row keeps its stored value
+src/server/forms/merge-edited-options.ts — mergeEditedOptions(rows, entries): the option editor's rows back to stored options; a reworded row keeps its stored value, and a panel that is out of date is refused
+src/server/forms/merge-option-row.ts — mergeOptionRow(row, stored, taken): one editor row back to its stored shape, keeping every key the editor does not own
+src/server/forms/normalize-preset-key.test.ts — Test: normalizePresetKey(name): Oakcloud's key for an option list name (trimmed, spaces and underscores collapsed, lower case)
+src/server/forms/normalize-preset-key.ts — normalizePresetKey(name): Oakcloud's key for an option list name (trimmed, spaces and underscores collapsed, lower case)
+src/server/forms/option-preset-schemas.test.ts — Test: zod schemas for making, replacing, renaming and deleting an option list
+src/server/forms/option-preset-schemas.ts — Zod schemas for making, replacing, renaming and deleting an option list
+src/server/forms/option-row-schema.test.ts — Test: optionRowsSchema: the rows the option editor sends (label, flags, Other box, tooltip, detail, one level of nested choices)
+src/server/forms/option-row-schema.ts — optionRowsSchema: the rows the option editor sends (label, flags, Other box, tooltip, detail, one level of nested choices)
+src/server/forms/option-row-types.ts — The OptionRow and OptionChildRow types: one choice as the editor sends it
+src/server/forms/parse-preset-csv.test.ts — Test: parsePresetCsv(csv): an option list from CSV (label, or value,label) with Oakcloud's limits and row errors
+src/server/forms/parse-preset-csv.ts — parsePresetCsv(csv): an option list from CSV (label, or value,label) with Oakcloud's limits and row errors; a file with no rows is refused
+src/server/forms/public/apply-option-rules.test.ts — Test: hides and disables choices whose own rule fails, in the browser; a ticked choice always stays
+src/server/forms/public/apply-option-rules.ts — Hides and disables choices whose own rule fails, in the browser; a ticked choice always stays
+src/server/forms/public/child-input-name.test.ts — Test: childInputName(key, option): the posted name of a nested pick (child:KEY:i)
+src/server/forms/public/child-input-name.ts — childInputName(key, option): the posted name of a nested pick (child:KEY:i)
+src/server/forms/public/detail-input-name.test.ts — Test: detailInputName(key, option, child): the posted name of an Other box (detail:KEY:i or detail:KEY:i:j)
+src/server/forms/public/detail-input-name.ts — detailInputName(key, option, child): the posted name of an Other box (detail:KEY:i or detail:KEY:i:j)
+src/server/forms/public/dropdown-value-of-text.ts — The stored value of the wording typed or picked in a dropdown that takes its own answer
+src/server/forms/public/dropdown-value-of-text.test.ts — Test: a wording becomes its value; a value, own text and a shared wording stay as typed
+src/server/forms/public/kept-choice-answer.test.ts — Test: keptChoiceAnswer(field, value): the real picks of a wrong choice answer, to keep on the draft
+src/server/forms/public/kept-choice-answer.ts — keptChoiceAnswer(field, value): the real picks of a wrong choice answer, to keep on the draft
+src/server/forms/public/pages/with-section-markers.ts — A page's questions with the start and end markers of each repeating section that has a question on the page
+src/server/forms/public/parse-option-rule.ts — parseOptionRule(text): a choice's rule from its data attribute, or null
+src/server/forms/public/public-choice-row-class.test.ts — Test: publicChoiceRowClass(field): the row class of a question (choices on the right get the inline class)
+src/server/forms/public/public-choice-row-class.ts — publicChoiceRowClass(field): the row class of a question (choices on the right get the inline class)
+src/server/forms/public/public-option-to-choice.test.ts — Test: publicOptionToChoice(option): a public option back as a typed choice, for the page's own checks of a draft
+src/server/forms/public/public-option-to-choice.ts — publicOptionToChoice(option): a public option back as a typed choice, for the page's own checks of a draft
+src/server/forms/public/read-posted-children.ts — readPostedChildren(form, key, index, option): the nested picks posted under one option, with locked ones added
+src/server/forms/public/read-posted-choice.test.ts — Test: readPostedChoice(form, field): a choice answer from the post in Oakcloud's shape (Other text and nested picks)
+src/server/forms/public/read-posted-choice.ts — readPostedChoice(form, field): a choice answer from the post in Oakcloud's shape (Other text and nested picks), read in full up to the choice limit
+src/server/forms/public/read-posted-detail.ts — readPostedDetail(form, key, option, index, childIndex): the Other text posted for an option that has an Other box
+src/server/forms/public/read-posted-multiple.ts — readPostedMultiple(form, field): the ticked boxes of a multiple choice in option order, locked ones added
+src/server/forms/public/read-posted-pick.ts — readPostedPick(form, key, options, value): one posted pick with its Other text and nested picks
+src/server/forms/public/read-posted-signature.test.ts — Test: readPostedSignature(form, key): the typed name, else the drawn picture (never cut to the length of a text answer)
+src/server/forms/public/read-posted-signature.ts — readPostedSignature(form, key): the typed name, else the drawn picture (never cut to the length of a text answer)
+src/server/forms/public/read-posted-value.test.ts — Tests: readPostedValue
+src/server/forms/public/read-posted-value.ts — One question's posted answer whatever its type, the one reader for a page question and for an entry of a section: a choice in Oakcloud's shape, a signature (typed name or picture), else its text with a split phone's code and a time's zone
+src/server/forms/public/to-choice-settings.test.ts — Test: toChoiceSettings(validation): the layout, side-by-side, minimum and own-answer settings a choice question shows
+src/server/forms/public/to-choice-settings.ts — toChoiceSettings(validation): the layout, side-by-side, minimum and own-answer settings a choice question shows
+src/server/forms/public/to-public-option.ts — toPublicOption(option, children): one choice as the browser gets it (detail HTML sanitised, no stored entry)
+src/server/forms/public/to-public-options.test.ts — Test: toPublicOptions(options): a question's choices as the browser gets them, nested choices one level
+src/server/forms/public/to-public-options.ts — toPublicOptions(options): a question's choices as the browser gets them, nested choices one level
+src/server/forms/rename-option-preset.ts — renameOptionPreset(ctx, input): renames an unprotected option list; a clashing name is refused; audited
+src/server/forms/replace-option-preset-csv.ts — replaceOptionPresetCsv(ctx, input): replaces an option list's choices from CSV; never for SSIC or a locked list; audited
+src/server/forms/resolve-preset-options.ts — resolvePresetOptions(ctx, rows): gives each question linked to a list the list's choices (SSIC from the workspace table); writes nothing
+src/server/forms/same-stored-choices.test.ts — Test: sameStoredChoices(a, b): whether two stored option lists mean the same, so a save that changes nothing writes nothing
+src/server/forms/same-stored-choices.ts — sameStoredChoices(a, b): whether two stored option lists mean the same, so a save that changes nothing writes nothing
+src/server/forms/set-or-delete.ts — setOrDelete(target, key, value): sets a key, or removes it when the value is undefined
+src/server/forms/to-choice-rules.test.ts — Test: toChoiceRules(options, validation): the options, minimum ticks and own-answer switch a choice question is checked against
+src/server/forms/to-choice-rules.ts — toChoiceRules(options, validation): the options, minimum ticks and own-answer switch a choice question is checked against
+src/server/forms/unique-option-value.ts — uniqueOptionValue(label, taken): a stored value for a new choice, numbered when the wording is already used

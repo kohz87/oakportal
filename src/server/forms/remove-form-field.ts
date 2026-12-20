@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { assertFieldRemovable } from "./assert-field-removable";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
+import { removeRepeatSection } from "./remove-repeat-section";
 import { removeFormFieldSchema } from "./schemas";
 import { writeFieldPositions } from "./write-field-positions";
 
@@ -15,6 +16,11 @@ export async function removeFormField(ctx: Ctx, input: unknown): Promise<void> {
   await requirePermission(ctx, "forms", "update");
   const form = await loadFormOrThrow(ctx, data.formId);
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  // A repeating section's marker goes with its partner, never alone (the questions inside stay).
+  if (field.type === "PAGE_BREAK" && (field.inputType === "repeat_start" || field.inputType === "repeat_end")) {
+    await removeRepeatSection(ctx, { formId: form.id, fieldId: field.id });
+    return;
+  }
   const scoped = getScopedDb(ctx);
   const others = await scoped.formField.findMany({ where: { formId: form.id, NOT: { id: field.id } }, select: { key: true, label: true, condition: true } });
   assertFieldRemovable(field, others);

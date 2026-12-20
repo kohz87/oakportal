@@ -15,7 +15,6 @@ import { removeFormField } from "@/server/forms/remove-form-field";
 import { saveFormField } from "@/server/forms/save-form-field";
 import { setFieldOptionPreset } from "@/server/forms/set-field-option-preset";
 import { setFormStatus } from "@/server/forms/set-form-status";
-import { updateFormField } from "@/server/forms/update-form-field";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -107,7 +106,7 @@ describe("a rule on a choice question keeps the choice's stored value", () => {
     const made = await makeForm("Rule by wording", [DECLARE, REASON]);
     await save(made.formId, made.id("reason"), { fieldKey: "declare", equals: "I do not confirm" });
     expect((await stored(made.id("reason"))).condition).toEqual({ fieldKey: "declare", equals: "No" });
-    await updateFormField(ctx, { formId: made.formId, fieldId: made.id("reason"), condition: { fieldKey: "declare", equals: "I confirm the details are correct" } });
+    await saveFormField(ctx, { formId: made.formId, fieldId: made.id("reason"), condition: { fieldKey: "declare", equals: "I confirm the details are correct" } });
     expect((await stored(made.id("reason"))).condition).toEqual({ fieldKey: "declare", equals: "Yes" });
   });
 
@@ -128,7 +127,7 @@ describe("a rule on a choice question keeps the choice's stored value", () => {
   it("refuses wording that is none of the choices and leaves the rule as it was", async () => {
     const made = await makeForm("Rule unknown", [DECLARE, { ...REASON, condition: { fieldKey: "declare", equals: "Yes" } }]);
     await expect(save(made.formId, made.id("reason"), { fieldKey: "declare", equals: "Maybe" })).rejects.toThrow(ValidationError);
-    await expect(updateFormField(ctx, { formId: made.formId, fieldId: made.id("reason"), condition: { fieldKey: "declare", equals: "Maybe" } })).rejects.toThrow(/Choose one/);
+    await expect(saveFormField(ctx, { formId: made.formId, fieldId: made.id("reason"), condition: { fieldKey: "declare", equals: "Maybe" } })).rejects.toThrow(/Choose one/);
     expect((await stored(made.id("reason"))).condition).toEqual({ fieldKey: "declare", equals: "Yes" });
   });
 
@@ -143,7 +142,7 @@ describe("a rule on a choice question keeps the choice's stored value", () => {
 describe("a rule picked from the choice list is accepted however the choice was stored", () => {
   const panelPost = (made: { formId: string; id: (key: string) => string }, answer: string) => {
     const data = new FormData();
-    for (const [name, value] of [["formId", made.formId], ["fieldId", made.id("reason")], ["label", "Reason"], ["isRequired", "on"], ["conditionFieldKey", "declare"], ["conditionEquals", answer]]) data.set(name, value);
+    for (const [name, value] of [["formId", made.formId], ["fieldId", made.id("reason")], ["label", "Reason"], ["isRequired", "on"], ["conditionJson", JSON.stringify({ fieldKey: "declare", equals: answer })]]) data.set(name, value);
     return saveFormFieldAction({ ok: true, formId: made.formId } as never, data);
   };
 
@@ -210,7 +209,7 @@ describe("a mapped question refuses coded imported choices however they arrive",
   it("refuses rewording a coded imported choice on a mapped question", async () => {
     const coded = { choices: [{ label: "Singaporean", value: "SG" }], mapTo: "contact.nationality", presetId: null };
     const made = await makeForm("Mapped reword", [{ key: "nat", type: "DROPDOWN", label: "Nationality", options: coded }]);
-    await expect(updateFormField(ctx, { formId: made.formId, fieldId: made.id("nat"), choices: ["Singapore citizen"] })).rejects.toThrow(/cannot be mapped yet/);
+    await expect(saveFormField(ctx, { formId: made.formId, fieldId: made.id("nat"), choices: ["Singapore citizen"] })).rejects.toThrow(/cannot be mapped yet/);
     expect((await stored(made.id("nat"))).options).toEqual(coded);
   });
 });
@@ -224,7 +223,7 @@ describe("choice problems", () => {
     const a = await makeForm("Dup", [dup]);
     await expect(setFormStatus(ctx, a.formId, "PUBLISHED")).rejects.toThrow(/Colour has choices that save the same answer/);
     const b = await makeForm("Nested rule", [nested, onNested]);
-    await expect(setFormStatus(ctx, b.formId, "PUBLISHED")).rejects.toThrow(/More has a show or hide rule that depends on a choice that is not shown/);
+    await expect(setFormStatus(ctx, b.formId, "PUBLISHED")).rejects.toThrow(/More has a show or hide rule that depends on a choice nested under another choice/);
     expect((await db.form.findUniqueOrThrow({ where: { id: b.formId } })).status).toBe("DRAFT");
   });
 
@@ -239,7 +238,7 @@ describe("choice problems", () => {
 
   it("names a question whose rule waits for a nested choice even on a form that is already published", async () => {
     const made = await makeForm("Live nested", [nested, onNested], "PUBLISHED");
-    expect((await loadFormPreview(ctx, made.formId)).optionProblemLines).toContain("More: Its show or hide rule waits for a choice that is not shown to the client, so the rule may not work as intended.");
+    expect((await loadFormPreview(ctx, made.formId)).optionProblemLines).toContain("More: Its show or hide rule waits for a choice nested under another choice, which rules cannot see, so the rule never matches.");
   });
 
   it("publishes with the other problems, which only warn", async () => {

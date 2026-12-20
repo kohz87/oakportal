@@ -5,8 +5,8 @@ import { ConflictError, ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { assertChoicesMappable } from "./assert-choices-mappable";
-import { readFieldOptions } from "./field-options";
-import { readStoredList } from "./read-stored-list";
+import { readOptionsColumn } from "@/server/forms/read-options-column";
+import { readStoredList } from "@/lib/forms/options/read-stored-list";
 import { toFieldOptionsJson } from "./to-field-options-json";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
@@ -25,12 +25,12 @@ export async function setFieldMapping(ctx: Ctx, input: unknown) {
   }
   if (mapTo) {
     const siblings = await getScopedDb(ctx).formField.findMany({ where: { formId: form.id, NOT: { id: field.id } }, select: { options: true } });
-    if (siblings.some((sibling) => readFieldOptions(sibling.options).mapTo === mapTo)) {
+    if (siblings.some((sibling) => readOptionsColumn(sibling.options).mapTo === mapTo)) {
       throw new ConflictError("Another question already maps to this field.");
     }
   }
-  const current = readFieldOptions(field.options);
-  if (mapTo && mapTo !== current.mapTo) assertChoicesMappable(current.entries);
+  const current = readOptionsColumn(field.options);
+  if (mapTo && mapTo !== current.mapTo) assertChoicesMappable(current.entries, field.type);
   const options = toFieldOptionsJson({ stored: readStoredList(field.options), mapTo, presetId: current.presetId });
   return getScopedDb(ctx).$transaction(async (tx) => {
     const updated = await tx.formField.update({ where: { id: field.id }, data: { options } });

@@ -10,6 +10,11 @@ describe("SegmentedControl classes", () => {
     expect(markup).toContain('class="seg seg-thirds"');
   });
 
+  it("gives the two-column grid to a control that asks for it", () => {
+    const markup = renderToStaticMarkup(<SegmentedControl items={items} value="a" onChange={() => {}} grid />);
+    expect(markup).toContain('class="seg seg-grid"');
+  });
+
   it("keeps the plain pill when thirds is not asked for", () => {
     const markup = renderToStaticMarkup(<SegmentedControl items={items} value="a" onChange={() => {}} />);
     expect(markup).toContain('class="seg"');

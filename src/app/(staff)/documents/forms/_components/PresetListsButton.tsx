@@ -1,30 +1,52 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Dialog, ListRow } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button, Dialog } from "@/components/ui";
+import { ensureBuiltInOptionListsAction } from "../actions/ensure-built-in-option-lists-action";
+import { PresetListForm } from "./PresetListForm";
+import { PresetListRow, type PresetListSummary } from "./PresetListRow";
 
-export interface PresetListSummary {
-  id: string;
-  name: string;
-  optionCount: number;
-}
-
-// Header "Preset lists": a dialog with the reusable option lists for dropdowns and choices.
-export function PresetListsButton({ presets }: { presets: PresetListSummary[] }) {
+// Header "Option lists": a dialog to make, replace, rename and delete the reusable option lists for dropdowns and choices.
+// Opening it adds the built-in lists the workspace is missing (a person asked to see the lists). Someone who may not edit forms
+// still sees the lists, read only.
+export function PresetListsButton({ presets, canEdit }: { presets: PresetListSummary[]; canEdit: boolean }) {
   const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    if (!open || !canEdit) return;
+    void ensureBuiltInOptionListsAction().then((result) => {
+      if (result?.ok) router.refresh();
+    });
+  }, [open, canEdit, router]);
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Preset lists</Button>
-      <Dialog open={open} onClose={() => setOpen(false)} label="Preset lists">
-        <h2>Preset lists</h2>
-        <p className="mut">Reusable option lists for dropdowns and choices.</p>
-        <div className="list">
-          {presets.length === 0 ? <p className="mut">None yet</p> : null}
+      <Button onClick={() => setOpen(true)}>Option lists</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Option lists">
+        <h2>Option lists</h2>
+        <p className="mut">Reusable lists of answers for dropdowns and choices. A question that uses a list follows it when the list changes.</p>
+        <div className="preset-list">
+          {presets.length === 0 ? <p className="mut">No lists yet</p> : null}
           {presets.map((preset) => (
-            <ListRow key={preset.id} title={preset.name} subtitle={preset.optionCount + " options"} />
+            <PresetListRow key={preset.id} preset={preset} canEdit={canEdit} onChanged={() => router.refresh()} />
           ))}
         </div>
+        {creating ? (
+          <PresetListForm
+            mode="create"
+            onDone={() => {
+              setCreating(false);
+              router.refresh();
+            }}
+          />
+        ) : null}
         <div className="acts">
+          {canEdit && !creating ? (
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              New list
+            </Button>
+          ) : null}
           <Button onClick={() => setOpen(false)}>Close</Button>
         </div>
       </Dialog>

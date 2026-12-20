@@ -19,3 +19,18 @@ describe("draftProgress", () => {
     expect(draftProgress(fields, { kind: "Public" })).toBe(100);
   });
 });
+
+
+describe("draftProgress for a repeating section", () => {
+  const fields = [
+    { key: "name", type: "SHORT_TEXT" as const },
+    { key: "dirs", type: "PAGE_BREAK" as const, inputType: "repeat_start" },
+    { key: "dir_name", type: "SHORT_TEXT" as const },
+    { key: "dirs_end", type: "PAGE_BREAK" as const, inputType: "repeat_end" },
+  ];
+
+  it("does not count a blank added entry as an answer", () => {
+    expect(draftProgress(fields, { name: "Ann", dir_name: ["", ""] })).toBe(50);
+    expect(draftProgress(fields, { name: "Ann", dir_name: ["", "Bo"] })).toBe(100);
+  });
+});

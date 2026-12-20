@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyFieldRule } from "./classify-field-rule";
-import { isImportedRule } from "./is-imported-rule";
+import { isUneditableRule } from "./is-uneditable-rule";
 
 const keys = new Set(["a", "b"]);
 const nest = (depth: number, leaf: unknown): unknown => {
@@ -54,13 +54,14 @@ describe("classifyFieldRule", () => {
     expect(classifyFieldRule(condition, questionKeys)).toBe(expected);
   });
 
-  it("marks an imported rule as imported and leaves Oakportal's own simple rule alone", () => {
-    expect(isImportedRule({ fieldKey: "a", operator: "is_empty" })).toBe(true);
-    expect(isImportedRule({ logic: "and", rules: [{ fieldKey: "a", operator: "is_empty" }] })).toBe(true);
-    expect(isImportedRule({ rules: "x" })).toBe(true);
-    expect(isImportedRule("not a rule")).toBe(true);
-    expect(isImportedRule({ fieldKey: "a", equals: "x" })).toBe(false);
-    expect(isImportedRule(null)).toBe(false);
-    expect(isImportedRule({})).toBe(false);
+  it("marks only a rule the editor cannot hold as uneditable (an operator rule or a group of leaves is editable now)", () => {
+    expect(isUneditableRule({ fieldKey: "a", operator: "is_empty" })).toBe(false);
+    expect(isUneditableRule({ logic: "and", rules: [{ fieldKey: "a", operator: "is_empty" }] })).toBe(false);
+    expect(isUneditableRule({ rules: "x" })).toBe(true);
+    expect(isUneditableRule("not a rule")).toBe(true);
+    expect(isUneditableRule({ logic: "and", rules: [{ logic: "or", rules: [{ fieldKey: "a", operator: "is_empty" }] }] })).toBe(true);
+    expect(isUneditableRule({ fieldKey: "a", equals: "x" })).toBe(false);
+    expect(isUneditableRule(null)).toBe(false);
+    expect(isUneditableRule({})).toBe(false);
   });
 });

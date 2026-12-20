@@ -7,6 +7,8 @@ import { Icon } from "./Icon";
 import { timeOptions } from "./time-options";
 
 export interface TimeInputProps {
+  id?: string;
+  required?: boolean;
   name?: string;
   /** The time as typed or picked ("2:30 pm"). Text that is not a time is kept as it was typed. */
   value: string;
@@ -20,7 +22,7 @@ const OPTIONS = timeOptions();
 
 // A time of day: a text box (typing is free) and a clock button that opens a list of times every 15 minutes. Leaving the box writes a
 // readable time as "2:30 pm". Escape and a click outside close the list; the arrow keys move through it and Enter picks.
-export function TimeInput({ name, value, onChange, "aria-invalid": invalid, "aria-describedby": describedBy, disabled = false }: TimeInputProps) {
+export function TimeInput({ id, required, name, value, onChange, "aria-invalid": invalid, "aria-describedby": describedBy, disabled = false }: TimeInputProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
@@ -92,7 +94,9 @@ export function TimeInput({ name, value, onChange, "aria-invalid": invalid, "ari
       }}
     >
       <input
+        id={id}
         type="text"
+        aria-required={required || undefined}
         name={name}
         value={value}
         placeholder="e.g. 2:30 pm"

@@ -22,4 +22,15 @@ describe("listForms", () => {
     expect(rows.map((row) => row.fieldCount)).toEqual([7, 0]);
     expect(scoped.formField.findMany).not.toHaveBeenCalled();
   });
+
+  it("asks the database for last changed first by default, newest first for created, and orders by name here ignoring capitals", async () => {
+    scoped.form.findMany.mockResolvedValue([{ id: "f1", title: "banana" }, { id: "f2", title: "Apple" }, { id: "f3", title: "cherry" }]);
+    scoped.formField.groupBy.mockResolvedValue([]);
+    await listForms(ctx);
+    expect(scoped.form.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: { updatedAt: "desc" } }));
+    await listForms(ctx, { sort: "created" });
+    expect(scoped.form.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: { createdAt: "desc" } }));
+    const byName = await listForms(ctx, { sort: "name" });
+    expect(byName.map((row) => row.title)).toEqual(["Apple", "banana", "cherry"]);
+  });
 });

@@ -6,6 +6,8 @@ import { unsupportedConditionsText } from "@/app/(staff)/documents/forms/_lib/un
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { PreviewFormPages } from "../../_components/PreviewFormPages";
+import { PreviewModeBar } from "../../_components/PreviewModeBar";
+import { readPreviewView } from "../../_lib/read-preview-view";
 import { loadFormPreview } from "../../_lib/load-form-preview";
 import { safeBackHref } from "@/lib/surface/safe-back-href";
 
@@ -21,7 +23,9 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const back = safeBackHref((await searchParams).back, "/documents/forms/" + id);
+  const query = await searchParams;
+  const back = safeBackHref(query.back, "/documents/forms/" + id);
+  const view = readPreviewView(query.view);
   const ctx = await requireCtx();
   let preview;
   try {
@@ -43,8 +47,9 @@ export default async function Page({
       {preview.optionProblemLines.map((line, index) => (
         <FieldWarning key={index}>{line}</FieldWarning>
       ))}
-      <div className="pv-stage">
-        <PreviewFormPages form={preview.form} />
+      <PreviewModeBar formId={id} view={view} back={back} />
+      <div className={"pv-stage" + (view === "phone" ? " pv-phone" : "")}>
+        <PreviewFormPages form={preview.form} reviewStep={preview.reviewStep} />
       </div>
     </>
   );

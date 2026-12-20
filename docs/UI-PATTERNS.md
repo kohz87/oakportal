@@ -36,12 +36,33 @@ A value that is changed from a short list (the client stage and the relationship
 - ListRow (src/components/ui/ListRow.tsx) mirrors li(): bold ink title, muted subtitle, right slot; with href the whole row is the link. boxed adds the .li.boxed look (padding 12px 14px, radius 14px, no bottom hairline, 8px gap between rows), the class form of the mockup's .li[style*="background"] and .li[style*="border:"] rules. Give a boxed row its own background or border through a module class (the mockup sets them inline). Rows that still carry the mockup's inline-style selectors keep working, but new code uses boxed.
 - CompanyMark (src/components/ui/CompanyMark.tsx) mirrors .cmk: a solid-colour tile with white initials, 28px; inside .irow (the dashboard rows, HomeItemRow) it is 36px with radius 11px. The colour is stable per id.
 
+## Responses list (forms)
+
+- The search box and the status chips are plain GET links and a GET form, so they work with script off. The filter lives in the address (`status`, `q`, `tag`, `notTag`, `from`, `to`, `page`); `parse-response-filter` reads it and the list, the export and the bulk actions share it.
+- Answer columns come from the form's own table settings and the column chooser (`useColumnVisibility`); the fixed columns are respondent, company, submitted, status, tags, files and flagged.
+- Paging uses the shared `Pager` in link mode. The foot note says "Showing N of total".
+- Ticking rows opens the shared `BulkBar` (export, delete, clear). Deleting asks for a reason in a `ConfirmDialog`. Selection is pruned when the filter changes.
+- An empty result names the filters that are on (`describeEmpty`); a form with no responses says so plainly.
+- Review state is one `SegmentedControl` that saves at once, with Undo and a "set by" line. Tags show as pills with an Edit dialog.
+
 ## Toggle pill
 
 - TogglePill (src/components/ui/TogglePill.tsx): an on/off switch with its label, for every setting or option that is on or off (settings pages, connector forms, wizard options, builder options, on/off filters and view modes).
 - A checkbox stays only for: picking rows or several things from a list (including the role permission grid and the checklist ticks), a consent or acknowledgement, and yes/no fields on forms, PDFs and document values. tests/no-stray-checkboxes.test.ts lists the files allowed one.
 - Props: label, checked with onChange(next), or defaultChecked; description (muted second line), disabled, name and value (posted by the checkbox itself), id, className, title, hideLabel (label for screen readers only), aria-label.
 - It is a label around a real checkbox with role="switch", so forms post, reset and report changes natively, and Space and Enter toggle it. Never put it inside another label or a Field. Focus ring, disabled state and dark theme come from controls.css; touch screens get 44px.
+
+## Width picker and canvas widths
+
+- The question panel's Width is a `.seg.frm-width` radio group (FieldLayoutFields): six real radio inputs (25, 33, 50, 66, 75, 100 %) named `layoutWidth`, drawn as `.frm-width-opt` pills, the chosen one `.on`, arrow keys move as in any radio group, focus ring on `:focus-within`. Beside it a TogglePill "Start on a new row". The hidden `layoutPosted` marks that the panel posted its layout.
+- The builder canvas grid (`.frm-canvas`, one per section) sits in a CSS container (`.frm-section`): one column below 640px of its own width, a 12-column grid from 640px (`@container`; 768px left a 1280px laptop in one column), with `.frm-w-N` spans and `.frm-new` starting a row. Use a container query, not a media query, so a narrowed preview stacks like a phone. A page break row is always full width.
+
+## Public form pages: progress, review, stop block
+- Progress: "Page 2 of 3" with the shared `ProgressBar` and the page heading under it (`PublicFormProgress`); nothing for a one-page form.
+- Buttons: one primary action rightmost (Continue, Review answers or Submit), Save and continue later beside it, Back on the left; on a phone they stack, primary first. Back never checks the page.
+- Review: one card per page with its heading, an Edit link and a label and answer list (two columns from a 640px form width); blank answers say "Not provided" in muted text.
+- Stop block: an info block that stops progress sits in an amber frame with an alert icon and the note "You cannot go on while this message shows."; Continue and Submit are not offered.
+- Side by side: the form is a container; widths apply only when it is 640px wide or more, so a phone and a narrowed preview stack.
 
 ## Stats, heads, tabs
 
@@ -79,8 +100,16 @@ A value that is changed from a short list (the client stage and the relationship
 ## Dates
 
 - One display format everywhere (UX audit 1.9): dates are "25 Nov 2026", date and time "25 Nov 2026, 11:24" (24-hour, Singapore time), money "S$1,234.00". formatRelativeDate and formatRelativeDateTime are the same as formatDate and formatDateTime: no "Today", no weekday, the year always shown. CSV exports and Ask Score answers use the same formats.
-- Every date field is a DateInput (src/components/ui/DateInput.tsx), a date and time field a DateTimeInput. They show and accept "1 Dec 2026" and day-first "01/12/2026" (never month first), and short years ("1/12/26", "28sep25": the 100 years ending 20 years from now, so 85 is 1985 and 46 is 2046). A click anywhere in the box, or on the calendar button, opens our own calendar (DateCalendar, not the browser's); ArrowDown opens it and moves in, arrows move a day or week, PageUp and PageDown a month (Shift: a year), Home and End the week, Enter or Space picks, Escape closes (one press closes only the calendar, even in a dialog) and focus returns to the box, Tab moves on. They post YYYY-MM-DD (or YYYY-MM-DDTHH:mm), so servers are unchanged. Text that is not a date is posted as typed so the server refuses it. A native type="date" or "datetime-local" input is banned (tests/no-native-date-inputs.test.ts).
+- Every date field is a DateInput (src/components/ui/DateInput.tsx), a date and time field a DateTimeInput. They show and accept "1 Dec 2026" and day-first "01/12/2026" (never month first), and short years ("1/12/26", "28sep25": the 100 years ending 20 years from now, so 85 is 1985 and 46 is 2046). A click anywhere in the box, or on the calendar button, opens our own calendar (DateCalendar, not the browser's); ArrowDown opens it and moves in, arrows move a day or week, PageUp and PageDown a month (Shift: a year), Home and End the week, Enter or Space picks, Escape closes (one press closes only the calendar, even in a dialog) and focus returns to the box, Tab moves on. They post YYYY-MM-DD (or YYYY-MM-DDTHH:mm), so servers are unchanged. Text that is not a date is posted as typed so the server refuses it. A native type="date" or "datetime-local" input is banned (tests/no-native-date-inputs.test.ts), except the public form's date box (see "Public form inputs and the Rules tab").
 - Codes never reach the screen (audit 1.10). Turn a code into words with codeLabel (src/lib/labels/code-label.ts; corrections in code-label-map.ts); services write words into audit summaries. tests/no-raw-codes-in-ui.test.ts fails on an ALL_CAPS code written as JSX text.
+
+## Public form inputs and the Rules tab
+
+- A short-text question shows the box its answer type calls for: email, phone, number, date, or time with a time zone. The rules the question stores (length, text checks, number and date bounds) become the browser's own limits and are checked again on the server by one shared checker, so both always agree. Imported answers are never checked when shown.
+- The public date box is the one place a native date input is allowed (`tests/no-native-date-inputs.test.ts` names it): the house calendar cannot post its value with script off, and the public form must work without script. A date that is always today is a read-only box.
+- A phone with a separate country code is a code select beside the number box; a time is the house time box beside a time zone select. Both stack under 480px.
+- A file question lists each kept file with its size and a Remove button (a plain form button, so it works without script), takes several files only when the question allows it, and says which types and size it takes.
+- The builder's Rules tab sits in the same question panel and the same Save. It sends only what changed, so a plain save never rewrites an imported rule. Imported rules the tab cannot edit are listed in plain words and kept.
 
 ## Typed values and people (Generate documents)
 
@@ -119,3 +148,30 @@ The note is the tooltip and the accessible description (aria-describedby), not a
 - A card that holds what the person has chosen (documents in the envelope, signers) takes `className="card-chosen"`: an accent tint from the tokens (`--chosenBg`). Cards to choose from stay white.
 - A list of people with long details shows name and address closed, in a native `<details>` (`.esg-who`), so it opens by click, Enter or Space.
 
+
+## Public form content (hints, tips, info blocks, saved link)
+- **Hint**: a question's subtext, a quiet line under its label (`PublicFormHint`). Help text is never printed as a line: it shows only as a tip, and only when the question's tooltip is on (hover tip, or a click-open "More information" block tinted by a token). Staff see a note in the preview when help text is hidden.
+- **Tip**: the shared `InfoTip` for hover and keyboard focus; click mode is a native `details`, so both work with script off. A stored colour is mapped to one of the six tints (`pub-tint-*`, tokens only) and is never printed into CSS.
+- **Info blocks**: text, image and link blocks sit on the page (`pub-info`); a heading (h2 to h4 under the page title) starts a card (`pub-group` + `pub-card`) holding the questions after it. Bare blocks have no box. Content is sanitised on the server (`sanitizeFormHtml`) and drawn as it comes.
+- **FAQ**: native `details`; the search box and Expand all / Collapse all appear only once script has run.
+- **Saved link card**: the link in a read-only box, a Copy button that script adds, the real expiry day (day-first) and a plain "Email me this link" form (secondary look; the page's Submit stays the one primary action). It sits outside the answers form. On a phone the buttons stack full width.
+- **Drawn signature (staff)**: `.frm-signature`, an image on the paper token with alt text; never base64 text.
+
+## Choice option editor
+
+A choice question's options are edited as one row per option (wording, tooltip, detail text, Other box, nested picks), not as a text box with a line each. Rewording a row keeps the stored value because each row remembers which stored option it came from. The four choice settings (chips layout, answer beside the label, minimum ticks, own option) use the shared toggle pill. Option lists are managed in the "Option lists" dialog on the forms page; built-in lists show a lock and cannot be renamed or deleted.
+
+## Signature box on public forms
+
+A signature question shows a box that opens the e-signing draw, type and upload pads in a dialog, with the consent text. The saved picture is posted in a hidden field and shown in the box. The typed-name input stays as the fallback when scripts are off, and a typed name wins over a picture.
+## Repeating sections on the public form, the response page and the builder
+
+A repeating section is the questions between a start and an end marker. On the public page it is a heading and one bordered card per entry (`.pub-rep`, `.pub-rep-entry`), each titled "Director 1" by the section's entry label ("Entry 1" when it has none). Add and Remove are plain submit buttons that post the whole page to the entries route, so no answer is lost and no script is needed; Remove is not offered at the fewest entries and Add is not offered at the most. The running total sits under the entries in the quiet colour and turns to the warning tone with "This should add up to 100%." when it differs from its target (advice only). Uploads, signatures and name checks are not drawn inside a section. At 390px the entries stack and the buttons fill the width. Staff see the same entries as one card each (`.rsp-entry`) on the response and draft pages. In the builder a section is framed (`.frm-rep`), its questions carry an "In Directors" pill, and removing a marker asks first and removes both markers while the questions stay.
+
+## Forms builder
+
+- A question opens in a side panel with tabs General, Setup, Conditions, Record mapping and Options. Setup holds hint, tooltip, placeholder, hide label, read only, show on summary, answer key and type. Information blocks have their own fields on the General tab (the Setup tab has the shared settings); text uses the rich text editor, or an HTML source box when the stored text has formatting the editor cannot hold.
+- Each canvas row has a grip (drag, or focus it and press the up and down arrow keys) and a row menu (duplicate, add question below, move up and down, remove). The canvas shows a search box when a form has more than 5 questions.
+- Show or hide rules are edited as groups matched all or any, one `condition-group` per group; a rule the editor cannot hold shows a plain notice and can only be removed.
+- The builder shows the publish readiness card (blockers stop publishing, warnings do not) and a Preview button; preview has a phone-width mode.
+- Form page settings tab is a stack of settings cards (the shared `Card`), each saving on its own and writing its own audit entry. Form cards on the list have a `FormCardMenu` and a sort menu.

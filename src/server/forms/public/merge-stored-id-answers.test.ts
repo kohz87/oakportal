@@ -24,3 +24,15 @@ describe("mergeStoredIdAnswers", () => {
     expect(mergeStoredIdAnswers(fields, { nric: "T0000001J" }, stored)).toEqual({ nric: "T0000001J" });
   });
 });
+
+describe("mergeStoredIdAnswers with a repeating section", () => {
+  it("leaves the ID numbers inside a section alone, so a flat stored ID is not pushed over the typed list", () => {
+    const inSection = [
+      { key: "dirs", type: "PAGE_BREAK", inputType: "repeat_start", isIdNumber: false },
+      { key: "nric", type: "SHORT_TEXT", isIdNumber: true },
+      { key: "dirs_end", type: "PAGE_BREAK", inputType: "repeat_end", isIdNumber: false },
+    ] as unknown as PublicFormField[];
+    const stored = { nric: { masked: "S••••567D", encrypted: encryptIdNumber("S1234567D") } };
+    expect(mergeStoredIdAnswers(inSection, { nric: ["T0000001J", ""] }, stored)).toEqual({ nric: ["T0000001J", ""] });
+  });
+});

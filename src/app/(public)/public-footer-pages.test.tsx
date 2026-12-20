@@ -99,16 +99,28 @@ describe("the dead-link page", () => {
   });
 });
 
+const FRAME = { logo: "product", showFooter: true, firmName: "Oaktree Demo" };
+
 describe("the form page footer", () => {
   it.each([
     { kind: "form", form: {} },
-    { kind: "closed", title: "Closed" },
-    { kind: "thanks", title: "Thanks" },
+    { kind: "closed", title: "Closed", frame: FRAME },
+    { kind: "thanks", title: "Thanks", frame: FRAME },
   ])("names the firm on a $kind form", async (state) => {
     h.form.state = state;
     const html = renderToStaticMarkup(await FormPage(PARAMS));
     expect(footerOf(html)).toBe(FIRM_FOOTER);
-    expect(h.getWorkspaceFirm).toHaveBeenCalledWith("w1");
+    if (state.kind === "form") expect(h.getWorkspaceFirm).toHaveBeenCalledWith("w1");
+  });
+
+  it.each(["closed", "thanks"])("shows no footer on a %s page of a form that hides it", async (kind) => {
+    h.form.state = { kind, title: "T", frame: { logo: "none", showFooter: false, firmName: "Kopi Lane" } };
+    expect(footerOf(renderToStaticMarkup(await FormPage(PARAMS)))).toBe("");
+  });
+
+  it.each(["closed", "thanks"])("names the form's firm in the footer of a %s page", async (kind) => {
+    h.form.state = { kind, title: "T", frame: { logo: "firm", showFooter: true, firmName: "Kopi Lane" } };
+    expect(footerOf(renderToStaticMarkup(await FormPage(PARAMS)))).toBe('<p class="auth-foot">Oakportal · Kopi Lane</p>');
   });
 
   it("names no firm on a link that does not work", async () => {

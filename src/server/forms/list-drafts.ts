@@ -1,10 +1,11 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { asJsonRecord } from "./as-json-record";
+import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
 import { draftProgress } from "./draft-progress";
 import { loadCompanyNames } from "./load-company-names";
 import { loadFormOrThrow } from "./load-form-or-throw";
+import { SAVED_DRAFTS_ONLY } from "./saved-drafts-only";
 
 export interface DraftRow {
   id: string;
@@ -23,7 +24,7 @@ export async function listDrafts(ctx: Ctx, formId: string): Promise<DraftRow[]> 
   const scoped = getScopedDb(ctx);
   const [drafts, fields] = await Promise.all([
     scoped.formDraft.findMany({
-      where: { formId: form.id, expiresAt: { gt: new Date() } },
+      where: { formId: form.id, expiresAt: { gt: new Date() }, ...SAVED_DRAFTS_ONLY },
       orderBy: { lastSavedAt: "desc" },
       select: { id: true, respondentName: true, respondentEmail: true, companyId: true, answers: true, lastSavedAt: true, expiresAt: true },
     }),

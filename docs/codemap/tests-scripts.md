@@ -66,6 +66,11 @@ tests/integration/esigning-sign-now.test.ts — Integration tests of the sign-no
 tests/integration/esigning-signer-sources.test.ts — integration tests for the company's people: several posts in one row, no contacts read, archived contact
 tests/integration/esigning-update-signer-contact.test.ts — integration tests for saving a signer's name and email to the contact
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
+tests/integration/forms-review-fixes.test.ts — Test: builder review fixes against the database (ID questions stay encrypted, captions, FAQ items, blank rule answers, summary order, copies, recycle bin)
+tests/integration/forms-rules-builder.test.ts — Integration: the question save writes Oakcloud's rule keys, keeps the rest, refuses conflicts, audits and checks permission
+tests/integration/forms-rules-public.test.ts — Integration: the real submit and save-draft routes apply each question's rules, defaults and time storage
+tests/integration/forms-rules-submit.test.ts — Integration: Made-up form "ZZ UX TEST rules": one question per rule, checked on submit and on a draft save
+tests/integration/forms-rules-uploads.test.ts — Integration: per-question upload size, types, several files, removing only one's own file
 tests/integration/generated-document-delete.test.ts — Delete rules, permission, recycle bin and restore for generated documents
 tests/integration/generated-document-word-edit.test.ts — Saving a Word document edited in the app: both downloads show the edit, and filled fields stop blocking finalise
 tests/integration/generated-documents-bulk.test.ts — Bulk actions on generated documents, per-document outcomes
@@ -196,7 +201,13 @@ tests/integration/deadline-proof-route.test.ts — Access rules of the deadline 
 tests/integration/helpers/make-service-catalog.ts — A family, a variant (annual), a published rule with one required parameter and one FILE milestone, and the link
 
 ## tests/seed-work
+tests/seed-work/assert-demo-database.test.ts — Tests: the demo seed refuses the live database and a database without the demo workspaces
+tests/seed-work/is-ux-form-complete.test.ts — Tests: a half-built made-up form, or one whose upload file is gone, is not whole and is emptied again
+tests/seed-work/read-storage-folder.test.ts — Tests: the demo seed always needs --storage and refuses a folder inside the checkout
+tests/seed-work/ux-repeat-entries.test.ts — Tests: the made-up repeat responses read back as entries and still pass the submit check
 tests/seed-work/pick-stages-to-complete.test.ts — Tests for pickStagesToComplete
+tests/seed-work/ux-test-forms-answers.test.ts — Tests: the made-up forms have passable stop blocks, nested options on the right type, import-like settings and answers their own rules accept
+tests/seed-work/ux-test-forms-coverage.test.ts — Tests: the made-up UX test forms use every live key and each reads back through the form readers without a dropped key
 
 ## scripts/lib/screens
 scripts/lib/screens/first-record-id.mjs — Opens a list page and returns the id of the first record link
@@ -233,8 +244,24 @@ tests/integration/vault-upload.test.ts — upload rules, types, duplicates, perm
 
 ## Forms and intake (added with the forms and intake build)
 tests/integration/forms-builder.test.ts — Integration tests for the builder services
+tests/integration/forms-field-layout.test.ts — Integration: width and new row save, other validation keys kept, blank page break label, audit row, forms update permission
 tests/integration/forms-public-upload.test.ts — Integration: real multipart upload and submit routes link files to the response
 tests/integration/forms-public.test.ts — Integration: save, resume, submit, rate limit, 404, 403
+tests/integration/forms-pages.test.ts — Integration: the step route, Continue and Back on a paged public form
+tests/integration/forms-pages-flow.test.ts — Integration: paged forms end to end (files, hidden pages, stop blocks, review, failed submit)
+tests/integration/forms-pages-review-fixes.test.ts — Integration: pages that appear late, the draft cookie, defaults after page 1, files and rules, a deliberate save, a second submit, file steps and limits
+tests/integration/forms-pages-rereview.test.ts — Integration: a carried draft only opens for its own link, Start again, a second Submit, Submit from a form that opens with one visible page, welcome-back, failed and rate-limited steps, a draft saved whole, a hidden second page
+tests/integration/helpers/paged-form-shared.ts — Test helper: what the paged-form tests create (workspaces, addresses), the row type and a three-page form
+tests/integration/helpers/paged-form-make.ts — Test helper: a made-up published form with rows in a new test workspace
+tests/integration/helpers/paged-form-ip-for.ts — Test helper: a fresh made-up address for each post
+tests/integration/helpers/paged-form-post-response.ts — Test helper: a real multipart post to the step or submit route
+tests/integration/helpers/paged-form-post.ts — Test helper: the address a step or submit post sent the person to
+tests/integration/helpers/paged-form-page.ts — Test helper: the hidden page fields sent with Continue or Back
+tests/integration/helpers/paged-form-draft-of.ts — Test helper: the stored draft row for a draft token
+tests/integration/helpers/paged-form-state.ts — Test helper: the page state the public form shows at an address
+tests/integration/forms-carry-draft.test.ts — Integration: carry drafts last a week and stay off the staff lists; a page post keeps other pages
+tests/integration/forms-public-logo.test.ts — Integration: the public logo route serves only a shown logo, also for a closed form
+tests/integration/forms-public-frame.test.ts — Integration: the closed and thank-you states carry the form's logo and footer choice
 tests/integration/forms-imported-rules.test.ts — Integration: imported show or hide rules on submit, draft, page, publish and builder
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
@@ -269,7 +296,7 @@ tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
-tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere (the calendar is our own)
+tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
 tests/no-raw-codes-in-ui.test.ts — Fails when an ALL_CAPS code is written as visible text in a component
 
@@ -950,8 +977,10 @@ tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outc
 tests/migration/existing-workspace-import-guard.test.ts — Also covers the already-a-member case
 
 ## tests/lint
+tests/lint/codemap-jobs.test.ts — Tests: codemap job lines
 tests/lint/violation.ts — Violation (a line and a message) and LintRule (path and text in, violations out) types
 tests/lint/list-source-files.ts — listSourceFiles(): repo-relative files under a folder that pass a filter, in stable order
+tests/lint/pub-width-css.test.ts — Test: the public form's width rules sit only in the form's wide container query (a section's entry grid too) and use no colour
 tests/lint/scan-rule.ts — scanRule(): runs one rule over the files and returns "path:line message" texts
 tests/lint/is-app-source.ts — isAppSource(): a .ts or .tsx file that is not a test
 tests/lint/is-app-tsx.ts — isAppTsx(): a .tsx file that is not a test
@@ -1100,9 +1129,23 @@ tests/helpers/fake-drive/fake-item-json.ts — fakeItemJson(): a driveItem as Gr
 tests/helpers/fake-drive/fake-upload-fragment.ts — fake drive: one upload-session fragment as Graph documents it (in order, 320 KiB multiples, 416 for a repeat, 409 at the last fragment, 404 for a gone session, can lose one reply)
 tests/helpers/fake-drive/install-fake-drive.ts — installFakeDrive(): fake Graph with a working document library, its site and library names, and download host
 tests/helpers/fake-drive/new-fake-drive.ts — newFakeDrive(): an empty library with a root folder
+tests/helpers/public-option.ts — publicOption(value, label, extra): a made-up public choice option for tests
+tests/integration/forms-builder-options.test.ts — Integration: the option rows and choice settings saved from the builder; linking a list
+tests/integration/forms-choices.test.ts — Integration: choices through the public form (Other text, nested picks, locked, rules, minimum, own answer, linked list, draft)
+tests/integration/forms-option-lists.test.ts — Integration: option lists (make, replace, rename, delete, usage, built-in lists, SSIC, linked questions)
+tests/integration/forms-receipt.test.ts — Integration tests for receipt tokens, the respondent PDF route, email me a copy and the confirmation page
+tests/integration/forms-response-delete.test.ts — Integration tests for deleting a response or one attachment
+tests/integration/forms-response-export.test.ts — Integration tests for the Excel export
+tests/integration/forms-response-pdf.test.ts — Integration tests for the staff response PDF in real Chrome: a real PDF named by the naming setting
+tests/integration/forms-responses-list.test.ts — Integration tests for the responses list: filters, search, paging, columns
+tests/integration/forms-responses-tab.test.ts — Integration tests that the Responses tab's filter output and the export route work with no dates in the address
+tests/integration/forms-review-state.test.ts — Integration tests for review states, tags and their history
+tests/integration/forms-signature.test.ts — Integration: a drawn signature on the public form (PNG stored whole, typed name, refusals)
+tests/integration/forms-staff-notice.test.ts — Integration tests for the staff email on submit (mail mocked, never to the respondent)
 tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
 tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
 tests/integration/helpers/mail-leaves.ts — Test double: writes mail to the outbox but reports it as sent by smtp
+tests/integration/helpers/make-response-fixture.ts — A workspace with one staff member (all forms permissions unless given), a made-up published form with a name, a company, an email question
 tests/integration/sharepoint-company-folder.test.ts — folder suggestions, link at any depth inside the clients folder, create, the clients folder setting, unlink, re-verify, refusals, permissions and audit
 tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
 tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
@@ -1113,6 +1156,8 @@ tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the de
 tests/integration/forms-imported-choices.test.ts — Imported choices: client page, submit, response, PDF, draft, preview and builder saves
 tests/integration/forms-imported-options.test.ts — Saving an imported question keeps its stored options and condition
 tests/integration/forms-read-only-required.test.ts — A required read-only or hidden question never blocks a client, and prefilled values stay
+tests/integration/forms-repeat-builder.test.ts — Tests: add, save, remove, move and permission for repeating sections in the builder
+tests/integration/forms-repeat.test.ts — Tests: repeating sections on the public form: add and remove by post, submit and read back, per-entry checks, ID numbers, imported answers
 tests/integration/forms-restore-title.test.ts — Restoring a form from the bin runs the title check
 tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
 tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording; a stale page cannot overwrite a colleague's partial
@@ -1131,6 +1176,12 @@ tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar 
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
 tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt
+tests/integration/forms-canvas-actions.test.ts — Test: builder canvas actions on questions
+tests/integration/forms-conditions-groups.test.ts — Test: saving show or hide rules made of groups
+tests/integration/forms-manage.test.ts — Test: managing a form as a whole
+tests/integration/forms-readiness.test.ts — Test: publish readiness for a form
+tests/integration/forms-settings-save.test.ts — Test: saving the form settings cards
+tests/integration/forms-setup-save.test.ts — Test: question panel saves (setup, key rename, type change, summary switch) against the database
 tests/integration/picker-documents-paging.test.ts — server paging and search of the step 1 document lists
 tests/integration/sharepoint-folder-browse.test.ts — browse, search and create of client folders against a fake drive
 tests/integration/sharepoint-folder-trail.test.ts — the folder path and library name

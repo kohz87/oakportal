@@ -15,9 +15,15 @@ export function FieldPresetFields({ field, presets }: FieldPresetFieldsProps) {
   return (
     <div className="stack">
       <Field label="Option list">
-        <SelectInput name="presetId" options={options} defaultValue={field.presetId ?? ""} />
+        <SelectInput name="presetId" options={options} defaultValue={field.linkedPresetId ?? ""} />
       </Field>
-      <p className="foot-note">Choosing a list replaces the choices on the first tab when you save.</p>
+      <p className="foot-note">
+        {field.linkedPresetId
+          ? "This question uses the list, so changes to the list reach it. Choose No list to keep its choices as your own copy."
+          : field.copiedPresetId
+            ? "This question holds a copy of a list, so later changes to the list do not reach it. Choose the list again to use the list itself."
+            : "Choosing a list makes the question use that list, and later changes to the list reach it."}
+      </p>
     </div>
   );
 }

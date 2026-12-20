@@ -2,13 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { matchStoredValue } from "@/server/forms/match-stored-value";
 import { mergeEditedChoices } from "@/server/forms/merge-edited-choices";
-import { readStoredChoices } from "@/server/forms/read-stored-choices";
+import { readFieldOptions } from "@/lib/forms/options/read-field-option";
 
 const originals = [
   { label: "I agree to the terms", value: "Yes", requiredSelected: true },
   { label: "Send updates", value: "updates", defaultSelected: true },
 ];
-const entries = readStoredChoices(originals);
+const entries = readFieldOptions(originals);
 
 describe("mergeEditedChoices", () => {
   it("gives the original objects when the lines are unchanged", () => {
@@ -40,17 +40,17 @@ describe("mergeEditedChoices", () => {
   });
 
   it("keeps the value and every other key of a reworded choice that has no flags", () => {
-    const plain = readStoredChoices([{ label: "Yes please", value: "Yes" }, { label: "I do not confirm", value: "No", tooltipText: "Why" }]);
+    const plain = readFieldOptions([{ label: "Yes please", value: "Yes" }, { label: "I do not confirm", value: "No", tooltipText: "Why" }]);
     expect(mergeEditedChoices(["Yes please", "I don't confirm"], plain)[1]).toEqual({ label: "I don't confirm", value: "No", tooltipText: "Why" });
   });
 
   it("keeps the old value of a reworded choice that stored only its wording", () => {
-    const unvalued = readStoredChoices([{ label: "Catalist" }]);
+    const unvalued = readFieldOptions([{ label: "Catalist" }]);
     expect(mergeEditedChoices(["Catalist board"], unvalued)).toEqual([{ label: "Catalist board", value: "Catalist" }]);
   });
 
   it("gives a new choice its own value when a reworded choice already holds that text", () => {
-    const reworded = readStoredChoices([{ label: "Never", value: "No" }]);
+    const reworded = readFieldOptions([{ label: "Never", value: "No" }]);
     expect(mergeEditedChoices(["Never", "No"], reworded)[1]).toEqual({ label: "No", value: "No 2" });
   });
 
@@ -62,7 +62,7 @@ describe("mergeEditedChoices", () => {
   });
 
   it("keeps all-string choices as strings", () => {
-    const plain = readStoredChoices(["Ordinary", "Preference shares"]);
+    const plain = readFieldOptions(["Ordinary", "Preference shares"]);
     expect(mergeEditedChoices(["Ordinary", "Preferred"], plain)).toEqual(["Ordinary", "Preferred"]);
   });
 

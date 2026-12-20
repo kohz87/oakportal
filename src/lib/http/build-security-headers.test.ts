@@ -17,6 +17,13 @@ describe("secureFromEnv", () => {
 });
 
 describe("buildSecurityHeaders", () => {
+  it("lets https images load (a form's image blocks) and keeps data: for drawn signatures, never plain http", () => {
+    const csp = valueOf({}, "Content-Security-Policy") ?? "";
+    const img = csp.split(";").map((part) => part.trim()).find((part) => part.startsWith("img-src")) ?? "";
+    expect(img.split(" ")).toEqual(expect.arrayContaining(["'self'", "data:", "blob:", "https:"]));
+    expect(img).not.toContain("http:");
+  });
+
   it("sends HSTS under the same condition as Secure cookies, including the https APP_URL default", () => {
     expect(names({ APP_URL: "https://portal.example.test" })).toContain("Strict-Transport-Security");
     expect(names({ COOKIE_SECURE: "true" })).toContain("Strict-Transport-Security");

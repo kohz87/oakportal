@@ -12,7 +12,7 @@ docs/CHECKS.md — What npm run check and check:screens do
 docs/PERFORMANCE.md — Speed workloads, how to measure them, before and after numbers, and what changed
 docs/CODEMAP.md — Index of the code map and the rules for keeping it up to date
 docs/CONTRACTS.md — Fixed rules every module follows
-docs/UI-PATTERNS.md — round-4 rule, MoreMenu, ValueMenu, workspace switcher, palette, company-name and nav notes
+docs/UI-PATTERNS.md — round-4 rule, MoreMenu, ValueMenu, workspace switcher, palette, company-name and nav notes, public form inputs and the Rules tab
 docs/SCORE-SETUP.md — Setup guide for the six Score triggers, the report-back tools and the MCP connection
 docs/MICROSOFT-365-SETUP.md — Owner's setup guide for the Microsoft 365 connector: app registration, Exchange RBAC for one shared mailbox, Sites.Selected, sign-in, and what Oakportal stores
 

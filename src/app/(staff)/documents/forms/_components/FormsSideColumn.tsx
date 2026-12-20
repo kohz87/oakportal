@@ -1,26 +1,30 @@
 import { Card, ListRow, Pill } from "@/components/ui";
 import { formatRelativeDate } from "@/lib/time/format";
+import type { FormNeedingAttention } from "@/server/forms/list-forms-needing-attention";
 import type { RecentSubmission } from "@/server/forms/list-recent-submissions";
+import { responseStatusTone } from "../_lib/response-status-tone";
+import { attentionReason } from "../_lib/attention-reason";
 
 export interface FormsSideColumnProps {
-  warnings: { id: string; title: string }[];
+  attention: FormNeedingAttention[];
   recent: RecentSubmission[];
 }
 
-// The side column of the forms list: forms needing a fix, and the most recently completed responses.
-export function FormsSideColumn({ warnings, recent }: FormsSideColumnProps) {
+// The side column of the forms list: forms needing attention (unresolved AI warnings, or published with no questions), and the 8 most recently
+// completed responses with their status.
+export function FormsSideColumn({ attention, recent }: FormsSideColumnProps) {
   return (
     <aside className="side-col">
-      <Card title="Forms with warnings" subtitle="Across all forms">
+      <Card title="Forms needing attention" subtitle="Across all forms">
         <div className="list">
-          {warnings.length === 0 ? <p className="mut">None yet</p> : null}
-          {warnings.map((form) => (
+          {attention.length === 0 ? <p className="mut">Nothing needs attention</p> : null}
+          {attention.map((form) => (
             <ListRow
               key={form.id}
               title={form.title}
-              subtitle="Published with no questions"
-              href={"/documents/forms/" + form.id + "/builder"}
-              right={<Pill tone="amber">Fix</Pill>}
+              subtitle={attentionReason(form)}
+              href={form.flaggedResponses > 0 ? "/documents/forms/" + form.id + "?tab=responses&status=flagged" : "/documents/forms/" + form.id + "/builder"}
+              right={<Pill tone="amber">{form.flaggedResponses > 0 ? "Review" : "Fix"}</Pill>}
             />
           ))}
         </div>
@@ -32,8 +36,9 @@ export function FormsSideColumn({ warnings, recent }: FormsSideColumnProps) {
             <ListRow
               key={row.id}
               title={row.formTitle}
-              subtitle={(row.respondentName ?? "Someone") + " · " + formatRelativeDate(row.submittedAt)}
+              subtitle={row.respondentLabel + " · " + formatRelativeDate(row.submittedAt)}
               href={"/documents/forms/" + row.formId + "/responses/" + row.id}
+              right={<Pill tone={responseStatusTone(row.status)}>{row.status}</Pill>}
             />
           ))}
         </div>

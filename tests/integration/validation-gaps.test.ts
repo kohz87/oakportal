@@ -5,7 +5,7 @@ import { db } from "@/lib/db/client";
 import { ValidationError } from "@/lib/errors";
 import { addFormField } from "@/server/forms/add-form-field";
 import { createForm } from "@/server/forms/create-form";
-import { updateFormField } from "@/server/forms/update-form-field";
+import { saveFormField } from "@/server/forms/save-form-field";
 import { createCompany } from "@/server/companies/create-company";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { listRates } from "@/server/fx/list-rates";
@@ -125,10 +125,10 @@ describe("choice questions", () => {
     await expect(addFormField(ctx, { ...base, type: "SINGLE_CHOICE", choices: ["Email"] })).rejects.toBeInstanceOf(ValidationError);
     await expect(addFormField(ctx, { ...base, type: "MULTIPLE_CHOICE" })).rejects.toThrow(/at least 2 different choices/);
     const field = await addFormField(ctx, { ...base, type: "SINGLE_CHOICE", choices: ["Email", "Phone"] });
-    const error = await updateFormField(ctx, { formId: created.id, fieldId: field.id, choices: ["Email"] }).catch((e) => e);
+    const error = await saveFormField(ctx, { formId: created.id, fieldId: field.id, choices: ["Email"] }).catch((e) => e);
     expect(error).toBeInstanceOf(ValidationError);
     expect(error.fieldErrors.choices).toHaveLength(1);
-    await expect(updateFormField(ctx, { formId: created.id, fieldId: field.id, choices: ["Email", "Phone", "Post"] })).resolves.toBeTruthy();
+    await expect(saveFormField(ctx, { formId: created.id, fieldId: field.id, choices: ["Email", "Phone", "Post"] })).resolves.toBeTruthy();
   });
 });
 

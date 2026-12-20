@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const ALLOWED = [
   "server/contacts/reveal-id-number.ts",
   "server/intake/read-id-number-value.ts",
+  "server/forms/public/decrypt-stored-slot.ts",
   "server/forms/public/merge-stored-id-answers.ts",
   "server/generation/id-numbers/load-full-id-numbers.ts",
 ];

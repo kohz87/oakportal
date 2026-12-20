@@ -135,11 +135,40 @@ prisma/seed-data/docs/template-seed-data.ts — Made-up templates for the seeded
 prisma/schema/forms-enums.prisma — Enums for forms: field types, form and response status
 prisma/schema/forms.prisma — Forms: definitions, fields, public links, responses, drafts, uploads and personal contact links
 prisma/schema/intake.prisma — Intake: text read from a vault document, and one row per field change in a Proposal
+prisma/seed-data/forms/assert-demo-database.ts — Refuses to seed unless the database is not named fresh, live or prod, and both the oaktree and demo workspaces exist with their seed names
+prisma/seed-data/forms/build-ux-form-body.ts — Fills an empty made-up form: its questions, settings, publishing (if needed) and responses
+prisma/seed-data/forms/clear-ux-form.ts — Empties a made-up form (uploads and their files, responses, questions) so it can be built again
+prisma/seed-data/forms/find-ux-seed-ctx.ts — Finds the oaktree workspace and its Admin user as the context the made-up forms are created under
+prisma/seed-data/forms/insert-ux-responses.ts — Writes one made-up response per row as a FormSubmission (raw seed write), then sets the form's submissionsCount
+prisma/seed-data/forms/is-ux-form-complete.ts — Says whether a made-up form is whole: published, every question and seeded response, every upload file in storage (extras never matter)
+prisma/seed-data/forms/read-storage-folder.ts — The folder the demo upload file goes to: always --storage, and never a folder inside this checkout
 prisma/seed-data/forms/seed-client-onboarding.ts — "Client onboarding" form and two responses
 prisma/seed-data/forms/seed-director-update.ts — "Director details update" form, one response and one draft
 prisma/seed-data/forms/seed-forms-data.ts — Made-up answers for the demo forms
 prisma/seed-data/forms/seed-forms-preset.ts — Nationalities list, find or create
 prisma/seed-data/forms/seed-forms.ts — SeedForms entry point (two made-up forms, responses, one draft)
+prisma/seed-data/forms/seed-one-ux-form.ts — Creates one made-up form; a whole one is skipped, a half-built one (or a rebuild) is emptied and built again
+prisma/seed-data/forms/seed-ux-test-forms.ts — Entry that creates the five made-up "ZZ UX TEST" forms in the demo workspace (npx tsx, --storage <folder> needed, --rebuild; safe to rerun)
+prisma/seed-data/forms/store-ux-upload.ts — Stores the tiny PNG for one made-up response as an upload tied to its submission
+prisma/seed-data/forms/ux/build-ai-review.ts — The AI review stamp for a demo response, in Oakcloud's metadata shape, with the matching table columns
+prisma/seed-data/forms/ux/build-response-metadata.ts — Builds the metadata of one made-up response: user agent, locale, review status, tags and extras
+prisma/seed-data/forms/ux/choices-form-responses.ts — Made-up responses for "ZZ UX TEST Choices"
+prisma/seed-data/forms/ux/choices-form.ts — Definition of "ZZ UX TEST Choices": choice fields with every option key, a name check and option rules
+prisma/seed-data/forms/ux/crc32.ts — CRC-32 (the PNG chunk checksum) over a byte array
+prisma/seed-data/forms/ux/dates-form-responses.ts — Made-up responses for "ZZ UX TEST Dates phone and time"
+prisma/seed-data/forms/ux/dates-form.ts — Definition of "ZZ UX TEST Dates phone and time": date rules, phone and time zone defaults
+prisma/seed-data/forms/ux/fill-answer-marks.ts — Swaps each drawn-signature mark in a response's answers for the PNG data URL
+prisma/seed-data/forms/ux/info-form-responses.ts — Made-up responses for "ZZ UX TEST Info and text"
+prisma/seed-data/forms/ux/info-form.ts — Definition of "ZZ UX TEST Info and text": info blocks, help text, widths, page breaks and conditions
+prisma/seed-data/forms/ux/make-signature-png.ts — Builds a small drawn-looking signature PNG data URL for the made-up responses (no package)
+prisma/seed-data/forms/ux/make-ux-field.ts — Turns one definition field into a FormField row for createMany, with the layout defaults filled
+prisma/seed-data/forms/ux/png-chunk.ts — Builds one PNG chunk (length, type, data, checksum)
+prisma/seed-data/forms/ux/repeat-form-responses.ts — Made-up responses for "ZZ UX TEST Repeat and uploads"
+prisma/seed-data/forms/ux/repeat-form.ts — Definition of "ZZ UX TEST Repeat and uploads": a repeat section, repeat-fed dropdowns and upload rules
+prisma/seed-data/forms/ux/settings-form-responses.ts — Made-up responses for "ZZ UX TEST Settings and signature"
+prisma/seed-data/forms/ux/settings-form.ts — Definition of "ZZ UX TEST Settings and signature": a signature field and every form setting key
+prisma/seed-data/forms/ux/tiny-png.ts — The 1 by 1 PNG that the made-up uploads carry
+prisma/seed-data/forms/ux/ux-form-types.ts — Types and constants for the made-up "ZZ UX TEST" forms
 
 ## E-signing sample data
 prisma/seed-data/esigning/seed-esigning.ts — Four made-up envelopes (draft, sent, completed, voided) built through the real e-signing services

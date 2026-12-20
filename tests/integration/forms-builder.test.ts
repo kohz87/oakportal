@@ -14,7 +14,7 @@ import { removeFormField } from "@/server/forms/remove-form-field";
 import { reorderFormFields } from "@/server/forms/reorder-form-fields";
 import { setFieldMapping } from "@/server/forms/set-field-mapping";
 import { unpublishForm } from "@/server/forms/unpublish-form";
-import { updateFormField } from "@/server/forms/update-form-field";
+import { saveFormField } from "@/server/forms/save-form-field";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -112,7 +112,7 @@ describe("form builder services", () => {
     const form = await createForm(ctx, { title: "Remove form" });
     const a = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "One" });
     const b = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "Two" });
-    await updateFormField(ctx, { formId: form.id, fieldId: a.id, label: "One (edited)", choices: [] });
+    await saveFormField(ctx, { formId: form.id, fieldId: a.id, label: "One (edited)", choices: [] });
     await removeFormField(ctx, { formId: form.id, fieldId: a.id });
     const loaded = await getForm(ctx, form.id);
     expect(loaded.fields.map((field) => field.id)).toEqual([b.id]);

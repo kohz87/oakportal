@@ -4,8 +4,16 @@ import { ConfirmActionButton } from "@/app/(staff)/_shared/ConfirmActionButton";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { deleteFormDraftAction } from "../actions/delete-form-draft-action";
 
-// Deletes the draft and its resume link, after a confirmation dialog. The action redirects back to the drafts tab.
-export function DeleteDraftButton({ formId, draftId }: { formId: string; draftId: string }) {
+export interface DeleteDraftButtonProps {
+  formId: string;
+  draftId: string;
+  /** On the draft's own page: after deleting, go back to the form's drafts tab. */
+  backToList?: boolean;
+}
+
+// Deletes the draft, its resume link and its files, after asking why. The reason is kept in the audit history. On the draft's own page
+// the action redirects to the drafts tab (the table row uses DeleteDraftDialog).
+export function DeleteDraftButton({ formId, draftId, backToList = false }: DeleteDraftButtonProps) {
   return (
     <ConfirmActionButton
       label="Delete draft"
@@ -13,14 +21,16 @@ export function DeleteDraftButton({ formId, draftId }: { formId: string; draftId
       danger
       action={async (_state: ActionState, formData: FormData) => {
         const result = await deleteFormDraftAction(null, formData);
-        // A success redirects, so only a failure comes back here.
+        // A success redirects (on the draft's page), so only a failure or a plain success comes back here.
         return result && !result.ok ? result : { ok: true };
       }}
-      fields={{ formId, draftId }}
+      fields={backToList ? { formId, draftId, back: "drafts" } : { formId, draftId }}
       title="Delete this draft?"
       confirmLabel="Delete draft"
+      reasonLabel="Why are you deleting it?"
+      doneMessage="Draft deleted"
     >
-      <p>The resume link stops working and what the person has filled in so far is removed.</p>
+      <p>The resume link stops working, and what the person has filled in so far and any files they added are removed. This cannot be undone.</p>
     </ConfirmActionButton>
   );
 }

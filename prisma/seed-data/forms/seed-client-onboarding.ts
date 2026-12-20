@@ -7,7 +7,7 @@ import { publishForm } from "../../../src/server/forms/publish-form";
 import { setFieldMapping } from "../../../src/server/forms/set-field-mapping";
 import { setFieldOptionPreset } from "../../../src/server/forms/set-field-option-preset";
 import { submitFormAnswers } from "../../../src/server/forms/submit-form-answers";
-import { updateFormField } from "../../../src/server/forms/update-form-field";
+import { saveFormField } from "../../../src/server/forms/save-form-field";
 import { ONBOARDING_RESPONSES } from "./seed-forms-data";
 
 // "Client onboarding": a published KYC-style form with mapped answers and two responses that sit in intake.
@@ -32,7 +32,7 @@ export async function seedClientOnboarding(ctx: Ctx, nationalityPresetId: string
   await setFieldMapping(ctx, { formId: form.id, fieldId: nationality.id, mapTo: "contact.nationality" });
   await setFieldMapping(ctx, { formId: form.id, fieldId: address.id, mapTo: "contact.fullAddress" });
   await setFieldOptionPreset(ctx, { formId: form.id, fieldId: nationality.id, presetId: nationalityPresetId });
-  await updateFormField(ctx, { formId: form.id, fieldId: pepDetails.id, condition: { fieldKey: pep.key, equals: "Yes" } });
+  await saveFormField(ctx, { formId: form.id, fieldId: pepDetails.id, condition: { fieldKey: pep.key, equals: "Yes" } });
   await publishForm(ctx, form.id);
   for (const response of ONBOARDING_RESPONSES) {
     const answers: Record<string, unknown> = {

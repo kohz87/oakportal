@@ -24,6 +24,8 @@
 @import "./esigning-viewer.css";
 @import "./esigning-envelope.css";
 @import "./forms.css";
+@import "./forms-info.css";
+@import "./forms-choices.css";
 @import "./intake.css";
 @import "./billing.css";
 @import "./money.css";

@@ -1,7 +1,7 @@
 import type { FormField } from "@/generated/prisma/client";
 import { buildIdNumberValue } from "./build-id-number-value";
 import type { ValidatedAnswers } from "./answer-types";
-import { readFieldOptions } from "./field-options";
+import { readOptionsColumn } from "@/server/forms/read-options-column";
 import { mappingTargetLabel } from "./mapping-target-label";
 import type { MappingTarget } from "./mapping-targets";
 import type { MappedAnswer } from "./to-proposal-field-rows";
@@ -17,7 +17,7 @@ export function collectMappedAnswers(fields: readonly FormField[], values: Valid
   const mapped: MappedAnswer[] = [];
   const clearByTarget = new Map<MappingTarget, string>();
   for (const field of fields) {
-    const target = readFieldOptions(field.options).mapTo;
+    const target = readOptionsColumn(field.options).mapTo;
     const value = values[field.key];
     if (!target || typeof value !== "string") continue;
     const label = field.label ?? mappingTargetLabel(target);

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, ListRow, PageHead, Pill } from "@/components/ui";
+import { ButtonLink, Card, ListRow, PageHead, Pager, Pill } from "@/components/ui";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { parseResponseFilter } from "@/server/forms/responses/parse-response-filter";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getForm } from "@/server/forms/get-form";
@@ -9,7 +11,8 @@ import { listDrafts } from "@/server/forms/list-drafts";
 import { listSubmissions } from "@/server/forms/list-submissions";
 import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
 import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
-import { parseFormSettings } from "@/server/forms/public/form-settings";
+import { draftLifetimeDays } from "@/server/forms/draft-lifetime-days";
+import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
 import { CopyLinkButton } from "../_components/CopyLinkButton";
 import { completionPercent } from "@/server/forms/completion-percent";
 import { FormOverviewStats } from "./_components/FormOverviewStats";
@@ -17,6 +20,10 @@ import { FormPublicLinkCard } from "./_components/FormPublicLinkCard";
 import { FormResponsesTable } from "./_components/FormResponsesTable";
 import { FormDraftsTable } from "./_components/FormDraftsTable";
 import { FormSettingsSection } from "./_components/FormSettingsSection";
+import { FormSettingsCards } from "./_components/settings/FormSettingsCards";
+import { buildSettingsTabProps } from "./_lib/build-settings-tab-props";
+import { buildResponsesHref } from "./_lib/build-responses-href";
+import { ResponsesToolbar } from "./_components/ResponsesToolbar";
 import { withDraftTimes } from "./_lib/with-draft-times";
 import { withSubmissionTimes } from "./_lib/with-submission-times";
 import { FormTabNav } from "../_components/FormTabNav";
@@ -42,15 +49,25 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     throw err;
   }
   const tab = readTab(params.tab, TABS);
+  const parsed = parseResponseFilter(params);
+  // Only the tab that is open loads responses: the overview its 8 latest, the Responses tab one filtered page.
   const [submissions, draftRows] = await Promise.all([
-    listSubmissions(ctx, { formId: id, filter: "all" }),
+    tab === "overview"
+      ? listSubmissions(ctx, { formId: id, pageSize: 8 })
+      : tab === "responses"
+        ? listSubmissions(ctx, { formId: id, ...parsed.filter, page: parsed.page, pageSize: parsed.pageSize })
+        : null,
     listDrafts(ctx, id),
   ]);
-  const responses = withSubmissionTimes(submissions);
+  const responses = withSubmissionTimes(submissions?.rows ?? []);
+  const [canUpdate, canDelete] =
+    tab === "responses" ? await Promise.all([hasPermission(ctx, "forms", "update"), hasPermission(ctx, "forms", "delete")]) : [false, false];
+  const responsesHref = buildResponsesHref(id, parsed.filter, { size: parsed.pageSize });
   const drafts = withDraftTimes(draftRows);
   const url = buildFormPublicUrl(form.publicId);
   const published = form.status === "PUBLISHED";
-  const settings = parseFormSettings(form.settings);
+  const settings = readFormSettings(form.settings);
+  const draftDays = draftLifetimeDays(form.settings);
   const aiInUse = await findConnectorInUse(ctx, "AI");
   const hasAiConnector = aiInUse.connector !== null;
   const tabs = TABS.map((value) => ({
@@ -81,7 +98,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length, form.viewsCount)} drafts={drafts.length} views={form.viewsCount} formId={id} />
           <div className="row">
             <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
-              <FormResponsesTable formId={id} rows={responses.slice(0, 8)} hasAiConnector={hasAiConnector} />
+              <FormResponsesTable formId={id} rows={responses} hasAiConnector={hasAiConnector} />
             </Card>
             <div className="side-col">
               <FormPublicLinkCard formId={id} url={url} published={published} />
@@ -97,14 +114,27 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       ) : null}
       {tab === "responses" ? (
         <section className="card">
-          <FormResponsesTable formId={id} rows={responses} hasAiConnector={hasAiConnector} />
-          <p className="foot-note">{"Showing " + responses.length + " of " + form.submissionsCount + (form.submissionsCount === 1 ? " response" : " responses")}</p>
+          <ResponsesToolbar formId={id} filter={parsed.filter} />
+          <FormResponsesTable
+            formId={id}
+            rows={responses}
+            hasAiConnector={hasAiConnector}
+            answerColumns={submissions?.answerColumns ?? []}
+            columnOrder={settings.responseTable.columnOrder}
+            filter={parsed.filter}
+            total={submissions?.total ?? 0}
+            allCount={form.submissionsCount}
+            canDelete={canDelete}
+            canUpdate={canUpdate}
+          />
+          <Pager page={submissions?.page ?? parsed.page} pageSize={parsed.pageSize} total={submissions?.total ?? 0} baseHref={responsesHref} noun={["response", "responses"]} label="Response pages" />
+          <p className="foot-note">{"Showing " + responses.length + " of " + (submissions?.total ?? 0) + ((submissions?.total ?? 0) === 1 ? " response" : " responses") + (submissions?.total === form.submissionsCount ? "" : " (" + form.submissionsCount + " in all)")}</p>
         </section>
       ) : null}
       {tab === "drafts" ? (
         <section className="card">
-          <p className="foot-note">People who saved part of the form. Their link keeps their answers for 30 days.</p>
-          <FormDraftsTable formId={id} rows={drafts} />
+          <p className="foot-note">{"People who saved part of the form. Their link keeps their answers for " + draftDays + (draftDays === 1 ? " day." : " days.")}</p>
+          <FormDraftsTable formId={id} rows={drafts} canExtend={await hasPermission(ctx, "forms", "update")} canDelete={await hasPermission(ctx, "forms", "delete")} />
         </section>
       ) : null}
       {tab === "settings" ? (
@@ -116,8 +146,10 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           status={form.status}
           link={url.replace(/^https?:\/\//, "")}
           saveAndContinue={settings.saveAndContinue}
+          draftDays={draftDays}
         />
       ) : null}
+      {tab === "settings" ? <FormSettingsCards {...buildSettingsTabProps(form)} /> : null}
     </>
   );
 }

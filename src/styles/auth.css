@@ -28,11 +28,17 @@
 /* Preview as a client: the frozen form and the stage around it. */
 .pv-frozen{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px}
 .pv-stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+.pv-phone{width:min(390px,100%);margin-inline:auto;border:1px solid var(--hair);border-radius:28px;padding:14px 10px;background:var(--card);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 12%,transparent)}
 /* A previewed form inside its card fills the card (buttons not centred) and sits 8px lower than a bare title. */
 .auth-card .pv-frozen{align-items:stretch}
 .auth-card>h1+form,.auth-card>h1+.pv-frozen{margin-top:8px}
 /* The certificate check page is a proper page on a desktop, not a phone card. */
 .auth-card.wide{width:min(800px,100%)}
+/* A public form is a page-width column on a desktop (Oakcloud's 896px), the full width on a phone. */
+.auth-card.form{width:min(896px,100%)}
+@media(max-width:480px){.auth-card.form{padding:22px 16px 20px;border-radius:22px}}
+.auth-logo{display:block;max-width:100%;max-height:96px;width:auto;height:auto;object-fit:contain}
+.auth-card .auth-brand{margin-bottom:6px}
 @media(min-width:481px){.auth-card.wide .kv{grid-template-columns:140px minmax(0,1fr)}}
 .auth-card.wide .auth-download-row>.btn{flex:0 0 auto}
 .cert-files h2{margin:6px 0 0;font-size:15px}

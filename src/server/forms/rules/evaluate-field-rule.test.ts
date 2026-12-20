@@ -101,4 +101,10 @@ describe("evaluateFieldRule", () => {
       }),
     );
   });
+
+  it("a ticked Other option, kept with its text, matches a simple rule that waits for it", () => {
+    const answers = { kind: [{ value: "other", detailText: "Made up note" }, "plain"] };
+    expect(evaluateFieldRule({ fieldKey: "kind", equals: "other" }, answers, [])).toBe(true);
+    expect(evaluateFieldRule({ fieldKey: "kind", equals: "missing" }, answers, [])).toBe(false);
+  });
 });

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { TogglePill, useToast } from "@/components/ui";
 import { actionFailureText } from "@/app/(staff)/_shared/action-failure-text";
-import { setFormSaveLaterAction } from "../actions/set-form-save-later-action";
+import { saveFormSettingsAction } from "../../actions/save-form-settings-action";
 
 export interface SaveLaterToggleProps {
   formId: string;
@@ -25,11 +25,11 @@ export function SaveLaterToggle({ formId, initial, disabled = false }: SaveLater
       onChange={(next) => {
         setOn(next);
         start(async () => {
-          const result = await setFormSaveLaterAction(formId, next);
-          if (result.ok) toast(next ? "Clients can now save and come back" : "Clients can no longer save and come back");
+          const result = await saveFormSettingsAction({ formId, patch: { saveAndContinue: next } });
+          if (result?.ok) toast(next ? "Clients can now save and come back" : "Clients can no longer save and come back");
           else {
             setOn(!next);
-            toast(actionFailureText(result) ?? result.error);
+            toast(actionFailureText(result) ?? "Could not save. Try again.");
           }
         });
       }}

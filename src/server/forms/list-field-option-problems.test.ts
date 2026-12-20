@@ -27,28 +27,32 @@ describe("listFieldOptionProblems", () => {
     ).toEqual(["duplicate_value"]);
   });
 
-  it("reports a choice that should open a text box when none is shown", () => {
-    expect(listFieldOptionProblems({ type: "DROPDOWN", options: [{ label: "Other", value: "other", allowTextInput: true }] })).toEqual([
-      "text_box_not_shown",
-    ]);
-  });
-
-  it("reports choices nested under other choices", () => {
+  it("no longer reports an Other box, nested choices or a choice rule: they are shown now", () => {
     expect(
       listFieldOptionProblems({
         type: "MULTIPLE_CHOICE",
-        options: [{ label: "Pick", value: "pick", childOptions: [{ label: "Sub", value: "sub" }] }],
+        options: [
+          { label: "Other", value: "other", allowTextInput: true },
+          { label: "Pick", value: "pick", childOptions: [{ label: "Sub", value: "sub" }] },
+          { label: "Show", value: "show", condition: { fieldKey: "q1", equals: "x" } },
+        ],
       }),
-    ).toEqual(["nested_choices"]);
+    ).toEqual([]);
   });
 
-  it("reports a choice with its own show or hide rule", () => {
-    expect(
-      listFieldOptionProblems({
-        type: "DROPDOWN",
-        options: [{ label: "Show", value: "show", condition: { fieldKey: "q1", equals: "x" } }],
-      }),
-    ).toEqual(["choice_rule"]);
+  it("warns when the minimum is more than the number of choices", () => {
+    const options = [{ label: "A", value: "a" }, { label: "B", value: "b" }];
+    expect(listFieldOptionProblems({ type: "MULTIPLE_CHOICE", options, validation: { minSelectedOptions: 3 } })).toEqual(["min_selected_too_high"]);
+    expect(listFieldOptionProblems({ type: "MULTIPLE_CHOICE", options, validation: { minSelectedOptions: 2 } })).toEqual([]);
+  });
+
+  it("warns that a locked choice on a single choice is ignored", () => {
+    expect(listFieldOptionProblems({ type: "SINGLE_CHOICE", options: [{ label: "A", value: "a", requiredSelected: true }] })).toEqual(["required_on_single"]);
+    expect(listFieldOptionProblems({ type: "MULTIPLE_CHOICE", options: [{ label: "A", value: "a", requiredSelected: true }] })).toEqual([]);
+  });
+
+  it("warns when a question that fills in a record has an Other box", () => {
+    expect(listFieldOptionProblems({ type: "SINGLE_CHOICE", options: { mapTo: "company.name", choices: [{ label: "Other", value: "o", allowTextInput: true }] } })).toEqual(["other_text_on_mapped"]);
   });
 
   it("ignores empty child lists and lists that are not objects", () => {
@@ -62,15 +66,25 @@ describe("listFieldOptionProblems", () => {
   it("reports several problems in the listed order, once each", () => {
     expect(
       listFieldOptionProblems({
-        type: "DROPDOWN",
+        type: "SINGLE_CHOICE",
         options: [
-          { label: "A", value: "X" },
+          { label: "A", value: "X", requiredSelected: true },
           { label: "B", value: "X" },
-          { label: "Other", value: "other", allowTextInput: true },
-          { label: "Pick", value: "pick", childOptions: [{ label: "Sub", value: "sub" }] },
-          { label: "Show", value: "show", condition: { fieldKey: "q1", equals: "x" } },
         ],
       }),
-    ).toEqual(["duplicate_value", "text_box_not_shown", "nested_choices", "choice_rule"]);
+    ).toEqual(["duplicate_value", "required_on_single"]);
+  });
+
+  it("warns when a dropdown carries an Other box or nested choices, which it cannot show", () => {
+    const other = [{ label: "Other", value: "o", allowTextInput: true }];
+    expect(listFieldOptionProblems({ type: "DROPDOWN", options: other })).toEqual(["extras_on_dropdown"]);
+    expect(listFieldOptionProblems({ type: "SINGLE_CHOICE", options: other })).toEqual([]);
+    const gated = [{ label: "A", value: "a", condition: { fieldKey: "q", equals: "x" } }];
+    expect(listFieldOptionProblems({ type: "DROPDOWN", options: gated })).toEqual(["extras_on_dropdown"]);
+  });
+
+  it("a mapped dropdown with an Other box reports only the dropdown note, not the record one", () => {
+    const options = { mapTo: "company.name", choices: [{ label: "Other", value: "o", allowTextInput: true }] };
+    expect(listFieldOptionProblems({ type: "DROPDOWN", options })).toEqual(["extras_on_dropdown"]);
   });
 });

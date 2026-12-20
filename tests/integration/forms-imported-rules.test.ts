@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { ToastContext } from "@/components/ui/ToastContext";
 import type { PermissionAction } from "@/generated/prisma/client";
 import type { FormFieldType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db/client";
@@ -305,23 +306,34 @@ describe("a published form with imported show or hide rules", () => {
     expect((await db.form.findUniqueOrThrow({ where: { id: missing.formId } })).status).toBe("DRAFT");
   });
 
-  it("keeps an imported rule through a label change, and refuses a change to it unless the person chooses to replace it", async () => {
+  it("keeps a rule the editor cannot hold through a label change, and refuses a change to it unless the person chooses to replace it", async () => {
     const made = await makeForm("Harbourline rule keep", FULL_ROWS);
     const listingId = made.ids.get("public_listing") ?? "";
+    // A group inside an and group: the editor has no screen for it, so it stays as stored.
+    const nested = { logic: "and", rules: [{ logic: "or", rules: [{ fieldKey: "company_type", operator: "equals", value: "Private" }] }, { fieldKey: "company_type", operator: "not_empty" }] };
+    await db.formField.update({ where: { id: listingId }, data: { condition: nested } });
     await saveFormField(ctx, { formId: made.formId, fieldId: listingId, label: "Listing", isRequired: true });
     const kept = await db.formField.findUniqueOrThrow({ where: { id: listingId } });
     expect(kept.label).toBe("Listing");
-    expect(kept.condition).toEqual(LISTING_RULE);
+    expect(kept.condition).toEqual(nested);
 
     const simple = { fieldKey: "company_type", equals: "Private" };
     await expect(saveFormField(ctx, { formId: made.formId, fieldId: listingId, label: "Listing", isRequired: true, condition: simple })).rejects.toThrow(ValidationError);
     await expect(saveFormField(ctx, { formId: made.formId, fieldId: listingId, label: "Listing", isRequired: true, condition: null })).rejects.toThrow(ValidationError);
-    expect((await db.formField.findUniqueOrThrow({ where: { id: listingId } })).condition).toEqual(LISTING_RULE);
+    expect((await db.formField.findUniqueOrThrow({ where: { id: listingId } })).condition).toEqual(nested);
 
     await saveFormField(ctx, { formId: made.formId, fieldId: listingId, label: "Listing", isRequired: true, condition: simple, replaceRule: true });
     expect((await db.formField.findUniqueOrThrow({ where: { id: listingId } })).condition).toEqual(simple);
     const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId, resourceId: made.formId, summary: { contains: "Replaced" } } });
     expect(audit.summary).toContain("Replaced");
+  });
+
+  it("edits an imported group rule in place with a plain save, no Replace step (the rule the editor can hold)", async () => {
+    const made = await makeForm("Harbourline rule edit", FULL_ROWS);
+    const listingId = made.ids.get("public_listing") ?? "";
+    const edited = { fieldKey: "company_type", operator: "not_empty" };
+    await saveFormField(ctx, { formId: made.formId, fieldId: listingId, label: "Listing", isRequired: true, condition: edited });
+    expect((await db.formField.findUniqueOrThrow({ where: { id: listingId } })).condition).toEqual(edited);
   });
 
   it("removes an imported rule on purpose, audits it once, and refuses a reader or a simple condition", async () => {
@@ -376,10 +388,14 @@ describe("a published form with imported show or hide rules", () => {
     const made = await makeForm("Harbourline views", FULL_ROWS, true);
     const fields = await db.formField.findMany({ where: { formId: made.formId }, orderBy: { position: "asc" } });
     const html = renderToStaticMarkup(
-      createElement(ResponseAnswersCard, {
-        fields,
-        answers: { company_type: "Private", private_detail: "Warehouse lease", public_listing: "MB" },
-      }),
+      createElement(
+        ToastContext.Provider,
+        { value: { toast: () => undefined } },
+        createElement(ResponseAnswersCard, {
+          fields,
+          answers: { company_type: "Private", private_detail: "Warehouse lease", public_listing: "MB" },
+        }),
+      ),
     );
     expect(html).toContain("Private detail");
     expect(html).toContain("Listing market");

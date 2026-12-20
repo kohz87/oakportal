@@ -1,18 +1,29 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { deriveResponseStatus, type ResponseStatus } from "./derive-response-status";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import type { ResponseStatus } from "./derive-response-status";
+import { givenCompanyName } from "./given-company-name";
 import { loadCompanyNames } from "./load-company-names";
 import { loadFormOrThrow } from "./load-form-or-throw";
 import { loadIntakeProposalRefs } from "./load-intake-proposal-refs";
-import { matchesSubmissionFilter } from "./matches-submission-filter";
-import { readSubmissionMeta } from "./read-submission-meta";
-import { givenCompanyName } from "./given-company-name";
-import { listSubmissionsSchema } from "./schemas";
-import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { exportFieldTemplates } from "./export/export-field-templates";
+import { maskedAnswerRecord } from "./export/masked-answer-record";
+import { nameOwnerFiles } from "./export/name-owner-files";
+import { answerColumnsFor, type AnswerColumn } from "./responses/answer-columns";
+import { companyAnswerKey } from "./responses/company-answer-key";
+import { findMatchingIds } from "./responses/find-matching-ids";
+import { loadAttachmentRows } from "./responses/load-attachment-rows";
+import { listSubmissionsSchema } from "./responses/response-schemas";
+import { responseWhereSql } from "./responses/response-where-sql";
+import type { ReviewStatus } from "./responses/review-status";
+import { toSubmissionRow } from "./responses/to-submission-row";
 
 export interface SubmissionRow {
   id: string;
+  /** The last 8 characters of the id, upper case: what a respondent is shown as their reference. */
+  reference: string;
   respondentName: string | null;
   respondentEmail: string | null;
   companyName: string | null;
@@ -20,43 +31,92 @@ export interface SubmissionRow {
   givenCompanyName: string | null;
   submittedAt: Date;
   status: ResponseStatus;
+  reviewStatus: ReviewStatus;
   flagged: boolean;
+  tags: string[];
+  /** The files of the response, names masked. */
+  attachments: { uploadId: string; name: string; sizeBytes: number | null }[];
+  /** Short answer texts by question key (ID numbers masked, files by name, a drawn signature as "Signed"). */
+  cells: Record<string, string>;
 }
 
-export type SubmissionFilter = "all" | "new" | "flagged" | "reviewed" | "intake";
+export interface SubmissionPage {
+  rows: SubmissionRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  /** The answer columns the form's table settings offer, in order, with the ones shown by default marked. */
+  answerColumns: AnswerColumn[];
+}
 
-// Responses to one form, newest first, with the status word derived for each. Shows at most 200 rows.
-export async function listSubmissions(ctx: Ctx, input: unknown): Promise<SubmissionRow[]> {
+const CELL_LENGTH = 200;
+
+// One page of the responses to a form, newest first. Filtering, search and paging happen in the database, so every response can be reached.
+// Search reads names, email, company, tags and the reference, never the other answers. Cells hold only short answer texts, never raw answers.
+export async function listSubmissions(ctx: Ctx, input: unknown): Promise<SubmissionPage> {
   const data = parseOrThrow(listSubmissionsSchema, input);
   await requirePermission(ctx, "forms", "read");
   const form = await loadFormOrThrow(ctx, data.formId);
-  const rows = await getScopedDb(ctx).formSubmission.findMany({
-    where: { formId: form.id, deletedAt: null },
-    orderBy: { submittedAt: "desc" },
-    take: 200,
+  const db = getScopedDb(ctx);
+  const fields = await db.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } });
+  const answerColumns = answerColumnsFor(fields, readFormSettings(form.settings).responseTable);
+  const where = responseWhereSql({
+    workspaceId: ctx.workspaceId,
+    formId: form.id,
+    filter: { status: data.status, q: data.q, tags: data.tags, notTags: data.notTags, from: data.from ?? null, to: data.to ?? null },
+    companyKey: companyAnswerKey(fields),
+  });
+  let pageNumber = data.page;
+  let found = await findMatchingIds(ctx, where, { offset: (pageNumber - 1) * data.pageSize, limit: data.pageSize });
+  // A page past the end (the last rows were deleted, or the address is old) shows the last real page instead of an empty list.
+  if (found.ids.length === 0 && found.total > 0 && pageNumber > 1) {
+    pageNumber = Math.ceil(found.total / data.pageSize);
+    found = await findMatchingIds(ctx, where, { offset: (pageNumber - 1) * data.pageSize, limit: data.pageSize });
+  }
+  if (found.ids.length === 0) return { rows: [], total: found.total, page: pageNumber, pageSize: data.pageSize, answerColumns };
+  const loaded = await db.formSubmission.findMany({
+    where: { id: { in: found.ids }, formId: form.id, deletedAt: null },
     select: { id: true, respondentName: true, respondentEmail: true, companyId: true, answers: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
   });
-  const unlinked = rows.some((row) => row.companyId === null);
-  const fields = unlinked ? await getScopedDb(ctx).formField.findMany({ where: { formId: form.id }, select: { key: true, options: true } }) : [];
-  const intake = await loadIntakeProposalRefs(ctx, rows.map((row) => row.id));
-  const companies = await loadCompanyNames(ctx, rows.flatMap((row) => (row.companyId ? [row.companyId] : [])));
-  const query = data.q?.toLowerCase() ?? "";
-  return rows
-    .map((row) => {
-      const flagged = row.hasUnresolvedAiWarning;
-      const reviewed = readSubmissionMeta(row.metadata).reviewedAt !== null;
-      const sentToIntake = intake.has(row.id);
-      return {
-        id: row.id,
-        respondentName: row.respondentName,
-        respondentEmail: row.respondentEmail,
-        companyName: row.companyId ? (companies.get(row.companyId) ?? null) : null,
-        givenCompanyName: row.companyId ? null : givenCompanyName(fields, row.answers),
-        submittedAt: row.submittedAt,
-        flagged,
-        status: deriveResponseStatus({ reviewed, flagged, sentToIntake }),
-      };
-    })
-    .filter((row) => matchesSubmissionFilter(row.status, row.flagged, data.filter))
-    .filter((row) => query === "" || [row.respondentName, row.respondentEmail, row.companyName, row.givenCompanyName].some((text) => (text ?? "").toLowerCase().includes(query)));
+  const byId = new Map(loaded.map((row) => [row.id, row]));
+  const [intake, companies, attachments] = await Promise.all([
+    loadIntakeProposalRefs(ctx, found.ids),
+    loadCompanyNames(ctx, loaded.flatMap((row) => (row.companyId ? [row.companyId] : []))),
+    loadAttachmentRows(ctx, found.ids),
+  ]);
+  const columns = answerColumns.flatMap((column) => {
+    const field = fields.find((candidate) => candidate.key === column.key);
+    return field ? [{ key: column.key, field }] : [];
+  });
+  const fieldTemplates = exportFieldTemplates(fields);
+  const rows: SubmissionRow[] = [];
+  for (const id of found.ids) {
+    const row = byId.get(id);
+    if (!row) continue;
+    const files = attachments.get(id) ?? [];
+    const names = nameOwnerFiles(files, { fieldTemplates, form, submissionId: id, submittedAt: row.submittedAt, answers: maskedAnswerRecord(row.answers, fields) });
+    const parts = toSubmissionRow({
+      row,
+      sentToIntake: intake.has(id),
+      columns,
+      fields,
+      attachments: files.map((file) => ({ uploadId: file.uploadId, fileId: file.fileId, name: names.get(file.uploadId) ?? file.name, sizeBytes: Number(file.sizeBytes) })),
+    });
+    rows.push({
+      id,
+      reference: parts.reference,
+      respondentName: row.respondentName,
+      respondentEmail: row.respondentEmail,
+      companyName: row.companyId ? (companies.get(row.companyId) ?? null) : null,
+      givenCompanyName: row.companyId ? null : givenCompanyName(fields, row.answers),
+      submittedAt: row.submittedAt,
+      status: parts.status,
+      reviewStatus: parts.reviewStatus,
+      flagged: parts.flagged,
+      tags: parts.tags,
+      attachments: parts.attachments,
+      cells: Object.fromEntries(Object.entries(parts.cells).map(([key, text]) => [key, text.length > CELL_LENGTH ? text.slice(0, CELL_LENGTH) + "…" : text])),
+    });
+  }
+  return { rows, total: found.total, page: pageNumber, pageSize: data.pageSize, answerColumns };
 }

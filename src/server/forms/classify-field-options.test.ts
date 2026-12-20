@@ -54,10 +54,10 @@ describe("classifyFieldOptions", () => {
     ).toBe("duplicate_value");
   });
 
-  it("reports a choice with behaviour Oakportal does not show", () => {
+  it("a choice with an Other box, nested choices, a rule or a tooltip is fine now that they are shown", () => {
     expect(
-      classifyFieldOptions({ type: "DROPDOWN", options: [{ label: "Other", value: "other", allowTextInput: true }] }),
-    ).toBe("extra_behaviour_not_shown");
+      classifyFieldOptions({ type: "DROPDOWN", options: [{ label: "Other", value: "other", allowTextInput: true, tooltipText: "Made up tip" }] }),
+    ).toBe("ok");
   });
 
   it("reports a FAQ item without an answer", () => {

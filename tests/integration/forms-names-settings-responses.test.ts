@@ -1,4 +1,5 @@
 import "./load-test-env";
+import { resolvePresetOptions } from "@/server/forms/resolve-preset-options";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
@@ -16,9 +17,9 @@ import { archiveForm } from "@/server/forms/archive-form";
 import { createForm } from "@/server/forms/create-form";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
 import { listSubmissions } from "@/server/forms/list-submissions";
-import { parseFormSettings } from "@/server/forms/public/form-settings";
+import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
 import { setFieldMapping } from "@/server/forms/set-field-mapping";
-import { setFormSaveLater } from "@/server/forms/set-form-save-later";
+import { saveFormSettings } from "@/server/forms/save-form-settings";
 import { updateFormSettings } from "@/server/forms/update-form-settings";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
@@ -82,20 +83,29 @@ describe("save and come back switch", () => {
   it("changes only that setting and is audited", async () => {
     const form = await createForm(ctx, { title: "Switch form" });
     await db.form.update({ where: { id: form.id }, data: { settings: { acceptingResponses: false, closesAt: "2030-01-01T00:00:00.000Z" } } });
-    await setFormSaveLater(ctx, { formId: form.id, saveAndContinue: false });
-    const after = parseFormSettings((await db.form.findUniqueOrThrow({ where: { id: form.id } })).settings);
+    await saveFormSettings(ctx, { formId: form.id, patch: { saveAndContinue: false } });
+    const after = readFormSettings((await db.form.findUniqueOrThrow({ where: { id: form.id } })).settings);
     expect(after.saveAndContinue).toBe(false);
     expect(after.acceptingResponses).toBe(false);
     expect(after.closesAt?.getUTCFullYear()).toBe(2030);
-    await setFormSaveLater(ctx, { formId: form.id, saveAndContinue: true });
-    expect(parseFormSettings((await db.form.findUniqueOrThrow({ where: { id: form.id } })).settings).saveAndContinue).toBe(true);
+    await saveFormSettings(ctx, { formId: form.id, patch: { saveAndContinue: true } });
+    expect(readFormSettings((await db.form.findUniqueOrThrow({ where: { id: form.id } })).settings).saveAndContinue).toBe(true);
     const audit = await db.auditLog.findMany({ where: { workspaceId, resourceId: form.id, action: "FORM_UPDATED" } });
     expect(audit).toHaveLength(2);
   });
 
+  it("keeps an imported drafts.enabled in step with the switch", async () => {
+    const form = await createForm(ctx, { title: "Switch import form" });
+    await db.form.update({ where: { id: form.id }, data: { settings: { drafts: { enabled: true, autoDeleteDays: 21 } } } });
+    await saveFormSettings(ctx, { formId: form.id, patch: { saveAndContinue: false } });
+    const stored = (await db.form.findUniqueOrThrow({ where: { id: form.id } })).settings as Record<string, unknown>;
+    expect(stored.saveAndContinue).toBe(false);
+    expect(stored.drafts).toEqual({ enabled: false, autoDeleteDays: 21 });
+  });
+
   it("needs the forms update permission", async () => {
     const form = await createForm(ctx, { title: "Switch form 2" });
-    await expect(setFormSaveLater(readerCtx, { formId: form.id, saveAndContinue: false })).rejects.toThrow(PermissionError);
+    await expect(saveFormSettings(readerCtx, { formId: form.id, patch: { saveAndContinue: false } })).rejects.toThrow(PermissionError);
   });
 });
 
@@ -117,12 +127,12 @@ describe("the company on a response", () => {
     await setFieldMapping(ctx, { formId: form.id, fieldId: field.id, mapTo: "company.name" });
     await db.formSubmission.create({ data: { workspaceId, formId: form.id, respondentName: "Mei Ling Tan", answers: { [field.key]: " Kopi Lane Holdings Pte. Ltd. " } } });
     await db.formSubmission.create({ data: { workspaceId, formId: form.id, respondentName: "No Company", answers: {} } });
-    const rows = await listSubmissions(ctx, { formId: form.id, filter: "all" });
+    const { rows } = await listSubmissions(ctx, { formId: form.id });
     expect(rows.find((row) => row.respondentName === "Mei Ling Tan")?.givenCompanyName).toBe("Kopi Lane Holdings Pte. Ltd.");
     expect(rows.find((row) => row.respondentName === "No Company")?.givenCompanyName).toBeNull();
     expect(rows.every((row) => row.companyName === null)).toBe(true);
     // The response can be found by the typed company name.
-    expect(await listSubmissions(ctx, { formId: form.id, filter: "all", q: "kopi lane" })).toHaveLength(1);
+    expect((await listSubmissions(ctx, { formId: form.id, q: "kopi lane" })).rows).toHaveLength(1);
   });
 });
 
@@ -161,8 +171,12 @@ describe("saving the whole question panel", () => {
     expect(a.isRequired).toBe(true);
     expect(JSON.stringify(a.options)).toContain("company.name");
     expect(b.label).toBe("Which kind");
-    expect(JSON.stringify(b.options)).toContain("Gamma");
+    // A chosen list is linked (the column), not copied: the question holds no choices of its own.
+    expect(b.optionPresetId).toBe(preset.id);
+    expect(JSON.stringify(b.options)).not.toContain("Gamma");
     expect(JSON.stringify(b.options)).not.toContain("Ignored");
+    const [resolved] = await resolvePresetOptions(ctx, [b]);
+    expect(JSON.stringify(resolved!.options)).toContain("Gamma");
   });
 
   it("leaves the question exactly as it was when any rule fails", async () => {
@@ -194,7 +208,7 @@ describe("a form that does not let people save and come back", () => {
     await publishForm(ctx, form.id);
     const respondent = makeFormPublicCtx(workspaceId, form.id);
     await saveFormDraft(respondent, { formId: form.id, answers: { [field.key]: "Mei Ling Tan" } });
-    await setFormSaveLater(ctx, { formId: form.id, saveAndContinue: false });
+    await saveFormSettings(ctx, { formId: form.id, patch: { saveAndContinue: false } });
     await expect(saveFormDraft(respondent, { formId: form.id, answers: { [field.key]: "Mei Ling Tan" } })).rejects.toThrow(ConflictError);
     const kept = await saveFormDraft(respondent, { formId: form.id, answers: { [field.key]: "Mei Ling Tan" }, recovery: true });
     expect(kept.draftId).toBeTruthy();

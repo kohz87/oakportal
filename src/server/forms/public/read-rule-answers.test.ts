@@ -51,4 +51,28 @@ describe("readRuleAnswers", () => {
     expect(answers.a).toBe("Private");
     expect("b" in answers).toBe(false);
   });
+
+  it("a dropdown that takes its own answer is read as the stored value when its wording is typed", () => {
+    const fields = [{ key: "CUR", type: "DROPDOWN", dropdownChoices: [{ value: "SGD", label: "SGD - Singapore Dollar" }] }];
+    const answers = readRuleAnswers([{ name: "answer:CUR", type: "text", value: "SGD - Singapore Dollar" }], fields, new Set());
+    expect(answers.CUR).toBe("SGD");
+  });
+});
+
+describe("readRuleAnswers for a question inside a repeating section", () => {
+  it("reads one answer per entry when the page has no single control, so a rule outside the section agrees with the server", async () => {
+    const { evaluateFieldRule } = await import("@/server/forms/rules/evaluate-field-rule");
+    const controls: RuleControl[] = [
+      { name: "answer:kind#0", type: "radio", value: "Individual", checked: true },
+      { name: "answer:kind#0", type: "radio", value: "Corporate", checked: false },
+      { name: "answer:kind#1", type: "radio", value: "Individual", checked: false },
+      { name: "answer:kind#1", type: "radio", value: "Corporate", checked: true },
+    ];
+    const answers = readRuleAnswers(controls, [{ key: "kind", type: "SINGLE_CHOICE" }], none);
+    expect(answers.kind).toEqual(["Individual", "Corporate"]);
+    // The server judges the same rule on the stored list: one entry being Corporate shows the question, in both places.
+    const rule = { fieldKey: "kind", equals: "Corporate" };
+    expect(evaluateFieldRule(rule, answers)).toBe(true);
+    expect(evaluateFieldRule(rule, { kind: ["Individual", "Individual"] })).toBe(false);
+  });
 });

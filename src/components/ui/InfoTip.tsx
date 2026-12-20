@@ -10,16 +10,19 @@ export interface InfoTipProps {
   label: string;
   /** What it says. */
   children: ReactNode;
+  /** Names the tip text, so a field can list it in its aria-describedby. */
+  id?: string;
 }
 
 // An (i) icon button with a short tooltip under it (right-aligned). It shows on hover and on keyboard focus of the
 // button, a click or tap toggles it, and Escape or an outside click closes it. After Escape the tip stays hidden, though the button
 // keeps its focus, until focus leaves the button and comes back (the "dismissed" class turns the focus and hover display off).
-export function InfoTip({ label, children }: InfoTipProps) {
+export function InfoTip({ label, children, id }: InfoTipProps) {
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
-  const tipId = useId();
+  const generatedId = useId();
+  const tipId = id ?? generatedId;
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
   return (

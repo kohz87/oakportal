@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink, Card, Icon, KeyValue, PageHead, Pill } from "@/components/ui";
+import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
@@ -14,8 +15,17 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { responseCompanyLabel } from "../../../_lib/response-company-label";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
-import { MarkReviewedButton } from "./_components/MarkReviewedButton";
+import { readAiReview } from "@/server/forms/read-ai-review";
+import { aiReviewDateText } from "./_lib/ai-review-date-text";
+import { ResolveAiWarningButton } from "./_components/ResolveAiWarningButton";
+import { listResponseHistory } from "@/server/forms/responses/list-response-history";
+import { responseReference } from "@/server/forms/responses/response-reference";
+import { reviewSetText } from "../../../_lib/review-set-text";
+import { ResponseDeleteButton } from "./_components/ResponseDeleteButton";
+import { ResponseHistoryCard } from "./_components/ResponseHistoryCard";
+import { ResponseReviewCard } from "./_components/ResponseReviewCard";
 import { ResponseAiCard } from "./_components/ResponseAiCard";
+import { ResponseAiReviewCard } from "./_components/ResponseAiReviewCard";
 import { ResponseAnswersCard } from "./_components/ResponseAnswersCard";
 import { ResponseAttachmentsCard } from "./_components/ResponseAttachmentsCard";
 import { RevealResponseIdsButton } from "./_components/RevealResponseIdsButton";
@@ -34,13 +44,22 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const { submission, form, fields, companyName, review, proposal, files, idNumbersMasked } = view;
+  const { submission, form, fields, companyName, reviewState, tags, proposal, files, idNumbersMasked } = view;
   // ID numbers kept as imported are shown masked; the same permission as a contact's ID number reveals them (audited).
   const canReveal = idNumbersMasked && ctx.actor === "person" && (await hasPermission(ctx, "contacts", "update"));
   const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
-  const reviewed = review.reviewedAt !== null;
-  const status = deriveResponseStatus({ reviewed, flagged: submission.hasUnresolvedAiWarning, sentToIntake: proposal !== null });
+  const status = deriveResponseStatus({ review: reviewState.status, flagged: submission.hasUnresolvedAiWarning, sentToIntake: proposal !== null });
   const formTitle = form?.title ?? "Form";
+  const [canUpdate, canDelete, history, reviewer] = await Promise.all([
+    ctx.actor === "person" ? hasPermission(ctx, "forms", "update") : Promise.resolve(false),
+    ctx.actor === "person" ? hasPermission(ctx, "forms", "delete") : Promise.resolve(false),
+    listResponseHistory(ctx, { formId: id, submissionId: rid }),
+    reviewState.byId ? loadUserNames(ctx, [reviewState.byId]) : Promise.resolve(new Map<string, string>()),
+  ]);
+  const reference = responseReference(submission.id);
+  // The review an earlier system stored. Staff who can edit forms may clear its warning with a reason.
+  const aiReview = readAiReview(submission.metadata);
+  const canResolve = submission.hasUnresolvedAiWarning && canUpdate;
   return (
     <>
       <PageHead
@@ -57,8 +76,8 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
               <Icon name="docs" size={16} />
               Download PDF
             </a>
-            <MarkReviewedButton formId={id} submissionId={rid} reviewed={reviewed} />
             <ButtonLink href="/documents/intake" variant="primary" icon="inbox">Send to intake</ButtonLink>
+            {canDelete ? <ResponseDeleteButton formId={id} submissionId={rid} /> : null}
           </>
         }
       />
@@ -67,23 +86,42 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           <ResponseAnswersCard fields={fields} answers={answers} />
         </div>
         <div className="side-col">
+          <ResponseReviewCard
+            formId={id}
+            submissionId={rid}
+            status={reviewState.status}
+            setByText={reviewSetText(reviewState, reviewState.byId ? (reviewer.get(reviewState.byId) ?? null) : null)}
+            tags={tags}
+            canUpdate={canUpdate}
+          />
+          <ResponseAiReviewCard
+            review={aiReview}
+            flagged={submission.hasUnresolvedAiWarning}
+            processedDateText={aiReviewDateText(aiReview?.processedAt ?? null)}
+            resolvedDateText={aiReviewDateText(aiReview?.resolvedAt ?? null)}
+          >
+            {canResolve ? <ResolveAiWarningButton formId={id} submissionId={rid} /> : null}
+          </ResponseAiReviewCard>
           <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={aiInUse.connector !== null} aiNeedsDefault={aiInUse.needsDefault} canSetUpConnector={await hasPermission(ctx, "connectors", "update")} />
           <ResponseAttachmentsCard
             formId={id}
             submissionId={rid}
             files={files}
             labelOf={(fieldKey) => fields.find((field) => field.key === fieldKey)?.label ?? null}
+            canDelete={canDelete}
           />
           {canReveal ? <RevealResponseIdsButton formId={id} submissionId={rid} /> : null}
           <Card title="Record">
             <KeyValue
               pairs={[
                 ["Company", responseCompanyLabel(companyName, givenCompanyName(fields, submission.answers))],
-                ["Status", <Pill key="status" tone={responseStatusTone(status)}>{reviewed ? "Reviewed" : status}</Pill>],
+                ["Reference", reference],
+                ["Status", <Pill key="status" tone={responseStatusTone(status)}>{status}</Pill>],
                 ["Respondent email", submission.respondentEmail ?? "Not given"],
               ]}
             />
           </Card>
+          <ResponseHistoryCard entries={history} />
         </div>
       </div>
     </>

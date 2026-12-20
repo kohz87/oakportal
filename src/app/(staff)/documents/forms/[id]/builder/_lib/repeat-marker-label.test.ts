@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { repeatMarkerLabel } from "./repeat-marker-label";
 
 describe("repeatMarkerLabel", () => {
-  it("names a repeat-group start and end", () => {
-    expect(repeatMarkerLabel({ type: "PAGE_BREAK", inputType: "repeat_start" })).toBe("Repeat group start");
-    expect(repeatMarkerLabel({ type: "PAGE_BREAK", inputType: "repeat_end" })).toBe("Repeat group end");
+  it("names a repeating section start and end", () => {
+    expect(repeatMarkerLabel({ type: "PAGE_BREAK", inputType: "repeat_start" })).toBe("Repeating section start");
+    expect(repeatMarkerLabel({ type: "PAGE_BREAK", inputType: "repeat_end" })).toBe("Repeating section end");
+  });
+
+  it("names a block divider as a divider line", () => {
+    expect(repeatMarkerLabel({ type: "PAGE_BREAK", inputType: "block_divider" })).toBe("Divider line");
   });
 
   it("gives a plain page break no marker name", () => {

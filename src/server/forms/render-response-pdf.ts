@@ -1,30 +1,26 @@
 import type { Ctx } from "@/lib/ctx/types";
-import { formatDateTime } from "@/lib/time/format";
+import { escapeHtml } from "@/lib/templates/escape-html";
 import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
-import { attachmentNames } from "./attachment-names";
+import { formatDateTime } from "@/lib/time/format-date-time";
 import { buildResponsePdfHtml } from "./build-response-pdf-html";
-import { getSubmission } from "./get-submission";
-import { answerChoicesFor } from "./answer-choices-for";
-import { responseAnswerText } from "./response-answer-text";
+import { loadResponsePdfData } from "./pdf/load-response-pdf-data";
 
-// A PDF of one response: the answers in question order (ID numbers masked) and the names of the files sent.
-// Reading goes through getSubmission, so the forms read permission and the workspace scope apply.
-export async function renderResponsePdf(ctx: Ctx, input: { formId: string; submissionId: string }) {
-  const { submission, form, fields, companyName, files } = await getSubmission(ctx, input);
-  const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
-  const rows = fields.flatMap((field) => {
-    const value = responseAnswerText(answers[field.key], field.type, answerChoicesFor(field, fields));
-    return value ? [{ label: field.label ?? field.key, value }] : [];
-  });
+// A PDF of one response, laid out like the form: the workspace logo and footer (unless the form hides them), the description, the answers by
+// their widths, drawn signatures, info blocks marked for the PDF and repeating entries as cards. ID numbers are masked. The file name follows
+// the form's naming setting. Reading goes through getSubmission, so the forms read permission and the workspace scope apply.
+export async function renderResponsePdf(ctx: Ctx, input: { formId: string; submissionId: string; audience?: "staff" | "respondent" }) {
+  const data = await loadResponsePdfData(ctx, input);
   const html = buildResponsePdfHtml({
-    formTitle: form?.title ?? "Form",
-    respondentName: submission.respondentName ?? "Unnamed respondent",
-    submittedAt: formatDateTime(submission.submittedAt),
-    companyName,
-    answers: rows,
-    attachments: [...attachmentNames(files, (key) => fields.find((field) => field.key === key)?.label ?? null).values()],
+    title: data.title,
+    description: data.description,
+    reference: data.reference,
+    submittedText: formatDateTime(data.submittedAt),
+    respondent: data.respondent,
+    company: data.company,
+    logoDataUri: data.hideLogo ? null : data.logoDataUri,
+    items: data.items,
   });
-  const bytes = await htmlToPdf({ html, pageSize: "A4", margins: { top: 18, right: 16, bottom: 18, left: 16 } });
-  const safe = (submission.respondentName ?? "response").replace(/[^A-Za-z0-9 _-]/g, "").trim() || "response";
-  return { name: "Response - " + safe + ".pdf", bytes };
+  const footer = data.hideFooter || data.firmName === "" ? undefined : `<div class="footer-band" style="font-size:8pt;width:100%;text-align:center">© ${escapeHtml(data.firmName)}</div>`;
+  const bytes = await htmlToPdf({ html, pageSize: "A4", margins: { top: 16, right: 14, bottom: 18, left: 14 }, ...(footer ? { footer } : {}) });
+  return { name: data.fileName, bytes };
 }

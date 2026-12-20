@@ -2,19 +2,29 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui";
+import type { PagingState } from "../_lib/build-form-page-view";
 
 export interface PublicFormActionsProps {
   /** Keys the "a submit was started" flag, so another form in the same tab is not reloaded. */
   formKey?: string;
   submitUrl: string;
   saveUrl: string;
+  /** Where Continue, Review answers and Back post to (a paged form). */
+  stepUrl?: string;
   canSave: boolean;
+  /** The form's own wording for Submit when the form has no paging. */
+  submitLabel?: string;
+  /** Set on a paged form (or one with a review step): the primary action, Back and the page position. */
+  paging?: PagingState | null;
 }
 
-// Submit comes first in the markup so Enter submits; saving keeps the answers for later.
-// Once a button is pressed both are switched off until the page is left, so a double tap cannot post twice.
-// (The server also answers a repeated post with the first response, via the form's one-time token.)
-export function PublicFormActions({ submitUrl, saveUrl, canSave, formKey = "form" }: PublicFormActionsProps) {
+// The main action comes first in the markup so Enter does it, then save, then Back; from 481px the row reverses, so Back
+// is on the left and the main action rightmost. A single page form has Submit; a paged form has Continue (Review answers
+// on the last page when the form has a review step, Submit otherwise) and Back; the review step has Submit and Back.
+// Once a button is pressed all are switched off until the page is left, so a double tap cannot post twice. (The server also
+// answers a repeated post with the first response, via the form's one-time token.) With a stop block showing, the main
+// action is not offered at all.
+export function PublicFormActions({ submitUrl, saveUrl, stepUrl, canSave, submitLabel, formKey = "form", paging = null }: PublicFormActionsProps) {
   const [pending, setPending] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   // Coming back with the browser's back button restores the page from memory, with the old one-time token:
@@ -43,15 +53,30 @@ export function PublicFormActions({ submitUrl, saveUrl, canSave, formKey = "form
     if (validate && event.currentTarget.form?.checkValidity() === false) return;
     setTimeout(() => setPending(true), 0);
   };
+  const review = paging?.mode === "review";
+  const primary = paging?.primary ?? "submit";
+  const advance = primary === "submit" ? { url: submitUrl, label: paging?.primaryLabel ?? submitLabel ?? "Submit", icon: "send" as const } : { url: stepUrl ?? submitUrl, label: paging?.primaryLabel ?? "Continue", icon: primary === "review" ? ("eye" as const) : undefined };
   return (
     <div className="acts pub-acts" ref={anchor}>
-      <Button type="submit" variant="primary" formAction={submitUrl} icon="send" disabled={pending} onClick={(event) => lock(event, true)}>
-        {pending ? "Sending..." : "Submit"}
-      </Button>
-      {canSave ? (
+      {paging?.stopped ? null : (
+        <Button type="submit" variant="primary" formAction={advance.url} icon={advance.icon} disabled={pending} data-advance="" onClick={(event) => lock(event, true)}>
+          {pending && primary === "submit" ? "Sending..." : advance.label}
+        </Button>
+      )}
+      {canSave && !review ? (
         <Button type="submit" formAction={saveUrl} formNoValidate disabled={pending} onClick={(event) => lock(event, false)}>
           Save and continue later
         </Button>
+      ) : null}
+      {paging?.hasBack && !review ? (
+        <Button type="submit" formAction={stepUrl} formNoValidate name="go" value="back" disabled={pending} onClick={(event) => lock(event, false)}>
+          Back
+        </Button>
+      ) : null}
+      {paging?.hasBack && review && paging.backHref ? (
+        <a className="btn" href={paging.backHref}>
+          Back
+        </a>
       ) : null}
     </div>
   );

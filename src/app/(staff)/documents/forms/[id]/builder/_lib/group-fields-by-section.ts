@@ -12,7 +12,7 @@ export function groupFieldsBySection(fields: EditableField[]): FieldSection[] {
   const sections: FieldSection[] = [];
   for (const field of fields) {
     if (isPageBoundary(field)) {
-      sections.push({ title: field.label ?? "Next page", fields: [field] });
+      sections.push({ title: field.label || "Next page", fields: [field] });
       continue;
     }
     const last = sections[sections.length - 1];

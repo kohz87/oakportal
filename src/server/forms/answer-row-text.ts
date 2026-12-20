@@ -16,7 +16,8 @@ export function answerRowText(row: Record<string, unknown>, choicesByKey: Readon
     if (typeof value === "string") {
       const trimmed = value.trim();
       const own = matchChoice(trimmed, choicesByKey[key] ?? []);
-      text = own !== null ? own : isRealDayKey(trimmed) ? formatDayKey(trimmed) : STORED_CODE.test(trimmed) ? humanizeEnum(trimmed) : trimmed;
+      // A drawn signature inside an entry is never printed as base64.
+      text = /^data:image\//i.test(trimmed) ? "Drawn signature" : own !== null ? own : isRealDayKey(trimmed) ? formatDayKey(trimmed) : STORED_CODE.test(trimmed) ? humanizeEnum(trimmed) : trimmed;
     } else if (typeof value === "number") text = String(value);
     else if (typeof value === "boolean") text = value ? "Yes" : "No";
     else if (value && typeof value === "object" && typeof (value as { masked?: unknown }).masked === "string") text = (value as { masked: string }).masked;

@@ -12,9 +12,11 @@ export interface FormSettingsSectionProps {
   status: FormStatus;
   link: string;
   saveAndContinue: boolean;
+  draftDays: number;
 }
 
-// The settings tab: one card of facts about the form; "Edit settings" opens the editable name, description and tags.
+// The settings tab's first card: facts about the form; "Edit settings" opens the editable name, description and tags. The cards
+// for the thank-you page, staff emails, drafts, closing and the rest come below it (FormSettingsCards).
 export function FormSettingsSection(props: FormSettingsSectionProps) {
   return (
     <Card
@@ -27,7 +29,7 @@ export function FormSettingsSection(props: FormSettingsSectionProps) {
         </span>
       }
     >
-      <FormSettingsSummary status={props.status} link={props.link} tags={props.tags} saveAndContinue={props.saveAndContinue} />
+      <FormSettingsSummary status={props.status} link={props.link} tags={props.tags} saveAndContinue={props.saveAndContinue} draftDays={props.draftDays} />
     </Card>
   );
 }

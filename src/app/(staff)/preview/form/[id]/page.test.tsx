@@ -17,4 +17,12 @@ describe("form preview page", () => {
     const page = await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({}) });
     expect(renderToStaticMarkup(page)).toContain("Colour: Two choices save the same answer");
   });
+
+  it("narrows the stage to a phone width only when asked, and keeps Back in both links", async () => {
+    const computer = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({}) }));
+    expect(computer).not.toContain("pv-phone");
+    const phone = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({ view: "phone", back: "/documents/forms/form/builder" }) }));
+    expect(phone).toContain("pv-stage pv-phone");
+    expect(phone).toContain("back=%2Fdocuments%2Fforms%2Fform%2Fbuilder");
+  });
 });

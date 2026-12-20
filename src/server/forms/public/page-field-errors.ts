@@ -3,7 +3,11 @@ import { ValidationError } from "@/lib/errors";
 import type { AnswerField } from "@/server/forms/answer-types";
 import { validateFormAnswers } from "@/server/forms/validate-form-answers";
 import type { PublicFormField } from "./public-form-view";
-import { UPLOAD_REJECTED_TEXT } from "./upload-rejected-text";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { applyUnpostedDefaults } from "./apply-unposted-defaults";
+import { uploadLimits } from "./upload-limits";
+import { uploadRejectedText } from "./upload-rejected-text";
+import { publicOptionToChoice } from "./public-option-to-choice";
 
 // The questions a saved set of answers still gets wrong, with one plain line each, keyed by question key. Used to mark
 // the fields when the page opens again after a submit that failed. Files kept on the draft count as answered. bad lists
@@ -30,8 +34,13 @@ export function pageFieldErrors(
     condition: field.condition,
     inputType: field.inputType,
     isReadOnly: field.isReadOnly,
+    validation: field.validation,
+    ...(field.choice
+      ? { choiceRules: { options: field.options.map(publicOptionToChoice), minSelected: field.choice.minSelected, allowCustom: field.choice.allowCustom } }
+      : {}),
   }));
-  const stand: Record<string, unknown> = { ...answers };
+  // A hidden or read-only question counts with its default, as on submit.
+  const stand: Record<string, unknown> = applyUnpostedDefaults(fields, { ...answers }, singaporeDayKey(new Date()));
   for (const key of fileKeys) stand[key] = ["kept-file"];
   const lines: Record<string, string> = {};
   try {
@@ -44,7 +53,8 @@ export function pageFieldErrors(
     const badField = fields.find((field) => field.key === key);
     const isId = badField?.isIdNumber === true;
     if (badField?.type === "FILE_UPLOAD") {
-      lines[key] = UPLOAD_REJECTED_TEXT;
+      const limits = uploadLimits(badField.validation);
+      lines[key] = uploadRejectedText(limits) + (limits.multiple ? " You can add up to " + limits.maxFiles + " files here." : "");
       continue;
     }
     // A wrong ID was cleared, so the validator can only say "required"; the real reason is that it was not valid.

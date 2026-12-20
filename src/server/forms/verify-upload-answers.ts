@@ -10,8 +10,10 @@ export async function verifyUploadAnswers(
   input: { formId: string; draftId: string | null; fields: readonly AnswerField[]; values: ValidatedAnswers },
 ): Promise<void> {
   for (const field of input.fields) {
-    const ids = input.values[field.key];
-    if (field.type !== "FILE_UPLOAD" || !Array.isArray(ids) || ids.length === 0) continue;
+    const value = input.values[field.key];
+    if (field.type !== "FILE_UPLOAD" || !Array.isArray(value)) continue;
+    const ids = (value as unknown[]).filter((id): id is string => typeof id === "string");
+    if (ids.length === 0) continue;
     const found = await getScopedDb(ctx).formUpload.findMany({
       where: {
         formId: input.formId,

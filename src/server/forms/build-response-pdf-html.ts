@@ -1,31 +1,41 @@
 import { escapeHtml } from "@/lib/templates/escape-html";
+import { PDF_STYLE } from "./pdf/pdf-style";
+import { renderPdfField } from "./pdf/render-pdf-field";
+import { renderPdfInfoBlock } from "./pdf/render-pdf-info-block";
+import { renderPdfRepeat } from "./pdf/render-pdf-repeat";
+import type { ResponsePdfItem } from "./pdf/pdf-types";
 
 export interface ResponsePdfInput {
-  formTitle: string;
-  respondentName: string;
-  submittedAt: string;
-  companyName: string | null;
-  answers: { label: string; value: string }[];
-  attachments: string[];
+  title: string;
+  description: string | null;
+  reference: string;
+  /** The submitted time as text (Singapore time, day first). */
+  submittedText: string;
+  respondent: string;
+  company: string | null;
+  /** The workspace logo as an image data URI, or null (hidden, missing or not an image). */
+  logoDataUri: string | null;
+  items: readonly ResponsePdfItem[];
 }
 
-const STYLE =
-  "body{font:13px/1.55 Arial,Helvetica,sans-serif;color:#1a1a1a}h1{font-size:20px;margin:0 0 4px}" +
-  "p.sub{margin:0 0 18px;color:#555}table{width:100%;border-collapse:collapse}" +
-  "th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #ddd}" +
-  "th{width:34%;font-weight:600;color:#333}h2{font-size:14px;margin:22px 0 6px}ul{margin:0;padding-left:18px}";
+// Only an image carried inline is printed as the logo; anything else is left out.
+const LOGO = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
 
-// A plain, print-ready page of one response. Every value is escaped; ID numbers arrive already masked.
+// The printable page of one response: logo, form title, when and who, the description, then the questions in form order on a 12-column grid
+// by their widths. Every value is escaped; ID numbers arrive already masked.
 export function buildResponsePdfHtml(input: ResponsePdfInput): string {
-  const rows = input.answers.length
-    ? input.answers.map((row) => "<tr><th>" + escapeHtml(row.label) + "</th><td>" + escapeHtml(row.value).replace(/\n/g, "<br>") + "</td></tr>").join("")
-    : '<tr><td colspan="2">No answers were given.</td></tr>';
-  const files = input.attachments.length
-    ? "<h2>Attachments</h2><ul>" + input.attachments.map((name) => "<li>" + escapeHtml(name) + "</li>").join("") + "</ul>"
-    : "";
-  const sub = [input.formTitle, "Submitted " + input.submittedAt, input.companyName ?? ""].filter(Boolean).map(escapeHtml).join(" · ");
+  const logo = input.logoDataUri !== null && LOGO.test(input.logoDataUri) ? `<img class="logo" src="${escapeHtml(input.logoDataUri)}" alt="">` : "";
+  const meta = ["Submitted " + input.submittedText + " (Singapore time)", "Reference " + input.reference, input.respondent, input.company ?? ""]
+    .filter((part) => part !== "")
+    .map(escapeHtml)
+    .join(" · ");
+  const description = input.description && input.description.trim() !== "" ? `<p class="description">${escapeHtml(input.description)}</p>` : "";
+  const body = input.items
+    .map((item) => (item.kind === "field" ? renderPdfField(item.field) : item.kind === "info" ? renderPdfInfoBlock(item.block) : renderPdfRepeat(item.repeat)))
+    .join("");
+  const content = body === "" ? `<p>No answers were given.</p>` : `<div class="grid">${body}</div>`;
   return (
-    '<!doctype html><html><head><meta charset="utf-8"><style>' + STYLE + "</style></head><body><h1>" +
-    escapeHtml(input.respondentName) + '</h1><p class="sub">' + sub + "</p><table>" + rows + "</table>" + files + "</body></html>"
+    `<!doctype html><html><head><meta charset="utf-8"><style>${PDF_STYLE}</style></head><body>` +
+    `<div class="masthead">${logo}<h1>${escapeHtml(input.title)}</h1><div class="meta">${meta}</div></div>${description}${content}</body></html>`
   );
 }
