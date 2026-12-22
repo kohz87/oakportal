@@ -42,6 +42,32 @@ describe("watchTyped", () => {
     typeInto(panel, fieldIn(panel));
     expect(memory.typed).toBe(true);
   });
+  // Regression: saving "Who files" on a deadline forgot a filing note typed in the form beside it.
+  it("saving one form keeps what was typed in another, until that one is saved or gone", () => {
+    const panel = new Panel();
+    const memory = { typed: false };
+    watchTyped(panel, memory);
+    const formIn = () => {
+      const form = { isConnected: true };
+      return { form, field: Object.assign(new EventTarget(), { closest: (selector: string) => (selector === "form" ? form : selector === "[role=dialog]" ? panel : null) }) };
+    };
+    const save = (field: EventTarget) => {
+      const event = new Event(FORM_SAVED_EVENT);
+      Object.defineProperty(event, "target", { value: field });
+      panel.dispatchEvent(event);
+    };
+    const [note, filer] = [formIn(), formIn()];
+    typeInto(panel, note.field);
+    typeInto(panel, filer.field);
+    save(filer.field);
+    expect(memory.typed).toBe(true);
+    save(note.field);
+    expect(memory.typed).toBe(false);
+    typeInto(panel, note.field);
+    note.form.isConnected = false;
+    save(filer.field);
+    expect(memory.typed).toBe(false);
+  });
   it("ignores changes made in a dialog opened inside the panel", () => {
     const panel = new Panel();
     const memory = { typed: false };

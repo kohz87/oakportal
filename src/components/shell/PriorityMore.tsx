@@ -46,6 +46,8 @@ export function PriorityMore({ buttonClass, needed, children }: PriorityMoreProp
     else if (event.key === "Home") focusAt(() => 0);
     else if (event.key === "End") focusAt((list) => list.length - 1);
     else if (event.key === "Escape") {
+      // React redraws before the key reaches the document, where the menu would no longer be the top layer: a drawer would close too.
+      event.nativeEvent.stopPropagation();
       setOpen(false);
       button.current?.focus();
     } else return;

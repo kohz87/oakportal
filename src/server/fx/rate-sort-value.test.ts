@@ -13,4 +13,10 @@ describe("rateSortValue", () => {
     expect(rateSortValue(rate({ inverseRate: null }), "inverseRate")).toBeNull();
     expect(rateSortValue(rate({}), "sourceCurrency")).toBe("USD");
   });
+
+  // Regression: by its words Manual came before MAS daily in the Latest view, and after it in the All view.
+  it("sorts the source in the order the database keeps", () => {
+    const order = ["MAS daily", "MAS monthly", "Manual"].map((sourceLabel) => rateSortValue(rate({ sourceLabel }), "sourceLabel"));
+    expect(order).toEqual([0, 1, 2]);
+  });
 });

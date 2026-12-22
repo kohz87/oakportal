@@ -107,7 +107,10 @@ describe("ACRA export", () => {
     expect(all.rows.map((r) => r.uen)).toEqual(["201604421M", "201812345K"]);
     const some = await exportAcraEntities(t.ctx, { query: "kopi" });
     expect(some.rows.map((r) => r.uen)).toEqual(["201812345K"]);
-    expect(await db.auditLog.count({ where: { workspaceId: t.ws.id, action: "ACRA_EXPORTED" } })).toBe(2);
+    // Regression: the file was always by name, whatever order the page showed.
+    const byUen = await exportAcraEntities(t.ctx, { sort: { key: "uen", dir: "desc" } });
+    expect(byUen.rows.map((r) => r.uen)).toEqual(["201812345K", "201604421M"]);
+    expect(await db.auditLog.count({ where: { workspaceId: t.ws.id, action: "ACRA_EXPORTED" } })).toBe(3);
   });
 
   it("gives an empty list for an empty register and refuses without acra read", async () => {

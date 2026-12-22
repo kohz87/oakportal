@@ -1,8 +1,8 @@
-import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { applyFileNameTemplate } from "./apply-file-name-template";
 import { responseNameVariables } from "./response-name-variables";
 import { fileExtension } from "./file-extension";
 import { safeFileName } from "./safe-file-name";
+import { maskSplitIdText } from "./mask-split-id-text";
 import { stripTrailingExtension } from "./strip-trailing-extension";
 
 // The download name of each file of one response (or draft), by upload id. A file whose question has an upload file-name template gets the
@@ -52,9 +52,9 @@ export function uploadDownloadNames(input: {
     });
     // Masked before cleaning: dropping a character can join an ID number to the letter or digit beside it, where it is no longer
     // recognised. Each value is masked too, as the pattern can put a letter or digit straight after it.
-    const masked = Object.fromEntries(Object.entries(variables).map(([key, value]) => [key, maskIdText(value)]));
-    const filled = maskIdText(applyFileNameTemplate(template, masked).trim());
-    const stem = safeFileName(stripTrailingExtension(filled, extension), "", maskIdText(basename) || "file");
+    const masked = Object.fromEntries(Object.entries(variables).map(([key, value]) => [key, maskSplitIdText(value)]));
+    const filled = maskSplitIdText(applyFileNameTemplate(template, masked).trim());
+    const stem = safeFileName(stripTrailingExtension(filled, extension), "", maskSplitIdText(basename) || "file");
     let name = stem + extension;
     for (let n = 2; taken.has(name.toLowerCase()); n++) name = stem + "-" + n + extension;
     taken.add(name.toLowerCase());
@@ -64,7 +64,7 @@ export function uploadDownloadNames(input: {
   // Masking can make two names equal, so they are made unique again after it.
   const seen = new Set<string>();
   for (const [id, name] of names) {
-    const masked = maskIdText(name);
+    const masked = maskSplitIdText(name);
     const dot = masked.lastIndexOf(".");
     const stem = dot > 0 ? masked.slice(0, dot) : masked;
     const ext = dot > 0 ? masked.slice(dot) : "";

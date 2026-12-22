@@ -116,11 +116,25 @@ describe("history", () => {
     await setResponseTags(fx.staff.ctx, { ...ref, tags: ["Priority"] });
     await setResponseReviewStatus(fx.staff.ctx, { ...ref, status: "reviewed" });
     await setResponseReviewStatus(fx.staff.ctx, { formId: fx.formId, submissionId: other.id, status: "archived" });
-    const history = await listResponseHistory(fx.staff.ctx, ref);
+    const history = (await listResponseHistory(fx.staff.ctx, ref)).entries;
     expect(history.map((row) => row.summary)).toEqual(["Set a form response to Reviewed", "Set the tags on a form response"]);
     expect(history[0]?.who).toBe("Mei Ling Tan");
     expect(history[0]!.at.getTime()).toBeGreaterThanOrEqual(history[1]!.at.getTime());
     await expect(listResponseHistory(fx.staff.ctx, { formId: fx.formId, submissionId: "nope" })).rejects.toThrow(NotFoundError);
+  });
+
+  // Regression: a history longer than 50 entries stopped there without a word.
+  it("lists the newest 50 entries and says when older ones were left out", async () => {
+    const response = await fx.addResponse();
+    const entry = (n: number) => ({ workspaceId: fx.workspaceId, actorType: "PERSON", actorName: "Mei Ling Tan", channel: "PORTAL", action: "UPDATED", resource: "forms", resourceId: response.id, summary: "Entry " + n, at: new Date(Date.UTC(2026, 11, 1, 0, n)) });
+    await db.auditLog.createMany({ data: Array.from({ length: 50 }, (_, n) => entry(n)) as never });
+    const ref = { formId: fx.formId, submissionId: response.id };
+    expect(await listResponseHistory(fx.staff.ctx, ref)).toMatchObject({ cut: false });
+    await db.auditLog.create({ data: entry(50) as never });
+    const history = await listResponseHistory(fx.staff.ctx, ref);
+    expect(history.cut).toBe(true);
+    expect(history.entries).toHaveLength(50);
+    expect(history.entries[0]?.summary).toBe("Entry 50");
   });
 
   it("shows the respondent's own submit as a respondent", async () => {
@@ -129,7 +143,8 @@ describe("history", () => {
       data: { workspaceId: fx.workspaceId, actorType: "PERSON", actorName: "Form respondent", channel: "CLIENT_LINK", action: "FORM_SUBMITTED", resource: "forms", resourceId: response.id, summary: "Submitted a form response" } as never,
     });
     const history = await listResponseHistory(fx.staff.ctx, { formId: fx.formId, submissionId: response.id });
-    expect(history[0]).toMatchObject({ who: "A respondent", summary: "Submitted a form response" });
+    expect(history.cut).toBe(false);
+    expect(history.entries[0]).toMatchObject({ who: "A respondent", summary: "Submitted a form response" });
   });
 });
 

@@ -435,6 +435,8 @@ src/lib/surface/back-trail/back-trail-storage.test.ts — Tests reading and writ
 src/lib/surface/back-trail/came-by-back.ts — says whether Back led to the page a list is on
 src/lib/surface/back-trail/choose-back-href.test.ts — Tests where Back leads, with a property test that it stays in the portal
 src/lib/surface/back-trail/choose-back-href.ts — chooses `?back=`, the trail or the parent page; a `?back=` that is only the parent page keeps the parent's own address
+src/lib/surface/back-trail/clear-trails.test.ts — Tests that sign-out forgets every trail, Back mark and arrival, and nothing else
+src/lib/surface/back-trail/clear-trails.ts — forgets every Back trail in this browser tab (sign-out)
 src/lib/surface/back-trail/every-hidden-page-has-back.test.ts — static test that every hidden page has Back, and no second one
 src/lib/surface/back-trail/forget-visit.ts — removes a merged or deleted record's address from the trail
 src/lib/surface/back-trail/forget-while-deleting.test.ts — Tests forgetting a page around a delete

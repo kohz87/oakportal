@@ -19,13 +19,32 @@ describe("InfoTip Escape", () => {
   const wrapperClass = () => (render().props as { className: string }).className;
   const button = () => findElements(render(), (element) => element.props["aria-label"] === "About ZZ UX TEST things")[0]!.props;
 
+  const stopPropagation = vi.fn();
+  const escape = (focusShown: boolean) => ({ key: "Escape", currentTarget: { matches: () => focusShown }, nativeEvent: { stopPropagation } });
+
   beforeEach(() => {
     slots.values.length = 0;
+    stopPropagation.mockClear();
+  });
+
+  // Regression: the tip was hidden before the key reached the drawer around it, so one press closed both.
+  it("keeps Escape from the drawer while a tip shows, and lets it through when none does", () => {
+    button().onClick();
+    button().onKeyDown(escape(false));
+    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    button().onKeyDown(escape(true));
+    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    button().onBlur();
+    button().onKeyDown(escape(true));
+    expect(stopPropagation).toHaveBeenCalledTimes(2);
+    button().onBlur();
+    button().onKeyDown(escape(false));
+    expect(stopPropagation).toHaveBeenCalledTimes(2);
   });
 
   it("hides after Escape on the focused button, and shows again after focus leaves", () => {
     expect(wrapperClass()).toBe("info-tip");
-    button().onKeyDown({ key: "Escape" });
+    button().onKeyDown(escape(true));
     expect(wrapperClass()).toBe("info-tip dismissed");
     button().onKeyDown({ key: "Enter" });
     expect(wrapperClass()).toBe("info-tip dismissed");
@@ -36,7 +55,7 @@ describe("InfoTip Escape", () => {
   it("closes an open tip on Escape, and a click shows it again", () => {
     button().onClick();
     expect(button()["aria-expanded"]).toBe(true);
-    button().onKeyDown({ key: "Escape" });
+    button().onKeyDown(escape(false));
     expect(button()["aria-expanded"]).toBe(false);
     button().onClick();
     expect(wrapperClass()).toBe("info-tip");

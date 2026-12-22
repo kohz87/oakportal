@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findElements } from "../../../../../../../../tests/helpers/find-elements";
 
-const state = vi.hoisted(() => ({ slots: { values: [] as unknown[], next: 0 }, ensure: vi.fn(), refresh: vi.fn() }));
+const state = vi.hoisted(() => ({ slots: { values: [] as unknown[], next: 0 }, ensure: vi.fn(), refresh: vi.fn(), reading: false }));
 vi.mock("react", async (original) => ({
   ...(await import("../../../../../../../../tests/helpers/mock-react-hooks")).mockReactHooks(await original(), state.slots),
   useId: () => "id",
+  useTransition: () => [state.reading, (run: () => void) => run()],
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: state.refresh }) }));
 vi.mock("../actions/add-form-field-action", () => ({ addFormFieldAction: vi.fn() }));
@@ -38,6 +39,19 @@ describe("AddFieldForm: dropdown from a list", () => {
     expect(labels.indexOf("Dropdown from a list")).toBe(labels.indexOf("Dropdown") + 1);
     expect(findElements(tree, (el) => el.props.name === "presetId")).toHaveLength(0);
     expect(state.ensure).not.toHaveBeenCalled();
+  });
+
+  // Regression: the line went as soon as the lists were made, a moment before the page showed them.
+  it("says it is getting the lists until the page has been read again", async () => {
+    typeSelect(draw()).props.onChange({ target: { value: "DROPDOWN_FROM_LIST" } });
+    draw();
+    await Promise.resolve();
+    const waiting = () => findElements(draw(), (el) => el.props.children === "Getting the lists...").length;
+    expect(state.refresh).toHaveBeenCalledOnce();
+    state.reading = true;
+    expect(waiting()).toBe(1);
+    state.reading = false;
+    expect(waiting()).toBe(0);
   });
 
   it("choosing it asks which list, saves a Dropdown, and makes the built-in lists once", async () => {

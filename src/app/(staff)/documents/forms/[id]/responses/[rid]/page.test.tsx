@@ -30,7 +30,7 @@ vi.mock("@/server/forms/get-submission", () => ({
 vi.mock("@/server/forms/derive-response-status", () => ({ deriveResponseStatus: () => "New" }));
 vi.mock("@/server/forms/given-company-name", () => ({ givenCompanyName: () => null }));
 vi.mock("@/lib/workspace/load-user-names", () => ({ loadUserNames: async () => new Map() }));
-vi.mock("@/server/forms/responses/list-response-history", () => ({ listResponseHistory: async () => [] }));
+vi.mock("@/server/forms/responses/list-response-history", () => ({ listResponseHistory: async () => ({ entries: [], cut: false }) }));
 const runs = vi.hoisted(() => ({ list: [] as unknown[] }));
 vi.mock("@/server/automations/list-response-runs", () => ({ listResponseRuns: async () => runs.list }));
 vi.mock("@/server/automations/find-ai-review-automation", () => ({ findAiReviewAutomation: async () => null }));

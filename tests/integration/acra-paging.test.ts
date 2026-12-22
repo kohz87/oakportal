@@ -84,6 +84,22 @@ describe("ACRA records paging", () => {
     }
   });
 
+  // Regression: "na" in a text column sorted in among the real values.
+  it("puts blank and na text last in both directions", async () => {
+    const where = (index: number) => ({ workspaceId_uen: { workspaceId: wsId, uen: uenOf(index) } });
+    await db.acraEntity.update({ where: where(3), data: { buildingName: "ALPHA HOUSE" } });
+    await db.acraEntity.update({ where: where(4), data: { buildingName: "ZENITH TOWER" } });
+    await db.acraEntity.update({ where: where(5), data: { buildingName: "na" } });
+    for (const dir of ["asc", "desc"] as const) {
+      const all = [];
+      for (const page of [1, 2, 3]) all.push(...(await searchAcraEntities(ctx, { query: "", page, sort: { key: "buildingName", dir } })).rows);
+      const names = all.map((row) => row.buildingName);
+      expect(names.slice(0, 2)).toEqual(dir === "asc" ? ["ALPHA HOUSE", "ZENITH TOWER"] : ["ZENITH TOWER", "ALPHA HOUSE"]);
+      expect(names.slice(2).every((name) => name === null || name === "na")).toBe(true);
+      expect(new Set(uens(all)).size).toBe(120);
+    }
+  });
+
   it("counts a search, clamps a page past the end, and finds one record by UEN", async () => {
     const result = await searchAcraEntities(ctx, { query: "zz ux test 1", page: 50 });
     expect(result.total).toBe(20);

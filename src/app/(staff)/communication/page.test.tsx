@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { Pager, type PagerProps } from "@/components/ui/Pager";
 import Page from "./page";
 
 const state = vi.hoisted(() => ({ canUpdate: false, emails: 0, calls: 0, asked: [] as { which: string; view: { page: number; size: number; sort?: unknown } }[] }));
@@ -30,8 +31,13 @@ vi.mock("./_components/CommunicationFilters", () => ({ CommunicationFilters: () 
 vi.mock("./_components/LogCommunicationButton", () => ({ LogCommunicationButton: (p: { size?: string }) => logButton(p) }));
 vi.mock("./_components/LoggedCommunicationTable", () => ({ LoggedCommunicationTable: () => null }));
 vi.mock("./_components/SyncMailboxButton", () => ({ SyncMailboxButton: () => null }));
+const scrolls = vi.hoisted(() => [] as (boolean | undefined)[]);
 vi.mock("@/components/ui", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/ui")>()),
+  Pager: (p: PagerProps) => {
+    scrolls.push(p.scroll);
+    return <Pager {...p} />;
+  },
   DataTable: (p: { emptyHint?: ReactNode; emptyAction?: ReactNode }) => <div>{p.emptyHint}{p.emptyAction}</div>,
 }));
 
@@ -68,6 +74,8 @@ describe("communication page setup link", () => {
     ]));
     expect(html).toContain("51-100 of 120 emails");
     expect(html).toContain("101-120 of 120 entries");
+    // Regression: Next on the calls table jumped back to the top of the page.
+    expect(scrolls.slice(-2)).toEqual([false, false]);
     // The emails pager keeps the calls on page 3; the calls pager keeps the emails on page 2.
     expect(html).toContain("sort=when&amp;dir=desc&amp;logPage=3&amp;emailPage=3");
     expect(html).toContain("sort=when&amp;dir=desc&amp;emailPage=2");

@@ -40,6 +40,8 @@ export function InfoTip({ label, children, id }: InfoTipProps) {
         }}
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;
+          // Escape that hides a showing tip stops here: once hidden it is no longer the top layer, so a drawer around it would close too.
+          if (open || (!dismissed && event.currentTarget.matches(":focus-visible"))) event.nativeEvent.stopPropagation();
           setOpen(false);
           setDismissed(true);
         }}
