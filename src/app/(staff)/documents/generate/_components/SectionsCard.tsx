@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Card } from "@/components/ui";
 import type { BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { companyDifference } from "../_lib/company-difference";
 import type { DocumentPlan } from "../_lib/section-plan";
@@ -46,11 +47,12 @@ export function SectionsCard({ template, companies, plan, ticks, loading, error,
         {sections.map(({ attrs }) => {
           const batch = ticks.batch[templateId]?.[attrs.id];
           const decision = single?.decisions.find(({ id }) => id === attrs.id);
-          const ruled = attrs.use !== "required" && attrs.rule !== null;
+          const rule = attrs.use === "required" ? null : wholeRule(attrs);
+          const ruled = rule !== null;
           const varies = ruled && batch === undefined && !single;
           const reason = decision
             ? decision.by === "person" || decision.by === "batch" ? "Your tick" : sectionReason(attrs, decision, labelOf)
-            : attrs.use === "required" ? "Required" : batch !== undefined ? "Your tick for the batch" : varies ? "Decided for each company by " + labelOf(attrs.rule?.field ?? "") : "Template default";
+            : attrs.use === "required" ? "Required" : batch !== undefined ? "Your tick for the batch" : varies ? "Decided for each company by " + labelOf(rule?.field ?? "") : "Template default";
           const ticked = decision ? decision.by === "person" || decision.by === "batch" : batch !== undefined;
           return (
             <SectionTickRow key={attrs.id} section={attrs} on={decision ? decision.on : varies || (batch ?? attrs.use !== "off")} mixed={varies} reason={reason} onChange={(on) => tick(attrs.id, on)}>

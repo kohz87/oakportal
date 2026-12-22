@@ -12,6 +12,7 @@ import { discardReplacedDocx } from "../discard-replaced-docx";
 import { isWordDocument } from "../is-word-document";
 import { loadLiveDocument } from "../load-live-document";
 import { renderDocumentPdf } from "../render-document-pdf";
+import { storedSignAnchors } from "../stored-sign-anchors";
 import { findNewestVersionNumber } from "./find-newest-version-number";
 import { getDocumentVersion } from "./get-document-version";
 import { keepDocumentVersion } from "./keep-document-version";
@@ -54,7 +55,8 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
           content,
           contentJson: old.contentJson === null ? Prisma.DbNull : toInputJson(old.contentJson),
           docxFileId: old.docxFileId,
-          pdfFileId: printed ?? (pdfThere ? old.pdfFileId : null),
+          pdfFileId: printed?.id ?? (pdfThere ? old.pdfFileId : null),
+          signAnchors: printed ? storedSignAnchors(printed.id, printed.signAnchors) : pdfThere ? storedSignAnchors(old.pdfFileId, summary.signAnchors ?? []) : Prisma.DbNull,
           pageSize: summary.pageSize,
           revision: { increment: 1 },
         },
@@ -78,7 +80,7 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
     await discardReplacedDocx(ctx, oldDocx);
     return { number };
   } catch (err) {
-    await discardReplacedDocx(ctx, printed);
+    await discardReplacedDocx(ctx, printed?.id ?? null);
     throw err;
   }
 }

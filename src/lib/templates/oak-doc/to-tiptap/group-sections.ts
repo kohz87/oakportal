@@ -1,6 +1,7 @@
 import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
-import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
+import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
+import { OAK_SECTION, type SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { trimTitle } from "@/lib/templates/sections/trim-title";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
@@ -54,7 +55,7 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
   const content = kept.map((part): TiptapNode => {
     const id = makeId();
     if (part.repeat) repeats[id] = part.repeat.tag;
-    const setting = part.rule ? convertCondition(part.rule) : null;
+    const setting = part.rule ? convertCondition(part.rule, part.repeat?.kind ?? null) : null;
     return {
       type: OAK_SECTION,
       attrs: {
@@ -67,5 +68,11 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
       content: listNodes(part.blocks),
     };
   });
-  return { content, repeats };
+  // Two lists of the same people that follow one another print one after the other, not person by person: a blank line keeps them apart.
+  const apart = content.flatMap((node, index): TiptapNode[] => {
+    const [a, b] = [kept[index - 1]?.repeat, kept[index]!.repeat];
+    const together = a && b && a.id !== b.id && repeatListTag(content[index - 1]!.attrs as SectionAttrs) === repeatListTag(node.attrs as SectionAttrs);
+    return together ? [{ type: "paragraph" }, node] : [node];
+  });
+  return { content: apart, repeats };
 }

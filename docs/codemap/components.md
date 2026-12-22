@@ -16,6 +16,13 @@ src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the 
 src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
 src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
 src/components/editor/editor-extensions.test.ts — Tests that only document mode keeps pictures, colours and font sizes
+src/components/editor/insert-signature.ts — Puts a signature block after the paragraph the cursor is in, and selects it so that its settings open
+src/components/editor/put-node-after.ts — Puts a block after the one the cursor is in, at the nearest level that may hold it
+src/components/editor/read-signature-attrs.ts — The settings of a pasted signature block, or false when they are not valid: the block is then left out
+src/components/editor/selected-signature.ts — The signature block that is selected as one piece in the editor, with its place and settings, or null
+src/components/editor/set-signature-attrs.ts — Changes settings of one signature block, and keeps it selected so that its settings stay open
+src/components/editor/signature-editing.test.ts — Tests adding, selecting, changing and pasting a signature block in the editor
+src/components/editor/signature-node.ts — The signature block as an editor node: one piece between the paragraphs
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)

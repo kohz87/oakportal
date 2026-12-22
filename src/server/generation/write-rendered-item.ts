@@ -3,9 +3,11 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
+import type { SignAnchor } from "@/lib/pdf/sign-anchor-schema";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
+import { storedSignAnchors } from "./stored-sign-anchors";
 import { keepDocumentVersion } from "./versions/keep-document-version";
 import { startDocumentChange } from "./versions/start-document-change";
 import type { TemplateData } from "@/lib/templates/template-data-types";
@@ -20,6 +22,8 @@ export interface RenderedItemWrite {
   html: string;
   data: TemplateData;
   pdfFileId: string;
+  // Where its signature blocks stand in that PDF.
+  signAnchors: readonly SignAnchor[];
   missing: string[];
   contentJson: unknown;
   // The ID numbers printed in full in this document, when any (field names and how many, never the values).
@@ -40,6 +44,7 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
         content: input.html,
         placeholderData: input.data as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
+        signAnchors: storedSignAnchors(input.pdfFileId, input.signAnchors),
         docxFileId: null,
         pageSize: input.template.pageSize,
         templateNameNote: input.template.name,

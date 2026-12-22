@@ -180,6 +180,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                   label: field.label,
                   placeholder: field.placeholder,
                   sortOrder: field.sortOrder,
+                  anchorKey: field.anchorKey,
                 },
               });
             }

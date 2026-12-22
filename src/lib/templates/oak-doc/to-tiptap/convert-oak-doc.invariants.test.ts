@@ -14,7 +14,7 @@ const { piece } = fc.letrec<{ piece: Piece }>((tie) => ({
   piece: fc.oneof(
     { maxDepth: 3 },
     fc.record({ kind: fc.constantFrom("text", "blank", "field", "list", "inline", "signature", "resolutions", "break", "header"), inner: fc.constant([]) }),
-    fc.record({ kind: fc.constantFrom("when", "directors", "contacts", "officers", "secretary", "partial", "table", "whenRow", "repeatRow", "cell"), inner: fc.array(tie("piece"), { minLength: 1, maxLength: 3 }) }),
+    fc.record({ kind: fc.constantFrom("when", "corporate", "directors", "contacts", "officers", "secretary", "partial", "table", "whenRow", "repeatRow", "cell"), inner: fc.array(tie("piece"), { minLength: 1, maxLength: 3 }) }),
   ),
 }));
 
@@ -57,6 +57,12 @@ function build(pieces: readonly Piece[]) {
         if (kind === "resolutions") return tagged("resolution.items", W.text("[Numbered resolutions]"));
         if (kind === "header") return W.text(word(), '<w:outlineLvl w:val="0"/>');
         if (kind === "when") return when(blocks(within));
+        if (kind === "corporate") {
+          const name = "c" + ++count;
+          conditions[name] = { field: "director.isCorporate", operator: count % 2 ? "truthy" : "equals", value: "" };
+          tags.push("oakdoc.condition." + name);
+          return W.when(name, blocks(within));
+        }
         if (kind === "directors" || kind === "contacts" || kind === "officers") return tagged("repeat." + kind, blocks(within));
         if (kind === "secretary") return tagged("repeat.officers.secretary", blocks(within) + W.p(W.field("officer.name")));
         if (kind === "partial") return tagged("oakdoc.partial:p" + ++count, blocks(within));

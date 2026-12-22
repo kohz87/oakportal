@@ -80,7 +80,7 @@ const eventsOf = (workspaceId: string) => db.automationEvent.findMany({ where: {
 
 async function finalise(staff: Awaited<ReturnType<typeof makeVaultUser>>) {
   const draft = await makeDraftDocument(staff.ctx, { companyId: staff.company.id, title: "ZZ UX TEST resolution", pdf: await makePdfBytes(["Made up"]) });
-  await lockFinalisedDocument(staff.ctx, { documentId: draft.id, revision: draft.revision, userId: staff.userId, now: new Date(), title: draft.title, metadata: {}, vaultDocumentId: "ZZ_vault" });
+  await lockFinalisedDocument(staff.ctx, { documentId: draft.id, revision: draft.revision, userId: staff.userId, now: new Date(), title: draft.title, metadata: {}, vaultDocumentId: "ZZ_vault", pdf: new Uint8Array() });
   return draft;
 }
 
@@ -157,7 +157,7 @@ describe("automation events from the trigger call sites", () => {
     await listen("DOCUMENT_FINALISED");
     const draft = await finalise(staff);
     const lock = (revision: number) =>
-      lockFinalisedDocument(staff.ctx, { documentId: draft.id, revision, userId: staff.userId, now: new Date(), title: draft.title, metadata: {}, vaultDocumentId: "ZZ_vault" });
+      lockFinalisedDocument(staff.ctx, { documentId: draft.id, revision, userId: staff.userId, now: new Date(), title: draft.title, metadata: {}, vaultDocumentId: "ZZ_vault", pdf: new Uint8Array() });
     const unlocker = await addMember(staff.workspaceId, [["generation", "UPDATE"], ["generation", "READ"]]);
     await unlockGeneratedDocument(unlocker.ctx, { documentId: draft.id, reason: "ZZ UX TEST reopen" });
     await lock(draft.revision + 1);

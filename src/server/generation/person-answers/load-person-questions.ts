@@ -11,7 +11,7 @@ import { MAX_BATCH_ITEMS } from "../schemas";
 import { loadTemplatePersonFields } from "./load-template-person-fields";
 import type { PersonQuestionSection } from "./person-question-types";
 
-// What the Generate wizard asks about people: every list and single picker in the chosen Word templates, its questions, and who can be
+// What the Generate wizard asks about people: every list and single picker in the chosen templates, its questions, and who can be
 // picked in each chosen company. A list with no one to offer (and no contact search) is left out for that company.
 export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readonly string[]; companyIds: readonly string[] }): Promise<PersonQuestionSection[]> {
   await requirePermission(ctx, "templates", "read");
@@ -22,8 +22,9 @@ export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readon
     for (const tag of [...list.pickTags, ...Object.keys(list.fields)]) {
       const rule = partyRule(tag);
       if (!rule) continue;
-      const section = sections.get(tag) ?? { section: tag, label: list.labels[tag] ?? SINGLE_PICKER_LABELS[tag] ?? personSectionLabel(tag), rule, fields: [], companies: [] };
+      const section = sections.get(tag) ?? { section: tag, label: list.labels[tag] ?? SINGLE_PICKER_LABELS[tag] ?? personSectionLabel(tag), rule, fields: [], companies: [], usedBy: [] };
       for (const field of list.fields[tag] ?? []) if (!section.fields.some((known) => known.key === field.key)) section.fields.push(field);
+      if (!section.usedBy.some((use) => use.templateId === list.id)) section.usedBy.push({ templateId: list.id, sections: list.sectionsOf[tag] ?? null });
       sections.set(tag, section);
     }
   }

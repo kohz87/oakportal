@@ -6,6 +6,7 @@ import type { DocumentVersionReason } from "@/lib/live-doc/document-version-reas
 import type { DocumentVersionSummary } from "@/lib/live-doc/document-version-summary";
 import { createdByFor } from "../created-by-for";
 import { isWordDocument } from "../is-word-document";
+import { readDocumentAnchors } from "../read-document-anchors";
 import { findNewestVersionNumber } from "./find-newest-version-number";
 
 // Keeps the document as it now stands as its next version. Every write that changes what a document says, and finalising, calls this last in
@@ -18,6 +19,7 @@ export async function keepDocumentVersion(
 ): Promise<number> {
   const doc = await tx.generatedDocument.findFirstOrThrow({ where: { id: documentId } });
   const item = await tx.documentGenerationBatchItem.findFirst({ where: { generatedDocumentId: documentId }, orderBy: { createdAt: "desc" }, select: { validationDiagnostics: true } });
+  const anchors = readDocumentAnchors(doc);
   const live = doc.liveState !== null;
   const number = (await findNewestVersionNumber(tx, documentId)) + 1;
   await tx.generatedDocumentVersion.create({
@@ -34,7 +36,7 @@ export async function keepDocumentVersion(
       // The Word file of a text document is only a copy made for a download; it is made again when asked for.
       docxFileId: isWordDocument(doc) ? doc.docxFileId : null,
       pdfFileId: doc.pdfFileId,
-      summary: toInputJson({ pageSize: doc.pageSize, diagnostics: (item?.validationDiagnostics ?? null) as DocumentVersionSummary["diagnostics"] } satisfies DocumentVersionSummary),
+      summary: toInputJson({ pageSize: doc.pageSize, diagnostics: (item?.validationDiagnostics ?? null) as DocumentVersionSummary["diagnostics"], ...(anchors.length > 0 ? { signAnchors: anchors } : {}) } satisfies DocumentVersionSummary),
       ...(reason === "before_history" ? { createdAt: doc.updatedAt } : { savedById: createdByFor(ctx) }),
     },
   });

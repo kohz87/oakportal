@@ -2,7 +2,7 @@
 // Word file and the PDF are then the edit. Fields filled in by the edit stop blocking finalise. Drafts only, with the same revision check as the
 // HTML editor. The version it replaces keeps its files, so nothing is removed.
 import { z } from "zod";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -65,6 +65,7 @@ export async function saveWordDocumentContent(
         data: {
           docxFileId: docxFile.id,
           pdfFileId: pdfFile?.id ?? null,
+          signAnchors: Prisma.DbNull,
           content: "",
           contentJson: editedWordContentJson(doc.contentJson) as Prisma.InputJsonObject,
           revision: { increment: 1 },

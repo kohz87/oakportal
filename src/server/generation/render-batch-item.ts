@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
+import { htmlToSignablePdf } from "@/lib/pdf/html-to-signable-pdf";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
@@ -25,6 +25,9 @@ import { markItemFailed } from "./mark-item-failed";
 import { failureMessage } from "./failure-message";
 import { readPageMargins, DEFAULT_PAGE_MARGINS } from "./read-page-margins";
 import { renderWordBatchItem } from "./render-word-batch-item";
+import { missingPersonFields } from "./repeats/missing-person-fields";
+import { peopleToPrint } from "./repeats/people-to-print";
+import { printedPersonIds } from "./repeats/printed-person-ids";
 import { batchItemRefSchema } from "./schemas";
 import { loadItemParts } from "./sections/load-item-parts";
 import { withMasterValues } from "./with-master-values";
@@ -50,7 +53,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
   // The full ID numbers read during this render, so a failure that is logged or shown can be scrubbed of them.
   const secrets = new Set<string>();
   try {
-    const { specs, questions, answers, typed, decisions, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates });
+    const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates, partials });
     if (isOakDocTemplate(template.contentJson)) {
       const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
       return { status: "GENERATED", missing, message: "" };
@@ -64,15 +67,16 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const loaded = await loadPrintData(ctx, document.companyId, {
       idFields: idFields.filter((field) => !supplied.includes(field)),
       idKeys: Object.fromEntries(Object.entries(answers.idKeys).filter(([field]) => idFields.includes(field))),
+      people: printedPersonIds(template.contentJson, decisions, { ...typed, ...people }, partials),
       documentYearEnd: yearEnd,
       mayPrint: await mayPrintFullIds(ctx),
       secrets,
     });
-    const data = withMasterValues(typed, loaded.data);
+    const data = withMasterValues(typed, { ...loaded.data, ...people });
     const html = renderTemplateHtml({
       contentJson: template.contentJson,
       contentHtml: template.content,
-      data: withMasterValues({ ...typed, ...loaded.idValues }, loaded.printData),
+      data: withMasterValues({ ...typed, ...loaded.idValues }, { ...loaded.printData, ...peopleToPrint(people, loaded.numbers) }),
       partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
       // The sections as decided, so the printed copy cannot decide again on full ID numbers.
       ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
@@ -80,7 +84,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     if (isBlankHtml(html)) {
       throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
-    const bytes = await htmlToPdf({
+    const { bytes, anchors } = await htmlToSignablePdf({
       html,
       pageSize: template.pageSize,
       margins: activeLetterhead ? readPageMargins(activeLetterhead.pageMargins) : DEFAULT_PAGE_MARGINS,
@@ -92,7 +96,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       mimeType: "application/pdf",
       bytes,
     });
-    const missing = findMissingPlaceholders(printed, data);
+    const missing = [...findMissingPlaceholders(printed, data), ...missingPersonFields(template.contentJson, decisions, data, partials)];
     await writeRenderedItem(ctx, {
       batchId,
       itemId,
@@ -102,6 +106,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       html,
       data,
       pdfFileId: file.id,
+      signAnchors: anchors,
       missing,
       contentJson: template.contentJson,
       idAudit: loaded.idAudit,

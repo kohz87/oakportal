@@ -37,6 +37,9 @@
 .tpl-paper .tpl-sec-on{background:#F6F4FF;box-shadow:0 0 0 14px #F6F4FF}
 .tpl-paper .tpl-ref{border-bottom:1px dashed #6D28D9;cursor:default}.tpl-paper .tpl-ref::after{content:attr(data-label)}
 .tpl-paper .tpl-ref-gone{background:#fde68a;color:#7c2d12;border:0;border-radius:3px;padding:0 2px}
+.tpl-paper .tpl-sign{display:flex;flex-direction:column;gap:4px;max-width:280px;margin:0 0 12pt;padding:8px 10px;border-radius:8px;background:#FAFAFB;color:#6b6b70;cursor:pointer}
+.tpl-paper .tpl-sign.room>span:first-child{margin-top:34px;border-top:1px solid #1a1a1a;padding-top:4px}
+.tpl-paper .tpl-sign.ProseMirror-selectednode{outline:2px solid #6D28D9}
 /* Numbers of a numbered section, drawn beside the text from number-decorations.ts: the same steps as on paper (number-styles.ts). */
 .tpl-paper .ProseMirror .tpl-num{position:relative;margin-left:36pt}.tpl-paper .tpl-num::before{content:attr(data-number);position:absolute;right:100%;width:36pt;text-indent:0;text-align:left;white-space:nowrap}
 .tpl-paper .ProseMirror .tpl-clauses{list-style:none;padding-left:0}.tpl-paper .ProseMirror .tpl-clauses>li>:not(.tpl-num){margin-left:36pt}

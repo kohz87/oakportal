@@ -6,6 +6,7 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { placeAnchoredFields } from "./anchors/place-anchored-fields";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { assertNotAlreadyPicked } from "./assert-not-already-picked";
 import { ensureGeneratedPdf } from "@/server/generation/ensure-generated-pdf";
@@ -21,11 +22,12 @@ import type { ResolvedSource } from "./resolved-source";
 import { resolveVaultSource } from "./resolve-vault-source";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
-// Adds one PDF to a draft envelope. Vault and generated documents are referenced; an upload is stored first.
+// Adds one PDF to a draft envelope. Vault and generated documents are referenced; an upload is stored first. The signature blocks of a generated
+// document get their boxes for the signers already in the envelope (placedFieldIds).
 export async function addEnvelopeDocument(
   ctx: Ctx,
   input: unknown,
-): Promise<{ envelopeDocumentId: string; pageCount: number }> {
+): Promise<{ envelopeDocumentId: string; pageCount: number; placedFieldIds: string[] }> {
   const data = parseOrThrow(addEnvelopeDocumentSchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
@@ -92,7 +94,8 @@ export async function addEnvelopeDocument(
         action: "CORRECTED",
         metadata: { change: "document_added", envelopeDocumentId: row.id },
       });
-      return { envelopeDocumentId: row.id, pageCount };
+      const placedFieldIds = resolved.generatedDocumentId ? await placeAnchoredFields(tx, ctx, envelope.id, { documentId: row.id }) : [];
+      return { envelopeDocumentId: row.id, pageCount, placedFieldIds };
     });
   } catch (err) {
     if (uploaded) await discardStoredFile(ctx, uploaded);

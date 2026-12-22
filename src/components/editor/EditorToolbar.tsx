@@ -11,6 +11,7 @@ import { SectionMenu } from "./SectionMenu";
 import { PartialMenu, type PartialOption } from "./PartialMenu";
 import { headingValue, type HeadingValue } from "./heading-value";
 import { paragraphNode } from "./paragraph-node";
+import { selectedPiece } from "./selected-piece";
 import { setHeading } from "./set-heading";
 import { textNode } from "./text-node";
 
@@ -37,7 +38,7 @@ const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
 // The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
 export function EditorToolbar({ editor, partials = [], documentMode = false, sections = false, compact = false, end }: EditorToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
-  const insertField = (entry: PlaceholderEntry) =>
+  const insertField = (entry: Pick<PlaceholderEntry, "key">) =>
     editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
   const insertRepeat = (block: RepeatBlock) =>
     editor
@@ -127,7 +128,7 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, sec
       {documentMode ? null : (
         <>
           <span className="tpl-sep" aria-hidden="true" />
-          <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
+          <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} repeat={sections ? selectedPiece(editor.state)?.attrs?.repeat : null} />
           <PartialMenu partials={partials} onPick={insertPartial} />
           {sections ? <SectionMenu editor={editor} /> : null}
         </>

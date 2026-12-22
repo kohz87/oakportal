@@ -15,7 +15,7 @@ import type { PickedDocument } from "../_lib/picked-document";
 import type { PickerCompany } from "../_lib/picker-types";
 import { stripExtension } from "../_lib/strip-extension";
 import { uploadFilesInTurn } from "../_lib/upload-files-in-turn";
-import type { WizardDocument, WizardSigner, WizardState } from "../_lib/wizard-types";
+import type { WizardDocument, WizardField, WizardSigner, WizardState } from "../_lib/wizard-types";
 import type { WizardStore } from "./wizard-store";
 
 export interface StepDocumentsDeps {
@@ -58,7 +58,7 @@ export function useStepDocuments(store: WizardStore, deps: StepDocumentsDeps) {
 
   // Puts a document the server has just added into the wizard. When it created the draft, `stored` is the title the server
   // was given; a title typed while the file was on its way is then saved over it.
-  function adopt(envelopeId: string, document: WizardDocument, companyId: string | null, companyName: string | null, stored: string) {
+  function adopt(envelopeId: string, document: WizardDocument, companyId: string | null, companyName: string | null, stored: string, placed: WizardField[] = []) {
     const before = store.latest.current;
     const created = before.envelopeId === null;
     // A draft saved with only a company still has the placeholder title: its first document names it, as for a new one.
@@ -71,11 +71,13 @@ export function useStepDocuments(store: WizardStore, deps: StepDocumentsDeps) {
       companyName,
       title: unnamed ? named : state.title.trim() ? state.title : stored,
       documents: [...state.documents, document],
+      fields: [...state.fields, ...placed],
     }));
-    store.markSaved({
+    store.markSaved((saved) => ({
       documents: store.latest.current.documents,
+      fields: [...saved.fields, ...placed],
       ...(created ? { envelopeId, companyId, companyName, title: stored } : {}),
-    });
+    }));
     deps.resumeWith(envelopeId);
     if (unnamed || (created && store.latest.current.title.trim() !== stored)) void store.saveTitle(envelopeId, store.latest.current.title);
   }
@@ -129,6 +131,7 @@ export function useStepDocuments(store: WizardStore, deps: StepDocumentsDeps) {
       companyId,
       companyName,
       state.title.trim() || defaultEnvelopeTitle([pick.name]),
+      result.placed,
     );
     if (takesCompany && companyName) setNote("Company set to " + shortCompanyName(companyName) + ", from the first document.");
     return true;

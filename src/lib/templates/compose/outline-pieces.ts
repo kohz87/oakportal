@@ -3,14 +3,17 @@ import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import type { PartialMap } from "@/lib/templates/render-types";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { repeatAliases } from "@/lib/templates/repeat-aliases";
 import { findOpenRepeat } from "@/lib/templates/sections/find-open-repeat";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
+import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
 import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
 import { listPieces } from "@/lib/templates/sections/list-pieces";
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
-import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
+import { REPEAT_ITEM_NAMES } from "@/lib/templates/sections/repeat-item-names";
+import { OAK_SECTION, OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { templateFieldRefs } from "@/lib/templates/template-field-refs";
@@ -36,8 +39,14 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
     const title = pieceTitle(section, pieces.length, name);
     const alone: TiptapNode = { type: "doc", content: [section ?? { type: OAK_SECTION, attrs: newSectionAttrs("part", title, "required"), content }] };
     const missing = templatePartialKeys(body).filter((key) => !clauses.has(key));
-    const rule = section && section.attrs.use !== "required" ? section.attrs.rule : null;
-    const keys = [...templateFieldRefs({ type: "doc", content: expandClauses(content, clauses) }, aliases).map((ref) => ref.key), ...(rule ? [rule.field] : [])];
+    const rule = section && section.attrs.use !== "required" ? wholeRule(section.attrs) : null;
+    const repeat = section?.attrs.repeat ?? null;
+    const listed = repeat ? new Set([...aliases, ...REPEAT_ITEM_NAMES[repeat]]) : aliases;
+    const keys = [
+      ...templateFieldRefs({ type: "doc", content: expandClauses(content, clauses) }, listed).map((ref) => ref.key),
+      ...(rule ? [rule.field] : []),
+      ...(repeat === "resolutions" ? ["resolution.items"] : []),
+    ];
     return [{
       index,
       title,
@@ -57,7 +66,9 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
             ? "Only a section can become a standard clause, so this text is copied."
             : content.every(isBlankBlock)
               ? "It has no text to share, so it is copied."
-              : holdsOakNode(body)
+              : holdsNodeType(body, OAK_SIGNATURE)
+                ? "It has a signature block, which a standard clause can't hold, so it is copied."
+                : holdsOakNode(body)
                 ? "It refers to another section, which a standard clause can't do, so it is copied."
                 : null,
       refs: [...new Set(listRefs(body))].map((id) => {

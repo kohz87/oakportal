@@ -107,6 +107,19 @@ describe("saveDraftParts", () => {
     expect(stored.fields.map((item) => item.signerId)).toEqual(["rec-a"]);
   });
 
+  it("keeps the fields the server put on a new signer's signature blocks, on screen, as stored, and in the save that follows", async () => {
+    const current = { ...draft(), signers: [signer("new-1")], fields: [field("new-1")] };
+    const placed = { ...field("rec-1"), key: "placed" };
+    vi.mocked(saveSignersStep).mockResolvedValue({ ok: true, ids: ["rec-1"], placed: [placed] });
+    const store = fakeStore(current);
+    const d = deps({ ...draft(), signers: [], fields: [] });
+    await saveDraftParts(store, d, "e1");
+    const shown = (vi.mocked(store.setState).mock.calls[0]![0] as (state: WizardState) => WizardState)(current);
+    expect(shown.fields.map((one) => one.key)).toEqual(["f-new-1", "placed"]);
+    expect(store.markSaved).toHaveBeenCalledWith(expect.objectContaining({ fields: [placed] }));
+    expect(d.persistFields).toHaveBeenCalledWith("e1", [expect.objectContaining({ signerId: "rec-1" }), placed]);
+  });
+
   it("saves a forced part even when nothing changed", async () => {
     const state = draft();
     await saveDraftParts(fakeStore(state), deps(state), "e1", { delivery: true });

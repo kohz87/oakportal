@@ -1467,6 +1467,8 @@ src/app/(staff)/documents/esigning/new/_components/FieldViewCard.tsx — the rig
 src/app/(staff)/documents/esigning/new/_components/FieldViewCard.test.tsx — Tests the document card's controls
 src/app/(staff)/documents/esigning/new/_components/KeyboardShortcuts.tsx — the closed list of step 3's keyboard shortcuts
 src/app/(staff)/documents/esigning/new/_components/KeyboardShortcuts.test.tsx — Tests that the shortcuts are listed and closed by default
+src/app/(staff)/documents/esigning/new/_components/SignatureBlocksCard.test.tsx — Tests that the card names each block's person, document and page, and that a choice places a field on each of its lines
+src/app/(staff)/documents/esigning/new/_components/SignatureBlocksCard.tsx — "Who signs here?" on step 3: the signature blocks no signer matches, each with a choice of signer that places its fields
 src/app/(staff)/documents/esigning/new/_lib/documents-without-signature.ts — the documents that have no signature field of a current signer
 src/app/(staff)/documents/esigning/new/_lib/documents-without-signature.test.ts — Tests which documents count as missing a signature
 src/app/(staff)/documents/esigning/new/_lib/tab-key-target.ts — the tab an arrow, Home or End key moves to
@@ -1489,6 +1491,8 @@ src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — T
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — the companies, always-CC addresses and linked folders the wizard starts with, whether the person may change that list or be mailed a completion copy, whether download links are available, whether an AI connector is set up, what else they may do, and who is signed in; whether several AI connectors need a default
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId, officerId and each document's company from getEnvelope
 src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in
+src/app/(staff)/documents/esigning/new/_data/load-placed-fields.ts — The boxes the server has just put on a document's signature blocks, for the wizard to add to the ones it shows
+src/app/(staff)/documents/esigning/new/_data/load-signature-blocks.ts — The signature blocks that wait for a signer, as the wizard shows them
 
 ## src/app/(staff)/documents/esigning/new/_lib
 src/app/(staff)/documents/esigning/new/_lib/access-code.ts — whether signers need a one-time code
@@ -1660,6 +1664,7 @@ src/app/(staff)/documents/esigning/new/_lib/link-mode-emails.ts — The emails t
 src/app/(staff)/documents/esigning/new/_lib/link-mode-emails.test.ts — Tests for the emails listed for shared links
 src/app/(staff)/documents/esigning/new/_lib/rects-overlap.test.ts — Tests when two boxes overlap
 src/app/(staff)/documents/esigning/new/_lib/rects-overlap.ts — Whether two boxes on a page cover some of the same ground; touching edges do not count
+src/app/(staff)/documents/esigning/new/_lib/signature-block-fields.ts — The fields a signature block gets once a person has said who signs it, one on each of its lines (WizardSignatureBlock)
 
 ## src/app/(staff)/documents/esigning/new/actions
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — server action: adds a vault or generated document, starting the draft with the typed title if needed
@@ -2107,6 +2112,9 @@ src/app/(staff)/documents/generate/_lib/company-difference.ts — What is specia
 src/app/(staff)/documents/generate/_lib/company-answer-state.ts — The company answers to send, what is wrong with them and what is still empty
 src/app/(staff)/documents/generate/_lib/company-answer-state.test.ts — Tests for defaults, unticking a company, stale picks and the browser tab copy
 src/app/(staff)/documents/generate/_lib/session-company-answers.ts — The company answers the browser tab may keep: picks, never typed text
+src/app/(staff)/documents/generate/_lib/asks-about-people.ts — True for a template that may list people someone chooses: a Word template (its file says which) and one with a section repeated for people
+src/app/(staff)/documents/generate/_lib/lists-in-use.test.ts — Tests which lists of people the wizard asks each company about, from the sections that are on
+src/app/(staff)/documents/generate/_lib/lists-in-use.ts — The lists of people the documents of this batch really print: a list is asked for a company only when one of its templates has a section for it that is on there
 src/app/(staff)/documents/generate/actions/load-rule-values-action.ts — Server action: what the section rules read for each company
 src/app/(staff)/documents/generate/actions/load-company-sources-action.ts — Server action: the people and fees each chosen company offers
 src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps a batch with no saved draft in the browser tab so a refresh brings it back
@@ -3026,6 +3034,9 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test:
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
+src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
+src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
+src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
 
 ## src/app/(staff)/setup/templates/[id]/_lib
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select

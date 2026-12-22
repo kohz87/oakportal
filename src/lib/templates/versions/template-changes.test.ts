@@ -38,7 +38,7 @@ describe("templateChanges", () => {
     const of = (more: Partial<SectionAttrs>) => changes(doc(), doc(section("a", "ZZ", more)))[0]![2];
     expect(of({ use: "off", rule: { field: "custom.nominee", op: "truthy" } })).toBe("Off by default · on when Nominee is filled in, and not No");
     expect(of({ use: "off", rule: { field: "company.entityType", op: "notEquals", value: "PRIVATE_LIMITED" } })).toBe("Off by default · on when Entity type is not Private limited");
-    expect(of({ use: "required", pageBreakBefore: true, repeat: "contacts" })).toBe("Required · starts a new page · repeated for contacts");
+    expect(of({ use: "required", pageBreakBefore: true, repeat: "contacts" })).toBe("Required · for each contact picked · starts a new page");
     // The same rule, saved before codes were compared: nothing changed.
     const rule = (value: string) => ({ rule: { field: "company.entityType", op: "equals" as const, value } });
     expect(changes(doc(section("a", "ZZ", rule("Private limited"))), doc(section("a", "ZZ", rule("PRIVATE_LIMITED"))))).toEqual([]);

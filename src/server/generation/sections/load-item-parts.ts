@@ -4,8 +4,12 @@ import type { CompanyQuestion } from "@/lib/templates/company-answers/company-an
 import { documentYearEnd } from "@/lib/templates/fields/document-year-end";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
+import type { PartialMap } from "@/lib/templates/render-types";
 import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
+import { itemPeople } from "../person-answers/item-people";
+import { itemPersonAnswers } from "../person-answers/item-person-answers";
+import { loadRepeatPeople, type RepeatPeople } from "../repeats/load-repeat-people";
 import { batchQuestions } from "../sources/batch-questions";
 import { readItemAnswers } from "../sources/read-item-answers";
 import { resolveCompanyAnswers, type ResolvedAnswers } from "../sources/resolve-company-answers";
@@ -24,13 +28,15 @@ export type ItemParts = {
   // The fields in this document's text: its sections that are on, its standard clauses and what stands outside sections.
   printed: string[];
   yearEnd: string | null | undefined;
+  // The people its repeated sections list, by the list's tag. Empty for a Word template, which reads its own.
+  people: RepeatPeople;
 };
 
 // What one batch item is made of, for checking it and for making it: both must see the same sections, answers and fields. The sections are
 // those decided when the batch started. A chosen person who is gone throws, or counts as no answer with skipGone.
 export async function loadItemParts(
   ctx: Ctx,
-  input: { configuration: unknown; companyId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; skipGone?: boolean },
+  input: { configuration: unknown; companyId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; partials: PartialMap; skipGone?: boolean },
 ): Promise<ItemParts> {
   const { configuration, companyId, master, template } = input;
   const { specs, questions } = batchQuestions(input.templates);
@@ -41,5 +47,18 @@ export async function loadItemParts(
   const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values });
   const { printed, asked } = fieldsInUse(template.uses, decisions);
   const typed = { ...formatFieldValues(master, specs).values, ...answers.values };
-  return { specs, questions, answers, typed, decisions, printed, yearEnd: documentYearEnd(specs.filter((spec) => asked.includes(spec.key)), master) };
+  const on = new Set(decisions.filter((one) => one.on).map((one) => one.id));
+  const people = await loadRepeatPeople(ctx, {
+    companyId,
+    sections: template.sections.filter(({ attrs }) => on.has(attrs.id)),
+    partials: input.partials,
+    placeholders: template.placeholders,
+    picks: itemPeople(configuration),
+    answers: itemPersonAnswers(configuration),
+    master,
+  }).catch((err: unknown): RepeatPeople => {
+    if (input.skipGone && err instanceof ValidationError) return {};
+    throw err;
+  });
+  return { specs, questions, answers, typed, decisions, printed, people, yearEnd: documentYearEnd(specs.filter((spec) => asked.includes(spec.key)), master) };
 }

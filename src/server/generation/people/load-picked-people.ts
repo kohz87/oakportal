@@ -47,7 +47,9 @@ export async function loadPickedPeople(ctx: Ctx, input: { companyId: string; key
       const found = sectionItems.filter((item) => item.recordKey !== undefined && records.has(item.recordKey));
       if (found.length === 0) throw new ValidationError(STALE);
       // A person holding two director posts is listed once; each shareholding is its own line.
-      for (const item of ns === "director" ? found.slice(0, 1) : found) items.push({ ...item, key });
+      // Whether a director is a company is on the linked contact, not on the officer's record.
+      const isCorporate: Record<string, string> = ns === "director" ? { "director.isCorporate": group.some((row) => row.corporate) ? "Yes" : "" } : {};
+      for (const item of ns === "director" ? found.slice(0, 1) : found) items.push({ ...item, values: { ...item.values, ...isCorporate }, key });
       continue;
     }
     const officer = group

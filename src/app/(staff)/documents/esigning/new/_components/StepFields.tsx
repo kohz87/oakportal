@@ -29,6 +29,7 @@ import { PlacingNote } from "./PlacingNote";
 import { UndoRedoButtons } from "./UndoRedoButtons";
 import { useDeleteField } from "./use-delete-field";
 import { useFieldKeys } from "./use-field-keys";
+import { SignatureBlocksCard } from "./SignatureBlocksCard";
 import { SelectedFieldCard } from "./SelectedFieldCard";
 import type { WizardControls } from "./wizard-controls";
 
@@ -212,6 +213,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             aiNeedsDefault={ctl.pickers.aiNeedsDefault === true}
             canSetUpConnectors={ctl.pickers.canSetUpConnectors === true}
           />
+          <SignatureBlocksCard blocks={ctl.blocks ?? []} documents={state.documents} signers={signers} onAssign={ctl.assignBlock} />
           <FieldToolsNotes overlaps={overlapNotes(state.documents, state.fields)} problems={ctl.problems} />
           {selected ? (
             <SelectedFieldCard

@@ -1,4 +1,5 @@
 import type { DocumentNumbers } from "./numbering/numbering-types";
+import type { SignPlace } from "./signatures/sign-mark";
 import type { TiptapNode } from "./tiptap-types";
 
 // Values for tokens. aliases hold the current item inside a repeat block.
@@ -22,6 +23,8 @@ export type RenderContext = {
   // The numbers of this document, and the blocks that start a new page. Both are empty in source mode.
   numbers: DocumentNumbers;
   pageBreaks: ReadonlySet<TiptapNode>;
+  // Whom each signature block is for, by the block itself. Empty in source mode, and where the text is no document of its own.
+  signatures: ReadonlyMap<TiptapNode, SignPlace>;
 };
 
 export type ExpandedBlock = {

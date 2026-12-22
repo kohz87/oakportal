@@ -231,3 +231,9 @@ A repeating section is the questions between a start and an end marker. On the p
 - A compare always reads from the older version to the newer, whichever was picked first: `diffHtml(older, newer)`. Removed and added words are `del` and `ins`, marked by line as well as colour. Settings are listed above the wording in plain words, never codes.
 - Restore never removes anything: it saves the old version as a new one, and says so beside the button. A refused restore says why in the bar.
 - A Word document is compared by its words (`wordToBlocks`), and a line above the compare says that its layout is not compared.
+
+## People and signature blocks
+
+- A person picked by the system must match by record or by a name only one of each has. Everything else is asked: "Who signs here?" on the fields step lists each signature block with who the document says signs there, the document and the page, and a choice of signer. The card is not there when there is nothing to ask.
+- Settings of a piece in the text (a signature block) open in the side column while the piece is selected, in the place of the section's settings.
+- A rule per person reads as whom the section is for ("For each director, companies only"), never as when it is on.

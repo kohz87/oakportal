@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { Card, PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { generatedBatchHref } from "@/lib/links/generated-batch-href";
+import { asksAboutPeople } from "../_lib/asks-about-people";
 import { batchCountText } from "../_lib/batch-count-text";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
 import { masterPayload } from "../_lib/master-payload";
@@ -112,11 +113,10 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   // A person or a fee is asked company by company; everything else once for the batch.
   const { shared, questions } = splitCompanyQuestions(allKeys.flatMap((key) => merged.get(key) ?? []));
   const templateVersions = Object.fromEntries(chosenTemplates.flatMap(({ id, version }) => (version === undefined ? [] : [[id, version]])));
-  // Only Word templates ask about people.
-  const people = usePeopleSetup(state, update, chosenTemplates.filter((template) => template.wordTemplate).map((template) => template.id), draft.absorb);
   const company = useCompanyAnswers(state, update, questions, templateVersions, draft.absorb);
   // Only what the sections that are on need is asked, checked and sent.
   const sections = useSectionPlan({ state, templates: chosenTemplates, companies: chosenCompanies, specs: shared, questions, company });
+  const people = usePeopleSetup(state, update, chosenTemplates.filter(asksAboutPeople).map((template) => template.id), sections.plan, draft.absorb);
   const { specs, printed } = sections.asks;
   const keys = specs.map((spec) => spec.key);
   const companyAsks = chosenCompanies.some(({ id }) => sections.asks.ofCompany(id).questions.length > 0);

@@ -818,6 +818,8 @@ tests/integration/mcp-company-officer-proposal.test.ts — approved, rejected an
 tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejected and stale cases for deadline filing; a client-filed deadline says so in its proof note
 tests/integration/mcp-merge-contacts-proposal.test.ts — approved, rejected and stale cases for contact merge
 tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and stale cases for task status
+tests/integration/esigning-anchored-fields.test.ts — With the real Chrome: boxes go to the matching signer, move with the text in a draft envelope and never in a sent one, and hand-placed ones are pointed out
+tests/integration/generation-repeats.test.ts — Sections for each person through generation: everyone or the picked ones, ID numbers read only for who is printed, answers about each person, contact lists
 
 ## tests/integration/helpers
 tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups
