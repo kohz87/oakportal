@@ -22,8 +22,8 @@ describe("bulkResultText", () => {
   });
 
   it("only counts skips when their reasons differ", () => {
-    expect(bulkResultText("finalise", [row("done"), row("skipped", "archived"), row("skipped", "already finalized")])).toBe(
-      "1 finalized, 2 skipped",
+    expect(bulkResultText("finalise", [row("done"), row("skipped", "archived"), row("skipped", "already finalised")])).toBe(
+      "1 finalised, 2 skipped",
     );
   });
 

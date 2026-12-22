@@ -1,5 +1,5 @@
-// The shared values as they are sent: an unticked yes-or-no box means no, not "not answered".
-export function masterPayload(keys: readonly string[], values: Readonly<Record<string, string>>, specs: readonly { key: string; type: string }[]): Record<string, string> {
-  const yesNo = new Set(specs.filter((spec) => spec.type === "boolean").map((spec) => spec.key));
-  return Object.fromEntries(keys.map((key) => [key, values[key] || (yesNo.has(key) ? "no" : "")]));
+// The shared values as they are sent: those asked for, an unanswered one blank. Nothing stands in for an answer, so a section whose rule
+// tests it keeps its own default.
+export function masterPayload(keys: readonly string[], values: Readonly<Record<string, string>>): Record<string, string> {
+  return Object.fromEntries(keys.map((key) => [key, values[key] ?? ""]));
 }

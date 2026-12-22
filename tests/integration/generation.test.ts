@@ -61,7 +61,7 @@ describe("document generation", () => {
     });
     expect(started.items).toHaveLength(1);
     const item = started.items[0];
-    expect(item.title).toMatch(/^Notice of AGM_Kopi Lane Holdings_\d{1,2} [A-Z][a-z]{2} \d{4}$/);
+    expect(item.title).toMatch(/^Notice of AGM - Kopi Lane Holdings - \d{1,2} [A-Z][a-z]{2} \d{4}$/);
 
     const batch = await db.documentGenerationBatch.findFirstOrThrow({ where: { id: started.batchId } });
     expect(batch.status).toBe("DRAFT");

@@ -77,9 +77,9 @@ describe("GeneratedBulkBar actions", () => {
     expect(mocks.toast).not.toHaveBeenCalled();
   });
 
-  it("counts only the drafts in the Finalize question", () => {
+  it("counts only the drafts in the Finalise question", () => {
     const { all } = mount([DRAFT_A, FINAL_B, ARCHIVED_C]);
-    expect(all.some((element) => element.props.title === "Finalize 1 document?")).toBe(true);
+    expect(all.some((element) => element.props.title === "Finalise 1 document?")).toBe(true);
   });
 
   it("offers Send for e-signing only when a finalised document is ticked", () => {

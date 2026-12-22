@@ -246,7 +246,7 @@ src/components/ui/resolve-visible-columns.test.ts — Tests for resolveVisibleCo
 src/components/ui/resolve-visible-columns.ts — Works out which column keys to show (required ones stay); column option type with defaultHidden
 src/components/ui/schedule-live-search.test.ts — Tests for scheduleLiveSearch
 src/components/ui/schedule-live-search.ts — Applies a search change after a pause; a cleared box applies at once; returns a cancel function
-src/components/ui/statusLabel.ts — Readable label for a status key (Finalized spelling)
+src/components/ui/statusLabel.ts — Readable label for a status key (Finalised spelling)
 src/components/ui/statusTone.ts — Status word to pill tone
 src/components/ui/tab-memory.test.ts — Tests remembering and reading per-tab list memory
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off

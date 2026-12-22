@@ -12,6 +12,8 @@ export type HtmlToPdfInput = {
   // Letterhead bands (sanitized HTML, images as data URIs), repeated on every page.
   header?: string;
   footer?: string;
+  // True for a document from before the bands stood in line with the text: it keeps its look.
+  oldBands?: boolean;
 };
 
 const RENDER_TIMEOUT_MS = 30_000;
@@ -38,14 +40,15 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       else void request.abort();
     });
     await page.setContent(embedPageFont(input.html), { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
+    const bandMargins = input.oldBands ? null : input.margins;
     const hasBands = Boolean(input.header || input.footer);
     const pdf = await page.pdf({
       format: input.pageSize === "LETTER" ? "Letter" : "A4",
       printBackground: true,
       timeout: RENDER_TIMEOUT_MS,
       displayHeaderFooter: hasBands,
-      headerTemplate: input.header ? htmlBand(input.header, input.margins) : "<span></span>",
-      footerTemplate: input.footer ? htmlBand(input.footer, input.margins) : "<span></span>",
+      headerTemplate: input.header ? htmlBand(input.header, bandMargins) : "<span></span>",
+      footerTemplate: input.footer ? htmlBand(input.footer, bandMargins) : "<span></span>",
       margin: {
         top: input.margins.top + "mm",
         right: input.margins.right + "mm",

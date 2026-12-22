@@ -2105,7 +2105,8 @@ src/app/(staff)/documents/generate/_lib/use-section-plan.ts — Sections, questi
 src/app/(staff)/documents/generate/_lib/use-rule-values.ts — Loads what the rules read from the companies' records, after typing pauses
 src/app/(staff)/documents/generate/_lib/rule-values-input.ts — What to ask the server for the rules, or null when the page knows it all
 src/app/(staff)/documents/generate/_lib/use-server-values.ts — Values the server works out from what is chosen on the page, after typing pauses
-src/app/(staff)/documents/generate/_lib/use-configure-details.ts — Loads what each company's record lacks and the details of the people picked
+src/app/(staff)/documents/generate/_lib/use-configure-details.ts — Loads what each company's record lacks and the details of the people picked (nobody's while newer ones load)
+src/app/(staff)/documents/generate/_lib/use-configure-details.test.ts — Tests that a new pick never shows the details of the person before
 src/app/(staff)/documents/generate/_lib/configure-details-input.ts — What to ask the server about the companies on Configure, or null when nothing comes from a record
 src/app/(staff)/documents/generate/_lib/missing-details.ts — By company, the names of what its record and its picked people lack
 src/app/(staff)/documents/generate/_lib/missing-details.test.ts — Tests what is asked and named as missing, and the line under a picked person
@@ -2171,7 +2172,7 @@ src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
 src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.test.tsx — Tests the three save states of the editor save row
 src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving, saved or why a save was refused, and Save
-src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalize button form; secondary where Edit is the main action
+src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalise button form; secondary where Edit is the main action
 src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.test.tsx — Tests Delete needs permission and an archived document has no Archive in the menu
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
 src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — What a non-draft shows instead of the editor: Unlock to edit, or a line saying to unarchive it first
@@ -2186,12 +2187,12 @@ src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.test.tsx —
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.tsx — In-app Word editor for a Word draft: loads the Word file, saves it back, warns before leaving unsaved edits
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditorLoader.tsx — Loads the Word editor only in the browser and only when a Word document is opened
 src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF pages at least 600px wide, scrolling sideways on a phone
-src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — Header "…" menu: rename, archive, delete, finalized note, vault copy link
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — Header "…" menu: rename, archive, delete, finalised note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
 src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on, SharePoint (filed, waiting, closed or needs a person)
-src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.test.ts — Tests that the empty-preview text never tells staff to regenerate a finalized or signed document
-src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.ts — The empty-preview text: a draft is sent to Generate documents, a finalized or signed document never is
+src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.test.ts — Tests that the empty-preview text never tells staff to regenerate a finalised or signed document
+src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.ts — The empty-preview text: a draft is sent to Generate documents, a finalised or signed document never is
 src/app/(staff)/documents/generated/[id]/_lib/sharepoint-filing-value.tsx — sharePointFilingValue(): "Filed to SharePoint" (a link when https), "Waiting to file", or needs a person
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.test.ts — Tests for telling a real rename from the same name, extra spaces or a blank
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a typed document name is not blank and really differs from the saved name
@@ -2255,9 +2256,9 @@ src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline pre
 ## src/app/(staff)/documents/generated/_components
 src/app/(staff)/documents/generated/_components/BulkResultDialog.test.tsx — Tests that the bulk result lists only the documents not done, with links, and how many more were left out
 src/app/(staff)/documents/generated/_components/BulkResultDialog.tsx — What a bulk action did not do, per document, with why and a link to what stops it
-src/app/(staff)/documents/generated/_components/GeneratedBulkBar.actions.test.tsx — Tests bulk action failures, the Finalize count, Send visibility and opening the wizard, and zip reasons
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.actions.test.tsx — Tests bulk action failures, the Finalise count, Send visibility and opening the wizard, and zip reasons
 src/app/(staff)/documents/generated/_components/GeneratedBulkBar.test.tsx — Tests which bulk actions show for the ticked documents and permissions
-src/app/(staff)/documents/generated/_components/GeneratedBulkBar.tsx — Bulk actions for ticked documents: finalize, archive, unarchive, delete, download zip, send for e-signing
+src/app/(staff)/documents/generated/_components/GeneratedBulkBar.tsx — Bulk actions for ticked documents: finalise, archive, unarchive, delete, download zip, send for e-signing
 src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx — "Select all on this page" box above the generated documents table
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
 src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests the Signed on column and the tick boxes
@@ -3328,7 +3329,7 @@ src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the com
 src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
 src/app/(staff)/documents/generate/_components/FieldInput.test.tsx — Tests for FieldInput: the control drawn for each type, and its problem message inside the field and linked to it
-src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, tick box, textarea, dropdown or text
+src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, textarea, dropdown (a choice, yes or no) or text
 src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the floating bar and the review step: an unticked box is not missing, and too many companies hold Generate back
 src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx — Search any contact (at least 2 characters) and tick them for a people list
 src/app/(staff)/documents/generate/_components/PartyPicker.tsx — Choose the source of a people list (officers, shareholders, any contact), then the people
@@ -3635,7 +3636,8 @@ src/app/(staff)/documents/generate/_lib/draft-value-text.ts — A saved draft va
 src/app/(staff)/documents/generate/_lib/filter-parties.test.ts — Tests for filter-parties
 src/app/(staff)/documents/generate/_lib/filter-parties.ts — The people matching the search in a list, and what to say when it is empty
 src/app/(staff)/documents/generate/_lib/master-payload.test.ts — Tests for master-payload
-src/app/(staff)/documents/generate/_lib/master-payload.ts — The shared values as sent: an unticked yes-or-no box is "no"
+src/app/(staff)/documents/generate/_lib/master-payload.ts — The shared values as sent: those asked for, an unanswered one blank
+src/app/(staff)/documents/generate/_lib/rule-before-and-after-save.invariants.test.ts — Property test: a section rule decides the same before and after its template is saved, and an unanswered question leaves the default
 
 ## src/app/(staff)/setup/about
 src/app/(staff)/setup/about/page.tsx — Setup › About page: the running version and the update check

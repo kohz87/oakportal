@@ -13,7 +13,7 @@ export function FinaliseForm({ documentId, primary = true }: { documentId: strin
     <form action={formAction} className="acts">
       <input type="hidden" name="documentId" value={documentId} />
       <Button type="submit" variant={primary ? "primary" : "default"} icon="lock" disabled={pending}>
-        Finalize
+        Finalise
       </Button>
       <FormError state={state} />
     </form>

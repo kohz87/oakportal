@@ -8,7 +8,8 @@ import { loadPageSize } from "./load-page-size";
 import { DEFAULT_PAGE_MARGINS, readPageMargins } from "./read-page-margins";
 
 // Prints document HTML to PDF bytes with its own page size and the letterhead when the document uses it, and says
-// where its signature blocks stand. Stores nothing.
+// where its signature blocks stand. Stores nothing. A document made before documents kept their own page size (none is stored on it)
+// also keeps the letterhead where it stood then.
 export async function printDocumentPdf(
   ctx: Ctx,
   doc: { templateId: string | null; pageSize: DocumentPageSize | null; useLetterhead: boolean },
@@ -22,5 +23,6 @@ export async function printDocumentPdf(
     margins: letterhead ? readPageMargins(letterhead.pageMargins) : DEFAULT_PAGE_MARGINS,
     header: chrome?.header,
     footer: chrome?.footer,
+    oldBands: doc.pageSize === null,
   });
 }

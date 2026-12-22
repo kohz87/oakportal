@@ -2,7 +2,6 @@
 
 import { Card, EmptyState, Pill } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
-import { masterPayload } from "../_lib/master-payload";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { FieldInput } from "./FieldInput";
 
@@ -21,7 +20,7 @@ export interface WizardMasterStepProps {
 // Step 3: values the batch needs once, for every company. Company details are filled in from the client record.
 export function WizardMasterStep({ specs, values, problems = {}, hints = {}, notAsked = [], onChange }: WizardMasterStepProps) {
   // The badge counts typed values that are wrong. A blank one is allowed (it is marked in the document), so it is only named.
-  const blank = missingMasterValues(specs.map((spec) => spec.key), masterPayload(specs.map((spec) => spec.key), values, specs)).length;
+  const blank = missingMasterValues(specs.map((spec) => spec.key), values).length;
   const problemCount = specs.filter((spec) => problems[spec.key]).length;
   const off = notAsked.length > 0 ? <p className="foot-note">{"Not asked, because its section is off: " + notAsked.join(", ") + "."}</p> : null;
   if (specs.length === 0) {

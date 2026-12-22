@@ -53,9 +53,9 @@ describe("readFieldSpecs", () => {
     expect(specs[0]).toMatchObject({ type: "text", source: "inferred" });
   });
 
-  it("a question that only decides sections is a yes or no, until a type is set", () => {
+  it("a question that only decides sections is a choice of Yes and No, until a type is set", () => {
     const read = (entry: object) => readFieldSpecs([{ key: "has_nominee", yesNo: true, ...entry }], ["has_nominee"])[0];
-    expect(read({})).toMatchObject({ type: "boolean", source: "inferred" });
+    expect(read({})).toMatchObject({ type: "choice", choices: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }], source: "inferred" });
     expect(read({ valueType: "text" })).toMatchObject({ type: "text", source: "set" });
     expect(read({ yesNo: false })).toMatchObject({ type: "text" });
   });

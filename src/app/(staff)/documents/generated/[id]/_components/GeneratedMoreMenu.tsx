@@ -12,7 +12,7 @@ export interface GeneratedMoreMenuProps {
   documentId: string;
   title: string;
   archived: boolean;
-  /** "Finalized 2 days ago by ZZ UX TEST Reviewer", or null while it is a draft. */
+  /** "Finalised 2 days ago by ZZ UX TEST Reviewer", or null while it is a draft. */
   finalizedNote: string | null;
   vaultDocumentId: string | null;
   canDelete: boolean;
@@ -20,7 +20,7 @@ export interface GeneratedMoreMenuProps {
   deleteBlocker: DeleteBlocker | null;
 }
 
-// The "…" menu in the header: rename and delete (each opens a dialog), archive or unarchive, the finalized note and the vault copy.
+// The "…" menu in the header: rename and delete (each opens a dialog), archive or unarchive, the finalised note and the vault copy.
 // Opening the menu changes nothing; the name is only saved from the dialog's Save button.
 export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, vaultDocumentId, canDelete, deleteBlocker }: GeneratedMoreMenuProps) {
   const [renaming, setRenaming] = useState(false);

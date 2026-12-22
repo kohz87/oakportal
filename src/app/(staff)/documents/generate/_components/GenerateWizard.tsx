@@ -124,7 +124,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const companyError = companyAsks ? company.error : null;
   const labelOf = (key: string) => merged.get(key)?.label ?? ruleFieldLabel(key);
   const personProblems = [...people.problems, ...people.answerProblems];
-  const masterValues = masterPayload(keys, state.masterValues, specs);
+  const masterValues = masterPayload(keys, state.masterValues);
   const missing = [...missingMasterValues(keys.filter((key) => printed.has(key)), masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key)), ...sections.answers.missing, ...sections.details.missing.flatMap(({ company: name, labels }) => labels.map((label) => label + " (" + name + ")"))];
   const limitProblem = companyLimitProblem(state.companyIds.length, state.templateIds.length);
   const valueProblems = masterValueProblems(specs, state.masterValues);

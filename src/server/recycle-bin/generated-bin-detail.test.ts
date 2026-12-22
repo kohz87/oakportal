@@ -19,7 +19,7 @@ describe("generatedBinDetail", () => {
 
   it("says when the company and the template are missing", () => {
     expect(generatedBinDetail({ status: "FINALIZED", createdAt, templateVersion: null, company: null, template: null })).toBe(
-      "No company · No template · Finalized · Created " + formatDate(createdAt),
+      "No company · No template · Finalised · Created " + formatDate(createdAt),
     );
   });
 

@@ -37,6 +37,7 @@ describe("the answers a rule offers", () => {
     expect(ruleAnswers("bank", [{ key: "bank", label: "Bank", type: "text", choices: [], source: "set" }], DOC)).toBeNull();
     expect(startRule("bank", [], DOC)).toEqual({ field: "bank", op: "equals", value: "Yes" });
     expect(startRule("asked_nowhere", [], DOC)).toEqual({ field: "asked_nowhere", op: "equals", value: "Yes" });
+    expect(startRule("meeting_date", [], DOC)).toEqual({ field: "meeting_date", op: "truthy" });
     expect(startRule("chair", [], DOC)).toEqual({ field: "chair", op: "truthy" });
     expect(startRule("company.name", [], DOC)).toEqual({ field: "company.name", op: "truthy" });
   });

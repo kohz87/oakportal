@@ -1,3 +1,4 @@
+import { inferFieldType } from "@/lib/templates/fields/infer-field-type";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { wholeRule } from "@/lib/templates/repeats/whole-rule";
@@ -10,7 +11,8 @@ import { REPEAT_ITEM_NAMES } from "./repeat-item-names";
 
 // Where a template uses one field. sections: the sections whose text holds it. always: true when text outside the sections
 // holds it too, so it is needed whatever is ticked. decides: the sections whose rule tests it. All keep the document's order.
-// yesNo: a question that is only there to decide sections, by rules that a Yes or a No answers.
+// yesNo: a question that is only there to decide sections, by rules that a Yes or a No answers. Never
+// a key that names a date, a time, an amount or a number: that keeps its own box.
 export type FieldUse = { key: string; sections: string[]; always: boolean; decides: string[]; yesNo?: true };
 
 // Every field of a template and where it is used; without sections every field is needed always. A field that only a rule tests is here
@@ -42,6 +44,6 @@ export function fieldsBySection(doc: TiptapNode, partials: PartialMap = new Map(
   }
   return [...uses.values()].map((use) => {
     const onlyDecides = use.decides.length > 0 && use.sections.length === 0 && !use.always;
-    return onlyDecides && !otherRules.has(use.key) && !isCompanyDerivedKey(use.key) ? { ...use, yesNo: true } : use;
+    return onlyDecides && !otherRules.has(use.key) && !isCompanyDerivedKey(use.key) && inferFieldType(use.key, "") === "text" ? { ...use, yesNo: true } : use;
   });
 }

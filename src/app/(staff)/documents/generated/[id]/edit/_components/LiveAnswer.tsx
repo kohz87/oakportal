@@ -17,7 +17,6 @@ import { typedDetails } from "../_lib/typed-details";
 import { typedValue } from "../_lib/typed-value";
 
 const NOBODY: CompanySource = { companyId: "", companyName: "", people: [], contactsHidden: true, fees: null };
-const YES_NO = ["Yes", "No"].map((value) => ({ value, label: value }));
 
 export interface LiveAnswerProps {
   documentId: string;
@@ -45,13 +44,12 @@ export function LiveAnswer({ documentId, state, spec, question, source, name, hi
   const mine = draft?.value === value ? draft : null;
 
   if (!question) {
-    const shown: FieldSpec = spec.type === "boolean" ? { ...spec, type: "choice", choices: YES_NO } : spec;
     const type = (text: string) => {
-      const printed = printFieldValue(shown, text).trim() === "" ? "" : printFieldValue(shown, text);
+      const printed = printFieldValue(spec, text).trim() === "" ? "" : printFieldValue(spec, text);
       setDraft({ text, value: printed });
       if (printed !== value) onChange({ [spec.key]: typedValue(printed) });
     };
-    return <FieldInput spec={shown} name={name} value={mine?.text ?? fieldInputValue(value, shown.type)} hint={hint} onChange={type} />;
+    return <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} hint={hint} onChange={type} />;
   }
 
   const answerWith = async (answer: CompanyAnswer, found?: Party) => {

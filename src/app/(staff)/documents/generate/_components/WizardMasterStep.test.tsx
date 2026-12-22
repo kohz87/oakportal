@@ -22,6 +22,12 @@ describe("WizardMasterStep badge", () => {
     expect(html).not.toContain("Missing data");
     expect(html).not.toContain("Fix ");
   });
+  it("counts a yes or no nobody answered as still blank", () => {
+    const agreed: FieldSpec[] = [{ key: "custom.agreed", label: "Terms agreed", type: "boolean", choices: [], source: "set" }];
+    const show = (values: Record<string, string>) => renderToStaticMarkup(<WizardMasterStep specs={agreed} values={values} onChange={() => undefined} />);
+    expect(show({})).toContain(">1 still blank<");
+    expect(show({ "custom.agreed": "No" })).toContain(">Ready<");
+  });
   it("draws each value's control from its type, not a plain box", () => {
     const typed: FieldSpec[] = [
       { key: "custom.agm_date", label: "AGM date", type: "date", choices: [], source: "stored" },

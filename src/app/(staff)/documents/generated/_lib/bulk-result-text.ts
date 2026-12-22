@@ -2,7 +2,7 @@ import type { BulkGeneratedAction } from "@/server/generation/bulk-skip-reason";
 import type { BulkOutcome } from "@/server/generation/run-bulk-generated-documents";
 
 const VERB: Record<BulkGeneratedAction, string> = {
-  finalise: "finalized",
+  finalise: "finalised",
   archive: "archived",
   unarchive: "unarchived",
   delete: "deleted",

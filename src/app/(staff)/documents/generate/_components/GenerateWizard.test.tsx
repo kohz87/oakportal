@@ -55,8 +55,8 @@ describe("GenerateWizard floating bar", () => {
 });
 
 describe("GenerateWizard review step", () => {
-  it("does not count an unticked yes-or-no box as still empty", () => {
-    expect(review(1, 1)).not.toContain("Still empty");
+  it("names a yes or no question nobody answered as still empty", () => {
+    expect(review(1, 1)).toContain("Still empty: Terms agreed.");
   });
 
   it("holds Generate back when there are more companies than one batch holds", () => {

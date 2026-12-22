@@ -31,7 +31,7 @@ const PDF_BYTES = new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52]);
 const SIGNED_AT = new Date("2026-11-18T04:05:00.000Z");
 const OLD = new Date("2026-11-18T12:00:00.000Z");
 
-// A finalized, signed document: its own PDF is missing, a signed copy was issued when the envelope completed.
+// A finalised, signed document: its own PDF is missing, a signed copy was issued when the envelope completed.
 async function signedDocument(label: string, grants: [string, PermissionAction][] = GRANTS) {
   const ws = await makeWorkspace(label);
   created.push(ws.id);
@@ -98,7 +98,7 @@ describe("generated documents: viewing never writes", () => {
     for (const id of created) await deleteTestWorkspace(db, id);
   });
 
-  it("shows the signed PDF and the envelope's completion time for a finalized document with no PDF of its own", async () => {
+  it("shows the signed PDF and the envelope's completion time for a finalised document with no PDF of its own", async () => {
     const { ctx, doc, signedFile } = await signedDocument("gd-signed");
     const view = await getGeneratedDocument(ctx, { documentId: doc.id });
     expect(view.document.hasPdf).toBe(true);

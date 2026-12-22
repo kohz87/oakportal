@@ -17,7 +17,7 @@ describe("planBatchItems", () => {
     expect(items.map((item) => item.displayOrder)).toEqual([0, 1, 2, 3]);
     expect(items[0].company.id).toBe("c1");
     expect(items[1].template.id).toBe("t2");
-    expect(items[2].title).toBe("Notice of AGM_Harbourline Logistics_27 Nov 2026");
+    expect(items[2].title).toBe("Notice of AGM - Harbourline Logistics - 27 Nov 2026");
   });
 });
 

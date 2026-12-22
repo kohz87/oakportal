@@ -4,7 +4,7 @@ import { bulkSkipReason, type BulkGeneratedAction } from "./bulk-skip-reason";
 describe("bulkSkipReason", () => {
   const cases: [BulkGeneratedAction, string, string | null][] = [
     ["finalise", "DRAFT", null],
-    ["finalise", "FINALIZED", "already finalized"],
+    ["finalise", "FINALIZED", "already finalised"],
     ["finalise", "ARCHIVED", "archived"],
     ["archive", "DRAFT", null],
     ["archive", "FINALIZED", null],

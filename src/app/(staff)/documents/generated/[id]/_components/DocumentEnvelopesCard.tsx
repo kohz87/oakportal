@@ -15,7 +15,7 @@ export function DocumentEnvelopesCard({ envelopes }: DocumentEnvelopesCardProps)
       {envelopes === null ? (
         <EmptyState title="Not available" description="Your role cannot see e-signing envelopes." />
       ) : envelopes.length === 0 ? (
-        <EmptyState title="No envelopes yet" description="Send this document for signing once it is finalized." />
+        <EmptyState title="No envelopes yet" description="Send this document for signing once it is finalised." />
       ) : (
         <div className="list">
           {envelopes.map((envelope) => (

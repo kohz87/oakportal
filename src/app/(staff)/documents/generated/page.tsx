@@ -28,7 +28,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Generated documents with a status control and search; archived ones show only under Archived. Ticked rows get bulk actions (finalize,
+// Generated documents with a status control and search; archived ones show only under Archived. Ticked rows get bulk actions (finalise,
 // archive, delete, download, send for signing).
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: PageProps) {
     <>
       <PageHead
         title="Document generation"
-        subtitle="Documents made from your templates; finalize, then send for signing"
+        subtitle="Documents made from your templates; finalise, then send for signing"
         actions={
           <ButtonLink href="/documents/generate" variant="primary" icon="plus">
             Generate documents

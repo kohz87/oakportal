@@ -293,7 +293,7 @@ src/server/generation/assert-not-out-for-signing.ts — Refuses to unlock or cha
 src/server/generation/batch-status-rollup.test.ts — tests for batch status rollup
 src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every item is generated, PARTIAL when some are, and DRAFT before any
 src/server/generation/build-document-title.test.ts — tests for build document title
-src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
+src/server/generation/build-document-title.ts — The title of a new document: "Appointment of Corp Sec - Kopi Lane Holdings - 27 Nov 2026"
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
 src/server/generation/contact-person.ts — A company contact as a person in a list; the role is how the contact relates to the company. A company contact shows its UEN.
 src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one company or batch when given)
@@ -336,6 +336,7 @@ src/server/generation/officer-person.ts — An officer as a person in a list: ro
 src/server/generation/officer-select.ts — The officer columns a Word template's lists read (the ID number only as its stored prefix and last four).
 src/server/generation/plan-batch-items.test.ts — tests for plan batch items
 src/server/generation/plan-batch-items.ts — One item per company and template, companies first, in the order picked
+src/server/generation/print-document-pdf.test.ts — Tests that an older document keeps its letterhead where it stood
 src/server/generation/print-document-pdf.ts — Prints document HTML to PDF bytes with page size and letterhead, storing nothing
 src/server/generation/read-generated-pdf.ts — The PDF of a generated document (signed copy, stored PDF, vault copy, else printed on the spot) for the preview and the download route
 src/server/generation/read-page-margins.test.ts — tests for read page margins
@@ -890,7 +891,7 @@ src/server/generation/bulk-skip-reason.ts — Why a bulk action leaves a documen
 src/server/generation/check-agent-answers.test.ts — Tests for check-agent-answers
 src/server/generation/check-agent-answers.ts — Refuses agent answers that are unknown keys, ID-number keys or carry an ID number or secret
 src/server/generation/check-signing-selection.test.ts — Tests which ticked documents can start one envelope
-src/server/generation/check-signing-selection.ts — Ticked documents must all be finalized and of one company to be sent together
+src/server/generation/check-signing-selection.ts — Ticked documents must all be finalised and of one company to be sent together
 src/server/generation/delete-generated-document.ts — Moves a generated document to the recycle bin unless something uses it; audited with the reason
 src/server/generation/edited-word-content-json.test.ts — Tests the content record of an edited Word document
 src/server/generation/edited-word-content-json.ts — Content record of a Word document after an in-app edit: no engine mark, stays a Word document
@@ -903,12 +904,12 @@ src/server/generation/load-delete-blockers.ts — Why a generated document canno
 src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise); also brings draft envelopes that hold the document up to date
 src/server/generation/make-stored-pdf.ts — the file to keep for a generated document: a copy of its filed PDF, or a fresh print, with the places of its signature lines
 src/server/generation/read-editor-docx.ts — A Word draft's Word file, for the in-app editor
-src/server/generation/run-bulk-generated-documents.ts — Runs finalize, archive, unarchive or delete over several documents, one outcome each
+src/server/generation/run-bulk-generated-documents.ts — Runs finalise, archive, unarchive or delete over several documents, one outcome each
 src/server/generation/save-word-document-content.ts — Saves a Word document edited in the app, makes its PDF again, updates the unfilled fields, audited
 src/server/generation/rescan-word-missing.ts — The fields still unfilled in an edited Word file, out of those the generation record lists
 src/server/generation/skipped-header.test.ts — Tests the capped list of documents left out of a zip
 src/server/generation/skipped-header.ts — The documents left out of a zip as a response header value, cut to fit
-src/server/generation/start-envelope-from-generated.ts — Draft envelope from ticked finalized documents of one company; nothing is sent
+src/server/generation/start-envelope-from-generated.ts — Draft envelope from ticked finalised documents of one company; nothing is sent
 src/server/generation/zip-skip-text.ts — Why a document is left out of the zip, by code
 
 ## src/server/requests
@@ -3318,6 +3319,7 @@ src/server/generation/sections/read-item-deciders.ts — What decided each secti
 
 ## src/server/generation/sources
 src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)
+src/server/generation/sources/load-configure-details.test.ts — Tests that companies are read several at once, but not all
 src/server/generation/sources/load-configure-details.ts — What each company's record lacks for its documents, and the masked details of its picked people
 src/server/generation/sources/load-company-people.ts — A company's current people with the record each heading reads from (server only)
 src/server/generation/sources/list-company-people.ts — The same people as the browser gets them; namesakes carry a masked detail

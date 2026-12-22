@@ -24,6 +24,10 @@ src/lib/ai/record-ai-usage.ts — Writes one ConnectorUsageLog row per AI call: 
 src/lib/ai/resolve-purpose-model.test.ts — resolver tests
 src/lib/ai/resolve-purpose-model.ts — model for a purpose, else the default
 
+## src/lib/async
+src/lib/async/map-with-limit.test.ts — Property test: results in order, never more at once than allowed, and nothing started after an error
+src/lib/async/map-with-limit.ts — Does work for each item, a limited number at once
+
 ## src/lib/audit
 src/lib/audit/audit-actor-type.ts — Ctx actor to audit actor type
 src/lib/audit/audit-channel.ts — Ctx channel to audit channel
@@ -524,6 +528,7 @@ src/middleware.test.ts — Tests for middleware
 src/middleware.ts — See Middleware
 
 ## src/lib/labels
+src/lib/labels/finalise-spelling.test.ts — Tests that finalise is spelled one way in everything a person reads
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history); a voided envelope is grey
 src/lib/labels/audit-action-word.test.ts — tests for it
@@ -717,7 +722,7 @@ src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
 src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOffice (OAK_SOFFICE overrides the "soffice" command). "unavailable" means LibreOffice is not installed, which is not an error: the document stays Word-only. A conversion that was started and failed throws.
-src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text
+src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text, or where it stood on older documents
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
 src/lib/pdf/embed-page-font.ts — Puts the bundled Gelasio files into a page for the printer
@@ -1509,7 +1514,7 @@ src/lib/templates/sections/stored-rule-value.ts — A rule's value as the record
 src/lib/templates/sections/record-codes.invariants.test.ts — Every such field and code: a rule compares the stored code; finds a field missing from the list
 src/lib/templates/sections/apply-sections.ts — The document with only the sections that are on; one without sections comes back as the same object
 src/lib/templates/sections/fields-by-section.ts — Every field of a template, inside its standard clauses too, with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
-src/lib/templates/sections/is-yes-no-rule.ts — Whether a Yes or a No answers a rule
+src/lib/templates/sections/is-yes-no-rule.ts — Whether a Yes or a No, spelled as they print, answers a rule
 src/lib/templates/sections/fields-in-use.ts — The fields one document prints and asks for, given its sections
 src/lib/templates/sections/fields-in-use.invariants.test.ts — Properties: every blank is counted, and an off section's fields and ID numbers are not
 src/lib/templates/sections/certain-field-keys.ts — The fields that print whatever is ticked
@@ -1638,6 +1643,7 @@ src/lib/templates/fields/normalise-field-value.test.ts — Tests for normalise-f
 src/lib/templates/fields/normalise-field-value.ts — A saved text value as its control holds it
 src/lib/templates/fields/parse-field-choices.ts — A definition's choice options, without blanks or repeats
 src/lib/templates/fields/read-field-specs.test.ts — Tests for read-field-specs
+src/lib/templates/fields/yes-no-choices.ts — The answers of a yes or no question, as they print
 src/lib/templates/fields/read-field-specs.ts — The type, label and choices of each asked key from a template's definitions
 src/lib/templates/fields/setting-matches-entry.ts — True when a template entry is the definition of a key
 src/lib/templates/fields/store-field-choices.ts — Choices as they are stored: plain text, or value and label where they differ

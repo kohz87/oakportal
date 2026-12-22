@@ -54,7 +54,7 @@ export default async function Page(props: {
   const isArchived = doc.status === "ARCHIVED";
   const outForSigning = envelopes?.find((envelope) => envelope.status === "SENT" || envelope.status === "IN_PROGRESS") ?? null;
   const finalizedNote = doc.finalizedAt
-    ? "Finalized " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
+    ? "Finalised " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
     : null;
   const commentCount = comments.filter((comment) => comment.status === "OPEN").length;
   return (
@@ -84,7 +84,7 @@ export default async function Page(props: {
             ) : null}
             {isFinal ? <UnlockButton documentId={doc.id} outForSigning={outForSigning} /> : null}
             {isDraft ? (
-              <Button icon="pen" reason="Finalize it first">
+              <Button icon="pen" reason="Finalise it first">
                 Send for e-signing
               </Button>
             ) : null}

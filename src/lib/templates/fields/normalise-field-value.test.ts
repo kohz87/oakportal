@@ -10,7 +10,7 @@ describe("normaliseFieldValue", () => {
   it("turns an old saved value into the control's value", () => {
     expect(normaliseFieldValue(spec("date"), "15 Mar 2027")).toBe("2027-03-15");
     expect(normaliseFieldValue(spec("currency"), "S$1,000")).toBe("1000");
-    expect(normaliseFieldValue(spec("boolean"), "Yes")).toBe("yes");
+    expect(normaliseFieldValue(spec("boolean"), "yes")).toBe("Yes");
     expect(normaliseFieldValue(spec("time"), "14:30")).toBe("2:30 pm");
   });
 

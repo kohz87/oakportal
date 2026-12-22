@@ -6,12 +6,14 @@ import { asFieldType } from "./as-field-type";
 import { parseFieldChoices } from "./parse-field-choices";
 import { isListDefinition } from "./is-list-definition";
 import { settingMatchesEntry } from "./setting-matches-entry";
+import { YES_NO_CHOICES } from "./yes-no-choices";
 
 // Stored Oakcloud types that are a real type. "text" is not: Oakcloud stores a time as text, so the key decides.
 const STORED_TYPES: readonly FieldType[] = ["date", "number", "currency", "boolean", "textarea"];
 
 // One spec per key, in order. The template's definition of a key (when it has one) sets the type; a key with no definition, or a
-// definition with no usable type, is inferred from its key and label, or is a yes or no when it only decides sections (FieldUse.yesNo). A person question is named after the person. Structural list entries and per-person entries are skipped.
+// definition with no usable type, is inferred from its key and label. One that says no more than text and only decides sections (FieldUse.yesNo) is
+// a choice of Yes and No: printed as picked, so its rules compare the same as for typed text. A person question is named after the person. Structural list entries and per-person entries are skipped.
 export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): FieldSpec[] {
   const entries = (Array.isArray(placeholders) ? placeholders : []).filter(
     (entry): entry is Record<string, unknown> =>
@@ -34,7 +36,9 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     if (storedType && STORED_TYPES.includes(storedType)) {
       return { key, label, type: storedType, choices: [], source: "stored" };
     }
-    return { key, label, type: entry?.yesNo === true ? "boolean" : inferFieldType(key, label), choices: [], source: "inferred" };
+    const inferred = inferFieldType(key, label);
+    if (entry?.yesNo === true && inferred === "text") return { key, label, type: "choice", choices: [...YES_NO_CHOICES], source: "inferred" };
+    return { key, label, type: inferred, choices: [], source: "inferred" };
   });
   const isYear = (key: string) => entries.some((item) => item.documentYear === true && settingMatchesEntry(item, key));
   return specs.map((spec) => (isYear(spec.key) ? { ...spec, documentYear: true } : spec));

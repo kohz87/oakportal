@@ -30,7 +30,7 @@ export function useSectionPlan(input: {
   const companyIds = companies.map(({ id }) => id);
   const ticks = validSectionTicks(state.sectionTicks, templates, companyIds);
   const answersFor = (asksOf: Parameters<typeof companyAnswerState>[1]) => companyAnswerState(state.companyAnswers, asksOf, company.sources, state.pickedContacts);
-  const shared = formatFieldValues(masterPayload(specs.map(({ key }) => key), state.masterValues, specs), specs).values;
+  const shared = formatFieldValues(masterPayload(specs.map(({ key }) => key), state.masterValues), specs).values;
   // An answer that is wrong decides nothing until it is put right.
   const all = answersFor(() => ({ questions: [...questions], printed: new Set() }));
   const sound = Object.fromEntries(
@@ -44,6 +44,6 @@ export function useSectionPlan(input: {
   const plan = sectionPlan({ templates, companyIds, ticks, shared, loaded: rules.values });
   const asks = batchAsks(plan, specs, questions, companies);
   const answers = answersFor(asks.ofCompany);
-  const details = useConfigureDetails(state.step < 3 ? null : configureDetailsInput({ plan, specs, questions, shared, answers: answers.payload }), rules.loading || (questions.length > 0 && company.loading));
+  const details = useConfigureDetails(state.step < 3 ? null : configureDetailsInput({ plan, specs, shared, answers: answers.payload }), rules.loading || (questions.length > 0 && company.loading));
   return { ticks, plan, asks, answers, loading: rules.loading, error: rules.error, details: { of: details.values, missing: missingDetails(details.values, companies, asks.ofCompany), error: details.error } };
 }

@@ -8,6 +8,7 @@ import { TextArea } from "@/components/ui/TextArea";
 import { TextInput } from "@/components/ui/TextInput";
 import { TimeInput } from "@/components/ui/TimeInput";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { YES_NO_CHOICES } from "@/lib/templates/fields/yes-no-choices";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
 
 export interface FieldInputProps {
@@ -23,8 +24,8 @@ export interface FieldInputProps {
   onChange: (value: string) => void;
 }
 
-// One value's control, from its type: a date box, a time box, a number or amount box, a tick box for yes or no, a long text box, a dropdown
-// of choices, or a plain text box. An amount is grouped when it leaves the box and shows "S$" before it.
+// One value's control, from its type: a date box, a time box, a number or amount box, a long text box, a dropdown for a
+// choice and for yes or no, or a plain text box. An amount is grouped when it leaves the box and shows "S$" before it.
 export function FieldInput({ spec, name, value, problem, placeholder, hint, onChange }: FieldInputProps) {
   const errorId = useId();
   const invalid = problem ? true : undefined;
@@ -35,18 +36,9 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, onCh
     </span>
   ) : null;
 
-  if (spec.type === "boolean") {
-    return (
-      <div className="field-check">
-        <label className="check-row">
-          <input type="checkbox" name={name} checked={value === "yes"} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.checked ? "yes" : "no")} />
-          <span>{spec.label}</span>
-        </label>
-        {hint ? <span className="foot-note">{hint}</span> : null}
-        {error}
-      </div>
-    );
-  }
+  // Yes or no starts unanswered, as any choice does. A value from before the list is shown as it is.
+  const listed = spec.type === "boolean" ? YES_NO_CHOICES : spec.choices;
+  const choices = value === "" || listed.some((choice) => choice.value === value) ? listed : [...listed, { value, label: value + " (not in the list)" }];
 
   const control =
     spec.type === "date" ? (
@@ -81,12 +73,12 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, onCh
         aria-invalid={invalid} aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
       />
-    ) : spec.type === "choice" ? (
+    ) : spec.type === "choice" || spec.type === "boolean" ? (
       <SelectInput
         name={name}
         value={value}
         aria-invalid={invalid} aria-describedby={describedBy}
-        options={[{ value: "", label: "Choose…" }, ...spec.choices]}
+        options={[{ value: "", label: "Choose…" }, ...choices]}
         onChange={(event) => onChange(event.target.value)}
       />
     ) : (

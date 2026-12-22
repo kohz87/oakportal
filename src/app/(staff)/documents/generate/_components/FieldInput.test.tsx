@@ -21,10 +21,13 @@ describe("FieldInput", () => {
     expect(render(spec("time"))).toContain('aria-label="Choose a time"');
   });
 
-  it("gives yes or no a tick box", () => {
-    const html = render(spec("boolean"), "yes");
-    expect(html).toContain('type="checkbox"');
-    expect(html).toContain("checked");
+  it("asks yes or no as a list that starts unanswered", () => {
+    expect(render(spec("boolean"))).toContain('<option value="" selected="">Choose…</option><option value="Yes">Yes</option><option value="No">No</option>');
+    expect(render(spec("boolean"), "No")).toContain('<option value="No" selected="">No</option>');
+  });
+
+  it("shows an answer that is not in its list instead of looking unanswered", () => {
+    expect(render(spec("choice", [{ value: "Yes", label: "Yes" }]), "yes")).toContain('<option value="yes" selected="">yes (not in the list)</option>');
   });
 
   it("gives a choice a dropdown with Choose first", () => {
