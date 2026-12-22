@@ -1,0 +1,232 @@
+import { existsSync } from "node:fs";
+import puppeteer, { type Browser, type Page } from "puppeteer-core";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { checkLiveJson } from "@/lib/live-doc/check-live-json";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { chromePath } from "@/lib/pdf/chrome-path";
+import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { makeLiveExample } from "../helpers/make-live-example";
+import { openLiveScreen, type LiveScreenProps } from "../helpers/open-live-screen";
+
+// The screen of a made document in a real Chrome, with its real keyboard and clipboard: skipped when Chrome is not installed. No server and no
+// network: what the two server actions do has its own tests (live-documents.test.ts).
+const line = (text: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text }] });
+const section = (id: string, title: string, attrs: Partial<SectionAttrs>, ...content: TiptapNode[]): TiptapNode => ({ type: "oakSection", attrs: { ...newSectionAttrs(id, title, "on"), ...attrs }, content });
+const HEAD: TiptapNode = { type: "heading", attrs: { textAlign: null, level: 2 }, content: [{ type: "text", text: "Directors' resolutions in writing" }] };
+const TEMPLATE: TiptapNode = {
+  type: "doc",
+  content: [
+    section("open", "Heading and opening", { use: "required" }, HEAD, line("{{company.name}} (UEN {{company.uen}}), the Company. Agreed on {{meeting.date}}.")),
+    section("app", "Appointment of director", { use: "required", numbered: true }, line("That {{new.director}} be appointed a director."), line("That the consent of {{new.director}} be noted.")),
+    section("nom", "Nominee director", { use: "off", numbered: true, rule: { field: "nominee", op: "equals", value: "Yes" } }, line("That {{new.director}} is a nominee.")),
+    section("bank", "Bank account", { numbered: true }, line("That an account of {{company.name}} be opened with {{bank.name}}.")),
+    section("end", "Signatures", { use: "required" }, line("Dated {{meeting.date}}. Signed by the directors:")),
+  ],
+};
+const spec = (key: string, label: string, type: FieldSpec["type"]): FieldSpec => ({ key, label, type, choices: [], source: "stored" });
+const SPECS = [spec("meeting.date", "Date of the resolutions", "date"), spec("new.director", "New director", "person"), spec("nominee", "Nominee director?", "boolean"), spec("bank.name", "Bank", "text")];
+const DATA = { company: { name: "ZZ Kopi Lane Pte. Ltd.", uen: "ZZ0000001A" }, "meeting.date": "15 January 2027", "new.director": null, nominee: "No", "bank.name": null };
+const LIVE = makeLiveExample(TEMPLATE, DATA, { specs: SPECS });
+const SOURCE: CompanySource = { companyId: "zz", companyName: "ZZ Kopi Lane Pte. Ltd.", contactsHidden: true, fees: null, people: [{ key: "officer:zz1", name: "ZZ Siti Rahman", headings: ["directors"], corporate: false, detail: "" }] };
+const PICKS = { "officer:zz1": { "new.director": { value: "ZZ Siti Rahman", source: "company", sourceNote: null, idKey: null } } };
+type Win = { saves: { revision: number; json: string }[]; refuse?: string };
+
+describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chrome", () => {
+  let browser: Browser;
+  let page: Page;
+  let show: (props: LiveScreenProps) => Promise<void>;
+  beforeAll(async () => {
+    browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 1000 });
+    show = await openLiveScreen(page);
+  }, 60_000);
+  afterAll(() => browser?.close());
+  beforeEach(() => show({ live: LIVE, made: LIVE, source: SOURCE, picks: PICKS }));
+
+  const paper = () => page.$eval(".tpl-paper", (el) => (el as HTMLElement).innerText.replace(/\s+/g, " "));
+  const said = (selector: string) => page.$eval(selector, (el) => (el as HTMLElement).innerText);
+  const button = (name: string) => page.locator(`::-p-aria([name="${name}"][role="button"])`).click();
+  const settle = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30))));
+  const keys = async (key: "a" | "c" | "v" | "z" | "s", command?: string) => {
+    await page.keyboard.down("Control");
+    await page.keyboard.press(key, command ? { commands: [command] } : {});
+    await page.keyboard.up("Control");
+    await settle();
+  };
+  const box = (name: string) => `[name="live-${name}"]`;
+  const fillBox = async (selector: string, text: string) => {
+    await page.click(selector, { count: 3 });
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type(text);
+    await settle();
+  };
+  const field = async (index: number) => {
+    await (await page.$$(".tpl-paper .oak-field"))[index]!.click();
+    await page.waitForSelector(".live-pop");
+  };
+  // Saves, and gives what was sent once the server's own check has accepted it.
+  const save = async (): Promise<LiveDocument> => {
+    await button("Save document");
+    await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
+    const sent = await page.evaluate(() => (window as unknown as Win).saves.at(-1)!.json);
+    const { doc, state } = JSON.parse(sent);
+    return checkLiveJson({ contentJson: doc, liveState: state }, LIVE);
+  };
+
+  it("an answer typed at the left shows everywhere, a blank goes, and the save holds only the changed value", async () => {
+    expect(await said(".live-strip")).toContain("3 blanks");
+    expect(await said(".tpl-status")).toBe("Saved as version 1.");
+    await fillBox(box("bank.name"), "ZZ Bank");
+    expect(await paper()).toContain("be opened with ZZ Bank.");
+    expect(await said(".live-strip")).toContain("2 blanks");
+    expect(await said(".tpl-status")).toBe("Not saved yet.");
+    const saved = await save();
+    expect(saved.doc).toEqual(LIVE.doc);
+    expect(saved.state.fields["bank.name"]).toMatchObject({ value: "ZZ Bank", source: "person", byId: "zz-user" });
+    expect(await said(".tpl-status")).toBe("Saved as version 2.");
+  });
+
+  it("a person of the company is picked at the left and stands in both places", async () => {
+    await page.select(box("new.director"), "officer:zz1");
+    await settle();
+    expect((await paper()).match(/ZZ Siti Rahman/g)).toHaveLength(2);
+    expect((await save()).state.fields["new.director"]).toMatchObject({ value: "ZZ Siti Rahman", source: "company" });
+  });
+
+  it("a rule switches its section, says so, and Undo in the message puts back the answer and the section", async () => {
+    await page.select(box("nominee"), "Yes");
+    await settle();
+    expect(await paper()).toContain("is a nominee");
+    expect(await said("body")).toContain("“Nominee director” is now on, by its rule.");
+    expect(await said("body")).toContain("By rule: Nominee director? is Yes");
+    await button("Undo");
+    await settle();
+    expect(await paper()).not.toContain("is a nominee");
+    expect(await page.$eval(box("nominee"), (el) => (el as HTMLSelectElement).value)).toBe("No");
+  });
+
+  it("a section switched off and on keeps the words typed in it, and its number follows", async () => {
+    const tick = async () => {
+      await page.locator(".sec-tick ::-p-text(Bank account)").click();
+      await settle();
+    };
+    await page.evaluate(() => {
+      const last = [...document.querySelectorAll(".tpl-paper p")].find((one) => one.textContent?.startsWith("That an account"))!;
+      (last.closest(".ProseMirror") as HTMLElement).focus();
+      getSelection()!.setPosition(last.firstChild!, 4);
+    });
+    await settle();
+    await page.keyboard.type(" ZZ typed");
+    await settle();
+    expect(await paper()).toContain("That ZZ typed an account");
+    expect(await page.$$(".oak-own")).toHaveLength(1);
+    await tick();
+    expect(await paper()).not.toContain("ZZ typed");
+    expect((await save()).state.sections.bank).toMatchObject({ on: false, by: "person" });
+    await tick();
+    expect(await paper()).toContain("That ZZ typed an account");
+    expect((await save()).state.sections.bank).toMatchObject({ on: true, by: "person", parked: null });
+  });
+
+  it("a clicked field says where it is used, changes everywhere, or becomes my own text in one place", async () => {
+    await page.select(box("new.director"), "officer:zz1");
+    await settle();
+    await field(3);
+    expect(await said(".live-pop")).toContain("Change in all 2 places");
+    expect(await said(".live-pop")).toContain("From: The company's record");
+    await page.keyboard.press("Escape");
+    expect(await page.$(".live-pop")).toBeNull();
+    await field(3);
+    await button("Only here, as my own text");
+    await settle();
+    await fillBox(box("bank.name"), "x");
+    await page.select(box("new.director"), "");
+    await settle();
+    expect(await paper()).toContain("That ZZ Siti Rahman be appointed");
+    expect(await paper()).toContain("the consent of New director be noted");
+    // The other way: the value typed in the box of the field goes everywhere it stands.
+    await field(0);
+    await fillBox('[name="live-field"]', "ZZ New Name Ltd.");
+    expect(await paper()).not.toContain("ZZ New Name");
+    await page.keyboard.press("Enter");
+    await settle();
+    expect((await paper()).match(/ZZ New Name Ltd\./g)).toHaveLength(2);
+  });
+
+  it("Next blank opens each blank in turn until none is left", async () => {
+    await button("Next blank");
+    await page.waitForSelector(".live-pop");
+    await page.select('[name="live-field"]', "officer:zz1");
+    await settle();
+    await button("Change in all 2 places");
+    await settle();
+    await button("Next blank");
+    await page.waitForSelector(".live-pop");
+    await page.keyboard.type("ZZ Bank");
+    await page.keyboard.press("Enter");
+    await settle();
+    expect(await said(".live-strip")).toContain("No blanks");
+  });
+
+  it("copied and pasted, a field this document has stays a field; one from another document arrives as words", async () => {
+    await page.click(".tpl-paper h2");
+    await keys("a");
+    await keys("c", "copy");
+    await show({ live: makeLiveExample({ type: "doc", content: [section("one", "ZZ other", {}, line("ZZ {{bank.name}}"))] }, { "bank.name": "ZZ Bank" }, { specs: SPECS }), made: null, source: null });
+    await page.click(".tpl-paper p");
+    await keys("a");
+    await keys("v", "paste");
+    await page.waitForFunction(() => document.querySelector(".tpl-paper")!.textContent!.includes("Directors"));
+    const text = await paper();
+    expect(text).toContain("ZZ Kopi Lane Pte. Ltd. (UEN ZZ0000001A)");
+    expect(text).toContain("That [New director] be appointed");
+    expect(text).toContain("be opened with ZZ Bank.");
+    expect(await page.$$(".tpl-paper .oak-field")).toHaveLength(1);
+    expect(await page.$$(".tpl-paper .tpl-sec")).toHaveLength(1);
+  });
+
+  it("Ctrl+Z takes back a whole typed answer, and typing over a chosen field makes it text", async () => {
+    await fillBox(box("bank.name"), "ZZ Bank");
+    await page.click(".tpl-paper h2");
+    await keys("z");
+    expect(await said(".live-strip")).toContain("3 blanks");
+    expect(await said(".tpl-status")).toBe("Saved as version 1.");
+    await field(1);
+    await page.keyboard.press("Escape");
+    await page.keyboard.type("ZZ typed");
+    await settle();
+    expect(await paper()).toContain("(UEN ZZ typed), the Company");
+    expect(JSON.stringify((await save()).doc)).not.toContain("company.uen");
+  });
+
+  it("a refused save says why, keeps the changes and can be tried again", async () => {
+    await fillBox(box("bank.name"), "ZZ Bank");
+    await page.evaluate(() => void ((window as unknown as Win).refuse = "ZZ refused."));
+    await keys("s");
+    expect(await said(".form-error")).toBe("ZZ refused.");
+    expect(await said(".tpl-status")).toBe("Not saved yet.");
+    await page.evaluate(() => void delete (window as unknown as Win).refuse);
+    expect((await save()).state.fields["bank.name"]!.value).toBe("ZZ Bank");
+    expect(await page.$(".form-error")).toBeNull();
+  });
+
+  it("typing in a 60-page document keeps up", async () => {
+    const pages = Array.from({ length: 60 }, (_, i) => section("s" + i, "ZZ part " + i, { numbered: true }, ...Array.from({ length: 12 }, () => line("That {{company.name}} and {{new.director}} agree " + "ZZ words of a clause ".repeat(12)))));
+    const long = makeLiveExample({ type: "doc", content: pages }, DATA, { specs: SPECS });
+    await show({ live: long, made: long, source: SOURCE });
+    await page.click(".tpl-paper p");
+    const text = "ZZ typed in a long document";
+    const start = Date.now();
+    await page.keyboard.type(text);
+    await settle();
+    const each = (Date.now() - start) / text.length;
+    expect(await paper()).toContain(text);
+    console.info("60 pages: " + Math.round(each) + " ms a letter");
+    expect(each).toBeLessThan(250);
+  }, 60_000);
+});

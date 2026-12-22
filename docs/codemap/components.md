@@ -16,6 +16,22 @@ src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the 
 src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
 src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
 src/components/editor/editor-extensions.test.ts — Tests that only document mode keeps pictures, colours and font sizes
+src/components/editor/field-node.ts — A live field in the text: holds only its key and shows the document's value
+src/components/editor/flatten-pasted-sections.ts — What is pasted into a live document arrives as text: the frame of a section it came in is taken off, because the document's sections are set
+src/components/editor/keep-live-sections.ts — After an edit that took a section away (everything selected and deleted or typed over) or split one, puts the sections back that the document has on: each once, in its order
+src/components/editor/live-decorations.ts — What the editor of a live document draws over the text
+src/components/editor/live-document-node.ts — The top of a live document: sections only, or plain blocks when its template had none, so a section that comes back always has one place between its neighbours
+src/components/editor/live-editing.invariants.test.ts — Property tests: whatever is typed, ticked, answered or undone, a live document can be saved; undo, own text, next blank
+src/components/editor/live-upkeep.ts — Draws the values, opens a clicked field, keeps the sections whole, copies and pastes fields
+src/components/editor/made-text-keys.ts — How every line of the document read when it was made, sections that were off too
+src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
+src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections that came on are put in their place, those that went off are taken out, and the values follow
+src/components/editor/read-field-attrs.ts — The field a pasted or printed element stands for, or null
+src/components/editor/read-live-editor.ts — The editor's document as it is stored: the text, and beside it the values the editor keeps on its top node
+src/components/editor/settle-pasted-fields.ts — Pasted HTML with only the fields this document has too
+src/components/editor/shown-field-text.ts — The words a field shows, for copying it as text: its value, or its name in brackets while it is blank
+src/components/editor/text-block-key.ts — What a line of text says, for telling whether it is still as it was made
+src/components/editor/write-own-text.ts — Puts these words in the place of the field at pos, looking as the field did, so that place no longer follows the value
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)

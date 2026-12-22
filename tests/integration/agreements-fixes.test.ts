@@ -11,7 +11,8 @@ import { assertNoSigningInProgress } from "@/server/agreements/assert-no-signing
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
-import { updateDocumentContent } from "@/server/generation/update-document-content";
+import { getEditableDocument } from "@/server/generation/get-editable-document";
+import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { unlockGeneratedDocument } from "@/server/generation/unlock-generated-document";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
@@ -156,8 +157,8 @@ describe("agreement fixes", () => {
       await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED", completedAt } });
       await expect(onEnvelopeCompleted(t.ctx, envelopeId)).rejects.toThrow();
       await unlockGeneratedDocument(t.ctx, { documentId: generatedDocumentId, reason: "Fix a typo in the letter" });
-      const unlocked = await db.generatedDocument.findFirstOrThrow({ where: { id: generatedDocumentId } });
-      await updateDocumentContent(t.ctx, { documentId: generatedDocumentId, revision: unlocked.revision, html: "<p>Revised wording of the letter.</p>" });
+      const { live, revision } = await getEditableDocument(t.ctx, { documentId: generatedDocumentId });
+      await saveLiveDocument(t.ctx, { documentId: generatedDocumentId, revision, liveState: live!.state, contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Revised wording of the letter." }] }] } });
       await db.serviceAgreementFeeLine.updateMany({ where: { workspaceId: t.ws.id }, data: { amountCents: BigInt(220000) } });
 
       expect((await loadAgreement(t.ctx, agreementId)).letterSigned).toBe(false);

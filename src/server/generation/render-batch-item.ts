@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { personIdFields } from "@/lib/templates/company-answers/person-id-fields";
+import { blankKeys } from "@/lib/live-doc/blank-keys";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { printedTemplateText } from "@/lib/templates/sections/printed-template-text";
@@ -13,6 +14,9 @@ import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftDocument } from "./assert-draft-document";
+import { assertNotLiveText } from "./live/assert-not-live-text";
+import { makeLiveItem } from "./live/make-live-item";
+import { printLiveHtml } from "./live/print-live-html";
 import { claimBatchItem } from "./claim-batch-item";
 import { findMissingPlaceholders } from "./find-missing-placeholders";
 import { loadPrintData } from "./load-print-data";
@@ -44,13 +48,15 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
   const { batch, master, item, template, templates, partials, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
+  assertNotLiveText(document);
   if (!(await claimBatchItem(ctx, batchId, itemId))) {
     throw new ConflictError("This document is already being generated. Wait for it to finish.");
   }
   // The full ID numbers read during this render, so a failure that is logged or shown can be scrubbed of them.
   const secrets = new Set<string>();
   try {
-    const { specs, questions, answers, typed, decisions, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates });
+    const parts = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates });
+    const { specs, questions, answers, typed, decisions, printed, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
       const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
       return { status: "GENERATED", missing, message: "" };
@@ -58,25 +64,31 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const letterhead = await loadLetterhead(ctx);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
-    const supplied = personIdFields(questions);
-    // Only what this document prints: an ID number that only a section left out would print is never read.
-    const idFields = idFieldsInTemplate({ content: printedTemplateText(template, decisions, partials), controlTags: null, supplied });
-    const loaded = await loadPrintData(ctx, document.companyId, {
-      idFields: idFields.filter((field) => !supplied.includes(field)),
-      idKeys: Object.fromEntries(Object.entries(answers.idKeys).filter(([field]) => idFields.includes(field))),
-      documentYearEnd: yearEnd,
-      mayPrint: await mayPrintFullIds(ctx),
-      secrets,
-    });
-    const data = withMasterValues(typed, loaded.data);
-    const html = renderTemplateHtml({
-      contentJson: template.contentJson,
-      contentHtml: template.content,
-      data: withMasterValues({ ...typed, ...loaded.idValues }, loaded.printData),
-      partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
-      // The sections as decided, so the printed copy cannot decide again on full ID numbers.
-      ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
-    });
+    const made = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId });
+    // A template with only stored HTML has no text to make a live document from; its draft is made the older way.
+    const older = async () => {
+      const supplied = personIdFields(questions);
+      // Only what this document prints: an ID number that only a section left out would print is never read.
+      const idFields = idFieldsInTemplate({ content: printedTemplateText(template, decisions, partials), controlTags: null, supplied });
+      const loaded = await loadPrintData(ctx, document.companyId, {
+        idFields: idFields.filter((field) => !supplied.includes(field)),
+        idKeys: Object.fromEntries(Object.entries(answers.idKeys).filter(([field]) => idFields.includes(field))),
+        documentYearEnd: yearEnd,
+        mayPrint: await mayPrintFullIds(ctx),
+        secrets,
+      });
+      const data = withMasterValues(typed, loaded.data);
+      const html = renderTemplateHtml({
+        contentJson: template.contentJson,
+        contentHtml: template.content,
+        data: withMasterValues({ ...typed, ...loaded.idValues }, loaded.printData),
+        partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
+        // The sections as decided, so the printed copy cannot decide again on full ID numbers.
+        ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
+      });
+      return { html, data, idAudit: loaded.idAudit, missing: findMissingPlaceholders(printed, data) };
+    };
+    const { html, data, idAudit, missing } = made ? { ...(await printLiveHtml(ctx, made.live, secrets)), data: made.data, missing: blankKeys(made.live) } : await older();
     if (isBlankHtml(html)) {
       throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
@@ -92,7 +104,6 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       mimeType: "application/pdf",
       bytes,
     });
-    const missing = findMissingPlaceholders(printed, data);
     await writeRenderedItem(ctx, {
       batchId,
       itemId,
@@ -103,8 +114,9 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       data,
       pdfFileId: file.id,
       missing,
-      contentJson: template.contentJson,
-      idAudit: loaded.idAudit,
+      contentJson: made ? made.live.doc : template.contentJson,
+      liveState: made?.live.state ?? null,
+      idAudit,
       claim: options.claim,
     });
     return { status: "GENERATED", missing, message: "" };

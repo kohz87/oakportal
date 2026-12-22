@@ -1,6 +1,8 @@
 import { Prisma, type DocumentPageSize } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
+import { toInputJson } from "@/lib/db/to-input-json";
+import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
@@ -21,7 +23,9 @@ export interface RenderedItemWrite {
   data: TemplateData;
   pdfFileId: string;
   missing: string[];
+  // The live text with its values; for a draft that is not live, the template's JSON and null.
   contentJson: unknown;
+  liveState?: LiveState | null;
   // The ID numbers printed in full in this document, when any (field names and how many, never the values).
   idAudit?: { fields: string[]; count: number } | null;
   // An automation step's claim: a step no longer held writes nothing.
@@ -44,9 +48,10 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
         pageSize: input.template.pageSize,
         templateNameNote: input.template.name,
         revision: { increment: 1 },
+        liveState: input.liveState ? toInputJson(input.liveState) : Prisma.DbNull,
         ...(input.contentJson === null || input.contentJson === undefined
           ? {}
-          : { contentJson: input.contentJson as Prisma.InputJsonValue }),
+          : { contentJson: toInputJson(input.contentJson) }),
       },
     });
     if (updated.count !== 1) throw new ConflictError("This document was finalised or changed while it was being generated.");

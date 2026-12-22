@@ -9,6 +9,10 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { discardReplacedDocx } from "../discard-replaced-docx";
+import { scrubIdNumbers } from "../id-numbers/scrub-id-numbers";
+import { writeIdNumberAudit } from "../id-numbers/write-id-number-audit";
+import { printLiveHtml } from "../live/print-live-html";
+import { readStoredLive } from "../live/read-stored-live";
 import { isWordDocument } from "../is-word-document";
 import { loadLiveDocument } from "../load-live-document";
 import { renderDocumentPdf } from "../render-document-pdf";
@@ -34,12 +38,17 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
   if (word && !(await readVersionWordFile(ctx, doc, old))) {
     throw new ValidationError("The Word file of version " + old.number + " can't be found any more, so this version can't be restored.");
   }
-  // A live document's version holds no printable text; the live editor's own save puts one back.
-  const { content } = old;
-  if (content === null) throw new ValidationError("This version can't be restored here.");
+  // A live document's version holds no printed page: it is printed again, with the ID numbers this person may print today.
+  const live = readStoredLive(old);
+  const secrets = new Set<string>();
+  const page = live ? await printLiveHtml(ctx, live, secrets) : null;
+  const content = page?.html ?? old.content;
+  if (content === null) throw new ValidationError("This version can't be restored: its text is missing.");
   const summary = documentVersionSummarySchema.parse(old.summary);
-  const pdfThere = old.pdfFileId !== null && (await readStoredFile(ctx, old.pdfFileId).then(() => true, () => false));
-  const printed = word || pdfThere ? null : await renderDocumentPdf(ctx, { ...doc, pageSize: summary.pageSize }, content);
+  const pdfThere = !live && old.pdfFileId !== null && (await readStoredFile(ctx, old.pdfFileId).then(() => true, () => false));
+  const printed = word || pdfThere ? null : await renderDocumentPdf(ctx, { ...doc, pageSize: summary.pageSize }, content).catch((err: unknown) => {
+    throw secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
+  });
   try {
     const { number, oldDocx } = await getScopedDb(ctx).$transaction(async (tx) => {
       const before = await startDocumentChange(tx, ctx, documentId);
@@ -53,6 +62,7 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
         data: {
           content,
           contentJson: old.contentJson === null ? Prisma.DbNull : toInputJson(old.contentJson),
+          liveState: live ? toInputJson(live.state) : Prisma.DbNull,
           docxFileId: old.docxFileId,
           pdfFileId: printed ?? (pdfThere ? old.pdfFileId : null),
           pageSize: summary.pageSize,
@@ -62,6 +72,10 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
       if (summary.diagnostics) {
         const item = await tx.documentGenerationBatchItem.findFirst({ where: { generatedDocumentId: documentId }, orderBy: { createdAt: "desc" }, select: { id: true } });
         if (item) await tx.documentGenerationBatchItem.updateMany({ where: { id: item.id }, data: { validationDiagnostics: toInputJson(summary.diagnostics) } });
+      }
+      if (page?.idAudit) {
+        const item = await tx.documentGenerationBatchItem.findFirst({ where: { generatedDocumentId: documentId }, orderBy: { createdAt: "desc" }, select: { batchId: true } });
+        await writeIdNumberAudit(tx, ctx, { batchId: item?.batchId ?? documentId, ...page.idAudit, regenerated: true });
       }
       const number = await keepDocumentVersion(tx, ctx, { documentId, reason: "restored", restoredFrom: old.number });
       await writeAudit(tx, ctx, {
@@ -79,6 +93,6 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
     return { number };
   } catch (err) {
     await discardReplacedDocx(ctx, printed);
-    throw err;
+    throw secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
   }
 }

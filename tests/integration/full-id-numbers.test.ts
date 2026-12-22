@@ -10,6 +10,8 @@ import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { createCompany } from "@/server/companies/create-company";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
+import { getEditableDocument } from "@/server/generation/get-editable-document";
+import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { renderBatchItem } from "@/server/generation/render-batch-item";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { runMcpTool } from "@/server/mcp/run-mcp-tool";
@@ -123,8 +125,9 @@ describe("full ID numbers in generated documents (integration)", () => {
     const stored = await storedOutsideDocument(t.ws.id);
     for (const number of NUMBERS) expect(stored).not.toContain(number);
 
-    // Generating one again is a new run.
-    await renderBatchItem(t.ctx, { batchId: started.batchId, itemId: started.items[0]!.itemId });
+    // Saving one prints them again, which is a new entry.
+    const { live, revision } = await getEditableDocument(t.ctx, { documentId: started.items[0]!.documentId });
+    await saveLiveDocument(t.ctx, { documentId: started.items[0]!.documentId, revision, contentJson: live!.doc, liveState: live!.state });
     expect(await entries(t.ws.id)).toHaveLength(2);
   });
 

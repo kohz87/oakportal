@@ -1,0 +1,73 @@
+import { Extension } from "@tiptap/core";
+import { DOMSerializer, type Node as ProseNode } from "@tiptap/pm/model";
+import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
+import type { DecorationSet } from "@tiptap/pm/view";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import type { LiveState } from "@/lib/live-doc/live-state-schema";
+import { OAK_FIELD, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { flattenPastedSections } from "./flatten-pasted-sections";
+import { keepLiveSections } from "./keep-live-sections";
+import { liveDecorations } from "./live-decorations";
+import { madeTextKeys } from "./made-text-keys";
+import { FIELD_DATA } from "./read-field-attrs";
+import { settlePastedFields } from "./settle-pasted-fields";
+import { shownFieldText } from "./shown-field-text";
+
+export type LiveUpkeepOptions = {
+  // The document as it was made, to mark what was rewritten since; null marks nothing.
+  made: LiveDocument | null;
+  // A field was clicked, or Enter was pressed on it.
+  onField: (pos: number) => void;
+};
+
+const KEY = new PluginKey<DecorationSet>("liveUpkeep");
+
+// Everything a live document needs from its editor besides the nodes: it draws the values, opens a field that is clicked, keeps the sections
+// whole, and copies and pastes fields.
+export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
+  name: "liveUpkeep",
+  addOptions() {
+    return { made: null, onField: () => undefined };
+  },
+  addProseMirrorPlugins() {
+    const { editor, options } = this;
+    const { schema } = editor;
+    const made = options.made && madeTextKeys(schema, options.made);
+    const liveNow = () => editor.state.doc.attrs.live as LiveState | null;
+    const copied = new DOMSerializer(
+      { ...DOMSerializer.nodesFromSchema(schema), [OAK_FIELD]: (node) => ["span", { [FIELD_DATA]: JSON.stringify(node.attrs) }, shownFieldText(liveNow(), node.attrs as FieldAttrs)] },
+      DOMSerializer.marksFromSchema(schema),
+    );
+    const clicked = (node: ProseNode, pos: number, direct: boolean) => {
+      if (direct && node.type.name === OAK_FIELD) options.onField(pos);
+      return false;
+    };
+    return [
+      new Plugin<DecorationSet>({
+        key: KEY,
+        appendTransaction: keepLiveSections,
+        state: {
+          init: (_config, state) => liveDecorations(state.doc, made),
+          apply: (tr, old) => (tr.docChanged ? liveDecorations(tr.doc, made) : old),
+        },
+        props: {
+          decorations: (state) => KEY.getState(state),
+          clipboardSerializer: copied,
+          clipboardTextSerializer: (slice) =>
+            slice.content.textBetween(0, slice.content.size, "\n\n", (leaf) => (leaf.type.name === OAK_FIELD ? shownFieldText(liveNow(), leaf.attrs as FieldAttrs) : leaf.type.name === "hardBreak" ? "\n" : "")),
+          transformPastedHTML: (html) => settlePastedFields(html, liveNow()),
+          transformPasted: flattenPastedSections,
+          handleClickOn: (_view, _pos, node, nodePos, _event, direct) => clicked(node, nodePos, direct),
+          // The second press of a double click closes what the first one opened.
+          handleDoubleClickOn: (_view, _pos, node, nodePos, _event, direct) => clicked(node, nodePos, direct),
+          handleKeyDown: (view, event) => {
+            const { selection } = view.state;
+            if (event.key !== "Enter" || !(selection instanceof NodeSelection) || selection.node.type.name !== OAK_FIELD) return false;
+            options.onField(selection.from);
+            return true;
+          },
+        },
+      }),
+    ];
+  },
+});

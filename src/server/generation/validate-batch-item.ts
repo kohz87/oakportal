@@ -5,6 +5,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { CLAIM_TIMEOUT_MS } from "./claim-batch-item";
 import { ConflictError } from "@/lib/errors";
 import { assertDraftDocument } from "./assert-draft-document";
+import { assertNotLiveText } from "./live/assert-not-live-text";
 import { findMissingPlaceholders } from "./find-missing-placeholders";
 import { loadTemplateData } from "./load-template-data";
 import { loadBatchItemContext } from "./load-batch-item-context";
@@ -20,6 +21,7 @@ export async function validateBatchItem(ctx: Ctx, input: unknown) {
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
   const { master, item, template, templates, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
+  assertNotLiveText(document);
   // A chosen person who is gone counts as no answer here: rendering, which comes next, says so on the item.
   const { typed, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates, skipGone: true });
   const missing = findMissingPlaceholders(printed, withMasterValues(typed, await loadTemplateData(ctx, document.companyId, yearEnd)));

@@ -2193,7 +2193,28 @@ src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — 
 
 ## src/app/(staff)/documents/generated/[id]/edit
 src/app/(staff)/documents/generated/[id]/edit/page.test.tsx — Tests which editor or notice the edit page shows for each kind and status
-src/app/(staff)/documents/generated/[id]/edit/page.tsx — Edit page for a draft: Word editor for Word documents, text editor otherwise
+src/app/(staff)/documents/generated/[id]/edit/page.tsx — Edit page for a draft: the live editor beside its questions and sections, the Word editor for a Word document, the text editor for an older one
+
+## src/app/(staff)/documents/generated/[id]/edit/_components
+src/app/(staff)/documents/generated/[id]/edit/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, and how the text works
+src/app/(staff)/documents/generated/[id]/edit/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
+src/app/(staff)/documents/generated/[id]/edit/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
+src/app/(staff)/documents/generated/[id]/edit/_components/LiveEditor.tsx — The screen of a draft whose fields and sections still work: ticks and questions at the left, the document at the right
+src/app/(staff)/documents/generated/[id]/edit/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
+src/app/(staff)/documents/generated/[id]/edit/_components/SectionTicks.tsx — The sections of a live document with their ticks
+
+## src/app/(staff)/documents/generated/[id]/edit/_lib
+src/app/(staff)/documents/generated/[id]/edit/_lib/count-field-places.ts — How many times the text shows this field, of the same person when it is a listed person's
+src/app/(staff)/documents/generated/[id]/edit/_lib/focus-first.ts — Puts the keyboard in the first box of a panel without moving the page
+src/app/(staff)/documents/generated/[id]/edit/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has
+src/app/(staff)/documents/generated/[id]/edit/_lib/live-section-reason.ts — Why this document has a section or not, in a line under its tick
+src/app/(staff)/documents/generated/[id]/edit/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
+src/app/(staff)/documents/generated/[id]/edit/_lib/set-live-values.ts — The document's values with these changed, by this person, now. person is set when they are the details of one listed person
+src/app/(staff)/documents/generated/[id]/edit/_lib/typed-value.ts — A value somebody typed in the document itself
+
+## src/app/(staff)/documents/generated/[id]/edit/actions
+src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-answer-action.ts — The values a picked person or fee gives this document
+src/app/(staff)/documents/generated/[id]/edit/actions/save-live-document-action.ts — Saves the text, values and sections of a draft with live fields, and prints its PDF again. json is the document as text, because the editor's own objects cannot be sent
 
 ## src/app/(staff)/documents/generated/[id]/editor-file
 src/app/(staff)/documents/generated/[id]/editor-file/route.ts — GET route that gives the in-app editor the Word file (not a download, not audited)

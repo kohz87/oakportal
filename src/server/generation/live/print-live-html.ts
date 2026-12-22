@@ -1,0 +1,28 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { listPrintedIds } from "@/lib/live-doc/list-printed-ids";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
+import { findGoneIdOwners } from "../id-numbers/find-gone-id-owners";
+import { findIdTargets } from "../id-numbers/find-id-targets";
+import { loadFullIdNumbers } from "../id-numbers/load-full-id-numbers";
+import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
+import { wrapDocumentHtml } from "../wrap-document-html";
+
+export type PrintedLive = { html: string; idAudit: { fields: string[]; count: number } | null };
+
+// The printable page of a live document. The full ID numbers are read again each time, for a person who may print them today; everyone else
+// gets them masked, and one whose record is gone prints as a blank. Each number read is added to secrets, so a failure can be scrubbed of it.
+export async function printLiveHtml(ctx: Ctx, live: LiveDocument, secrets: Set<string>): Promise<PrintedLive> {
+  const printed = listPrintedIds(live);
+  const keys = [...new Set(printed.map((one) => one.idKey))];
+  const page = (numbers?: ReadonlyMap<string, string | null>) => wrapDocumentHtml(renderLiveHtml(live, numbers), "gelasio");
+  if (keys.length === 0 || !(await mayPrintFullIds(ctx))) return { html: page(), idAudit: null };
+  const [targets, gone] = await Promise.all([findIdTargets(ctx, keys), findGoneIdOwners(ctx, keys)]);
+  const full = loadFullIdNumbers(targets);
+  for (const number of full.values()) secrets.add(number);
+  const fields = [...new Set(printed.filter((one) => full.has(one.idKey)).map((one) => one.field))];
+  return {
+    html: page(new Map<string, string | null>([...gone.map((key) => [key, null] as const), ...full])),
+    idAudit: targets.length > 0 ? { fields, count: new Set(targets.map((target) => target.person)).size } : null,
+  };
+}

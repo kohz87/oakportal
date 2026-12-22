@@ -1,0 +1,47 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { findLiveDocProblem } from "@/lib/live-doc/find-live-doc-problem";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { liveStateSchema } from "@/lib/live-doc/live-state-schema";
+import { makeLiveDocument } from "@/lib/live-doc/make-live-document";
+import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
+import { formatTokenValue } from "@/lib/templates/format-token-value";
+import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { lookupPath } from "@/lib/templates/lookup-path";
+import type { PartialMap } from "@/lib/templates/render-types";
+import { sectionedDocSchema } from "@/lib/templates/sections/sectioned-doc-schema";
+import type { TemplateData } from "@/lib/templates/template-data-types";
+import { loadPrintData } from "../load-print-data";
+import type { BatchTemplate } from "../sections/load-batch-templates";
+import type { ItemParts } from "../sections/load-item-parts";
+import { readItemDeciders } from "../sections/read-item-deciders";
+import { withMasterValues } from "../with-master-values";
+
+// The live document of one batch item, with the masked data it was made from. Null when the template has no editor text to make one from
+// (only stored HTML), or its text is damaged: such a draft is made the older way.
+export async function makeLiveItem(
+  ctx: Ctx,
+  input: { template: BatchTemplate; partials: PartialMap; parts: ItemParts; configuration: unknown; companyId: string },
+): Promise<{ live: LiveDocument; data: TemplateData } | null> {
+  const { template, parts } = input;
+  if (!isTiptapNode(template.contentJson)) return null;
+  const loaded = await loadPrintData(ctx, input.companyId, { idFields: [], idKeys: {}, documentYearEnd: parts.yearEnd, mayPrint: false, secrets: new Set() });
+  const data = withMasterValues(parts.typed, loaded.data);
+  const deciders = readItemDeciders(input.configuration);
+  const live = makeLiveDocument({
+    template: template.contentJson,
+    partials: input.partials,
+    decisions: parts.decisions.map(({ id, on, by }) => ({ id, on, by: deciders[id] ?? by })),
+    data,
+    specs: parts.specs,
+    peopleIdKeys: loaded.peopleIdKeys,
+    idKeys: parts.answers.idKeys,
+    companyName: formatTokenValue(lookupPath({ data, aliases: {} }, "company.name")) ?? "",
+    at: new Date().toISOString(),
+    byId: ctx.userId,
+  });
+  const onlyStoredHtml = live.state.sectionOrder.length === 0 && isBlankHtml(renderLiveHtml(live)) && !isBlankHtml(template.content);
+  const nothingOn = !live.doc.content?.length;
+  if (onlyStoredHtml || nothingOn || !sectionedDocSchema.safeParse(live.doc).success || !liveStateSchema.safeParse(live.state).success || findLiveDocProblem(live)) return null;
+  return { live, data };
+}
