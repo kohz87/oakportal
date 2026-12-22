@@ -6,6 +6,7 @@ import { GenerateWizard } from "./GenerateWizard";
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()), useToast: () => ({ toast: vi.fn() }), UnsavedChangesGuard: () => null }));
+vi.mock("../actions/load-company-sources-action", () => ({ loadCompanySourcesAction: vi.fn() }));
 vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemAction: vi.fn() }));
 vi.mock("../actions/start-generation-batch-action", () => ({ startGenerationBatchAction: vi.fn() }));
 vi.mock("../actions/load-person-questions-action", () => ({ loadPersonQuestionsAction: vi.fn() }));

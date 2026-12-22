@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 119 invariants. PROPERTY-TESTED 55; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 11; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
+Counts: 124 invariants. PROPERTY-TESTED 60; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 11; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -147,6 +147,12 @@ Counts: 119 invariants. PROPERTY-TESTED 55; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 117 | An off section leaves nothing in print, not even through the stored HTML that stands in for empty editor text | src/lib/templates/render-template-html.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
 | 118 | Turning headings into sections keeps every block and prints the same | src/lib/templates/sections/split-by-headings.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
 | 119 | Whatever is added, moved, removed, pasted or undone in the template editor, section ids differ, no section is inside another, and the section that was there keeps its id | src/components/editor/section-*.ts, renew-pasted-sections.ts | PROPERTY-TESTED | src/components/editor/section-editing.invariants.test.ts |
+| | **People, fees and directors' fees in documents** | | | |
+| 120 | Every value a batch asks for is in exactly one place: shared, a person or fee question, or one person's detail | src/lib/templates/company-answers/split-company-questions.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
+| 121 | A person question offers each person once, under a heading they fit and the template allows, and no company where only a person can act | src/lib/templates/company-answers/people-for-question.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
+| 122 | No two people in one list read the same | src/lib/templates/company-answers/person-option-labels.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
+| 123 | Directors' fees printed are the total of the year asked for, else blank, never another year's | src/lib/templates/company-detail-data.ts | PROPERTY-TESTED | src/lib/templates/company-detail-data.test.ts |
+| 124 | Parting people of one name loses and repeats no row | src/server/generation/sources/split-namesakes.ts | PROPERTY-TESTED | src/server/generation/sources/split-namesakes.test.ts |
 
 Held by example tests only (not proof):
 

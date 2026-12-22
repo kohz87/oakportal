@@ -7,24 +7,34 @@ import { loadFullIdNumbers } from "./id-numbers/load-full-id-numbers";
 
 // The data an app-made template's document is filled with, twice from one snapshot: data holds the masked numbers (what is stored with
 // the document), printData holds the officers' full numbers (only what is printed). Full numbers are read only when the template prints
-// them (idFields) and mayPrint says so; each one read is added to secrets so a failure can be scrubbed of it.
+// them (idFields) and mayPrint says so; each one read is added to secrets so a failure can be scrubbed of it. idKeys are the
+// ID fields a picked person supplies and whose record each is: their full numbers come back in idValues, for the printed copy only.
 export async function loadPrintData(
   ctx: Ctx,
   companyId: string,
-  input: { idFields: readonly string[]; mayPrint: boolean; secrets: Set<string> },
-): Promise<{ data: TemplateData; printData: TemplateData; idAudit: { fields: string[]; count: number } | null }> {
+  input: { idFields: readonly string[]; idKeys: Readonly<Record<string, string>>; mayPrint: boolean; secrets: Set<string>; documentYearEnd?: string | null },
+): Promise<{ data: TemplateData; printData: TemplateData; idValues: Record<string, string>; idAudit: { fields: string[]; count: number } | null }> {
   const snapshot = await loadCompanySnapshot(ctx, companyId);
   const today = new Date();
-  const data = buildSnapshotData({ ...snapshot, today });
-  if (input.idFields.length === 0 || !input.mayPrint) return { data, printData: data, idAudit: null };
-  const targets = await findIdTargets(ctx, snapshot.company.officers.flatMap((officer) => (officer.id ? ["officer:" + officer.id] : [])));
-  if (targets.length === 0) return { data, printData: data, idAudit: null };
+  const { documentYearEnd } = input;
+  const data = buildSnapshotData({ ...snapshot, today, documentYearEnd });
+  const officerKeys = input.idFields.length > 0 ? snapshot.company.officers.flatMap((officer) => (officer.id ? ["officer:" + officer.id] : [])) : [];
+  const wanted = [...new Set([...officerKeys, ...Object.values(input.idKeys)])];
+  if (wanted.length === 0 || !input.mayPrint) return { data, printData: data, idValues: {}, idAudit: null };
+  const targets = await findIdTargets(ctx, wanted);
+  if (targets.length === 0) return { data, printData: data, idValues: {}, idAudit: null };
   const numbers = loadFullIdNumbers(targets);
   for (const number of numbers.values()) input.secrets.add(number);
+  const idValues = Object.fromEntries(
+    Object.entries(input.idKeys).flatMap(([field, key]) => {
+      const full = numbers.get(key);
+      return full ? [[field, full]] : [];
+    }),
+  );
   const officers = snapshot.company.officers.map((officer) => {
-    const full = numbers.get("officer:" + officer.id);
+    const full = officerKeys.length > 0 ? numbers.get("officer:" + officer.id) : undefined;
     return full ? { ...officer, idNumberFull: full } : officer;
   });
-  const printData = buildSnapshotData({ ...snapshot, company: { ...snapshot.company, officers }, today });
-  return { data, printData, idAudit: { fields: [...input.idFields], count: new Set(targets.map((target) => target.person)).size } };
+  const printData = buildSnapshotData({ ...snapshot, company: { ...snapshot.company, officers }, today, documentYearEnd });
+  return { data, printData, idValues, idAudit: { fields: [...input.idFields, ...Object.keys(idValues)], count: new Set(targets.map((target) => target.person)).size } };
 }

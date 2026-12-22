@@ -10,7 +10,7 @@ export function fieldValueProblem(spec: FieldSpec, value: string): string | null
   if (!typed || spec.source === "inferred") return null;
   if (spec.type === "date") return isoFromText(typed) ? null : "Enter a date like 1 Dec 2026.";
   if (spec.type === "time") return parseTimeInput(typed) ? null : TIME_MESSAGE;
-  if (spec.type === "number" || spec.type === "currency") {
+  if (spec.type === "number" || spec.type === "currency" || spec.type === "fee") {
     const body = typed.replace(/^S\$/i, "").replace(/,/g, "").trim();
     return /^[+-]?\d+(\.\d+)?$/.test(body) ? null : "Enter a number.";
   }

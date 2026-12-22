@@ -14,12 +14,14 @@ export interface PartyContactSearchProps {
   name: string;
   /** What the list is called for a screen reader. */
   label: string;
+  /** Leave out contacts that are companies (only a person can act). */
+  hideCompanies?: boolean;
   onToggle: (party: Party) => void;
 }
 
 // Any contact in the workspace, found by typing at least two characters. A reply for an older search is ignored, and the search waits a
 // moment for typing to settle.
-export function PartyContactSearch({ chosenKeys, single, name, label, onToggle }: PartyContactSearchProps) {
+export function PartyContactSearch({ chosenKeys, single, name, label, hideCompanies = false, onToggle }: PartyContactSearchProps) {
   const [query, setQuery] = useState("");
   const [state, setState] = useState<SearchState>({ status: "idle" });
   const latest = useRef(0);
@@ -36,11 +38,11 @@ export function PartyContactSearch({ chosenKeys, single, name, label, onToggle }
       void searchPartyContactsAction({ search }).then((result) => {
         if (ticket !== latest.current) return;
         if (!result.ok) setState({ status: "error", message: result.error });
-        else setState({ status: "done", parties: result.parties });
+        else setState({ status: "done", parties: hideCompanies ? result.parties.filter((party) => !party.corporate) : result.parties });
       });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, hideCompanies]);
 
   return (
     <div className="party-contact-search">

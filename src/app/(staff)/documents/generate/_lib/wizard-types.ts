@@ -1,4 +1,5 @@
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
 import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
 import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
 
@@ -40,6 +41,8 @@ export interface WizardState {
   masterValues: Record<string, string>;
   /** Answers to the Word templates' per-person questions, by company. */
   personAnswers: Record<string, OakDocPersonAnswers>;
+  /** Each company's own answers to the person and fee questions, by company then question. */
+  companyAnswers: CompanyAnswers;
   /** Who was picked for each list, by company then section tag. */
   people: PartyPicks;
   /** People found by searching the contacts, kept so their names can be shown again. */
@@ -55,6 +58,7 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   companyQuery: "",
   masterValues: {},
   personAnswers: {},
+  companyAnswers: {},
   people: {},
   pickedContacts: {},
 };

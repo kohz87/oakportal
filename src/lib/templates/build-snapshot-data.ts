@@ -1,3 +1,4 @@
+import { companyDetailData } from "./company-detail-data";
 import { dateText } from "./date-text";
 import { financialYearEndText } from "./financial-year-end-text";
 import { moneyTextOrNull } from "./money-text-or-null";
@@ -25,6 +26,7 @@ export function buildSnapshotData(input: TemplateDataInput): Record<string, unkn
       issuedCapital: moneyTextOrNull(c.issuedCapitalCents, c.homeCurrency),
       financialYearEnd: financialYearEndText(c.financialYearEndDay, c.financialYearEndMonth),
       lastAgmDate: dateText(c.lastAgmDate),
+      ...companyDetailData(c.details, input.documentYearEnd),
     },
     contact: {
       name: contact?.name ?? null,

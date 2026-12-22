@@ -1,5 +1,5 @@
 import { fieldLabel } from "@/lib/labels/field-label";
-import type { FieldSpec, FieldType } from "./field-spec";
+import { OPTION_TYPES, type FieldSpec, type FieldType } from "./field-spec";
 import { inferFieldType } from "./infer-field-type";
 import { asFieldType } from "./as-field-type";
 import { definitionKey } from "./definition-key";
@@ -22,7 +22,7 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     const choices = parseFieldChoices(entry?.options);
     const setType = asFieldType(entry?.valueType);
     if (setType) {
-      return { key, label, type: setType, choices: setType === "choice" ? choices : [], source: "set" };
+      return { key, label, type: setType, choices: OPTION_TYPES.includes(setType) ? choices : [], source: "set" };
     }
     if (choices.length > 0) {
       const contact = entry?.fieldKind === "contact";

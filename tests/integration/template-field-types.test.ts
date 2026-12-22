@@ -70,4 +70,16 @@ describe("template field types (integration)", () => {
     const template = await wordTemplate(user.workspaceId, user.userId);
     await expect(saveTemplateFieldTypes(user.ctx, { templateId: template.id, fields: [{ key: "custom.x", valueType: "choice", options: [] }] })).rejects.toBeInstanceOf(ValidationError);
   });
+
+  it("saves who may be picked and a fee's service, and refuses what neither can mean", async () => {
+    const user = await makeVaultUser("field-types-people", GRANTS);
+    workspaces.push(user.workspaceId);
+    const template = await wordTemplate(user.workspaceId, user.userId);
+    const save = (valueType: string, options: string[]) => saveTemplateFieldTypes(user.ctx, { templateId: template.id, fields: [{ key: "custom.zz", valueType, options }] });
+    await expect(save("person", ["everyone"])).rejects.toThrow("Choose who may be picked");
+    await expect(save("fee", ["One", "Two"])).rejects.toThrow("one service only");
+    await save("person", ["directors", "contacts"]);
+    const after = await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } });
+    expect(after.placeholders).toEqual(expect.arrayContaining([expect.objectContaining({ key: "custom.zz", valueType: "person", options: ["directors", "contacts"] })]));
+  });
 });

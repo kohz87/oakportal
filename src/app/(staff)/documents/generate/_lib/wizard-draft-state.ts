@@ -3,7 +3,7 @@ import { normaliseFieldValue } from "@/lib/templates/fields/normalise-field-valu
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-type SavedState = Pick<WizardState, "step" | "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "people" | "pickedContacts">>;
+type SavedState = Pick<WizardState, "step" | "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "people" | "pickedContacts">>;
 
 // The wizard state to start from when a saved draft is resumed. Templates that no longer exist or are Word templates without their Word file, and companies that no longer exist, are dropped,
 // and the step falls back so the person never lands on a step they cannot use.
@@ -27,6 +27,7 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
       }),
     ),
     people: Object.fromEntries(Object.entries(saved.people ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
+    companyAnswers: Object.fromEntries(Object.entries(saved.companyAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
     pickedContacts: saved.pickedContacts ?? {},
     personAnswers: Object.fromEntries(Object.entries(saved.personAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
   };

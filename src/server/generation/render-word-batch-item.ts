@@ -13,6 +13,7 @@ import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/w
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
+import type { ResolvedAnswers } from "./sources/resolve-company-answers";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { findIdTargets } from "./id-numbers/find-id-targets";
 import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
@@ -41,6 +42,8 @@ export async function renderWordBatchItem(
     document: { id: string; title: string; companyId: string };
     /** The types of the typed values, merged over the batch's templates. */
     specs: FieldSpec[];
+    /** This company's person and fee answers. */
+    answers?: ResolvedAnswers;
     claim?: StepClaim;
   },
   secrets: Set<string>,
@@ -62,6 +65,7 @@ export async function renderWordBatchItem(
     personFields: personFieldsBySection(scan.personFields, readPersonFieldDefinitions(input.template.placeholders)),
     personAnswers: scan.personFields.length > 0 ? await readItemPersonAnswers(ctx, input.itemId) : undefined,
     specs: input.specs,
+    answers: input.answers,
     picks: await readItemPeople(ctx, input.itemId),
   });
   let printed = fill;

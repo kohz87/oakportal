@@ -1,0 +1,86 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { sgToday } from "@/lib/deadlines/sg-today";
+import { NotFoundError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import type { CompanyPerson, PersonHeading } from "@/lib/templates/company-answers/company-answer-types";
+import { maskedId } from "@/lib/templates/masked-id";
+import type { OakDocPerson } from "@/lib/templates/oak-doc/oak-doc-types";
+import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
+import { contactPerson } from "../contact-person";
+import { loadContactDetails } from "../load-contact-details";
+import { officerPerson } from "../officer-person";
+import { OFFICER_SELECT } from "../officer-select";
+import { shareholderPerson } from "../people/shareholder-person";
+import { PERSON_CONTACT_SELECT } from "./person-contact-select";
+import { splitNamesakes } from "./split-namesakes";
+
+const DIRECTOR_ROLES: readonly string[] = ["DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR", "NOMINEE_DIRECTOR"];
+
+// A person with the record each heading they fit reads from, so "director" prints the director's post and not another one. Server only.
+export type CompanyPersonRecord = CompanyPerson & { records: Partial<Record<PersonHeading, OakDocPerson>> };
+
+// The current people of one company: officers in office today, shareholders, and (for someone who may read contacts) its contacts. One
+// person has one key across the lists; two people who share a name stay two. Nobody who has left office is in it.
+export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<{ companyName: string; people: CompanyPersonRecord[]; contactsHidden: boolean }> {
+  await requirePermission(ctx, "companies", "read");
+  const db = getScopedDb(ctx);
+  const company = await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } });
+  if (!company) throw new NotFoundError("Company not found.");
+  const contactsHidden = !(await hasPermission(ctx, "contacts", "read"));
+  const [officers, holders, links] = await Promise.all([
+    db.companyOfficer.findMany({
+      where: { companyId, isCurrent: true, OR: [{ cessationDate: null }, { cessationDate: { gt: sgToday() } }] },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: { ...OFFICER_SELECT, idNumberHash: true },
+    }),
+    db.companyShareholder.findMany({
+      where: { companyId, isCurrent: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: { id: true, contactId: true, name: true, shareholderType: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, idNumberHash: true, nationality: true, address: true, allotmentDate: true },
+    }),
+    contactsHidden ? [] : db.companyContact.findMany({ where: { companyId, deletedAt: null }, orderBy: [{ isPrimary: "desc" }, { id: "asc" }], select: { contactId: true, relationship: true } }),
+  ]);
+  const contactIds = [...officers, ...holders, ...links].flatMap((row) => (row.contactId ? [row.contactId] : []));
+  const [contacts, details] = await Promise.all([
+    db.contact.findMany({ where: { id: { in: contactIds }, deletedAt: null }, select: PERSON_CONTACT_SELECT }),
+    loadContactDetails(ctx, contactIds),
+  ]);
+  const contactOf = new Map(contacts.map((contact) => [contact.id, contact]));
+  const linked = links.filter((link, index) => contactOf.has(link.contactId) && links.findIndex((other) => other.contactId === link.contactId) === index);
+  const rows = [
+    ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.role as string, address: row.address })),
+    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: "", address: row.address })),
+    ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, idNumberHash: null, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
+  ];
+  const people = groupPartyRows(rows)
+    .flatMap((group) => splitNamesakes(group.rows))
+    .map((group): CompanyPersonRecord => {
+      const first = group[0]!;
+      const contact = first.contactId ? contactOf.get(first.contactId) : undefined;
+      const corporateContact = contact?.contactType === "CORPORATE" ? contact : undefined;
+      const records: Partial<Record<PersonHeading, OakDocPerson>> = {};
+      for (const row of group) {
+        const officer = row.source === "officers" ? officers.find((item) => item.id === row.id) : undefined;
+        const holder = row.source === "shareholders" ? holders.find((item) => item.id === row.id) : undefined;
+        const link = row.source === "contacts" ? linked.find((item) => item.contactId === row.id) : undefined;
+        if (officer) records[DIRECTOR_ROLES.includes(officer.role) ? "directors" : officer.role === "SECRETARY" ? "secretaries" : "officers"] ??= officerPerson(officer, details);
+        if (holder) records.shareholders ??= shareholderPerson(holder, details, corporateContact);
+        if (link && contact) records.contacts ??= contactPerson({ relationship: link.relationship, contact }, details);
+      }
+      const known = Object.values(records);
+      const own = [...officers, ...holders].find((row) => group.some((item) => item.id === row.id) && row.idNumberLast4) ?? contact;
+      const numbered = own ? maskedId(own.idNumberPrefix, own.idNumberLast4) : null;
+      return {
+        key: first.contactId ? "contact:" + first.contactId : (first.source === "officers" ? "officer:" : "shareholder:") + first.id,
+        name: first.name,
+        headings: Object.keys(records) as PersonHeading[],
+        corporate: corporateContact !== undefined || known.some((person) => person.isCorporate),
+        detail: numbered ?? (known.find((person) => person.email)?.email || known.find((person) => person.address)?.address || ""),
+        records,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name) || (a.key < b.key ? -1 : 1));
+  return { companyName: company.name, people, contactsHidden };
+}

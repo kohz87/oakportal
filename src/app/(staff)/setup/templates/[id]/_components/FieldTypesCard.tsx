@@ -4,7 +4,8 @@ import { useContext, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/useToast";
-import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
+import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
+import { OPTION_TYPES, type FieldSpec, type FieldType } from "@/lib/templates/fields/field-spec";
 import { saveFieldTypesAction } from "../actions/save-field-types-action";
 import { FieldTypeRow } from "./FieldTypeRow";
 import { TemplateVersionContext } from "./template-version-context";
@@ -30,7 +31,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
         spec.key,
         {
           type: spec.source === "set" ? spec.type : null,
-          options: spec.source === "set" && spec.type === "choice" ? spec.choices.map((choice) => choice.label).join("\n") : "",
+          options: spec.source === "set" && OPTION_TYPES.includes(spec.type) ? spec.choices.map((choice) => (spec.type === "choice" ? choice.label : choice.value)).join("\n") : "",
         },
       ]),
     ),
@@ -46,6 +47,10 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
     );
   }
 
+  // As the types stand on screen: the values a picked person supplies are not asked, so their rows say who fills them.
+  const { questions } = splitCompanyQuestions(specs.map((spec) => ({ ...spec, type: drafts[spec.key]?.type ?? (spec.source === "set" ? "text" : spec.type) })));
+  const suppliedBy = new Map(questions.flatMap((question) => (question.type === "person" ? question.details.map((detail) => [detail.key, question.label] as const) : [])));
+
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
@@ -58,7 +63,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
         return {
           key: spec.key,
           valueType: draft.type,
-          options: draft.type === "choice" ? draft.options.split("\n").map((line) => line.trim()).filter((line) => line.length > 0) : [],
+          options: draft.type && OPTION_TYPES.includes(draft.type) ? draft.options.split("\n").map((line) => line.trim()).filter((line) => line.length > 0) : [],
         };
       }),
     });
@@ -80,6 +85,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
               type={draft.type}
               options={draft.options}
               disabled={!canEdit}
+              suppliedBy={suppliedBy.get(spec.key)}
               onChange={(next) => setDrafts((current) => ({ ...current, [spec.key]: next }))}
             />
           );

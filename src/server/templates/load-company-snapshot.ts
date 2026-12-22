@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import type { CompanySnapshot, ContactSnapshot } from "@/lib/templates/build-template-data-types";
+import { loadCompanyDetails } from "./load-company-details";
 import { loadPreviewContact } from "./load-preview-contact";
 
 export type PreviewSnapshot = {
@@ -13,7 +14,7 @@ export type PreviewSnapshot = {
   firmUen: string | null;
 };
 
-// The snapshot of one live company: its current officers, shareholders and primary contact, with the firm name, address and UEN
+// The snapshot of one live company: its current officers, shareholders, record details (activity, auditor, GST, share classes, directors' fees) and primary contact, with the firm name, address and UEN
 // from the workspace. ID numbers are read as stored prefix and last four only (a company's UEN in full). The single source of template data.
 export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<PreviewSnapshot> {
   const db = getScopedDb(ctx);
@@ -35,7 +36,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
     },
   });
   if (!company) throw new NotFoundError("Company not found.");
-  const [address, officers, holders, primary, firm] = await Promise.all([
+  const [address, officers, holders, primary, firm, details] = await Promise.all([
     db.companyAddress.findFirst({
       where: { companyId: company.id, addressType: "REGISTERED_OFFICE", isCurrent: true },
       select: { fullAddress: true },
@@ -64,6 +65,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       select: { contactId: true },
     }),
     getWorkspaceFirm(ctx.workspaceId),
+    loadCompanyDetails(ctx, company.id),
   ]);
   const holderContactIds = holders.flatMap((holder) => (holder.contactId ? [holder.contactId] : []));
   const companyContacts = holderContactIds.length
@@ -85,6 +87,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       financialYearEndDay: company.financialYearEndDay,
       financialYearEndMonth: company.financialYearEndMonth,
       lastAgmDate: company.lastAgmDate,
+      details,
       officers: officers.map((o) => ({
         id: o.id,
         name: o.name,

@@ -14,6 +14,8 @@ import { listBatchIdNumbers } from "./id-numbers/list-batch-id-numbers";
 import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 import { checkPicks } from "./people/check-picks";
+import { checkCompanyAnswers } from "./sources/check-company-answers";
+import { loadBatchQuestions } from "./sources/load-batch-questions";
 import { loadActiveTemplates } from "./load-active-templates";
 import { loadGenerationCompanies } from "./load-generation-companies";
 import { planBatchItems } from "./plan-batch-items";
@@ -54,9 +56,11 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
     const problem = fieldValueProblem(spec, args.masterValues[spec.key] ?? "");
     if (problem) throw new ValidationError(spec.label + ": " + problem, { masterValues: [spec.label + ": " + problem] });
   }
+  const { questions } = await loadBatchQuestions(ctx, templateIds);
+  const companyAnswers = await checkCompanyAnswers(ctx, { answers: args.companyAnswers, companyIds, questions });
   const plan = planBatchItems(templates, companies, new Date());
   const idNumbers = (await mayPrintFullIds(ctx))
-    ? await listBatchIdNumbers(ctx, plan.map((planned) => ({ templateId: planned.template.id, companyId: planned.company.id, picks: args.people?.[planned.company.id] ?? null })))
+    ? await listBatchIdNumbers(ctx, plan.map((planned) => ({ templateId: planned.template.id, companyId: planned.company.id, picks: args.people?.[planned.company.id] ?? null })), { questions, answers: companyAnswers })
     : { fields: [], count: 0 };
   const workspaceId = ctx.workspaceId;
 
@@ -103,6 +107,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
             companyName: planned.company.name,
             templateName: planned.template.name,
             ...(args.personAnswers[planned.company.id] ? { personAnswers: args.personAnswers[planned.company.id] } : {}),
+            ...(companyAnswers[planned.company.id] ? { companyAnswers: companyAnswers[planned.company.id] } : {}),
             ...(args.people ? { people: args.people[planned.company.id] ?? {} } : {}),
           },
         },

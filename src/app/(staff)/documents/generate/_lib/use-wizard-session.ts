@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { readWizardSession } from "./wizard-session";
+import { sessionCompanyAnswers } from "./session-company-answers";
 import { wizardSessionKey } from "./wizard-session-key";
 import { wizardSessionValues } from "./wizard-session-values";
 import { INITIAL_WIZARD_STATE, type WizardCompany, type WizardState, type WizardTemplate } from "./wizard-types";
@@ -21,7 +22,7 @@ export interface WizardSessionOptions {
 }
 
 // Keeps a batch with no saved draft in this browser tab (not on the server) so a refresh or a trip to another page brings it back. ID numbers
-// are never kept, and neither are the answers about people (they may hold ID numbers); those stay in saved drafts only. It is read after the page has loaded, so the first paint matches the server's. A browser with no storage keeps nothing.
+// are never kept, and neither are the answers about people or anything typed for one company (they may hold ID numbers); those stay in saved drafts only. It is read after the page has loaded, so the first paint matches the server's. A browser with no storage keeps nothing.
 export function useWizardSession({ scope, restore, started, state, draftId, templates, companies, onRestore }: WizardSessionOptions) {
   const [ready, setReady] = useState(false);
   const key = wizardSessionKey(scope);
@@ -45,7 +46,7 @@ export function useWizardSession({ scope, restore, started, state, draftId, temp
     try {
       const empty = JSON.stringify(state) === JSON.stringify(INITIAL_WIZARD_STATE);
       if (started || empty || draftId) window.sessionStorage.removeItem(key);
-      else window.sessionStorage.setItem(key, JSON.stringify({ state: { ...state, masterValues: wizardSessionValues(state.masterValues), personAnswers: {} }, draftId }));
+      else window.sessionStorage.setItem(key, JSON.stringify({ state: { ...state, masterValues: wizardSessionValues(state.masterValues), personAnswers: {}, companyAnswers: sessionCompanyAnswers(state.companyAnswers) }, draftId }));
     } catch {
       // Storage is full or blocked: the batch is simply not kept.
     }

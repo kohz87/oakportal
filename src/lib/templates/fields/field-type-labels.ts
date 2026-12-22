@@ -10,4 +10,6 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   currency: "Amount in S$",
   boolean: "Yes or no",
   choice: "Choice",
+  person: "Person",
+  fee: "Fee",
 };

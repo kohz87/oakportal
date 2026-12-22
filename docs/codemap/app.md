@@ -759,6 +759,12 @@ src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.test.tsx — Tests the share capital card shows Edit only to a person who may update the company
 src/app/(staff)/companies/[id]/_components/ShareCapitalEditButton.tsx — The share capital card's Edit action: opens the paid-up capital dialog
 src/app/(staff)/companies/[id]/_components/ShareCapitalEditForm.tsx — The dialog form: paid-up capital in dollars and issued shares, both or neither
+src/app/(staff)/companies/[id]/_components/DirectorFeesCard.tsx — Directors' fees card on the Profile tab: one total per financial year, with Add, Edit and Remove
+src/app/(staff)/companies/[id]/_components/DirectorFeesCard.test.tsx — Test: totals show to readers, actions only with companies:update
+src/app/(staff)/companies/[id]/_components/DirectorFeesButton.tsx — Add fees or Edit: opens the dialog for one year's total
+src/app/(staff)/companies/[id]/_components/DirectorFeesForm.tsx — The dialog form: year end, total and currency
+src/app/(staff)/companies/[id]/_components/RemoveDirectorFeesButton.tsx — Remove on a year's row; opens a confirmation
+src/app/(staff)/companies/[id]/_components/RemoveDirectorFeesForm.tsx — Confirms removing one year's directors' fees
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
 src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; paged; envelope rows and the New envelope button bring the person back to this tab
 src/app/(staff)/companies/[id]/_components/SigningTab.test.tsx — Tests that New envelope and envelope rows carry the way back
@@ -837,6 +843,8 @@ src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — cre
 src/app/(staff)/companies/[id]/actions/create-fee-line-action.ts — server action: add a fee line via createFeeLine.
 src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
 src/app/(staff)/companies/[id]/actions/update-share-capital-action.ts — Server action: saves paid-up capital and issued shares through updateCompany (only paidUpCapital is sent)
+src/app/(staff)/companies/[id]/actions/save-director-fees-action.ts — Server action: adds or changes one year's directors' fees
+src/app/(staff)/companies/[id]/actions/remove-director-fees-action.ts — Server action: removes one year's directors' fees
 src/app/(staff)/companies/[id]/actions/form-flag.test.ts — Tests for form-flag
 src/app/(staff)/companies/[id]/actions/form-flag.ts — Reads a checkbox from form data as true or false
 src/app/(staff)/companies/[id]/actions/link-contact-action.ts — Server action: links a contact to the company
@@ -2040,6 +2048,10 @@ src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-d
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
 src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
 src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
+src/app/(staff)/documents/generate/_components/CompanyAnswersCard.tsx — step 3, For each company: one block per company with its person and fee questions
+src/app/(staff)/documents/generate/_components/CompanyAnswersCard.test.tsx — Tests the person and fee questions: headings, namesakes, Someone else, tiered and hidden fees
+src/app/(staff)/documents/generate/_components/PersonQuestion.tsx — One person picked from the company's people, found in contacts, or typed
+src/app/(staff)/documents/generate/_components/FeeQuestion.tsx — One fee picked from the company's services, or another amount typed
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's floating bar: Back and why Next is off, saved note, Discard, Save & Exit, primary button
 src/app/(staff)/documents/generate/_components/GenerateWizard.wiring.test.tsx — Tests the wizard bar wiring: Save & Exit, deleted and discarded drafts, and the step 4 button
 src/app/(staff)/documents/generate/_components/WizardNav.test.tsx — Tests the batch bar: order, reasons, link primary, short labels, saved note
@@ -2073,6 +2085,14 @@ src/app/(staff)/documents/generate/_lib/is-slow-run.ts — Whether a run has had
 src/app/(staff)/documents/generate/_lib/is-slow-run.test.ts — Tests for isSlowRun
 src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
 src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
+src/app/(staff)/documents/generate/_lib/toggle-company.ts — Ticks or unticks a company; an unticked one takes its answers with it
+src/app/(staff)/documents/generate/_lib/use-company-answers.ts — State of the For each company card: sources, defaults, answers, problems
+src/app/(staff)/documents/generate/_lib/use-company-sources.ts — Loads the chosen companies' people and fees when a question asks for them
+src/app/(staff)/documents/generate/_lib/with-default-answers.ts — Fills the default answer of each untouched person or fee question
+src/app/(staff)/documents/generate/_lib/company-answer-state.ts — The company answers to send, what is wrong with them and what is still empty
+src/app/(staff)/documents/generate/_lib/company-answer-state.test.ts — Tests for defaults, unticking a company, stale picks and the browser tab copy
+src/app/(staff)/documents/generate/_lib/session-company-answers.ts — The company answers the browser tab may keep: picks, never typed text
+src/app/(staff)/documents/generate/actions/load-company-sources-action.ts — Server action: the people and fees each chosen company offers
 src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps a batch with no saved draft in the browser tab so a refresh brings it back
 src/app/(staff)/documents/generate/_lib/is-draft-gone.ts — True when the server says the saved draft is no longer there
 src/app/(staff)/documents/generate/_lib/is-draft-gone.test.ts — Test: matches the words both draft services refuse with
@@ -2985,7 +3005,8 @@ src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Pre
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
-src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type and choices
+src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
+src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
 
 ## src/app/(staff)/setup/templates/[id]/_lib
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
