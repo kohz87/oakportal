@@ -1,11 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useContext } from "react";
 import { Button } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { FormError } from "../../../../_shared/FormError";
 import { replaceWordFileAction } from "../actions/replace-word-file-action";
+import { TemplateVersionContext } from "./template-version-context";
+
+type ReplaceState = Awaited<ReturnType<typeof replaceWordFileAction>> | null;
 
 export interface WordTemplateCardProps {
   templateId: string;
@@ -22,7 +25,14 @@ export interface WordTemplateCardProps {
 // A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file.
 // Word templates are never edited in the app.
 export function WordTemplateCard({ templateId, fileName, sizeText, fileState, canReplace, needs }: WordTemplateCardProps) {
-  const [state, action, pending] = useActionState(replaceWordFileAction, null);
+  const token = useContext(TemplateVersionContext);
+  const replace = async (previous: ReplaceState, formData: FormData) => {
+    formData.set("seenVersion", String(token.version));
+    const result = await replaceWordFileAction(previous, formData);
+    if (result.ok) token.moveOn(result.version);
+    return result;
+  };
+  const [state, action, pending] = useActionState<ReplaceState, FormData>(replace, null);
   const fileReady = fileState === "ready";
   return (
     <div className="li boxed">

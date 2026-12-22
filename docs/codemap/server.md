@@ -422,13 +422,15 @@ src/server/templates/find-word-template-states.ts — The Oakcloud Word template
 src/server/templates/get-letterhead.ts — the workspace letterhead or null
 src/server/templates/get-partial.ts — one live partial or NotFound
 src/server/templates/get-template.ts — One live template with its editor JSON, or NotFoundError
-src/server/templates/insert-partial.ts — partial insert and audit in one transaction
-src/server/templates/insert-template.ts — Inserts a template and its audit entry in one transaction
+src/server/templates/insert-partial.ts — partial insert, its first version and audit in one transaction
+src/server/templates/insert-template.ts — Inserts a template, its first version and its audit entry in one transaction
 src/server/templates/letterhead-image-uri.ts — letterhead image as a data URI
 src/server/templates/letterhead-print.ts — letterhead for the PDF renderer
 src/server/templates/list-partials.ts — lists live partials with search and category
 src/server/templates/list-presets.ts — presets with their template ids in order
 src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first, marking Oakcloud Word templates. The HTML body is not loaded
+src/server/templates/lock-template.ts — locks one template row until the transaction ends, so two saves cannot both pass the page check
+src/server/templates/require-version-unchanged.ts — refuses a write when the version changed since the page loaded
 src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
 src/server/templates/load-partial-map.ts — loads partials and the partials they reference
 src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone
@@ -438,10 +440,10 @@ src/server/templates/normalize-preset-name.ts — normalized preset name
 src/server/templates/partial-preview-html.ts — partial filled with the sample company
 src/server/templates/partial-usage.ts — counts templates using each partial
 src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
-src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited.
+src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
-src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the
+src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
 src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
 src/server/templates/save-preset.ts — creates or updates a preset and its items
@@ -451,8 +453,8 @@ src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JP
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — templates that reference one partial
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
-src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn
-src/server/templates/update-template.ts — saves a template, bumps the version, audits
+src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn; keeps the new version
+src/server/templates/update-template.ts — saves a template and keeps the new version; refuses when the page is out of date; saves at the same moment wait their turn
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
 src/server/vault/assert-vault-company.ts — The company must exist and be live in the workspace (the caller's scope applies)
@@ -2914,7 +2916,7 @@ src/server/updates/update-permissions.test.ts — Tests: Check now needs the per
 src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Property tests for the same-origin rule with and without Sec-Fetch-Site (fixed bug)
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
-src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version
+src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
 src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
 src/server/forms/assert-condition-order-not-worse.ts — A reorder or move is refused only when it newly breaks a question's condition
@@ -3361,3 +3363,17 @@ src/server/forms/set-or-delete.ts — setOrDelete(target, key, value): sets a ke
 src/server/forms/to-choice-rules.test.ts — Test: toChoiceRules(options, validation): the options, minimum ticks and own-answer switch a choice question is checked against
 src/server/forms/to-choice-rules.ts — toChoiceRules(options, validation): the options, minimum ticks and own-answer switch a choice question is checked against
 src/server/forms/unique-option-value.ts — uniqueOptionValue(label, taken): a stored value for a new choice, numbered when the wording is already used
+
+## src/server/templates/versions
+src/server/templates/versions/write-template-version.ts — Keeps a template's new version in the caller's transaction; the first time also the version replaced. Every write that raises a template's version calls it
+src/server/templates/versions/write-partial-version.ts — The same for a standard clause
+src/server/templates/versions/load-clause-versions.ts — The clauses a template uses, nested ones too, with their versions at that moment
+src/server/templates/versions/list-template-versions.ts — A template's versions, newest first, with who saved each
+src/server/templates/versions/list-partial-versions.ts — A clause's versions, newest first, with who saved each
+src/server/templates/versions/get-template-version.ts — One version of a template or NotFound
+src/server/templates/versions/get-partial-version.ts — One version of a clause or NotFound
+src/server/templates/versions/is-version-number.ts — True for a number a version column can hold
+src/server/templates/versions/find-changed-clauses.ts — Which clauses changed or went since a template version was kept
+src/server/templates/versions/restore-template-version.ts — Writes an old version of a template as a new one; changes no clause; a Word file must still be there and match
+src/server/templates/versions/restore-partial-version.ts — Publishes an old version of a clause as a new one, keeping its reference name and any draft
+src/server/templates/versions/partial-restore-problem.ts — Why a clause version cannot be restored (blank, or a Word clause)

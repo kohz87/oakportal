@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/useToast";
 import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
 import { saveFieldTypesAction } from "../actions/save-field-types-action";
 import { FieldTypeRow } from "./FieldTypeRow";
+import { TemplateVersionContext } from "./template-version-context";
 
 type Draft = { type: FieldType | null; options: string };
 
@@ -22,6 +23,7 @@ export interface FieldTypesCardProps {
 // gives stays as it is when a field is left on Automatic.
 export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: FieldTypesCardProps) {
   const toast = useToast();
+  const token = useContext(TemplateVersionContext);
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
       specs.map((spec) => [
@@ -50,6 +52,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
     setError(null);
     const result = await saveFieldTypesAction({
       templateId,
+      seenVersion: token.version,
       fields: specs.map((spec) => {
         const draft = drafts[spec.key] ?? { type: null, options: "" };
         return {
@@ -60,8 +63,9 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
       }),
     });
     setSaving(false);
-    if (result.ok) toast.toast("Field types saved.");
-    else setError(result.error);
+    if (!result.ok) return setError(result.error);
+    token.moveOn(result.version);
+    toast.toast("Field types saved.");
   };
 
   return (

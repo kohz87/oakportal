@@ -7,11 +7,16 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { lockTemplate } from "./lock-template";
 import { requirePersonWriter } from "./require-person-writer";
+import { requireVersionUnchanged } from "./require-version-unchanged";
+import { writeTemplateVersion } from "./versions/write-template-version";
 
 const FIELD_TYPE = z.enum(["text", "textarea", "date", "time", "number", "currency", "boolean", "choice"]);
 const INPUT = z.object({
   templateId: z.string().min(1).max(64),
+  // The version the page showed; the save is refused when someone else has saved since.
+  seenVersion: z.int().min(1).optional(),
   fields: z
     .array(
       z.object({
@@ -24,33 +29,32 @@ const INPUT = z.object({
 });
 
 // Saves the field types a template's fields are given on the Field types card. Works for Word and app-made templates; the content is
-// never touched. A choice needs at least one option. Needs templates:update, from a person only; writes one audit entry and bumps the version.
+// never touched. A choice needs at least one option. Needs templates:update, from a person only; writes one audit entry and keeps the new version.
 export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<{ version: number }> {
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "update");
-  const { templateId, fields } = parseOrThrow(INPUT, input);
+  const { templateId, seenVersion, fields } = parseOrThrow(INPUT, input);
   if (fields.some((field) => field.valueType === "choice" && field.options.length === 0)) {
     throw new ValidationError("A choice needs at least one option.");
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
-    const template = await tx.documentTemplate.findFirst({
-      where: { id: templateId, deletedAt: null },
-      select: { id: true, name: true, version: true, placeholders: true },
-    });
+    await lockTemplate(tx, ctx.workspaceId, templateId);
+    const template = await tx.documentTemplate.findFirst({ where: { id: templateId, deletedAt: null } });
     if (!template) throw new NotFoundError("Template not found.");
-    const version = template.version + 1;
-    await tx.documentTemplate.update({
+    requireVersionUnchanged(seenVersion, template.version, "template");
+    const updated = await tx.documentTemplate.update({
       where: { id: template.id },
-      data: { placeholders: mergeFieldSettings(template.placeholders, fields) as Prisma.InputJsonValue, version },
+      data: { placeholders: mergeFieldSettings(template.placeholders, fields) as Prisma.InputJsonValue, version: { increment: 1 } },
     });
+    await writeTemplateVersion(tx, ctx, { before: template, after: updated, reason: "field_types" });
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_FIELD_TYPES_UPDATED",
       resource: "templates",
       resourceId: templateId,
       summary: "Changed the field types of " + template.name,
       before: { version: template.version },
-      after: { version, fields: fields.map((field) => ({ key: field.key, valueType: field.valueType })) },
+      after: { version: updated.version, fields: fields.map((field) => ({ key: field.key, valueType: field.valueType })) },
     });
-    return { version };
+    return { version: updated.version };
   });
 }

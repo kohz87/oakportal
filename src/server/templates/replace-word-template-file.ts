@@ -11,18 +11,22 @@ import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadat
 import { scanOakDocFile } from "@/lib/templates/oak-doc/scan-oak-doc-file";
 import { DOCX_MIME_TYPE } from "@/server/generation/read-generated-docx";
 import { discardReplacedDocx } from "@/server/generation/discard-replaced-docx";
+import { lockTemplate } from "./lock-template";
 import { requirePersonWriter } from "./require-person-writer";
+import { requireVersionUnchanged } from "./require-version-unchanged";
+import { writeTemplateVersion } from "./versions/write-template-version";
 
 const MAX_WORD_FILE_BYTES = 25 * 1024 * 1024;
 
 // Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with
 // word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the
-// file itself. The new file is kept as a stored file of its own (so backups include it); the old file stays in storage. Audited.
+// file itself. The new file is kept as a stored file of its own (so backups include it); the old file stays in storage,
+// because the version before this one names it: no clean-up may delete a Word file without looking in DocumentTemplateVersion. Audited.
 // Returns what the file contains that Oakportal cannot fill, so the screen can warn.
 export async function replaceWordTemplateFile(
   ctx: Ctx,
-  input: { templateId: string; fileName: string; bytes: Uint8Array },
-): Promise<{ fieldCount: number; unsupported: string[] }> {
+  input: { templateId: string; fileName: string; bytes: Uint8Array; seenVersion?: number },
+): Promise<{ version: number; fieldCount: number; unsupported: string[] }> {
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "update");
   if (input.bytes.byteLength === 0 || input.bytes.byteLength > MAX_WORD_FILE_BYTES) {
@@ -40,13 +44,16 @@ export async function replaceWordTemplateFile(
   // Kept as a stored file, so backups include it.
   const stored = await storeFile(ctx, { name: input.fileName, mimeType: DOCX_MIME_TYPE, bytes: input.bytes });
   const storageKey = stored.storageKey;
+  let version: number;
   try {
-    await getScopedDb(ctx).$transaction(async (tx) => {
+    version = await getScopedDb(ctx).$transaction(async (tx) => {
+      await lockTemplate(tx, ctx.workspaceId, input.templateId);
       const existing = await tx.documentTemplate.findFirst({ where: { id: input.templateId, deletedAt: null } });
       const before = readOakDocMetadata(existing?.contentJson);
       if (!existing || !before) throw new NotFoundError("Word template not found.");
+      requireVersionUnchanged(input.seenVersion, existing.version, "template");
       const record = (existing.contentJson as { oakDoc: Record<string, unknown> }).oakDoc;
-      await tx.documentTemplate.update({
+      const updated = await tx.documentTemplate.update({
         where: { id: existing.id },
         data: {
           contentJson: {
@@ -56,6 +63,7 @@ export async function replaceWordTemplateFile(
           version: { increment: 1 },
         },
       });
+      await writeTemplateVersion(tx, ctx, { before: existing, after: updated, reason: "word_file" });
       await writeAudit(tx, ctx, {
         action: "TEMPLATE_WORD_FILE_REPLACED",
         resource: "templates",
@@ -64,10 +72,11 @@ export async function replaceWordTemplateFile(
         before: { fileName: before.fileName, sha256: before.sha256, fileSize: before.fileSize },
         after: { fileName: input.fileName, sha256, fileSize: input.bytes.byteLength },
       });
+      return updated.version;
     });
   } catch (err) {
     await discardReplacedDocx(ctx, stored.id);
     throw err;
   }
-  return { fieldCount: scan.fieldTags.length, unsupported: describeUnsupportedOakDocTags(scan.unsupportedTags) };
+  return { version, fieldCount: scan.fieldTags.length, unsupported: describeUnsupportedOakDocTags(scan.unsupportedTags) };
 }

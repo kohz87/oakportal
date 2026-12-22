@@ -13,20 +13,26 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { WORD_TEMPLATE_EDIT_REFUSAL } from "@/lib/templates/word-template-notes";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { lockTemplate } from "./lock-template";
 import { prepareTemplateWrite } from "./prepare-template-write";
 import { requirePersonWriter } from "./require-person-writer";
+import { requireVersionUnchanged } from "./require-version-unchanged";
 import { templateInputSchema } from "./schemas";
+import { writeTemplateVersion } from "./versions/write-template-version";
 
-// Saves a template. The version goes up by one; without contentJson the stored content is kept. A Word template from Oakcloud
+// Saves a template as its next version, which is kept in its history; without contentJson the stored content is kept. seenVersion is the
+// version the page showed: when someone else has saved since, the save is refused. A Word template from Oakcloud
 // is refused outright: its stored file record is not editor content, and saving would write an empty document over it.
-export async function updateTemplate(ctx: Ctx, id: string, input: unknown) {
+export async function updateTemplate(ctx: Ctx, id: string, input: unknown, seenVersion?: number) {
   const data = parseOrThrow(templateInputSchema, input);
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "update");
   const row = await getScopedDb(ctx).$transaction(async (tx) => {
+    await lockTemplate(tx, ctx.workspaceId, id);
     const existing = await tx.documentTemplate.findFirst({ where: { id, deletedAt: null } });
     if (!existing) throw new NotFoundError("Template not found.");
     if (isOakDocTemplate(existing.contentJson)) throw new ValidationError(WORD_TEMPLATE_EDIT_REFUSAL);
+    requireVersionUnchanged(seenVersion, existing.version, "template");
     const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? existing.contentJson : EMPTY_TEMPLATE_DOC);
     const prepared = prepareTemplateWrite(doc);
     // The field list is rebuilt from the text, so the types set on the Field types card are carried over by key.
@@ -49,6 +55,7 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown) {
         version: { increment: 1 },
       },
     });
+    await writeTemplateVersion(tx, ctx, { before: existing, after: updated, reason: "saved" });
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_UPDATED",
       resource: "templates",

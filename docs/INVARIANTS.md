@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 10; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 9; PROVEN (types) 1.
+Counts: 113 invariants. PROPERTY-TESTED 50; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 11; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -136,6 +136,11 @@ Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 106 | No section's text is lost: an off section has its own parked copy, one that is on has none, and a required one is never off | src/lib/live-doc/live-state-schema.ts, find-live-state-problem.ts | PROPERTY-TESTED | live-state.invariants.test.ts |
 | 107 | One version row per template, clause or document and number, and one directors' fee per company and year, all inside one workspace | prisma/schema/docs-versions.prisma, crm-structure.prisma | PROVEN (database) | tests/integration/database-constraints.invariants.test.ts, document-versions-schema.test.ts |
 | 108 | A stored file a document version names keeps its row and its bytes. Counterexample found: discardStoredFile removed the bytes even when the row could not be deleted | src/server/vault/discard-stored-file.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions-schema.test.ts |
+| 109 | A compare holds both documents exactly: the same and removed rows are the old text, the same and added rows the new, block by block and word by word | src/lib/diff/diff-blocks.ts, diff-words.ts, diff-list.ts | PROPERTY-TESTED | src/lib/diff/diff.invariants.test.ts |
+| 110 | A list compare within its limit makes as few changes as possible, and a paired block never crosses another pair | src/lib/diff/diff-list.ts, pair-blocks.ts | PROPERTY-TESTED | src/lib/diff/diff.invariants.test.ts |
+| 111 | Only blocks with words of their own are paired as an edit of each other. Counterexample found: a removed line across the page and an added blank line read as "Formatting changed" | src/lib/diff/pair-blocks.ts | COUNTEREXAMPLE, FIXED | src/lib/diff/html-to-blocks.test.ts, src/components/history/VersionHistory.test.tsx |
+| 112 | The newest kept version of a template is the template itself, after any order of saves and restores | src/server/templates/versions/write-template-version.ts | PROPERTY-TESTED | tests/integration/template-versions.test.ts |
+| 113 | Every file that writes a template or a standard clause also keeps its version, or is on a reasoned list | src/server/templates/* | PROVEN (static check) | tests/lint/template-versions-kept.test.ts |
 
 Held by example tests only (not proof):
 

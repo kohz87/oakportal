@@ -193,3 +193,10 @@ A repeating section is the questions between a start and an end marker. On the p
 - A button that goes away after it is used hands focus to the button that takes its place, else to its row. Do not switch a focused button off with `disabled` while it works; use `aria-disabled`.
 - A wizard's Back that disappears or is switched off hands focus to the step's heading (`useFocusHeadingAfterBack`).
 - A choice question with its choices on the right stacks at 25% and 33% width, and whenever the form is narrower than 640px (a container query, not the screen's width).
+
+## History pages
+
+- Every history page (template, standard clause, generated document) is `VersionHistory` from src/components/history under the usual page head with Back. Versions are at the left, the compare at the right, the restore bar at the foot; on a phone a Versions / Compare switch shows one half at a time.
+- The state is in the address (`readHistoryView`, `historyHref`), so Back and a shared link work.
+- A compare always reads from the older version to the newer, whichever was picked first: `diffHtml(older, newer)`. Removed and added words are `del` and `ins`, marked by line as well as colour. Settings are listed above the wording in plain words, never codes.
+- Restore never removes anything: it saves the old version as a new one, and says so beside the button. A refused restore says why in the bar.

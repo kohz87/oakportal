@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, EmptyState, ListRow, PageHead, Pill } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ListRow, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
@@ -92,7 +92,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               </div>
             )}
           </Card>
-          <Card title="Versions">
+          <Card title="Versions" actions={<ButtonLink size="sm" href={"/setup/partials/" + partial.id + "/history"}>History</ButtonLink>}>
             <div className="list">
               <ListRow
                 title={"Version " + partial.version}

@@ -4,17 +4,7 @@ import { Field } from "@/components/ui/Field";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { TextArea } from "@/components/ui/TextArea";
 import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
-
-const TYPE_LABEL: Record<FieldType, string> = {
-  text: "Text",
-  textarea: "Long text",
-  date: "Date",
-  time: "Time",
-  number: "Number",
-  currency: "Amount in S$",
-  boolean: "Yes or no",
-  choice: "Choice",
-};
+import { FIELD_TYPE_LABELS } from "@/lib/templates/fields/field-type-labels";
 
 export interface FieldTypeRowProps {
   spec: FieldSpec;
@@ -26,7 +16,7 @@ export interface FieldTypeRowProps {
 
 // One field's row on the Field types card: its label, its type (Automatic shows the type it would get), and for a choice its options.
 export function FieldTypeRow({ spec, type, options, disabled, onChange }: FieldTypeRowProps) {
-  const optionsList = (Object.keys(TYPE_LABEL) as FieldType[]).map((item) => ({ value: item, label: TYPE_LABEL[item] }));
+  const optionsList = (Object.keys(FIELD_TYPE_LABELS) as FieldType[]).map((item) => ({ value: item, label: FIELD_TYPE_LABELS[item] }));
   return (
     <div className="field-type-row">
       <p className="field-type-name">{spec.label}</p>
@@ -34,7 +24,7 @@ export function FieldTypeRow({ spec, type, options, disabled, onChange }: FieldT
         <SelectInput
           disabled={disabled}
           value={type ?? ""}
-          options={[{ value: "", label: "Automatic (" + TYPE_LABEL[spec.type].charAt(0).toLowerCase() + TYPE_LABEL[spec.type].slice(1) + ")" }, ...optionsList]}
+          options={[{ value: "", label: "Automatic (" + FIELD_TYPE_LABELS[spec.type].charAt(0).toLowerCase() + FIELD_TYPE_LABELS[spec.type].slice(1) + ")" }, ...optionsList]}
           onChange={(event) => {
             const next = event.target.value === "" ? null : (event.target.value as FieldType);
             onChange({ type: next, options });

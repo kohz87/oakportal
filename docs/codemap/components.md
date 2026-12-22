@@ -270,7 +270,7 @@ src/styles/layout.css — App shell, main column, grids (with the min-width clas
 src/styles/nav.css — Side rail (compact on tablets) or bottom dock (phones), one-row top bar from 768px (pickers fold up to 1099px; icon row on phones), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
 src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet on wide screens, bottom sheet on phones, button in the top bar up to 1279px), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip, and striped answer tables
-src/styles/tokens.css — Design tokens (light-dark colours, radii; stripe and hover tints for table rows; public pages follow the device theme)
+src/styles/tokens.css — Design tokens (light-dark colours, radii; stripe and hover tints for table rows; public pages follow the device theme); paper-added and paper-removed for a compare
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Folder-name tap area on a pseudo-element, Touch screens only: 44px minimum size or tap area for every tappable control (calendar buttons too) (the column grip and Documents button sizes included)
 src/styles/esigning.css — Add documents tab panel min-height hold, Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, wide-phone cards and compact phone cards (a table from 768px); fixed field bar below 960px (beside the rail on upright tablets); the wizard bar's foot spacing and stepper widths on tablets; signer avatar ring, level line buttons and stacked signing order; drop cue and wrapping rows; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading; the wizard bar scrolls with the page under the selected field bar, the Documents button without a border, 8px action buttons, and the two search boxes
@@ -298,6 +298,7 @@ src/components/editor/set-heading.ts — Applies a paragraph style to the cursor
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
 src/styles/templates.css — `.tpl-toolbar-flat`
+src/styles/history.css — The shared history screen: list, compare paper, restore bar, and its phone layout
 src/styles/vault.css — folders note style; the 390 rule that hid the page canvas is removed
 
 ## Forms and intake (added with the forms and intake build)
@@ -628,3 +629,17 @@ src/styles/forms-choices.css — choices on the public form and in the builder: 
 src/styles/forms-choices.test.ts — Test: the choices stylesheet uses no hex colours, has a phone rule, a pill focus style, equal-height pills and cards, and a locked-option style
 src/styles/forms-layout.test.ts — Test: repeat section spans the form grid, labels break between words, review control is a 2-column grid, answer labels align to the row top
 src/styles/walk-faults.test.ts — CSS rule tests for the layout faults found in the browser walk-through
+
+## src/components/history
+src/components/history/VersionHistory.tsx — Body of any history page: version list, compare, restore bar (templates, clauses, documents)
+src/components/history/VersionHistory.test.tsx — Tests the shared history screen
+src/components/history/VersionList.tsx — The versions, newest first, 20 to a page: number, what made it, who and when
+src/components/history/CompareWith.tsx — Select for the version to compare with
+src/components/history/ComparePaper.tsx — The compared wording on paper: words removed and added, or the name of a change without words
+src/components/history/DetailChanges.tsx — Settings that differ between two versions, before and after
+src/components/history/RestoreBar.tsx — Restore button with its hint; posts id, version and the version the page showed
+src/components/history/history-href.ts — Address of one state of a history page
+src/components/history/history-types.ts — HistoryVersion, HistoryView and RestoreState
+src/components/history/read-history-view.ts — Reads the history page's state from its address; anything unusable falls back to the newest change
+src/components/history/read-history-view.test.ts — Tests for it
+src/components/history/versions-per-page.ts — Versions on one page of the list (20)
