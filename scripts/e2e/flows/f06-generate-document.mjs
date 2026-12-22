@@ -25,14 +25,13 @@ export async function f06GenerateDocument(page) {
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" E2E edit line: reviewed by staff.");
   await page.getByRole("button", { name: "Save" }).click();
-  // The toast, not the "All changes saved." line under the editor, which is there before anything is saved.
-  await page.getByText("Document saved. The PDF was printed again.").waitFor({ timeout: 20000 });
+  await page.getByText(/^Saved as version \d+\.$/).waitFor({ timeout: 20000 });
   await go(page, state.generatedPath);
-  await page.getByRole("button", { name: "Finalize" }).click();
-  await page.getByRole("button", { name: "Finalize" }).waitFor({ state: "detached", timeout: 30000 });
+  await page.getByRole("button", { name: "Finalise" }).click();
+  await page.getByRole("button", { name: "Finalise" }).waitFor({ state: "detached", timeout: 30000 });
   await go(page, state.generatedPath);
   const text = await page.locator("main").innerText();
-  check(/Finalized/.test(text), "the document shows as finalised");
+  check(/Finalised/.test(text), "the document shows as finalised");
   // Regression: the preview once drew nothing (a missing file, or a pdf.js worker that did not match its API).
   await page.locator('[aria-label="Document pages"] canvas').first().waitFor({ timeout: 30000 });
   check(!/preview could not be drawn/i.test(await page.locator("main").innerText()), "the PDF preview is drawn");

@@ -2,6 +2,7 @@ import type { Paragraph, Table } from "docx";
 import type { Element } from "domhandler";
 import { blockNodes } from "./block-nodes";
 import { headingBlock } from "./heading-block";
+import { keepsTogether } from "./keeps-together";
 import { listBlocks } from "./list-blocks";
 import { pageBreakMode } from "./page-break-mode";
 import { paragraphBlock } from "./paragraph-block";
@@ -12,7 +13,14 @@ import { tableBlock } from "./table-block";
 import type { BlockContext } from "./types";
 
 // The Word blocks for one block-level element (p, headings, lists, quotes, pre, rules, tables and plain containers).
-export function blockElement(el: Element, ctx: BlockContext): (Paragraph | Table)[] {
+export function blockElement(el: Element, outer: BlockContext): (Paragraph | Table)[] {
+  const own = readStyle(el);
+  const ctx: BlockContext = {
+    ...outer,
+    indentTwips: outer.indentTwips + own.indentTwips,
+    listIndentTwips: outer.listIndentTwips + own.indentTwips,
+    keep: outer.keep ?? (keepsTogether(el) ? "group" : null),
+  };
   const mode = pageBreakMode(el);
   if (mode === "before") ctx.pageBreak.pending = true;
   let blocks: (Paragraph | Table)[];
@@ -42,10 +50,8 @@ export function blockElement(el: Element, ctx: BlockContext): (Paragraph | Table
     case "table":
       blocks = tableBlock(el, ctx);
       break;
-    default: {
-      const read = readStyle(el);
-      blocks = blockNodes(el.children, { ...ctx, align: read.align ?? ctx.align, style: { ...ctx.style, ...read.run } });
-    }
+    default:
+      blocks = blockNodes(el.children, { ...ctx, align: own.align ?? ctx.align, style: { ...ctx.style, ...own.run } });
   }
   if (mode === "after") ctx.pageBreak.pending = true;
   return blocks;

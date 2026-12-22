@@ -22,6 +22,14 @@ model GeneratedDocument {
   metadata                             Json?
   docxFileId                           String?
   pdfFileId                            String?
+  // Documents made since versions exist. All four are null on older documents, which behave as they always did.
+  // liveState: the values, sections and people of a live document (src/lib/live-doc/live-state-schema.ts).
+  liveState                            Json?
+  // The template's page size and name when the document was made, so a later change to the template never reaches it.
+  pageSize                             DocumentPageSize?
+  templateNameNote                     String?                      @db.VarChar(200)
+  // Where each signature block landed in the printed PDF.
+  signAnchors                          Json?
   createdById                          String
   createdAt                            DateTime                     @default(now())
   updatedAt                            DateTime                     @updatedAt
@@ -38,6 +46,7 @@ model GeneratedDocument {
   comments                             DocumentComment[]
   drafts                               DocumentDraft[]
   sections                             DocumentSection[]
+  versions                             GeneratedDocumentVersion[]
   batchItem                            DocumentGenerationBatchItem?
   // work-tasks.generatedDocumentId stays a plain id: the tasks file is outside this batch.
   // Phase 3 part 3: e-signing envelope documents and service agreements link here.

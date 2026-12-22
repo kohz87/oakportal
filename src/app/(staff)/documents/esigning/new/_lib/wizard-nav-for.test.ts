@@ -6,7 +6,7 @@ import type { WizardDocument, WizardField, WizardSigner, WizardState } from "./w
 const doc = (id: string, name: string): WizardDocument => ({
   envelopeDocumentId: id,
   name,
-  pageCount: 1,
+  pageCount: 1, hash: "zz",
   sourceLabel: "Vault",
   sourceId: null,
   visibility: "EVERYONE", companyId: null,

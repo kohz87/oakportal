@@ -68,7 +68,7 @@ describe("delete a response", () => {
     // It no longer shows in the list or the detail, but its history stays readable.
     expect((await listSubmissions(fx.staff.ctx, { formId: fx.formId })).rows.some((row) => row.id === response.id)).toBe(false);
     await expect(getSubmission(fx.staff.ctx, { formId: fx.formId, submissionId: response.id })).rejects.toThrow(NotFoundError);
-    expect((await listResponseHistory(fx.staff.ctx, { formId: fx.formId, submissionId: response.id })).map((row) => row.summary)).toContain("Deleted a form response and its files");
+    expect((await listResponseHistory(fx.staff.ctx, { formId: fx.formId, submissionId: response.id })).entries.map((row) => row.summary)).toContain("Deleted a form response and its files");
   });
 
   it("needs a reason, the delete permission and a person, and a second delete does not lower the count again", async () => {

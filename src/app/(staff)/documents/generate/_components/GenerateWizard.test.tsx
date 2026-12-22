@@ -6,6 +6,9 @@ import { GenerateWizard } from "./GenerateWizard";
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()), useToast: () => ({ toast: vi.fn() }), UnsavedChangesGuard: () => null }));
+vi.mock("../actions/load-company-sources-action", () => ({ loadCompanySourcesAction: vi.fn() }));
+vi.mock("../actions/load-configure-details-action", () => ({ loadConfigureDetailsAction: vi.fn() }));
+vi.mock("../actions/load-rule-values-action", () => ({ loadRuleValuesAction: vi.fn() }));
 vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemAction: vi.fn() }));
 vi.mock("../actions/start-generation-batch-action", () => ({ startGenerationBatchAction: vi.fn() }));
 vi.mock("../actions/load-person-questions-action", () => ({ loadPersonQuestionsAction: vi.fn() }));
@@ -52,8 +55,8 @@ describe("GenerateWizard floating bar", () => {
 });
 
 describe("GenerateWizard review step", () => {
-  it("does not count an unticked yes-or-no box as still empty", () => {
-    expect(review(1, 1)).not.toContain("Still empty");
+  it("names a yes or no question nobody answered as still empty", () => {
+    expect(review(1, 1)).toContain("Still empty: Terms agreed.");
   });
 
   it("holds Generate back when there are more companies than one batch holds", () => {

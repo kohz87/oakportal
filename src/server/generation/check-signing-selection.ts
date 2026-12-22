@@ -11,7 +11,7 @@ export function checkSigningSelection(rows: readonly SigningSelectionRow[]): str
   const notFinalised = rows.filter((row) => row.status !== "FINALIZED");
   if (notFinalised.length > 0) {
     const named = notFinalised.map((row) => '"' + row.title + '" (' + (row.status === "ARCHIVED" ? "archived" : "draft") + ")");
-    return "Only finalized documents can be sent. These are not: " + named.join(", ") + ".";
+    return "Only finalised documents can be sent. These are not: " + named.join(", ") + ".";
   }
   const groups = new Map<string, string>();
   for (const row of rows) {

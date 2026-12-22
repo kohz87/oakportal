@@ -31,6 +31,13 @@ describe("runGenerationBatch when the server cannot be reached", () => {
     expect(last[0]?.status).toBe("FAILED");
     expect(last[0]?.message).toContain("could not be reached");
   });
+  it("shows a made document's missing values and its dead references together", async () => {
+    start.mockResolvedValue(started);
+    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["bank"], message: "1 reference points to a section this document does not have." });
+    let last: { status: string; message: string }[] = [];
+    await runGenerationBatch(input, (rows) => (last = rows));
+    expect(last[0]).toMatchObject({ status: "GENERATED", message: "Missing: Bank. 1 reference points to a section this document does not have." });
+  });
   it("shows a server error message as it is", async () => {
     start.mockResolvedValue({ ok: false, error: "Choose at least one template." });
     expect(await runGenerationBatch(input, () => undefined)).toEqual({ ok: false, error: "Choose at least one template." });

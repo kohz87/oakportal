@@ -13,6 +13,8 @@ vi.mock("./add-envelope-document", () => ({ addEnvelopeDocument: async () => ({ 
 vi.mock("./set-envelope-recipients", () => ({ setEnvelopeRecipients: vi.fn() }));
 vi.mock("./auto-place-signature-fields", () => ({ autoPlaceSignatureFields: vi.fn() }));
 vi.mock("./load-draft-cc", () => ({ loadDraftCc: async () => [] }));
+vi.mock("./anchors/find-moved-page-warnings", () => ({ findMovedPageWarnings: async () => [] }));
+vi.mock("./anchors/find-unsigned-block-warnings", () => ({ findUnsignedBlockWarnings: async () => [] }));
 vi.mock("./load-envelope", () => ({ loadEnvelope: async () => ({ id: "e1" }) }));
 vi.mock("./load-send-snapshot", () => ({
   loadSendSnapshot: async () => ({

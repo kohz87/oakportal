@@ -10,7 +10,7 @@ export function ReadOnlyNotice({ documentId, status, signed }: { documentId: str
       </Card>
     );
   }
-  const why = signed ? "Signed documents are read-only." : "Finalized documents are read-only.";
+  const why = signed ? "Signed documents are read-only." : "Finalised documents are read-only.";
   return (
     <Card title="Unlock to edit" subtitle={why + " Unlocking puts it back to draft; the reason is kept in the audit log."}>
       <UnlockForm documentId={documentId} />

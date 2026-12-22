@@ -24,6 +24,19 @@ const FULL: TemplateDataInput = {
     financialYearEndDay: 31,
     financialYearEndMonth: 12,
     lastAgmDate: new Date("2026-06-30T00:00:00.000Z"),
+    details: {
+      gstNumber: "ZZ-GST-1",
+      gstRegistrationDate: new Date("2020-01-01T00:00:00.000Z"),
+      primaryActivity: "62011 | Software",
+      secondaryActivity: "70201 | Consultancy",
+      auditorName: "ZZ Audit LLP",
+      auditorAddress: "1 ZZ Street",
+      shareClasses: [{ shareClass: "ORDINARY", shares: BigInt(120000), cents: 120000, currency: "SGD" }],
+      directorsFees: [{ yearEnd: "2025-12-31", cents: 2400000, currency: "SGD" }],
+      latestYearEnd: "2025-12-31",
+      address: { block: "8", street: "Holland Hill", level: "12", unit: "03", building: "ZZ Court", postalCode: "278742", letter: "8 Holland Hill\nSingapore 278742" },
+      firstYearEnd: "2018-12-31",
+    },
     officers: [
       {
         name: "Mei Ling Tan",
@@ -34,8 +47,9 @@ const FULL: TemplateDataInput = {
         address: "1 Harbour Way, Singapore 018989",
         appointmentDate: new Date("2018-03-14T00:00:00.000Z"),
       },
+      { name: "ZZ Second Director", role: "DIRECTOR", identificationPrefix: null, identificationLast4: null, nationality: null, address: null, appointmentDate: null },
     ],
-    shareholders: [{ name: "Mei Ling Tan", shareClass: "Ordinary", shares: 120000, percentage: 100 }],
+    shareholders: [{ name: "Mei Ling Tan", shareClass: "Ordinary", shares: 120000, percentage: 100 }, { name: "ZZ Holder", shareClass: "Ordinary", shares: 1, percentage: null }],
   },
 };
 

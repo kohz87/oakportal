@@ -1,8 +1,8 @@
 import { formatDate } from "@/lib/time/format-date";
 import { shortCompanyName } from "./short-company-name";
 
-// "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses.
+// "Appointment of Corp Sec - Kopi Lane Holdings - 27 Nov 2026". Only people read it: nothing takes a title apart.
 export function buildDocumentTitle(templateName: string, companyName: string, date: Date): string {
-  return [templateName.trim(), shortCompanyName(companyName), formatDate(date)].join("_").slice(0, 300);
+  return [templateName.trim(), shortCompanyName(companyName), formatDate(date)].join(" - ").slice(0, 300);
 }
 

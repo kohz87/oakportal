@@ -24,6 +24,9 @@ vi.mock("../_lib/use-people-setup", () => ({
   usePeopleSetup: () => ({ sections: [], chosen: {}, problems: people.problems, answerProblems: [], loading: people.loading, error: null, payload: {}, toggle: vi.fn(), answer: vi.fn() }),
 }));
 vi.mock("../_lib/use-wizard-session", () => ({ useWizardSession: vi.fn() }));
+vi.mock("../actions/load-company-sources-action", () => ({ loadCompanySourcesAction: vi.fn() }));
+vi.mock("../actions/load-configure-details-action", () => ({ loadConfigureDetailsAction: vi.fn() }));
+vi.mock("../actions/load-rule-values-action", () => ({ loadRuleValuesAction: vi.fn() }));
 vi.mock("../_lib/run-generation-batch", () => ({ runGenerationBatch: vi.fn() }));
 vi.mock("../actions/save-wizard-draft-action", () => ({ saveWizardDraftAction: vi.fn() }));
 vi.mock("../actions/delete-wizard-draft-action", () => ({ deleteWizardDraftAction: vi.fn() }));

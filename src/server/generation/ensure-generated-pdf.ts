@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { loadLiveDocument } from "./load-live-document";
 import { makeStoredPdf } from "./make-stored-pdf";
+import { storedSignAnchors } from "./stored-sign-anchors";
 
 // Makes sure a finalised generated document has a stored PDF before it is added to an envelope, so its fingerprint never changes.
 // A filed vault copy is copied to a file of our own; otherwise the document is printed. Agents store nothing.
@@ -20,7 +21,7 @@ export async function ensureGeneratedPdf(ctx: Ctx, documentId: string): Promise<
     stored = await getScopedDb(ctx).$transaction(async (tx) => {
       const result = await tx.generatedDocument.updateMany({
         where: { id: doc.id, status: "FINALIZED", pdfFileId: null, revision: doc.revision },
-        data: { pdfFileId: made.id },
+        data: { pdfFileId: made.id, signAnchors: storedSignAnchors(made.id, made.signAnchors) },
       });
       if (result.count !== 1) return false;
       await writeAudit(tx, ctx, {

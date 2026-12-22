@@ -1,0 +1,53 @@
+import type { Node as ProseNode } from "@tiptap/pm/model";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { refTarget } from "@/lib/live-doc/ref-target";
+import { readLiveField } from "@/lib/live-doc/read-live-field";
+import type { LiveState } from "@/lib/live-doc/live-state-schema";
+import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
+import { deadRefText } from "@/lib/templates/numbering/dead-ref-text";
+import { OAK_FIELD, OAK_REF, OAK_SECTION, OAK_SIGNATURE, type FieldAttrs, type SectionAttrs, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { sectionLabel } from "@/lib/templates/sections/section-label";
+import type { FieldShown } from "./field-node";
+import type { SignatureShown } from "./live-signature-node";
+import { liveSignatureLines } from "./live-signature-lines";
+import { numberDecorations } from "./number-decorations";
+import { textBlockKey } from "./text-block-key";
+
+// What the editor of a live document draws over the text: each field's value or, on amber, its name; the lines of each signature block; the numbers; what each reference points
+// to; where a section starts a new page; and a line beside each paragraph that is no longer as it was made (made holds how those read).
+export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null): DecorationSet {
+  const state = doc.attrs.live as LiveState | null;
+  if (!state) return DecorationSet.empty;
+  const numbers = numberDecorations(doc);
+  const found = [...numbers.decorations];
+  // What a reference names, by the section it was written for: the first copy of a repeated one.
+  const targets = new Map<string, { title: string; number?: string }>();
+  let section: string | null = null;
+  doc.forEach((node) => {
+    if (node.type.name !== OAK_SECTION) return;
+    const id = refTarget(state, node.attrs.id as string);
+    if (!targets.has(id)) targets.set(id, { title: sectionLabel(node.attrs.title as string), number: numbers.sections.get(node.attrs.id as string) });
+  });
+  doc.descendants((node, pos, parent, index) => {
+    if (parent === doc) section = node.type.name === OAK_SECTION ? String(node.attrs.id) : null;
+    const add = (attrs: Record<string, string>, spec?: FieldShown | SignatureShown) => found.push(Decoration.node(pos, pos + node.nodeSize, attrs, spec));
+    const type = node.type.name;
+    if (type === OAK_FIELD) {
+      const field = readLiveField(state, node.attrs as FieldAttrs);
+      const blank = !field?.value.trim();
+      const label = field?.label ?? String(node.attrs.key);
+      const next = parent?.maybeChild(index + 1)?.text ?? "";
+      add({ class: blank ? "oak-field oak-field-blank" : "oak-field", title: label }, { fieldText: blank ? label : dropDoubledStop(field!.value, next) });
+    } else if (type === OAK_REF) {
+      const id = String(node.attrs.sectionId);
+      const target = targets.get(id);
+      const known = Object.hasOwn(state.sections, id) ? (state.sections[id]!.pattern ?? state.sections[id]!.parked) : null;
+      if (!target) add({ "data-label": deadRefText(known?.attrs.title ?? null), class: "tpl-ref-gone" });
+      else add({ "data-label": target.number ?? target.title, title: target.title });
+    } else if (type === OAK_SIGNATURE) {
+      add({ class: "tpl-sign" }, { signLines: liveSignatureLines(state, section, node.attrs as SignatureAttrs) });
+    } else if (type === OAK_SECTION && (node.attrs as SectionAttrs).pageBreakBefore) add({ class: "tpl-sec-page" });
+    else if (node.isTextblock && made && node.content.size > 0 && !made.has(textBlockKey(node))) add({ class: "oak-own" });
+  });
+  return DecorationSet.create(doc, found);
+}

@@ -2,7 +2,7 @@ import { officerRolesForTag } from "@/lib/templates/oak-doc/officer-roles-for-ta
 import type { PartyRule } from "./party-types";
 
 // The directors' posts, as the OfficerRole enum stores them.
-const DIRECTOR_ROLES = ["DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR"];
+const DIRECTOR_ROLES = ["DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR", "NOMINEE_DIRECTOR"];
 
 // How a template tag picks its people. Officers lists take the roles their tag names; "repeat.contacts" takes any contact; directors and
 // shareholders are listed by default (the template says "everyone"). selected* tags pick one person. Null for any other tag (the

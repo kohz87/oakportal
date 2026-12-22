@@ -21,4 +21,9 @@ describe("mergeFieldSettings", () => {
     const result = mergeFieldSettings([{ type: "field", key: "custom.agm_date" }], [{ key: "custom.agm_date", valueType: "date", options: [] }]);
     expect(result).toEqual([{ type: "field", key: "custom.agm_date", valueType: "date" }]);
   });
+
+  it("keeps who may be picked for a person and the service of a fee", () => {
+    const result = mergeFieldSettings([], [{ key: "nominee.name", valueType: "person", options: ["directors"] }, { key: "nominee.fee", valueType: "fee", options: ["Payroll"] }]);
+    expect(result).toEqual([{ key: "nominee.name", valueType: "person", options: ["directors"] }, { key: "nominee.fee", valueType: "fee", options: ["Payroll"] }]);
+  });
 });

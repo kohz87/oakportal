@@ -3,6 +3,8 @@ import { GENERATED_SORT_KEYS } from "./generated-sort-keys";
 import { isTimeKey } from "@/lib/time/is-time-key";
 import { formatTimeText } from "@/lib/time/format-time-text";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
+import { companyAnswersSchema } from "@/lib/templates/company-answers/company-answers-schema";
+import { batchSectionTicksSchema, NO_SECTION_TICKS } from "@/lib/templates/sections/batch-section-ticks-schema";
 import { personAnswersSchema } from "./person-answers/person-answers-schema";
 
 const id = z.string().trim().min(1).max(64);
@@ -31,6 +33,12 @@ export const startGenerationBatchSchema = z.object({
     .default({}),
   // Answers to the Word templates' per-person questions, by company.
   personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),
+  // Each company's own person and fee answers, by company then question. Agents and automations type these in masterValues instead.
+  companyAnswers: companyAnswersSchema.default({}),
+  // The sections ticked or unticked by a person, for the batch and for single companies. Without them rules and defaults decide.
+  sections: batchSectionTicksSchema.default(NO_SECTION_TICKS),
+  // The version of each template the page was showing, so the batch is made from the text the person saw. Without it, the text as it is now.
+  templateVersions: z.record(id, z.number().int().min(1).max(2_147_483_647)).default({}),
   // Who each company's people sections and single pickers list, by company then section tag. Absent for agents and engagement letters.
   people: z.record(z.string().max(64), z.record(z.string().max(120), z.array(z.string().max(80)).max(200))).optional(),
 });

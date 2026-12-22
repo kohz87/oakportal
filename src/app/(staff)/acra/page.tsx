@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         actions={
           <>
             {canSync ? <SyncNowButton running={isAcraSyncRunning(syncState)} /> : null}
-            <ButtonLink href={"/acra/export" + (query ? "?q=" + encodeURIComponent(query) : "")} icon="docs" prefetch={false}>
+            <ButtonLink href={acraListHref({ query, sort, page: 1 }).replace("/acra", "/acra/export")} icon="docs" prefetch={false}>
               Export CSV
             </ButtonLink>
           </>

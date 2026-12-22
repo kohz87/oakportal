@@ -7,6 +7,7 @@ import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-t
 import type { Party } from "@/lib/templates/party/party-types";
 import type { PersonQuestionSection } from "@/server/generation/person-answers/person-question-types";
 import { PartyPicker } from "./PartyPicker";
+import { needsPersonRow } from "../_lib/needs-person-row";
 import { PickedPersonRow } from "./PickedPersonRow";
 
 export interface PeopleCardProps {
@@ -62,7 +63,7 @@ export function PeopleCard({ sections, chosen, answers, problems, answerProblems
                 chosenKeys={picked.map((party) => party.key)}
                 onToggle={(party) => onToggle(company.companyId, section.section, party, section.rule.single)}
               />
-              {picked.map((party) => (
+              {picked.filter((party) => needsPersonRow(party, section, company)).map((party) => (
                 <PickedPersonRow
                   problems={Object.fromEntries(
                     underField

@@ -7,7 +7,7 @@ describe("partyRule", () => {
     expect(partyRule("repeat.officers")).toEqual({ namespace: "officer", sources: ["officers"], single: false, officerRoles: [], defaultAll: false });
     expect(partyRule("repeat.officers.secretary+ceo")).toMatchObject({ officerRoles: ["SECRETARY", "CEO"], defaultAll: false });
     expect(partyRule("repeat.directors")).toMatchObject({ sources: ["officers"], single: false, defaultAll: true });
-    expect(partyRule("repeat.directors")?.officerRoles).toEqual(["DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR"]);
+    expect(partyRule("repeat.directors")?.officerRoles).toEqual(["DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR", "NOMINEE_DIRECTOR"]);
     expect(partyRule("repeat.shareholders")).toMatchObject({ sources: ["shareholders"], single: false, defaultAll: true });
     expect(partyRule("selectedContact")).toMatchObject({ single: true, sources: ["officers", "shareholders", "contacts"], defaultAll: false });
     expect(partyRule("selectedDirector")).toMatchObject({ single: true, sources: ["officers"], defaultAll: false });

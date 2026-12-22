@@ -10,20 +10,31 @@ vi.mock("@/server/templates/get-template", () => ({
     description: null,
     category: "LETTER",
     pageSize: "A4",
+    isActive: true,
     contentJson: { type: "doc", content: [] },
   }),
 }));
+const conversion = vi.hoisted(() => ({ made: false }));
+vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => (conversion.made ? {} : null) }));
 vi.mock("@/server/templates/list-partials", () => ({ listPartials: async () => [] }));
+vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
 vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => [] }));
+vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees: async () => false }));
 vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+const change = vi.hoisted(() => ({ kind: "off" }));
+vi.mock("@/server/templates/switch/find-template-switch", () => ({ findTemplateSwitch: async () => change }));
+vi.mock("../_components/TemplateSwitchButton", () => ({ TemplateSwitchButton: (props: { kind: string }) => <i>{"button:" + props.kind}</i> }));
+const grants = vi.hoisted(() => ({ create: true, update: true }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action === "create" ? grants.create : action !== "update" || grants.update }));
+vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string; canDuplicate: boolean; switchKind?: string }) => <i>{["menu", props.templateId, props.canDuplicate, props.switchKind].join(":")}</i> }));
 vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
   return { RichEditor: () => createElement("div") };
 });
+vi.mock("./actions/get-clause-wording-action", () => ({ getClauseWordingAction: vi.fn() }));
 vi.mock("./actions/save-template-action", () => ({ saveTemplateAction: async () => ({ ok: true }) }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -44,27 +55,48 @@ describe("template edit page", () => {
     }));
   }
 
-  it("puts a Save button in the page head that submits the form, above the form", async () => {
+  it("puts Save template in the bar after the text, where it submits the form", async () => {
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    const save = buttons(html).find((b) => /type="submit"/.test(b.tag) && /form="template-form"/.test(b.tag) && b.text === "Save");
-    expect(save).toBeDefined();
-    expect(save!.index!).toBeLessThan(html.indexOf("<form"));
+    const save = buttons(html).filter((b) => /type="submit"/.test(b.tag) && /form="template-form"/.test(b.tag));
+    expect(save.map((b) => b.text)).toEqual(["Save template"]);
+    expect(save[0]!.index!).toBeGreaterThan(html.indexOf("</form>"));
+    // Why a save was refused shows in the same bar, not at the top of a long page.
+    expect(html).toMatch(/tpl-save-row stuck"><div class="form-error full" role="alert">/);
   });
 
-  it("gives the form the id the head button submits", async () => {
+  it("links to the conversion report only for a template made from a Word template", async () => {
+    const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(await show()).not.toContain("Conversion report");
+    conversion.made = true;
+    expect(await show()).toContain('href="/setup/templates/t1/convert"');
+    conversion.made = false;
+  });
+
+  it("gives the form the id the button submits", async () => {
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
     expect(html).toContain('id="template-form"');
   });
 
-  it("has exactly one submit button labelled Save", async () => {
-    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    const submits = buttons(html).filter((b) => /type="submit"/.test(b.tag) && b.text === "Save");
-    expect(submits).toHaveLength(1);
+  it("has the menu with Duplicate for people who may create, and turning on or off for people who may change", async () => {
+    const draw = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(await draw()).toContain("menu:t1:true:off");
+    grants.create = false;
+    expect(await draw()).toContain("menu:t1:false:off");
+    grants.update = false;
+    expect(await draw()).not.toContain("menu:");
+    Object.assign(grants, { create: true, update: true });
   });
 
-  it("takes no room for the save status before a save, and keeps it ready to announce", async () => {
+  it("has Use this one as a button, not in the menu, on a version waiting to take its Word template's place", async () => {
+    change.kind = "use";
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    expect(html).not.toContain("tpl-save-row");
-    expect(html).toMatch(/class="sr-only"><span class="tpl-status" role="status">/);
+    expect(html).toContain("button:use");
+    expect(html).toContain("menu:t1:true:<");
+    change.kind = "off";
+  });
+
+  it("says beside Save that nothing is unsaved, in a line that is announced when it changes", async () => {
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(html).toMatch(/class="tpl-status" role="status">All saved\. Documents already made never change\.</);
   });
 });

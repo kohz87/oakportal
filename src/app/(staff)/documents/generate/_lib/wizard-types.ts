@@ -1,4 +1,8 @@
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { NO_SECTION_TICKS, type BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
+import type { FieldUse } from "@/lib/templates/sections/fields-by-section";
+import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
 import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
 import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
 
@@ -15,6 +19,11 @@ export interface WizardTemplate {
   wordFileMissing: boolean;
   /** What a Word template needs that Oakportal cannot fill yet ("reusable partials"); empty when it is ready. */
   wordNeeds?: string[];
+  /** The version this page shows, which the batch is made from. Absent for a Word template: its file is always the newest. */
+  version?: number;
+  /** Which section uses each key, and the sections in order. Absent for a template without sections: all of it always prints. */
+  uses?: FieldUse[];
+  sections?: { attrs: SectionAttrs }[];
 }
 
 export interface WizardPreset {
@@ -40,6 +49,10 @@ export interface WizardState {
   masterValues: Record<string, string>;
   /** Answers to the Word templates' per-person questions, by company. */
   personAnswers: Record<string, OakDocPersonAnswers>;
+  /** Each company's own answers to the person and fee questions, by company then question. */
+  companyAnswers: CompanyAnswers;
+  /** The sections ticked or unticked by hand, for the batch and for single companies. */
+  sectionTicks: BatchSectionTicks;
   /** Who was picked for each list, by company then section tag. */
   people: PartyPicks;
   /** People found by searching the contacts, kept so their names can be shown again. */
@@ -55,6 +68,8 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   companyQuery: "",
   masterValues: {},
   personAnswers: {},
+  companyAnswers: {},
+  sectionTicks: NO_SECTION_TICKS,
   people: {},
   pickedContacts: {},
 };

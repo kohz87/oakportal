@@ -9,7 +9,7 @@ vi.mock("./PreviewPage", () => ({
 }));
 
 describe("ReviewPreview", () => {
-  const doc = (extra: Partial<WizardDocument> = {}): WizardDocument => ({ envelopeDocumentId: "d1", name: "Lease.pdf", pageCount: 3, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null, ...extra });
+  const doc = (extra: Partial<WizardDocument> = {}): WizardDocument => ({ envelopeDocumentId: "d1", name: "Lease.pdf", pageCount: 3, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null, ...extra });
   const field = (extra: Partial<WizardField> = {}): WizardField => ({ key: "1", documentId: "d1", page: 2, signerId: "a", kind: "SIGNATURE", rect: { x: 0.1, y: 0.1, width: 0.2, height: 0.1 }, required: true, label: "", ...extra });
   const stateWith = (documents: WizardDocument[], fields: WizardField[] = []): WizardState =>
     ({ envelopeId: "e1", documents, fields, signers: [] }) as unknown as WizardState;
@@ -29,7 +29,7 @@ describe("ReviewPreview", () => {
   });
 
   it("disables both page buttons for a one-page document", () => {
-    const html = renderToStaticMarkup(<ReviewPreview state={stateWith([doc({ pageCount: 1 })])} documentIndex={0} onEdit={() => undefined} />);
+    const html = renderToStaticMarkup(<ReviewPreview state={stateWith([doc({ pageCount: 1, hash: "zz" })])} documentIndex={0} onEdit={() => undefined} />);
     expect((html.match(/disabled=""/g) ?? []).length).toBe(2);
   });
 });

@@ -78,11 +78,11 @@ describe("editing a generated document", () => {
         validationDiagnostics: { missing: ["company.name"] },
       },
     });
-    await expect(assertNoMissingPlaceholders(ctx, doc.id)).rejects.toBeInstanceOf(ConflictError);
+    await expect(assertNoMissingPlaceholders(ctx, doc)).rejects.toBeInstanceOf(ConflictError);
     const partial = await updateDocumentContent(ctx, { documentId: doc.id, revision: 0, html: "<p>Notice for {{company.name}}</p>" });
-    await expect(assertNoMissingPlaceholders(ctx, doc.id)).rejects.toBeInstanceOf(ConflictError);
+    await expect(assertNoMissingPlaceholders(ctx, doc)).rejects.toBeInstanceOf(ConflictError);
     await updateDocumentContent(ctx, { documentId: doc.id, revision: partial.revision, html: "<p>Notice for Kopi Lane Holdings</p>" });
-    await expect(assertNoMissingPlaceholders(ctx, doc.id)).resolves.toBeUndefined();
+    await expect(assertNoMissingPlaceholders(ctx, doc)).resolves.toBeUndefined();
   });
 
   it("refuses a stale revision, an empty body, a finalised document and an agent", async () => {

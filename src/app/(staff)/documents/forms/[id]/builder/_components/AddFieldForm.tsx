@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
@@ -25,7 +25,10 @@ export function AddFieldForm({ formId, afterFieldId, presets, onClose }: { formI
   const fromList = type === FROM_LIST;
   const router = useRouter();
   const ensured = useRef(false);
-  const [preparing, setPreparing] = useState(false);
+  const [making, setMaking] = useState(false);
+  // The refresh is part of the wait: "Getting the lists..." stays until the page has been read again with the new lists in it.
+  const [reading, startReading] = useTransition();
+  const preparing = making || reading;
   const [listsError, setListsError] = useState("");
   const [presetId, setPresetId] = useState("");
   const chosen = presets.find((preset) => preset.id === presetId);
@@ -33,10 +36,10 @@ export function AddFieldForm({ formId, afterFieldId, presets, onClose }: { formI
   useEffect(() => {
     if (!fromList || ensured.current) return;
     ensured.current = true;
-    setPreparing(true);
+    setMaking(true);
     setListsError("");
     const failed = (message: string) => {
-      setPreparing(false);
+      setMaking(false);
       // Choosing the option again tries once more.
       ensured.current = false;
       setListsError(message);
@@ -45,8 +48,8 @@ export function AddFieldForm({ formId, afterFieldId, presets, onClose }: { formI
     ensureBuiltInOptionListsAction().then(
       (result) => {
         if (result?.ok) {
-          setPreparing(false);
-          router.refresh();
+          setMaking(false);
+          startReading(() => router.refresh());
         } else failed(result && !result.ok ? result.error : "The lists could not be made. Try again.");
       },
       () => failed("The lists could not be made. Try again."),

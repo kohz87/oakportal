@@ -7,9 +7,11 @@ import { saveFieldsAction } from "../actions/save-fields-action";
 import type { SendProblem } from "../actions/send-problem";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
 import { changedField } from "../_lib/changed-field";
+import { documentHashes } from "../_lib/document-hashes";
 import { fieldInputs } from "../_lib/field-inputs";
 import { keepFieldKeys } from "../_lib/keep-field-keys";
 import { restoreDeletedField } from "../_lib/restore-deleted-field";
+import { signatureBlockFields, type WizardSignatureBlock } from "../_lib/signature-block-fields";
 import type { WizardField, WizardState } from "../_lib/wizard-types";
 import { useFieldHistory } from "./use-field-history";
 import type { WizardStore } from "./wizard-store";
@@ -18,6 +20,8 @@ import type { WizardStore } from "./wizard-store";
 export function useStepFields(store: WizardStore) {
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
+  // Signature blocks of the documents that have no signature box yet, as of the last save or check.
+  const [blocks, setBlocks] = useState<WizardSignatureBlock[]>([]);
   const [checked, setChecked] = useState(false);
   const history = useFieldHistory();
   // Auto-place answers with the whole list, which replaces the one on screen, so no edit is taken while it runs.
@@ -28,6 +32,7 @@ export function useStepFields(store: WizardStore) {
     if (result.ok) {
       setProblems(result.problems);
       setWarnings(result.warnings);
+      setBlocks(result.blocks ?? []);
       setChecked(true);
     }
   }
@@ -35,7 +40,7 @@ export function useStepFields(store: WizardStore) {
   // Saves the fields as they are now. A save that fails keeps the page and sets the message.
   async function persistFields(envelopeId: string, fields: WizardField[]): Promise<boolean> {
     // Some saves are not waited for (placing a field), so a thrown one is caught here.
-    const result = await saveFieldsAction({ envelopeId, fields: fieldInputs(fields) }).catch(() => null);
+    const result = await saveFieldsAction({ envelopeId, seen: documentHashes(store.latest.current.documents), fields: fieldInputs(fields) }).catch(() => null);
     if (!result) {
       store.failSave();
       store.setError("The fields could not be saved. Check your connection and try again.");
@@ -48,6 +53,7 @@ export function useStepFields(store: WizardStore) {
     }
     setProblems(result.problems);
     setWarnings(result.warnings);
+    setBlocks(result.blocks ?? []);
     setChecked(true);
     store.markSaved({ fields });
     return true;
@@ -67,6 +73,12 @@ export function useStepFields(store: WizardStore) {
     else history.touch(before);
     showFields(fields);
     if (save && store.state.envelopeId) void persistFields(store.state.envelopeId, fields);
+  }
+
+  // A person says who signs a block without a box: its fields are placed on its free lines, as one undo step.
+  function assignBlock(block: WizardSignatureBlock, signerId: string) {
+    setBlocks((previous) => previous.filter((one) => one !== block));
+    setFields([...store.latest.current.fields, ...signatureBlockFields(block, signerId)], true);
   }
 
   // Undo after Delete: restores from the newest state, and only while the field still makes sense (see restoreDeletedField).
@@ -121,6 +133,8 @@ export function useStepFields(store: WizardStore) {
     problems,
     warnings,
     checked,
+    blocks,
+    assignBlock,
     setProblems,
     setChecked,
     validateNow,

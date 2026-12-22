@@ -15,8 +15,9 @@ import { requirePersonWriter } from "./require-person-writer";
 import { partialInputSchema } from "./schemas";
 import { templatesUsingPartial } from "./templates-using-partial";
 import { uniquePartialNameError } from "./unique-partial-name";
+import { writePartialVersion } from "./versions/write-partial-version";
 
-// Saves a partial; an empty one is refused, so a blank draft cannot replace live wording. The version goes up by one. Templates pick the new wording up on their next render.
+// Saves a partial; an empty one is refused, so a blank draft cannot replace live wording. The version goes up by one and is kept in the history. Templates pick the new wording up on their next render.
 // A partial used by a template cannot be renamed, because the template's {{> name}} would break.
 export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?: PartialSeen) {
   const data = parseOrThrow(partialInputSchema, input);
@@ -62,6 +63,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       });
       // Publishing replaces the published wording, so the unpublished draft has done its job.
       await tx.templatePartialDraft.deleteMany({ where: { partialId: id } });
+      await writePartialVersion(tx, ctx, { before: existing, after: updated, reason: "published" });
       await writeAudit(tx, ctx, {
         action: "PARTIAL_UPDATED",
         resource: "partials",

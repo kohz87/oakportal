@@ -38,7 +38,7 @@ export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: strin
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
   ]);
-  const letters = templates.filter(isEngagementLetterTemplate);
+  const letters = templates.filter((template) => template.isActive && isEngagementLetterTemplate(template));
   return {
     defaultTemplateId: defaultEngagementTemplateId(letters.map((template) => ({ id: template.id, name: template.name, usable: !template.wordFileMissing && !template.wordNeeds?.length }))),
     templates: letters.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate, wordFileMissing: template.wordFileMissing, wordNeeds: template.wordNeeds })),

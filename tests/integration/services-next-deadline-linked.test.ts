@@ -98,11 +98,11 @@ describe("loadNextDeadlineDays", () => {
   });
 
   it("lists the client's unlinked open deadlines for the drawer, marked unlinked, and none for a service that runs another rule", async () => {
-    const { read, service, other } = await fixture("next-drawer");
+    const { read, service, other, catalog } = await fixture("next-drawer");
     await db.deadlineOccurrence.updateMany({ where: { companyId: service.companyId }, data: { clientServiceId: null, deliveryClientServiceId: null, ownershipScope: "COMPANY" } });
     const rows = await listCompanyLevelDeadlines(read, { serviceId: service.id, limit: 3 });
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows[0]).toMatchObject({ unlinked: true, status: "OPEN", milestoneKey: "FILE" });
+    expect(rows[0]).toMatchObject({ unlinked: true, status: "OPEN", milestoneKey: "FILE", ruleName: catalog.rule.name });
     expect(await listCompanyLevelDeadlines(read, { serviceId: other.id })).toEqual([]);
   });
 

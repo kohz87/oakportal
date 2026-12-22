@@ -13,8 +13,8 @@ describe("auditActionLabel", () => {
     expect(auditActionLabel("CLIENT_SERVICE_ASSIGNED")).toBe("Assigned");
     expect(auditActionLabel("ENVELOPE_SIGNED")).toBe("Signed");
   });
-  it("spells Finalized as the app does", () => {
-    expect(auditActionLabel("DOCUMENT_FINALISED")).toBe("Finalized");
+  it("spells Finalised as the app does", () => {
+    expect(auditActionLabel("DOCUMENT_FINALISED")).toBe("Finalised");
   });
   it("calls a signing link shown to staff Shown, not Copied", () => {
     expect(auditActionLabel("ESIGNING_LINK_COPIED")).toBe("Shown");

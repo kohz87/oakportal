@@ -7,22 +7,32 @@ import { envelopeHref } from "@/lib/links/envelope-href";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { sendForSigningAction } from "../actions/send-for-signing-action";
+import { AddJoinedButton } from "./AddJoinedButton";
 
 export function SendForSigningButton({ agreementId }: { agreementId: string }) {
   const [state, formAction, pending] = useActionState<ActionState<{ envelopeId: string }>, FormData>(sendForSigningAction, null);
+  const joined = state?.ok === false ? (state.fieldErrors.joined ?? []) : [];
   return (
-    <form action={formAction} className="money-send">
-      <input type="hidden" name="agreementId" value={agreementId} />
-      <p className="foot-note">Creates a signing envelope with the letter and the signers. Nothing is sent to them yet.</p>
-      <Button type="submit" variant="primary" disabled={pending} icon="pen">
-        {pending ? "Preparing…" : "Prepare for signing"}
-      </Button>
-      {state?.ok ? (
-        <p className="foot-note">
-          Envelope ready. <Link href={envelopeHref(state.envelopeId)}>Open it to send</Link>.
-        </p>
-      ) : null}
-      <FormError state={state} />
-    </form>
+    <div className="money-send">
+      <form action={formAction} className="money-send">
+        <input type="hidden" name="agreementId" value={agreementId} />
+        <p className="foot-note">Creates a signing envelope with the letter and the signers. Nothing is sent to them yet.</p>
+        <Button type="submit" variant="primary" disabled={pending} icon="pen">
+          {pending ? "Preparing…" : "Prepare for signing"}
+        </Button>
+        {state?.ok ? (
+          <p className="foot-note">
+            Envelope ready. <Link href={envelopeHref(state.envelopeId)}>Open it to send</Link>.
+          </p>
+        ) : null}
+        <FormError state={state} shownKeys={["joined"]} />
+        {joined.length > 0 ? (
+          <Button type="submit" name="withoutJoined" value={JSON.stringify(joined)} disabled={pending}>
+            Prepare without them
+          </Button>
+        ) : null}
+      </form>
+      {joined.length > 0 ? <AddJoinedButton key={joined.join()} agreementId={agreementId} names={joined} /> : null}
+    </div>
   );
 }

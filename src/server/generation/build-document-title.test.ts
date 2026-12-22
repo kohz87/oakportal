@@ -13,7 +13,7 @@ describe("buildDocumentTitle", () => {
   it("joins template, company and the Singapore date", () => {
     const date = new Date("2026-11-27T02:00:00Z");
     expect(buildDocumentTitle("DR_Appointment of Corp Sec", "Kopi Lane Holdings Pte Ltd", date)).toBe(
-      "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026",
+      "DR_Appointment of Corp Sec - Kopi Lane Holdings - 27 Nov 2026",
     );
   });
 });

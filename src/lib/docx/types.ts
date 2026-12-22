@@ -32,5 +32,10 @@ export interface BlockContext {
   align: (typeof AlignmentType)[keyof typeof AlignmentType] | null;
   registry: ListRegistry;
   item: PendingItem | null;
+  // How far a margin in the text's own style moves lists in: their paragraphs otherwise take their place from the numbering definition.
+  listIndentTwips: number;
+  // Keeping a block on one page. "lines": no paragraph is split. "all": every paragraph also stays with the next one. "group": the same, except that
+  // the last paragraph may part from what follows the block.
+  keep: "lines" | "all" | "group" | null;
   pageBreak: { pending: boolean };
 }

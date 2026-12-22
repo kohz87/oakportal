@@ -26,7 +26,7 @@ export function UnlockButton({ documentId, outForSigning }: { documentId: string
         ) : (
           <>
             <p className="mut">
-              Unlocking puts the document back to draft so it can be changed. Finalize it again before sending it for signing. The copy already
+              Unlocking puts the document back to draft so it can be changed. Finalise it again before sending it for signing. The copy already
               in the company vault stays as it is. The reason is kept in the audit log.
             </p>
             <UnlockForm documentId={documentId} onCancel={() => setOpen(false)} />

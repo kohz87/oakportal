@@ -38,6 +38,10 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261222090000_acra_paging",
   // A nullable column and an index on FormSubmission, a model backups carry: older backups have no contactId, so restoring them leaves it empty.
   "20261222100000_form_submission_contact",
+  // An index on Proposal only: no column or row changes.
+  "20261222230000_proposal_source_index",
+  // New tables (versions and directors' fees) and nullable columns: older backups have none, so restoring them leaves those empty.
+  "20261223000000_document_sections",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

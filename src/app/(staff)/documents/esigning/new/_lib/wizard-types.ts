@@ -13,6 +13,8 @@ export interface WizardDocument {
   envelopeDocumentId: string;
   name: string;
   pageCount: number;
+  /** The fingerprint of the PDF this page shows, sent back with a save and the send. */
+  hash: string;
   sourceLabel: string;
   // The vault or generated document it came from, when known.
   sourceId: string | null;

@@ -9,11 +9,12 @@ import { readTemplateNeeds } from "./actions/documents/read-template-needs";
 
 // Why a "Prepare a document" step cannot be turned on yet, in plain words (none when it can). Refused: a template that asks about each person,
 // a placeholder with no source, a source that cannot be read, a source from a form answer on another trigger, and an ID number a person must fill in.
-export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTriggerName, config: unknown): Promise<string[]> {
+// evenOff: the template may be off, because it is about to be turned on.
+export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTriggerName, config: unknown, options: { evenOff?: boolean } = {}): Promise<string[]> {
   const parsed = prepareDocumentConfigSchema.safeParse(config ?? {});
   if (!parsed.success) return ["Choose a template for the document step."];
   const problems: string[] = [];
-  const needs = await readTemplateNeeds(ctx, parsed.data.templateIds);
+  const needs = await readTemplateNeeds(ctx, parsed.data.templateIds, options);
   for (const template of needs) {
     if (!template.found) problems.push("A template in the document step is not available. Choose another.");
     else if (template.asksPeople) {

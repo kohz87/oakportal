@@ -272,3 +272,20 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | Every response read "Unnamed respondent" | respondent-name-from-answers.test.ts, forms-respondent-name.test.ts |
 | A company name could be sent without "Check name" | hold-for-name-check.test.ts, forms-name-check-hold.test.ts |
 
+## Leftovers of 22 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| Escape in the folded "More" tabs, or on an open info tip, also reached the drawer | escape-keeps-drawer-open.test.tsx, PriorityMore.test.tsx, InfoTip.state.test.tsx |
+| Saving "Who files" on a deadline forgot a filing note typed beside it | watch-typed.test.ts |
+| Sign-out kept the Back trail of the person before | clear-trails.test.ts, ProfileMenu.test.tsx |
+| Next in the e-signing wizard dropped keyboard focus; Back to step 1 went to the wrong card | use-focus-heading-after-back.test.ts, NewEnvelopeWizard.test.tsx |
+| The service drawer showed deadline keys such as agm-due | ServiceNextDeadlines.test.tsx, services-next-deadline-linked.test.ts |
+| A split ID number, or one joined to other text, showed in a file name; a draft's download, a form title and the export name were not masked | mask-split-id-text.test.ts, upload-download-names.test.ts, forms-draft-staff.test.ts |
+| The response search read every intake item for each response | proposal-source-index.test.ts |
+| "Getting the lists..." went before the new lists showed | AddFieldForm.test.tsx |
+| "na" in an ACRA text column sorted in among real values | acra-paging.test.ts |
+| The ACRA CSV was always in name order | csv-export.test.ts, acra/page.test.tsx |
+| Next on the Communication tables jumped to the top of the page | communication/page.test.tsx |
+| Vault search, vault history and response history stopped at a limit without saying so | VaultSearchView.test.tsx, load-vault-history.test.ts, forms-review-state.test.ts |
+| Rates sorted by Source differed between the All and Latest views | rate-sort-value.test.ts |

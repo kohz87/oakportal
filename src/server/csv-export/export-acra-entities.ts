@@ -4,23 +4,20 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { ACRA_EXPORT_CAP, acraExportSchema } from "./schemas";
-import { ACRA_ROW_SELECT } from "@/server/acra/acra-row-select";
+import { ACRA_SORT_KEYS } from "@/server/acra/acra-sort-keys";
 import { buildAcraWhere } from "@/server/acra/build-acra-where";
+import { readAcraPageRows } from "@/server/acra/read-acra-page-rows";
 
-// The ACRA register rows for a CSV, by name, with the page's search applied (name contains, or UEN prefix), at most
+// The ACRA register rows for a CSV, with the page's search (name contains, or UEN prefix) and order (by name when there is none), at most
 // ACRA_EXPORT_CAP rows. An empty register gives a header-only file. The export is audited (no values).
 export async function exportAcraEntities(ctx: Ctx, input: unknown) {
-  const { query } = parseOrThrow(acraExportSchema, input);
+  const { query, sort } = parseOrThrow(acraExportSchema, input);
   await requirePermission(ctx, "acra", "read");
+  const allowed = sort && (ACRA_SORT_KEYS as readonly string[]).includes(sort.key) ? sort : undefined;
+  const found = await readAcraPageRows(ctx, buildAcraWhere(query), allowed, 0, ACRA_EXPORT_CAP + 1);
+  const truncated = found.length > ACRA_EXPORT_CAP;
+  const rows = found.slice(0, ACRA_EXPORT_CAP);
   return getScopedDb(ctx).$transaction(async (tx) => {
-    const found = await tx.acraEntity.findMany({
-      where: buildAcraWhere(query),
-      orderBy: [{ entityName: "asc" }, { uen: "asc" }],
-      take: ACRA_EXPORT_CAP + 1,
-      select: ACRA_ROW_SELECT,
-    });
-    const truncated = found.length > ACRA_EXPORT_CAP;
-    const rows = found.slice(0, ACRA_EXPORT_CAP);
     await writeAudit(tx, ctx, {
       action: "ACRA_EXPORTED",
       resource: "acra",

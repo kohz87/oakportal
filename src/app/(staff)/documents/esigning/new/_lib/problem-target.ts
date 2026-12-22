@@ -11,6 +11,7 @@ export interface ProblemTarget {
 export function problemTarget(problem: SendProblem, state: Pick<WizardState, "documents">): ProblemTarget | null {
   switch (problem.code) {
     case "NO_DOCUMENTS":
+    case "DOCUMENT_CHANGED":
       return { step: 1, patch: {}, focusId: "wizard-documents" };
     case "NO_SIGNERS":
       return { step: 2, patch: {}, focusId: "wizard-signers" };

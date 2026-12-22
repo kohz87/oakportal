@@ -18,6 +18,9 @@ vi.mock("../_lib/use-people-setup", () => ({
   usePeopleSetup: () => ({ sections: [], chosen: {}, problems: [], answerProblems: [], loading: false, error: null, payload: {}, toggle: vi.fn(), answer: vi.fn() }),
 }));
 vi.mock("../_lib/use-wizard-session", () => ({ useWizardSession: vi.fn() }));
+vi.mock("../actions/load-company-sources-action", () => ({ loadCompanySourcesAction: vi.fn() }));
+vi.mock("../actions/load-configure-details-action", () => ({ loadConfigureDetailsAction: vi.fn() }));
+vi.mock("../actions/load-rule-values-action", () => ({ loadRuleValuesAction: vi.fn() }));
 vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemAction: vi.fn() }));
 vi.mock("../actions/start-generation-batch-action", () => ({ startGenerationBatchAction: vi.fn() }));
 vi.mock("../actions/save-wizard-draft-action", () => ({ saveWizardDraftAction: vi.fn(async () => ({ ok: true, id: "ZZ-DRAFT-1" })) }));

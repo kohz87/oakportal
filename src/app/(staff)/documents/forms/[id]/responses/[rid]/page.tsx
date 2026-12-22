@@ -153,7 +153,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
               ["Respondent email", submission.respondentEmail ?? "Not given"],
             ]}
           />
-          <ResponseHistoryCard entries={history} />
+          <ResponseHistoryCard entries={history.entries} cut={history.cut} />
         </div>
       </div>
     </>

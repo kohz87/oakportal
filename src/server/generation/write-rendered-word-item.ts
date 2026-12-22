@@ -4,14 +4,17 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
-import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
+import { keepDocumentVersion } from "./versions/keep-document-version";
+import { startDocumentChange } from "./versions/start-document-change";
 
 export interface RenderedWordItemWrite {
   batchId: string;
   itemId: string;
   documentId: string;
   title: string;
+  // Kept as a note on the document. Its page size is in the Word file itself.
+  templateName: string;
   values: Record<string, string>;
   docxFileId: string;
   // Null when the PDF could not be made (LibreOffice is not installed): the document is Word-only.
@@ -27,18 +30,21 @@ export interface RenderedWordItemWrite {
 }
 
 // Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no
-// editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
+// editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. The version is kept, and
+// so are the files of the one it replaces. One short transaction.
 export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWrite): Promise<void> {
-  const old = await getScopedDb(ctx).$transaction(async (tx) => {
+  await getScopedDb(ctx).$transaction(async (tx) => {
     if (input.claim) await holdStepClaim(tx, input.claim);
-    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true, revision: true } });
+    const before = await startDocumentChange(tx, ctx, input.documentId);
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },
       data: {
         content: "",
         placeholderData: input.values as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
+        signAnchors: Prisma.DbNull,
         docxFileId: input.docxFileId,
+        templateNameNote: input.templateName,
         revision: { increment: 1 },
         contentJson: input.contentJson as Prisma.InputJsonValue,
       },
@@ -54,16 +60,13 @@ export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWri
       },
     });
     // The batch's first run is recorded when it starts; a document generated again records its own.
-    if (input.idAudit) await writeIdNumberAudit(tx, ctx, { batchId: input.batchId, ...input.idAudit, regenerated: (before?.revision ?? 0) > 0 });
+    if (input.idAudit) await writeIdNumberAudit(tx, ctx, { batchId: input.batchId, ...input.idAudit, regenerated: before.revision > 0 });
+    await keepDocumentVersion(tx, ctx, { documentId: input.documentId, reason: before.revision > 0 ? "remade" : "made" });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_GENERATED",
       resource: "generation",
       resourceId: input.documentId,
       summary: "Generated " + input.title + " from a Word template",
     });
-    return { docx: before?.docxFileId ?? null, pdf: before?.pdfFileId ?? null };
   });
-  // The files the draft pointed to before are no longer linked from it: remove them (unless a file is reused).
-  if (old.docx !== input.docxFileId) await discardReplacedDocx(ctx, old.docx);
-  if (old.pdf !== input.pdfFileId) await discardReplacedDocx(ctx, old.pdf);
 }

@@ -40,14 +40,18 @@ export async function saveDraftParts(
     const saved = await saveSignersStep(envelopeId, current);
     if (!saved.ok) return { ok: false, part: "recipients", message: saved.error };
     const applied = applySavedRecipientIds(current, saved.ids);
-    current = { ...current, ...applied };
-    store.setState((previous) => ({ ...previous, ...applySavedRecipientIds(previous, saved.ids) }));
+    const placed = saved.placed ?? [];
+    current = { ...current, ...applied, fields: [...applied.fields, ...placed] };
+    store.setState((previous) => {
+      const next = applySavedRecipientIds(previous, saved.ids);
+      return { ...previous, ...next, fields: [...next.fields, ...placed] };
+    });
     // Fields of a signer who was removed are no longer stored with the draft.
     store.markSaved({
       signers: applied.signers,
       copyTo: applied.copyTo,
       order: current.order,
-      fields: deps.saved.fields.filter((field) => applied.signers.some((signer) => signer.id === field.signerId)),
+      fields: [...deps.saved.fields.filter((field) => applied.signers.some((signer) => signer.id === field.signerId)), ...placed],
     });
   }
   if (parts.fields || force.fields) {

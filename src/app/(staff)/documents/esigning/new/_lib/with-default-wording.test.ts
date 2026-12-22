@@ -3,7 +3,7 @@ import { defaultWording } from "./default-wording";
 import { initialWizardState } from "./initial-wizard-state";
 import { withDefaultWording } from "./with-default-wording";
 
-const document = { envelopeDocumentId: "ed-1", name: "Lease.pdf", pageCount: 2, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE" as const, companyId: null };
+const document = { envelopeDocumentId: "ed-1", name: "Lease.pdf", pageCount: 2, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE" as const, companyId: null };
 
 describe("withDefaultWording", () => {
   it("fills a blank subject and message from the first document", () => {

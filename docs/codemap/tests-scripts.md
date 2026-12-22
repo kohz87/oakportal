@@ -40,6 +40,7 @@ tests/integration/companies-crud.test.ts — Tests for the company services (con
 tests/integration/company-first-fye.test.ts — First financial year end: saving the year writes a confirmed period
 tests/integration/company-name-change.test.ts — Company name change with former names
 tests/integration/company-share-capital-edit.test.ts — The share capital card's Edit action changes only the paid-up capital, and refuses a person without companies:update
+tests/integration/company-director-fees.test.ts — Directors' fees: add, change, remove, one per year, permissions, and no amount in the audit
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/contact-company-details.test.ts — integration tests for company-tied contact details
 tests/integration/contact-main-detail-lookups.test.ts — integration tests that company-tied details never count as Main, and e-signing prefers them
@@ -80,6 +81,8 @@ tests/integration/list-company-scope.test.ts — Integration: e-signing, service
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
+tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
+tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
 tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows and who may Retry them
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
@@ -246,6 +249,7 @@ tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test 
 tests/integration/requests-flow.test.ts — DB test: create, send, public upload, item received, request resolved, expiry, race
 tests/integration/template-data.test.ts — DB test: every catalogue key resolves for a seeded company
 tests/integration/templates.test.ts — integration tests for services and PDF render against the test...
+tests/integration/template-sections.test.ts — Sections in templates: what is stored, refused and previewed, and for whom
 tests/integration/vault-client-link.test.ts — client-link uploads: binding, cancelled requests, agents
 tests/integration/vault-documents.test.ts — list, detail, update, tags, links, duplicates, bin, file
 tests/integration/vault-upload.test.ts — upload rules, types, duplicates, permissions, file bytes
@@ -816,6 +820,12 @@ tests/integration/mcp-company-officer-proposal.test.ts — approved, rejected an
 tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejected and stale cases for deadline filing; a client-filed deadline says so in its proof note
 tests/integration/mcp-merge-contacts-proposal.test.ts — approved, rejected and stale cases for contact merge
 tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and stale cases for task status
+tests/integration/esigning-anchored-fields.test.ts — With the real Chrome: boxes go to the matching signer, move with the text in a draft envelope and never in a sent one, and hand-placed ones are pointed out
+tests/integration/signature-boxes.invariants.test.ts — From template to box through the server, in any order of changes: each signature block has one box or a warning; old pages, new officers, ID numbers with dots
+tests/integration/generation-repeats.test.ts — Sections for each person through generation: everyone or the picked ones, ID numbers read only for who is printed, answers about each person, contact lists
+tests/integration/live-documents-join.test.ts — Live documents under the rules of the others: typed ID numbers, people who left, the document's year, refused writes, automation values
+tests/integration/live-documents.test.ts — Making, saving, finalising and picking in live documents; clashes; ID numbers; letters refreshed
+tests/integration/live-editor-browser.test.ts — The live document screen in a real Chrome: answers, picks, rules, ticks, popover, blanks, paste, undo, a refused save, 60 pages
 
 ## tests/integration/helpers
 tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups
@@ -1061,6 +1071,9 @@ tests/lint/function-child-in-client.test.ts — Tests that rule on examples and 
 tests/helpers/fake-control.ts — A made-up form control of the public form, for testing the check that marks every wrong question
 tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
 tests/helpers/fake-row.ts — A made-up question row built from fake controls
+tests/helpers/live-doc-arbitraries.ts — Random valid sections, documents and live states for property tests
+tests/helpers/template-doc-arbitraries.ts — Random template blocks (fields, partials, repeats whole and broken) for property tests
+tests/helpers/make-section-node.ts — makeSectionNode(id, body): one section node as the editor writes it
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns
 tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test
@@ -1079,6 +1092,8 @@ tests/helpers/fake-graph/read-fake-body.ts — reads a request body for the reco
 tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a RecordedRequest
 tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
+tests/helpers/make-live-example.ts — A live document made from a template in a test, with the sections its rules, defaults and these ticks give
+tests/helpers/open-live-screen.ts — Puts the live document screen on a page in a real Chrome, with its two actions stood in for
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
@@ -1164,6 +1179,11 @@ scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The
 tests/lint/server-guards.invariants.test.ts — Static check: every server action and staff route reads the signed-in context, e-sign guards allow only draft or live
 tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
+tests/integration/document-versions-schema.test.ts — Version tables and directors' fees: unique keys, workspace links, cascades, kept files, live state round trip, backup and restore
+tests/integration/document-versions.test.ts — Document versions on the real database: kept on every write, compare, restore and back, refusals, page size, files, purge, audit
+tests/integration/duplicate-template.test.ts — Duplicate template: equal but for name, ids and version; independence, own Word file, clean-up on failure and refusals
+tests/integration/document-references.test.ts — A reference to a section that is off stops finalising until the text is mended; an edited document keeps its font, numbers and page breaks
+tests/integration/compose-template.test.ts — New from sections: own copies, clauses, sharing all or nothing, question clashes, refusals, permissions
 
 ## SharePoint (Phase 9.3)
 tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken
@@ -1216,6 +1236,8 @@ tests/integration/esigning-list-company.test.ts — Integration test: the envelo
 tests/integration/esigning-outbound-order.test.ts — Tests the review step names a shared address in the order the completion mail does
 tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
 tests/integration/full-id-numbers.test.ts — Full ID numbers print in documents; stored data, audit and vault text stay masked, unlabelled passport numbers too
+tests/integration/generation-sections.test.ts — Sections in a batch: what is asked, missing and audited, who may tick, versions, 25 companies, drafts
+tests/integration/generation-company-answers.test.ts — Each company's own people and fees in a batch: what is offered, refused, printed and stored
 tests/integration/generation-field-keys.test.ts — A list entry is never offered as a shared value
 tests/integration/generation-parties.test.ts — People offered, searched (with what tells two apart), checked and printed for people lists
 tests/integration/generation-typed-values.test.ts — Typed values print by their field type (the same across a batch), stored types refuse bad values, saved types survive a template save
@@ -1236,3 +1258,18 @@ tests/integration/sharepoint-folder-trail.test.ts — the folder path and librar
 tests/integration/esigning-send-needs-signature.test.ts — Tests that sending is refused, and nothing is mailed, when a document has no signature field
 tests/integration/forms-response-link.test.ts — Link contact on a form response against the real database: search, link, change, remove, permissions
 tests/integration/forms-response-search-contact.test.ts — Responses search by the linked contact: own, intake and personal-link contact, removed links, contacts:read
+tests/integration/template-versions.test.ts — Template versions on the real database: kept on every write, restore and back, two saves at once, purge, Word files
+tests/integration/template-version-writers.test.ts — Runs every file that writes a template or clause and reads its version back
+tests/integration/section-clipboard-browser.test.ts — Sections copied, cut, pasted and undone in a real Chrome with its clipboard and keyboard (skipped without Chrome)
+tests/integration/partial-versions.test.ts — Standard clause versions on the real database, and the clauses a template version was kept with
+tests/lint/template-versions-kept.test.ts — Every file that writes a template or clause also keeps its version, or is on a reasoned list
+tests/lint/document-versions-kept.test.ts — Every file that writes a generated document's text also keeps its version, or is on a reasoned list
+tests/lint/list-version-writers.ts — Every app file that writes a template or clause, and whether it calls the function that keeps the version
+
+## Word converter
+tests/helpers/word-sample.ts — Pieces of made-up Word files for the converter's tests, in the shapes Oakcloud writes them
+tests/integration/convert-word-template.test.ts — Making an Oakportal version: turned off, report kept, Word template untouched, refusals, workspaces, sample PDF
+tests/integration/switch-template.test.ts — Use this one and going back, turning on and off, what stops it, races, permissions, open batches and runs, the Word file and the recycle bin
+tests/survey-word-templates.test.ts — Test: the survey counts tags and codes and prints no wording
+scripts/dev/lib/survey-word-templates.ts — The report of what each file uses and what converting it would find: one line a file, by number, then how many files have each report code and each control tag
+scripts/dev/survey-word-templates.ts — Counts what Word templates use and what converting them would report; no wording, no database

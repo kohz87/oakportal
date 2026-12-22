@@ -30,17 +30,17 @@ describe("GeneratedBulkBar", () => {
       </ToastContext.Provider>,
     );
     expect(html).toContain(">Archive<");
-    expect(html).toContain(">Finalize<");
+    expect(html).toContain(">Finalise<");
     expect(html).not.toContain(">Unarchive<");
   });
 
-  it("offers no Finalize or Archive for archived documents only", () => {
+  it("offers no Finalise or Archive for archived documents only", () => {
     const html = renderToStaticMarkup(
       <ToastContext.Provider value={TOAST}>
         <GeneratedBulkBar rows={[ARCHIVED]} canUpdate canDelete canSend onDone={NOOP} onClear={NOOP} />
       </ToastContext.Provider>,
     );
-    expect(html).not.toContain(">Finalize<");
+    expect(html).not.toContain(">Finalise<");
     expect(html).not.toContain(">Archive<");
     expect(html).toContain(">Unarchive<");
   });

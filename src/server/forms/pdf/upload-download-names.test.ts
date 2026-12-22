@@ -105,3 +105,18 @@ describe("an ID number split by a character that leaves file names, in an answer
     expect(responsePdfFileName({ ...base, template: "[form_slug] [name]", answers: { name: "S12:34567D" } })).not.toContain("S1234567D");
   });
 });
+
+describe("an ID number split by a dropped character and followed by text", () => {
+  // Regression: "S12:34567D:front.pdf" was saved as "S1234567Dfront.pdf".
+  it("is masked in upload names and in the response PDF's name", () => {
+    for (const c of [":", "/", "?", "\u200E", "\u0007"]) {
+      const split = "S12" + c + "34567D" + c + "front";
+      for (const template of ["[original_basename]", "[original_filename]", "[name]"]) expect(names(split + ".pdf", "application/pdf", template)).not.toContain("1234567");
+      expect(responsePdfFileName({ ...base, template: "[name]", answers: { name: split } })).not.toContain("1234567");
+    }
+    expect(names("S12:34567D:front.pdf", "application/pdf", "[original_basename]")).toContain("front");
+  });
+  it("leaves an ordinary name alone", () => {
+    expect(names("Lease 12:34 room 5.pdf", "application/pdf", "[original_basename]")).toBe("Lease 1234 room 5.pdf");
+  });
+});

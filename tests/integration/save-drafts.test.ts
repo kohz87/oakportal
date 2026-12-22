@@ -56,6 +56,18 @@ describe("generate wizard drafts (integration)", () => {
     expect(await auditActions(user.workspaceId, "generation")).toEqual(["WIZARD_DRAFT_SAVED", "WIZARD_DRAFT_UPDATED", "WIZARD_DRAFT_DELETED"]);
   });
 
+  it("works out where the people of an older draft were found", async () => {
+    const user = await makeVaultUser("wizard-draft-origins", GRANTS);
+    const contact = async (fullName: string) => db.contact.create({ data: { workspaceId: user.workspaceId, contactType: "INDIVIDUAL", fullName } });
+    const [left, found] = [await contact("ZZ Left"), await contact("ZZ Found")];
+    const post = await db.companyOfficer.create({ data: { workspaceId: user.workspaceId, companyId: user.company.id, role: "DIRECTOR", name: "ZZ Left", contactId: left.id } });
+    const companyAnswers = { [user.company.id]: { a: { person: "contact:" + left.id }, b: { person: "contact:" + found.id }, c: { person: "officer:" + post.id }, d: { text: "ZZ Typed" } } };
+    const saved = await saveWizardDraft(user.ctx, { state: { step: 3, templateIds: ["zz"], companyIds: [user.company.id], category: "All", query: "", masterValues: {}, companyAnswers } });
+    await db.companyOfficer.update({ where: { id: post.id }, data: { isCurrent: false } });
+    const own = (await getWizardDraft(user.ctx, saved.id)).state.companyAnswers[user.company.id]!;
+    expect(own).toEqual({ a: { person: "contact:" + left.id, origin: "listed" }, b: { person: "contact:" + found.id }, c: { person: "officer:" + post.id, origin: "listed" }, d: { text: "ZZ Typed" } });
+  });
+
   it("keeps drafts private to their owner and masks ID numbers in the list", async () => {
     const owner = await makeVaultUser("wizard-draft-owner", GRANTS);
     const role = await makeRole(owner.workspaceId, GRANTS);

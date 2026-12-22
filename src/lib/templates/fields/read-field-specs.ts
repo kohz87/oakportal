@@ -1,28 +1,31 @@
 import { fieldLabel } from "@/lib/labels/field-label";
-import type { FieldSpec, FieldType } from "./field-spec";
+import { personQuestionLabel } from "@/lib/templates/company-answers/person-question-label";
+import { OPTION_TYPES, type FieldSpec, type FieldType } from "./field-spec";
 import { inferFieldType } from "./infer-field-type";
 import { asFieldType } from "./as-field-type";
-import { definitionKey } from "./definition-key";
 import { parseFieldChoices } from "./parse-field-choices";
 import { isListDefinition } from "./is-list-definition";
+import { settingMatchesEntry } from "./setting-matches-entry";
+import { YES_NO_CHOICES } from "./yes-no-choices";
 
 // Stored Oakcloud types that are a real type. "text" is not: Oakcloud stores a time as text, so the key decides.
 const STORED_TYPES: readonly FieldType[] = ["date", "number", "currency", "boolean", "textarea"];
 
 // One spec per key, in order. The template's definition of a key (when it has one) sets the type; a key with no definition, or a
-// definition with no usable type, is inferred from its key and label. Structural list entries and per-person entries are skipped.
+// definition with no usable type, is inferred from its key and label. One that says no more than text and only decides sections (FieldUse.yesNo) is
+// a choice of Yes and No: printed as picked, so its rules compare the same as for typed text. A person question is named after the person. Structural list entries and per-person entries are skipped.
 export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): FieldSpec[] {
   const entries = (Array.isArray(placeholders) ? placeholders : []).filter(
     (entry): entry is Record<string, unknown> =>
       !!entry && typeof entry === "object" && !isListDefinition(entry) && (entry as { fieldKind?: unknown }).fieldKind !== "personField",
   );
-  return keys.map((key) => {
-    const entry = entries.find((item) => definitionKey(item) === key || (item.source === "custom" && "custom." + String(item.key) === key));
-    const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : fieldLabel(key);
+  const specs = keys.map((key): FieldSpec => {
+    const entry = entries.find((item) => settingMatchesEntry(item, key));
     const choices = parseFieldChoices(entry?.options);
     const setType = asFieldType(entry?.valueType);
+    const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : setType === "person" ? personQuestionLabel(key) : fieldLabel(key);
     if (setType) {
-      return { key, label, type: setType, choices: setType === "choice" ? choices : [], source: "set" };
+      return { key, label, type: setType, choices: OPTION_TYPES.includes(setType) ? choices : [], source: "set" };
     }
     if (choices.length > 0) {
       const contact = entry?.fieldKind === "contact";
@@ -33,6 +36,10 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     if (storedType && STORED_TYPES.includes(storedType)) {
       return { key, label, type: storedType, choices: [], source: "stored" };
     }
-    return { key, label, type: inferFieldType(key, label), choices: [], source: "inferred" };
+    const inferred = inferFieldType(key, label);
+    if (entry?.yesNo === true && inferred === "text") return { key, label, type: "choice", choices: [...YES_NO_CHOICES], source: "inferred" };
+    return { key, label, type: inferred, choices: [], source: "inferred" };
   });
+  const isYear = (key: string) => entries.some((item) => item.documentYear === true && settingMatchesEntry(item, key));
+  return specs.map((spec) => (isYear(spec.key) ? { ...spec, documentYear: true } : spec));
 }

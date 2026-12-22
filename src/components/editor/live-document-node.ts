@@ -1,0 +1,12 @@
+import { Node } from "@tiptap/core";
+
+// The top of a live document: sections only, or plain blocks when its template had none, so a section that comes back always has one place
+// between its neighbours. The values, and the sections that are off, are an attribute of it: one undo takes back the text and the values together.
+export const LiveDocumentNode = Node.create({
+  name: "doc",
+  topNode: true,
+  content: "block+ | oakSection+",
+  addAttributes() {
+    return { live: { default: null, rendered: false } };
+  },
+});

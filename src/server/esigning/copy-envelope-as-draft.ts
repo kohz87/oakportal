@@ -12,6 +12,7 @@ import { copyEnvelopeSource } from "./copy-envelope-source";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { generateCertificateId } from "./generate-certificate-id";
 import { loadEnvelope } from "./load-envelope";
+import { lockEnvelopeSources } from "./lock-envelope-sources";
 import { personUserId } from "./person-user-id";
 import { envelopeOnlySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
@@ -105,6 +106,8 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
               select: { id: true },
             });
             const documentFor = new Map<string, string>();
+            // In the order every other transaction takes them, before the first row that points at one.
+            await lockEnvelopeSources(tx, ctx, source.id);
             for (const item of sources) {
               const row = item.document;
               const created = await tx.esigningEnvelopeDocument.create({
@@ -180,6 +183,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                   label: field.label,
                   placeholder: field.placeholder,
                   sortOrder: field.sortOrder,
+                  anchorKey: field.anchorKey,
                 },
               });
             }

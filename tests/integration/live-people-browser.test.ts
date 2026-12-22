@@ -1,0 +1,129 @@
+import { existsSync } from "node:fs";
+import puppeteer, { type Browser, type Page } from "puppeteer-core";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { checkLiveJson } from "@/lib/live-doc/check-live-json";
+import { findLiveChangeProblem } from "@/lib/live-doc/find-live-change-problem";
+import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
+import { chromePath } from "@/lib/pdf/chrome-path";
+import type { Party } from "@/lib/templates/party/party-types";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { makeLiveExample } from "../helpers/make-live-example";
+import { openLiveScreen, type LiveScreenProps } from "../helpers/open-live-screen";
+
+// The people of a made document on its screen, in a real Chrome: skipped when Chrome is not installed. No server and no network.
+const LIST = "repeat.directors";
+const line = (text: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text }] });
+const row = (key: string, name: string, role = "Director") => ({ key, values: { "director.name": name, "director.role": role } });
+const party = (key: string, name: string): Party => ({ key, name, roles: ["Director"] }) as Party;
+const LIVE = makeLiveExample({ type: "doc", content: [
+  { type: "oakSection", attrs: newSectionAttrs("open", "Opening", "on"), content: [line("ZZ opening")] },
+  { type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("I agree, {{director.name}}."), { type: "oakSignature", attrs: { role: "{{director.role}}", fields: ["signature", "name"] } }] },
+] }, { [LIST]: [row("officer:a", "ZZ Tan"), row("officer:b", "ZZ Lim", "")] });
+const ONG = [toLivePerson(row("officer:c", "ZZ Ong"), "company")];
+const LISTS = { [LIST]: [party("officer:a", "ZZ Tan"), party("officer:b", "ZZ Lim"), party("officer:c", "ZZ Ong"), party("officer:d", "ZZ Gone")] };
+
+describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chrome", () => {
+  let browser: Browser;
+  let page: Page;
+  let show: (props: LiveScreenProps) => Promise<void>;
+  beforeAll(async () => {
+    browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 1000 });
+    show = await openLiveScreen(page);
+  }, 60_000);
+  afterAll(() => browser?.close());
+  beforeEach(() => show({ live: LIVE, made: LIVE, source: null, lists: LISTS, picks: { "officer:c": ONG } }));
+
+  const settle = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 40))));
+  const paper = () => page.$eval(".tpl-paper", (el) => (el as HTMLElement).innerText.replace(/\s+/g, " "));
+  const side = () => page.$eval(".live-people", (el) => (el.closest(".card") as HTMLElement).innerText);
+  const tick = async (name: string) => {
+    await page.locator(`.live-people ::-p-text(${name})`).click();
+    await settle();
+  };
+  const ticked = () => page.$$eval(".live-people input[type=checkbox]", (all) => all.map((one) => (one as HTMLInputElement).checked));
+
+  it("lists who signs, each with a signature block of their own that shows their name and what they sign as", async () => {
+    expect(await side()).toContain("Directors who sign");
+    expect(await side()).toContain("The current directors on the company record. Each one gets a signature block.");
+    expect(await ticked()).toEqual([true, true, false, false]);
+    const blocks = await page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n").filter((one) => one.trim() !== "")));
+    expect(blocks[0]).toEqual(["_".repeat(30), "ZZ Tan", "Director"]);
+    expect(blocks[1]!.slice(0, 2)).toEqual(["_".repeat(30), "ZZ Lim"]);
+    expect(await page.$$(".tpl-paper .tpl-sign .oak-field-blank")).toHaveLength(1);
+  });
+
+  it("a ticked person gets a copy, an unticked one takes theirs along and brings it back as it was, and what is saved can be accepted", async () => {
+    await tick("ZZ Ong");
+    expect(await paper()).toContain("I agree, ZZ Ong.");
+    await page.evaluate(() => {
+      const own = [...document.querySelectorAll(".tpl-paper p")].find((one) => one.textContent?.includes("ZZ Tan"))!;
+      (own.closest(".ProseMirror") as HTMLElement).focus();
+      getSelection()!.setPosition(own.firstChild!, 7);
+    });
+    await settle();
+    await page.keyboard.type(" ZZ typed");
+    await tick("ZZ Tan");
+    expect(await paper()).not.toContain("ZZ typed");
+    expect(await ticked()).toEqual([false, true, true, false]);
+    await tick("ZZ Tan");
+    expect(await paper()).toContain("I agree ZZ typed, ZZ Tan.");
+    await page.locator('::-p-aria([name="Save document"][role="button"])').click();
+    await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
+    const { doc, state } = JSON.parse(await page.evaluate(() => (window as unknown as { saves: { json: string }[] }).saves.at(-1)!.json));
+    expect(findLiveChangeProblem(LIVE, checkLiveJson({ contentJson: doc, liveState: state }), { [LIST]: ONG })).toBeNull();
+  });
+
+  it("somebody who left meanwhile is refused with the reason, and nothing changes", async () => {
+    const before = await paper();
+    await tick("ZZ Gone");
+    expect(await page.$eval("body", (el) => el.innerText)).toContain("ZZ has left.");
+    expect(await paper()).toBe(before);
+    expect(await ticked()).toEqual([true, true, false, false]);
+  });
+
+  it("a click on a signature block changes what its person signs as, there only", async () => {
+    await (await page.$$(".tpl-paper .tpl-sign"))[1]!.click();
+    await page.waitForSelector(".live-pop");
+    expect(await page.$eval(".live-pop", (el) => (el as HTMLElement).innerText)).not.toContain("Only here, as my own text");
+    await page.keyboard.type("Chairman");
+    await page.keyboard.press("Enter");
+    await settle();
+    const roles = await page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n").at(-1)));
+    expect(roles).toEqual(["Director", "Chairman"]);
+    expect(await page.$(".tpl-paper .oak-field-blank")).toBeNull();
+  });
+
+  it("another name asks whether it is the same person: a corrected spelling keeps the ID number, somebody else has none", async () => {
+    const numbered = (key: string, name: string) => ({ ...row(key, name), idKey: key, values: { ...row(key, name).values, "director.identificationNumber": "S••••567D" } });
+    const template: TiptapNode = { type: "doc", content: [{ type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("I, {{director.name}}, ID {{director.identificationNumber}}."), { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } }] }] };
+    const live = makeLiveExample(template, { [LIST]: [numbered("officer:a", "ZZ Tan")] });
+    const rename = async (name: string, answer: string | null) => {
+      await show({ live, made: live, source: null, lists: LISTS });
+      await page.locator(".tpl-paper .oak-field ::-p-text(ZZ Tan)").click();
+      await page.waitForSelector(".live-pop input");
+      await page.$eval(".live-pop input", (el) => (el as HTMLInputElement).select());
+      await page.keyboard.type(name);
+      await page.keyboard.press("Enter");
+      await settle();
+      if (answer === null) return expect(await page.$(".live-pop")).toBeNull();
+      const asked = await page.$eval(".live-pop", (el) => (el as HTMLElement).innerText);
+      expect(asked).toContain("Same person?");
+      expect(asked).toContain("“ZZ Tan” becomes “" + name + "”.");
+      // Nothing changes until it is answered.
+      expect(await paper()).toContain("I, ZZ Tan, ID S••••567D.");
+      await page.locator(`.live-pop button ::-p-text(${answer})`).click();
+      await settle();
+    };
+    await rename("zz tan", null);
+    expect(await paper()).toContain("I, zz tan, ID S••••567D.");
+    await rename("ZZ Tann", "Same person, name corrected");
+    expect(await paper()).toContain("I, ZZ Tann, ID S••••567D.");
+    await rename("ZZ Ong", "Another person");
+    expect(await paper()).toContain("I, ZZ Ong");
+    expect(await paper()).not.toContain("••••");
+    expect(await page.$$(".tpl-paper .oak-field-blank")).toHaveLength(1);
+  });
+});

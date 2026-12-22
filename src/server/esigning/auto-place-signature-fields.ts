@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { loadEnvelopeAnchors } from "./anchors/load-envelope-anchors";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { autoPlaceLayout } from "./auto-place-layout";
 import { findFreeBlock } from "./find-free-block";
@@ -14,7 +15,8 @@ import { syncSignerDocuments } from "./sync-signer-documents";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Puts a signature and a date for each signer on the last page of each document where they have no signature yet, stacked.
-// Fields already placed are never moved or deleted.
+// Fields already placed are never moved or deleted. A document with signature blocks of its own is left alone: its boxes go on those
+// (placeAnchoredFields), and a block nobody matches waits for a person.
 export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(envelopeOnlySchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
@@ -22,8 +24,9 @@ export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promis
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);
   const scoped = getScopedDb(ctx);
+  const withBlocks = (await loadEnvelopeAnchors(scoped, envelope.id)).map((document) => document.documentId);
   const documents = await scoped.esigningEnvelopeDocument.findMany({
-    where: { envelopeId: envelope.id },
+    where: { envelopeId: envelope.id, id: { notIn: withBlocks } },
     select: { id: true, pageCount: true },
     orderBy: { sortOrder: "asc" },
   });

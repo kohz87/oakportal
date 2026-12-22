@@ -6,6 +6,7 @@ import { formSummaryText } from "../../../../_shared/form-summary-text";
 import type { SendProblem } from "../actions/send-problem";
 import { sendEnvelopeAction } from "../actions/send-envelope-action";
 import { setDocumentVisibilityAction } from "../actions/set-document-visibility-action";
+import { documentHashes } from "../_lib/document-hashes";
 import { recipientInputs } from "../_lib/payload-inputs";
 import type { CopyVisibility } from "../_lib/wizard-types";
 import type { WizardStore } from "./wizard-store";
@@ -49,6 +50,7 @@ export function useStepDelivery(store: WizardStore, deps: StepDeliveryDeps) {
     try {
       const result = await sendEnvelopeAction({
         envelopeId: state.envelopeId,
+        seen: documentHashes(state.documents),
         signingOrder: state.order,
         recipients: recipientInputs(state.signers, state.copyTo, state.delivery.access),
         delivery: state.delivery,

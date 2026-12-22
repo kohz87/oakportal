@@ -1,4 +1,5 @@
 import { blockLine } from "./block-line";
+import { isSectionNode } from "./sections/is-section-node";
 import { EACH_OPEN_LINE, PARTIAL_LINE } from "./placeholder-token";
 import { expandPartial } from "./expand-partial";
 import { expandRepeat } from "./expand-repeat";
@@ -8,6 +9,7 @@ import type { ExpandedBlock, RenderContext, TemplateScope } from "./render-types
 import type { TiptapNode } from "./tiptap-types";
 
 // Expands partial references and repeat blocks into the blocks that will be rendered.
+// A section gives way to its own blocks, expanded on their own: a repeat never reaches past its section.
 // Each block keeps the scope it must be rendered in (the current repeat item, if any).
 export function expandBlocks(
   blocks: readonly TiptapNode[],
@@ -21,7 +23,9 @@ export function expandBlocks(
     const line = blockLine(block);
     const partialMatch = PARTIAL_LINE.exec(line);
     const eachMatch = EACH_OPEN_LINE.exec(line);
-    if (partialMatch) {
+    if (isSectionNode(block)) {
+      out.push(...expandBlocks(block.content ?? [], scope, ctx, stack));
+    } else if (partialMatch) {
       out.push(...expandPartial(partialMatch[1] ?? "", scope, ctx, stack));
     } else if (eachMatch) {
       const close = findEachClose(blocks, i);

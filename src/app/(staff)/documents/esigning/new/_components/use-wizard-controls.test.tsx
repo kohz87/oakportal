@@ -53,7 +53,7 @@ vi.mock("./save-signers-step", () => ({ saveSignersStep: vi.fn() }));
 const controlsOf = useWizardControls;
 const initial = initialWizardState(null, null);
 const pdf = (name: string) => new File(["%PDF"], name, { type: "application/pdf" });
-const added: UploadOutcome = { ok: true, name: "a.pdf", envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1 };
+const added: UploadOutcome = { ok: true, name: "a.pdf", envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1, hash: "zz" };
 
 describe("useWizardControls", () => {
   const render = () => {
@@ -68,7 +68,7 @@ describe("useWizardControls", () => {
     router.replace.mockClear();
     vi.mocked(renameDraftAction).mockClear();
     vi.mocked(uploadDocumentAction).mockReset().mockResolvedValue(added);
-    vi.mocked(addDocumentAction).mockReset().mockResolvedValue({ ok: true, envelopeId: "e1", envelopeDocumentId: "d9", pageCount: 1 });
+    vi.mocked(addDocumentAction).mockReset().mockResolvedValue({ ok: true, envelopeId: "e1", envelopeDocumentId: "d9", pageCount: 1, hash: "zz" });
   });
 
   it("saves a new title on a saved draft", async () => {
@@ -134,7 +134,7 @@ describe("useWizardControls", () => {
   it("follows the next draft when a failed first add left one behind", async () => {
     vi.mocked(addDocumentAction)
       .mockResolvedValueOnce({ ok: false, error: "Could not add it", fieldErrors: {}, envelopeId: "e1" })
-      .mockResolvedValueOnce({ ok: true, envelopeId: "e2", envelopeDocumentId: "d2", pageCount: 1 });
+      .mockResolvedValueOnce({ ok: true, envelopeId: "e2", envelopeDocumentId: "d2", pageCount: 1, hash: "zz" });
     const pick = { source: "VAULT" as const, id: "v1", name: "Loan.pdf", companyId: null, companyName: null };
     await render().addPicked(pick);
     await render().addPicked(pick);

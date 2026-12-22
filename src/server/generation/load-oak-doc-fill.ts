@@ -12,6 +12,7 @@ import type { OakDocFill } from "@/lib/templates/oak-doc/oak-doc-types";
 import type { OakDocPersonAnswers, OakDocPersonField } from "@/lib/templates/oak-doc/person-field-types";
 import { singaporeIsoDate } from "@/lib/templates/oak-doc/singapore-iso-date";
 import { loadCompanySnapshot } from "@/server/templates/load-company-snapshot";
+import type { ResolvedAnswers } from "./sources/resolve-company-answers";
 import { agreementEntityItems } from "./agreement/agreement-entity-items";
 import { loadOakDocAgreement } from "./agreement/load-oak-doc-agreement";
 import { loadOakDocCompanyExtras } from "./load-oak-doc-company-extras";
@@ -35,6 +36,8 @@ export async function loadOakDocFill(
     personFields?: Readonly<Record<string, readonly OakDocPersonField[]>>;
     personAnswers?: Readonly<OakDocPersonAnswers>;
     specs?: readonly FieldSpec[];
+    // The company's answers to person and fee questions; they win over a typed value of the same field.
+    answers?: ResolvedAnswers;
     picks?: Readonly<Record<string, readonly string[]>> | null;
   },
 ): Promise<OakDocFill> {
@@ -63,15 +66,15 @@ export async function loadOakDocFill(
   const typed = formatFieldValues(master, (input.specs ?? []).filter((spec) => !spec.key.startsWith("agreement.")));
   const values = buildOakDocValues({
     data: buildSnapshotData({ ...snapshot, today }),
-    master: typed.values,
+    master: { ...typed.values, ...input.answers?.values },
     askedTags: input.askedTags,
     generatedBy: ctx.actorName ?? null,
     directorCount: items["repeat.directors"]?.length ?? 0,
     shareholderCount: items["repeat.shareholders"]?.length ?? 0,
     extra: extras.values,
   });
-  const dates = { ...buildOakDocDates({ incorporationDate: snapshot.company.incorporationDate, today, master }), ...typed.dates, ...extras.dates };
-  const idKeys: Record<string, string> = {};
+  const dates = { ...buildOakDocDates({ incorporationDate: snapshot.company.incorporationDate, today, master }), ...typed.dates, ...input.answers?.dates, ...extras.dates };
+  const idKeys: Record<string, string> = { ...input.answers?.idKeys };
   // A single picker prints its one person, never the primary contact or a typed value; nobody chosen leaves its fields missing.
   for (const tag of SINGLE_PICK_TAGS) {
     if (!(tag in singles)) continue;

@@ -3,9 +3,9 @@ import { masterPayload } from "./master-payload";
 import { missingMasterValues } from "./missing-master-values";
 
 describe("masterPayload", () => {
-  it("sends No for an unticked box, so it is not counted as missing", () => {
-    const sent = masterPayload(["custom.agreed", "custom.venue"], {}, [{ key: "custom.agreed", type: "boolean" }, { key: "custom.venue", type: "text" }]);
-    expect(sent).toEqual({ "custom.agreed": "no", "custom.venue": "" });
-    expect(missingMasterValues(["custom.agreed", "custom.venue"], sent)).toEqual(["custom.venue"]);
+  it("sends an unanswered question blank, so it is counted as missing, and leaves out what is not asked", () => {
+    const sent = masterPayload(["custom.agreed", "custom.venue"], { "custom.venue": "ZZ Hall", "custom.off": "ZZ" });
+    expect(sent).toEqual({ "custom.agreed": "", "custom.venue": "ZZ Hall" });
+    expect(missingMasterValues(["custom.agreed", "custom.venue"], sent)).toEqual(["custom.agreed"]);
   });
 });

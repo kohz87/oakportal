@@ -1,5 +1,6 @@
 import puppeteer from "puppeteer-core";
 import { chromePath } from "./chrome-path";
+import { embedPageFont } from "./embed-page-font";
 import { htmlBand } from "./html-band";
 import { reportChromeMissing } from "./report-chrome-missing";
 
@@ -11,6 +12,8 @@ export type HtmlToPdfInput = {
   // Letterhead bands (sanitized HTML, images as data URIs), repeated on every page.
   header?: string;
   footer?: string;
+  // True for a document from before the bands stood in line with the text: it keeps its look.
+  oldBands?: boolean;
 };
 
 const RENDER_TIMEOUT_MS = 30_000;
@@ -36,15 +39,16 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       if (url.startsWith("data:") || url === "about:blank") void request.continue();
       else void request.abort();
     });
-    await page.setContent(input.html, { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
+    await page.setContent(embedPageFont(input.html), { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
+    const bandMargins = input.oldBands ? null : input.margins;
     const hasBands = Boolean(input.header || input.footer);
     const pdf = await page.pdf({
       format: input.pageSize === "LETTER" ? "Letter" : "A4",
       printBackground: true,
       timeout: RENDER_TIMEOUT_MS,
       displayHeaderFooter: hasBands,
-      headerTemplate: input.header ? htmlBand(input.header) : "<span></span>",
-      footerTemplate: input.footer ? htmlBand(input.footer) : "<span></span>",
+      headerTemplate: input.header ? htmlBand(input.header, bandMargins) : "<span></span>",
+      footerTemplate: input.footer ? htmlBand(input.footer, bandMargins) : "<span></span>",
       margin: {
         top: input.margins.top + "mm",
         right: input.margins.right + "mm",

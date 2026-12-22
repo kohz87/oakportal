@@ -51,7 +51,7 @@ A value that is changed from a short list (the client stage and the relationship
 ## Toggle pill
 
 - TogglePill (src/components/ui/TogglePill.tsx): an on/off switch with its label, for every setting or option that is on or off (settings pages, connector forms, wizard options, builder options, on/off filters and view modes).
-- A checkbox stays only for: picking rows or several things from a list (including the role permission grid and the checklist ticks), a consent or acknowledgement, and yes/no fields on forms, PDFs and document values. tests/no-stray-checkboxes.test.ts lists the files allowed one.
+- A checkbox stays only for: picking rows or several things from a list (including the role permission grid and the checklist ticks), a consent or acknowledgement, and yes/no fields on forms and PDFs. A yes or no that a document asks is a dropdown, so an unanswered one is seen to be open. tests/no-stray-checkboxes.test.ts lists the files allowed one.
 - Props: label, checked with onChange(next), or defaultChecked; description (muted second line), disabled, name and value (posted by the checkbox itself), id, className, title, hideLabel (label for screen readers only), aria-label.
 - It is a label around a real checkbox with role="switch", so forms post, reset and report changes natively, and Space and Enter toggle it. Never put it inside another label or a Field. Focus ring, disabled state and dark theme come from controls.css; touch screens get 44px.
 
@@ -119,10 +119,15 @@ A value that is changed from a short list (the client stage and the relationship
 
 ## Typed values and people (Generate documents)
 
-- A value's control comes from its field type (src/lib/templates/fields): DateInput, TimeInput (free typing plus a list of times, never a native time input), a number or "S$" amount box, a tick box for yes or no, a textarea, or a dropdown with "Choose…". A type is set on the template's "Field types" card; a type only guessed from the name picks the control and never refuses a value. FieldInput draws all of them.
+- A value's control comes from its field type (src/lib/templates/fields): DateInput, TimeInput (free typing plus a list of times, never a native time input), a number or "S$" amount box, a textarea, or a dropdown with "Choose…" for a choice and for yes or no (an unanswered one is still blank, never No). A type is set on the template's "Field types" card; a type only guessed from the name picks the control and never refuses a value. FieldInput draws all of them. When the template prints directors' fees, the card's last row, "Financial year of the document", names the question that holds the year (Automatic, or one answered with a date, a text or a choice).
 - A long pick list that stays on the page (no reload) is 20 to a page with `Pager` and its `onPage`; keep what is chosen in view (removable chips and a "Selected (N)" view). The lists in the e-signing "Add documents" card and the SharePoint folder dialog are 10 to a page: rows are two lines, inside a card or dialog.
 - A control's problem sits inside its `Field`, linked with `aria-describedby`. `Pager` also draws "Go to page" (`PagerJump`); a list does not add its own. Keep the Pager inside the list's card: after a page jump the card's start is scrolled into view. With `onPage`, `Pager` keeps both buttons (aria-disabled at the ends) so keyboard focus stays.
 - A folder path is `PathCrumbs` (src/components/ui/PathCrumbs.tsx): every part but the current one is a button, a part above where the person may go is plain text, and on a narrow screen the middle folds into a "…" menu. A clickable path part or folder name is underlined (always, and on hover and focus); the current folder and text-only parts are not.
+- A person or a fee is asked company by company, in the "For each company" card (CompanyAnswersCard, on Configure): one block per company, one dropdown per question. The dropdown starts with "Choose", groups people under Directors, Secretaries, Shareholders, Other officers and Contacts, and ends with "Someone else" (search contacts or type a name) or "Type another amount". The only person who fits, or the named service's single fee, is filled in already; "Choose" picked on purpose stays empty. A picked person's other details stand in one quiet line under the box ("ID number: S••••567D · Address: none on record"), never asked. A person who may not see fees gets a plain amount box.
+- What a company's record or a picked person lacks for the documents is named on Configure, by company, in "Not on record" (MissingDetailsCard), and again on Review. The card is not there when nothing is missing. "Ready" on Shared values means every value is answered; else it says how many are still blank.
+- A question that only decides sections is a tick for Yes, and its rule offers Yes and No at once, until its type is set to something else. A person question without a name of its own is named after the person ("New director").
+- Sections are ticked on Configure, one card per template that has them (SectionsCard): first the batch's ticks, each with the reason under its name, then one line per company saying only what differs, with Change opening that company's own ticks. A section its rule decides shows a half tick until somebody ticks it; "Use the rule" gives it back. With one company the card shows its own result and no list.
+- Questions follow the ticks at once. A value not every company needs says "Only for …"; the ones nobody needs are named in one line. What was typed is kept while its section is off, but not checked or sent. Review lists the sections of each document.
 - People are picked, not listed: choose the source (officers, shareholders, any contact), then tick; only picked people are asked their details.
 
 ## Deferred features
@@ -186,10 +191,75 @@ A repeating section is the questions between a start and an end marker. On the p
 - The builder shows the publish readiness card (blockers stop publishing, warnings do not) and a Preview button; preview has a phone-width mode.
 - Form page settings tab is a stack of settings cards (the shared `Card`), each saving on its own and writing its own audit entry. Form cards on the list have a `FormCardMenu` and a sort menu.
 
+## Template editor: sections
+
+- Two columns (`.tpl-two`, SideBySide): the section list and the chosen section's settings at the left, the text at the right. At 1100px and narrower a Sections | Text switch shows one at a time.
+- The chosen section is the one the cursor is in, so list, settings and text always agree. Picking a row (`.tpl-sec-pick`, name over a muted line of its use) puts the cursor there and scrolls to it, but leaves focus on the row.
+- Settings are part of the document: they are saved with the text, undone with Ctrl+Z, and sit outside the details form.
+- Preview PDF of a template with sections opens a dialog with a tick for each. The ticks start as the rules and defaults decide for the sample company, one click changes one, and the preview prints exactly what is ticked. A note names each question the sample company has no answer for.
+- Save template sits in a bar that stays at the foot of the editor (`.tpl-save-row.stuck`), beside what it will do: "Not saved yet. Saving makes version 5.", or "All saved. Documents already made never change." A refused save says why in the same bar.
+- A rule on a field with a fixed list of answers (yes or no, a choice, the entity type, the status) picks from that list; other fields get a test and a text box. A stored code always shows as its words.
+- The parts of the page that save on their own (text, field types, Word file) go through `TemplateVersionContext`'s `save`, so they wait for each other.
+- A Word template's page has "Make an Oakportal version". It opens a page of its own that says what will happen, with one button, and lists the versions already made.
+- A conversion report (`/convert` of the new template) goes from what matters most to least: whether both print the same words, Not carried over, Needs your eye, Carried over. Each note is a plain sentence with the places it was found under it (three, then how many more).
+- Two PDFs side by side sit in a `.grid` of two cards, each with Open PDF. On a narrow screen they stack.
+- The row menu of the template list: Edit (may change templates, not a Word template), Duplicate (may create them), History (everyone who sees the list), Turn on or Turn off (may change templates). A template that is off opens its own page, also while the switch says Use template.
+- Turning a template on or off always goes through one dialog (TemplateSwitchDialog) and takes one press. It is named after what it does: "Use this one" (a version takes its Word template's place), "Go back to the Word template", "Turn on", "Turn off". It shows What moves or What uses it (presets, automations with an On pill, runs under way), then what the conversion from Word reported. When something stops it, the reason is in red at the top and Close is the only button.
+- "Use this one" is a button on the conversion report (the primary one) and on the new template's page. The other three are in the "…" menu there.
+- A Word template that is off can be downloaded but takes no new file; its page says to turn it on first.
+- A field in the text shows its plain name as a violet chip, with its code in the tooltip; the code shows while the cursor touches it (`token-decorations.ts`). The preview PDF names a blank the same way.
+- A signature block looks as it prints, line for line (`signatures/signature-lines.ts` draws both).
+- On a phone the toolbar is one row that scrolls sideways, and its menus open at the foot of the screen.
+- A reference shows its section's number, or its name when it has none, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
+- "Number this section" and "Start on a new page" are switches in the section's settings. A numbered section's heading (else its first paragraph) gets the number and its numbered lists count 1.1, 1.2, then (a), (i), (A). The stylesheet draws them (`.tpl-num`, `data-number`), so nobody can type in them; every section counts, on or off. A section that starts a new page has a dashed line with "New page" above it.
+- A printed reference to a section the document does not have is amber, and finalising is refused until its words are changed.
+- A section that is a standard clause says so in its settings, with *Make my own copy*: the clause's wording goes into the section as an edit, saved with the template.
+- Publishing a standard clause that templates use asks first and names every template it changes, also those that print it through another clause.
+
+## New from sections
+
+- Two equal columns (SideBySide `even`): a card per template at the left, one open at a time, with a tick per section; "Your template" at the right. A small screen shows Pick or Your template.
+- A picked row (`.tpl-picked`) has its name, "From …", the choice Own copy | Standard clause, and Up and Down. Where there is no choice, one plain sentence says why. Making a clause warns in amber that the source template will use it too.
+- Templates without text are left out; one quiet line says how many. Word templates sit together in one greyed card at the end.
+- On a wide screen "Your template" stays in view while the list scrolls, and scrolls by itself when it is long.
+- The bar at the foot says the one thing that is missing, or "3 sections ready."
+
 ## Drawers, dialogs and focus
 
 - A drawer's content starts with `DrawerHead` (title, two lines at most, and the X), in one row that stays in view. It is the only way to close shown in the drawer: no Close button of its own, and every "not found" body draws it too. It must be a direct child of the drawer, or it stops staying in view.
 - A dialog or drawer returns focus to the button that opened it, so no field it shows on opening uses `autoFocus` (the overlay focuses the first field itself). A field revealed later, by a button inside it, may.
 - A button that goes away after it is used hands focus to the button that takes its place, else to its row. Do not switch a focused button off with `disabled` while it works; use `aria-disabled`.
 - A wizard's Back that disappears or is switched off hands focus to the step's heading (`useFocusHeadingAfterBack`).
+- `UnsavedChangesGuard` catches links, not `router.push`. An action that opens another page from a page that may hold unsaved work goes through a link it presses itself (`TemplateMoreMenu`). With `saveFirst`, a link to a History page saves the text and then opens it, without asking; when the save fails, or more was typed meanwhile, the person stays and is told why (the generated document editors).
 - A choice question with its choices on the right stacks at 25% and 33% width, and whenever the form is narrower than 640px (a container query, not the screen's width).
+
+## The document editor with live fields
+
+- The same two columns (SideBySide, called Questions and Document on a small screen): section ticks and the questions the ticked sections need at the left, the document at the right, Save document in the bar at the foot. The page's title is the document's, with "Made from X, version N. No longer linked to it."
+- Every change (an answer, a tick, typing) is one step of the text editor, so Undo takes back any of them, and nothing is stored before Save. One answer's letters are one step.
+- Every question says under it where its answer came from and how many places use it, or that it decides a section. The box is the Generate wizard's own (`LiveAnswer` wraps FieldInput, PersonQuestion and FeeQuestion).
+- A value in the text is pale violet and a blank is amber with the field's name. Clicking one opens `.live-pop`: change it everywhere, or only here as my own text. A violet line stands beside a paragraph somebody rewrote. "Next blank" walks through the blanks.
+- When an answer switches a section by its rule, a message says which and offers Undo. A person's own tick is never moved. Text of a section that is off is kept with its edits.
+- When the answer that holds the financial year changes, directors' fees read from the record turn into a marked blank; they come back when the saved year does.
+- The paper of every editor (`.tpl-paper`) has the printed page's font (Gelasio, `--font-gelasio`), its level figures and its heading sizes; a test compares the two.
+- A document with only required sections lists none of them.
+- A document with nothing to tick or ask takes the full width: the left side must then draw nothing at all (`.tpl-side:empty`).
+- Why a save was refused is shown inside the save bar (`EditorSaveBar` `error`), never below the document.
+
+## History pages
+
+- Every history page (template, standard clause, generated document) is `VersionHistory` from src/components/history under the usual page head with Back. Versions are at the left, the compare at the right, the restore bar at the foot; on a phone a Versions / Compare switch shows one half at a time.
+- The state is in the address (`readHistoryView`, `historyHref`), so Back and a shared link work.
+- A compare always reads from the older version to the newer, whichever was picked first: `diffHtml(older, newer)`. Removed and added words are `del` and `ins`, marked by line as well as colour. Settings are listed above the wording in plain words, never codes.
+- Restore never removes anything: it saves the old version as a new one, and says so beside the button. A refused restore says why in the bar.
+- A Word document is compared by its words (`wordToBlocks`), and a line above the compare says that its layout is not compared.
+
+## People and signature blocks
+
+- In the editor of a made document each list of people has its own card ("Directors who sign" when its section has a signature block) with a tick for each person (`LivePeople`). Unticking keeps their text for later, and a note marks who is no longer on the company record. A click on a signature block opens `.live-pop` for what its person signs as.
+- A person picked by the system must match by record or by a name only one of each has. Everything else is asked: "Who signs here?" on the fields step lists each signature block with who the document says signs there, the document and the page, and a choice of signer. The card is not there when there is nothing to ask. A block nobody signs is also a warning on the review step.
+- Another name typed for a listed person asks "Same person?" in the same `.live-pop`: "Same person, name corrected" or "Another person". Nothing changes until one is chosen.
+- A letter that lacks somebody who joined the company says so in one sentence, with "Add them to the letter" under it and, when sending, "Prepare without them".
+- A page that shows a document as it was before says so in one sentence with a "Reload the page" button beside it, and saves nothing.
+- Settings of a piece in the text (a signature block) open in the side column while the piece is selected, in the place of the section's settings.
+- A rule per person reads as whom the section is for ("For each director, companies only"), never as when it is on.

@@ -7,6 +7,8 @@ export type TemplateActionState = {
   values?: Record<string, string>;
   id?: string;
   savedAt?: string;
+  // Something to look at after a save that worked, such as references to a section that was deleted.
+  note?: string;
   // "draft" when the save kept an unpublished draft instead of publishing.
   saved?: "draft";
   // After a successful save: the version and draft time the next save of this page must carry.

@@ -16,6 +16,36 @@ src/components/editor/EditorHistoryButtons.tsx — Undo and Redo buttons of the 
 src/components/editor/TableEditButtons.tsx — Add or delete rows, columns and the table, shown inside a table
 src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo and table buttons
 src/components/editor/editor-extensions.test.ts — Tests that only document mode keeps pictures, colours and font sizes
+src/components/editor/field-node.ts — A live field in the text: holds only its key and shows the document's value
+src/components/editor/flatten-pasted-sections.ts — What is pasted into a live document arrives as text: the frame of a section it came in is taken off, because the document's sections are set
+src/components/editor/insert-signature.ts — Puts a signature block after the paragraph the cursor is in, and selects it so that its settings open
+src/components/editor/keep-live-sections.ts — After an edit that took a section away (everything selected and deleted or typed over) or split one, puts the sections back that the document has on: each once, in its order
+src/components/editor/live-decorations.ts — What the editor of a live document draws over the text
+src/components/editor/live-document-node.ts — The top of a live document: sections only, or plain blocks when its template had none, so a section that comes back always has one place between its neighbours
+src/components/editor/live-editing.invariants.test.ts — Property tests: whatever is typed, ticked, answered or undone, a live document can be saved; undo, own text, next blank
+src/components/editor/live-people-editing.test.ts — Tests people and signature blocks in the live editor: Undo, own wording, blanks
+src/components/editor/live-signature-node.ts — The signature block of a made document, drawn as it prints
+src/components/editor/live-upkeep.ts — Draws the values, opens a clicked field, keeps the sections whole and signature blocks apart, copies and pastes fields
+src/components/editor/keep-signature-ids.ts — Gives a signature block that was pasted, dragged or joined into a section an id of its own
+src/components/editor/keep-signature-ids.test.ts — Tests the ids of signature blocks through deleting, pasting, Undo and switching sections
+src/components/editor/signatures-by-section.ts — The ids of the signature blocks of each section, and where each stands
+src/components/editor/made-text-keys.ts — How every line of the document read when it was made, sections that were off too
+src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
+src/components/editor/node-fields.ts — The fields a piece of a live document shows: its own, or those in what a signature block signs as
+src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections that came on are put in their place, those that went off are taken out, and the values follow
+src/components/editor/put-node-after.ts — Puts a block after the one the cursor is in, at the nearest level that may hold it
+src/components/editor/read-field-attrs.ts — The field a pasted or printed element stands for, or null
+src/components/editor/read-live-editor.ts — The editor's document as it is stored: the text, and beside it the values the editor keeps on its top node
+src/components/editor/read-signature-attrs.ts — The settings of a pasted signature block, or false when they are not valid: the block is then left out
+src/components/editor/selected-signature.ts — The signature block that is selected as one piece in the editor, with its place and settings, or null
+src/components/editor/set-signature-attrs.ts — Changes settings of one signature block, and keeps it selected so that its settings stay open
+src/components/editor/settle-pasted-fields.ts — Pasted HTML with only the fields this document has too
+src/components/editor/shown-field-text.ts — The words a field shows, for copying it as text: its value, or its name in brackets while it is blank
+src/components/editor/signature-editing.test.ts — Tests adding, selecting, changing and pasting a signature block in the editor
+src/components/editor/live-signature-lines.ts — The lines of a signature block of a made document, with its person and blanks
+src/components/editor/signature-node.ts — The signature block as an editor node: one piece between the paragraphs
+src/components/editor/text-block-key.ts — What a line of text says, for telling whether it is still as it was made
+src/components/editor/write-own-text.ts — Puts these words in the place of the field at pos, looking as the field did, so that place no longer follows the value
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
@@ -216,7 +246,7 @@ src/components/ui/resolve-visible-columns.test.ts — Tests for resolveVisibleCo
 src/components/ui/resolve-visible-columns.ts — Works out which column keys to show (required ones stay); column option type with defaultHidden
 src/components/ui/schedule-live-search.test.ts — Tests for scheduleLiveSearch
 src/components/ui/schedule-live-search.ts — Applies a search change after a pause; a cleared box applies at once; returns a cancel function
-src/components/ui/statusLabel.ts — Readable label for a status key (Finalized spelling)
+src/components/ui/statusLabel.ts — Readable label for a status key (Finalised spelling)
 src/components/ui/statusTone.ts — Status word to pill tone
 src/components/ui/tab-memory.test.ts — Tests remembering and reading per-tab list memory
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
@@ -270,7 +300,7 @@ src/styles/layout.css — App shell, main column, grids (with the min-width clas
 src/styles/nav.css — Side rail (compact on tablets) or bottom dock (phones), one-row top bar from 768px (pickers fold up to 1099px; icon row on phones), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
 src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet on wide screens, bottom sheet on phones, button in the top bar up to 1279px), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip, and striped answer tables
-src/styles/tokens.css — Design tokens (light-dark colours, radii; stripe and hover tints for table rows; public pages follow the device theme)
+src/styles/tokens.css — Design tokens (light-dark colours, radii; stripe and hover tints for table rows; public pages follow the device theme); paper-added and paper-removed for a compare
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Folder-name tap area on a pseudo-element, Touch screens only: 44px minimum size or tap area for every tappable control (calendar buttons too) (the column grip and Documents button sizes included)
 src/styles/esigning.css — Add documents tab panel min-height hold, Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link; the envelope list's one-font cells, equal row buttons, signature button, layers, loading note, wide-phone cards and compact phone cards (a table from 768px); fixed field bar below 960px (beside the rail on upright tablets); the wizard bar's foot spacing and stepper widths on tablets; signer avatar ring, level line buttons and stacked signing order; drop cue and wrapping rows; new envelope wizard field corner handles, loading note over the page, thumbnails, overlap focus ring and large preview heading; the wizard bar scrolls with the page under the selected field bar, the Documents button without a border, 8px action buttons, and the two search boxes
@@ -286,18 +316,44 @@ src/styles/filters.css — Styles for the Filters popover, inline search and act
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
-src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes
+src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes, sections adds sections and references
 src/components/editor/EditorToolbar.tsx — Formatting toolbar; document mode adds undo, redo and table editing, compact mode is flat with worded buttons
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
-src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control
+src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control; side turns sections on and is drawn beside the text
+src/components/editor/SideBySide.tsx — Two columns (the template editor, New from sections, a made document); one at a time on a small screen
+src/components/editor/SectionMenu.tsx — Insert menu: a new section, or a reference to one
+src/components/editor/section-document.ts — The top of a template: blocks and sections; the only place a section fits
+src/components/editor/section-node.ts — The editor node of a section (oakSection), with its clipboard form
+src/components/editor/ref-node.ts — The editor node of a reference to a section (oakRef)
+src/components/editor/read-section-attrs.ts — The settings of a pasted section, or false when they are not valid
+src/components/editor/section-upkeep.ts — Editor extension: keeps section ids different and draws the decorations below
+src/components/editor/renew-pasted-sections.ts — New ids for pasted copies of sections; the one that was there keeps its id
+src/components/editor/section-decorations.ts — Marks the section the cursor is in and new pages, draws the numbers, and writes the number or name on references
+src/components/editor/number-decorations.ts — The numbers of numbered sections, drawn beside the text and never stored
+src/components/editor/number-decorations.test.ts — Tests that the editor draws the printed numbers, and that a made document keeps them through a save
+src/components/editor/kept-layout.ts — Editor extension: a made document keeps its page breaks and clause indents
+src/components/editor/read-kept-style.ts — Reads those from a block's style attribute
+src/components/editor/number-mark.ts — Editor mark that keeps the column of a clause number
+src/components/editor/piece-ranges.ts — The parts of the template in the editor, with their positions
+src/components/editor/selected-piece.ts — The part the cursor is in
+src/components/editor/put-cursor-in.ts — Puts the cursor at the first text of a block
+src/components/editor/insert-section.ts — Adds a section after the cursor's; the first one also frames the text already there
+src/components/editor/move-piece.ts — Swaps a part with its neighbour
+src/components/editor/remove-piece.ts — Deletes a part with its text
+src/components/editor/replace-piece-content.ts — Puts other blocks in a section, whose settings stay
+src/components/editor/replace-piece-content.test.ts — Tests for it
+src/components/editor/wrap-piece.ts — Makes text outside the sections a section
+src/components/editor/set-section-attrs.ts — Changes a section's settings, not its text
+src/components/editor/section-editing.invariants.test.ts — Property test over random edits: the template can always be saved; pasted ids, references, clipboard
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
 src/styles/templates.css — `.tpl-toolbar-flat`
+src/styles/history.css — The shared history screen: list, compare paper, restore bar, and its phone layout
 src/styles/vault.css — folders note style; the 390 rule that hid the page canvas is removed
 
 ## Forms and intake (added with the forms and intake build)
@@ -387,6 +443,8 @@ src/components/public/PreviewBanner.tsx — Banner and Back button on a staff pr
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
 src/components/public/dead-link-title.test.tsx — Checks all public dead-link screens show the same text
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
+src/components/editor/token-decorations.ts — The chips over a template's {{codes}}: a field's plain name, its code in the tooltip and while the cursor touches it
+src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
 src/components/ui/register-overlay.test.ts — Its test
 src/components/ui/register-overlay.ts — Overlay stack so Escape closes only the top one
 src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the viewport (observers).
@@ -395,6 +453,8 @@ src/components/shell/schedule-palette-search.ts — Runs one palette search afte
 src/components/ui/visible-focusables.ts — Focusable elements in a root, skipping closed-details content.
 src/components/shell/FlashToast.tsx — Shows (once) the message a save left in the flash cookie before sending the person to another page
 src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboard accessible, closes on outside click or route change).
+src/components/shell/PriorityMore.test.tsx — Tests that Escape closes the menu and does not reach a drawer around it
+src/components/ui/escape-keeps-drawer-open.test.tsx — Tests in a real browser page that Escape on a More menu or info tip leaves the drawer around it open
 src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible; at 600px and below the strip scrolls sideways instead.
 src/components/shell/ScoreFab.test.tsx — Tests for the Ask Score button (connected and not connected)
 src/components/shell/ScorePanel.test.tsx — Tests for the Ask Score window (Settings and Connect only for people who can set Score up)
@@ -524,7 +584,7 @@ src/components/ui/use-table-sort.ts — Hook: sorts a client table from ?sort= a
 src/components/ui/with-sort.ts — Adds the sort to a list link so pager links keep the order
 src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plus and the onPage buttons, which stay on the last page
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
-src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)
+src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel, form by form (set by changes, cleared only by that form's successful save)
 src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages, wire, leave and sync rules
 src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026 and short years, posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar
 src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
@@ -614,8 +674,8 @@ src/components/ui/same-columns.test.ts — Tests the check that saved widths are
 src/components/ui/same-columns.ts — Says whether saved column widths are for exactly the columns now drawn (a column that came or went means they are not applied)
 src/components/ui/use-column-resize.test.tsx — Tests column resizing of a table box: handles, keys, drag, saving, reset, hidden columns
 src/components/ui/use-column-resize.tsx — Column resizing for one table box: places the grips in the header cells, holds the widths, saves them and writes their CSS (only while the columns drawn are the ones the widths were made for)
-src/components/ui/use-focus-heading-after-back.test.ts — Tests focus goes to the step heading after a wizard Back
-src/components/ui/use-focus-heading-after-back.ts — Hook: after a wizard's Back drops focus, the step's heading takes it
+src/components/ui/use-focus-heading-after-back.test.ts — Tests focus goes to the step heading after a wizard Back or Next
+src/components/ui/use-focus-heading-after-back.ts — Hook: after a wizard's Back or Next drops focus, the step's heading (or a preferred one) takes it
 src/components/ui/write-stored-widths.test.ts — Tests saving and clearing column widths, and that storage errors are ignored
 src/components/ui/write-stored-widths.ts — Saves a table's resized column widths; null clears them
 src/components/ui/write-tab-memory.ts — writes a remembered value
@@ -625,4 +685,19 @@ src/styles/table-rows.test.ts — Tests the table row colours (stripe, hover, ti
 src/styles/forms-choices.css — choices on the public form and in the builder: option boxes, buttons and cards, nested choices, signature box, searchable list, option lists dialog
 src/styles/forms-choices.test.ts — Test: the choices stylesheet uses no hex colours, has a phone rule, a pill focus style, equal-height pills and cards, and a locked-option style
 src/styles/forms-layout.test.ts — Test: repeat section spans the form grid, labels break between words, review control is a 2-column grid, answer labels align to the row top
+src/styles/document-screens.test.ts — CSS rule tests for the screens of document generation: the editor's paper matches the printed page
 src/styles/walk-faults.test.ts — CSS rule tests for the layout faults found in the browser walk-through
+
+## src/components/history
+src/components/history/VersionHistory.tsx — Body of any history page: version list, compare, restore bar (templates, clauses, documents)
+src/components/history/VersionHistory.test.tsx — Tests the shared history screen
+src/components/history/VersionList.tsx — The versions, newest first, 20 to a page: number, what made it, who and when
+src/components/history/CompareWith.tsx — Select for the version to compare with
+src/components/history/ComparePaper.tsx — The compared wording on paper: words removed and added, or the name of a change without words
+src/components/history/DetailChanges.tsx — Settings that differ between two versions, before and after
+src/components/history/RestoreBar.tsx — Restore button with its hint; posts id, version and the version the page showed
+src/components/history/history-href.ts — Address of one state of a history page
+src/components/history/history-types.ts — HistoryVersion, HistoryView and RestoreState
+src/components/history/read-history-view.ts — Reads the history page's state from its address; anything unusable falls back to the newest change
+src/components/history/read-history-view.test.ts — Tests for it
+src/components/history/versions-per-page.ts — Versions on one page of the list (20)

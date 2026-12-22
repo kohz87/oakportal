@@ -189,6 +189,8 @@ describe("a draft's files", () => {
     const rows = await listDraftUploads(staff.ctx, { formId: form.id, draftId: draft.id });
     expect(rows.map((row) => row.uploadId)).toEqual([upload.id]);
     expect(rows[0]!.fileName).not.toContain("S1234567A");
+    // Regression: the download carried the full number the list had masked.
+    expect((await readDraftUpload(staff.ctx, { formId: form.id, draftId: draft.id, uploadId: upload.id })).name).toBe(rows[0]!.fileName);
     expect(await listDraftUploads(staff.ctx, { formId: form.id, draftId: other.id })).toEqual([]);
   });
 

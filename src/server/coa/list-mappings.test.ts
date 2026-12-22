@@ -2,10 +2,10 @@ import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
 
-const state = vi.hoisted(() => ({ rows: 0 }));
+const state = vi.hoisted(() => ({ rows: 0, orderBy: [] as unknown[] }));
 vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: async () => undefined }));
 vi.mock("./to-mapping-dto", () => ({ toMappingDto: (row: unknown) => row }));
-vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ chartOfAccountsMapping: { findMany: async ({ take }: { take: number }) => Array.from({ length: Math.min(take, state.rows) }, (_, id) => ({ id })) } }) }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ chartOfAccountsMapping: { findMany: async ({ take, orderBy }: { take: number; orderBy: unknown[] }) => (state.orderBy = orderBy, Array.from({ length: Math.min(take, state.rows) }, (_, id) => ({ id }))) } }) }));
 
 import { listMappings, MAPPINGS_LIST_LIMIT } from "./list-mappings";
 
@@ -22,5 +22,10 @@ describe("listMappings", () => {
       }),
       { numRuns: 30 },
     );
+  });
+
+  it("ends its order on the id, so mappings made at the same moment never repeat or go missing between pages", async () => {
+    await listMappings({} as Ctx);
+    expect(state.orderBy.at(-1)).toEqual({ id: "asc" });
   });
 });

@@ -28,14 +28,30 @@ describe("template data for a company", () => {
         lastAgmDate: new Date("2026-06-30T00:00:00Z"),
         financialYearEndDay: 31,
         financialYearEndMonth: 12,
+        isGstRegistered: true,
+        gstRegistrationNumber: "ZZ-GST-1",
+        gstRegistrationDate: new Date("2020-01-01T00:00:00Z"),
+        primarySsicCode: "62011",
+        primarySsicDescription: "Software",
+        secondarySsicCode: "70201",
+        secondarySsicDescription: "Consultancy",
       },
     });
+    await db.companyAuditor.create({ data: { workspaceId, companyId: company.id, name: "ZZ UX TEST Audit LLP", address: "1 ZZ Street" } });
+    await db.shareCapital.create({ data: { workspaceId, companyId: company.id, shareClass: "ORDINARY", numberOfShares: BigInt(120000), totalValueCents: BigInt(120000) } });
+    // The company's last year end that has passed, whatever day the test runs.
+    const lastYear = new Date(Date.now() + 8 * 3600_000).getUTCFullYear() - 1;
+    await db.companyDirectorFee.create({ data: { workspaceId, companyId: company.id, financialYearEnd: new Date(lastYear + "-12-31T00:00:00Z"), amountCents: BigInt(2400000), currency: "SGD" } });
     await db.companyAddress.create({
       data: {
         workspaceId,
         companyId: company.id,
         addressType: "REGISTERED_OFFICE",
+        block: "8",
         streetName: "Holland Hill",
+        level: "12",
+        unit: "03",
+        buildingName: "ZZ Court",
         postalCode: "278742",
         fullAddress: "8 Holland Hill, #12-03, Singapore 278742",
       },
@@ -53,6 +69,9 @@ describe("template data for a company", () => {
         appointmentDate: new Date("2018-03-14T00:00:00Z"),
       },
     });
+    // A second of each, so that "more than one" has a value.
+    await db.companyOfficer.create({ data: { workspaceId, companyId: company.id, role: "DIRECTOR", name: "ZZ Second Director", appointmentDate: new Date("2019-03-14T00:00:00Z") } });
+    await db.companyShareholder.create({ data: { workspaceId, companyId: company.id, name: "ZZ Second Holder", numberOfShares: BigInt(1), percentageHeld: 0 } });
     await db.companyShareholder.create({
       data: { workspaceId, companyId: company.id, name: "Mei Ling Tan", numberOfShares: BigInt(120000), percentageHeld: 100 },
     });

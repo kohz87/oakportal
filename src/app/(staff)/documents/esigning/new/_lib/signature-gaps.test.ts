@@ -4,7 +4,7 @@ import { signatureGaps } from "./signature-gaps";
 import { canOpenStep } from "./can-open-step";
 import type { WizardState } from "./wizard-types";
 
-const doc: WizardDocument = { envelopeDocumentId: "d1", name: "Loan agreement.pdf", pageCount: 3, sourceLabel: "Vault", sourceId: null, visibility: "EVERYONE", companyId: null };
+const doc: WizardDocument = { envelopeDocumentId: "d1", name: "Loan agreement.pdf", pageCount: 3, hash: "zz", sourceLabel: "Vault", sourceId: null, visibility: "EVERYONE", companyId: null };
 const signer: WizardSigner = {
   id: "r1",
   name: "Mei Ling Tan",

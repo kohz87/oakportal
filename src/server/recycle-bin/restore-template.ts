@@ -6,14 +6,15 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { restoreRecordSchema } from "./schemas";
 
-// Takes an archived template back out of the bin and makes it active again (archiving set isActive to false).
+// Takes an archived template back out of the bin, on or off as it was. One that was off (a conversion nobody checked, a Word template that
+// was replaced) must not come back on: only the switch dialog turns a template on.
 export async function restoreTemplate(ctx: Ctx, input: unknown) {
   const { id } = parseOrThrow(restoreRecordSchema, input);
   await requirePermission(ctx, "templates", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const before = await tx.documentTemplate.findFirst({ where: { id, deletedAt: { not: null } } });
     if (!before) throw new NotFoundError("Deleted template not found.");
-    await tx.documentTemplate.update({ where: { id }, data: { deletedAt: null, isActive: true } });
+    await tx.documentTemplate.update({ where: { id }, data: { deletedAt: null } });
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_RESTORED",
       resource: "templates",

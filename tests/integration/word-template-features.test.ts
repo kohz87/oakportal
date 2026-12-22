@@ -131,7 +131,7 @@ describe("Word templates: resolutions, address, contacts and officers", () => {
     expect(result).toMatchObject({ status: "GENERATED", missing: [] });
     const view = await getGeneratedDocument(t.ctx, { documentId: item.documentId });
     expect(view.document.leftBlank).toEqual(["shareholder.address"]);
-    await expect(assertNoMissingPlaceholders(t.ctx, item.documentId)).resolves.toBeUndefined();
+    await expect(assertNoMissingPlaceholders(t.ctx, await db.generatedDocument.findUniqueOrThrow({ where: { id: item.documentId } }))).resolves.toBeUndefined();
     expect(documentDetailPairs({ companyId: null, companyName: "", createdByName: "", updatedAt: new Date(), leftBlank: view.document.leftBlank }, null).map((pair) => pair[0])).toContain("Left blank");
   });
 

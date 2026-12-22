@@ -17,6 +17,13 @@ async function unzip(bytes: Uint8Array) {
 }
 
 describe("buildDocx", () => {
+  it("keeps the words that lead to a signature block with it, and no other paragraph", async () => {
+    const body = '<p>ZZ before</p><p>ZZ I agree.</p><div style="break-inside:avoid"><p>ZZ line</p><p>ZZ last</p></div><p>ZZ after</p>';
+    const { read } = await unzip(await buildDocx({ title: "ZZ", bodyHtml: body, pageSize: "A4", margins: { top: 25, bottom: 25, left: 20, right: 20 }, headerHtml: "", footerHtml: "" }));
+    const kept = [...(await read("word/document.xml")).matchAll(/<w:p>.*?<\/w:p>/gs)].flatMap(([xml]) => (xml.includes("<w:keepNext/>") ? [/ZZ [^<]*/.exec(xml)?.[0]] : []));
+    expect(kept).toEqual(["ZZ I agree.", "ZZ line"]);
+  });
+
   it("builds a valid Word file with headings, text styles, lists, a table and a page break", async () => {
     const bytes = await buildDocx({ title: "AGM notice", bodyHtml: BODY, pageSize: "A4", margins: { top: 25, bottom: 25, left: 20, right: 20 }, headerHtml: "", footerHtml: "" });
     const { zip, read } = await unzip(bytes);

@@ -7,7 +7,7 @@ import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormError } from "../../../_shared/FormError";
 import { createDocumentRequestAction } from "../../../companies/[id]/actions/create-document-request-action";
-import { fieldLabel } from "@/lib/labels/field-label";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { loadRequestContactsAction } from "../actions/load-request-contacts-action";
 
 export interface RequestMissingFormProps {
@@ -54,9 +54,9 @@ export function RequestMissingForm({ companyId, companyName, keys, onSent, onCan
         <legend>What you need</legend>
         {keys.map((key) => (
           <label className="tgl" key={key}>
-            <input type="checkbox" name="item" value={"Details for: " + fieldLabel(key)} defaultChecked />
+            <input type="checkbox" name="item" value={"Details for: " + ruleFieldLabel(key)} defaultChecked />
             <span>
-              <b>{fieldLabel(key)}</b>
+              <b>{ruleFieldLabel(key)}</b>
             </span>
           </label>
         ))}

@@ -54,7 +54,7 @@ vi.mock("../actions/validate-envelope-action", () => ({ validateEnvelopeAction: 
 vi.mock("./save-signers-step", () => ({ saveSignersStep: vi.fn() }));
 
 const document = (id: string) => ({
-  envelopeDocumentId: id, name: id, pageCount: 9, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE" as const, companyId: null,
+  envelopeDocumentId: id, name: id, pageCount: 9, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE" as const, companyId: null,
 });
 const officer = { id: "r1", name: "Mei Ling", role: "Director", email: "", address: "", contactId: "k1", officerId: "o1", group: "A" as const };
 const draft: WizardState = { ...initialWizardState("c1", "Old Pte. Ltd."), envelopeId: "e1", title: "Pack", documents: [document("a"), document("b")] };
@@ -86,7 +86,7 @@ describe("useWizardControls and unsaved work", () => {
     const done = render().uploadFiles([new File(["%PDF"], "scan-001.pdf", { type: "application/pdf" })]);
     render().update({ title: "Board pack" });
     render();
-    answer({ ok: true, name: "scan-001.pdf", envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1 });
+    answer({ ok: true, name: "scan-001.pdf", envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1, hash: "zz" });
     await done;
     expect(renameDraftAction).toHaveBeenCalledWith({ envelopeId: "e1", title: "Board pack" });
     expect(render().state.title).toBe("Board pack");
@@ -95,7 +95,7 @@ describe("useWizardControls and unsaved work", () => {
 
   it("names a draft that had only a company from its first document", async () => {
     initial = { ...draft, title: "New envelope", documents: [] };
-    vi.mocked(uploadDocumentAction).mockReset().mockResolvedValue({ ok: true, name: "Lease.pdf", envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1 });
+    vi.mocked(uploadDocumentAction).mockReset().mockResolvedValue({ ok: true, name: "Lease.pdf", envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1, hash: "zz" });
     await render().uploadFiles([new File(["%PDF"], "Lease.pdf", { type: "application/pdf" })]);
     expect(renameDraftAction).toHaveBeenCalledWith({ envelopeId: "e1", title: "Lease" });
     expect(render().state.title).toBe("Lease");

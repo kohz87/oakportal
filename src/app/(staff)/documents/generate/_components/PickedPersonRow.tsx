@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
 import type { OakDocPersonField, OakDocPersonFieldType } from "@/lib/templates/oak-doc/person-field-types";
 import type { Party } from "@/lib/templates/party/party-types";
+import { personFieldsAsked } from "../_lib/person-fields-asked";
 import { FieldInput } from "./FieldInput";
 
 const FIELD_TYPE: Record<OakDocPersonFieldType, FieldType> = { text: "text", number: "number", currency: "currency", date: "date" };
@@ -19,9 +20,9 @@ export interface PickedPersonRowProps {
   onRemove: () => void;
 }
 
-// One picked person: name and posts, the questions each is asked, and Remove. A question for companies only (the authorised signatory) is asked only of a company.
+// One picked person: name and posts, the questions each is asked, and Remove.
 export function PickedPersonRow({ party, fields, answers, idPrefix, problems = {}, onAnswer, onRemove }: PickedPersonRowProps) {
-  const asked = fields.filter((field) => !(field.corporateOnly || field.key === "authorised_signatory") || party.corporate);
+  const asked = personFieldsAsked(fields, party);
   return (
     <article className="picked-person">
       <header className="picked-person-head">

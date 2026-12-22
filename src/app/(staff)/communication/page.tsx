@@ -91,7 +91,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             }
             emptyAction={canOpenSetup && !mailbox.configured ? <ButtonLink href="/setup/connectors" size="sm">Open connectors</ButtonLink> : undefined}
           />
-          <Pager page={mail?.page ?? 1} pageSize={PAGE_SIZE} total={mail?.total ?? 0} baseHref={communicationPagerHref(filters, sort.current, { param: "logPage", page: log?.page ?? 1 })} pageParam="emailPage" noun={["email", "emails"]} label="Email pages" />
+          <Pager page={mail?.page ?? 1} pageSize={PAGE_SIZE} total={mail?.total ?? 0} baseHref={communicationPagerHref(filters, sort.current, { param: "logPage", page: log?.page ?? 1 })} pageParam="emailPage" noun={["email", "emails"]} label="Email pages" scroll={false} />
         </Card>
         <section className="card">
           <div className="card-h">
@@ -114,7 +114,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             emptyHint={empty.hint}
             emptyAction={<EmptyClear empty={empty} href={communicationHref({})} />}
           />
-          <Pager page={log?.page ?? 1} pageSize={PAGE_SIZE} total={log?.total ?? 0} baseHref={communicationPagerHref(filters, sort.current, { param: "emailPage", page: mail?.page ?? 1 })} pageParam="logPage" noun={["entry", "entries"]} label="Log pages" />
+          <Pager page={log?.page ?? 1} pageSize={PAGE_SIZE} total={log?.total ?? 0} baseHref={communicationPagerHref(filters, sort.current, { param: "emailPage", page: mail?.page ?? 1 })} pageParam="logPage" noun={["entry", "entries"]} label="Log pages" scroll={false} />
         </section>
       </div>
     </>

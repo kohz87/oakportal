@@ -5,6 +5,7 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { accessModeFor } from "./access-mode-for";
+import { placeAnchoredFields } from "./anchors/place-anchored-fields";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { assertRecipientLinks } from "./assert-recipient-links";
 import { loadEnvelope } from "./load-envelope";
@@ -19,11 +20,11 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Replaces the signers and CC of a draft. Recipients left out are removed, and only their fields go with them.
 // A recipient with events, email deliveries or field values is never deleted: it is kept with removedAt set (see
-// retireRecipients) and left out of every view.
+// retireRecipients) and left out of every view. A new signer gets the boxes of their signature blocks (placedFieldIds).
 export async function setEnvelopeRecipients(
   ctx: Ctx,
   input: unknown,
-): Promise<{ recipients: { id: string; name: string }[] }> {
+): Promise<{ recipients: { id: string; name: string }[]; placedFieldIds: string[] }> {
   const data = parseOrThrow(setEnvelopeRecipientsSchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
@@ -40,6 +41,7 @@ export async function setEnvelopeRecipients(
   const storedOrder = toStoredSigningOrder(data.signingOrder);
   const saved: { id: string; name: string }[] = [];
   const signerIds = new Set<string>();
+  let placedFieldIds: string[] = [];
 
   try {
     await scoped.$transaction(async (tx) => {
@@ -94,6 +96,7 @@ export async function setEnvelopeRecipients(
       });
       const stale = fieldRows.filter((field) => !signerIds.has(field.recipientId)).map((field) => field.id);
       if (stale.length > 0) await tx.esigningDocumentFieldDefinition.deleteMany({ where: { id: { in: stale } } });
+      placedFieldIds = await placeAnchoredFields(tx, ctx, envelope.id, { recipientIds: [...signerIds].filter((id) => !existingIds.has(id)) });
       await tx.esigningEnvelope.update({ where: { id: envelope.id }, data: { signingOrder: storedOrder } });
       await writeAudit(tx, ctx, {
         action: "ESIGNING_RECIPIENTS_SET",
@@ -113,5 +116,5 @@ export async function setEnvelopeRecipients(
     }
     throw err;
   }
-  return { recipients: saved };
+  return { recipients: saved, placedFieldIds };
 }

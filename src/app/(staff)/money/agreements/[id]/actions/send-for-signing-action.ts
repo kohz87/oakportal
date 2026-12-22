@@ -12,7 +12,9 @@ export async function sendForSigningAction(_previous: unknown, formData: FormDat
   const agreementId = formText(formData, "agreementId") ?? "";
   try {
     const ctx = await requireCtx();
-    const { envelopeId } = await sendAgreementForSigning(ctx, { agreementId });
+    // The names the page showed, when the person chose to go on without them.
+    const without: unknown = JSON.parse(formText(formData, "withoutJoined") ?? "[]");
+    const { envelopeId } = await sendAgreementForSigning(ctx, { agreementId, withoutJoined: without });
     revalidateAgreement(agreementId);
     return { ok: true, envelopeId };
   } catch (err) {

@@ -1,5 +1,10 @@
-// The type of a value a document asks for. "choice" is a value picked from a list (FieldSpec.choices).
-export type FieldType = "text" | "textarea" | "date" | "time" | "number" | "currency" | "boolean" | "choice";
+// The type of a value a document asks for. "choice" is a value picked from a list (FieldSpec.choices). "person" picks one of the
+// company's people (choices are the groups that may be picked, none meaning any) and "fee" one of its services' fees (the one choice, if
+// any, is the service). Both are answered company by company.
+export const FIELD_TYPES = ["text", "textarea", "date", "time", "number", "currency", "boolean", "choice", "person", "fee"] as const;
+export type FieldType = (typeof FIELD_TYPES)[number];
+// The types whose stored options mean something.
+export const OPTION_TYPES: readonly FieldType[] = ["choice", "person", "fee"];
 
 export type FieldChoice = { value: string; label: string };
 
@@ -11,4 +16,6 @@ export type FieldSpec = {
   type: FieldType;
   choices: FieldChoice[];
   source: "set" | "stored" | "inferred";
+  // The template names this question as the one that holds the document's financial year (documentYearEnd).
+  documentYear?: true;
 };

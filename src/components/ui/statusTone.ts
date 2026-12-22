@@ -7,7 +7,7 @@ const TONE_ENTRIES: [string, PillTone][] = [
   ["Completed", "green"],
   ["Approved", "green"],
   ["Active", "green"],
-  ["Finalized", "green"],
+  ["Finalised", "green"],
   ["Finalised", "green"],
   ["Signed", "green"],
   ["billed", "green"],

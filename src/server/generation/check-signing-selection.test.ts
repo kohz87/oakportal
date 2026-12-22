@@ -24,12 +24,12 @@ describe("checkSigningSelection", () => {
 
   it("refuses a draft and names it", () => {
     expect(checkSigningSelection([row({ title: "A" }), row({ title: "B", status: "DRAFT" })])).toBe(
-      'Only finalized documents can be sent. These are not: "B" (draft).',
+      'Only finalised documents can be sent. These are not: "B" (draft).',
     );
   });
 
   it("refuses an archived document and names it", () => {
-    expect(checkSigningSelection([row({ title: "A", status: "ARCHIVED" })])).toBe('Only finalized documents can be sent. These are not: "A" (archived).');
+    expect(checkSigningSelection([row({ title: "A", status: "ARCHIVED" })])).toBe('Only finalised documents can be sent. These are not: "A" (archived).');
   });
 
   it("refuses documents of two companies and names them", () => {

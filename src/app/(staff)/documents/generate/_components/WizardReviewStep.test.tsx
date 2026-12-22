@@ -34,5 +34,11 @@ describe("WizardReviewStep while generating", () => {
   it("names the empty values by the labels it is given", () => {
     const html = renderToStaticMarkup(<WizardReviewStep {...base} missing={["AGM date"]} running={false} slow={false} />);
     expect(html).toContain("Still empty: AGM date.");
+    expect(html).toContain("Go back to Configure");
+  });
+  it("does not send anyone back to Configure once the documents are made", () => {
+    const html = renderToStaticMarkup(<WizardReviewStep {...base} missing={["AGM date"]} running={false} slow={false} finished />);
+    expect(html).toContain("open one to fill them in");
+    expect(html).not.toContain("Go back to Configure");
   });
 });

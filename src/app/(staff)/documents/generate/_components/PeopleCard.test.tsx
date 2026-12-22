@@ -15,7 +15,7 @@ const AMOUNT = { key: "amount", label: "Amount payable (S$)", type: "currency" a
 // Static markup only: ticking, switching sources and typing are browser behaviour and are not covered here.
 describe("PeopleCard", () => {
   const section = (tag: string, label: string, officers: Party[], shareholders: Party[] = []): PersonQuestionSection => {
-  return { section: tag, label, rule: partyRule(tag)!, fields: [SIGNATORY, AMOUNT], companies: [{ companyId: "co1", companyName: "ZZ UX TEST Co", officers, shareholders }] };
+  return { section: tag, label, rule: partyRule(tag)!, fields: [SIGNATORY, AMOUNT], companies: [{ companyId: "co1", companyName: "ZZ UX TEST Co", officers, shareholders }], usedBy: [{ templateId: "t1", sections: null }] };
 }
 
   const render = (sections: PersonQuestionSection[], picks: Record<string, Party[]> = {}) => {

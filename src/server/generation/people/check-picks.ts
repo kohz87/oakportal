@@ -8,8 +8,7 @@ import { mergeParties } from "@/lib/templates/party/merge-parties";
 import { partyRule } from "@/lib/templates/party/party-rule";
 import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
 import { loadPartyRows } from "./load-party-rows";
-
-const STALE = "Some chosen people are no longer available. Choose them again.";
+import { stalePickError } from "./stale-pick-error";
 
 // Refuses picks the server cannot stand behind: every company is in the batch, every tag names a rule, a single picker holds one person,
 // and each person is listed for that company (in a source the rule allows, with an allowed role). A contact the company does not list
@@ -34,13 +33,13 @@ export async function checkPicks(ctx: Ctx, input: { picks: PartyPicks; companyId
       for (const key of keys) {
         const party = parties.find((item) => item.key === key);
         if (party) {
-          if (!allowedHere(party)) throw new ValidationError(STALE);
+          if (!allowedHere(party)) throw await stalePickError(ctx, { companyId, key });
           continue;
         }
-        if (!key.startsWith("contact:") || !rule.sources.includes("contacts")) throw new ValidationError(STALE);
+        if (!key.startsWith("contact:") || !rule.sources.includes("contacts")) throw await stalePickError(ctx, { companyId, key });
         await requirePermission(ctx, "contacts", "read");
         const live = await getScopedDb(ctx).contact.findFirst({ where: { id: key.slice("contact:".length), deletedAt: null }, select: { id: true } });
-        if (!live) throw new ValidationError(STALE);
+        if (!live) throw await stalePickError(ctx, { companyId, key });
       }
     }
   }

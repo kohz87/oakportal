@@ -11,6 +11,7 @@ const h = vi.hoisted(() => {
         { id: "r1", name: "Ann Lee", type: "SIGNER", email: "ann@example.test", role: "대표", requiresAccessCode: false, signingOrder: null, signingGroup: null },
       ]),
       esigningRecipientDocument: many([{ recipientId: "r1", documentId: "d1" }]),
+      esigningEnvelopeEvent: many([]),
       esigningDocumentFieldDefinition: many([{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }]),
     },
   };
@@ -18,6 +19,7 @@ const h = vi.hoisted(() => {
 
 vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: vi.fn(async () => undefined) }));
 vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => h.db }));
+vi.mock("./anchors/find-unsigned-block-warnings", () => ({ findUnsignedBlockWarnings: async () => [] }));
 vi.mock("./load-envelope", () => ({
   loadEnvelope: async () => ({ id: "e1", status: "DRAFT", signingOrder: "PARALLEL", deliveryMethod: "EMAIL", title: "Envelope 😀", companyId: "c1" }),
 }));

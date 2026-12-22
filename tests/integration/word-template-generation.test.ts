@@ -151,7 +151,7 @@ describe("generating from an Oakcloud Word template", () => {
     await getStorageProvider().remove(ws.id + "/templates/oakdoc/wg-missing.docx");
     const result = await renderBatchItem(ctx, { batchId, itemId });
     expect(result.status).toBe("FAILED");
-    expect(result.message).toBe("The Word file for this template hasn't been imported yet. An administrator can restore Word files in Setup › Backup.");
+    expect(result.message).toBe("The Word file for this template hasn't been imported yet. An administrator can upload it in Setup › Templates, or restore it in Setup › Backup.");
     const gone = await wordTemplate(ws.id, user.id, "Never imported", null, ["company.name"], ws.id + "/templates/oakdoc/nothing.docx");
     const company = await db.company.findFirstOrThrow({ where: { workspaceId: ws.id } });
     await expect(startGenerationBatch(ctx, { templateIds: [gone.id], companyIds: [company.id], masterValues: {} })).rejects.toBeInstanceOf(ValidationError);
@@ -221,7 +221,7 @@ describe("what a Word template needs, kept with its file", () => {
 });
 
 describe("generating a Word document again", () => {
-  it("removes the Word file and PDF of the earlier generation", async () => {
+  it("keeps the Word file and PDF of the earlier generation for its version", async () => {
     convert.mockReset();
     convert.mockImplementation(async () => ({ kind: "pdf", bytes: new TextEncoder().encode("%PDF-1.4 " + Math.random()) }));
     const { ctx, ws, batchId, itemId, documentId } = await generate("wg-again", ["company.name"]);
@@ -230,9 +230,9 @@ describe("generating a Word document again", () => {
     await renderBatchItem(ctx, { batchId, itemId });
     const second = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     expect(second.pdfFileId).not.toBe(first.pdfFileId);
-    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).toBeNull();
-    expect(await db.storedFile.findFirst({ where: { id: first.docxFileId! } })).toBeNull();
-    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(2);
+    const kept = await db.generatedDocumentVersion.findMany({ where: { documentId }, orderBy: { number: "asc" } });
+    expect(kept.map((row) => [row.number, row.reason, row.docxFileId, row.pdfFileId])).toEqual([[1, "made", first.docxFileId, first.pdfFileId], [2, "remade", second.docxFileId, second.pdfFileId]]);
+    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(4);
     convert.mockReset();
   });
 });
@@ -257,7 +257,7 @@ describe("replacing and downloading a template's Word file", () => {
     const template = await wordTemplate(ws.id, user.id, "Old letter", await wordFile(["company.name"]), ["company.name"], ws.id + "/templates/oakdoc/old.docx");
     const bytes = await wordFile(["company.uen", "oakdoc.partial:x"]);
     const done = await replaceWordTemplateFile(ctx, { templateId: template.id, fileName: "New letter.docx", bytes });
-    expect(done).toEqual({ fieldCount: 1, unsupported: ["reusable partials"] });
+    expect(done).toEqual({ version: template.version + 1, fieldCount: 1, unsupported: ["reusable partials"] });
     const after = await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } });
     const oakDoc = (after.contentJson as { oakDoc: Record<string, unknown> }).oakDoc;
     expect(oakDoc).toMatchObject({ fileName: "New letter.docx", fileSize: bytes.byteLength, sha256: createHash("sha256").update(bytes).digest("hex"), fieldTags: ["company.uen"], unsupportedTags: ["oakdoc.partial:x"] });

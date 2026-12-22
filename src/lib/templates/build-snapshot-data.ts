@@ -1,3 +1,4 @@
+import { companyDetailData } from "./company-detail-data";
 import { dateText } from "./date-text";
 import { financialYearEndText } from "./financial-year-end-text";
 import { moneyTextOrNull } from "./money-text-or-null";
@@ -25,6 +26,7 @@ export function buildSnapshotData(input: TemplateDataInput): Record<string, unkn
       issuedCapital: moneyTextOrNull(c.issuedCapitalCents, c.homeCurrency),
       financialYearEnd: financialYearEndText(c.financialYearEndDay, c.financialYearEndMonth),
       lastAgmDate: dateText(c.lastAgmDate),
+      ...companyDetailData(c.details, input.documentYearEnd),
     },
     contact: {
       name: contact?.name ?? null,
@@ -33,6 +35,9 @@ export function buildSnapshotData(input: TemplateDataInput): Record<string, unkn
     },
     firm: { name: input.firmName, address: input.firmAddress ?? null, uen: input.firmUen ?? null },
     today: formatDate(input.today),
+    // Tested by conditions brought over from Word ("Directors" or "Director"): "Yes", or no value.
+    "directors.isPlural": c.officers.filter((officer) => officer.role.toUpperCase().includes("DIRECTOR")).length > 1 ? "Yes" : null,
+    "shareholders.isPlural": c.shareholders.length > 1 ? "Yes" : null,
     officers: c.officers.map(officerRow),
     shareholders: c.shareholders.map(shareholderRow),
   };

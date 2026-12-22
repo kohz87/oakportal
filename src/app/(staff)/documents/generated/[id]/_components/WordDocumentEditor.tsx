@@ -61,10 +61,11 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
     return () => controller.abort();
   }, [documentId, attempt]);
 
-  async function save() {
+  // True when everything on screen is saved.
+  async function save(): Promise<boolean> {
     const current = editor.current;
     // A ref, not the state: Ctrl+S and the button can both ask within one render.
-    if (!current || saving.current) return;
+    if (!current || saving.current) return false;
     saving.current = true;
     setPending(true);
     try {
@@ -73,7 +74,7 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
       const buffer = await current.save();
       if (!buffer) {
         toast("The editor is not ready yet. Try again.");
-        return;
+        return false;
       }
       const data = new FormData();
       data.set("documentId", documentId);
@@ -82,19 +83,28 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
       const result = await saveWordContentAction(data);
       if (!result.ok) {
         toast(result.error);
-        return;
+        return false;
       }
       savedRevision.current = result.revision;
       // Edits made while the file was saving stay unsaved.
-      setDirty(changes.current !== startedAt);
+      const kept = changes.current === startedAt;
+      setDirty(!kept);
       toast(result.hasPdf ? "Document saved. The PDF was printed again." : "Document saved, but no PDF could be made for it.");
+      return kept;
     } catch (err) {
       unstable_rethrow(err);
       toast("Couldn't reach the server. Try again.");
+      return false;
     } finally {
       saving.current = false;
       setPending(false);
     }
+  }
+
+  async function saveFirst() {
+    if (!saving.current) return save();
+    toast("The document is still being saved. Open History again in a moment.");
+    return false;
   }
 
   if (loadError) {
@@ -108,7 +118,7 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
   if (!bytes) return <p role="status">Loading the Word file...</p>;
   return (
     <>
-      <UnsavedChangesGuard dirty={dirty} />
+      <UnsavedChangesGuard dirty={dirty} saveFirst={saveFirst} />
       <div className="word-editor" role="region" aria-label={"Word document: " + title}>
         <DocxEditor
           ref={editor}

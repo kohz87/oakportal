@@ -50,6 +50,8 @@ model StoredFile {
   logoLetterheads           WorkspaceLetterhead[]        @relation("LetterheadLogo")
   docxGeneratedDocuments    GeneratedDocument[]          @relation("GeneratedDocx")
   pdfGeneratedDocuments     GeneratedDocument[]          @relation("GeneratedPdf")
+  docxDocumentVersions      GeneratedDocumentVersion[]   @relation("GeneratedVersionDocx")
+  pdfDocumentVersions       GeneratedDocumentVersion[]   @relation("GeneratedVersionPdf")
   esigningUploadedDocuments EsigningEnvelopeDocument[]   @relation("EsigningUploadedFile")
   esigningSignatureValues   EsigningDocumentFieldValue[] @relation("EsigningSignatureFile")
   specimenSignatures        SignatureSpecimen[]          @relation("SpecimenSignatureFile")

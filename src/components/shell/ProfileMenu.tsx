@@ -6,6 +6,7 @@ import { clearWizardSessions } from "@/app/(staff)/documents/generate/_lib/clear
 import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
 import { MenuPop } from "@/components/ui/MenuPop";
 import { initials } from "@/components/ui/initials";
+import { clearTrails } from "@/lib/surface/back-trail/clear-trails";
 import { clearNotificationMarks } from "./clear-notification-marks";
 import { useDismiss } from "./useDismiss";
 import { useTheme } from "./use-theme";
@@ -68,6 +69,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
               clearPendingUpload();
               clearWizardSessions();
               clearNotificationMarks();
+              clearTrails();
             }}
           >
             <button type="submit" className="pop-out">

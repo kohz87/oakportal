@@ -26,6 +26,7 @@ model DocumentTemplate {
   generatedDocuments           GeneratedDocument[]
   generationBatchItems         DocumentGenerationBatchItem[]
   presetItems                  DocumentTemplatePresetItem[]
+  versions                     DocumentTemplateVersion[]
   // Phase 3 part 3: e-signing SharePoint filings link here.
 
   @@unique([workspaceId, id])
@@ -57,6 +58,7 @@ model TemplatePartial {
   createdBy             User                    @relation("TemplatePartialCreator", fields: [createdById], references: [id], onDelete: Restrict)
   serviceAgreementItems ServiceAgreementItem[]
   draft                 TemplatePartialDraft?
+  versions              TemplatePartialVersion[]
   // ServiceVariant.sowPartialId stays a plain id until Phase 3.
 
   @@unique([workspaceId, id])

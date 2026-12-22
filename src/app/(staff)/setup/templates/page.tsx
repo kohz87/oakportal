@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { PageHead, SearchBox } from "@/components/ui";
+import { ButtonLink, PageHead, SearchBox } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { countNoun } from "@/lib/labels/count-noun";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { countTemplates } from "@/server/templates/count-templates";
 import { listTemplates } from "@/server/templates/list-templates";
 import { templateDocumentCounts } from "@/server/templates/template-document-counts";
@@ -16,31 +17,40 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The Word templates behind document generation. ?q= searches by name; ?cat= still narrows to one category.
+// The templates behind document generation. ?q= searches by name; ?cat= still narrows to one category.
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
   const ctx = await requireCtx();
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const requested = typeof params.cat === "string" ? params.cat : "";
   const category = TEMPLATE_CATEGORY_OPTIONS.some((option) => option.value === requested) ? requested : "";
-  const [found, counts, total] = await Promise.all([
+  const [found, counts, total, canCreate, canUpdate] = await Promise.all([
     listTemplates(ctx, { q: q || undefined, category: category || undefined }),
     templateDocumentCounts(ctx),
     countTemplates(ctx),
+    hasPermission(ctx, "templates", "create"),
+    hasPermission(ctx, "templates", "update"),
   ]);
   const rows = templateRows(found, counts);
   return (
     <>
       <PageHead
         title="Document templates"
-        subtitle={countNoun(total, "Word template") + " used by document generation"}
-        actions={<NewTemplateButton />}
+        subtitle={countNoun(total, "template") + " used by document generation"}
+        actions={
+          <>
+            {canCreate ? <ButtonLink href="/setup/templates/new-from-sections">New from sections</ButtonLink> : null}
+            <NewTemplateButton />
+          </>
+        }
       />
       <section className="card">
         <TemplatesTable
           rows={rows}
           search={q}
           category={category}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
           toolbar={
             <form method="get" action="/setup/templates" role="search" className="tools-search">
               <SearchBox key={q} name="q" placeholder="Search templates" defaultValue={q} />

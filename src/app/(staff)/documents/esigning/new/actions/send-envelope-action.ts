@@ -32,7 +32,7 @@ export async function sendEnvelopeAction(input: unknown): Promise<ActionResult<S
     await setEnvelopeDelivery(ctx, { envelopeId: parsed.envelopeId, ...deliveryInput(parsed.delivery) });
     const check = await validateEnvelopeForSend(ctx, { envelopeId: parsed.envelopeId });
     if (!check.ok) return { ok: true, sent: false, problems: check.problems, links: [], emailFailed: [], emailMaybeSent: [] };
-    const result = await sendEnvelope(ctx, { envelopeId: parsed.envelopeId });
+    const result = await sendEnvelope(ctx, { envelopeId: parsed.envelopeId, seen: parsed.seen });
     revalidatePath("/documents/esigning");
     return { ok: true, sent: true, problems: [], links: result.links, emailFailed: result.emailFailed, emailMaybeSent: result.emailMaybeSent };
   } catch (err) {

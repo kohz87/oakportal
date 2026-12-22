@@ -453,7 +453,7 @@ src/server/fx/list-rates.ts — List rates to SGD with search, filters and the l
 src/server/fx/rate-order-by.ts — Database order for the rates list, ending on the id
 src/server/fx/rate-order-by.test.ts — Tests the rates order: column first, id last, missing inverse last
 src/server/fx/rate-sort-value.ts — What a rate sorts on under each column
-src/server/fx/rate-sort-value.test.ts — Test: rates sort on numbers as numbers
+src/server/fx/rate-sort-value.test.ts — Test: rates sort on numbers as numbers, and sources in the stored order
 src/server/fx/rate-preference.ts — Rate preference (exchange rates).
 src/server/fx/rate-scale.ts — Rate scale (exchange rates).
 src/server/fx/rate-source-label.test.ts — Tests for rate source label (exchange rates).

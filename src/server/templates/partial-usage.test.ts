@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
 
-const { findMany } = vi.hoisted(() => ({ findMany: vi.fn() }));
-vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ documentTemplate: { findMany } }) }));
+const { findMany, partials } = vi.hoisted(() => ({ findMany: vi.fn(), partials: vi.fn(async () => [] as object[]) }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ documentTemplate: { findMany }, templatePartial: { findMany: partials } }) }));
 vi.mock("@/lib/templates/is-tiptap-node", () => ({ isTiptapNode: () => true }));
 vi.mock("@/lib/templates/template-partial-keys", () => ({ templatePartialKeys: (json: { keys: string[] }) => json.keys }));
 
@@ -21,5 +21,11 @@ describe("partialUsageCounts", () => {
     expect(findMany).toHaveBeenCalledTimes(2);
     expect(findMany.mock.calls[0][0].take).toBe(100);
     expect(findMany.mock.calls[1][0].where.id).toEqual({ gt: "t099" });
+  });
+
+  it("counts a partial that a template prints only through another one, once per template", async () => {
+    partials.mockResolvedValueOnce([{ name: "outer", contentJson: { keys: ["inner"] } }, { name: "inner", contentJson: { keys: ["outer"] } }]);
+    findMany.mockResolvedValueOnce([{ id: "t1", contentJson: { keys: ["outer"] } }, { id: "t2", contentJson: { keys: ["inner", "outer"] } }]);
+    expect(await partialUsageCounts(ctx)).toEqual(new Map([["outer", 2], ["inner", 2]]));
   });
 });

@@ -3,7 +3,7 @@ export type BulkGeneratedAction = "finalise" | "archive" | "unarchive" | "delete
 
 export function bulkSkipReason(action: BulkGeneratedAction, status: string): string | null {
   if (action === "finalise") {
-    if (status === "FINALIZED") return "already finalized";
+    if (status === "FINALIZED") return "already finalised";
     if (status === "ARCHIVED") return "archived";
     return null;
   }

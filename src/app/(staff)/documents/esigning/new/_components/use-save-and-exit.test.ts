@@ -20,7 +20,7 @@ function draftState(): WizardState {
     envelopeId: "env-1",
     title: "Loan papers",
     documents: [
-      { envelopeDocumentId: "ed-1", name: "Loan", pageCount: 2, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null },
+      { envelopeDocumentId: "ed-1", name: "Loan", pageCount: 2, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null },
     ],
   };
 }

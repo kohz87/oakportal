@@ -9,7 +9,7 @@ function doc(name: string, companyId: string | null): WizardDocument {
   return {
     envelopeDocumentId: "ed-" + name,
     name,
-    pageCount: 1,
+    pageCount: 1, hash: "zz",
     sourceLabel: "Vault",
     sourceId: null,
     visibility: "EVERYONE",

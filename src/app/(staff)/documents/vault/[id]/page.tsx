@@ -217,7 +217,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                 ),
                 history: (
                   <div className="stack vault-panel">
-                    <VaultHistoryList history={withUploadEvent(detail.history, doc)} />
+                    <VaultHistoryList history={withUploadEvent(detail.history, doc)} cut={detail.historyCut} />
                   </div>
                 ),
               }}

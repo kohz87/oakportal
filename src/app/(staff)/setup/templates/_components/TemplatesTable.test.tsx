@@ -4,6 +4,8 @@ import { Pill } from "@/components/ui";
 import type { TemplateListRow } from "../_lib/template-rows";
 import { TemplatesTable } from "./TemplatesTable";
 
+vi.mock("./TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { name: string; editHref?: string; historyHref?: string; canDuplicate: boolean }) => <i>{["menu", props.name, props.editHref ?? "none", props.historyHref ?? "none", props.canDuplicate].join(":")}</i> }));
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/templates", useSearchParams: () => new URLSearchParams() }));
 
 describe("TemplatesTable", () => {
@@ -27,6 +29,15 @@ describe("TemplatesTable", () => {
     const html = renderToStaticMarkup(<TemplatesTable rows={[row]} toolbar={null} />);
     expect(html).toContain(renderToStaticMarkup(<Pill tone="grey">Letter</Pill>));
     expect(html).not.toContain(renderToStaticMarkup(<Pill tone="blue">Letter</Pill>));
+  });
+
+  it("gives each row a menu with History; Edit and Duplicate need their permission, and a Word template has no Edit", () => {
+    const row = (id: string, wordTemplate: boolean) => ({ id, name: "ZZ UX TEST " + id, category: "LETTER", isActive: true, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate, wordNeeds: [] }) as unknown as TemplateListRow;
+    const rows = [row("t1", false), row("t2", true)];
+    const html = renderToStaticMarkup(<TemplatesTable rows={rows} toolbar={null} canCreate canUpdate />);
+    expect(html).toContain("menu:ZZ UX TEST t1:/setup/templates/t1:/setup/templates/t1/history:true<");
+    expect(html).toContain("menu:ZZ UX TEST t2:none:/setup/templates/t2/history:true<");
+    expect(renderToStaticMarkup(<TemplatesTable rows={rows} toolbar={null} />)).toContain("menu:ZZ UX TEST t1:none:/setup/templates/t1/history:false<");
   });
 
   it("shows 50 templates a page and a pager", () => {

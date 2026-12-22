@@ -84,7 +84,7 @@ describe("generated document text", () => {
     const docs = await db.generatedDocument.count({ where: { workspaceId: ws.id } });
     const attempt = startGenerationBatch(ctx, { templateIds: [word.id], companyIds: [company.id], masterValues: {} });
     await expect(attempt).rejects.toBeInstanceOf(ValidationError);
-    await expect(attempt).rejects.toThrow("The Word file for this template hasn't been imported yet. An administrator can restore Word files in Setup › Backup.");
+    await expect(attempt).rejects.toThrow("The Word file for this template hasn't been imported yet. An administrator can upload it in Setup › Templates, or restore it in Setup › Backup.");
     expect(await db.documentGenerationBatch.count({ where: { workspaceId: ws.id } })).toBe(batches);
     expect(await db.generatedDocument.count({ where: { workspaceId: ws.id } })).toBe(docs);
     expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(0);
@@ -115,14 +115,14 @@ describe("generated document text", () => {
     expect(doc.content).toBe("");
   });
 
-  it("removes the PDF of the earlier generation when a document is generated again", async () => {
+  it("keeps the PDF of the earlier generation for its version when a document is generated again", async () => {
     const { ctx, batchId, itemId, documentId } = await setup("gd-again", { name: "Notice", content: "<p>Resolved by {{company.name}}</p>" }, "202699206k");
     await renderBatchItem(ctx, { batchId, itemId });
     const first = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     await renderBatchItem(ctx, { batchId, itemId });
     const second = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     expect(second.pdfFileId).not.toBe(first.pdfFileId);
-    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).toBeNull();
+    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).not.toBeNull();
     expect(await db.storedFile.findFirst({ where: { id: second.pdfFileId! } })).not.toBeNull();
   });
 

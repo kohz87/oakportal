@@ -3,13 +3,17 @@ import type { SendProblem } from "../actions/send-problem";
 import { problemTarget } from "./problem-target";
 import type { WizardDocument } from "./wizard-types";
 
-const doc = (envelopeDocumentId: string): WizardDocument => ({ envelopeDocumentId, name: "Lease.pdf", pageCount: 2, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null });
+const doc = (envelopeDocumentId: string): WizardDocument => ({ envelopeDocumentId, name: "Lease.pdf", pageCount: 2, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null });
 const state = { documents: [doc("d1"), doc("d2")] };
 const problem = (code: string, extra: Partial<SendProblem> = {}): SendProblem => ({ code, message: code, ...extra });
 
 describe("problemTarget", () => {
   it("sends no documents to step 1", () => {
     expect(problemTarget(problem("NO_DOCUMENTS"), state)).toEqual({ step: 1, patch: {}, focusId: "wizard-documents" });
+  });
+
+  it("sends a document that changed since it was added to step 1, where it can be taken out", () => {
+    expect(problemTarget(problem("DOCUMENT_CHANGED", { envelopeDocumentId: "d2" }), state)?.step).toBe(1);
   });
 
   it("sends no signers to step 2", () => {

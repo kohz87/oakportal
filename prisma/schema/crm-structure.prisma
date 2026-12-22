@@ -145,3 +145,23 @@ model CompanyCharge {
   @@index([workspaceId, companyId, isFullyDischarged, registrationDate])
   @@index([workspaceId, chargeHolderId])
 }
+
+// The directors' fees of one financial year: one total amount. A document field reads the year it is about and never another year's amount.
+model CompanyDirectorFee {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  companyId        String
+  financialYearEnd DateTime  @db.Date
+  amountCents      BigInt
+  currency         String    @db.VarChar(3)
+  createdById      String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  createdBy        User?     @relation("CompanyDirectorFeeCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, companyId, financialYearEnd])
+  @@index([workspaceId])
+}

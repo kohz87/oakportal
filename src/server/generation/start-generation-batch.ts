@@ -9,12 +9,20 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { createdByFor } from "./created-by-for";
-import { loadBatchFieldSpecs } from "./load-batch-field-specs";
+import { decideSections } from "@/lib/templates/sections/decide-sections";
+import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
+import { batchFieldSpecs } from "./batch-field-specs";
+import { checkSectionTicks } from "./sections/check-section-ticks";
+import { keepAskedAnswers } from "./sections/keep-asked-answers";
+import { loadPickedTemplates } from "./sections/load-picked-templates";
+import { loadRuleValues } from "./sections/load-rule-values";
+import { resolveCompanyAnswers } from "./sources/resolve-company-answers";
 import { listBatchIdNumbers } from "./id-numbers/list-batch-id-numbers";
 import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 import { checkPicks } from "./people/check-picks";
-import { loadActiveTemplates } from "./load-active-templates";
+import { checkCompanyAnswers } from "./sources/check-company-answers";
+import { batchQuestions } from "./sources/batch-questions";
 import { loadGenerationCompanies } from "./load-generation-companies";
 import { planBatchItems } from "./plan-batch-items";
 import { MAX_BATCH_ITEMS, startGenerationBatchSchema } from "./schemas";
@@ -43,20 +51,34 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
   if (templateIds.length * companyIds.length > MAX_BATCH_ITEMS) {
     throw new ValidationError("A batch can make at most " + MAX_BATCH_ITEMS + " documents. Pick fewer templates or companies.");
   }
-  const templates = await loadActiveTemplates(ctx, templateIds);
+  const { plans, templates, partials } = await loadPickedTemplates(ctx, templateIds, args.templateVersions);
   const companies = await loadGenerationCompanies(ctx, companyIds);
   const primary = companies[0];
   if (!primary) throw new ValidationError("Choose at least one company.");
   if (args.people) await checkPicks(ctx, { picks: args.people, companyIds });
-  // A value must suit the type its template sets or stores (a date must be a date). A type only guessed from the name never refuses.
-  const keys = Object.keys(args.masterValues);
-  for (const spec of await loadBatchFieldSpecs(ctx, templateIds, keys)) {
+  checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates });
+  const { specs, questions } = batchQuestions(templates);
+  const checkedAnswers = await checkCompanyAnswers(ctx, { answers: args.companyAnswers, companyIds, questions });
+  const resolved = await Promise.all(companyIds.map(async (id) => ({ id, answers: (await resolveCompanyAnswers(ctx, { companyId: id, answers: checkedAnswers[id] ?? {}, questions, since: new Date() })).values })));
+  const ruleValues = await loadRuleValues(ctx, { templates, specs, master: args.masterValues, companies: resolved });
+  // Each document with the sections it has and what it needs.
+  const plan = planBatchItems(plans, companies, new Date()).flatMap((planned) => {
+    const template = templates.find((one) => one.id === planned.template.id);
+    if (!template) return [];
+    const { batch, companies: own } = args.sections;
+    const decisions = decideSections(template.sections, { person: own[planned.company.id]?.[template.id], batch: batch[template.id], values: ruleValues[planned.company.id]?.[template.id] ?? {} });
+    return [{ ...planned, source: template, decisions, asked: fieldsInUse(template.uses, decisions).asked }];
+  });
+  // A value must suit the type its template sets or stores (a date must be a date). A type only guessed from the name never refuses, and
+  // neither does a value that only sections left out would use.
+  const askedKeys = new Set(plan.flatMap((planned) => planned.asked));
+  for (const spec of batchFieldSpecs(templates, Object.keys(args.masterValues).filter((key) => askedKeys.has(key)))) {
     const problem = fieldValueProblem(spec, args.masterValues[spec.key] ?? "");
     if (problem) throw new ValidationError(spec.label + ": " + problem, { masterValues: [spec.label + ": " + problem] });
   }
-  const plan = planBatchItems(templates, companies, new Date());
+  const companyAnswers = keepAskedAnswers(checkedAnswers, questions, plan.map((planned) => ({ companyId: planned.company.id, asked: planned.asked })));
   const idNumbers = (await mayPrintFullIds(ctx))
-    ? await listBatchIdNumbers(ctx, plan.map((planned) => ({ templateId: planned.template.id, companyId: planned.company.id, picks: args.people?.[planned.company.id] ?? null })))
+    ? await listBatchIdNumbers(ctx, plan.map((planned) => ({ template: planned.source, decisions: planned.decisions, companyId: planned.company.id, picks: args.people?.[planned.company.id] ?? null })), partials, { questions, answers: companyAnswers })
     : { fields: [], count: 0 };
   const workspaceId = ctx.workspaceId;
 
@@ -103,6 +125,9 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
             companyName: planned.company.name,
             templateName: planned.template.name,
             ...(args.personAnswers[planned.company.id] ? { personAnswers: args.personAnswers[planned.company.id] } : {}),
+            ...(companyAnswers[planned.company.id] ? { companyAnswers: companyAnswers[planned.company.id] } : {}),
+            // Which sections this document has and why, so making it later, or again, gives the same ones.
+            ...(planned.decisions.length > 0 ? { sections: planned.decisions.map(({ id, on, by }) => ({ id, on, by })) } : {}),
             ...(args.people ? { people: args.people[planned.company.id] ?? {} } : {}),
           },
         },

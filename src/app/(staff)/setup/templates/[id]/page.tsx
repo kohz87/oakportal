@@ -1,23 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icon, PageHead } from "@/components/ui";
+import { ButtonLink, Icon, PageHead } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { formatBytes } from "@/lib/backup/format-bytes";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
-import { WORD_TEMPLATE_EDIT_REFUSAL, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
+import { WORD_TEMPLATE_EDIT_REFUSAL, WORD_TEMPLATE_LABEL, WORD_TEMPLATE_OFF } from "@/lib/templates/word-template-notes";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { listSections } from "@/lib/templates/sections/list-sections";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
+import { getConversion } from "@/server/templates/convert-word/get-conversion";
+import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
 import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
+import { printsDirectorsFees } from "@/server/templates/prints-directors-fees";
+import { findTemplateSwitch } from "@/server/templates/switch/find-template-switch";
+import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
+import { TemplateSwitchButton } from "../_components/TemplateSwitchButton";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
+import { PreviewWithSections } from "./_components/PreviewWithSections";
 import { TemplateEditor } from "./_components/TemplateEditor";
-import { TemplateSaveButton } from "./_components/TemplateSaveButton";
+import { TemplateVersionProvider } from "./_components/TemplateVersionProvider";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
 
 export const metadata: Metadata = { title: "Edit template · Oakportal" };
@@ -35,24 +44,47 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const fileState = word ? ((await findWordTemplateStates(ctx, [template.id])).get(template.id)?.fileState ?? "missing") : "missing";
   const needs = word ? await checkWordTemplateNeeds(template.contentJson) : [];
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
-  const canReplace = word && canUpdate;
+  const canCreate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "create"));
+  const switchKind = canUpdate ? (await findTemplateSwitch(ctx, template.id)).kind : undefined;
+  // Taking the Word template's place is what a version made from one is waiting for, so it is a button; the rest is in the menu.
+  const useThis = switchKind === "use" ? <TemplateSwitchButton templateId={template.id} kind="use" /> : null;
+  const menu = canCreate || switchKind ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate={canCreate} switchKind={useThis ? undefined : switchKind} /> : null;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
+  const asksYear = !word && (await printsDirectorsFees(ctx, template));
+  const history = <ButtonLink href={"/setup/templates/" + template.id + "/history"}>History</ButtonLink>;
+  const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
+  const decisions = sections.length > 0 ? await decidePreviewSections(ctx, sections) : [];
+  const converted = !word && (await getConversion(ctx, template.id)) !== null;
+  const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
-    <>
+    <TemplateVersionProvider version={template.version}>
       <PageHead
         back="/setup/templates"
         breadcrumb={<Link href="/setup/templates">Document templates</Link>}
         title={template.name}
-        subtitle={word ? WORD_TEMPLATE_LABEL + "." : "Fields such as {{company.name}} fill in from the company record."}
+        subtitle={(template.isActive ? "" : "Turned off, so it can't be picked for new documents. ") + (word ? WORD_TEMPLATE_LABEL + "." : "Fields such as Company name fill in from the company record.")}
         actions={
-          word ? undefined : (
+          word ? (
+            <>
+              {history}
+              <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Make an Oakportal version</ButtonLink>
+              {menu}
+            </>
+          ) : (
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
             <>
-              <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
-                <Icon name="eye" size={16} />
-                Preview PDF
-              </a>
-              <TemplateSaveButton />
+              {history}
+              {converted ? <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Conversion report</ButtonLink> : null}
+              {sections.length > 0 ? (
+                <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} />
+              ) : (
+                <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
+                  <Icon name="eye" size={16} />
+                  Preview PDF
+                </a>
+              )}
+              {useThis}
+              {menu}
             </>
           )
         }
@@ -64,12 +96,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             fileName={metadata?.fileName ?? "Word file"}
             sizeText={formatBytes(metadata?.fileSize ?? 0)}
             fileState={fileState}
-            canReplace={canReplace}
+            canReplace={canUpdate && template.isActive}
+            off={!template.isActive}
             needs={needs}
           />
           <div className="li boxed">
             <span className="a">
-              <b>{WORD_TEMPLATE_EDIT_REFUSAL}</b>
+              <b>{template.isActive ? WORD_TEMPLATE_EDIT_REFUSAL : WORD_TEMPLATE_OFF}</b>
             </span>
           </div>
           <FieldTypesCard templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} primary />
@@ -86,10 +119,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             contentJson: template.contentJson,
           }}
           partials={partials.map((partial) => ({ name: partial.name, label: partial.displayName ?? partial.name }))}
+          specs={fieldSpecs}
         />
-        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} />
+        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} asksYear={asksYear} />
         </>
       )}
-    </>
+    </TemplateVersionProvider>
   );
 }

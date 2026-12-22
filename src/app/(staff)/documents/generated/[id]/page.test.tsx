@@ -73,7 +73,7 @@ describe("generated document page", () => {
       state.doc.wordFile = wordFile;
       const html = await render();
       expect(html).toMatch(editLink);
-      expect(html).toContain("Finalize it first");
+      expect(html).toContain("Finalise it first");
       expect(html).not.toContain("UNLOCK BUTTON");
     }
   });

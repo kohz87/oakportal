@@ -48,6 +48,7 @@ export async function getVaultDocument(ctx: Ctx, documentId: string) {
       original: duplicates.original && { ...duplicates.original, fileName: maskIdText(duplicates.original.fileName) },
       copies: duplicates.copies.map((copy) => ({ ...copy, fileName: maskIdText(copy.fileName) })),
     },
-    history,
+    history: history.events,
+    historyCut: history.cut,
   };
 }

@@ -16,7 +16,15 @@ describe("idFieldsInTemplate", () => {
   });
 
   it("finds the token in an included partial, and under another alias", () => {
-    expect(idFieldsInTemplate({ ...NONE, content: "<p>Hi</p>", partials: ["<p>{{ signer.idNumber}}</p>"] })).toEqual(["officer.idNumber"]);
+    expect(idFieldsInTemplate({ ...NONE, content: "<p>Hi</p>\n<p>{{ signer.idNumber}}</p>" })).toEqual(["officer.idNumber"]);
+  });
+
+  it("names a picked person's own number, so the officers' numbers are not read for it", () => {
+    const supplied = ["nominee.idNumber", "nominee.identificationNumber"];
+    expect(idFieldsInTemplate({ ...NONE, content: "<p>{{ nominee.idNumber }}</p>", supplied })).toEqual(["nominee.idNumber"]);
+    expect(idFieldsInTemplate({ ...NONE, content: "<p>{{nominee.identificationNumber}} {{officer.idNumber}}</p>", supplied })).toEqual(["nominee.identificationNumber", "officer.idNumber"]);
+    // The same name used for a repeat block's item may be either, so both are read.
+    expect(idFieldsInTemplate({ ...NONE, content: "<p>{{#each officers as nominee}}</p><p>{{nominee.idNumber}}</p>", supplied })).toEqual(["nominee.idNumber", "officer.idNumber"]);
   });
 
   it("returns nothing when no ID number is printed", () => {

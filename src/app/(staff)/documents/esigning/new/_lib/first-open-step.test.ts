@@ -11,7 +11,7 @@ const field = (recipientId: string) => ({
 });
 const view = (signed: string[]): EnvelopeViewData => ({
   id: "e1", title: "Pack", status: "DRAFT", companyId: null, companyName: null, signingOrder: "PARALLEL",
-  documents: [{ id: "d1", fileName: "Pack.pdf", pageCount: 1, sourceKind: "UPLOAD", sourceId: null, visibility: "EVERYONE", companyId: null }],
+  documents: [{ id: "d1", fileName: "Pack.pdf", pageCount: 1, hash: "zz", sourceKind: "UPLOAD", sourceId: null, visibility: "EVERYONE", companyId: null }],
   recipients: [recipient("r1", "Ann"), recipient("r2", "Ben")],
   fields: signed.map(field),
   delivery: {

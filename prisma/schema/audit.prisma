@@ -49,4 +49,6 @@ model Proposal {
   @@unique([workspaceId, id])
   @@index([workspaceId, status])
   @@index([workspaceId, companyId])
+  // The response list and its search find a response's intake item by its source.
+  @@index([workspaceId, sourceKind, sourceRef])
 }

@@ -31,7 +31,7 @@ export function WizardReviewStep({ rows, missing, personProblems, running, slow 
     >
       {missing.length > 0 ? (
         <p className="mut">
-          Still empty: {missing.join(", ")}. The drafts show highlighted placeholders until these are filled in. Go back to Configure to add them.
+          Still empty: {missing.join(", ")}. {finished ? "They are marked in the documents; open one to fill them in." : "They are marked in the documents until they are filled in. Go back to Configure to see each one."}
         </p>
       ) : null}
       {personProblems.length > 0 && !finished ? (

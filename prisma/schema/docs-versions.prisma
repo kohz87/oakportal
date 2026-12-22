@@ -1,0 +1,101 @@
+// History: every saved version of a template, a standard clause (TemplatePartial) and a generated document. Rows are added, never changed.
+// savedById is empty when nobody is named: the version kept from before history began, or a person whose account is gone (a required
+// link would stop a backup from restoring). reason is text, not an enum: its values are in src/lib/templates/sections/template-version-reason.ts
+// and src/lib/live-doc/document-version-reason.ts.
+
+model DocumentTemplateVersion {
+  id                           String                          @id @default(cuid())
+  workspaceId                  String
+  templateId                   String
+  version                      Int
+  name                         String                          @db.VarChar(200)
+  description                  String?
+  category                     DocumentTemplateCategory
+  compositionType              DocumentTemplateCompositionType
+  pageSize                     DocumentPageSize
+  content                      String
+  contentJson                  Json?
+  placeholders                 Json                            @default("[]")
+  // The rest of what a template holds, so a restore puts all of it back.
+  sharePointRelativeFolderPath String?
+  resolutionPreset             Json?
+  // The standard clauses that were current: [{ partialId, name, version }].
+  clauseVersions               Json                            @default("[]")
+  reason                       String                          @db.VarChar(40)
+  // Where the version came from: the templates it was composed of, or the Word template and its conversion report.
+  details                      Json?
+  // The version number a restore put back.
+  restoredFrom                 Int?
+  savedById                    String?
+  createdAt                    DateTime                        @default(now())
+  workspace                    Workspace                       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  template                     DocumentTemplate                @relation(fields: [workspaceId, templateId], references: [workspaceId, id], onDelete: Cascade)
+  savedBy                      User?                           @relation("DocumentTemplateVersionSaver", fields: [savedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, templateId, version])
+  @@index([workspaceId])
+}
+
+model TemplatePartialVersion {
+  id             String                  @id @default(cuid())
+  workspaceId    String
+  partialId      String
+  version        Int
+  name           String                  @db.VarChar(100)
+  displayName    String?                 @db.VarChar(200)
+  header         String?                 @db.VarChar(200)
+  description    String?
+  category       TemplatePartialCategory
+  content        String
+  contentJson    Json?
+  placeholders   Json                    @default("[]")
+  // A clause can hold other clauses: the ones that were current, as on a template version.
+  clauseVersions Json                    @default("[]")
+  reason         String                  @db.VarChar(40)
+  restoredFrom   Int?
+  savedById      String?
+  createdAt      DateTime                @default(now())
+  workspace      Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  partial        TemplatePartial         @relation(fields: [workspaceId, partialId], references: [workspaceId, id], onDelete: Cascade)
+  savedBy        User?                   @relation("TemplatePartialVersionSaver", fields: [savedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, partialId, version])
+  @@index([workspaceId])
+}
+
+// Restrict on the files: a file a version names cannot be deleted while the version is there. Both go when the document is purged.
+model GeneratedDocumentVersion {
+  id           String            @id @default(cuid())
+  workspaceId  String
+  documentId   String
+  number       Int
+  // The document's revision when this version was stored.
+  revision     Int
+  reason       String            @db.VarChar(40)
+  // A live document keeps contentJson and liveState only, so its full ID numbers are not copied into every version.
+  content      String?
+  contentJson  Json?
+  liveState    Json?
+  docxFileId   String?
+  pdfFileId    String?
+  // What a restore puts back that has no column (src/lib/live-doc/document-version-summary.ts): page size and the generation record's
+  // notes. Field keys and a template's own prompts, never a person's values.
+  summary      Json              @default("{}")
+  // The version number a restore put back.
+  restoredFrom Int?
+  savedById    String?
+  createdAt    DateTime          @default(now())
+  workspace    Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document     GeneratedDocument @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  docxFile     StoredFile?       @relation("GeneratedVersionDocx", fields: [workspaceId, docxFileId], references: [workspaceId, id], onDelete: Restrict)
+  pdfFile      StoredFile?       @relation("GeneratedVersionPdf", fields: [workspaceId, pdfFileId], references: [workspaceId, id], onDelete: Restrict)
+  savedBy      User?             @relation("GeneratedDocumentVersionSaver", fields: [savedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, documentId, number])
+  @@index([workspaceId])
+  @@index([workspaceId, docxFileId])
+  @@index([workspaceId, pdfFileId])
+}

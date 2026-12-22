@@ -93,12 +93,17 @@ const fieldInput = z
   })
   .refine((field) => field.x + field.width <= 1.0001 && field.y + field.height <= 1.0001, "A field must stay inside its page.");
 
+// The documents as a page showed them: the fingerprint of each, by its id in the envelope (assertDocumentsSeen).
+const seenDocuments = z.record(id, z.string().max(64));
+
 export const setEnvelopeFieldsSchema = z.object({
   envelopeId: id,
+  seen: seenDocuments.optional(),
   fields: z.array(fieldInput).max(1000),
 });
 
 export const envelopeOnlySchema = z.object({ envelopeId: id });
+export const sendEnvelopeSchema = z.object({ envelopeId: id, seen: seenDocuments.optional() });
 export const signNowSchema = z.object({ envelopeId: id, mode: z.enum(["auto", "hand"]) });
 
 export const setEnvelopeDocumentVisibilitySchema = z.object({

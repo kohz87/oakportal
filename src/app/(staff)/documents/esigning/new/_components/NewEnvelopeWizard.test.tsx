@@ -17,12 +17,19 @@ const seen = vi.hoisted(() => ({
   noteStatus: undefined as string | undefined,
   error: null as string | null,
   unsaved: false,
-  nav: null as null | { onBack: () => void },
+  nav: null as null | { onBack: () => void; onPrimary: () => void },
   stepTo: vi.fn(),
   goTo: vi.fn(),
 }));
+const focus = vi.hoisted(() => ({ asked: "", wentNext: vi.fn() }));
+vi.mock("@/components/ui/use-focus-heading-after-back", () => ({
+  useFocusHeadingAfterBack: (_step: number, _busy: boolean, preferred: string) => {
+    focus.asked = preferred;
+    return { areaRef: { current: null }, wentBack: () => {}, wentNext: focus.wentNext };
+  },
+}));
 vi.mock("./WizardNav", () => ({
-  WizardNav: (props: { onBack: () => void; status?: ReactNode; discard?: ReactNode }) => {
+  WizardNav: (props: { onBack: () => void; onPrimary: () => void; status?: ReactNode; discard?: ReactNode }) => {
     seen.nav = props;
     return (
       <>
@@ -192,5 +199,17 @@ describe("NewEnvelopeWizard Back", () => {
     seen.state = { ...initialWizardState(null, null), step, envelopeId: "e1", delivery: { method: "email" }, signers: [], documents: [], fields: [] };
     const html = renderToStaticMarkup(<NewEnvelopeWizard initial={seen.state as never} pickers={{} as never} prefill={null} />);
     expect(html).not.toContain("data-back");
+  });
+
+  // Regression: Next left keyboard focus on nothing, and Back to step 1 went to "In this envelope" instead of "Add documents".
+  it("tells the focus hook of Next, and asks for the Add documents heading", () => {
+    seen.state = initialWizardState("c1", "Kopi Lane Holdings Pte. Ltd.");
+    seen.stepTo.mockClear();
+    focus.wentNext.mockClear();
+    renderToStaticMarkup(<NewEnvelopeWizard initial={seen.state as never} pickers={{} as never} prefill={null} />);
+    expect(focus.asked).toBe("#wizard-documents h2");
+    seen.nav!.onPrimary();
+    expect(focus.wentNext).toHaveBeenCalledOnce();
+    expect(seen.stepTo).toHaveBeenCalledWith(2);
   });
 });

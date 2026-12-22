@@ -164,6 +164,18 @@ export const financialPeriodSchema = z.object({
   yearsOfAssessment: z.array(z.number().int().min(1990).max(2200)).max(3).optional(),
   notes: z.string().trim().max(1000).nullable().optional(),
 });
+// One year's directors' fees: the entry's id when an existing one is changed. The amount is a total in cents, small enough to print exactly.
+export const directorFeesSchema = z.object({
+  companyId: idSchema,
+  feesId: idSchema.nullable().optional(),
+  financialYearEnd: z.iso.date({ error: "Enter the date the financial year ends." }).refine((day) => day >= "1900-01-01" && day <= "2200-12-31", "Enter a year between 1900 and 2200."),
+  amountCents: wholeNumberSaying("Enter the total fees for the year.", "Enter an amount, like 24000.00 (two decimals at most).").refine(
+    (cents) => cents <= BigInt(Number.MAX_SAFE_INTEGER),
+    "Enter a smaller amount.",
+  ),
+  currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Choose a currency."),
+});
+export const removeDirectorFeesSchema = z.object({ companyId: idSchema, feesId: idSchema });
 export const removeFinancialPeriodSchema = z.object({ companyId: idSchema, periodId: idSchema });
 export const listFinancialPeriodsSchema = z.object({ companyId: idSchema });
 

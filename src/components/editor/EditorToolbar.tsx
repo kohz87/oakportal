@@ -7,9 +7,11 @@ import { ToolbarButton } from "./ToolbarButton";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
 import { TableEditButtons } from "./TableEditButtons";
 import { PlaceholderMenu } from "./PlaceholderMenu";
+import { SectionMenu } from "./SectionMenu";
 import { PartialMenu, type PartialOption } from "./PartialMenu";
 import { headingValue, type HeadingValue } from "./heading-value";
 import { paragraphNode } from "./paragraph-node";
+import { selectedPiece } from "./selected-piece";
 import { setHeading } from "./set-heading";
 import { textNode } from "./text-node";
 
@@ -18,6 +20,8 @@ export interface EditorToolbarProps {
   partials?: readonly PartialOption[];
   // Document mode: formatting only, no placeholder or partial menus (a generated document holds finished text).
   documentMode?: boolean;
+  // The template editor: the menu for sections and references to them.
+  sections?: boolean;
   // Compact: Bold, Italic, Underline, Numbered list and the Insert field and Insert partial menus (the partial editor).
   compact?: boolean;
   // Compact mode: a control at the right end of the toolbar row.
@@ -32,9 +36,9 @@ const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
 ];
 
 // The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
-export function EditorToolbar({ editor, partials = [], documentMode = false, compact = false, end }: EditorToolbarProps) {
+export function EditorToolbar({ editor, partials = [], documentMode = false, sections = false, compact = false, end }: EditorToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
-  const insertField = (entry: PlaceholderEntry) =>
+  const insertField = (entry: Pick<PlaceholderEntry, "key">) =>
     editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
   const insertRepeat = (block: RepeatBlock) =>
     editor
@@ -124,8 +128,9 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, com
       {documentMode ? null : (
         <>
           <span className="tpl-sep" aria-hidden="true" />
-          <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
+          <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} repeat={sections ? selectedPiece(editor.state)?.attrs?.repeat : null} />
           <PartialMenu partials={partials} onPick={insertPartial} />
+          {sections ? <SectionMenu editor={editor} /> : null}
         </>
       )}
     </div>

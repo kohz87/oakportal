@@ -15,6 +15,8 @@ export const DRAFT_FILE_WHERE = {
   logoLetterheads: { none: {} },
   docxGeneratedDocuments: { none: {} },
   pdfGeneratedDocuments: { none: {} },
+  docxDocumentVersions: { none: {} },
+  pdfDocumentVersions: { none: {} },
   esigningUploadedDocuments: { none: {} },
   specimenSignatures: { none: {} },
   specimenInitials: { none: {} },

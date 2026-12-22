@@ -1,35 +1,42 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
+import { htmlToSignablePdf } from "@/lib/pdf/html-to-signable-pdf";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
+import { personIdFields } from "@/lib/templates/company-answers/person-id-fields";
+import { blankKeys } from "@/lib/live-doc/blank-keys";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
-import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
-import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
+import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
+import { findDeadRefs } from "@/lib/templates/numbering/find-dead-refs";
+import { printedTemplateText } from "@/lib/templates/sections/printed-template-text";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftDocument } from "./assert-draft-document";
+import { discardReplacedDocx } from "./discard-replaced-docx";
+import { assertNotLiveText } from "./live/assert-not-live-text";
+import { makeLiveItem } from "./live/make-live-item";
+import { printLiveHtml } from "./live/print-live-html";
 import { claimBatchItem } from "./claim-batch-item";
 import { findMissingPlaceholders } from "./find-missing-placeholders";
 import { loadPrintData } from "./load-print-data";
 import { idFieldsInTemplate } from "./id-numbers/id-fields-in-template";
 import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
 import { scrubIdNumbers } from "./id-numbers/scrub-id-numbers";
-import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
-import { loadBatchFieldSpecs } from "./load-batch-field-specs";
 import { loadBatchItemContext } from "./load-batch-item-context";
 import { loadLetterhead } from "./load-letterhead";
-import { loadPartials } from "./load-partials";
 import { markItemFailed } from "./mark-item-failed";
 import { failureMessage } from "./failure-message";
 import { readPageMargins, DEFAULT_PAGE_MARGINS } from "./read-page-margins";
-import { readPlaceholderKeys } from "./read-placeholder-keys";
 import { renderWordBatchItem } from "./render-word-batch-item";
+import { missingPersonFields } from "./repeats/missing-person-fields";
+import { peopleToPrint } from "./repeats/people-to-print";
+import { printedPersonIds } from "./repeats/printed-person-ids";
 import { batchItemRefSchema } from "./schemas";
+import { loadItemParts } from "./sections/load-item-parts";
 import { withMasterValues } from "./with-master-values";
 import { writeRenderedItem } from "./write-rendered-item";
 import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
@@ -37,6 +44,7 @@ import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent
 export interface RenderItemResult {
   status: "GENERATED" | "FAILED";
   missing: string[];
+  // Why it failed; for one that was made, what still stops it from being finalised beside the missing fields.
   message: string;
 }
 
@@ -45,38 +53,55 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
   const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
   await requirePermission(ctx, "generation", "update");
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
-  const { batch, template, templateIds, document } = await loadBatchItemContext(ctx, batchId, itemId);
+  const { batch, master, item, template, templates, partials, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
+  assertNotLiveText(document);
   if (!(await claimBatchItem(ctx, batchId, itemId))) {
     throw new ConflictError("This document is already being generated. Wait for it to finish.");
   }
   // The full ID numbers read during this render, so a failure that is logged or shown can be scrubbed of them.
   const secrets = new Set<string>();
   try {
-    const master = (batch.masterFieldValues ?? {}) as Record<string, string>;
-    // The types of every template in the batch, so one typed value prints the same in each document.
-    const specs = await loadBatchFieldSpecs(ctx, templateIds, Object.keys(master));
+    const parts = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, master, template, templates, partials });
+    const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
-      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, claim: options.claim }, secrets);
+      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
       return { status: "GENERATED", missing, message: "" };
     }
-    const [partials, letterhead] = await Promise.all([loadPartials(ctx), loadLetterhead(ctx)]);
+    for (const number of Object.values(answers.typedIds)) secrets.add(number);
+    const letterhead = await loadLetterhead(ctx);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
-    const typed = formatFieldValues(master, specs).values;
-    const used = isTiptapNode(template.contentJson) ? templatePartialKeys(template.contentJson) : [];
-    const included = partials.filter((partial) => used.includes(partial.name)).map((partial) => JSON.stringify(partial.contentJson));
-    const loaded = await loadPrintData(ctx, document.companyId, {
-      idFields: idFieldsInTemplate({ content: template.content, partials: included, controlTags: null }),
-      mayPrint: await mayPrintFullIds(ctx),
-      secrets,
-    });
-    const data = withMasterValues(typed, loaded.data);
-    const html = renderTemplateHtml({ contentJson: template.contentJson, contentHtml: template.content, data: withMasterValues(typed, loaded.printData), partials });
+    const made = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId });
+    // A template with only stored HTML has no text to make a live document from; its draft is made the older way.
+    const older = async () => {
+      const supplied = personIdFields(questions);
+      // Only what this document prints: an ID number that only a section left out would print is never read.
+      const idFields = idFieldsInTemplate({ content: printedTemplateText(template, decisions, partials), controlTags: null, supplied });
+      const loaded = await loadPrintData(ctx, document.companyId, {
+        idFields: idFields.filter((field) => !supplied.includes(field)),
+        idKeys: Object.fromEntries(Object.entries(answers.idKeys).filter(([field]) => idFields.includes(field))),
+        people: printedPersonIds(template.contentJson, decisions, { ...typed, ...people }, partials),
+        documentYearEnd: yearEnd,
+        mayPrint: await mayPrintFullIds(ctx),
+        secrets,
+      });
+      const data = withMasterValues(typed, { ...loaded.data, ...people });
+      const html = renderTemplateHtml({
+        contentJson: template.contentJson,
+        contentHtml: template.content,
+        data: withMasterValues({ ...typed, ...loaded.idValues, ...answers.typedIds }, { ...loaded.printData, ...peopleToPrint(people, loaded.numbers) }),
+        partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
+        // The sections as decided, so the printed copy cannot decide again on full ID numbers.
+        ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
+      });
+      return { html, data, idAudit: loaded.idAudit, missing: [...findMissingPlaceholders(printed, data), ...missingPersonFields(template.contentJson, decisions, data, partials)] };
+    };
+    const { html, data, idAudit, missing } = made ? { ...(await printLiveHtml(ctx, made.live, secrets, made.typedIds)), data: made.data, missing: blankKeys(made.live) } : await older();
     if (isBlankHtml(html)) {
       throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
-    const bytes = await htmlToPdf({
+    const { bytes, anchors } = await htmlToSignablePdf({
       html,
       pageSize: template.pageSize,
       margins: activeLetterhead ? readPageMargins(activeLetterhead.pageMargins) : DEFAULT_PAGE_MARGINS,
@@ -88,21 +113,28 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       mimeType: "application/pdf",
       bytes,
     });
-    const missing = findMissingPlaceholders(readPlaceholderKeys(template.placeholders), data);
     await writeRenderedItem(ctx, {
       batchId,
       itemId,
       documentId: document.id,
       title: document.title,
+      template,
       html,
       data,
       pdfFileId: file.id,
+      signAnchors: anchors,
       missing,
-      contentJson: template.contentJson,
-      idAudit: loaded.idAudit,
+      contentJson: made ? made.live.doc : template.contentJson,
+      liveState: made?.live.state ?? null,
+      typedIds: made?.typedIds,
+      idAudit,
       claim: options.claim,
+    }).catch(async (err: unknown) => {
+      // Nothing names the PDF of a refused write, and it may hold full ID numbers.
+      await discardReplacedDocx(ctx, file.id);
+      throw err;
     });
-    return { status: "GENERATED", missing, message: "" };
+    return { status: "GENERATED", missing, message: deadRefsText(findDeadRefs(html)) };
   } catch (err) {
     const safe = secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
     await markItemFailed(ctx, batchId, itemId, safe, options.claim);

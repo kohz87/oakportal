@@ -48,7 +48,7 @@ const LABELS: Record<string, string> = {
 const SUFFIXES: readonly [RegExp, string][] = [
   [/(^|_)(?:FAILED)$/, "Failed"],
   [/(^|_)(?:ASSIGNED|UNASSIGNED)$/, "Assigned"],
-  [/(^|_)(?:FINALISED|FINALIZED)$/, "Finalized"],
+  [/(^|_)(?:FINALISED|FINALIZED)$/, "Finalised"],
   [/(^|_)(?:DEFAULTED)$/, "Created"],
   [/(^|_)(?:CREATED|ADDED|GENERATED)$/, "Created"],
   [/(^|_)(?:UPDATED|SAVED|SET|CHANGED|RENAMED|MAPPED|CORRECTED|DECIDED|REORDERED)$/, "Updated"],

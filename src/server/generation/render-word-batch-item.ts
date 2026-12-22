@@ -13,6 +13,7 @@ import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/w
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
+import type { ResolvedAnswers } from "./sources/resolve-company-answers";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { findIdTargets } from "./id-numbers/find-id-targets";
 import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
@@ -37,10 +38,12 @@ export async function renderWordBatchItem(
     batchId: string;
     itemId: string;
     batch: { masterFieldValues: unknown };
-    template: { contentJson: unknown; category: string; placeholders: unknown };
+    template: { name: string; contentJson: unknown; category: string; placeholders: unknown };
     document: { id: string; title: string; companyId: string };
     /** The types of the typed values, merged over the batch's templates. */
     specs: FieldSpec[];
+    /** This company's person and fee answers. */
+    answers?: ResolvedAnswers;
     claim?: StepClaim;
   },
   secrets: Set<string>,
@@ -62,8 +65,12 @@ export async function renderWordBatchItem(
     personFields: personFieldsBySection(scan.personFields, readPersonFieldDefinitions(input.template.placeholders)),
     personAnswers: scan.personFields.length > 0 ? await readItemPersonAnswers(ctx, input.itemId) : undefined,
     specs: input.specs,
+    answers: input.answers,
     picks: await readItemPeople(ctx, input.itemId),
   });
+  // An ID number typed for Someone else is masked in the fill, which is stored; the printed copy gets it in full.
+  const typedIds = Object.fromEntries(Object.entries(input.answers?.typedIds ?? {}).filter(([field]) => fill.values[field] === input.answers?.values[field]));
+  for (const number of Object.values(typedIds)) secrets.add(number);
   let printed = fill;
   let idAudit: { fields: string[]; count: number } | null = null;
   const wanted = idKeysInFill(fill, scan.controlTags);
@@ -74,7 +81,7 @@ export async function renderWordBatchItem(
     printed = withFullIdNumbers(fill, numbers);
     if (targets.length > 0) idAudit = { fields: wanted.fields, count: new Set(targets.map((target) => target.person)).size };
   }
-  const filled = await fillOakDoc(file.bytes, printed);
+  const filled = await fillOakDoc(file.bytes, { ...printed, values: { ...printed.values, ...typedIds } });
   const pdf = await convertDocxToPdf(filled.bytes);
   const baseName = sanitizeFileName(input.document.title);
   const docx = await storeFile(ctx, { name: baseName + ".docx", mimeType: DOCX_MIME_TYPE, bytes: filled.bytes });
@@ -86,6 +93,7 @@ export async function renderWordBatchItem(
       itemId: input.itemId,
       documentId: input.document.id,
       title: input.document.title,
+      templateName: input.template.name,
       values: fill.values,
       docxFileId: docx.id,
       pdfFileId,

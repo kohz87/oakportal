@@ -53,6 +53,18 @@ describe("readFieldSpecs", () => {
     expect(specs[0]).toMatchObject({ type: "text", source: "inferred" });
   });
 
+  it("a question that only decides sections is a choice of Yes and No, until a type is set", () => {
+    const read = (entry: object) => readFieldSpecs([{ key: "has_nominee", yesNo: true, ...entry }], ["has_nominee"])[0];
+    expect(read({})).toMatchObject({ type: "choice", choices: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }], source: "inferred" });
+    expect(read({ valueType: "text" })).toMatchObject({ type: "text", source: "set" });
+    expect(read({ yesNo: false })).toMatchObject({ type: "text" });
+  });
+
+  it("a person question is named after the person, unless it was given a name", () => {
+    const label = (entry: object) => readFieldSpecs([{ key: "newDirector.name", ...entry }], ["newDirector.name"])[0]!.label;
+    expect([label({ valueType: "person" }), label({ valueType: "person", label: "Who joins" }), label({})]).toEqual(["New director", "Who joins", "New director name"]);
+  });
+
   it("removes duplicate options", () => {
     const [spec] = readFieldSpecs([{ key: "custom.c", options: ["A", { value: "A", label: "Again" }, "B", " "] }], ["custom.c"]);
     expect(spec?.choices.map((choice) => choice.value)).toEqual(["A", "B"]);

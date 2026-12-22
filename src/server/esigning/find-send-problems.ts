@@ -1,6 +1,9 @@
 import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import { findEmailProblems } from "./find-email-problems";
 
+// The problem of a document that is no longer the one that was added.
+export const DOCUMENT_CHANGED = "DOCUMENT_CHANGED";
+
 export interface SendProblem {
   code: string;
   message: string;
@@ -18,7 +21,8 @@ export interface SendSnapshot {
   // The printed title and company name: read by the warnings before sending, not by the blocking rules.
   title?: string;
   companyName?: string | null;
-  documents: { id: string; fileName: string }[];
+  // problem: why a document cannot be sent as it stands (checkGeneratedSources), when it was changed since it was added.
+  documents: { id: string; fileName: string; problem?: string | null }[];
   recipients: {
     id: string;
     name: string;
@@ -46,6 +50,9 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
   }
   if (snapshot.documents.length === 0) {
     problems.push({ code: "NO_DOCUMENTS", message: "Add at least one document." });
+  }
+  for (const document of snapshot.documents) {
+    if (document.problem) problems.push({ code: DOCUMENT_CHANGED, message: document.problem, envelopeDocumentId: document.id });
   }
   const signers = snapshot.recipients.filter((recipient) => recipient.type === "SIGNER");
   if (signers.length === 0) {

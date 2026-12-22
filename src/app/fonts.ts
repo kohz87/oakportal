@@ -23,4 +23,18 @@ export const signature = localFont({
   display: "swap",
 });
 
-export const fontVariables = [geist.variable, geistMono.variable, signature.variable].join(" ");
+// The font documents are printed in (embed-page-font.ts reads the same files), so an editor shows the page as it prints. Fetched only by a
+// page that shows a document.
+export const gelasio = localFont({
+  src: [
+    { path: "../../assets/fonts/Gelasio-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../../assets/fonts/Gelasio-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../../assets/fonts/Gelasio-Italic.ttf", weight: "400", style: "italic" },
+    { path: "../../assets/fonts/Gelasio-BoldItalic.ttf", weight: "700", style: "italic" },
+  ],
+  variable: "--font-gelasio",
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [geist.variable, geistMono.variable, signature.variable, gelasio.variable].join(" ");

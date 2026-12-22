@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { noPdfText } from "./no-pdf-text";
 
 describe("noPdfText", () => {
-  it("never tells staff to generate a document that is finalized or signed", () => {
+  it("never tells staff to generate a document that is finalised or signed", () => {
     expect(noPdfText(false)).not.toMatch(/generate/i);
   });
   it("says LibreOffice is missing for a Word document, and that the Word file can be downloaded", () => {

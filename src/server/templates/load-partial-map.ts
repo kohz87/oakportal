@@ -1,4 +1,5 @@
 import { getScopedDb } from "@/lib/db/scoped";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { Ctx } from "@/lib/ctx/types";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
@@ -7,11 +8,12 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 // The live partials named in keys, plus the partials those refer to, by reference name.
 // A name with no live partial is left out; the renderer then shows a missing-partial notice.
-export async function loadPartialMap(ctx: Ctx, keys: readonly string[]): Promise<Map<string, TiptapNode>> {
+// Give the caller's transaction to see the partials it has just made.
+export async function loadPartialMap(ctx: Ctx, keys: readonly string[], db: Pick<ScopedTx, "templatePartial"> = getScopedDb(ctx)): Promise<Map<string, TiptapNode>> {
   const map = new Map<string, TiptapNode>();
   let pending = [...new Set(keys)];
   while (pending.length > 0) {
-    const rows = await getScopedDb(ctx).templatePartial.findMany({
+    const rows = await db.templatePartial.findMany({
       where: { deletedAt: null, name: { in: pending } },
       select: { name: true, contentJson: true },
     });

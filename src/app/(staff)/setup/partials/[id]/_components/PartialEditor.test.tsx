@@ -1,9 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { findElements } from "../../../../../../../tests/helpers/find-elements";
 import { PartialEditor } from "./PartialEditor";
+import { PublishDialog } from "./PublishDialog";
 
 // A useState harness, so the editor can be called as a plain function and re-rendered after a setState during render.
-const store = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, state: {} as Record<string, unknown>, pending: false }));
+const store = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, state: {} as Record<string, unknown>, pending: false, sent: [] as unknown[] }));
 
 vi.mock("react", async (orig) => ({
   ...(await orig<typeof import("react")>()),
@@ -17,7 +19,8 @@ vi.mock("react", async (orig) => ({
       },
     ];
   },
-  useActionState: () => [store.state, () => undefined, store.pending],
+  useActionState: () => [store.state, (data: unknown) => store.sent.push(data), store.pending],
+  startTransition: (run: () => void) => run(),
 }));
 
 vi.mock("@/components/editor/RichEditor", async () => {
@@ -169,6 +172,46 @@ describe("PartialEditor", () => {
 
     it("lets a submit through when nothing is pending", () => {
       expect(submitWhile(false)).toBe(false);
+    });
+  });
+
+  describe("PartialEditor names every template a change reaches before publishing", () => {
+    const usedIn = [{ id: "t1", name: "ZZ Notice" }, { id: "t2", name: "ZZ Minutes" }];
+    const draw = () => {
+      store.i = 0;
+      return PartialEditor({ partial: partialOf(published), partials: [], usedIn, hasDraft: false, version: 4, draftSavedAt: null, children: null });
+    };
+    const dialog = () => findElements(draw(), (element) => element.type === PublishDialog)[0]!.props;
+    const submit = (intent: string) => {
+      const preventDefault = vi.fn();
+      const form = findElements(draw(), (element) => element.type === "form")[0]!;
+      (form.props.onSubmit as (event: unknown) => void)({ preventDefault, currentTarget: { intent } });
+      return preventDefault.mock.calls.length > 0;
+    };
+    beforeEach(() => {
+      store.slots.length = 0;
+      store.sent.length = 0;
+      store.state = {};
+      vi.stubGlobal("FormData", class { constructor(readonly form: Record<string, string>) {} get(name: string) { return this.form[name] ?? null; } });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("waits for the person to agree, then sends what was submitted, once", () => {
+      expect(submit("publish")).toBe(true);
+      expect(dialog()).toMatchObject({ open: true, templates: usedIn });
+      expect(store.sent).toEqual([]);
+      dialog().onConfirm();
+      expect(store.sent).toEqual([{ form: { intent: "publish" } }]);
+      expect(dialog().open).toBe(false);
+    });
+
+    it("sends nothing when the person keeps the clause as it is, and a draft is never asked about", () => {
+      submit("publish");
+      dialog().onCancel();
+      expect(dialog().open).toBe(false);
+      expect(submit("draft")).toBe(false);
+      expect(dialog().open).toBe(false);
+      expect(store.sent).toEqual([]);
     });
   });
 

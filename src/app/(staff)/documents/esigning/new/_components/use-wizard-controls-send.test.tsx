@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DOCUMENTS_CHANGED_MESSAGE } from "@/lib/esigning/documents-changed-message";
 import { autoPlaceAction } from "../actions/auto-place-action";
 import { sendEnvelopeAction } from "../actions/send-envelope-action";
 import { saveFieldsAction } from "../actions/save-fields-action";
@@ -54,7 +55,7 @@ function wizard(extra: Partial<WizardState>) {
     ...initialWizardState(null, null),
     envelopeId: "e1",
     title: "Lease pack",
-    documents: [{ envelopeDocumentId: "d1", name: "Lease", pageCount: 2, sourceLabel: "", sourceId: null, visibility: "EVERYONE", companyId: null }],
+    documents: [{ envelopeDocumentId: "d1", name: "Lease", pageCount: 2, hash: "zz", sourceLabel: "", sourceId: null, visibility: "EVERYONE", companyId: null }],
     ...extra,
   };
   return () => {
@@ -102,6 +103,22 @@ describe("sending from the review step", () => {
     await render().send();
     expect(render().error).toBe("Not sent. Fix the problems listed.");
     expect(render().busy).toBeNull();
+  });
+});
+
+describe("the documents the page showed", () => {
+  it("go along with each save of the boxes and with the send, and a refusal keeps the sentence the reload button goes by", async () => {
+    vi.mocked(sendEnvelopeAction).mockResolvedValue({ ok: false, error: DOCUMENTS_CHANGED_MESSAGE, fieldErrors: {} } as never);
+    const render = wizard({ step: 5 });
+    await render().send();
+    expect(vi.mocked(sendEnvelopeAction).mock.lastCall![0]).toMatchObject({ seen: { d1: "zz" } });
+    expect(render().error).toBe("Not sent. " + DOCUMENTS_CHANGED_MESSAGE);
+    expect(render().busy).toBeNull();
+    hooks.slots.length = 0;
+    const fields = wizard({ step: 3 });
+    fields().setFields([{ key: "1", ...placed }], true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(vi.mocked(saveFieldsAction).mock.lastCall![0]).toMatchObject({ seen: { d1: "zz" } });
   });
 });
 

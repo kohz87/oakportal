@@ -62,8 +62,12 @@ export const fieldSchema = z.object({
   label: z.string().max(100),
 });
 
+const seenSchema = z.record(idSchema, z.string().max(64));
+
 export const fieldsPayloadSchema = z.object({
   envelopeId: idSchema,
+  // The documents as the page showed them (document-hashes.ts).
+  seen: seenSchema,
   fields: z.array(fieldSchema).max(2000),
 });
 
@@ -90,7 +94,7 @@ export const deliveryPayloadSchema = recipientsPayloadSchema.extend({
   delivery: deliverySchema,
 });
 
-export const sendPayloadSchema = deliveryPayloadSchema;
+export const sendPayloadSchema = deliveryPayloadSchema.extend({ seen: seenSchema });
 
 export const documentVisibilitySchema = z.object({
   envelopeId: idSchema,

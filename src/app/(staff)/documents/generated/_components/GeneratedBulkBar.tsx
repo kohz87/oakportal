@@ -26,7 +26,7 @@ export interface GeneratedBulkBarProps {
 
 type Busy = BulkGeneratedAction | "download" | "send" | null;
 const BUSY_LABEL: Record<NonNullable<Busy>, string> = {
-  finalise: "Finalizing...",
+  finalise: "Finalising...",
   archive: "Archiving...",
   unarchive: "Unarchiving...",
   delete: "Deleting...",
@@ -117,7 +117,7 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
         <BulkBar count={count} label="Actions for the selected documents">
           {canUpdate && can("finalise") ? (
             <Button size="sm" disabled={busy !== null} onClick={() => setConfirm("finalise")}>
-              {busy === "finalise" ? BUSY_LABEL.finalise : "Finalize"}
+              {busy === "finalise" ? BUSY_LABEL.finalise : "Finalise"}
             </Button>
           ) : null}
           {canUpdate && can("archive") ? (
@@ -153,8 +153,8 @@ export function GeneratedBulkBar({ rows, canUpdate, canDelete, canSend, onDone, 
       ) : null}
       <ConfirmDialog
         open={confirm === "finalise"}
-        title={"Finalize " + drafts + " " + (drafts === 1 ? "document" : "documents") + "?"}
-        confirmLabel="Finalize"
+        title={"Finalise " + drafts + " " + (drafts === 1 ? "document" : "documents") + "?"}
+        confirmLabel="Finalise"
         pending={busy !== null}
         onConfirm={() => run("finalise")}
         onCancel={() => setConfirm(null)}

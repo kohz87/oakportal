@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { PermissionError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -17,12 +18,15 @@ import { resolveRepresentatives } from "./resolve-representatives";
 import { agreementRefSchema } from "./schemas";
 import { assertDistinctSignerEmails } from "./assert-distinct-signer-emails";
 
+// withoutJoined: who joined the company since the letter was made and is left out of it on purpose, by the names the person was shown.
+const sendSchema = agreementRefSchema.extend({ withoutJoined: z.array(z.string().max(20_000)).max(500).default([]) });
+
 // Prepares the signing envelope for an agreement: re-renders and finalises the letter, then creates a draft envelope
 // with the letter and the signers (current officers) pre-filled. The envelope is not sent; the e-signing wizard does
 // that. The new envelope's id is stored on the agreement: only that envelope can activate it. Returns the existing
 // envelope when one is already out (idempotent). Needs a signed-in person.
 export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise<{ envelopeId: string }> {
-  const data = parseOrThrow(agreementRefSchema, input);
+  const data = parseOrThrow(sendSchema, input);
   if (ctx.actor === "agent") throw new PermissionError("Only a signed-in person can send an agreement for signing.");
   await requirePermission(ctx, "esigning", "create");
   await requirePermission(ctx, "billing", "update");
@@ -51,10 +55,15 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
   if (view.documentStatus === "DRAFT") {
     const rendered = await generateEngagementLetter(ctx, { agreementId: view.id });
     if (rendered.status === "FAILED" || rendered.missing.length > 0) {
-      throw new ValidationError("The engagement letter is missing details. Fix the agreement and try again.", {
+      throw new ValidationError((rendered.people ? rendered.people + " " : "") + "The engagement letter is missing details. Fix the agreement and try again.", {
         agreement: rendered.missing.map((key) => "Missing letter detail: " + key),
       });
     }
+    // Nobody sends it without having been told who came or went. The letter is saved without whoever left, so sending again goes on; who joined is
+    // asked about until they are added or left out on purpose.
+    const unasked = rendered.joined.filter((name) => !data.withoutJoined.includes(name));
+    if (unasked.length > 0) throw new ValidationError(rendered.people, { joined: rendered.joined });
+    if (rendered.left.length > 0) throw new ValidationError(rendered.people + " Read the letter, then send it again.");
     // Finalised only to go for signing: its signed copy is filed at completion, so the unsigned letter is not queued for SharePoint.
     await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId }, { queueSharePointFiling: false });
   }

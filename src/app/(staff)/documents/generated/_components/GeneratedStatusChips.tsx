@@ -7,7 +7,7 @@ import type { GeneratedFilters } from "../_lib/read-generated-filters";
 const STATUS_CHOICES: { value: GeneratedFilters["status"]; label: string }[] = [
   { value: "all", label: "All" },
   { value: "DRAFT", label: "Draft" },
-  { value: "FINALIZED", label: "Finalized" },
+  { value: "FINALIZED", label: "Finalised" },
   { value: "ARCHIVED", label: "Archived" },
 ];
 

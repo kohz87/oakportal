@@ -66,7 +66,7 @@ describe("generated document Word download", () => {
     expect(before.docxFileId).not.toBeNull();
     const pdf = await storeFile(ctx, { name: "Resolutions.pdf", mimeType: "application/pdf", bytes: new Uint8Array([37, 80, 68, 70]) });
     await writeRenderedItem(ctx, {
-      batchId: "none", itemId: "none", documentId: doc.id, title: doc.title, data: {} as never, missing: [], contentJson: null, pdfFileId: pdf.id,
+      batchId: "none", itemId: "none", documentId: doc.id, title: doc.title, template: { name: "ZZ UX TEST Resolutions", pageSize: "A4" }, data: {} as never, missing: [], contentJson: null, pdfFileId: pdf.id, signAnchors: [],
       html: wrapDocumentHtml("<p>Harbourline Logistics approves the revised accounts.</p>"),
     });
     const after = await db.generatedDocument.findUniqueOrThrow({ where: { id: doc.id } });

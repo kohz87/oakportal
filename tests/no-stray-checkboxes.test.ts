@@ -24,18 +24,26 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/documents/forms/[id]/_components/settings/ResponseColumnsCard.tsx": 1,
   // The questions that name a response: a list pick.
   "src/app/(staff)/documents/forms/[id]/_components/settings/RespondentSettingsCard.tsx": 1,
-  "src/app/(staff)/documents/generate/_components/FieldInput.tsx": 1,
+  // The sections of a document: several picks from a list.
+  "src/app/(staff)/documents/generate/_components/SectionTickRow.tsx": 1,
   "src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx": 2,
   "src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx": 1,
   "src/app/(staff)/documents/generate/_components/PartySourceList.tsx": 1,
   "src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx": 1,
   "src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx": 1,
   "src/app/(staff)/documents/vault/_components/financial/FinancialReviewForm.tsx": 1,
+  "src/app/(staff)/documents/generated/[id]/edit/_components/LivePeople.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedTable.tsx": 1,
   "src/app/(staff)/contacts/_components/ContactContactFields.tsx": 1,
   "src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx": 1,
   "src/app/(staff)/setup/catalog/_components/VariantForm.tsx": 1,
+  // The groups a person question lists: several picks.
+  "src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx": 1,
+  // The sections to print in a template's preview: several picks from a list.
+  "src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx": 1,
+  // The sections of a template that go into a new one: several picks from a list.
+  "src/app/(staff)/setup/templates/new-from-sections/_components/SourceCard.tsx": 1,
   "src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx": 1,
   // The permission grid stays checkboxes: it is a grid of several picks, not a set of on/off settings.
   "src/app/(staff)/setup/roles/_components/PermissionRow.tsx": 1,

@@ -1,0 +1,733 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a template without sections prints and is stored as it was before sections > AGM_NOTICE_DOC > printed 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Georgia,"Times New Roman",serif;color:#1a1a1a}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p style="text-align:center"><strong>NOTICE OF ANNUAL GENERAL MEETING</strong></p>
+<p style="text-align:center">ZZ UX TEST Kopi Pte. Ltd. (UEN 201812345K)</p>
+<p>NOTICE IS HEREBY GIVEN that the annual general meeting of ZZ UX TEST Kopi Pte. Ltd. will be held at <span class="tpl-missing">{{meeting.venue}}</span> on <span class="tpl-missing">{{meeting.date}}</span> at <span class="tpl-missing">{{meeting.time}}</span>.</p>
+<h3>Agenda</h3>
+<p>1. To receive and adopt the directors&#39; statement and the financial statements for the year ended <span class="tpl-missing">{{company.financialYearEnd}}</span>.</p>
+<p>2. To re-elect the directors retiring by rotation.</p>
+<p>3. To approve the appointment of the auditors and fix their remuneration.</p>
+<h3>Sent to the shareholders</h3>
+<p>[missing list: shareholders]</p>
+<p>By order of the Board</p>
+<p><strong><span class="tpl-missing">{{firm.name}}</span>, company secretary</strong></p>
+<p>22 Dec 2026</p></main></body></html>"
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > AGM_NOTICE_DOC > stored 1`] = `
+{
+  "content": "<p style="text-align:center"><strong>NOTICE OF ANNUAL GENERAL MEETING</strong></p>
+<p style="text-align:center">{{company.name}} (UEN {{company.uen}})</p>
+<p>NOTICE IS HEREBY GIVEN that the annual general meeting of {{company.name}} will be held at {{meeting.venue}} on {{meeting.date}} at {{meeting.time}}.</p>
+<h3>Agenda</h3>
+<p>1. To receive and adopt the directors' statement and the financial statements for the year ended {{company.financialYearEnd}}.</p>
+<p>2. To re-elect the directors retiring by rotation.</p>
+<p>3. To approve the appointment of the auditors and fix their remuneration.</p>
+<h3>Sent to the shareholders</h3>
+<p>{{#each shareholders as shareholder}}</p>
+<p>{{shareholder.name}}: {{shareholder.shares}} {{shareholder.shareClass}} shares ({{shareholder.percentage}})</p>
+<p>{{/each}}</p>
+<p>By order of the Board</p>
+<p><strong>{{firm.name}}, company secretary</strong></p>
+<p>{{today}}</p>",
+  "contentJson": {
+    "content": [
+      {
+        "attrs": {
+          "textAlign": "center",
+        },
+        "content": [
+          {
+            "marks": [
+              {
+                "type": "bold",
+              },
+            ],
+            "text": "NOTICE OF ANNUAL GENERAL MEETING",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "textAlign": "center",
+        },
+        "content": [
+          {
+            "text": "{{company.name}} (UEN {{company.uen}})",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "NOTICE IS HEREBY GIVEN that the annual general meeting of {{company.name}} will be held at {{meeting.venue}} on {{meeting.date}} at {{meeting.time}}.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "level": 3,
+        },
+        "content": [
+          {
+            "text": "Agenda",
+            "type": "text",
+          },
+        ],
+        "type": "heading",
+      },
+      {
+        "content": [
+          {
+            "text": "1. To receive and adopt the directors' statement and the financial statements for the year ended {{company.financialYearEnd}}.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "2. To re-elect the directors retiring by rotation.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "3. To approve the appointment of the auditors and fix their remuneration.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "level": 3,
+        },
+        "content": [
+          {
+            "text": "Sent to the shareholders",
+            "type": "text",
+          },
+        ],
+        "type": "heading",
+      },
+      {
+        "content": [
+          {
+            "text": "{{#each shareholders as shareholder}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{shareholder.name}}: {{shareholder.shares}} {{shareholder.shareClass}} shares ({{shareholder.percentage}})",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{/each}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "By order of the Board",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "marks": [
+              {
+                "type": "bold",
+              },
+            ],
+            "text": "{{firm.name}}, company secretary",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{today}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "company.name",
+      "type": "field",
+    },
+    {
+      "key": "company.uen",
+      "type": "field",
+    },
+    {
+      "key": "meeting.venue",
+      "type": "field",
+    },
+    {
+      "key": "meeting.date",
+      "type": "field",
+    },
+    {
+      "key": "meeting.time",
+      "type": "field",
+    },
+    {
+      "key": "company.financialYearEnd",
+      "type": "field",
+    },
+    {
+      "key": "firm.name",
+      "type": "field",
+    },
+    {
+      "key": "today",
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > CONFIDENTIALITY_PARTIAL_DOC > printed 1`] = `"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Georgia,"Times New Roman",serif;color:#1a1a1a}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p>Everything you share with us stays confidential and is used only to deliver these services. We keep client records for the period the law requires.</p></main></body></html>"`;
+
+exports[`a template without sections prints and is stored as it was before sections > CONFIDENTIALITY_PARTIAL_DOC > stored 1`] = `
+{
+  "content": "<p>Everything you share with us stays confidential and is used only to deliver these services. We keep client records for the period the law requires.</p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "Everything you share with us stays confidential and is used only to deliver these services. We keep client records for the period the law requires.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [],
+}
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > DIRECTORS_RESOLUTION_DOC > printed 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Georgia,"Times New Roman",serif;color:#1a1a1a}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p style="text-align:center"><strong>WRITTEN RESOLUTION OF THE DIRECTORS</strong></p>
+<p style="text-align:center">ZZ UX TEST Kopi Pte. Ltd.</p>
+<p style="text-align:center">(UEN 201812345K)</p>
+<p style="text-align:center">Passed on 22 Dec 2026</p>
+<p>The undersigned, being all the directors of the company for the time being, resolve as follows.</p>
+<p>1. That the financial statements for the financial year ended <span class="tpl-missing">{{company.financialYearEnd}}</span> are approved.</p>
+<p>2. That the registered office of the company remains at 8 Holland Hill.</p>
+<p>3. That the annual general meeting be convened and the company secretary be authorised to give notice of it.</p>
+<h3>Directors and officers in office</h3>
+<p>ZZ Mei Tan, Director (appointed <span class="tpl-missing">{{officer.appointmentDate}}</span>, ID S••••567D)</p>
+<p>ZZ Joyce Lee, Secretary (appointed <span class="tpl-missing">{{officer.appointmentDate}}</span>, ID <span class="tpl-missing">{{officer.idNumber}}</span>)</p>
+<h3>Signed</h3>
+<p>______________________________  ZZ Mei Tan</p>
+<p>______________________________  ZZ Joyce Lee</p></main></body></html>"
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > DIRECTORS_RESOLUTION_DOC > stored 1`] = `
+{
+  "content": "<p style="text-align:center"><strong>WRITTEN RESOLUTION OF THE DIRECTORS</strong></p>
+<p style="text-align:center">{{company.name}}</p>
+<p style="text-align:center">(UEN {{company.uen}})</p>
+<p style="text-align:center">Passed on {{today}}</p>
+<p>The undersigned, being all the directors of the company for the time being, resolve as follows.</p>
+<p>1. That the financial statements for the financial year ended {{company.financialYearEnd}} are approved.</p>
+<p>2. That the registered office of the company remains at {{company.registeredAddress}}.</p>
+<p>3. That the annual general meeting be convened and the company secretary be authorised to give notice of it.</p>
+<h3>Directors and officers in office</h3>
+<p>{{#each officers as officer}}</p>
+<p>{{officer.name}}, {{officer.role}} (appointed {{officer.appointmentDate}}, ID {{officer.idNumber}})</p>
+<p>{{/each}}</p>
+<h3>Signed</h3>
+<p>{{#each officers as officer}}</p>
+<p>______________________________  {{officer.name}}</p>
+<p>{{/each}}</p>",
+  "contentJson": {
+    "content": [
+      {
+        "attrs": {
+          "textAlign": "center",
+        },
+        "content": [
+          {
+            "marks": [
+              {
+                "type": "bold",
+              },
+            ],
+            "text": "WRITTEN RESOLUTION OF THE DIRECTORS",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "textAlign": "center",
+        },
+        "content": [
+          {
+            "text": "{{company.name}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "textAlign": "center",
+        },
+        "content": [
+          {
+            "text": "(UEN {{company.uen}})",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "textAlign": "center",
+        },
+        "content": [
+          {
+            "text": "Passed on {{today}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "The undersigned, being all the directors of the company for the time being, resolve as follows.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "1. That the financial statements for the financial year ended {{company.financialYearEnd}} are approved.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "2. That the registered office of the company remains at {{company.registeredAddress}}.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "3. That the annual general meeting be convened and the company secretary be authorised to give notice of it.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "level": 3,
+        },
+        "content": [
+          {
+            "text": "Directors and officers in office",
+            "type": "text",
+          },
+        ],
+        "type": "heading",
+      },
+      {
+        "content": [
+          {
+            "text": "{{#each officers as officer}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{officer.name}}, {{officer.role}} (appointed {{officer.appointmentDate}}, ID {{officer.idNumber}})",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{/each}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "level": 3,
+        },
+        "content": [
+          {
+            "text": "Signed",
+            "type": "text",
+          },
+        ],
+        "type": "heading",
+      },
+      {
+        "content": [
+          {
+            "text": "{{#each officers as officer}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "______________________________  {{officer.name}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{/each}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "company.name",
+      "type": "field",
+    },
+    {
+      "key": "company.uen",
+      "type": "field",
+    },
+    {
+      "key": "today",
+      "type": "field",
+    },
+    {
+      "key": "company.financialYearEnd",
+      "type": "field",
+    },
+    {
+      "key": "company.registeredAddress",
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > EMPTY_TEMPLATE_DOC > printed 1`] = `"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Georgia,"Times New Roman",serif;color:#1a1a1a}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p><br></p></main></body></html>"`;
+
+exports[`a template without sections prints and is stored as it was before sections > EMPTY_TEMPLATE_DOC > stored 1`] = `
+{
+  "content": "<p><br /></p>",
+  "contentJson": {
+    "content": [
+      {
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [],
+}
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > ENGAGEMENT_LETTER_DOC > printed 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Georgia,"Times New Roman",serif;color:#1a1a1a}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p>22 Dec 2026</p>
+<p>The Board of Directors</p>
+<p><strong>ZZ UX TEST Kopi Pte. Ltd. (UEN 201812345K)</strong></p>
+<p>8 Holland Hill</p>
+<h2>Engagement for corporate secretarial and accounting services</h2>
+<p>Dear <span class="tpl-missing">{{contact.name}}</span>,</p>
+<p>Thank you for appointing <span class="tpl-missing">{{firm.name}}</span> to act for ZZ UX TEST Kopi Pte. Ltd., a <span class="tpl-missing">{{company.entityType}}</span> with a paid-up capital of <span class="tpl-missing">{{company.paidUpCapital}}</span> and a financial year ending <span class="tpl-missing">{{company.financialYearEnd}}</span>.</p>
+<p>We will keep the statutory registers, prepare the annual general meeting and annual return filings, and support the company with its accounting and tax deadlines for the year.</p>
+<p>Our annual fee for these services is S$1,200.00, invoiced in two instalments. Please contact us on <span class="tpl-missing">{{contact.phone}}</span> or write to <span class="tpl-missing">{{contact.email}}</span> if anything here needs to change.</p>
+<p>Everything you share with us stays confidential and is used only to deliver these services. We keep client records for the period the law requires.</p>
+<p>Yours faithfully,</p>
+<p><strong><span class="tpl-missing">{{firm.name}}</span></strong></p></main></body></html>"
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > ENGAGEMENT_LETTER_DOC > stored 1`] = `
+{
+  "content": "<p>{{today}}</p>
+<p>The Board of Directors</p>
+<p><strong>{{company.name}} (UEN {{company.uen}})</strong></p>
+<p>{{company.registeredAddress}}</p>
+<h2>Engagement for corporate secretarial and accounting services</h2>
+<p>Dear {{contact.name}},</p>
+<p>Thank you for appointing {{firm.name}} to act for {{company.name}}, a {{company.entityType}} with a paid-up capital of {{company.paidUpCapital}} and a financial year ending {{company.financialYearEnd}}.</p>
+<p>We will keep the statutory registers, prepare the annual general meeting and annual return filings, and support the company with its accounting and tax deadlines for the year.</p>
+<p>Our annual fee for these services is {{engagement.fee}}, invoiced in two instalments. Please contact us on {{contact.phone}} or write to {{contact.email}} if anything here needs to change.</p>
+<p>{{&gt; confidentiality}}</p>
+<p>{{&gt; sign-off}}</p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "{{today}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "The Board of Directors",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "marks": [
+              {
+                "type": "bold",
+              },
+            ],
+            "text": "{{company.name}} (UEN {{company.uen}})",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{company.registeredAddress}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "level": 2,
+        },
+        "content": [
+          {
+            "text": "Engagement for corporate secretarial and accounting services",
+            "type": "text",
+          },
+        ],
+        "type": "heading",
+      },
+      {
+        "content": [
+          {
+            "text": "Dear {{contact.name}},",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "Thank you for appointing {{firm.name}} to act for {{company.name}}, a {{company.entityType}} with a paid-up capital of {{company.paidUpCapital}} and a financial year ending {{company.financialYearEnd}}.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "We will keep the statutory registers, prepare the annual general meeting and annual return filings, and support the company with its accounting and tax deadlines for the year.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "Our annual fee for these services is {{engagement.fee}}, invoiced in two instalments. Please contact us on {{contact.phone}} or write to {{contact.email}} if anything here needs to change.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> confidentiality}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> sign-off}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "today",
+      "type": "field",
+    },
+    {
+      "key": "company.name",
+      "type": "field",
+    },
+    {
+      "key": "company.uen",
+      "type": "field",
+    },
+    {
+      "key": "company.registeredAddress",
+      "type": "field",
+    },
+    {
+      "key": "contact.name",
+      "type": "field",
+    },
+    {
+      "key": "firm.name",
+      "type": "field",
+    },
+    {
+      "key": "company.entityType",
+      "type": "field",
+    },
+    {
+      "key": "company.paidUpCapital",
+      "type": "field",
+    },
+    {
+      "key": "company.financialYearEnd",
+      "type": "field",
+    },
+    {
+      "key": "engagement.fee",
+      "type": "field",
+    },
+    {
+      "key": "contact.phone",
+      "type": "field",
+    },
+    {
+      "key": "contact.email",
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > SIGN_OFF_PARTIAL_DOC > printed 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Georgia,"Times New Roman",serif;color:#1a1a1a}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p>Yours faithfully,</p>
+<p><strong><span class="tpl-missing">{{firm.name}}</span></strong></p></main></body></html>"
+`;
+
+exports[`a template without sections prints and is stored as it was before sections > SIGN_OFF_PARTIAL_DOC > stored 1`] = `
+{
+  "content": "<p>Yours faithfully,</p>
+<p><strong>{{firm.name}}</strong></p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "Yours faithfully,",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "marks": [
+              {
+                "type": "bold",
+              },
+            ],
+            "text": "{{firm.name}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "firm.name",
+      "type": "field",
+    },
+  ],
+}
+`;

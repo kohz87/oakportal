@@ -1,0 +1,76 @@
+import type { Ctx } from "@/lib/ctx/types";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import type { LivePerson } from "@/lib/live-doc/live-state-schema";
+import { addListedPerson } from "@/lib/live-doc/people/add-listed-person";
+import { addPerson } from "@/lib/live-doc/people/add-person";
+import { dropListedPerson } from "@/lib/live-doc/people/drop-listed-person";
+import { listOwnedNodes } from "@/lib/live-doc/people/list-owned-nodes";
+import { listRepeat } from "@/lib/live-doc/people/list-repeat";
+import { madeLineWords } from "@/lib/live-doc/people/made-line-words";
+import type { MovedPeople } from "@/lib/live-doc/people/moved-people-text";
+import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
+import { removePerson } from "@/lib/live-doc/people/remove-person";
+import { repeatedSections } from "@/lib/live-doc/people/repeated-sections";
+import { sameListedPerson } from "@/lib/live-doc/people/same-listed-person";
+import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
+import { updatePerson } from "@/lib/live-doc/people/update-person";
+import { partyRule } from "@/lib/templates/party/party-rule";
+import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
+import { toRepeatRows } from "@/lib/templates/repeats/to-repeat-rows";
+import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
+import { readPickedPeople } from "../people/read-picked-people";
+import { listNewPeople } from "./list-new-people";
+
+// The document with everybody in its lists as the records have them now. listed holds the company's own lists, for those an {{#each}} wrote
+// out. Whoever has left is taken out: from a repeated section with their copy kept, from an {{#each}} line by line, without what somebody wrote
+// (made is the document as it was made; without it every line counts as written on). Whoever joined since is named, and put in only with
+// addJoined. What somebody typed about a person who is still there stays, and so does somebody typed in a listed person's place.
+export async function refreshLivePeople(
+  ctx: Ctx,
+  input: { live: LiveDocument; made: LiveDocument | null; companyId: string; listed: Readonly<Record<string, readonly LivePerson[]>>; addJoined: boolean; at: string; byId: string | null },
+): Promise<{ live: LiveDocument; moved: MovedPeople }> {
+  let { live } = input;
+  const { companyId, listed, addJoined, at, byId } = input;
+  const moved: MovedPeople = { left: [], joined: [], added: [] };
+  const words = input.made ? madeLineWords(input.made) : new Set<string>();
+  const nameOf = (person: LivePerson) => person.fields.name?.value || "Somebody";
+  // Whoever joined comes in first: in a written-out list their lines are copied from those of somebody who may be about to go.
+  const join = (person: LivePerson, add: () => LiveDocument | null) => {
+    const next = addJoined ? add() : null;
+    if (next) live = next;
+    (next ? moved.added : moved.joined).push(nameOf(person));
+  };
+  for (const [list, people] of Object.entries(live.state.people)) {
+    const repeat = listRepeat(list);
+    if (repeat === "resolutions") continue;
+    const known = [...people, ...(live.state.removedPeople[list] ?? [])];
+    const patterns = repeat ? repeatedSections(live.state, list) : [];
+    const shown = patterns.some(({ attrs }) => live.state.sections[attrs.id]!.on);
+    const inText = new Set(listOwnedNodes(live.doc).filter((one) => one.list === list).map((one) => one.key));
+    const rule = patterns[0] && partyRule(repeatListTag(patterns[0].attrs) ?? "");
+    let now = listed[list] ?? [];
+    if (repeat) {
+      if (!rule) continue;
+      const read = async (keys: string[]) => toRepeatRows((await readPickedPeople(ctx, { companyId, keys, rule })).items).map((person) => toLivePerson(person));
+      now = await read([...new Set(people.map((one) => personRecordKey(one.key)))]);
+      const joined = shown ? await read(await listNewPeople(ctx, { companyId, rule, known })) : [];
+      for (const person of joined) join(person, () => addPerson(live, list, person));
+    } else if (inText.size > 0) {
+      for (const person of now) if (!known.some((one) => sameListedPerson(one, person))) join(person, () => addListedPerson(live, list, person, words, newSignatureId));
+    }
+    for (const person of people) {
+      // A row without whose record it is cannot be found again, so it stays as it is.
+      if (person.other || (!repeat && !person.idKey)) continue;
+      const found = now.find((one) => (repeat ? one.key === person.key : one.idKey === person.idKey));
+      const sources = (one: LivePerson) => Object.values(one.fields).map((field) => field.source);
+      // In a list that takes any contact, a director who left is still a contact; they were not picked as one.
+      const stillListed = found && !(sources(person).includes("company") && sources(found).includes("contact"));
+      if (stillListed) live = { ...live, state: updatePerson(live.state, list, person, found, { at, byId }) };
+      else {
+        if (shown || inText.has(person.key)) moved.left.push(nameOf(person));
+        live = repeat ? removePerson(live, list, person.key) : dropListedPerson(live, list, person.key, words);
+      }
+    }
+  }
+  return { live, moved };
+}

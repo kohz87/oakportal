@@ -6,13 +6,16 @@ import { useRouter } from "next/navigation";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { Card, PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { generatedBatchHref } from "@/lib/links/generated-batch-href";
+import { asksAboutPeople } from "../_lib/asks-about-people";
 import { batchCountText } from "../_lib/batch-count-text";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
 import { masterPayload } from "../_lib/master-payload";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { masterFieldKeys } from "../_lib/master-field-keys";
+import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { masterValueProblems } from "../_lib/master-value-problems";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
@@ -20,7 +23,10 @@ import { useBatchDraft } from "../_lib/use-batch-draft";
 import { useSlowRun } from "../_lib/use-slow-run";
 import { usePeopleSetup } from "../_lib/use-people-setup";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
+import { toggleCompany } from "../_lib/toggle-company";
 import { toggleId } from "../_lib/toggle-id";
+import { useCompanyAnswers } from "../_lib/use-company-answers";
+import { useSectionPlan } from "../_lib/use-section-plan";
 import { useWizardSession } from "../_lib/use-wizard-session";
 import {
   INITIAL_WIZARD_STATE,
@@ -30,8 +36,12 @@ import {
   type WizardState,
   type WizardTemplate,
 } from "../_lib/wizard-types";
+import { CompanyAnswersCard } from "./CompanyAnswersCard";
 import { DiscardBatchDraftButton } from "./DiscardBatchDraftButton";
+import { MissingDetailsCard } from "./MissingDetailsCard";
 import { PeopleCard } from "./PeopleCard";
+import { ReviewSectionsCard } from "./ReviewSectionsCard";
+import { SectionsCard } from "./SectionsCard";
 import { WizardCompanyStep } from "./WizardCompanyStep";
 import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardMasterStep } from "./WizardMasterStep";
@@ -99,19 +109,28 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
   const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
   const chosenCompanies = state.companyIds.flatMap((id) => companies.filter((company) => company.id === id));
-  const keys = masterFieldKeys(chosenTemplates);
+  const allKeys = masterFieldKeys(chosenTemplates);
   const merged = new Map(mergeFieldSpecs(chosenTemplates.map((template) => template.fieldSpecs)).map((spec) => [spec.key, spec]));
-  const specs = keys.flatMap((key) => merged.get(key) ?? []);
-  // Only Word templates ask about people.
-  const people = usePeopleSetup(state, update, chosenTemplates.filter((template) => template.wordTemplate).map((template) => template.id), draft.absorb);
+  // A person or a fee is asked company by company; everything else once for the batch.
+  const { shared, questions } = splitCompanyQuestions(allKeys.flatMap((key) => merged.get(key) ?? []));
+  const templateVersions = Object.fromEntries(chosenTemplates.flatMap(({ id, version }) => (version === undefined ? [] : [[id, version]])));
+  const company = useCompanyAnswers(state, update, questions, templateVersions, draft.absorb);
+  // Only what the sections that are on need is asked, checked and sent.
+  const sections = useSectionPlan({ state, templates: chosenTemplates, companies: chosenCompanies, specs: shared, questions, company });
+  const people = usePeopleSetup(state, update, chosenTemplates.filter(asksAboutPeople).map((template) => template.id), sections.plan, draft.absorb);
+  const { specs, printed } = sections.asks;
+  const keys = specs.map((spec) => spec.key);
+  const companyAsks = chosenCompanies.some(({ id }) => sections.asks.ofCompany(id).questions.length > 0);
+  const companyError = companyAsks ? company.error : null;
+  const labelOf = (key: string) => merged.get(key)?.label ?? ruleFieldLabel(key);
   const personProblems = [...people.problems, ...people.answerProblems];
-  const masterValues = masterPayload(keys, state.masterValues, specs);
-  const missing = missingMasterValues(keys, masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key));
+  const masterValues = masterPayload(keys, state.masterValues);
+  const missing = [...missingMasterValues(keys.filter((key) => printed.has(key)), masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key)), ...sections.answers.missing, ...sections.details.missing.flatMap(({ company: name, labels }) => labels.map((label) => label + " (" + name + ")"))];
   const limitProblem = companyLimitProblem(state.companyIds.length, state.templateIds.length);
   const valueProblems = masterValueProblems(specs, state.masterValues);
-  const valueProblemLines = specs.flatMap((spec) => (valueProblems[spec.key] ? [spec.label + ": " + valueProblems[spec.key]] : []));
+  const valueProblemLines = specs.flatMap((spec) => (valueProblems[spec.key] ? [spec.label + ": " + valueProblems[spec.key]] : [])).concat(sections.answers.problems.map((problem) => problem.label + ": " + problem.message));
   const drafts = rows ?? reviewRows(chosenTemplates, chosenCompanies);
-  const reviewProblems = [...(limitProblem ? [limitProblem] : []), ...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])];
+  const reviewProblems = [...(limitProblem ? [limitProblem] : []), ...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : []), ...(companyError ? [companyError] : []), ...(sections.error ? [sections.error] : [])];
   const steps: StepperStep[] = [
     { n: 1, label: "Documents" },
     { n: 2, label: "Shared setup", disabled: state.templateIds.length === 0 },
@@ -154,6 +173,9 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         templateIds: state.templateIds,
         companyIds: state.companyIds,
         masterValues,
+        companyAnswers: sections.answers.payload,
+        sections: sections.ticks,
+        templateVersions,
         ...people.payload,
         draftId: draftId ?? undefined,
       },
@@ -199,7 +221,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             selectedIds={state.companyIds}
             query={state.companyQuery}
             templateCount={state.templateIds.length}
-            onToggle={(id) => update({ companyIds: toggleId(state.companyIds, id) })}
+            onToggle={(id) => update(toggleCompany(state, id))}
             onQuery={(companyQuery) => update({ companyQuery })}
           />
         ),
@@ -213,13 +235,43 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     if (state.step === 3) {
       return {
         main: (
-          <>
-            <WizardMasterStep
-              specs={specs}
-              values={state.masterValues}
-              problems={valueProblems}
-              onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
+          <div className="gen-main">
+            {chosenTemplates.map((template) => (
+              <SectionsCard
+                key={template.id}
+                template={template}
+                companies={chosenCompanies}
+                plan={sections.plan}
+                ticks={sections.ticks}
+                loading={sections.loading}
+                error={sections.error}
+                labelOf={labelOf}
+                onChange={(sectionTicks) => update({ sectionTicks })}
+              />
+            ))}
+            {specs.length > 0 || sections.asks.notAsked.length > 0 || questions.length === 0 ? (
+              <WizardMasterStep
+                specs={specs}
+                values={state.masterValues}
+                problems={valueProblems}
+                hints={sections.asks.hints}
+                notAsked={sections.asks.notAsked}
+                onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
+              />
+            ) : null}
+            <CompanyAnswersCard
+              questionsOf={(companyId) => sections.asks.ofCompany(companyId).questions}
+              asked={companyAsks}
+              sources={company.sources}
+              answers={state.companyAnswers}
+              contacts={state.pickedContacts}
+              problems={sections.answers.problems}
+              details={sections.details.of}
+              loading={company.loading}
+              error={company.error}
+              onAnswer={company.answer}
             />
+            <MissingDetailsCard missing={sections.details.missing} error={sections.details.error} />
             <PeopleCard
               sections={people.sections}
               chosen={people.chosen}
@@ -231,7 +283,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
               onToggle={people.toggle}
               onAnswer={people.answer}
             />
-          </>
+          </div>
         ),
         nav: {
           onBack: back(2),
@@ -243,21 +295,25 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     const count = drafts.length + (drafts.length === 1 ? " draft" : " drafts");
     let reason: string | null = null;
     if (!running && !finished) {
-      if (people.loading) reason = "Checking the people details…";
+      if (people.loading || (companyAsks && company.loading)) reason = "Checking the people details…";
+      else if (sections.loading) reason = "Checking which sections each company needs…";
       else if (reviewProblems.length > 0) reason = "Fix the problems above before generating.";
       else if (drafts.length === 0) reason = "Add a template and a company first.";
     }
     return {
       main: (
-        <WizardReviewStep
-          rows={drafts}
-          missing={missing}
-          personProblems={reviewProblems}
-          running={running}
-          slow={slow}
-          finished={finished}
-          error={error}
-        />
+        <div className="gen-main">
+          <WizardReviewStep
+            rows={drafts}
+            missing={missing}
+            personProblems={reviewProblems}
+            running={running}
+            slow={slow}
+            finished={finished}
+            error={error}
+          />
+          {running || finished ? null : <ReviewSectionsCard plan={sections.plan} companies={chosenCompanies} />}
+        </div>
       ),
       nav: {
         onBack: running && !slow ? undefined : back(3),
