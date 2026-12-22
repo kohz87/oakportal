@@ -2,8 +2,10 @@ import { alignStyle } from "./align-style";
 import { renderChildren } from "./render-children";
 import { renderCell } from "./render-cell";
 import { renderTable } from "./render-table";
+import { renderSectionRef } from "./render-section-ref";
 import { renderTextNode } from "./render-text-node";
 import type { RenderContext, TemplateScope } from "./render-types";
+import { OAK_REF } from "./sections/oak-node-schemas";
 import type { TiptapNode } from "./tiptap-types";
 
 // Renders one node of the tiptap document. Covers the StarterKit nodes, lists, tables and
@@ -43,6 +45,8 @@ export function renderNode(node: TiptapNode, scope: TemplateScope, ctx: RenderCo
     case "tableCell":
     case "tableHeader":
       return renderCell(node, scope, ctx);
+    case OAK_REF:
+      return renderSectionRef(node, ctx);
     default:
       return renderChildren(node, scope, ctx);
   }

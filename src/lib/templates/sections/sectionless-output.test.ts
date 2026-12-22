@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { AGM_NOTICE_DOC } from "../../../../prisma/seed-data/docs/agm-notice-doc";
+import { CONFIDENTIALITY_PARTIAL_DOC } from "../../../../prisma/seed-data/docs/confidentiality-partial-doc";
+import { DIRECTORS_RESOLUTION_DOC } from "../../../../prisma/seed-data/docs/directors-resolution-doc";
+import { ENGAGEMENT_LETTER_DOC } from "../../../../prisma/seed-data/docs/engagement-letter-doc";
+import { SIGN_OFF_PARTIAL_DOC } from "../../../../prisma/seed-data/docs/sign-off-partial-doc";
+import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
+import { EMPTY_TEMPLATE_DOC } from "../empty-template-doc";
+import { renderTemplateHtml } from "../render-template-html";
+
+const DATA = {
+  today: "22 Dec 2026",
+  company: { name: "ZZ UX TEST Kopi Pte. Ltd.", uen: "201812345K", registeredAddress: "8 Holland Hill" },
+  officers: [
+    { name: "ZZ Mei Tan", role: "Director", idNumber: "S••••567D" },
+    { name: "ZZ Joyce Lee", role: "Secretary" },
+  ],
+  "engagement.fee": "S$1,200.00",
+};
+const PARTIALS = [
+  { name: "confidentiality", contentJson: CONFIDENTIALITY_PARTIAL_DOC },
+  { name: "sign-off", contentJson: SIGN_OFF_PARTIAL_DOC },
+];
+const TEMPLATES = { AGM_NOTICE_DOC, CONFIDENTIALITY_PARTIAL_DOC, DIRECTORS_RESOLUTION_DOC, ENGAGEMENT_LETTER_DOC, SIGN_OFF_PARTIAL_DOC, EMPTY_TEMPLATE_DOC };
+
+// The stored snapshot was written by the code from before sections existed. It must never be updated for a change to sections.
+describe("a template without sections prints and is stored as it was before sections", () => {
+  it.each(Object.entries(TEMPLATES))("%s", (_name, doc) => {
+    expect(renderTemplateHtml({ contentJson: doc, contentHtml: null, data: DATA, partials: PARTIALS })).toMatchSnapshot("printed");
+    expect(prepareTemplateWrite(doc)).toMatchSnapshot("stored");
+  });
+});

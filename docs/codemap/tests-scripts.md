@@ -246,6 +246,7 @@ tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test 
 tests/integration/requests-flow.test.ts — DB test: create, send, public upload, item received, request resolved, expiry, race
 tests/integration/template-data.test.ts — DB test: every catalogue key resolves for a seeded company
 tests/integration/templates.test.ts — integration tests for services and PDF render against the test...
+tests/integration/template-sections.test.ts — Sections in templates: what is stored, refused and previewed, and for whom
 tests/integration/vault-client-link.test.ts — client-link uploads: binding, cancelled requests, agents
 tests/integration/vault-documents.test.ts — list, detail, update, tags, links, duplicates, bin, file
 tests/integration/vault-upload.test.ts — upload rules, types, duplicates, permissions, file bytes
@@ -1062,6 +1063,7 @@ tests/helpers/fake-control.ts — A made-up form control of the public form, for
 tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
 tests/helpers/fake-row.ts — A made-up question row built from fake controls
 tests/helpers/live-doc-arbitraries.ts — Random valid sections, documents and live states for property tests
+tests/helpers/template-doc-arbitraries.ts — Random template blocks (fields, partials, repeats whole and broken) for property tests
 tests/helpers/make-section-node.ts — makeSectionNode(id, body): one section node as the editor writes it
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns

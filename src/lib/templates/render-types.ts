@@ -16,6 +16,8 @@ export type RenderMode = "preview" | "source";
 export type RenderContext = {
   mode: RenderMode;
   partials: PartialMap;
+  // The template's sections by id, for references: their names and whether this document has them. Every section counts as on in source mode.
+  sections: ReadonlyMap<string, { title: string; on: boolean }>;
 };
 
 export type ExpandedBlock = {

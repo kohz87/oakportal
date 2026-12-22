@@ -749,6 +749,8 @@ src/lib/templates/has-own.ts — True when the object has the key as its own pro
 src/lib/templates/image-data-uri.ts — A data URI for embedding an image in HTML that is printed by the PDF renderer
 src/lib/templates/is-blank-html.test.ts — Tests for blank-page detection, non-breaking spaces and the Word template notice
 src/lib/templates/is-blank-html.ts — True when HTML would print as an empty page: no text, picture, rule or table, ignoring the Oakcloud Word notice
+src/lib/templates/is-blank-block.ts — True for an empty paragraph
+src/lib/templates/render-section-ref.ts — A reference printed as its section's name, or a marked note when that is off or deleted
 src/lib/templates/is-masked-id.ts — True for a masked ID number as maskedId writes it
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
 src/lib/templates/is-oak-doc-template.test.ts — Tests for recognising Oakcloud Word templates
@@ -1451,6 +1453,39 @@ src/lib/templates/sections/renew-section-ids.invariants.test.ts — Property tes
 src/lib/templates/sections/clause-versions-schema.ts — The clauseVersions column: which standard clauses were current
 src/lib/templates/sections/template-version-reason.ts — Why a template or clause version was stored, with the words History shows
 src/lib/templates/sections/sections-contract.invariants.test.ts — Property tests: valid documents parse and store back the same; what is refused
+src/lib/templates/sections/is-section-node.ts — True for a section of a checked document
+src/lib/templates/sections/list-sections.ts — The sections of a template, in order; none means one piece that always prints
+src/lib/templates/sections/list-pieces.ts — The top level of a document in parts: each section, and each run of text outside them
+src/lib/templates/sections/decide-sections.ts — Which sections a document has and why: required, the person's tick, the batch's tick, the rule, the default. Also names a rule's field that has no answer yet
+src/lib/templates/sections/section-rule-values.ts — The values the rules test, read as a {{field}} prints
+src/lib/templates/sections/apply-sections.ts — The document with only the sections that are on; one without sections comes back as the same object
+src/lib/templates/sections/fields-by-section.ts — Every field of a sectioned template with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
+src/lib/templates/sections/split-by-headings.ts — "Turn headings into sections": the proposed sections, or null
+src/lib/templates/sections/trim-title.ts — A section name of one line and at most 200 characters
+src/lib/templates/sections/new-section-attrs.ts — The settings a section starts with
+src/lib/templates/sections/new-section-id.ts — A new section id, in the browser or on the server
+src/lib/templates/sections/is-oak-inline.ts — True for a live field or a reference, the pieces inside a line
+src/lib/templates/sections/holds-oak-node.ts — True when an Oakportal node sits anywhere in any JSON
+src/lib/templates/sections/template-node-types.ts — The nodes and marks a sectioned template may hold; a test compares them with the editor
+src/lib/templates/sections/find-unknown-node.ts — Why a sectioned template holds something the editor cannot show, or null
+src/lib/templates/sections/find-open-repeat.ts — Why a repeat is not whole inside one section, naming the place, or null
+src/lib/templates/sections/is-rule-field.ts — True when a section's rule may test a field
+src/lib/templates/sections/find-template-doc-problem.ts — Why a template cannot be saved, or null; one without sections is not looked at
+src/lib/templates/sections/find-template-doc-problem.test.ts — Tests for what a save refuses, the note on dead references and the standard clause mark
+src/lib/templates/sections/list-refs.ts — The section id of every reference under a node
+src/lib/templates/sections/dead-refs-note.ts — What a save says when references point to deleted sections, or null
+src/lib/templates/sections/section-clause.ts — The standard clause a section consists of, or null
+src/lib/templates/sections/section-label.ts — A section's name on screen, "Untitled section" when it has none
+src/lib/templates/sections/section-rule-text.ts — A rule in words: "Nominee director is Yes"
+src/lib/templates/sections/describe-section-use.ts — How a section is used, in a line: "Off by default · on when Nominee director is Yes"
+src/lib/templates/sections/question-key.ts — The field key for a question typed as words, or null
+src/lib/templates/sections/section-ticks-query.ts — Ticks as the query of the preview link
+src/lib/templates/sections/read-section-ticks.ts — The ticks in a preview link; junk is left out
+src/lib/templates/sections/section-links.test.ts — Tests for ticks in a link and the key of a typed question
+src/lib/templates/sections/decide-sections.invariants.test.ts — Every combination of use, ticks, rule and answer; property tests on whole documents
+src/lib/templates/sections/section-printing.invariants.test.ts — Property tests: required sections print as plain text did, off ones leave no trace, headings split without a change, fields per section
+src/lib/templates/sections/sectionless-output.test.ts — Snapshots written before sections existed: the seed templates print and are stored as they were
+src/lib/templates/sections/__snapshots__/sectionless-output.test.ts.snap — Those snapshots; never update them for a change to sections
 
 ## src/lib/live-doc
 src/lib/live-doc/live-state-schema.ts — The liveState of a live document: values, sections, people, their order, and its types

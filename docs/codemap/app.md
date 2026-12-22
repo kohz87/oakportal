@@ -2974,10 +2974,24 @@ src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.ts
 src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
 src/app/(staff)/setup/templates/[id]/_components/TemplateSaveButton.tsx — Page-head Save button that submits the template form
+src/app/(staff)/setup/templates/[id]/_components/SectionList.tsx — The sections beside the text: pick one, add one, and its settings below
+src/app/(staff)/setup/templates/[id]/_components/SectionList.test.tsx — Tests for the list, its settings and the answers a rule offers
+src/app/(staff)/setup/templates/[id]/_components/SectionSettings.tsx — Name, use, rule, up, down and remove for the chosen section
+src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The field that turns a section on
+src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: Yes or No, a choice, or a test with words
+src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
+src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Turn headings into sections": shows the split, then makes it
+src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: tick the ones to print
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type and choices
+
+## src/app/(staff)/setup/templates/[id]/_lib
+src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
+src/app/(staff)/setup/templates/[id]/_lib/rule-field-label.ts — A rule's field in words
+src/app/(staff)/setup/templates/[id]/_lib/rule-answers.ts — The fixed answers of a field, or null when anything can be typed
+src/app/(staff)/setup/templates/[id]/_lib/start-rule.ts — The rule a field starts with when it is chosen
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
@@ -2986,7 +3000,7 @@ src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Te
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
 
 ## src/app/(staff)/setup/templates/[id]/preview
-src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
+src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components

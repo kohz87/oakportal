@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 114 invariants. PROPERTY-TESTED 51; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 11; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
+Counts: 119 invariants. PROPERTY-TESTED 55; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 11; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -142,6 +142,11 @@ Counts: 114 invariants. PROPERTY-TESTED 51; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 112 | The newest kept version of a template is the template itself, after any order of saves and restores | src/server/templates/versions/write-template-version.ts | PROPERTY-TESTED | tests/integration/template-versions.test.ts |
 | 113 | Every file that writes a template or a standard clause also keeps its version, or is on a reasoned list | src/server/templates/* | PROVEN (static check) | tests/lint/template-versions-kept.test.ts |
 | 114 | A duplicated template's sections all have new ids, none equal to an old id or a dangling reference; each reference stays on its section and nothing else changes | src/lib/templates/sections/renew-section-ids.ts | PROPERTY-TESTED | renew-section-ids.invariants.test.ts, tests/integration/duplicate-template.test.ts |
+| 115 | Which sections a document has: required, then the person's tick, the batch's tick, the rule, the default; a rule with no answer leaves the default and names its field | src/lib/templates/sections/decide-sections.ts | PROVEN (exhaustive): every use, tick, rule kind and kind of answer | src/lib/templates/sections/decide-sections.invariants.test.ts |
+| 116 | A template without sections prints and is stored as it was before sections existed, and putting its text into required sections changes nothing in print | src/lib/templates/render-template-body.ts, src/server/templates/prepare-template-write.ts | PROPERTY-TESTED | src/lib/templates/sections/sectionless-output.test.ts, section-printing.invariants.test.ts |
+| 117 | An off section leaves nothing in print, not even through the stored HTML that stands in for empty editor text | src/lib/templates/render-template-html.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
+| 118 | Turning headings into sections keeps every block and prints the same | src/lib/templates/sections/split-by-headings.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
+| 119 | Whatever is added, moved, removed, pasted or undone in the template editor, section ids differ, no section is inside another, and the section that was there keeps its id | src/components/editor/section-*.ts, renew-pasted-sections.ts | PROPERTY-TESTED | src/components/editor/section-editing.invariants.test.ts |
 
 Held by example tests only (not proof):
 
