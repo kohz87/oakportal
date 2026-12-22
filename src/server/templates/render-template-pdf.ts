@@ -8,6 +8,7 @@ import { letterheadChrome } from "@/lib/templates/letterhead-chrome";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
+import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { ValidationError } from "@/lib/errors";
@@ -22,8 +23,9 @@ import { marginsOf } from "./margins-of";
 
 export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
-// Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled. Refuses a Word template.
-export async function renderTemplatePdf(ctx: Ctx, templateId: string): Promise<RenderedTemplatePdf> {
+// Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled. A section follows the
+// tick given for it, else its rule and default. Refuses a Word template.
+export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: SectionTicks = {}): Promise<RenderedTemplatePdf> {
   await requirePermission(ctx, "templates", "read");
   const template = await getTemplate(ctx, templateId);
   // A Word template is filled from its Word file, not rendered from editor content, so it has no PDF preview here (the page hides the button too).
@@ -44,6 +46,7 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string): Promise<R
     contentHtml: template.content,
     data,
     partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
+    ticks: { person: ticks },
   });
   const bytes = await htmlToPdf({ html, pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
   return { bytes, fileName: sanitizeFileName(template.name) + ".pdf" };

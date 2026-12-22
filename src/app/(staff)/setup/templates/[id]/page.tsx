@@ -8,6 +8,8 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { WORD_TEMPLATE_EDIT_REFUSAL, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { listSections } from "@/lib/templates/sections/list-sections";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
@@ -16,6 +18,7 @@ import { findWordTemplateStates } from "@/server/templates/find-word-template-st
 import { listPartials } from "@/server/templates/list-partials";
 import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
+import { PreviewWithSections } from "./_components/PreviewWithSections";
 import { TemplateEditor } from "./_components/TemplateEditor";
 import { TemplateSaveButton } from "./_components/TemplateSaveButton";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
@@ -37,6 +40,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
   const canReplace = word && canUpdate;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
+  const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
+  const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
     <>
       <PageHead
@@ -48,10 +53,14 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           word ? undefined : (
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
             <>
-              <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
-                <Icon name="eye" size={16} />
-                Preview PDF
-              </a>
+              {sections.length > 0 ? (
+                <PreviewWithSections href={previewHref} sections={sections} />
+              ) : (
+                <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
+                  <Icon name="eye" size={16} />
+                  Preview PDF
+                </a>
+              )}
               <TemplateSaveButton />
             </>
           )
@@ -86,6 +95,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             contentJson: template.contentJson,
           }}
           partials={partials.map((partial) => ({ name: partial.name, label: partial.displayName ?? partial.name }))}
+          specs={fieldSpecs}
         />
         <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} />
         </>

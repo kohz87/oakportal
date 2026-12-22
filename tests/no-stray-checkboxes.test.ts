@@ -36,6 +36,8 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/contacts/_components/ContactContactFields.tsx": 1,
   "src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx": 1,
   "src/app/(staff)/setup/catalog/_components/VariantForm.tsx": 1,
+  // The sections to print in a template's preview: several picks from a list.
+  "src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx": 1,
   "src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx": 1,
   // The permission grid stays checkboxes: it is a grid of several picks, not a set of on/off settings.
   "src/app/(staff)/setup/roles/_components/PermissionRow.tsx": 1,

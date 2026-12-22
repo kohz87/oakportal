@@ -286,14 +286,32 @@ src/styles/filters.css — Styles for the Filters popover, inline search and act
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
-src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes
+src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes, sections adds sections and references
 src/components/editor/EditorToolbar.tsx — Formatting toolbar; document mode adds undo, redo and table editing, compact mode is flat with worded buttons
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
-src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control
+src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control; side turns sections on and is drawn beside the text
+src/components/editor/SideBySide.tsx — The template editor's two columns, sections and text; one at a time on a small screen
+src/components/editor/SectionMenu.tsx — Insert menu: a new section, or a reference to one
+src/components/editor/section-document.ts — The top of a template: blocks and sections; the only place a section fits
+src/components/editor/section-node.ts — The editor node of a section (oakSection), with its clipboard form
+src/components/editor/ref-node.ts — The editor node of a reference to a section (oakRef)
+src/components/editor/read-section-attrs.ts — The settings of a pasted section, or false when they are not valid
+src/components/editor/section-upkeep.ts — Editor extension: keeps section ids different and draws the decorations below
+src/components/editor/renew-pasted-sections.ts — New ids for pasted copies of sections; the one that was there keeps its id
+src/components/editor/section-decorations.ts — Marks the section the cursor is in and writes the section names on references
+src/components/editor/piece-ranges.ts — The parts of the template in the editor, with their positions
+src/components/editor/selected-piece.ts — The part the cursor is in
+src/components/editor/put-cursor-in.ts — Puts the cursor at the first text of a block
+src/components/editor/insert-section.ts — Adds a section after the cursor's; the first one also frames the text already there
+src/components/editor/move-piece.ts — Swaps a part with its neighbour
+src/components/editor/remove-piece.ts — Deletes a part with its text
+src/components/editor/wrap-piece.ts — Makes text outside the sections a section
+src/components/editor/set-section-attrs.ts — Changes a section's settings, not its text
+src/components/editor/section-editing.invariants.test.ts — Property test over random edits: the template can always be saved; pasted ids, references, clipboard
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill

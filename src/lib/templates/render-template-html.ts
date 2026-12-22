@@ -9,6 +9,8 @@ import { renderTemplateBody } from "./render-template-body";
 import { sanitizeTemplateHtml } from "./sanitize-template-html";
 import { templatePageCss } from "./template-page-css";
 import { EMPTY_TEMPLATE_DOC } from "./empty-template-doc";
+import type { DecideInput } from "./sections/decide-sections";
+import { listSections } from "./sections/list-sections";
 import type { TiptapNode } from "./tiptap-types";
 
 // Repeat blocks and shared sections are expanded from the editor JSON only; stored HTML cannot supply them.
@@ -25,6 +27,8 @@ export type RenderTemplateInput = {
   data: Record<string, unknown>;
   // Partials by reference name (their contentJson is expanded for {{> name}}).
   partials: readonly { name: string; contentJson: unknown }[];
+  // The sections a person ticked or unticked. Without it the rules and defaults decide.
+  ticks?: Pick<DecideInput, "person" | "batch">;
   // Accepted for the generation pipeline. The letterhead is printed in the running header and footer by
   // htmlToPdf, so it is not drawn in the body here.
   letterhead?: unknown;
@@ -34,9 +38,10 @@ export type RenderTemplateInput = {
 export function renderTemplateHtml(input: RenderTemplateInput): string {
   const doc: TiptapNode = isTiptapNode(input.contentJson) ? input.contentJson : EMPTY_TEMPLATE_DOC;
   const data = "today" in input.data ? input.data : { ...input.data, today: formatDate(new Date()) };
-  const fromJson = renderTemplateBody(doc, data, partialMap(input.partials), "preview");
+  const fromJson = renderTemplateBody(doc, data, partialMap(input.partials), "preview", input.ticks);
   const stored = input.contentHtml ?? "";
-  const useStored = isBlankHtml(fromJson) && !isBlankHtml(stored);
+  // The stored HTML of a sectioned template holds every section, so it never stands in when all of them are off.
+  const useStored = listSections(doc).length === 0 && isBlankHtml(fromJson) && !isBlankHtml(stored);
   if (useStored && STORED_ONLY_BLOCKS.test(stored)) {
     throw new ValidationError("This template has repeating blocks or shared sections that can only be filled from the template editor. Open it in Setup, save it again, then generate.");
   }

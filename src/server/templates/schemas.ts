@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
+import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 export const TEMPLATE_CATEGORIES = ["RESOLUTION", "CONTRACT", "LETTER", "MINUTES", "NOTICE", "CERTIFICATE", "OTHER"] as const;
@@ -7,11 +9,19 @@ export const PAGE_SIZES = ["A4", "LETTER"] as const;
 
 const MAX_CONTENT_CHARS = 2_000_000;
 
-// A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes.
-export const docSchema = z
+// A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes. A template that has sections is checked
+// in full (templateDocSchema); a partial cannot have any, because a section never sits inside another one.
+const docSchema = z
   .looseObject({ type: z.literal("doc"), content: z.array(z.unknown()).optional() })
   .refine((doc) => JSON.stringify(doc).length <= MAX_CONTENT_CHARS, "The document is too large.")
   .transform((doc): TiptapNode => doc as TiptapNode);
+
+const templateDocSchema = docSchema.superRefine((doc, ctx) => {
+  const message = findTemplateDocProblem(doc);
+  if (message) ctx.addIssue({ code: "custom", message });
+});
+
+const partialDocSchema = docSchema.refine((doc) => !holdsOakNode(doc), "A partial cannot hold sections or references to sections.");
 
 // Empty text becomes null; anything else is trimmed.
 const optionalText = (max: number) =>
@@ -27,7 +37,7 @@ export const templateInputSchema = z.object({
   description: optionalText(1000),
   category: z.enum(TEMPLATE_CATEGORIES),
   pageSize: z.enum(PAGE_SIZES),
-  contentJson: docSchema.optional(),
+  contentJson: templateDocSchema.optional(),
 });
 
 export const listTemplatesSchema = z.object({
@@ -50,7 +60,7 @@ export const partialInputSchema = z.object({
   displayName: optionalText(200),
   description: optionalText(1000),
   category: z.enum(PARTIAL_CATEGORIES),
-  contentJson: docSchema.optional(),
+  contentJson: partialDocSchema.optional(),
 });
 
 export const pageMarginsSchema = z.object({

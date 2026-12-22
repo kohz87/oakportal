@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 10; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 9; PROVEN (types) 1.
+Counts: 113 invariants. PROPERTY-TESTED 51; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 10; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 9; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -136,6 +136,11 @@ Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 106 | No section's text is lost: an off section has its own parked copy, one that is on has none, and a required one is never off | src/lib/live-doc/live-state-schema.ts, find-live-state-problem.ts | PROPERTY-TESTED | live-state.invariants.test.ts |
 | 107 | One version row per template, clause or document and number, and one directors' fee per company and year, all inside one workspace | prisma/schema/docs-versions.prisma, crm-structure.prisma | PROVEN (database) | tests/integration/database-constraints.invariants.test.ts, document-versions-schema.test.ts |
 | 108 | A stored file a document version names keeps its row and its bytes. Counterexample found: discardStoredFile removed the bytes even when the row could not be deleted | src/server/vault/discard-stored-file.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions-schema.test.ts |
+| 109 | Which sections a document has: required, then the person's tick, the batch's tick, the rule, the default; a rule with no answer leaves the default and names its field | src/lib/templates/sections/decide-sections.ts | PROVEN (exhaustive): every use, tick, rule kind and kind of answer | src/lib/templates/sections/decide-sections.invariants.test.ts |
+| 110 | A template without sections prints and is stored as it was before sections existed, and putting its text into required sections changes nothing in print | src/lib/templates/render-template-body.ts, src/server/templates/prepare-template-write.ts | PROPERTY-TESTED | src/lib/templates/sections/sectionless-output.test.ts, section-printing.invariants.test.ts |
+| 111 | An off section leaves nothing in print, not even through the stored HTML that stands in for empty editor text | src/lib/templates/render-template-html.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
+| 112 | Turning headings into sections keeps every block and prints the same | src/lib/templates/sections/split-by-headings.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
+| 113 | Whatever is added, moved, removed, pasted or undone in the template editor, section ids differ, no section is inside another, and the section that was there keeps its id | src/components/editor/section-*.ts, renew-pasted-sections.ts | PROPERTY-TESTED | src/components/editor/section-editing.invariants.test.ts |
 
 Held by example tests only (not proof):
 

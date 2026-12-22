@@ -186,6 +186,14 @@ A repeating section is the questions between a start and an end marker. On the p
 - The builder shows the publish readiness card (blockers stop publishing, warnings do not) and a Preview button; preview has a phone-width mode.
 - Form page settings tab is a stack of settings cards (the shared `Card`), each saving on its own and writing its own audit entry. Form cards on the list have a `FormCardMenu` and a sort menu.
 
+## Template editor: sections
+
+- Two columns (`.tpl-two`, SideBySide): the section list and the chosen section's settings at the left, the text at the right. At 1100px and narrower a Sections | Text switch shows one at a time.
+- The chosen section is the one the cursor is in, so list, settings and text always agree. Picking a row (`.tpl-sec-pick`, name over a muted line of its use) puts the cursor there and scrolls to it, but leaves focus on the row.
+- Settings are part of the document: they are saved with the text, undone with Ctrl+Z, and sit outside the details form.
+- A reference shows its section's name, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
+- Preview PDF of a template with sections opens a dialog with a tick for each; only ticks changed by hand are sent, the rest follow their rule and default.
+
 ## Drawers, dialogs and focus
 
 - A drawer's content starts with `DrawerHead` (title, two lines at most, and the X), in one row that stays in view. It is the only way to close shown in the drawer: no Close button of its own, and every "not found" body draws it too. It must be a direct child of the drawer, or it stops staying in view.
