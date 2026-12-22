@@ -47,7 +47,11 @@ describe("template data for a company", () => {
         workspaceId,
         companyId: company.id,
         addressType: "REGISTERED_OFFICE",
+        block: "8",
         streetName: "Holland Hill",
+        level: "12",
+        unit: "03",
+        buildingName: "ZZ Court",
         postalCode: "278742",
         fullAddress: "8 Holland Hill, #12-03, Singapore 278742",
       },
@@ -65,6 +69,9 @@ describe("template data for a company", () => {
         appointmentDate: new Date("2018-03-14T00:00:00Z"),
       },
     });
+    // A second of each, so that "more than one" has a value.
+    await db.companyOfficer.create({ data: { workspaceId, companyId: company.id, role: "DIRECTOR", name: "ZZ Second Director", appointmentDate: new Date("2019-03-14T00:00:00Z") } });
+    await db.companyShareholder.create({ data: { workspaceId, companyId: company.id, name: "ZZ Second Holder", numberOfShares: BigInt(1), percentageHeld: 0 } });
     await db.companyShareholder.create({
       data: { workspaceId, companyId: company.id, name: "Mei Ling Tan", numberOfShares: BigInt(120000), percentageHeld: 100 },
     });

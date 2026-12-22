@@ -3734,3 +3734,17 @@ src/app/(staff)/setup/partials/[id]/history/actions/restore-partial-version-acti
 src/app/(staff)/documents/generated/[id]/history/page.tsx — History of a generated document: versions, compare (a Word file by its words), restore while it is a draft
 src/app/(staff)/documents/generated/[id]/history/page.test.tsx — Tests the version lines, when a restore is offered and why not, and a lost Word file
 src/app/(staff)/documents/generated/[id]/history/actions/restore-document-version-action.ts — Server action: put an old version of a document back
+
+## src/app/(staff)/setup/templates/[id]/convert
+src/app/(staff)/setup/templates/[id]/convert/_components/ConversionReport.tsx — What became of a Word template: first whether both print the same words, then what was left out, what changed, and what carried over
+src/app/(staff)/setup/templates/[id]/convert/_components/ConvertButton.tsx — Makes the Oakportal version
+src/app/(staff)/setup/templates/[id]/convert/_components/ConvertStart.tsx — On a Word template: what making an Oakportal version does, the button, and the versions already made from it
+src/app/(staff)/setup/templates/[id]/convert/_components/WordsCard.tsx — Whether the Word template and the new one print the same words
+src/app/(staff)/setup/templates/[id]/convert/_lib/convert-lib.test.ts — Tests for groupNotes and wordSampleProblem
+src/app/(staff)/setup/templates/[id]/convert/_lib/group-notes.ts — The notes of one part of the report, one row for each different thing, with the places it was found (three, then how many more)
+src/app/(staff)/setup/templates/[id]/convert/_lib/word-sample-problem.ts — Why a Word template cannot be shown filled in for the sample company, or null. undefined: the template is no longer there
+src/app/(staff)/setup/templates/[id]/convert/actions/convert-word-template-action.ts — server action: make the Oakportal version and open its report
+src/app/(staff)/setup/templates/[id]/convert/compare/page.tsx — The Word template and its Oakportal version beside each other, both filled in for the sample company
+src/app/(staff)/setup/templates/[id]/convert/page.test.tsx — Tests of the convert page: offer, refusals, and a difference in the words shown first
+src/app/(staff)/setup/templates/[id]/convert/page.tsx — For a Word template: make an Oakportal version of it
+src/app/(staff)/setup/templates/[id]/convert/word-pdf/route.ts — The Word template filled with the sample company, as a PDF to look at beside its Oakportal version

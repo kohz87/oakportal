@@ -439,7 +439,7 @@ src/server/templates/list-templates.ts — Live templates in the caller's worksp
 src/server/templates/lock-template.ts — locks one template row until the transaction ends, so two saves cannot both pass the page check
 src/server/templates/require-version-unchanged.ts — refuses a write when the version changed since the page loaded
 src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
-src/server/templates/load-company-details.ts — GST, activities, auditor, share classes, directors' fees and the last year end, for templates
+src/server/templates/load-company-details.ts — GST, activities, auditor, address in parts, first year end, share classes, directors' fees and the last year end, for templates
 src/server/templates/load-partial-map.ts — loads partials and the partials they reference
 src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone
 src/server/templates/load-preview-snapshot.ts — sample company, officers, shareholders and contact
@@ -3416,3 +3416,11 @@ src/server/generation/versions/restore-document-version.ts — Puts an old versi
 src/server/generation/versions/restore-blocked-reason.ts — Why a document that is not a draft cannot be restored
 src/server/generation/versions/list-document-files.ts — Every stored file a document and its versions name, for the purge
 src/server/generation/versions/discard-document-files.ts — Removes those files once the document is gone for good
+
+## src/server/templates/convert-word
+src/server/templates/convert-word/convert-word-template.ts — Makes an Oakportal version of a Word template: a new template beside it, turned off, whose first version keeps the report of what carried over and which Word file it came from
+src/server/templates/convert-word/converted-template-name.ts — "Board letter (Oakportal)", within the 200 characters a template's name may have
+src/server/templates/convert-word/get-conversion.ts — Where a converted template came from and its report, kept with its first version; null for a template that was not converted
+src/server/templates/convert-word/list-conversions.ts — The live Oakportal templates made from a Word template, newest first
+src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
+src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace

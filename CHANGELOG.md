@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Word templates: "Make an Oakportal version" makes a template you can edit here from a Word template: text, fields, lists and tables, with conditions and lists of people as sections. The new template is off and the Word template stays as it is. Its report first says whether both print the same words, then what was left out, what changed and where. "See both side by side" shows both filled in for the sample company.
+- Templates: "Insert field" adds the registered address line by line and in parts, the first financial year end, and whether there is more than one director or shareholder. A value of several lines keeps its lines, and "Pte. Ltd." in bold before a plain full stop no longer prints two.
 - Templates and standard clauses keep their history: every save keeps a version. The History page shows who changed what and when, compares two versions word by word, and restores an old one as a new version. Word templates offer each version's file to download and restore. Saving a template from a page that is out of date is refused, so nobody's changes are overwritten.
 - Company profile: Directors' fees keeps one total for each financial year, with its currency. The history names the year, not the amount.
 - Generate documents: a template can ask for a person or a fee ("Field types" on the template). Each company in a batch answers from its own record: its current directors, secretaries, shareholders and contacts, or the fees on its active services. One pick also fills the person's ID number, address and nationality.
