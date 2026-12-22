@@ -2048,6 +2048,11 @@ src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-d
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
 src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
 src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
+src/app/(staff)/documents/generate/_components/SectionsCard.tsx — step 3, Sections: one template's ticks for the batch, then what differs per company
+src/app/(staff)/documents/generate/_components/SectionsCard.test.tsx — Tests the Sections card, one company alone, and the review's list
+src/app/(staff)/documents/generate/_components/SectionTickRow.tsx — One section with its tick and why it is on or off
+src/app/(staff)/documents/generate/_components/CompanySectionsDialog.tsx — One company's own ticks for a template
+src/app/(staff)/documents/generate/_components/ReviewSectionsCard.tsx — step 4: the sections each document will have
 src/app/(staff)/documents/generate/_components/CompanyAnswersCard.tsx — step 3, For each company: one block per company with its person and fee questions
 src/app/(staff)/documents/generate/_components/CompanyAnswersCard.test.tsx — Tests the person and fee questions: headings, namesakes, Someone else, tiered and hidden fees
 src/app/(staff)/documents/generate/_components/PersonQuestion.tsx — One person picked from the company's people, found in contacts, or typed
@@ -2085,13 +2090,24 @@ src/app/(staff)/documents/generate/_lib/is-slow-run.ts — Whether a run has had
 src/app/(staff)/documents/generate/_lib/is-slow-run.test.ts — Tests for isSlowRun
 src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
 src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
-src/app/(staff)/documents/generate/_lib/toggle-company.ts — Ticks or unticks a company; an unticked one takes its answers with it
-src/app/(staff)/documents/generate/_lib/use-company-answers.ts — State of the For each company card: sources, defaults, answers, problems
+src/app/(staff)/documents/generate/_lib/toggle-company.ts — Ticks or unticks a company; an unticked one takes its answers and section ticks with it
+src/app/(staff)/documents/generate/_lib/use-company-answers.ts — State of the For each company card: sources, defaults and how an answer is kept
 src/app/(staff)/documents/generate/_lib/use-company-sources.ts — Loads the chosen companies' people and fees when a question asks for them
 src/app/(staff)/documents/generate/_lib/with-default-answers.ts — Fills the default answer of each untouched person or fee question
+src/app/(staff)/documents/generate/_lib/use-section-plan.ts — Sections, questions and answers to send, given everything ticked and typed
+src/app/(staff)/documents/generate/_lib/use-rule-values.ts — Loads what the rules read from the companies' records, after typing pauses
+src/app/(staff)/documents/generate/_lib/rule-values-input.ts — What to ask the server for the rules, or null when the page knows it all
+src/app/(staff)/documents/generate/_lib/section-plan.ts — The sections and fields of each document of the batch
+src/app/(staff)/documents/generate/_lib/section-plan.test.ts — Tests for the plan, what is asked, ticks, a company's line and a reopened draft
+src/app/(staff)/documents/generate/_lib/batch-asks.ts — Which values are asked, for whom, and which are not
+src/app/(staff)/documents/generate/_lib/set-section-tick.ts — Sets or clears one tick
+src/app/(staff)/documents/generate/_lib/valid-section-ticks.ts — The ticks that still name a chosen company, template and section
+src/app/(staff)/documents/generate/_lib/section-reason.ts — Why a section is on or off, in words
+src/app/(staff)/documents/generate/_lib/company-difference.ts — What is special about one company's document
 src/app/(staff)/documents/generate/_lib/company-answer-state.ts — The company answers to send, what is wrong with them and what is still empty
 src/app/(staff)/documents/generate/_lib/company-answer-state.test.ts — Tests for defaults, unticking a company, stale picks and the browser tab copy
 src/app/(staff)/documents/generate/_lib/session-company-answers.ts — The company answers the browser tab may keep: picks, never typed text
+src/app/(staff)/documents/generate/actions/load-rule-values-action.ts — Server action: what the section rules read for each company
 src/app/(staff)/documents/generate/actions/load-company-sources-action.ts — Server action: the people and fees each chosen company offers
 src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps a batch with no saved draft in the browser tab so a refresh brings it back
 src/app/(staff)/documents/generate/_lib/is-draft-gone.ts — True when the server says the saved draft is no longer there

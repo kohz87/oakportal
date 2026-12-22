@@ -3,13 +3,11 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-tags";
-import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import { ValidationError } from "@/lib/errors";
 import { findTemplatesAskingPeople } from "./person-answers/find-templates-asking-people";
 import { checkAgentAnswers } from "./check-agent-answers";
 import { generateBatchItem } from "./generate-batch-item";
-import { readPlaceholderKeys } from "./read-placeholder-keys";
+import { listNeededKeys } from "./list-needed-keys";
 import { startGenerationBatch } from "./start-generation-batch";
 import { startGenerationBatchSchema } from "./schemas";
 
@@ -23,13 +21,12 @@ export async function generateAgentDocument(
   await requirePermission(ctx, "templates", "read");
   const template = await getScopedDb(ctx).documentTemplate.findFirst({
     where: { id: input.templateId, deletedAt: null, isActive: true },
-    select: { placeholders: true, contentJson: true, category: true },
+    select: { id: true },
   });
   if (!template) throw new NotFoundError("This template is not available.");
   // The batch schema sets the length limits and trims the keys, so the same rules apply to agent answers.
   const masterValues = parseOrThrow(startGenerationBatchSchema.shape.masterValues, input.answers);
-  const neededKeys = [...readPlaceholderKeys(template.placeholders), ...readOakDocAskedTags(template.contentJson, template.category)].filter((key) => !isCompanyDerivedKey(key) && !key.startsWith("item."));
-  checkAgentAnswers(neededKeys, masterValues);
+  checkAgentAnswers((await listNeededKeys(ctx, [template.id])).get(template.id) ?? [], masterValues);
   if ((await findTemplatesAskingPeople(ctx, [input.templateId])).size > 0) {
     throw new ValidationError("This template asks for answers about each person, which an agent cannot give. Use Generate documents to make it.");
   }

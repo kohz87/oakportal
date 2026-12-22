@@ -18,12 +18,14 @@ export interface FieldInputProps {
   problem?: string;
   /** Shown in an empty text box. */
   placeholder?: string;
+  /** A quiet line under the control ("Only for ZZ Kopi Lane"). */
+  hint?: string;
   onChange: (value: string) => void;
 }
 
 // One value's control, from its type: a date box, a time box, a number or amount box, a tick box for yes or no, a long text box, a dropdown
 // of choices, or a plain text box. An amount is grouped when it leaves the box and shows "S$" before it.
-export function FieldInput({ spec, name, value, problem, placeholder, onChange }: FieldInputProps) {
+export function FieldInput({ spec, name, value, problem, placeholder, hint, onChange }: FieldInputProps) {
   const errorId = useId();
   const invalid = problem ? true : undefined;
   const describedBy = problem ? errorId : undefined;
@@ -40,6 +42,7 @@ export function FieldInput({ spec, name, value, problem, placeholder, onChange }
           <input type="checkbox" name={name} checked={value === "yes"} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.checked ? "yes" : "no")} />
           <span>{spec.label}</span>
         </label>
+        {hint ? <span className="foot-note">{hint}</span> : null}
         {error}
       </div>
     );
@@ -93,6 +96,7 @@ export function FieldInput({ spec, name, value, problem, placeholder, onChange }
   return (
     <Field label={spec.label}>
       {control}
+      {hint ? <span className="foot-note">{hint}</span> : null}
       {error}
     </Field>
   );

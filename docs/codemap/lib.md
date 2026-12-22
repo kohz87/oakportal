@@ -1464,7 +1464,13 @@ src/lib/templates/sections/record-code-choices.ts — The record fields stored a
 src/lib/templates/sections/stored-rule-value.ts — A rule's value as the record stores it, whether written as the code or as it prints
 src/lib/templates/sections/record-codes.invariants.test.ts — Every such field and code: a rule compares the stored code; finds a field missing from the list
 src/lib/templates/sections/apply-sections.ts — The document with only the sections that are on; one without sections comes back as the same object
-src/lib/templates/sections/fields-by-section.ts — Every field of a sectioned template with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
+src/lib/templates/sections/fields-by-section.ts — Every field of a template, inside its standard clauses too, with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
+src/lib/templates/sections/fields-in-use.ts — The fields one document prints and asks for, given its sections
+src/lib/templates/sections/fields-in-use.invariants.test.ts — Properties: every blank is counted, and an off section's fields and ID numbers are not
+src/lib/templates/sections/certain-field-keys.ts — The fields that print whatever is ticked
+src/lib/templates/sections/list-printed-blocks.ts — The blocks a document can print, standard clauses put in, nothing filled in
+src/lib/templates/sections/printed-template-text.ts — The template text one document prints, searched for ID-number fields
+src/lib/templates/sections/batch-section-ticks-schema.ts — The section ticks of a batch: for all, and per company
 src/lib/templates/sections/split-by-headings.ts — "Turn headings into sections": the proposed sections, or null
 src/lib/templates/sections/trim-title.ts — A section name of one line and at most 200 characters
 src/lib/templates/sections/new-section-attrs.ts — The settings a section starts with
@@ -1542,6 +1548,7 @@ src/lib/templates/company-answers/person-base-key.ts — The key a person's othe
 src/lib/templates/company-answers/person-detail-names.ts — The details a picked person supplies, and which print an ID number
 src/lib/templates/company-answers/person-id-fields.ts — The ID-number fields the person questions supply
 src/lib/templates/company-answers/person-option-labels.ts — One line per person, never two the same
+src/lib/templates/company-answers/questions-in-use.ts — The person and fee questions some fields need, with only those details
 src/lib/templates/company-answers/split-company-questions.ts — Parts a batch's values into shared ones and per-company questions
 
 ## src/lib/templates/party

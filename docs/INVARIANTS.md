@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 129 invariants. PROPERTY-TESTED 61; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 14; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
+Counts: 131 invariants. PROPERTY-TESTED 63; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 14; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Counts: 129 invariants. PROPERTY-TESTED 61; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 110 | A list compare within its limit makes as few changes as possible, and a paired block never crosses another pair | src/lib/diff/diff-list.ts, pair-blocks.ts | PROPERTY-TESTED | src/lib/diff/diff.invariants.test.ts |
 | 111 | Only blocks with words of their own are paired as an edit of each other. Counterexample found: a removed line across the page and an added blank line read as "Formatting changed" | src/lib/diff/pair-blocks.ts | COUNTEREXAMPLE, FIXED | src/lib/diff/html-to-blocks.test.ts, src/components/history/VersionHistory.test.tsx |
 | 112 | The newest kept version of a template is the template itself, after any order of saves and restores | src/server/templates/versions/write-template-version.ts | PROPERTY-TESTED | tests/integration/template-versions.test.ts |
-| 113 | Every file that writes a template or a standard clause also keeps its version, or is on a reasoned list | src/server/templates/* | PROVEN (static check, and each writer run) | tests/lint/template-versions-kept.test.ts, tests/integration/template-version-writers.test.ts |
+| 113 | Every file that writes a template or a standard clause also keeps its version, or is on a reasoned list | src/server/templates/* | PROVEN (static check) | tests/lint/template-versions-kept.test.ts, tests/integration/template-version-writers.test.ts |
 | 114 | A duplicated template's sections all have new ids, none equal to an old id or a dangling reference; each reference stays on its section and nothing else changes | src/lib/templates/sections/renew-section-ids.ts | PROPERTY-TESTED | renew-section-ids.invariants.test.ts, tests/integration/duplicate-template.test.ts |
 | 115 | Which sections a document has: required, then the person's tick, the batch's tick, the rule, the default; a rule with no answer leaves the default and names its field | src/lib/templates/sections/decide-sections.ts | PROVEN (exhaustive): every use, tick, rule kind and kind of answer | src/lib/templates/sections/decide-sections.invariants.test.ts |
 | 116 | A template without sections prints and is stored as it was before sections existed, and putting its text into required sections changes nothing in print | src/lib/templates/render-template-body.ts, src/server/templates/prepare-template-write.ts | PROPERTY-TESTED | src/lib/templates/sections/sectionless-output.test.ts, section-printing.invariants.test.ts |
@@ -149,6 +149,8 @@ Counts: 129 invariants. PROPERTY-TESTED 61; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 119 | Whatever is added, moved, removed, pasted or undone in the template editor, section ids differ, no section is inside another, and the section that was there keeps its id | src/components/editor/section-*.ts, renew-pasted-sections.ts | PROPERTY-TESTED | src/components/editor/section-editing.invariants.test.ts |
 | 128 | A section rule on a field stored as a code compares the stored code, and gives the same whether the rule names the code or the printed words. Counterexample found: a rule on PRIVATE_LIMITED never matched, because only the printed words were compared | src/lib/templates/sections/decide-sections.ts, stored-rule-value.ts, record-code-choices.ts | COUNTEREXAMPLE, FIXED; now proven for every such field, stored code and named code | src/lib/templates/sections/record-codes.invariants.test.ts |
 | 129 | The saves of one template page never conflict with each other: they run one at a time, in order, each with the version the last one made, and a failed one holds up none. Counterexample found: field types saved while the text was still saving were refused as somebody else's change | src/app/(staff)/setup/templates/[id]/_lib/save-queue.ts | COUNTEREXAMPLE, FIXED | save-queue.invariants.test.ts, TemplateVersionProvider.test.tsx |
+| 130 | Every blank a document prints is counted as missing, inside standard clauses too, whatever is ticked. Known counterexample, older than sections: a repeat's own name used outside its repeat ({{officer.name}}) prints blank and is not counted | src/lib/templates/sections/fields-by-section.ts, fields-in-use.ts | PROPERTY-TESTED, apart from that counterexample | src/lib/templates/sections/fields-in-use.invariants.test.ts |
+| 131 | A field that only an off section uses is not printed, asked or missing, and an ID number there is not read, printed or audited | src/lib/templates/sections/fields-in-use.ts, printed-template-text.ts | PROPERTY-TESTED | src/lib/templates/sections/fields-in-use.invariants.test.ts, tests/integration/generation-sections.test.ts |
 | | **People, fees and directors' fees in documents** | | | |
 | 120 | Every value a batch asks for is in exactly one place: shared, a person or fee question, or one person's detail | src/lib/templates/company-answers/split-company-questions.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
 | 121 | A person question offers each person once, under a heading they fit and the template allows, and no company where only a person can act | src/lib/templates/company-answers/people-for-question.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
@@ -161,6 +163,7 @@ Counts: 129 invariants. PROPERTY-TESTED 61; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 
 Held by example tests only (not proof):
 
+- The sections the wizard shows for a batch are those the server then gives each document (tests/integration/generation-sections.test.ts, 25 companies).
 - A response shows its own link, else the intake item's, else (contact) the personal link's, and never the record a person removed (response-link-reads.test.ts).
 - A PDF never prints a repeating section with no entries (build-pdf-items.empty.test.ts).
 - A save that worked clears "typed" in a dialog or panel; a refused one does not (use-saved-toast.dialog.test.ts).

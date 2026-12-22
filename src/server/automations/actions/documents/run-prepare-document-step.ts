@@ -13,6 +13,7 @@ import { flagStepNeedsCompany } from "./flag-step-needs-company";
 import { findUnmappedPlaceholders } from "./find-unmapped-placeholders";
 import { parsePlaceholderSource } from "./parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./document-step-schemas";
+import { printedMissingKeys } from "./printed-missing-keys";
 import { readTemplateNeeds } from "./read-template-needs";
 import { resolveSubjectCompany } from "./resolve-subject-company";
 import { startBatchOnce } from "./start-batch-once";
@@ -52,7 +53,8 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
       if (!parsePlaceholderSource(text)) throw new ValidationError("A placeholder source in this step is not valid. Choose it again.");
     }
     const built = await buildTemplateValues(ctx, { sources, subject: input.subject, now: new Date() });
-    if (built.missing.length > 0) throw new ValidationError("There is no answer yet for: " + built.missing.join(", ") + ".");
+    const unanswered = await printedMissingKeys(ctx, { missing: built.missing, templateIds: config.templateIds, companyId, values: built.values });
+    if (unanswered.length > 0) throw new ValidationError("There is no answer yet for: " + unanswered.join(", ") + ".");
     checkAgentAnswers(neededKeys, built.values);
     await startBatchOnce(ctx, { batchId, claim, templateIds: config.templateIds, companyId, masterValues: built.values });
     items = await readBatchItems(ctx, batchId);

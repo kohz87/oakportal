@@ -16,7 +16,7 @@ describe("idFieldsInTemplate", () => {
   });
 
   it("finds the token in an included partial, and under another alias", () => {
-    expect(idFieldsInTemplate({ ...NONE, content: "<p>Hi</p>", partials: ["<p>{{ signer.idNumber}}</p>"] })).toEqual(["officer.idNumber"]);
+    expect(idFieldsInTemplate({ ...NONE, content: "<p>Hi</p>\n<p>{{ signer.idNumber}}</p>" })).toEqual(["officer.idNumber"]);
   });
 
   it("names a picked person's own number, so the officers' numbers are not read for it", () => {

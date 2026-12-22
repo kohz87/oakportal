@@ -384,7 +384,7 @@ src/server/automations/actions/documents/document-step-schemas.ts — The settin
 src/server/automations/actions/documents/find-unmapped-placeholders.test.ts — Checks unmapped placeholders, source parsing and the step sentence.
 src/server/automations/actions/documents/find-unmapped-placeholders.ts — Lists the needed placeholders that have no source.
 src/server/automations/actions/documents/flag-step-needs-company.ts — Marks a held step as waiting for a company.
-src/server/automations/actions/documents/needed-template-keys.ts — The keys a template needs filled, leaving out company fields.
+src/server/automations/actions/documents/printed-missing-keys.ts — The unanswered values the documents would print; one only a section left out uses does not hold the step up
 src/server/automations/actions/documents/parse-placeholder-source.ts — Reads a placeholder source text.
 src/server/automations/actions/documents/placeholder-source-text.ts — Writes a placeholder source as text.
 src/server/automations/actions/documents/placeholder-source.ts — Types and constants of placeholder sources.

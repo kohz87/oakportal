@@ -1,0 +1,45 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { ValidationError } from "@/lib/errors";
+import type { CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
+import { documentYearEnd } from "@/lib/templates/fields/document-year-end";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
+import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
+import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
+import { batchQuestions } from "../sources/batch-questions";
+import { readItemAnswers } from "../sources/read-item-answers";
+import { resolveCompanyAnswers, type ResolvedAnswers } from "../sources/resolve-company-answers";
+import { decideItemSections } from "./decide-item-sections";
+import type { BatchTemplate } from "./load-batch-templates";
+import { readItemSections } from "./read-item-sections";
+
+export type ItemParts = {
+  // The types and questions of every template in the batch, so one typed value prints the same in each document.
+  specs: FieldSpec[];
+  questions: CompanyQuestion[];
+  // This company's own answers, and every typed value as it prints with them.
+  answers: ResolvedAnswers;
+  typed: Record<string, string>;
+  decisions: SectionDecision[];
+  // The fields in this document's text: its sections that are on, its standard clauses and what stands outside sections.
+  printed: string[];
+  yearEnd: string | null | undefined;
+};
+
+// What one batch item is made of, for checking it and for making it: both must see the same sections, answers and fields. The sections are
+// those decided when the batch started. A chosen person who is gone throws, or counts as no answer with skipGone.
+export async function loadItemParts(
+  ctx: Ctx,
+  input: { configuration: unknown; companyId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; skipGone?: boolean },
+): Promise<ItemParts> {
+  const { configuration, companyId, master, template } = input;
+  const { specs, questions } = batchQuestions(input.templates);
+  const answers = await resolveCompanyAnswers(ctx, { companyId, answers: readItemAnswers(configuration), questions }).catch((err: unknown): ResolvedAnswers => {
+    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {} };
+    throw err;
+  });
+  const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values });
+  const { printed, asked } = fieldsInUse(template.uses, decisions);
+  const typed = { ...formatFieldValues(master, specs).values, ...answers.values };
+  return { specs, questions, answers, typed, decisions, printed, yearEnd: documentYearEnd(specs.filter((spec) => asked.includes(spec.key)), master) };
+}
