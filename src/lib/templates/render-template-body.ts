@@ -28,6 +28,7 @@ export function renderTemplateBody(
     sections: new Map(sections.map(({ attrs: { id, title } }, i) => [id, { title, on: mode === "source" || decisions[i]?.on === true }])),
     numbers: numberDocument([]),
     pageBreaks: new Set(),
+    fields: new Map(),
   };
   const scope: TemplateScope = { data, aliases: {} };
   const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) => blocks.map((block) => renderNode(block.node, block.scope, numbered)).join("\n");

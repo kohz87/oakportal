@@ -1,7 +1,7 @@
 // @vitest-environment node
 import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OfficerRole, PermissionAction } from "@/generated/prisma/client";
+import { Prisma, type OfficerRole, type PermissionAction } from "@/generated/prisma/client";
 import { encryptText } from "@/lib/crypto/encrypt-text";
 import { db } from "@/lib/db/client";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
@@ -238,6 +238,8 @@ describe("a batch with each company's own answers", () => {
   // Regression: a director linked to a contact stayed usable after resigning, because the key is the contact's.
   it("refuses a listed person who has left, at the start and when made again, and keeps one found with Someone else", async () => {
     const t = await setup("answers-origin");
+    // Only stored HTML: such a draft can be made again. One with live text is not (live-documents-join.test.ts).
+    await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: Prisma.DbNull } });
     const kopi = await t.company("ZZ UX TEST Kopi");
     const contact = await db.contact.create({ data: { workspaceId: t.ws.id, contactType: "INDIVIDUAL", fullName: "ZZ Linked" } });
     const post = await t.officer(kopi.id, "ZZ Linked");

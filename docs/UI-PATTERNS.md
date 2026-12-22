@@ -224,6 +224,15 @@ A repeating section is the questions between a start and an end marker. On the p
 - `UnsavedChangesGuard` catches links, not `router.push`. An action that opens another page from a page that may hold unsaved work goes through a link it presses itself (`TemplateMoreMenu`). With `saveFirst`, a link to a History page saves the text and then opens it, without asking; when the save fails, or more was typed meanwhile, the person stays and is told why (the generated document editors).
 - A choice question with its choices on the right stacks at 25% and 33% width, and whenever the form is narrower than 640px (a container query, not the screen's width).
 
+## The document editor with live fields
+
+- The same two columns (SideBySide, called Questions and Document on a small screen): section ticks and the questions the ticked sections need at the left, the document at the right, Save document in the bar at the foot. The page's title is the document's, with "Made from X, version N. No longer linked to it."
+- Every change (an answer, a tick, typing) is one step of the text editor, so Undo takes back any of them, and nothing is stored before Save. One answer's letters are one step.
+- Every question says under it where its answer came from and how many places use it, or that it decides a section. The box is the Generate wizard's own (`LiveAnswer` wraps FieldInput, PersonQuestion and FeeQuestion).
+- A value in the text is pale violet and a blank is amber with the field's name. Clicking one opens `.live-pop`: change it everywhere, or only here as my own text. A violet line stands beside a paragraph somebody rewrote. "Next blank" walks through the blanks.
+- When an answer switches a section by its rule, a message says which and offers Undo. A person's own tick is never moved. Text of a section that is off is kept with its edits.
+- When the answer that holds the financial year changes, directors' fees read from the record turn into a marked blank; they come back when the saved year does.
+
 ## History pages
 
 - Every history page (template, standard clause, generated document) is `VersionHistory` from src/components/history under the usual page head with Back. Versions are at the left, the compare at the right, the restore bar at the foot; on a phone a Versions / Compare switch shows one half at a time.

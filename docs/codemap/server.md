@@ -3273,6 +3273,22 @@ src/server/generation/id-numbers/scrub-id-numbers.test.ts — Tests for scrub-id
 src/server/generation/id-numbers/scrub-id-numbers.ts — Removes decrypted numbers from an error before it is logged or shown
 src/server/generation/id-numbers/with-full-id-numbers.ts — A copy of a Word fill with full ID numbers, to print from
 src/server/generation/id-numbers/write-id-number-audit.ts — The one audit entry per run that printed ID numbers: fields and count
+src/server/generation/id-numbers/find-gone-id-owners.ts — Which of these record keys ("officer:<id>", "shareholder:<id>", "contact:<id>") name a record that is no longer there
+
+## src/server/generation/live
+src/server/generation/live/assert-live-id-owners.ts — The browser says whose a masked ID number is, and the full one is printed from that
+src/server/generation/live/assert-not-live-text.ts — A draft with live text is never made again from its template: that would throw away what was written in it
+src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names
+src/server/generation/live/load-live-sources.ts — What the document's own company offers for its person and fee questions: its people as they are today, and its fees for someone who may see them
+src/server/generation/live/make-live-item.ts — The live document of one batch item, with the masked data it was made from
+src/server/generation/live/pick-live-answer.ts — The values a picked person or fee gives a live document; saves nothing
+src/server/generation/live/print-live-html.ts — The printable page of a live document
+src/server/generation/live/read-stored-live.ts — The live text and values of a stored document or version, checked; null for one that is not live (an older document, a Word file)
+src/server/generation/live/refresh-letter-values.ts — Reads the values of a live engagement letter again, from its agreement and the company's records, into the letter's own text
+src/server/generation/live/save-live-document.ts — Saves what a person changed in a live draft: its text, values and sections
+src/server/generation/live/write-live-document.ts — Stores a changed live document
+src/server/generation/live/load-typed-ids.ts — The full ID numbers typed for a live document, from its batch item
+src/server/generation/live/keep-typed-ids.ts — Adds the ID numbers typed for a live document to its batch item
 
 ## src/server/generation/sections
 src/server/generation/sections/load-batch-templates.ts — A batch's templates at the versions asked for, with where each uses its fields, and the standard clauses
@@ -3285,6 +3301,7 @@ src/server/generation/sections/decide-item-sections.ts — Which sections one co
 src/server/generation/sections/read-item-sections.ts — The sections kept on a batch item
 src/server/generation/sections/keep-asked-answers.ts — The person and fee answers a company's documents ask for
 src/server/generation/sections/load-item-parts.ts — One batch item's sections, answers and fields, shared by checking and making it
+src/server/generation/sections/read-item-deciders.ts — What decided each section when a batch item was started (configuration.sections)
 
 ## src/server/generation/sources
 src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)

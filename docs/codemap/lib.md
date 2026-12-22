@@ -1436,6 +1436,8 @@ src/lib/time/singapore-local-to-iso.ts — "YYYY-MM-DDTHH:mm" read as Singapore 
 src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
+src/lib/templates/render-field.ts — A live field of a made document: its value, or its name in the marker when it has none, so the gap is seen
+src/lib/templates/render-image.ts — A picture in a made document
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
 src/lib/labels/field-label.test.ts — Tests for fieldLabel
@@ -1543,6 +1545,46 @@ src/lib/live-doc/document-version-reason.ts — Why a document version was store
 src/lib/live-doc/document-version-label.ts — What made a document version, in words
 src/lib/live-doc/document-version-summary.ts — What a restore puts back that has no column: page size and the fields then missing or blank
 src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states parse and store back the same; what is refused
+src/lib/live-doc/apply-live-rules.ts — Decides the sections again after a value changed and says which moved; a person's tick stays
+src/lib/live-doc/blank-keys.ts — The names of the fields still blank in the text, each once, for the notes on the generation record: "officers.address" for a listed person's
+src/lib/live-doc/check-live-json.ts — The text and values of a live document as sent or stored, checked
+src/lib/live-doc/field-input-value.ts — A printed value as its box takes it: "1 Dec 2026" as "2026-12-01", "2:30 pm" as "14:30", "Yes" as "yes"
+src/lib/live-doc/field-source.ts — Where the value of a template field comes from when a document is made: the records Oakportal reads itself, an engagement letter's agreement, else the batch
+src/lib/live-doc/find-blanks.ts — Every place in the text whose field has no value, in order
+src/lib/live-doc/find-live-change-problem.ts — Why a changed document cannot have come from the stored one, or null
+src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not belong together, or null
+src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
+src/lib/live-doc/list-field-nodes.ts — Every live field under a node, in the order they are read
+src/lib/live-doc/list-printed-ids.ts — The ID numbers the text prints: whose each one is, and the field's name as the audit gives it ("officer.idNumber")
+src/lib/live-doc/live-change-summary.ts — What an edit changed, for the audit and History: counts, field keys and section ids, never a value, a name or the wording
+src/lib/live-doc/live-doc.invariants.test.ts — Property tests: a live document prints as its template did, a section off and on is the same, values print as typed
+src/lib/live-doc/live-document.ts — Type LiveDocument: the text and its values
+src/lib/live-doc/live-field-specs.ts — The questions of a live document as the field boxes and the person and fee pickers take them
+src/lib/live-doc/live-field-texts.ts — What each field under a node prints, by the node itself
+src/lib/live-doc/live-node-types.ts — The node and mark types a live document may hold
+src/lib/live-doc/live-questions.ts — The questions the ticked sections need, with their places and whether one decides a section
+src/lib/live-doc/live-section-nodes.ts — Every section of the document in its own order, from the text when it is on and from the state when it is off
+src/lib/live-doc/live-source-text.ts — Where a value came from, in words: "Typed by ZZ Marcus", "Kopi Lane Holdings's record". name is the person who set it, note the record it was copied from
+src/lib/live-doc/make-live-document.ts — A live document from a template
+src/lib/live-doc/make-live-people.ts — The lists of the template data ("officers") as the people of a live document, with who each row of the data became. idKeys says whose record each row was read from, in the same order; one row's key never changes while the document lives
+src/lib/live-doc/person-field-label.ts — What one detail of a listed person is called: "ID number" for the officers' idNumber
+src/lib/live-doc/print-field-value.ts — A typed value as it prints, exactly as the batch would print it
+src/lib/live-doc/read-live-field.ts — What a field in the text stands for now, or null when the document has no such field
+src/lib/live-doc/render-live-html.ts — The printed text of a live document: the same HTML the template gave, with today's values, numbers and page breaks
+src/lib/live-doc/same-json.ts — True when two JSON values say the same
+src/lib/live-doc/section-place.ts — Where a section that is switched on goes among the sections of the text: before the first one that comes later in the document's own order
+src/lib/live-doc/set-field.ts — Gives one field a new value everywhere it stands
+src/lib/live-doc/stamp-live-changes.ts — The edited document with who and when written on each value that changed; the others keep what was stored
+src/lib/live-doc/toggle-section.ts — Switches a section on or off, keeping its text and place
+src/lib/live-doc/token-nodes.ts — A template node as a live document holds it: each {{field}} becomes a live field with the marks of its text
+src/lib/live-doc/is-typed-id-key.ts — Whether an ID number was typed for this document instead of read from a record
+src/lib/live-doc/list-own-ids.ts — The ID number fields whose value stands for no record: the questions, and numbers typed over a listed person's
+src/lib/live-doc/mask-typed-ids.ts — Masks the ID numbers a person typed and gives the full ones, by key, to keep on the batch item
+src/lib/live-doc/live-placeholder-data.ts — The values automations read, with the answers the live document has now
+src/lib/live-doc/live-field-places.ts — How many places of the text show each question, and the keys that only stand elsewhere
+src/lib/live-doc/live-year-end.ts — The financial year a live document is about, from the questions its sections ask now
+src/lib/live-doc/drop-other-year-fees.ts — Blanks the directors' fees when the document is about another year than the saved one
+src/lib/live-doc/live-join.test.ts — Tests typed ID numbers, repeat names, the year question, lines of a value and automation values in live documents
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history

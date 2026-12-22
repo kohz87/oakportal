@@ -34,7 +34,7 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
   if (!doc.pdfFileId) {
     throw new ConflictError(isOakDocTemplate(doc.contentJson) ? PDF_UNAVAILABLE_NOTE + ". Finalising needs a PDF." : "Generate the PDF before finalising.");
   }
-  await assertNoMissingPlaceholders(ctx, documentId);
+  await assertNoMissingPlaceholders(ctx, doc);
   assertNoDeadRefs(doc);
   const { bytes } = await readStoredFile(ctx, doc.pdfFileId);
   const vault = await uploadVaultDocument(ctx, {

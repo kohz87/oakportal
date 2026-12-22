@@ -16,7 +16,7 @@ export type ResolvedAnswers = { values: Record<string, string>; dates: Record<st
 // available throws. An answer to a question the templates no longer ask is left out. since: when the answers were given.
 export async function resolveCompanyAnswers(
   ctx: Ctx,
-  input: { companyId: string; answers: Readonly<Record<string, StoredCompanyAnswer>>; questions: readonly CompanyQuestion[]; since: Date },
+  input: { companyId: string; answers: Readonly<Record<string, StoredCompanyAnswer>>; questions: readonly CompanyQuestion[]; since: Date; place?: string },
 ): Promise<ResolvedAnswers> {
   const resolved: ResolvedAnswers = { values: {}, dates: {}, idKeys: {}, typedIds: {} };
   const asked = input.questions.flatMap((question) => {
@@ -37,7 +37,7 @@ export async function resolveCompanyAnswers(
       continue;
     }
     if (question.type !== "person" || !company) continue;
-    const { person } = await findAnswerPerson(ctx, { question, answer, company, since: input.since });
+    const { person } = await findAnswerPerson(ctx, { question, answer, company, since: input.since, place: input.place });
     const base = personBaseKey(question.key);
     const item = personItem(base, person);
     // Only the values this question asks for: "nominee.role" may be a question of its own.

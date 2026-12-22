@@ -15,7 +15,7 @@ export interface SideBySideProps {
   even?: boolean;
 }
 
-// Two columns, such as the template editor's: the sections at the left, the text at the right. On a small screen one of them shows at a time.
+// The two columns of an editor: the sections or questions at the left, the text at the right. On a small screen one of them shows at a time.
 export function SideBySide({ side, children, labels = { side: "Sections", text: "Text" }, start = "text", even }: SideBySideProps) {
   const [view, setView] = useState<string>(start);
   return (

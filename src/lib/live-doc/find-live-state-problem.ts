@@ -23,7 +23,8 @@ export function findLiveStateProblem(state: LiveState): string | null {
     const everyone = [...here, ...removed];
     if (new Set(everyone.map((person) => person.key)).size !== everyone.length) return "A person is listed twice.";
     for (const person of everyone) {
-      // A number somebody typed for this document has no record to be read again from, so it is kept as typed.
+      if (Object.values(person.fields).some((field) => field.idKey && field.value !== "" && !isMaskedId(field.value))) return "An ID number must be stored masked.";
+      // One somebody typed arrives from the browser as typed; the save masks it before it is stored.
       const open = Object.entries(person.fields).some(([key, field]) => ID_FIELDS.includes(key) && field.source !== "person" && field.value !== "" && !isMaskedId(field.value));
       if (person.idKey && open) return "An ID number must be stored masked.";
     }

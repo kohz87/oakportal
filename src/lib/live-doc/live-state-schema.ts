@@ -20,8 +20,9 @@ const FIELD_TYPE_SET = {
 export type LiveFieldType = keyof typeof FIELD_TYPE_SET;
 export const LIVE_FIELD_TYPES = Object.keys(FIELD_TYPE_SET) as LiveFieldType[];
 
-// Whose ID number a masked value is, so the full one can be read again at printing.
-export const idKeySchema = z.string().max(100).regex(/^(officer|shareholder|contact):[A-Za-z0-9_-]+$/, "This ID number's owner is not valid.");
+// Whose ID number a masked value is, so the full one can be read again at printing. "typed:<id>" is a number a person typed: no record holds
+// it, so the document's batch item does (typedIds).
+export const idKeySchema = z.string().max(100).regex(/^(officer|shareholder|contact|typed):[A-Za-z0-9_-]+$/, "This ID number's owner is not valid.");
 const valueSchema = z.string().max(20_000);
 const sourceSchema = z.enum(LIVE_SOURCES);
 
@@ -39,6 +40,8 @@ export const liveFieldSchema = z.strictObject({
   at: z.iso.datetime(),
   // The user who set it; null when a job did.
   byId: z.string().min(1).max(64).nullable(),
+  // The template names this question as the one that holds the document's financial year.
+  documentYear: z.literal(true).optional(),
 });
 
 const deciderSchema = z.enum(SECTION_DECIDERS);
@@ -53,7 +56,8 @@ export const liveSectionSchema = z.discriminatedUnion("on", [
 export const livePersonSchema = z.strictObject({
   key: personKeySchema,
   idKey: idKeySchema.nullable(),
-  fields: z.record(fieldKeySchema, z.strictObject({ value: valueSchema, source: sourceSchema })),
+  // A field has an idKey of its own only for an ID number typed over the record's.
+  fields: z.record(fieldKeySchema, z.strictObject({ value: valueSchema, source: sourceSchema, idKey: idKeySchema.startsWith("typed:").optional() })),
 });
 
 // A person taken out of the document, with their copy of each repeated section, by that section's id.

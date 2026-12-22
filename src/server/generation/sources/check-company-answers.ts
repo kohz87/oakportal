@@ -14,7 +14,7 @@ import { loadCompanyPeople, type CompanyPeople } from "./load-company-people";
 // contact when contacts may not be read, and a fee when fees may not be seen.
 export async function checkCompanyAnswers(
   ctx: Ctx,
-  input: { answers: CompanyAnswers; companyIds: readonly string[]; questions: readonly CompanyQuestion[] },
+  input: { answers: CompanyAnswers; companyIds: readonly string[]; questions: readonly CompanyQuestion[]; place?: string },
 ): Promise<Record<string, Record<string, StoredCompanyAnswer>>> {
   const checked: Record<string, Record<string, StoredCompanyAnswer>> = {};
   for (const [companyId, answers] of Object.entries(input.answers)) {
@@ -29,7 +29,7 @@ export async function checkCompanyAnswers(
         if (question.type !== "person") throw new ValidationError(question.label + ": choose a fee or type an amount.");
         company ??= await loadCompanyPeople(ctx, companyId);
         // Without a word on where the pick came from, anyone who ever left this company is refused: the page always says.
-        const { origin, contactsNeeded } = await findAnswerPerson(ctx, { question, answer, company, since: new Date(0) });
+        const { origin, contactsNeeded } = await findAnswerPerson(ctx, { question, answer, company, since: new Date(0), place: input.place });
         if (contactsNeeded) await requirePermission(ctx, "contacts", "read");
         kept[key] = { person: answer.person, origin };
         continue;

@@ -8,7 +8,7 @@ import { finaliseGeneratedDocument } from "@/server/generation/finalise-generate
 import { getEditableDocument } from "@/server/generation/get-editable-document";
 import { renderBatchItem } from "@/server/generation/render-batch-item";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
-import { updateDocumentContent } from "@/server/generation/update-document-content";
+import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { restoreDocumentVersion } from "@/server/generation/versions/restore-document-version";
 import { createTemplate } from "@/server/templates/create-template";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -53,10 +53,10 @@ describe("references in made documents (integration)", () => {
     expect(message).toBe(blocked);
     await expect(finaliseGeneratedDocument(ctx, { documentId })).rejects.toThrow(blocked);
     const opened = await getEditableDocument(ctx, { documentId });
-    // A save that leaves the note changes nothing: the editor drops the mark, not the words.
-    const kept = await updateDocumentContent(ctx, { documentId, revision: opened.revision, html: opened.html });
+    const save = (revision: number, contentJson: unknown) => saveLiveDocument(ctx, { documentId, revision, contentJson, liveState: opened.live!.state });
+    const kept = await save(opened.revision, opened.live!.doc);
     await expect(finaliseGeneratedDocument(ctx, { documentId })).rejects.toThrow(blocked);
-    await updateDocumentContent(ctx, { documentId, revision: kept.revision, html: opened.html.replace("[section not used: Part b]", "9") });
+    await save(kept.revision, JSON.parse(JSON.stringify(opened.live!.doc).replace('{"type":"oakRef","attrs":{"sectionId":"b"}}', '{"type":"text","text":"9"}')));
     const stored = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     expect(pageFontOf(stored.content)).toBe("gelasio");
     expect(stored.content).toContain('text-indent:0">1');

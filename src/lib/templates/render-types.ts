@@ -22,7 +22,12 @@ export type RenderContext = {
   // The numbers of this document, and the blocks that start a new page. Both are empty in source mode.
   numbers: DocumentNumbers;
   pageBreaks: ReadonlySet<TiptapNode>;
+  // What each live field of a made document prints, by its node. A template has none: its fields are {{key}} text.
+  fields: ReadonlyMap<TiptapNode, FieldText>;
 };
+
+// The printed text of a live field; null when it has no value, and its name is shown in the marker instead.
+export type FieldText = { text: string | null; label: string };
 
 export type ExpandedBlock = {
   node: TiptapNode;

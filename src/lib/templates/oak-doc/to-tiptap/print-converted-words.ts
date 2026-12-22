@@ -17,7 +17,7 @@ import { SAMPLE_RESOLUTIONS } from "./sample-fill";
 export function printConvertedWords({ doc, repeats }: Pick<ConvertedOakDoc, "doc" | "repeats">, data: Record<string, unknown>, items: Readonly<Record<string, OakDocItem[]>>): string {
   const sections = listSections(doc);
   const on = new Set(decideSections(sections, { values: sectionRuleValues(sections, data) }).filter((one) => one.on).map((one) => one.id));
-  const ctx: RenderContext = { mode: "preview", partials: new Map(), sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set() };
+  const ctx: RenderContext = { mode: "preview", partials: new Map(), sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set(), fields: new Map() };
   const html = (doc.content ?? []).map((node) => {
     const print = (aliases: Record<string, unknown>) => expandBlocks([node], { data, aliases }, ctx).map((block) => renderNode(block.node, block.scope, ctx)).join(" ");
     if (!isSectionNode(node)) return print({});

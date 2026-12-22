@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { isWordDocument } from "./is-word-document";
+import { readStoredLive } from "./live/read-stored-live";
 import { loadLiveDocument } from "./load-live-document";
 import { readEditableHtml } from "./read-editable-html";
 import { documentRefSchema } from "./schemas";
@@ -18,6 +19,11 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
     signed: doc.signedAt !== null,
     revision: doc.revision,
     isWord: isWordDocument(doc),
+    companyId: doc.companyId,
+    templateName: doc.templateNameNote,
+    templateVersion: doc.templateVersion,
+    // Set for a document with live fields; the others are edited as HTML.
+    live: readStoredLive(doc),
     html: readEditableHtml(doc.content),
   };
 }

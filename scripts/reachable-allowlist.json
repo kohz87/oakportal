@@ -26,13 +26,5 @@
   {
     "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
     "reason": "Test helper: reads one part of a test Word file."
-  },
-  {
-    "path": "src/lib/live-doc/",
-    "reason": "Shared contract of the document generation round, built before its first caller (1B, 1C, 2A and 3A). Remove this line when the check calls it stale."
-  },
-  {
-    "path": "src/lib/templates/is-masked-id.ts",
-    "reason": "Shared contract of the document generation round, built before its first caller (1B, 1C, 2A and 3A). Remove this line when the check calls it stale."
   }
 ]

@@ -33,6 +33,8 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   const doc = await loadLiveDocument(ctx, documentId);
   assertDraftDocument(doc);
   if (isOakDocTemplate(doc.contentJson)) throw new ValidationError(WORD_DOCUMENT_NO_EDIT);
+  // Its text and values are saved by save-live-document.ts; plain HTML would lose its fields.
+  if (doc.liveState !== null) throw new ConflictError("This document has live fields now. Reload the page to edit it.");
   if (doc.revision !== revision) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
   const body = prepareDocumentBody(html);
   if (body.replace(/<[^>]*>/g, "").trim() === "" && !HAS_CONTENT.test(body)) {

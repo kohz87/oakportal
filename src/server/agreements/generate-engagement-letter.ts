@@ -6,14 +6,15 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
+import { refreshLetterValues } from "@/server/generation/live/refresh-letter-values";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { agreementRefSchema } from "./schemas";
 
-// Renders the engagement letter from the current draft. Each call re-renders a draft letter, so it always reflects
-// the latest edits. A finalised letter is not re-rendered.
+// Renders the engagement letter from the current draft agreement. Each call brings a draft letter up to date with the agreement: a letter with
+// live fields has its values read again and keeps what was written in it; any other is made again. A finalised letter is not touched.
 export async function generateEngagementLetter(
   ctx: Ctx,
   input: unknown,
@@ -38,8 +39,9 @@ export async function generateEngagementLetter(
   if (document.status !== "DRAFT") {
     throw new ConflictError("The engagement letter is final. Unlock it in generated documents to regenerate it.");
   }
+  const refreshed = await refreshLetterValues(ctx, agreement.generatedDocumentId);
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
-  const result = await generateBatchItem(ctx, { batchId: letter.batchId, itemId: letter.id });
+  const result = refreshed ? { status: "GENERATED" as const, ...refreshed } : await generateBatchItem(ctx, { batchId: letter.batchId, itemId: letter.id });
   if (result.status === "FAILED") {
     throw new ValidationError(result.message || "The engagement letter could not be generated.");
   }
