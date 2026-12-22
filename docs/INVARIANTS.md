@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 10; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 9; PROVEN (types) 1.
+Counts: 113 invariants. PROPERTY-TESTED 52; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 10; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 9; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -136,6 +136,12 @@ Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 106 | No section's text is lost: an off section has its own parked copy, one that is on has none, and a required one is never off | src/lib/live-doc/live-state-schema.ts, find-live-state-problem.ts | PROPERTY-TESTED | live-state.invariants.test.ts |
 | 107 | One version row per template, clause or document and number, and one directors' fee per company and year, all inside one workspace | prisma/schema/docs-versions.prisma, crm-structure.prisma | PROVEN (database) | tests/integration/database-constraints.invariants.test.ts, document-versions-schema.test.ts |
 | 108 | A stored file a document version names keeps its row and its bytes. Counterexample found: discardStoredFile removed the bytes even when the row could not be deleted | src/server/vault/discard-stored-file.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions-schema.test.ts |
+| | **People, fees and directors' fees in documents** | | | |
+| 109 | Every value a batch asks for is in exactly one place: shared, a person or fee question, or one person's detail | src/lib/templates/company-answers/split-company-questions.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
+| 110 | A person question offers each person once, under a heading they fit and the template allows, and no company where only a person can act | src/lib/templates/company-answers/people-for-question.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
+| 111 | No two people in one list read the same | src/lib/templates/company-answers/person-option-labels.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
+| 112 | Directors' fees printed are the total of the year asked for, else blank, never another year's | src/lib/templates/company-detail-data.ts | PROPERTY-TESTED | src/lib/templates/company-detail-data.test.ts |
+| 113 | Parting people of one name loses and repeats no row | src/server/generation/sources/split-namesakes.ts | PROPERTY-TESTED | src/server/generation/sources/split-namesakes.test.ts |
 
 Held by example tests only (not proof):
 

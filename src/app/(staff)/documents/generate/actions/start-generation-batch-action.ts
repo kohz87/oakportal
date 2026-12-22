@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
 import { startGenerationBatch, type StartedBatchItem } from "@/server/generation/start-generation-batch";
@@ -13,6 +14,8 @@ export interface StartBatchInput {
   masterValues: Record<string, string>;
   /** Answers to the Word templates' per-person questions, by company. */
   personAnswers?: Record<string, Record<string, Record<string, Record<string, string>>>>;
+  /** Each company's own person and fee answers, by company then question. */
+  companyAnswers?: CompanyAnswers;
   /** Who each company's people lists and single pickers name, by company then list. */
   people?: Record<string, Record<string, string[]>>;
   /** The saved draft this batch came from; it is removed once the batch has started. */

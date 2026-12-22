@@ -28,6 +28,20 @@ export type ShareholderSnapshot = {
   percentage: number | null;
 };
 
+// Record details beyond the profile basics. directorsFees: one total per financial year, by year end ("2025-12-31"); latestYearEnd is the
+// company's last year end that has passed.
+export type CompanyDetailSnapshot = {
+  gstNumber: string | null;
+  gstRegistrationDate: Date | null;
+  primaryActivity: string | null;
+  secondaryActivity: string | null;
+  auditorName: string | null;
+  auditorAddress: string | null;
+  shareClasses: { shareClass: string; shares: bigint; cents: number; currency: string }[];
+  directorsFees: { yearEnd: string; cents: number; currency: string }[];
+  latestYearEnd: string | null;
+};
+
 export type CompanySnapshot = {
   name: string;
   uen: string;
@@ -41,6 +55,8 @@ export type CompanySnapshot = {
   financialYearEndDay: number | null;
   financialYearEndMonth: number | null;
   lastAgmDate: Date | null;
+  /** Absent when the caller has no use for them; the fields are then missing. */
+  details?: CompanyDetailSnapshot;
   officers: OfficerSnapshot[];
   shareholders: ShareholderSnapshot[];
 };
@@ -58,4 +74,6 @@ export type TemplateDataInput = {
   firmAddress?: string | null;
   firmUen?: string | null;
   today: Date;
+  /** The financial year the document is about ("2025-12-31"): undefined means the company's latest, null that it is not known. */
+  documentYearEnd?: string | null;
 };

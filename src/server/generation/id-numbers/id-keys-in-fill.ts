@@ -19,6 +19,6 @@ export function idKeysInFill(
       for (const field of Object.keys(item.values)) if (item.idKey && wanted.has(field)) add(field, item.idKey);
     }
   }
-  for (const [field, key] of Object.entries(fill.idKeys ?? {})) if (wanted.has(field)) add(field, key);
+  for (const [field, key] of Object.entries(fill.idKeys ?? {})) if (tags.includes(field)) add(field, key);
   return { fields: [...fields].sort(), keys: [...keys].sort() };
 }

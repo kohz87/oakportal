@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Company profile: Directors' fees keeps one total for each financial year, with its currency. The history names the year, not the amount.
+- Generate documents: a template can ask for a person or a fee ("Field types" on the template). Each company in a batch answers from its own record: its current directors, secretaries, shareholders and contacts, or the fees on its active services. One pick also fills the person's ID number, address and nationality.
+- Templates: "Insert field" adds directors' fees (for the year the document is about), share classes, business activity, GST number and auditor.
 - Documents and templates, groundwork: tables for the versions of templates, standard clauses and generated documents, and for directors' fees by financial year (migration `20261223000000_document_sections`, additive). Nothing changes on screen yet. Backups carry them, and older backups still restore.
 - Small fixes: Escape closes only the menu or tip on top; saving one part of a side panel keeps what was typed in another; the e-signing wizard keeps keyboard focus on Next; the service panel names deadlines in words; the ACRA CSV follows the order on screen; long histories and vault searches say when entries are left out; an ID number in a form's file names is masked also when it is split up or joined to other text.
 - Form responses: searching is faster on a large workspace (migration `20261222230000_proposal_source_index`, one index).

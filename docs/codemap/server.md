@@ -211,6 +211,9 @@ src/server/companies/write-confirmed-period.ts — Writes a confirmed financial 
 src/server/companies/assert-period-rules.ts — The rules every stored financial period follows (order, 18 months, not before incorporation, no overlap)
 src/server/companies/move-first-period-start.ts — Moves the stored first period's start to a changed incorporation date, or refuses on that field
 src/server/companies/save-share-capital-line.ts — Saves one share capital line's shares and amount by id (class, currency and flags kept), or adds the first line
+src/server/companies/list-director-fees.ts — A company's directors' fees, newest year first
+src/server/companies/save-director-fees.ts — Adds or changes one year's directors' fees; the audit names the year, not the amount
+src/server/companies/remove-director-fees.ts — Removes one year's directors' fees
 src/server/companies/write-first-financial-year.ts — Confirms the first financial period (incorporation date to the chosen year's year end), replacing the stored first period
 src/server/companies/write-paid-up-capital.ts — Saves the paid-up ordinary-share line the Add and edit company forms use
 src/server/companies/write-share-capital.ts — Creates or updates a share capital line inside a transaction and refreshes paid-up capital Removes ID number ciphertext and hash from a row
@@ -430,6 +433,7 @@ src/server/templates/list-partials.ts — lists live partials with search and ca
 src/server/templates/list-presets.ts — presets with their template ids in order
 src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first, marking Oakcloud Word templates. The HTML body is not loaded
 src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
+src/server/templates/load-company-details.ts — GST, activities, auditor, share classes, directors' fees and the last year end, for templates
 src/server/templates/load-partial-map.ts — loads partials and the partials they reference
 src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone
 src/server/templates/load-preview-snapshot.ts — sample company, officers, shareholders and contact
@@ -3239,6 +3243,21 @@ src/server/generation/id-numbers/scrub-id-numbers.test.ts — Tests for scrub-id
 src/server/generation/id-numbers/scrub-id-numbers.ts — Removes decrypted numbers from an error before it is logged or shown
 src/server/generation/id-numbers/with-full-id-numbers.ts — A copy of a Word fill with full ID numbers, to print from
 src/server/generation/id-numbers/write-id-number-audit.ts — The one audit entry per run that printed ID numbers: fields and count
+
+## src/server/generation/sources
+src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)
+src/server/generation/sources/load-company-people.ts — A company's current people with the record each heading reads from (server only)
+src/server/generation/sources/list-company-people.ts — The same people as the browser gets them; namesakes carry a masked detail
+src/server/generation/sources/list-company-fees.ts — Active fees on active services; null for someone who may not see fees
+src/server/generation/sources/load-batch-questions.ts — Every value a batch's templates ask for, and the person and fee questions among them
+src/server/generation/sources/find-answer-person.ts — The person a key names for one question, or a refusal
+src/server/generation/sources/check-company-answers.ts — Checks a batch's answers; a picked fee becomes its amount
+src/server/generation/sources/resolve-company-answers.ts — What one company's answers print, ID numbers masked with whose they are
+src/server/generation/sources/load-item-answers.ts — One batch item's answers ready to print, with its questions and types
+src/server/generation/sources/read-item-answers.ts — Reads the answers kept on a batch item
+src/server/generation/sources/person-contact-select.ts — The contact columns a picked person is read from
+src/server/generation/sources/split-namesakes.ts — Parts rows that only share a name when they cannot be one person
+src/server/generation/sources/split-namesakes.test.ts — Tests for splitNamesakes
 
 ## src/server/generation/people
 src/server/generation/people/check-picks.ts — Refuses picks the company does not offer

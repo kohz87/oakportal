@@ -40,6 +40,7 @@ tests/integration/companies-crud.test.ts — Tests for the company services (con
 tests/integration/company-first-fye.test.ts — First financial year end: saving the year writes a confirmed period
 tests/integration/company-name-change.test.ts — Company name change with former names
 tests/integration/company-share-capital-edit.test.ts — The share capital card's Edit action changes only the paid-up capital, and refuses a person without companies:update
+tests/integration/company-director-fees.test.ts — Directors' fees: add, change, remove, one per year, permissions, and no amount in the audit
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/contact-company-details.test.ts — integration tests for company-tied contact details
 tests/integration/contact-main-detail-lookups.test.ts — integration tests that company-tied details never count as Main, and e-signing prefers them
@@ -1219,6 +1220,7 @@ tests/integration/esigning-list-company.test.ts — Integration test: the envelo
 tests/integration/esigning-outbound-order.test.ts — Tests the review step names a shared address in the order the completion mail does
 tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
 tests/integration/full-id-numbers.test.ts — Full ID numbers print in documents; stored data, audit and vault text stay masked, unlabelled passport numbers too
+tests/integration/generation-company-answers.test.ts — Each company's own people and fees in a batch: what is offered, refused, printed and stored
 tests/integration/generation-field-keys.test.ts — A list entry is never offered as a shared value
 tests/integration/generation-parties.test.ts — People offered, searched (with what tells two apart), checked and printed for people lists
 tests/integration/generation-typed-values.test.ts — Typed values print by their field type (the same across a batch), stored types refuse bad values, saved types survive a template save

@@ -13,10 +13,10 @@ export const LIVE_SOURCES = ["company", "contact", "firm", "person", "batch", "f
 // What decided a section, in the order they win.
 export const SECTION_DECIDERS = ["required", "person", "batch", "rule", "default"] as const;
 
-// Today's question types and the two that pick from the company's records. A type added to FieldType must be added here to compile.
+// Every question type. A type added to FieldType must be added here to compile.
 const FIELD_TYPE_SET = {
   text: true, textarea: true, date: true, time: true, number: true, currency: true, boolean: true, choice: true, person: true, fee: true,
-} as const satisfies Record<FieldType | "person" | "fee", true>;
+} as const satisfies Record<FieldType, true>;
 export type LiveFieldType = keyof typeof FIELD_TYPE_SET;
 export const LIVE_FIELD_TYPES = Object.keys(FIELD_TYPE_SET) as LiveFieldType[];
 

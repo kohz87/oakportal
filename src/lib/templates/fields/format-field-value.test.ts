@@ -40,4 +40,9 @@ describe("formatFieldValue", () => {
     expect(formatFieldValue("false", "boolean").text).toBe("No");
     expect(formatFieldValue("maybe", "boolean").text).toBe("maybe");
   });
+
+  it("prints a fee with its currency, and leaves a printed fee as it is", () => {
+    expect(formatFieldValue("2400", "fee").text).toBe("S$2,400.00");
+    for (const printed of ["S$2,400.00", "USD 12.50"]) expect(formatFieldValue(printed, "fee").text).toBe(printed);
+  });
 });

@@ -724,6 +724,8 @@ src/lib/templates/block-line.ts — The trimmed text of a paragraph, used to rec
 src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
 src/lib/templates/build-snapshot-data.test.ts — tests for build snapshot data
 src/lib/templates/build-snapshot-data.ts — The data a template is filled with, from plain snapshots. Keys match PLACEHOLDER_CATALOGUE and
+src/lib/templates/company-detail-data.ts — GST, activity, auditor, share classes and one year's directors' fees as template values
+src/lib/templates/company-detail-data.test.ts — Tests: another year's directors' fees are never used
 src/lib/templates/build-template-data-types.ts — Plain snapshots of what a template can show. Filled from the database by the server layer
 src/lib/templates/collect-text-blocks.ts — The text of every block that holds inline content, so a token is never split across blocks
 src/lib/templates/date-text.ts — "25 Nov 2026" in Singapore time, or null when there is no date
@@ -1458,6 +1460,8 @@ src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states 
 
 ## src/lib/templates/fields
 src/lib/templates/fields/as-field-type.ts — The field type a stored value names, or null
+src/lib/templates/fields/document-year-end.ts — The financial year a document is about, from its own year-end question
+src/lib/templates/fields/document-year-end.test.ts — Tests for documentYearEnd
 src/lib/templates/fields/definition-key.ts — The key a stored template field definition is for
 src/lib/templates/fields/field-spec.ts — Types: a field's type, choices, label and where the type came from
 src/lib/templates/fields/field-value-problem.test.ts — Tests for field-value-problem
@@ -1482,6 +1486,19 @@ src/lib/templates/fields/parse-field-choices.ts — A definition's choice option
 src/lib/templates/fields/read-field-specs.test.ts — Tests for read-field-specs
 src/lib/templates/fields/read-field-specs.ts — The type, label and choices of each asked key from a template's definitions
 src/lib/templates/fields/setting-matches-entry.ts — True when a template entry is the definition of a key
+
+## src/lib/templates/company-answers
+src/lib/templates/company-answers/company-answer-types.ts — Types of the person and fee questions each company answers, and the groups that may be picked
+src/lib/templates/company-answers/company-answers-schema.ts — zod schema of the answers, by company then question
+src/lib/templates/company-answers/company-answers.invariants.test.ts — Properties of the questions, people offered, labels and defaults
+src/lib/templates/company-answers/current-company-answer.ts — A kept answer when it still holds, else nothing
+src/lib/templates/company-answers/default-company-answer.ts — The only person who fits, or the named service's single fee
+src/lib/templates/company-answers/people-for-question.ts — The people one question offers, each once under their first heading
+src/lib/templates/company-answers/person-base-key.ts — The key a person's other details share
+src/lib/templates/company-answers/person-detail-names.ts — The details a picked person supplies, and which print an ID number
+src/lib/templates/company-answers/person-id-fields.ts — The ID-number fields the person questions supply
+src/lib/templates/company-answers/person-option-labels.ts — One line per person, never two the same
+src/lib/templates/company-answers/split-company-questions.ts — Parts a batch's values into shared ones and per-company questions
 
 ## src/lib/templates/party
 src/lib/templates/party/default-picks.test.ts — Tests for default-picks

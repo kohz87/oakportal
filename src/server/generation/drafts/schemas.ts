@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { companyAnswersSchema } from "@/lib/templates/company-answers/company-answers-schema";
 import { personAnswersSchema } from "../person-answers/person-answers-schema";
 
 // What the Generate wizard keeps: the chosen templates and companies, the shared values and where the person was.
@@ -11,6 +12,8 @@ export const wizardStateSchema = z.object({
   masterValues: z.record(z.string().max(200), z.string().max(5000)),
   // Answers to the Word templates' per-person questions, by company.
   personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),
+  // Each company's own person and fee answers (keys and typed text; a picked fee is kept by its id, never its amount).
+  companyAnswers: companyAnswersSchema.default({}),
   // The people picked, and the names of the ones found by searching the contacts (so they can be shown again).
   people: z.record(z.string().max(64), z.record(z.string().max(120), z.array(z.string().max(80)).max(200))).default({}),
   pickedContacts: z
