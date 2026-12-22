@@ -1,10 +1,11 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { insertTemplate } from "./insert-template";
-import { prepareTemplateWrite } from "./prepare-template-write";
+import { prepareTemplateSave } from "./prepare-template-save";
 import { requirePersonWriter } from "./require-person-writer";
 import { templateInputSchema } from "./schemas";
 
@@ -13,7 +14,7 @@ export async function createTemplate(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(templateInputSchema, input);
   const userId = requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "create");
-  const prepared = prepareTemplateWrite(data.contentJson ?? EMPTY_TEMPLATE_DOC);
-  const row = await insertTemplate(ctx, userId, data, prepared);
+  const prepared = await prepareTemplateSave(ctx, data.contentJson ?? EMPTY_TEMPLATE_DOC);
+  const row = await getScopedDb(ctx).$transaction((tx) => insertTemplate(tx, ctx, userId, data, prepared));
   return { kind: "done", value: row } satisfies WriteResult<typeof row>;
 }

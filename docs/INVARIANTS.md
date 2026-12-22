@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 135 invariants. PROPERTY-TESTED 67; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 14; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
+Counts: 140 invariants. PROPERTY-TESTED 70; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 16; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -164,6 +164,11 @@ Counts: 135 invariants. PROPERTY-TESTED 67; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 125 | The newest kept version of a document is the document itself, numbers have no gap, and restoring version n gives exactly what it held, page size and unfilled fields included, after any order of saves, restores, finalising and making it again | src/server/generation/versions/*.ts | PROPERTY-TESTED | tests/integration/document-versions.test.ts |
 | 126 | Every file that writes a generated document's text also keeps its version, or is on a reasoned list | src/server/generation/* | PROVEN (static check) | tests/lint/document-versions-kept.test.ts |
 | 127 | A document's text never changes while an envelope with it is out for signing. Counterexample found: a document unlocked while its envelope was a draft could still be edited after the envelope was sent | src/server/generation/versions/start-document-change.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions.test.ts |
+| 136 | In a template made from sections every section has an id of its own, and a reference finds the section it named in its own source template, or none; never one of another template that used the same id | src/lib/templates/compose/build-composed-doc.ts | PROPERTY-TESTED | src/lib/templates/compose/compose.invariants.test.ts |
+| 137 | A picked section prints in the new template as it prints in its own, whether copied or linked (references apart) | src/lib/templates/expand-clauses.ts | PROPERTY-TESTED | src/lib/templates/compose/compose.invariants.test.ts |
+| 138 | Making a section a standard clause changes nothing its template prints or asks. Counterexample found: a template's question list left out the questions inside its partials, so they and their types would have gone | src/server/templates/prepare-template-save.ts | COUNTEREXAMPLE, FIXED | src/lib/templates/compose/compose.invariants.test.ts, tests/integration/compose-template.test.ts |
+| 139 | A question the picked sections ask in different ways stays open until one of those ways is chosen, and then has exactly that type, in any order of the picks | src/lib/templates/compose/merge-questions.ts | PROPERTY-TESTED | src/lib/templates/compose/compose.invariants.test.ts |
+| 140 | A partial that a live template prints cannot be archived, renamed or purged. Counterexample found: one printed only through another partial could | src/server/templates/live-templates-using-partial.ts, partial-usage.ts | COUNTEREXAMPLE, FIXED | tests/integration/compose-template.test.ts, src/server/templates/partial-usage.test.ts |
 
 Held by example tests only (not proof):
 

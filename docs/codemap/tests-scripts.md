@@ -1173,6 +1173,7 @@ tests/integration/document-versions-schema.test.ts — Version tables and direct
 tests/integration/document-versions.test.ts — Document versions on the real database: kept on every write, compare, restore and back, refusals, page size, files, purge, audit
 tests/integration/duplicate-template.test.ts — Duplicate template: equal but for name, ids and version; independence, own Word file, clean-up on failure and refusals
 tests/integration/document-references.test.ts — A reference to a section that is off stops finalising until the text is mended; an edited document keeps its font, numbers and page breaks
+tests/integration/compose-template.test.ts — New from sections: own copies, clauses, sharing all or nothing, question clashes, refusals, permissions
 
 ## SharePoint (Phase 9.3)
 tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken

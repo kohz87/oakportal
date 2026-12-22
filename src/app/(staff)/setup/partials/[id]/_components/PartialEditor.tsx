@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { UnsavedChangesGuard } from "@/components/ui";
 import { RichEditor } from "@/components/editor/RichEditor";
@@ -8,6 +8,7 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import type { PartialOption } from "@/components/editor/PartialMenu";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { savePartialAction } from "../actions/save-partial-action";
+import { PublishDialog } from "./PublishDialog";
 import { PartialDetailsMenu, type PartialDetails } from "./PartialDetailsMenu";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
 import { failedFieldKeys } from "../../../../_shared/failed-field-keys";
@@ -25,6 +26,8 @@ export interface PartialEditorProps {
     category: string;
     contentJson: unknown;
   };
+  // Every template that prints the partial: publishing asks first and names them.
+  usedIn?: readonly { id: string; name: string }[];
   // Whether the editor is showing an unpublished draft.
   hasDraft: boolean;
   // The published version and the draft's save time the page loaded with; the save is refused if either has changed since.
@@ -36,7 +39,7 @@ const INITIAL: TemplateActionState = {};
 
 // The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
 // they travel with the form as hidden fields). The header buttons publish it, or keep it as a draft (the intent field).
-export function PartialEditor({ partial, partials, hasDraft, version, draftSavedAt, children }: PartialEditorProps) {
+export function PartialEditor({ partial, partials, hasDraft, version, draftSavedAt, usedIn = [], children }: PartialEditorProps) {
   const docOf = (value: unknown): JSONContent | null => (isTiptapNode(value) ? value : null);
   const detailsFrom = (source: PartialEditorProps["partial"]): PartialDetails => ({
     name: source.name,
@@ -89,13 +92,26 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
       setToken({ version, draftSavedAt });
     }
   }
+  // What a publish would send, while it waits for the person to agree.
+  const [asking, setAsking] = useState<FormData | null>(null);
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const sent = new FormData(event.currentTarget);
+    // A second save while one is running would carry the old token and be refused, so it is skipped.
+    const ask = !pending && sent.get("intent") !== "draft" && usedIn.length > 0;
+    if (pending || ask) event.preventDefault();
+    if (ask) setAsking(sent);
+  };
+  const publish = () => {
+    if (asking) startTransition(() => formAction(asking));
+    setAsking(null);
+  };
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
     <>
       <UnsavedChangesGuard dirty={current !== saved} />
+      <PublishDialog open={asking !== null} templates={usedIn} onConfirm={publish} onCancel={() => setAsking(null)} />
       <section className="card grow tpl-partial-card">
-        {/* A second save while one is running would carry the old token and be refused, so it is skipped. */}
-        <form id="partial-form" action={formAction} onSubmit={(event) => { if (pending) event.preventDefault(); }} className="stack tpl-partial">
+        <form id="partial-form" action={formAction} onSubmit={onSubmit} className="stack tpl-partial">
           <input type="hidden" name="id" value={partial.id} />
           <input type="hidden" id="partial-intent" name="intent" defaultValue="publish" />
           <input type="hidden" name="seenVersion" value={token.version} />

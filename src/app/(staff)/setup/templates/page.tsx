@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHead, SearchBox } from "@/components/ui";
+import { ButtonLink, PageHead, SearchBox } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { countNoun } from "@/lib/labels/count-noun";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -37,7 +37,12 @@ export default async function Page({ searchParams }: PageProps) {
       <PageHead
         title="Document templates"
         subtitle={countNoun(total, "Word template") + " used by document generation"}
-        actions={<NewTemplateButton />}
+        actions={
+          <>
+            {canCreate ? <ButtonLink href="/setup/templates/new-from-sections">New from sections</ButtonLink> : null}
+            <NewTemplateButton />
+          </>
+        }
       />
       <section className="card">
         <TemplatesTable

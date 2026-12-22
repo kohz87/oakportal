@@ -23,7 +23,7 @@ export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<
     }
     // Archived partials are not expanded, so a live template that still references this one would print "[missing partial: ...]".
     const templates = await liveTemplatesUsingPartial(tx, existing.name);
-    if (templates.length > 0) throw new ConflictError(templateUsersMessage(templates));
+    if (templates.length > 0) throw new ConflictError(templateUsersMessage(templates.map((template) => template.name)));
     await tx.templatePartial.update({ where: { id }, data: { deletedAt: new Date() } });
     await writeAudit(tx, ctx, {
       action: "PARTIAL_ARCHIVED",

@@ -27,6 +27,7 @@ vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
   return { RichEditor: () => createElement("div") };
 });
+vi.mock("./actions/get-clause-wording-action", () => ({ getClauseWordingAction: vi.fn() }));
 vi.mock("./actions/save-template-action", () => ({ saveTemplateAction: async () => ({ ok: true }) }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
