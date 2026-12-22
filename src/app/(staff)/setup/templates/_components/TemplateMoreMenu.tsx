@@ -10,11 +10,15 @@ export interface TemplateMoreMenuProps {
   name: string;
   /** The editor's address, for a list row; left out on the template's own page and for a Word template. */
   editHref?: string;
+  /** The history's address, for a list row; the template's own page has a History button. */
+  historyHref?: string;
+  /** Whether the person may create templates, which Duplicate does. */
+  canDuplicate: boolean;
 }
 
 // The "…" menu of a template, in its list row and on its page. Duplicate opens the copy through a link of its own, so
 // UnsavedChangesGuard asks first when the page has unsaved work (it catches links, not router.push).
-export function TemplateMoreMenu({ templateId, name, editHref }: TemplateMoreMenuProps) {
+export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canDuplicate }: TemplateMoreMenuProps) {
   const { toast } = useToast();
   const [pending, start] = useTransition();
   const [copyId, setCopyId] = useState<string | null>(null);
@@ -46,16 +50,23 @@ export function TemplateMoreMenu({ templateId, name, editHref }: TemplateMoreMen
                 Edit
               </Link>
             ) : null}
-            <button
-              type="button"
-              aria-disabled={pending}
-              onClick={() => {
-                close();
-                if (!pending) duplicate();
-              }}
-            >
-              Duplicate
-            </button>
+            {canDuplicate ? (
+              <button
+                type="button"
+                aria-disabled={pending}
+                onClick={() => {
+                  close();
+                  if (!pending) duplicate();
+                }}
+              >
+                Duplicate
+              </button>
+            ) : null}
+            {historyHref ? (
+              <Link href={historyHref} onClick={close}>
+                History
+              </Link>
+            ) : null}
           </>
         )}
       </MoreMenu>

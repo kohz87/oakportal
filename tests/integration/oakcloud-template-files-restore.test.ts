@@ -55,6 +55,8 @@ async function buildBackup(path: string): Promise<void> {
     [key("good")]: GOOD,
     [key("kept")]: KEPT_IN_BACKUP,
     [key("wrong")]: WRONG_IN_BACKUP,
+    [key("old")]: "an older template file",
+    [ws.workspaceId + "/template-partials/p2/oakdoc/old.docx"]: "an older clause file",
     [ws.workspaceId + "/template-partials/p1/oakdoc/pin.docx"]: PIN,
     [otherKey]: "other workspace bytes",
     [genKey("gd-ok", "a")]: GEN_OK,
@@ -236,6 +238,26 @@ describe("restore template files", () => {
     const notes = (await db.oakcloudImport.findUniqueOrThrow({ where: { id: importId } })).runNotes;
     expect(notes).not.toContain("Template files: the restore is running.");
     expect(notes).toContain("Template files: the restore was interrupted. Run it again.");
+  });
+
+  // Regression: a file only an older version names was never put back, so that version could not be restored.
+  it("puts back a file only an older version of a template or clause names", async () => {
+    const clauseKey = ws.workspaceId + "/template-partials/p2/oakdoc/old.docx";
+    const template = await db.documentTemplate.findFirstOrThrow({ where: { workspaceId: ws.workspaceId, name: "Good template" } });
+    const clause = await db.templatePartial.create({ data: { workspaceId: ws.workspaceId, name: "zz-old-clause", content: "", contentJson: { type: "doc" }, version: 2, createdById: adminCtx.userId ?? "" } });
+    const old = { workspaceId: ws.workspaceId, name: "ZZ UX TEST old", category: "OTHER", content: "", placeholders: [], reason: "saved" } as const;
+    await db.documentTemplateVersion.createMany({ data: [
+      { ...old, templateId: template.id, version: 1, compositionType: template.compositionType, pageSize: "A4", contentJson: oakDoc("old", "an older template file") },
+      { ...old, templateId: template.id, version: 2, compositionType: template.compositionType, pageSize: "A4", contentJson: { type: "doc", content: [] } },
+      { ...old, templateId: template.id, version: 3, compositionType: template.compositionType, pageSize: "A4" },
+    ] });
+    // Only pinned files, no file of its own.
+    const pins = { oakDocPartials: [{ partialId: "p2", version: 1, sha256: sha("an older clause file"), storageKey: clauseKey, nested: [] }] };
+    await db.templatePartialVersion.create({ data: { ...old, partialId: clause.id, version: 1, contentJson: pins } });
+    expect(await restore(adminCtx)).toContain("Template files: 9 used (2 restored,");
+    expect(Buffer.from(await provider.get(key("old"))).toString()).toBe("an older template file");
+    expect(Buffer.from(await provider.get(clauseKey)).toString()).toBe("an older clause file");
+    await db.templatePartial.delete({ where: { id: clause.id } });
   });
 
   it("a person who is not an Admin of the workspace writes nothing", async () => {

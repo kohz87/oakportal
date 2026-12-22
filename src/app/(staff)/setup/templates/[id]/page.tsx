@@ -14,6 +14,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
+import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
 import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
@@ -21,7 +22,6 @@ import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
 import { PreviewWithSections } from "./_components/PreviewWithSections";
 import { TemplateEditor } from "./_components/TemplateEditor";
-import { TemplateSaveButton } from "./_components/TemplateSaveButton";
 import { TemplateVersionProvider } from "./_components/TemplateVersionProvider";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
 
@@ -41,11 +41,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const needs = word ? await checkWordTemplateNeeds(template.contentJson) : [];
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
   const canCreate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "create"));
-  const menu = canCreate ? <TemplateMoreMenu templateId={template.id} name={template.name} /> : null;
+  const menu = canCreate ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate /> : null;
   const canReplace = word && canUpdate;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
   const history = <ButtonLink href={"/setup/templates/" + template.id + "/history"}>History</ButtonLink>;
   const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
+  const decisions = sections.length > 0 ? await decidePreviewSections(ctx, sections) : [];
   const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
     <TemplateVersionProvider version={template.version}>
@@ -65,14 +66,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             <>
               {history}
               {sections.length > 0 ? (
-                <PreviewWithSections href={previewHref} sections={sections} />
+                <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} />
               ) : (
                 <a href={previewHref} target="_blank" rel="noopener" className={buttonClasses({})}>
                   <Icon name="eye" size={16} />
                   Preview PDF
                 </a>
               )}
-              <TemplateSaveButton />
               {menu}
             </>
           )

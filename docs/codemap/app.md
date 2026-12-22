@@ -2984,24 +2984,24 @@ src/app/(staff)/setup/templates/page.test.tsx — Tests for the subtitle count a
 
 ## src/app/(staff)/setup/templates/[id]
 src/app/(staff)/setup/templates/[id]/page.test.ts — tests that the template page has only the shared Back
-src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; Preview PDF and Save sit in the page head; History link in the head
-src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save sits in the page head and submits the form
+src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; History and Preview PDF sit in the page head, Save in the bar at the foot
+src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save template sits in the bar after the text and submits the form; the menu needs its permission
 
 ## src/app/(staff)/setup/templates/[id]/_components
-src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor; its Save is in the page head
-src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms; moves on with the page's own saves only, never with a refresh
+src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor, and the bar at its foot: Save, and which version it makes
+src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms and lets their saves wait for each other; moves on with the page's own saves only, never with a refresh
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.tsx — Test: a refresh does not move the version, the page's own save does
 src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
-src/app/(staff)/setup/templates/[id]/_components/TemplateSaveButton.tsx — Page-head Save button that submits the template form
 src/app/(staff)/setup/templates/[id]/_components/SectionList.tsx — The sections beside the text: pick one, add one, and its settings below
 src/app/(staff)/setup/templates/[id]/_components/SectionList.test.tsx — Tests for the list, its settings and the answers a rule offers
 src/app/(staff)/setup/templates/[id]/_components/SectionSettings.tsx — Name, use, rule, up, down and remove for the chosen section
 src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The field that turns a section on
-src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: Yes or No, a choice, or a test with words
+src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: picked from a list when the field has fixed answers, else a test with words
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
 src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Turn headings into sections": shows the split, then makes it
-src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: tick the ones to print
+src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: starts with what the rules give for the sample company, and prints what is ticked
+src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.test.tsx — Test: a tick starts as its rule decides and one click changes it
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test: the Automatic choice keeps S$ in capitals
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
@@ -3010,9 +3010,14 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field ty
 
 ## src/app/(staff)/setup/templates/[id]/_lib
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
-src/app/(staff)/setup/templates/[id]/_lib/rule-field-label.ts — A rule's field in words
 src/app/(staff)/setup/templates/[id]/_lib/rule-answers.ts — The fixed answers of a field, or null when anything can be typed
 src/app/(staff)/setup/templates/[id]/_lib/start-rule.ts — The rule a field starts with when it is chosen
+src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.ts — The rules a field with fixed answers can have, for one select
+src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.test.ts — Tests for it, over every stored code
+src/app/(staff)/setup/templates/[id]/_lib/save-queue.ts — Lets the saves of one page wait for each other, each carrying the version the last one made
+src/app/(staff)/setup/templates/[id]/_lib/save-queue.invariants.test.ts — Property test: one page never conflicts with itself, and a failed save holds up none
+src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Save template: saving, "Saving makes version 5", or saved
+src/app/(staff)/setup/templates/[id]/_lib/save-status-text.test.ts — Tests for it
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
@@ -3026,9 +3031,9 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row for people who may create templates
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
-src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate) and on its page (Duplicate); opens the copy through a link, so unsaved work is asked about first
+src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History) and on its page (Duplicate); opens the copy through a link, so unsaved work is asked about first
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.test.tsx — Tests its items, opening the copy and the refusal message
 
 ## src/app/(staff)/setup/templates/_lib

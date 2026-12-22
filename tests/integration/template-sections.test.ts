@@ -2,6 +2,7 @@ import "./load-test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ValidationError, NotFoundError, PermissionError } from "@/lib/errors";
 import { createPartial } from "@/server/templates/create-partial";
+import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { createTemplate } from "@/server/templates/create-template";
 import { getTemplate } from "@/server/templates/get-template";
 import { renderTemplatePdf } from "@/server/templates/render-template-pdf";
@@ -72,5 +73,29 @@ describe("sections in templates (integration)", () => {
     await expect(renderTemplatePdf(other.ctx, value.id, { b: true })).rejects.toBeInstanceOf(NotFoundError);
     const blind = await makeVaultUser("template-sections-blind", []);
     await expect(renderTemplatePdf(blind.ctx, value.id)).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  it("the ticks the preview starts with are the sections it prints, for the sample company", async () => {
+    const user = await makeVaultUser("template-sections-ticks", GRANTS);
+    const rule = (field: string, value: string, op: "equals" | "notEquals" = "equals") => ({ use: "off" as const, rule: { field, op, value } });
+    const parts = [
+      section("code", "ZZ code", rule("company.entityType", "PRIVATE_LIMITED")),
+      section("words", "ZZ words", rule("company.entityType", "Private limited")),
+      section("not", "ZZ not", rule("company.status", "LIVE", "notEquals")),
+      section("asked", "ZZ asked", { ...rule("nominee", "Yes"), use: "on" }),
+      section("must", "ZZ must"),
+    ];
+    const attrs = parts.map((one) => one.attrs);
+    await db.company.update({ where: { id: user.company.id }, data: { entityType: "PRIVATE_LIMITED", status: "LIVE" } });
+    const decisions = await decidePreviewSections(user.ctx, attrs);
+    expect(decisions.map((one) => [one.on, one.by])).toEqual([[true, "rule"], [true, "rule"], [false, "rule"], [true, "default"], [true, "required"]]);
+    const { value } = await createTemplate(user.ctx, { ...BASE, contentJson: doc(...parts) });
+    await renderTemplatePdf(user.ctx, value.id);
+    expect(["ZZ code", "ZZ words", "ZZ not", "ZZ asked", "ZZ must"].map((text) => printed.html.includes(text))).toEqual(decisions.map((one) => one.on));
+    // Without any company there is nothing to read, and the page still opens.
+    await db.company.update({ where: { id: user.company.id }, data: { deletedAt: new Date() } });
+    expect((await decidePreviewSections(user.ctx, attrs)).map((one) => one.on)).toEqual([false, false, false, true, true]);
+    const blind = await makeVaultUser("template-sections-ticks-blind", []);
+    await expect(decidePreviewSections(blind.ctx, attrs)).rejects.toBeInstanceOf(PermissionError);
   });
 });

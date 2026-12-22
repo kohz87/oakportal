@@ -5,7 +5,7 @@ import { evaluateCondition } from "@/lib/templates/oak-doc/evaluate-condition";
 import { rules, sectionedDocs, sectionNodes, wildText } from "../../../../tests/helpers/live-doc-arbitraries";
 import { clauseVersionsSchema } from "./clause-versions-schema";
 import { findJsonProblem } from "./find-json-problem";
-import { fieldAttrsSchema, sectionAttrsSchema, sectionRuleSchema, signatureAttrsSchema } from "./oak-node-schemas";
+import { fieldAttrsSchema, SECTION_REPEATS, sectionAttrsSchema, sectionRuleSchema, signatureAttrsSchema } from "./oak-node-schemas";
 import { sectionedDocSchema, sectionNodeSchema } from "./sectioned-doc-schema";
 import { TEMPLATE_VERSION_REASONS, templateVersionReasonSchema } from "./template-version-reason";
 
@@ -67,6 +67,11 @@ describe("node attributes", () => {
       const holds = evaluateCondition({ field, operator: op, ...rest }, { [field]: value });
       if (parsed.op !== "truthy") expect(holds).toBe((value === parsed.value) === (parsed.op === "equals"));
     }), { numRuns: 300 });
+  });
+
+  it("a section can repeat for each person of a list, contacts included, or for each resolution", () => {
+    expect(SECTION_REPEATS).toEqual(["directors", "shareholders", "contacts", "resolutions"]);
+    for (const repeat of SECTION_REPEATS) expect(accepts(doc({ ...section("a"), attrs: { ...attrs, repeat } }))).toBe(true);
   });
 
   it("refuses a compare without a value, a truthy rule with one, unknown uses and repeats, and doubled signature lines", () => {

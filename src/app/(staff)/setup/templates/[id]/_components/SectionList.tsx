@@ -10,10 +10,10 @@ import { Button, Card } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { describeSectionUse } from "@/lib/templates/sections/describe-section-use";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
-import { ruleFieldLabel } from "../_lib/rule-field-label";
 import { SectionSettings } from "./SectionSettings";
 import { SplitByHeadings } from "./SplitByHeadings";
 

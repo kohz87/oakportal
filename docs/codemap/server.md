@@ -442,6 +442,7 @@ src/server/templates/load-company-details.ts — GST, activities, auditor, share
 src/server/templates/load-partial-map.ts — loads partials and the partials they reference
 src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone
 src/server/templates/load-preview-snapshot.ts — sample company, officers, shareholders and contact
+src/server/templates/decide-preview-sections.ts — Which sections the preview prints before anything is ticked, for the sample company
 src/server/templates/margins-of.ts — page margins from stored JSON or defaults
 src/server/templates/normalize-preset-name.ts — normalized preset name
 src/server/templates/partial-preview-html.ts — partial filled with the sample company
@@ -2830,7 +2831,7 @@ src/server/migration-import/template-files/copy-template-assets.ts — Copies a 
 src/server/migration-import/template-files/backup-workspaces-note.ts — The note line that keeps the backup's workspace ids (no names)
 src/server/migration-import/template-files/describe-template-file-counts.ts — One plain-English sentence for template file counts.
 src/server/migration-import/template-files/template-files-restore-result.ts — Result type of a template files restore.
-src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace.
+src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace, also those only an older version names.
 src/server/migration-import/template-files/restore-template-files.ts — Opens the backup and restores template files for workspaces the person administers.
 src/server/migration-import/template-files/template-files-note.ts — Prefix of the template files line on the import card.
 src/server/migration-import/template-files/record-template-files-note.ts — Shows the restore outcome on the import card.

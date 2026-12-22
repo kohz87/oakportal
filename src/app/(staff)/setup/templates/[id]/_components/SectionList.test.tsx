@@ -47,11 +47,14 @@ describe("the section list of the template editor", () => {
   it("offers Yes and No for a yes or no question, and a test with words for any other", () => {
     const parts = (rule: SectionAttrs["rule"]) => [section("a", "ZZ", { use: "off", rule })];
     const yes = draw(parts({ field: "nominee", op: "equals", value: "No" }), 0, YES_NO);
-    expect(yes).toContain('<option value="No" selected="">No</option>');
+    expect(yes).toContain('selected="">No</option>');
     expect(yes).not.toContain("Answer to compare");
     const words = draw(parts({ field: "bank", op: "equals", value: "ZZ Bank" }), 0, YES_NO);
     expect(words).toContain("Answer to compare");
     expect(words).toContain('value="ZZ Bank"');
+    const type = draw(parts({ field: "company.entityType", op: "equals", value: "Private limited" }));
+    expect(type).toContain('selected="">Private limited</option>');
+    expect(type).not.toContain("Answer to compare");
     // A rule made before the question got its type still shows what it says.
     expect(draw(parts({ field: "nominee", op: "truthy" }), 0, YES_NO)).toContain("Anything but No or blank");
   });

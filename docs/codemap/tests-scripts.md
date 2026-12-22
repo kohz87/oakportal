@@ -1245,5 +1245,8 @@ tests/integration/esigning-send-needs-signature.test.ts — Tests that sending i
 tests/integration/forms-response-link.test.ts — Link contact on a form response against the real database: search, link, change, remove, permissions
 tests/integration/forms-response-search-contact.test.ts — Responses search by the linked contact: own, intake and personal-link contact, removed links, contacts:read
 tests/integration/template-versions.test.ts — Template versions on the real database: kept on every write, restore and back, two saves at once, purge, Word files
+tests/integration/template-version-writers.test.ts — Runs every file that writes a template or clause and reads its version back
+tests/integration/section-clipboard-browser.test.ts — Sections copied, cut, pasted and undone in a real Chrome with its clipboard and keyboard (skipped without Chrome)
 tests/integration/partial-versions.test.ts — Standard clause versions on the real database, and the clauses a template version was kept with
 tests/lint/template-versions-kept.test.ts — Every file that writes a template or clause also keeps its version, or is on a reasoned list
+tests/lint/list-version-writers.ts — Every app file that writes a template or clause, and whether it calls the function that keeps the version
