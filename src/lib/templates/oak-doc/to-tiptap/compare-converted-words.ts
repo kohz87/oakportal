@@ -16,10 +16,10 @@ import { sampleFill } from "./sample-fill";
 const MAX_DIFFERENCES = 20;
 
 // Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go, and compares the
-// words they print, in order. Run on every conversion. A Word file that cannot be filled at all is said so, not passed off as the same.
+// words they print, in order. untested says how many conditions there were too many to try. Run on every conversion. A Word file that cannot be filled at all is said so, not passed off as the same.
 export async function compareConvertedWords(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<WordComparison> {
   const copy = await prepareWordCopy(bytes);
-  const cases = conditionCases(copy.conditions);
+  const { cases, untested } = conditionCases(copy.conditions);
   const differences: WordComparison["differences"] = [];
   let same = true;
   for (const one of cases) {
@@ -30,7 +30,7 @@ export async function compareConvertedWords(bytes: Uint8Array, converted: Conver
       word = plainWords(readFilledWords((await readZipPart(await openDocxZip(filled.bytes), "word/document.xml")) ?? ""));
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
-      return { ran: false, problem: err.message, cases: 0, same: false, differences: [] };
+      return { ran: false, problem: err.message, cases: 0, untested, same: false, differences: [] };
     }
     const oakportal = plainWords(printConvertedWords(converted, data, fill.items));
     if (word === oakportal) continue;
@@ -44,5 +44,5 @@ export async function compareConvertedWords(bytes: Uint8Array, converted: Conver
       if (differences.length < MAX_DIFFERENCES && !differences.some((other) => other.word === change.word && other.oakportal === change.oakportal)) differences.push({ when: one.when, ...change });
     });
   }
-  return { ran: true, problem: null, cases: cases.length, same, differences };
+  return { ran: true, problem: null, cases: cases.length, untested, same, differences };
 }

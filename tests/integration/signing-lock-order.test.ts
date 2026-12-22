@@ -118,36 +118,64 @@ describe("changing a document against sending it", () => {
     if (from === "FINALIZED" && [first, second].every((name) => name === "send" || name === "unlock")) expect(results.map((result) => result.status)).toEqual(["fulfilled", "rejected"]);
   }, 60_000);
 
-  // Regression: the status alone was checked, so signers got a link to a PDF that no longer matched its fingerprint.
-  it("a document changed and finalised again is refused early, in words that say what to do", async () => {
+  const problemOf = async (envelopeId: string) => (await validateEnvelopeForSend(staff.ctx, { envelopeId })).problems.map((one) => one.message).join(" ");
+  const pdfOf = async (documentId: string) => (await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId }, include: { pdfFile: true } })).pdfFile!;
+  // The PDF is another one and no envelope was brought up to date, as for a change made before drafts were.
+  const swapPdf = async (documentId: string) => db.storedFile.update({ where: { id: (await pdfOf(documentId)).id }, data: { sha256: "0".repeat(64) } });
+  const CHANGED = "was changed after it was added. Take it out of this envelope, add it again and place its fields.";
+
+  it("a draft envelope takes the new PDF of a document changed and finalised again, and can be sent", async () => {
     const documentId = await finalDocument();
     const envelopeId = await readyEnvelope([documentId]);
-    const problem = async () => (await validateEnvelopeForSend(staff.ctx, { envelopeId })).problems.map((one) => one.message).join(" ");
-    expect(await problem()).toBe("");
+    const before = (await pdfOf(documentId)).sha256;
+    expect(await problemOf(envelopeId)).toBe("");
     await unlock(documentId);
-    expect(await problem()).toContain("is a draft again. Finalise it before sending.");
-    await finalise(documentId);
-    expect(await problem()).toBe("");
-    await unlock(documentId);
+    expect(await problemOf(envelopeId)).toContain("is a draft again. Finalise it before sending.");
     await save(documentId);
     await finalise(documentId);
-    expect(await problem()).toContain("was changed after it was added. Take it out of this envelope, add it again and place its fields.");
-    await expect(send(documentId, envelopeId)).rejects.toThrow("was changed after it was added");
+    const after = (await pdfOf(documentId)).sha256;
+    expect(after).not.toBe(before);
+    expect((await db.esigningEnvelopeDocument.findFirstOrThrow({ where: { envelopeId } })).originalHash).toBe(after);
+    expect(await problemOf(envelopeId)).toBe("");
+    await send(documentId, envelopeId);
+    expect((await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).status).toBe("SENT");
   }, 60_000);
 
-  it("the approval and the MCP tool give the same reason before anything is sent", async () => {
+  // Regression: the status alone was checked, so signers got a link to a PDF that no longer matched its fingerprint.
+  it("a PDF that is not the one added is refused early, in words that say what to do", async () => {
+    const documentId = await finalDocument();
+    const envelopeId = await readyEnvelope([documentId]);
+    await swapPdf(documentId);
+    expect(await problemOf(envelopeId)).toContain(CHANGED);
+    await expect(send(documentId, envelopeId)).rejects.toThrow(CHANGED);
+  }, 60_000);
+
+  async function proposedSend() {
     const documentId = await finalDocument();
     const envelopeId = await readyEnvelope([documentId], "EMAIL");
     const agent = { ...staff.ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "ZZ UX TEST Agent" };
-    const { proposalId } = (await sendEnvelopeProposalTool.run(agent, { envelopeId })) as { proposalId: string };
+    const propose = () => sendEnvelopeProposalTool.run(agent, { envelopeId });
+    const { proposalId } = (await propose()) as { proposalId: string };
+    const approve = async () => applySendEnvelope(staff.ctx, await db.proposal.findUniqueOrThrow({ where: { id: proposalId } }), await db.proposalField.findMany({ where: { proposalId } }));
+    const status = async () => (await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).status;
+    return { documentId, propose, approve, status };
+  }
+
+  it("the approval and the MCP tool give the same reason before anything is sent", async () => {
+    const { documentId, propose, approve, status } = await proposedSend();
+    await swapPdf(documentId);
+    await expect(propose()).rejects.toThrow(CHANGED);
+    await expect(approve()).rejects.toThrow(CHANGED);
+    expect(await status()).toBe("DRAFT");
+  }, 60_000);
+
+  it("a send proposed for the old PDF is not carried out with the new one", async () => {
+    const { documentId, approve, status } = await proposedSend();
     await unlock(documentId);
     await save(documentId);
     await finalise(documentId);
-    const reason = "was changed after it was added. Take it out of this envelope";
-    await expect(sendEnvelopeProposalTool.run(agent, { envelopeId })).rejects.toThrow(reason);
-    const proposal = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
-    await expect(applySendEnvelope(staff.ctx, proposal, await db.proposalField.findMany({ where: { proposalId } }))).rejects.toThrow(reason);
-    expect((await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).status).toBe("DRAFT");
+    await expect(approve()).rejects.toThrow("This envelope changed since the proposal. Propose sending it again.");
+    expect(await status()).toBe("DRAFT");
   }, 60_000);
 
   it("two envelopes with the same documents in opposite order are sent at once without waiting for each other in a circle", async () => {

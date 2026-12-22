@@ -4,7 +4,7 @@ import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
 import type { DecorationSet } from "@tiptap/pm/view";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
-import { OAK_FIELD, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_FIELD, OAK_SIGNATURE, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { flattenPastedSections } from "./flatten-pasted-sections";
 import { keepLiveSections } from "./keep-live-sections";
 import { liveDecorations } from "./live-decorations";
@@ -20,6 +20,8 @@ export type LiveUpkeepOptions = {
   onField: (pos: number) => void;
 };
 
+// A click on either opens the box that changes its value.
+const OPENS: ReadonlySet<string> = new Set([OAK_FIELD, OAK_SIGNATURE]);
 const KEY = new PluginKey<DecorationSet>("liveUpkeep");
 
 // Everything a live document needs from its editor besides the nodes: it draws the values, opens a field that is clicked, keeps the sections
@@ -39,7 +41,7 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
       DOMSerializer.marksFromSchema(schema),
     );
     const clicked = (node: ProseNode, pos: number, direct: boolean) => {
-      if (direct && node.type.name === OAK_FIELD) options.onField(pos);
+      if (direct && OPENS.has(node.type.name)) options.onField(pos);
       return false;
     };
     return [
@@ -62,7 +64,7 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
           handleDoubleClickOn: (_view, _pos, node, nodePos, _event, direct) => clicked(node, nodePos, direct),
           handleKeyDown: (view, event) => {
             const { selection } = view.state;
-            if (event.key !== "Enter" || !(selection instanceof NodeSelection) || selection.node.type.name !== OAK_FIELD) return false;
+            if (event.key !== "Enter" || !(selection instanceof NodeSelection) || !OPENS.has(selection.node.type.name)) return false;
             options.onField(selection.from);
             return true;
           },

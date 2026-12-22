@@ -1,15 +1,16 @@
 import { Fragment, type Node as ProseNode } from "@tiptap/pm/model";
 import { Selection, type EditorState, type Transaction } from "@tiptap/pm/state";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
+import { textSectionIds } from "@/lib/live-doc/text-section-ids";
 import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
 
 // After an edit that took a section away (everything selected and deleted or typed over) or split one, puts the sections back that the document has
 // on: each once, in its order. A section whose text was deleted stays as an empty one, and loose text goes into the section before it, else
-// the first. Null when nothing is wrong. Sections go away only with their tick.
+// the first. Null when nothing is wrong. Sections go away only with their tick, a person's copy with the person.
 export function keepLiveSections(transactions: readonly Transaction[], before: EditorState, after: EditorState): Transaction | null {
   if (!transactions.some((tr) => tr.docChanged)) return null;
   const live = after.doc.attrs.live as LiveState | null;
-  const wanted = live?.sectionOrder.filter((id) => live.sections[id]?.on) ?? [];
+  const wanted = live ? textSectionIds(live) : [];
   if (wanted.length === 0) return null;
   const idOf = (node: ProseNode) => (node.type.name === OAK_SECTION ? String(node.attrs.id) : null);
   const now: (string | null)[] = [];

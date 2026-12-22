@@ -26,7 +26,7 @@ export function noteWordPart(cx: Converter, element: Element): boolean {
   }
   if (name === "w:fldSimple" || name === "w:instrText") {
     const code = (name === "w:fldSimple" ? decodeXmlText(element.attribs["w:instr"] ?? "") : element.children.filter(isText).map((text) => text.data).join("")).trim().split(/\s+/)[0]?.toUpperCase() ?? "";
-    if (code && code !== "HYPERLINK") addNote(cx, "missing", "word-code", (FIELD_CODES[code] ?? "A Word code (" + code + ")") + " no longer updates by itself. What the file showed is kept as text.");
+    if (code && code !== "HYPERLINK") addNote(cx, "missing", "word-code", (FIELD_CODES[code] ?? "Something Word works out by itself") + " no longer updates by itself. What the file showed is kept as text.");
     return name === "w:fldSimple";
   }
   if (name === "w:fldChar") return false;
@@ -38,6 +38,7 @@ export function noteWordPart(cx: Converter, element: Element): boolean {
     if (Number(columns?.attribs["w:num"]) > 1) addNote(cx, "missing", "columns", "Text in columns prints in one column.");
     if (childNamed(element, "w:pgSz")?.attribs["w:orient"] === "landscape") addNote(cx, "missing", "landscape", "Sideways pages print upright.");
   } else if (name === "w:br") addNote(cx, "missing", "columns", "A column break was left out.");
-  else addNote(cx, "missing", "word-part", "Something only Word can show was left out (" + name.replace(/^\w+:/, "") + ").");
+  else if (name === "w:sym") addNote(cx, "missing", "symbol", "A symbol from a symbol font was left out. Type it again.");
+  else addNote(cx, "missing", "word-part", "Something only Word can show was left out.");
   return false;
 }

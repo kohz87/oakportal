@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { SideBySide } from "@/components/editor/SideBySide";
-import { Button, Card, Field, SelectInput, TextInput, UnsavedChangesGuard } from "@/components/ui";
+import { Button, ButtonLink, Card, Field, SelectInput, TextInput, UnsavedChangesGuard } from "@/components/ui";
 import type { ComposePick, ComposePiece, ComposeSource } from "@/lib/templates/compose/compose-types";
 import { findLostRefs } from "@/lib/templates/compose/find-lost-refs";
 import { findPiece } from "@/lib/templates/compose/find-piece";
 import { mergeQuestions } from "@/lib/templates/compose/merge-questions";
 import { describeFieldType } from "@/lib/templates/fields/describe-field-type";
 import { composeStatus } from "../_lib/compose-status";
+import { switchedOffNote } from "../_lib/switched-off-note";
 import { swapPicks } from "../_lib/swap-picks";
 import { composeTemplateAction } from "../actions/compose-template-action";
 import { PickedRow } from "./PickedRow";
@@ -35,6 +36,7 @@ export function ComposeForm({ sources, canShare }: ComposeFormProps) {
   const [created, setCreated] = useState(false);
   const { conflicts, open: unanswered } = mergeQuestions(sources, picks, answers);
   const lost = findLostRefs(sources, picks);
+  const offNote = switchedOffNote(sources, picks);
   const status = composeStatus({ picked: picks.length, name, open: unanswered });
   const toggle = (templateId: string, piece: ComposePiece) =>
     setPicks((now) => {
@@ -90,6 +92,9 @@ export function ComposeForm({ sources, canShare }: ComposeFormProps) {
                       <span className="a">
                         <b>{source.name}</b>
                       </span>
+                      <ButtonLink size="sm" href={"/setup/templates/" + source.id + "/convert"} aria-label={"Convert " + source.name}>
+                        Convert
+                      </ButtonLink>
                     </div>
                   ))}
                 </div>
@@ -141,6 +146,7 @@ export function ComposeForm({ sources, canShare }: ComposeFormProps) {
                 </ul>
               </div>
             ) : null}
+            {offNote ? <p role="note">{offNote}</p> : null}
             {picks.length > 0 ? <p className="foot-note">Page size and category come from the first section&apos;s template. You can change them afterwards.</p> : null}
           </Card>
         </div>

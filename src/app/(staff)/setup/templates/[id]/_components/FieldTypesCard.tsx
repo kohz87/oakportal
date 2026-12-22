@@ -10,6 +10,7 @@ import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-com
 import { OPTION_TYPES, type FieldSpec, type FieldType } from "@/lib/templates/fields/field-spec";
 import { YEAR_QUESTION_TYPES } from "@/lib/templates/fields/document-year-end";
 import { saveFieldTypesAction } from "../actions/save-field-types-action";
+import { readOptionLines } from "../_lib/read-option-lines";
 import { FieldTypeRow } from "./FieldTypeRow";
 import { TemplateVersionContext } from "./template-version-context";
 
@@ -69,7 +70,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false, as
       return {
         key: spec.key,
         valueType: draft.type,
-        options: draft.type && OPTION_TYPES.includes(draft.type) ? draft.options.split("\n").map((line) => line.trim()).filter((line) => line.length > 0) : [],
+        options: draft.type && OPTION_TYPES.includes(draft.type) ? readOptionLines(draft.options, draft.type === "choice" ? spec.choices : []) : [],
       };
     });
     const result = await token.save(

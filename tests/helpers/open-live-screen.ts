@@ -3,8 +3,9 @@ import { build, type Plugin } from "esbuild";
 import type { Page } from "puppeteer-core";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import type { Party } from "@/lib/templates/party/party-types";
 
-export type LiveScreenProps = { live: LiveDocument; made: LiveDocument | null; source: CompanySource | null; picks?: Record<string, unknown> };
+export type LiveScreenProps = { live: LiveDocument; made: LiveDocument | null; source: CompanySource | null; lists?: Record<string, Party[]>; picks?: Record<string, unknown> };
 
 const EDIT = "@/app/(staff)/documents/generated/[id]/edit/";
 const PAGE_CODE = `
@@ -31,6 +32,7 @@ const PAGE_CODE = `
 const ACTIONS: Record<string, string> = {
   "save-live-document-action": `export const saveLiveDocumentAction = async (input) => { if (window.refuse) return { ok: false, error: window.refuse, fieldErrors: {} }; window.saves.push(input); await window.hold; return { ok: true, revision: input.revision + 1, number: input.revision + 1 }; };`,
   "pick-live-answer-action": `export const pickLiveAnswerAction = async ({ answer }) => (window.asked.push(answer), { ok: true, values: window.picks[answer.person ?? answer.fee] });`,
+  "pick-live-people-action": `export const pickLivePeopleAction = async ({ person }) => (window.picks[person] ? { ok: true, people: window.picks[person] } : { ok: false, error: "ZZ has left.", fieldErrors: {} });`,
   "search-party-contacts-action": `export const searchPartyContactsAction = async () => ({ ok: true, parties: [] });`,
 };
 const actions: Plugin = {

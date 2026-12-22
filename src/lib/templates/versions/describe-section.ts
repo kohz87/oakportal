@@ -8,7 +8,6 @@ export function describeSection(attrs: SectionAttrs): string {
     describeSectionUse(attrs, ruleFieldLabel),
     attrs.numbered ? "numbered" : null,
     attrs.pageBreakBefore ? "starts a new page" : null,
-    attrs.repeat ? "repeated for " + attrs.repeat : null,
   ]
     .filter((part) => part !== null)
     .join(" · ");

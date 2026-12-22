@@ -1,5 +1,5 @@
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import type { LiveField, LiveState } from "./live-state-schema";
+import type { LiveField, LivePerson, LiveState } from "./live-state-schema";
 
 export type FieldChange = Pick<LiveField, "value" | "source" | "sourceNote" | "idKey" | "at" | "byId">;
 
@@ -12,8 +12,15 @@ export function setField(state: LiveState, { key, person }: FieldAttrs, change: 
     const { source, sourceNote, idKey, at, byId } = change;
     return { ...state, fields: { ...state.fields, [key]: { ...state.fields[key]!, value, source, sourceNote, idKey, at, byId } } };
   }
-  const list = Object.hasOwn(state.people, person.list) ? state.people[person.list]! : [];
-  if (!list.some((one) => one.key === person.key && Object.hasOwn(one.fields, key))) return state;
-  const next = list.map((one) => (one.key === person.key ? { ...one, fields: { ...one.fields, [key]: { value, source: change.source, ...(change.idKey ? { idKey: change.idKey } : {}) } } } : one));
-  return { ...state, people: { ...state.people, [person.list]: next } };
+  const field = { value, source: change.source, ...(change.idKey ? { idKey: change.idKey } : {}) };
+  // A person stands in one of the two: the list, or those taken out of it.
+  const changed = <T extends LivePerson>(lists: Record<string, T[]>): Record<string, T[]> | null => {
+    const list = Object.hasOwn(lists, person.list) ? lists[person.list]! : [];
+    if (!list.some((one) => one.key === person.key && Object.hasOwn(one.fields, key))) return null;
+    return { ...lists, [person.list]: list.map((one) => (one.key === person.key ? { ...one, fields: { ...one.fields, [key]: field } } : one)) };
+  };
+  const people = changed(state.people);
+  if (people) return { ...state, people };
+  const removedPeople = changed(state.removedPeople);
+  return removedPeople ? { ...state, removedPeople } : state;
 }

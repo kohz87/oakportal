@@ -6,9 +6,11 @@ import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import type { TypedIds } from "@/lib/live-doc/mask-typed-ids";
 import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
+import type { SignAnchor } from "@/lib/pdf/sign-anchor-schema";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
+import { storedSignAnchors } from "./stored-sign-anchors";
 import { keepDocumentVersion } from "./versions/keep-document-version";
 import { keepTypedIds } from "./live/keep-typed-ids";
 import { startDocumentChange } from "./versions/start-document-change";
@@ -24,6 +26,8 @@ export interface RenderedItemWrite {
   html: string;
   data: TemplateData;
   pdfFileId: string;
+  // Where its signature blocks stand in that PDF.
+  signAnchors: readonly SignAnchor[];
   missing: string[];
   // The live text with its values; for a draft that is not live, the template's JSON and null.
   contentJson: unknown;
@@ -48,6 +52,7 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
         content: input.html,
         placeholderData: input.data as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
+        signAnchors: storedSignAnchors(input.pdfFileId, input.signAnchors),
         docxFileId: null,
         pageSize: input.template.pageSize,
         templateNameNote: input.template.name,

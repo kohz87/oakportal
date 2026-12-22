@@ -1,6 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ValidationError } from "@/lib/errors";
 import { buildOakDocItems } from "@/lib/templates/oak-doc/build-oak-doc-items";
 import { personItem } from "@/lib/templates/oak-doc/person-item";
 import type { OakDocItem } from "@/lib/templates/oak-doc/oak-doc-types";
@@ -12,16 +11,18 @@ import { officerPerson } from "@/server/generation/officer-person";
 import { OFFICER_SELECT } from "@/server/generation/officer-select";
 import { loadCompanySnapshot } from "@/server/templates/load-company-snapshot";
 import { loadPartyRows } from "./load-party-rows";
+import { findFormerPerson } from "../sources/find-former-person";
 import { shareholderPerson } from "./shareholder-person";
+import { stalePickError } from "./stale-pick-error";
 
-const STALE = "Some chosen people are no longer available. Choose them again.";
 const HOLDER_SELECT = { id: true, contactId: true, name: true, shareholderType: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, nationality: true, address: true, allotmentDate: true } as const;
 const CONTACT_SELECT = { id: true, contactType: true, fullName: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, nationality: true, fullAddress: true, corporateUen: true } as const;
 
 // The picked people as items, in pick order, each with the key they were picked by. Directors and shareholders print exactly as their
 // sections always have (one item per holding for a shareholder); the other lists print the officer, shareholder or contact record.
-// A key the company no longer lists throws (never silently dropped).
-export async function loadPickedPeople(ctx: Ctx, input: { companyId: string; keys: readonly string[]; rule: PartyRule }): Promise<OakDocItem[]> {
+// A key the company no longer lists throws, by name (never silently dropped). since is when they were picked: in a list that takes any contact,
+// somebody who was an officer or shareholder then and has left is refused too, though they are still a contact.
+export async function loadPickedPeople(ctx: Ctx, input: { companyId: string; keys: readonly string[]; rule: PartyRule; since?: Date }): Promise<OakDocItem[]> {
   if (input.keys.length === 0) return [];
   const db = getScopedDb(ctx);
   const ns = input.rule.namespace;
@@ -45,9 +46,11 @@ export async function loadPickedPeople(ctx: Ctx, input: { companyId: string; key
     if (ns === "director" || ns === "shareholder") {
       const records = new Set(group.map((row) => (row.source === "officers" ? "officer:" : "shareholder:") + row.id));
       const found = sectionItems.filter((item) => item.recordKey !== undefined && records.has(item.recordKey));
-      if (found.length === 0) throw new ValidationError(STALE);
+      if (found.length === 0) throw await stalePickError(ctx, { companyId: input.companyId, key });
       // A person holding two director posts is listed once; each shareholding is its own line.
-      for (const item of ns === "director" ? found.slice(0, 1) : found) items.push({ ...item, key });
+      // Whether a director is a company is on the linked contact, not on the officer's record.
+      const isCorporate: Record<string, string> = ns === "director" ? { "director.isCorporate": group.some((row) => row.corporate) ? "Yes" : "" } : {};
+      for (const item of ns === "director" ? found.slice(0, 1) : found) items.push({ ...item, values: { ...item.values, ...isCorporate }, key });
       continue;
     }
     const officer = group
@@ -63,12 +66,13 @@ export async function loadPickedPeople(ctx: Ctx, input: { companyId: string; key
       items.push({ ...personItem(ns, shareholderPerson(holder, details, corporate.get(holder.contactId ?? ""))), key });
       continue;
     }
-    if (!key.startsWith("contact:") || !input.rule.sources.includes("contacts")) throw new ValidationError(STALE);
+    if (!key.startsWith("contact:") || !input.rule.sources.includes("contacts")) throw await stalePickError(ctx, { companyId: input.companyId, key });
     const id = key.slice("contact:".length);
     const contact = await db.contact.findFirst({ where: { id, deletedAt: null }, select: CONTACT_SELECT });
-    if (!contact) throw new ValidationError(STALE);
+    if (!contact) throw await stalePickError(ctx, { companyId: input.companyId, key });
+    if (input.since && (await findFormerPerson(ctx, { companyId: input.companyId, key, since: input.since })).left) throw await stalePickError(ctx, { companyId: input.companyId, key });
     const link = await db.companyContact.findFirst({ where: { companyId: input.companyId, contactId: id, deletedAt: null }, select: { relationship: true } });
-    items.push({ ...personItem(ns, contactPerson({ relationship: link?.relationship ?? "", contact }, details)), key });
+    items.push({ ...personItem(ns, contactPerson({ relationship: link?.relationship ?? "", contact }, details)), key, fromContacts: true });
   }
   return items;
 }

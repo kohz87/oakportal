@@ -30,8 +30,9 @@ export const liveFieldSchema = z.strictObject({
   value: valueSchema,
   type: z.enum(LIVE_FIELD_TYPES),
   label: z.string().max(300),
-  // A choice's options, copied from the template so the question still works after the template changes. Empty for other types.
-  options: z.array(z.string().max(200)).max(200),
+  // A choice's options, copied from the template so the question still works after the template changes. Empty for other types. One that reads
+  // otherwise than it prints has a label.
+  options: z.array(z.union([z.string().max(200), z.strictObject({ value: z.string().max(200), label: z.string().max(200) })])).max(200),
   source: sourceSchema,
   // The record it was copied from, in words ("Kopi Lane Holdings"). Null when there is nothing to add.
   sourceNote: z.string().max(300).nullable(),

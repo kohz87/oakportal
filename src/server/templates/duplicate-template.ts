@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { isRecord } from "@/lib/db/is-record";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -18,10 +17,10 @@ import { discardReplacedDocx } from "@/server/generation/discard-replaced-docx";
 import { DOCX_MIME_TYPE } from "@/server/generation/read-generated-docx";
 import { copyTemplateName } from "./copy-template-name";
 import { getTemplate } from "./get-template";
+import { insertTemplate } from "./insert-template";
 import { prepareTemplateSave } from "./prepare-template-save";
 import { readWordTemplateFileState } from "./read-word-template-file-state";
 import { requirePersonWriter } from "./require-person-writer";
-import { writeTemplateVersion } from "./versions/write-template-version";
 
 // Makes an independent copy of a template as last saved: "Copy of <name>", version 1, everything else the same. Its sections get new
 // ids; standard clauses stay linked by name. A Word template's file is copied to a stored file of its own, so replacing one never
@@ -51,35 +50,17 @@ export async function duplicateTemplate(ctx: Ctx, templateId: unknown): Promise<
     }
   }
   try {
-    return await getScopedDb(ctx).$transaction(async (tx) => {
-      const copy = await tx.documentTemplate.create({
-        data: {
-          workspaceId: ctx.workspaceId,
-          name: copyTemplateName(source.name),
-          description: source.description,
-          category: source.category,
-          compositionType: source.compositionType,
-          pageSize: source.pageSize,
-          content,
-          contentJson: contentJson === null ? undefined : toInputJson(contentJson),
-          placeholders: toInputJson(placeholders),
-          sharePointRelativeFolderPath: source.sharePointRelativeFolderPath,
-          resolutionPreset: source.resolutionPreset === null ? undefined : toInputJson(source.resolutionPreset),
-          isActive: source.isActive,
-          createdById: userId,
-        },
-      });
-      await writeTemplateVersion(tx, ctx, { before: null, after: copy, reason: "duplicated", details: { sourceTemplateId: source.id, sourceVersion: source.version } });
-      await writeAudit(tx, ctx, {
-        action: "TEMPLATE_DUPLICATED",
-        resource: "templates",
-        resourceId: copy.id,
-        summary: "Duplicated template " + source.name + " as " + copy.name,
-        before: { sourceTemplateId: source.id, sourceVersion: source.version },
-        after: { name: copy.name, category: source.category, pageSize: source.pageSize },
-      });
-      return { id: copy.id, name: copy.name };
-    });
+    const { name, description, category, pageSize } = source;
+    const copy = await getScopedDb(ctx).$transaction((tx) =>
+      insertTemplate(tx, ctx, userId, { name: copyTemplateName(name), description, category, pageSize }, { content, contentJson: contentJson === null ? undefined : toInputJson(contentJson), placeholders: toInputJson(placeholders) }, {
+        reason: "duplicated",
+        details: { sourceTemplateId: source.id, sourceVersion: source.version },
+        isActive: source.isActive,
+        like: source,
+        audit: { action: "TEMPLATE_DUPLICATED", summary: "Duplicated template " + name + " as " + copyTemplateName(name), before: { sourceTemplateId: source.id, sourceVersion: source.version } },
+      }),
+    );
+    return { id: copy.id, name: copy.name };
   } catch (err) {
     await discardReplacedDocx(ctx, copiedFileId);
     throw err;

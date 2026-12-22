@@ -129,13 +129,13 @@ describe("conditions and repeats", () => {
 
 describe("what does not carry over", () => {
   it("reports a condition it cannot make a rule of, keeps the text, and shows the words differ", async () => {
-    const person = { corp: { field: "director.isCorporate", operator: "truthy" as const } };
+    const person = { corp: { field: "director.isCorporate", operator: "truthy" as const }, number: { field: "director.identificationNumber", operator: "equals" as const, value: "S1234567D" } };
     const cases: [string, string][] = [
       ["condition-sentence", W.p(W.run("Paid ") + W.when("fees", W.run("in full")) + W.run(" today"))],
       ["condition-cell", W.table([W.row([W.when("fees", W.text("in full"))])])],
       ["condition-nested", W.when("other", W.when("fees", W.text("in full")) + W.text("more"))],
-      ["condition-in-list", W.repeat("repeat.directors", W.when("fees", W.text("in full")) + W.p(W.field("director.name")))],
-      ["condition-person", W.repeat("repeat.directors", W.when("corp", W.text("in full")) + W.p(W.field("director.name")))],
+      ["condition-person", W.repeat("repeat.shareholders", W.when("corp", W.text("in full")) + W.p(W.field("shareholder.name")))],
+      ["condition-person", W.repeat("repeat.directors", W.when("number", W.text("in full")) + W.p(W.field("director.name")))],
     ];
     for (const [code, body] of cases) {
       const { codes, words, doc } = await convert(body, { ...FEES, ...person, other: { field: "custom.other", operator: "truthy" } });
@@ -144,6 +144,32 @@ describe("what does not carry over", () => {
       expect(words.same, code).toBe(false);
       expect(words.differences.some((one) => one.oakportal.includes("in full")), code).toBe(true);
     }
+  });
+
+  it("makes a section with a rule per person of “if this one is a company”, printed person by person as in Word", async () => {
+    const signed = (kind: string) =>
+      W.repeat("repeat." + kind + "s", W.p(W.field(kind + ".name")) + W.when("person", W.text("Signed by the holder")) + W.when("corp", W.text("Signed by its director")) + W.when("fees", W.text("Fees agreed")) + W.text("Date"));
+    for (const kind of ["director", "shareholder", "contact"]) {
+      const { sections, codes, words } = await convert(signed(kind), { ...FEES, corp: { field: kind + ".isCorporate", operator: "truthy" }, person: { field: kind + ".isCorporate", operator: "equals", value: "" } });
+      expect(sections.map(({ attrs }) => [attrs.repeat, attrs.use, attrs.rule])).toEqual([
+        [kind + "s", "required", null],
+        [kind + "s", "required", { field: kind + ".isCorporate", op: "equals", value: "" }],
+        [kind + "s", "required", { field: kind + ".isCorporate", op: "truthy" }],
+        [kind + "s", "off", { field: "custom.fees", op: "truthy" }],
+        [kind + "s", "required", null],
+      ]);
+      expect(new Set(sections.map(({ attrs }) => attrs.title)).size).toBe(1);
+      expect(codes).toEqual([]);
+      expect(words).toMatchObject({ ran: true, same: true });
+    }
+  });
+
+  it("keeps two lists of the same people apart, one after the other as in Word", async () => {
+    const one = (text: string) => W.repeat("repeat.directors", W.p(W.run(text) + W.field("director.name")));
+    const { doc, codes, words } = await convert(one("Present: ") + one("Signed: "));
+    expect(doc.content!.map((node) => node.type)).toEqual(["oakSection", "paragraph", "oakSection"]);
+    expect(codes).toEqual([]);
+    expect(words.same).toBe(true);
   });
 
   it("follows a condition around everything a list repeats", async () => {

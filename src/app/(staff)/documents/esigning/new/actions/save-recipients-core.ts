@@ -7,8 +7,8 @@ import type { recipientsPayloadSchema } from "../_lib/wizard-schemas";
 type RecipientsPayload = z.infer<typeof recipientsPayloadSchema>;
 
 // Writes the signers and CC copies of a draft. Ids that start with "new-" are created; others are updated.
-export async function saveRecipientsCore(ctx: Ctx, payload: RecipientsPayload): Promise<{ id: string; name: string }[]> {
-  const saved = await setEnvelopeRecipients(ctx, {
+export async function saveRecipientsCore(ctx: Ctx, payload: RecipientsPayload): ReturnType<typeof setEnvelopeRecipients> {
+  return setEnvelopeRecipients(ctx, {
     envelopeId: payload.envelopeId,
     signingOrder: signingOrderInput(payload.signingOrder),
     recipients: payload.recipients.map((recipient) => ({
@@ -25,5 +25,4 @@ export async function saveRecipientsCore(ctx: Ctx, payload: RecipientsPayload): 
       requiresAccessCode: recipient.requiresAccessCode,
     })),
   });
-  return saved.recipients;
 }

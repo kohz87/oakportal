@@ -24,11 +24,12 @@ vi.mock("../actions/compose-template-action", () => ({ composeTemplateAction: vi
 describe("New from sections", () => {
   const field = (type: FieldSpec["type"]): FieldSpec => ({ key: "bank", label: "Bank", type, choices: [], source: "set" });
   const piece = (index: number, title: string, more: Partial<ComposePiece> = {}): ComposePiece => ({ index, title, preview: "ZZ text", clause: null, holds: [], problem: null, shareProblem: null, refs: [], fields: [], ...more });
-  const source = (id: string, pieces: ComposePiece[], word = false): ComposeSource => ({ id, name: "ZZ " + id, version: 7, word, pieces });
+  const source = (id: string, pieces: ComposePiece[], word = false, active = true): ComposeSource => ({ id, name: "ZZ " + id, version: 7, word, active, pieces });
   const SOURCES = [
     source("one", [piece(0, "Opening", { refs: [{ index: 1, title: "Fees" }], fields: [field("text")] }), piece(1, "Fees")]),
     source("two", [piece(0, "Filing", { clause: "Filing with ACRA", holds: ["Small print"] }), piece(1, "Bank", { fields: [field("date")], shareProblem: "It refers to another section, which a standard clause can't do, so it is copied." }), piece(2, "Broken", { problem: "It is broken." })]),
     source("old", [], true),
+    source("off", [piece(0, "Unchecked")], false, false),
   ];
   const draw = () => {
     slots.next = 0;
@@ -108,10 +109,22 @@ describe("New from sections", () => {
     const words = all((element) => element.props.title === "Word templates")[0]!;
     expect(words.props.subtitle).toContain("Convert one first");
     expect(renderToStaticMarkup(words.props.children)).toContain("ZZ old");
+    expect(renderToStaticMarkup(words.props.children)).toContain('href="/setup/templates/old/convert"');
     const html = renderToStaticMarkup(SourceCard({ source: SOURCES[1]!, picked: new Set([0]), open: true, onToggle: vi.fn(), onPick: vi.fn() }));
     expect(html).toContain("1 section picked");
     expect(html).toContain("Standard clause. ZZ text");
     expect(html).toMatch(/<input type="checkbox" disabled=""\/><span class="a"><b>Broken<\/b><span>It is broken\.<\/span>/);
+  });
+
+  it("a switched off template can be picked from, and the page says before creating that the new one starts off too", () => {
+    const notes = () => all((element) => element.props.role === "note").map((element) => element.props.children);
+    pick("one", 0);
+    expect(notes()).toEqual([]);
+    expect(renderToStaticMarkup(SourceCard({ source: SOURCES[3]!, picked: new Set(), open: false, onToggle: vi.fn(), onPick: vi.fn() }))).toContain("Switched off. 0 sections picked");
+    pick("off", 0);
+    expect(notes()).toEqual(["The new template starts switched off, because “ZZ off” is switched off. Check it, then switch it on."]);
+    pick("off", 0);
+    expect(notes()).toEqual([]);
   });
 
   it("a picked row explains its choice, and offers none where there is none", () => {

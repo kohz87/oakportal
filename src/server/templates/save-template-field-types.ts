@@ -14,7 +14,8 @@ import { requirePersonWriter } from "./require-person-writer";
 import { requireVersionUnchanged } from "./require-version-unchanged";
 import { writeTemplateVersion } from "./versions/write-template-version";
 
-const GROUPS: readonly string[] = PERSON_GROUPS;
+const GROUPS: readonly unknown[] = PERSON_GROUPS;
+const TEXT = z.string().trim().min(1).max(200);
 const INPUT = z.object({
   templateId: z.string().min(1).max(64),
   // The version the page showed; the save is refused when someone else has saved since.
@@ -24,7 +25,7 @@ const INPUT = z.object({
       z.object({
         key: z.string().trim().min(1).max(200),
         valueType: z.enum(FIELD_TYPES).nullable(),
-        options: z.array(z.string().trim().min(1).max(200)).max(50),
+        options: z.array(z.union([TEXT, z.object({ value: TEXT, label: TEXT })])).max(50),
       }),
     )
     .max(500),

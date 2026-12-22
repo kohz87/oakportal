@@ -1,4 +1,5 @@
 import type { PartialMap } from "@/lib/templates/render-types";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { templateFieldRefs } from "@/lib/templates/template-field-refs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { listPieces } from "./list-pieces";
@@ -21,10 +22,12 @@ export function fieldsBySection(doc: TiptapNode, partials: PartialMap = new Map(
     return use;
   };
   for (const { section, blocks } of listPieces(doc)) {
-    const rule = section && section.attrs.use !== "required" ? section.attrs.rule : null;
+    const rule = section && section.attrs.use !== "required" ? wholeRule(section.attrs) : null;
     if (section && rule) entryOf(rule.field).decides.push(section.attrs.id);
     const listed = section?.attrs.repeat ? new Set(REPEAT_ITEM_NAMES[section.attrs.repeat]) : undefined;
     const keys = new Set(listPrintedBlocks(blocks, partials, listed).flatMap((block) => templateFieldRefs(block.node, block.aliases).map((ref) => ref.key)));
+    // The resolutions themselves are typed for the document, so a section that repeats for them asks for their text.
+    if (section?.attrs.repeat === "resolutions") keys.add("resolution.items");
     for (const key of keys) {
       if (section) entryOf(key).sections.push(section.attrs.id);
       else entryOf(key).always = true;

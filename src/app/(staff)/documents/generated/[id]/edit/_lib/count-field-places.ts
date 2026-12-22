@@ -1,9 +1,9 @@
-import { listFieldNodes } from "@/lib/live-doc/list-field-nodes";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { listLiveFields } from "@/lib/live-doc/list-live-fields";
 import { sameJson } from "@/lib/live-doc/same-json";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 // How many times the text shows this field, of the same person when it is a listed person's.
-export function countFieldPlaces(doc: TiptapNode, { key, person }: FieldAttrs): number {
-  return listFieldNodes(doc).filter((node) => node.attrs?.key === key && sameJson(node.attrs.person ?? null, person)).length;
+export function countFieldPlaces(live: LiveDocument, attrs: FieldAttrs): number {
+  return listLiveFields(live).filter((one) => sameJson(one, attrs)).length;
 }

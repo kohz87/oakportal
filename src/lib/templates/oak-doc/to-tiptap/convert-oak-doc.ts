@@ -12,10 +12,12 @@ import { readConditionDefinitions } from "@/lib/templates/oak-doc/read-condition
 import { readDocxParts } from "@/lib/templates/oak-doc/read-docx-parts";
 import { readZipPart } from "@/lib/templates/oak-doc/read-zip-part";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
 import type { ConversionNote, ConvertedField } from "./conversion-report-schema";
 import type { Converter } from "./convert-types";
+import { convertedKey } from "./converted-key";
 import { groupSections } from "./group-sections";
 import { personFieldBase } from "./person-field-base";
 import { readWordLinks } from "./read-word-links";
@@ -47,6 +49,7 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Pr
     entered: [],
     fields: new Map(),
     counters: new Map(),
+    restarted: new Set(),
     tables: 0,
     repeats: 0,
     place: "",
@@ -55,10 +58,11 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Pr
   const tagged = findDescendants(doc, "w:sdt").filter((sdt) => sdtPropertyVal(sdt, "tag") !== "");
   pruneDeletedFields(doc);
   moveEdgeText(doc);
+  const named = (tag: string) => "“" + ruleFieldLabel(convertedKey(tag, null)) + "”";
   cx.place = "Somewhere in the text";
   for (const sdt of tagged.filter((one) => one.parent === null)) {
     cx.accounted.add(sdt);
-    addNote(cx, "changed", "emptied-field", "The field " + sdtPropertyVal(sdt, "tag") + " was emptied in Word and prints nothing there. It was left out.", sdtPropertyVal(sdt, "tag"));
+    addNote(cx, "changed", "emptied-field", "The field " + named(sdtPropertyVal(sdt, "tag")) + " was emptied in Word and prints nothing there. It was left out.", sdtPropertyVal(sdt, "tag"));
   }
   const body: Element | undefined = childNamed(childNamed(doc, "w:document"), "w:body");
   const blocks = wordBlocks(cx, body?.children ?? [], { rule: null, repeat: null, inCell: false, officer: null });
@@ -71,7 +75,7 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Pr
   cx.place = "Somewhere in the text";
   for (const sdt of tagged.filter((one) => !cx.accounted.has(one))) {
     const tag = sdtPropertyVal(sdt, "tag");
-    addNote(cx, "missing", "lost-control", "The control " + tag + " stands where it could not be read (a text box, perhaps, or inside another field).", tag);
+    addNote(cx, "missing", "lost-control", "The field " + named(tag) + " stands where it could not be read (a text box, perhaps, or inside another field).", tag);
   }
   const fields = [...cx.fields.values()];
   for (const base of new Set(fields.flatMap((field) => personFieldBase(field)?.base ?? []))) {
@@ -85,7 +89,7 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Pr
     if (text || pictures) addNote(cx, "missing", "header-footer", "Its " + (text ? "text (“" + text.slice(0, 200).replace(/[\uD800-\uDBFF]$/, "") + "”)" : "picture") + " was left out. New documents use the workspace letterhead.");
     for (const sdt of findDescendants(other, "w:sdt")) {
       const tag = sdtPropertyVal(sdt, "tag");
-      if (tag) addNote(cx, "missing", "header-field", "The control " + tag + " was left out with it.", tag);
+      if (tag) addNote(cx, "missing", "header-field", "The field " + named(tag) + " was left out with it.", tag);
     }
   }
   return { doc: { type: "doc", content: content.length > 0 ? content : [{ type: "paragraph" }] }, fields, notes: cx.notes, repeats };

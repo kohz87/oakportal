@@ -17,7 +17,7 @@ export function mergeQuestions(sources: readonly ComposeSource[], picks: readonl
     for (const spec of found?.piece.fields ?? []) {
       const ways = asked.get(spec.key) ?? new Map<string, QuestionConflict["ways"][number]>();
       asked.set(spec.key, ways);
-      const sort = JSON.stringify([spec.type, spec.choices.map((choice) => choice.value).sort()]);
+      const sort = JSON.stringify([spec.type, spec.choices.map((choice) => choice.value + "\n" + choice.label).sort()]);
       const way = ways.get(sort) ?? { templateIds: [], spec, templates: [] };
       // A type a person set is kept over the same type worked out from the name.
       if (way.spec.source === "inferred") way.spec = spec;
@@ -39,7 +39,7 @@ export function mergeQuestions(sources: readonly ComposeSource[], picks: readonl
     if (!way) open.push(conflicts.at(-1)!);
     else if (clash || way.spec.source !== "inferred") {
       const { type, choices } = way.spec;
-      settings.push({ key, valueType: type, options: OPTION_TYPES.includes(type) ? choices.map((choice) => choice.value) : [] });
+      settings.push({ key, valueType: type, options: OPTION_TYPES.includes(type) ? choices : [] });
     }
   }
   return { conflicts, open, settings };

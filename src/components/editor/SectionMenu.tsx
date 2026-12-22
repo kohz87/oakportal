@@ -4,12 +4,17 @@ import { useCallback, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { useDismiss } from "@/components/shell/useDismiss";
 import { Icon } from "@/components/ui";
-import { OAK_REF } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_REF, type SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { insertSection } from "./insert-section";
+import { insertSignature } from "./insert-signature";
 import { pieceRanges } from "./piece-ranges";
+import { selectedPiece } from "./selected-piece";
 
-// Insert menu of the template editor: a new section, or a reference to one of the sections.
+// What a new signature block says, by the list of the section it is put in.
+const SIGNS_AS: Partial<Record<SectionRepeat, string>> = { directors: "Director", shareholders: "Shareholder" };
+
+// Insert menu of the template editor: a new section, a signature block, or a reference to one of the sections.
 export function SectionMenu({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -39,6 +44,18 @@ export function SectionMenu({ editor }: { editor: Editor }) {
             }
           >
             New section
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() =>
+              pick(() => {
+                editor.view.dispatch(insertSignature(editor.state, SIGNS_AS[selectedPiece(editor.state)?.attrs?.repeat ?? "contacts"] ?? ""));
+                editor.commands.focus();
+              })
+            }
+          >
+            Signature block
           </button>
           {sections.length > 0 ? <div className="tpl-pop-group">Reference to</div> : null}
           {sections.map((section) => (

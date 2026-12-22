@@ -14,13 +14,14 @@ import { scrubIdNumbers } from "../id-numbers/scrub-id-numbers";
 import { writeIdNumberAudit } from "../id-numbers/write-id-number-audit";
 import { refreshMissingPlaceholders } from "../refresh-missing-placeholders";
 import { renderDocumentPdf } from "../render-document-pdf";
+import { storedSignAnchors } from "../stored-sign-anchors";
 import { keepDocumentVersion } from "../versions/keep-document-version";
 import { startDocumentChange } from "../versions/start-document-change";
 import { keepTypedIds } from "./keep-typed-ids";
 import { printLiveHtml } from "./print-live-html";
 
 // Stores a changed live document: its text, its values (for automations too), the page printed from them and a new version, in one transaction that first refuses a
-// document out for signing or changed since it was read. The PDF is printed before it and thrown away again when the save does not take.
+// document out for signing or changed since it was read. Where its signature blocks stand is stored with the PDF it was read from. The PDF is printed before it and thrown away again when the save does not take.
 export async function writeLiveDocument(
   ctx: Ctx,
   input: {
@@ -36,13 +37,13 @@ export async function writeLiveDocument(
   const secrets = new Set<string>();
   try {
     const { html, idAudit } = await printLiveHtml(ctx, after, secrets, typedIds);
-    const pdfFileId = await renderDocumentPdf(ctx, doc, html);
+    const { id: pdfFileId, signAnchors } = await renderDocumentPdf(ctx, doc, html);
     const change = liveChangeSummary(before, after);
     const saving = getScopedDb(ctx).$transaction(async (tx) => {
       const old = await startDocumentChange(tx, ctx, doc.id);
       const result = await tx.generatedDocument.updateMany({
         where: { id: doc.id, status: "DRAFT", deletedAt: null, revision: doc.revision, liveState: { not: Prisma.DbNull } },
-        data: { content: html, contentJson: toInputJson(after.doc), liveState: toInputJson(after.state), placeholderData: toInputJson(livePlaceholderData(old.placeholderData, after.state)), pdfFileId, docxFileId: null, revision: { increment: 1 } },
+        data: { content: html, contentJson: toInputJson(after.doc), liveState: toInputJson(after.state), placeholderData: toInputJson(livePlaceholderData(old.placeholderData, after.state)), pdfFileId, signAnchors: storedSignAnchors(pdfFileId, signAnchors), docxFileId: null, revision: { increment: 1 } },
       });
       if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
       await keepTypedIds(tx, doc.id, typedIds);
@@ -58,7 +59,7 @@ export async function writeLiveDocument(
         resourceId: doc.id,
         summary: change.summary + " in " + doc.title,
         before: { revision: doc.revision },
-        after: { revision: doc.revision + 1, version: number, fields: change.fields, peopleFields: change.people, sectionsOn: change.on, sectionsOff: change.off, text: change.text },
+        after: { revision: doc.revision + 1, version: number, fields: change.fields, peopleFields: change.people, peopleAdded: change.added, peopleTakenOut: change.removed, sectionsOn: change.on, sectionsOff: change.off, text: change.text },
       });
       return { number, oldDocx: old.docxFileId };
     });

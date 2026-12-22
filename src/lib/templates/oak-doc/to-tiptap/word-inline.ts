@@ -4,9 +4,11 @@ import { decodeXmlText } from "@/lib/templates/oak-doc/decode-xml-text";
 import { elementText } from "@/lib/templates/oak-doc/element-text";
 import { findDescendants } from "@/lib/templates/oak-doc/find-descendants";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import type { TiptapMark, TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
 import type { Converter, Scope } from "./convert-types";
+import { convertedKey } from "./converted-key";
 import { enterControl } from "./enter-control";
 import { fieldToken } from "./field-token";
 import { isSlotTag } from "./is-slot-tag";
@@ -22,6 +24,7 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
   const out: WordInline = { nodes: [], breakBefore: false, breakAfter: false };
   // The last typed letter, to keep braces typed as text from reading as a field.
   let last = "";
+  let hidden = false;
   const push = (text: string, marks: ReadonlySet<string>, href: string | null) => {
     if (text === "") return;
     if (out.breakAfter && text.trim() !== "") {
@@ -35,7 +38,10 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
     else out.nodes.push({ type: "text", text, ...(list.length > 0 ? { marks: list } : {}) });
   };
   const type = (raw: string, marks: ReadonlySet<string>, href: string | null) => {
-    if (marks.has("vanish")) return addNote(cx, "missing", "hidden-text", "Hidden text was left out.");
+    if (marks.has("vanish")) {
+      hidden = true;
+      return addNote(cx, "missing", "hidden-text", "Hidden text was left out.");
+    }
     let text = "";
     for (const letter of marks.has("caps") ? raw.toLocaleUpperCase("en-SG") : raw) {
       if (letter === "{" && last === "{") {
@@ -49,6 +55,13 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
   };
   const token = (sdt: Element, marks: ReadonlySet<string>, href: string | null): boolean => {
     if (findDescendants(sdt, "w:t").length === 0) return false;
+    if (marks.has("vanish")) {
+      const tag = sdtPropertyVal(sdt, "tag");
+      hidden = true;
+      cx.accounted.add(sdt);
+      addNote(cx, "missing", "hidden-field", "The hidden field “" + ruleFieldLabel(convertedKey(tag, scope.officer)) + "” was left out.", tag);
+      return true;
+    }
     const text = fieldToken(cx, sdt, scope);
     if (text === null) return false;
     if (marks.has("caps")) addNote(cx, "changed", "text-case", "A field here printed in capitals. It now prints as it is typed or recorded.", sdtPropertyVal(sdt, "tag"));
@@ -87,7 +100,7 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
           walk(isStructureTag(tag) ? enterControl(cx, child, scope, true).children : (childNamed(child, "w:sdtContent")?.children ?? []), base, href);
           if (!cx.accounted.has(child) && tag) {
             cx.accounted.add(child);
-            addNote(cx, "missing", "field-picture", "The field " + tag + " holds no text (a picture, perhaps). It is not in the new template.", tag);
+            addNote(cx, "missing", "field-picture", "The field “" + ruleFieldLabel(convertedKey(tag, null)) + "” holds no text (a picture, perhaps). It is not in the new template.", tag);
           }
         }
       } else if (child.name === "w:p") walk(child.children, base, href);
@@ -98,6 +111,6 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
     }
   };
   walk(children, inherited, null);
-  if (elementText({ children } as Element).trim() !== "" && out.nodes.length === 0) addNote(cx, "missing", "text-lost", "Text here could not be read.");
+  if (elementText({ children } as Element).trim() !== "" && out.nodes.length === 0 && !hidden) addNote(cx, "missing", "text-lost", "Text here could not be read.");
   return out;
 }

@@ -27,6 +27,11 @@ describe("placementNotice", () => {
     );
   });
 
+  it("signature blocks of the documents, with who is left to choose", () => {
+    expect(placementNotice({ kind: "BLOCKS", count: 2, unassigned: [] })).toBe("Placed 2 fields on the signature blocks of the documents; check them before sending.");
+    expect(placementNotice({ kind: "BLOCKS", count: 0, unassigned: ["ZZ Tan, Director"] })).toBe("No fields were added to the signature blocks of the documents. Choose who signs for: ZZ Tan, Director.");
+  });
+
   it("no connector", () => {
     expect(placementNotice({ kind: "FALLBACK", reason: "NOT_SET_UP", count: 1 })).toBe(
       "No AI connector is set up, so the standard placement was used. Placed 1 field; check it before sending.",

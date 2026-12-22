@@ -5,11 +5,12 @@ import type { PartialMap } from "@/lib/templates/render-types";
 import { fieldsBySection } from "@/lib/templates/sections/fields-by-section";
 import { findOpenRepeat } from "@/lib/templates/sections/find-open-repeat";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
+import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
 import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
 import { listPieces } from "@/lib/templates/sections/list-pieces";
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
-import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_SECTION, OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
@@ -52,7 +53,9 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
             ? "Only a section can become a standard clause, so this text is copied."
             : content.every(isBlankBlock)
               ? "It has no text to share, so it is copied."
-              : holdsOakNode(body)
+              : holdsNodeType(body, OAK_SIGNATURE)
+                ? "It has a signature block, which a standard clause can't hold, so it is copied."
+                : holdsOakNode(body)
                 ? "It refers to another section, which a standard clause can't do, so it is copied."
                 : null,
       refs: [...new Set(listRefs(body))].map((id) => {

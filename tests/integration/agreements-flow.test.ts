@@ -207,6 +207,28 @@ describe("service agreements", () => {
     }
   }, 30_000);
 
+  it("a director who has left is taken out of the letter when it is sent, and it goes only after somebody was told", async () => {
+    const t = await setup("agreements-left");
+    try {
+      const line = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+      await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: { type: "doc", content: [line("Between us and"), line("{{#each officers as officer}}"), line("Director {{officer.name}}"), line("{{/each}}")] } } });
+      const leaver = await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: t.primary.id, role: "DIRECTOR", name: "ZZ Leaver", isCurrent: true } });
+      const draft = await createAgreementDraft(t.ctx, t.draftInput);
+      expect(await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).toMatchObject({ status: "GENERATED", left: "" });
+      const letter = () => db.generatedDocument.findUniqueOrThrow({ where: { id: draft.generatedDocumentId } });
+      expect((await letter()).content).toContain("Director ZZ Leaver");
+      await db.companyOfficer.update({ where: { id: leaver.id }, data: { isCurrent: false, cessationDate: new Date(Date.now() - 86_400_000) } });
+      const send = () => sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      await expect(send()).rejects.toThrow("ZZ Leaver is no longer listed for this company, so they were taken out of this letter. Read the letter, then send it again.");
+      expect(await letter()).toMatchObject({ status: "DRAFT", content: expect.not.stringContaining("ZZ Leaver") });
+      expect((await letter()).content).toContain("Director Mei Ling Tan");
+      expect((await send()).envelopeId).toBeTruthy();
+      expect((await letter()).status).toBe("FINALIZED");
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  }, 30_000);
+
   it("refuses to send an agreement with a fee still at zero, and cancels a draft", async () => {
     const t = await setup("agreements-cancel");
     try {

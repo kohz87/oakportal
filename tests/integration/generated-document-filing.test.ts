@@ -179,7 +179,7 @@ describe("routes and signing", () => {
     const doc = await makeDraftDocument(staff.ctx, { companyId: staff.company.id, title: "Edited meanwhile", pdf: await makePdfBytes(["a"]) });
     await db.generatedDocument.update({ where: { id: doc.id }, data: { revision: { increment: 1 } } });
     const filing = { workspaceId: staff.workspaceId, generatedDocumentId: doc.id, generatedRevision: 0, sourceStoredFileId: doc.pdfFileId, companyId: staff.company.id, connectorId: "x", destinationKind: "INTENDED" as const, documentTitleSnapshot: "t", routingReason: "NO_TEMPLATE_PATH" as const };
-    await expect(lockFinalisedDocument(staff.ctx, { documentId: doc.id, revision: 0, userId: staff.userId, now: new Date(), title: "t", metadata: {}, vaultDocumentId: "v", filing: filing as never })).rejects.toThrow(/changed by someone else/);
+    await expect(lockFinalisedDocument(staff.ctx, { documentId: doc.id, revision: 0, userId: staff.userId, now: new Date(), title: "t", metadata: {}, vaultDocumentId: "v", pdf: new Uint8Array(), filing: filing as never })).rejects.toThrow(/changed by someone else/);
     expect(await rowsOf(staff.workspaceId)).toHaveLength(0);
     expect((await db.generatedDocument.findUniqueOrThrow({ where: { id: doc.id } })).status).toBe("DRAFT");
   });

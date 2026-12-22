@@ -11,8 +11,8 @@ export type OakDocCondition = { field: string; operator: "truthy" | "equals" | "
 // person is the name the person is listed by, which keeps their answers to the template's per-person questions.
 // key is the key that name gives the person in their section's list (set when the section has per-person questions).
 // recordKey is the officer or shareholder record the item was built from; idKey is the record whose full ID number the item may print
-// ("officer:<id>", "shareholder:<id>" or "contact:<id>"). Neither is printed.
-export type OakDocItem = { values: Record<string, string>; dates: Record<string, string>; person?: string; key?: string; recordKey?: string; idKey?: string };
+// ("officer:<id>", "shareholder:<id>" or "contact:<id>"). fromContacts: found among the contacts, not on the company's own list. None is printed.
+export type OakDocItem = { values: Record<string, string>; dates: Record<string, string>; person?: string; key?: string; recordKey?: string; idKey?: string; fromContacts?: true };
 
 // Everything a Word template is filled with. Keys are Oakcloud field tags such as "company.name".
 export type OakDocFill = {

@@ -2,6 +2,7 @@ import type { SignerInput } from "../_lib/add-signer";
 import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
 import type { PickedDocument } from "../_lib/picked-document";
 import type { CopyVisibility, WizardField, WizardSigner, WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import type { WizardSignatureBlock } from "../_lib/signature-block-fields";
 import type { SendProblem } from "../actions/send-problem";
 import type { AlwaysCc } from "./use-always-cc";
 import type { CompanyChoice, UploadProgress } from "./use-step-documents";
@@ -25,6 +26,9 @@ export interface WizardControls {
   problems: SendProblem[];
   // Things to check before sending that do not stop it (text that cannot be printed).
   warnings: string[];
+  /** Signature blocks of the documents that match no signer. */
+  blocks: WizardSignatureBlock[];
+  assignBlock: (block: WizardSignatureBlock, signerId: string) => void;
   checked: boolean;
   prefill: PrefillSource | null;
   update: (patch: Partial<WizardState>) => void;

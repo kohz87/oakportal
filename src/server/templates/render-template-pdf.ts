@@ -8,6 +8,8 @@ import { letterheadChrome } from "@/lib/templates/letterhead-chrome";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
+import { previewPeople } from "@/lib/templates/repeats/preview-people";
+import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -24,7 +26,7 @@ import { marginsOf } from "./margins-of";
 export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
 // Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled. A section follows the
-// tick given for it, else its rule and default. Refuses a Word template.
+// tick given for it, else its rule and default; a repeated one prints for the sample company's people. Refuses a Word template.
 export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: SectionTicks = {}): Promise<RenderedTemplatePdf> {
   await requirePermission(ctx, "templates", "read");
   const template = await getTemplate(ctx, templateId);
@@ -37,7 +39,7 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     loadPreviewSnapshot(ctx),
     getLetterhead(ctx),
   ]);
-  const data = buildSnapshotData({ ...snapshot, today: new Date() });
+  const data = { ...buildSnapshotData({ ...snapshot, today: new Date() }), ...previewPeople(listSections(doc).map(({ attrs }) => attrs), snapshot) };
   const useLetterhead = letterhead !== null && letterhead.isEnabled;
   const margins: PageMargins = useLetterhead ? marginsOf(letterhead.pageMargins) : DEFAULT_MARGINS;
   const chrome = useLetterhead ? letterheadChrome(await letterheadPrint(ctx, letterhead)) : undefined;

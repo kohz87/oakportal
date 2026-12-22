@@ -18,6 +18,8 @@ export const wordComparisonSchema = z.object({
   ran: z.boolean(),
   problem: z.string().nullable(),
   cases: z.int(),
+  // Conditions not tried every way, because there were too many. A report from before this was counted has none.
+  untested: z.int().default(0),
   same: z.boolean(),
   differences: z.array(z.object({ when: z.string(), word: z.string(), oakportal: z.string() })).max(50),
 });

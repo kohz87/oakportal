@@ -51,10 +51,12 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
   if (view.documentStatus === "DRAFT") {
     const rendered = await generateEngagementLetter(ctx, { agreementId: view.id });
     if (rendered.status === "FAILED" || rendered.missing.length > 0) {
-      throw new ValidationError("The engagement letter is missing details. Fix the agreement and try again.", {
+      throw new ValidationError((rendered.left ? rendered.left + " " : "") + "The engagement letter is missing details. Fix the agreement and try again.", {
         agreement: rendered.missing.map((key) => "Missing letter detail: " + key),
       });
     }
+    // The letter is saved without them, so sending again goes on; but nobody sends it without having been told.
+    if (rendered.left) throw new ValidationError(rendered.left + " Read the letter, then send it again.");
     // Finalised only to go for signing: its signed copy is filed at completion, so the unsigned letter is not queued for SharePoint.
     await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId }, { queueSharePointFiling: false });
   }

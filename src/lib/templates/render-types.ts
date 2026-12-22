@@ -1,4 +1,5 @@
 import type { DocumentNumbers } from "./numbering/numbering-types";
+import type { SignPlace } from "./signatures/sign-mark";
 import type { TiptapNode } from "./tiptap-types";
 
 // Values for tokens. aliases hold the current item inside a repeat block.
@@ -24,6 +25,8 @@ export type RenderContext = {
   pageBreaks: ReadonlySet<TiptapNode>;
   // What each live field of a made document prints, by its node. A template has none: its fields are {{key}} text.
   fields: ReadonlyMap<TiptapNode, FieldText>;
+  // Whom each signature block is for, by the block itself. Empty in source mode, and where the text is no document of its own.
+  signatures: ReadonlyMap<TiptapNode, SignPlace>;
 };
 
 // The printed text of a live field; null when it has no value, and its name is shown in the marker instead.

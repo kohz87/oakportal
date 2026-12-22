@@ -9,10 +9,11 @@ Status words (nothing else is called proven):
 - **PROVEN (database)**: a database constraint or index enforces it; the test reads the catalogue of the test database.
 - **PROVEN (static check)**: a test reads every relevant source or schema file and finds no break; it runs in the gate.
 - **PROPERTY-TESTED**: fast-check found no counterexample in its runs. This is evidence, not a proof. The seed is fixed in tests/setup.ts; run with `FC_SEED=<n>` to explore other cases.
+- **ASSERTED**: the code stops with an error instead of breaking the rule; a test shows it with the real program.
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 152 invariants. PROPERTY-TESTED 74; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 22; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1.
+Counts: 161 invariants. PROPERTY-TESTED 80; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 24; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -181,6 +182,15 @@ Counts: 152 invariants. PROPERTY-TESTED 74; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 138 | Making a section a standard clause changes nothing its template prints or asks. Counterexample found: a template's question list left out the questions inside its partials, so they and their types would have gone | src/server/templates/prepare-template-save.ts | COUNTEREXAMPLE, FIXED | src/lib/templates/compose/compose.invariants.test.ts, tests/integration/compose-template.test.ts |
 | 139 | A question the picked sections ask in different ways stays open until one of those ways is chosen, and then has exactly that type, in any order of the picks | src/lib/templates/compose/merge-questions.ts | PROPERTY-TESTED | src/lib/templates/compose/compose.invariants.test.ts |
 | 140 | A partial that a live template prints cannot be archived, renamed or purged. Counterexample found: one printed only through another partial could | src/server/templates/live-templates-using-partial.ts, partial-usage.ts | COUNTEREXAMPLE, FIXED | tests/integration/compose-template.test.ts, src/server/templates/partial-usage.test.ts |
+| 153 | A repeated section prints once for each person its rule keeps, neighbours of one list person by person, and nothing else changes | src/lib/templates/repeats/list-copies.ts | PROPERTY-TESTED | src/lib/templates/repeats/repeated-printing.invariants.test.ts |
+| 154 | No two signature lines of a document share a key, and adding a person or a section leaves the keys of the others as they were | src/lib/templates/signatures/place-signatures.ts | PROPERTY-TESTED | src/lib/templates/repeats/repeated-printing.invariants.test.ts |
+| 155 | No made-up address is left in a stored PDF: printing stops if one is | src/lib/pdf/html-to-signable-pdf.ts | ASSERTED; tested with the real Chrome | src/lib/pdf/sign-anchors.test.ts |
+| 156 | A signer is matched by name only when one person and one signer have it and no record says otherwise; no signer is matched by name twice | src/server/esigning/anchors/match-signers.ts | PROPERTY-TESTED | src/server/esigning/anchors/match-signers.test.ts |
+| 157 | The fingerprint of a draft envelope's generated document is that of its stored PDF. Counterexample found: finalising a changed document again left the old one, so signers could not open the document | src/server/esigning/anchors/refresh-draft-envelopes.ts | COUNTEREXAMPLE, FIXED | tests/integration/esigning-anchored-fields.test.ts |
+| 158 | Adding a person to a live document later gives the same document as choosing them from the start; taking them out and back keeps every edit and touches nobody else's text | src/lib/live-doc/people/add-person.ts, remove-person.ts | PROPERTY-TESTED | src/lib/live-doc/people/live-people.invariants.test.ts |
+| 159 | Each person's copy in a live document prints exactly what the template prints for them: text, numbers, references and the place of each signature line | src/lib/live-doc/render-live-html.ts, people/start-people.ts | PROPERTY-TESTED | src/lib/live-doc/people/live-people-print.invariants.test.ts |
+| 160 | Whatever people are added, taken out or brought back and whatever sections are switched in a live document, it can be saved; a person the records do not give, or gives otherwise, is refused | src/lib/live-doc/people/follow-people.ts, find-live-change-problem.ts | PROPERTY-TESTED | src/lib/live-doc/people/live-people-print.invariants.test.ts |
+| 161 | A choice keeps its values and the labels people read through any number of saves. Counterexample found: the first save of a converted template kept "a" and lost "First" | src/lib/templates/fields/keep-field-settings.ts | COUNTEREXAMPLE, FIXED (options are carried as value and label) | src/lib/templates/fields/keep-field-settings.test.ts |
 
 Held by example tests only (not proof):
 

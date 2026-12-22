@@ -51,7 +51,6 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
       return id;
     },
   },
-  "src/server/templates/duplicate-template.ts": { kind: "template", reason: "duplicated", run: async (user) => (await duplicateTemplate(user.ctx, await newTemplate(user))).id },
   "src/server/templates/versions/restore-template-version.ts": {
     kind: "template", reason: "restored",
     run: async (user) => {
@@ -71,17 +70,6 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
       const { id } = await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
       await replaceWordTemplateFile(user.ctx, { templateId: id, fileName: "ZZ two.docx", bytes: await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" }) });
       return id;
-    },
-  },
-  "src/server/templates/convert-word/convert-word-template.ts": {
-    kind: "template", reason: "converted",
-    run: async (user) => {
-      const bytes = await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" });
-      const storageKey = user.workspaceId + "/templates/oakdoc/zz-convert.docx";
-      await getStorageProvider().put(storageKey, bytes);
-      const oakDoc = { storageKey, sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "ZZ.docx", fileSize: bytes.byteLength, fieldTags: [], unsupportedTags: [], schemaVersion: 1 };
-      const { id } = await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", category: "OTHER", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
-      return (await convertWordTemplate(user.ctx, id)).id;
     },
   },
   "src/server/templates/insert-partial.ts": { kind: "partial", reason: "created", run: async (user) => (await createPartial(user.ctx, clause("zz-one", "First"))).value.id },
@@ -104,6 +92,22 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
   },
 };
 
+// These two make their template through insert-template.ts, each with a reason of its own.
+const THROUGH_INSERT: Record<string, { kind: Kind; reason: string; run: (user: User) => Promise<string> }> = {
+  "src/server/templates/duplicate-template.ts": { kind: "template", reason: "duplicated", run: async (user) => (await duplicateTemplate(user.ctx, await newTemplate(user))).id },
+  "src/server/templates/convert-word/convert-word-template.ts": {
+    kind: "template", reason: "converted",
+    run: async (user) => {
+      const bytes = await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" });
+      const storageKey = user.workspaceId + "/templates/oakdoc/zz-convert.docx";
+      await getStorageProvider().put(storageKey, bytes);
+      const oakDoc = { storageKey, sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "ZZ.docx", fileSize: bytes.byteLength, fieldTags: [], unsupportedTags: [], schemaVersion: 1 };
+      const { id } = await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", category: "OTHER", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
+      return (await convertWordTemplate(user.ctx, id)).id;
+    },
+  },
+};
+
 // tests/lint/template-versions-kept.test.ts reads that each writer names the call; here each one is run and its version is read back.
 describe("every write of a template or a standard clause keeps its version (integration)", () => {
   let user: User;
@@ -116,7 +120,7 @@ describe("every write of a template or a standard clause keeps its version (inte
     expect(Object.keys(RUNS).sort()).toEqual(listVersionWriters().filter((file) => file.keepsVersion).map((file) => file.path).sort());
   });
 
-  it.each(Object.entries(RUNS))("%s", async (_path, { kind, reason, run }) => {
+  it.each(Object.entries({ ...RUNS, ...THROUGH_INSERT }))("%s", async (_path, { kind, reason, run }) => {
     const id = await run(user);
     const pick = { version: true, name: true, content: true, contentJson: true, placeholders: true } as const;
     const [now, kept] =

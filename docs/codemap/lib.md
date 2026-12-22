@@ -1537,8 +1537,16 @@ src/lib/templates/sections/decide-sections.invariants.test.ts — Every combinat
 src/lib/templates/sections/section-printing.invariants.test.ts — Property tests: required sections print as plain text did, off ones leave no trace, headings split without a change, fields per section
 src/lib/templates/sections/sectionless-output.test.ts — Snapshots written before sections existed: the seed templates print and are stored as they were
 src/lib/templates/sections/__snapshots__/sectionless-output.test.ts.snap — Those snapshots; never update them for a change to sections
+src/lib/templates/sections/holds-node-type.ts — True when a node of this type sits in the text
 
 ## src/lib/live-doc
+src/lib/live-doc/chosen-sections.ts — The sections a person ticks: every one but people's copies
+src/lib/live-doc/count-dead-refs.ts — How many references point to a section that is not in the text
+src/lib/live-doc/left-people-text.test.ts — Tests the sentence about people who left
+src/lib/live-doc/left-people-text.ts — Says who was taken out of a letter because they left the company
+src/lib/live-doc/list-field-attrs.ts — Every field some blocks print, also those in what a signature block signs as
+src/lib/live-doc/list-live-fields.ts — Every field the text of a live document prints, in order, each with its person
+src/lib/live-doc/live-scope.ts — The values a section prints its signature roles with, and the person it is for
 src/lib/live-doc/live-state-schema.ts — The liveState of a live document: values, sections, people, their order, and its types
 src/lib/live-doc/find-live-state-problem.ts — Why the parts of a live state disagree (order, parked sections, unmasked ID numbers, a person listed twice), or null
 src/lib/live-doc/document-version-reason.ts — Why a document version was stored, with the words History shows
@@ -1569,12 +1577,17 @@ src/lib/live-doc/make-live-document.ts — A live document from a template
 src/lib/live-doc/make-live-people.ts — The lists of the template data ("officers") as the people of a live document, with who each row of the data became. idKeys says whose record each row was read from, in the same order; one row's key never changes while the document lives
 src/lib/live-doc/person-field-label.ts — What one detail of a listed person is called: "ID number" for the officers' idNumber
 src/lib/live-doc/print-field-value.ts — A typed value as it prints, exactly as the batch would print it
+src/lib/live-doc/printed-live-value.ts — A value as it prints, with the full ID number where one is given
 src/lib/live-doc/read-live-field.ts — What a field in the text stands for now, or null when the document has no such field
+src/lib/live-doc/ref-target.ts — The section a reference means: a copy answers for the repeated section it came from
 src/lib/live-doc/render-live-html.ts — The printed text of a live document: the same HTML the template gave, with today's values, numbers and page breaks
+src/lib/live-doc/role-field.ts — The field a {{key}} in a signature block stands for, by whose copy it is in
 src/lib/live-doc/same-json.ts — True when two JSON values say the same
 src/lib/live-doc/section-place.ts — Where a section that is switched on goes among the sections of the text: before the first one that comes later in the document's own order
 src/lib/live-doc/set-field.ts — Gives one field a new value everywhere it stands
+src/lib/live-doc/settle-alias-roles.ts — Fills what a signature block inside an {{#each}} signs as when the document is made
 src/lib/live-doc/stamp-live-changes.ts — The edited document with who and when written on each value that changed; the others keep what was stored
+src/lib/live-doc/text-section-ids.ts — The ids of the sections that stand in the text, in order
 src/lib/live-doc/toggle-section.ts — Switches a section on or off, keeping its text and place
 src/lib/live-doc/token-nodes.ts — A template node as a live document holds it: each {{field}} becomes a live field with the marks of its text
 src/lib/live-doc/is-typed-id-key.ts — Whether an ID number was typed for this document instead of read from a record
@@ -1605,6 +1618,7 @@ src/lib/templates/fields/is-date-key.test.ts — Tests for is-date-key
 src/lib/templates/fields/is-date-key.ts — True for a placeholder key that asks for a day
 src/lib/templates/fields/is-list-definition.test.ts — Tests for is-list-definition
 src/lib/templates/fields/is-list-definition.ts — True for a template entry that names a repeating list, not a value to ask for
+src/lib/templates/fields/keep-field-settings.test.ts — Tests that saving keeps the labels of choices
 src/lib/templates/fields/merge-field-settings.test.ts — Tests for merge-field-settings
 src/lib/templates/fields/merge-field-settings.ts — Writes the field types set in Oakportal into the template's definitions
 src/lib/templates/fields/keep-field-settings.ts — Carries the set field types over to a question list rebuilt from the text
@@ -1617,6 +1631,7 @@ src/lib/templates/fields/parse-field-choices.ts — A definition's choice option
 src/lib/templates/fields/read-field-specs.test.ts — Tests for read-field-specs
 src/lib/templates/fields/read-field-specs.ts — The type, label and choices of each asked key from a template's definitions
 src/lib/templates/fields/setting-matches-entry.ts — True when a template entry is the definition of a key
+src/lib/templates/fields/store-field-choices.ts — Choices as they are stored: plain text, or value and label where they differ
 
 ## src/lib/templates/company-answers
 src/lib/templates/company-answers/company-answer-types.ts — Types of the person and fee questions each company answers, and the groups that may be picked
@@ -1635,6 +1650,7 @@ src/lib/templates/company-answers/split-company-questions.ts — Parts a batch's
 ## src/lib/templates/party
 src/lib/templates/party/default-picks.test.ts — Tests for default-picks
 src/lib/templates/party/default-picks.ts — Who is ticked when a people list opens
+src/lib/templates/party/offered-parties.ts — Whom a list of people offers from the parties of a company
 src/lib/templates/party/single-picker-labels.ts — The plain names of the single-person pickers
 src/lib/templates/party/group-party-rows.ts — Groups officer and shareholder rows that are one person, under their pick key
 src/lib/templates/party/is-pick-supplied-key.test.ts — Tests for is-pick-supplied-key
@@ -1887,14 +1903,12 @@ src/lib/templates/oak-doc/to-tiptap/enter-control.ts — Goes into a control tha
 src/lib/templates/oak-doc/to-tiptap/field-block.ts — A field control around whole paragraphs: Word prints the value in the first one and clears the rest, so it is one paragraph with the field in it, set as the first one is
 src/lib/templates/oak-doc/to-tiptap/field-token.ts — The {{key}} text a Word field becomes, written down with whatever about it needs a look; null when its name cannot be a key
 src/lib/templates/oak-doc/to-tiptap/group-sections.ts — The blocks as sections: a new one wherever the condition, the list or the page changes
-src/lib/templates/oak-doc/to-tiptap/is-alone-in-list.ts — True when a control holds everything that a repeating section repeats: nothing stands beside it, or beside what it is in, up to the repeated item
 src/lib/templates/oak-doc/to-tiptap/is-slot-tag.ts — True for a control that stands for a whole list: the numbered resolutions, or an agreement's services, fees or companies
 src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a partial, a signature marker or no tag at all
 src/lib/templates/oak-doc/to-tiptap/is-word-on.ts — Whether a Word on/off property (w:b, w:caps, w:pageBreakBefore) is on: there, and not set to "0", "false" or "none"
 src/lib/templates/oak-doc/to-tiptap/list-nodes.ts — Blocks as the editor's nodes, with neighbouring list lines gathered into lists, one inside another by depth
 src/lib/templates/oak-doc/to-tiptap/list-ref-of.ts — The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items), or null
 src/lib/templates/oak-doc/to-tiptap/name-of-blocks.ts — A name for a section made of these blocks: its first heading, or its first words, with each field by its label
-src/lib/templates/oak-doc/to-tiptap/nested-values.ts — "director.name" and "director.address.full" as nested values, the way a template looks them up
 src/lib/templates/oak-doc/to-tiptap/note-word-part.ts — Says in the report what the editor cannot hold of a Word element that is not plain text
 src/lib/templates/oak-doc/to-tiptap/person-field-base.ts — For a field about one picked person: the start of its key ("secretary") and which of the company's people may be picked (none means any)
 src/lib/templates/oak-doc/to-tiptap/place-of.ts — Where something is, by the words that stand there: Near “The directors resolved…”
@@ -1914,7 +1928,71 @@ src/lib/templates/oak-doc/to-tiptap/table-rows.ts — Rows as the editor's, with
 src/lib/templates/oak-doc/to-tiptap/word-blocks.ts — The blocks of a Word document, cell or control, in order, each with the condition and the list it depends on
 src/lib/templates/oak-doc/to-tiptap/word-cell.ts — One Word table cell. field: the field control around the whole cell, whose value is then the cell's text
 src/lib/templates/oak-doc/to-tiptap/word-inline.ts — The text, fields, links and breaks inside a Word paragraph as editor text
+src/lib/templates/oak-doc/to-tiptap/word-numbers.test.ts — Tests Word's own numbers, hidden fields, untested conditions and the report's sentences
 src/lib/templates/oak-doc/to-tiptap/word-paragraph.ts — One Word paragraph as a paragraph, heading or list line
 src/lib/templates/oak-doc/to-tiptap/word-table.ts — One Word table
 src/lib/templates/render-value-text.test.ts — Tests: one full stop across marks, values of several lines, and what a repeated section does not ask
 src/lib/templates/sections/repeat-item-names.ts — What one entry of a repeated section is called in its fields: {{director.name}} in a section for each director
+
+## src/lib/live-doc/people
+src/lib/live-doc/people/add-person.ts — Adds a person at the end of a list: each repeated section of the list that is used gets a copy for them
+src/lib/live-doc/people/copy-owner.ts — Whose copy a section of the document is, and of which repeated section; null for a section that is nobody's copy
+src/lib/live-doc/people/drop-listed-person.ts — Takes a person out of a list an {{#each}} wrote out, line by line
+src/lib/live-doc/people/entry-field.ts — The field {{director.name}} is in one person's copy; null when it is not about the entry
+src/lib/live-doc/people/follow-people.ts — The stored document with its people changed as in the edited one, for comparing the rest
+src/lib/live-doc/people/list-repeat.ts — What a list of a live document repeats for, from its name; null for a list an {{#each}} wrote out
+src/lib/live-doc/people/live-list-name.ts — The name liveState.people keeps a repeated section's list under: "repeat.directors", or "repeat.contacts.zz_agents" for the contacts of a section of that name
+src/lib/live-doc/people/live-people-print.invariants.test.ts — Property tests: copies print as the template does, and the server accepts any adding and removing
+src/lib/live-doc/people/live-people.invariants.test.ts — Property tests: everyone gets their copies in printing order, adding later equals choosing from the start, out and back keeps every edit, one person changes alone, and what is stored is valid
+src/lib/live-doc/people/live-person-row.ts — A person of a live document as a printed section reads them ({{director.name}}): the way back from toLivePerson
+src/lib/live-doc/people/make-pattern-copy.ts — What a copy of a repeated section says for anybody, for telling what was rewritten
+src/lib/live-doc/people/make-person-copy.ts — One person's own copy of a repeated section, from its pattern: a section of its own that no longer repeats, whose fields about the person are tied to them
+src/lib/live-doc/people/person-copy-id.ts — The id of one person's copy of a repeated section
+src/lib/live-doc/people/person-field-key.ts — A listed person's value by the name a template gives it
+src/lib/live-doc/people/person-field-name.ts — The name a person's value is kept under in liveState.people: "name" for {{director.name}}, the whole key for an answer ("item.shares")
+src/lib/live-doc/people/person-record-key.ts — The record a person of a list comes from: their key without the count of a second shareholding
+src/lib/live-doc/people/put-copy.ts — Puts a person's copy after the section with the given id, in the order of the sections and in the text
+src/lib/live-doc/people/remove-person.ts — Takes a person out of a list: their copies leave the text and are kept with their edits, so addPerson brings them back as they were
+src/lib/live-doc/people/repeated-sections.ts — The patterns of the repeated sections that print the list, in the order of the document
+src/lib/live-doc/people/start-people.ts — Writes out the repeated sections of a document that is being made: one copy for each person, where the template has the section and in the order it prints (listCopies)
+src/lib/live-doc/people/to-live-person.ts — A chosen person as the live document keeps them
+src/lib/live-doc/people/update-person.ts — Brings one person's details up to the record; what was typed stays
+src/lib/live-doc/people/with-pattern-fields.ts — The person with every detail the repeated sections print, blank where the record has none
+
+## src/lib/pdf
+src/lib/pdf/html-to-signable-pdf.ts — Prints a document to PDF and says where each line of its signature blocks stands in it
+src/lib/pdf/link-sign-marks.ts — Wraps each marked line of a signature block in a link to a made-up address, so that Chrome writes its place into the PDF
+src/lib/pdf/read-sign-anchors.ts — Reads the box of each marked line from the links Chrome wrote (link-sign-marks.ts), and returns the PDF without them
+src/lib/pdf/sign-anchor-schema.ts — Where a line of a signature block stands in a PDF: its page, from 1, and its box as shares of that page, from the top left corner, as signature boxes are stored
+src/lib/pdf/sign-anchors.test.ts — Tests with the real Chrome that signature lines are read from the PDF at their place, move to the next page with the text, and leave no address behind
+
+## src/lib/templates
+src/lib/templates/nested-values.ts — "director.name" and "director.address.full" as nested values, the way a template looks them up
+
+## src/lib/templates/repeats
+src/lib/templates/repeats/doc-people.ts — What a template with repeated sections asks about people: the lists to pick, their names and sections, and the questions for each person
+src/lib/templates/repeats/is-person-rule-field.ts — True when a rule per person may test this field: something printed about each entry, or a question answered for each person (item.shares)
+src/lib/templates/repeats/list-copies.ts — The parts a document prints, in order: a repeated section once for each person its rule keeps, neighbours of one list person by person
+src/lib/templates/repeats/person-field-uses.ts — The fields about its own person that a repeated section prints ("director.address", "item.shares"), standard clauses included
+src/lib/templates/repeats/person-fields.ts — What a repeated section can print about each entry of its list, by field, with labels (PERSON_FIELDS)
+src/lib/templates/repeats/person-lists.test.ts — Tests the fields about each person against what the server fills in, what a template asks about people, its preview, and a rule per person in words
+src/lib/templates/repeats/person-questions-in-doc.ts — What these sections ask about each person of their lists ({{item.shares}} in the text, or in the rule per person), by the list's tag
+src/lib/templates/repeats/person-rule-text.ts — A rule per person in words: "companies only", or "only when Role is Managing director"
+src/lib/templates/repeats/person-rule.ts — The rule that says for whom a repeated section prints ("if this director is a company"), or null
+src/lib/templates/repeats/preview-people.ts — The lists the preview of a template prints: the sample company's directors and shareholders, its primary contact in every list of contacts, and one resolution that shows its two fields, so that no repeated section is missing from the preview
+src/lib/templates/repeats/printed-person-fields.ts — Every field about a person that this document prints, with the person: once for each copy its rules per person let through
+src/lib/templates/repeats/read-repeat-rows.ts — The entries a repeated section prints, from the template data: people under the list's tag, resolutions from the text typed for them
+src/lib/templates/repeats/repeat-labels.ts — What a section repeats for, in words
+src/lib/templates/repeats/repeat-list-tag.ts — The list a repeated section prints, by the tag Word templates use for it, or null for a section that does not repeat
+src/lib/templates/repeats/repeat-row.ts — One entry of a repeated section's list, as it is printed: its key, which never changes within a document, and its values by field ("director.name")
+src/lib/templates/repeats/repeat-text.ts — For whom a section prints, in words: "for each director, companies only"
+src/lib/templates/repeats/repeated-printing.invariants.test.ts — Tests and property tests of printing a section for each person: 0, 1 and 12 people, neighbours person by person, rules per person, and a key of its own for every signature line
+src/lib/templates/repeats/to-repeat-rows.ts — The people of a list as the rows a repeated section prints, each with a key of its own (a second holding of one person is "key#2")
+src/lib/templates/repeats/whole-rule.ts — The rule that says whether the whole section is used, or null
+
+## src/lib/templates/signatures
+src/lib/templates/signatures/place-signatures.ts — Whom each signature block of a document is for
+src/lib/templates/signatures/render-signature.ts — A signature block: room to sign over a line, then the name, what the person signs as, and a line for the date
+src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
+src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
+src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in

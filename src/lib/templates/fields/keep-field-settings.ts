@@ -11,7 +11,7 @@ export function keepFieldSettings(rebuilt: readonly unknown[], stored: unknown):
     const valueType = asFieldType(record?.valueType);
     const documentYear = record?.documentYear === true;
     if (typeof record?.key !== "string" || !keys.has(record.key) || !(valueType || documentYear)) return [];
-    return [{ key: record.key, valueType: valueType ?? null, options: valueType ? parseFieldChoices(record.options).map((choice) => choice.value) : [], documentYear }];
+    return [{ key: record.key, valueType: valueType ?? null, options: valueType ? parseFieldChoices(record.options) : [], documentYear }];
   });
   return mergeFieldSettings(rebuilt, settings);
 }

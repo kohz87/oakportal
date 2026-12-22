@@ -11,6 +11,7 @@ import { checkLiveJson } from "./check-live-json";
 import { dropOtherYearFees } from "./drop-other-year-fees";
 import { liveChangeSummary } from "./live-change-summary";
 import type { LiveDocument } from "./live-document";
+import { liveFieldSpecs } from "./live-field-specs";
 import { livePlaceholderData } from "./live-placeholder-data";
 import { liveQuestions } from "./live-questions";
 import { liveYearEnd } from "./live-year-end";
@@ -79,8 +80,9 @@ describe("the names of a repeat's items", () => {
   });
   it("in a repeated section are none; the same name outside it still is", () => {
     const repeated = section("each", { repeat: "directors" }, line("{{director.name}}, {{item.shares}}, {{venue}}"));
-    expect(asked(makeLiveExample(doc(repeated), {}))).toEqual(["venue"]);
-    expect(liveQuestions(makeLiveExample(doc(repeated, section("b", {}, line("{{director.name}}"))), {})).map((one) => [one.key, one.places])).toEqual([["director.name", 1], ["venue", 1]]);
+    const data = { "repeat.directors": [{ key: "officer:a", values: { "director.name": "ZZ Tan", "item.shares": "10" } }] };
+    expect(asked(makeLiveExample(doc(repeated), data))).toEqual(["venue"]);
+    expect(liveQuestions(makeLiveExample(doc(repeated, section("b", {}, line("{{director.name}}"))), data)).map((one) => [one.key, one.places])).toEqual([["venue", 1], ["director.name", 1]]);
   });
 });
 
@@ -117,6 +119,15 @@ describe("the question that holds the financial year", () => {
 });
 
 describe("what a live document shares with the older way", () => {
+  it("a choice keeps the words people read beside the value it prints", () => {
+    const choices = [{ value: "a", label: "First" }, { value: "Second", label: "Second" }];
+    const live = makeLiveExample(doc(line("{{holder}}")), { holder: "a" }, { specs: [spec("holder", "choice", { choices })] });
+    expect(live.state.fields.holder!.options).toEqual([{ value: "a", label: "First" }, "Second"]);
+    checkLiveJson({ contentJson: live.doc, liveState: live.state });
+    expect(liveFieldSpecs(live.state)[0]!.choices).toEqual(choices);
+    expect(renderLiveHtml(live)).toBe("<p>a</p>");
+  });
+
   it("a value of several lines prints on several lines, as the template prints it", () => {
     const template = doc(line("To {{company.address.letter}}."));
     const data = { company: { address: { letter: "1 ZZ Road\nSingapore <1>" } } };

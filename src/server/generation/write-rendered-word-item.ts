@@ -42,6 +42,7 @@ export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWri
         content: "",
         placeholderData: input.values as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
+        signAnchors: Prisma.DbNull,
         docxFileId: input.docxFileId,
         templateNameNote: input.templateName,
         revision: { increment: 1 },

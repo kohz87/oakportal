@@ -5,6 +5,7 @@ import { defaultPicks } from "@/lib/templates/party/default-picks";
 import { legacyAnswersToPicks } from "@/lib/templates/party/legacy-answers-to-picks";
 import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
 import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
+import { listsInUse } from "./lists-in-use";
 import { personAnswerProblems } from "./person-answer-problems";
 import { peoplePayload } from "./people-payload";
 import { pickProblems } from "./pick-problems";
@@ -15,13 +16,15 @@ import type { WizardState } from "./wizard-types";
 
 // The People card's state: the lists the chosen templates ask about, the picks, and the answers per picked person. When the lists load,
 // one with no picks yet gets its defaults, and answers saved by name (before people had keys) move to their keys.
-export function usePeopleSetup(state: WizardState, update: (patch: Partial<WizardState>) => void, wordTemplateIds: readonly string[], onFilled?: (patch: Partial<WizardState>) => void) {
-  const { sections, loading, error } = usePersonQuestions(wordTemplateIds, state.companyIds);
+export function usePeopleSetup(state: WizardState, update: (patch: Partial<WizardState>) => void, templateIds: readonly string[], plan: Parameters<typeof listsInUse>[1], onFilled?: (patch: Partial<WizardState>) => void) {
+  const { sections: all, loading, error } = usePersonQuestions(templateIds, state.companyIds);
+  // Lists whose sections are all off keep their picks, but are neither shown, checked nor sent.
+  const sections = listsInUse(all, plan);
 
   useEffect(() => {
     let people: PartyPicks = state.people;
     let personAnswers: Record<string, OakDocPersonAnswers> = state.personAnswers;
-    for (const section of sections) {
+    for (const section of all) {
       for (const company of section.companies) {
         if (people[company.companyId]?.[section.section] !== undefined) continue;
         const candidates = [...new Map([...company.officers, ...company.shareholders].map((party) => [party.key, party])).values()];
@@ -39,12 +42,12 @@ export function usePeopleSetup(state: WizardState, update: (patch: Partial<Wizar
     }
     // Runs when a new set of lists arrives (and when a restored batch replaces the picks), not on every answer typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections, state.people]);
+  }, [all, state.people]);
 
   // Every officer and shareholder offered, by company: one person has one key.
   const listed = useMemo(() => {
     const byCompany = new Map<string, Map<string, Party>>();
-    for (const section of sections) {
+    for (const section of all) {
       for (const company of section.companies) {
         const parties = byCompany.get(company.companyId) ?? new Map<string, Party>();
         for (const party of [...company.officers, ...company.shareholders]) parties.set(party.key, party);
@@ -52,7 +55,7 @@ export function usePeopleSetup(state: WizardState, update: (patch: Partial<Wizar
       }
     }
     return byCompany;
-  }, [sections]);
+  }, [all]);
 
   // The picked people who can still be shown. A person no longer on the company's lists drops out; a searched contact stays.
   const chosen = (companyId: string, tag: string): Party[] =>

@@ -11,6 +11,7 @@ const h = vi.hoisted(() => {
         { id: "r1", name: "Ann Lee", type: "SIGNER", email: "ann@example.test", role: "대표", requiresAccessCode: false, signingOrder: null, signingGroup: null },
       ]),
       esigningRecipientDocument: many([{ recipientId: "r1", documentId: "d1" }]),
+      esigningEnvelopeEvent: many([]),
       esigningDocumentFieldDefinition: many([{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }]),
     },
   };

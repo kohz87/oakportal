@@ -17,7 +17,8 @@ export type ListRef = { list: string | null; ordered: boolean; level: number; nu
 export type Block = Pick<Scope, "rule" | "repeat"> & { node: TiptapNode; list: ListRef | null; breakBefore: boolean; breakAfter: boolean; place: string };
 
 export type WordStyle = { heading: number | null; marks: ReadonlySet<string>; numbering: { list: string; level: number } | null };
-export type WordNumberLevel = { format: string; text: string; start: number };
+// counter: what the numbers are counted by; lists of one definition go on from each other, unless a list says to start again (restart).
+export type WordNumberLevel = { format: string; text: string; start: number; counter: string; restart: boolean };
 
 // What one conversion reads from and writes down as it goes.
 export type Converter = {
@@ -31,7 +32,9 @@ export type Converter = {
   // Each condition and list that was carried, to find any that turned out to hold no text.
   entered: { tag: string; rule: OakDocCondition | null; repeat: number | null; place: string }[];
   fields: Map<string, ConvertedField>;
+  // What each counter has reached, by depth, and the depths of lists ("7|0") that have started again as they say they do.
   counters: Map<string, number[]>;
+  restarted: Set<string>;
   tables: number;
   repeats: number;
   // The text or table row being read, for the report.

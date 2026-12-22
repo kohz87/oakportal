@@ -51,7 +51,7 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
     now,
   );
   try {
-    await lockFinalisedDocument(ctx, { documentId, revision: doc.revision, userId, now, title: doc.title, metadata, vaultDocumentId: vault.documentId, filing });
+    await lockFinalisedDocument(ctx, { documentId, revision: doc.revision, userId, now, title: doc.title, metadata, vaultDocumentId: vault.documentId, pdf: bytes, filing });
   } catch (err) {
     // The lock did not take (someone else changed the document), so the copy just filed must not stay in the vault.
     await discardOrphanVaultDocument(ctx, vault.documentId, "Finalise did not complete");

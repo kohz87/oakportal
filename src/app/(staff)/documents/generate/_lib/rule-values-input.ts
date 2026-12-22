@@ -3,6 +3,7 @@ import { questionsInUse } from "@/lib/templates/company-answers/questions-in-use
 import { documentYearEnd } from "@/lib/templates/fields/document-year-end";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { certainFieldKeys } from "@/lib/templates/sections/certain-field-keys";
 import type { RuleValuesInput } from "../actions/load-rule-values-action";
 import type { WizardTemplate } from "./wizard-types";
@@ -19,7 +20,10 @@ export function ruleValuesInput(input: {
 }): RuleValuesInput | null {
   const { companyIds, specs, shared } = input;
   const ruled = (template: WizardTemplate) =>
-    (template.sections ?? []).flatMap(({ attrs }) => (attrs.use !== "required" && attrs.rule && !specs.some((spec) => spec.key === attrs.rule?.field) ? [attrs.rule.field] : []));
+    (template.sections ?? []).flatMap(({ attrs }) => {
+      const rule = attrs.use === "required" ? null : wholeRule(attrs);
+      return rule && !specs.some((spec) => spec.key === rule.field) ? [rule.field] : [];
+    });
   const templates = input.templates.filter((template) => ruled(template).length > 0);
   if (templates.length === 0 || companyIds.length === 0) return null;
   const fields = new Set(templates.flatMap(ruled));

@@ -23,5 +23,5 @@ export async function readGeneratedPdf(ctx: Ctx, input: unknown): Promise<{ name
     return { name: file.name, bytes };
   }
   if (isBlankHtml(doc.content)) throw new NotFoundError("This document has no PDF yet.");
-  return { name: sanitizeFileName(doc.title) + ".pdf", bytes: await printDocumentPdf(ctx, doc, doc.content) };
+  return { name: sanitizeFileName(doc.title) + ".pdf", bytes: (await printDocumentPdf(ctx, doc, doc.content)).bytes };
 }

@@ -10,11 +10,12 @@ import { loadFullIdNumbers } from "./id-numbers/load-full-id-numbers";
 // them (idFields) and mayPrint says so; each one read is added to secrets so a failure can be scrubbed of it. idKeys are the
 // ID fields a picked person supplies and whose record each is: their full numbers come back in idValues, for the printed copy only.
 // peopleIdKeys says whose record each row of the lists was read from, in the same order, for a live document.
+// people are the ID fields printed for the people of repeated sections, and whose each is: numbers has theirs by that key.
 export async function loadPrintData(
   ctx: Ctx,
   companyId: string,
-  input: { idFields: readonly string[]; idKeys: Readonly<Record<string, string>>; mayPrint: boolean; secrets: Set<string>; documentYearEnd?: string | null },
-): Promise<{ data: TemplateData; printData: TemplateData; idValues: Record<string, string>; idAudit: { fields: string[]; count: number } | null; peopleIdKeys: Record<string, (string | null)[]> }> {
+  input: { idFields: readonly string[]; idKeys: Readonly<Record<string, string>>; people?: readonly { field: string; key: string }[]; mayPrint: boolean; secrets: Set<string>; documentYearEnd?: string | null },
+): Promise<{ data: TemplateData; printData: TemplateData; idValues: Record<string, string>; numbers: ReadonlyMap<string, string>; idAudit: { fields: string[]; count: number } | null; peopleIdKeys: Record<string, (string | null)[]> }> {
   const snapshot = await loadCompanySnapshot(ctx, companyId);
   const today = new Date();
   const { documentYearEnd } = input;
@@ -22,10 +23,12 @@ export async function loadPrintData(
   const keyOf = (kind: string) => (row: { id?: string }) => (row.id ? kind + ":" + row.id : null);
   const peopleIdKeys = { officers: snapshot.company.officers.map(keyOf("officer")), shareholders: snapshot.company.shareholders.map(keyOf("shareholder")) };
   const officerKeys = input.idFields.length > 0 ? snapshot.company.officers.flatMap((officer) => (officer.id ? ["officer:" + officer.id] : [])) : [];
-  const wanted = [...new Set([...officerKeys, ...Object.values(input.idKeys)])];
-  if (wanted.length === 0 || !input.mayPrint) return { data, printData: data, idValues: {}, idAudit: null, peopleIdKeys };
+  const people = input.people ?? [];
+  const wanted = [...new Set([...officerKeys, ...Object.values(input.idKeys), ...people.map((one) => one.key)])];
+  const masked = { data, printData: data, idValues: {}, numbers: new Map<string, string>(), idAudit: null, peopleIdKeys };
+  if (wanted.length === 0 || !input.mayPrint) return masked;
   const targets = await findIdTargets(ctx, wanted);
-  if (targets.length === 0) return { data, printData: data, idValues: {}, idAudit: null, peopleIdKeys };
+  if (targets.length === 0) return masked;
   const numbers = loadFullIdNumbers(targets);
   for (const number of numbers.values()) input.secrets.add(number);
   const idValues = Object.fromEntries(
@@ -39,5 +42,6 @@ export async function loadPrintData(
     return full ? { ...officer, idNumberFull: full } : officer;
   });
   const printData = buildSnapshotData({ ...snapshot, company: { ...snapshot.company, officers }, today, documentYearEnd });
-  return { data, printData, idValues, idAudit: { fields: [...input.idFields, ...Object.keys(idValues)], count: new Set(targets.map((target) => target.person)).size }, peopleIdKeys };
+  const listed = people.filter((one) => numbers.has(one.key)).map((one) => one.field);
+  return { data, printData, idValues, numbers, idAudit: { fields: [...new Set([...input.idFields, ...Object.keys(idValues), ...listed])], count: new Set(targets.map((target) => target.person)).size }, peopleIdKeys };
 }

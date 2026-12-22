@@ -5,9 +5,9 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import type { Clauses } from "./load-clauses";
 
 // One stored template as something to pick sections from. A Word template has none.
-export function composeSource(row: { id: string; name: string; version: number; contentJson: unknown; placeholders: unknown }, clauses: Clauses): ComposeSource {
-  const { id, name, version, contentJson, placeholders } = row;
+export function composeSource(row: { id: string; name: string; version: number; isActive: boolean; contentJson: unknown; placeholders: unknown }, clauses: Clauses): ComposeSource {
+  const { id, name, version, isActive: active, contentJson, placeholders } = row;
   const word = isOakDocTemplate(contentJson);
   const pieces = !word && isTiptapNode(contentJson) ? outlinePieces({ name, doc: contentJson, placeholders, clauses: clauses.docs, clauseLabel: clauses.labelOf }) : [];
-  return { id, name, version, word, pieces };
+  return { id, name, version, word, active, pieces };
 }

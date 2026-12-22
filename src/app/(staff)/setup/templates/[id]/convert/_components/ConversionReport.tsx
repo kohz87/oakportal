@@ -1,6 +1,7 @@
 import { Card, EmptyState, ListRow } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { ConversionReport as Report } from "@/lib/templates/oak-doc/to-tiptap/conversion-report-schema";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { groupNotes } from "../_lib/group-notes";
 import { WordsCard } from "./WordsCard";
 
@@ -30,7 +31,7 @@ export function ConversionReport({ report }: { report: Report }) {
       ) : null}
       <Card title="Carried over">
         <div className="list">
-          <ListRow title={countNoun(report.fields.length, "field")} subtitle={report.fields.map((field) => field.key).join(", ") || "The Word template has no fields."} />
+          <ListRow title={countNoun(report.fields.length, "field")} subtitle={[...new Set(report.fields.map((field) => ruleFieldLabel(field.key)))].join(", ") || "The Word template has no fields."} />
           <ListRow title={countNoun(report.sections, "section")} subtitle={report.sections === 0 ? "Nothing in it is conditional or repeated, so it is one text." : "Their rules and lists are in the editor."} />
         </div>
       </Card>

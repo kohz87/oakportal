@@ -1,0 +1,67 @@
+// @vitest-environment node
+import { existsSync } from "node:fs";
+import { PDFDocument } from "pdf-lib";
+import { describe, expect, it } from "vitest";
+import { renderTemplateHtml } from "@/lib/templates/render-template-html";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { chromePath } from "./chrome-path";
+import { htmlToSignablePdf } from "./html-to-signable-pdf";
+import { linkSignMarks } from "./link-sign-marks";
+import { readSignAnchors } from "./read-sign-anchors";
+
+const hasChrome = existsSync(chromePath());
+const MARGINS = { top: 25, right: 20, bottom: 25, left: 20 };
+const para = (text: string, link?: string): TiptapNode => ({ type: "paragraph", content: [{ type: "text", text, ...(link ? { marks: [{ type: "link", attrs: { href: link } }] } : {}) }] });
+const sign: TiptapNode = { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name", "date"] } };
+const each: TiptapNode = { type: "oakSection", attrs: { id: "sign", title: "Sign", use: "required", rule: null, numbered: false, pageBreakBefore: false, repeat: "directors" }, content: [sign] };
+const rows = (count: number) => Array.from({ length: count }, (_, i) => ({ key: "officer:" + i, values: { "director.name": "ZZ Tan" } }));
+const page = (lines: number, people: number) =>
+  renderTemplateHtml({ contentJson: { type: "doc", content: [para("ZZ our site", "https://zz.example/real"), ...Array.from({ length: lines }, (_, i) => para("Line " + i)), each] }, data: { "repeat.directors": rows(people) }, partials: [] });
+
+// Where the words of a page start, as shares from the top left, to hold the boxes against what is really printed.
+async function wordsOn(pdf: Uint8Array) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(pdf), useSystemFonts: false, verbosity: 0 }).promise;
+  const found: { page: number; text: string; x: number; y: number }[] = [];
+  for (let n = 1; n <= doc.numPages; n += 1) {
+    const one = await doc.getPage(n);
+    const { width, height } = one.getViewport({ scale: 1 });
+    for (const item of (await one.getTextContent()).items) if ("str" in item && item.str.trim()) found.push({ page: n, text: item.str, x: item.transform[4] / width, y: 1 - item.transform[5] / height });
+  }
+  return found;
+}
+
+describe("the marks of a printed signature block", () => {
+  it("become links only for marks that are whole, each once, and a PDF without marks is left alone", async () => {
+    const html = page(0, 2);
+    const { marks, html: linked } = linkSignMarks(html);
+    expect(marks.map(({ mark }) => mark.key)).toEqual(["sign|officer:0|1|signature", "sign|officer:0|1|date", "sign|officer:1|1|signature", "sign|officer:1|1|date"]);
+    expect(linked).not.toContain("data-sign");
+    expect(linkSignMarks(html + html).marks).toHaveLength(4);
+    expect(linkSignMarks('<span data-sign="nonsense">x</span><span data-sign="{}">y</span>')).toEqual({ html: "xy", marks: [] });
+    const plain = new Uint8Array([1, 2, 3]);
+    expect((await readSignAnchors(plain, [])).bytes).toBe(plain);
+  });
+
+  it.runIf(hasChrome)("have their exact place read from a real PDF, move to the next page with the text, and leave no address behind", async () => {
+    const [short, long] = await Promise.all([page(3, 12), page(26, 2)].map((html) => htmlToSignablePdf({ html, pageSize: "A4", margins: MARGINS })));
+    expect(short!.anchors).toHaveLength(24);
+    expect(new Set(short!.anchors.map((one) => one.page)).size).toBeGreaterThan(1);
+    expect(long!.anchors[0]!.page).toBeGreaterThan(short!.anchors[0]!.page);
+    for (const { bytes, anchors } of [short!, long!]) {
+      const words = await wordsOn(bytes);
+      for (const one of anchors) {
+        // The line of underscores lies inside the box, on the box's page.
+        const line = words.filter((word) => word.page === one.page && word.text.includes("___") && word.y > one.y && word.y <= one.y + one.height + 0.002);
+        expect(line, one.key).toHaveLength(1);
+        expect(Math.abs(line[0]!.x - one.x)).toBeLessThan(one.field === "date" ? 0.09 : 0.01);
+        expect(one.height).toBeGreaterThan(one.field === "signature" ? 0.04 : 0.01);
+        expect(one.width).toBeLessThan(0.4);
+      }
+      const saved = await PDFDocument.load(bytes);
+      const raw = saved.context.enumerateIndirectObjects().map(([, object]) => object.toString()).join("\n") + Buffer.from(bytes).toString("latin1");
+      expect(raw).not.toMatch(/sign-[0-9a-f]{8}|\.invalid/);
+      expect(raw).toContain("https://zz.example/real");
+    }
+  }, 60_000);
+});

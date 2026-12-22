@@ -30,7 +30,8 @@ export interface FieldPopoverProps {
   /** The field in the text, to stand beside. */
   anchor: () => Element | null;
   onChange: (values: LiveValues) => void;
-  onOwnText: (text: string) => void;
+  /** Null where the text of the place is not a person's to write, as in a signature block. */
+  onOwnText: ((text: string) => void) | null;
 }
 
 // What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only
@@ -60,7 +61,7 @@ export function FieldPopover({ boxRef, documentId, state, attrs, places, source,
 
   const label = field?.label ?? attrs.key;
   const change = (next: LiveValues) => setValues((now) => ({ ...now, ...next }));
-  const from = stored ? { source: stored.source, note: stored.sourceNote, name: stored.byId ? (names[stored.byId] ?? null) : null } : field && { source: field.source, note: null, name: null };
+  const from = stored ? { source: stored.source, note: stored.sourceNote, name: stored.byId ? (names[stored.byId] ?? null) : null } : field && { source: field.source, note: field.source === "contact" ? field.personName : null, name: null };
   const spec = stored && liveFieldSpecs(state).find((one) => one.key === attrs.key);
   return (
     <OverlayPortal>
@@ -93,10 +94,12 @@ export function FieldPopover({ boxRef, documentId, state, attrs, places, source,
           {field ? (
             <>
               <Button type="submit">{places > 1 ? "Change in all " + places + " places" : "Change it"}</Button>
-              <Button variant="ghost" disabled={masked} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
-                Only here, as my own text
-              </Button>
-              {masked ? <p className="live-pop-from">The document prints the full number. To write your own here, type the number first.</p> : null}
+              {onOwnText ? (
+                <Button variant="ghost" disabled={masked} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
+                  Only here, as my own text
+                </Button>
+              ) : null}
+              {masked && onOwnText ? <p className="live-pop-from">The document prints the full number. To write your own here, type the number first.</p> : null}
             </>
           ) : null}
         </form>

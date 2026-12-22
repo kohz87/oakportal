@@ -69,7 +69,13 @@ export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: s
       const row = await insertTemplate(
         tx, ctx, userId, data,
         { ...prepared, placeholders: mergeFieldSettings(prepared.placeholders, settings) as Prisma.InputJsonArray },
-        { reason: "composed", details: { sources: from } satisfies ComposedFrom, audit: { sections: picks.length, sources: from.map(({ templateId, version }) => ({ templateId, version })) } },
+        {
+          reason: "composed",
+          details: { sources: from } satisfies ComposedFrom,
+          // A template nobody has checked yet does not go live through a copy.
+          isActive: [...rows.values()].every((source) => source.isActive),
+          audit: { action: "TEMPLATE_CREATED", summary: "Created template " + data.name + " from sections", after: { sections: picks.length, sources: from.map(({ templateId, version }) => ({ templateId, version })) } },
+        },
       );
       return { id: row.id, name: row.name };
     })

@@ -7,6 +7,7 @@ import { insertSection } from "@/components/editor/insert-section";
 import { pieceRanges, type PieceRange } from "@/components/editor/piece-ranges";
 import { putCursorIn } from "@/components/editor/put-cursor-in";
 import { selectedPiece } from "@/components/editor/selected-piece";
+import { selectedSignature } from "@/components/editor/selected-signature";
 import { Button, Card } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
@@ -16,6 +17,7 @@ import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { SectionSettings } from "./SectionSettings";
+import { SignatureSettings } from "./SignatureSettings";
 import { SplitByHeadings } from "./SplitByHeadings";
 
 export interface SectionListProps {
@@ -33,6 +35,7 @@ export function SectionList({ editor, specs, partials }: SectionListProps) {
   const sectioned = pieces.some((piece) => piece.attrs);
   const chosen = selectedPiece(editor.state);
   const at = pieces.findIndex((piece) => piece.from === chosen?.from);
+  const signature = selectedSignature(editor.state);
   const [added, setAdded] = useState(0);
   const choose = (piece: PieceRange) => {
     editor.view.dispatch(putCursorIn(editor.state.tr, piece.from));
@@ -72,6 +75,7 @@ export function SectionList({ editor, specs, partials }: SectionListProps) {
           {added > 0 ? "Section added." : ""}
         </span>
       </Card>
+      {signature ? <SignatureSettings key={signature.at} editor={editor} signature={signature} /> : null}
       {sectioned && chosen ? <SectionSettings editor={editor} piece={chosen} first={at === 0} last={at === pieces.length - 1} specs={specs} partials={partials} /> : null}
     </>
   );

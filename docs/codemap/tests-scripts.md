@@ -81,6 +81,8 @@ tests/integration/list-company-scope.test.ts — Integration: e-signing, service
 tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
+tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
+tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
 tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows and who may Retry them
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
@@ -818,8 +820,10 @@ tests/integration/mcp-company-officer-proposal.test.ts — approved, rejected an
 tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejected and stale cases for deadline filing; a client-filed deadline says so in its proof note
 tests/integration/mcp-merge-contacts-proposal.test.ts — approved, rejected and stale cases for contact merge
 tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and stale cases for task status
-tests/integration/live-documents.test.ts — Making, saving, finalising and picking in live documents; clashes; ID numbers; letters refreshed
+tests/integration/esigning-anchored-fields.test.ts — With the real Chrome: boxes go to the matching signer, move with the text in a draft envelope and never in a sent one, and hand-placed ones are pointed out
+tests/integration/generation-repeats.test.ts — Sections for each person through generation: everyone or the picked ones, ID numbers read only for who is printed, answers about each person, contact lists
 tests/integration/live-documents-join.test.ts — Live documents under the rules of the others: typed ID numbers, people who left, the document's year, refused writes, automation values
+tests/integration/live-documents.test.ts — Making, saving, finalising and picking in live documents; clashes; ID numbers; letters refreshed
 tests/integration/live-editor-browser.test.ts — The live document screen in a real Chrome: answers, picks, rules, ticks, popover, blanks, paste, undo, a refused save, 60 pages
 
 ## tests/integration/helpers

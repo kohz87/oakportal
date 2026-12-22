@@ -5,7 +5,9 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { defaultEnvelopeTitle } from "../_lib/default-title";
+import { loadPlacedFields } from "../_data/load-placed-fields";
 import { addDocumentSchema } from "../_lib/wizard-schemas";
+import type { WizardField } from "../_lib/wizard-types";
 import { mapActionError } from "../../../../_shared/map-action-error";
 import { discardFreshDraft } from "./discard-fresh-draft";
 import { ensureDraft } from "./ensure-draft";
@@ -14,6 +16,8 @@ export interface AddedDocument {
   envelopeId: string;
   envelopeDocumentId: string;
   pageCount: number;
+  /** The fields the signers already chosen got on its signature blocks. */
+  placed?: WizardField[];
 }
 
 // A refused first document takes its brand-new draft back, so nothing is left behind; a failure on an existing draft keeps its id.
@@ -41,7 +45,7 @@ export async function addDocumentAction(input: unknown): Promise<AddDocumentOutc
         : { kind: "GENERATED" as const, generatedDocumentId: parsed.documentId };
     const added = await addEnvelopeDocument(ctx, { envelopeId, source });
     revalidatePath("/documents/esigning");
-    return { ok: true, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount };
+    return { ok: true, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount, placed: await loadPlacedFields(ctx, envelopeId, added.placedFieldIds) };
   } catch (err) {
     if (ctx && envelopeId) envelopeId = await discardFreshDraft(ctx, envelopeId, created);
     return { ...mapActionError(err), envelopeId };

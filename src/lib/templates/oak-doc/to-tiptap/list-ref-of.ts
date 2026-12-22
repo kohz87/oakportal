@@ -3,19 +3,35 @@ import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { addNote } from "./add-note";
 import type { Converter, ListRef, WordStyle } from "./convert-types";
 
-// The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items), or null. Counting
-// uses the file as written, before any condition removes a line.
-export function listRefOf(cx: Converter, properties: Element | undefined, style: WordStyle | undefined): ListRef | null {
+// The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items, and from one list to
+// the next of the same definition), or null. Counting uses the file as written, before any condition removes a line. A heading counts too, so
+// what is under it starts again, but it cannot be in a list here: the report says which number it had.
+export function listRefOf(cx: Converter, properties: Element | undefined, style: WordStyle | undefined, heading: boolean): ListRef | null {
   const own = childNamed(properties, "w:numPr");
   const list = childNamed(own, "w:numId")?.attribs["w:val"] ?? style?.numbering?.list;
+  if (!list || list === "0") return null;
   const level = Math.min(8, Math.max(0, Number(childNamed(own, "w:ilvl")?.attribs["w:val"] ?? style?.numbering?.level ?? 0) || 0));
-  const pattern = list && list !== "0" ? cx.numbering.get(list)?.[level] : undefined;
-  if (!list || !pattern || pattern.format === "none") return null;
-  if (pattern.format === "bullet") return { list, ordered: false, level, number: 0 };
-  const counts = cx.counters.get(list) ?? [];
-  counts[level] = (counts[level] ?? pattern.start - 1) + 1;
+  const levels = cx.numbering.get(list) ?? [];
+  const pattern = levels[level];
+  if (!pattern) {
+    addNote(cx, "missing", "list-unknown", "Word may number this text by itself, in a way that could not be read. Any number or bullet in front of it is gone.");
+    return null;
+  }
+  if (pattern.format === "none") return null;
+  if (pattern.format === "bullet") return heading ? null : { list, ordered: false, level, number: 0 };
+  const counts = cx.counters.get(pattern.counter) ?? [];
+  const first = pattern.restart && !cx.restarted.has(list + "|" + level);
+  if (first) cx.restarted.add(list + "|" + level);
+  counts[level] = (first ? pattern.start - 1 : (counts[level] ?? pattern.start - 1)) + 1;
   counts.length = level + 1;
-  cx.counters.set(list, counts);
+  cx.counters.set(pattern.counter, counts);
+  if (heading) {
+    // Letters and Roman numerals are not worked out; their number is not quoted.
+    const plain = levels.slice(0, level + 1).every((one) => one?.format === "decimal");
+    const number = pattern.text.replace(/%(\d)/g, (_part, depth: string) => String(counts[Number(depth) - 1] ?? levels[Number(depth) - 1]?.start ?? 1)).trim();
+    addNote(cx, "missing", "heading-number", "Word numbered this heading by itself" + (plain && number ? " (" + number + ")" : "") + ". The number is gone. Type it, or number the section, and check any text that refers to it.");
+    return null;
+  }
   if (pattern.format !== "decimal" || pattern.text !== "%" + (level + 1) + ".") {
     addNote(cx, "changed", "number-style", "Word numbers this list in its own way (" + (pattern.text.replace(/%\d/g, "1") || pattern.format) + "). It is numbered 1., 2., 3. now.");
   }

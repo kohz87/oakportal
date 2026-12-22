@@ -117,7 +117,7 @@ describe("sections and their rules", () => {
 
   it("an edit is described by keys and counts, never by its words", () => {
     const next = toggleSection(answer(live, "ZZ secret").live, "c", false, "person");
-    expect(liveChangeSummary(live, next)).toEqual({ fields: ["nominee"], people: 0, on: [], off: ["c"], text: false, summary: "Changed 1 field, turned off 1 section" });
+    expect(liveChangeSummary(live, next)).toEqual({ added: 0, removed: 0, fields: ["nominee"], people: 0, on: [], off: ["c"], text: false, summary: "Changed 1 field, turned off 1 section" });
   });
 });
 

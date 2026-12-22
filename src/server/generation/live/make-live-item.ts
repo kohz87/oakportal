@@ -2,6 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { findLiveDocProblem } from "@/lib/live-doc/find-live-doc-problem";
 import { newId } from "@/lib/ids/new-id";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { liveListName } from "@/lib/live-doc/people/live-list-name";
+import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
 import { livePlaceholderData } from "@/lib/live-doc/live-placeholder-data";
 import { liveStateSchema } from "@/lib/live-doc/live-state-schema";
 import { makeLiveDocument } from "@/lib/live-doc/make-live-document";
@@ -11,6 +13,7 @@ import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { lookupPath } from "@/lib/templates/lookup-path";
+import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { sectionedDocSchema } from "@/lib/templates/sections/sectioned-doc-schema";
 import type { TemplateData } from "@/lib/templates/template-data-types";
@@ -39,6 +42,10 @@ export async function makeLiveItem(
     specs: parts.specs,
     peopleIdKeys: loaded.peopleIdKeys,
     idKeys: parts.answers.idKeys,
+    people: Object.fromEntries(template.sections.flatMap(({ attrs }) => {
+      const tag = repeatListTag(attrs);
+      return tag === null || !parts.people[tag] ? [] : [[liveListName(attrs)!, parts.people[tag].map((person) => toLivePerson(person))]];
+    })),
     companyName: formatTokenValue(lookupPath({ data, aliases: {} }, "company.name")) ?? "",
     at: new Date().toISOString(),
     byId: ctx.userId,

@@ -27,6 +27,8 @@ export type ComposeSource = {
   version: number;
   // A Word template has no parts to pick until it is converted.
   word: boolean;
+  // False for a template that is switched off, such as a converted one nobody has checked. A template made from it starts off too.
+  active: boolean;
   pieces: ComposePiece[];
 };
 

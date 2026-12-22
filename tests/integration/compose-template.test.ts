@@ -161,6 +161,27 @@ describe("a new template from picked sections (integration)", () => {
     expect((await row((await make([{ key: "bank", templateId: a }])).id)).placeholders).toMatchObject([{ key: "bank", valueType: "text" }]);
   });
 
+  it("a switched off template gives a switched off one, and the page knows it before; sections of live ones only give a live one", async () => {
+    const user = await person("inactive");
+    const [on, off] = [await template(user, "ZZ UX TEST On", doc(section("s1", [para("One")]))), await template(user, "ZZ UX TEST Off", doc(section("s1", [para("Unchecked")])))];
+    await db.documentTemplate.update({ where: { id: off }, data: { isActive: false } });
+    expect((await listComposeSources(user.ctx)).map((one) => [one.name, one.active])).toEqual([["ZZ UX TEST Off", false], ["ZZ UX TEST On", true]]);
+    const made = async (picks: object[]) => (await row((await composeTemplate(user.ctx, { name: "ZZ new", picks, answers: [] })).id)).isActive;
+    expect(await made([own(on, 0), own(off, 0)])).toBe(false);
+    expect(await made([own(on, 0)])).toBe(true);
+  });
+
+  it("director and resolution sections can be picked, and a choice keeps the words people read", async () => {
+    const user = await person("repeats");
+    const a = await template(user, "ZZ UX TEST A", doc(section("s1", [para("{{director.name}} of {{holder}}")], { repeat: "directors" }), section("s2", [para("{{resolution.heading}}")], { repeat: "resolutions" })));
+    const options = [{ value: "a", label: "First" }, "Second"];
+    await saveTemplateFieldTypes(user.ctx, { templateId: a, fields: [{ key: "holder", valueType: "choice", options }] });
+    const { id } = await composeTemplate(user.ctx, { name: "ZZ new", picks: [own(a, 0, 2), own(a, 1, 2)], answers: [] });
+    expect((await row(id)).placeholders).toMatchObject([{ key: "holder", valueType: "choice", options }, { key: "resolution.items" }]);
+    const saved = await updateTemplate(user.ctx, id, { name: "ZZ new", category: "RESOLUTION", pageSize: "A4", contentJson: (await row(id)).contentJson });
+    expect(saved.value.placeholders).toMatchObject([{ key: "holder", options }, { key: "resolution.items" }]);
+  });
+
   it("keeps a question that another part's repeat uses as the name of its item", async () => {
     const user = await person("alias");
     const a = await template(user, "ZZ UX TEST A", doc(para("{{#each officers as nominee}}"), para("{{nominee.name}}"), para("{{/each}}")));

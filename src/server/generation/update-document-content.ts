@@ -17,6 +17,7 @@ import { prepareDocumentBody } from "./prepare-document-body";
 import { refreshMissingPlaceholders } from "./refresh-missing-placeholders";
 import { renderDocumentPdf } from "./render-document-pdf";
 import { updateDocumentContentSchema } from "./schemas";
+import { storedSignAnchors } from "./stored-sign-anchors";
 import { keepDocumentVersion } from "./versions/keep-document-version";
 import { startDocumentChange } from "./versions/start-document-change";
 import { wrapDocumentHtml } from "./wrap-document-html";
@@ -42,12 +43,12 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   }
   const content = wrapDocumentHtml(body, pageFontOf(doc.content));
   const unfilled = findUnfilledPlaceholders(body);
-  const pdfFileId = await renderDocumentPdf(ctx, doc, content);
+  const { id: pdfFileId, signAnchors } = await renderDocumentPdf(ctx, doc, content);
   const saving = getScopedDb(ctx).$transaction(async (tx) => {
     const before = await startDocumentChange(tx, ctx, documentId);
     const result = await tx.generatedDocument.updateMany({
       where: { id: documentId, status: "DRAFT", deletedAt: null, revision },
-      data: { content, contentJson: Prisma.DbNull, pdfFileId, docxFileId: null, revision: { increment: 1 } },
+      data: { content, contentJson: Prisma.DbNull, pdfFileId, signAnchors: storedSignAnchors(pdfFileId, signAnchors), docxFileId: null, revision: { increment: 1 } },
     });
     if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
     await refreshMissingPlaceholders(tx, documentId, unfilled);

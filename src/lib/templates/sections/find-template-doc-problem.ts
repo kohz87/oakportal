@@ -1,3 +1,5 @@
+import { isPersonRuleField } from "@/lib/templates/repeats/is-person-rule-field";
+import { personRule } from "@/lib/templates/repeats/person-rule";
 import { repeatAliases } from "@/lib/templates/repeat-aliases";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { findOpenRepeat } from "./find-open-repeat";
@@ -15,7 +17,11 @@ export function findTemplateDocProblem(doc: TiptapNode): string | null {
   const parsed = sectionedDocSchema.safeParse(doc);
   if (!parsed.success) return parsed.error.issues[0]?.message ?? "This template is not valid.";
   const aliases = repeatAliases(doc);
-  const bad = listSections(doc).find(({ attrs: { rule } }) => rule && !isRuleField(rule.field, aliases));
+  const bad = listSections(doc).find(({ attrs }) => {
+    const { repeat, rule } = attrs;
+    if (!rule) return false;
+    return repeat && personRule(attrs) ? !isPersonRuleField(rule, repeat) : !isRuleField(rule.field, aliases);
+  });
   if (bad?.attrs.rule) return "The rule of the section “" + sectionLabel(bad.attrs.title) + "” uses " + bad.attrs.rule.field + ", which is not a field a rule can use.";
   return findUnknownNode(doc) ?? findOpenRepeat(doc);
 }

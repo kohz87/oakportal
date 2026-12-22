@@ -17,6 +17,7 @@ import { readStoredLive } from "../live/read-stored-live";
 import { isWordDocument } from "../is-word-document";
 import { loadLiveDocument } from "../load-live-document";
 import { renderDocumentPdf } from "../render-document-pdf";
+import { storedSignAnchors } from "../stored-sign-anchors";
 import { findNewestVersionNumber } from "./find-newest-version-number";
 import { getDocumentVersion } from "./get-document-version";
 import { keepDocumentVersion } from "./keep-document-version";
@@ -65,7 +66,8 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
           contentJson: old.contentJson === null ? Prisma.DbNull : toInputJson(old.contentJson),
           liveState: live ? toInputJson(live.state) : Prisma.DbNull,
           docxFileId: old.docxFileId,
-          pdfFileId: printed ?? (pdfThere ? old.pdfFileId : null),
+          pdfFileId: printed?.id ?? (pdfThere ? old.pdfFileId : null),
+          signAnchors: printed ? storedSignAnchors(printed.id, printed.signAnchors) : pdfThere ? storedSignAnchors(old.pdfFileId, summary.signAnchors ?? []) : Prisma.DbNull,
           pageSize: summary.pageSize,
           // An older version that did not keep its values gets none: nothing may act on the values of another text.
           placeholderData: summary.placeholderData ? toInputJson(summary.placeholderData) : Prisma.DbNull,
@@ -95,7 +97,7 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
     await discardReplacedDocx(ctx, oldDocx);
     return { number };
   } catch (err) {
-    await discardReplacedDocx(ctx, printed);
+    await discardReplacedDocx(ctx, printed?.id ?? null);
     throw secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
   }
 }

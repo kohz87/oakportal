@@ -43,6 +43,15 @@ describe("the parts a template offers for a new one", () => {
     expect(fields(rule("company.status"))).toEqual([]);
   });
 
+  it("asks nothing for what a repeated section's own list fills: a director, a shareholder, a contact, a resolution", () => {
+    const fields = (repeat: SectionAttrs["repeat"], text: string) => outline([section("a", "ZZ", [line(text)], { repeat })])[0]!.fields.map((field) => field.key);
+    expect(fields("directors", "{{director.name}} {{item.shares}} {{venue}}")).toEqual(["venue"]);
+    expect(fields("shareholders", "{{shareholder.name}}")).toEqual([]);
+    expect(fields("contacts", "{{contact.name}}")).toEqual([]);
+    expect(fields("resolutions", "{{resolution.heading}} {{resolution.wording}}")).toEqual(["resolution.items"]);
+    expect(fields(null, "{{director.name}}")).toEqual(["director.name"]);
+  });
+
   it("says why a part cannot be used, or not shared", () => {
     const [gone, blank, open, refers, empty] = outline([
       section("a", "Gone", [line("{{> nowhere}}")]), section("b", "Blank", [line("{{> blank}}")]), section("c", "Open", [line("{{#each officers as officer}}")]),
@@ -59,7 +68,7 @@ describe("the parts a template offers for a new one", () => {
 
   it("lists the references that lose their section, and none whose section is picked too", () => {
     const pieces = outline([section("a", "One", [ref("b"), ref("old")]), section("b", "Two", [line("ZZ")])]);
-    const sources = ["t1", "t2"].map((id) => ({ id, name: id, version: 1, word: false, pieces }));
+    const sources = ["t1", "t2"].map((id) => ({ id, name: id, version: 1, word: false, active: true, pieces }));
     const pick = (templateId: string, piece: number) => ({ templateId, piece, mode: "own" as const });
     // The section of the same place in another template is not the one referred to.
     expect(findLostRefs(sources, [pick("t1", 0), pick("t2", 1)])).toEqual(["“One” refers to “Two”, which is not picked.", "“One” refers to a deleted section."]);

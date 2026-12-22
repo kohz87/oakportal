@@ -18,18 +18,29 @@ src/components/editor/editor-document-buttons.test.tsx — Tests the undo, redo 
 src/components/editor/editor-extensions.test.ts — Tests that only document mode keeps pictures, colours and font sizes
 src/components/editor/field-node.ts — A live field in the text: holds only its key and shows the document's value
 src/components/editor/flatten-pasted-sections.ts — What is pasted into a live document arrives as text: the frame of a section it came in is taken off, because the document's sections are set
+src/components/editor/insert-signature.ts — Puts a signature block after the paragraph the cursor is in, and selects it so that its settings open
 src/components/editor/keep-live-sections.ts — After an edit that took a section away (everything selected and deleted or typed over) or split one, puts the sections back that the document has on: each once, in its order
 src/components/editor/live-decorations.ts — What the editor of a live document draws over the text
 src/components/editor/live-document-node.ts — The top of a live document: sections only, or plain blocks when its template had none, so a section that comes back always has one place between its neighbours
 src/components/editor/live-editing.invariants.test.ts — Property tests: whatever is typed, ticked, answered or undone, a live document can be saved; undo, own text, next blank
+src/components/editor/live-people-editing.test.ts — Tests people and signature blocks in the live editor: Undo, own wording, blanks
+src/components/editor/live-signature-node.ts — The signature block of a made document, drawn as it prints
 src/components/editor/live-upkeep.ts — Draws the values, opens a clicked field, keeps the sections whole, copies and pastes fields
 src/components/editor/made-text-keys.ts — How every line of the document read when it was made, sections that were off too
 src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
+src/components/editor/node-fields.ts — The fields a piece of a live document shows: its own, or those in what a signature block signs as
 src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections that came on are put in their place, those that went off are taken out, and the values follow
+src/components/editor/put-node-after.ts — Puts a block after the one the cursor is in, at the nearest level that may hold it
 src/components/editor/read-field-attrs.ts — The field a pasted or printed element stands for, or null
 src/components/editor/read-live-editor.ts — The editor's document as it is stored: the text, and beside it the values the editor keeps on its top node
+src/components/editor/read-signature-attrs.ts — The settings of a pasted signature block, or false when they are not valid: the block is then left out
+src/components/editor/selected-signature.ts — The signature block that is selected as one piece in the editor, with its place and settings, or null
+src/components/editor/set-signature-attrs.ts — Changes settings of one signature block, and keeps it selected so that its settings stay open
 src/components/editor/settle-pasted-fields.ts — Pasted HTML with only the fields this document has too
 src/components/editor/shown-field-text.ts — The words a field shows, for copying it as text: its value, or its name in brackets while it is blank
+src/components/editor/signature-editing.test.ts — Tests adding, selecting, changing and pasting a signature block in the editor
+src/components/editor/signature-lines.ts — The lines of a signature block of a made document, with its person and blanks
+src/components/editor/signature-node.ts — The signature block as an editor node: one piece between the paragraphs
 src/components/editor/text-block-key.ts — What a line of text says, for telling whether it is still as it was made
 src/components/editor/write-own-text.ts — Puts these words in the place of the field at pos, looking as the field did, so that place no longer follows the value
 

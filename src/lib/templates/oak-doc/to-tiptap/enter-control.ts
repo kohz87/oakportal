@@ -9,7 +9,6 @@ import { addNote } from "./add-note";
 import { convertCondition } from "./convert-condition";
 import type { Converter, Scope } from "./convert-types";
 import { describeCondition } from "./describe-condition";
-import { isAloneInList } from "./is-alone-in-list";
 import { repeatOfTag } from "./repeat-of-tag";
 import { sameCondition } from "./same-condition";
 
@@ -32,13 +31,13 @@ export function enterControl(cx: Converter, sdt: Element, scope: Scope, sentence
       addNote(cx, "missing", code, "This text printed only when " + about + ". " + why + " It always prints now.", tag);
       return { children, scope };
     };
-    if (isItemFieldTag(condition.field)) return refuse("condition-person", "That is decided for each person, which a section cannot do.");
     if (sentence) return refuse("condition-sentence", "It is part of a sentence. Make two sections, or use a field.");
     if (scope.inCell) return refuse("condition-cell", "It is inside a table cell.");
     if (scope.rule) return refuse("condition-nested", "It is inside another condition, and a section has one rule.");
-    // When everything the list repeats is under the condition, the whole repeated section can follow it.
-    if (scope.repeat && !isAloneInList(sdt)) return refuse("condition-in-list", "It is a part of a repeated section.");
-    const { problem } = convertCondition(condition);
+    // In a list, the text under the condition becomes a section of its own for the same people: sections of one list that stand together print person
+    // by person, so nothing moves.
+    const { problem } = convertCondition(condition, scope.repeat?.kind ?? null);
+    if (problem === "no-field" && isItemFieldTag(condition.field)) return refuse("condition-person", "That is decided for each person, and only a section for each of them can do that.");
     if (problem === "no-field") return refuse("condition-field", ruleFieldLabel(condition.field) + " cannot be tested in Oakportal.");
     if (problem === "never-matches") addNote(cx, "changed", "condition-never", "The Word file tests the printed words here (" + about + "), but compares them with a code, so they never match. The section keeps that answer. Check what was meant.", tag);
     cx.entered.push({ tag, rule: condition, repeat: null, place: cx.place });
@@ -68,7 +67,7 @@ export function enterControl(cx: Converter, sdt: Element, scope: Scope, sentence
   }
   if (tag.startsWith("oakdoc.partial:")) addNote(cx, "missing", "partial", "A reusable Word partial stood here. What the file shows of it is kept as text.", tag);
   else if (tag.startsWith("oakdoc.signature.")) addNote(cx, "missing", "signature-marker", "A signature position stood here. Place the signature when the document goes out for signing.", tag);
-  else if (tag) addNote(cx, "missing", "control", "The control " + tag + " has no place in Oakportal. Its text is kept.", tag);
+  else if (tag) addNote(cx, "missing", "control", "A control only Word uses stood here. Its text is kept, but nothing fills it in.", tag);
   else if (childNamed(properties, "w:docPartObj")) addNote(cx, "missing", "contents", "A part Word builds itself (such as a table of contents) is kept as plain text.");
   return { children, scope };
 }

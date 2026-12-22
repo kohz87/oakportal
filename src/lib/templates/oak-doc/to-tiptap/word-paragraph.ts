@@ -24,7 +24,7 @@ export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): 
   // A heading's own look is the house style's; other styles give the text their bold, italic and so on.
   const inline = wordInline(cx, paragraph.children, scope, heading ? new Set([...(style?.marks ?? [])].filter((mark) => mark === "caps")) : (style?.marks ?? new Set()));
   const { nodes } = inline;
-  let list = heading ? null : listRefOf(cx, properties, style);
+  let list = text === "" && heading ? null : listRefOf(cx, properties, style, heading !== null);
   const first = nodes[0];
   if (!list && !heading && first?.type === "text" && TYPED_BULLET.test(first.text ?? "") && text.length > 1) {
     first.text = first.text!.replace(TYPED_BULLET, "");

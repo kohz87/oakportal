@@ -21,7 +21,7 @@ export function SourceCard({ source, picked, open, onToggle, onPick }: SourceCar
   return (
     <Card
       title={source.name}
-      subtitle={empty ? "It has no text yet." : countNoun(picked.size, "section") + " picked"}
+      subtitle={(source.active ? "" : "Switched off. ") + (empty ? "It has no text yet." : countNoun(picked.size, "section") + " picked")}
       actions={
         empty ? null : (
           <Button onClick={onToggle} aria-expanded={open} aria-label={(open ? "Close " : "Show sections of ") + source.name}>

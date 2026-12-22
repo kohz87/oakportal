@@ -1,22 +1,32 @@
 import { expandBlocks } from "@/lib/templates/expand-blocks";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { fieldLabel } from "@/lib/labels/field-label";
+import { storeFieldChoices } from "@/lib/templates/fields/store-field-choices";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
 import { lookupPath } from "@/lib/templates/lookup-path";
+import { numberDocument } from "@/lib/templates/numbering/number-document";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
 import type { PartialMap, RenderContext, TemplateScope } from "@/lib/templates/render-types";
 import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
+import { readRepeatRows } from "@/lib/templates/repeats/read-repeat-rows";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { listPieces } from "@/lib/templates/sections/list-pieces";
+import { isSectionNode } from "@/lib/templates/sections/is-section-node";
 import { listSections } from "@/lib/templates/sections/list-sections";
-import { OAK_SECTION, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { fieldSource } from "./field-source";
-import { listFieldNodes } from "./list-field-nodes";
+import { listFieldAttrs } from "./list-field-attrs";
 import type { LiveDocument } from "./live-document";
-import type { LiveField, LiveSection, SectionDecider } from "./live-state-schema";
+import type { LiveField, LivePerson, LiveSection, LiveState, SectionDecider } from "./live-state-schema";
 import { makeLivePeople } from "./make-live-people";
+import { entryField } from "./people/entry-field";
+import { liveListName } from "./people/live-list-name";
+import { startPeople } from "./people/start-people";
+import { toLivePerson } from "./people/to-live-person";
+import { settleAliasRoles } from "./settle-alias-roles";
 import { tokenNodes } from "./token-nodes";
 
 export type MakeLiveInput = {
@@ -30,22 +40,25 @@ export type MakeLiveInput = {
   // Whose record each row of a list was read from ("officer:<id>"), and whose number each ID field holds.
   peopleIdKeys: Readonly<Record<string, readonly (string | null)[]>>;
   idKeys: Readonly<Record<string, string>>;
+  // The people chosen for the repeated sections, by the name of their list (liveListName).
+  people?: Readonly<Record<string, readonly LivePerson[]>>;
   // The company's name, shown beside the values copied from its record.
   companyName: string;
   at: string;
   byId: string | null;
 };
 
-// A live document from a template: the standard clauses copied in, each repeat written out once per person, each {{field}} a live field, the
+// A live document from a template: the standard clauses copied in, each repeat and repeated section written
+// out once per person, each {{field}} a live field, the
 // sections that are off parked with their fields. From here on the document has everything it needs and never looks at the template again.
 export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   const { template, partials, data } = input;
   const { people, refs } = makeLivePeople(data, input.peopleIdKeys);
   const root: TemplateScope = { data, aliases: {} };
-  const ctx: RenderContext = { mode: "preview", partials, sections: new Map(), numbers: { marks: new Map(), clauseLists: new Set(), sections: new Map() }, pageBreaks: new Set(), fields: new Map() };
+  const ctx: RenderContext = { mode: "preview", partials, sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set(), fields: new Map(), signatures: new Map() };
   const fill = (blocks: readonly TiptapNode[]) =>
     expandBlocks(blocks, root, ctx).flatMap(({ node, scope }) =>
-      tokenNodes(node, (key) => {
+      tokenNodes(settleAliasRoles(node, scope), (key) => {
         const [head = "", ...rest] = key.split(".");
         const person = Object.hasOwn(scope.aliases, head) && rest.length > 0 ? refs.get(scope.aliases[head]) : undefined;
         return person ? { key: rest.join("."), person } : { key, person: null };
@@ -64,16 +77,16 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   const deciders = new Map(input.decisions.map((one) => [one.id, one]));
   const sections = parts.map((node): [string, LiveSection] => {
     const decision = deciders.get(node.attrs.id);
-    // The unfilled text of a section that repeats is kept for people added later.
-    const pattern = node.attrs.repeat ? { ...node, content: (pieces.find((piece) => piece.section?.attrs.id === node.attrs.id)?.blocks ?? []) as TiptapNode[] } : null;
-    if (decision && !decision.on && decision.by !== "required") return [node.attrs.id, { on: false, by: decision.by, parked: node, pattern }];
-    return [node.attrs.id, { on: true, by: decision?.by ?? "required", parked: null, pattern }];
+    if (decision && !decision.on && decision.by !== "required") return [node.attrs.id, { on: false, by: decision.by, parked: node, pattern: null }];
+    return [node.attrs.id, { on: true, by: decision?.by ?? "required", parked: null, pattern: null }];
   });
-  const off = new Set(sections.flatMap(([id, one]) => (one.on ? [] : [id])));
-  const on = parts.filter((node) => !off.has(node.attrs.id));
   const all: TiptapNode = { type: "doc", content: taken.size > 0 ? parts : whole };
-  const used = listFieldNodes(all).map((node) => node.attrs as FieldAttrs);
-  const ruleKeys = parts.flatMap(({ attrs: { rule, use } }) => (rule && use !== "required" ? [rule.field] : []));
+  // A field about the entry of a repeated section's list is that entry's, so it is no question.
+  const used = all.content!.flatMap((node) => {
+    const repeat = isSectionNode(node) ? node.attrs.repeat : null;
+    return listFieldAttrs([node]).filter((field) => field.person || !repeat || !entryField(field.key, repeat, { list: "", key: "" }));
+  });
+  const ruleKeys = parts.flatMap(({ attrs }) => (attrs.use !== "required" ? (wholeRule(attrs)?.field ?? []) : []));
   const fieldOrder = [...new Set([...used.filter((one) => !one.person).map((one) => one.key), ...ruleKeys])];
   // A detail the data does not hold is still a blank somebody can fill.
   for (const { key, person } of used) {
@@ -89,7 +102,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
       value,
       type: spec?.type ?? (value.includes("\n") ? "textarea" : "text"),
       label: (spec?.label ?? PLACEHOLDER_CATALOGUE.find((one) => one.key === key)?.label ?? fieldLabel(key)).slice(0, 300),
-      options: (spec?.choices ?? []).map((choice) => choice.value.slice(0, 200)).slice(0, 200),
+      options: storeFieldChoices((spec?.choices ?? []).slice(0, 200).map(({ value, label }) => ({ value: value.slice(0, 200), label: label.slice(0, 200) }))),
       source,
       sourceNote: source === "company" ? input.companyName : null,
       idKey,
@@ -98,17 +111,22 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
       ...(spec?.documentYear ? { documentYear: true as const } : {}),
     };
   };
-  const content = taken.size > 0 ? on : whole.length > 0 ? whole : [{ type: "paragraph" }];
-  return {
-    doc: { type: "doc", content },
-    state: {
-      v: 1,
-      fields: Object.fromEntries(fieldOrder.map((key) => [key, fieldOf(key)])),
-      fieldOrder,
-      sections: Object.fromEntries(sections),
-      sectionOrder: sections.map(([id]) => id),
-      people,
-      removedPeople: {},
-    },
+  const state: LiveState = {
+    v: 1,
+    fields: Object.fromEntries(fieldOrder.map((key) => [key, fieldOf(key)])),
+    fieldOrder,
+    sections: Object.fromEntries(sections),
+    sectionOrder: sections.map(([id]) => id),
+    people,
+    removedPeople: {},
   };
+  // Resolutions are typed, not picked. Without any, one blank one stands there, so the gap is seen and can be filled.
+  const lists = { ...input.people };
+  for (const { attrs } of parts) {
+    if (attrs.repeat !== "resolutions") continue;
+    const rows = readRepeatRows(attrs, data);
+    lists[liveListName(attrs)!] = (rows.length > 0 ? rows : [{ key: "1", values: { "resolution.heading": "", "resolution.wording": "" } }]).map((row) => toLivePerson(row, "batch"));
+  }
+  if (taken.size > 0) return startPeople(all, state, lists);
+  return { doc: { type: "doc", content: whole.length > 0 ? whole : [{ type: "paragraph" }] }, state };
 }

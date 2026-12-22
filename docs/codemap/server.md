@@ -451,6 +451,7 @@ src/server/templates/list-partials.ts — lists live partials with search and ca
 src/server/templates/list-presets.ts — presets with their template ids in order
 src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first, marking Oakcloud Word templates. The HTML body is not loaded
 src/server/templates/lock-template.ts — locks one template row until the transaction ends, so two saves cannot both pass the page check
+src/server/templates/prepare-template-write.clauses.test.ts — Tests that a clause's repeat takes no question from the template
 src/server/templates/require-version-unchanged.ts — refuses a write when the version changed since the page loaded
 src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
 src/server/templates/load-company-details.ts — GST, activities, auditor, address in parts, first year end, share classes, directors' fees and the last year end, for templates
@@ -554,7 +555,7 @@ src/server/esigning/accept-placements.ts — Keeps the AI's signature proposals 
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
 src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working), marks them notified, and notes on the event a link staff share
 src/server/esigning/add-always-cc.ts — adds the always-CC addresses as CC rows, skipping any already on the envelope
-src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated with a PDF stored first if needed, upload, or a SharePoint copy); a person or the prepare_envelope act
+src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated with a PDF stored first if needed, upload, or a SharePoint copy), with boxes on its signature blocks for the signers already there; a person or the prepare_envelope act
 src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
 src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
 src/server/esigning/agent-envelope-title.ts — The envelope title from its documents, by the wizard rule
@@ -565,7 +566,7 @@ src/server/esigning/assert-envelope-state.ts — Throws a conflict unless the en
 src/server/esigning/assert-recipient-links.ts — E-signing: assert recipient links
 src/server/esigning/auto-place-layout.test.ts — Tests for auto place layout
 src/server/esigning/auto-place-layout.ts — E-signing: auto place layout
-src/server/esigning/auto-place-signature-fields.ts — Puts a signature (and a date) for each signer on the last page of each document where they have no signature, never moving or covering placed fields; a person or the prepare_envelope act
+src/server/esigning/auto-place-signature-fields.ts — Puts a signature (and a date) for each signer on the last page of each document where they have no signature, never moving or covering placed fields and leaving documents with signature blocks of their own alone; a person or the prepare_envelope act
 src/server/esigning/build-placement-messages.test.ts — Tests the placement prompt: refs, masked ID numbers, text limit
 src/server/esigning/build-placement-messages.ts — The AI messages for signature placement, within the text limit, with ID numbers masked
 src/server/esigning/build-signing-link.test.ts — Tests for build signing link
@@ -686,8 +687,8 @@ src/server/esigning/reminder-day-choices.ts — the day choices for "Remind ever
 src/server/esigning/reminder-day-choices.test.ts — Tests the reminder day choices and that the schedule schema takes them
 src/server/esigning/set-envelope-document-order.ts — saves the order of a draft's documents in one transaction, audited
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
-src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft, for signers only, and updates who signs which document
-src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft, deleting only fields of signers that are gone; a person or the prepare_envelope act
+src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft, for signers only, and updates who signs which document; a field on a signature line belongs to it (anchorKey)
+src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft, deleting only fields of signers that are gone and placing a new signer's boxes on their signature blocks; a person or the prepare_envelope act
 src/server/esigning/signer-colors.ts — E-signing: signer colors
 src/server/esigning/signing-base-url.ts — The base for signing links
 src/server/esigning/signing-access.ts — Reads how a signing event was reached (and as which signed-in user) from its metadata
@@ -695,11 +696,11 @@ src/server/esigning/signing-access.test.ts — Tests that reader
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
-src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: AI placement when an AI connector is in use, else the standard placement
+src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: the documents' own signature blocks first; for the others AI placement when an AI connector is in use, else the standard placement
 src/server/esigning/sync-signer-documents.ts — rewrites who signs which document from the fields placed
 src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft and says which recipient links it cleared
 src/server/esigning/update-signer-contact.ts — saves a signer's name and email to the contact: the company's email, else Main; audited
-src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it, and lists non-blocking warnings (without addresses on request)
+src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it, and lists non-blocking warnings, boxes on a page that changed among them (without addresses on request)
 src/server/esigning/validate-envelope-for-send.test.ts — Tests that unprintable title, company and role warn without blocking
 src/server/esigning/void-envelope.ts — Voids a sent or in-progress envelope and clears saved progress; only signers who had signed keep a link, which says so.
 src/server/esigning/write-envelope-event.ts — E-signing: write envelope event
@@ -898,8 +899,8 @@ src/server/generation/is-person-only-answer-key.ts — True for an answer key th
 src/server/generation/is-word-document.test.ts — Tests telling Word documents from text documents
 src/server/generation/is-word-document.ts — True for a Word-template or imported Word document
 src/server/generation/load-delete-blockers.ts — Why a generated document cannot be deleted (envelope, agreement, task) and where to deal with it
-src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise)
-src/server/generation/make-stored-pdf.ts — the file to keep for a generated document: a copy of its filed PDF, or a fresh print
+src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise); also brings draft envelopes that hold the document up to date
+src/server/generation/make-stored-pdf.ts — the file to keep for a generated document: a copy of its filed PDF, or a fresh print, with the places of its signature lines
 src/server/generation/read-editor-docx.ts — A Word draft's Word file, for the in-app editor
 src/server/generation/run-bulk-generated-documents.ts — Runs finalize, archive, unarchive or delete over several documents, one outcome each
 src/server/generation/save-word-document-content.ts — Saves a Word document edited in the app, makes its PDF again, updates the unfilled fields, audited
@@ -2280,9 +2281,11 @@ src/server/generation/get-editable-document.ts — A document with what the edit
 src/server/generation/prepare-document-body.ts — sanitises edited HTML with the template rules and restores the print table class
 src/server/generation/read-editable-html.ts — extracts and cleans the editable body from stored content
 src/server/generation/refresh-missing-placeholders.ts — records the unfilled placeholders (and, for Word files, their placeholder text) on the latest batch item after a content save, keeping its other notes
-src/server/generation/render-document-pdf.ts — prints edited HTML to a stored PDF with page size and letterhead
+src/server/generation/render-document-pdf.ts — prints edited HTML to a stored PDF with page size and letterhead, and returns where its signature lines stand
 src/server/generation/update-document-content.ts — service that saves a draft's edited text, reprints the PDF, bumps the revision and audits
 src/server/generation/wrap-document-html.ts — wraps a body in the printable HTML shell
+src/server/generation/read-document-anchors.ts — Where the signature blocks of a document stand in its stored PDF. None when the places kept were read from another file, are damaged, or were never read, so a box is never placed by the page of an older print
+src/server/generation/stored-sign-anchors.ts — What to write in signAnchors beside the PDF a document gets, so that the two always change together
 
 ## src/server/intake/appliers
 src/server/intake/appliers/agent-write-field-keys.ts — field keys for the five new proposal types
@@ -3278,13 +3281,19 @@ src/server/generation/id-numbers/find-gone-id-owners.ts — Which of these recor
 ## src/server/generation/live
 src/server/generation/live/assert-live-id-owners.ts — The browser says whose a masked ID number is, and the full one is printed from that
 src/server/generation/live/assert-not-live-text.ts — A draft with live text is never made again from its template: that would throw away what was written in it
+src/server/generation/live/check-live-picks.ts — Refuses people a list of a live document may not name, or whom this person may not pick
 src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names
+src/server/generation/live/load-live-lists.ts — Whom the document's company lists today for each repeated list
+src/server/generation/live/load-live-people.ts — People of the company as a live list keeps them, read now, ID numbers masked
 src/server/generation/live/load-live-sources.ts — What the document's own company offers for its person and fee questions: its people as they are today, and its fees for someone who may see them
+src/server/generation/live/load-new-people.ts — The people an edited document has that the stored one had not, as the records give them
 src/server/generation/live/make-live-item.ts — The live document of one batch item, with the masked data it was made from
 src/server/generation/live/pick-live-answer.ts — The values a picked person or fee gives a live document; saves nothing
+src/server/generation/live/pick-live-people.ts — One person to add to a list of a live draft; saves nothing
 src/server/generation/live/print-live-html.ts — The printable page of a live document
 src/server/generation/live/read-stored-live.ts — The live text and values of a stored document or version, checked; null for one that is not live (an older document, a Word file)
 src/server/generation/live/refresh-letter-values.ts — Reads the values of a live engagement letter again, from its agreement and the company's records, into the letter's own text
+src/server/generation/live/refresh-live-people.ts — A live document with everybody as the records have them now, and who has left
 src/server/generation/live/save-live-document.ts — Saves what a person changed in a live draft: its text, values and sections
 src/server/generation/live/write-live-document.ts — Stores a changed live document
 src/server/generation/live/load-typed-ids.ts — The full ID numbers typed for a live document, from its batch item
@@ -3325,6 +3334,7 @@ src/server/generation/people/load-party-rows.ts — Officer and shareholder rows
 src/server/generation/people/load-picked-people.ts — The picked people as Word template items
 src/server/generation/people/search-party-contacts.ts — Contacts matching a search for a people list, each with an e-mail or company to tell them apart (never by ID number)
 src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list
+src/server/generation/people/stale-pick-error.ts — The refusal, by name, of a picked person the company no longer lists
 src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
 src/server/generation/generated-list-where.ts — the where clause of the generated documents list
 src/server/sharepoint/browse-library-folders.ts — Service: one page of folders inside the clients folder (companies:update)
@@ -3476,3 +3486,28 @@ src/server/templates/convert-word/get-conversion.ts — Where a converted templa
 src/server/templates/convert-word/list-conversions.ts — The live Oakportal templates made from a Word template, newest first
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
+
+## src/server/esigning/anchors
+src/server/esigning/anchors/anchor-box.ts — The signature box a line of a printed signature block gets: on its page, exactly where the line stands
+src/server/esigning/anchors/anchor-key-at.ts — The line of a signature block a box stands on, or null for a box a person put somewhere else
+src/server/esigning/anchors/document-refreshed.ts — The "change" of the event written when a document of a draft envelope was finalised again with other text (refreshDraftEnvelopes)
+src/server/esigning/anchors/find-moved-page-warnings.ts — One line for each document that was changed and finalised again after a person had placed boxes on it: the text may have moved from under them
+src/server/esigning/anchors/list-unassigned-blocks.ts — The signature blocks of an envelope's documents that no signer matches and no box stands on yet, for a person to assign
+src/server/esigning/anchors/load-envelope-anchors.ts — The signature blocks of an envelope's finalised generated documents, with their places in the PDF
+src/server/esigning/anchors/load-signer-matches.ts — The signer of the envelope for each person of the given signature blocks, by the person's key (anchorPersonKey); see matchSigners
+src/server/esigning/anchors/match-signers.test.ts — Tests and property tests that a signer is matched by record, then by a name only one of each has, never by guessing; and that a moved box stops belonging to its block
+src/server/esigning/anchors/match-signers.ts — Which signer each person of the signature blocks is: by the same contact or officer, then by exactly the same name when only one of each has it; everyone else is left out
+src/server/esigning/anchors/place-anchored-fields.ts — Puts a box on each line of the signature blocks of a draft's documents for the signer who is that person, where they have no signature yet
+src/server/esigning/anchors/place-blocks-first.ts — The first step of Auto-place: boxes on the documents' own signature blocks
+src/server/esigning/anchors/refresh-draft-envelopes.ts — A document that was unlocked, changed and finalised again is brought up to date in every envelope not sent yet: its fingerprint and pages, and the boxes on its signature blocks, which move with the text
+
+## src/server/generation/person-answers
+src/server/generation/person-answers/item-people.ts — The party keys a batch item was made for, per section tag (configuration.people)
+src/server/generation/person-answers/item-person-answers.ts — The answers about each person kept with a batch item (configuration.personAnswers)
+
+## src/server/generation/repeats
+src/server/generation/repeats/default-people.ts — Whom a list prints when nobody chose (an agent or an automation made the document): every current director or shareholder, and for a list of contacts all of the company's contacts, as in a Word template
+src/server/generation/repeats/load-repeat-people.ts — The people of every list the repeated sections print for one company, picked or by default, with their answers
+src/server/generation/repeats/missing-person-fields.ts — The fields about a person that this document prints without a value for at least one of them, each once
+src/server/generation/repeats/people-to-print.ts — The people as they are printed: each known full ID number in place of the masked one
+src/server/generation/repeats/printed-person-ids.ts — The ID-number fields the repeated sections of this document print, and whose each is: only the people a section really prints, so nobody else's number is read

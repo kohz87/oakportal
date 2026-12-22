@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { toInputJson } from "@/lib/db/to-input-json";
@@ -17,11 +16,11 @@ import { listSections } from "@/lib/templates/sections/list-sections";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { getTemplate } from "../get-template";
+import { insertTemplate } from "../insert-template";
 import { prepareTemplateWrite } from "../prepare-template-write";
 import { readWordTemplateFileState } from "../read-word-template-file-state";
 import { requirePersonWriter } from "../require-person-writer";
 import { templateInputSchema } from "../schemas";
-import { writeTemplateVersion } from "../versions/write-template-version";
 import { convertedTemplateName } from "./converted-template-name";
 
 // Makes an Oakportal version of a Word template: a new template beside it, turned off, whose first version keeps the report of what
@@ -51,41 +50,22 @@ export async function convertWordTemplate(ctx: Ctx, templateId: unknown): Promis
     sourceSha256: createHash("sha256").update(file.bytes).digest("hex"),
     report: { fields: converted.fields, sections, notes: converted.notes, words: await compareConvertedWords(file.bytes, converted) },
   };
-  return getScopedDb(ctx).$transaction(async (tx) => {
-    const made = await tx.documentTemplate.create({
-      data: {
-        workspaceId: ctx.workspaceId,
-        name: input.name,
-        description: input.description,
-        category: input.category,
-        compositionType: source.compositionType,
-        pageSize: input.pageSize,
-        content: prepared.content,
-        contentJson: prepared.contentJson,
-        placeholders: toInputJson(convertedPlaceholders(prepared.placeholders, source.placeholders, converted.fields)),
-        sharePointRelativeFolderPath: source.sharePointRelativeFolderPath,
-        resolutionPreset: source.resolutionPreset === null ? undefined : toInputJson(source.resolutionPreset),
-        isActive: false,
-        createdById: userId,
+  const placeholders = toInputJson(convertedPlaceholders(prepared.placeholders, source.placeholders, converted.fields));
+  const count = (part: "changed" | "missing") => converted.notes.filter((note) => note.part === part).length;
+  const { same, untested } = details.report.words;
+  const made = await getScopedDb(ctx).$transaction((tx) =>
+    insertTemplate(tx, ctx, userId, input, { ...prepared, placeholders }, {
+      reason: "converted",
+      details: toInputJsonObject(details),
+      isActive: false,
+      like: source,
+      audit: {
+        action: "TEMPLATE_CONVERTED",
+        summary: "Made an Oakportal version of template " + source.name,
+        before: { sourceTemplateId: source.id, sourceVersion: source.version },
+        after: { fields: converted.fields.length, sections, changed: count("changed"), missing: count("missing"), sameWords: same, untested },
       },
-    });
-    await writeTemplateVersion(tx, ctx, { before: null, after: made, reason: "converted", details: toInputJsonObject(details) });
-    await writeAudit(tx, ctx, {
-      action: "TEMPLATE_CONVERTED",
-      resource: "templates",
-      resourceId: made.id,
-      summary: "Made an Oakportal version of template " + source.name,
-      before: { sourceTemplateId: source.id, sourceVersion: source.version },
-      after: {
-        name: made.name,
-        isActive: false,
-        fields: converted.fields.length,
-        sections,
-        changed: converted.notes.filter((note) => note.part === "changed").length,
-        missing: converted.notes.filter((note) => note.part === "missing").length,
-        sameWords: details.report.words.same,
-      },
-    });
-    return { id: made.id, name: made.name };
-  });
+    }),
+  );
+  return { id: made.id, name: made.name };
 }

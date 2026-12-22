@@ -2,7 +2,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { anyBlocks, wholeBlocks } from "../../../../tests/helpers/template-doc-arbitraries";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
-import { FIELD_TYPES } from "@/lib/templates/fields/field-spec";
+import { FIELD_TYPES, OPTION_TYPES } from "@/lib/templates/fields/field-spec";
+import { parseFieldChoices } from "@/lib/templates/fields/parse-field-choices";
 import { clauseLine } from "@/lib/templates/clause-line";
 import { clausesWithin } from "@/lib/templates/clauses-within";
 import { expandClauses } from "@/lib/templates/expand-clauses";
@@ -85,15 +86,15 @@ describe("a template made from sections", () => {
 });
 
 describe("the questions of picked sections", () => {
-  const spec: fc.Arbitrary<FieldSpec> = fc.record({ key: fc.constantFrom("bank", "venue", "constructor"), type: fc.constantFrom(...FIELD_TYPES), choices: fc.constantFrom<FieldSpec["choices"]>([], [{ value: "A", label: "A" }], [{ value: "B", label: "B" }, { value: "A", label: "A" }]), source: fc.constantFrom("set", "stored", "inferred") }).map((one) => ({ ...one, label: one.key }));
-  const sourcesOf = (lists: FieldSpec[][]): ComposeSource[] => lists.map((fields, i) => ({ id: "t" + i, name: "ZZ " + i, version: 1, word: false, pieces: [{ index: 0, title: "ZZ", preview: "", clause: null, holds: [], problem: null, shareProblem: null, refs: [], fields } satisfies ComposePiece] }));
+  const spec: fc.Arbitrary<FieldSpec> = fc.record({ key: fc.constantFrom("bank", "venue", "constructor"), type: fc.constantFrom(...FIELD_TYPES), choices: fc.constantFrom<FieldSpec["choices"]>([], [{ value: "A", label: "A" }], [{ value: "A", label: "First" }], [{ value: "B", label: "B" }, { value: "A", label: "A" }]), source: fc.constantFrom("set", "stored", "inferred") }).map((one) => ({ ...one, label: one.key }));
+  const sourcesOf = (lists: FieldSpec[][]): ComposeSource[] => lists.map((fields, i) => ({ id: "t" + i, name: "ZZ " + i, version: 1, word: false, active: true, pieces: [{ index: 0, title: "ZZ", preview: "", clause: null, holds: [], problem: null, shareProblem: null, refs: [], fields } satisfies ComposePiece] }));
   const picksOf = (sources: ComposeSource[]) => sources.map(({ id }) => ({ templateId: id, piece: 0, mode: "own" as const }));
 
   it("a question asked in different ways stays open until one of those ways is chosen, and then has exactly that type", () => {
     fc.assert(fc.property(fc.array(fc.uniqueArray(spec, { selector: (one) => one.key, maxLength: 3 }), { minLength: 1, maxLength: 4 }), fc.nat(5), (lists, choice) => {
       const sources = sourcesOf(lists);
       const picks = picksOf(sources);
-      const way = (one: FieldSpec) => JSON.stringify([one.type, one.choices.map((option) => option.value).sort()]);
+      const way = (one: FieldSpec) => JSON.stringify([one.type, one.choices.map((option) => option.value + "\n" + option.label).sort()]);
       const clash = [...new Set(lists.flat().map((one) => one.key))].filter((key) => new Set(lists.flat().filter((one) => one.key === key).map(way)).size > 1);
       const first = mergeQuestions(sources, picks, new Map([["bank", "nowhere"]]));
       expect(first.open.map((one) => one.key).sort()).toEqual([...clash].sort());
@@ -104,6 +105,7 @@ describe("the questions of picked sections", () => {
         for (const key of clash) {
           const wanted = lists[Number(chosen.get(key)!.slice(1))]!.find((one) => one.key === key)!;
           expect(settings.find((one) => one.key === key)?.valueType).toBe(wanted.type);
+          if (OPTION_TYPES.includes(wanted.type)) expect(parseFieldChoices(settings.find((one) => one.key === key)?.options)).toEqual(expect.arrayContaining(wanted.choices));
         }
       }
     }), { numRuns: 400 });

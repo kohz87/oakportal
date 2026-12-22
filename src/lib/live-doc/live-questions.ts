@@ -1,5 +1,6 @@
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import type { LiveDocument } from "./live-document";
+import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { liveFieldPlaces } from "./live-field-places";
 import { liveSectionNodes } from "./live-section-nodes";
 
@@ -11,7 +12,7 @@ export type LiveQuestion = { key: string; places: number; decides: boolean };
 export function liveQuestions(live: LiveDocument): LiveQuestion[] {
   const { state } = live;
   const places = liveFieldPlaces(live).text;
-  const rules = new Set(liveSectionNodes(live).flatMap(({ attrs: { rule, use } }) => (rule && use !== "required" ? [rule.field] : [])));
+  const rules = new Set(liveSectionNodes(live).flatMap(({ attrs }) => (attrs.use !== "required" ? (wholeRule(attrs)?.field ?? []) : [])));
   return state.fieldOrder
     .map((key) => ({ key, places: places.get(key) ?? 0, decides: rules.has(key) }))
     .filter(({ key, places: count, decides }) => decides || (count > 0 && (!isCompanyDerivedKey(key) || state.fields[key]!.value === "" || state.fields[key]!.source === "person")));

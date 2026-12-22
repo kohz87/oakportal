@@ -14,11 +14,11 @@ import { findLetterBatchItem } from "./find-letter-batch-item";
 import { agreementRefSchema } from "./schemas";
 
 // Renders the engagement letter from the current draft agreement. Each call brings a draft letter up to date with the agreement: a letter with
-// live fields has its values read again and keeps what was written in it; any other is made again. A finalised letter is not touched.
+// live fields has its values read again and keeps what was written in it, and left says who was taken out of it because they left the company; any other is made again. A finalised letter is not touched.
 export async function generateEngagementLetter(
   ctx: Ctx,
   input: unknown,
-): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; message: string }> {
+): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; message: string; left: string }> {
   const data = parseOrThrow(agreementRefSchema, input);
   await requirePermission(ctx, "billing", "update");
   await requirePermission(ctx, "generation", "update");
@@ -53,5 +53,5 @@ export async function generateEngagementLetter(
       summary: "Generated the engagement letter" + (result.missing.length ? " (" + countNoun(result.missing.length, "placeholder") + " missing)" : ""),
     }),
   );
-  return { status: result.status, missing: result.missing, message: result.message };
+  return { status: result.status, missing: result.missing, message: result.message, left: refreshed?.left ?? "" };
 }

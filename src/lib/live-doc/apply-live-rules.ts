@@ -1,6 +1,6 @@
 import { decideSections } from "@/lib/templates/sections/decide-sections";
 import type { LiveDocument } from "./live-document";
-import { liveSectionNodes } from "./live-section-nodes";
+import { chosenSections } from "./chosen-sections";
 import { toggleSection } from "./toggle-section";
 
 export type MovedSection = { id: string; title: string; on: boolean };
@@ -8,7 +8,7 @@ export type MovedSection = { id: string; title: string; on: boolean };
 // Decides the sections again after a value changed, and says which ones moved. A person's tick, for this document or its batch, stays.
 export function applyLiveRules(live: LiveDocument): { live: LiveDocument; moved: MovedSection[] } {
   const { sections, fields } = live.state;
-  const nodes = liveSectionNodes(live);
+  const nodes = chosenSections(live);
   const ticks = (by: string) => Object.fromEntries(Object.entries(sections).flatMap(([id, one]) => (one.by === by ? [[id, one.on]] : [])));
   const values = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
   const moved: MovedSection[] = [];
