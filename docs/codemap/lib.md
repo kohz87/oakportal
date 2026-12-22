@@ -1460,6 +1460,9 @@ src/lib/templates/sections/list-sections.ts — The sections of a template, in o
 src/lib/templates/sections/list-pieces.ts — The top level of a document in parts: each section, and each run of text outside them
 src/lib/templates/sections/decide-sections.ts — Which sections a document has and why: required, the person's tick, the batch's tick, the rule, the default. Also names a rule's field that has no answer yet
 src/lib/templates/sections/section-rule-values.ts — The values the rules test, read as a {{field}} prints
+src/lib/templates/sections/record-code-choices.ts — The record fields stored as a code (entity type, status), with every code and its printed words
+src/lib/templates/sections/stored-rule-value.ts — A rule's value as the record stores it, whether written as the code or as it prints
+src/lib/templates/sections/record-codes.invariants.test.ts — Every such field and code: a rule compares the stored code; finds a field missing from the list
 src/lib/templates/sections/apply-sections.ts — The document with only the sections that are on; one without sections comes back as the same object
 src/lib/templates/sections/fields-by-section.ts — Every field of a sectioned template with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
 src/lib/templates/sections/split-by-headings.ts — "Turn headings into sections": the proposed sections, or null
@@ -1478,7 +1481,8 @@ src/lib/templates/sections/list-refs.ts — The section id of every reference un
 src/lib/templates/sections/dead-refs-note.ts — What a save says when references point to deleted sections, or null
 src/lib/templates/sections/section-clause.ts — The standard clause a section consists of, or null
 src/lib/templates/sections/section-label.ts — A section's name on screen, "Untitled section" when it has none
-src/lib/templates/sections/section-rule-text.ts — A rule in words: "Nominee director is Yes"
+src/lib/templates/sections/section-rule-text.ts — A rule in words: "Nominee director is Yes"; a stored code shows as it prints
+src/lib/templates/sections/rule-field-label.ts — A rule's field in words, for the editor and the history
 src/lib/templates/sections/describe-section-use.ts — How a section is used, in a line: "Off by default · on when Nominee director is Yes"
 src/lib/templates/sections/question-key.ts — The field key for a question typed as words, or null
 src/lib/templates/sections/section-ticks-query.ts — Ticks as the query of the preview link
@@ -1767,7 +1771,7 @@ src/lib/diff/diff.invariants.test.ts — Property tests: a compare holds both te
 
 ## src/lib/templates/versions
 src/lib/templates/versions/change-of.ts — A DetailChange when two values differ, else nothing
-src/lib/templates/versions/describe-section.ts — A section's rule in words
+src/lib/templates/versions/describe-section.ts — A section's settings in a line, in the editor's words
 src/lib/templates/versions/section-changes.ts — Sections added, removed, renamed, moved or with another rule
 src/lib/templates/versions/question-changes.ts — Questions added, removed or given another type
 src/lib/templates/versions/word-file-changes.ts — A replaced Word file, in words

@@ -1,5 +1,6 @@
 import { evaluateCondition } from "@/lib/templates/oak-doc/evaluate-condition";
 import type { SectionAttrs } from "./oak-node-schemas";
+import { storedRuleValue } from "./stored-rule-value";
 
 // A person's ticks by section id. A section that is not named was not touched.
 export type SectionTicks = Readonly<Record<string, boolean>>;
@@ -18,17 +19,20 @@ export type DecideInput = {
 };
 
 // Which sections a document has, and why. The first that applies wins: required, the person's tick for this company, their tick for the
-// batch, the rule, the default. Ticks for sections that are required or not in the list change nothing.
+// batch, the rule, the default. Ticks for sections that are required or not in the list change nothing. A field stored as a code (the entity
+// type) is compared by its code, as in a Word template; a rule or a value that has the printed words means the same.
 export function decideSections(sections: readonly { attrs: SectionAttrs }[], { person = {}, batch = {}, values }: DecideInput): SectionDecision[] {
   return sections.map(({ attrs: { id, use, rule } }): SectionDecision => {
     if (use === "required") return { id, on: true, by: "required" };
-    const answered = rule !== null && Object.hasOwn(values, rule.field) && (values[rule.field] ?? "").trim() !== "";
+    const answer = rule && Object.hasOwn(values, rule.field) ? (values[rule.field] ?? "") : "";
+    const answered = answer.trim() !== "";
     const askField = rule && !answered ? rule.field : null;
     if (Object.hasOwn(person, id)) return { id, on: person[id] === true, by: "person", askField };
     if (Object.hasOwn(batch, id)) return { id, on: batch[id] === true, by: "batch", askField };
     if (rule && answered) {
       const { field, op: operator } = rule;
-      return { id, on: evaluateCondition({ field, operator, ...(rule.op === "truthy" ? {} : { value: rule.value }) }, values), by: "rule", askField };
+      const wanted = rule.op === "truthy" ? {} : { value: storedRuleValue(field, rule.value) };
+      return { id, on: evaluateCondition({ field, operator, ...wanted }, { [field]: storedRuleValue(field, answer) }), by: "rule", askField };
     }
     return { id, on: use === "on", by: "default", askField };
   });

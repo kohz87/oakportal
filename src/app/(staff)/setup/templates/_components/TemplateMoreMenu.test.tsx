@@ -17,7 +17,7 @@ vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()),
 vi.mock("../actions/duplicate-template-action", () => ({ duplicateTemplateAction: vi.fn() }));
 
 describe("TemplateMoreMenu", () => {
-  const PROPS: TemplateMoreMenuProps = { templateId: "t1", name: "ZZ UX TEST Notice", editHref: "/setup/templates/t1" };
+  const PROPS: TemplateMoreMenuProps = { templateId: "t1", name: "ZZ UX TEST Notice", editHref: "/setup/templates/t1", historyHref: "/setup/templates/t1/history", canDuplicate: true };
   const draw = (props = PROPS) => {
     slots.next = 0;
     return TemplateMoreMenu(props);
@@ -39,7 +39,13 @@ describe("TemplateMoreMenu", () => {
 
   it("has Edit only when given the editor's address", () => {
     expect(findElements(items(), (element) => element.type === Link)[0]!.props.href).toBe("/setup/templates/t1");
-    expect(findElements(items({ ...PROPS, editHref: undefined }), (element) => element.type === Link)).toHaveLength(0);
+    expect(findElements(items({ ...PROPS, editHref: undefined, historyHref: undefined }), (element) => element.type === Link)).toHaveLength(0);
+  });
+
+  it("has History for someone who may only read templates, and no Duplicate", () => {
+    const reader = items({ ...PROPS, editHref: undefined, canDuplicate: false });
+    expect(findElements(reader, (element) => element.type === Link).map((link) => link.props.href)).toEqual(["/setup/templates/t1/history"]);
+    expect(findElements(reader, (element) => element.type === "button")).toHaveLength(0);
   });
 
   it("opens the copy by pressing a link, which the unsaved-changes guard can stop", async () => {

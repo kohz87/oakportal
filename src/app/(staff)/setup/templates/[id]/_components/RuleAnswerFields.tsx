@@ -3,6 +3,7 @@
 import { Field, SelectInput, TextInput } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { SectionRule } from "@/lib/templates/sections/oak-node-schemas";
+import { ruleAnswerOptions } from "../_lib/rule-answer-options";
 import { ruleAnswers } from "../_lib/rule-answers";
 
 export interface RuleAnswerFieldsProps {
@@ -18,13 +19,14 @@ const TESTS = [
 ];
 const NOTE = <span className="foot-note">A person&apos;s own tick always wins over the rule.</span>;
 
-// The answer that turns a section on: one of the field's own answers when it has a list, else a test with the words to compare.
+// The answer that turns a section on: picked from the field's own answers when it has a fixed list, else a test with the words to compare.
 export function RuleAnswerFields({ rule, specs, onChange }: RuleAnswerFieldsProps) {
   const answers = ruleAnswers(rule.field, specs);
-  if (answers && rule.op === "equals" && answers.some((answer) => answer.value === rule.value)) {
+  if (answers) {
+    const { rules, options, chosen } = ruleAnswerOptions(rule, answers);
     return (
       <Field label="when the answer is">
-        <SelectInput value={rule.value} options={answers} onChange={(event) => onChange({ ...rule, value: event.target.value })} />
+        <SelectInput value={chosen} options={options} onChange={(event) => onChange(rules[Number(event.target.value)] ?? rule)} />
         {NOTE}
       </Field>
     );

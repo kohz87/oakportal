@@ -55,21 +55,20 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false }: 
     event.preventDefault();
     setSaving(true);
     setError(null);
-    const result = await saveFieldTypesAction({
-      templateId,
-      seenVersion: token.version,
-      fields: specs.map((spec) => {
-        const draft = drafts[spec.key] ?? { type: null, options: "" };
-        return {
-          key: spec.key,
-          valueType: draft.type,
-          options: draft.type && OPTION_TYPES.includes(draft.type) ? draft.options.split("\n").map((line) => line.trim()).filter((line) => line.length > 0) : [],
-        };
-      }),
+    const fields = specs.map((spec) => {
+      const draft = drafts[spec.key] ?? { type: null, options: "" };
+      return {
+        key: spec.key,
+        valueType: draft.type,
+        options: draft.type && OPTION_TYPES.includes(draft.type) ? draft.options.split("\n").map((line) => line.trim()).filter((line) => line.length > 0) : [],
+      };
     });
+    const result = await token.save(
+      (seenVersion) => saveFieldTypesAction({ templateId, seenVersion, fields }),
+      (saved) => (saved.ok ? saved.version : undefined),
+    );
     setSaving(false);
     if (!result.ok) return setError(result.error);
-    token.moveOn(result.version);
     toast.toast("Field types saved.");
   };
 

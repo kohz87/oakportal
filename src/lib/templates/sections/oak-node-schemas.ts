@@ -11,7 +11,7 @@ export const OAK_REF = "oakRef";
 export const OAK_SIGNATURE = "oakSignature";
 
 export const SECTION_USES = ["required", "on", "off"] as const;
-export const SECTION_REPEATS = ["directors", "shareholders", "resolutions"] as const;
+export const SECTION_REPEATS = ["directors", "shareholders", "contacts", "resolutions"] as const;
 export const SIGNATURE_FIELDS = ["signature", "name", "date"] as const;
 
 // The rule operators are those evaluateCondition decides; the type stops the two lists from drifting apart.

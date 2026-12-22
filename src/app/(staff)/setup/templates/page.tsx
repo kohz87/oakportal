@@ -24,11 +24,12 @@ export default async function Page({ searchParams }: PageProps) {
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const requested = typeof params.cat === "string" ? params.cat : "";
   const category = TEMPLATE_CATEGORY_OPTIONS.some((option) => option.value === requested) ? requested : "";
-  const [found, counts, total, canCreate] = await Promise.all([
+  const [found, counts, total, canCreate, canUpdate] = await Promise.all([
     listTemplates(ctx, { q: q || undefined, category: category || undefined }),
     templateDocumentCounts(ctx),
     countTemplates(ctx),
     hasPermission(ctx, "templates", "create"),
+    hasPermission(ctx, "templates", "update"),
   ]);
   const rows = templateRows(found, counts);
   return (
@@ -44,6 +45,7 @@ export default async function Page({ searchParams }: PageProps) {
           search={q}
           category={category}
           canCreate={canCreate}
+          canUpdate={canUpdate}
           toolbar={
             <form method="get" action="/setup/templates" role="search" className="tools-search">
               <SearchBox key={q} name="q" placeholder="Search templates" defaultValue={q} />

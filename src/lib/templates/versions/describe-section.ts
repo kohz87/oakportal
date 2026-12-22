@@ -1,20 +1,15 @@
+import { describeSectionUse } from "@/lib/templates/sections/describe-section-use";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import { fieldLabel } from "@/lib/labels/field-label";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 
-const USES = { required: "Required", on: "On to begin with", off: "Off to begin with" } as const;
-
-// A section's settings in one line: "Off to begin with, on when Nominee is “Yes”, numbered, starts a new page".
+// A section's settings in one line, in the editor's words: "Off by default · on when Nominee is Yes · numbered · starts a new page".
 export function describeSection(attrs: SectionAttrs): string {
-  const { rule } = attrs;
-  const field = rule ? fieldLabel(rule.field) : "";
-  const when = !rule ? null : rule.op === "truthy" ? "on when " + field + " has a value" : "on when " + field + (rule.op === "equals" ? " is “" : " is not “") + rule.value + "”";
   return [
-    USES[attrs.use],
-    when,
+    describeSectionUse(attrs, ruleFieldLabel),
     attrs.numbered ? "numbered" : null,
     attrs.pageBreakBefore ? "starts a new page" : null,
     attrs.repeat ? "repeated for " + attrs.repeat : null,
   ]
     .filter((part) => part !== null)
-    .join(", ");
+    .join(" · ");
 }

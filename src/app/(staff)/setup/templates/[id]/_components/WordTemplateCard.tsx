@@ -26,12 +26,14 @@ export interface WordTemplateCardProps {
 // Word templates are never edited in the app.
 export function WordTemplateCard({ templateId, fileName, sizeText, fileState, canReplace, needs }: WordTemplateCardProps) {
   const token = useContext(TemplateVersionContext);
-  const replace = async (previous: ReplaceState, formData: FormData) => {
-    formData.set("seenVersion", String(token.version));
-    const result = await replaceWordFileAction(previous, formData);
-    if (result.ok) token.moveOn(result.version);
-    return result;
-  };
+  const replace = (previous: ReplaceState, formData: FormData) =>
+    token.save(
+      (seenVersion) => {
+        formData.set("seenVersion", String(seenVersion));
+        return replaceWordFileAction(previous, formData);
+      },
+      (result) => (result.ok ? result.version : undefined),
+    );
   const [state, action, pending] = useActionState<ReplaceState, FormData>(replace, null);
   const fileReady = fileState === "ready";
   return (

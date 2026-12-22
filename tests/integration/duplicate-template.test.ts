@@ -85,6 +85,10 @@ describe("duplicating a template", () => {
     expect([copy.name, copy.version, source.version]).toEqual(["Copy of ZZ UX TEST Notice", 1, 2]);
     expect(kept(copy)).toEqual(kept(source));
     expect(await rowOf(source.id)).toEqual(source);
+    // The copy's own history starts with it, naming where it came from.
+    const [first, ...more] = await db.documentTemplateVersion.findMany({ where: { templateId: copy.id } });
+    expect(more).toEqual([]);
+    expect(first).toMatchObject({ version: 1, reason: "duplicated", details: { sourceTemplateId: source.id, sourceVersion: 2 }, savedById: user.userId, name: copy.name, content: copy.content, contentJson: copy.contentJson, placeholders: copy.placeholders, resolutionPreset: copy.resolutionPreset });
     const entries = await db.auditLog.findMany({ where: { workspaceId: user.workspaceId, action: "TEMPLATE_DUPLICATED" } });
     expect(entries.map((entry) => entry.resourceId)).toEqual([copy.id]);
   });
@@ -105,10 +109,11 @@ describe("duplicating a template", () => {
     const copy = await rowOf((await duplicateTemplate(user.ctx, source.id)).id);
     const [first, second] = (copy.contentJson as unknown as typeof SECTIONED).content;
     expect([first!.attrs.id, second!.attrs.id].filter((id) => ["opening", "closing"].includes(id))).toEqual([]);
-    const back = JSON.stringify(copy.contentJson).replaceAll(first!.attrs.id, "opening").replaceAll(second!.attrs.id, "closing");
-    expect(JSON.parse(back)).toEqual(SECTIONED);
+    const back = (value: unknown) => JSON.parse(JSON.stringify(value).replaceAll(first!.attrs.id, "opening").replaceAll(second!.attrs.id, "closing"));
+    expect(back(copy.contentJson)).toEqual(SECTIONED);
     expect(copy.content).toBe(source.content);
-    expect(copy.placeholders).toEqual(source.placeholders);
+    // Each question names the sections that use it, by the copy's own ids.
+    expect(back(copy.placeholders)).toEqual(source.placeholders);
 
     const changed = { name: "ZZ changed", category: "OTHER", pageSize: "A4", contentJson: { type: "doc", content: [paragraph(text("Changed"))] } };
     await updateTemplate(user.ctx, copy.id, changed);
