@@ -17,6 +17,7 @@ vi.mock("@/server/templates/list-partials", () => ({ listPartials: async () => [
 vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
 vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => [] }));
+vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees: async () => false }));
 vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));

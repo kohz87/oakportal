@@ -2,9 +2,9 @@ import { fieldLabel } from "@/lib/labels/field-label";
 import { OPTION_TYPES, type FieldSpec, type FieldType } from "./field-spec";
 import { inferFieldType } from "./infer-field-type";
 import { asFieldType } from "./as-field-type";
-import { definitionKey } from "./definition-key";
 import { parseFieldChoices } from "./parse-field-choices";
 import { isListDefinition } from "./is-list-definition";
+import { settingMatchesEntry } from "./setting-matches-entry";
 
 // Stored Oakcloud types that are a real type. "text" is not: Oakcloud stores a time as text, so the key decides.
 const STORED_TYPES: readonly FieldType[] = ["date", "number", "currency", "boolean", "textarea"];
@@ -16,8 +16,8 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     (entry): entry is Record<string, unknown> =>
       !!entry && typeof entry === "object" && !isListDefinition(entry) && (entry as { fieldKind?: unknown }).fieldKind !== "personField",
   );
-  return keys.map((key) => {
-    const entry = entries.find((item) => definitionKey(item) === key || (item.source === "custom" && "custom." + String(item.key) === key));
+  const specs = keys.map((key): FieldSpec => {
+    const entry = entries.find((item) => settingMatchesEntry(item, key));
     const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : fieldLabel(key);
     const choices = parseFieldChoices(entry?.options);
     const setType = asFieldType(entry?.valueType);
@@ -35,4 +35,6 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     }
     return { key, label, type: inferFieldType(key, label), choices: [], source: "inferred" };
   });
+  const isYear = (key: string) => entries.some((item) => item.documentYear === true && settingMatchesEntry(item, key));
+  return specs.map((spec) => (isYear(spec.key) ? { ...spec, documentYear: true } : spec));
 }

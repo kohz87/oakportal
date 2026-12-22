@@ -6,10 +6,10 @@ import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
 import { findAnswerPerson } from "./find-answer-person";
 import { listCompanyFees } from "./list-company-fees";
-import { loadCompanyPeople } from "./load-company-people";
+import { loadCompanyPeople, type CompanyPeople } from "./load-company-people";
 
-// Checks the person and fee answers of a batch and turns them into what each item keeps. A picked person stays a key (their details are read
-// when the document is made); a fee becomes the amount it is now, so making the document again needs no permission to see fees and prints
+// Checks the person and fee answers of a batch and turns them into what each item keeps. A picked person stays a key, with where they were
+// found (their details are read when the document is made); a fee becomes the amount it is now, so making the document again needs no permission to see fees and prints
 // the same. Refuses a company outside the batch, a question the templates do not ask, a person or fee that is not that company's, a
 // contact when contacts may not be read, and a fee when fees may not be seen.
 export async function checkCompanyAnswers(
@@ -20,17 +20,18 @@ export async function checkCompanyAnswers(
   for (const [companyId, answers] of Object.entries(input.answers)) {
     if (!input.companyIds.includes(companyId)) throw new ValidationError("A chosen company is not in this batch.");
     const kept: Record<string, StoredCompanyAnswer> = {};
-    let people: Awaited<ReturnType<typeof loadCompanyPeople>>["people"] | null = null;
+    let company: CompanyPeople | null = null;
     for (const [key, answer] of Object.entries(answers)) {
       const question = input.questions.find((item) => item.key === key);
       if (!question) throw new ValidationError("An answer is not for a question the templates ask.");
       if ("none" in answer) continue;
       if ("person" in answer) {
         if (question.type !== "person") throw new ValidationError(question.label + ": choose a fee or type an amount.");
-        people ??= (await loadCompanyPeople(ctx, companyId)).people;
-        const { outside } = await findAnswerPerson(ctx, { question, key: answer.person, people });
-        if (outside) await requirePermission(ctx, "contacts", "read");
-        kept[key] = { person: answer.person };
+        company ??= await loadCompanyPeople(ctx, companyId);
+        // Without a word on where the pick came from, anyone who ever left this company is refused: the page always says.
+        const { origin, contactsNeeded } = await findAnswerPerson(ctx, { question, answer, company, since: new Date(0) });
+        if (contactsNeeded) await requirePermission(ctx, "contacts", "read");
+        kept[key] = { person: answer.person, origin };
         continue;
       }
       if ("fee" in answer) {

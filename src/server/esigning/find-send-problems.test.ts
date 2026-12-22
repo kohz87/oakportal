@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findSendProblems, type SendSnapshot } from "./find-send-problems";
+import { DOCUMENT_CHANGED, findSendProblems, type SendSnapshot } from "./find-send-problems";
+import { sendProblemsMessage } from "./send-problems-message";
 
 function snapshot(overrides: Partial<SendSnapshot> = {}): SendSnapshot {
   return {
@@ -22,6 +23,12 @@ describe("findSendProblems", () => {
     const codes = findSendProblems(snapshot({ documents: [], recipients: [], fields: [] })).map((p) => p.code);
     expect(codes).toContain("NO_DOCUMENTS");
     expect(codes).toContain("NO_SIGNERS");
+  });
+
+  it("says outright which document changed since it was added, also where only one line is shown", () => {
+    const problems = findSendProblems(snapshot({ documents: [{ id: "d1", fileName: "Consent letter.pdf", problem: "Consent letter.pdf is a draft again." }] }));
+    expect(problems).toEqual([{ code: DOCUMENT_CHANGED, message: "Consent letter.pdf is a draft again.", envelopeDocumentId: "d1" }]);
+    expect(sendProblemsMessage(problems)).toBe("Consent letter.pdf is a draft again.");
   });
 
   it("flags a document with no signature field", () => {

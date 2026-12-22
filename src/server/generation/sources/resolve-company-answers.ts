@@ -1,3 +1,4 @@
+import { maskIdValue } from "@/lib/crypto/id-number/mask-id-value";
 import type { Ctx } from "@/lib/ctx/types";
 import type { CompanyQuestion, StoredCompanyAnswer } from "@/lib/templates/company-answers/company-answer-types";
 import { personBaseKey } from "@/lib/templates/company-answers/person-base-key";
@@ -7,30 +8,36 @@ import { personItem } from "@/lib/templates/oak-doc/person-item";
 import { findAnswerPerson } from "./find-answer-person";
 import { loadCompanyPeople } from "./load-company-people";
 
-export type ResolvedAnswers = { values: Record<string, string>; dates: Record<string, string>; idKeys: Record<string, string> };
+// typedIds: the full ID numbers a person typed for Someone else, by field. No record holds them, so they go straight to the printed copy.
+export type ResolvedAnswers = { values: Record<string, string>; dates: Record<string, string>; idKeys: Record<string, string>; typedIds: Record<string, string> };
 
 // What one company's answers print: the name or amount under the question's key and a picked person's other details beside it. ID numbers
-// are masked here; idKeys says whose each one is, so the printed copy can carry the full number. A person no longer available throws. An
-// answer to a question the templates no longer ask is left out.
+// are masked here, a typed one too; idKeys says whose each picked one is, so the printed copy can carry the full number. A person no longer
+// available throws. An answer to a question the templates no longer ask is left out. since: when the answers were given.
 export async function resolveCompanyAnswers(
   ctx: Ctx,
-  input: { companyId: string; answers: Readonly<Record<string, StoredCompanyAnswer>>; questions: readonly CompanyQuestion[] },
+  input: { companyId: string; answers: Readonly<Record<string, StoredCompanyAnswer>>; questions: readonly CompanyQuestion[]; since: Date },
 ): Promise<ResolvedAnswers> {
-  const resolved: ResolvedAnswers = { values: {}, dates: {}, idKeys: {} };
+  const resolved: ResolvedAnswers = { values: {}, dates: {}, idKeys: {}, typedIds: {} };
   const asked = input.questions.flatMap((question) => {
     const answer = input.answers[question.key];
     return answer ? [{ question, answer }] : [];
   });
-  const people = asked.some(({ answer }) => "person" in answer) ? (await loadCompanyPeople(ctx, input.companyId)).people : [];
+  const company = asked.some(({ answer }) => "person" in answer) ? await loadCompanyPeople(ctx, input.companyId) : null;
   for (const { question, answer } of asked) {
     if ("text" in answer) {
       const details = question.type === "person" ? formatFieldValues(answer.details ?? {}, question.details) : { values: {}, dates: {} };
       Object.assign(resolved.values, details.values, { [question.key]: answer.text });
       Object.assign(resolved.dates, details.dates);
+      for (const [field, value] of Object.entries(details.values)) {
+        if (value.trim() === "" || !PERSON_ID_NAMES.some((name) => field === personBaseKey(question.key) + "." + name)) continue;
+        resolved.typedIds[field] = value;
+        resolved.values[field] = maskIdValue(value);
+      }
       continue;
     }
-    if (question.type !== "person") continue;
-    const { person } = await findAnswerPerson(ctx, { question, key: answer.person, people });
+    if (question.type !== "person" || !company) continue;
+    const { person } = await findAnswerPerson(ctx, { question, answer, company, since: input.since });
     const base = personBaseKey(question.key);
     const item = personItem(base, person);
     // Only the values this question asks for: "nominee.role" may be a question of its own.

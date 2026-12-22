@@ -35,7 +35,7 @@ export async function listBatchIdNumbers(
     try {
       if (!resolved.has(document.companyId)) {
         const answers = asked.answers[document.companyId] ?? {};
-        resolved.set(document.companyId, (await resolveCompanyAnswers(ctx, { companyId: document.companyId, answers, questions: asked.questions })).idKeys);
+        resolved.set(document.companyId, (await resolveCompanyAnswers(ctx, { companyId: document.companyId, answers, questions: asked.questions, since: new Date() })).idKeys);
       }
       const answered = resolved.get(document.companyId) ?? {};
       if (isOakDocTemplate(template.contentJson)) {

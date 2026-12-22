@@ -601,6 +601,11 @@ src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose c
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
 src/server/esigning/find-send-problems.test.ts — tests the send problems, including the signature rules and a lapsed expiry date
 src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (each document needs a signature, each signer needs one somewhere, an access code needs an email, the expiry has not lapsed), and the snapshot they and the warnings read
+src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands
+src/server/esigning/hold-draft-envelope.ts — Locks an envelope that must still be a draft, before its documents change
+src/server/esigning/lock-envelope-sources.ts — Locks an envelope's generated documents in id order, before the envelope
+src/server/esigning/signed-source-problem.ts — Why a generated document no longer matches the PDF added to an envelope, in words
+src/server/esigning/signed-source-problem.test.ts — Tests that only the final, unchanged PDF passes
 src/server/esigning/find-send-warnings.test.ts — Tests the warnings before sending for characters no font can print
 src/server/esigning/find-send-warnings.ts — Warnings before sending: names, titles and emails with characters no font can print (not blocking)
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
@@ -2453,6 +2458,7 @@ tests/integration/contact-update-stored-type-check.test.ts — Update-contact ch
 tests/integration/csv-export-routes.test.ts — Five CSV export routes: refusal and attachment checks
 tests/integration/esigning-public-routes.test.ts — Decline, consent and keepalive route tests (refusal and happy path)
 tests/integration/esigning-signer-side.test.ts — Signer-side tests: initials, decline notice, void after signing, next steps, no public address.
+tests/integration/signing-lock-order.test.ts — Runs save, unlock, finalise and send against each other in both orders, and the reason a changed document is not sent
 tests/integration/esigning-envelope-sender.test.ts — When someone else sends an envelope, the signer's pages and the decline notice use the sender; an inactive one is never named or replaced
 tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
 tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company; a generated row finds its company
@@ -2600,6 +2606,7 @@ src/server/generation/drafts/build-draft-title.test.ts — Tests for the title b
 src/server/generation/drafts/build-draft-title.ts — Makes a draft's title from template names and counts
 src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by hand or after generating), audited
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
+src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — Lists the person's own drafts with masked value previews
 src/server/generation/drafts/wizard-draft-limit.ts — How many wizard drafts the card lists
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, audited
@@ -2929,6 +2936,7 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
+src/server/templates/prints-directors-fees.ts — Whether a template prints directors' fees, so it may name its year question
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
 src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
 src/server/forms/assert-condition-order-not-worse.ts — A reorder or move is refused only when it newly breaks a question's condition
@@ -3273,6 +3281,7 @@ src/server/generation/sources/list-company-people.ts — The same people as the 
 src/server/generation/sources/list-company-fees.ts — Active fees on active services; null for someone who may not see fees
 src/server/generation/sources/batch-questions.ts — Every value a batch's templates ask for, and the person and fee questions among them
 src/server/generation/sources/find-answer-person.ts — The person a key names for one question, or a refusal
+src/server/generation/sources/find-former-person.ts — The name of somebody a company no longer lists, and whether they left since a moment
 src/server/generation/sources/check-company-answers.ts — Checks a batch's answers; a picked fee becomes its amount
 src/server/generation/sources/resolve-company-answers.ts — What one company's answers print, ID numbers masked with whose they are
 src/server/generation/sources/read-item-answers.ts — Reads the answers kept on a batch item

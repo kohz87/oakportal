@@ -2165,6 +2165,7 @@ src/app/(staff)/documents/generated/[id]/_components/UnlockButton.test.tsx — T
 src/app/(staff)/documents/generated/[id]/_components/UnlockButton.tsx — "Unlock to edit" button: says what unlocking does, asks the reason; blocked while out for signing
 src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.test.tsx — Tests the File menu, saving with the latest revision, edits made during a save and a failed save
+src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.test.tsx — Tests that History saves the text first, and stays when it could not
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.tsx — In-app Word editor for a Word draft: loads the Word file, saves it back, warns before leaving unsaved edits
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditorLoader.tsx — Loads the Word editor only in the browser and only when a Word document is opened
 src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF pages at least 600px wide, scrolling sideways on a phone

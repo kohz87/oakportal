@@ -15,7 +15,7 @@ describe("company answers in the wizard", () => {
   it("fills the only person who fits, per company, and leaves an answer already given alone", () => {
     const sources = [source("a"), source("b", [director("officer:b1"), director("officer:b2")]), source("c")];
     const answers = withDefaultAnswers({ c: { "nominee.name": { none: true } } }, [person], sources);
-    expect(answers).toEqual({ a: { "nominee.name": { person: "officer:a" } }, c: { "nominee.name": { none: true } } });
+    expect(answers).toEqual({ a: { "nominee.name": { person: "officer:a", origin: "listed" } }, c: { "nominee.name": { none: true } } });
     expect(withDefaultAnswers(answers, [person], sources)).toBe(answers);
   });
 
@@ -24,6 +24,16 @@ describe("company answers in the wizard", () => {
     const after = toggleCompany(state, "a");
     expect(after).toEqual({ companyIds: ["b"], companyAnswers: { b: state.companyAnswers.b }, sectionTicks: { batch: { t1: { s1: true } }, companies: { b: { t1: { s2: true } } } } });
     expect(toggleCompany(after, "a").companyAnswers).toEqual({ b: state.companyAnswers.b });
+  });
+
+  it("says where a person was found when an older draft does not, and drops a listed pick who has left", () => {
+    const contacts = { "contact:c1": { corporate: false } };
+    const sent = (answer: object, people = [director("officer:a"), director("contact:l1")]) => companyAnswerState({ a: { "nominee.name": answer as never } }, asks(person), [source("a", people)], contacts).payload;
+    expect(sent({ person: "officer:a" })).toEqual({ a: { "nominee.name": { person: "officer:a", origin: "listed" } } });
+    expect(sent({ person: "contact:c1" })).toEqual({ a: { "nominee.name": { person: "contact:c1", origin: "other" } } });
+    expect(sent({ person: "contact:c1", origin: "other" })).toEqual({ a: { "nominee.name": { person: "contact:c1", origin: "other" } } });
+    // Regression: a director linked to a contact who had resigned was still sent, because a search had found the same contact.
+    expect(sent({ person: "contact:c1", origin: "listed" })).toEqual({});
   });
 
   it("never sends a person who is another company's, and says the question is empty", () => {

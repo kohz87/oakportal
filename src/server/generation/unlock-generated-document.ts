@@ -8,6 +8,7 @@ import { cancelGeneratedDocumentFilings } from "@/server/sharepoint/filing/cance
 import { assertNotOutForSigning } from "./assert-not-out-for-signing";
 import { loadLiveDocument } from "./load-live-document";
 import { unlockDocumentSchema } from "./schemas";
+import { lockGeneratedDocument } from "./versions/lock-generated-document";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 
 // Puts a finalised document back to draft. The reason is required and goes into the audit entry.
@@ -18,8 +19,10 @@ export async function unlockGeneratedDocument(ctx: Ctx, input: unknown) {
   assertPersonWrite(ctx);
   const doc = await loadLiveDocument(ctx, documentId);
   if (doc.status !== "FINALIZED") throw new ConflictError("Only a finalised document can be unlocked.");
-  await assertNotOutForSigning(ctx, documentId);
   return getScopedDb(ctx).$transaction(async (tx) => {
+    // The lock is what a send waits for, so the check below holds until this is done.
+    await lockGeneratedDocument(tx, ctx.workspaceId, documentId);
+    await assertNotOutForSigning(ctx, documentId, { client: tx });
     const result = await tx.generatedDocument.updateMany({
       where: { id: documentId, status: "FINALIZED" },
       data: { status: "DRAFT", unfinalizedAt: new Date(), revision: { increment: 1 } },

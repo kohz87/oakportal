@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { wholeBlocks } from "../../../../tests/helpers/template-doc-arbitraries";
+import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
 import { renderTemplateBody } from "../render-template-body";
 import type { TiptapNode } from "../tiptap-types";
 import { decideSections } from "./decide-sections";
@@ -27,8 +28,6 @@ describe("the fields one document needs", () => {
       const decisions = decideSections(listSections(parts), { person, values: {} });
       const { printed } = fieldsInUse(fieldsBySection(parts, partials), decisions);
       for (const key of blanks(renderTemplateBody(parts, {}, partials, "preview", { person }))) {
-        // Known limit, older than sections: a repeat's own name used outside its repeat ({{officer.name}}) prints blank and is not counted.
-        if (key.startsWith("officer.")) continue;
         seen += 1;
         expect(printed).toContain(key);
       }
@@ -57,6 +56,17 @@ describe("the fields one document needs", () => {
     expect(of({ a: false })).toEqual({ printed: ["fee"], asked: ["fee", "nominee"] });
     expect(of({ b: false })).toEqual({ printed: ["fee"], asked: ["fee"] });
     expect(of({ a: false, b: false })).toEqual({ printed: [], asked: [] });
+  });
+
+  it("a repeat's own name is a field outside its repeat and none inside it", () => {
+    const repeat = [text("{{#each officers as officer}}"), text("{{officer.name}}"), text("{{/each}}")];
+    const keys = (...content: TiptapNode[]) => fieldsBySection(doc(...content)).map((use) => use.key);
+    expect(keys(...repeat)).toEqual([]);
+    expect(keys(...repeat, text("{{officer.name}}"))).toEqual(["officer.name"]);
+    expect(prepareTemplateWrite(doc(...repeat, text("{{officer.name}}"))).placeholders).toEqual([{ type: "field", key: "officer.name" }]);
+    // Answered, it prints outside; inside, each officer keeps their own name.
+    const html = renderTemplateBody(doc(...repeat, text("{{officer.name}}")), { officers: [{ name: "ZZ UX TEST Inside" }], officer: { name: "ZZ UX TEST Outside" } }, new Map(), "preview");
+    expect([html.split("Inside").length, html.split("Outside").length]).toEqual([2, 2]);
   });
 
   it("asks for what a standard clause needs, and leaves a clause that includes itself out", () => {

@@ -21,9 +21,12 @@ const DIRECTOR_ROLES: readonly string[] = ["DIRECTOR", "MANAGING_DIRECTOR", "ALT
 // A person with the record each heading they fit reads from, so "director" prints the director's post and not another one. Server only.
 export type CompanyPersonRecord = CompanyPerson & { records: Partial<Record<PersonHeading, OakDocPerson>> };
 
-// The current people of one company: officers in office today, shareholders, and (for someone who may read contacts) its contacts. One
-// person has one key across the lists; two people who share a name stay two. Nobody who has left office is in it.
-export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<{ companyName: string; people: CompanyPersonRecord[]; contactsHidden: boolean }> {
+// contactsHidden: the person asking may not read contacts, so what comes from there must not be shown to them (listCompanyPeople).
+export type CompanyPeople = { companyId: string; companyName: string; people: CompanyPersonRecord[]; contactsHidden: boolean };
+
+// The current people of one company: officers in office today, shareholders and its contacts. One person has one key across the lists; two
+// people who share a name stay two. Nobody who has left office is in it. For the server's own use: the browser gets listCompanyPeople.
+export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<CompanyPeople> {
   await requirePermission(ctx, "companies", "read");
   const db = getScopedDb(ctx);
   const company = await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } });
@@ -38,9 +41,9 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<{ 
     db.companyShareholder.findMany({
       where: { companyId, isCurrent: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { id: true, contactId: true, name: true, shareholderType: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, idNumberHash: true, nationality: true, address: true, allotmentDate: true },
+      select: { id: true, contactId: true, name: true, shareholderType: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, idNumberHash: true, nationality: true, address: true, allotmentDate: true, shareClass: true },
     }),
-    contactsHidden ? [] : db.companyContact.findMany({ where: { companyId, deletedAt: null }, orderBy: [{ isPrimary: "desc" }, { id: "asc" }], select: { contactId: true, relationship: true } }),
+    db.companyContact.findMany({ where: { companyId, deletedAt: null }, orderBy: [{ isPrimary: "desc" }, { id: "asc" }], select: { contactId: true, relationship: true } }),
   ]);
   const contactIds = [...officers, ...holders, ...links].flatMap((row) => (row.contactId ? [row.contactId] : []));
   const [contacts, details] = await Promise.all([
@@ -51,7 +54,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<{ 
   const linked = links.filter((link, index) => contactOf.has(link.contactId) && links.findIndex((other) => other.contactId === link.contactId) === index);
   const rows = [
     ...officers.map((row) => ({ id: row.id, source: "officers" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.role as string, address: row.address })),
-    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: "", address: row.address })),
+    ...holders.map((row) => ({ id: row.id, source: "shareholders" as const, contactId: row.contactId, idNumberHash: row.idNumberHash, name: row.name, role: row.shareClass, address: row.address })),
     ...linked.map((link) => ({ id: link.contactId, source: "contacts" as const, contactId: link.contactId, idNumberHash: null, name: contactOf.get(link.contactId)!.fullName, role: "", address: null })),
   ];
   const people = groupPartyRows(rows)
@@ -70,17 +73,19 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<{ 
         if (link && contact) records.contacts ??= contactPerson({ relationship: link.relationship, contact }, details);
       }
       const known = Object.values(records);
-      const own = [...officers, ...holders].find((row) => group.some((item) => item.id === row.id) && row.idNumberLast4) ?? contact;
+      const shown = contactsHidden ? known.filter((person) => person !== records.contacts) : known;
+      const own = [...officers, ...holders].find((row) => group.some((item) => item.id === row.id) && row.idNumberLast4) ?? (contactsHidden ? undefined : contact);
       const numbered = own ? maskedId(own.idNumberPrefix, own.idNumberLast4) : null;
       return {
         key: first.contactId ? "contact:" + first.contactId : (first.source === "officers" ? "officer:" : "shareholder:") + first.id,
         name: first.name,
         headings: Object.keys(records) as PersonHeading[],
         corporate: corporateContact !== undefined || known.some((person) => person.isCorporate),
-        detail: numbered ?? (known.find((person) => person.email)?.email || known.find((person) => person.address)?.address || ""),
+        // An ID number, e-mail or address that only the contact holds is contacts data.
+        detail: numbered ?? ((!contactsHidden && known.find((person) => person.email)?.email) || shown.find((person) => person.address)?.address || ""),
         records,
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name) || (a.key < b.key ? -1 : 1));
-  return { companyName: company.name, people, contactsHidden };
+  return { companyId, companyName: company.name, people, contactsHidden };
 }

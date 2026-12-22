@@ -18,6 +18,7 @@ import { decidePreviewSections } from "@/server/templates/decide-preview-section
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
 import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
+import { printsDirectorsFees } from "@/server/templates/prints-directors-fees";
 import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
 import { PreviewWithSections } from "./_components/PreviewWithSections";
@@ -44,6 +45,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const menu = canCreate ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate /> : null;
   const canReplace = word && canUpdate;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
+  const asksYear = !word && (await printsDirectorsFees(ctx, template));
   const history = <ButtonLink href={"/setup/templates/" + template.id + "/history"}>History</ButtonLink>;
   const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
   const decisions = sections.length > 0 ? await decidePreviewSections(ctx, sections) : [];
@@ -109,7 +111,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           partials={partials.map((partial) => ({ name: partial.name, label: partial.displayName ?? partial.name }))}
           specs={fieldSpecs}
         />
-        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} />
+        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} asksYear={asksYear} />
         </>
       )}
     </TemplateVersionProvider>

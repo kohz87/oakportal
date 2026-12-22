@@ -17,8 +17,8 @@ export function questionChanges(before: unknown, after: unknown): DetailChange[]
     });
     return new Map(readFieldSpecs(placeholders, [...new Set(keys)]).map((spec) => [spec.key, spec]));
   };
-  const describe = (spec: { type: keyof typeof FIELD_TYPE_LABELS; choices: { label: string }[] } | undefined) =>
-    spec ? FIELD_TYPE_LABELS[spec.type] + (spec.choices.length > 0 ? ": " + spec.choices.map((choice) => choice.label).join(", ") : "") : null;
+  const describe = (spec: { type: keyof typeof FIELD_TYPE_LABELS; choices: { label: string }[]; documentYear?: true } | undefined) =>
+    spec ? FIELD_TYPE_LABELS[spec.type] + (spec.choices.length > 0 ? ": " + spec.choices.map((choice) => choice.label).join(", ") : "") + (spec.documentYear ? " · holds the financial year" : "") : null;
   const old = read(before);
   const now = read(after);
   return [...new Set([...now.keys(), ...old.keys()])].flatMap((key) =>

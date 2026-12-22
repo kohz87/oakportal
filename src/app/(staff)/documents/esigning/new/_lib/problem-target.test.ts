@@ -12,6 +12,10 @@ describe("problemTarget", () => {
     expect(problemTarget(problem("NO_DOCUMENTS"), state)).toEqual({ step: 1, patch: {}, focusId: "wizard-documents" });
   });
 
+  it("sends a document that changed since it was added to step 1, where it can be taken out", () => {
+    expect(problemTarget(problem("DOCUMENT_CHANGED", { envelopeDocumentId: "d2" }), state)?.step).toBe(1);
+  });
+
   it("sends no signers to step 2", () => {
     expect(problemTarget(problem("NO_SIGNERS"), state)).toEqual({ step: 2, patch: {}, focusId: "wizard-signers" });
   });

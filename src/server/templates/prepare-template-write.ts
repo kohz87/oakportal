@@ -4,7 +4,6 @@ import { renderTemplateBody } from "@/lib/templates/render-template-body";
 import { sanitizeTemplateHtml } from "@/lib/templates/sanitize-template-html";
 import { fieldsBySection } from "@/lib/templates/sections/fields-by-section";
 import { listSections } from "@/lib/templates/sections/list-sections";
-import { templateFieldRefs } from "@/lib/templates/template-field-refs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 export type PreparedTemplate = {
@@ -19,9 +18,6 @@ export function prepareTemplateWrite(doc: TiptapNode): PreparedTemplate {
   return {
     contentJson: toInputJsonObject(doc),
     content: sanitizeTemplateHtml(renderTemplateBody(doc, {}, new Map(), "source")),
-    placeholders:
-      listSections(doc).length === 0
-        ? templateFieldRefs(doc).map((ref) => ({ type: "field", key: ref.key }))
-        : fieldsBySection(doc).map((use) => ({ type: "field", ...use })),
+    placeholders: fieldsBySection(doc).map((use) => ({ type: "field", ...(listSections(doc).length === 0 ? { key: use.key } : use) })),
   };
 }

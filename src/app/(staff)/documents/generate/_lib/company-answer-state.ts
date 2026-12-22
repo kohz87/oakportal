@@ -1,4 +1,5 @@
 import type { CompanyAnswers, CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import { peopleForQuestion } from "@/lib/templates/company-answers/people-for-question";
 import { currentCompanyAnswer } from "@/lib/templates/company-answers/current-company-answer";
 import type { CompanyAsks } from "./batch-asks";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
@@ -29,6 +30,11 @@ export function companyAnswerState(
       }
       const details = "text" in answer && question.type === "person" ? Object.entries(answer.details ?? {}).filter(([key]) => question.details.some((detail) => detail.key === key)) : [];
       sent[question.key] = "text" in answer ? { text: answer.text, ...(details.length > 0 ? { details: Object.fromEntries(details) } : {}) } : answer;
+      // A pick from a draft that did not say where the person was found: on the list now, or else found with Someone else.
+      if ("person" in answer && !answer.origin && question.type === "person") {
+        const listed = peopleForQuestion(question, source.people).some((group) => group.people.some((person) => person.key === answer.person));
+        sent[question.key] = { ...answer, origin: listed ? "listed" : "other" };
+      }
       if (!("text" in answer)) continue;
       const typed =
         question.type === "fee"

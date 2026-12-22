@@ -16,4 +16,6 @@ export type FieldSpec = {
   type: FieldType;
   choices: FieldChoice[];
   source: "set" | "stored" | "inferred";
+  // The template names this question as the one that holds the document's financial year (documentYearEnd).
+  documentYear?: true;
 };

@@ -3,7 +3,7 @@
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { UnsavedChangesGuard } from "@/components/ui";
+import { UnsavedChangesGuard, useToast } from "@/components/ui";
 import { buildEditorExtensions } from "@/components/editor/editor-extensions";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -22,10 +22,23 @@ export interface DocumentEditorProps {
 export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEditorProps) {
   // The text as last saved (or as opened): leaving with anything different asks first.
   const [saved, setSaved] = useState(initialHtml);
+  const { toast } = useToast();
+  // The text as it is on screen now, and who waits for the running save: the person who chose History.
+  const latest = useRef(initialHtml);
+  const leaving = useRef<((kept: boolean) => void) | null>(null);
   const save = async (previous: ActionState<{ revision: number }>, formData: FormData) => {
-    const result = await saveDocumentContentAction(previous, formData);
-    if (result.ok) setSaved(String(formData.get("html") ?? ""));
-    return result;
+    let kept = false;
+    try {
+      const result = await saveDocumentContentAction(previous, formData);
+      const sent = String(formData.get("html") ?? "");
+      if (result.ok) setSaved(sent);
+      kept = Boolean(result.ok) && latest.current === sent;
+      if (result.ok && !kept && leaving.current) toast("You typed more while the text was saving. Open History again to save that too.");
+      return result;
+    } finally {
+      leaving.current?.(kept);
+      leaving.current = null;
+    }
   };
   const [state, formAction, pending] = useActionState<ActionState<{ revision: number }>, FormData>(save, null);
   useSavedToast(state, "Document saved. The PDF was printed again.");
@@ -36,7 +49,10 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
-    onUpdate: ({ editor: current }) => setHtml(current.getHTML()),
+    onUpdate: ({ editor: current }) => {
+      latest.current = current.getHTML();
+      setHtml(latest.current);
+    },
   });
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -48,10 +64,16 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [pending]);
+  const saveFirst = () =>
+    new Promise<boolean>((resolve) => {
+      leaving.current?.(false);
+      leaving.current = resolve;
+      if (!pending) form.current?.requestSubmit();
+    });
   const currentRevision = state && state.ok ? state.revision : revision;
   return (
     <form ref={form} action={formAction} className="tpl-editor">
-      <UnsavedChangesGuard dirty={html !== saved} />
+      <UnsavedChangesGuard dirty={html !== saved} saveFirst={saveFirst} />
       <input type="hidden" name="documentId" value={documentId} />
       <input type="hidden" name="revision" value={currentRevision} />
       <input type="hidden" name="html" value={html} />

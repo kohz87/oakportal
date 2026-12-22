@@ -39,13 +39,15 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown, seenV
     requireVersionUnchanged(seenVersion, existing.version, "template");
     const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? existing.contentJson : EMPTY_TEMPLATE_DOC);
     const prepared = prepareTemplateWrite(doc);
-    // The field list is rebuilt from the text, so the types set on the Field types card are carried over by key,
+    // The field list is rebuilt from the text, so what was set on the Field types card is carried over by key,
     // for the fields inside its standard clauses too.
     const fieldKeys = new Set(fieldsBySection(doc, partials).map((use) => use.key));
     const settings = (Array.isArray(existing.placeholders) ? existing.placeholders : []).flatMap((entry) => {
-      const record = entry as { key?: unknown; valueType?: unknown; options?: unknown } | null;
+      const record = entry as { key?: unknown; valueType?: unknown; options?: unknown; documentYear?: unknown } | null;
       const valueType = asFieldType(record?.valueType);
-      return typeof record?.key === "string" && fieldKeys.has(record.key) && valueType ? [{ key: record.key, valueType, options: parseFieldChoices(record.options).map((choice) => choice.value) }] : [];
+      const documentYear = record?.documentYear === true;
+      if (typeof record?.key !== "string" || !fieldKeys.has(record.key) || !(valueType || documentYear)) return [];
+      return [{ key: record.key, valueType: valueType ?? null, options: valueType ? parseFieldChoices(record.options).map((choice) => choice.value) : [], documentYear }];
     });
     const updated = await tx.documentTemplate.update({
       where: { id },

@@ -13,6 +13,7 @@ import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { prepareDraftItems } from "./prepare-draft-items";
 import { assertNotOutForSigning } from "@/server/generation/assert-not-out-for-signing";
+import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
 import { revertLetterToDraft } from "./revert-letter-to-draft";
 import { resolveAgreementEntities } from "./resolve-agreement-entities";
 import { resolveRepresentatives } from "./resolve-representatives";
@@ -40,9 +41,11 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
   const prepared = await prepareDraftItems(ctx, data.items, entities.map((entity) => entity.companyId));
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
 
-  // Saving the draft unlocks a finalised letter, which must not happen while the client is still signing it.
-  await assertNotOutForSigning(ctx, agreement.generatedDocumentId);
   await scoped.$transaction(async (tx) => {
+    // Saving the draft unlocks a finalised letter, which must not happen while the client is still signing it. The letter's lock comes
+    // first, before any other row, so an envelope with it cannot be sent in between.
+    await lockGeneratedDocument(tx, ctx.workspaceId, agreement.generatedDocumentId);
+    await assertNotOutForSigning(ctx, agreement.generatedDocumentId, { before: "changing the agreement", client: tx });
     await tx.serviceAgreement.update({
       where: { id: agreement.id },
       data: {

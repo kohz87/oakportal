@@ -34,7 +34,7 @@ export async function keepDocumentVersion(
       // The Word file of a text document is only a copy made for a download; it is made again when asked for.
       docxFileId: isWordDocument(doc) ? doc.docxFileId : null,
       pdfFileId: doc.pdfFileId,
-      summary: toInputJson({ pageSize: doc.pageSize, diagnostics: (item?.validationDiagnostics ?? null) as DocumentVersionSummary["diagnostics"] } satisfies DocumentVersionSummary),
+      summary: toInputJson({ pageSize: doc.pageSize, diagnostics: (item?.validationDiagnostics ?? null) as DocumentVersionSummary["diagnostics"], placeholderData: doc.placeholderData as DocumentVersionSummary["placeholderData"] } satisfies DocumentVersionSummary),
       ...(reason === "before_history" ? { createdAt: doc.updatedAt } : { savedById: createdByFor(ctx) }),
     },
   });

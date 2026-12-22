@@ -21,7 +21,7 @@ export async function validateBatchItem(ctx: Ctx, input: unknown) {
   const { master, item, template, templates, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
   // A chosen person who is gone counts as no answer here: rendering, which comes next, says so on the item.
-  const { typed, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates, skipGone: true });
+  const { typed, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, master, template, templates, skipGone: true });
   const missing = findMissingPlaceholders(printed, withMasterValues(typed, await loadTemplateData(ctx, document.companyId, yearEnd)));
   const status = missing.length > 0 ? "NEEDS_INPUT" : "READY";
   // Never overwrite GENERATING: a render holding a fresh claim owns the item until it finishes.

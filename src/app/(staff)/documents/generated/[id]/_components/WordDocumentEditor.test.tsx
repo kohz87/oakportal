@@ -40,6 +40,7 @@ function mount() {
   return {
     elements,
     editor: all.find((element) => "document" in element.props)!,
+    guard: all.find((element) => "saveFirst" in element.props)!,
     bar: all.find((element) => "onSave" in element.props && "dirty" in element.props)!,
   };
 }
@@ -95,5 +96,22 @@ describe("WordDocumentEditor", () => {
     mocks.save.mockResolvedValueOnce({ ok: true, revision: 2, hasPdf: true });
     (mount().bar.props.onSave as () => void)();
     await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith("Document saved. The PDF was printed again."));
+  });
+
+  it("History saves first, and is followed only when everything on screen was saved", async () => {
+    const leave = () => (mount().guard.props.saveFirst as () => Promise<boolean>)();
+    mocks.save.mockResolvedValueOnce({ ok: true, revision: 2, hasPdf: true });
+    expect(await leave()).toBe(true);
+    mocks.save.mockResolvedValueOnce({ ok: false, error: "ZZ refused" });
+    expect(await leave()).toBe(false);
+    expect(mocks.toast).toHaveBeenLastCalledWith("ZZ refused");
+    // Typed while saving: not saved, so not left behind.
+    mocks.save.mockImplementationOnce(async () => {
+      const { editor } = mount();
+      (editor.props.onReady as () => void)();
+      (editor.props.onChange as () => void)();
+      return { ok: true, revision: 3, hasPdf: true };
+    });
+    expect(await leave()).toBe(false);
   });
 });

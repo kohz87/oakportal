@@ -36,8 +36,9 @@ async function make(use: "required" | "off") {
   const { value } = await createTemplate(staff.ctx, { name: "ZZ UX TEST references " + use, category: "RESOLUTION", pageSize: "A4", contentJson });
   const { batchId, items } = await startGenerationBatch(staff.ctx, { templateIds: [value.id], companyIds: [staff.company.id], masterValues: {} });
   const { itemId, documentId } = items[0]!;
-  expect((await renderBatchItem(staff.ctx, { batchId, itemId })).status).toBe("GENERATED");
-  return { ctx: staff.ctx, documentId };
+  const made = await renderBatchItem(staff.ctx, { batchId, itemId });
+  expect(made.status).toBe("GENERATED");
+  return { ctx: staff.ctx, documentId, message: made.message };
 }
 
 describe("references in made documents (integration)", () => {
@@ -46,8 +47,10 @@ describe("references in made documents (integration)", () => {
   });
 
   it("one to a section that is off stops finalising until a person mends the text, and again after restoring the old text", async () => {
-    const { ctx, documentId } = await make("off");
+    const { ctx, documentId, message } = await make("off");
     const blocked = "1 reference points to a section this document does not have. Edit the marked text before finalising.";
+    // Said as soon as the document is made, not only when it is finalised.
+    expect(message).toBe(blocked);
     await expect(finaliseGeneratedDocument(ctx, { documentId })).rejects.toThrow(blocked);
     const opened = await getEditableDocument(ctx, { documentId });
     // A save that leaves the note changes nothing: the editor drops the mark, not the words.
@@ -66,7 +69,8 @@ describe("references in made documents (integration)", () => {
   });
 
   it("one to a section that is there shows its number, and its page break is in the text", async () => {
-    const { ctx, documentId } = await make("required");
+    const { ctx, documentId, message } = await make("required");
+    expect(message).toBe("");
     const { html } = await getEditableDocument(ctx, { documentId });
     expect(html).toContain("See clause 2</p>");
     expect(html.match(/break-before:page/g)).toHaveLength(1);

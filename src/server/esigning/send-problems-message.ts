@@ -1,6 +1,7 @@
-import type { SendProblem } from "./find-send-problems";
+import { DOCUMENT_CHANGED, type SendProblem } from "./find-send-problems";
 
-// The main line of a refused send. Screens, approvals and agents show only this line, so a lapsed expiry date is said outright.
+// The main line of a refused send. Screens, approvals and agents show only this line, so a lapsed expiry date and a
+// document that changed since it was added are said outright.
 export function sendProblemsMessage(problems: readonly SendProblem[]): string {
-  return problems.find((problem) => problem.code === "EXPIRY_PASSED")?.message ?? "This envelope is not ready to send.";
+  return problems.find((problem) => problem.code === "EXPIRY_PASSED" || problem.code === DOCUMENT_CHANGED)?.message ?? "This envelope is not ready to send.";
 }

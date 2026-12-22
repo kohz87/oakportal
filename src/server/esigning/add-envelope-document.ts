@@ -9,8 +9,10 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { assertNotAlreadyPicked } from "./assert-not-already-picked";
 import { ensureGeneratedPdf } from "@/server/generation/ensure-generated-pdf";
+import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { ensurePdfUpload } from "./ensure-pdf-upload";
+import { holdDraftEnvelope } from "./hold-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
 import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
@@ -57,6 +59,8 @@ export async function addEnvelopeDocument(
 
   try {
     return await getScopedDb(ctx).$transaction(async (tx) => {
+      if (resolved.generatedDocumentId) await lockGeneratedDocument(tx, ctx.workspaceId, resolved.generatedDocumentId);
+      await holdDraftEnvelope(tx, ctx.workspaceId, envelope.id);
       const last = await tx.esigningEnvelopeDocument.aggregate({
         where: { envelopeId: envelope.id },
         _max: { sortOrder: true },
