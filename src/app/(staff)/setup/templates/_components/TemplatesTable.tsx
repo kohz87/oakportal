@@ -35,8 +35,8 @@ const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
 // The templates table: search on the left, Columns and a "Click a row to: Use template | Edit template" switch on the right. A row opens Generate with
 // that template, or the editor (to change the wording and preview the PDF) when Edit template is chosen. A Word template
-// always opens its own page (download or replace its Word file); without its file it cannot be generated from. Each row has a "…" menu:
-// Edit for people who may change templates, Duplicate for people who may create them, and History for everyone who sees the list.
+// without its file, and any template that is off, opens its own page (nothing can be generated from it). Each row has a "…" menu:
+// Edit and Turn on or off for people who may change templates, Duplicate for people who may create them, and History for everyone who sees the list.
 export function TemplatesTable({ rows, toolbar, search = "", category = "", canCreate = false, canUpdate = false }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string; canCreate?: boolean; canUpdate?: boolean }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [mode, setMode] = useTabMemory<string>(useTabKey("template-mode"), "generate");
@@ -88,6 +88,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "", canC
             editHref={row.wordTemplate || !canUpdate ? undefined : templateRowHref(row, true)}
             historyHref={"/setup/templates/" + row.id + "/history"}
             canDuplicate={canCreate}
+            switchKind={canUpdate ? (row.isActive ? "off" : "on") : undefined}
           />
         )}
         emptyText={empty.title}

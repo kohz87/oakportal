@@ -69,15 +69,16 @@ describe("recycle bin", () => {
     expect((await listDeletedItems(ctx)).counts.company).toBe(0);
   });
 
-  it("restores an archived template to active, and audits it", async () => {
+  it("restores an archived template as it was, on or off, and audits it", async () => {
     const { ctx, ws, user } = await tenant();
-    const template = await db.documentTemplate.create({
-      data: { workspaceId: ws.id, name: "Board Resolution", content: "<p>Kopi Lane</p>", createdById: user.id, isActive: false, deletedAt: daysAgo(2) },
-    });
-    await restoreDeletedItem(ctx, { kind: "template", id: template.id });
-    const row = await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } });
-    expect(row).toMatchObject({ deletedAt: null, isActive: true });
-    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "TEMPLATE_RESTORED" } })).toBe(1);
+    for (const isActive of [true, false]) {
+      const template = await db.documentTemplate.create({
+        data: { workspaceId: ws.id, name: "Board Resolution", content: "<p>Kopi Lane</p>", createdById: user.id, isActive, deletedAt: daysAgo(2) },
+      });
+      await restoreDeletedItem(ctx, { kind: "template", id: template.id });
+      expect(await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } })).toMatchObject({ deletedAt: null, isActive });
+    }
+    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "TEMPLATE_RESTORED" } })).toBe(2);
   });
 
   it("refuses a restore by a system job and a restore without the bin permission", async () => {

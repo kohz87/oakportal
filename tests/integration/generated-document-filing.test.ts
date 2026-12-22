@@ -125,7 +125,7 @@ describe("queueing when a generated document is finalised", () => {
     const doc = await finalised(staff, "Revised letter");
     await expect(finaliseGeneratedDocument(staff.ctx, { documentId: doc.id })).rejects.toThrow();
     const [first] = await rowsOf(staff.workspaceId);
-    const { id: _id, createdAt: _c, updatedAt: _u, ...copy } = first!;
+    const copy = { ...first!, id: undefined, createdAt: undefined, updatedAt: undefined };
     await db.esigningSharePointFiling.createMany({ data: [copy], skipDuplicates: true });
     await expect(db.esigningSharePointFiling.create({ data: copy })).rejects.toMatchObject({ code: "P2002" });
     expect(await rowsOf(staff.workspaceId)).toHaveLength(1);
@@ -427,7 +427,7 @@ describe("the one-source rule", () => {
     const { staff } = await setup("gf-check");
     const doc = await finalised(staff, "Source rule");
     const [row] = await rowsOf(staff.workspaceId);
-    const { id: _id, createdAt: _c, updatedAt: _u, generatedRevision: _r, ...base } = row!;
+    const base = { ...row!, id: undefined, createdAt: undefined, updatedAt: undefined, generatedRevision: undefined };
     const envelope = await db.esigningEnvelope.create({ data: { workspaceId: staff.workspaceId, createdById: staff.userId, title: "E", certificateId: randomUUID() } });
     const envelopeDocument = await db.esigningEnvelopeDocument.create({ data: { workspaceId: staff.workspaceId, envelopeId: envelope.id, sourceKind: "UPLOAD", storedFileId: row!.sourceStoredFileId, fileName: "E.pdf", originalHash: "h", pageCount: 1, sortOrder: 0, fileSize: 1 } });
     await expect(db.esigningSharePointFiling.create({ data: { ...base, generatedRevision: 9, envelopeId: envelope.id, envelopeDocumentId: envelopeDocument.id } })).rejects.toThrow(/one_source_check/);

@@ -7,13 +7,14 @@ import type { WriteResult } from "@/lib/proposals/write-result";
 import { requirePersonWriter } from "./require-person-writer";
 
 // Archives a template (soft delete). Generated documents keep their own copy of the wording.
+// Whether it was on stays noted, so a restore puts it back as it was.
 export async function archiveTemplate(ctx: Ctx, id: string): Promise<WriteResult<{ id: string }>> {
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "delete");
   await getScopedDb(ctx).$transaction(async (tx) => {
     const existing = await tx.documentTemplate.findFirst({ where: { id, deletedAt: null } });
     if (!existing) throw new NotFoundError("Template not found.");
-    await tx.documentTemplate.update({ where: { id }, data: { deletedAt: new Date(), isActive: false } });
+    await tx.documentTemplate.update({ where: { id }, data: { deletedAt: new Date() } });
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_ARCHIVED",
       resource: "templates",

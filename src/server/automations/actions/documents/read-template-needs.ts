@@ -13,10 +13,11 @@ export interface TemplateNeeds {
   asksPeople: boolean;
 }
 
-// For each template the step names: its name, the keys it needs filled, and whether it asks about people. Reads only.
-export async function readTemplateNeeds(ctx: Ctx, templateIds: readonly string[]): Promise<TemplateNeeds[]> {
+// For each template the step names: its name, the keys it needs filled, and whether it asks about people. evenOff also finds a template that
+// is off, to check a step before the template is turned on. Reads only.
+export async function readTemplateNeeds(ctx: Ctx, templateIds: readonly string[], options: { evenOff?: boolean } = {}): Promise<TemplateNeeds[]> {
   const rows = await getScopedDb(ctx).documentTemplate.findMany({
-    where: { id: { in: [...templateIds] }, deletedAt: null, isActive: true },
+    where: { id: { in: [...templateIds] }, deletedAt: null, ...(options.evenOff ? {} : { isActive: true }) },
     select: { id: true, name: true },
   });
   const ids = rows.map((row) => row.id);

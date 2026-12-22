@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 161 invariants. PROPERTY-TESTED 80; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 24; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 1.
+Counts: 164 invariants. PROPERTY-TESTED 81; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 25; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -191,6 +191,9 @@ Counts: 161 invariants. PROPERTY-TESTED 80; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 159 | Each person's copy in a live document prints exactly what the template prints for them: text, numbers, references and the place of each signature line | src/lib/live-doc/render-live-html.ts, people/start-people.ts | PROPERTY-TESTED | src/lib/live-doc/people/live-people-print.invariants.test.ts |
 | 160 | Whatever people are added, taken out or brought back and whatever sections are switched in a live document, it can be saved; a person the records do not give, or gives otherwise, is refused | src/lib/live-doc/people/follow-people.ts, find-live-change-problem.ts | PROPERTY-TESTED | src/lib/live-doc/people/live-people-print.invariants.test.ts |
 | 161 | A choice keeps its values and the labels people read through any number of saves. Counterexample found: the first save of a converted template kept "a" and lost "First" | src/lib/templates/fields/keep-field-settings.ts | COUNTEREXAMPLE, FIXED (options are carried as value and label) | src/lib/templates/fields/keep-field-settings.test.ts |
+| 162 | Letting an Oakportal version take its Word template's place and going back leaves every preset row and automation step where it was, and no preset gets one template twice | src/lib/templates/switch/links-to-move.ts | PROPERTY-TESTED | src/lib/templates/switch/links-to-move.invariants.test.ts, tests/integration/switch-template.test.ts |
+| 163 | Nothing is turned on, off or moved that the dialog did not show: the plan is made again under the locks and a different stamp is refused, so of two switches at once only one goes through | src/server/templates/switch/switch-template.ts | ASSERTED | tests/integration/switch-template.test.ts |
+| 164 | A template that is off is turned on only by the switch dialog. Counterexample found: restoring one from the recycle bin turned it on, also a conversion nobody had checked | src/server/recycle-bin/restore-template.ts | COUNTEREXAMPLE, FIXED (archiving and restoring leave it as it was) | tests/integration/switch-template.test.ts, recycle-bin.test.ts |
 
 Held by example tests only (not proof):
 

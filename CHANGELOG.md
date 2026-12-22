@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Document templates can be turned on and off, from the "…" menu. "Use this one" lets an Oakportal version take its Word template's place: one dialog shows the presets and automations that move and what the conversion reported, and "Go back to the Word template" reverses it. An automation that is on and asks for something it does not answer stops the switch. A Word template that is off takes no new Word file, a template restored from the recycle bin comes back on or off as it was, and New agreement no longer offers letters that are off.
 - Generated documents: a made document lists its people beside the text ("Directors who sign"). Tick one to add them with their own copy and signature block; untick to take them out, which keeps their edits. An engagement letter whose values are read again takes out anybody who has left the company and says who; sending it for signing first asks you to read it.
 - Word templates, "Make an Oakportal version": numbers Word gave to headings are listed in the report, lists that go on from each other keep their numbers, hidden fields stay hidden, and conditions there were too many to test are counted instead of passed off as the same. The report names fields in plain words. Choices keep the words people read.
 - New from sections: a template made from a switched off one starts switched off too, and the page says so first. Word templates link to the page that converts them.

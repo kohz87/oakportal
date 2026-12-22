@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
 const grants = vi.hoisted(() => ({ create: false }));
+vi.mock("./_components/TemplateSwitchDialog", () => ({ TemplateSwitchDialog: () => null }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: vi.fn(async () => ({})) }));
 vi.mock("@/server/templates/list-templates", () => ({ listTemplates: vi.fn(async () => []) }));
 vi.mock("@/server/templates/template-document-counts", () => ({ templateDocumentCounts: vi.fn(async () => new Map()) }));

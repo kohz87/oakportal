@@ -10,6 +10,7 @@ vi.mock("@/server/templates/get-template", () => ({
     description: null,
     category: "LETTER",
     pageSize: "A4",
+    isActive: true,
     contentJson: { type: "doc", content: [] },
   }),
 }));
@@ -23,9 +24,12 @@ vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees
 vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));
-const grants = vi.hoisted(() => ({ create: true }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action !== "create" || grants.create }));
-vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string }) => <i>{"menu:" + props.templateId}</i> }));
+const change = vi.hoisted(() => ({ kind: "off" }));
+vi.mock("@/server/templates/switch/find-template-switch", () => ({ findTemplateSwitch: async () => change }));
+vi.mock("../_components/TemplateSwitchButton", () => ({ TemplateSwitchButton: (props: { kind: string }) => <i>{"button:" + props.kind}</i> }));
+const grants = vi.hoisted(() => ({ create: true, update: true }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action === "create" ? grants.create : action !== "update" || grants.update }));
+vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string; canDuplicate: boolean; switchKind?: string }) => <i>{["menu", props.templateId, props.canDuplicate, props.switchKind].join(":")}</i> }));
 vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
   return { RichEditor: () => createElement("div") };
@@ -73,12 +77,22 @@ describe("template edit page", () => {
     expect(html).toContain('id="template-form"');
   });
 
-  it("has the menu with Duplicate only for someone who may create templates", async () => {
+  it("has the menu with Duplicate for people who may create, and turning on or off for people who may change", async () => {
     const draw = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
-    expect(await draw()).toContain("menu:t1");
+    expect(await draw()).toContain("menu:t1:true:off");
     grants.create = false;
+    expect(await draw()).toContain("menu:t1:false:off");
+    grants.update = false;
     expect(await draw()).not.toContain("menu:");
-    grants.create = true;
+    Object.assign(grants, { create: true, update: true });
+  });
+
+  it("has Use this one as a button, not in the menu, on a version waiting to take its Word template's place", async () => {
+    change.kind = "use";
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(html).toContain("button:use");
+    expect(html).toContain("menu:t1:true:<");
+    change.kind = "off";
   });
 
   it("says beside Save that nothing is unsaved, in a line that is announced when it changes", async () => {

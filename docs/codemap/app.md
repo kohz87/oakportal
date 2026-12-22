@@ -3095,17 +3095,25 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
-src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History) and on its page (Duplicate); opens the copy through a link, so unsaved work is asked about first
+src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History, Turn on or off) and on its page (Duplicate, and turning on or off by the name of what it does); opens the copy through a link, so unsaved work is asked about first
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.test.tsx — Tests its items, opening the copy and the refusal message
+src/app/(staff)/setup/templates/_components/TemplateSwitchDialog.tsx — The one dialog before a template is turned on or off: what moves or uses it, what the conversion reported, and what stops it
+src/app/(staff)/setup/templates/_components/TemplateSwitchDialog.test.tsx — Tests that everything is shown first, a stop has no confirm button, refusals, and which version the page takes over
+src/app/(staff)/setup/templates/_components/TemplateSwitchButton.tsx — The button that opens that dialog, named after what it does now
+src/app/(staff)/setup/templates/_components/SwitchUsers.tsx — The presets, automations and open runs in that dialog
+src/app/(staff)/setup/templates/_components/SwitchReport.tsx — What the conversion from Word reported, in that dialog
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
-src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Use template | Edit template switch
+src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Use template | Edit template switch; one that is off opens its own page
 src/app/(staff)/setup/templates/_lib/template-row-href.test.ts — Tests for it
+src/app/(staff)/setup/templates/_lib/switch-words.ts — The title, explanation and toast of the switch dialog
 
 ## src/app/(staff)/setup/templates/actions
 src/app/(staff)/setup/templates/actions/create-template-action.ts — server action: create a template
 src/app/(staff)/setup/templates/actions/duplicate-template-action.ts — server action: duplicate a template and return the copy's id
+src/app/(staff)/setup/templates/actions/load-template-switch-action.ts — server action: what turning a template on or off changes now
+src/app/(staff)/setup/templates/actions/switch-template-action.ts — server action: turn it on or off as the dialog showed it
 ## src/app/(staff)/setup/templates/new-from-sections
 src/app/(staff)/setup/templates/new-from-sections/page.tsx — New from sections: a new template from sections of other ones; refused without `templates:create`
 src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.tsx — The screen: templates at the left, the new template at the right, the bar with Create template; holds the picks
@@ -3816,6 +3824,8 @@ src/app/(staff)/setup/templates/[id]/convert/_components/ConvertStart.tsx — On
 src/app/(staff)/setup/templates/[id]/convert/_components/WordsCard.tsx — Whether the Word template and the new one print the same words
 src/app/(staff)/setup/templates/[id]/convert/_lib/convert-lib.test.ts — Tests for groupNotes and wordSampleProblem
 src/app/(staff)/setup/templates/[id]/convert/_lib/group-notes.ts — The notes of one part of the report, one row for each different thing, with the places it was found (three, then how many more)
+src/app/(staff)/setup/templates/[id]/convert/_lib/untested-text.ts — "3 conditions were not tested", or null
+src/app/(staff)/setup/templates/[id]/convert/_lib/words-title.ts — Whether both templates print the same words, in one line
 src/app/(staff)/setup/templates/[id]/convert/_lib/word-sample-problem.ts — Why a Word template cannot be shown filled in for the sample company, or null. undefined: the template is no longer there
 src/app/(staff)/setup/templates/[id]/convert/actions/convert-word-template-action.ts — server action: make the Oakportal version and open its report
 src/app/(staff)/setup/templates/[id]/convert/compare/page.tsx — The Word template and its Oakportal version beside each other, both filled in for the sample company

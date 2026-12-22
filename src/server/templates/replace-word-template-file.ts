@@ -9,6 +9,7 @@ import { storeFile } from "@/lib/storage/store-file";
 import { describeUnsupportedOakDocTags } from "@/lib/templates/oak-doc/describe-unsupported-oak-doc-tags";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { scanOakDocFile } from "@/lib/templates/oak-doc/scan-oak-doc-file";
+import { WORD_TEMPLATE_OFF } from "@/lib/templates/word-template-notes";
 import { DOCX_MIME_TYPE } from "@/server/generation/read-generated-docx";
 import { discardReplacedDocx } from "@/server/generation/discard-replaced-docx";
 import { lockTemplate } from "./lock-template";
@@ -18,7 +19,7 @@ import { writeTemplateVersion } from "./versions/write-template-version";
 
 const MAX_WORD_FILE_BYTES = 25 * 1024 * 1024;
 
-// Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with
+// Replaces the Word file of an Oakcloud Word template that is on with an uploaded one; one that is off takes no new file. The file must be a real Word document (a zip with
 // word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the
 // file itself. The new file is kept as a stored file of its own (so backups include it); the old file stays in storage,
 // because the version before this one names it: no clean-up may delete a Word file without looking in DocumentTemplateVersion. Audited.
@@ -52,6 +53,7 @@ export async function replaceWordTemplateFile(
       const before = readOakDocMetadata(existing?.contentJson);
       if (!existing || !before) throw new NotFoundError("Word template not found.");
       requireVersionUnchanged(input.seenVersion, existing.version, "template");
+      if (!existing.isActive) throw new ValidationError(WORD_TEMPLATE_OFF);
       const record = (existing.contentJson as { oakDoc: Record<string, unknown> }).oakDoc;
       const updated = await tx.documentTemplate.update({
         where: { id: existing.id },

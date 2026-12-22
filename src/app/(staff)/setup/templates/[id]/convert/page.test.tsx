@@ -9,6 +9,8 @@ vi.mock("@/server/templates/get-template", () => ({ getTemplate: async () => ({ 
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map([["t1", { fileState: state.file }]]) }));
 vi.mock("@/server/templates/convert-word/list-conversions", () => ({ listConversions: async () => state.made }));
 vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => state.conversion }));
+vi.mock("@/server/templates/switch/find-template-switch", () => ({ findTemplateSwitch: async () => ({ kind: state.active ? "back" : "use" }) }));
+vi.mock("../../_components/TemplateSwitchDialog", () => ({ TemplateSwitchDialog: () => null }));
 vi.mock("./actions/convert-word-template-action", () => ({ convertWordTemplateAction: vi.fn() }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -40,6 +42,15 @@ describe("the page that makes an Oakportal version", () => {
     const html = await show();
     expect(html).toContain("needs permission to create templates");
     expect(html).not.toContain("<button type=\"submit\"");
+  });
+
+  it("offers to use the new version, or to go back once it is in use, to people who may change templates", async () => {
+    Object.assign(state, { word: false, conversion: report({}) });
+    expect(await show()).toContain("Use this one");
+    state.active = true;
+    expect(await show()).toContain("Go back to the Word template");
+    state.create = false;
+    expect(await show()).not.toContain("Go back to the Word template");
   });
 
   it("puts a difference in the words first, then what was left out, then what changed", async () => {

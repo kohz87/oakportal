@@ -11,6 +11,8 @@ import { convertWordTemplate } from "@/server/templates/convert-word/convert-wor
 import { duplicateTemplate } from "@/server/templates/duplicate-template";
 import { replaceWordTemplateFile } from "@/server/templates/replace-word-template-file";
 import { saveTemplateFieldTypes } from "@/server/templates/save-template-field-types";
+import { planTemplateSwitch } from "@/server/templates/switch/plan-template-switch";
+import { switchTemplate } from "@/server/templates/switch/switch-template";
 import { updatePartial } from "@/server/templates/update-partial";
 import { updateTemplate } from "@/server/templates/update-template";
 import { restorePartialVersion } from "@/server/templates/versions/restore-partial-version";
@@ -72,6 +74,14 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
       return id;
     },
   },
+  "src/server/templates/switch/switch-template.ts": {
+    kind: "template", reason: "switched_on",
+    run: async (user) => {
+      const { id } = await convertWordTemplate(user.ctx, await wordTemplate(user, "zz-switch.docx"));
+      await switchTemplate(user.ctx, { templateId: id, stamp: (await planTemplateSwitch(user.ctx, id)).plan.stamp });
+      return id;
+    },
+  },
   "src/server/templates/insert-partial.ts": { kind: "partial", reason: "created", run: async (user) => (await createPartial(user.ctx, clause("zz-one", "First"))).value.id },
   "src/server/templates/update-partial.ts": {
     kind: "partial", reason: "published",
@@ -92,19 +102,20 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
   },
 };
 
+const wordTemplate = async (user: User, fileName: string) => {
+  const bytes = await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" });
+  const storageKey = user.workspaceId + "/templates/oakdoc/" + fileName;
+  await getStorageProvider().put(storageKey, bytes);
+  const oakDoc = { storageKey, sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "ZZ.docx", fileSize: bytes.byteLength, fieldTags: [], unsupportedTags: [], schemaVersion: 1 };
+  return (await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", category: "OTHER", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } })).id;
+};
+
 // These two make their template through insert-template.ts, each with a reason of its own.
 const THROUGH_INSERT: Record<string, { kind: Kind; reason: string; run: (user: User) => Promise<string> }> = {
   "src/server/templates/duplicate-template.ts": { kind: "template", reason: "duplicated", run: async (user) => (await duplicateTemplate(user.ctx, await newTemplate(user))).id },
   "src/server/templates/convert-word/convert-word-template.ts": {
     kind: "template", reason: "converted",
-    run: async (user) => {
-      const bytes = await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" });
-      const storageKey = user.workspaceId + "/templates/oakdoc/zz-convert.docx";
-      await getStorageProvider().put(storageKey, bytes);
-      const oakDoc = { storageKey, sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "ZZ.docx", fileSize: bytes.byteLength, fieldTags: [], unsupportedTags: [], schemaVersion: 1 };
-      const { id } = await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", category: "OTHER", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
-      return (await convertWordTemplate(user.ctx, id)).id;
-    },
+    run: async (user) => (await convertWordTemplate(user.ctx, await wordTemplate(user, "zz-convert.docx"))).id,
   },
 };
 

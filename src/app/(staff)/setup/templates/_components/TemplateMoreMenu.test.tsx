@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MoreMenu } from "@/components/ui";
 import { findElements } from "../../../../../../tests/helpers/find-elements";
 import { duplicateTemplateAction } from "../actions/duplicate-template-action";
+import { TemplateSwitchDialog } from "./TemplateSwitchDialog";
 import { TemplateMoreMenu, type TemplateMoreMenuProps } from "./TemplateMoreMenu";
 
 const slots = vi.hoisted(() => ({ values: [] as unknown[], next: 0 }));
@@ -14,6 +15,7 @@ vi.mock("react", async (original) => ({
   useTransition: () => [false, (run: () => Promise<unknown>) => void (work.done = run())],
 }));
 vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()), useToast: () => ({ toast }) }));
+vi.mock("./TemplateSwitchDialog", () => ({ TemplateSwitchDialog: () => null }));
 vi.mock("../actions/duplicate-template-action", () => ({ duplicateTemplateAction: vi.fn() }));
 
 describe("TemplateMoreMenu", () => {
@@ -46,6 +48,17 @@ describe("TemplateMoreMenu", () => {
     const reader = items({ ...PROPS, editHref: undefined, canDuplicate: false });
     expect(findElements(reader, (element) => element.type === Link).map((link) => link.props.href)).toEqual(["/setup/templates/t1/history"]);
     expect(findElements(reader, (element) => element.type === "button")).toHaveLength(0);
+  });
+
+  it("opens the switch dialog from Turn on or Turn off, and has neither for someone who may not change templates", () => {
+    const last = (props: TemplateMoreMenuProps) => findElements(items(props), (element) => element.type === "button").at(-1)!;
+    const dialogs = (props: TemplateMoreMenuProps) => findElements(draw(props), (element) => element.type === TemplateSwitchDialog);
+    expect(last(PROPS).props.children).toBe("Duplicate");
+    const props = { ...PROPS, switchKind: "off" as const };
+    expect(last(props).props.children).toBe("Turn off");
+    expect(dialogs(props)).toHaveLength(0);
+    (last(props).props.onClick as () => void)();
+    expect(dialogs(props)[0]!.props.templateId).toBe("t1");
   });
 
   it("opens the copy by pressing a link, which the unsaved-changes guard can stop", async () => {

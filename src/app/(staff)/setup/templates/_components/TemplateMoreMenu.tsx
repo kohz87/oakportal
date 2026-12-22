@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { MoreMenu, useToast } from "@/components/ui";
+import { SWITCH_LABELS } from "@/lib/templates/switch/switch-labels";
+import type { TemplateSwitchKind } from "@/lib/templates/switch/template-switch-types";
 import { duplicateTemplateAction } from "../actions/duplicate-template-action";
+import { TemplateSwitchDialog } from "./TemplateSwitchDialog";
 
 export interface TemplateMoreMenuProps {
   templateId: string;
@@ -14,13 +17,16 @@ export interface TemplateMoreMenuProps {
   historyHref?: string;
   /** Whether the person may create templates, which Duplicate does. */
   canDuplicate: boolean;
+  /** What turning it on or off means, for people who may change templates. */
+  switchKind?: TemplateSwitchKind;
 }
 
 // The "…" menu of a template, in its list row and on its page. Duplicate opens the copy through a link of its own, so
 // UnsavedChangesGuard asks first when the page has unsaved work (it catches links, not router.push).
-export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canDuplicate }: TemplateMoreMenuProps) {
+export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canDuplicate, switchKind }: TemplateMoreMenuProps) {
   const { toast } = useToast();
   const [pending, start] = useTransition();
+  const [switching, setSwitching] = useState(false);
   const [copyId, setCopyId] = useState<string | null>(null);
   const copyLink = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -67,9 +73,21 @@ export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canD
                 History
               </Link>
             ) : null}
+            {switchKind ? (
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  setSwitching(true);
+                }}
+              >
+                {SWITCH_LABELS[switchKind]}
+              </button>
+            ) : null}
           </>
         )}
       </MoreMenu>
+      {switching ? <TemplateSwitchDialog templateId={templateId} onClose={() => setSwitching(false)} /> : null}
       {copyId ? <Link ref={copyLink} href={"/setup/templates/" + copyId} prefetch={false} hidden tabIndex={-1} aria-hidden="true" /> : null}
     </>
   );

@@ -15,6 +15,8 @@ export const TEMPLATE_VERSION_REASON_LABELS = {
   // A section of it became a standard clause while another template was made from it.
   shared: "Section made a standard clause",
   converted: "Converted from Word",
+  // details: switchRecordSchema.
+  switched_on: "Turned on in place of the Word template",
 } as const;
 
 export type TemplateVersionReason = keyof typeof TEMPLATE_VERSION_REASON_LABELS;

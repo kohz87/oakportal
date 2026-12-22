@@ -1920,7 +1920,7 @@ src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bi
 src/server/recycle-bin/restore-form.ts — restores a deleted form, refusing a name another form has
 src/server/recycle-bin/restore-generated-document.ts — restores a deleted generated document
 src/server/recycle-bin/restore-partial.ts — restores an archived partial
-src/server/recycle-bin/restore-template.ts — restores an archived template, active again
+src/server/recycle-bin/restore-template.ts — restores an archived template, on or off as it was
 src/server/recycle-bin/schemas.ts — zod schemas for bin input
 src/server/recycle-bin/try-purge.ts — runs one purge; a foreign-key failure counts as skipped
 src/server/workspace-settings/detect-logo-type.ts — PNG or JPEG check from the bytes, 2 MB limit
@@ -3483,9 +3483,23 @@ src/server/generation/versions/discard-document-files.ts — Removes those files
 src/server/templates/convert-word/convert-word-template.ts — Makes an Oakportal version of a Word template: a new template beside it, turned off, whose first version keeps the report of what carried over and which Word file it came from
 src/server/templates/convert-word/converted-template-name.ts — "Board letter (Oakportal)", within the 200 characters a template's name may have
 src/server/templates/convert-word/get-conversion.ts — Where a converted template came from and its report, kept with its first version; null for a template that was not converted
+src/server/templates/convert-word/find-conversion-report.ts — The report of the conversion a template's text came from, also through copies of it
 src/server/templates/convert-word/list-conversions.ts — The live Oakportal templates made from a Word template, newest first
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
+
+## src/server/templates/switch
+src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, back, on or off, and the two templates that change places
+src/server/templates/switch/find-stand-in.ts — The Oakportal version that is on in the place of a Word template that is off, or null
+src/server/templates/switch/read-switch-record.ts — What was noted the last time a template took its Word template's place
+src/server/templates/switch/list-template-users.ts — The preset rows and automation document steps that name some templates
+src/server/templates/switch/count-open-runs.ts — How many automation runs under way still have a document to make from a template
+src/server/templates/switch/plan-template-switch.ts — Works out what a switch would change and what stops it, for the dialog and again under the locks; its stamp stands for all that was shown
+src/server/templates/switch/switch-template.ts — Turns a template on or off, or lets an Oakportal version and its Word template change places, in one transaction
+src/server/templates/switch/lock-template-users.ts — Locks automations with a document step, presets, then the templates, always in that order
+src/server/templates/switch/move-template-links.ts — Points preset rows and automation steps at another template, in place
+src/server/templates/switch/step-template-id.ts — The template a document step's stored settings name, or null
+src/server/templates/switch/with-step-template.ts — A document step's stored settings with another template, the rest unchanged
 
 ## src/server/esigning/anchors
 src/server/esigning/anchors/anchor-box.ts — The signature box a line of a printed signature block gets: on its page, exactly where the line stands

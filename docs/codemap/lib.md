@@ -1883,6 +1883,14 @@ src/lib/templates/versions/template-changes.ts — Everything but the wording th
 src/lib/templates/versions/partial-changes.ts — The same for a standard clause
 src/lib/templates/versions/template-changes.test.ts — Tests for templateChanges
 
+## src/lib/templates/switch
+src/lib/templates/switch/template-switch-types.ts — The plan the switch dialog shows: kind, presets, automations, runs, report, stops and stamp
+src/lib/templates/switch/switch-labels.ts — The words on the button for each kind of switch
+src/lib/templates/switch/switch-record-schema.ts — What the version kept at a switch remembers, so going back is exact
+src/lib/templates/switch/links-to-move.ts — Which links move when one template takes another's place
+src/lib/templates/switch/links-to-move.invariants.test.ts — Property tests: there and back leaves every link where it was; no holder gets a template twice
+
+
 ## src/lib/templates/oak-doc/to-tiptap (Word template to Oakportal template)
 src/lib/templates/oak-doc/to-tiptap/add-note.ts — Writes one line of the report, at the place being read
 src/lib/templates/oak-doc/to-tiptap/compare-converted-words.ts — Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go, and compares the words they print, in order

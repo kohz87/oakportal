@@ -11,6 +11,8 @@ import { getConversion } from "@/server/templates/convert-word/get-conversion";
 import { listConversions } from "@/server/templates/convert-word/list-conversions";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { getTemplate } from "@/server/templates/get-template";
+import { findTemplateSwitch } from "@/server/templates/switch/find-template-switch";
+import { TemplateSwitchButton } from "../../_components/TemplateSwitchButton";
 import { ConversionReport } from "./_components/ConversionReport";
 import { ConvertStart } from "./_components/ConvertStart";
 
@@ -38,6 +40,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   }
   const conversion = await getConversion(ctx, template.id);
   if (!conversion) notFound();
+  const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
   return (
     <>
       <PageHead
@@ -50,9 +53,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             <ButtonLink href={home + "/convert/compare"} prefetch={false}>
               See both side by side
             </ButtonLink>
-            <ButtonLink href={home} variant="primary">
-              Open the template
-            </ButtonLink>
+            <ButtonLink href={home}>Open the template</ButtonLink>
+            {canUpdate ? <TemplateSwitchButton templateId={template.id} kind={(await findTemplateSwitch(ctx, template.id)).kind} primary={!template.isActive} /> : null}
           </>
         }
       />

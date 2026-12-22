@@ -18,13 +18,15 @@ export interface WordTemplateCardProps {
   /** True when the Word file is in storage and can be downloaded and used. */
   fileState: "ready" | "missing" | "mismatch";
   canReplace: boolean;
+  /** The template is turned off: its file can be downloaded, not replaced. */
+  off?: boolean;
   /** What the template needs that Oakportal cannot fill yet; empty when it is ready. */
   needs: string[];
 }
 
-// A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file.
+// A Word template's file: what it is, a Download Word file link, and (for people who may change templates, while it is on) Replace Word file.
 // Word templates are never edited in the app.
-export function WordTemplateCard({ templateId, fileName, sizeText, fileState, canReplace, needs }: WordTemplateCardProps) {
+export function WordTemplateCard({ templateId, fileName, sizeText, fileState, canReplace, off = false, needs }: WordTemplateCardProps) {
   const token = useContext(TemplateVersionContext);
   const replace = (previous: ReplaceState, formData: FormData) =>
     token.save(
@@ -41,7 +43,7 @@ export function WordTemplateCard({ templateId, fileName, sizeText, fileState, ca
       <span className="a">
         <b>{fileName}</b>
         <span>
-          {fileReady ? sizeText + ". Edit it in Word, then replace the file here." : fileState === "mismatch" ? "This Word file doesn't match its record. Upload the right file here." : "The Word file hasn't been imported yet. Upload it here, or an administrator can restore Word files in Setup › Backup."}
+          {fileReady ? sizeText + (off ? "." : ". Edit it in Word, then replace the file here.") : fileState === "mismatch" ? "This Word file doesn't match its record. Upload the right file here." : "The Word file hasn't been imported yet. Upload it here, or an administrator can restore Word files in Setup › Backup."}
         </span>
         {fileReady ? <span>{wordTemplateNeedsText(needs)}</span> : null}
         {state?.ok ? (
