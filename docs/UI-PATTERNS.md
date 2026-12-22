@@ -209,3 +209,4 @@ A repeating section is the questions between a start and an end marker. On the p
 - The state is in the address (`readHistoryView`, `historyHref`), so Back and a shared link work.
 - A compare always reads from the older version to the newer, whichever was picked first: `diffHtml(older, newer)`. Removed and added words are `del` and `ins`, marked by line as well as colour. Settings are listed above the wording in plain words, never codes.
 - Restore never removes anything: it saves the old version as a new one, and says so beside the button. A refused restore says why in the bar.
+- A Word document is compared by its words (`wordToBlocks`), and a line above the compare says that its layout is not compared.

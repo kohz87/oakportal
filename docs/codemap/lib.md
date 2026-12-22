@@ -1491,6 +1491,8 @@ src/lib/templates/sections/__snapshots__/sectionless-output.test.ts.snap — Tho
 src/lib/live-doc/live-state-schema.ts — The liveState of a live document: values, sections, people, their order, and its types
 src/lib/live-doc/find-live-state-problem.ts — Why the parts of a live state disagree (order, parked sections, unmasked ID numbers, a person listed twice), or null
 src/lib/live-doc/document-version-reason.ts — Why a document version was stored, with the words History shows
+src/lib/live-doc/document-version-label.ts — What made a document version, in words
+src/lib/live-doc/document-version-summary.ts — What a restore puts back that has no column: page size and the fields then missing or blank
 src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states parse and store back the same; what is refused
 
 ## src/lib/templates/fields
@@ -1740,6 +1742,9 @@ src/lib/diff/diff-blocks.ts — Compares two documents block by block, then word
 src/lib/diff/diff-html.ts — Compares two stored HTML documents; what every history page calls
 src/lib/diff/html-to-blocks.ts — Stored document HTML as a list of blocks to compare
 src/lib/diff/html-to-blocks.test.ts — Tests for it
+src/lib/diff/word-to-blocks.ts — A Word file's words as a list of blocks to compare: paragraphs, table rows, headers and footers
+src/lib/diff/word-to-blocks.test.ts — Tests for it
+src/lib/diff/word-paragraph-text.ts — One Word paragraph's words, without tracked deletions
 src/lib/diff/detail-change.ts — Type of one setting that differs between two versions
 src/lib/diff/diff.invariants.test.ts — Property tests: a compare holds both texts exactly
 

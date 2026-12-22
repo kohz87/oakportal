@@ -115,14 +115,14 @@ describe("generated document text", () => {
     expect(doc.content).toBe("");
   });
 
-  it("removes the PDF of the earlier generation when a document is generated again", async () => {
+  it("keeps the PDF of the earlier generation for its version when a document is generated again", async () => {
     const { ctx, batchId, itemId, documentId } = await setup("gd-again", { name: "Notice", content: "<p>Resolved by {{company.name}}</p>" }, "202699206k");
     await renderBatchItem(ctx, { batchId, itemId });
     const first = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     await renderBatchItem(ctx, { batchId, itemId });
     const second = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     expect(second.pdfFileId).not.toBe(first.pdfFileId);
-    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).toBeNull();
+    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).not.toBeNull();
     expect(await db.storedFile.findFirst({ where: { id: second.pdfFileId! } })).not.toBeNull();
   });
 

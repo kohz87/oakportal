@@ -94,6 +94,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       itemId,
       documentId: document.id,
       title: document.title,
+      template,
       html,
       data,
       pdfFileId: file.id,

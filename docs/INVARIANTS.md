@@ -147,6 +147,9 @@ Counts: 119 invariants. PROPERTY-TESTED 55; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 117 | An off section leaves nothing in print, not even through the stored HTML that stands in for empty editor text | src/lib/templates/render-template-html.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
 | 118 | Turning headings into sections keeps every block and prints the same | src/lib/templates/sections/split-by-headings.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
 | 119 | Whatever is added, moved, removed, pasted or undone in the template editor, section ids differ, no section is inside another, and the section that was there keeps its id | src/components/editor/section-*.ts, renew-pasted-sections.ts | PROPERTY-TESTED | src/components/editor/section-editing.invariants.test.ts |
+| 120 | The newest kept version of a document is the document itself, numbers have no gap, and restoring version n gives exactly what it held, page size and unfilled fields included, after any order of saves, restores, finalising and making it again | src/server/generation/versions/*.ts | PROPERTY-TESTED | tests/integration/document-versions.test.ts |
+| 121 | Every file that writes a generated document's text also keeps its version, or is on a reasoned list | src/server/generation/* | PROVEN (static check) | tests/lint/document-versions-kept.test.ts |
+| 122 | A document's text never changes while an envelope with it is out for signing. Counterexample found: a document unlocked while its envelope was a draft could still be edited after the envelope was sent | src/server/generation/versions/start-document-change.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions.test.ts |
 
 Held by example tests only (not proof):
 

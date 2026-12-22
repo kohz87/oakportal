@@ -3703,3 +3703,8 @@ src/app/(staff)/setup/templates/[id]/history/word-file/route.ts — GET: the Wor
 ## src/app/(staff)/setup/partials/[id]/history
 src/app/(staff)/setup/partials/[id]/history/page.tsx — History of a standard clause: versions, compare, restore
 src/app/(staff)/setup/partials/[id]/history/actions/restore-partial-version-action.ts — Server action: publish an old version of a clause again
+
+## src/app/(staff)/documents/generated/[id]/history
+src/app/(staff)/documents/generated/[id]/history/page.tsx — History of a generated document: versions, compare (a Word file by its words), restore while it is a draft
+src/app/(staff)/documents/generated/[id]/history/page.test.tsx — Tests the version lines, when a restore is offered and why not, and a lost Word file
+src/app/(staff)/documents/generated/[id]/history/actions/restore-document-version-action.ts — Server action: put an old version of a document back

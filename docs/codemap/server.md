@@ -320,6 +320,7 @@ src/server/generation/load-left-blank.ts — The fields of a Word document that 
 src/server/generation/load-letterhead-chrome.ts — The running header and footer for a letterhead, with its images embedded
 src/server/generation/load-letterhead.ts — The workspace letterhead when it is switched on, otherwise null
 src/server/generation/load-live-document.ts — A generated document that has not been deleted, in the caller's workspace
+src/server/generation/load-page-size.ts — The page size a document prints on: its own, else (older documents) its template's, else A4
 src/server/generation/load-oak-doc-company-extras.ts — The company details Oakcloud templates print beyond the standard data: the registered address in parts, the main and second business activities, the auditor, and the first financial year end. Returns the printed values and the date behind the year end.
 src/server/generation/load-oak-doc-fill.ts — What one company's Word document is filled with: the same snapshot the other templates use (company record, primary contact, firm, current directors and shareholders), the batch's typed values for the template's custom fields, and who is generating it.
 src/server/generation/load-oak-doc-people.ts — The people a Word template's lists print, from the company record: its contacts, its current officers, and (for an engagement letter) the signers and authorised representatives chosen on the agreement. E-mail and phone are each person's primary ones; ID
@@ -1886,7 +1887,7 @@ src/server/recycle-bin/load-deleted-vault.ts — deleted vault documents for the
 src/server/recycle-bin/purge-deleted-before.ts — runs the four guarded purges for a cutoff
 src/server/recycle-bin/purge-document-templates.ts — hard-deletes old unused templates
 src/server/recycle-bin/purge-forms.ts — hard-deletes old forms with no submissions or uploads
-src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unreferenced generated documents
+src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unreferenced generated documents, with their versions and all their files
 src/server/recycle-bin/purge-template-partials.ts — hard-deletes old unused partials
 src/server/recycle-bin/restore-contact.ts — restores a deleted, non-merged contact
 src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bin
@@ -2596,7 +2597,7 @@ src/server/generation/drafts/wizard-draft-limit.ts — How many wizard drafts th
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, audited
 src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
 src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
-src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its template page size, margins and letterhead.
+src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its own page size, margins and letterhead.
 src/server/migration-import/run/find-earlier-importer.ts — Finds who ran the earlier import of the same backup that created a workspace
 src/server/migration-import/run/grant-admin-in-workspace.ts — Grants Admin of one created workspace and audits it
 src/server/migration-import/run/grant-failed-run-workspaces.ts — Grants for a run that ended with no report
@@ -2641,7 +2642,7 @@ src/server/backups/restore-workspace-backup.ts — The restore service.
 src/server/backups/missing-files-warning.ts — Warning text
 src/server/backups/read-last-restore.ts — Last restore audit entry
 src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the cap
-src/server/generation/discard-replaced-docx.ts — Deletes the old stored DOCX row and bytes after commit when a document's content or PDF is rewritten
+src/server/generation/discard-replaced-docx.ts — Deletes a stored Word file or PDF after commit, unless a kept version names it
 src/server/generation/write-rendered-word-item.ts — Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
 src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
 src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role
@@ -3380,3 +3381,18 @@ src/server/templates/versions/find-changed-clauses.ts — Which clauses changed 
 src/server/templates/versions/restore-template-version.ts — Writes an old version of a template as a new one; changes no clause; a Word file must still be there and match
 src/server/templates/versions/restore-partial-version.ts — Publishes an old version of a clause as a new one, keeping its reference name and any draft
 src/server/templates/versions/partial-restore-problem.ts — Why a clause version cannot be restored (blank, or a Word clause)
+
+## src/server/generation/versions
+src/server/generation/versions/start-document-change.ts — First step of every write that changes a document's text: locks it, refuses one out for signing, keeps the text from before history began
+src/server/generation/versions/keep-document-version.ts — Last step: keeps the document as it now stands as its next version
+src/server/generation/versions/lock-generated-document.ts — Locks one generated document's row until the transaction ends
+src/server/generation/versions/find-newest-version-number.ts — The number of a document's newest version, 0 when none is kept
+src/server/generation/versions/list-document-versions.ts — A document's versions, newest first, with who saved each
+src/server/generation/versions/get-document-version.ts — One version of a document or NotFound
+src/server/generation/versions/compare-document-versions.ts — What differs between two versions, from the older to the newer
+src/server/generation/versions/read-version-blocks.ts — The words of one version to compare, or null when its Word file cannot be read
+src/server/generation/versions/read-version-word-file.ts — The Word file a version had, also the one it was imported with, or null
+src/server/generation/versions/restore-document-version.ts — Puts an old version of a draft back as a new one, with its file, PDF, page size and unfilled fields
+src/server/generation/versions/restore-blocked-reason.ts — Why a document that is not a draft cannot be restored
+src/server/generation/versions/list-document-files.ts — Every stored file a document and its versions name, for the purge
+src/server/generation/versions/discard-document-files.ts — Removes those files once the document is gone for good

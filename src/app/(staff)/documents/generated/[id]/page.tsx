@@ -97,6 +97,7 @@ export default async function Page(props: {
             <a className={buttonClasses({})} href={"/documents/generated/" + doc.id + "/docx"} download>
               {doc.wordFile ? "Download Word file" : "Download DOCX"}
             </a>
+            <ButtonLink href={"/documents/generated/" + doc.id + "/history"}>History</ButtonLink>
             <GeneratedMoreMenu
               documentId={doc.id}
               title={doc.title}

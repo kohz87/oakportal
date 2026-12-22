@@ -16,7 +16,7 @@ export async function sortGeneratedIds(ctx: Ctx, where: object, sort: SortState,
   const keys = await db.generatedDocument.findMany({
     where: where as never,
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-    select: { id: true, title: true, status: true, companyId: true, templateId: true, createdById: true, updatedAt: true, signedAt: true, unfinalizedAt: true },
+    select: { id: true, title: true, status: true, companyId: true, templateId: true, templateNameNote: true, createdById: true, updatedAt: true, signedAt: true, unfinalizedAt: true },
   });
   const need = (key: string) => sort.key === key;
   const [companies, templates, people, signed] = await Promise.all([
@@ -32,7 +32,7 @@ export async function sortGeneratedIds(ctx: Ctx, where: object, sort: SortState,
     if (key === "status") return humanizeEnum(row.status);
     if (key === "updatedAt") return row.updatedAt;
     if (key === "companyName") return row.companyId ? (companyName.get(row.companyId) ?? null) : null;
-    if (key === "templateName") return row.templateId ? (templateName.get(row.templateId) ?? null) : null;
+    if (key === "templateName") return row.templateNameNote ?? templateName.get(row.templateId ?? "") ?? null;
     if (key === "createdByName") return people.get(row.createdById) ?? null;
     return signed.get(row.id) ?? null;
   });

@@ -16,12 +16,14 @@ import { prepareDocumentBody } from "./prepare-document-body";
 import { refreshMissingPlaceholders } from "./refresh-missing-placeholders";
 import { renderDocumentPdf } from "./render-document-pdf";
 import { updateDocumentContentSchema } from "./schemas";
+import { keepDocumentVersion } from "./versions/keep-document-version";
+import { startDocumentChange } from "./versions/start-document-change";
 import { wrapDocumentHtml } from "./wrap-document-html";
 
 const HAS_CONTENT = /<(img|hr|table)[\s>]/i;
 
-// Saves the edited text of a draft: sanitised with the template rules, the PDF printed again, the revision raised
-// and one audit entry written. The saved text is scanned again for unfilled {{placeholders}}, so a person who filled
+// Saves the edited text of a draft: sanitised with the template rules, the PDF printed again, the revision raised,
+// the version kept and one audit entry written. The saved text is scanned again for unfilled {{placeholders}}, so a person who filled
 // them in by hand is no longer blocked from finalising. The revision the editor opened must still be current. Agents are refused.
 export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   const { documentId, html, revision } = parseOrThrow(updateDocumentContentSchema, input);
@@ -38,14 +40,15 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   const content = wrapDocumentHtml(body);
   const unfilled = findUnfilledPlaceholders(body);
   const pdfFileId = await renderDocumentPdf(ctx, doc, content);
-  const saved = await getScopedDb(ctx).$transaction(async (tx) => {
-    const before = await tx.generatedDocument.findFirst({ where: { id: documentId }, select: { docxFileId: true } });
+  const saving = getScopedDb(ctx).$transaction(async (tx) => {
+    const before = await startDocumentChange(tx, ctx, documentId);
     const result = await tx.generatedDocument.updateMany({
       where: { id: documentId, status: "DRAFT", deletedAt: null, revision },
       data: { content, contentJson: Prisma.DbNull, pdfFileId, docxFileId: null, revision: { increment: 1 } },
     });
     if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
     await refreshMissingPlaceholders(tx, documentId, unfilled);
+    await keepDocumentVersion(tx, ctx, { documentId, reason: "saved" });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_CONTENT_EDITED",
       resource: "generation",
@@ -54,7 +57,11 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
       before: { revision, characters: doc.content.length },
       after: { revision: revision + 1, characters: content.length },
     });
-    return { revision: revision + 1, oldDocx: before?.docxFileId ?? null };
+    return { revision: revision + 1, oldDocx: before.docxFileId };
+  });
+  const saved = await saving.catch(async (err: unknown) => {
+    await discardReplacedDocx(ctx, pdfFileId);
+    throw err;
   });
   await discardReplacedDocx(ctx, saved.oldDocx);
   return { documentId, revision: saved.revision };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EmptyState, PageHead, StatusPill } from "@/components/ui";
+import { ButtonLink, EmptyState, PageHead, StatusPill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -33,7 +33,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         breadcrumb={<Link href={"/documents/generated/" + doc.id}>{doc.title}</Link>}
         title="Edit document"
         subtitle={doc.title}
-        actions={<StatusPill status={doc.status} />}
+        actions={
+          <>
+            <StatusPill status={doc.status} />
+            <ButtonLink href={"/documents/generated/" + doc.id + "/history"}>History</ButtonLink>
+          </>
+        }
       />
       {isDraft && doc.isWord ? (
         <>

@@ -5,6 +5,8 @@ export const DOCUMENT_VERSION_REASON_LABELS = {
   // The text that was there before history began, stored by the first change after it.
   before_history: "Before history began",
   made: "Made",
+  // A draft made again from its template, which replaces its text.
+  remade: "Made again from the template",
   saved: "Saved",
   restored: "Restored",
   finalised: "Finalised",
