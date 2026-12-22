@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Templates and standard clauses keep their history: every save keeps a version. The History page shows who changed what and when, compares two versions word by word, and restores an old one as a new version. Word templates offer each version's file to download and restore. Saving a template from a page that is out of date is refused, so nobody's changes are overwritten.
 - Documents and templates, groundwork: tables for the versions of templates, standard clauses and generated documents, and for directors' fees by financial year (migration `20261223000000_document_sections`, additive). Nothing changes on screen yet. Backups carry them, and older backups still restore.
 - Small fixes: Escape closes only the menu or tip on top; saving one part of a side panel keeps what was typed in another; the e-signing wizard keeps keyboard focus on Next; the service panel names deadlines in words; the ACRA CSV follows the order on screen; long histories and vault searches say when entries are left out; an ID number in a form's file names is masked also when it is split up or joined to other text.
 - Form responses: searching is faster on a large workspace (migration `20261222230000_proposal_source_index`, one index).

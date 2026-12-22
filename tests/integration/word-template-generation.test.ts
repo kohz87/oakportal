@@ -257,7 +257,7 @@ describe("replacing and downloading a template's Word file", () => {
     const template = await wordTemplate(ws.id, user.id, "Old letter", await wordFile(["company.name"]), ["company.name"], ws.id + "/templates/oakdoc/old.docx");
     const bytes = await wordFile(["company.uen", "oakdoc.partial:x"]);
     const done = await replaceWordTemplateFile(ctx, { templateId: template.id, fileName: "New letter.docx", bytes });
-    expect(done).toEqual({ fieldCount: 1, unsupported: ["reusable partials"] });
+    expect(done).toEqual({ version: template.version + 1, fieldCount: 1, unsupported: ["reusable partials"] });
     const after = await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } });
     const oakDoc = (after.contentJson as { oakDoc: Record<string, unknown> }).oakDoc;
     expect(oakDoc).toMatchObject({ fileName: "New letter.docx", fileSize: bytes.byteLength, sha256: createHash("sha256").update(bytes).digest("hex"), fieldTags: ["company.uen"], unsupportedTags: ["oakdoc.partial:x"] });

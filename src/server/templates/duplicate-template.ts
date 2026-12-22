@@ -21,6 +21,7 @@ import { getTemplate } from "./get-template";
 import { prepareTemplateWrite } from "./prepare-template-write";
 import { readWordTemplateFileState } from "./read-word-template-file-state";
 import { requirePersonWriter } from "./require-person-writer";
+import { writeTemplateVersion } from "./versions/write-template-version";
 
 // Makes an independent copy of a template as last saved: "Copy of <name>", version 1, everything else the same. Its sections get new
 // ids; standard clauses stay linked by name. A Word template's file is copied to a stored file of its own, so replacing one never
@@ -67,8 +68,8 @@ export async function duplicateTemplate(ctx: Ctx, templateId: unknown): Promise<
           isActive: source.isActive,
           createdById: userId,
         },
-        select: { id: true, name: true },
       });
+      await writeTemplateVersion(tx, ctx, { before: null, after: copy, reason: "duplicated", details: { sourceTemplateId: source.id, sourceVersion: source.version } });
       await writeAudit(tx, ctx, {
         action: "TEMPLATE_DUPLICATED",
         resource: "templates",
@@ -77,7 +78,7 @@ export async function duplicateTemplate(ctx: Ctx, templateId: unknown): Promise<
         before: { sourceTemplateId: source.id, sourceVersion: source.version },
         after: { name: copy.name, category: source.category, pageSize: source.pageSize },
       });
-      return copy;
+      return { id: copy.id, name: copy.name };
     });
   } catch (err) {
     await discardReplacedDocx(ctx, copiedFileId);

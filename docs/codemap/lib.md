@@ -1459,6 +1459,7 @@ src/lib/live-doc/document-version-reason.ts — Why a document version was store
 src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states parse and store back the same; what is refused
 
 ## src/lib/templates/fields
+src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
 src/lib/templates/fields/as-field-type.ts — The field type a stored value names, or null
 src/lib/templates/fields/definition-key.ts — The key a stored template field definition is for
 src/lib/templates/fields/field-spec.ts — Types: a field's type, choices, label and where the type came from
@@ -1692,3 +1693,27 @@ src/lib/forms/validation/read-tooltip-rules.ts — Reads the tooltip rules of a 
 src/lib/forms/validation/read-upload-rules.test.ts — Tests for readUploadRules
 src/lib/forms/validation/read-upload-rules.ts — Reads the upload rules of a file field: size limit, several files, allowed types, file name template
 src/lib/forms/validation/timezone-values.ts — The time zones a time field can carry (Oakcloud's list) and the Singapore default
+
+## src/lib/diff
+src/lib/diff/diff-types.ts — Types of a compare: DiffPart, DiffBlock, DiffRow
+src/lib/diff/diff-list.ts — Shortest edit between two lists (Myers); past its limit, all removed then all added
+src/lib/diff/split-words.ts — Text cut into words, spaces and marks
+src/lib/diff/diff-words.ts — Words removed and added between two texts
+src/lib/diff/word-likeness.ts — How much of two texts is the same, 0 to 1
+src/lib/diff/pair-blocks.ts — Which block of the old text became which of the new; a picture or line is never paired with another block
+src/lib/diff/diff-blocks.ts — Compares two documents block by block, then word by word inside a changed block
+src/lib/diff/diff-html.ts — Compares two stored HTML documents; what every history page calls
+src/lib/diff/html-to-blocks.ts — Stored document HTML as a list of blocks to compare
+src/lib/diff/html-to-blocks.test.ts — Tests for it
+src/lib/diff/detail-change.ts — Type of one setting that differs between two versions
+src/lib/diff/diff.invariants.test.ts — Property tests: a compare holds both texts exactly
+
+## src/lib/templates/versions
+src/lib/templates/versions/change-of.ts — A DetailChange when two values differ, else nothing
+src/lib/templates/versions/describe-section.ts — A section's rule in words
+src/lib/templates/versions/section-changes.ts — Sections added, removed, renamed, moved or with another rule
+src/lib/templates/versions/question-changes.ts — Questions added, removed or given another type
+src/lib/templates/versions/word-file-changes.ts — A replaced Word file, in words
+src/lib/templates/versions/template-changes.ts — Everything but the wording that differs between two template versions
+src/lib/templates/versions/partial-changes.ts — The same for a standard clause
+src/lib/templates/versions/template-changes.test.ts — Tests for templateChanges

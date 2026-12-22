@@ -3,8 +3,9 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { PreparedTemplate } from "./prepare-template-write";
 import type { TemplateInput } from "./schemas";
+import { writeTemplateVersion } from "./versions/write-template-version";
 
-// Inserts a template and its audit entry in one transaction.
+// Inserts a template, its first version and its audit entry in one transaction.
 export async function insertTemplate(ctx: Ctx, userId: string, data: TemplateInput, prepared: PreparedTemplate) {
   return getScopedDb(ctx).$transaction(async (tx) => {
     const row = await tx.documentTemplate.create({
@@ -20,6 +21,7 @@ export async function insertTemplate(ctx: Ctx, userId: string, data: TemplateInp
         createdById: userId,
       },
     });
+    await writeTemplateVersion(tx, ctx, { before: null, after: row, reason: "created" });
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_CREATED",
       resource: "templates",

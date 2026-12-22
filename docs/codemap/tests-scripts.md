@@ -1240,3 +1240,6 @@ tests/integration/sharepoint-folder-trail.test.ts — the folder path and librar
 tests/integration/esigning-send-needs-signature.test.ts — Tests that sending is refused, and nothing is mailed, when a document has no signature field
 tests/integration/forms-response-link.test.ts — Link contact on a form response against the real database: search, link, change, remove, permissions
 tests/integration/forms-response-search-contact.test.ts — Responses search by the linked contact: own, intake and personal-link contact, removed links, contacts:read
+tests/integration/template-versions.test.ts — Template versions on the real database: kept on every write, restore and back, two saves at once, purge, Word files
+tests/integration/partial-versions.test.ts — Standard clause versions on the real database, and the clauses a template version was kept with
+tests/lint/template-versions-kept.test.ts — Every file that writes a template or clause also keeps its version, or is on a reasoned list

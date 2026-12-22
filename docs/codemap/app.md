@@ -2631,6 +2631,9 @@ src/app/(staff)/profile/assistant/page.tsx — Business Assistant stub; copy no 
 
 ## src/app/(staff)/setup/_lib
 src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
+src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: standard clauses changed or gone since the version was kept
+src/app/(staff)/setup/_lib/read-seen-version.ts — reads the version a page was showing from a form; refuses a missing or bad one
+src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or clause version rows into the shared history screen's rows, in words
 src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
 src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
 src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
@@ -2908,7 +2911,7 @@ src/app/(staff)/setup/mcp/actions/share-work-trigger-action.ts — server action
 src/app/(staff)/setup/partials/page.tsx — extra foot line removed
 
 ## src/app/(staff)/setup/partials/[id]
-src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children; gives it the version and the draft's save time
+src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children; gives it the version and the draft's save time; the Versions card links to History
 src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open; the editor gets the version and draft time
 
 ## src/app/(staff)/setup/partials/[id]/_components
@@ -2961,11 +2964,14 @@ src/app/(staff)/setup/templates/page.test.tsx — Tests for the subtitle count a
 
 ## src/app/(staff)/setup/templates/[id]
 src/app/(staff)/setup/templates/[id]/page.test.ts — tests that the template page has only the shared Back
-src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; Preview PDF and Save sit in the page head
+src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; Preview PDF and Save sit in the page head; History link in the head
 src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save sits in the page head and submits the form
 
 ## src/app/(staff)/setup/templates/[id]/_components
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor; its Save is in the page head
+src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms; moves on with the page's own saves only, never with a refresh
+src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.tsx — Test: a refresh does not move the version, the page's own save does
+src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
 src/app/(staff)/setup/templates/[id]/_components/TemplateSaveButton.tsx — Page-head Save button that submits the template form
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
@@ -2974,9 +2980,10 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tes
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type and choices
 
 ## src/app/(staff)/setup/templates/[id]/actions
-src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet.
-src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template
-src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types
+src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
+src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template (refuses a save with no page version; returns the new one)
+src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
+src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
@@ -3672,3 +3679,13 @@ src/app/(staff)/documents/forms/[id]/_components/settings/use-settings-save.test
 src/app/(staff)/documents/forms/[id]/_components/settings/use-settings-save.ts — Saves a settings card's patch
 src/app/(staff)/documents/wizard-back-focus.test.ts — Tests both wizards tell useFocusHeadingAfterBack about Back
 src/app/(staff)/drawer-heads.test.ts — Tests every drawer body, not-found ones too, draws the header row and no Close of its own
+
+## src/app/(staff)/setup/templates/[id]/history
+src/app/(staff)/setup/templates/[id]/history/page.tsx — History of a template: versions, compare, restore; a Word template gets download links instead of a word compare
+src/app/(staff)/setup/templates/[id]/history/_components/WordVersionFiles.tsx — download links for the Word files of the two versions compared
+src/app/(staff)/setup/templates/[id]/history/actions/restore-template-version-action.ts — Server action: restore a template version, then open the template
+src/app/(staff)/setup/templates/[id]/history/word-file/route.ts — GET: the Word file of one version of a Word template
+
+## src/app/(staff)/setup/partials/[id]/history
+src/app/(staff)/setup/partials/[id]/history/page.tsx — History of a standard clause: versions, compare, restore
+src/app/(staff)/setup/partials/[id]/history/actions/restore-partial-version-action.ts — Server action: publish an old version of a clause again

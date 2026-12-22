@@ -1,0 +1,25 @@
+import type { DocumentTemplateVersion } from "@/generated/prisma/client";
+import { isDeepStrictEqual } from "node:util";
+import type { DetailChange } from "@/lib/diff/detail-change";
+import { codeLabel } from "@/lib/labels/code-label";
+import { changeOf } from "./change-of";
+import { questionChanges } from "./question-changes";
+import { sectionChanges } from "./section-changes";
+import { wordFileChanges } from "./word-file-changes";
+
+// Everything but the wording that differs between two versions of a template: its details, sections, rules, questions and Word file.
+export function templateChanges(before: DocumentTemplateVersion, after: DocumentTemplateVersion): DetailChange[] {
+  const pageSize = (size: string) => (size === "LETTER" ? "Letter" : size);
+  return [
+    ...changeOf("Name", before.name, after.name),
+    ...changeOf("Description", before.description, after.description),
+    ...changeOf("Category", codeLabel(before.category), codeLabel(after.category)),
+    ...changeOf("Kind of template", codeLabel(before.compositionType), codeLabel(after.compositionType)),
+    ...changeOf("Page size", pageSize(before.pageSize), pageSize(after.pageSize)),
+    ...changeOf("SharePoint folder", before.sharePointRelativeFolderPath, after.sharePointRelativeFolderPath),
+    ...(isDeepStrictEqual(before.resolutionPreset, after.resolutionPreset) ? [] : [{ label: "Resolutions filled in beforehand", before: before.resolutionPreset ? "Set" : null, after: after.resolutionPreset ? (before.resolutionPreset ? "Changed" : "Set") : null }]),
+    ...wordFileChanges(before.contentJson, after.contentJson),
+    ...sectionChanges(before.contentJson, after.contentJson),
+    ...questionChanges(before.placeholders, after.placeholders),
+  ];
+}

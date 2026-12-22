@@ -1,7 +1,7 @@
 "use client";
 
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { Field, SelectInput, TextInput, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
@@ -11,6 +11,7 @@ import type { PartialOption } from "@/components/editor/PartialMenu";
 import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_OPTIONS } from "../../../_lib/template-options";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { saveTemplateAction } from "../actions/save-template-action";
+import { TemplateVersionContext } from "./template-version-context";
 
 export interface TemplateEditorProps {
   template: {
@@ -32,8 +33,11 @@ export function TemplateEditor({ template, partials }: TemplateEditorProps) {
   // The document editor is not a form field: its text is compared with what the last successful save sent, so typing
   // while a save is on its way still counts as unsaved.
   const [savedText, setSavedText] = useState("");
+  const token = useContext(TemplateVersionContext);
   const save = async (previous: TemplateActionState, formData: FormData) => {
+    formData.set("seenVersion", String(token.version));
     const result = await saveTemplateAction(previous, formData);
+    if (result.seen) token.moveOn(result.seen.version);
     if (result.ok) setSavedText(String(formData.get("contentJson") ?? ""));
     return result;
   };

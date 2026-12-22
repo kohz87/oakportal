@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icon, PageHead } from "@/components/ui";
+import { ButtonLink, Icon, PageHead } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { formatBytes } from "@/lib/backup/format-bytes";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -19,6 +19,7 @@ import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
 import { TemplateEditor } from "./_components/TemplateEditor";
 import { TemplateSaveButton } from "./_components/TemplateSaveButton";
+import { TemplateVersionProvider } from "./_components/TemplateVersionProvider";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
 
 export const metadata: Metadata = { title: "Edit template · Oakportal" };
@@ -40,17 +41,24 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const menu = canCreate ? <TemplateMoreMenu templateId={template.id} name={template.name} /> : null;
   const canReplace = word && canUpdate;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
+  const history = <ButtonLink href={"/setup/templates/" + template.id + "/history"}>History</ButtonLink>;
   return (
-    <>
+    <TemplateVersionProvider version={template.version}>
       <PageHead
         back="/setup/templates"
         breadcrumb={<Link href="/setup/templates">Document templates</Link>}
         title={template.name}
         subtitle={word ? WORD_TEMPLATE_LABEL + "." : "Fields such as {{company.name}} fill in from the company record."}
         actions={
-          word ? menu : (
+          word ? (
+            <>
+              {history}
+              {menu}
+            </>
+          ) : (
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
             <>
+              {history}
               <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
                 <Icon name="eye" size={16} />
                 Preview PDF
@@ -94,6 +102,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} />
         </>
       )}
-    </>
+    </TemplateVersionProvider>
   );
 }
