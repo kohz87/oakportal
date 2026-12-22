@@ -2243,7 +2243,8 @@ src/app/(staff)/documents/vault/[id]/_components/VaultDuplicateCard.tsx — poss
 src/app/(staff)/documents/vault/[id]/_components/VaultExtractedPanel.tsx — the Extracted tab: the mockup's six inputs and Save corrections
 src/app/(staff)/documents/vault/[id]/_components/VaultFacts.tsx — The facts about the file, read-only, at the top of the File details dialog
 src/app/(staff)/documents/vault/[id]/_components/VaultFormMessage.tsx — result line under a form
-src/app/(staff)/documents/vault/[id]/_components/VaultHistoryList.tsx — history list
+src/app/(staff)/documents/vault/[id]/_components/VaultHistoryList.tsx — history list, with a line when older entries were left out
+src/app/(staff)/documents/vault/[id]/_components/VaultHistoryList.test.tsx — Tests the line that says older entries were left out
 src/app/(staff)/documents/vault/[id]/_components/VaultLinkForm.tsx — the link-a-document form, shown in the dialog opened from the header "…"
 src/app/(staff)/documents/vault/[id]/_components/VaultLinksPanel.tsx — linked documents and link form
 src/app/(staff)/documents/vault/[id]/_components/VaultPageText.tsx — The text the reader found on one page. With marks on, each match of the search term is highlighted
@@ -2281,7 +2282,8 @@ src/app/(staff)/documents/vault/_components/VaultFoldersView.test.tsx — Tests 
 src/app/(staff)/documents/vault/_components/VaultFoldersView.tsx — client folders view, the open folder's documents 50 a page; the folders heading carries a "SharePoint mirroring comes after launch" tooltip
 src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — takes a `more` slot after Columns
 src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab
-src/app/(staff)/documents/vault/_components/VaultSearchView.tsx — Search inside: large search field and Best match card with snippets
+src/app/(staff)/documents/vault/_components/VaultSearchView.tsx — Search inside: large search field and Best match card with snippets (the first 12, and how many match)
+src/app/(staff)/documents/vault/_components/VaultSearchView.test.tsx — Tests that a search says how many match when only the first 12 are listed
 src/app/(staff)/documents/vault/_components/VaultStatusTiles.tsx — Status tiles. Each one is a link that sets the status filter and keeps the other filters
 src/app/(staff)/documents/vault/_components/VaultViewTabs.tsx — The two views of the vault: the processing queue, and search inside documents
 src/app/(staff)/documents/vault/_components/VaultMoreFilters.tsx — "…" menu after Columns with the category and company filters
@@ -3163,7 +3165,7 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/DeleteAttachmen
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/LinkResponseDialog.test.tsx — Tests the Change company box selects the old name
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/LinkResponseDialog.tsx — dialog to link a response to a company or contact
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseDeleteButton.tsx — Deletes this response after a required reason, from the page's More menu
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseHistoryCard.tsx — The History card: the audit entries for one response, newest first
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseHistoryCard.tsx — The History card: the audit entries for one response, newest first, with a line when older ones were left out
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseRecordCard.test.tsx — Tests the Record card's company and contact links
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseRecordCard.tsx — Record card with company and contact link, change and remove
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseReviewCard.tsx — The review state of one response: the four states as one control (a choice saves at once), who set it and when, an Undo that puts the
@@ -3175,7 +3177,7 @@ src/app/(staff)/setup/backup/import/_components/report/CreatedUpdatedCounts.tsx 
 src/app/(staff)/setup/backup/import/_lib/existing-workspace-names.ts — Names of workspaces in a saved preview that already exist.
 src/app/(staff)/setup/backup/import/_lib/overwrite-notice.ts — The notice that a re-import overwrites Oakportal edits.
 src/app/(staff)/acra/_lib/build-acra-csv.ts — ACRA rows to CSV with the page's columns
-src/app/(staff)/acra/export/route.ts — GET download of the ACRA CSV (?q=)
+src/app/(staff)/acra/export/route.ts — GET download of the ACRA CSV (?q= search, ?sort= order)
 src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the company audit CSV (?kind=)
 src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete

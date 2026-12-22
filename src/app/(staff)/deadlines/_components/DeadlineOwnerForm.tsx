@@ -15,7 +15,7 @@ export interface DeadlineOwnerFormProps {
 
 export function DeadlineOwnerForm({ deadlineId, ownerUserId, options }: DeadlineOwnerFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(assignDeadlineOwnerAction, null);
-  // No ref, and data-no-discard: the drawer keeps one "typed" memory for all its forms, so this one neither sets nor clears it.
+  // No ref, and data-no-discard: a changed owner is not typed text, so this form never makes the drawer ask before it closes.
   useSavedToast(state, "Owner saved");
   return (
     <form action={formAction} className="work-form" data-no-discard="">

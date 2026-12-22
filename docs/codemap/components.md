@@ -395,6 +395,8 @@ src/components/shell/schedule-palette-search.ts — Runs one palette search afte
 src/components/ui/visible-focusables.ts — Focusable elements in a root, skipping closed-details content.
 src/components/shell/FlashToast.tsx — Shows (once) the message a save left in the flash cookie before sending the person to another page
 src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboard accessible, closes on outside click or route change).
+src/components/shell/PriorityMore.test.tsx — Tests that Escape closes the menu and does not reach a drawer around it
+src/components/ui/escape-keeps-drawer-open.test.tsx — Tests in a real browser page that Escape on a More menu or info tip leaves the drawer around it open
 src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible; at 600px and below the strip scrolls sideways instead.
 src/components/shell/ScoreFab.test.tsx — Tests for the Ask Score button (connected and not connected)
 src/components/shell/ScorePanel.test.tsx — Tests for the Ask Score window (Settings and Connect only for people who can set Score up)
@@ -524,7 +526,7 @@ src/components/ui/use-table-sort.ts — Hook: sorts a client table from ?sort= a
 src/components/ui/with-sort.ts — Adds the sort to a list link so pager links keep the order
 src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plus and the onPage buttons, which stay on the last page
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
-src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)
+src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel, form by form (set by changes, cleared only by that form's successful save)
 src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages, wire, leave and sync rules
 src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026 and short years, posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar
 src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
@@ -614,8 +616,8 @@ src/components/ui/same-columns.test.ts — Tests the check that saved widths are
 src/components/ui/same-columns.ts — Says whether saved column widths are for exactly the columns now drawn (a column that came or went means they are not applied)
 src/components/ui/use-column-resize.test.tsx — Tests column resizing of a table box: handles, keys, drag, saving, reset, hidden columns
 src/components/ui/use-column-resize.tsx — Column resizing for one table box: places the grips in the header cells, holds the widths, saves them and writes their CSS (only while the columns drawn are the ones the widths were made for)
-src/components/ui/use-focus-heading-after-back.test.ts — Tests focus goes to the step heading after a wizard Back
-src/components/ui/use-focus-heading-after-back.ts — Hook: after a wizard's Back drops focus, the step's heading takes it
+src/components/ui/use-focus-heading-after-back.test.ts — Tests focus goes to the step heading after a wizard Back or Next
+src/components/ui/use-focus-heading-after-back.ts — Hook: after a wizard's Back or Next drops focus, the step's heading (or a preferred one) takes it
 src/components/ui/write-stored-widths.test.ts — Tests saving and clearing column widths, and that storage errors are ignored
 src/components/ui/write-stored-widths.ts — Saves a table's resized column widths; null clears them
 src/components/ui/write-tab-memory.ts — writes a remembered value

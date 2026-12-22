@@ -14,11 +14,13 @@ export interface VaultSearchViewProps {
   params: VaultListParams;
 }
 
+const RESULT_LIMIT = 12;
+
 // Search inside: one large search field and the best-matching documents, each with the page and the text that matched.
 export async function VaultSearchView({ ctx, params }: VaultSearchViewProps) {
   // One character matches nearly every page, so nothing is searched until there are two.
   const tooShort = params.q.length > 0 && params.q.length < MIN_PAGE_TEXT_SEARCH;
-  const list = params.q && !tooShort ? await listVaultDocuments(ctx, { q: params.q, limit: 12, withCounts: false }) : null;
+  const list = params.q && !tooShort ? await listVaultDocuments(ctx, { q: params.q, limit: RESULT_LIMIT, withCounts: false }) : null;
   // With no text read from any file, an empty result says why, instead of reading as "nothing matches".
   const indexed = list && list.rows.length === 0 ? await hasIndexedVaultText(ctx) : true;
   const snippets = list ? await findVaultSnippets(ctx, list.rows.map((row) => row.id), params.q) : new Map();
@@ -55,6 +57,11 @@ export async function VaultSearchView({ ctx, params }: VaultSearchViewProps) {
                 />
               );
             })}
+            {list.total > list.rows.length ? (
+              <p className="foot-note">
+                {"Showing " + list.rows.length + " of " + list.total.toLocaleString("en-SG") + " documents that match. Type more of the phrase to narrow it."}
+              </p>
+            ) : null}
           </div>
         ) : tooShort ? (
           <EmptyState title="Type at least 2 characters" description="One letter would match almost every page. Add another to search inside your documents." />

@@ -15,3 +15,6 @@ export const VAULT_MIME_BY_KIND: Record<VaultKind, string> = {
 
 export const VAULT_UPLOAD_SOURCES = ["STAFF", "CLIENT_REQUEST", "GENERATED"] as const;
 export type VaultUploadSource = (typeof VAULT_UPLOAD_SOURCES)[number];
+
+/** The most history lines of a document that its page lists. */
+export const VAULT_HISTORY_LIMIT = 100;

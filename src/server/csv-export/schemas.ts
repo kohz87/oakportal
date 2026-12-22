@@ -17,4 +17,5 @@ export const acraExportSchema = z.object({
     .max(100)
     .default("")
     .transform((q) => (q.length >= 2 ? q : "")),
+  sort: z.object({ key: z.string().max(60), dir: z.enum(["asc", "desc"]) }).optional(),
 });

@@ -5,25 +5,29 @@ import type { SortState } from "@/lib/sort/sort-types";
 import { ACRA_DATE_SORT_KEYS } from "./acra-sort-keys";
 import { ACRA_ROW_SELECT } from "./acra-row-select";
 
-// The columns that are never blank, so they sort without the "blanks last" option (Prisma accepts it on optional columns only).
+// The columns that are never blank, so they sort as they are.
 const REQUIRED_KEYS = ["uen", "entityName", "entityStatus", "entityType", "dataAsOf"];
 
 // A real stored date is "YYYY-MM-DD"; this range holds those and nothing else ("na" sorts after the 9s, and a blank is null).
 const REAL_DATE = { gte: "0", lte: "9999-99-99" };
 
+// How the register writes "nothing" in a text column.
+const NOTHING = ["na", "NA"];
+
 // One page of records in the page's order, always with UEN as the last tie-break so no row repeats or goes missing between pages.
-// Text columns put blanks last either way. A date column holds text, so its real dates come first in the chosen direction and then every
-// blank and "na", by UEN, whichever way it sorts.
+// Real values come first in the chosen direction, then every blank and "na", by UEN, whichever way it sorts. A date column holds text, so
+// only what is written as a date counts as real there.
 export async function readAcraPageRows(ctx: Ctx, where: Prisma.AcraEntityWhereInput, sort: SortState | undefined, skip: number, take: number) {
   const db = getScopedDb(ctx);
   const key = sort?.key ?? "entityName";
   const dir = sort?.dir ?? "asc";
-  if (!ACRA_DATE_SORT_KEYS.includes(key)) {
-    const orderBy = [{ [key]: REQUIRED_KEYS.includes(key) ? dir : { sort: dir, nulls: "last" } }, ...(key === "uen" ? [] : [{ uen: "asc" as const }])] as Prisma.AcraEntityOrderByWithRelationInput[];
+  if (REQUIRED_KEYS.includes(key)) {
+    const orderBy: Prisma.AcraEntityOrderByWithRelationInput[] = [{ [key]: dir }, ...(key === "uen" ? [] : [{ uen: "asc" as const }])];
     return db.acraEntity.findMany({ where, orderBy, skip, take, select: ACRA_ROW_SELECT });
   }
-  const real = { AND: [where, { [key]: REAL_DATE }] };
-  const other = { AND: [where, { OR: [{ [key]: null }, { [key]: { lt: REAL_DATE.gte } }, { [key]: { gt: REAL_DATE.lte } }] }] };
+  const isDate = ACRA_DATE_SORT_KEYS.includes(key);
+  const real = { AND: [where, isDate ? { [key]: REAL_DATE } : { [key]: { not: null, notIn: NOTHING } }] };
+  const other = { AND: [where, { OR: [{ [key]: null }, ...(isDate ? [{ [key]: { lt: REAL_DATE.gte } }, { [key]: { gt: REAL_DATE.lte } }] : [{ [key]: { in: NOTHING } }])] }] };
   const realCount = await db.acraEntity.count({ where: real });
   const first = skip < realCount ? await db.acraEntity.findMany({ where: real, orderBy: [{ [key]: dir }, { uen: "asc" }], skip, take, select: ACRA_ROW_SELECT }) : [];
   if (first.length >= take) return first;

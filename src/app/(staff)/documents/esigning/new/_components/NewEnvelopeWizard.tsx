@@ -57,7 +57,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { state } = ctl;
-  const { areaRef, wentBack } = useFocusHeadingAfterBack<HTMLDivElement>(state.step, ctl.busy !== null);
+  const { areaRef, wentBack, wentNext } = useFocusHeadingAfterBack<HTMLDivElement>(state.step, ctl.busy !== null, "#wizard-documents h2");
   // The buttons are at the foot of the page and the message at its head, so bring a new message into view.
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -70,7 +70,11 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     else action();
   };
   const nav = wizardNavFor(state, ctl.busy !== null);
-  const forward = () => void (state.step === 5 ? ctl.send() : ctl.stepTo((state.step + 1) as WizardStepNumber));
+  const forward = () => {
+    if (state.step === 5) return void ctl.send();
+    wentNext();
+    void ctl.stepTo((state.step + 1) as WizardStepNumber);
+  };
   const status = draftSaveStatus({
     envelopeId: state.envelopeId,
     // Sending is said on the button, not as a save.

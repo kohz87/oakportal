@@ -12,7 +12,7 @@ vi.mock("../../_shared/use-saved-toast", () => ({ useSavedToast: saved }));
 vi.mock("../actions/assign-deadline-owner-action", () => ({ assignDeadlineOwnerAction: vi.fn() }));
 
 describe("DeadlineOwnerForm after a save", () => {
-  // The drawer has one "typed" memory for all its forms (filing note, waiver reason). This form must neither set nor clear it.
+  // The drawer remembers what was typed form by form (filing note, waiver reason). This form must neither set nor clear any of it.
   it("toasts without telling the drawer to forget what was typed in its other forms", () => {
     const tree = DeadlineOwnerForm({ deadlineId: "d-1", ownerUserId: null, options: [] }) as unknown as { type: string; props: Record<string, unknown> };
     expect(tree.type).toBe("form");

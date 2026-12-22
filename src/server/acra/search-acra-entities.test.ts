@@ -70,12 +70,15 @@ describe("searchAcraEntities", () => {
   });
 
   it("sorts by a stored column with UEN as the tie-break and blanks last, and ignores a key that is not stored", async () => {
+    // Records with a real postal code, in order; then (the page not being full) the blank and "na" ones.
+    mocks.count.mockResolvedValue(1);
     await searchAcraEntities(ctx, { query: "", sort: { key: "postalCode", dir: "desc" } });
-    expect(mocks.findMany.mock.calls[0][0].orderBy).toEqual([{ postalCode: { sort: "desc", nulls: "last" } }, { uen: "asc" }]);
+    expect(mocks.findMany.mock.calls.map(([args]) => args.orderBy)).toEqual([[{ postalCode: "desc" }, { uen: "asc" }], { uen: "asc" }]);
+    mocks.findMany.mockClear();
     await searchAcraEntities(ctx, { query: "", sort: { key: "entityStatus", dir: "desc" } });
-    expect(mocks.findMany.mock.calls[1][0].orderBy).toEqual([{ entityStatus: "desc" }, { uen: "asc" }]);
+    expect(mocks.findMany.mock.calls[0][0].orderBy).toEqual([{ entityStatus: "desc" }, { uen: "asc" }]);
     await searchAcraEntities(ctx, { query: "", sort: { key: "fye", dir: "desc" } });
-    expect(mocks.findMany.mock.calls[2][0].orderBy).toEqual([{ entityName: "asc" }, { uen: "asc" }]);
+    expect(mocks.findMany.mock.calls[1][0].orderBy).toEqual([{ entityName: "asc" }, { uen: "asc" }]);
   });
 
   it("refuses someone who may not read ACRA data, and reads nothing", async () => {

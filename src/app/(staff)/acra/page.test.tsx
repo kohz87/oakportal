@@ -224,4 +224,11 @@ describe("ACRA records page, pages", () => {
     expect(html).toContain("Go to page");
     expect(html).toContain('href="/acra?q=zz&amp;page=2"');
   });
+
+  // Regression: the file was always in name order, not the order on screen.
+  it("exports in the order and search on screen, whatever the page", async () => {
+    const html = await render({ q: "kopi", sort: "uen", dir: "desc", page: "2" });
+    expect(html).toContain('href="/acra/export?q=kopi&amp;sort=uen&amp;dir=desc"');
+    expect(await render({})).toContain('href="/acra/export"');
+  });
 });

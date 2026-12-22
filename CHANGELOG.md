@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Documents and templates, groundwork: tables for the versions of templates, standard clauses and generated documents, and for directors' fees by financial year (migration `20261223000000_document_sections`, additive). Nothing changes on screen yet. Backups carry them, and older backups still restore.
+- Small fixes: Escape closes only the menu or tip on top; saving one part of a side panel keeps what was typed in another; the e-signing wizard keeps keyboard focus on Next; the service panel names deadlines in words; the ACRA CSV follows the order on screen; long histories and vault searches say when entries are left out; an ID number in a form's file names is masked also when it is split up or joined to other text.
+- Form responses: searching is faster on a large workspace (migration `20261222230000_proposal_source_index`, one index).
 - Company page, ACRA: Accounts due and Last annual return filed show ACRA's date, or "NIL" when ACRA has none. A company without an ACRA record shows its own dates as before. Last AGM shows only when a date is stored.
 - Lists in pages: type a page number to go straight to it. A page past the end shows the last page.
 - Back: every sub-page has a Back button that returns to the page you came from with its filters, page, tab and scroll position, or to the parent page when it was opened from a link.

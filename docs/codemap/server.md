@@ -15,7 +15,7 @@ src/server/acra/acra-row-select.ts — Every stored ACRA column the page and CSV
 src/server/acra/acra-uen-forms.ts — Trimmed and upper-case forms of a UEN for the ACRA lookup
 src/server/acra/build-acra-where.ts — The ACRA name or UEN search filter, shared by page and CSV
 src/server/acra/count-acra-matches.ts — ACRA match count: the saved sync count, or a search counted up to a cap
-src/server/acra/read-acra-page-rows.ts — One page of ACRA records in sort order, dates with blanks last
+src/server/acra/read-acra-page-rows.ts — One page of ACRA records in sort order, blanks and "na" last
 src/server/acra/get-acra-entity.ts — One ACRA record by UEN
 src/server/acra/sync/update-companies-best-effort.test.ts — Tests the changed-company count, null on a failed update, and that a lost lock stops the run
 
@@ -487,7 +487,8 @@ src/server/vault/load-processing-rows.ts — Processing records of the given doc
 src/server/vault/load-vault-contacts.ts — People and corporate contacts linked to a document
 src/server/vault/load-vault-document-row.ts — loads a vault document row; fallback uses the shared processing fields and stored file hash
 src/server/vault/load-vault-duplicates.ts — Duplicate state of a document: the copy it was matched to, the copies that point at it, and the decisions taken
-src/server/vault/load-vault-history.ts — The latest 100 history lines of a document, newest first. Client uploads have no user and read "Client"
+src/server/vault/load-vault-history.ts — The latest 100 history lines of a document, newest first, and whether older ones were left out. Client uploads have no user and read "Client"
+src/server/vault/load-vault-history.test.ts — Tests the 100 line limit and that a longer history says so
 src/server/vault/load-vault-links.ts — Links between this document and other vault documents, in either direction
 src/server/vault/load-vault-pages.ts — Load vault pages
 src/server/vault/load-vault-status-counts.ts — Count per queue tile, following the search, category and company filters but not the status
@@ -1034,6 +1035,10 @@ src/server/forms/pdf/response-name-variables.ts — The placeholders a response 
 src/server/forms/pdf/response-pdf-file-name.ts — The download name of a response's PDF
 src/server/forms/pdf/safe-file-name.test.ts — Tests for safe-file-name
 src/server/forms/pdf/safe-file-name.ts — A file name that is safe on every system: no < > " / \ | ? * or control characters, spaces collapsed, dots and spaces trimmed at the ends,
+src/server/forms/pdf/file-name-unsafe.ts — The characters no file name keeps
+src/server/forms/pdf/mask-split-id-text.ts — Masks ID numbers in a file name, also ones split by characters the name drops or by spaces, or joined to other text
+src/server/forms/pdf/mask-split-id-text.test.ts — Property tests that no file name of a form shows a full ID number, and that ordinary names stay as they are
+src/server/forms/pdf/reads-as-id-number.ts — Whether a letter, seven digits and a letter in a file name are an ID number or only ordinary words around a number
 src/server/forms/pdf/strip-trailing-extension.ts — A name without the extension it already ends in (compared without regard to case), so a template that spells the extension out does not
 src/server/forms/pdf/upload-download-names.test.ts — Tests for upload-download-names
 src/server/forms/pdf/upload-download-names.ts — The download name of each file of one response (or draft), by upload id
@@ -1067,7 +1072,7 @@ src/server/forms/responses/link-response-record.test.ts — Tests who may link a
 src/server/forms/responses/link-response-record.ts — links or unlinks a response, with audit
 src/server/forms/responses/link-response-schema.test.ts — Tests the input rules for linking
 src/server/forms/responses/link-response-schema.ts — input rules for linking
-src/server/forms/responses/list-response-history.ts — The audit entries of one response, newest first (at most 50), for its History card
+src/server/forms/responses/list-response-history.ts — The audit entries of one response, newest first (at most 50, and whether older ones were left out), for its History card
 src/server/forms/responses/load-attachment-rows.ts — The files of many responses, grouped by response id, with no bytes: two queries (the uploads, then their stored files)
 src/server/forms/responses/load-link-targets.ts — refuses deleted or other-workspace records
 src/server/forms/responses/load-link-views.ts — linked names, hidden without read permission
@@ -1868,6 +1873,7 @@ src/server/recycle-bin/load-deleted-by.ts — Who deleted each record, from the 
 src/server/recycle-bin/load-deleted-companies.ts — deleted companies for the bin
 src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin, merged ones excluded
 src/server/recycle-bin/load-deleted-forms.ts — deleted forms for the bin
+src/server/recycle-bin/load-deleted-order.test.ts — Tests every loader of the bin orders by deletion time, then id
 src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin, with their detail line
 src/server/recycle-bin/load-deleted-partials.ts — deleted partials for the bin
 src/server/recycle-bin/load-deleted-templates.ts — deleted or archived templates for the bin
@@ -2443,6 +2449,7 @@ tests/integration/terminal-company-status-stops-work.test.ts — Pause, resume a
 tests/integration/vault-filed-not-read.test.ts — Service, permission, conflict, counts, filter and audit tests
 tests/integration/verify-public-routes.test.ts — Certificate check POST and signed download GET route tests
 tests/integration/proposal-result-shape.test.ts — Agent writes in four modules return { kind: "proposed", proposalId }
+tests/integration/proposal-source-index.test.ts — Tests the index the response search uses to find intake items
 tests/integration/round3-review-fixes.test.ts — Tests for SHOULD 5, 6, 7 and the task proposal shape
 tests/integration/esigning-access-code-routes.test.ts — Integration tests for the signing code request and verify-code routes
 tests/integration/esigning-signer-file-route.test.ts — Integration tests for the signer document file route
@@ -2570,7 +2577,7 @@ src/server/csv-export/csv-download-response.ts — CSV Response (BOM, attachment
 src/server/csv-export/csv-error-response.ts — JSON error Response with the right status
 src/server/csv-export/csv-export.test.ts — Unit tests for CSV, injection guard, file name, response, ACRA CSV
 src/server/csv-export/csv-file-name.ts — Download name with slug and Singapore date
-src/server/csv-export/export-acra-entities.ts — Service: ACRA register rows for CSV, search applied, audited
+src/server/csv-export/export-acra-entities.ts — Service: ACRA register rows for CSV, in the page's search and order, audited
 src/server/csv-export/export-company-history.ts — Service: company history rows for CSV, masked, audited
 src/server/csv-export/export-contact-history.ts — Service: contact history rows for CSV, masked, audited
 src/server/csv-export/require-history-export-access.ts — Audit read or own-resource read check

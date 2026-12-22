@@ -51,6 +51,32 @@ describe("useFocusHeadingAfterBack", () => {
     expect(heading.focus).not.toHaveBeenCalled();
   });
 
+  it("focuses the next step's heading after Next, and not while the step stays", () => {
+    vi.stubGlobal("document", { activeElement: null, body: {} });
+    useRender(1).wentNext();
+    useRender(1, true);
+    useRender(1);
+    expect(heading.focus).not.toHaveBeenCalled();
+    useRender(2);
+    expect(heading.focus).toHaveBeenCalledOnce();
+  });
+
+  it("prefers the heading asked for when the step has it", () => {
+    vi.stubGlobal("document", { activeElement: null, body: {} });
+    const main = { focus: vi.fn(), setAttribute: vi.fn() };
+    const both = { querySelector: (selector: string) => (selector === "#main-card h2" ? main : heading) };
+    const useMainRender = (step: number) => {
+      refs.at = 0;
+      const hook = useFocusHeadingAfterBack(step, false, "#main-card h2");
+      hook.areaRef.current = both as never;
+      return hook;
+    };
+    useMainRender(2).wentBack();
+    useMainRender(1);
+    expect(main.focus).toHaveBeenCalledOnce();
+    expect(heading.focus).not.toHaveBeenCalled();
+  });
+
   it("moves nothing when the step changes on its own (a kept batch coming back)", () => {
     vi.stubGlobal("document", { activeElement: null, body: {} });
     useRender(3);

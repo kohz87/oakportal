@@ -41,6 +41,7 @@ vi.mock("@/server/vault/get-vault-document", () => ({
     tags: [],
     pages: [],
     history: [],
+    historyCut: false,
     duplicates: { status: "NONE", original: null, reason: null },
     file: null,
   }),

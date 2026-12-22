@@ -352,7 +352,8 @@ src/app/(staff)/services/_components/ServiceCycles.tsx — One line per cycle pe
 src/app/(staff)/services/_components/ServiceDetail.tsx — Detail of one client service: parameters, cycles and rules
 src/app/(staff)/services/_components/ServiceDrawerBody.tsx — Body of the service drawer that loads and shows the detail
 src/app/(staff)/services/_components/ServiceDrawerFrame.tsx — The service drawer
-src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service
+src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service, by rule name
+src/app/(staff)/services/_components/ServiceNextDeadlines.test.tsx — Tests that a deadline shows its rule's name, never its stored key
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
 src/app/(staff)/services/_components/ServicesFamilyChips.tsx — family filter chips
 src/app/(staff)/services/_components/ServicesSwitches.tsx — Status tabs with counts (Active, Paused, Ended, All); in the Archived view, a chip that names it and leads back
