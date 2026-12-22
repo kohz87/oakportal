@@ -136,6 +136,7 @@ Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 106 | No section's text is lost: an off section has its own parked copy, one that is on has none, and a required one is never off | src/lib/live-doc/live-state-schema.ts, find-live-state-problem.ts | PROPERTY-TESTED | live-state.invariants.test.ts |
 | 107 | One version row per template, clause or document and number, and one directors' fee per company and year, all inside one workspace | prisma/schema/docs-versions.prisma, crm-structure.prisma | PROVEN (database) | tests/integration/database-constraints.invariants.test.ts, document-versions-schema.test.ts |
 | 108 | A stored file a document version names keeps its row and its bytes. Counterexample found: discardStoredFile removed the bytes even when the row could not be deleted | src/server/vault/discard-stored-file.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions-schema.test.ts |
+| 109 | A duplicated template's sections all have new ids, none equal to an old id or a dangling reference; each reference stays on its section and nothing else changes | src/lib/templates/sections/renew-section-ids.ts | PROPERTY-TESTED | renew-section-ids.invariants.test.ts, tests/integration/duplicate-template.test.ts |
 
 Held by example tests only (not proof):
 

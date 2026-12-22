@@ -192,4 +192,5 @@ A repeating section is the questions between a start and an end marker. On the p
 - A dialog or drawer returns focus to the button that opened it, so no field it shows on opening uses `autoFocus` (the overlay focuses the first field itself). A field revealed later, by a button inside it, may.
 - A button that goes away after it is used hands focus to the button that takes its place, else to its row. Do not switch a focused button off with `disabled` while it works; use `aria-disabled`.
 - A wizard's Back that disappears or is switched off hands focus to the step's heading (`useFocusHeadingAfterBack`).
+- `UnsavedChangesGuard` catches links, not `router.push`. An action that opens another page from a page that may hold unsaved work goes through a link it presses itself (`TemplateMoreMenu`).
 - A choice question with its choices on the right stacks at 25% and 33% width, and whenever the form is narrower than 640px (a container query, not the screen's width).

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHead, SearchBox } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { countNoun } from "@/lib/labels/count-noun";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { countTemplates } from "@/server/templates/count-templates";
 import { listTemplates } from "@/server/templates/list-templates";
 import { templateDocumentCounts } from "@/server/templates/template-document-counts";
@@ -23,10 +24,11 @@ export default async function Page({ searchParams }: PageProps) {
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const requested = typeof params.cat === "string" ? params.cat : "";
   const category = TEMPLATE_CATEGORY_OPTIONS.some((option) => option.value === requested) ? requested : "";
-  const [found, counts, total] = await Promise.all([
+  const [found, counts, total, canCreate] = await Promise.all([
     listTemplates(ctx, { q: q || undefined, category: category || undefined }),
     templateDocumentCounts(ctx),
     countTemplates(ctx),
+    hasPermission(ctx, "templates", "create"),
   ]);
   const rows = templateRows(found, counts);
   return (
@@ -41,6 +43,7 @@ export default async function Page({ searchParams }: PageProps) {
           rows={rows}
           search={q}
           category={category}
+          canCreate={canCreate}
           toolbar={
             <form method="get" action="/setup/templates" role="search" className="tools-search">
               <SearchBox key={q} name="q" placeholder="Search templates" defaultValue={q} />

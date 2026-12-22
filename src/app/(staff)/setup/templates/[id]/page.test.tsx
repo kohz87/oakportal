@@ -19,7 +19,9 @@ vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFie
 vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+const grants = vi.hoisted(() => ({ create: true }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, _resource: string, action: string) => action !== "create" || grants.create }));
+vi.mock("../_components/TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { templateId: string }) => <i>{"menu:" + props.templateId}</i> }));
 vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
   return { RichEditor: () => createElement("div") };
@@ -60,6 +62,14 @@ describe("template edit page", () => {
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
     const submits = buttons(html).filter((b) => /type="submit"/.test(b.tag) && b.text === "Save");
     expect(submits).toHaveLength(1);
+  });
+
+  it("has the menu with Duplicate only for someone who may create templates", async () => {
+    const draw = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(await draw()).toContain("menu:t1");
+    grants.create = false;
+    expect(await draw()).not.toContain("menu:");
+    grants.create = true;
   });
 
   it("takes no room for the save status before a save, and keeps it ready to announce", async () => {
