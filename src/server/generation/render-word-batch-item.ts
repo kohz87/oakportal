@@ -38,7 +38,7 @@ export async function renderWordBatchItem(
     batchId: string;
     itemId: string;
     batch: { masterFieldValues: unknown };
-    template: { contentJson: unknown; category: string; placeholders: unknown };
+    template: { name: string; contentJson: unknown; category: string; placeholders: unknown };
     document: { id: string; title: string; companyId: string };
     /** The types of the typed values, merged over the batch's templates. */
     specs: FieldSpec[];
@@ -90,6 +90,7 @@ export async function renderWordBatchItem(
       itemId: input.itemId,
       documentId: input.document.id,
       title: input.document.title,
+      templateName: input.template.name,
       values: fill.values,
       docxFileId: docx.id,
       pdfFileId,

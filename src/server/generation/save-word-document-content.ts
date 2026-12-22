@@ -1,6 +1,6 @@
 // Saves a Word document edited in the app: the new Word file is kept, and its PDF is printed again (when LibreOffice can make one). Both the
 // Word file and the PDF are then the edit. Fields filled in by the edit stop blocking finalise. Drafts only, with the same revision check as the
-// HTML editor.
+// HTML editor. The version it replaces keeps its files, so nothing is removed.
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
@@ -22,6 +22,8 @@ import { isWordDocument } from "./is-word-document";
 import { loadLiveDocument } from "./load-live-document";
 import { refreshMissingPlaceholders } from "./refresh-missing-placeholders";
 import { rescanWordMissing } from "./rescan-word-missing";
+import { keepDocumentVersion } from "./versions/keep-document-version";
+import { startDocumentChange } from "./versions/start-document-change";
 
 export const MAX_WORD_BYTES = 20 * 1024 * 1024;
 
@@ -57,6 +59,7 @@ export async function saveWordDocumentContent(
   const pdfFile = pdfBytes ? await storeFile(ctx, { name: name + ".pdf", mimeType: "application/pdf", bytes: pdfBytes }) : null;
   try {
     await getScopedDb(ctx).$transaction(async (tx) => {
+      await startDocumentChange(tx, ctx, documentId);
       const result = await tx.generatedDocument.updateMany({
         where: { id: documentId, status: "DRAFT", deletedAt: null, revision },
         data: {
@@ -69,6 +72,7 @@ export async function saveWordDocumentContent(
       });
       if (result.count !== 1) throw new ConflictError(CHANGED);
       if (unfilled) await refreshMissingPlaceholders(tx, documentId, unfilled.missing, unfilled.placeholderText);
+      await keepDocumentVersion(tx, ctx, { documentId, reason: "saved" });
       await writeAudit(tx, ctx, {
         action: "DOCUMENT_CONTENT_EDITED",
         resource: "generation",
@@ -83,7 +87,5 @@ export async function saveWordDocumentContent(
     await discardReplacedDocx(ctx, pdfFile?.id ?? null);
     throw err;
   }
-  await discardReplacedDocx(ctx, doc.docxFileId);
-  await discardReplacedDocx(ctx, doc.pdfFileId);
   return { documentId, revision: revision + 1, hasPdf: pdfFile !== null };
 }

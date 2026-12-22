@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 124 invariants. PROPERTY-TESTED 60; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 11; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
+Counts: 127 invariants. PROPERTY-TESTED 61; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 12; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -153,6 +153,9 @@ Counts: 124 invariants. PROPERTY-TESTED 60; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 122 | No two people in one list read the same | src/lib/templates/company-answers/person-option-labels.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
 | 123 | Directors' fees printed are the total of the year asked for, else blank, never another year's | src/lib/templates/company-detail-data.ts | PROPERTY-TESTED | src/lib/templates/company-detail-data.test.ts |
 | 124 | Parting people of one name loses and repeats no row | src/server/generation/sources/split-namesakes.ts | PROPERTY-TESTED | src/server/generation/sources/split-namesakes.test.ts |
+| 125 | The newest kept version of a document is the document itself, numbers have no gap, and restoring version n gives exactly what it held, page size and unfilled fields included, after any order of saves, restores, finalising and making it again | src/server/generation/versions/*.ts | PROPERTY-TESTED | tests/integration/document-versions.test.ts |
+| 126 | Every file that writes a generated document's text also keeps its version, or is on a reasoned list | src/server/generation/* | PROVEN (static check) | tests/lint/document-versions-kept.test.ts |
+| 127 | A document's text never changes while an envelope with it is out for signing. Counterexample found: a document unlocked while its envelope was a draft could still be edited after the envelope was sent | src/server/generation/versions/start-document-change.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions.test.ts |
 
 Held by example tests only (not proof):
 

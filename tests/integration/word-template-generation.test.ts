@@ -221,7 +221,7 @@ describe("what a Word template needs, kept with its file", () => {
 });
 
 describe("generating a Word document again", () => {
-  it("removes the Word file and PDF of the earlier generation", async () => {
+  it("keeps the Word file and PDF of the earlier generation for its version", async () => {
     convert.mockReset();
     convert.mockImplementation(async () => ({ kind: "pdf", bytes: new TextEncoder().encode("%PDF-1.4 " + Math.random()) }));
     const { ctx, ws, batchId, itemId, documentId } = await generate("wg-again", ["company.name"]);
@@ -230,9 +230,9 @@ describe("generating a Word document again", () => {
     await renderBatchItem(ctx, { batchId, itemId });
     const second = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     expect(second.pdfFileId).not.toBe(first.pdfFileId);
-    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).toBeNull();
-    expect(await db.storedFile.findFirst({ where: { id: first.docxFileId! } })).toBeNull();
-    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(2);
+    const kept = await db.generatedDocumentVersion.findMany({ where: { documentId }, orderBy: { number: "asc" } });
+    expect(kept.map((row) => [row.number, row.reason, row.docxFileId, row.pdfFileId])).toEqual([[1, "made", first.docxFileId, first.pdfFileId], [2, "remade", second.docxFileId, second.pdfFileId]]);
+    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(4);
     convert.mockReset();
   });
 });

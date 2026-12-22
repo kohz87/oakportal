@@ -5,6 +5,8 @@ import { ConflictError } from "@/lib/errors";
 import { automationEventKey } from "@/server/automations/events/automation-event-key";
 import { emitAutomationEvent } from "@/server/automations/events/emit-automation-event";
 import type { Prisma } from "@/generated/prisma/client";
+import { keepDocumentVersion } from "./versions/keep-document-version";
+import { lockGeneratedDocument } from "./versions/lock-generated-document";
 
 export interface LockInput {
   documentId: string;
@@ -19,9 +21,11 @@ export interface LockInput {
   filing?: Prisma.EsigningSharePointFilingCreateManyInput | null;
 }
 
-// Marks a draft as finalised (only if it is still a draft) and writes the audit entry in the same transaction, and queues its SharePoint filing in that same transaction.
+// Marks a draft as finalised (only if it is still a draft) and, in the same transaction, keeps the version that was finalised, queues its SharePoint
+// filing and writes the audit entry.
 export async function lockFinalisedDocument(ctx: Ctx, input: LockInput): Promise<void> {
   await getScopedDb(ctx).$transaction(async (tx) => {
+    await lockGeneratedDocument(tx, ctx.workspaceId, input.documentId);
     const result = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", revision: input.revision, deletedAt: null },
       data: {
@@ -33,6 +37,7 @@ export async function lockFinalisedDocument(ctx: Ctx, input: LockInput): Promise
       },
     });
     if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Refresh and try again.");
+    await keepDocumentVersion(tx, ctx, { documentId: input.documentId, reason: "finalised" });
     // Inside the lock, so an unlock can never land between the two, and a crash cannot lose the filing. A second one for the same revision queues
     // nothing (unique on document and revision).
     const queued = input.filing ? (await tx.esigningSharePointFiling.createMany({ data: [input.filing], skipDuplicates: true })).count : 0;

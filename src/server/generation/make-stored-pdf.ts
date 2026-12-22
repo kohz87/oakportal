@@ -1,3 +1,4 @@
+import type { DocumentPageSize } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
@@ -12,7 +13,7 @@ import { renderDocumentPdf } from "./render-document-pdf";
 // The stored file to keep for the document: a copy of its filed vault PDF, or a fresh print of its HTML.
 export async function makeStoredPdf(
   ctx: Ctx,
-  doc: { id: string; title: string; status: string; pdfFileId: string | null; metadata: unknown; templateId: string | null; useLetterhead: boolean; content: string; contentJson: unknown },
+  doc: { id: string; title: string; status: string; pdfFileId: string | null; metadata: unknown; templateId: string | null; pageSize: DocumentPageSize | null; useLetterhead: boolean; content: string; contentJson: unknown },
 ): Promise<{ id: string; storageKey: string }> {
   const vaultFileId = await findPdfFileId(ctx, doc, null);
   if (vaultFileId) {

@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type DocumentPageSize } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError } from "@/lib/errors";
@@ -6,6 +6,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
+import { keepDocumentVersion } from "./versions/keep-document-version";
+import { startDocumentChange } from "./versions/start-document-change";
 import type { TemplateData } from "@/lib/templates/template-data-types";
 
 export interface RenderedItemWrite {
@@ -13,6 +15,8 @@ export interface RenderedItemWrite {
   itemId: string;
   documentId: string;
   title: string;
+  // Copied onto the document, so a later change to the template never reaches it.
+  template: { name: string; pageSize: DocumentPageSize };
   html: string;
   data: TemplateData;
   pdfFileId: string;
@@ -24,12 +28,12 @@ export interface RenderedItemWrite {
   claim?: StepClaim;
 }
 
-// Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction. The cached Word file
-// is cleared too (it was built from the old text); its stored file is deleted after the commit.
+// Saves the rendered HTML, the PDF file and the data used, keeps the version, and marks the item generated. One short transaction. The
+// cached Word file is cleared too (it was built from the old text); its stored file is deleted after the commit.
 export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Promise<void> {
-  const old = await getScopedDb(ctx).$transaction(async (tx) => {
+  const oldDocx = await getScopedDb(ctx).$transaction(async (tx) => {
     if (input.claim) await holdStepClaim(tx, input.claim);
-    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true, revision: true } });
+    const before = await startDocumentChange(tx, ctx, input.documentId);
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },
       data: {
@@ -37,6 +41,8 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
         placeholderData: input.data as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
         docxFileId: null,
+        pageSize: input.template.pageSize,
+        templateNameNote: input.template.name,
         revision: { increment: 1 },
         ...(input.contentJson === null || input.contentJson === undefined
           ? {}
@@ -54,17 +60,17 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
       },
     });
     // The batch's first run is recorded when it starts; a document generated again records its own.
-    if (input.idAudit) await writeIdNumberAudit(tx, ctx, { batchId: input.batchId, ...input.idAudit, regenerated: (before?.revision ?? 0) > 0 });
+    if (input.idAudit) await writeIdNumberAudit(tx, ctx, { batchId: input.batchId, ...input.idAudit, regenerated: before.revision > 0 });
+    await keepDocumentVersion(tx, ctx, { documentId: input.documentId, reason: before.revision > 0 ? "remade" : "made" });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_GENERATED",
       resource: "generation",
       resourceId: input.documentId,
       summary: "Generated " + input.title,
     });
-    return { docx: before?.docxFileId ?? null, pdf: before?.pdfFileId ?? null };
+    return before.docxFileId;
   });
-  // The Word file (built from the old text) and the old PDF are no longer linked from the draft: remove them.
-  await discardReplacedDocx(ctx, old.docx);
-  if (old.pdf !== input.pdfFileId) await discardReplacedDocx(ctx, old.pdf);
+  // The old PDF stays: the version it replaced names it.
+  await discardReplacedDocx(ctx, oldDocx);
 }
 

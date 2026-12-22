@@ -80,7 +80,8 @@ model GeneratedDocumentVersion {
   liveState    Json?
   docxFileId   String?
   pdfFileId    String?
-  // Field keys, section ids and counts of what changed; never values, wording or names.
+  // What a restore puts back that has no column (src/lib/live-doc/document-version-summary.ts): page size and the generation record's
+  // notes. Field keys and a template's own prompts, never a person's values.
   summary      Json              @default("{}")
   // The version number a restore put back.
   restoredFrom Int?
