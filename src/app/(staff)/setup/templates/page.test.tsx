@@ -6,6 +6,8 @@ vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: vi.fn(async () => ({})) }
 vi.mock("@/server/templates/list-templates", () => ({ listTemplates: vi.fn(async () => []) }));
 vi.mock("@/server/templates/template-document-counts", () => ({ templateDocumentCounts: vi.fn(async () => new Map()) }));
 vi.mock("@/server/templates/count-templates", () => ({ countTemplates: vi.fn(async () => 5) }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: vi.fn(async () => false) }));
+vi.mock("./actions/duplicate-template-action", () => ({ duplicateTemplateAction: vi.fn() }));
 vi.mock("./_components/NewTemplateButton", () => ({ NewTemplateButton: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),

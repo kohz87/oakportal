@@ -11,6 +11,7 @@ import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
 import { templateRowHref } from "../_lib/template-row-href";
 import type { TemplateListRow } from "../_lib/template-rows";
+import { TemplateMoreMenu } from "./TemplateMoreMenu";
 
 const COLUMNS: DataColumn<TemplateListRow>[] = [
   {
@@ -34,8 +35,9 @@ const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
 // The templates table: search on the left, Columns and a "Click a row to: Use template | Edit template" switch on the right. A row opens Generate with
 // that template, or the editor (to change the wording and preview the PDF) when Edit template is chosen. A Word template
-// always opens its own page (download or replace its Word file); without its file it cannot be generated from.
-export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string }) {
+// always opens its own page (download or replace its Word file); without its file it cannot be generated from. Each row has a "…" menu
+// with Duplicate for people who may create templates.
+export function TemplatesTable({ rows, toolbar, search = "", category = "", canCreate = false }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string; canCreate?: boolean }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [mode, setMode] = useTabMemory<string>(useTabKey("template-mode"), "generate");
   const editing = mode === "edit";
@@ -79,6 +81,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { 
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => templateRowHref(row, editing)}
+        rowActions={canCreate ? (row) => <TemplateMoreMenu templateId={row.id} name={row.name} editHref={row.wordTemplate ? undefined : templateRowHref(row, true)} /> : undefined}
         emptyText={empty.title}
         emptyHint={empty.hint}
         emptyAction={<EmptyClear empty={empty} href="/setup/templates" />}

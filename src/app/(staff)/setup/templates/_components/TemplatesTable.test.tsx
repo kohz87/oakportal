@@ -4,6 +4,8 @@ import { Pill } from "@/components/ui";
 import type { TemplateListRow } from "../_lib/template-rows";
 import { TemplatesTable } from "./TemplatesTable";
 
+vi.mock("./TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { name: string; editHref?: string }) => <i>{"menu:" + props.name + ":" + (props.editHref ?? "none")}</i> }));
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/templates", useSearchParams: () => new URLSearchParams() }));
 
 describe("TemplatesTable", () => {
@@ -27,6 +29,15 @@ describe("TemplatesTable", () => {
     const html = renderToStaticMarkup(<TemplatesTable rows={[row]} toolbar={null} />);
     expect(html).toContain(renderToStaticMarkup(<Pill tone="grey">Letter</Pill>));
     expect(html).not.toContain(renderToStaticMarkup(<Pill tone="blue">Letter</Pill>));
+  });
+
+  it("gives each row a menu only to someone who may create templates; a Word template's has no Edit", () => {
+    const row = (id: string, wordTemplate: boolean) => ({ id, name: "ZZ UX TEST " + id, category: "LETTER", isActive: true, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate, wordNeeds: [] }) as unknown as TemplateListRow;
+    const rows = [row("t1", false), row("t2", true)];
+    const html = renderToStaticMarkup(<TemplatesTable rows={rows} toolbar={null} canCreate />);
+    expect(html).toContain("menu:ZZ UX TEST t1:/setup/templates/t1<");
+    expect(html).toContain("menu:ZZ UX TEST t2:none<");
+    expect(renderToStaticMarkup(<TemplatesTable rows={rows} toolbar={null} />)).not.toContain("menu:");
   });
 
   it("shows 50 templates a page and a pager", () => {

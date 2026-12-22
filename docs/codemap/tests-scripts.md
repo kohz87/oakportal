@@ -1167,6 +1167,7 @@ tests/lint/server-guards.invariants.test.ts — Static check: every server actio
 tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
 tests/integration/document-versions-schema.test.ts — Version tables and directors' fees: unique keys, workspace links, cascades, kept files, live state round trip, backup and restore
+tests/integration/duplicate-template.test.ts — Duplicate template: equal but for name, ids and version; independence, own Word file, clean-up on failure and refusals
 
 ## SharePoint (Phase 9.3)
 tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken

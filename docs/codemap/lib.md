@@ -1446,6 +1446,8 @@ src/lib/templates/sections/find-json-problem.ts — Why a value cannot be stored
 src/lib/templates/sections/storable-json-schema.ts — JSON from the browser that can be stored; piped into every shape below
 src/lib/templates/sections/find-node-problem.ts — Why editor JSON breaks the contract: node shape, attributes, section places and ids
 src/lib/templates/sections/sectioned-doc-schema.ts — sectionedDocSchema (a whole document or template) and sectionNodeSchema (one parked section)
+src/lib/templates/sections/renew-section-ids.ts — A copy of a document with new section ids; references inside it follow, the rest is unchanged (server and browser)
+src/lib/templates/sections/renew-section-ids.invariants.test.ts — Property tests: new ids, references keep their section, nothing else changes
 src/lib/templates/sections/clause-versions-schema.ts — The clauseVersions column: which standard clauses were current
 src/lib/templates/sections/template-version-reason.ts — Why a template or clause version was stored, with the words History shows
 src/lib/templates/sections/sections-contract.invariants.test.ts — Property tests: valid documents parse and store back the same; what is refused

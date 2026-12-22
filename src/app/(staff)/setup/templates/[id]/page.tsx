@@ -15,6 +15,7 @@ import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-n
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
 import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
+import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
 import { TemplateEditor } from "./_components/TemplateEditor";
 import { TemplateSaveButton } from "./_components/TemplateSaveButton";
@@ -35,6 +36,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const fileState = word ? ((await findWordTemplateStates(ctx, [template.id])).get(template.id)?.fileState ?? "missing") : "missing";
   const needs = word ? await checkWordTemplateNeeds(template.contentJson) : [];
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
+  const canCreate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "create"));
+  const menu = canCreate ? <TemplateMoreMenu templateId={template.id} name={template.name} /> : null;
   const canReplace = word && canUpdate;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
   return (
@@ -45,7 +48,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         title={template.name}
         subtitle={word ? WORD_TEMPLATE_LABEL + "." : "Fields such as {{company.name}} fill in from the company record."}
         actions={
-          word ? undefined : (
+          word ? menu : (
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
             <>
               <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
@@ -53,6 +56,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                 Preview PDF
               </a>
               <TemplateSaveButton />
+              {menu}
             </>
           )
         }
