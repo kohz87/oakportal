@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BadgeInfo } from "@/components/shell/types";
+import { countRunsNeedingAttention } from "@/server/automations/count-runs-needing-attention";
 import { getTaskCounts } from "@/server/tasks/get-task-counts";
 import { loadDockBadges } from "./load-dock-badges";
 import { loadTabCounts } from "./load-tab-counts";
 
+vi.mock("@/server/automations/count-runs-needing-attention", () => ({ countRunsNeedingAttention: vi.fn().mockResolvedValue(0) }));
 vi.mock("./load-tab-counts", () => ({ loadTabCounts: vi.fn() }));
 vi.mock("@/server/tasks/get-task-counts", () => ({ getTaskCounts: vi.fn() }));
 
@@ -36,6 +38,13 @@ describe("loadDockBadges work badge", () => {
     const work = await workBadge(3, 2);
     expect(work?.count).toBe(5);
     expect(work?.href).toBe("/deadlines?overdue=1");
+  });
+
+  it("counts automation runs needing attention and opens them when nothing else is late", async () => {
+    vi.mocked(countRunsNeedingAttention).mockResolvedValueOnce(2);
+    const work = await workBadge(0, 0);
+    expect(work?.count).toBe(2);
+    expect(work?.href).toBe("/automations?show=attention");
   });
 
   it("has no Work badge when nothing is late", async () => {

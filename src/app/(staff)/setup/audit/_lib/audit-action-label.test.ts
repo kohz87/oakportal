@@ -27,6 +27,14 @@ describe("auditActionLabel", () => {
     expect(auditActionLabel("SSIC_CODE_RESTORED")).toBe("Restored");
     expect(auditActionLabel("SSIC_LIST_IMPORTED")).toBe("Imported");
   });
+  it("reads the automation actions in words", () => {
+    expect(auditActionLabel("AUTOMATION_STEP_FAILED")).toBe("Automation step needs a person");
+    expect(auditActionLabel("AUTOMATION_PAUSED")).toBe("Automation paused");
+    expect(auditActionLabel("AUTOMATION_ENABLED")).toBe("Automation turned on");
+    expect(auditActionLabel("AUTOMATION_STEP_DISMISSED")).toBe("Step dismissed");
+    expect(auditActionLabel("AUTOMATION_EVENT_SKIPPED")).toBe("Automation event skipped");
+    expect(auditActionLabel("FORM_AI_REVIEW")).toBe("AI review written");
+  });
   it("falls back to the last word", () => {
     expect(auditActionLabel("SOMETHING_ODD")).toBe("Odd");
   });

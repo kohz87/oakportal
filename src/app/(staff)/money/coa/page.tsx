@@ -4,6 +4,7 @@ import { ButtonLink, EmptyClear, InlineSearch, PageHead, describeEmpty } from "@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSort } from "@/lib/sort/read-sort";
 import { firstParam } from "@/lib/url/first-param";
+import { readPage } from "@/lib/url/read-page";
 import { listAccounts } from "@/server/coa/list-accounts";
 import { listCompanyOptions } from "@/server/coa/list-company-options";
 import { listMappings } from "@/server/coa/list-mappings";
@@ -24,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const showMappings = params.mappings === "1";
   const q = firstParam(params.q)?.trim().slice(0, 100) ?? "";
   const ctx = await requireCtx();
-  const [accounts, firstCompanies, mappings] = await Promise.all([listAccounts(ctx), listCompanyOptions(ctx), listMappings(ctx)]);
+  const [accounts, firstCompanies, { mappings, cut }] = await Promise.all([listAccounts(ctx), listCompanyOptions(ctx), listMappings(ctx)]);
   // Mapping rows name their company whoever it is; the pickers find any other company by typing.
   const mappedNames = await loadCompanyNames(ctx, mappings.map((mapping) => mapping.companyId));
   const known = new Set(firstCompanies.map((company) => company.id));
@@ -49,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         }
       />
       {showMappings ? (
-        <MappingsPanel mappings={mappings} accounts={accounts} companies={companies} sort={sort} />
+        <MappingsPanel mappings={mappings} accounts={accounts} companies={companies} sort={sort} page={readPage(params.page)} cut={cut} />
       ) : (
         <section className="card stack">
           <Suspense fallback={null}>

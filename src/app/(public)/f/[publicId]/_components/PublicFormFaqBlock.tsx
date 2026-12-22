@@ -25,7 +25,8 @@ export function PublicFormFaqBlock({ faq, id = "faq" }: PublicFormFaqBlockProps)
       })}
     </div>
   );
-  const title = <div className="field pub-label" dangerouslySetInnerHTML={{ __html: faq.title }} />;
+  // A span: the stored title may hold a paragraph or heading, and a div is not valid inside a summary.
+  const title = <span className="field pub-label" dangerouslySetInnerHTML={{ __html: faq.title }} />;
   const tools = <PublicFormFaqTools search={faq.search} targetId={listId} />;
   if (faq.toggle) {
     return (

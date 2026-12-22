@@ -22,6 +22,7 @@ export function createOpenRouterProvider(config: OpenRouterConfig): AiProvider {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(buildOpenRouterBody(req, config.defaultModel)),
+        signal: req.signal,
       });
       if (!res.ok) {
         const detail = (await res.text()).slice(0, 300);

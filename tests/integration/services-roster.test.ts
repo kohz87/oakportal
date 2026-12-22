@@ -64,6 +64,30 @@ describe("getServicesRoster", () => {
     expect((await getServicesRoster(ctx, {})).statusCounts).toEqual({ active: 1, paused: 0, ended: 0 });
   });
 
+  it("pages only the companies that have a service in the picked family", async () => {
+    const ws = await makeWorkspace("roster-family-page");
+    const role = await makeRole(ws.id, [
+      ["companies", "CREATE"],
+      ["companies", "READ"],
+      ["services", "READ"],
+    ]);
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    await makeMembership(user.id, ws.id, role.id);
+    const ctx = personCtx(user.id, ws.id, role.id);
+    // Alder sorts first but has no service in the picked family: it used to take the whole first page and leave the table empty.
+    const alder = await createCompany(ctx, { uen: "202699011K", name: "ZZ UX TEST Alder" });
+    const birch = await createCompany(ctx, { uen: "202699012K", name: "ZZ UX TEST Birch" });
+    const catalog = await makeServiceCatalog(ws.id);
+    const base = { workspaceId: ws.id, serviceVariantId: catalog.variant.id, serviceName: "Annual accounts", serviceCadence: "ANNUALLY" as const, startDate: new Date("2026-01-01T00:00:00Z"), status: "ACTIVE" as const };
+    await db.clientService.create({ data: { ...base, companyId: alder.id, familyName: "ZZ UX TEST Other family" } });
+    const wanted = await db.clientService.create({ data: { ...base, companyId: birch.id, familyName: catalog.family.name } });
+
+    const roster = await getServicesRoster(ctx, { family: catalog.family.name, limit: 1 });
+
+    expect(roster.serviceRows.map((row) => row.id)).toEqual([wanted.id]);
+    expect(roster.totalCompanies).toBe(1);
+  });
+
   it("accepts the All status", async () => {
     const ws = await makeWorkspace("roster-all");
     const role = await makeRole(ws.id, [["services", "READ"]]);

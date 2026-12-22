@@ -7,6 +7,7 @@ const KINDS = [
   ["/money/agreements/", "agreement"],
   ["/tasks/", "task"],
   ["/pipelines/", "pipeline"],
+  ["/automations/", "automation"],
   ["/setup/rules/", "rule"],
   ["/documents/vault/", "vault"],
   ["/documents/generated/", "generated"],

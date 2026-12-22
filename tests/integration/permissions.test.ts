@@ -11,8 +11,8 @@ import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
 
 describe("permission resources", () => {
-  it("lists the 29 resources", () => {
-    expect(PERMISSION_RESOURCES).toHaveLength(29);
+  it("lists the 30 resources", () => {
+    expect(PERMISSION_RESOURCES).toHaveLength(30);
     expect(PERMISSION_RESOURCES).toContain("workspace");
   });
 });

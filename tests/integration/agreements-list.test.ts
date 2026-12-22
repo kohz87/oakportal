@@ -8,7 +8,8 @@ import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { PermissionError } from "@/lib/errors";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { listAgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
-import { AGREEMENTS_LIST_LIMIT, listAgreements } from "@/server/agreements/list-agreements";
+import { countAgreements } from "@/server/agreements/count-agreements";
+import { listAgreements } from "@/server/agreements/list-agreements";
 import { createCompany } from "@/server/companies/create-company";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -27,6 +28,8 @@ const GRANTS: [string, PermissionAction][] = [
 ];
 
 const created: string[] = [];
+// More rows than one read of the list or its search once took.
+const MANY = 500;
 
 beforeAll(() => {
   process.env.ENCRYPTION_KEY ??= "cd".repeat(32);
@@ -205,7 +208,7 @@ describe("Money > Agreements list filters", () => {
     await db.serviceAgreement.update({ where: { id: oldDraft }, data: { createdAt } });
     await db.serviceAgreement.update({ where: { id: oldRenewing }, data: { createdAt, status: "EFFECTIVE", effectiveDate: asDate(startRenewingIn(30)) } });
     const documents = await db.generatedDocument.createManyAndReturn({
-      data: Array.from({ length: AGREEMENTS_LIST_LIMIT }, (_, index) => ({ workspaceId: t.ws.id, title: "Letter " + index, content: "<p>x</p>", createdById: t.ctx.userId! })),
+      data: Array.from({ length: MANY }, (_, index) => ({ workspaceId: t.ws.id, title: "Letter " + index, content: "<p>x</p>", createdById: t.ctx.userId! })),
       select: { id: true },
     });
     await db.serviceAgreement.createMany({
@@ -217,6 +220,53 @@ describe("Money > Agreements list filters", () => {
 
     expect((await listAgreements(t.ctx, { status: "draft" })).map((row) => row.id)).toEqual([oldDraft]);
     expect((await listAgreements(t.ctx, { renewing: true })).map((row) => row.id)).toEqual([oldRenewing]);
+  });
+
+  // Regression: the search read at most 500 matching documents' ids, so an agreement whose letter came after them was missed.
+  it("finds an agreement by its letter's title however many other documents match", async () => {
+    const { t, draft } = await seed("agreements-list-titles");
+    // The other documents are made first, so the agreement's letter is the last a plain read of matching documents comes to.
+    await db.generatedDocument.createMany({
+      data: Array.from({ length: MANY + 100 }, (_, index) => ({ workspaceId: t.ws.id, title: "ZZ UX TEST needle " + index, content: "<p>x</p>", createdById: t.ctx.userId! })),
+    });
+    const id = await draft();
+    const { generatedDocumentId } = await db.serviceAgreement.findUniqueOrThrow({ where: { id } });
+    await db.generatedDocument.update({ where: { id: generatedDocumentId }, data: { title: "ZZ UX TEST needle letter" } });
+    expect((await listAgreements(t.ctx, { q: "needle" })).map((row) => row.id)).toEqual([id]);
+    expect(await countAgreements(t.ctx, { q: "needle" })).toBe(1);
+  });
+});
+
+describe("Money > Agreements pages", () => {
+  it("pages newest first and by column across every page, counts what the pages hold, and skips a deleted company's agreements", async () => {
+    const t = await setup("agreements-list-pages");
+    const letter = await t.template("Engagement letter", "LETTER");
+    const gone = await createCompany(t.ctx, { uen: "202699777K", name: "ZZ UX TEST Gone Pte Ltd" });
+    const goneOfficer = await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: gone.id, role: "DIRECTOR", name: "Mei Ling Tan", isCurrent: true } });
+    const make = async (companyId: string, agreementDate: string, officerId = t.officer.id) =>
+      (
+        await createAgreementDraft(t.ctx, {
+          primaryCompanyId: companyId, relatedCompanyIds: [], templateId: letter.id, agreementDate, effectiveDate: null, termMonths: 12,
+          representativeOfficerIds: [officerId], signerOfficerIds: [officerId],
+          items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [companyId], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+        })
+      ).agreementId;
+    const a = await make(t.primary.id, "2026-01-05");
+    const b = await make(t.primary.id, "2026-03-05");
+    const c = await make(t.primary.id, "2026-02-05");
+    await make(gone.id, "2026-04-05", goneOfficer.id);
+    await db.company.update({ where: { id: gone.id }, data: { deletedAt: new Date() } });
+
+    expect(await countAgreements(t.ctx, {})).toBe(3);
+    const ids = async (input: object) => (await listAgreements(t.ctx, { pageSize: 2, ...input })).map((row) => row.id);
+    // The newest-first order is the order the agreements were made in; the deleted company's one is not on any page.
+    const first = await ids({ page: 1 });
+    const second = await ids({ page: 2 });
+    expect([...first, ...second].sort()).toEqual([a, b, c].sort());
+    expect(second).toHaveLength(1);
+    // A column sort orders all three, then cuts: dated earliest first, whichever page they sit on.
+    expect(await ids({ sort: { key: "agreementDate", dir: "asc" }, page: 1 })).toEqual([a, c]);
+    expect(await ids({ sort: { key: "agreementDate", dir: "asc" }, page: 2 })).toEqual([b]);
   });
 });
 

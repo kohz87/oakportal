@@ -69,6 +69,7 @@ model AcraEntity {
 
   @@unique([workspaceId, uen])
   @@index([workspaceId])
+  @@index([workspaceId, entityName, uen])
 }
 
 model AcraSyncState {
@@ -90,6 +91,8 @@ model AcraSyncState {
   refusedDrops            Json?
   refusedCounts           Json?
   smallerAccepted         Boolean   @default(false)
+  // How many companies the last finished sync changed (Last annual return filed, Accounts due); null before the first count.
+  companiesUpdated        Int?
   updatedAt               DateTime  @updatedAt
   workspace               Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 

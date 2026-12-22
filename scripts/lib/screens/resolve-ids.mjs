@@ -15,6 +15,7 @@ export async function resolveIds(page) {
     task: ["/tasks", "/tasks?task="],
     // Pipeline cards keep Open in a "..." menu, so the first card's menu is opened first.
     pipeline: ["/pipelines", "/pipelines/", 'main button[aria-label^="More for"]'],
+    automation: ["/automations", "/automations/"],
     rule: ["/setup/rules", "/setup/rules/"],
     vault: ["/documents/vault", "/documents/vault/"],
     generated: ["/documents/generated", "/documents/generated/"],

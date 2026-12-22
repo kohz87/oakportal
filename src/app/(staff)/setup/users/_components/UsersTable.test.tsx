@@ -59,4 +59,12 @@ describe("UsersTable", () => {
     expect(html).toContain("No users yet");
     expect(html).not.toContain("Clear search");
   });
+
+  it("shows 50 users a page and a pager, so a long staff list is not one endless table", () => {
+    const rows = Array.from({ length: 120 }, (_, n) => ({ ...arjun, userId: "u" + n, name: "ZZ UX TEST Person " + String(n).padStart(3, "0"), email: "p" + n + "@example.test" }));
+    const html = renderToStaticMarkup(<UsersTable roles={[]} canUpdate={false} canRemove={false} rows={rows} />);
+    expect(html).toContain("1-50 of 120 users");
+    expect(html).toContain("ZZ UX TEST Person 049");
+    expect(html).not.toContain("ZZ UX TEST Person 050");
+  });
 });

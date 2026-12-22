@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DateInput } from "@/components/ui/DateInput";
 import { readReferencedAnswers } from "@/lib/forms/checks/read-referenced-answers";
 import { dateBounds } from "@/lib/forms/checks/date-bounds";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { answerInputName } from "@/server/forms/public/answer-input-name";
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
 import type { PublicFieldAria } from "./public-field-aria";
+import { announceTypedDate } from "./announce-typed-date";
 
 export interface PublicFormDateControlProps {
   field: PublicFormField;
@@ -17,28 +19,61 @@ export interface PublicFormDateControlProps {
   today: string;
 }
 
-// A native date box. Its fixed bounds (a date, or today) are on the page; a relative bound follows the other date box as the person
-// types or picks. The relative bound is never in the markup: with script off a stale one could stop a submit in the browser, and
-// the server checks every bound anyway. Always-today shows today and cannot change.
+// A date question. With no script it is a native date box, which posts YYYY-MM-DD whatever the browser shows. Once script runs it
+// becomes the app's own date box (typed "1 Dec 2026" or day-first, our calendar), which posts the same YYYY-MM-DD. The swap keeps what
+// was entered and the focus, and stays on the browser's box while a date is half typed (a native box reads that as empty, so it could not be copied).
+// Fixed bounds are on the server markup; a relative bound follows the other date box as the person types or picks, and is never in
+// the markup: with script off a stale one could stop a submit in the browser, and the server checks every bound anyway.
+// Always-today shows today and cannot change.
 export function PublicFormDateControl({ field, value, id, aria, today }: PublicFormDateControlProps) {
   const ref = useRef<HTMLInputElement>(null);
+  const [house, setHouse] = useState(false);
+  const [start, setStart] = useState(value);
+  const [refocus, setRefocus] = useState(false);
   const rules = readFieldValidation(field.validation);
   const name = answerInputName(field.key);
   const alwaysToday = rules.alwaysDefaultToday === true;
-  const bounds = dateBounds({ ...rules, minDateFieldKey: null, maxDateFieldKey: null }, {}, today);
+  const fixed = dateBounds({ ...rules, minDateFieldKey: null, maxDateFieldKey: null }, {}, today);
+  const [bounds, setBounds] = useState<{ min?: string; max?: string }>(fixed);
   // The questions this bound reads: the other dates, and the answers a conditional offset ("14 days unless short notice") depends on.
   const references = [rules.minDateFieldKey, rules.maxDateFieldKey, rules.minDateOffsetDaysWhen?.fieldKey, rules.maxDateOffsetDaysWhen?.fieldKey].filter(
     (key): key is string => typeof key === "string" && key.trim() !== "",
   );
 
+  // Swap to the house box once script runs. While a date is half typed (a native box reads that as empty) it stays: the swap would lose
+  // the typing. It happens when the person leaves the box with the date complete or empty; Continue reports an unfinished one.
   useEffect(() => {
     const input = ref.current;
-    const form = input?.form;
-    if (!input || !form || references.length === 0) return;
+    const swap = () => {
+      // A refused date comes back as the typed text, which the browser's box cannot show: start the app's box with that text.
+      const shown = input?.value ?? value;
+      setStart(shown === "" && value !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : shown);
+      setRefocus(typeof document !== "undefined" && input !== null && document.activeElement === input);
+      setHouse(true);
+    };
+    if (!input?.validity.badInput) return swap();
+    const onBlur = () => {
+      if (input.validity.badInput) return;
+      input.removeEventListener("blur", onBlur);
+      swap();
+    };
+    input.addEventListener("blur", onBlur);
+    return () => input.removeEventListener("blur", onBlur);
+    // Runs once, when the page starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Back in the box the person was typing in.
+  useEffect(() => {
+    if (house && refocus) document.getElementById(id)?.focus();
+  }, [house, refocus, id]);
+
+  useEffect(() => {
+    const form = house ? (document.getElementById(id) as HTMLInputElement | null)?.form : null;
+    if (!form || references.length === 0) return;
     const update = () => {
       const next = dateBounds(rules, readReferencedAnswers(form.elements, references), today);
-      input.min = next.min ?? "";
-      input.max = next.max ?? "";
+      setBounds((last) => (last.min === next.min && last.max === next.max ? last : next));
     };
     update();
     form.addEventListener("input", update);
@@ -49,8 +84,27 @@ export function PublicFormDateControl({ field, value, id, aria, today }: PublicF
     };
     // The references come from the question, which does not change while the page is open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [field.key, today]);
+  }, [house, field.key, today]);
 
+  if (house) {
+    return (
+      <DateInput
+        id={id}
+        name={name}
+        defaultValue={alwaysToday ? today : start}
+        min={bounds.min}
+        max={bounds.max}
+        required={field.isRequired}
+        readOnly={alwaysToday || field.isReadOnly}
+        // Every keystroke changes what the box posts (half-typed and unreadable text too), so the form is told on each one.
+        // Leaving the box or pressing Enter only rewrites the text, so nothing is said then: a late event would take a fresh mark off.
+        // A pick from the calendar tells the form by itself.
+        onInput={() => announceTypedDate(id)}
+        {...aria}
+      />
+    );
+  }
+  // The first draw, and the whole page with script off. Its relative bound is left out (see above).
   return (
     <input
       ref={ref}
@@ -58,8 +112,8 @@ export function PublicFormDateControl({ field, value, id, aria, today }: PublicF
       type="date"
       name={name}
       defaultValue={alwaysToday ? today : value}
-      min={bounds.min}
-      max={bounds.max}
+      min={fixed.min}
+      max={fixed.max}
       required={field.isRequired}
       readOnly={alwaysToday || field.isReadOnly}
       className="input"

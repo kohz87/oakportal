@@ -9,6 +9,8 @@ export interface AcraSyncSnapshot {
   lastCompletedAt: Date | null;
   entityCount: number;
   lastError: string | null;
+  /** How many companies the last finished sync changed; null before the first count or when that update failed. */
+  companiesUpdated?: number | null;
   /** The drops of a run refused for a drop in records, as saved by the sync (see describeAcraRefusal). */
   refusedDrops?: unknown;
 }
@@ -19,7 +21,9 @@ export function describeAcraSync(state: AcraSyncSnapshot | null, now: Date = new
   const running = isAcraSyncRunning(state, now) ? "Sync running since " + formatDateTime((state!.lastStartedAt ?? state!.lockHeartbeatAt)!) : "";
   if (!state || !state.lastCompletedAt) return running || "Never synced";
   const asOf = describeAcraDataAsOf(state.collectionLastUpdatedAt);
+  const count = state.companiesUpdated;
+  const updated = typeof count === "number" ? " · " + count.toLocaleString("en-SG") + (count === 1 ? " company" : " companies") + " updated" : "";
   const last =
-    "Last finished " + formatDateTime(state.lastCompletedAt) + (asOf ? " · data as of " + asOf : "") + " · " + state.entityCount.toLocaleString("en-SG") + " entities";
+    "Last finished " + formatDateTime(state.lastCompletedAt) + (asOf ? " · data as of " + asOf : "") + " · " + state.entityCount.toLocaleString("en-SG") + " entities" + updated;
   return running ? running + " · " + last : last;
 }

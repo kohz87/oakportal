@@ -3,6 +3,7 @@ import { buildIdNumberValue } from "./build-id-number-value";
 import type { ValidatedAnswers } from "./answer-types";
 import { readOptionsColumn } from "@/server/forms/read-options-column";
 import { mappingTargetLabel } from "./mapping-target-label";
+import { toTargetValue } from "./to-target-value";
 import type { MappingTarget } from "./mapping-targets";
 import type { MappedAnswer } from "./to-proposal-field-rows";
 
@@ -24,7 +25,7 @@ export function collectMappedAnswers(fields: readonly FormField[], values: Valid
     if (target === "contact.idNumber") {
       mapped.push({ target, label, incoming: buildIdNumberValue(value) });
     } else {
-      mapped.push({ target, label, incoming: value });
+      mapped.push({ target, label, incoming: toTargetValue(target, value) });
       clearByTarget.set(target, value);
     }
   }

@@ -1,15 +1,19 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { getBuildInfo } from "./get-build-info";
 import { makeBuildEnv } from "./make-build-env";
 import { readGitCommit } from "./read-git-commit";
 
 const HASH = "0123456789abcdef0123456789abcdef01234567";
 
+const made: string[] = [];
+afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
+
 function checkout(withGit: boolean): string {
   const dir = mkdtempSync(join(tmpdir(), "oak-build-"));
+  made.push(dir);
   writeFileSync(join(dir, "package.json"), JSON.stringify({ version: "0.2.0" }));
   if (withGit) mkdirSync(join(dir, ".git"));
   return dir;

@@ -6,6 +6,7 @@ import { answerDisplay } from "../../../../_lib/answer-display";
 import { answerLabel } from "../../../../_lib/answer-label";
 import { pageTitle } from "../../../../_lib/page-title";
 import { AnswerCopyButton } from "./AnswerCopyButton";
+import type { NameCheckResultValue } from "@/lib/forms/name-check/name-check-types";
 import { readSignatureImage } from "@/lib/forms/signature-image";
 import { isAnswerable } from "@/server/forms/answerable-types";
 import { isPageBoundary } from "@/server/forms/is-page-boundary";
@@ -15,11 +16,13 @@ import { viewHiddenKeys } from "@/server/forms/rules/view-hidden-keys";
 export interface ResponseAnswersCardProps {
   fields: FormField[];
   answers: Record<string, unknown>;
+  /** The company name checks made when the response was sent, by question key. */
+  nameChecks?: Record<string, NameCheckResultValue>;
 }
 
 // Every answer in question order, one card per form page (a page break starts a page; a repeat-group marker does not). ID numbers appear as their stored
 // mask only. A form without page breaks gets one "Answers" card.
-export function ResponseAnswersCard({ fields, answers }: ResponseAnswersCardProps) {
+export function ResponseAnswersCard({ fields, answers, nameChecks = {} }: ResponseAnswersCardProps) {
   type Page = { label: string | null; asks: boolean; items: AnswerListItem[] };
   const sections: Page[] = [{ label: null, asks: false, items: [] }];
   // A question hidden by its rule and left unanswered was not asked, so it does not make a page count.
@@ -49,7 +52,7 @@ export function ResponseAnswersCard({ fields, answers }: ResponseAnswersCardProp
       const value = (
         <span className="answer-line">
           <span className="answer-text">
-            <ResponseAnswerValue field={field} value={answers[field.key]} fields={fields} answers={answers} />
+            <ResponseAnswerValue field={field} value={answers[field.key]} fields={fields} answers={answers} nameCheck={nameChecks[field.key]} />
           </span>
           {copyable ? <AnswerCopyButton text={text} label={label} /> : null}
         </span>

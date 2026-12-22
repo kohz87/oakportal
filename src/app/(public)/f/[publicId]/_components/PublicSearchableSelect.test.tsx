@@ -163,4 +163,74 @@ describe("PublicSearchableSelect", () => {
     expect(listed(tree)).toEqual([]);
     expect(findElements(tree, (el) => el.props.children === "Nothing matches")).toHaveLength(1);
   });
+
+  describe("a long list (1,500 choices)", () => {
+    const many = Array.from({ length: 1500 }, (_, i) => ({ value: String(10000 + i), label: String(10000 + i) + " - ZZ UX TEST activity " + (i % 7 === 0 ? "bakery" : "other") }));
+    const draw = () => {
+      state.slots.next = 0;
+      return PublicSearchableSelect({ id: "pick", name: "answer:PICK", options: many, value: "", required: true, placeholder: "Search by activity or 5-digit code", aria: {} });
+    };
+
+    const hiddenOptions = (tree: ReturnType<typeof draw>) => findElements(native(tree), (el) => el.type === "option" && el.props.value !== "");
+
+    it("lists at most 50 and says to type more", () => {
+      draw();
+      box(draw()).props.onFocus({ target: {} });
+      const tree = draw();
+      expect(listed(tree)).toHaveLength(50);
+      expect(findElements(tree, (el) => el.props.children === "1450 more. Type to narrow the list.")).toHaveLength(1);
+      // The hidden select keeps every choice, so the page's rules and its required check still find them.
+      expect(hiddenOptions(tree)).toHaveLength(1500);
+    });
+
+    it("the hidden select keeps the same options before and after picks and a clear", () => {
+      const keys = (tree: ReturnType<typeof draw>) => hiddenOptions(tree).map((el) => el.props.value).join(",");
+      draw();
+      const before = keys(draw());
+      box(draw()).props.onChange({ target: { value: "10014" } });
+      findElements(draw(), (el) => el.props.role === "option")[0]!.props.onMouseDown({ preventDefault: () => {} });
+      expect(keys(draw())).toBe(before);
+      box(draw()).props.onChange({ target: { value: "10021" } });
+      findElements(draw(), (el) => el.props.role === "option")[0]!.props.onMouseDown({ preventDefault: () => {} });
+      expect(keys(draw())).toBe(before);
+      findElements(draw(), (el) => el.props["aria-label"] === "Clear answer")[0]!.props.onClick();
+      expect(keys(draw())).toBe(before);
+    });
+
+    it("Enter on a typed code posts it, and ArrowDown stops at the 50th match", () => {
+      draw();
+      box(draw()).props.onChange({ target: { value: "10014" } });
+      box(draw()).props.onKeyDown(key("ArrowDown"));
+      box(draw()).props.onKeyDown(key("Enter"));
+      expect(native(draw()).props.value).toBe("10014");
+      box(draw()).props.onFocus({ target: {} });
+      for (let i = 0; i < 60; i++) box(draw()).props.onKeyDown(key("ArrowDown"));
+      expect(box(draw()).props["aria-activedescendant"]).toBe("pick-opt-49");
+    });
+
+    it("a mouse press on the list, such as on the N more line, does not take focus from the box", () => {
+      draw();
+      box(draw()).props.onFocus({ target: {} });
+      const list = findElements(draw(), (el) => el.props.role === "listbox")[0]!;
+      const preventDefault = vi.fn();
+      list.props.onMouseDown({ preventDefault });
+      expect(preventDefault).toHaveBeenCalled();
+    });
+
+    it("finds by code or by words in any order, and uses the question's hint", () => {
+      draw();
+      box(draw()).props.onChange({ target: { value: "bakery 10007" } });
+      const tree = draw();
+      expect(listed(tree)).toEqual(["10007 - ZZ UX TEST activity bakery"]);
+      expect(box(tree).props.placeholder).toBe("Search by activity or 5-digit code");
+    });
+
+    it("a pick from a long list reaches the posted value, and a picked later one is still posted", () => {
+      draw();
+      box(draw()).props.onChange({ target: { value: "10014" } });
+      findElements(draw(), (el) => el.props.role === "option")[0]!.props.onMouseDown({ preventDefault: () => {} });
+      expect(native(draw()).props.value).toBe("10014");
+      expect(findElements(draw(), (el) => el.type === "option" && el.props.value === "10014")).toHaveLength(1);
+    });
+  });
 });

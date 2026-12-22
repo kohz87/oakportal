@@ -8,8 +8,16 @@ src/server/acra/get-acra-sync-state.ts — Service: reads the workspace's ACRA s
 src/server/acra/has-acra-data.ts — Service: whether the workspace holds any ACRA data (needs acra:read)
 src/server/acra/schemas.test.ts — tests for the ACRA search schema
 src/server/acra/schemas.ts — Zod schema for ACRA search input
-src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix; returns one row past the 50 limit so the page can say there are more
-src/server/acra/search-acra-entities.test.ts — Tests the search asks for 51 rows and refuses people without ACRA read access
+src/server/acra/search-acra-entities.ts — Service: one page of 50 of the ACRA mirror, by name or UEN prefix search, in the chosen order, with the match count
+src/server/acra/search-acra-entities.test.ts — Tests paging, the capped count, sorting and the refusal of people without ACRA read access
+src/server/acra/acra-sort-keys.ts — Stored ACRA columns the records page may sort on
+src/server/acra/acra-row-select.ts — Every stored ACRA column the page and CSV read
+src/server/acra/acra-uen-forms.ts — Trimmed and upper-case forms of a UEN for the ACRA lookup
+src/server/acra/build-acra-where.ts — The ACRA name or UEN search filter, shared by page and CSV
+src/server/acra/count-acra-matches.ts — ACRA match count: the saved sync count, or a search counted up to a cap
+src/server/acra/read-acra-page-rows.ts — One page of ACRA records in sort order, dates with blanks last
+src/server/acra/get-acra-entity.ts — One ACRA record by UEN
+src/server/acra/sync/update-companies-best-effort.test.ts — Tests the changed-company count, null on a failed update, and that a lost lock stops the run
 
 ## src/server/acra/sync
 src/server/acra/sync/acra-sync-config.ts — Fixed ACRA sync settings: hosts, the 27 dataset ids, batch size, timeouts, lock window and the sync's grants
@@ -40,7 +48,7 @@ src/server/acra/sync/is-later-acra-date.ts — True when an ACRA date is later t
 src/server/acra/sync/is-later-acra-date.test.ts — Tests that a company date only moves forward, and the ACRA date reader
 src/server/acra/sync/load-acra-api-key.ts — Reads the workspace's enabled ACRA connector API key in memory; null when there is no connector or key
 src/server/acra/sync/load-acra-workspace-uens.ts — The upper-case UENs of every company in the workspace, so their ACRA rows are kept
-src/server/acra/sync/write-acra-sync-state.ts — Saves part of the sync state row (error, completion, refused drops and counts, acceptance) for the run that holds the lock; a run that lost it throws and writes nothing
+src/server/acra/sync/write-acra-sync-state.ts — Saves part of the sync state row (error, completion, refused drops and counts, acceptance, companies updated) for the run that holds the lock; a run that lost it throws and writes nothing
 src/server/acra/sync/claim-acra-sync-lock.ts — Takes the sync lock with one conditional update and returns the run's token: free, or its heartbeat older than 15 minutes
 src/server/acra/sync/release-acra-sync-lock.ts — Frees the sync lock only if the run's token still holds it
 src/server/acra/sync/make-acra-lock-beat.ts — The run's heartbeat: says still alive on the state row and throws when the token no longer holds the lock
@@ -73,7 +81,7 @@ src/server/acra/sync/get-acra-dataset-spacing-ms.test.ts — Tests the 3 s and 1
 src/server/acra/sync/import-acra-dataset.ts — Streams one dataset CSV into the workspace mirror in batches of 2,000 under one download timeout, beating the lock each batch; an empty file or changed columns fail with a plain message
 src/server/acra/sync/import-acra-dataset.test.ts — Tests the import: batches and beats, empty or header-only file, renamed column, dropped connection, plain failure messages
 src/server/acra/sync/update-companies-from-acra.ts — Moves company last annual return and accounts due dates forward from ACRA (the later-than test is inside the update, after a row lock on the company), one audit entry per changed company, then re-dates deadlines; one failing company is logged and skipped (needs companies:update)
-src/server/acra/sync/update-companies-best-effort.ts — Runs the company update without failing the sync; a lost lock still stops the run
+src/server/acra/sync/update-companies-best-effort.ts — Runs the company update without failing the sync and returns how many changed (null when it failed); a lost lock still stops the run
 src/server/acra/sync/update-companies-from-acra.test.ts — Tests that one failing company does not stop the rest, the date test is part of each update, and the company is locked before its dates are read
 src/server/acra/sync/start-acra-sync.ts — Sync now: checks acra:update, refuses while a sync's heartbeat is fresh, writes an audit entry for the person, then starts a forced system sync in the background (afterAccepting words the audit entry for an accepted smaller register)
 src/server/acra/sync/start-acra-sync.test.ts — Tests Sync now: no start without acra:update, refused while the heartbeat is fresh, started after a dead run, audit entry as the person
@@ -92,6 +100,9 @@ src/server/audit-history/list-audit-for-resource.ts — Service: audit history f
 src/server/audit-history/schemas.ts — Zod schemas for audit history input
 src/server/audit-history/load-company-communication-ids.ts — The ids of a company's calls, meetings and notes, for putting them in the company history (null when not allowed)
 src/server/audit-history/load-company-communication-ids.test.ts — Tests that a company's call ids are given only to someone who may read communication or audit.
+src/server/audit-history/audit-resource-where.ts — One resource's history filter, shared by list and count
+src/server/audit-history/count-audit-for-resource.ts — How many history rows a resource has
+src/server/audit-history/count-audit-for-contact.ts — How many history rows a contact has
 
 ## src/server/auth
 src/server/auth/assert-password-not-reused.ts — Refuses a password equal to the current one or any of the last five kept
@@ -152,6 +163,9 @@ src/server/communication/list-communications.ts — Service: lists communication
 src/server/communication/log-communication.ts — Service: logs a communication, or proposes it when an agent calls
 src/server/communication/propose-communication.ts — Creates a pending proposal for an agent-logged communication
 src/server/communication/schemas.ts — Zod schemas and channel and direction lists for communications
+src/server/communication/communication-where.ts — The communication list filter, shared by list, count and sort keys
+src/server/communication/count-communications.ts — How many communications a list holds
+src/server/communication/list-communication-keys.ts — The sort fields of every matching communication, for a column sort
 
 ## src/server/companies
 src/server/companies/add-officer.ts — Service: adds an officer to a company
@@ -188,7 +202,7 @@ src/server/companies/set-company-address.ts — Service: sets a company address 
 src/server/companies/set-company-stage.ts — Service: moves a company to a new stage
 src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
 src/server/companies/to-plain.ts — Makes a row safe to return (BigInt and Decimal become strings)
-src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction (and a changed first financial year as a confirmed period); clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry
+src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction (and a changed first financial year as a confirmed period); clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry; an optional guard runs first in the write's transaction
 src/server/companies/without-id-secrets.ts — Removes ID number ciphertext and hash from a row
 src/server/companies/write-company-address.ts — Writes a current address inside a transaction (history kept, optional skip when unchanged)
 src/server/companies/full-address-of.ts — One-line Singapore address from address parts
@@ -248,7 +262,7 @@ src/server/contacts/shares-a-value.ts — True when two value sets share an entr
 src/server/contacts/snapshot-of.ts — Contact snapshot for a merge record, without secrets or any ID digits
 src/server/contacts/unlink-contact-from-company.ts — Service: ends a contact's company links (audits contact and company)
 src/server/contacts/update-contact-detail.ts — edits a detail's value and purpose; contacts update, audited
-src/server/contacts/update-contact.ts — Service: updates a contact, re-encrypting a changed ID number
+src/server/contacts/update-contact.ts — Service: updates a contact, re-encrypting a changed ID number; an optional guard runs first in the write's transaction
 src/server/contacts/write-contact-row.ts — Writes one contact, its details and the audit entry inside the caller's transaction
 
 ## src/server/relationships
@@ -290,7 +304,9 @@ src/server/generation/generate-batch-item.ts — Validates then renders one item
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names, comments and whether it is a Word file
 src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
 src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
-src/server/generation/list-generated-documents.ts — Generated documents, newest first, a page or named IDs when asked; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its company ID and signed date
+src/server/generation/list-generated-documents.ts — One page of generated documents, last changed first or sorted by a column; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its company ID and signed date
+src/server/generation/generated-sort-keys.ts — The generated documents columns that sort the list
+src/server/generation/sort-generated-ids.ts — The ids of one page of generated documents in a column's order
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
@@ -870,7 +886,7 @@ src/server/requests/public/read-limited-form.ts — Reads a multipart body as Fo
 src/server/requests/resend-failed-recipients.ts — "send again" only to recipients who were never emailed
 
 ## Forms and intake (added with the forms and intake build)
-src/server/forms/add-form-field.ts — Adds a question at the end of the form, or directly below another
+src/server/forms/add-form-field.ts — Adds a question at the end of the form, or directly below another; a dropdown can be fed by a system list, which is linked, not copied
 src/server/forms/add-repeat-section.ts — Adds a repeating section at the end of a form: start marker, one sample question and end marker, with an audit entry
 src/server/forms/ai-review-status-text.test.ts — Tests: aiReviewStatusText
 src/server/forms/ai-review-status-text.ts — The plain-words status of a response's AI review, shown on its page and in its list
@@ -968,17 +984,24 @@ src/server/forms/get-contact-form-link-url.ts — The personal link of a contact
 src/server/forms/get-draft-resume-url.ts — The resume link of a draft, rebuilt from its encrypted token so staff can copy it again
 src/server/forms/get-draft.ts — One saved draft with the form's questions and how far it got
 src/server/forms/get-form.ts — One form with its questions in position order
-src/server/forms/get-submission.ts — One response with the form's questions
+src/server/forms/get-submission.ts — One response with the form's questions; the ID number hash is left out
 src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a list with something in it (a list of blank entries has nothing)
 src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
 src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list
 src/server/forms/is-id-number-field.test.ts — Tests for ID number question detection
 src/server/forms/is-id-number-field.ts — Tells whether a short text question asks for an ID number, from its label or key
+src/server/forms/id-words.ts — The words in a label or key that mark an ID number.
+src/server/forms/without-id-row-values.ts — An answer with the ID numbers left out of its list rows.
 src/server/forms/carry-draft-expiry.ts — A carry draft is kept for a week
 src/server/forms/list-drafts.ts — Saved drafts that have not expired (not carry drafts), most recently saved first, with how far each person has got
+src/server/forms/list-drafts.test.ts — Tests that the saved drafts order ends on the id
+src/server/forms/id-number-messages.ts — The reasons an ID number is refused and their plain-words messages
+src/server/forms/id-reason-of-error.ts — The reason code of an ID number's refusal message
+src/server/forms/public/cleared-id-message.ts — The words for why a draft's refused ID number was refused
+src/server/forms/public/cleared-id-message.test.ts — Tests that only the fixed ID refusal messages come out of a draft
 src/server/forms/list-form-completion.ts — completion percentage per form (saved drafts only)
 src/server/forms/list-forms.ts — The workspace's forms in the order asked (last changed, newest, or name), each with its question count
-src/server/forms/list-option-presets.ts — The workspace's option lists with usage, protection and what each may do
+src/server/forms/list-option-presets.ts — The workspace's option lists with usage, protection and what each may do; SSIC counts the live codes, or its stored choices when there are none
 src/server/forms/notify/build-staff-notice-mail.ts — The staff notice: the form, the reference, when it came in, who sent it, a link, and what is attached
 src/server/forms/notify/discard-temporary-notice-pdf.ts — Removes the temporary PDF of a staff notice
 src/server/forms/notify/notice-limits.ts — The limits on the files a staff notice carries, as Oakcloud sets them: at most 20 files (the PDF counts), and 20 MB in all
@@ -1086,7 +1109,7 @@ src/server/forms/public/apply-dynamic-options.ts — Browser side: rebuilds the 
 src/server/forms/public/apply-entries-change.test.ts — Tests for apply-entries-change: adds or removes one entry across every question of a section.
 src/server/forms/public/apply-entries-change.ts — Adds or removes one entry across every question of a section (new entries start with preselected choices, prefilled read-only answers stay), keeping the limits and never changing the input
 src/server/forms/public/apply-entry-rules.test.ts — Tests for apply-entry-rules: browser side.
-src/server/forms/public/apply-entry-rules.ts — Browser side: shows or hides the questions inside each entry of each section with the rules the server applies
+src/server/forms/public/apply-entry-rules.ts — Browser side: shows or hides the questions inside each entry of each section with the rules the server applies, and returns those no entry shows
 src/server/forms/public/column-members.test.ts — Tests for column-members: a read-only question and a display row are left out.
 src/server/forms/public/column-members.ts — The questions of a section an add or a remove rewrites: answerable ones, not read-only (prefilled) ones.
 src/server/forms/public/default-answer-of.test.ts — Tests for default-answer-of: single and multiple choice defaults, and none for read-only or text questions.
@@ -1128,6 +1151,12 @@ src/server/forms/public/entry-id-state.test.ts — Tests for entry-id-state: per
 src/server/forms/public/entry-id-state.ts — Per entry: whether the draft holds an ID number, a cleared one, or none (the page never gets the ID itself)
 src/server/forms/public/entry-id-states.test.ts — Tests for entry-id-states: per ID number question inside a section: what the draft holds for each entry.
 src/server/forms/public/entry-id-states.ts — Per ID number question inside a section: what the draft holds for each entry
+src/server/forms/public/entry-id-messages.ts — The reason each refused ID number in a section was refused, filed under that person's key
+src/server/forms/public/entry-id-messages.test.ts — Tests that a refusal reason is filed under the person's own key
+src/server/forms/public/entry-of-input-name.ts — Reads the entry number from a control name like answer:ROLE#2
+src/server/forms/public/question-of-input-name.ts — Reads the question key from a control name like answer:ROLE#2
+src/server/forms/public/entry-option-answers.ts — Narrows the answers to one person's entry when judging a choice's show rule
+src/server/forms/public/apply-option-rules-entries.test.ts — Tests choice show rules judged per person inside a repeating section
 src/server/forms/public/file-input-name.ts — Input name for a file answer
 src/server/forms/public/filter-faq-items.test.ts — Tests: filterFaqItems
 src/server/forms/public/filter-faq-items.ts — Which FAQ questions match a search
@@ -1235,6 +1264,8 @@ src/server/forms/public/keep-answers-on-draft.ts — Keeps typed answers and fil
 src/server/forms/public/page-of-failed-post.ts — The page to open again after a post that did not go through
 src/server/forms/public/pages/find-active-stops.test.ts — Test: showing, hidden, HTML never stops
 src/server/forms/public/pages/find-active-stops.ts — The info blocks that stop progress and are showing
+src/server/forms/public/pages/hidden-for-stops.ts — Hidden keys for the stop check, judging notices inside repeating sections per person
+src/server/forms/public/pages/hidden-for-stops.test.ts — Tests which people in a section stop the form
 src/server/forms/public/pages/find-page-of-field.test.ts — Test: found, not found, static block, repeat entry
 src/server/forms/public/pages/find-page-of-field.ts — The page that holds a question (a repeat entry's error finds its section's page)
 src/server/forms/public/pages/first-stop-page.test.ts — Test: none, a stop, a hidden page
@@ -1319,6 +1350,7 @@ src/server/forms/repeat/is-stored-id-slot.ts — True for an ID number slot alre
 src/server/forms/repeat/name-repeat-choice.ts — A dropdown fed from a repeating section stores an id: this gives the person's name for one answer or one slot per entry
 src/server/forms/repeat/name-repeat-choice.test.ts — Tests: a section-fed dropdown shows the name, per slot too, and a plain dropdown is left alone
 src/server/forms/repeat/label-of.ts — A question's label, or its key when it has none
+src/server/forms/repeat/members-hidden-in-all-entries.ts — The section questions that no entry shows
 src/server/forms/repeat/list-section-problems.test.ts — Tests for list-section-problems: plain-words problems with a form's sections: a start with no end.
 src/server/forms/repeat/list-section-problems.ts — Plain-words problems with a form's sections: a start with no end, an end with no start, an upload or signature inside one
 src/server/forms/repeat/parse-scaled.ts — Reads a typed number as a whole number scaled by a million (no float), or null when it is not a number
@@ -1403,7 +1435,7 @@ src/server/forms/signature-answer-text.test.ts — Tests: signatureAnswerText
 src/server/forms/signature-answer-text.ts — A drawn signature as plain words, so base64 never reaches a page, a PDF line or a search
 src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
 src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft; a question that takes one file replaces the earlier one
-src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
+src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission (with the hash of the mapped ID number and company name check results rechecked on the server), links files and creates the intake proposal
 src/server/forms/to-answer-fields.ts — The validator's view of each form field (with its stored rules), in position order
 src/server/forms/to-field-key.test.ts — Tests for answer key creation from a label
 src/server/forms/to-field-key.ts — The answer key for a field, derived from its label: "Full name" becomes "full_name"
@@ -1453,7 +1485,10 @@ src/server/intake/apply-outcome.ts — What an apply run achieved: all, some or 
 src/server/intake/apply-proposal.ts — Applies accepted fields through appliers
 src/server/intake/approve-agent-proposal.ts — Approves agent item with an applier
 src/server/intake/assert-person-decision.ts — Only a signed-in person decides intake items
+src/server/intake/is-auto-claim-live.ts — Whether the step that claimed fields is still writing them
 src/server/intake/claim-pending-proposal.ts — Claims a pending proposal (APPROVED while applying) so two clicks cannot apply it twice
+src/server/intake/settle-stale-auto-claim.ts — Settles the fields a stopped step left claimed, before a person acts or looks
+src/server/intake/changes-after-relink.ts — An item's automation marks after a person changes its link
 src/server/intake/company-names.ts — Company names for a list of proposals
 src/server/intake/count-pending-intake.ts — Pending intake items, and those from agents, for the tab and dock badges
 src/server/intake/decide-proposal-field.ts — Accept or reject one field
@@ -1493,7 +1528,8 @@ src/server/intake/format-address.ts — An address value on one line: "12, Kopi 
 src/server/intake/format-intake-value.test.ts — Tests for value display
 src/server/intake/format-intake-value.ts — The text shown for a proposal value (lists and people included)
 src/server/intake/get-intake-item.ts — One item with its fields
-src/server/intake/intake-kind-label.ts — The pill text for one source, as the intake list shows it
+src/server/intake/intake-kind-label.ts — The pill text for one intake source, naming the automation an item came from.
+src/server/intake/intake-kind-label.test.ts — The intake source label names the automation.
 src/server/intake/intake-kind-plural.ts — The filter chip text for one source
 src/server/intake/intake-kind-tone.ts — The colour of the source pill (mockup: Form blue, BizFile violet, Document and Email grey, Agent amber)
 src/server/intake/intake-kind.test.ts — Tests for source kind helpers
@@ -1512,7 +1548,7 @@ src/server/intake/schemas.ts — Zod schemas for the intake services
 src/server/intake/summarize-changes.ts — Read-only lines for agent proposals
 src/server/intake/assert-item-linked.ts — refuses to apply fields to a company or contact the item is not linked to.
 src/server/intake/intake-link-needs.ts — which records (company, contact) the non-rejected fields of an item would write to.
-src/server/intake/link-proposal-record.ts — links a pending intake item to a company or contact and recomputes its current values.
+src/server/intake/link-proposal-record.ts — links a pending intake item to a company or contact and recomputes its current values; a link a person changes is no longer marked as an automation's
 src/server/intake/list-link-options.ts — lists companies and contacts an intake item can be linked to.
 src/server/intake/refuse-apply.ts — says why a claimed item cannot be applied: an error, `"REJECT_ALL"`, or null.
 
@@ -1632,6 +1668,7 @@ src/server/connectors/connector-types.ts — connector types in display order
 src/server/connectors/is-https-or-loopback.ts — An https address, or plain http only for this machine (localhost and 127.0.0.1), for development
 src/server/connectors/list-connector-model-ids.ts — model ids set up for one connector
 src/server/connectors/list-connector-usage.ts — usage log rows
+src/server/connectors/count-connector-usage.ts — How many usage log rows there are
 src/server/connectors/list-connectors.ts — lists redacted connectors
 src/server/connectors/load-connector-row.ts — loads one connector in the workspace or reports not found
 src/server/connectors/choose-enabled-connector.ts — chooseEnabledConnector(): the pure rule AI and Microsoft 365 features use: the default one, else the only enabled one
@@ -1781,6 +1818,7 @@ src/server/mcp/connect-score.ts — single locked transaction for token plus Sco
 src/server/mcp/create-agent-token.ts — creates an agent token
 src/server/mcp/disconnect-score.ts — disconnects Score and revokes its token
 src/server/mcp/enabled-tool-names.ts — names of switched-on tools
+src/server/mcp/client-act-tools-on.ts — the switched-on act tools that reach a client
 src/server/mcp/get-score-connection.ts — Score connection for the page
 src/server/mcp/insert-agent-token.ts — wrapper that runs insertAgentTokenIn in its own transaction
 src/server/mcp/list-agent-tokens.ts — lists agent tokens without hashes
@@ -1791,6 +1829,7 @@ src/server/mcp/schemas.ts — zod schemas for MCP input
 src/server/mcp/score-token-name.ts — name of the Score token
 src/server/mcp/set-tool-enabled.ts — turns a tool on or off
 src/server/mcp/insert-agent-token-in.ts — inserts an agent token and its audit entry inside the caller transaction
+src/server/recycle-bin/detach-automations-from-form.ts — pauses and unlinks the automations that name a form about to be purged
 src/server/recycle-bin/deleted-item.ts — DeletedItem type, with an optional detail line
 src/server/recycle-bin/deleted-kinds.ts — bin kinds, labels and permission resource per kind
 src/server/recycle-bin/deleted-loaders.ts — loader for each kind
@@ -1798,6 +1837,7 @@ src/server/recycle-bin/generated-bin-detail.ts — company, template and version
 src/server/recycle-bin/generated-bin-detail.test.ts — Tests for it
 src/server/recycle-bin/is-foreign-key-error.ts — detects a P2003 foreign-key failure
 src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts and who deleted each record
+src/server/recycle-bin/count-deleted-kind.ts — How many records of one kind are in the bin
 src/server/recycle-bin/load-deleted-by.ts — Who deleted each record, from the newest audit entry that says so (generated documents: in-app and imported)
 src/server/recycle-bin/load-deleted-companies.ts — deleted companies for the bin
 src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin, merged ones excluded
@@ -1906,7 +1946,8 @@ src/server/mcp/tools/list-client-services.ts — tool: list a company's services
 src/server/mcp/tools/list-contacts.ts — tool: list contacts (ID numbers masked)
 src/server/mcp/tools/list-deadlines.ts — tool: list deadlines
 src/server/mcp/tools/list-documents.ts — tool: list vault documents
-src/server/mcp/tools/list-intake-items.ts — tool: list pending intake items
+src/server/mcp/tools/list-intake-items.ts — tool: list pending intake items, a page of at most 200
+src/server/mcp/tools/list-intake-items.test.ts — Tests that the intake tool reads one page of at most 200 by default
 src/server/mcp/tools/list-service-catalogue.ts — MCP tool list_service_catalogue: active service variants with fees
 src/server/mcp/tools/list-tasks.ts — tool: list tasks
 src/server/mcp/tools/list-templates.ts — MCP tool list_templates: active templates with the answers each needs
@@ -1948,6 +1989,12 @@ src/server/score/mark-ask-score-delivery.ts — Updates where a question is on i
 src/server/score/prepare-ask-score.ts — Checks and saves an Ask Score question (marked sending, or reusing a failed row on Retry) before anything is sent
 src/server/score/with-score-deadline.ts — Waits for a call to Score for at most a set time, then fails with a timeout
 src/server/score/with-score-deadline.test.ts — Test: answers in time, never answers, fails first
+src/server/score/automation-webhook-id.test.ts — Property test: the same step gives the same webhook id and link id whatever the clock.
+src/server/score/automation-webhook-id.ts — The webhook id of one automation step's call to Score.
+src/server/score/hand-automation-to-score.ts — Sends one record to Score for an automation step.
+src/server/score/payloads/build-automation-intake-payload.ts — Intake item payload for automations, read without the intake apply code.
+src/server/score/payloads/build-automation-payload.ts — The payload of each record an automation can hand over.
+src/server/score/record-automation-score-link.ts — Writes a step's Score job link and audit row once.
 src/server/score/can-hand-to-score.ts — Whether the hand-to-Score button shows: person, trigger on, can read the records.
 src/server/score/hand-to-score.ts — Hands one record to Score.
 src/server/score/list-ask-score-history.ts — One page (25) of the person's own Ask Score questions, hidden included, newest first, with search
@@ -2186,6 +2233,7 @@ src/server/intake/appliers/read-task-status-change.ts — parses a task-status p
 src/server/intake/appliers/task-owner-applier.ts — applier object `taskOwnerApplier` (claims `task.owner`)
 src/server/intake/appliers/task-status-applier.ts — applier object `taskStatusApplier` (claims `task.status`)
 src/server/intake/appliers/assert-live-values-unchanged.ts — Refuses to apply FORM and BIZFILE fields whose record value changed since the item was made
+src/server/intake/appliers/assert-live-values-unchanged.test.ts — Tests the stale check when the record already holds the value
 src/server/intake/appliers/load-live-field-values.ts — Reads current record values for intake field keys in the stored shapes
 src/server/intake/appliers/same-live-value.ts — Compares a stored current value with the live one (empty equals missing, address part by part)
 
@@ -2502,6 +2550,7 @@ src/server/generation/drafts/build-draft-title.ts — Makes a draft's title from
 src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by hand or after generating), audited
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/list-wizard-drafts.ts — Lists the person's own drafts with masked value previews
+src/server/generation/drafts/wizard-draft-limit.ts — How many wizard drafts the card lists
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, audited
 src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
 src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
@@ -3053,6 +3102,69 @@ src/server/mailbox-sync/store-mail-message.ts — writes a matched mail as one C
 src/server/mailbox-sync/sync-mailbox-folder.ts — one round for one folder: resume, restart once from the look-back on an expired or refused (400, 404) saved link, save time, status, counts and the note of emails left out
 src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (Inbox and Sent Items) into Communication under one lock per workspace, ending early when the settings change; one audit entry with counts only
 
+## src/server/forms/name-check
+src/server/forms/name-check/handle-name-check-post.ts — The check's handler: order of refusals, limits, open form, field check, a cap on searches running at once, then the result
+src/server/forms/name-check/handle-name-check-post.test.ts — Tests the handler's refusals and limits, no cookie, no write and no logged name
+src/server/forms/name-check/json-response.ts — A JSON answer with no caching
+src/server/forms/name-check/check-company-name.ts — Checks one name against this workspace's register copy; never throws
+src/server/forms/name-check/check-company-name.test.ts — Tests the check: matches, empty register, timeout, failed or cut read, no name logged
+src/server/forms/name-check/recheck-name-checks.ts — The check made on submit, for each shown name question; never trusts the browser
+src/server/forms/name-check/recheck-name-checks.test.ts — Tests the submit check, the question keys and the stored metadata
+src/server/forms/name-check/name-check-field-keys.ts — The keys of the company name questions in a form
+src/server/forms/name-check/with-name-check-results.ts — Puts a submission's results under nameCheckResults, keeping other metadata
+src/server/forms/name-check/find-register-candidates.ts — Reads the register rows that could match a name in one raw query, with a statement timeout of at most 3 s and a 500-row cap
+src/server/forms/name-check/find-register-candidates.test.ts — Tests the query: timeout in its transaction, workspace and rule filters, row cap and cut reads
+src/server/forms/name-check/build-register-pattern.ts — The pattern a registered name must satisfy to be a possible match for the typed name
+src/server/forms/name-check/build-register-pattern.test.ts — Tests that the pattern never refuses a name the matcher accepts
+src/server/forms/name-check/register-pattern-words.ts — The ending words and plural or similar word forms the pattern is built from, derived from the matching rules
+src/server/forms/name-check/get-register-key.ts — The typed name's joined key with SINGAPORE removed
+src/server/forms/name-check/get-register-start-pattern.ts — The cheap first-two-letters pattern a register row must pass before the dear key test
+src/server/forms/name-check/get-register-start-pattern.test.ts — Tests which register names the start pattern lets through
+src/server/forms/name-check/get-register-blocked-first-chars.ts — The first letters and digits that rule a register name out before any pattern runs
+src/server/forms/name-check/get-register-blocked-first-chars.test.ts — Tests that a blocked first character never refuses a name the start pattern accepts
+src/server/forms/name-check/register-name-key-sql.ts — SQL that turns a register name into one run of capitals and digits
+src/server/forms/name-check/register-rule-sql.ts — SQL half of the register rule: live local and foreign companies only
+src/server/forms/name-check/register-rule-sql.test.ts — Tests that the SQL rule's lists equal the sync rule's lists
+src/server/forms/name-check/register-upper-name-sql.ts — SQL for the register name in capitals with accents made plain
+src/server/forms/name-check/register-accent-letters.ts — Accented letters and the plain letters they read as
+src/server/forms/name-check/accented-letter-class.ts — A pattern piece for one letter and its accented forms
+src/server/forms/name-check/accented-word-pattern.ts — A pattern piece for a word, each letter accent-tolerant
+src/server/forms/name-check/split-key-into-chunks.ts — Cuts a joined key where no known word crosses, so each piece is read alone
+src/server/forms/name-check/list-chunk-readings.ts — Every way a key piece can be read as known words and plain letters
+src/server/forms/name-check/take-name-check-slot.ts — Limits register searches running at once in one process
+src/server/forms/name-check/read-register-state.ts — The register's date and row count for this workspace, read without an ACRA permission
+src/server/forms/name-check/is-register-row-kept.ts — The sync's own keep rule, applied to each row the query returns
+src/server/forms/name-check/collect-name-matches.ts — The matching companies for a name: one per company, identical first, at most ten
+src/server/forms/name-check/assess-company-name.ts — The outcome for a name against the rows read; a pure function
+src/server/forms/name-check/assess-company-name.test.ts — Tests the outcomes, never a struck-off or other-type row, and the ten-record limit
+src/server/forms/name-check/name-check-rules.ts — The matching word lists and limits, ported from Oakcloud (data only)
+src/server/forms/name-check/normalize-company-name.ts — Trims a name and makes runs of spaces one space
+src/server/forms/name-check/normalize-for-rules.ts — The upper-case, letters-and-digits form of a name used by the rules
+src/server/forms/name-check/remove-diacritics.ts — Removes accents from a name
+src/server/forms/name-check/tokenize-name.ts — The words of a normalised name
+src/server/forms/name-check/ends-with-tokens.ts — True when the words end with the given words
+src/server/forms/name-check/remove-longest-terminal-expression.ts — Removes the longest ignored ending (Pte Ltd, Group, and so on)
+src/server/forms/name-check/remove-singapore-words.ts — Drops the word SINGAPORE from a name's words
+src/server/forms/name-check/canonicalize-plural.ts — Reads a known plural word as its singular
+src/server/forms/name-check/canonicalize-company-name.ts — The registry's form of a name: its words and its identical key
+src/server/forms/name-check/canonicalize-company-name.test.ts — Oakcloud's matching cases, ported with made-up names
+src/server/forms/name-check/same-similarity-family.ts — True when two different words belong to one curated family
+src/server/forms/name-check/are-company-names-similar.ts — True when exactly one word differs, within its family
+src/server/forms/name-check/classify-company-name-match.ts — Identical, similar or no match, for two names
+src/server/forms/name-check/requires-company-name-review.ts — True for a name with a word that needs a manual review
+src/server/forms/name-check/name-check-body-limit.ts — The largest check body accepted: 2 KB
+src/server/forms/name-check/read-name-check-body.ts — Reads a check body with a declared length and a counted cap
+src/server/forms/name-check/read-name-check-body.test.ts — Tests the body reader: missing length, over the limit, a body longer than declared
+src/server/forms/name-check/name-check-request-schema.ts — The check request's shape: question key and a name of 2 to 300 characters
+src/server/forms/name-check/parse-name-check-request.ts — Reads a check request's text, or null when it is not one
+src/server/forms/name-check/parse-name-check-request.test.ts — Tests request parsing: trim, length limits, wrong shapes
+src/server/forms/name-check/has-name-check-field.ts — True when the form has a company name question with this key
+src/server/forms/name-check/check-name-check-rate.ts — The check's own allowances per minute and hour, by address and form
+src/server/forms/name-check/check-name-check-rate.test.ts — Tests the allowances, the stop at the first full one, and that keys hold no address
+src/server/forms/name-check/name-check-rate-key.ts — A keyed hash of a visitor's address bucket, for the rate keys (no address stored)
+src/server/forms/name-check/log-check-failure.ts — Logs that the register could not be read, with the error's name and code only
+src/server/forms/name-check/reason-code-of-check-error.ts — Tells a statement timeout from any other failed read
+
 ## src/server/workspace-settings
 src/server/workspace-settings/update-esigning-cc-emails.ts — saves the always-CC list; a signed-in person with workspace update
 
@@ -3148,7 +3260,7 @@ src/server/forms/option-row-types.ts — The OptionRow and OptionChildRow types:
 src/server/forms/parse-preset-csv.test.ts — Test: parsePresetCsv(csv): an option list from CSV (label, or value,label) with Oakcloud's limits and row errors
 src/server/forms/parse-preset-csv.ts — parsePresetCsv(csv): an option list from CSV (label, or value,label) with Oakcloud's limits and row errors; a file with no rows is refused
 src/server/forms/public/apply-option-rules.test.ts — Test: hides and disables choices whose own rule fails, in the browser; a ticked choice always stays
-src/server/forms/public/apply-option-rules.ts — Hides and disables choices whose own rule fails, in the browser; a ticked choice always stays
+src/server/forms/public/apply-option-rules.ts — Hides and disables choices whose own rule fails, in the browser, judged per entry inside a repeating section; a ticked choice always stays
 src/server/forms/public/child-input-name.test.ts — Test: childInputName(key, option): the posted name of a nested pick (child:KEY:i)
 src/server/forms/public/child-input-name.ts — childInputName(key, option): the posted name of a nested pick (child:KEY:i)
 src/server/forms/public/detail-input-name.test.ts — Test: detailInputName(key, option, child): the posted name of an Other box (detail:KEY:i or detail:KEY:i:j)

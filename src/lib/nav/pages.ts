@@ -28,6 +28,10 @@ export const PAGES: readonly NavPage[] = [
   { id: "services", label: "Services", section: "work", path: "/services" },
   { id: "pipelines", label: "Pipelines", section: "work", path: "/pipelines" },
   { id: "pipeline", label: "Pipeline", section: "work", path: "/pipelines/[id]", hidden: true, parent: "pipelines" },
+  { id: "automations", label: "Automations", section: "work", path: "/automations", badgeKey: "automations" },
+  { id: "automation", label: "Automation", section: "work", path: "/automations/[id]", hidden: true, parent: "automations" },
+  { id: "automation-runs", label: "Run history", section: "work", path: "/automations/[id]/runs", hidden: true, parent: "automations" },
+  { id: "automation-run", label: "Run", section: "work", path: "/automations/runs/[runId]", hidden: true, parent: "automations" },
 
   { id: "vault", label: "Document vault", section: "docs", path: "/documents/vault" },
   { id: "vaultupload", label: "Upload documents", section: "docs", path: "/documents/vault/upload", hidden: true, parent: "vault" },

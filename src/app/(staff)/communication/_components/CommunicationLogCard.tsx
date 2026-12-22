@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -45,6 +46,13 @@ export async function CommunicationLogCard({ ctx, companyId, companyIds, logComp
         emptyText="Nothing logged yet"
         emptyHint="Use Log a call or note to record a call, meeting or note."
       />
+      {log.total > log.rows.length ? (
+        <p className="foot-note">
+          Showing the newest {log.rows.length} of {log.total}.
+          {/* A contact's companies have no single Communication filter, so only one company's page can link to all of its entries. */}
+          {companyId ? <> <Link href={"/communication?company=" + encodeURIComponent(companyId)}>See them all in Communication</Link></> : null}
+        </p>
+      ) : null}
     </Card>
   );
 }

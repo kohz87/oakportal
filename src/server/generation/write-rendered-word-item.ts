@@ -3,6 +3,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
+import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 
@@ -21,12 +22,15 @@ export interface RenderedWordItemWrite {
   contentJson: unknown;
   // The ID numbers printed in full in this document, when any (field names and how many, never the values).
   idAudit?: { fields: string[]; count: number } | null;
+  // An automation step's claim: a step no longer held writes nothing.
+  claim?: StepClaim;
 }
 
 // Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no
 // editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
 export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWrite): Promise<void> {
   const old = await getScopedDb(ctx).$transaction(async (tx) => {
+    if (input.claim) await holdStepClaim(tx, input.claim);
     const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true, revision: true } });
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },

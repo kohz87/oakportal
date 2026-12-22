@@ -13,6 +13,8 @@ export interface CompleteOptions {
   messages: AiMessage[];
   model?: string;
   maxTokens?: number;
+  // Ends the request when it fires.
+  signal?: AbortSignal;
 }
 
 // Runs one AI completion for the workspace. Every attempt counts on the connector and writes a usage row (purpose,
@@ -25,7 +27,7 @@ export async function complete(ctx: Ctx, options: CompleteOptions): Promise<AiCo
   let result: AiCompletionResult | undefined;
   let failureCode: string | undefined;
   try {
-    result = await loaded.provider.complete({ model, messages: input.messages, maxTokens: input.maxTokens });
+    result = await loaded.provider.complete({ model, messages: input.messages, maxTokens: input.maxTokens, signal: options.signal });
     logger.info("ai completion", { purpose: input.purpose, connectorId: loaded.connectorId, model: result.model });
     return result;
   } catch (err) {

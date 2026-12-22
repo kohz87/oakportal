@@ -1,3 +1,4 @@
+import { WIZARD_DRAFT_LIST_LIMIT } from "./wizard-draft-limit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
@@ -19,15 +20,16 @@ export interface WizardDraftSummary {
 const PREVIEW_VALUES = 3;
 
 // The signed-in person's own drafts in this workspace, newest first. Other people's drafts are never listed.
-export async function listWizardDrafts(ctx: Ctx): Promise<WizardDraftSummary[]> {
+export async function listWizardDrafts(ctx: Ctx): Promise<{ drafts: WizardDraftSummary[]; older: boolean }> {
   if (ctx.userId === null) throw new PermissionError("Sign in to see your drafts.");
   await requirePermission(ctx, "generation", "read");
   const rows = await getScopedDb(ctx).generationWizardDraft.findMany({
     where: { userId: ctx.userId },
     orderBy: { updatedAt: "desc" },
-    take: 50,
+    // One more than is listed, to know whether an older draft is left out.
+    take: WIZARD_DRAFT_LIST_LIMIT + 1,
   });
-  return rows.flatMap((row) => {
+  const drafts = rows.slice(0, WIZARD_DRAFT_LIST_LIMIT).flatMap((row) => {
     const parsed = wizardStateSchema.safeParse(row.state);
     if (!parsed.success) return [];
     const masked = maskIdJson(parsed.data.masterValues);
@@ -47,4 +49,5 @@ export async function listWizardDrafts(ctx: Ctx): Promise<WizardDraftSummary[]> 
       },
     ];
   });
+  return { drafts, older: rows.length > WIZARD_DRAFT_LIST_LIMIT };
 }

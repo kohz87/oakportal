@@ -6,6 +6,7 @@ import { formPagePath } from "@/server/forms/public/form-page-path";
 import type { DraftUpload } from "@/server/forms/public/load-draft-uploads";
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
 import { firstStopPage } from "@/server/forms/public/pages/first-stop-page";
+import { hiddenForStops } from "@/server/forms/public/pages/hidden-for-stops";
 import { neighbourPage } from "@/server/forms/public/pages/neighbour-page";
 import { pickCurrentPage } from "@/server/forms/public/pages/pick-current-page";
 import { planFormPages } from "@/server/forms/public/pages/plan-form-pages";
@@ -71,7 +72,7 @@ export interface FormPageView {
 export function buildFormPageView(input: BuildFormPageViewInput): FormPageView {
   const { fields, answers, storedFiles, settings, publicId, draftToken, linkToken, pageParam, review, fieldErrors } = input;
   const ruleAnswers = answersForRules(fields, answers, storedFiles.map((file) => file.fieldKey));
-  const { hidden } = pruneHiddenAnswers(fields, ruleAnswers);
+  const { hidden, answers: shownAnswers } = pruneHiddenAnswers(fields, ruleAnswers);
   const pages = planFormPages(fields, hidden);
   const visible = pages.filter((page) => page.visible);
   const reviewStep = settings.completion.reviewStep;
@@ -80,7 +81,8 @@ export function buildFormPageView(input: BuildFormPageViewInput): FormPageView {
     const options = { draft: draftToken, link: linkToken, page: pageKey ?? undefined, stepped: true };
     return formPagePath(publicId, options);
   };
-  const stop = firstStopPage(pages, hidden);
+  const stopHidden = hiddenForStops(fields, shownAnswers, hidden);
+  const stop = firstStopPage(pages, stopHidden);
   const total = visible.length + (reviewStep ? 1 : 0);
   const submitLabel = settings.completion.submitLabel ?? "Submit";
   const reviewTitle = settings.completion.reviewTitle ?? "Review and submit";
@@ -121,7 +123,7 @@ export function buildFormPageView(input: BuildFormPageViewInput): FormPageView {
   }
   // Continue is left off a page only when nothing on it can clear the stop (a stop whose rule reads a question on this page can
   // be cleared by changing that answer, so the button stays and the script hides it while the block shows).
-  const clearable = findActiveStops(page.fields, hidden).some((block) => ruleFieldKeys(block.condition).some((key) => pageFieldKeys.has(key)));
+  const clearable = findActiveStops(page.fields, stopHidden).some((block) => ruleFieldKeys(block.condition).some((key) => pageFieldKeys.has(key)));
   const stopped = stop !== -1 && index >= stop && !clearable;
   const pageErrors = Object.fromEntries(Object.entries(fieldErrors).filter(([key]) => pageFieldKeys.has(key.split("#")[0])));
   return {

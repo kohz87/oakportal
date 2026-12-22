@@ -8,6 +8,7 @@ import { applyUnpostedDefaults } from "./apply-unposted-defaults";
 import { uploadLimits } from "./upload-limits";
 import { uploadRejectedText } from "./upload-rejected-text";
 import { publicOptionToChoice } from "./public-option-to-choice";
+import { clearedIdMessage } from "./cleared-id-message";
 
 // The questions a saved set of answers still gets wrong, with one plain line each, keyed by question key. Used to mark
 // the fields when the page opens again after a submit that failed. Files kept on the draft count as answered. bad lists
@@ -57,8 +58,8 @@ export function pageFieldErrors(
       lines[key] = uploadRejectedText(limits) + (limits.multiple ? " You can add up to " + limits.maxFiles + " files here." : "");
       continue;
     }
-    // A wrong ID was cleared, so the validator can only say "required"; the real reason is that it was not valid.
-    if (isId) lines[key] = "This ID number was not valid. Enter it again.";
+    // A wrong ID was cleared, so the validator can only say "required"; the draft's marker says why it was refused.
+    if (isId) lines[key] = clearedIdMessage(answers[key]) ?? "This ID number was not valid. Enter it again.";
     else if (!lines[key]) lines[key] = "Check this answer and enter it again.";
   }
   // After a save or an upload only the wrong questions are marked, not every empty required one.

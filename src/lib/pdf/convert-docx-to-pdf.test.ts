@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,7 +7,14 @@ import { buildDocx } from "@/lib/docx/build-docx";
 import { convertDocxToPdf } from "./convert-docx-to-pdf";
 
 const original = process.env.OAK_SOFFICE;
-afterEach(() => {
+const made: string[] = [];
+async function tempFolder(prefix: string): Promise<string> {
+  const folder = await mkdtemp(join(tmpdir(), prefix));
+  made.push(folder);
+  return folder;
+}
+afterEach(async () => {
+  await Promise.all(made.splice(0).map((folder) => rm(folder, { recursive: true, force: true })));
   if (original === undefined) delete process.env.OAK_SOFFICE;
   else process.env.OAK_SOFFICE = original;
   delete process.env.FAKE_SOFFICE_PIDFILE;
@@ -15,7 +22,7 @@ afterEach(() => {
 
 // A stand-in for soffice: a script run with the same arguments.
 async function fakeSoffice(body: string): Promise<string> {
-  const folder = await mkdtemp(join(tmpdir(), "fake-soffice-"));
+  const folder = await tempFolder("fake-soffice-");
   const path = join(folder, "soffice");
   await writeFile(path, "#!/bin/sh\n" + body + "\n");
   await chmod(path, 0o755);
@@ -44,7 +51,7 @@ describe("convertDocxToPdf with a stand-in", () => {
   });
 
   it("passes the profile as a file URL and runs headless", async () => {
-    const log = join(await mkdtemp(join(tmpdir(), "fake-log-")), "args.txt");
+    const log = join(await tempFolder("fake-log-"), "args.txt");
     process.env.OAK_SOFFICE = await fakeSoffice('echo "$@" > ' + log + '; while [ "$1" != "--outdir" ]; do shift; done; printf x > "$2/document.pdf"');
     await convertDocxToPdf(await sample());
     const args = await readFile(log, "utf8");
@@ -63,7 +70,7 @@ describe("convertDocxToPdf with a stand-in", () => {
   });
 
   it("kills the whole process group when a run takes too long", async () => {
-    const pidFile = join(await mkdtemp(join(tmpdir(), "fake-pid-")), "pid");
+    const pidFile = join(await tempFolder("fake-pid-"), "pid");
     process.env.FAKE_SOFFICE_PIDFILE = pidFile;
     process.env.OAK_SOFFICE = await fakeSoffice('sleep 60 &\necho $! > "$FAKE_SOFFICE_PIDFILE"\nwait');
     await expect(convertDocxToPdf(await sample(), { timeoutMs: 600 })).rejects.toThrow("took too long");

@@ -25,12 +25,27 @@ export function AuthCard({ title, subtitle, foot, wide = false, size, brand, chi
     ) : brand === null ? null : (
       <div className="auth-brand">{brand}</div>
     );
+  const text = (
+    <>
+      <h1>{title}</h1>
+      {subtitle ? <p className="auth-sub">{subtitle}</p> : null}
+    </>
+  );
   return (
     <>
       <div className={className}>
-        {mark}
-        <h1>{title}</h1>
-        {subtitle ? <p className="auth-sub">{subtitle}</p> : null}
+        {/* A form's head is one row: the logo, and beside it the title and subtext. Every other card stacks them. */}
+        {size === "form" ? (
+          <div className={subtitle ? "auth-head has-sub" : "auth-head"}>
+            {mark}
+            <div className="auth-head-text">{text}</div>
+          </div>
+        ) : (
+          <>
+            {mark}
+            {text}
+          </>
+        )}
         {children}
       </div>
       {foot ? <p className="auth-foot">{foot}</p> : null}

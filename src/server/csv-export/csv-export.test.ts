@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { ACRA_COLUMN_DEFS } from "@/app/(staff)/acra/_lib/acra-columns";
 import { buildAcraCsv } from "@/app/(staff)/acra/_lib/build-acra-csv";
+import { buildAcraRow } from "@/app/(staff)/acra/_lib/build-acra-row";
 import { buildCsv } from "./build-csv";
 import { csvDownloadResponse } from "./csv-download-response";
 import { csvFileName } from "./csv-file-name";
@@ -48,19 +50,40 @@ describe("acraExportSchema", () => {
 });
 
 describe("buildAcraCsv", () => {
-  it("writes the page columns and guards names that look like formulas", () => {
-    const [header, line] = buildAcraCsv([
+  it("writes every table column, the calculated FYE too, and guards names that look like formulas", () => {
+    const row = buildAcraRow(
       {
         uen: "201812345K",
         entityName: "=Kopi Lane",
         entityType: "LOCAL COMPANY",
         entityStatus: "Live",
+        companyTypeDescription: "Private Company Limited By Shares",
         registrationIncorporateDate: "2013-11-27",
+        accountDueDate: "2027-07-31",
+        annualReturnDate: "na",
         primarySsicCode: "56101",
         primarySsicDescription: "Restaurants",
+        secondarySsicCode: null,
+        secondarySsicDescription: null,
+        address: null,
+        postalCode: "123456",
+        block: null,
+        streetName: null,
+        levelNo: null,
+        unitNo: null,
+        buildingName: null,
+        noOfOfficers: "2",
+        formerEntityName1: null,
+        uenOfAuditFirm1: null,
+        dataAsOf: "2026-12-15T00:00:00Z",
       },
-    ]).split("\r\n");
-    expect(header).toBe('"UEN","Entity name","Type","Status","Incorporated","Primary SSIC"');
-    expect(line).toBe('"201812345K","\'=Kopi Lane","Local company","Live","27 Nov 2013","56101 Restaurants"');
+      "",
+    );
+    const [header, line] = buildAcraCsv([row]).split("\r\n");
+    expect(header).toBe(ACRA_COLUMN_DEFS.map((column) => '"' + column.label + '"').join(","));
+    expect(header).toContain('"FYE (calculated)"');
+    expect(line).toBe(
+      '"201812345K","\'=Kopi Lane","Local company","Private Company Limited By Shares","Live","27 Nov 2013","31 Jul 2027","","31 Dec","56101 Restaurants","","","123456","","","","","","2","","","15 Dec 2026"',
+    );
   });
 });

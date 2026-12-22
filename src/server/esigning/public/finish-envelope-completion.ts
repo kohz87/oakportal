@@ -2,6 +2,8 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { FontReport } from "@/lib/pdf-fonts";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
+import { automationEventKey } from "@/server/automations/events/automation-event-key";
+import { emitAutomationEvent } from "@/server/automations/events/emit-automation-event";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { certificateFileName } from "../certificate-file-name";
 import { signedCopyName } from "../signed-copy-name";
@@ -105,6 +107,11 @@ export async function finishEnvelopeCompletion(
         throw new LostCompletionClaim();
       }
       if (filings.length > 0) await tx.esigningSharePointFiling.createMany({ data: filings, skipDuplicates: true });
+      await emitAutomationEvent(tx, ctx, {
+        trigger: "ENVELOPE_COMPLETED",
+        eventKey: automationEventKey({ trigger: "ENVELOPE_COMPLETED", subjectId: envelopeId }),
+        subjectId: envelopeId,
+      });
       if (fontReport.unsupported.size > 0) {
         // Staff see this in the audit history: those characters are printed as "?" on the signed PDF or certificate.
         await writeAudit(tx, ctx, {

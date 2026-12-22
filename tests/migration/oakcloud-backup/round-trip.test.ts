@@ -2,14 +2,16 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { openOakcloudBackup } from "@/server/migration-import/oakcloud-backup/open-oakcloud-backup";
-import { makeScratchDir } from "./scratch-dir";
+import { makeScratchDirs } from "./scratch-dir";
 import { SYNTHETIC_FILE_BYTES, SYNTHETIC_FILE_KEY, SYNTHETIC_ROWS, writeSyntheticBackup } from "./synthetic-backup";
+
+const scratchDir = makeScratchDirs();
 
 const PASSWORD = "made-up-backup-password-1";
 
 describe("oakcloud backup round trip", () => {
   it("reads back the manifest, the table rows and the stored file, then removes staging", async () => {
-    const dir = makeScratchDir();
+    const dir = scratchDir();
     const archive = join(dir, "sample.oakbackup");
     const staging = join(dir, "staging");
     await writeSyntheticBackup(archive, PASSWORD);
@@ -29,7 +31,7 @@ describe("oakcloud backup round trip", () => {
   });
 
   it("refuses a table or file key that the manifest does not list", async () => {
-    const dir = makeScratchDir();
+    const dir = scratchDir();
     const archive = join(dir, "sample.oakbackup");
     await writeSyntheticBackup(archive, PASSWORD);
     const handle = await openOakcloudBackup(archive, PASSWORD, { stagingRoot: join(dir, "staging") });

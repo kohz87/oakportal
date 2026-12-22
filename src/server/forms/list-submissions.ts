@@ -18,6 +18,7 @@ import { loadAttachmentRows } from "./responses/load-attachment-rows";
 import { listSubmissionsSchema } from "./responses/response-schemas";
 import { responseWhereSql } from "./responses/response-where-sql";
 import type { ReviewStatus } from "./responses/review-status";
+import type { AiReviewTone } from "./ai-review-status-text";
 import { toSubmissionRow } from "./responses/to-submission-row";
 
 export interface SubmissionRow {
@@ -33,6 +34,8 @@ export interface SubmissionRow {
   status: ResponseStatus;
   reviewStatus: ReviewStatus;
   flagged: boolean;
+  /** The status of this response's own AI review, in the words its page uses. */
+  aiReview: { text: string; tone: AiReviewTone };
   tags: string[];
   /** The files of the response, names masked. */
   attachments: { uploadId: string; name: string; sizeBytes: number | null }[];
@@ -113,6 +116,7 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
       status: parts.status,
       reviewStatus: parts.reviewStatus,
       flagged: parts.flagged,
+      aiReview: parts.aiReview,
       tags: parts.tags,
       attachments: parts.attachments,
       cells: Object.fromEntries(Object.entries(parts.cells).map(([key, text]) => [key, text.length > CELL_LENGTH ? text.slice(0, CELL_LENGTH) + "…" : text])),

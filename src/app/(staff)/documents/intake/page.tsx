@@ -8,6 +8,7 @@ import { listLinkOptions } from "@/server/intake/list-link-options";
 import { listIntakeItems } from "@/server/intake/list-intake-items";
 import { parseIntakeKindParam } from "@/server/intake/parse-intake-kind-param";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { readPage } from "@/lib/url/read-page";
 import { loadVaultStatusCounts } from "@/server/vault/load-vault-status-counts";
 import { VaultReviewLink } from "./_components/VaultReviewLink";
 import { IntakeDetail } from "./_components/IntakeDetail";
@@ -16,8 +17,10 @@ import { IntakeSourceChips } from "./_components/IntakeSourceChips";
 
 export const metadata: Metadata = { title: "Intake inbox · Oakportal" };
 
+const PAGE_SIZE = 50;
+
 interface IntakePageProps {
-  searchParams: Promise<{ source?: string; item?: string }>;
+  searchParams: Promise<{ source?: string; item?: string; page?: string | string[] }>;
 }
 
 // The intake inbox: pending items from every source, with each change accepted or rejected before anything is applied.
@@ -25,7 +28,8 @@ export default async function Page({ searchParams }: IntakePageProps) {
   const ctx = await requireCtx();
   const params = await searchParams;
   const source = parseIntakeKindParam(params.source);
-  const list = await listIntakeItems(ctx, { kind: source });
+  // With no ?page=, a link to one item (?item=) opens the page that holds it; a page past the end reads the last page.
+  const list = await listIntakeItems(ctx, { kind: source, limit: PAGE_SIZE, page: params.page === undefined ? undefined : readPage(params.page), focusId: params.item || undefined });
   const selectedId = params.item ?? list.items[0]?.id ?? null;
   const detail = selectedId ? await getIntakeItem(ctx, { proposalId: selectedId }) : null;
   const needsLink = detail?.status === "PENDING" && (detail.needsCompany || detail.needsContact);
@@ -47,6 +51,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
         }
       />
       <VaultReviewLink count={vaultReview} />
+      {list.capped ? <p className="foot-note">More items are waiting than can be counted here; the newest {list.counts.ALL.toLocaleString("en-SG")} are listed.</p> : null}
       {list.counts.ALL === 0 ? (
         <section className="card">
           <EmptyState
@@ -58,7 +63,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
         <>
           <IntakeSourceChips counts={list.counts} active={source} />
           <div className="row">
-            <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} />
+            <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} page={list.page} pageSize={PAGE_SIZE} total={list.total} />
             <IntakeDetail item={detail} linkOptions={linkOptions} canCreateCompany={canCreateCompany} />
           </div>
         </>

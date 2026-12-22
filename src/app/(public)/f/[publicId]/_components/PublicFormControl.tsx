@@ -7,6 +7,7 @@ import { PublicFormChoiceControl } from "./PublicFormChoiceControl";
 import { PublicFormDateControl } from "./PublicFormDateControl";
 import { PublicFormDropdownControl } from "./PublicFormDropdownControl";
 import { PublicFormFileControl } from "./PublicFormFileControl";
+import { PublicFormNameCheckControl } from "./PublicFormNameCheckControl";
 import { PublicFormPhoneControl } from "./PublicFormPhoneControl";
 import { PublicFormSignatureControl } from "./PublicFormSignatureControl";
 import { PublicFormTextControl } from "./PublicFormTextControl";
@@ -28,10 +29,12 @@ export interface PublicFormControlProps {
   today?: string;
   /** True when the page was opened from a saved draft. */
   hasDraft?: boolean;
+  /** The staff preview: a name check makes no call. */
+  preview?: boolean;
 }
 
 // Picks the control for a question type, and for a short text its answer type. Every answer is posted under its own prefixed name.
-export function PublicFormControl({ field, value, uploads, uploadUrl, id, aria, answers = {}, today = "", hasDraft = false }: PublicFormControlProps) {
+export function PublicFormControl({ field, value, uploads, uploadUrl, id, aria, answers = {}, today = "", hasDraft = false, preview = false }: PublicFormControlProps) {
   const text = typeof value === "string" ? value : "";
   if (field.type === "SINGLE_CHOICE" || field.type === "MULTIPLE_CHOICE") {
     return <PublicFormChoiceControl field={field} chosen={value} aria={aria} hasDraft={hasDraft} />;
@@ -41,6 +44,10 @@ export function PublicFormControl({ field, value, uploads, uploadUrl, id, aria, 
   if (field.type === "FILE_UPLOAD") {
     const removeUrl = uploadUrl.replace(/\/upload$/, "/remove-file");
     return <PublicFormFileControl field={field} uploads={uploads} limits={uploadLimits(field.validation)} uploadUrl={uploadUrl} removeUrl={removeUrl} id={id} aria={aria} />;
+  }
+  if (field.type === "COMPANY_NAME_CHECK") {
+    const checkUrl = preview ? undefined : uploadUrl.replace(/\/upload$/, "/name-check");
+    return <PublicFormNameCheckControl field={field} value={text} id={id} aria={aria} checkUrl={checkUrl} />;
   }
   if (field.type === "SHORT_TEXT") {
     const inputType = readInputType(field.inputType);

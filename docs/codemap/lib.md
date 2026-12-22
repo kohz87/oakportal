@@ -81,6 +81,8 @@ src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the 
 src/lib/auth/verify-session-claims.ts — verifySessionClaims(): the session id and whether the session was opened with Microsoft (the via claim), or null
 
 ## src/lib/companies
+src/lib/companies/calculate-fye-from-accounts-due.ts — Financial year end worked back from an ACRA accounts due date
+src/lib/companies/calculate-fye-from-accounts-due.test.ts — Tests for calculateFyeFromAccountsDue
 src/lib/companies/first-fye-day.test.ts — Tests for the first year end rule
 src/lib/companies/first-fye-day.ts — The first financial year end day: the earliest stored period starting on the incorporation date, else the year end rule (shared by the overview and the edit page)
 src/lib/companies/unknown-former-name-day.ts — The day that stands for "date not recorded" on a former-name row kept without a date
@@ -89,6 +91,8 @@ src/lib/companies/map-acra-entity-type.ts — Maps ACRA entity type and company 
 src/lib/companies/percent-to-hundredths.ts — A percentage as whole hundredths, so shareholding totals add up exactly
 src/lib/companies/shareholding-total-message.test.ts — Test for the shareholding total message and the hundredths helper
 src/lib/companies/shareholding-total-message.ts — The message for a holding that would take a company past 100 % shareholding
+src/lib/companies/uen-key.test.ts — Test that a UEN reads the same whatever its capitals and spaces
+src/lib/companies/uen-key.ts — The form of a UEN two records are compared by: no spaces, capitals
 src/lib/companies/ssic-or-null.ts — Keeps an SSIC code only when it is exactly five digits, else null
 src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
 
@@ -220,7 +224,7 @@ src/lib/jobs/job-store.ts — In-memory job registry map
 ## src/lib/jobs/jobs
 src/lib/jobs/jobs/acra-sync.ts — Daily job: re-imports the ACRA mirror of every active workspace that has synced before, under a system ctx with the ACRA grants; one failing workspace does not stop the rest; fails when all that were tried failed
 src/lib/jobs/jobs/acra-sync.test.ts — Tests that the ACRA job syncs each workspace as the system, leaves a never-synced one to Sync now, carries on past a failing one, and fails when all fail
-src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
+src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens, old attempt rows and job history older than 30 days
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — expires envelopes and clears their saved progress, retries PENDING and stale PROCESSING completions, sweeps orphan draft files.
 src/lib/jobs/jobs/esigning-reminders.ts — daily job: sends the signing reminders due and counts the mails that failed
@@ -1226,7 +1230,8 @@ src/lib/ui/set-flash-message.test.ts — Tests for setFlashMessage
 src/lib/ui/set-flash-message.ts — Leaves a short flash message for the next page to show as a toast (never fails the save)
 src/lib/audit/agent-act-summary.test.ts — tests the "Via Score" and "By agent" audit prefix
 src/lib/audit/agent-act-summary.ts — prefixes an audit summary when an agent acted directly ("Via Score: " or "By agent <name>: ")
-src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act directly with no approval (8, with generate_document and prepare_envelope)
+src/lib/mcp/act-tool-names.test.ts — Tests that every act tool is listed as reaching a client or not
+src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act directly with no approval (8, with generate_document and prepare_envelope), and the five of them that reach a client and three that do not
 src/lib/permissions/agent-act-passes.test.ts — tests that an agent act ctx passes only the guard named for its own tool
 src/lib/permissions/agent-act-passes.ts — true only for the agent ctx runMcpTool builds for one named act tool
 src/lib/permissions/assert-person-or-agent-act.ts — person-only guard with one narrow pass for the named act tool
@@ -1253,6 +1258,10 @@ src/lib/sort/compare-values.test.ts — Tests the sort comparison
 src/lib/sort/compare-values.ts — Compares two values for sorting: numbers and dates by value, text without regard to capitals
 src/lib/sort/paginate-rows.test.ts — Tests cutting a page from a sorted list
 src/lib/sort/paginate-rows.ts — One page of an already sorted array
+src/lib/sort/clamp-page.ts — The page to read for a list with a known total; a page past the end reads the last page
+src/lib/sort/clamp-page.test.ts — Tests for clampPage
+src/lib/sort/with-sort-params.ts — Adds the column order to a list link so pagers keep it
+src/lib/sort/with-sort-params.test.ts — Tests for withSortParams
 src/lib/sort/read-sort.test.ts — Tests reading the sort from the address
 src/lib/sort/read-sort.ts — Reads ?sort= and ?dir= for the allowed columns of a list
 src/lib/sort/sort-rows.test.ts — Tests sorting rows
@@ -1506,6 +1515,28 @@ src/lib/forms/checks/time-zone-answer-text.ts — A stored time answer as plain 
 src/lib/forms/checks/time-zone-label.test.ts — Tests for timeZoneLabel
 src/lib/forms/checks/time-zone-label.ts — A time zone name in plain words (Kuala Lumpur, New York)
 src/lib/forms/input-type.ts — The input types a form field can carry (Oakcloud's list) and a reader that returns null for anything else
+
+## src/lib/forms/name-check
+src/lib/forms/name-check/name-check-types.ts — Types and limits of a name check result, shared with the staff view
+src/lib/forms/name-check/name-check-metadata-key.ts — Where a submission keeps its name checks in its metadata (nameCheckResults)
+src/lib/forms/name-check/is-name-check-record.ts — True for a plain object (not null, not an array)
+src/lib/forms/name-check/read-name-check-text.ts — Reads stored text: trimmed and cut to a length; anything else is empty
+src/lib/forms/name-check/read-name-check-records.ts — Reads a result's matching companies, at most ten, with text cut to stored limits
+src/lib/forms/name-check/read-name-check-results.ts — Reads a submission's stored name checks, keyed by question
+src/lib/forms/name-check/read-name-check-results.test.ts — Tests the stored-checks reader: by key, odd metadata
+src/lib/forms/name-check/parse-name-check-result.ts — Reads one stored or sent check result, or null (Oakcloud's shape)
+src/lib/forms/name-check/parse-name-check-result.test.ts — Tests result parsing: old results, refusals, reason-code and record limits
+src/lib/forms/name-check/parse-name-check-result-map.ts — Reads a submission's results keyed by question, dropping any that do not read
+src/lib/forms/name-check/describe-name-check-assessment.ts — The plain-words outcome for each assessment
+src/lib/forms/name-check/describe-name-check-reason.ts — The text for a reason code, or null for an unknown one
+src/lib/forms/name-check/describe-name-check-for-staff.ts — The outcome of a stored name check in words for staff
+src/lib/forms/name-check/describe-name-check.test.ts — Tests wording, unknown reason codes, date text and the unavailable result
+src/lib/forms/name-check/make-unavailable-name-check.ts — The result for a check that could not run; never blocks the form
+src/lib/forms/name-check/format-name-check-data-as-of.ts — "Register data as of 21 Dec 2026", or null for a missing date
+src/lib/forms/name-check/is-name-check-current.ts — True when a result is for the name now typed
+src/lib/forms/name-check/is-name-check-current.test.ts — Tests the current-result rule: spaces, a changed name
+src/lib/forms/name-check/make-request-gate.ts — Tracks the newest of several requests, so only it may change what is shown
+src/lib/forms/name-check/make-request-gate.test.ts — Tests that an older late answer is dropped
 
 ## src/lib/forms/options
 src/lib/forms/info-tints.test.ts — Test: INFO_TINTS

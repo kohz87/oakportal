@@ -9,6 +9,7 @@ import type { BadgeInfo } from "./types";
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("@/app/(staff)/_shared/load-tab-counts", () => ({ loadTabCounts: vi.fn() }));
+vi.mock("@/server/automations/count-runs-needing-attention", () => ({ countRunsNeedingAttention: vi.fn().mockResolvedValue(0) }));
 vi.mock("@/server/tasks/get-task-counts", () => ({ getTaskCounts: vi.fn() }));
 
 describe("Dock work badge", () => {

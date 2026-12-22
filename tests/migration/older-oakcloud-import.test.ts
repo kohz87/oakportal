@@ -9,8 +9,10 @@ import { openClient } from "../../scripts/migration/fixture/lib/open-client";
 import { KNOWN_OAKCLOUD_MIGRATIONS } from "../../scripts/migration/migrate/source/backup/known-oakcloud-migrations";
 import { runOakcloudImport } from "../../scripts/migration/migrate/run-oakcloud-import";
 import { readAvailableFixtureUrl } from "./oakcloud-backup/fixture-available";
-import { makeScratchDir } from "./oakcloud-backup/scratch-dir";
+import { makeScratchDirs } from "./oakcloud-backup/scratch-dir";
 import { holdFixtureLock } from "../helpers/with-fixture-lock";
+
+const scratchDir = makeScratchDirs();
 holdFixtureLock();
 
 const fixtureUrl = await readAvailableFixtureUrl();
@@ -40,7 +42,7 @@ describe.skipIf(fixtureUrl === null)("an older Oakcloud backup imports with warn
   let dir = "";
   beforeAll(() => {
     process.env.ENCRYPTION_KEY ??= "made-up-test-encryption-key-0123456789abcdef";
-    dir = makeScratchDir();
+    dir = scratchDir();
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 

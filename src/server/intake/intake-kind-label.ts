@@ -6,9 +6,11 @@ const LABELS: Record<IntakeKind, string> = {
   DOCUMENT: "Document",
   EMAIL: "Email",
   AGENT: "Agent via MCP",
+  AUTOMATION: "From automation",
 };
 
-// The pill text for one source, as the intake list shows it.
-export function intakeKindLabel(kind: IntakeKind): string {
+// The pill text for one source, as the intake list shows it. An item from an automation names it (its sourceName).
+export function intakeKindLabel(kind: IntakeKind, sourceName?: string): string {
+  if (kind === "AUTOMATION" && sourceName) return LABELS.AUTOMATION + " " + sourceName;
   return LABELS[kind];
 }

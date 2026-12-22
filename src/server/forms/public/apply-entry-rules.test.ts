@@ -91,4 +91,26 @@ describe("applyEntryRules", () => {
     expect(run({ kind: "Individual" })).toBe(true);
     expect(run({ kind: "Corporate" })).toBe(false);
   });
+
+  it("lists a section question that no entry shows, and not one that any entry shows", () => {
+    const stop = { key: "stop", type: "PARAGRAPH", condition: { fieldKey: "role", equals: "Corporate" } };
+    const stopSection = { startKey: "dirs", fields: [section.fields[0]!, stop] };
+    const individual = fakeForm([count(2), text("answer:role#0", "Individual"), text("answer:role#1", "Individual")], ["stop#0", "stop#1"]);
+    expect([...applyEntryRules(individual.root, [stopSection], [], [])]).toEqual(["stop"]);
+    const mixed = fakeForm([count(2), text("answer:role#0", "Individual"), text("answer:role#1", "Corporate")], ["stop#0", "stop#1"]);
+    expect([...applyEntryRules(mixed.root, [stopSection], [], [])]).toEqual([]);
+  });
+  it("a section question that reads a hidden top-level answer ignores that old answer", () => {
+    const topFields = [
+      { key: "ask", type: "SINGLE_CHOICE" },
+      { key: "why", type: "SHORT_TEXT", condition: { fieldKey: "ask", equals: "yes" } },
+    ];
+    const stopSection = { startKey: "dirs", fields: [{ key: "note", type: "PARAGRAPH", condition: { fieldKey: "why", equals: "x" } }] };
+    const run = (ask: string) => {
+      const { root } = fakeForm([count(1), text("answer:ask", ask), text("answer:why", "x")], ["note#0"]);
+      return applyEntryRules(root, [stopSection], topFields, []);
+    };
+    expect(run("no").has("note")).toBe(true);
+    expect(run("yes").has("note")).toBe(false);
+  });
 });

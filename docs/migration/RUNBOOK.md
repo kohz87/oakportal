@@ -129,6 +129,15 @@ What it does:
 - The stored files go after the commit: every file named by a StoredFile row, and anything else under STORAGE_PATH/<workspace id>. If the process stops between the commit and the file removal, the workspace is already gone but its folder is still on disk; delete STORAGE_PATH/<workspace id> by hand (the next import reuses a file that already exists under its key, so leaving it is also safe).
 - Output is counts per table, never a value, a key, an address or a password. The Oakcloud import records (Setup) stay.
 
+### 7b. Add questions and notes the first import skipped (repair)
+
+Use this when the import report shows `FormField: skipped` (a question linked to a list) or `NoteTab: skipped` (a note on a contact). Importing again would overwrite everything edited in Oakportal since (section 6, "Re-importing"), and the purge (7a) deletes the workspace. This command only adds the missing rows.
+
+1. Make a database backup first (step 3). Make sure no command-line import is running (it does not take the import lock).
+   Nobody edits forms while the repair runs: a question added in the builder then can end up with the same position as another.
+2. Preview, which writes nothing: `npx tsx scripts/migration/repair/restore-dropped-rows.ts --backup <file.oakbackup> --workspace <slug> --dry-run`. It names each question it would add, on which form, after which question, and says whether it is required. Check the forms it lists under "check the order" and the questions it will not add.
+3. The real run, once the preview looks right: the same command with `--yes`. It adds rows in one transaction and writes one audit entry. A second run adds nothing.
+
 ## 8. Staff walkthrough (demo machine, before switch-over)
 
 Work through the list with two or three staff members. A page is ticked only when the staff member has compared the Oakportal screen with the Oakcloud page and the records match (the source list is docs/migration and COMPARISON.md).

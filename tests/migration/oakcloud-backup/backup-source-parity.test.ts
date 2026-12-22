@@ -15,7 +15,9 @@ import { assertSafeSourceUrl } from "../../../scripts/migration/migrate/source/s
 import { openOakcloudBackup } from "@/server/migration-import/oakcloud-backup/open-oakcloud-backup";
 import { readAvailableFixtureUrl } from "./fixture-available";
 import { tablesCoveringKinds } from "./kind-coverage";
-import { makeScratchDir } from "./scratch-dir";
+import { makeScratchDirs } from "./scratch-dir";
+
+const scratchDir = makeScratchDirs();
 
 // Rows in one canonical order (by their JSON text), so the two sources compare value for value.
 function canonical(rows: Record<string, unknown>[]): Record<string, unknown>[] {
@@ -35,7 +37,7 @@ describe.skipIf(fixtureUrl === null)("backup source rows match the pg fixture so
   let pg: SourcePort;
 
   beforeAll(async () => {
-    dir = makeScratchDir();
+    dir = scratchDir();
     const client = await openClient(fixtureUrl ?? "");
     try {
       await makeFixtureBackup({

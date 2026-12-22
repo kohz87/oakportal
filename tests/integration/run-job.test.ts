@@ -195,6 +195,20 @@ describe("runJob", () => {
     expect(Date.now() - left[0].at.getTime()).toBeLessThan(2 * day);
   });
 
+  it("cleanup-auth deletes job history older than 30 days only (DECISIONS 20)", async () => {
+    const day = 24 * 3600 * 1000;
+    const name = "job:test-history-" + suffix;
+    await db.jobRun.createMany({
+      data: [31, 29].map((age) => ({ name, status: "SUCCEEDED" as const, startedAt: new Date(Date.now() - age * day) })),
+    });
+
+    await cleanupAuthJob();
+
+    const left = await db.jobRun.findMany({ where: { name } });
+    expect(left).toHaveLength(1);
+    expect(Date.now() - left[0].startedAt.getTime()).toBeLessThan(30 * day);
+  });
+
   it("throws for a job that is not registered", async () => {
     await expect(runJob("test-missing-" + suffix)).rejects.toThrow(/No job named/);
   });

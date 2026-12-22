@@ -62,4 +62,5 @@ enum IntakeSourceKind {
   DOCUMENT
   EMAIL
   AGENT
+  AUTOMATION
 }

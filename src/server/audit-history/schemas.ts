@@ -11,6 +11,10 @@ export const listAuditForResourceSchema = z.object({
   resourceId: z.string().min(1).max(64),
   kind: auditKind.optional(),
   limit,
+  /** Which page of `limit` rows, from 1; the first page when not given. */
+  page: z.number().int().min(1).max(100000).default(1),
+  /** The column that orders the list; newest first when not given. */
+  sort: auditSortSchema.optional(),
 });
 
 export const listAuditForCompanySchema = z.object({
@@ -28,4 +32,6 @@ export const listAuditForContactSchema = z.object({
   contactId: z.string().min(1).max(64),
   kind: auditKind.optional(),
   limit,
+  page: z.number().int().min(1).max(100000).default(1),
+  sort: auditSortSchema.optional(),
 });

@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 const counts = { company: 0, contact: 0, vault: 0, template: 0, partial: 0, form: 0, generated: 0 };
 
 function listOf(overrides: Partial<DeletedList>): DeletedList {
-  return { items: [], counts, visible: [], ...overrides };
+  return { items: [], counts, visible: [], cutKinds: [], ...overrides };
 }
 
 afterEach(() => {
@@ -54,5 +54,37 @@ describe("recycle bin page", () => {
     expect(html).toContain("Minutes draft");
     expect(html).toContain("Kopi Lane Holdings · Board resolution v2");
     expect(html).toContain("Arjun Nair");
+  });
+
+  const item = (n: number) => ({
+    kind: "company" as const,
+    id: "c" + n,
+    label: "ZZ UX TEST Company " + String(n).padStart(3, "0"),
+    deletedAt: new Date(Date.UTC(2026, 0, 1) + n * 60_000),
+    deletedById: null,
+    deletedByName: null,
+    reason: null,
+  });
+
+  it("gives an exact total when no kind was cut", async () => {
+    vi.mocked(listDeletedItems).mockResolvedValue(listOf({ visible: ["company"], counts: { ...counts, company: 60 }, items: Array.from({ length: 60 }, (_, n) => item(n)) }));
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+    expect(html).toContain("1-50 of 60 records");
+  });
+
+  it("pages a long bin, the whole list in order before the cut, and says when the oldest are left out", async () => {
+    vi.mocked(listDeletedItems).mockResolvedValue(
+      listOf({ visible: ["company"], counts: { ...counts, company: 1500 }, cutKinds: ["company"], items: Array.from({ length: 120 }, (_, n) => item(n)) }),
+    );
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ page: "3", sort: "deleted", dir: "desc" }) }));
+    // Newest first across all pages: page 3 holds the 20 oldest of the 120 (numbers 19 down to 0).
+    // The bin holds more than the list read, so the pager's total says so.
+    expect(html).toContain("101-120 of 120+ records");
+    expect(html).toContain("ZZ UX TEST Company 000");
+    expect(html).toContain("ZZ UX TEST Company 019");
+    expect(html).not.toContain("ZZ UX TEST Company 020");
+    expect(html).toContain("sort=deleted&amp;dir=desc&amp;page=2");
+    expect(html).toContain("newest 1,000 deleted records of each kind");
+    expect(html).toContain("1500");
   });
 });

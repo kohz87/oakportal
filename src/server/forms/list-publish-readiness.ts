@@ -1,7 +1,9 @@
 // What stands between a form and publishing, for the builder's readiness card and the publish check. Blockers stop publishing;
 // warnings only advise. A form that publishes today still has no blockers unless it has a rule Oakportal cannot check, a
-// choice problem that already blocks publishing, or no question at all. Pure: no database.
+// choice problem that already blocks publishing, a required dropdown with an empty or missing list and no typed answers, or no question at all.
+// Questions come with a linked list's choices already in options (resolvePresetOptions). Pure: no database.
 import type { FormFieldType, FormStatus } from "@/generated/prisma/enums";
+import { readFieldOptions } from "@/lib/forms/options/read-field-option";
 import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { readInputType } from "@/lib/forms/input-type";
@@ -26,6 +28,10 @@ export function listPublishReadiness(input: {
     options: unknown;
     condition: unknown;
     validation: unknown;
+    isRequired: boolean;
+    isReadOnly?: boolean;
+    /** The list a choice question is linked to, or null. */
+    optionPresetId: string | null;
     hint?: string | null;
     placeholder?: string | null;
   }[];
@@ -115,6 +121,24 @@ export function listPublishReadiness(input: {
 
   if (settingsRead.responseTable.summaryFieldKeys.length === 0) {
     warnings.push({ message: "No questions are chosen for the response table. Choose at least one so responses are easy to scan." });
+  }
+
+  // A dropdown linked to a list with nothing in it (or a list that is gone) offers no choice, so a required one cannot be filled
+  // in. A form already published is only warned, as for the other choice problems.
+  for (const question of questions) {
+    if (question.type !== "DROPDOWN" || question.optionPresetId === null || readFieldOptions(question.options).length > 0) continue;
+    // Choices typed into a repeating section replace the list's, so the list being empty does not matter.
+    if (readFieldValidation(question.validation).optionsFromRepeatFieldKey) continue;
+    // A dropdown that also accepts a typed answer can still be answered, so it only warns.
+    const canType = readFieldValidation(question.validation).allowCustomOption;
+    if (question.isRequired && !question.isReadOnly && !canType && status !== "PUBLISHED") {
+      blockers.push({
+        fieldId: question.id,
+        message: "Publishing is blocked: " + nameOf(question) + " is required, but its list of choices is empty or missing, so nobody can answer it. Add choices to the list, link another list, or make the question optional.",
+      });
+    } else {
+      warnings.push({ fieldId: question.id, message: nameOf(question) + " is linked to a list that is empty or missing, so there is nothing to choose. Add choices to the list or link another one." });
+    }
   }
 
   // A choice problem that already blocks publishing is listed once, as a blocker, not again here.

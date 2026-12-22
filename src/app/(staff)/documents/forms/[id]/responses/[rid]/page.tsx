@@ -9,6 +9,7 @@ import { NotFoundError } from "@/lib/errors";
 import { formatRelativeDateTime } from "@/lib/time/format";
 import { deriveResponseStatus } from "@/server/forms/derive-response-status";
 import { readIntakeFlags } from "@/server/intake/read-intake-flags";
+import { readNameCheckResults } from "@/lib/forms/name-check/read-name-check-results";
 import { getSubmission } from "@/server/forms/get-submission";
 import { givenCompanyName } from "@/server/forms/given-company-name";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -21,6 +22,10 @@ import { ResolveAiWarningButton } from "./_components/ResolveAiWarningButton";
 import { listResponseHistory } from "@/server/forms/responses/list-response-history";
 import { responseReference } from "@/server/forms/responses/response-reference";
 import { reviewSetText } from "../../../_lib/review-set-text";
+import { findAiReviewAutomation } from "@/server/automations/find-ai-review-automation";
+import { listResponseRuns } from "@/server/automations/list-response-runs";
+import { ResponseRunsCard } from "./_components/ResponseRunsCard";
+import { RerunAiReviewButton } from "./_components/RerunAiReviewButton";
 import { ResponseDeleteButton } from "./_components/ResponseDeleteButton";
 import { ResponseHistoryCard } from "./_components/ResponseHistoryCard";
 import { ResponseReviewCard } from "./_components/ResponseReviewCard";
@@ -60,6 +65,13 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
   // The review an earlier system stored. Staff who can edit forms may clear its warning with a reason.
   const aiReview = readAiReview(submission.metadata);
   const canResolve = submission.hasUnresolvedAiWarning && canUpdate;
+  const runs = await listResponseRuns(ctx, submission.id);
+  // Asking for a new review needs both permissions and an AI review automation that is on for this form.
+  const canRerun =
+    canUpdate &&
+    (await hasPermission(ctx, "automations", "approve")) &&
+    (await hasPermission(ctx, "automations", "read")) &&
+    (await findAiReviewAutomation(ctx, id)) !== null;
   return (
     <>
       <PageHead
@@ -83,7 +95,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
       />
       <div className="row">
         <div className="grow esg-col">
-          <ResponseAnswersCard fields={fields} answers={answers} />
+          <ResponseAnswersCard fields={fields} answers={answers} nameChecks={readNameCheckResults(submission.metadata)} />
         </div>
         <div className="side-col">
           <ResponseReviewCard
@@ -102,6 +114,11 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           >
             {canResolve ? <ResolveAiWarningButton formId={id} submissionId={rid} /> : null}
           </ResponseAiReviewCard>
+          {runs.length > 0 || canRerun ? (
+            <ResponseRunsCard runs={runs.map((run) => ({ id: run.id, automationName: run.automationName, outcomeLabel: run.outcome.label, atText: formatRelativeDateTime(run.createdAt) }))}>
+              {canRerun ? <RerunAiReviewButton submissionId={rid} /> : null}
+            </ResponseRunsCard>
+          ) : null}
           <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={aiInUse.connector !== null} aiNeedsDefault={aiInUse.needsDefault} canSetUpConnector={await hasPermission(ctx, "connectors", "update")} />
           <ResponseAttachmentsCard
             formId={id}

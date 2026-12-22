@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ExchangeRateDto } from "@/server/fx/to-rate-dto";
+import type { ExchangeRateDto } from "./to-rate-dto";
 import { rateSortValue } from "./rate-sort-value";
 
 const rate = (over: Partial<ExchangeRateDto>): ExchangeRateDto => ({

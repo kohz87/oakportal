@@ -1,6 +1,7 @@
 "use client";
 
 import { DataTable, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
+import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { TableTools } from "../../_components/TableTools";
 import type { BackupDisplayRow } from "../_lib/backup-rows";
 import { BACKUP_COLUMN_OPTIONS, BACKUP_DEFAULT_COLUMNS, BACKUP_TABLE_ID } from "../_lib/backup-columns";
@@ -32,13 +33,14 @@ const SORT_KEYS = ["name", "statusLabel", "sizeText", "records", "files", "creat
 export function BackupsTable({ rows }: { rows: readonly BackupDisplayRow[] }) {
   const [visible, setVisible] = useColumnVisibility(BACKUP_TABLE_ID, BACKUP_COLUMN_OPTIONS, BACKUP_DEFAULT_COLUMNS);
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "sizeText" ? row.sizeBytes : key === "created" ? row.createdAtMs : (row as unknown as Record<string, unknown>)[key]));
+  const paged = usePagedRows(sorted, ["backup", "backups"], [sort.current?.key, sort.current?.dir].join("|"));
   return (
     <div className="stack">
       <TableTools tableId={BACKUP_TABLE_ID} columns={BACKUP_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
       <DataTable
         tableId={BACKUP_TABLE_ID}
         columns={COLUMNS}
-        rows={sorted}
+        rows={paged.rows}
         sort={sort}
         rowKey={(row) => row.id}
         visibleKeys={visible}
@@ -46,6 +48,7 @@ export function BackupsTable({ rows }: { rows: readonly BackupDisplayRow[] }) {
         emptyText="No backups yet"
         emptyHint="Back up now makes the first copy of this workspace."
       />
+      {paged.pager}
     </div>
   );
 }

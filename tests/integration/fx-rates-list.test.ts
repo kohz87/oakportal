@@ -52,4 +52,19 @@ describe("exchange rates list, search and latest view", () => {
     expect(await countRates(t.ctx, {})).toEqual({ all: 4, latest: 2 });
     expect((await listRates(t.ctx, { view: "latest", to: "2026-08-31" })).map((r) => r.rateDayKey)).toEqual(["2026-07-01", "2026-08-01"]);
   });
+
+  it("pages the whole list, sorting every page by the column and never repeating or missing a rate", async () => {
+    const t = await tenant("fx-paging");
+    const rates: [string, string][] = [["AUD", "1.1"], ["CAD", "1.9"], ["EUR", "1.5"], ["GBP", "1.7"], ["JPY", "0.9"]];
+    for (const [code, value] of rates) await t.rate(code, "2026-09-01", "MAS_MONTHLY_RATE", value);
+    const codes = async (input: object) => (await listRates(t.ctx, { pageSize: 2, ...input })).map((r) => r.sourceCurrency);
+    // By rate, high to low: the order holds across the pages, not inside one page.
+    expect(await codes({ sort: "rate", dir: "desc", page: 1 })).toEqual(["CAD", "GBP"]);
+    expect(await codes({ sort: "rate", dir: "desc", page: 2 })).toEqual(["EUR", "AUD"]);
+    expect(await codes({ sort: "rate", dir: "desc", page: 3 })).toEqual(["JPY"]);
+    // Same-day rates keep one order without a sort too.
+    expect([...(await codes({ page: 1 })), ...(await codes({ page: 2 })), ...(await codes({ page: 3 }))]).toEqual(["AUD", "CAD", "EUR", "GBP", "JPY"]);
+    // The latest view sorts its whole short list, then cuts it.
+    expect(await codes({ view: "latest", sort: "rate", dir: "desc", page: 2 })).toEqual(["EUR", "AUD"]);
+  });
 });

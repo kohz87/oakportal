@@ -3,13 +3,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BackupImportError } from "@/server/migration-import/oakcloud-backup/backup-import-error";
 import { openOakcloudBackup } from "@/server/migration-import/oakcloud-backup/open-oakcloud-backup";
-import { makeScratchDir } from "./scratch-dir";
+import { makeScratchDirs } from "./scratch-dir";
 import { writeSyntheticBackup } from "./synthetic-backup";
+
+const scratchDir = makeScratchDirs();
 
 const PASSWORD = "made-up-backup-password-1";
 
 async function archiveWith(mutate: (bytes: Buffer) => void): Promise<{ archive: string; staging: string }> {
-  const dir = makeScratchDir();
+  const dir = scratchDir();
   const original = join(dir, "original.oakbackup");
   await writeSyntheticBackup(original, PASSWORD);
   const bytes = readFileSync(original);
@@ -65,7 +67,7 @@ describe("oakcloud backup refusals", () => {
   });
 
   it("refuses a truncated file", async () => {
-    const dir = makeScratchDir();
+    const dir = scratchDir();
     const archive = join(dir, "short.oakbackup");
     writeFileSync(archive, Buffer.alloc(20));
     const staging = join(dir, "staging");
@@ -73,7 +75,7 @@ describe("oakcloud backup refusals", () => {
   });
 
   it("refuses an import over the size limit and removes the staging folder", async () => {
-    const dir = makeScratchDir();
+    const dir = scratchDir();
     const archive = join(dir, "sample.oakbackup");
     await writeSyntheticBackup(archive, PASSWORD);
     const staging = join(dir, "staging");

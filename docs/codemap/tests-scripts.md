@@ -184,7 +184,7 @@ tests/integration/store-file.test.ts — File storage tests
 
 ## tests
 tests/search-box-height-css.test.ts — Checks the shared search box is capped at its own height, so a column parent cannot stretch it
-tests/setup.ts — Sets TZ to Asia/Singapore
+tests/setup.ts — Sets TZ to Asia/Singapore, a temp storage folder per test file (removed afterwards) and the property-test seed
 tests/contacts-screens-css.test.ts — Checks the layout rules for the duplicate pair row, the purpose ticks and the contact type label.
 
 ## tests/integration
@@ -367,7 +367,7 @@ scripts/migration/migrate/engine/delegate-for.ts — The raw Prisma delegate for
 scripts/migration/migrate/engine/empty-result.ts — an empty module result (no rows read, written or skipped)
 scripts/migration/migrate/engine/enum-labels.ts — Labels of a Postgres enum type, cached for the run
 scripts/migration/migrate/engine/merge-results.ts — Combines the results of the parts of one module into one result
-scripts/migration/migrate/engine/prepare-row.ts — file-copy warning no longer carries the storage key
+scripts/migration/migrate/engine/prepare-row.ts — Turns one source row into a target row or a skip; a row of this workspace that loses a parent is reported as a warning
 scripts/migration/migrate/engine/read-source-rows.ts — reads one mapped table through SourcePort and returns rows under field names
 scripts/migration/migrate/engine/resolve-parent.ts — Finds the target id of a parent row
 scripts/migration/migrate/engine/run-specs.ts — Runs the table specs of one module in order, so parents come before their children
@@ -383,7 +383,7 @@ scripts/migration/migrate/modules/audit/audit-specs.ts — The audit trail and t
 scripts/migration/migrate/modules/audit/migrate-audit.ts — Audit trail and communication log
 
 ## scripts/migration/migrate/modules/crm
-scripts/migration/migrate/modules/crm/crm-specs.ts — Companies, contacts and their links
+scripts/migration/migrate/modules/crm/crm-specs.ts — Companies, contacts and their links, each table after those it links to
 scripts/migration/migrate/modules/crm/migrate-crm.ts — CRM: companies, contacts, officers, shareholders, charges and their links
 
 ## scripts/migration/migrate/modules/docs
@@ -399,7 +399,7 @@ scripts/migration/migrate/modules/esigning/esigning-specs.ts — E-signing envel
 scripts/migration/migrate/modules/esigning/migrate-esigning.ts — E-signing: envelopes, documents, recipients, events, issued certificates and field values
 
 ## scripts/migration/migrate/modules/forms
-scripts/migration/migrate/modules/forms/forms-specs.ts — Forms and their responses
+scripts/migration/migrate/modules/forms/forms-specs.ts — Forms and their responses, option lists copied before the questions that use them
 scripts/migration/migrate/modules/forms/migrate-forms.ts — Forms: definitions, options, responses and uploaded answers
 
 ## scripts/migration/migrate/modules/identity
@@ -567,6 +567,14 @@ tests/integration/mcp-score-follows-switches.test.ts — the Score connection to
 tests/integration/mcp-server.test.ts — integration tests for the endpoint (11 tests)
 
 ## tests/migration
+tests/migration/fake-source-port.ts — An in-memory Oakcloud source for tests
+tests/migration/spec-order.test.ts — Fails if any import table is copied before a table it links to
+tests/migration/import-keeps-linked-rows.test.ts — A first import keeps list-linked questions and contact notes, and warns when one is lost
+tests/migration/restore-dropped-rows.test.ts — The repair previews, adds only what is missing, and changes nothing on a second run
+tests/migration/restore-dropped-error-text.test.ts — a database error is printed as its code only
+tests/migration/restore-dropped-order.test.ts — The repair places questions by neighbours, refuses broken ones and counts lost parents
+tests/migration/restore-dropped-args.test.ts — The repair command writes only with --yes and refuses both flags at once
+tests/migration/restore-dropped-find.test.ts — The repair never prints the value a failed conversion quotes
 tests/migration/account-code-and-arrays.test.ts — tests for migration account code and arrays
 tests/migration/cents.test.ts — tests for migration cents
 tests/migration/date-only.test.ts — tests for migration date only
@@ -779,11 +787,26 @@ scripts/e2e/lib/run-flow.mjs — runs one flow and records pass or fail with a s
 scripts/e2e/lib/shot.mjs — saves a full-page screenshot to tests/output/e2e
 scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session with a typed name
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
+scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
+tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
+tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back
 scripts/e2e/lib/signing-origin.mjs — picks the public surface if it answers, else the staff process
 scripts/e2e/lib/state.mjs — ids and names that earlier flows pass to later ones
 scripts/e2e/run.mjs — signs in and runs the staff flows in order (flow 12 only with E2E_OAKCLOUD_BACKUP, or alone with E2E_ONLY=12), then reports pass/fail
 
 ## tests/integration
+tests/integration/acra-paging.test.ts — ACRA records paging, sorting and search, and a company's ACRA record by UEN, on the database
+tests/integration/automation-runs-paging.test.ts — Run history pages with no run repeated or missing, and counts with the list's filter
+tests/integration/communication-paging.test.ts — Communication pages sort the whole list before cutting and keep ties in order
+tests/integration/connector-usage-pages.test.ts — The connector usage log pages newest first and counts all rows
+tests/integration/contact-audit-paging.test.ts — A contact's history pages and sorts as a whole
+tests/integration/forms-add-from-list.test.ts — Adding a Dropdown linked to a saved list, and refusing a missing or foreign list
+tests/integration/forms-name-check.test.ts — The company name check's real query on made-up register rows, and the check made on submit
+tests/integration/forms-rules-people-page.test.ts — A people page through the real routes: stops, ID number reasons, hidden-answer stop
+tests/integration/generated-documents-paging.test.ts — Generated documents sort the whole list before cutting a page
+tests/integration/intake-paging.test.ts — Intake inbox pages per source, counts every source and opens a linked item's page
+tests/integration/recycle-bin-counts.test.ts — Recycle bin counts come from the database when the list is cut
+tests/integration/services-page-default.test.ts — Regression: the default Services view pages services, not companies
 tests/integration/backup-lock-offline.test.ts — runs the offline tool as a separate process
 tests/integration/backup-lock.test.ts — set, change, remove, download, restore and scheduled-seal flows
 tests/integration/generated-document-edit.test.ts — tests for editing: sanitise, PDF, revision, audit, stale, empty, finalised and agent refusals
@@ -948,6 +971,20 @@ scripts/migration/repair/lib/purge-pick-audit-workspace.ts — Chooses the other
 scripts/migration/repair/lib/purge-write-audit.ts — Writes the purge audit entry (ids and counts only).
 scripts/migration/repair/lib/purge-workspace-run.ts — Purges one imported workspace: lock, checks, one transaction, files, audit.
 scripts/migration/repair/lib/purge-format-report.ts — Formats the purge report as lines of counts.
+scripts/migration/repair/restore-dropped-rows.ts — Command that adds the list-linked questions and contact notes the first Oakcloud import skipped, from the same backup (preview unless --yes)
+scripts/migration/repair/restore-dropped-args.ts — Reads and checks the arguments of the restore command
+scripts/migration/repair/lib/restore-dropped-run.ts — Takes the import lock, finds the missing rows and adds them in one transaction
+scripts/migration/repair/lib/restore-dropped-error-text.ts — what the repair prints when it stops: never a database error's own words
+scripts/migration/repair/lib/restore-dropped-find.ts — Sorts a backup table's rows into add, already there, key in use, or cannot add
+scripts/migration/repair/lib/restore-dropped-plans.ts — Which tables the repair covers and how to recognise their lost rows
+scripts/migration/repair/lib/restore-dropped-write.ts — Creates the restored rows and the audit entry in one transaction
+scripts/migration/repair/lib/restore-dropped-format.ts — Prints the repair report as plain lines
+scripts/migration/repair/lib/restore-dropped-types.ts — Types for the repair input and report
+scripts/migration/repair/lib/restore-dropped-place.ts — Decides where each lost question goes on its form and which ones the builder's checks would refuse
+scripts/migration/repair/lib/restore-dropped-order-form.ts — Puts lost questions after their nearest surviving neighbour from the backup
+scripts/migration/repair/lib/restore-dropped-refuse.ts — Finds lost questions whose rule or repeating section the builder would refuse
+scripts/migration/repair/lib/restore-dropped-renamed-keys.ts — Finds restored questions whose options or validation name a key the form no longer has
+scripts/migration/repair/lib/restore-dropped-as-question.ts — Reads a question row as the small shape the ordering uses
 scripts/migration/verify/context/load-carried-users.ts — Source users the migrator carries, for verify.
 tests/integration/oakcloud-import-grant-admin.test.ts — Tests that the importer is made Admin.
 tests/migration/oakcloud-backup/older-backup-gaps.test.ts — Tests for B1, B2, S1, S2, S3.
@@ -1020,6 +1057,9 @@ tests/lint/function-child-in-client.ts — Rule: a file that gives a component a
 tests/lint/function-child-in-client.test.ts — Tests that rule on examples and on all source (the envelope page once failed to open)
 
 ## tests/helpers
+tests/helpers/fake-control.ts — A made-up form control of the public form, for testing the check that marks every wrong question
+tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
+tests/helpers/fake-row.ts — A made-up question row built from fake controls
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns
 tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test

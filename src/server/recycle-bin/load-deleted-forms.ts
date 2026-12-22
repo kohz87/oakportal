@@ -7,7 +7,7 @@ export async function loadDeletedForms(ctx: Ctx): Promise<DeletedItem[]> {
   const rows = await getScopedDb(ctx).form.findMany({
     where: { deletedAt: { not: null } },
     select: { id: true, title: true, deletedAt: true },
-    orderBy: { deletedAt: "desc" },
+    orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
     take: BIN_LIST_LIMIT,
   });
   return rows.map((row) => ({

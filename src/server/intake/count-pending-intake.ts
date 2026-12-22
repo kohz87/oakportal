@@ -12,7 +12,7 @@ export async function countPendingIntake(ctx: Ctx): Promise<{ total: number; age
     scoped.proposal.count({
       where: {
         status: "PENDING",
-        OR: [{ sourceKind: "AGENT" }, { sourceKind: null, source: { notIn: ["FORM", "BIZFILE", "DOCUMENT", "EMAIL"] } }],
+        OR: [{ sourceKind: "AGENT" }, { sourceKind: null, source: { notIn: ["FORM", "BIZFILE", "DOCUMENT", "EMAIL", "AUTOMATION"] } }],
       },
     }),
   ]);

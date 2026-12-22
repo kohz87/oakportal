@@ -3,6 +3,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
+import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 import type { TemplateData } from "@/lib/templates/template-data-types";
@@ -19,12 +20,15 @@ export interface RenderedItemWrite {
   contentJson: unknown;
   // The ID numbers printed in full in this document, when any (field names and how many, never the values).
   idAudit?: { fields: string[]; count: number } | null;
+  // An automation step's claim: a step no longer held writes nothing.
+  claim?: StepClaim;
 }
 
 // Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction. The cached Word file
 // is cleared too (it was built from the old text); its stored file is deleted after the commit.
 export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Promise<void> {
   const old = await getScopedDb(ctx).$transaction(async (tx) => {
+    if (input.claim) await holdStepClaim(tx, input.claim);
     const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true, revision: true } });
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },

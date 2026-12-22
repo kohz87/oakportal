@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -25,7 +26,8 @@ import { isTerminalCompanyStatus } from "./terminal-company-status";
 // With requireFyeChoice (the staff form) a year-end change without fyeChange is refused: staff must say which it is.
 // A firstFinancialYear confirms the first period after the profile is saved (people only).
 // Clearing a set year end is refused without fyeClearReason (5 to 200 characters), which goes into the audit entry.
-export async function updateCompany(ctx: Ctx, input: unknown, options: { requireFyeChoice?: boolean } = {}) {
+// A guard runs first inside the write's transaction; what it throws stops the write.
+export async function updateCompany(ctx: Ctx, input: unknown, options: { requireFyeChoice?: boolean; guard?: (tx: ScopedTx) => Promise<void> } = {}) {
   const { companyId, ownerUserId, registeredAddress, paidUpCapital, fyeChange, fyeClearReason, firstFinancialYear, ...patch } = parseOrThrow(
     updateCompanySchema,
     input,
@@ -39,6 +41,7 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
   let datesChanged = false;
   let resumedServiceIds: string[] = [];
   const result = await getScopedDb(ctx).$transaction(async (tx) => {
+    await options.guard?.(tx);
     const before = await tx.company.findFirst({ where: { id: companyId, deletedAt: null } });
     if (!before) throw new NotFoundError("Company not found.");
     let row = before;

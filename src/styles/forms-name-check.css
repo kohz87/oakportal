@@ -1,0 +1,60 @@
+/* The company name question on the public form: the name box, the "Check name" button and the result under it. Colours come from the
+   app tokens only. The button is the app's own .btn. Not imported here: it is added to index.css with the other form styles. */
+
+.pub-name-check {
+  display: grid;
+  gap: 8px;
+}
+
+.pub-name-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pub-name-check-row > input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.pub-name-check-box {
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.pub-name-check-box--success {
+  background: var(--greenBg);
+  border-color: var(--green);
+}
+
+.pub-name-check-box--warning {
+  background: var(--amberBg);
+  border-color: var(--amber);
+}
+
+.pub-name-check-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pub-name-check-reasons,
+.pub-name-check-records {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.pub-name-check-date {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The live region under the box. It stays in the page even when empty, so a screen reader hears the result when it arrives. */
+.pub-name-check-result {
+  display: grid;
+  gap: 6px;
+}

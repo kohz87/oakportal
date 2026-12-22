@@ -96,7 +96,7 @@ describe("company verification and scope filter", () => {
       data: { workspaceId: ws.id, source: "BIZFILE", sourceName: "BizFile", resource: "companies", changes: {}, status: "PENDING", sourceKind: "BIZFILE", companyId: byHand.id },
     });
     const view = (await getCompany(ctx, { companyId: byHand.id })).verification;
-    expect(view.acra).toEqual({ entityStatus: "Struck Off", dataAsOf: "2026-11-27" });
+    expect(view.acra).toEqual({ accountDueDate: null, annualReturnDate: null, entityStatus: "Struck Off", dataAsOf: "2026-11-27" });
     expect(view.acraEmpty).toBeUndefined();
     expect(new Date(view.bizfile?.at as unknown as string).toISOString()).toBe("2026-11-20T04:00:00.000Z");
   });

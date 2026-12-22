@@ -212,7 +212,7 @@ export function BuilderCanvas({ formId, fields, presets, canEdit, hasAnswers = f
       {canEdit ? (
         <Dialog open={addOpen} onClose={closeAdd} label="Add a question">
           <h2>Add a question</h2>
-          <AddFieldForm key={addAfter} formId={formId} afterFieldId={addAfter ?? undefined} onClose={closeAdd} />
+          <AddFieldForm key={addAfter} formId={formId} afterFieldId={addAfter ?? undefined} presets={presets} onClose={closeAdd} />
         </Dialog>
       ) : null}
     </>

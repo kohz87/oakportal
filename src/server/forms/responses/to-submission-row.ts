@@ -5,6 +5,8 @@ import { answerCellText } from "./answer-cell-text";
 import { deriveResponseStatus, type ResponseStatus } from "@/server/forms/derive-response-status";
 import { readResponseTags } from "./read-response-tags";
 import { readReviewState } from "./read-review-state";
+import { aiReviewStatusText, type AiReviewTone } from "@/server/forms/ai-review-status-text";
+import { readAiReview } from "@/server/forms/read-ai-review";
 import type { ReviewStatus } from "./review-status";
 import { responseReference } from "./response-reference";
 
@@ -29,6 +31,8 @@ export interface SubmissionRowFields {
   reviewStatus: ReviewStatus;
   status: ResponseStatus;
   flagged: boolean;
+  /** The status of this response's own AI review, in the words its page uses. */
+  aiReview: { text: string; tone: AiReviewTone };
   tags: string[];
   attachments: { uploadId: string; name: string; sizeBytes: number | null }[];
   cells: Record<string, string>;
@@ -54,6 +58,7 @@ export function toSubmissionRow(input: SubmissionRowInput): SubmissionRowFields 
     reviewStatus: review.status,
     status: deriveResponseStatus({ review: review.status, flagged, sentToIntake: input.sentToIntake }),
     flagged,
+    aiReview: aiReviewStatusText(readAiReview(input.row.metadata), flagged),
     tags: readResponseTags(input.row.metadata),
     attachments,
     cells,

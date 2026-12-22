@@ -59,6 +59,10 @@ describe("forms-choices.css", () => {
     expect(CSS).toMatch(/@media \(max-width: 480px\) \{\s*\.pub-choice-buttons > \.pub-opt-pill \{\s*flex: 1 1 100%/);
   });
 
+  it("gives an empty signature box the same red edge as an input", () => {
+    expect(CSS).toMatch(/\.pub-sig-box\[aria-invalid="true"\] \{[^}]*border: 0;[^}]*box-shadow: inset 0 0 0 1\.5px var\(--red\)/);
+  });
+
   it("is under 450 lines", () => {
     expect(CSS.split("\n").length).toBeLessThan(450);
   });

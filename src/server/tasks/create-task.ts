@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { jsonObject } from "@/server/pipelines/json-object";
 import { buildTaskStageSeeds } from "./build-task-stage-seeds";
 import { buildTaskTitle } from "./build-task-title";
@@ -16,7 +17,8 @@ import { createTaskSchema } from "./schemas";
 import { proposeTaskChange } from "./propose-task-change";
 
 // Creates a task. From a published pipeline version it also creates the stages and checklist rows.
-export async function createTask(ctx: Ctx, input: unknown) {
+// An automation step passes its own task id (so a repeat makes nothing), its claim (so a step no longer held writes nothing) and its run.
+export async function createTask(ctx: Ctx, input: unknown, options: { id?: string; claim?: StepClaim; automationRunId?: string } = {}) {
   const data = parseOrThrow(createTaskSchema, input);
   await requirePermission(ctx, "tasks", "create");
   await ensureTaskOwnerMember(ctx, data.ownerId);
@@ -25,6 +27,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
     return proposeTaskChange(ctx, { op: "createTask", ...data, title }, "Proposed task " + title);
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
+    if (options.claim) await holdStepClaim(tx, options.claim);
     const versionId = data.pipelineVersionId ?? (await ensureAdHocVersion(ctx, tx));
     const version = await tx.taskPipelineVersion.findFirst({ where: { id: versionId }, select: { id: true, publishedAt: true } });
     if (!version) throw new NotFoundError("Pipeline version not found.");
@@ -38,6 +41,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
     });
     const task = await tx.task.create({
       data: {
+        ...(options.id ? { id: options.id } : {}),
         workspaceId: ctx.workspaceId,
         pipelineVersionId: versionId,
         companyId: data.companyId ?? null,
@@ -77,7 +81,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
       resource: "tasks",
       resourceId: task.id,
       summary: "Created task " + task.title,
-      after: { pipelineVersionId: versionId, stageCount: stages.length, companyId: data.companyId ?? null, deadlineOccurrenceId: data.deadlineOccurrenceId ?? null },
+      after: { pipelineVersionId: versionId, stageCount: stages.length, companyId: data.companyId ?? null, deadlineOccurrenceId: data.deadlineOccurrenceId ?? null, ...(options.automationRunId ? { automationRunId: options.automationRunId } : {}) },
     });
     return { id: task.id, title: task.title, stageCount: stages.length };
   });

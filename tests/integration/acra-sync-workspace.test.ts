@@ -168,6 +168,8 @@ describe("syncAcraWorkspace", () => {
     expect(result.dataAsOf).toBe(collectionUpdatedAt);
     expect(result.entityCount).toBe(2 + BULK_ROWS.length);
     expect(result.companiesUpdated).toBe(1);
+    // The ACRA page reports it: the count is saved with the state.
+    expect((await db.acraSyncState.findFirstOrThrow({ where: { workspaceId, id: "main" } })).companiesUpdated).toBe(1);
 
     const rows = await db.acraEntity.findMany({ where: { workspaceId }, select: { uen: true, dataAsOf: true } });
     expect(rows.map((row) => row.uen).sort()).toEqual(["2020000001A", "2020000004D", ...BULK_ROWS.map((_, i) => "2031" + String(i).padStart(6, "0") + "Z")].sort());
@@ -433,7 +435,13 @@ describe("syncAcraWorkspace", () => {
     expect(result).toMatchObject({ synced: false, skipped: true, reason: "up-to-date", companiesUpdated: 1 });
     expect(fetchLog.map((call) => call.url)).toEqual([ACRA_METADATA_URL]);
     expect((await db.company.findUniqueOrThrow({ where: { id: late.id } })).lastArFiledDate?.toISOString()).toBe("2026-06-30T00:00:00.000Z");
-    expect((await db.acraSyncState.findFirstOrThrow({ where: { workspaceId, id: "main" } })).lockRunId).toBeNull();
+    const saved = await db.acraSyncState.findFirstOrThrow({ where: { workspaceId, id: "main" } });
+    expect(saved.lockRunId).toBeNull();
+    expect(saved.companiesUpdated).toBe(1);
+
+    // Regression: a later run that changes nothing must not overwrite the count with 0 (the page would read as if the data changed nothing).
+    await syncAcraWorkspace(ctx);
+    expect((await db.acraSyncState.findFirstOrThrow({ where: { workspaceId, id: "main" } })).companiesUpdated).toBe(1);
   }, 120_000);
 
   // Regression: a date a person entered between the read and the update was overwritten.

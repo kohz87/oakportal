@@ -103,6 +103,8 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
       // The Generate wizard lists templates and partials, so Staff can read them (editing needs Document Manager).
       ["templates", READ_ONLY],
       ["partials", READ_ONLY],
+      // Staff see the automations and their run history; drafting and enabling need Manager.
+      ["automations", READ_ONLY],
     ],
   },
   {

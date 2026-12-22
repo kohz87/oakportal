@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { backupModelNames } from "../backup-models";
 import { SAFE_TO_CROSS, firstUnsafeMigration } from "./safe-migrations";
 
 describe("safe migrations", () => {
@@ -46,6 +47,19 @@ describe("safe migrations", () => {
     const applied = ["20261218063520_ssic_codes", "20261220090000_acra_sync_state"];
     expect(firstUnsafeMigration(applied, "20261218063520_ssic_codes", "20261220090000_acra_sync_state")).toBeNull();
   });
+  it("lists the automations migration (new tables and two enum values), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261221090000_automations");
+    const applied = ["20261220090000_acra_sync_state", "20261221090000_automations"];
+    expect(firstUnsafeMigration(applied, "20261220090000_acra_sync_state", "20261221090000_automations")).toBeNull();
+  });
+
+  it("lists the automations permissions migration (rows of a model backups do not carry), so older backups still restore", () => {
+    expect(backupModelNames()).not.toContain("RolePermission");
+    expect(SAFE_TO_CROSS).toContain("20261221130000_automations_permissions");
+    const applied = ["20261221120000_automation_step_created_at", "20261221130000_automations_permissions"];
+    expect(firstUnsafeMigration(applied, "20261221120000_automation_step_created_at", "20261221130000_automations_permissions")).toBeNull();
+  });
+
   // Regression: two ACRA migrations in a row were added without listing them, and every older backup was refused as a gap (the full test run caught it late).
   // Every migration after the first restorable one must be listed here or named in the unsafe list in the test, so a new one cannot be forgotten.
   it("lists every migration on disk after the oldest restorable one, so a new additive migration is not forgotten", () => {

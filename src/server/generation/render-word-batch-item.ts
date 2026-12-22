@@ -12,6 +12,7 @@ import { scanOakDocFile } from "@/lib/templates/oak-doc/scan-oak-doc-file";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { findIdTargets } from "./id-numbers/find-id-targets";
 import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
@@ -40,6 +41,7 @@ export async function renderWordBatchItem(
     document: { id: string; title: string; companyId: string };
     /** The types of the typed values, merged over the batch's templates. */
     specs: FieldSpec[];
+    claim?: StepClaim;
   },
   secrets: Set<string>,
 ): Promise<string[]> {
@@ -91,6 +93,7 @@ export async function renderWordBatchItem(
       blank: filled.blankedTags,
       contentJson: input.template.contentJson,
       idAudit,
+      claim: input.claim,
     });
   } catch (err) {
     await discardReplacedDocx(ctx, docx.id);

@@ -27,6 +27,10 @@ vi.mock("@/server/forms/derive-response-status", () => ({ deriveResponseStatus: 
 vi.mock("@/server/forms/given-company-name", () => ({ givenCompanyName: () => null }));
 vi.mock("@/lib/workspace/load-user-names", () => ({ loadUserNames: async () => new Map() }));
 vi.mock("@/server/forms/responses/list-response-history", () => ({ listResponseHistory: async () => [] }));
+const runs = vi.hoisted(() => ({ list: [] as unknown[] }));
+vi.mock("@/server/automations/list-response-runs", () => ({ listResponseRuns: async () => runs.list }));
+vi.mock("@/server/automations/find-ai-review-automation", () => ({ findAiReviewAutomation: async () => null }));
+vi.mock("./_components/RerunAiReviewButton", () => ({ RerunAiReviewButton: () => null }));
 vi.mock("./_components/ResponseReviewCard", () => ({ ResponseReviewCard: () => null }));
 vi.mock("./_components/ResponseDeleteButton", () => ({ ResponseDeleteButton: () => null }));
 vi.mock("./_components/ResponseHistoryCard", () => ({ ResponseHistoryCard: () => null }));
@@ -44,6 +48,7 @@ beforeEach(() => {
   state.canEditForms = false;
   state.flagged = false;
   state.metadata = null;
+  runs.list = [];
 });
 
 const REVIEW = { aiReview: { status: "completed", reviewRequired: true, severity: "high", summary: "The date looks wrong.", tags: ["date"], sections: [], warningSignature: "s1" } };
@@ -67,6 +72,14 @@ describe("form response page imported AI review", () => {
     state.canEditForms = true;
     state.flagged = false;
     expect(await render()).not.toContain("Resolve warning");
+  });
+
+  it("lists the automation runs made for this response, and nothing when there are none", async () => {
+    expect(await render()).not.toContain("Runs for this response");
+    runs.list = [{ id: "run1", automationName: "ZZ UX TEST review", createdAt: new Date("2026-12-01T03:00:00Z"), outcome: { label: "Done" } }];
+    const html = await render();
+    expect(html).toContain("Runs for this response");
+    expect(html).toContain("/automations/runs/run1");
   });
 
   it("shows no review card for a response without one", async () => {

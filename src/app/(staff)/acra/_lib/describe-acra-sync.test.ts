@@ -63,6 +63,14 @@ describe("describeAcraSync", () => {
     expect(isAcraSyncRunning({ lastStartedAt: new Date(NOW.getTime() - 1000), lastCompletedAt: null, entityCount: 0, lastError: null }, NOW)).toBe(false);
     expect(isAcraSyncRunning(null, NOW)).toBe(false);
   });
+  it("says how many companies the last sync updated, and nothing before there is a count", () => {
+    const base = { lastCompletedAt: new Date("2026-12-21T12:04:00+08:00"), entityCount: 412, lastError: null };
+    expect(describeAcraSync({ ...base, companiesUpdated: 3 })).toContain("412 entities · 3 companies updated");
+    expect(describeAcraSync({ ...base, companiesUpdated: 1 })).toContain("1 company updated");
+    expect(describeAcraSync({ ...base, companiesUpdated: 0 })).toContain("0 companies updated");
+    expect(describeAcraSync({ ...base, companiesUpdated: null })).not.toContain("updated");
+    expect(describeAcraSync(base)).not.toContain("updated");
+  });
 });
 
 describe("describeAcraSyncError", () => {

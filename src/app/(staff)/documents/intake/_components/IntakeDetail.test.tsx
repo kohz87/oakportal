@@ -22,12 +22,14 @@ function item(kind: IntakeItemView["kind"]): IntakeItemView {
     currentValue: null,
     incomingValue: value,
     decision: "PENDING",
+    filledByAutomation: false,
   });
   return {
     id: "p1",
     kind,
     title: "New company from BizFile: ZZ UX TEST Holdings Pte. Ltd. (209912345Z)",
     sourceName: "BizFile extraction",
+    linkedByAutomation: null,
     resource: "companies",
     status: "PENDING",
     createdAt: new Date("2026-12-18T00:00:00Z"),
@@ -76,5 +78,16 @@ describe("IntakeDetail for a new company read from a BizFile", () => {
     expect(html).not.toContain("Create company");
     expect(html).not.toContain('aria-label="Edit ');
     expect(html).not.toContain("Read from the BizFile");
+  });
+});
+
+describe("IntakeDetail for a field an automation filled in", () => {
+  it("says so, offers no decision on it and does not count it", () => {
+    const base = item("FORM");
+    const change = (key: string, extra: Partial<IntakeItemView["fields"][number]>): IntakeItemView["fields"][number] => ({ ...base.fields[0]!, id: key, fieldKey: key, ...extra });
+    const fields = [change("contact.nationality", { decision: "ACCEPTED", filledByAutomation: true }), change("contact.fullAddress", {})];
+    const html = renderToStaticMarkup(<IntakeDetail item={{ ...base, fields }} />);
+    expect(html).toContain("Filled in by the automation");
+    expect(html).toContain("1 of 1 changes accepted");
   });
 });

@@ -15,6 +15,7 @@ import { ensureRestorerMembership } from "./ensure-restorer-membership";
 import { insertModelRows } from "./insert-model-rows";
 import { pickInsertColumns } from "./pick-insert-columns";
 import { readTableColumns } from "./read-table-columns";
+import { pauseAutomationsAfterRestore } from "./pause-automations-after-restore";
 import { KEPT_CREDENTIAL_MODELS, MERGE_FIRST, MERGE_LAST } from "./restore-model-sets";
 import { replayMigrationRowFixes } from "./replay-migration-row-fixes";
 import { resolveMissingUsers } from "./resolve-missing-users";
@@ -71,6 +72,8 @@ export async function runRestoreTransaction(ctx: Ctx, run: RestoreRun): Promise<
         const lastRows = archive.rows[model] ?? [];
         await insertModelRows(tx, model, lastRows, true, columnsFor(model, lastRows));
       }
+      // After every row is back, so the restored automations are the ones paused.
+      await pauseAutomationsAfterRestore(tx, workspaceId);
       if (ctx.userId) await ensureRestorerMembership(tx, workspaceId, ctx.userId, membership);
       const newKeys = new Set((archive.rows.StoredFile ?? []).map((row) => String(row.storageKey)));
       const oldKeys = live.map((file) => file.storageKey).filter((key) => !newKeys.has(key));

@@ -11,6 +11,8 @@ import { makeFormPublicCtx } from "@/server/forms/public/make-form-public-ctx";
 import { pageFieldErrors } from "@/server/forms/public/page-field-errors";
 import { relaxRuleFields } from "@/server/forms/public/relax-rule-fields";
 import { entryIdStamps } from "@/server/forms/public/entry-id-stamps";
+import { entryIdMessages } from "@/server/forms/public/entry-id-messages";
+import { clearedIdMessage } from "@/server/forms/public/cleared-id-message";
 import { entryIdStates } from "@/server/forms/public/entry-id-states";
 import { withDynamicOptions } from "@/server/forms/public/with-dynamic-options";
 import { storedIdState } from "@/server/forms/public/stored-id-state";
@@ -100,7 +102,14 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   const showResume = showsResumeCard(input.msg);
   // A wrong ID that was cleared stays marked on a plain resume link too (the marker lives on the draft).
   const fieldErrors: Record<string, string> = { ...invalidErrors };
-  for (const key of idState.clearedIdKeys) fieldErrors[key] ??= "Enter your ID number again.";
+  for (const key of idState.clearedIdKeys) {
+    // Why it was refused beats what the validator can say about a blank box ("required").
+    const reason = clearedIdMessage(draftAnswers[key]);
+    if (reason) fieldErrors[key] = reason;
+    else fieldErrors[key] ??= "Enter your ID number again.";
+  }
+  // A refused ID number inside a section says why, beside that person's own box (after Continue the validator can only say "required").
+  Object.assign(fieldErrors, entryIdMessages(allFields, draftAnswers));
   // A fresh page starts with each question's default (a date, a typed default, the preselected choices); a resumed draft keeps what
   // was saved, and gets the defaults of the questions its pages have not shown yet.
   const today = singaporeDayKey(new Date());

@@ -23,5 +23,5 @@ export function PublicFormDropdownControl({ field, value, id, aria }: PublicForm
   if (field.choice?.allowCustom) {
     return <PublicCustomOptionInput id={id} name={name} options={options} value={value} required={required} disabled={field.isReadOnly} aria={aria} />;
   }
-  return <PublicSearchableSelect id={id} name={name} options={options} value={value} required={required} disabled={field.isReadOnly} aria={aria} />;
+  return <PublicSearchableSelect id={id} name={name} options={options} value={value} required={required} disabled={field.isReadOnly} placeholder={field.placeholder ?? undefined} aria={aria} />;
 }

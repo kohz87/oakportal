@@ -11,9 +11,10 @@ const task = (id: string) => ({ id });
 
 // Answers the way the service does: by the filter asked for, at most `limit` rows.
 function answer(data: { open: string[]; completed: string[]; cancelled: string[] }) {
-  vi.mocked(listTasks).mockImplementation((async (_ctx: Ctx, input: { open?: boolean; status?: string; limit: number }) => {
+  vi.mocked(listTasks).mockImplementation((async (_ctx: Ctx, input: { open?: boolean; status?: string; limit: number; page?: number }) => {
     const all = input.open ? data.open : input.status === "COMPLETED" ? data.completed : data.cancelled;
-    return { rows: all.slice(0, input.limit).map(task), total: all.length };
+    const from = ((input.page ?? 1) - 1) * input.limit;
+    return { rows: all.slice(from, from + input.limit).map(task), total: all.length };
   }) as never);
 }
 const ids = (found: Awaited<ReturnType<typeof loadCompanyTasks>>) => (found?.rows as unknown as { id: string }[]).map((row) => row.id);
@@ -45,6 +46,27 @@ describe("loadCompanyTasks", () => {
     expect(found?.rows).toHaveLength(50);
     expect(found?.total).toBe(3 + 210 + 1);
     expect(ids(found)).not.toContain("x1");
+  });
+
+  // A page of the All view starts where the one before stopped, even part-way through a group: open, then completed, then cancelled.
+  it("pages the all view across its groups, with no task repeated or missed", async () => {
+    const open = Array.from({ length: 30 }, (_, index) => "o" + index);
+    const completed = Array.from({ length: 80 }, (_, index) => "c" + index);
+    answer({ open, completed, cancelled: ["x1", "x2"] });
+    const one = await loadCompanyTasks(ctx, "c1", "all", 1);
+    const two = await loadCompanyTasks(ctx, "c1", "all", 2);
+    const three = await loadCompanyTasks(ctx, "c1", "all", 3);
+    expect([ids(one).length, ids(two).length, ids(three).length]).toEqual([50, 50, 12]);
+    expect(one?.total).toBe(112);
+    expect(ids(one).slice(28, 32)).toEqual(["o28", "o29", "c0", "c1"]);
+    expect([...ids(one), ...ids(two), ...ids(three)]).toEqual([...open, ...completed, "x1", "x2"]);
+  });
+
+  it("shows the last page for a page past the end", async () => {
+    answer({ open: Array.from({ length: 60 }, (_, index) => "o" + index), completed: [], cancelled: [] });
+    const found = await loadCompanyTasks(ctx, "c1", "open", 9);
+    expect(found?.page).toBe(2);
+    expect(ids(found)).toHaveLength(10);
   });
 
   it("lists cancelled tasks after completed ones when there is room", async () => {

@@ -14,6 +14,7 @@ import { renameOptionPreset } from "@/server/forms/rename-option-preset";
 import { deleteOptionPreset } from "@/server/forms/delete-option-preset";
 import { countPresetUsage } from "@/server/forms/count-preset-usage";
 import { ensureBuiltInOptionLists } from "@/server/forms/ensure-built-in-option-lists";
+import { listOptionPresets } from "@/server/forms/list-option-presets";
 import { loadSsicOptionList } from "@/server/forms/load-ssic-option-list";
 import { resolvePresetOptions } from "@/server/forms/resolve-preset-options";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -301,6 +302,22 @@ describe("option lists", () => {
     });
     const [resolved] = await resolvePresetOptions(personCtx(editor.userId!, empty.id, editor.roleId!), [{ optionPresetId: row.id, options: null }]);
     expect(resolved?.options).toMatchObject({ choices: [{ value: "11111", label: "Made up stored" }] });
+  });
+
+  it("the lists page counts an imported SSIC list by its stored choices when the table is empty, and by live codes when it is not", async () => {
+    const empty = await makeWorkspace("option-lists-count-ssic");
+    workspaces.push(empty.id);
+    await db.formOptionPreset.create({
+      data: { workspaceId: empty.id, name: "SSIC 2025", normalizedKey: "ssic 2025", builtInKey: "ssic", options: [{ value: "11111", label: "Made up stored" }], optionCount: 1, isProtected: true, allowCsvReplace: false },
+    });
+    const emptyRole = await makeRole(empty.id, [["forms", "READ"]]);
+    await makeMembership(editor.userId!, empty.id, emptyRole.id);
+    const emptyCtx = personCtx(editor.userId!, empty.id, emptyRole.id);
+    expect((await listOptionPresets(emptyCtx)).find((row) => row.builtInKey === "ssic")?.optionCount).toBe(1);
+    await ensureBuiltInOptionLists(editor);
+    const live = await db.ssicCode.count({ where: { workspaceId, archivedAt: null } });
+    expect(live).toBeGreaterThan(0);
+    expect((await listOptionPresets(editor)).find((row) => row.builtInKey === "ssic")?.optionCount).toBe(live);
   });
 
   it("several fields sharing one list all get its choices", async () => {

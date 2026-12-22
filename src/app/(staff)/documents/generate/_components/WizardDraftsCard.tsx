@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink, Card, ListRow, useToast } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
+import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
 import { actionFailureText } from "../../../_shared/action-failure-text";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { draftValueText } from "../_lib/draft-value-text";
@@ -22,12 +23,14 @@ export interface DraftListItem {
 export interface WizardDraftsCardProps {
   drafts: DraftListItem[];
   activeId: string | null;
+  /** True when the person has an older draft than the ones listed. */
+  hasOlder?: boolean;
   /** A draft was deleted here, so the page can stop saving into it. */
   onDeleted?: (id: string) => void;
 }
 
 // The person's saved drafts: resume one (it reopens at the step they left) or delete it. Values shown here have ID numbers masked.
-export function WizardDraftsCard({ drafts, activeId, onDeleted }: WizardDraftsCardProps) {
+export function WizardDraftsCard({ drafts, activeId, hasOlder = false, onDeleted }: WizardDraftsCardProps) {
   const router = useRouter();
   const { toast } = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -75,6 +78,7 @@ export function WizardDraftsCard({ drafts, activeId, onDeleted }: WizardDraftsCa
           />
         ))}
       </div>
+      {hasOlder ? <p className="foot-note">Showing your newest {WIZARD_DRAFT_LIST_LIMIT} drafts. Delete one to see an older one.</p> : null}
     </Card>
   );
 }

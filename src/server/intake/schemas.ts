@@ -4,7 +4,14 @@ import { INTAKE_KINDS } from "./intake-kind";
 
 const id = z.string().trim().min(1).max(64);
 
-export const listIntakeSchema = z.object({ kind: z.enum(INTAKE_KINDS).nullable().optional() });
+export const listIntakeSchema = z.object({
+  kind: z.enum(INTAKE_KINDS).nullable().optional(),
+  /** Which page of `limit` items, from 1. Without a limit every pending item is listed (the agent tool reads the whole list). */
+  page: z.number().int().min(1).max(100000).optional(),
+  limit: z.number().int().min(1).max(200).optional(),
+  /** Open the page that holds this item, when no page is given (a link to one item). */
+  focusId: id.optional(),
+});
 
 export const proposalIdSchema = z.object({ proposalId: id });
 

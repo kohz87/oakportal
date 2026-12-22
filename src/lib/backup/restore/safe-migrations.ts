@@ -28,6 +28,14 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261218063520_ssic_codes",
   // Nullable or defaulted columns on AcraSyncState and AcraEntity, models that backups no longer carry.
   "20261220090000_acra_sync_state",
+  // New automation tables and two added enum values; no existing column changes.
+  "20261221090000_automations",
+  // A defaulted column on AutomationStepRun.
+  "20261221120000_automation_step_created_at",
+  // Adds permission rows only. RolePermission is not in a backup and a restore never removes it, so the grants stay whatever the backup's age.
+  "20261221130000_automations_permissions",
+  // An index on AcraEntity and a nullable column on AcraSyncState, models that backups do not carry.
+  "20261222090000_acra_paging",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

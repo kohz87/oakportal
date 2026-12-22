@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { ChipGroup, DataTable, Pill, StatusPill, useTableSort, type ChipOption, type DataColumn } from "@/components/ui";
+import { isCategoryCut } from "./is-category-cut";
 import type { VaultRow } from "./to-vault-rows";
 
 const COLUMNS: DataColumn<VaultRow>[] = [
@@ -21,10 +23,14 @@ const SORT_KEYS = ["name", "category", "date", "status"];
 
 export interface VaultDocumentsTableProps {
   rows: readonly VaultRow[];
+  /** More vault files than were read. */
+  vaultCut?: boolean;
+  /** More generated documents than were read. */
+  generatedCut?: boolean;
 }
 
-// The vault files and generated documents with category chips above them. The filter runs here, so no round trip is needed.
-export function VaultDocumentsTable({ rows }: VaultDocumentsTableProps) {
+// The vault files and generated documents with category chips above them. The filter, the sort and the pages run here (the whole list is put in order, then cut into pages of 50), so no round trip is needed.
+export function VaultDocumentsTable({ rows, vaultCut = false, generatedCut = false }: VaultDocumentsTableProps) {
   const [category, setCategory] = useState("all");
   const options = useMemo<ChipOption[]>(() => {
     const categories = Array.from(new Set(rows.map((row) => row.category)));
@@ -32,18 +38,20 @@ export function VaultDocumentsTable({ rows }: VaultDocumentsTableProps) {
   }, [rows]);
   const inCategory = category === "all" ? rows : rows.filter((row) => row.category === category);
   const { rows: shown, sort } = useTableSort(inCategory, SORT_KEYS, (row, key) => (key === "date" ? row.dateMs : (row as unknown as Record<string, unknown>)[key]));
+  const paged = usePagedRows(shown, ["document", "documents"], [category, sort.current?.key, sort.current?.dir].join("|"), 50, isCategoryCut(category, vaultCut, generatedCut));
   return (
     <>
       <ChipGroup options={options} value={category} onChange={setCategory} label="Filter by category" />
       <DataTable
         columns={COLUMNS}
-        rows={shown}
+        rows={paged.rows}
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => row.href}
         emptyText="No documents yet"
         emptyHint="Drop files above, or ask the client for them."
       />
+      {paged.pager}
     </>
   );
 }

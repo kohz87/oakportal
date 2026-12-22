@@ -9,6 +9,7 @@ export interface AiCompletionRequest {
   model?: string;
   messages: AiMessage[];
   maxTokens?: number;
+  signal?: AbortSignal;
 }
 
 export interface AiUsage {

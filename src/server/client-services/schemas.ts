@@ -9,12 +9,12 @@ export type ServiceStatusFilter = (typeof SERVICE_STATUS_FILTERS)[number];
 
 export const rosterSchema = z.object({
   limit: z.number().int().min(1).max(500).default(200),
-  /** The page of companies, from 1. */
+  /** The page of companies, from 1. The Services page pages services instead, with serviceIds and the first page here. */
   page: z.number().int().min(1).max(100000).default(1),
   status: z.enum(SERVICE_STATUS_FILTERS).default("active"),
   // Matches company name, UEN or service name.
   q: z.string().trim().max(100).optional(),
-  // One service family: only the tab counts follow it (the page keeps that family's rows).
+  // One service family: its services only (and their companies), and the tab counts follow it.
   family: z.string().trim().max(200).optional(),
   // Only these services (and their companies): the page of a column-sorted list, found with listServiceSortKeys.
   serviceIds: z.array(idInput).max(500).optional(),

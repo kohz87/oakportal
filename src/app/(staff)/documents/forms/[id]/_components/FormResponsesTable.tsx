@@ -27,8 +27,6 @@ const SELECT_COLUMN: DataColumn<Row> = { key: "select", label: "Select", width: 
 export interface FormResponsesTableProps {
   formId: string;
   rows: Row[];
-  /** Whether an AI connector is set up. Without one the AI review column says Off instead of "No issues". */
-  hasAiConnector?: boolean;
   /** The answer columns the form's table settings offer. Left out on the overview, which shows only the fixed columns. */
   answerColumns?: AnswerColumn[];
   columnOrder?: string[];
@@ -47,7 +45,6 @@ export interface FormResponsesTableProps {
 export function FormResponsesTable({
   formId,
   rows,
-  hasAiConnector = true,
   answerColumns = [],
   columnOrder = [],
   filter,
@@ -95,7 +92,7 @@ export function FormResponsesTable({
       {
         key: "flagged",
         label: "AI review",
-        render: (row) => (row.flagged ? <Pill tone="amber">Check</Pill> : <span className="mut">{hasAiConnector ? "No issues" : "Off"}</span>),
+        render: (row) => (row.aiReview.tone === "grey" ? <span className="mut">{row.aiReview.text}</span> : <Pill tone={row.aiReview.tone}>{row.aiReview.text}</Pill>),
       },
     ];
     const answers: DataColumn<Row>[] = answerColumns.map((column) => ({
@@ -104,7 +101,7 @@ export function FormResponsesTable({
       render: (row) => row.cells[column.key] || <span className="mut">—</span>,
     }));
     return [...fixed, ...answers];
-  }, [answerColumns, hasAiConnector]);
+  }, [answerColumns]);
   const empty = describeEmpty({
     noun: "responses",
     search: filter?.q,

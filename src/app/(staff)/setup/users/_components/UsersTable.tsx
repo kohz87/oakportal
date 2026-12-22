@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, DataTable, describeEmpty, Pill, SearchBox, useColumnVisibility, useTableSort, type DataColumn, type SelectOption } from "@/components/ui";
+import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { TableTools } from "../../_components/TableTools";
 import type { MemberRow } from "../_lib/to-member-rows";
 import { USER_COLUMN_OPTIONS, USER_TABLE_ID } from "../_lib/user-columns";
@@ -33,6 +34,7 @@ export function UsersTable({ rows, roles, canUpdate, canRemove }: UsersTableProp
   const empty = describeEmpty({ noun: "users", search: q, firstRun: { title: "No users yet", hint: "Invite a user to give them access." } });
   const found = needle ? rows.filter((row) => (row.name + " " + row.email).toLowerCase().includes(needle)) : rows;
   const { rows: shown, sort } = useTableSort(found, SORT_KEYS);
+  const paged = usePagedRows(shown, ["user", "users"], [q, sort.current?.key, sort.current?.dir].join("|"));
   const showActions = canUpdate || canRemove;
   return (
     <div className="stack">
@@ -46,7 +48,7 @@ export function UsersTable({ rows, roles, canUpdate, canRemove }: UsersTableProp
       <DataTable
         tableId={USER_TABLE_ID}
         columns={COLUMNS}
-        rows={shown}
+        rows={paged.rows}
         sort={sort}
         rowKey={(row) => row.userId}
         visibleKeys={visible}
@@ -59,6 +61,7 @@ export function UsersTable({ rows, roles, canUpdate, canRemove }: UsersTableProp
             : undefined
         }
       />
+      {paged.pager}
     </div>
   );
 }

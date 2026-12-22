@@ -87,6 +87,6 @@ export function collectDuplicatePairs(
     });
   }
   return pairs.sort(
-    (a, b) => a.leftName.localeCompare(b.leftName) || a.rightName.localeCompare(b.rightName) || a.leftContactId.localeCompare(b.leftContactId),
+    (a, b) => a.leftName.localeCompare(b.leftName) || a.rightName.localeCompare(b.rightName) || a.leftContactId.localeCompare(b.leftContactId) || a.rightContactId.localeCompare(b.rightContactId),
   );
 }

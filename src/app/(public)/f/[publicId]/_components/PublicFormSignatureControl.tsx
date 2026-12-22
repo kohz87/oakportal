@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, TextInput } from "@/components/ui";
 import { readSignatureImage } from "@/lib/forms/signature-image";
 import { answerInputName } from "@/server/forms/public/answer-input-name";
@@ -16,13 +16,15 @@ export interface PublicFormSignatureControlProps {
   aria: PublicFieldAria;
 }
 
-// A signature question. With no script it is the typed-name box. With script it also takes a drawn or uploaded picture. A picture
-// is posted as its own input, and the typed box then stops posting, so a drawing is never thrown away by a typed name.
+// A signature question. With no script it is the typed-name box, so nobody is left unable to sign. With script it is one box to click:
+// the dialog takes a drawn, typed or uploaded signature, and it comes back as a picture, posted as its own input. A name a saved draft
+// holds from before is shown in the box and posted as it was, until a signature replaces it or Clear removes it.
 export function PublicFormSignatureControl({ field, value, id, aria }: PublicFormSignatureControlProps) {
   const storedPicture = readSignatureImage(value) ? value : null;
   const [ready, setReady] = useState(false);
   const [picture, setPicture] = useState<string | null>(storedPicture);
   const [typed, setTyped] = useState(storedPicture ? "" : value);
+  const started = useRef(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   // The other signature questions on the page, found when the dialog opens, for "use this signature for all".
   const [otherKeys, setOtherKeys] = useState<string[]>([]);
@@ -37,6 +39,18 @@ export function PublicFormSignatureControl({ field, value, id, aria }: PublicFor
     window.addEventListener(SIGNATURE_APPLY_EVENT, onApply);
     return () => window.removeEventListener(SIGNATURE_APPLY_EVENT, onApply);
   }, [field.key]);
+
+  // What the person did (a signature added, edited or cleared, also for all signatures at once) is announced like a typed change, so the
+  // page can take a mark off the question. Not on the first draw.
+  useEffect(() => {
+    if (!started.current) {
+      started.current = true;
+      return;
+    }
+    const box = document.getElementById(id);
+    box?.dispatchEvent(new Event("input", { bubbles: true }));
+    box?.dispatchEvent(new Event("change", { bubbles: true }));
+  }, [picture, typed, id]);
 
   if (field.isReadOnly) {
     // A drawn picture is a data address, which the image component cannot optimise.
@@ -65,26 +79,24 @@ export function PublicFormSignatureControl({ field, value, id, aria }: PublicFor
   };
   return (
     <div className="pub-sig" data-signature-key={field.key}>
-      <TextInput
-        id={id}
-        name={picture ? undefined : answerInputName(field.key)}
-        value={typed}
-        onChange={(event) => setTyped(event.target.value)}
-        required={field.isRequired && !picture}
-        hidden={picture !== null}
-        maxLength={200}
-        placeholder="Type your name"
-        {...aria}
-      />
-      <button type="button" className="pub-sig-box" onClick={openDialog} aria-label={picture ? "Edit your signature" : "Add your signature"}>
+      <button type="button" className="pub-sig-box" onClick={openDialog} {...aria} id={id} aria-label={aria["aria-label"] ?? (picture ? "Edit your signature" : "Add your signature")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {picture ? <img className="pub-sig-preview" src={picture} alt="Signature preview" /> : <span className="pub-sig-hint">Draw, type, or upload your signature</span>}
+        {picture ? <img className="pub-sig-preview" src={picture} alt="Signature preview" /> : typed ? <span className="pub-sig-typed">{typed}</span> : <span className="pub-sig-hint">Click here to draw, type or upload your signature</span>}
       </button>
       <div className="acts">
-        <Button onClick={openDialog}>{picture ? "Edit" : "Add signature"}</Button>
-        {picture ? <Button onClick={() => setPicture(null)}>Clear</Button> : null}
+        <Button onClick={openDialog}>{picture || typed ? "Edit" : "Add signature"}</Button>
+        {picture || typed ? (
+          <Button
+            onClick={() => {
+              setPicture(null);
+              setTyped("");
+            }}
+          >
+            Clear
+          </Button>
+        ) : null}
       </div>
-      {picture ? <input type="hidden" name={"signature-image:" + field.key} value={picture} /> : null}
+      {picture ? <input type="hidden" name={"signature-image:" + field.key} value={picture} /> : typed ? <input type="hidden" name={answerInputName(field.key)} value={typed} /> : null}
       <PublicSignatureDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}

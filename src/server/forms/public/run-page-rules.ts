@@ -8,7 +8,7 @@ import type { RuleField } from "../rules/prune-hidden-answers";
 // entry (which only touch the entry wrappers), then the choices of the dropdowns fed by a section, then the choices that have their
 // own show rule. Running field rules again after the entry rules would show the entry wrappers again, so it is not done: the field
 // rules already read each entry as the server does. known holds saved answers of other pages (see applyFieldRules). Returns the
-// keys of the questions the field rules hide.
+// keys of the questions the field rules hide, and of the section questions no entry shows.
 export function runPageRules(
   root: RuleRoot & DynamicRoot,
   input: {
@@ -20,7 +20,7 @@ export function runPageRules(
   },
 ): Set<string> {
   const hidden = applyFieldRules(root, input.fields, input.keptKeys, input.known);
-  if (input.sections.length > 0) applyEntryRules(root, input.sections, input.fields, input.keptKeys, input.known);
+  if (input.sections.length > 0) for (const key of applyEntryRules(root, input.sections, input.fields, input.keptKeys, input.known)) hidden.add(key);
   if (input.dropdowns.length > 0) applyDynamicOptions(root, input.dropdowns);
   applyOptionRules(root, input.fields, input.keptKeys, input.known);
   return hidden;

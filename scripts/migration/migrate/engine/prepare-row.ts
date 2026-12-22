@@ -58,6 +58,8 @@ export async function prepareRow(
 
   const parentFields: string[] = [];
   const lateLinks: PendingLink[] = [];
+  let hasFoundParent = false;
+  let missingParent: string | null = null;
   for (const [field, parentModel] of Object.entries(TARGET_RELATIONS[spec.target] ?? {})) {
     if (handled.has(field) || !cols.has(field)) continue;
     const value = row[field];
@@ -73,8 +75,11 @@ export async function prepareRow(
       continue;
     }
     const parent = await resolveParent(ctx, parentModel, String(value));
-    if (parent.kind === "found") data[field] = parent.id;
-    else if (parent.kind === "out-of-scope") data[field] = null;
+    if (parent.kind === "found") {
+      data[field] = parent.id;
+      // A person says nothing about which workspace the row belongs to (people are shared), so only other parents count.
+      if (parentModel !== "User") hasFoundParent = true;
+    } else if (parent.kind === "out-of-scope") data[field] = null;
     else if (optionalWhenMissing(spec, cols, field, parentModel)) {
       // An optional link to a person who is not carried over, or to an earlier version in the same table that comes later
       // in the read: the row is kept. The person is lost from the link; the version is linked after the table is copied.
@@ -82,8 +87,12 @@ export async function prepareRow(
       if (parentModel === spec.target) lateLinks.push({ field, parentModel, sourceParentId: String(value) });
       else if (isStatusBearingLink(spec.target, field)) notes.push(`${field}: the person it points to is not carried over; the row keeps its status but no person is linked`);
       else notes.push(`${field}: the ${parentModel === "User" ? "person" : parentModel} it points to is not carried over; left empty`);
-    } else return SKIP(`parent ${parentModel} was not migrated`);
+    } else missingParent ??= parentModel;
   }
+
+  // A row that belongs to this workspace through another link but loses this one is a real loss (a question whose list was not
+  // copied): it is reported as a warning. A row with no parent here at all belongs to another workspace and is skipped quietly.
+  if (missingParent !== null) return SKIP(`parent ${missingParent} was not migrated`, hasFoundParent);
 
   if (lacksParentInTenant(spec, data, parentFields)) return SKIP("no parent in this tenant");
 

@@ -3,4 +3,5 @@ export interface FormPresetOption {
   id: string;
   name: string;
   optionCount: number;
+  builtInKey?: string | null;
 }

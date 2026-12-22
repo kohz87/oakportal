@@ -1,11 +1,15 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { buildEnvForPhase } from "./build-env-for-phase";
+
+const made: string[] = [];
+afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 function checkout(packageJson: string | null): string {
   const dir = mkdtempSync(join(tmpdir(), "oak-phase-"));
+  made.push(dir);
   if (packageJson !== null) writeFileSync(join(dir, "package.json"), packageJson);
   return dir;
 }

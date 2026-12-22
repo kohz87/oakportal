@@ -5,8 +5,11 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { automationEventKey } from "@/server/automations/events/automation-event-key";
+import { emitAutomationEvent } from "@/server/automations/events/emit-automation-event";
 import { percentToHundredths } from "@/lib/companies/percent-to-hundredths";
 import { shareholdingTotalMessage } from "@/lib/companies/shareholding-total-message";
+import { uenKey } from "@/lib/companies/uen-key";
 import { assertContactExists } from "./assert-contact-exists";
 import { assertOwnerIsMember } from "./assert-owner-is-member";
 import { createCompanyWithPartiesSchema } from "./schemas";
@@ -38,8 +41,9 @@ export async function createCompany(ctx: Ctx, input: unknown) {
   for (const charge of charges) await assertContactExists(ctx, charge.chargeHolderId);
   try {
     return await getScopedDb(ctx).$transaction(async (tx) => {
-      const existing = await tx.company.findFirst({ where: { uen: data.uen }, select: { id: true } });
-      if (existing) throw new ConflictError("A company with this UEN already exists in this workspace.");
+      // Deleted companies count too. A UEN stored with other capitals or spaces is the same UEN.
+      const near = await tx.company.findMany({ where: { OR: [{ uen: { equals: data.uen, mode: "insensitive" } }, { uen: { contains: " " } }] }, select: { uen: true } });
+      if (near.some((company) => uenKey(company.uen) === uenKey(data.uen))) throw new ConflictError("A company with this UEN already exists in this workspace.");
       const createData: Prisma.CompanyUncheckedCreateInput = { ...data, workspaceId: ctx.workspaceId };
       const row = await tx.company.create({ data: createData });
       await writeAudit(tx, ctx, {
@@ -54,6 +58,11 @@ export async function createCompany(ctx: Ctx, input: unknown) {
       for (const officer of officers) await writeOfficerRow(tx, ctx, { ...officer, companyId: row.id });
       for (const holder of shareholders) await writeShareholderRow(tx, ctx, { ...holder, companyId: row.id });
       for (const charge of charges) await writeChargeRow(tx, ctx, { ...charge, companyId: row.id });
+      await emitAutomationEvent(tx, ctx, {
+        trigger: "COMPANY_CREATED",
+        eventKey: automationEventKey({ trigger: "COMPANY_CREATED", subjectId: row.id }),
+        subjectId: row.id,
+      });
       return toPlain(row);
     });
   } catch (err) {

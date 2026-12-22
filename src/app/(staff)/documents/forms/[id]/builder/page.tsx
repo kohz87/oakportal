@@ -57,7 +57,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   const summaryKeys = new Set(settings.responseTable.summaryFieldKeys);
   const fields = form.fields.map((field, index) => toEditableField(field, form.fields, summaryKeys, resolvedFields[index]));
   const canEdit = await hasPermission(ctx, "forms", "update");
-  const presets = (await listOptionPresets(ctx)).map((preset) => ({ id: preset.id, name: preset.name, optionCount: preset.optionCount }));
+  const presets = (await listOptionPresets(ctx)).map((preset) => ({ id: preset.id, name: preset.name, optionCount: preset.optionCount, builtInKey: preset.builtInKey }));
   const url = buildFormPublicUrl(form.publicId);
   const tabs = [
     { value: "builder", label: "Builder", href: "/documents/forms/" + id + "/builder?tab=builder" },
@@ -93,7 +93,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           <section className="card grow">
             <BuilderCanvas formId={id} fields={fields} presets={presets} canEdit={canEdit} hasAnswers={await hasStoredAnswers(ctx, id)} />
             <div className="acts">
-              <AddFieldButton formId={id} />
+              <AddFieldButton formId={id} presets={presets} />
               <AddRepeatSectionButton formId={id} />
             </div>
           </section>

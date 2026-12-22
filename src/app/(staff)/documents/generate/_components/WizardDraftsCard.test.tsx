@@ -69,4 +69,14 @@ describe("WizardDraftsCard", () => {
     expect(onDeleted).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledWith("The draft could not be deleted.");
   });
+
+  // Regression: with exactly 50 drafts the card said to delete one to see an older one, though none was hidden.
+  it("says an older draft is hidden only when one is", () => {
+    const many = Array.from({ length: 50 }, (_, i) => ({ ...props().drafts[0]!, id: "ZZ-DRAFT-" + i }));
+    const text = (p: WizardDraftsCardProps) => JSON.stringify(WizardDraftsCard(p), (key, value) => (key === "type" || key === "right" ? undefined : value));
+    hooks.next = 0;
+    expect(text(props({ drafts: many }))).not.toContain("newest");
+    hooks.next = 0;
+    expect(text(props({ drafts: many, hasOlder: true }))).toContain("newest");
+  });
 });

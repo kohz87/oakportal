@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { firstParam } from "@/lib/url/first-param";
+import { clampPage } from "@/lib/sort/clamp-page";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -52,12 +53,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     />
   );
   const companyId = await readCompanyScope(ctx);
-  // A column sort orders every matching service (not one page of companies), then pages the sorted services; only that page's rows are loaded in full.
-  let sortedPage: { ids: string[]; total: number } | null = null;
+  // Every view pages the matching services (not companies, some of which have none to show); only that page's rows are loaded in full.
+  let sortedPage: { ids: string[]; total: number };
   let roster: Awaited<ReturnType<typeof getServicesRoster>>;
   try {
-    sortedPage = search.sort ? await pageSortedServiceIds(ctx, search, search.sort, page, ROSTER_PAGE_SIZE, companyId) : null;
-    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page: sortedPage ? 1 : page, status: search.status ?? "active", q: search.q, family: search.family, serviceIds: sortedPage?.ids, companyId });
+    sortedPage = await pageSortedServiceIds(ctx, search, search.sort, page, ROSTER_PAGE_SIZE, companyId);
+    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page: 1, status: search.status ?? "active", q: search.q, family: search.family, serviceIds: sortedPage.ids, companyId });
   } catch (err) {
     if (err instanceof AppError) {
       return (
@@ -73,9 +74,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   // Clearing a search or filter in the Archived view stays in it.
   const listBase = search.status === "archived" ? "/services?status=archived" : "/services";
   const companyLabel = companyId ? optionLabel(companyOptions, companyId) : null;
-  // Without a sort the rows are in company order; with one they follow the sorted page's ids.
+  // The rows follow the page's ids (company order when no column is sorted).
   const byId = new Map(roster.serviceRows.map((row) => [row.id, row]));
-  const ordered = sortedPage ? sortedPage.ids.flatMap((id) => byId.get(id) ?? []) : roster.serviceRows.filter((row) => !search.family || row.familyName === search.family);
+  const ordered = sortedPage.ids.flatMap((id) => byId.get(id) ?? []);
   const rows = ordered.map((row) => toServiceTableRow(row, search));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const canAssignOwner = (await hasPermission(ctx, "services", "update")) && (await hasPermission(ctx, "companies", "update"));
@@ -116,12 +117,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         />
       </section>
       <Pager
-        page={page}
+        page={clampPage(page, sortedPage.total, ROSTER_PAGE_SIZE)}
         pageSize={ROSTER_PAGE_SIZE}
-        total={sortedPage ? sortedPage.total : roster.totalCompanies}
+        total={sortedPage.total}
         baseHref={servicesHref(search, { service: undefined, page: undefined })}
-        noun={sortedPage ? ["service", "services"] : ["company", "companies"]}
-        label={sortedPage ? "Service pages" : "Company pages"}
+        noun={["service", "services"]}
+        label="Service pages"
       />
       {search.service && assigning ? (
         <AssignClientOwnerDialog

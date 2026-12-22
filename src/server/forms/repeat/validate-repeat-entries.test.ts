@@ -130,7 +130,7 @@ describe("validateRepeatEntries", () => {
     expect(result.values.nric).toEqual([
       "S1234567D",
       { masked: "S••••567D", encrypted: "enc-payload" },
-      { masked: "Not valid, asked again", cleared: true },
+      { masked: "Not valid, asked again", cleared: true, reason: "invalid" },
     ]);
   });
 

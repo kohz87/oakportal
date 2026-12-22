@@ -16,10 +16,12 @@ export interface PagerProps {
   more?: boolean;
   /** For a list paged on the page itself (no reload): Previous and Next are buttons that call this, and baseHref is not used. */
   onPage?: (page: number) => void;
+  /** The address parameter that holds the page, when a page has two paged lists (for example "emailPage"). Default "page". */
+  pageParam?: string;
 }
 
 // Previous and next links for a long list, on the same look as the Audit log pager. Hidden when one page holds everything.
-export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", more = false, onPage }: PagerProps) {
+export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", more = false, onPage, pageParam = "page" }: PagerProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   if (pageCount <= 1) return null;
   const current = Math.min(Math.max(1, page), pageCount);
@@ -43,12 +45,12 @@ export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", 
       ) : (
         <>
           {current > 1 ? (
-            <ButtonLink href={pagerHref(baseHref, current - 1)} size="sm">
+            <ButtonLink href={pagerHref(baseHref, current - 1, pageParam)} size="sm">
               Previous
             </ButtonLink>
           ) : null}
           {current < pageCount ? (
-            <ButtonLink href={pagerHref(baseHref, current + 1)} size="sm">
+            <ButtonLink href={pagerHref(baseHref, current + 1, pageParam)} size="sm">
               Next
             </ButtonLink>
           ) : null}

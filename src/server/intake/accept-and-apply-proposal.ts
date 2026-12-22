@@ -17,18 +17,20 @@ import { undoAcceptAndClaim } from "./undo-accept-and-claim";
 //   2. the appliers run, each committing on its own (the proposal id is their idempotency key: the document-request applier
 //      will not send twice for one proposal);
 //   3. a second short transaction settles the item. If nothing at all was applied, a compensating transaction undoes phase 1.
-// Appliers are never run again after one has committed. Agent write changes are never accepted here (see isAgentWriteField).
+// Appliers are never run again after one has committed: fields an automation filled in are left out of the run. Agent write changes are never accepted here (see isAgentWriteField).
 export async function acceptAndApplyProposal(ctx: Ctx, input: unknown): Promise<ApplyProposalResult> {
   const { proposalId, fieldIds } = parseOrThrow(acceptAndApplySchema, input);
   await requirePermission(ctx, "intake", "approve");
   assertPersonDecision(ctx);
-  const { proposal, accepted, acceptedNowIds } = await claimAndAcceptFields(ctx, proposalId, fieldIds);
+  const { proposal, accepted, automaticKeys, acceptedNowIds } = await claimAndAcceptFields(ctx, proposalId, fieldIds);
   const { appliedKeys, failures } = await runAppliers(ctx, proposal, accepted);
-  const outcome = applyOutcome(accepted.length, appliedKeys.length);
+  // With only the automation's fields left to count, there was nothing more to write.
+  const outcome = accepted.length === 0 && automaticKeys.length > 0 ? "APPLIED" : applyOutcome(accepted.length, appliedKeys.length);
   if (outcome === "NOTHING") {
     await undoAcceptAndClaim(ctx, proposalId, acceptedNowIds);
     throw new AppError(failures[0] ?? "Nothing was applied.", "APPLY_FAILED", 422);
   }
-  await settleAfterApply(ctx, proposal, { outcome, acceptedCount: accepted.length, appliedKeys, failures });
+  const acceptedCount = accepted.length + automaticKeys.length;
+  await settleAfterApply(ctx, proposal, { outcome, acceptedCount, appliedKeys: [...automaticKeys, ...appliedKeys], failures });
   return { outcome, applied: appliedKeys.length, failures };
 }

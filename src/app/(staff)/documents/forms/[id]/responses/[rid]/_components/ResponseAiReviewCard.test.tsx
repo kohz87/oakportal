@@ -15,6 +15,7 @@ const REVIEW: AiReview = {
     { title: "Figures", type: "key_value", content: null, items: [], entries: [{ label: "Total", value: "1,200" }] },
   ],
   model: null,
+  runKey: null,
   warningSignature: "sig",
   resolvedWarningSignature: null,
   resolvedAt: null,
@@ -56,6 +57,34 @@ describe("ResponseAiReviewCard", () => {
   it("says the old system flagged a response that kept no details", () => {
     const html = renderToStaticMarkup(<ResponseAiReviewCard review={null} flagged={true} resolvedDateText={null} processedDateText={null} />);
     expect(html).toContain("The old system flagged this response but kept no details.");
+  });
+
+  it("says it was made in the old system only when it was", () => {
+    expect(renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} />)).toContain("made in the old system");
+    expect(renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} review={{ ...REVIEW, runKey: "ZZ_run" }} />)).not.toContain("old system");
+  });
+
+  it("says a failed automation review did not finish, without naming the old system", () => {
+    const html = renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} flagged={false} review={{ ...REVIEW, status: "failed", runKey: "ZZ_run" }} />);
+    expect(html).toContain("Did not finish");
+    expect(html).not.toContain("old system");
+  });
+
+  it("shows the resolved line only for the finding that was resolved", () => {
+    const resolved = { ...REVIEW, runKey: "ZZ_run", resolvedReason: "ZZ checked", resolvedWarningSignature: "old-sig" };
+    expect(renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} resolvedDateText="2 Dec 2026" review={resolved} />)).not.toContain("Resolved");
+    const same = { ...resolved, resolvedWarningSignature: "sig" };
+    expect(renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} flagged={false} resolvedDateText="2 Dec 2026" review={same} />)).toContain("Resolved 2 Dec 2026");
+  });
+
+  it("does not show an old resolution under a later clean review", () => {
+    const clean = { ...REVIEW, runKey: "ZZ_run", reviewRequired: false, warningSignature: null, resolvedWarningSignature: "old-sig", resolvedReason: "ZZ checked" };
+    expect(renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} flagged={false} resolvedDateText="2 Dec 2026" review={clean} />)).not.toContain("Resolved");
+  });
+
+  it("keeps the resolved line of a review that was resolved without a signature", () => {
+    const review = { ...REVIEW, warningSignature: null, resolvedReason: "ZZ checked" };
+    expect(renderToStaticMarkup(<ResponseAiReviewCard {...SHOWN} flagged={false} resolvedDateText="2 Dec 2026" review={review} />)).toContain("Resolved 2 Dec 2026");
   });
 
   it("renders hostile text as text", () => {

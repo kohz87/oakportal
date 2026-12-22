@@ -2,11 +2,13 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { PermissionError, ValidationError } from "@/lib/errors";
+import { ValidationError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
+import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
+import { createdByFor } from "./created-by-for";
 import { loadBatchFieldSpecs } from "./load-batch-field-specs";
 import { listBatchIdNumbers } from "./id-numbers/list-batch-id-numbers";
 import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
@@ -28,14 +30,14 @@ export interface StartedBatchItem {
 }
 
 // Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet.
-export async function startGenerationBatch(ctx: Ctx, input: unknown) {
+// An automation step passes its own batch id (so a repeat makes nothing) and its claim (so a step no longer held writes nothing).
+export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { batchId?: string; claim?: StepClaim } = {}) {
   const args = parseOrThrow(startGenerationBatchSchema, input);
   await requirePermission(ctx, "generation", "create");
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
-  const userId = ctx.userId;
-  if (!userId) throw new PermissionError("Sign in to start a batch.");
+  const userId = createdByFor(ctx);
   const templateIds = [...new Set(args.templateIds)];
   const companyIds = [...new Set(args.companyIds)];
   if (templateIds.length * companyIds.length > MAX_BATCH_ITEMS) {
@@ -59,9 +61,10 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown) {
   const workspaceId = ctx.workspaceId;
 
   return getScopedDb(ctx).$transaction(async (tx) => {
+    if (options.claim) await holdStepClaim(tx, options.claim);
     const batch = await tx.documentGenerationBatch.create({
       data: {
-        id: newId(),
+        id: options.batchId ?? newId(),
         workspaceId,
         createdById: userId,
         primaryCompanyId: primary.id,

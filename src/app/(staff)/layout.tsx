@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
+import { StuckUpdateNudge } from "@/components/shell/StuckUpdateNudge";
 import { NO_ACCESS_MESSAGE } from "@/lib/auth/no-access-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSession } from "@/lib/auth/read-session";
@@ -55,25 +56,28 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
   const appVersion = getBuildInfo().version;
   const current = memberships.find((m) => m.workspaceId === workspaceId);
   return (
-    <AppShell
-      user={{ name: user.name, role: current?.roleName ?? "", hasSavedConversations: savedConversations, appVersion: appVersion === "unknown" ? undefined : appVersion }}
-      workspaces={memberships.map((m) => ({ id: m.workspaceId, name: m.name }))}
-      currentWorkspaceId={workspaceId}
-      onSwitchWorkspace={switchWorkspaceAction}
-      companies={shellCompanies.companies}
-      currentCompanyId={shellCompanies.currentId ?? "all"}
-      badges={badges}
-      notifications={notifications}
-      notificationScope={user.id + ":" + workspaceId}
-      signOut={signOutAction}
-      newItems={newItems}
-      searchAction={searchPaletteAction}
-      connectedScore={connectedScore}
-      canSetUpScore={canSetUpScore}
-      canConnectScore={canConnectScore}
-      scoreBaseUrl={scoreBaseUrl}
-    >
-      {children}
-    </AppShell>
+    <>
+      <AppShell
+        user={{ name: user.name, role: current?.roleName ?? "", hasSavedConversations: savedConversations, appVersion: appVersion === "unknown" ? undefined : appVersion }}
+        workspaces={memberships.map((m) => ({ id: m.workspaceId, name: m.name }))}
+        currentWorkspaceId={workspaceId}
+        onSwitchWorkspace={switchWorkspaceAction}
+        companies={shellCompanies.companies}
+        currentCompanyId={shellCompanies.currentId ?? "all"}
+        badges={badges}
+        notifications={notifications}
+        notificationScope={user.id + ":" + workspaceId}
+        signOut={signOutAction}
+        newItems={newItems}
+        searchAction={searchPaletteAction}
+        connectedScore={connectedScore}
+        canSetUpScore={canSetUpScore}
+        canConnectScore={canConnectScore}
+        scoreBaseUrl={scoreBaseUrl}
+      >
+        {children}
+      </AppShell>
+      <StuckUpdateNudge />
+    </>
   );
 }

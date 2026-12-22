@@ -87,10 +87,10 @@ describe("TasksTab", () => {
     expect(vi.mocked(listTasks).mock.calls[0]?.[1]).toMatchObject({ companyId: "c1", open: true });
   });
 
-  it("says how many there are, and links to Tasks, when there are more than fifty", async () => {
+  it("pages a long list: the total, the range and a link to the next page that keeps the filter", async () => {
     const rows = Array.from({ length: 50 }, (_, index) => ({ ...TASK, id: "t" + index }));
-    const html = await render("open", { rows, total: 51 });
-    expect(html).toContain("Open all in Tasks");
-    expect(html).toContain('href="/tasks?company=c1"');
+    const html = await render("done", { rows, total: 120 });
+    expect(html).toContain("1-50 of 120 tasks");
+    expect(html).toContain('href="/companies/c1?tab=tasks&amp;show=done&amp;page=2"');
   });
 });

@@ -28,18 +28,20 @@ export interface TabBodyProps {
   show?: TaskShow;
   /** companies:update: the Profile tab's share capital card shows its Edit action. */
   canEdit?: boolean;
+  /** ?page= on the company page: the page of the Tasks, Signing or Billing list (the tab links drop it, so a new tab starts at page 1). */
+  page?: number;
 }
 
 // Picks the body for the active tab.
-export function TabBody({ tab, companyId, view, ctx, showMore = false, sort, show = "open", canEdit = false }: TabBodyProps) {
+export function TabBody({ tab, companyId, view, ctx, showMore = false, sort, show = "open", canEdit = false, page = 1 }: TabBodyProps) {
   if (tab === "overview") return <OverviewTab companyId={companyId} view={view} ctx={ctx} />;
   if (tab === "profile") return <ProfileTab companyId={companyId} view={view} showMore={showMore} canEdit={canEdit} />;
-  if (tab === "tasks") return <TasksTab companyId={companyId} companyName={view.company.name} ctx={ctx} show={show} />;
+  if (tab === "tasks") return <TasksTab companyId={companyId} companyName={view.company.name} ctx={ctx} show={show} page={page} />;
   if (tab === "contacts") return <ContactsTab companyId={companyId} view={view} />;
   if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} />;
   if (tab === "services") return <ServicesTab companyId={companyId} companyName={view.company.name} ctx={ctx} />;
   if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
   if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} folder={toFolderView(view.sharePointFolder)} />;
-  if (tab === "billing") return <BillingTab companyId={companyId} showMore={showMore} sort={sort} />;
-  return <SigningTab companyId={companyId} ctx={ctx} />;
+  if (tab === "billing") return <BillingTab companyId={companyId} showMore={showMore} sort={sort} page={page} />;
+  return <SigningTab companyId={companyId} ctx={ctx} page={page} />;
 }

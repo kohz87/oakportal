@@ -7,6 +7,7 @@ import { readResponseTags } from "./responses/read-response-tags";
 import { readReviewState } from "./responses/read-review-state";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { submissionRefSchema } from "./schemas";
+import { withoutIdNumberMatch } from "./without-id-number-match";
 import { listSubmissionUploads } from "./list-submission-uploads";
 import { resolvePresetOptions } from "./resolve-preset-options";
 import { nameSubmissionFiles } from "./pdf/name-submission-files";
@@ -42,7 +43,7 @@ export async function getSubmission(ctx: Ctx, input: unknown) {
     files,
   });
   return {
-    submission: { ...submission, answers: maskIdJson(submission.answers), metadata: maskIdJson(submission.metadata) },
+    submission: { ...submission, answers: maskIdJson(submission.answers), metadata: maskIdJson(withoutIdNumberMatch(submission.metadata)) },
     idNumbersMasked: hasIdNumberJson(submission.answers),
     form,
     fields,

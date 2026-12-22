@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { findClientCompanyIds } from "@/server/acra/find-client-company-ids";
 import { listCommunications } from "@/server/communication/list-communications";
+import { createCompany } from "@/server/companies/create-company";
 import { logCommunication } from "@/server/communication/log-communication";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -26,6 +27,20 @@ describe("findClientCompanyIds", () => {
     await db.company.update({ where: { id: harbour.id }, data: { deletedAt: new Date() } });
     const found = await findClientCompanyIds(ctx, ["201812345K", "201604421M", "202011987D"]);
     expect([...found.entries()]).toEqual([["201812345K", kopi.id]]);
+  });
+
+  // Regression: a company stored with other capitals or spaces showed as not a client, and "Add as prospect" made a second one.
+  it("matches a UEN stored with other capitals or spaces, and Add as prospect makes no second company", async () => {
+    const { ws, ctx } = await setup("acra-clients-spelling", [["companies", "READ"], ["companies", "CREATE"], ["acra", "READ"]]);
+    const stored = await db.company.create({ data: { workspaceId: ws.id, uen: " 2020 11987d ", name: "ZZ UX TEST Spaced Pte. Ltd." } });
+    expect([...(await findClientCompanyIds(ctx, ["202011987D"])).entries()]).toEqual([["202011987D", stored.id]]);
+    // Other capitals alone, with no space: the database search itself has to be case-blind.
+    const small = await db.company.create({ data: { workspaceId: ws.id, uen: "201604499m", name: "ZZ UX TEST Small Pte. Ltd." } });
+    expect([...(await findClientCompanyIds(ctx, ["201604499M"])).entries()]).toEqual([["201604499M", small.id]]);
+    await expect(createCompany(ctx, { uen: "202011987D", name: "ZZ UX TEST Second Pte. Ltd." })).rejects.toThrow("already exists");
+    await db.company.update({ where: { id: stored.id }, data: { deletedAt: new Date() } });
+    await expect(createCompany(ctx, { uen: "202011987D", name: "ZZ UX TEST Second Pte. Ltd." })).rejects.toThrow("already exists");
+    expect(await db.company.count({ where: { workspaceId: ws.id, name: "ZZ UX TEST Second Pte. Ltd." } })).toBe(0);
   });
 
   it("returns nothing without companies:read", async () => {

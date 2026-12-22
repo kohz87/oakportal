@@ -87,12 +87,27 @@ async function readinessOf(formId: string) {
       options: field.options,
       condition: field.condition,
       validation: field.validation,
+      isRequired: field.isRequired,
+      optionPresetId: field.optionPresetId,
     })),
     settings: form.settings,
   });
 }
 
 describe("publish readiness for a form", () => {
+  it("refuses a required dropdown linked to an empty list, on the card and on publishing, and only warns for an optional one", async () => {
+    const list = await db.formOptionPreset.create({ data: { workspaceId, name: "ZZ UX TEST empty", normalizedKey: "zz ux test empty " + randomBytes(3).toString("hex"), options: [], optionCount: 0 } });
+    const formId = await makeForm("Empty list", [{ key: "colour", type: "DROPDOWN", label: "Colour" }]);
+    await db.formField.updateMany({ where: { formId }, data: { optionPresetId: list.id, isRequired: true } });
+    expect((await loadBuilderReadiness(ctx, formId)).blockers.map((item) => item.message).join(" ")).toContain("Colour is required, but its list of choices is empty or missing");
+    await expect(setFormStatus(ctx, formId, "PUBLISHED")).rejects.toThrow("empty or missing");
+    await db.formField.updateMany({ where: { formId }, data: { isRequired: false } });
+    const optional = await loadBuilderReadiness(ctx, formId);
+    expect(optional.blockers).toEqual([]);
+    expect(optional.warnings.map((item) => item.message).join(" ")).toContain("Colour is linked to a list that is empty or missing");
+    expect((await setFormStatus(ctx, formId, "PUBLISHED")).status).toBe("PUBLISHED");
+  });
+
   it("still publishes a form with an unlabelled question, an upload with no size limit, and no email question", async () => {
     const formId = await makeForm("Publishes today", [
       { key: "unlabelled", type: "SHORT_TEXT", label: null },

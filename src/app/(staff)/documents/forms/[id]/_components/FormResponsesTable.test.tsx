@@ -18,6 +18,7 @@ const ROW = {
   status: "New",
   reviewStatus: "new",
   flagged: false,
+  aiReview: { text: "No review", tone: "grey" },
   tags: [],
   attachments: [],
   cells: { name: "Mei" },
@@ -39,6 +40,14 @@ describe("FormResponsesTable", () => {
     const html = renderToStaticMarkup(<FormResponsesTable formId="f" rows={[ROW]} filter={FILTER} answerColumns={COLUMNS} />);
     expect(html).not.toContain("aria-sort");
     expect(html).not.toContain("sort=");
+  });
+
+  it("shows each response's own AI review status, whatever checks new responses now", () => {
+    const reviewed = { ...ROW, id: "r2", aiReview: { text: "Warning resolved", tone: "green" } } as SubmissionTableRow;
+    const html = renderToStaticMarkup(<FormResponsesTable formId="f" rows={[ROW, reviewed]} />);
+    expect(html).toContain("No review");
+    expect(html).toContain("Warning resolved");
+    expect(html).not.toContain(">Off<");
   });
 
   it("names the filter that emptied the list", () => {

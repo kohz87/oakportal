@@ -50,6 +50,16 @@ describe("buildFormPageView", () => {
     expect(view.paging).toMatchObject({ pageKey: "p2", stopped: true });
   });
 
+  it("a notice in a section that reads a hidden question's old answer does not stop the form", () => {
+    const ask = field("ask", "SINGLE_CHOICE", { options: [publicOption("yes", "Yes"), publicOption("no", "No")] });
+    const why = field("why", "SHORT_TEXT", { condition: { fieldKey: "ask", equals: "yes" } });
+    const stop = field("stop", "PARAGRAPH", { validation: { infoStopsProgress: true } as never, condition: { fieldKey: "why", equals: "x" } });
+    const fields = [brk("p1", "One"), ask, why, brk("p2", "Two"), field("s", "PAGE_BREAK", { inputType: "repeat_start" }), field("nm"), stop, field("e", "PAGE_BREAK", { inputType: "repeat_end" }), brk("p3", "Three"), field("c")];
+    const open = (answers: Record<string, unknown>) => buildFormPageView(base(fields, { answers: { ...answers, why: "x", nm: ["ZZ"], s: "1" }, draftToken: "tok", pageParam: "p3" }));
+    expect(open({ ask: "no" }).paging?.stopped).toBeFalsy();
+    expect(open({ ask: "yes" }).paging?.stopped).toBe(true);
+  });
+
   it("a review step on a single page gives two steps and Review answers as the primary action", () => {
     const view = buildFormPageView(base([field("a")], { settings: readFormSettings({ completion: { reviewStep: true } }) }));
     expect(view.paging).toMatchObject({ total: 2, primary: "review", primaryLabel: "Review answers" });

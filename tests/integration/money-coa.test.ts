@@ -111,7 +111,7 @@ describe("chart of accounts", () => {
     await expect(createMapping(ctx, { accountId: account.id, companyId: company.id, provider: "XERO", externalCode: "091" })).rejects.toBeInstanceOf(ConflictError);
     const changed = await updateMapping(ctx, { mappingId: mapping.id, externalCode: "091", externalName: "Operating account" });
     expect(changed).toMatchObject({ externalCode: "091", externalName: "Operating account" });
-    expect((await listMappings(ctx)).map((m) => m.id)).toContain(mapping.id);
+    expect((await listMappings(ctx)).mappings.map((m) => m.id)).toContain(mapping.id);
     // The code in the accounting system is required, on create and on change.
     await expect(createMapping(ctx, { accountId: account.id, companyId: company.id, provider: "MYOB", externalCode: "  " })).rejects.toBeInstanceOf(ValidationError);
     await expect(createMapping(ctx, { accountId: account.id, companyId: company.id, provider: "MYOB", externalCode: null })).rejects.toBeInstanceOf(ValidationError);

@@ -295,10 +295,14 @@ src/server/agreements/assert-engagement-letter-template.ts — Refuses a new agr
 src/server/agreements/default-engagement-template-id.ts — The template the new-agreement form starts on (master services agreement first)
 src/server/agreements/engagement-templates.test.ts — Test: which templates are engagement letters, and the default one
 src/server/agreements/is-engagement-letter-template.ts — Whether a template can be the letter of a service agreement
-src/server/agreements/list-agreements.ts — List service agreements (Money > Agreements), narrowed by company, search, status or renewing soon before the row cap
+src/server/agreements/list-agreements.ts — One page of 50 service agreements (Money > Agreements), newest first or sorted by a column across pages, narrowed by company, search, status or renewing soon
+src/server/agreements/build-agreement-list-where.ts — One filter for the agreements list and its count
+src/server/agreements/build-agreement-rows.ts — Builds agreement list rows (company, title, service count)
+src/server/agreements/agreement-sort-value.ts — What an agreement row sorts on
+src/server/agreements/count-agreements.ts — How many agreements the list matches
 src/server/agreements/agreement-effective-day.ts — The day an agreement took effect: the date entered, else the Singapore day it was activated
 src/server/agreements/agreement-status-where.ts — The query condition for one choice of the agreements Status filter
-src/server/agreements/find-renewing-agreement-ids.ts — Ids of the effective agreements renewing within 60 days, found before the list's row cap
+src/server/agreements/find-renewing-agreement-ids.ts — Ids of the effective agreements renewing within 60 days, found before the list is paged
 src/server/agreements/is-renewing-soon.ts — Whether a renewal day falls from today to 60 days ahead
 src/server/agreements/is-renewing-soon.test.ts — Tests for the renewing-soon window
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
@@ -425,6 +429,7 @@ src/server/coa/delete-mapping.ts — Delete mapping (chart of accounts).
 src/server/coa/list-accounts.ts — List accounts (chart of accounts).
 src/server/coa/list-company-options.ts — List company options (chart of accounts).
 src/server/coa/list-mappings.ts — List mappings (chart of accounts).
+src/server/coa/list-mappings.test.ts — Test that the mappings list says it was cut only when rows were left out
 src/server/coa/load-parent-map.ts — Load parent map (chart of accounts).
 src/server/coa/provider-label.ts — Provider label (chart of accounts).
 src/server/coa/resolve-parent.ts — Resolve parent (chart of accounts).
@@ -445,6 +450,10 @@ src/server/fx/divide-round-half-up.ts — Divide round half up (exchange rates).
 src/server/fx/inverse-rate-scaled.test.ts — Tests for inverse rate scaled (exchange rates).
 src/server/fx/inverse-rate-scaled.ts — Inverse rate scaled (exchange rates).
 src/server/fx/list-rates.ts — List rates to SGD with search, filters and the latest-per-currency view, worked out in the database
+src/server/fx/rate-order-by.ts — Database order for the rates list, ending on the id
+src/server/fx/rate-order-by.test.ts — Tests the rates order: column first, id last, missing inverse last
+src/server/fx/rate-sort-value.ts — What a rate sorts on under each column
+src/server/fx/rate-sort-value.test.ts — Test: rates sort on numbers as numbers
 src/server/fx/rate-preference.ts — Rate preference (exchange rates).
 src/server/fx/rate-scale.ts — Rate scale (exchange rates).
 src/server/fx/rate-source-label.test.ts — Tests for rate source label (exchange rates).

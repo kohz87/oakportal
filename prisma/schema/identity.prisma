@@ -77,6 +77,9 @@ model User {
   scoreJobLinks                    ScoreJobLink[]
   scoreManualChoices               ScoreManualChoice[]
   savedConversations               SavedConversation[]
+  automationsOwned   Automation[] @relation("AutomationOwner")
+  automationsEnabled Automation[] @relation("AutomationEnabledBy")
+  automationsCreated Automation[] @relation("AutomationCreatedBy")
 }
 
 // A suspended membership keeps the person in the workspace but refuses access to it; other workspaces are unaffected.

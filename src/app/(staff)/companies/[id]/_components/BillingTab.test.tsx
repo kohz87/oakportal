@@ -68,4 +68,23 @@ describe("BillingTab wording", () => {
     expect(markup).toContain("Fee lines on this company&#x27;s services make billing lines.");
     expect(markup).not.toContain("occurrences");
   });
+
+  it("pages the lines, the whole list in order first, and the total still counts every line", async () => {
+    const lines = Array.from({ length: 120 }, (_, n) => ({ ...base, id: "o" + n, serviceName: "ZZ Service " + String(n).padStart(3, "0"), amountCents: 10000 }));
+    listing(lines);
+    const markup = renderToStaticMarkup(await BillingTab({ companyId: "c1", page: 3, sort: { key: "feeDescription", dir: "desc" } }));
+    // Descending by name, page 3 holds the last 20: services 019 down to 000.
+    expect(markup).toContain("101-120 of 120 billing lines");
+    expect(markup).toContain("ZZ Service 000");
+    expect(markup).not.toContain("ZZ Service 020");
+    expect(markup).toContain("S$12,000.00");
+    expect(markup).toContain("sort=feeDescription&amp;dir=desc&amp;page=2");
+  });
+
+  it("marks the pager total as a floor when more lines exist than were read", async () => {
+    const lines = Array.from({ length: 60 }, (_, n) => ({ ...base, id: "o" + n, amountCents: 10000 }));
+    vi.mocked(listCompanyBilling).mockResolvedValue({ items: lines, counts: { all: 2500 } } as never);
+    const markup = renderToStaticMarkup(await BillingTab({ companyId: "c1" }));
+    expect(markup).toMatch(/of 60\+ billing lines/);
+  });
 });

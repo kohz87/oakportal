@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { TextInput } from "@/components/ui";
+import { filterComboOptions } from "./filter-combo-options";
 
 export interface PublicSearchableSelectProps {
   id: string;
@@ -11,12 +12,14 @@ export interface PublicSearchableSelectProps {
   required: boolean;
   /** The question cannot be changed. */
   disabled?: boolean;
+  /** The hint in the search box; "Search" when the question has none. */
+  placeholder?: string;
   aria: { "aria-describedby"?: string; "aria-invalid"?: boolean };
 }
 
 // More than seven choices get a search box after the page loads. Before that, and with script off, it is the plain select.
 // The real select stays in the form (hidden) so the value is posted the same way.
-export function PublicSearchableSelect({ id, name, options, value, required, disabled = false, aria }: PublicSearchableSelectProps) {
+export function PublicSearchableSelect({ id, name, options, value, required, disabled = false, placeholder, aria }: PublicSearchableSelectProps) {
   const [enhanced, setEnhanced] = useState(false);
   const [picked, setPicked] = useState(value);
   const [query, setQuery] = useState("");
@@ -61,7 +64,8 @@ export function PublicSearchableSelect({ id, name, options, value, required, dis
     );
   }
 
-  const shown = typing ? options.filter((option) => option.label.toLowerCase().includes(query.trim().toLowerCase())) : options;
+  // A long list (SSIC has well over a thousand codes) shows its first 50 matches and asks the person to type more.
+  const { shown, more } = filterComboOptions(options, typing ? query : "");
   const selectedLabel = options.find((option) => option.value === picked)?.label ?? "";
   const pick = (index: number) => {
     const choice = shown[index];
@@ -109,7 +113,7 @@ export function PublicSearchableSelect({ id, name, options, value, required, dis
         aria-autocomplete="list"
         aria-activedescendant={open && shown[active] ? id + "-opt-" + active : undefined}
         value={typing ? query : selectedLabel}
-        placeholder="Search"
+        placeholder={placeholder || "Search"}
         onChange={(event) => {
           setQuery(event.target.value);
           setTyping(true);
@@ -143,6 +147,7 @@ export function PublicSearchableSelect({ id, name, options, value, required, dis
       )}
       <select ref={selectRef} id={id + "-native"} name={name} value={picked} onChange={(event) => setPicked(event.target.value)} className="sr-only" disabled={disabled} tabIndex={-1} aria-hidden="true">
         <option value="">Choose one</option>
+        {/* Every choice stays drawn here: the page's rules rewrite this select's options, and React must always find the same ones. */}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -150,7 +155,7 @@ export function PublicSearchableSelect({ id, name, options, value, required, dis
         ))}
       </select>
       {open ? (
-        <ul id={listId} role="listbox" className="pub-combo-list">
+        <ul id={listId} role="listbox" className="pub-combo-list" onMouseDown={(event) => event.preventDefault()}>
           {shown.length === 0 ? <li className="mut">Nothing matches</li> : null}
           {shown.map((option, index) => (
             <li
@@ -167,6 +172,11 @@ export function PublicSearchableSelect({ id, name, options, value, required, dis
               {option.label}
             </li>
           ))}
+          {more > 0 ? (
+            <li role="presentation" className="mut">
+              {more + " more. Type to narrow the list."}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>

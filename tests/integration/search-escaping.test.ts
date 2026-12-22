@@ -34,9 +34,9 @@ afterAll(async () => {
 
 describe("search terms are matched literally", () => {
   it("does not let % or _ match every ACRA row by UEN prefix or name", async () => {
-    expect(await searchAcraEntities(ctx, { query: "%%" })).toHaveLength(0);
-    expect(await searchAcraEntities(ctx, { query: "__" })).toHaveLength(0);
-    expect(await searchAcraEntities(ctx, { query: "2016" })).toHaveLength(1);
+    expect((await searchAcraEntities(ctx, { query: "%%" })).rows).toHaveLength(0);
+    expect((await searchAcraEntities(ctx, { query: "__" })).rows).toHaveLength(0);
+    expect((await searchAcraEntities(ctx, { query: "2016" })).rows).toHaveLength(1);
     const exported = await exportAcraEntities(ctx, { query: "%%" });
     expect(JSON.stringify(exported)).not.toContain("201604421M");
   });

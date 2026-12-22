@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ listAgreements: vi.fn(), readCompanyScope: vi.fn() }));
+const mocks = vi.hoisted(() => ({ listAgreements: vi.fn(), countAgreements: vi.fn(), readCompanyScope: vi.fn() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
-vi.mock("@/server/agreements/list-agreements", () => ({ AGREEMENTS_LIST_LIMIT: 500, listAgreements: mocks.listAgreements }));
+vi.mock("@/server/agreements/list-agreements", () => ({ AGREEMENTS_PAGE_SIZE: 50, AGREEMENTS_SORT_LIMIT: 5000, listAgreements: mocks.listAgreements }));
+vi.mock("@/server/agreements/count-agreements", () => ({ countAgreements: mocks.countAgreements }));
 vi.mock("../../_shared/read-company-scope", () => ({ readCompanyScope: mocks.readCompanyScope }));
 vi.mock("../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [{ value: "c1", label: "Kopi Lane Holdings Pte Ltd" }] }));
 vi.mock("next/navigation", () => ({
@@ -19,6 +20,7 @@ describe("agreements list page", () => {
 
   beforeEach(() => {
     mocks.listAgreements.mockReset();
+    mocks.countAgreements.mockReset().mockResolvedValue(0);
     mocks.readCompanyScope.mockReset();
   });
 
@@ -26,7 +28,7 @@ describe("agreements list page", () => {
     mocks.readCompanyScope.mockResolvedValue("c1");
     mocks.listAgreements.mockResolvedValue([]);
     const html = await render();
-    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: undefined, companyId: "c1" });
+    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: undefined, companyId: "c1", page: 1 });
     expect(html).toContain("Kopi Lane Holdings Pte Ltd");
     expect(html).toContain("/company-scope/clear?next=%2Fmoney%2Fagreements");
     expect(html).toContain("No agreements match Kopi Lane Holdings Pte Ltd");
@@ -38,7 +40,7 @@ describe("agreements list page", () => {
     mocks.readCompanyScope.mockResolvedValue(undefined);
     mocks.listAgreements.mockResolvedValue([]);
     const html = await render();
-    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: undefined, companyId: undefined });
+    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: undefined, companyId: undefined, page: 1 });
     expect(html).toContain("No service agreements yet");
     expect(html).not.toContain("/company-scope/clear");
   });
@@ -59,7 +61,7 @@ describe("agreements list page", () => {
     mocks.readCompanyScope.mockResolvedValue(undefined);
     mocks.listAgreements.mockResolvedValue([]);
     const html = await render({ q: "kopi", status: "draft", renewing: "soon" });
-    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: "kopi", companyId: undefined, status: "draft", renewing: true });
+    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: "kopi", companyId: undefined, status: "draft", renewing: true, page: 1 });
     expect(html).toContain("No agreements match “kopi”, Status: Draft and Renewing soon");
     expect(html).toContain("Clear search and filters");
     expect(html).toContain("/money/agreements?q=kopi&amp;status=draft&amp;renewing=soon&amp;");
@@ -73,5 +75,16 @@ describe("agreements list page", () => {
     mocks.listAgreements.mockResolvedValue([]);
     const html = await render({ status: "draft" });
     expect(html).toContain("/company-scope/clear?next=%2Fmoney%2Fagreements%3Fstatus%3Ddraft");
+  });
+
+  it("pages a long list and keeps the filters and the column order in the page links", async () => {
+    mocks.readCompanyScope.mockResolvedValue(undefined);
+    mocks.countAgreements.mockResolvedValue(120);
+    mocks.listAgreements.mockResolvedValue([]);
+    const html = await render({ page: "2", status: "draft", sort: "title", dir: "desc" });
+    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ page: 2, sort: { key: "title", dir: "desc" } }));
+    expect(html).toContain("51-100 of 120 agreements");
+    expect(html).toContain("page 2 of 3");
+    expect(html).toContain("status=draft&amp;sort=title&amp;dir=desc&amp;page=3");
   });
 });

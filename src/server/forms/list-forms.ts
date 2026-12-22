@@ -19,7 +19,8 @@ export async function listForms(ctx: Ctx, filter: ListFormsFilter = {}) {
   const sort = filter.sort ?? "updated";
   const forms = await scoped.form.findMany({
     where: { deletedAt: null, ...(status ? { status } : {}) },
-    orderBy: sort === "created" ? { createdAt: "desc" } : { updatedAt: "desc" },
+    // id last, so two forms changed in the same instant keep one order from page to page.
+    orderBy: [sort === "created" ? { createdAt: "desc" as const } : { updatedAt: "desc" as const }, { id: "asc" as const }],
     select: {
       id: true,
       title: true,

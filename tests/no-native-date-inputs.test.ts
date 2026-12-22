@@ -6,8 +6,9 @@ import { describe, expect, it } from "vitest";
 // (mm/dd/yyyy in some locales), so every date field uses DateInput or DateTimeInput. No file is allowed
 // to hold the native control: the calendar is our own (DateCalendar), so no file holds one now.
 // One exception on purpose: the public form's date box. The house DateInput cannot post its value without script (its visible box
-// has no name and its hidden value is fixed at render), and the public form must work with script off, so that one control is a
-// native date input. It posts YYYY-MM-DD whatever the browser shows.
+// has no name and its hidden value is fixed at render), and the public form must work with script off, so that one control draws a native
+// date input first, and swaps to DateInput (the app's own box and calendar) once script runs. The native box posts YYYY-MM-DD whatever
+// the browser shows.
 const ALLOWED = new Set<string>(["src/app/(public)/f/[publicId]/_components/PublicFormDateControl.tsx"]);
 
 function files(dir: string): string[] {

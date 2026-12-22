@@ -7,7 +7,7 @@ export async function loadDeletedPartials(ctx: Ctx): Promise<DeletedItem[]> {
   const rows = await getScopedDb(ctx).templatePartial.findMany({
     where: { deletedAt: { not: null } },
     select: { id: true, name: true, deletedAt: true },
-    orderBy: { deletedAt: "desc" },
+    orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
     take: BIN_LIST_LIMIT,
   });
   return rows.map((row) => ({

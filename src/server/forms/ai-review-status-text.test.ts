@@ -10,6 +10,7 @@ const BASE_REVIEW: AiReview = {
   tags: [],
   sections: [],
   model: null,
+  runKey: null,
   warningSignature: null,
   resolvedWarningSignature: null,
   resolvedAt: null,

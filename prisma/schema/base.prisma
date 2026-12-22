@@ -47,6 +47,7 @@ enum ProposalSource {
   BIZFILE
   EMAIL
   DOCUMENT
+  AUTOMATION
 }
 
 enum ProposalStatus {

@@ -6,6 +6,7 @@ const PLURALS: Record<IntakeKind, string> = {
   DOCUMENT: "Documents",
   EMAIL: "Emails",
   AGENT: "Agents",
+  AUTOMATION: "Automations",
 };
 
 // The filter chip text for one source.

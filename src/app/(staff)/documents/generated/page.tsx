@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ActiveFilterChips, Button, ButtonLink, InlineSearch, PageHead } from "@/components/ui";
+import { ActiveFilterChips, Button, ButtonLink, InlineSearch, PageHead, Pager, withSort } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { clampPage } from "@/lib/sort/clamp-page";
+import { readSort } from "@/lib/sort/read-sort";
+import { readPage } from "@/lib/url/read-page";
+import { GENERATED_SORT_KEYS } from "@/server/generation/generated-sort-keys";
+import { countListedGeneratedDocuments } from "@/server/generation/count-listed-generated-documents";
 import { countGeneratedDocuments } from "@/server/generation/count-generated-documents";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
@@ -15,6 +20,8 @@ import { GeneratedTable } from "./_components/GeneratedTable";
 import { generatedListHref } from "./_lib/generated-list-href";
 import { readGeneratedFilters } from "./_lib/read-generated-filters";
 
+const PAGE_SIZE = 50;
+
 export const metadata: Metadata = { title: "Document generation · Oakportal" };
 
 type PageProps = {
@@ -24,15 +31,20 @@ type PageProps = {
 // Generated documents with a status control and search; archived ones show only under Archived. Ticked rows get bulk actions (finalize,
 // archive, delete, download, send for signing).
 export default async function Page({ searchParams }: PageProps) {
-  const filters = readGeneratedFilters(await searchParams);
+  const params = await searchParams;
+  const filters = readGeneratedFilters(params);
+  const sort = readSort(params, GENERATED_SORT_KEYS);
   const ctx = await requireCtx();
   // A batch link names its own documents, so it wins over the company picked in the top bar.
   const companyId = filters.batchId ? undefined : await readCompanyScope(ctx);
-  const [rows, counts, companyChoices] = await Promise.all([
-    listGeneratedDocuments(ctx, { ...filters, companyId }),
+  // Count first, so a page past the end (or one whose last document was just deleted) reads the last page, never an empty table.
+  const [total, counts, companyChoices] = await Promise.all([
+    countListedGeneratedDocuments(ctx, { ...filters, companyId }),
     countGeneratedDocuments(ctx, filters.batchId, companyId),
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
   ]);
+  const page = clampPage(readPage(params.page), total, PAGE_SIZE);
+  const rows = await listGeneratedDocuments(ctx, { ...filters, companyId, page, limit: PAGE_SIZE, sort });
   const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
   const [canUpdate, canDelete, canCreateEnvelope, canUpdateEnvelope] = await Promise.all([
     hasPermission(ctx, "generation", "update"),
@@ -59,7 +71,7 @@ export default async function Page({ searchParams }: PageProps) {
         ) : null}
       </div>
       <section className="card" aria-label="Generated documents">
-        <GeneratedTable rows={rows} statusFilter={filters.status} searchText={filters.q}
+        <GeneratedTable rows={rows} sort={{ current: sort, baseHref: generatedListHref(filters), presorted: true }} statusFilter={filters.status} searchText={filters.q}
           companyLabel={companyLabel}
           canUpdate={canUpdate}
           canDelete={canDelete}
@@ -81,6 +93,7 @@ export default async function Page({ searchParams }: PageProps) {
             </>
           }
         />
+        <Pager page={page} pageSize={PAGE_SIZE} total={total} baseHref={withSort(generatedListHref(filters), sort)} noun={["document", "documents"]} label="Document pages" />
       </section>
     </>
   );

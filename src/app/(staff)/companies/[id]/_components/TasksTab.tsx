@@ -1,12 +1,13 @@
-import Link from "next/link";
-import { Card, EmptyState } from "@/components/ui";
+import { Card, EmptyState, Pager } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { countNoun } from "@/lib/labels/count-noun";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { toTaskView } from "../../../tasks/_lib/to-task-view";
 import { CompanyNewTask } from "./CompanyNewTask";
-import { loadCompanyTasks, TASKS_SHOWN } from "./load-company-tasks";
+import { loadCompanyTasks } from "./load-company-tasks";
+import { TASKS_PAGE_SIZE } from "./load-task-window";
 import type { TaskShow } from "./task-show";
+import { taskShowHref } from "./task-show-href";
 import { TasksList } from "./TasksList";
 import { TasksShowChips } from "./TasksShowChips";
 
@@ -15,12 +16,14 @@ export interface TasksTabProps {
   companyName: string;
   ctx: Ctx;
   show: TaskShow;
+  /** ?page= on the company page, from 1. */
+  page?: number;
 }
 
 // The Tasks tab: this company's tasks (open first, Done or All), each opening its task. Without the right to read tasks it says so.
-export async function TasksTab({ companyId, companyName, ctx, show }: TasksTabProps) {
+export async function TasksTab({ companyId, companyName, ctx, show, page = 1 }: TasksTabProps) {
   const canCreate = await hasPermission(ctx, "tasks", "create");
-  const result = await loadCompanyTasks(ctx, companyId, show);
+  const result = await loadCompanyTasks(ctx, companyId, show, page);
   if (!result) {
     return (
       <Card title="Tasks">
@@ -38,12 +41,7 @@ export async function TasksTab({ companyId, companyName, ctx, show }: TasksTabPr
     >
       <TasksShowChips companyId={companyId} show={show} />
       <TasksList rows={rows} show={show} canCreate={canCreate} />
-      {result.total > TASKS_SHOWN ? (
-        <p className="foot-note">
-          {`Showing the first ${TASKS_SHOWN} of ${result.total}. `}
-          <Link href={"/tasks?company=" + companyId}>Open all in Tasks</Link>
-        </p>
-      ) : null}
+      <Pager page={result.page} pageSize={TASKS_PAGE_SIZE} total={result.total} baseHref={taskShowHref(companyId, show)} noun={["task", "tasks"]} label="Task pages" />
     </Card>
   );
 }

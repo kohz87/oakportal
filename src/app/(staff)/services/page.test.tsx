@@ -12,7 +12,8 @@ vi.mock("@/server/client-services/get-service-owner", () => ({ getServiceOwner: 
 vi.mock("@/server/client-services/get-services-roster", () => ({
   getServicesRoster: async () => ({ serviceRows: [], families: [], statusCounts: { active: 0, paused: 0, ended: 0 }, showBilling: false, totalCompanies: 0 }),
 }));
-vi.mock("./_lib/page-sorted-service-ids", () => ({ pageSortedServiceIds: vi.fn() }));
+const paged = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<{ ids: string[]; total: number }>>(async () => ({ ids: [], total: 0 })));
+vi.mock("./_lib/page-sorted-service-ids", () => ({ pageSortedServiceIds: paged }));
 vi.mock("./_components/AssignClientOwnerDialog", () => ({ AssignClientOwnerDialog: () => null }));
 vi.mock("./_components/AssignServiceDialog", () => ({ AssignServiceDialog: () => null }));
 vi.mock("./_components/ServiceDrawerBody", () => ({ ServiceDrawerBody: () => null }));
@@ -28,6 +29,20 @@ const render = async (query: Record<string, string>) => renderToStaticMarkup(awa
 describe("Services page", () => {
   it("keeps Clear inside the Archived view", async () => {
     expect(await render({ status: "archived" })).toContain('href="/services?status=archived"');
+  });
+
+  it("pages the services, not the companies, when no column is sorted", async () => {
+    paged.mockClear();
+    const html = await render({});
+    expect(paged).toHaveBeenCalledTimes(1);
+    expect(paged.mock.calls[0]![2]).toBeUndefined();
+    expect(html).not.toContain("companies");
+  });
+
+  // The roster mock counts no company, so a pager fed the company count would fail here.
+  it("gives the pager the number of services", async () => {
+    paged.mockResolvedValueOnce({ ids: [], total: 450 });
+    expect(await render({ page: "2" })).toContain("201-400 of 450 services");
   });
 
   it("marks the table card svc-table so long pills get the full row on phones", async () => {

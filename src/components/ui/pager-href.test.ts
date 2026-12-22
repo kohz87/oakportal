@@ -11,3 +11,10 @@ describe("pagerHref", () => {
     expect(pagerHref("/tasks?q=kopi&page=2", 1)).toBe("/tasks?q=kopi");
   });
 });
+
+describe("pagerHref with another page name", () => {
+  it("uses the given name and leaves the plain page alone", () => {
+    expect(pagerHref("/communication?logPage=2&page=3", 4, "emailPage")).toBe("/communication?logPage=2&page=3&emailPage=4");
+    expect(pagerHref("/communication?emailPage=2&logPage=3", 1, "emailPage")).toBe("/communication?logPage=3");
+  });
+});

@@ -9,6 +9,8 @@ const common = {
   setupFiles: ["./tests/setup.ts"],
   // afterAll cleanup loops (deleteTestWorkspace) overran the default 10 s on the slower, loaded CI runner.
   hookTimeout: 120_000,
+  // Most integration tests work on the real database: one that takes 1 to 2 seconds alone can take over 5 (the default) while every worker shares it.
+  testTimeout: 20_000,
 };
 
 // Two projects: the unit tests that cannot leak state share workers (much less module loading); all the rest, including

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead } from "@/components/ui";
+import { describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { paginateRows } from "@/lib/sort/paginate-rows";
+import { readPage } from "@/lib/url/read-page";
 import { countNewResponsesByForm } from "@/server/forms/count-new-responses-by-form";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
 import { listFormsNeedingAttention } from "@/server/forms/list-forms-needing-attention";
@@ -16,6 +18,7 @@ import { FormStatusTabs } from "./_components/FormStatusTabs";
 import { FormsSideColumn } from "./_components/FormsSideColumn";
 import { NewFormButton } from "./_components/NewFormButton";
 import { PresetListsButton } from "./_components/PresetListsButton";
+import { formsListHref } from "./_lib/forms-list-href";
 import { matchFormSearch } from "./_lib/match-form-search";
 import { readFormSort } from "./_lib/read-form-sort";
 import { readTab } from "./_lib/read-tab";
@@ -23,6 +26,7 @@ import { readTab } from "./_lib/read-tab";
 export const metadata: Metadata = { title: "Forms · Oakportal" };
 
 const TABS = ["all", "draft", "published", "archived"] as const;
+const PAGE_SIZE = 50;
 
 // The forms list: every form with its status and counts, a status filter, and a side column of warnings and recent responses.
 export default async function Page(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -31,6 +35,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   const active = readTab(params.status, TABS);
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
   const sort = readFormSort(params.sort);
+  const page = readPage(params.page);
   const [canCreate, canUpdate, canDelete, allForms, completion, recent, presets, newByForm, attention] = await Promise.all([
     hasPermission(ctx, "forms", "create"),
     hasPermission(ctx, "forms", "update"),
@@ -86,7 +91,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
           {rows.length === 0 ? (
             <EmptyState title={empty.title} description={empty.hint} action={<EmptyClear empty={empty} href="/documents/forms" />} />
           ) : null}
-          {rows.map((form) => (
+          {paginateRows(rows, page, PAGE_SIZE).map((form) => (
             <FormListCard
               key={form.id}
               id={form.id}
@@ -107,6 +112,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
               canDelete={canDelete}
             />
           ))}
+          <Pager page={page} pageSize={PAGE_SIZE} total={rows.length} baseHref={formsListHref(search, active, sort)} noun={["form", "forms"]} label="Form pages" />
         </section>
         <FormsSideColumn attention={attention} recent={recent} />
       </div>

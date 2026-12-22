@@ -25,7 +25,26 @@ describe("PublicFormFieldRow errors", () => {
   it("leaves a good question unmarked", () => {
     const out = render({});
     expect(out).not.toContain("aria-invalid");
-    expect(out).not.toContain("-error");
+    // The message line is there for the page to fill in, empty and hidden.
+    expect(out).toMatch(/<p id="pf-legal_name-error" class="foot-note pub-missing" data-pub-message="" hidden=""><\/p>/);
+    expect(out).not.toContain("aria-describedby");
+  });
+  it("draws the box of a stored ID number without required, and with required when nothing is stored", () => {
+    expect(render({ isIdNumber: true }, { hasStoredId: true })).not.toMatch(/<input[^>]*required/);
+    expect(render({ isIdNumber: true })).toMatch(/<input[^>]*required/);
+  });
+  it("keeps the label, hint and ID note in a head, and the control and message in a body, so a row of questions lines up", () => {
+    const out = render({ hint: { kind: "text", text: "A hint." } });
+    expect(out).toMatch(/<div class="pub-head"><div class="pub-label-line">.*A hint\..*<\/div><div class="pub-body"><input/s);
+  });
+  it("names what the page needs to check Continue: the key, type, whether it is needed and what is kept", () => {
+    const out = render({}, { hasStoredId: true });
+    expect(out).toContain('data-pub-row="legal_name"');
+    expect(out).toContain('data-pub-type="SHORT_TEXT"');
+    expect(out).toContain('data-pub-need="1"');
+    expect(render({ isRequired: false })).not.toContain("data-pub-need");
+    expect(render({ isRequired: false, requiredMark: true })).toContain('data-pub-need="1"');
+    expect(render({ isReadOnly: true })).not.toContain("data-pub-need");
   });
 });
 
@@ -87,6 +106,11 @@ describe("PublicFormFieldRow accessible name", () => {
 
   it("adds no aria-label when the label is shown", () => {
     expect(render({})).not.toContain("aria-label");
+  });
+
+  it("says when a dropdown is fed by a section's entries, so the page does not ask for it before there are entries", () => {
+    expect(render({ type: "DROPDOWN", validation: { optionsFromRepeatFieldKey: "name" } } as unknown as Partial<PublicFormField>)).toContain('data-pub-feeds="1"');
+    expect(render({ type: "DROPDOWN" })).not.toContain("data-pub-feeds");
   });
 
   it("names a hidden-label choice group", () => {

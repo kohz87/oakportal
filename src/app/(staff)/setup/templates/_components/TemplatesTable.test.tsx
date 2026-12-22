@@ -28,4 +28,12 @@ describe("TemplatesTable", () => {
     expect(html).toContain(renderToStaticMarkup(<Pill tone="grey">Letter</Pill>));
     expect(html).not.toContain(renderToStaticMarkup(<Pill tone="blue">Letter</Pill>));
   });
+
+  it("shows 50 templates a page and a pager", () => {
+    const rows = Array.from({ length: 120 }, (_, n) => ({ id: "t" + n, name: "ZZ UX TEST Template " + String(n).padStart(3, "0"), category: "LETTER", isActive: true, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate: false, wordNeeds: [] }) as unknown as TemplateListRow);
+    const html = renderToStaticMarkup(<TemplatesTable rows={rows} toolbar={null} />);
+    expect(html).toContain("1-50 of 120 templates");
+    expect(html).toContain("ZZ UX TEST Template 049");
+    expect(html).not.toContain("ZZ UX TEST Template 050");
+  });
 });

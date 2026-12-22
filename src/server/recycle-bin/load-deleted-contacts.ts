@@ -11,7 +11,7 @@ export async function loadDeletedContacts(ctx: Ctx): Promise<DeletedItem[]> {
   const rows = await scoped.contact.findMany({
     where: { deletedAt: { not: null }, ...(merged.length > 0 ? { id: { notIn: merged } } : {}) },
     select: { id: true, fullName: true, deletedAt: true },
-    orderBy: { deletedAt: "desc" },
+    orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
     take: BIN_LIST_LIMIT,
   });
   return rows.map((row) => ({

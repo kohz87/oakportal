@@ -30,6 +30,7 @@ model Form {
   uploads          FormUpload[]
   urlHealths       FormUrlHealth[]
   contactLinks     ContactFormLink[]
+  automations Automation[]
 
   @@unique([workspaceId, slug])
   @@unique([workspaceId, id])

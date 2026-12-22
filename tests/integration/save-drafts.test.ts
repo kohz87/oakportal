@@ -6,6 +6,7 @@ import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draf
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
+import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { discardPartialDraft } from "@/server/templates/discard-partial-draft";
@@ -63,12 +64,12 @@ describe("generate wizard drafts (integration)", () => {
     const other = personCtx(colleague.id, owner.workspaceId, role.id);
     const state = { step: 3, templateIds: ["tpl-kept"], companyIds: [], category: "All", query: "", masterValues: { "signer.idNumber": "S1234567D", note: "Harbourline Logistics" } };
     const saved = await saveWizardDraft(owner.ctx, { state });
-    const listed = await listWizardDrafts(owner.ctx);
+    const listed = (await listWizardDrafts(owner.ctx)).drafts;
     expect(listed).toHaveLength(1);
     const shown = listed[0]?.values.map((item) => item.value).join(" ") ?? "";
     expect(shown).not.toContain("S1234567D");
     expect(shown).toContain("Harbourline Logistics");
-    expect(await listWizardDrafts(other)).toEqual([]);
+    expect((await listWizardDrafts(other)).drafts).toEqual([]);
     await expect(getWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
     await expect(deleteWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
     await expect(saveWizardDraft(other, { id: saved.id, state })).rejects.toBeInstanceOf(NotFoundError);
@@ -85,11 +86,22 @@ describe("generate wizard drafts (integration)", () => {
     await expect(saveWizardDraft(full.ctx, { state: { ...state, step: 9 } })).rejects.toBeInstanceOf(ValidationError);
     // A batch with no document in it is not worth saving, so no empty draft is made.
     await expect(saveWizardDraft(full.ctx, { state: { ...state, templateIds: [] } })).rejects.toThrow(/Add at least one template/);
-    expect(await listWizardDrafts(full.ctx)).toEqual([]);
+    expect((await listWizardDrafts(full.ctx)).drafts).toEqual([]);
     const saved = await saveWizardDraft(full.ctx, { state });
     await deleteWizardDraft(full.ctx, saved.id, "generated");
     expect(await auditActions(full.workspaceId, "generation")).toContain("WIZARD_DRAFT_COMPLETED");
-    expect(await listWizardDrafts(full.ctx)).toEqual([]);
+    expect((await listWizardDrafts(full.ctx)).drafts).toEqual([]);
+  });
+
+  it("says an older draft is left out only when there are more than the list holds", async () => {
+    const user = await makeVaultUser("wizard-draft-limit", GRANTS);
+    const state = { step: 1, templateIds: ["tpl-kept"], companyIds: [], category: "All", query: "", masterValues: {} };
+    for (let i = 0; i < WIZARD_DRAFT_LIST_LIMIT; i += 1) await saveWizardDraft(user.ctx, { state });
+    expect(await listWizardDrafts(user.ctx)).toMatchObject({ older: false });
+    await saveWizardDraft(user.ctx, { state });
+    const listed = await listWizardDrafts(user.ctx);
+    expect(listed.older).toBe(true);
+    expect(listed.drafts).toHaveLength(WIZARD_DRAFT_LIST_LIMIT);
   });
 });
 

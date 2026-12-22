@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { writeOakcloudArchive } from "../../../scripts/migration/fixture/backup/archive-writer";
 import { BackupImportError } from "@/server/migration-import/oakcloud-backup/backup-import-error";
 import { openOakcloudBackup } from "@/server/migration-import/oakcloud-backup/open-oakcloud-backup";
-import { makeScratchDir } from "./scratch-dir";
+import { makeScratchDirs } from "./scratch-dir";
+
+const scratchDir = makeScratchDirs();
 
 const PASSWORD = "made-up-backup-password-1";
 const HOSTILE_NAMES = [
@@ -23,7 +25,7 @@ const HOSTILE_NAMES = [
 ];
 
 async function refuse(entries: Array<{ name: string; data: Buffer }>): Promise<void> {
-  const dir = makeScratchDir();
+  const dir = scratchDir();
   const archive = join(dir, "hostile.oakbackup");
   await writeOakcloudArchive(archive, PASSWORD, entries);
   const staging = join(dir, "staging");

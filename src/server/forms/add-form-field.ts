@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -19,6 +20,10 @@ export async function addFormField(ctx: Ctx, input: unknown) {
   const form = await loadFormOrThrow(ctx, data.formId);
   const key = await ensureUniqueFieldKey(ctx, form.id, toFieldKey(data.label));
   const scoped = getScopedDb(ctx);
+  // A question fed by a list keeps the link, not a copy (as when the list is chosen in the question's own panel): later changes to the list reach it.
+  if (data.presetId !== undefined && !(await scoped.formOptionPreset.findFirst({ where: { id: data.presetId }, select: { id: true } }))) {
+    throw new NotFoundError("That list was not found.");
+  }
   const rows = await scoped.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" }, select: { id: true, position: true } });
   const after = data.afterFieldId === undefined ? rows.length - 1 : rows.findIndex((row) => row.id === data.afterFieldId);
   if (after < -1 || (data.afterFieldId !== undefined && after < 0)) throw new NotFoundError("Question not found");
@@ -32,7 +37,8 @@ export async function addFormField(ctx: Ctx, input: unknown) {
         label: data.label,
         key,
         isRequired: data.isRequired,
-        options: toFieldOptionsJson({ stored: data.choices, mapTo: null, presetId: null }),
+        options: data.presetId === undefined ? toFieldOptionsJson({ stored: data.choices, mapTo: null, presetId: null }) : Prisma.DbNull,
+        ...(data.presetId === undefined ? {} : { optionPresetId: data.presetId }),
         position: (rows.at(-1)?.position ?? 0) + 1,
       },
     });

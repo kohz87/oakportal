@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ActiveFilterChips, DataTable, describeEmpty, EmptyClear, InlineSearch, PageHead, Pill, TableToolbar, type DataColumn } from "@/components/ui";
+import { ActiveFilterChips, DataTable, describeEmpty, EmptyClear, InlineSearch, PageHead, Pager, Pill, TableToolbar, type DataColumn } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { clampPage } from "@/lib/sort/clamp-page";
 import { readSort } from "@/lib/sort/read-sort";
+import { withSortParams } from "@/lib/sort/with-sort-params";
+import { readPage } from "@/lib/url/read-page";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { formatDate } from "@/lib/time/format";
 import { countRates } from "@/server/fx/count-rates";
-import { listRates, RATES_LIST_LIMIT } from "@/server/fx/list-rates";
+import { listRates, RATES_PAGE_SIZE } from "@/server/fx/list-rates";
 import { loadRateFreshness } from "@/server/fx/load-rate-freshness";
 import type { ExchangeRateDto } from "@/server/fx/to-rate-dto";
 import { AddRateButton } from "./_components/AddRateButton";
@@ -21,7 +24,6 @@ import { formatRate } from "./_lib/format-rate";
 import { parseRateFilters } from "./_lib/parse-rate-filters";
 import { rateFilterItems } from "./_lib/rate-filter-items";
 import { rateFiltersHref } from "./_lib/rate-filters-href";
-import { rateSortValue } from "./_lib/rate-sort-value";
 
 export const metadata: Metadata = { title: "Exchange rates · Oakportal" };
 
@@ -43,8 +45,8 @@ const COLUMNS: readonly DataColumn<ExchangeRateDto>[] = [
         </span>
       ),
   },
-  { key: "rate", label: "Rate", numeric: true, render: (rate) => formatRate(rate.rate), sortValue: (rate) => rateSortValue(rate, "rate") },
-  { key: "inverseRate", label: "Inverse", numeric: true, render: (rate) => formatRate(rate.inverseRate, 4), sortValue: (rate) => rateSortValue(rate, "inverseRate") },
+  { key: "rate", label: "Rate", numeric: true, render: (rate) => formatRate(rate.rate) },
+  { key: "inverseRate", label: "Inverse", numeric: true, render: (rate) => formatRate(rate.inverseRate, 4) },
   {
     key: "sourceLabel",
     label: "Source",
@@ -71,8 +73,11 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     from: filters.from || undefined,
     to: filters.to || undefined,
   };
-  const [rates, counts, freshness] = await Promise.all([listRates(ctx, { ...query, view: filters.view }), countRates(ctx, query), loadRateFreshness(ctx)]);
   const sort = readSort(params, SORT_KEYS);
+  const [counts, freshness] = await Promise.all([countRates(ctx, query), loadRateFreshness(ctx)]);
+  const total = filters.view === "latest" ? counts.latest : counts.all;
+  const page = clampPage(readPage(params.page), total, RATES_PAGE_SIZE);
+  const rates = await listRates(ctx, { ...query, view: filters.view, page, sort: sort?.key, dir: sort?.dir });
   const baseHref = rateFiltersHref(filters);
   const filterItems = rateFilterItems(filters);
   const empty = describeEmpty({
@@ -114,12 +119,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           columns={COLUMNS}
           rows={rates}
           rowKey={(rate) => rate.id}
-          sort={{ current: sort, baseHref }}
+          sort={{ current: sort, baseHref, presorted: true }}
           emptyText={empty.title}
           emptyHint={empty.hint}
           emptyAction={<EmptyClear empty={empty} href="/money/fx" />}
         />
-        {filters.view === "all" && counts.all > RATES_LIST_LIMIT ? <p className="foot-note">Showing the newest {RATES_LIST_LIMIT} of {counts.all} rates. Search or filter to narrow them down.</p> : null}
+        <Pager page={page} pageSize={RATES_PAGE_SIZE} total={total} baseHref={withSortParams(baseHref, sort)} noun={["rate", "rates"]} label="Rate pages" />
         </div>
       </section>
     </>

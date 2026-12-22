@@ -25,7 +25,7 @@ export async function listDrafts(ctx: Ctx, formId: string): Promise<DraftRow[]> 
   const [drafts, fields] = await Promise.all([
     scoped.formDraft.findMany({
       where: { formId: form.id, expiresAt: { gt: new Date() }, ...SAVED_DRAFTS_ONLY },
-      orderBy: { lastSavedAt: "desc" },
+      orderBy: [{ lastSavedAt: "desc" }, { id: "asc" }],
       select: { id: true, respondentName: true, respondentEmail: true, companyId: true, answers: true, lastSavedAt: true, expiresAt: true },
     }),
     scoped.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" }, select: { key: true, type: true, inputType: true, condition: true } }),

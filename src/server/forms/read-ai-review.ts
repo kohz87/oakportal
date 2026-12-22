@@ -13,6 +13,8 @@ export interface AiReview {
   tags: string[];
   sections: AiReviewSection[];
   model: string | null;
+  // Set on a review an automation wrote here; null on one the old system stored.
+  runKey: string | null;
   warningSignature: string | null;
   resolvedWarningSignature: string | null;
   resolvedAt: string | null;
@@ -24,7 +26,7 @@ export interface AiReview {
   error: string | null;
 }
 
-// The review an earlier system stored in metadata.aiReview, read with its limits. Read only: nothing is rewritten.
+// The review stored in metadata.aiReview (by an automation here, or by the old system), read with its limits. Read only: nothing is rewritten.
 // Returns null for no review, the legacy shape (riskLevel / warnings / recommendedActions), or an unknown status. Never throws.
 export function readAiReview(metadata: unknown): AiReview | null {
   const review = asJsonRecord(asJsonRecord(metadata).aiReview);
@@ -80,6 +82,7 @@ export function readAiReview(metadata: unknown): AiReview | null {
     tags: list(review.tags, 12, 120),
     sections,
     model: text(review.model, 120),
+    runKey: text(review.runKey, 128),
     warningSignature: text(review.warningSignature, 128),
     resolvedWarningSignature: text(review.resolvedWarningSignature, 128),
     resolvedAt: text(review.resolvedAt, 64),

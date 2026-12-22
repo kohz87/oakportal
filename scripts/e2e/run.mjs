@@ -21,6 +21,10 @@ import { f12OakcloudImport } from "./flows/f12-oakcloud-import.mjs";
 import { f13RevealIdNumber } from "./flows/f13-reveal-id-number.mjs";
 import { f14EditCompanyKeepsValues } from "./flows/f14-edit-company-keeps-values.mjs";
 import { f15TypeDateKeepsValue } from "./flows/f15-type-date-keeps-value.mjs";
+import { f16AutomationAiReview } from "./flows/f16-automation-ai-review.mjs";
+import { f17AutomationRecords } from "./flows/f17-automation-records.mjs";
+import { f18AutomationDocuments } from "./flows/f18-automation-documents.mjs";
+import { f19AutomationScore } from "./flows/f19-automation-score.mjs";
 import { checkMailMode } from "./lib/check-mail-mode.mjs";
 
 async function main() {
@@ -48,6 +52,12 @@ async function main() {
       await runFlow("13-reveal-id-number", page, f13RevealIdNumber);
       await runFlow("14-edit-company-keeps-values", page, f14EditCompanyKeepsValues);
       await runFlow("15-type-date-keeps-value", page, f15TypeDateKeepsValue);
+      // Needs the dev server itself started with its scheduler off (SCHEDULER_ENABLED not "true"): its own automations job would call the real AI.
+      // The flow cannot check the server's setting, and runs the job itself with a made-up AI reply, so it runs only with E2E_AUTOMATION=1.
+      if (process.env.E2E_AUTOMATION === "1") await runFlow("16-automation-ai-review", page, f16AutomationAiReview);
+      if (process.env.E2E_AUTOMATION === "1") await runFlow("17-automation-records", page, f17AutomationRecords);
+      if (process.env.E2E_AUTOMATION === "1") await runFlow("18-automation-documents", page, f18AutomationDocuments);
+      if (process.env.E2E_AUTOMATION === "1") await runFlow("19-automation-score", page, f19AutomationScore);
       // Needs a real .oakbackup file, so it runs only when E2E_OAKCLOUD_BACKUP names one.
       if (process.env.E2E_OAKCLOUD_BACKUP) await runFlow("12-oakcloud-import", page, f12OakcloudImport);
     }

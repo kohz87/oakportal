@@ -7,6 +7,7 @@ import { loadFormDraft } from "./load-form-draft";
 import { pageFieldErrors } from "./page-field-errors";
 import { findPageOfField } from "./pages/find-page-of-field";
 import { firstStopPage } from "./pages/first-stop-page";
+import { hiddenForStops } from "./pages/hidden-for-stops";
 import { planFormPages } from "./pages/plan-form-pages";
 import type { PublicFormField } from "./public-form-view";
 
@@ -18,11 +19,12 @@ export async function pageOfFailedPost(
 ): Promise<string | null> {
   const draft = await loadFormDraft(ctx, input.draftId, input.formId);
   const uploads = await loadDraftUploads(ctx, input.draftId);
-  const { hidden } = pruneHiddenAnswers(input.fields, answersForRules(input.fields, draft?.answers ?? {}, uploads.map((upload) => upload.fieldKey)));
+  const ruleAnswers = answersForRules(input.fields, draft?.answers ?? {}, uploads.map((upload) => upload.fieldKey));
+  const { hidden, answers: shownAnswers } = pruneHiddenAnswers(input.fields, ruleAnswers);
   const pages = planFormPages(input.fields, hidden);
   if (pages.length <= 1) return null;
   if (input.notice === "stopped") {
-    const stop = firstStopPage(pages, hidden);
+    const stop = firstStopPage(pages, hiddenForStops(input.fields, shownAnswers, hidden));
     if (stop !== -1) return pages[stop].key;
   }
   // After a submit every question was checked, so the first wrong one may be on any page; after a save only the marked ones count.

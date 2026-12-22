@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GENERATED_SORT_KEYS } from "./generated-sort-keys";
 import { isTimeKey } from "@/lib/time/is-time-key";
 import { formatTimeText } from "@/lib/time/format-time-text";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
@@ -57,6 +58,8 @@ export const listGeneratedDocumentsSchema = z.object({
   /** Which page of `limit` rows; without them the newest 200 are listed. */
   page: z.number().int().min(1).max(100000).default(1),
   limit: z.number().int().min(1).max(200).default(200),
+  /** A column sort of the whole list (see GENERATED_SORT_KEYS); without it the last changed come first. */
+  sort: z.object({ key: z.enum(GENERATED_SORT_KEYS), dir: z.enum(["asc", "desc"]) }).optional(),
 });
 
 export const renameDocumentSchema = z.object({

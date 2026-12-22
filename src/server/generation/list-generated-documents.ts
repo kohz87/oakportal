@@ -6,30 +6,31 @@ import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { loadSignedDates } from "./load-signed-dates";
 import { generatedListWhere } from "./generated-list-where";
 import { listGeneratedDocumentsSchema } from "./schemas";
+import { sortGeneratedIds } from "./sort-generated-ids";
 
-// Generated documents, newest first (archived ones only when asked for; one batch's documents when a batch is given). Search matches the title, the company name or the template name.
+// One page of the generated documents, last changed first unless a column sort is given (archived ones only when asked for; one batch's documents when a batch is given). Search matches the title, the company name or the template name.
 export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
   const filters = parseOrThrow(listGeneratedDocumentsSchema, input);
   await requirePermission(ctx, "generation", "read");
   const db = getScopedDb(ctx);
-  const rows = await db.generatedDocument.findMany({
-    where: await generatedListWhere(ctx, filters),
-    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-    skip: (filters.page - 1) * filters.limit,
-    take: filters.limit,
-    select: {
-      id: true,
-      title: true,
-      status: true,
-      companyId: true,
-      templateId: true,
-      createdById: true,
-      finalizedAt: true,
-      signedAt: true,
-      unfinalizedAt: true,
-      updatedAt: true,
-    },
-  });
+  const where = await generatedListWhere(ctx, filters);
+  const select = {
+    id: true,
+    title: true,
+    status: true,
+    companyId: true,
+    templateId: true,
+    createdById: true,
+    finalizedAt: true,
+    signedAt: true,
+    unfinalizedAt: true,
+    updatedAt: true,
+  } as const;
+  // A column sort puts the whole match in order first (only its sort fields are read), then the page's rows are read in that order.
+  const sortedIds = filters.sort ? await sortGeneratedIds(ctx, where, filters.sort, filters.page, filters.limit) : null;
+  const rows = sortedIds
+    ? await db.generatedDocument.findMany({ where: { id: { in: sortedIds } }, select }).then((found) => sortedIds.flatMap((id) => found.filter((row) => row.id === id)))
+    : await db.generatedDocument.findMany({ where, orderBy: [{ updatedAt: "desc" }, { id: "asc" }], skip: (filters.page - 1) * filters.limit, take: filters.limit, select });
   const companyIds = rows.flatMap((row) => (row.companyId ? [row.companyId] : []));
   const templateIds = rows.flatMap((row) => (row.templateId ? [row.templateId] : []));
   const [companyRows, templateRows, names, signedDates] = await Promise.all([

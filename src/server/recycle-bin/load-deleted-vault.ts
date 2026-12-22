@@ -7,7 +7,7 @@ export async function loadDeletedVault(ctx: Ctx): Promise<DeletedItem[]> {
   const rows = await getScopedDb(ctx).document.findMany({
     where: { deletedAt: { not: null } },
     select: { id: true, fileName: true, deletedAt: true, deletedById: true, deletedReason: true },
-    orderBy: { deletedAt: "desc" },
+    orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
     take: BIN_LIST_LIMIT,
   });
   return rows.map((row) => ({

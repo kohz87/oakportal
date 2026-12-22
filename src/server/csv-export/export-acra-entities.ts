@@ -4,7 +4,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { ACRA_EXPORT_CAP, acraExportSchema } from "./schemas";
-import { escapeLike } from "@/lib/db/escape-like";
+import { ACRA_ROW_SELECT } from "@/server/acra/acra-row-select";
+import { buildAcraWhere } from "@/server/acra/build-acra-where";
 
 // The ACRA register rows for a CSV, by name, with the page's search applied (name contains, or UEN prefix), at most
 // ACRA_EXPORT_CAP rows. An empty register gives a header-only file. The export is audited (no values).
@@ -13,20 +14,10 @@ export async function exportAcraEntities(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "acra", "read");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const found = await tx.acraEntity.findMany({
-      where: query
-        ? { OR: [{ entityName: { contains: escapeLike(query), mode: "insensitive" } }, { uen: { startsWith: escapeLike(query.toUpperCase()) } }] }
-        : {},
+      where: buildAcraWhere(query),
       orderBy: [{ entityName: "asc" }, { uen: "asc" }],
       take: ACRA_EXPORT_CAP + 1,
-      select: {
-        uen: true,
-        entityName: true,
-        entityType: true,
-        entityStatus: true,
-        registrationIncorporateDate: true,
-        primarySsicCode: true,
-        primarySsicDescription: true,
-      },
+      select: ACRA_ROW_SELECT,
     });
     const truncated = found.length > ACRA_EXPORT_CAP;
     const rows = found.slice(0, ACRA_EXPORT_CAP);

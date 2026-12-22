@@ -2,6 +2,7 @@ import { ButtonLink, EmptyState } from "@/components/ui";
 import { CompanyHead } from "./_components/CompanyHead";
 import { firstParam } from "@/lib/url/first-param";
 import { readSort } from "@/lib/sort/read-sort";
+import { readPage } from "@/lib/url/read-page";
 import { safeBackHref } from "@/lib/surface/safe-back-href";
 import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompany } from "./_components/load-company";
@@ -16,7 +17,7 @@ export const generateMetadata = titleMetadata("company");
 // The client page: the head card with its facts (stage, owner, risk and more), then the tab named in ?tab=. ?show= is the Tasks tab's filter. ?more=1 shows the extra cards the Profile and Billing tabs' buttons reveal.
 export default async function Page(props: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string | string[]; more?: string | string[]; back?: string | string[]; show?: string | string[] }>;
+  searchParams: Promise<{ tab?: string | string[]; more?: string | string[]; back?: string | string[]; show?: string | string[]; page?: string | string[] }>;
 }) {
   const { id } = await props.params;
   const search = await props.searchParams;
@@ -42,7 +43,7 @@ export default async function Page(props: {
         </div>
       ) : null}
       <CompanyHead companyId={id} view={loaded.view} tab={tab} ownerOptions={ownerOptions} sharePointOn={sharePointOn} canUpdate={canUpdate} />
-      <TabBody tab={tab} companyId={id} view={loaded.view} ctx={loaded.ctx} show={parseTaskShow(firstParam(search.show))} showMore={firstParam(search.more) === "1"} canEdit={canUpdate} sort={readSort(search, ["feeDescription", "periodLabel", "statusLabel", "amountLabel"])} />
+      <TabBody tab={tab} companyId={id} view={loaded.view} ctx={loaded.ctx} show={parseTaskShow(firstParam(search.show))} showMore={firstParam(search.more) === "1"} canEdit={canUpdate} page={readPage(search.page)} sort={readSort(search, ["feeDescription", "periodLabel", "statusLabel", "amountLabel"])} />
     </>
   );
 }

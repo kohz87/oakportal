@@ -55,4 +55,7 @@ export const JSON_FIELDS: Record<string, readonly string[]> = {
   AgentActionReceipt: ["result"],
   WorkspaceBackup: ["manifestJson", "errorDetails"],
   ContactMergeOperation: ["masterSnapshot", "sourceSnapshots", "fingerprints", "fieldDecisions", "movedRecordCounts", "matchingReasons"],
+  Automation: ["conditions"],
+  AutomationStep: ["config"],
+  AutomationRun: ["definition", "facts"],
 };

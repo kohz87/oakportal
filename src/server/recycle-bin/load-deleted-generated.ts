@@ -10,7 +10,7 @@ export async function loadDeletedGenerated(ctx: Ctx): Promise<DeletedItem[]> {
     // Drafts the system retired itself (a failed agreement draft) are clean-up, not user deletions, so they are not listed.
     where: { deletedAt: { not: null }, discardedBySystem: false },
     select: { id: true, title: true, deletedAt: true, status: true, createdAt: true, companyId: true, templateId: true, templateVersion: true },
-    orderBy: { deletedAt: "desc" },
+    orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
     take: BIN_LIST_LIMIT,
   });
   // The scoped client loads no relations, so the company and template names are read by id.

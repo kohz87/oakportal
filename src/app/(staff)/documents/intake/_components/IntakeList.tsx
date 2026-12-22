@@ -1,6 +1,6 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
-import { EmptyState, Pill } from "@/components/ui";
+import { EmptyState, Pager, Pill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { formatRelativeDateTime } from "@/lib/time/format-relative-date-time";
 import { intakeKindLabel } from "@/server/intake/intake-kind-label";
@@ -12,10 +12,14 @@ export interface IntakeListProps {
   items: IntakeListItem[];
   selectedId: string | null;
   source: IntakeListItem["kind"] | null;
+  /** The page shown, the page size and how many items the source holds, for the pager under the list. */
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
-// Pending items, newest first. Each row links to its item, and the page scroll carries the long list.
-export function IntakeList({ items, selectedId, source }: IntakeListProps) {
+// One page of pending items, newest first. Each row links to its item, and the page scroll carries the long list.
+export function IntakeList({ items, selectedId, source, page, pageSize, total }: IntakeListProps) {
   if (items.length === 0) {
     return (
       <section className="card flush intake-list">
@@ -30,12 +34,13 @@ export function IntakeList({ items, selectedId, source }: IntakeListProps) {
         return (
           <Link
             key={item.id}
-            href={intakeHref(source, item.id)}
+            href={intakeHref(source, item.id, page)}
             className={cx("li", "li-link", "intake-row", selected && "on")}
             aria-current={selected ? "true" : undefined}
           >
             <span className="intake-row-top">
-              <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
+              <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind, item.sourceName)}</Pill>
+              {item.linkedByAutomation ? <Pill tone={intakeKindTone("AUTOMATION")}>{intakeKindLabel("AUTOMATION", item.linkedByAutomation)}</Pill> : null}
               <span className="s">{formatRelativeDateTime(item.createdAt)}</span>
             </span>
             <b>{item.title}</b>
@@ -46,6 +51,7 @@ export function IntakeList({ items, selectedId, source }: IntakeListProps) {
           </Link>
         );
       })}
+      <Pager page={page} pageSize={pageSize} total={total} baseHref={intakeHref(source)} noun={["item", "items"]} label="Intake pages" />
     </section>
   );
 }

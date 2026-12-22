@@ -30,7 +30,7 @@ export function IntakeFieldRow({ field, open, fromBizfile, canEdit = false }: In
   return (
     <div className={cx("intake-field", shown === "REJECTED" && "is-rejected")}>
       <b className="intake-field-label">{field.label}</b>
-      {isNewCompany ? null : (
+      {isNewCompany || field.filledByAutomation ? null : (
         <span className="intake-value">
           <span>Now</span>
           <span className={cx(struck && "is-struck")}>{now}</span>
@@ -43,7 +43,11 @@ export function IntakeFieldRow({ field, open, fromBizfile, canEdit = false }: In
           <IntakeFieldEdit fieldId={field.id} fieldKey={field.fieldKey} label={field.label} value={typeof field.incomingValue === "string" ? field.incomingValue : ""} />
         ) : null}
       </span>
-      <IntakeDecisionButtons fieldId={field.id} decision={shown} disabled={!open} />
+      {field.filledByAutomation ? (
+        <span className="foot-note">Filled in by the automation</span>
+      ) : (
+        <IntakeDecisionButtons fieldId={field.id} decision={shown} disabled={!open} />
+      )}
     </div>
   );
 }

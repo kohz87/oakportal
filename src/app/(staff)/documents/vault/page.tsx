@@ -90,7 +90,7 @@ export default async function Page({ searchParams }: PageProps) {
           </section>
         </>
       ) : params.view === "folders" ? (
-        <VaultFoldersView ctx={ctx} params={params} companies={companies} />
+        <VaultFoldersView ctx={ctx} params={params} companies={companies} page={page} />
       ) : (
         <VaultSearchView ctx={ctx} params={params} />
       )}

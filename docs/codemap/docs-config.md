@@ -18,6 +18,7 @@ docs/MICROSOFT-365-SETUP.md — Owner's setup guide for the Microsoft 365 connec
 
 ## docs/codemap
 docs/codemap/app.md — Code map for src/app (routes, layouts, server actions)
+docs/codemap/automations.md — Code map for the automation module
 docs/codemap/components.md — Code map for src/components and src/styles
 docs/codemap/database.md — Code map for prisma (schema, seed)
 docs/codemap/docs-config.md — Code map for docs and root config files

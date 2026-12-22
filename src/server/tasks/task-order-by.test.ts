@@ -3,8 +3,8 @@ import { isDbSortedTaskKey } from "./is-db-sorted-task-key";
 import { taskOrderBy } from "./task-order-by";
 
 describe("taskOrderBy", () => {
-  it("keeps the default order (due date, then newest) without a sort", () => {
-    expect(taskOrderBy(undefined)).toEqual([{ dueDate: "asc" }, { createdAt: "desc" }]);
+  it("keeps the default order (due date, then newest, then id) without a sort", () => {
+    expect(taskOrderBy(undefined)).toEqual([{ dueDate: "asc" }, { createdAt: "desc" }, { id: "asc" }]);
   });
 
   it("orders by title and by due date, tasks with no date last", () => {

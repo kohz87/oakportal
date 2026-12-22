@@ -30,6 +30,18 @@ const LABELS: Record<string, string> = {
   SCORE_DISCONNECTED: "Disconnected",
   // Staff were shown the link; whether it was copied is not known.
   ESIGNING_LINK_COPIED: "Shown",
+  AUTOMATION_STEP_FAILED: "Automation step needs a person",
+  AUTOMATION_PAUSED: "Automation paused",
+  AUTOMATION_CREATED: "Automation created",
+  AUTOMATION_SAVED: "Automation changed",
+  AUTOMATION_ENABLED: "Automation turned on",
+  AUTOMATION_ARCHIVED: "Automation archived",
+  AUTOMATION_STEP_RETRIED: "Step tried again",
+  AUTOMATION_COMPANY_CHOSEN: "Company chosen for a step",
+  AUTOMATION_STEP_DISMISSED: "Step dismissed",
+  AUTOMATION_AI_REVIEW_RERUN: "AI review run again",
+  AUTOMATION_EVENT_SKIPPED: "Automation event skipped",
+  FORM_AI_REVIEW: "AI review written",
 };
 
 // Word-ending patterns, tried in order, for the keys the table does not list.

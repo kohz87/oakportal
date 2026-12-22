@@ -8,6 +8,7 @@ import { answerTypedText } from "./answer-typed-text";
 import { answerRequiredMessage } from "./answer-required-message";
 import type { AnswerField, AnswerValue } from "./answer-types";
 import { isAnswerable } from "./answerable-types";
+import { ID_NUMBER_MESSAGE } from "./id-number-messages";
 import { isNricFinLabel } from "./is-nric-fin-label";
 import { matchStoredValue } from "./match-stored-value";
 import { checkChoiceAnswer } from "./choices/check-choice-answer";
@@ -51,10 +52,10 @@ export function validateFieldAnswer(field: AnswerField, raw: unknown, context: F
   }
   if (field.isIdNumber) {
     const normalized = normalizeIdNumber(text);
-    if (!ID_NUMBER.test(normalized)) return { value: null, error: "Enter a valid ID number." };
+    if (!ID_NUMBER.test(normalized)) return { value: null, error: ID_NUMBER_MESSAGE.invalid };
     // Only a field that asks for an NRIC or FIN enforces the check letter; passport-only and generic ID fields accept any shape.
     if (isNricFinLabel(field.label, field.key) && NRIC_FIN_SHAPE.test(normalized) && checkNricFin(normalized) === null) {
-      return { value: null, error: "This ID number does not look right. Check the digits and the check letter at the end." };
+      return { value: null, error: ID_NUMBER_MESSAGE["check-letter"] };
     }
     return { value: normalized, error: null };
   }

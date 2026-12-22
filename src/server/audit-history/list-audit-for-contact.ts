@@ -14,5 +14,7 @@ export async function listAuditForContact(ctx: Ctx, input: ListAuditForContactIn
     resourceId: data.contactId,
     kind: data.kind,
     limit: data.limit,
+    page: data.page,
+    sort: data.sort,
   });
 }

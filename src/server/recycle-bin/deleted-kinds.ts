@@ -25,4 +25,5 @@ export const DELETED_KIND_RESOURCE: Record<DeletedKind, PermissionResource> = {
   generated: "generation",
 };
 
-export const BIN_LIST_LIMIT = 200;
+// The most records of one kind the list loads (the newest); the counts above the list cover them all.
+export const BIN_LIST_LIMIT = 1000;

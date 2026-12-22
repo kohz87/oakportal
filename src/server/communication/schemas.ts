@@ -19,6 +19,10 @@ export const listCommunicationsSchema = z
     from: z.coerce.date().optional(),
     to: z.coerce.date().optional(),
     limit: z.number().int().min(1).max(200).default(100),
+    /** Which page of `limit` rows, from 1. */
+    page: z.number().int().min(1).max(100000).default(1),
+    /** Only these communications (a page already put in order by a column sort). */
+    ids: z.array(z.string().min(1).max(64)).max(200).optional(),
   })
   .refine((v) => !v.from || !v.to || v.from <= v.to, { message: "From must be on or before to", path: ["to"] });
 

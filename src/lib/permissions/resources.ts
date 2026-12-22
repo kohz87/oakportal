@@ -8,6 +8,7 @@ export const PERMISSION_RESOURCES = [
   "deadlines",
   "services",
   "pipelines",
+  "automations",
   "vault",
   "generation",
   "esigning",

@@ -22,3 +22,10 @@ describe("Pager", () => {
     expect(html).toMatch(/aria-disabled="true"[^>]*>Next</);
   });
 });
+
+describe("Pager with its own page name", () => {
+  it("writes the named page into its links and keeps the other list's page", () => {
+    const html = renderToStaticMarkup(<Pager page={1} pageSize={50} total={120} baseHref="/communication?logPage=2" pageParam="emailPage" noun={["email", "emails"]} />);
+    expect(html).toContain("/communication?logPage=2&amp;emailPage=2");
+  });
+});

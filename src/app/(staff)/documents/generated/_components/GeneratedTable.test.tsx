@@ -29,7 +29,7 @@ const row = {
 
 function render(rowOverride: Record<string, unknown>) {
   return renderToStaticMarkup(
-    <GeneratedTable rows={[{ ...row, ...rowOverride } as never]} toolbar={null} statusFilter="all" searchText="" />,
+    <GeneratedTable rows={[{ ...row, ...rowOverride } as never]} sort={{ baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" />,
   );
 }
 
@@ -53,5 +53,14 @@ describe("the generated documents table's tick boxes", () => {
     const html = render({});
     expect(html).toContain('aria-label="Select Engagement letter"');
     expect(html).toContain("Select all 1 on this page");
+  });
+});
+
+describe("the generated documents table's order", () => {
+  it("keeps the order of the rows it is given: the page sorted the whole list before cutting it", () => {
+    const html = renderToStaticMarkup(
+      <GeneratedTable rows={[{ ...row, id: "g2", title: "Zeta letter" }, { ...row, id: "g3", title: "Alpha letter" }] as never} sort={{ current: { key: "title", dir: "desc" }, baseHref: "/documents/generated", presorted: true }} toolbar={null} statusFilter="all" searchText="" />,
+    );
+    expect(html.indexOf("Zeta letter")).toBeLessThan(html.indexOf("Alpha letter"));
   });
 });

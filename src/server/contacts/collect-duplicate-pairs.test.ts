@@ -129,4 +129,11 @@ describe("collectDuplicatePairs", () => {
       ["b", "c", ["SIMILAR_NAME"]],
     ]);
   });
+
+  it("gives the same order whatever order the contacts are read in, so paging never repeats or skips a pair", () => {
+    const details = ["a", "b", "c"].map((id) => ({ contactId: id, detailType: "EMAIL", value: "weijie.lim@harbourline.example" }));
+    const order = (ids: string[]) => collectDuplicatePairs(ids.map((id) => contact(id, "Lim Wei Jie")), details, []).map((p) => p.leftContactId + p.rightContactId);
+    expect(order(["a", "b", "c"])).toEqual(["ab", "ac", "bc"]);
+    expect(order(["c", "b", "a"])).toEqual(["ab", "ac", "bc"]);
+  });
 });

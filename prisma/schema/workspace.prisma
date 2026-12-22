@@ -140,4 +140,9 @@ model Workspace {
   mailboxMessageLinks              MailboxMessageLink[]
   calendarEventLinks               CalendarEventLink[]
   firmCalendars                    FirmCalendar[]
+  automations                      Automation[]
+  automationSteps                  AutomationStep[]
+  automationEvents                 AutomationEvent[]
+  automationRuns                   AutomationRun[]
+  automationStepRuns               AutomationStepRun[]
 }

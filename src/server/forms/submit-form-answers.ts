@@ -4,17 +4,23 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { automationEventKey } from "@/server/automations/events/automation-event-key";
+import { emitAutomationEvent } from "@/server/automations/events/emit-automation-event";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
 import { buildSubmissionFlags } from "./build-submission-flags";
 import { collectMappedAnswers } from "./collect-mapped-answers";
 import { collectUploadFileIds } from "./collect-upload-file-ids";
 import { encodeAnswers } from "./encode-answers";
+import { findIdNumberMatch } from "./find-id-number-match";
 import { findRespondentEmail } from "./find-respondent-email";
 import { loadCurrentValues } from "./load-current-values";
 import { loadDraftForSubmit } from "./load-draft-for-submit";
 import { loadOpenContactLink } from "./load-open-contact-link";
 import { loadPublishedForm } from "./load-published-form";
 import { pickRespondent } from "./pick-respondent";
+import { nameCheckFieldKeys } from "./name-check/name-check-field-keys";
+import { recheckNameChecks } from "./name-check/recheck-name-checks";
+import { withNameCheckResults } from "./name-check/with-name-check-results";
 import { isUniqueViolation } from "@/server/admin-identity/is-unique-violation";
 import { submissionIdForToken } from "./submission-id-for-token";
 import { submitFormAnswersSchema } from "./schemas";
@@ -81,6 +87,7 @@ export async function submitFormAnswers(
     findRespondentEmail(fields, values),
   );
   const answers = encodeAnswers(fields, values);
+  const idNumberMatch = findIdNumberMatch(form.fields, values);
   const uploadIds = collectUploadFileIds(fields, values);
   const submissionId = data.submitToken
     ? submissionIdForToken(ctx.workspaceId, form.id, data.submitToken)
@@ -95,6 +102,9 @@ export async function submitFormAnswers(
     if (earlier)
       return { submissionId, proposalId: null, linkId: null, duplicate: true };
   }
+  // Checked here again, before the transaction: the browser's own result is never trusted. Hidden questions have no value left.
+  const nameCheckResults = await recheckNameChecks(ctx, values, nameCheckFieldKeys(form.fields));
+  const metadata = withNameCheckResults(idNumberMatch ? { idNumberMatch } : {}, nameCheckResults);
   try {
     return await storeSubmission();
   } catch (err) {
@@ -116,6 +126,7 @@ export async function submitFormAnswers(
           respondentName: respondent.name,
           respondentEmail: respondent.email,
           answers: toInputJson(answers),
+          ...(Object.keys(metadata).length > 0 ? { metadata: toInputJson(metadata) } : {}),
           submittedAt: new Date(),
         },
       });
@@ -185,6 +196,12 @@ export async function submitFormAnswers(
           });
         }
       }
+      await emitAutomationEvent(tx, ctx, {
+        trigger: "FORM_SUBMITTED",
+        eventKey: automationEventKey({ trigger: "FORM_SUBMITTED", subjectId: submissionId }),
+        subjectId: submissionId,
+        formId: form.id,
+      });
       await writeAudit(tx, ctx, {
         action: "FORM_SUBMITTED",
         resource: "forms",

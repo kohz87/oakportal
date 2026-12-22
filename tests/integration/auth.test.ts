@@ -8,7 +8,13 @@ vi.mock("@/lib/auth/hash-password", async (importOriginal) => {
   return { hashPassword: vi.fn(original.hashPassword) };
 });
 
+vi.mock("@/lib/audit/write-audit", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/audit/write-audit")>();
+  return { writeAudit: vi.fn(original.writeAudit) };
+});
+
 import { argon2id } from "hash-wasm";
+import { writeAudit } from "@/lib/audit/write-audit";
 import { hashPassword } from "@/lib/auth/hash-password";
 import { sendMail } from "@/lib/mail/send-mail";
 import { ctxForMembership } from "@/lib/auth/ctx-for-membership";
@@ -281,9 +287,13 @@ describe("auth hardening", () => {
   }, TIMEOUT);
 
   it("writes no audit row at all for an unknown email", async () => {
-    const before = await db.auditLog.count({ where: { action: "SIGN_IN_FAILED" } });
-    await signIn({ email: "nobody." + uniqueSuffix() + "@kopi.example", password: "Wrong-Secret-Value-5" });
-    expect(await db.auditLog.count({ where: { action: "SIGN_IN_FAILED" } })).toBe(before);
+    // No audit write at all (the mock is this file's own), and no row with this sign-in's address mark in any workspace. A count of
+    // every SIGN_IN_FAILED row would change when other test files run at the same time.
+    vi.mocked(writeAudit).mockClear();
+    const ip = "zz-unknown-" + uniqueSuffix();
+    await signIn({ email: "nobody." + uniqueSuffix() + "@kopi.example", password: "Wrong-Secret-Value-5", ip });
+    expect(writeAudit).not.toHaveBeenCalled();
+    expect(await db.auditLog.count({ where: { ip } })).toBe(0);
   }, TIMEOUT);
 
   it("audits a failed sign-in, a reset request and a sign-out without the password", async () => {

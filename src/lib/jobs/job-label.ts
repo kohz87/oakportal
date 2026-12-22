@@ -12,6 +12,7 @@ const LABELS: Record<string, string> = {
   "workspace-backups": "Scheduled backups",
   "mailbox-sync": "Shared mailbox to Communication",
   "firm-calendar-sync": "Firm calendar updates",
+  "automations-run": "Automations",
 };
 
 // A plain-English name for a job; an unknown job shows its own name.

@@ -229,6 +229,7 @@ fieldset.fs.pub-choice.pub-choice-buttons {
   background: var(--rowHover);
 }
 
+.pub-sig { display: grid; gap: 8px; }
 .pub-sig-box {
   width: 100%;
   cursor: pointer;
@@ -243,6 +244,12 @@ fieldset.fs.pub-choice.pub-choice-buttons {
   background: var(--paper);
 }
 
+/* An empty required signature is marked like an input: a red edge. */
+.pub-sig-box[aria-invalid="true"] {
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--red);
+}
+
 .pub-sig-box:hover {
   border-color: var(--oak);
 }
@@ -255,6 +262,14 @@ fieldset.fs.pub-choice.pub-choice-buttons {
 .pub-sig-preview {
   max-width: 100%;
   max-height: 160px;
+}
+
+/* A name a saved draft holds from before the signature box took over. */
+.pub-sig-typed {
+  padding: 8px 12px;
+  color: var(--ink);
+  font-size: 18px;
+  overflow-wrap: anywhere;
 }
 
 .opt-editor {

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { EmptyState, Icon, Pill } from "@/components/ui";
+import { EmptyState, Icon, Pager, Pill } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { loadCompanyNames } from "../../../_shared/load-company-names";
 import { readCompanyScope } from "../../../_shared/read-company-scope";
+import { clampPage } from "@/lib/sort/clamp-page";
 import { formatDate } from "@/lib/time/format";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import type { DocumentCategory } from "@/generated/prisma/enums";
@@ -23,10 +24,14 @@ export interface VaultFoldersViewProps {
   ctx: Ctx;
   params: VaultListParams;
   companies: { value: string; label: string }[];
+  /** The page of the open folder's documents, from 1. */
+  page?: number;
 }
 
+const FOLDER_PAGE_SIZE = 50;
+
 // Client folders: one client's documents, grouped into the mockup's seven folders (the eleven categories are mapped onto them).
-export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersViewProps) {
+export async function VaultFoldersView({ ctx, params, companies, page = 1 }: VaultFoldersViewProps) {
   // The client comes from the company picked in the top bar (or ?companyId=). With none picked the view asks for one,
   // instead of quietly showing whichever client comes first.
   const companyId = params.companyId || (await readCompanyScope(ctx)) || "";
@@ -43,7 +48,10 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
   const folders = countVaultFolders(groups);
   const open = params.folder || folders.find((entry) => entry.count > 0)?.folder || folders[0].folder;
   const match = folderMatchOf(groups, open as VaultFolderKey).map((entry) => ({ category: entry.category as DocumentCategory | null, documentType: entry.documentType }));
-  const list = companyId && match.length > 0 ? await listVaultDocuments(ctx, { companyId, folderMatch: match, limit: 200, withCounts: false }) : { rows: [], total: 0 };
+  // The open folder's count is known before its documents are read, so a page past the end reads the last page.
+  const openCount = folders.find((entry) => entry.folder === open)?.count ?? 0;
+  const current = clampPage(page, openCount, FOLDER_PAGE_SIZE);
+  const list = companyId && match.length > 0 ? await listVaultDocuments(ctx, { companyId, folderMatch: match, limit: FOLDER_PAGE_SIZE, page: current, withCounts: false }) : { rows: [], total: 0 };
   const docs = list.rows;
   // The picker list holds only the first few companies, so a client outside it is named on its own.
   const listed = companies.find((company) => company.value === companyId)?.label;
@@ -88,7 +96,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
           })}
         </div>
         {docs.length === 0 ? <div className="empty">No documents in this folder</div> : null}
-        {list.total > docs.length ? <p className="foot-note">Showing the first {docs.length} of {list.total} documents in this folder.</p> : null}
+        <Pager page={current} pageSize={FOLDER_PAGE_SIZE} total={list.total} baseHref={buildVaultHref({ ...params, companyId, folder: open }, {})} noun={["document", "documents"]} label="Folder pages" />
       </section>
     </div>
   );

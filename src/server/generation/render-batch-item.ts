@@ -9,6 +9,7 @@ import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
+import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftDocument } from "./assert-draft-document";
@@ -40,7 +41,7 @@ export interface RenderItemResult {
 }
 
 // Renders one draft to PDF and keeps the file. An Oakcloud Word template is filled as a Word file instead (render-word-batch-item.ts). Rendering runs outside any transaction; failures are recorded on the item.
-export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderItemResult> {
+export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim?: StepClaim } = {}): Promise<RenderItemResult> {
   const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
   await requirePermission(ctx, "generation", "update");
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
@@ -56,7 +57,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderI
     // The types of every template in the batch, so one typed value prints the same in each document.
     const specs = await loadBatchFieldSpecs(ctx, templateIds, Object.keys(master));
     if (isOakDocTemplate(template.contentJson)) {
-      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs }, secrets);
+      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, claim: options.claim }, secrets);
       return { status: "GENERATED", missing, message: "" };
     }
     const [partials, letterhead] = await Promise.all([loadPartials(ctx), loadLetterhead(ctx)]);
@@ -99,11 +100,12 @@ export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderI
       missing,
       contentJson: template.contentJson,
       idAudit: loaded.idAudit,
+      claim: options.claim,
     });
     return { status: "GENERATED", missing, message: "" };
   } catch (err) {
     const safe = secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
-    await markItemFailed(ctx, batchId, itemId, safe);
+    await markItemFailed(ctx, batchId, itemId, safe, options.claim);
     return { status: "FAILED", missing: [], message: failureMessage(safe) };
   }
 }

@@ -12,18 +12,24 @@ import { loadNextDeadlineDays } from "./load-next-deadline-days";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
 // Services page. The roster has one row per company and one column per active service family, each cell the company's
-// service in that family; byFamily lists the same services grouped by family. Both follow the status switch (Active,
-// Paused, Ended, Archived) and the search, which matches company name, UEN or service name. When a status other than
-// Active or a search is on, only companies with a matching service are listed. Companies come a page at a time (limit per
-// page, from page 1); totalCompanies counts them all so the page can show a pager. With serviceIds, only those services and their
-// companies are read (the page of a column-sorted list). With companyId, only that company and its services.
+// service in that family; byFamily lists the same services grouped by family, and serviceRows one row each. All follow the
+// status switch (Active, Paused, Ended, Archived), the search (company name, UEN or service name) and the family. When a status
+// other than Active, a search or a family is on, only companies with a matching service are listed. The Services page pages
+// services, not companies: it picks the page's ids first (pageSortedServiceIds) and passes them as serviceIds, so only those
+// services and their companies are read. Without serviceIds, companies come a page at a time (limit per page, from page 1) and
+// totalCompanies counts them all. With companyId, only that company and its services.
 export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(rosterSchema, input);
   await requirePermission(ctx, "services", "read");
   const scoped = getScopedDb(ctx);
   const byIds = args.serviceIds !== undefined;
-  const filtered = byIds || args.status !== "active" || Boolean(args.q);
-  const serviceWhere = byIds ? { ...rosterServiceWhere(args.status, args.q, args.companyId), id: { in: args.serviceIds } } : rosterServiceWhere(args.status, args.q, args.companyId);
+  const filtered = byIds || args.status !== "active" || Boolean(args.q) || Boolean(args.family);
+  // The family chip is part of the match, so a page holds only companies that have a service in that family (it was cut after the page before).
+  const serviceWhere = {
+    ...rosterServiceWhere(args.status, args.q, args.companyId),
+    ...(args.family ? { familyName: args.family } : {}),
+    ...(byIds ? { id: { in: args.serviceIds } } : {}),
+  };
   // Only the companies of the page asked for are read, and only their services: when a status other than Active or a
   // search is on, the companies are those with a matching service (the database decides), a page at a time.
   const oneCompany = args.companyId ? { id: args.companyId } : {};

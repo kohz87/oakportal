@@ -11,6 +11,7 @@ export function aiReviewStatusText(review: AiReview | null, flagged: boolean): {
     if (review.reviewRequired) return { text: "Warning resolved", tone: "green" };
     return { text: "No warnings", tone: "grey" };
   }
-  if (review.status === "failed") return { text: "Did not finish in the old system", tone: "grey" };
-  return { text: "Not finished in the old system", tone: "grey" };
+  const where = review.runKey ? "" : " in the old system";
+  if (review.status === "failed") return { text: "Did not finish" + where, tone: "grey" };
+  return { text: "Not finished" + where, tone: "grey" };
 }

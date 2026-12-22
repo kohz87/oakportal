@@ -38,9 +38,15 @@ export const addFormFieldSchema = z.object({
   afterFieldId: idField.optional(),
   isRequired: z.boolean().default(false),
   choices: choiceList.default([]),
+  // A dropdown fed by a saved option list (Countries, SSIC, ...). It takes the list instead of typed choices.
+  presetId: idField.optional(),
+  // Set when the person chose "Dropdown from a list": a list is then required.
+  fromList: z.boolean().optional(),
 }).superRefine((value, ctx) => {
   const message = choiceCountMessage(value.type, value.choices);
+  if (value.fromList && value.presetId === undefined) ctx.addIssue({ code: "custom", path: ["presetId"], message: "Choose a list." });
   if (message) ctx.addIssue({ code: "custom", path: ["choices"], message });
+  if (value.presetId !== undefined && value.type !== "DROPDOWN") ctx.addIssue({ code: "custom", path: ["presetId"], message: "Only a dropdown can use a list." });
 });
 
 // Everything the question panel saves at once. mapTo and presetId are left out when unchanged; null clears them.

@@ -51,6 +51,14 @@ describe("createOpenRouterProvider", () => {
     });
   });
 
+  it("passes the abort signal to the request, so a time limit ends it", async () => {
+    const fetchMock: FetchMock = vi.fn(async () => jsonResponse(okBody()));
+    const provider = createOpenRouterProvider({ apiKey: TEST_KEY, defaultModel: "openai/gpt-4o-mini", fetchImpl: fetchMock as unknown as typeof fetch });
+    const signal = AbortSignal.timeout(60_000);
+    await provider.complete({ messages: [{ role: "user", content: "hi" }], signal });
+    expect(fetchMock.mock.calls[0][1]?.signal).toBe(signal);
+  });
+
   it("uses the model from the request when one is given", async () => {
     const fetchMock: FetchMock = vi.fn(async () => jsonResponse(okBody()));
     const provider = createOpenRouterProvider({

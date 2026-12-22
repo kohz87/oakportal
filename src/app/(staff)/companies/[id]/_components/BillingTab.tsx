@@ -1,4 +1,7 @@
-import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import { ButtonLink, Card, DataTable, EmptyState, Pager, Pill, type DataColumn } from "@/components/ui";
+import { paginateRows } from "@/lib/sort/paginate-rows";
+import { sortRows } from "@/lib/sort/sort-rows";
+import { withSortParams } from "@/lib/sort/with-sort-params";
 import type { SortState } from "@/lib/sort/sort-types";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -18,7 +21,13 @@ export interface BillingTabProps {
   showMore?: boolean;
   /** The column the billing lines are ordered by (?sort= on the company page). */
   sort?: SortState;
+  /** The page of billing lines, from 1 (?page= on the company page). */
+  page?: number;
 }
+
+const PAGE_SIZE = 50;
+// The lines read for the tab and its totals: every line of a company in practice.
+const LINES_READ = 2000;
 
 const COLUMNS: DataColumn<BillingRowView>[] = [
   { key: "feeDescription", label: "Fee line", render: (row) => <b>{row.serviceName}</b>, sub: (row) => row.feeDescription, sortValue: (row) => row.serviceName + " " + row.feeDescription },
@@ -30,11 +39,14 @@ const COLUMNS: DataColumn<BillingRowView>[] = [
 // The company's Billing tab (mockup): the Billing card with fee line, period, status and amount. The card's More
 // menu shows one card with the fee lines of every service (add, change, remove), then the service agreements. Tiered rows still open
 // keep their quantity entry.
-export async function BillingTab({ companyId, showMore = false, sort }: BillingTabProps) {
+export async function BillingTab({ companyId, showMore = false, sort, page = 1 }: BillingTabProps) {
   const ctx = await requireCtx();
-  const [{ items, counts }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
+  const [{ items, counts }, services] = await Promise.all([listCompanyBilling(ctx, companyId, LINES_READ), listCompanyFeeLines(ctx, companyId)]);
   const canUpdate = await hasPermission(ctx, "billing", "update");
   const rows = items.map(toBillingRowView);
+  // The whole list is put in order, then cut into pages; the totals row counts every line, not only the page.
+  const sorted = sortRows(rows, sort, (row, key) => COLUMNS.find((column) => column.key === key)?.sortValue?.(row) ?? (row as unknown as Record<string, unknown>)[key]);
+  const tabHref = "/companies/" + companyId + "?tab=billing" + (showMore ? "&more=1" : "");
   return (
     <div className="co-stack">
       <Card
@@ -51,8 +63,8 @@ export async function BillingTab({ companyId, showMore = false, sort }: BillingT
         ) : (
           <DataTable
             columns={COLUMNS}
-            rows={rows}
-            sort={{ current: sort, baseHref: "/companies/" + companyId + "?tab=billing" + (showMore ? "&more=1" : "") }}
+            rows={paginateRows(sorted, page, PAGE_SIZE)}
+            sort={{ current: sort, baseHref: tabHref, presorted: true }}
             rowKey={(row) => row.id}
             totals={{ amountLabel: billingTotalsText(items) }}
             totalsLabel={billingTotalsLabel(items.length, items.length, counts.all, items.some((row) => row.status === "WAIVED" || row.status === "CANCELLED"))}
@@ -64,6 +76,7 @@ export async function BillingTab({ companyId, showMore = false, sort }: BillingT
             )}
           />
         )}
+        <Pager page={page} pageSize={PAGE_SIZE} total={rows.length} baseHref={withSortParams(tabHref, sort)} noun={["billing line", "billing lines"]} label="Billing pages" more={counts.all > items.length} />
       </Card>
       {showMore ? <span id="billing-fees" className="registers-anchor" /> : null}
       {showMore && services.length > 0 ? (

@@ -9,8 +9,9 @@ import { resolvePresetOptions } from "./resolve-preset-options";
 import { loadFormOrThrow } from "./load-form-or-throw";
 
 // Moves a form between draft, published and archived. Publishing is refused while the readiness list (listPublishReadiness)
-// has a blocker: no question, a show or hide rule Oakportal cannot check, choices that save the same answer, or a rule that
-// waits for a nested choice (the last two are not checked again for a form that is already published). A refusal changes no status.
+// has a blocker: no question, a show or hide rule Oakportal cannot check, choices that save the same answer, a rule that
+// waits for a nested choice, or a required dropdown whose list is empty or missing (the last three are not checked again for a
+// form that is already published). A refusal changes no status.
 export async function setFormStatus(ctx: Ctx, formId: string, status: FormStatus) {
   await requirePermission(ctx, "forms", "update");
   const existing = await loadFormOrThrow(ctx, formId);
@@ -22,7 +23,7 @@ export async function setFormStatus(ctx: Ctx, formId: string, status: FormStatus
       await getScopedDb(ctx).formField.findMany({
         where: { formId },
         orderBy: { position: "asc" },
-        select: { id: true, label: true, key: true, type: true, inputType: true, subtext: true, placeholder: true, options: true, condition: true, validation: true, optionPresetId: true },
+        select: { id: true, label: true, key: true, type: true, inputType: true, subtext: true, placeholder: true, options: true, condition: true, validation: true, optionPresetId: true, isRequired: true, isReadOnly: true },
       }),
     );
     const { blockers } = listPublishReadiness({

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AnswerField } from "@/server/forms/answer-types";
+import { validateFieldAnswer } from "@/server/forms/validate-field-answer";
 import { draftSlotValue } from "./draft-slot-value";
 
 const multi = { key: "pick", type: "MULTIPLE_CHOICE", choices: ["a", "other"], isIdNumber: false } as unknown as AnswerField;
@@ -29,5 +30,19 @@ describe("draftSlotValue for an ID number asked again", () => {
     const dropped = { masked: "Saved ID dropped, asked again", cleared: true };
     expect(draftSlotValue(id(false), "", blank, dropped)).toBe("");
     expect(draftSlotValue(id(true), "", blank, dropped)).toEqual(dropped);
+  });
+});
+
+describe("draftSlotValue for an ID number typed wrong", () => {
+  const nric = { key: "nric", label: "Passport/FIN/NRIC number", type: "SHORT_TEXT", choices: [], isIdNumber: true, isRequired: true } as unknown as AnswerField;
+  it("keeps the reason, never the number, for a wrong check letter", () => {
+    const result = validateFieldAnswer(nric, "S1234567A");
+    const slot = draftSlotValue(nric, "S1234567A", result, "");
+    expect(slot).toEqual({ masked: "Not valid, asked again", cleared: true, reason: "check-letter" });
+    expect(JSON.stringify(slot)).not.toContain("1234567");
+  });
+  it("says invalid for a number of the wrong shape", () => {
+    const slot = draftSlotValue(nric, "1", validateFieldAnswer(nric, "1"), "");
+    expect(slot).toMatchObject({ cleared: true, reason: "invalid" });
   });
 });

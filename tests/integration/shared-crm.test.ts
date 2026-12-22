@@ -6,7 +6,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { getAcraSyncState } from "@/server/acra/get-acra-sync-state";
-import { ACRA_SEARCH_LIMIT, searchAcraEntities } from "@/server/acra/search-acra-entities";
+import { ACRA_PAGE_SIZE, searchAcraEntities } from "@/server/acra/search-acra-entities";
 import { listAuditForCompany } from "@/server/audit-history/list-audit-for-company";
 import { listAuditForResource } from "@/server/audit-history/list-audit-for-resource";
 import { listCommunications } from "@/server/communication/list-communications";
@@ -87,7 +87,7 @@ describe("communication", () => {
 });
 
 describe("acra", () => {
-  it("searches by name and UEN prefix, returns one row past the 50 limit, and reads the sync state", async () => {
+  it("searches by name and UEN prefix, pages by 50 with a count, and reads the sync state", async () => {
     const { ws, ctx } = await setup("acra", [["acra", "READ"]]);
     expect(await getAcraSyncState(ctx)).toBeNull();
     const rows = Array.from({ length: 55 }, (_, i) => ({
@@ -95,9 +95,11 @@ describe("acra", () => {
     }));
     await db.acraEntity.createMany({ data: rows });
     await db.acraEntity.create({ data: { workspaceId: ws.id, uen: "201604421M", entityName: "HARBOURLINE LOGISTICS PTE. LTD.", entityStatus: "Live", entityType: "Local company", dataAsOf: "2026-11-01" } });
-    expect(await searchAcraEntities(ctx, { query: "bulk test" })).toHaveLength(ACRA_SEARCH_LIMIT + 1);
+    const bulk = await searchAcraEntities(ctx, { query: "bulk test" });
+    expect(bulk.rows).toHaveLength(ACRA_PAGE_SIZE);
+    expect(bulk.total).toBe(55);
     const byUen = await searchAcraEntities(ctx, { query: "201604" });
-    expect(byUen.map((r) => r.entityName)).toEqual(["HARBOURLINE LOGISTICS PTE. LTD."]);
+    expect(byUen.rows.map((r) => r.entityName)).toEqual(["HARBOURLINE LOGISTICS PTE. LTD."]);
     await db.acraSyncState.create({ data: { workspaceId: ws.id, id: "main", entityCount: 56 } });
     expect((await getAcraSyncState(ctx))?.entityCount).toBe(56);
   });

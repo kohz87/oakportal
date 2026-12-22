@@ -5,12 +5,17 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { DOCUMENT_REQUEST_RECIPIENTS_KEY } from "./appliers/field-keys";
 import type { FieldForApply, ProposalForApply } from "./appliers/intake-applier";
+import { assertNotBeingFilledIn } from "./assert-not-being-filled-in";
 import { isAgentWriteField } from "./is-agent-write-field";
+import { readAutoApplyMarks } from "./read-auto-apply-marks";
 import { refuseApply } from "./refuse-apply";
+import { settleStaleAutoClaim } from "./settle-stale-auto-claim";
 
 export interface ClaimedProposal {
   proposal: ProposalForApply & { sourceName: string };
   accepted: FieldForApply[];
+  // The keys an automation already wrote. They are never written again, and count as applied.
+  automaticKeys: string[];
   // The fields this call moved from PENDING to ACCEPTED (undone if nothing could be applied).
   acceptedNowIds: string[];
 }
@@ -19,6 +24,7 @@ export interface ClaimedProposal {
 // page showed that are still undecided, and runs every check. Any refusal rolls all of it back. Agent write changes (see
 // isAgentWriteField) are never accepted here; each needs its own Accept. Nothing is applied yet and the appliers run after it commits.
 export async function claimAndAcceptFields(ctx: Ctx, proposalId: string, fieldIds: readonly string[]): Promise<ClaimedProposal> {
+  await settleStaleAutoClaim(ctx, proposalId);
   return getScopedDb(ctx).$transaction(async (tx) => {
     const claimed = await tx.proposal.updateMany({
       where: { id: proposalId, status: "PENDING" },
@@ -27,7 +33,9 @@ export async function claimAndAcceptFields(ctx: Ctx, proposalId: string, fieldId
     if (claimed.count === 0) throw new ConflictError("This item was already decided.");
     const proposal = await tx.proposal.findFirst({ where: { id: proposalId } });
     if (!proposal) throw new NotFoundError("This item was not found.");
+    await assertNotBeingFilledIn(tx, proposal.changes);
     const fields = await tx.proposalField.findMany({ where: { proposalId }, orderBy: { id: "asc" } });
+    const written = new Set(readAutoApplyMarks(proposal.changes).written);
     const shown = new Set(fieldIds);
     if (fieldIds.some((fieldId) => !fields.some((field) => field.id === fieldId))) throw new NotFoundError("This change was not found.");
     const undecided = fields.filter((field) => field.decision === "PENDING");
@@ -59,7 +67,8 @@ export async function claimAndAcceptFields(ctx: Ctx, proposalId: string, fieldId
     }
     return {
       proposal,
-      accepted: decided.filter((field) => field.decision === "ACCEPTED"),
+      accepted: decided.filter((field) => field.decision === "ACCEPTED" && !written.has(field.id)),
+      automaticKeys: decided.filter((field) => written.has(field.id)).map((field) => field.fieldKey),
       acceptedNowIds: undecided.map((field) => field.id),
     };
   });

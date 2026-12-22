@@ -2,7 +2,7 @@
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, StatusPill, useColumnVisibility, useTableSort } from "@/components/ui";
+import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, type DataTableSort, StatusPill, useColumnVisibility } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { pruneSelection } from "@/lib/sort/prune-selection";
 import { GeneratedBulkBar } from "./GeneratedBulkBar";
@@ -33,16 +33,15 @@ const COLUMNS: DataColumn<TableRow>[] = [
   { key: "signedAt", label: "Signed on", width: "nowrap", render: (row) => (row.signedAt ? formatRelativeDate(row.signedAt) : "—") },
 ];
 
-// Every column sorts. The list is loaded whole (the newest 200), so the table sorts it here; status sorts by the word shown.
-const SORT_KEYS = ["title", "companyName", "status", "createdByName", "updatedAt", "templateName", "signedAt"];
-
 const TABLE_ID = "generated";
 const SELECT_COLUMN: DataColumn<TableRow> = { key: "select", label: "Select", width: "nowrap", sortable: false };
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "title" }));
 const DEFAULT_KEYS = ["title", "companyName", "status", "createdByName", "updatedAt"];
 
 export interface GeneratedTableProps {
+  /** One page of documents, already in order: the page sorts the whole list in the database, then cuts it. */
   rows: GeneratedRow[];
+  sort: DataTableSort;
   /** The search, shown on the left of the same row as the Columns button. */
   toolbar: ReactNode;
   statusFilter: string;
@@ -58,11 +57,10 @@ export interface GeneratedTableProps {
   canSend?: boolean;
 }
 
-// The generated documents table. Each row opens the document; the Columns button chooses which columns show. The tick boxes are always
+// The generated documents table (one page). Each row opens the document; the Columns button chooses which columns show. The tick boxes are always
 // there: ticking rows brings up the bulk action bar.
-export function GeneratedTable({ rows, toolbar, statusFilter, searchText, companyLabel, clearHref = "/documents/generated", canUpdate = false, canDelete = false, canSend = false }: GeneratedTableProps) {
+export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, companyLabel, clearHref = "/documents/generated", canUpdate = false, canDelete = false, canSend = false }: GeneratedTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
-  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "status" ? humanizeEnum(row.status) : (row as unknown as Record<string, unknown>)[key]));
   const empty = describeEmpty({
     noun: "documents",
     search: searchText,
@@ -85,14 +83,14 @@ export function GeneratedTable({ rows, toolbar, statusFilter, searchText, compan
         {toolbar}
         <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
       </div>
-      <GeneratedSelectAll ids={sorted.map((row) => row.id)} selected={selected} onChange={setTicked} />
+      <GeneratedSelectAll ids={rows.map((row) => row.id)} selected={selected} onChange={setTicked} />
       <DataTable
         tableId={TABLE_ID}
         columns={[selectColumn, ...COLUMNS]}
         visibleKeys={["select", ...visible]}
         keepKeys={["status"]}
         hideFirst={["signedAt", "templateName", "createdByName"]}
-        rows={sorted}
+        rows={rows}
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/generated/" + row.id}
@@ -102,7 +100,7 @@ export function GeneratedTable({ rows, toolbar, statusFilter, searchText, compan
       />
       {/* Always mounted, so a result or confirm dialog stays open while the rows it was about leave the list. */}
       <GeneratedBulkBar
-        rows={sorted.filter((row) => selected.includes(row.id))}
+        rows={rows.filter((row) => selected.includes(row.id))}
         canUpdate={canUpdate}
         canDelete={canDelete}
         canSend={canSend}

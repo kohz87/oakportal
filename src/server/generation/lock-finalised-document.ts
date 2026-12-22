@@ -2,6 +2,8 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
+import { automationEventKey } from "@/server/automations/events/automation-event-key";
+import { emitAutomationEvent } from "@/server/automations/events/emit-automation-event";
 import type { Prisma } from "@/generated/prisma/client";
 
 export interface LockInput {
@@ -34,6 +36,11 @@ export async function lockFinalisedDocument(ctx: Ctx, input: LockInput): Promise
     // Inside the lock, so an unlock can never land between the two, and a crash cannot lose the filing. A second one for the same revision queues
     // nothing (unique on document and revision).
     const queued = input.filing ? (await tx.esigningSharePointFiling.createMany({ data: [input.filing], skipDuplicates: true })).count : 0;
+    await emitAutomationEvent(tx, ctx, {
+      trigger: "DOCUMENT_FINALISED",
+      eventKey: automationEventKey({ trigger: "DOCUMENT_FINALISED", subjectId: input.documentId, revision: input.revision }),
+      subjectId: input.documentId,
+    });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_FINALISED",
       resource: "generation",

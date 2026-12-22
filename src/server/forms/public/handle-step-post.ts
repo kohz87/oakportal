@@ -16,6 +16,7 @@ import { pickCurrentPage } from "./pages/pick-current-page";
 import { planFormPages } from "./pages/plan-form-pages";
 import { readPostScope } from "./pages/read-post-scope";
 import { firstStopPage } from "./pages/first-stop-page";
+import { hiddenForStops } from "./pages/hidden-for-stops";
 import { pageFieldErrors } from "./page-field-errors";
 import { droppedIdKeys } from "./dropped-id-keys";
 import { pageProblemKeys } from "./page-problem-keys";
@@ -46,9 +47,10 @@ export async function handleStepPost(ctx: Ctx, form: FormData, target: FormPostT
   const row = await loadFormRow(ctx, target.formId);
   const settings = readFormSettings(row?.settings);
   const fileKeys = (await loadDraftUploads(ctx, kept.draftId)).map((upload) => upload.fieldKey);
-  const { hidden } = pruneHiddenAnswers(fields, answersForRules(fields, draftAnswers, fileKeys));
+  const ruleAnswers = answersForRules(fields, draftAnswers, fileKeys);
+  const { hidden, answers: shownAnswers } = pruneHiddenAnswers(fields, ruleAnswers);
   const pages = planFormPages(fields, hidden);
-  const stop = firstStopPage(pages, hidden);
+  const stop = firstStopPage(pages, hiddenForStops(fields, shownAnswers, hidden));
   const here = pickCurrentPage(pages, scope.pageKey, -1);
   const current = pages[here];
   // The page to show next. page: the key of the page break (null is the first page); review: open the review step.

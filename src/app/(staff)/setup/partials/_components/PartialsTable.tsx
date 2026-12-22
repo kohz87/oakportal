@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
+import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { formatRelativeDate } from "@/lib/time/format";
 import { PARTIAL_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { PartialListRow } from "../_lib/partial-rows";
@@ -26,6 +27,7 @@ export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
     key === "category" ? (PARTIAL_CATEGORY_LABELS[row.category] ?? row.category) : (row as Record<string, unknown>)[key],
   );
+  const paged = usePagedRows(sorted, ["partial", "partials"], [sort.current?.key, sort.current?.dir].join("|"));
   return (
     <>
       <div className="tools">
@@ -36,7 +38,7 @@ export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
         tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={sorted}
+        rows={paged.rows}
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/setup/partials/" + row.id}
@@ -44,6 +46,7 @@ export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
         emptyText="No partials yet"
         emptyHint="Partials are reusable wording, placed into templates with a reference."
       />
+      {paged.pager}
     </>
   );
 }

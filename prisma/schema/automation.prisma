@@ -1,0 +1,195 @@
+// Automations: a trigger (an event row written in the trigger's own transaction), conditions, then ordered steps.
+// Runs are made by the staff-only job automations-run. Every model is workspace-scoped with composite keys.
+
+enum AutomationTrigger {
+  FORM_SUBMITTED
+  ENVELOPE_COMPLETED
+  DOCUMENT_FINALISED
+  COMPANY_CREATED
+}
+
+enum AutomationStatus {
+  DRAFT
+  ENABLED
+  PAUSED
+  ARCHIVED
+}
+
+enum AutomationActionType {
+  AI_REVIEW
+  UPDATE_RECORDS_FROM_RESPONSE
+  PROPOSE_COMPANY_UPDATE
+  PREPARE_DOCUMENT
+  START_TASK
+  HAND_TO_SCORE
+}
+
+enum AutomationEventStatus {
+  PENDING
+  PROCESSING
+  DONE
+  SKIPPED
+}
+
+enum AutomationRunStatus {
+  RUNNING
+  SUCCEEDED
+  NEEDS_ATTENTION
+  DISMISSED
+  SKIPPED
+}
+
+enum AutomationStepStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED_RETRYABLE
+  NEEDS_ATTENTION
+  DISMISSED
+}
+
+model Automation {
+  id           String           @id @default(cuid())
+  workspaceId  String
+  name         String           @db.VarChar(200)
+  description  String?          @db.VarChar(2000)
+  trigger      AutomationTrigger
+  // Required for FORM_SUBMITTED. Composite foreign key to Form.
+  formId       String?
+  // ConditionModel; {} means always.
+  conditions   Json
+  status       AutomationStatus @default(DRAFT)
+  // Bumped on every save; a run stores the revision it was matched with.
+  revision     Int              @default(1)
+  // The member the automation runs as. Set when enabled. Null means it cannot run.
+  ownerUserId  String?
+  // Events written before this moment never run the automation.
+  enabledAt    DateTime?
+  enabledById  String?
+  // "Owner left", "Restored from a backup", "Paused by <name>".
+  pausedReason String?          @db.VarChar(500)
+  createdById  String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  deletedAt    DateTime?
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  form         Form?            @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Restrict)
+  owner        User?            @relation("AutomationOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  enabledBy    User?            @relation("AutomationEnabledBy", fields: [enabledById], references: [id], onDelete: SetNull)
+  createdBy    User             @relation("AutomationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  steps        AutomationStep[]
+  runs         AutomationRun[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, name])
+  @@index([workspaceId, trigger, status])
+  @@index([workspaceId, formId])
+}
+
+model AutomationStep {
+  id           String               @id @default(cuid())
+  workspaceId  String
+  automationId String
+  position     Int
+  actionType   AutomationActionType
+  // Strict zod per action type, read when the step runs.
+  config       Json
+  workspace    Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  automation   Automation           @relation(fields: [workspaceId, automationId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([automationId, position])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+}
+
+// The outbox row. Written in the trigger's own transaction; the public surface only inserts it.
+model AutomationEvent {
+  id             String                @id @default(cuid())
+  workspaceId    String
+  trigger        AutomationTrigger
+  // "form:<submissionId>", "envelope:<envelopeId>", "doc:<id>:r<revision>", "company:<id>", "rerun:<runId>:<n>"
+  eventKey       String                @db.VarChar(200)
+  subjectId      String                @db.VarChar(64)
+  // Kept for matching without loading the subject. No foreign key on purpose.
+  formId         String?
+  // Set when the write happened inside an automation step's run scope. Such an event is never matched (loop guard).
+  originRunId   String?
+  actorType      ActorType
+  actorName      String                @db.VarChar(200)
+  occurredAt     DateTime              @default(now())
+  status         AutomationEventStatus @default(PENDING)
+  attempts       Int                   @default(0)
+  availableAt    DateTime              @default(now())
+  claimToken     String?               @db.VarChar(36)
+  leaseExpiresAt DateTime?
+  lastError      String?               @db.VarChar(2000)
+  matchedAt      DateTime?
+  workspace      Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  runs           AutomationRun[]
+
+  @@unique([workspaceId, eventKey])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, status, availableAt])
+  @@index([status, availableAt])
+}
+
+model AutomationRun {
+  id                 String              @id @default(cuid())
+  workspaceId        String
+  automationId       String
+  eventId            String
+  automationRevision Int
+  // Snapshot of the conditions and steps at match time, plus any skip reason.
+  definition         Json
+  // The condition facts it matched on. ID numbers are masked.
+  facts              Json
+  status             AutomationRunStatus @default(RUNNING)
+  createdAt          DateTime            @default(now())
+  finishedAt         DateTime?
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  automation         Automation          @relation(fields: [workspaceId, automationId], references: [workspaceId, id], onDelete: Restrict)
+  event              AutomationEvent     @relation(fields: [workspaceId, eventId], references: [workspaceId, id], onDelete: Restrict)
+  steps              AutomationStepRun[]
+
+  @@unique([eventId, automationId])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, automationId, createdAt])
+  @@index([workspaceId, status])
+}
+
+model AutomationStepRun {
+  id             String               @id @default(cuid())
+  workspaceId    String
+  runId          String
+  position       Int
+  actionType     AutomationActionType
+  // sha256(workspaceId:runId:position). Seeds every outside effect's id.
+  effectKey      String               @db.VarChar(64)
+  status         AutomationStepStatus @default(PENDING)
+  attempts       Int                  @default(0)
+  availableAt    DateTime             @default(now())
+  claimToken     String?              @db.VarChar(36)
+  leaseExpiresAt DateTime?
+  // "proposal" | "generatedDocument" | "task" | "scoreJobLink" | "aiReview"
+  outputKind     String?              @db.VarChar(40)
+  outputRef      String?              @db.VarChar(64)
+  lastErrorCode  String?              @db.VarChar(100)
+  lastError      String?              @db.VarChar(2000)
+  // "company" when the step waits for staff to choose one.
+  needsInput     String?              @db.VarChar(40)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  resolutionNote String?              @db.VarChar(2000)
+  // For step runs made from milestone B on, the same moment as its run's createdAt. Older and restored rows have the migration or restore time.
+  createdAt      DateTime             @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  workspace      Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  run            AutomationRun        @relation(fields: [workspaceId, runId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([runId, position])
+  @@unique([workspaceId, effectKey])
+  @@unique([workspaceId, id])
+  @@index([workspaceId, status, availableAt])
+  @@index([workspaceId, outputKind, outputRef])
+}

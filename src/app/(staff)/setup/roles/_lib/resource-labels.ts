@@ -10,6 +10,7 @@ export const RESOURCE_LABELS: Record<PermissionResource, string> = {
   deadlines: "Deadlines",
   services: "Services",
   pipelines: "Pipelines",
+  automations: "Automations",
   vault: "Vault",
   generation: "Document generation",
   esigning: "E-signing",

@@ -19,7 +19,7 @@ const SEVERITY: Record<"low" | "medium" | "high", { label: string; tone: PillTon
   high: { label: "Severity: High", tone: "red" },
 };
 
-// The AI review an earlier system stored, read-only. Every word is plain text (React escapes it); nothing is run again.
+// The stored AI review, read-only, whether an automation or the old system made it. Every word is plain text (React escapes it).
 export function ResponseAiReviewCard({ review, flagged, resolvedDateText, processedDateText, children }: ResponseAiReviewCardProps): ReactNode {
   if (review === null && !flagged) return null;
   if (review === null) {
@@ -31,6 +31,8 @@ export function ResponseAiReviewCard({ review, flagged, resolvedDateText, proces
     );
   }
   const status = aiReviewStatusText(review, flagged);
+  // A resolution belongs to one finding. Under a later review that found something else, or nothing, it is not shown.
+  const resolvedThisFinding = review.resolvedWarningSignature === review.warningSignature && (review.warningSignature !== null || review.runKey === null);
   const severity = review.severity ? SEVERITY[review.severity] : null;
   const pairs: [string, string][] = [];
   if (processedDateText) pairs.push(["Reviewed", processedDateText]);
@@ -70,13 +72,13 @@ export function ResponseAiReviewCard({ review, flagged, resolvedDateText, proces
         </div>
       ))}
       {pairs.length > 0 ? <KeyValue pairs={pairs.map(([label, value]) => [label, value] as const)} /> : null}
-      {resolvedDateText ? (
+      {resolvedDateText && !flagged && resolvedThisFinding ? (
         <p className="foot-note">
           Resolved {resolvedDateText}. Reason: {review.resolvedReason ?? "no reason given"}
         </p>
       ) : null}
       {children}
-      <p className="foot-note">This review was made in the old system. Oakportal does not run it again.</p>
+      {review.runKey ? null : <p className="foot-note">This review was made in the old system. Oakportal does not run it again.</p>}
     </Card>
   );
 }

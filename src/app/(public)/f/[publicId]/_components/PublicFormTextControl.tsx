@@ -5,7 +5,9 @@ import { readNumberText } from "@/lib/forms/checks/read-number-text";
 import { isListInputType } from "@/lib/forms/is-list-input-type";
 import { answerInputName } from "@/server/forms/public/answer-input-name";
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
+import { isNricFinLabel } from "@/server/forms/is-nric-fin-label";
 import type { PublicFieldAria } from "./public-field-aria";
+import { PublicIdNumberInput } from "./PublicIdNumberInput";
 
 export interface PublicFormTextControlProps {
   field: PublicFormField;
@@ -39,6 +41,21 @@ export function PublicFormTextControl({ field, value, id, aria, answers = {}, to
         minLength={attributes.minLength}
         maxLength={attributes.maxLength ?? answerLengthLimit(field)}
         rows={5}
+        {...aria}
+      />
+    );
+  }
+  if (field.isIdNumber && !readOnly) {
+    return (
+      <PublicIdNumberInput
+        id={id}
+        name={name}
+        defaultValue={shown}
+        placeholder={field.placeholder ?? undefined}
+        required={required}
+        maxLength={attributes.maxLength ?? answerLengthLimit(field)}
+        checksLetter={isNricFinLabel(field.label, field.key)}
+        errorId={id + "-error"}
         {...aria}
       />
     );

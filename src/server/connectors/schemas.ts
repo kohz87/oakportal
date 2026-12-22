@@ -30,5 +30,7 @@ export const testConnectorSchema = z.object({
 
 export const usageListSchema = z.object({
   connectorId: z.string().min(1).max(64).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(100),
+  /** How many rows a page holds, and the page asked for (from 1). */
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+  page: z.coerce.number().int().min(1).max(100000).default(1),
 });

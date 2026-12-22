@@ -38,12 +38,15 @@ export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: In
   // Undecided plain data changes count as accepted while the item is open; agent changes count only once a person accepts them.
   const fromBizfile = item.kind === "BIZFILE";
   const startsAccepted = (field: IntakeItemView["fields"][number]) => field.decision === "ACCEPTED" || (open && field.decision === "PENDING" && !isAgentWriteField(field.fieldKey, fromBizfile));
-  const accepted = item.fields.filter(startsAccepted).length;
+  // What an automation filled in is done already, so it is not counted among the changes to decide.
+  const toDecide = item.fields.filter((field) => !field.filledByAutomation);
+  const accepted = toDecide.filter(startsAccepted).length;
   const needDecision = open ? item.fields.filter((field) => field.decision === "PENDING" && isAgentWriteField(field.fieldKey, fromBizfile)).length : 0;
   return (
     <section className="card grow intake-detail">
       <span className="intake-row-top">
-        <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
+        <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind, item.sourceName)}</Pill>
+        {item.linkedByAutomation ? <Pill tone={intakeKindTone("AUTOMATION")}>{intakeKindLabel("AUTOMATION", item.linkedByAutomation)}</Pill> : null}
         <Pill tone="grey">{intakeTargetLabel(item)}</Pill>
         {open && (item.needsCompany || item.needsContact) ? (
           <IntakeLinkRecord
@@ -87,7 +90,7 @@ export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: In
                 key={item.id}
                 proposalId={item.id}
                 acceptedCount={accepted}
-                total={item.fields.length}
+                total={toDecide.length}
                 needDecision={needDecision}
                 canCreateCompany={canCreateCompany}
                 createsCompany={fromBizfile && item.fields.some((field) => field.fieldKey.startsWith("newCompany."))}

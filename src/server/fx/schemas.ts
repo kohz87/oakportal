@@ -40,6 +40,12 @@ export const listRatesSchema = z.object({
   source: z.enum(["ALL", "MANUAL", "MAS_DAILY", "MAS_MONTHLY"]).optional(),
   from: dayKey.optional(),
   to: dayKey.optional(),
+  /** The page asked for, from 1, and how many rates a page holds. */
+  page: z.number().int().min(1).max(100000).optional(),
+  pageSize: z.number().int().min(1).max(500).optional(),
+  /** The column the list is ordered by (the key of a column of the rates table) and the direction. */
+  sort: z.enum(["sourceCurrency", "rate", "inverseRate", "sourceLabel", "rateDayKey"]).optional(),
+  dir: z.enum(["asc", "desc"]).optional(),
 }).refine((value) => !dateRangeMessage(value.from, value.to), { message: "The To date can't be before the From date.", path: ["to"] });
 
 export const createManualRateSchema = z.object({

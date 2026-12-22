@@ -6,22 +6,22 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { maskAuditRow } from "../audit-log/mask-audit-row";
 import { classifyAuditKind } from "./classify-audit-kind";
-import { auditKindWhere } from "./audit-kind-where";
+import { auditOrderBy } from "../audit-log/audit-order-by";
+import { auditResourceWhere } from "./audit-resource-where";
 import { listAuditForResourceSchema } from "./schemas";
 
 export type ListAuditForResourceInput = z.input<typeof listAuditForResourceSchema>;
 
-// Audit rows for one resource, newest first. Needs audit read, or read on the resource itself.
+// One page of the audit rows of one resource, newest first unless a sort is given (then that column, newest first among equals). Needs audit read, or read on the resource itself.
 export async function listAuditForResource(ctx: Ctx, input: ListAuditForResourceInput) {
   const data = parseOrThrow(listAuditForResourceSchema, input);
   const allowed =
     (await hasPermission(ctx, "audit", "read")) || (await hasPermission(ctx, data.resource, "read"));
   if (!allowed) throw new PermissionError("You do not have permission to read the history of " + data.resource + ".");
   const rows = await getScopedDb(ctx).auditLog.findMany({
-    where: {
-      AND: [{ resource: data.resource, resourceId: data.resourceId }, ...(data.kind ? [auditKindWhere(data.kind)] : [])],
-    },
-    orderBy: [{ at: "desc" }, { id: "desc" }],
+    where: auditResourceWhere(data),
+    orderBy: auditOrderBy(data.sort),
+    skip: (data.page - 1) * data.limit,
     take: data.limit,
     select: {
       id: true,

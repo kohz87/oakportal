@@ -50,12 +50,14 @@ export interface GenerateWizardProps {
   sessionScope: string;
   /** The person's saved drafts, for the Saved drafts card. */
   savedDrafts?: DraftListItem[];
+  /** True when the person has an older draft than the ones listed. */
+  hasOlderDrafts?: boolean;
   /** A draft being resumed (?draft=): its saved choices and id. */
   resume?: { id: string; state: Parameters<typeof wizardStateFromDraft>[0] };
 }
 
 // The four-step batch. The wizard keeps its choices in state; the batch is only created on Generate.
-export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, sessionScope, savedDrafts = [], resume }: GenerateWizardProps) {
+export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, sessionScope, savedDrafts = [], hasOlderDrafts, resume }: GenerateWizardProps) {
   const [draftId, setDraftId] = useState<string | null>(resume?.id ?? null);
   const [state, setState] = useState<WizardState>(() =>
     resume
@@ -273,6 +275,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       />
       {finished ? null : <WizardDraftsCard
         drafts={savedDrafts}
+        hasOlder={hasOlderDrafts}
         activeId={draftId}
         onDeleted={(id) => {
           if (id === draftId) setDraftId(null);

@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: PageProps) {
   const draftParam = query.draft;
   const companyParam = typeof query.companyId === "string" && query.companyId !== "" ? query.companyId : null;
   const ctx = await requireCtx();
-  const [sources, drafts, resume] = await Promise.all([
+  const [sources, saved, resume] = await Promise.all([
     listGenerationSources(ctx),
     listWizardDrafts(ctx),
     typeof draftParam === "string"
@@ -45,7 +45,8 @@ export default async function Page({ searchParams }: PageProps) {
       initialCompanyId={initialCompanyId}
       sessionScope={ctx.userId + ":" + ctx.workspaceId}
       initialTemplateId={typeof preselected === "string" ? preselected : undefined}
-      savedDrafts={drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}
+      savedDrafts={saved.drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}
+      hasOlderDrafts={saved.older}
       resume={resume}
     />
   );

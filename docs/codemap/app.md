@@ -112,21 +112,21 @@ src/app/(public)/f/[publicId]/restart/route.ts — GET "Start again": forgets th
 src/app/(public)/f/[publicId]/step/route.ts — POST Continue or Back on a paged public form
 
 ## src/app/(public)/f/[publicId]/_components
-src/app/(public)/f/[publicId]/_components/PublicFormActions.tsx — The form's buttons: the main action (Submit, Continue or Review answers), Save and continue later, and Back; none while a stop block shows
+src/app/(public)/f/[publicId]/_components/PublicFormActions.tsx — The form's buttons: the main action (Submit, Continue or Review answers), Save and continue later, and Back; no main action while a stop block shows; with script the main action marks every wrong question at once and says how many
 src/app/(public)/f/[publicId]/_components/PublicFormActions.test.tsx — Test: the main action, Save and Back on a paged form, in the right order
 src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.test.tsx — Tests radio and check-box choices, including locked ones
 src/app/(public)/f/[publicId]/_components/PublicFormBrand.test.tsx — Test: the logo's address and alt text
-src/app/(public)/f/[publicId]/_components/PublicFormBrand.tsx — The firm's logo above a public form's title
+src/app/(public)/f/[publicId]/_components/PublicFormBrand.tsx — The firm's logo in a public form's head
 src/app/(public)/f/[publicId]/_components/public-form-brand-of.tsx — The card brand a form's frame asks for (Oakportal mark, none, or the firm's logo), shared by the form, thank-you and closed pages
 src/app/(public)/f/[publicId]/_components/PublicFormCell.test.tsx — Test: the cell's classes, with and without a rule
 src/app/(public)/f/[publicId]/_components/PublicFormCell.tsx — One question's cell in the public form grid, with its width and the rule wrapper
 src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx — Radio and check-box choices with Other text, detail, nested picks, locked ticks and a minimum note
 src/app/(public)/f/[publicId]/_components/PublicFormControl.test.tsx — Tests for PublicFormControl by answer type
-src/app/(public)/f/[publicId]/_components/PublicFormControl.tsx — Picks the control for a question type, including the drawn signature and, for short text, its answer type (email, phone, number, date, time with zone)
+src/app/(public)/f/[publicId]/_components/PublicFormControl.tsx — Picks the control for a question type, including the signature, the company name check (no check call in the staff preview) and, for short text, its answer type (email, phone, number, date, time with zone)
 src/app/(public)/f/[publicId]/_components/PublicFormCopyButton.test.tsx — Tests: PublicFormCopyButton
 src/app/(public)/f/[publicId]/_components/PublicFormCopyButton.tsx — Copies the resume link
 src/app/(public)/f/[publicId]/_components/PublicFormDateControl.test.tsx — Tests for PublicFormDateControl
-src/app/(public)/f/[publicId]/_components/PublicFormDateControl.tsx — A native date box
+src/app/(public)/f/[publicId]/_components/PublicFormDateControl.tsx — A date question: the browser's date box with no script, the app's own date box once script runs
 src/app/(public)/f/[publicId]/_components/PublicFormDropdownControl.test.tsx — Tests for PublicFormDropdownControl: a dropdown fed by a section is not browser-required while it has no choices.
 src/app/(public)/f/[publicId]/_components/PublicFormDropdownControl.tsx — Dropdown answer: searchable above 7 options, or a typed value when custom options are allowed
 src/app/(public)/f/[publicId]/_components/PublicFormEmailLinkForm.test.tsx — Tests: PublicFormEmailLinkForm
@@ -136,7 +136,7 @@ src/app/(public)/f/[publicId]/_components/PublicFormFaqBlock.tsx — An imported
 src/app/(public)/f/[publicId]/_components/PublicFormFaqTools.state.test.tsx — Tests: PublicFormFaqTools search box
 src/app/(public)/f/[publicId]/_components/PublicFormFaqTools.test.tsx — Tests: PublicFormFaqTools
 src/app/(public)/f/[publicId]/_components/PublicFormFaqTools.tsx — The tools above a FAQ block: a search box (when on), expand all and collapse all
-src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — Label, hint, tip and control for one question; an info block that stops progress sits in its stop frame
+src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — One question as a head (label, tip, hint) and a body (control, one message line), so questions side by side line up; an info block that stops progress sits in its stop frame
 src/app/(public)/f/[publicId]/_components/PublicFormFileControl.tsx — File answer: kept files with Remove, the file box for the question's types and size, and its upload button
 src/app/(public)/f/[publicId]/_components/PublicFormGroupCard.test.tsx — Tests: PublicFormGroupCard
 src/app/(public)/f/[publicId]/_components/PublicFormGroupCard.tsx — The card that holds the questions after a heading
@@ -174,9 +174,42 @@ src/app/(public)/f/[publicId]/_components/public-cell-class.ts — Class names f
 src/app/(public)/f/[publicId]/_components/PublicFormStateCard.tsx — Closed and invalid-link cards; a closed form shows its own logo choice
 src/app/(public)/f/[publicId]/_components/PublicFormStateCard.test.tsx — Test: the closed card shows the Oakportal mark, the firm logo or none; a dead link keeps the mark
 src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — A paragraph, HTML, heading, image, link, FAQ or page break block
-src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers (browser limit = server limit), with the browser attributes from the question's rules
+src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers (browser limit = server limit), with the browser attributes from the question's rules; an ID number gets its own box
 src/app/(public)/f/[publicId]/_components/PublicFormThanks.tsx — Thank-you card, with the form's own logo choice
 src/app/(public)/f/[publicId]/_components/PublicFormThanks.test.tsx — Test: the thank-you card shows the Oakportal mark, the firm logo or none
+
+src/app/(public)/f/[publicId]/_components/PublicFormNameCheckControl.tsx — Company name box with a "Check name" button; the box works with no script
+src/app/(public)/f/[publicId]/_components/PublicFormNameCheckControl.test.tsx — Tests the control with no script: a plain box, no button, a live region
+src/app/(public)/f/[publicId]/_components/PublicFormNameCheckControl.uncontrolled.test.tsx — Tests that the name box is not controlled, so early typing is kept
+src/app/(public)/f/[publicId]/_components/PublicFormNameCheckResult.tsx — The result under the box: outcome, reasons, matching companies, register date
+src/app/(public)/f/[publicId]/_components/request-name-check.ts — Asks the check route about one name; never rejects
+src/app/(public)/f/[publicId]/_components/request-name-check.test.ts — Tests the request helper: answer, refused answer, network failure, bad JSON
+src/app/(public)/f/[publicId]/_components/PublicFormControl.name-check.test.tsx — Tests that the control gets the name-check route, and none in the staff preview
+src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.name-check.test.tsx — Tests that the row passes preview down: no check address in the staff preview
+src/app/(public)/f/[publicId]/_components/filter-combo-options.ts — Filters a long dropdown's choices by every typed word and keeps the first 50, with a count of the rest
+src/app/(public)/f/[publicId]/_components/PublicIdNumberInput.tsx — The ID number box: autofill off, clears its message on typing, checks the letter on leaving
+src/app/(public)/f/[publicId]/_components/id-box-note.ts — What an ID box says when the person leaves it (check-letter reason or nothing)
+src/app/(public)/f/[publicId]/_components/id-box-note.test.ts — Tests for idBoxNote
+src/app/(public)/f/[publicId]/_components/announce-typed-date.ts — Tells the page's rules and date bounds that the app's date box changed, after it has redrawn
+src/app/(public)/f/[publicId]/_components/pub-row-types.ts — The small shapes the check-all-questions code reads (control, row, form)
+src/app/(public)/f/[publicId]/_components/read-row-problem.ts — Says what is wrong with one question of the page, or null
+src/app/(public)/f/[publicId]/_components/first-usable-control.ts — Finds the control of a question that takes the mark and the focus
+src/app/(public)/f/[publicId]/_components/mark-row.ts — Marks one question wrong with its message
+src/app/(public)/f/[publicId]/_components/clear-row-mark.ts — Takes the mark and message off one question
+src/app/(public)/f/[publicId]/_components/mark-missing-fields.ts — Checks every shown question at once and marks each wrong one
+src/app/(public)/f/[publicId]/_components/unmark-changed-row.ts — Clears the mark of a changed question and counts those still marked
+src/app/(public)/f/[publicId]/_components/missing-count-text.ts — The "N questions need an answer" line
+
+src/app/(public)/f/[publicId]/_components/PublicFormActions.check.test.tsx — Tests that Continue or Submit marks every unanswered question at once, while Save and Back pass
+src/app/(public)/f/[publicId]/_components/PublicFormDateControl.swap.test.tsx — Tests the swap from the browser's date box to the app's once script runs
+src/app/(public)/f/[publicId]/_components/PublicFormDateControl.typing.test.tsx — Tests what the form is told while a date is typed, entered and left
+src/app/(public)/f/[publicId]/_components/PublicFormTextControl.test.tsx — Tests that an ID number box asks the browser not to fill it in
+src/app/(public)/f/[publicId]/_components/mark-missing-fields.test.ts — Tests marking every wrong question at once and unmarking a changed one
+src/app/(public)/f/[publicId]/_components/mark-missing-fields.fixes.test.ts — Regression tests: choice questions, which control takes the mark, read-only and date boxes, server errors
+src/app/(public)/f/[publicId]/_components/mark-missing-fields.rev2.test.ts — Regression tests: a stored ID number, a server-only message, a mark inside a hidden group
+
+## src/app/(public)/f/[publicId]/name-check
+src/app/(public)/f/[publicId]/name-check/route.ts — POST /f/<id>/name-check: the company name check for a public form
 
 ## src/app/(public)/f/[publicId]/_lib
 src/app/(public)/f/[publicId]/_components/PublicFormFileControl.test.tsx — Tests for PublicFormFileControl
@@ -528,12 +561,12 @@ src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that l
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
 
 ## src/app/(staff)/acra
-src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case; says so when Oakportal holds no ACRA data; notes when more than 50 match.
-src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data, and the note when a 51st match exists
+src/app/(staff)/acra/page.tsx — ACRA page: 50 records a page with sortable columns; says so when Oakportal holds no ACRA data, or when a search count stopped at 2,000.
+src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data, the sync states, and its paging and sorting links
 
 ## src/app/(staff)/acra/_components
-src/app/(staff)/acra/_components/AcraTable.tsx — ACRA entity table with fixed column widths; a row opens the client or the Add as prospect dialog.
-src/app/(staff)/acra/_components/AcraTable.test.tsx — Tests that the ACRA table keeps its column widths across searches.
+src/app/(staff)/acra/_components/AcraTable.tsx — ACRA entity table with fixed column widths and a Columns chooser; a row opens the client or the Add as prospect dialog.
+src/app/(staff)/acra/_components/AcraTable.test.tsx — Tests the ACRA table's column widths, server sorting and Columns chooser.
 src/app/(staff)/acra/_components/use-acra-sync-watch.ts — Hook that refreshes the ACRA page every 10 seconds while a sync runs and for 30 seconds after a click, not in a hidden tab
 src/app/(staff)/acra/_components/AcceptSmallerRegisterButton.test.tsx — Tests the accept button sends the refusal it was given, shows that the sync started and keeps refreshing, and shows the refusal reason
 src/app/(staff)/acra/_components/AcceptSmallerRegisterButton.tsx — "Accept the smaller register" button, shown only after a sync was refused for a drop in records, to people with acra:update; accepts it and starts the sync, then refreshes the page until it shows the sync running
@@ -544,13 +577,24 @@ src/app/(staff)/acra/_components/SyncNowButton.polling.test.tsx — Tests that t
 
 ## src/app/(staff)/acra/_lib
 src/app/(staff)/acra/_lib/describe-acra-sync.test.ts — Tests for describe-acra-sync
-src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title: running since, last finished, data as of and entity count
+src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title: running since, last finished, data as of, entity count and companies updated
 src/app/(staff)/acra/_lib/describe-acra-data-as-of.ts — Singapore day of the ACRA collection the data is as of, or empty
 src/app/(staff)/acra/_lib/describe-acra-sync-error.ts — Last ACRA sync error in plain words for the note under the table; hidden while a sync runs; only people who can sync are told to press Sync now; a refusal for a drop shows every count and points to Accept the smaller register
 src/app/(staff)/acra/_lib/describe-acra-refusal.ts — One sentence per drop behind a sync refused for a drop in records (the whole register and each dataset, down to none kept), or null; decides whether the page offers Accept the smaller register
 src/app/(staff)/acra/_lib/is-acra-sync-running.ts — True while an ACRA sync's heartbeat is under 15 minutes old
 src/app/(staff)/acra/_lib/format-acra-date.test.ts — Tests for format-acra-date
 src/app/(staff)/acra/_lib/format-acra-date.ts — Shows an ACRA ISO date as 27 Nov 2013
+
+src/app/(staff)/acra/_lib/acra-columns.ts — ACRA table and CSV column list
+src/app/(staff)/acra/_lib/acra-columns.test.ts — Tests which ACRA columns sort on the server
+src/app/(staff)/acra/_lib/acra-row.ts — The text row of one ACRA record
+src/app/(staff)/acra/_lib/build-acra-row.ts — Stored ACRA record to a text row
+src/app/(staff)/acra/_lib/build-acra-row.test.ts — Tests that ACRA's "na" reads as blank
+src/app/(staff)/acra/_lib/acra-date-text.ts — ACRA date as "27 Nov 2013", "na" as blank
+src/app/(staff)/acra/_lib/acra-list-href.ts — The ACRA list link with search, sort, page and open row
+src/app/(staff)/acra/_lib/acra-list-href.test.ts — Tests for acraListHref
+src/app/(staff)/acra/_lib/describe-acra-fye.ts — Calculated FYE of a record as "31 Dec"
+src/app/(staff)/acra/_components/AcraTable.fye-note.test.tsx — Tests the extension-of-time warning shown with the calculated FYE column
 
 ## src/app/(staff)/acra/actions
 src/app/(staff)/acra/actions/accept-smaller-acra-register-action.ts — Server action for Accept the smaller register: accepts the refusal the person saw for the next sync, then starts that sync (none when accepting is refused)
@@ -564,7 +608,7 @@ src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing
 src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace (passes whether the session was opened with Microsoft, so switchWorkspace holds it to workspaces with Microsoft sign-in on)
 
 ## src/app/(staff)/communication
-src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log; the setup link is for people who may change connectors.
+src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log, each paged 50 at a time; the setup link is for people who may change connectors.
 src/app/(staff)/communication/page.test.tsx — Tests that the Communication setup link needs the right to change connectors
 
 ## src/app/(staff)/communication/_components
@@ -572,7 +616,7 @@ src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form 
 src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog; small by default, normal size in a page head.
 src/app/(staff)/communication/_components/LogCommunicationButton.test.tsx — Tests the button's default small size, the normal size, and that it hides with no company.
 src/app/(staff)/communication/_components/LogCommunicationForm.tsx — Form to log a call, meeting, note or email
-src/app/(staff)/communication/_components/CommunicationLogCard.tsx — Calls, meetings and notes card for a company or contact page
+src/app/(staff)/communication/_components/CommunicationLogCard.tsx — Calls, meetings and notes card for a company or contact page; says when only the newest are shown
 src/app/(staff)/communication/_components/CommunicationRowActions.tsx — Open, Edit and Remove for one logged call, meeting or note; Remove shows an "Entry removed" toast
 src/app/(staff)/communication/_components/CommunicationSubLine.test.tsx — Tests that the edit note sits on its own line under the summary
 src/app/(staff)/communication/_components/CommunicationSubLine.tsx — The lines under a logged entry's subject: channel, direction and summary, then "Edited by …" on its own line
@@ -594,6 +638,13 @@ src/app/(staff)/communication/_lib/to-communication-rows.ts — Turns communicat
 src/app/(staff)/communication/_lib/with-singapore-offset.test.ts — Tests for with-singapore-offset
 src/app/(staff)/communication/_lib/with-singapore-offset.ts — Adds the Singapore offset to a datetime-local value
 src/app/(staff)/communication/_lib/mailbox-status-text.ts — the line under Matched emails: last sync time and outcome, with the note of emails left out
+
+src/app/(staff)/communication/_lib/communication-sort-value.ts — The sort keys and values of the communication tables
+src/app/(staff)/communication/_lib/load-communication-page.ts — One page of a communication list, sorted across all pages
+src/app/(staff)/communication/_lib/load-matched-emails.ts — One page of matched emails as table rows
+src/app/(staff)/communication/_lib/communication-pager-href.ts — A Communication pager's base link, keeping the other table's page
+src/app/(staff)/communication/_lib/communication-pager-href.test.ts — Tests for communicationPagerHref
+src/app/(staff)/communication/_components/CommunicationLogCard.test.tsx — Tests the card says when there are more entries than it shows
 
 ## src/app/(staff)/communication/actions
 src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for form-to-log-input
@@ -646,10 +697,10 @@ src/app/(staff)/companies/[id]/_components/TasksList.test.tsx — Tests the task
 src/app/(staff)/companies/[id]/_components/TasksList.tsx — The company's tasks as a table (cards on a phone), each row opening its task
 src/app/(staff)/companies/[id]/_components/TasksShowChips.test.tsx — Tests the Open, Done, All chips and which is pressed
 src/app/(staff)/companies/[id]/_components/TasksShowChips.tsx — Open, Done, All chips of the Tasks tab; replace ?show= in the address
-src/app/(staff)/companies/[id]/_components/TasksTab.test.tsx — Tests the Tasks tab: rows, no read right, New task only with create right, which tasks each filter asks for, the 50-row note
-src/app/(staff)/companies/[id]/_components/TasksTab.tsx — Tasks tab of the client page: the company's tasks, filter, New task, a note past 50 rows
+src/app/(staff)/companies/[id]/_components/TasksTab.test.tsx — Tests the Tasks tab: rows, no read right, New task only with create right, which tasks each filter asks for, paging
+src/app/(staff)/companies/[id]/_components/TasksTab.tsx — Tasks tab of the client page: the company's tasks, filter, New task, 50 a page
 src/app/(staff)/companies/[id]/_components/load-company-tasks.test.ts — Tests Open, Done (latest first) and All (open before completed even past 50 rows), and the no-read-right case
-src/app/(staff)/companies/[id]/_components/load-company-tasks.ts — Loads the Tasks tab's tasks: open; done latest first; all as open, then completed, then cancelled, at most 50
+src/app/(staff)/companies/[id]/_components/load-company-tasks.ts — Loads one page of 50 of the Tasks tab's tasks: open; done latest first; all as open, then completed, then cancelled
 src/app/(staff)/companies/[id]/_components/load-head-controls.test.ts — Tests that without companies:update there are no menus and no members are loaded
 src/app/(staff)/companies/[id]/_components/load-head-controls.ts — Whether the person may change stage and owner, and the owner options (loaded only then)
 src/app/(staff)/companies/[id]/_components/owner-toast-text.test.ts — Tests the owner toast: new owner, cleared, nothing when unchanged, no (you)
@@ -664,10 +715,15 @@ src/app/(staff)/companies/[id]/_components/TabBody.test.tsx — Tests the Tasks 
 src/app/(staff)/companies/[id]/_components/task-show.test.ts — Tests reading ?show= on the Tasks tab
 src/app/(staff)/companies/[id]/_components/task-show.ts — Reads ?show= (open, done, all) on the Tasks tab; anything else is open
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
-src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
+src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates, with ACRA's data date and any differing ACRA date
+src/app/(staff)/companies/[id]/_components/ComplianceCard.test.tsx — Tests the ACRA data date and ACRA's differing dates on the compliance card
+src/app/(staff)/companies/[id]/_components/acra-date-note.ts — The "ACRA has <date>" note when ACRA's date differs
+src/app/(staff)/companies/[id]/_components/acra-date-note.test.ts — Tests for acraDateNote
+src/app/(staff)/companies/[id]/_components/with-acra-note.ts — A date with ACRA's note in brackets
+src/app/(staff)/companies/[id]/_components/load-task-window.ts — Reads a window of a company's tasks that starts part-way down a page
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person (the row opens the contact) with Role, mailto and tel links, and an Unlink on each row.
 src/app/(staff)/companies/[id]/_components/ContactsTab.test.tsx — Tests that a contact row opens the contact
-src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault"; passes the folder, whether SharePoint is set up and whether the person may edit the company to the folder card.
+src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab, newest first; subtitle reads "N documents · vault and generated" ("N+" when a list was cut), the drop hint says "this company's vault"; passes the folder, whether SharePoint is set up and whether the person may edit the company to the folder card.
 src/app/(staff)/companies/[id]/_components/DocumentsTab.test.tsx — Test: the SharePoint folder counts (Corporate secretarial counts only its category, Generated its own, the first row is Treasury)
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
@@ -695,7 +751,7 @@ src/app/(staff)/companies/[id]/_components/ShareCapitalCard.test.tsx — Tests t
 src/app/(staff)/companies/[id]/_components/ShareCapitalEditButton.tsx — The share capital card's Edit action: opens the paid-up capital dialog
 src/app/(staff)/companies/[id]/_components/ShareCapitalEditForm.tsx — The dialog form: paid-up capital in dollars and issued shares, both or neither
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
-src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; envelope rows and the New envelope button bring the person back to this tab
+src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; paged; envelope rows and the New envelope button bring the person back to this tab
 src/app/(staff)/companies/[id]/_components/SigningTab.test.tsx — Tests that New envelope and envelope rows carry the way back
 src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile: address, incorporated, First FYE and the primary and secondary activity
 src/app/(staff)/companies/[id]/_components/SummaryProfileCard.test.tsx — Tests First FYE after Incorporated, the primary and secondary activity lines and that paid-up capital moved out
@@ -746,9 +802,12 @@ src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx �
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
 src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: linked folder's path from the clients folder, as a link with checked time and Check again, Change, Unlink and a file count per category (Treasury, Corporate secretarial, Generated unless the person may not see generated documents, Signed documents); with no folder, no counts, a sentence saying where files go and "Link a folder" (off, with the reason, when SharePoint is off or the person may not edit)
-src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
+src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips, 50 a page
+src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.test.tsx — Tests that the vault table shows 50 documents a page
 src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
+src/app/(staff)/companies/[id]/_components/documents/is-category-cut.test.ts — Test that each category chip follows the cut of its own kind of document
+src/app/(staff)/companies/[id]/_components/documents/is-category-cut.ts — Whether rows are missing from what a category chip shows
 src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
 src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
 src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table, status in the vault's words (Approved, Split) with its pill tone
@@ -923,7 +982,10 @@ src/app/(staff)/contacts/page.test.tsx — Tests the contacts page passes the me
 src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
 
 ## src/app/(staff)/contacts/[id]/audit
-src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit page; absolute When.
+src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit page, 50 rows a page sorted across pages; absolute When.
+src/app/(staff)/contacts/[id]/audit/page.test.tsx — Tests contact history paging and where the "added to Oakportal" line goes
+src/app/(staff)/contacts/_lib/shows-added-row.ts — Whether the "added to Oakportal" line belongs on this history page
+src/app/(staff)/contacts/_lib/shows-added-row.test.ts — Tests for showsAddedRow
 
 ## src/app/(staff)/contacts/[id]/edit
 src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
@@ -933,6 +995,7 @@ src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — Details card
 src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail, general or for one company
 src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Contact Companies card with short company names (full name on hover); Primary and Point of contact in the subtitle.
 src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
+src/app/(staff)/contacts/_components/ContactAuditTable.test.tsx — Tests which columns of a contact's history sort
 src/app/(staff)/contacts/_components/ContactCards.test.tsx — Tests the contact page cards' header actions and short company names.
 src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email and phone fields of the contact form, then the labelled ticks for what the main email and phone are used for
 src/app/(staff)/contacts/_components/ContactDetailRows.test.tsx — Tests the detail rows: the Main mark, company blocks and headings
@@ -1003,7 +1066,7 @@ src/app/(staff)/contacts/actions/unlink-contact-action.ts — Server action: unl
 src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: update a contact
 
 ## src/app/(staff)/contacts/duplicates
-src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page, with a Contacts breadcrumb
+src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page, 50 pairs a page, with a Contacts breadcrumb
 src/app/(staff)/contacts/duplicates/page.test.tsx — Tests the Review duplicates breadcrumb and that the merge permission reaches each pair.
 
 ## src/app/(staff)/contacts/duplicates/_components
@@ -1612,17 +1675,20 @@ src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.test.ts 
 src/app/(staff)/documents/esigning/new/sharepoint-file/route.ts — shows one SharePoint PDF inline after the same folder, PDF and size checks as adding it
 
 ## src/app/(staff)/documents/forms
-src/app/(staff)/documents/forms/page.tsx — Forms list: search, sort, status tabs, a card per form with its menu and the new-form panel
+src/app/(staff)/documents/forms/page.tsx — Forms list: search, sort, status tabs, a card per form with its menu (50 a page) and the new-form panel
+src/app/(staff)/documents/forms/page.test.tsx — Tests forms list paging
+src/app/(staff)/documents/forms/_lib/forms-list-href.ts — The forms list link with search, status and sort
+src/app/(staff)/documents/forms/_lib/forms-list-href.test.ts — Tests for formsListHref
 
 ## src/app/(staff)/documents/forms/[id]
-src/app/(staff)/documents/forms/[id]/page.tsx — Form detail: overview stats, the public link card and latest responses; the filtered and paged responses list with bulk actions; saved drafts; and the settings cards
+src/app/(staff)/documents/forms/[id]/page.tsx — Form detail: overview stats, the public link card and latest responses; the filtered and paged responses list with bulk actions; saved drafts, sorted and paged; and the settings cards
 
 ## src/app/(staff)/documents/forms/[id]/_components
 src/app/(staff)/documents/forms/[id]/_components/DeleteResponsesDialog.tsx — Deletes the ticked responses after a required reason
 src/app/(staff)/documents/forms/[id]/_components/EditSettingsButton.tsx — Edit settings dialog
 src/app/(staff)/documents/forms/[id]/_components/ExportResponsesDialog.test.tsx — Tests for ExportResponsesDialog
 src/app/(staff)/documents/forms/[id]/_components/ExportResponsesDialog.tsx — Chooses what the Excel export holds
-src/app/(staff)/documents/forms/[id]/_components/FormDraftsTable.tsx — Saved drafts table with a row menu to extend or delete
+src/app/(staff)/documents/forms/[id]/_components/FormDraftsTable.tsx — Saved drafts table (order set by the page) with a row menu to extend or delete
 src/app/(staff)/documents/forms/[id]/_components/FormOverviewStats.tsx — Overview stat row
 src/app/(staff)/documents/forms/[id]/_components/FormPublicLinkCard.tsx — Public link card
 src/app/(staff)/documents/forms/[id]/_components/FormResponsesTable.test.tsx — Tests: The dialogs post to server actions, which need the database; they are not used when rendering the table.
@@ -1659,7 +1725,8 @@ src/app/(staff)/documents/forms/[id]/builder/page.tsx — Form builder: the ques
 
 ## src/app/(staff)/documents/forms/[id]/builder/_components
 src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldButton.tsx — Add field dialog
-src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx — Add-question form (at the end, or below the question it was opened from)
+src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx — Add-question form (at the end, or below the question it was opened from), with a "Dropdown from a list" choice
+src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.test.tsx — Tests the "Dropdown from a list" option, the list box, the retry and what is posted
 src/app/(staff)/documents/forms/[id]/builder/_components/AddRepeatSectionButton.test.tsx — Tests for AddRepeatSectionButton: "Add repeating section" at the end of the builder list.
 src/app/(staff)/documents/forms/[id]/builder/_components/AddRepeatSectionButton.tsx — "Add repeating section" at the end of the builder list
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderCanvas.test.tsx — Test: BuilderCanvas
@@ -1787,6 +1854,7 @@ src/app/(staff)/documents/forms/[id]/builder/_lib/use-field-setup.ts — Holds o
 
 ## src/app/(staff)/documents/forms/[id]/builder/actions
 src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.ts — Adds a question to the end of the form, or below one, from the builder's add panel
+src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.test.ts — Tests that the add-question action passes the list choice on to the server
 src/app/(staff)/documents/forms/[id]/builder/actions/add-repeat-section-action.ts — Server action: add a repeating section (start and end markers with one sample question)
 src/app/(staff)/documents/forms/[id]/builder/actions/duplicate-form-field-action.test.ts — Test: duplicateFormFieldAction
 src/app/(staff)/documents/forms/[id]/builder/actions/duplicate-form-field-action.ts — Duplicates one question and puts the copy below it
@@ -1843,9 +1911,9 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResolveAiWarnin
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.test.tsx — Tests for ResponseAiCard
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.tsx — Intake checks card: no intake status line; says automatic checks are off when no AI connector is set up
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiReviewCard.test.tsx — Tests: ResponseAiReviewCard
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiReviewCard.tsx — The AI review an earlier system stored, read-only
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiReviewCard.tsx — The stored AI review, read-only, with the resolution of the finding it shows.
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.test.tsx — Test: repeat markers, page numbers, and stored answers under show or hide rules
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.tsx — Answers card: each answer with a copy button, a drawn signature as its image; each entry of a repeating section is its own card (buildRepeatEntries), with files
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.tsx — Answers card: each answer with a copy button, a drawn signature as its image, a name check with its result; each entry of a repeating section is its own card (buildRepeatEntries), with files
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAttachmentsCard.tsx — Files card: each file as a download link, with a delete button for people who may
 
 ## src/app/(staff)/documents/forms/[id]/responses/[rid]/actions
@@ -1939,7 +2007,10 @@ src/app/(staff)/documents/generate/_components/GenerateWizard.autosave.test.tsx 
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.test.tsx — Test: deleting a draft tells the wizard
 src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: drafts, what still needs fixing and progress
 src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message and its link, a server error shown as a message, and empty values named by label
-src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
+src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets, 20 templates a page, with the chosen ones as chips and under Selected
+src/app/(staff)/documents/generate/_components/WizardTemplateStep.test.tsx — Tests template paging and that a pick on another page stays in view
+src/app/(staff)/documents/generate/_lib/page-templates.ts — One page of the wizard's templates after category, search and the Selected view
+src/app/(staff)/documents/generate/_lib/page-templates.test.ts — Tests for pageTemplates
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
@@ -1987,7 +2058,8 @@ src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — S
 src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
 
 ## src/app/(staff)/documents/generated
-src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table with bulk actions, limited to the header company (not on a batch link)
+src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table with bulk actions, 50 a page with sorting across pages, limited to the header company (not on a batch link)
+src/app/(staff)/documents/generated/page.test.tsx — Tests generated documents paging and sorting from the address
 
 ## src/app/(staff)/documents/generated/[id]
 src/app/(staff)/documents/generated/[id]/page.tsx — One main action per status (Edit, Send for e-signing, Unarchive); Unlock to edit; Rename, Archive and Delete in the "…" menu; comments behind `?comments=1`
@@ -2081,24 +2153,26 @@ src/app/(staff)/documents/generated/download/route.test.ts — Tests the zip rou
 src/app/(staff)/documents/generated/download/route.ts — POST route: the PDFs of ticked documents as one zip
 
 ## src/app/(staff)/documents/intake
-src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from forms, BizFile, documents, email and agents; open one to accept or reject each change
+src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from forms, BizFile, documents, email and agents, 50 a page; open one to accept or reject each change
 
 ## src/app/(staff)/documents/intake/_components
 src/app/(staff)/documents/intake/_components/IntakeAgentActions.tsx — Agent items have no field rows
 src/app/(staff)/documents/intake/_components/IntakeDecisionButtons.tsx — Accept and Reject for one field
 src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected item: its kind and target-record pills, what it would change, and the decision for each change
-src/app/(staff)/documents/intake/_components/IntakeDetail.test.tsx — Tests for a BizFile new company: Create company, no Now column, edit buttons, permission reason
+src/app/(staff)/documents/intake/_components/IntakeDetail.test.tsx — Tests for a BizFile new company: Create company, no Now column, edit buttons, permission reason; and a field an automation filled in
 src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value; a new company shows only what was read, with Edit
 src/app/(staff)/documents/intake/_components/IntakeFieldEdit.tsx — Edit control that corrects one detail of a new company read from a BizFile before it is created
 src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — the item card's "…" with Link to a record, which opens a dialog of company and contact pickers
-src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
+src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first, with the pager
 src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Reject all and Apply accepted changes for one intake item; for a BizFile new company Discard and Create company, then opens the company
 src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
 src/app/(staff)/documents/intake/_components/VaultReviewLink.tsx — Line on the intake inbox that says how many vault files wait for review and links to them
 
 ## src/app/(staff)/documents/intake/_lib
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
-src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
+src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All), with its page and open item
+src/app/(staff)/documents/intake/_lib/intake-href.test.ts — Tests for intakeHref
+src/app/(staff)/documents/intake/page.test.tsx — Tests that the inbox opens with nothing selected for an empty ?item=
 src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it, including the agent billing, delete, member, setting, backup and onboarding items
 src/app/(staff)/documents/intake/_lib/intake-target-label.ts — The record an intake item would change, for the second pill ("New contact", "Company profile", "New company", "New service", "Send for signing", or the resource name such as "Billing occurrence")
 src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
@@ -2161,7 +2235,7 @@ src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.test.ts 
 src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
 src/app/(staff)/documents/vault/_components/VaultFilterForm.tsx — search and filter chips only
 src/app/(staff)/documents/vault/_components/VaultFoldersView.test.tsx — Tests the approved and pending labels in the client folders view
-src/app/(staff)/documents/vault/_components/VaultFoldersView.tsx — client folders view; the folders heading carries a "SharePoint mirroring comes after launch" tooltip
+src/app/(staff)/documents/vault/_components/VaultFoldersView.tsx — client folders view, the open folder's documents 50 a page; the folders heading carries a "SharePoint mirroring comes after launch" tooltip
 src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — takes a `more` slot after Columns
 src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab
 src/app/(staff)/documents/vault/_components/VaultSearchView.tsx — Search inside: large search field and Best match card with snippets
@@ -2270,7 +2344,7 @@ src/app/(staff)/money/agreements/_components/no-client-chosen.ts — The message
 src/app/(staff)/money/agreements/new/page.tsx — New agreement page: choose the client, then the agreement form
 
 ## src/app/(staff)/money/agreements
-src/app/(staff)/money/agreements/page.tsx — Money > Agreements: every service agreement, or those of the company picked in the header, with search, status and renewing-soon filters, sortable columns and New agreement
+src/app/(staff)/money/agreements/page.tsx — Money > Agreements: every service agreement, or those of the company picked in the header, with search, status and renewing-soon filters, sortable columns, pages and New agreement
 src/app/(staff)/money/agreements/page.test.tsx — Checks the agreements list follows the header company, keeps its filters in links and labels cancelled agreements
 
 ## src/app/(staff)/money/agreements/[id]
@@ -2387,7 +2461,7 @@ src/app/(staff)/money/billing/actions/waive-occurrence-action.ts — waive actio
 src/app/(staff)/money/billing/export/route.ts — CSV download of the current view
 
 ## src/app/(staff)/money/coa
-src/app/(staff)/money/coa/page.tsx — chart of accounts with search; the head button swaps the chart for the accounting-system mappings
+src/app/(staff)/money/coa/page.tsx — chart of accounts with search; the head button swaps the chart for the accounting-system mappings, paged
 
 ## src/app/(staff)/money/coa/_components
 src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
@@ -2398,7 +2472,9 @@ src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account butto
 src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form: searchable account picker, company, system and a required accounting-system code, with errors beside the fields
 src/app/(staff)/money/coa/_components/MappingRowActions.tsx — Mapping row actions component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings table (sortable) with Add mapping
+src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings table (sortable, paged) with Add mapping
+src/app/(staff)/money/coa/_components/MappingsPanel.test.tsx — Tests that mappings sort whole, then page
+src/app/(staff)/money/coa/page.test.tsx — Tests that the page hands the mappings panel its page and sort
 src/app/(staff)/money/coa/_components/AccountPicker.test.tsx — Test: the account picker is a combobox posting the chosen id
 src/app/(staff)/money/coa/_components/AccountPicker.tsx — Type-ahead account picker for the mapping form
 
@@ -2428,7 +2504,7 @@ src/app/(staff)/money/coa/actions/update-account-action.ts — Update account se
 src/app/(staff)/money/coa/actions/update-mapping-action.ts — Update mapping server action for the chart of accounts screen.
 
 ## src/app/(staff)/money/fx
-src/app/(staff)/money/fx/page.tsx — Exchange rates: freshness banner, source card, search, all/latest view and filters in the table toolbar, sortable table
+src/app/(staff)/money/fx/page.tsx — Exchange rates: freshness banner, source card, search, all/latest view and filters in the table toolbar, table sorted and paged across all rates
 src/app/(staff)/money/fx/page.test.tsx — Test: Filters sits on the table toolbar; the sync note is not repeated above the no-MAS banner
 
 ## src/app/(staff)/money/fx/_components
@@ -2455,8 +2531,6 @@ src/app/(staff)/money/fx/_lib/rate-filters-href.ts — The exchange rates addres
 src/app/(staff)/money/fx/_lib/rate-source-options.ts — The source choices of the exchange rates filter
 src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
 src/app/(staff)/money/fx/_lib/currency-options.ts — The currencies the manual rate form offers, and the Other choice
-src/app/(staff)/money/fx/_lib/rate-sort-value.test.ts — Test: rates sort on numbers as numbers
-src/app/(staff)/money/fx/_lib/rate-sort-value.ts — What a rate sorts on under a column key (numbers as numbers)
 
 ## src/app/(staff)/money/fx/actions
 src/app/(staff)/money/fx/actions/create-manual-rate-action.ts — Create manual rate server action for the exchange rates screen.
@@ -2578,7 +2652,8 @@ src/app/(staff)/setup/backup/[id]/download-locked/route.ts — POST download aft
 
 ## src/app/(staff)/setup/backup/_components
 src/app/(staff)/setup/backup/_components/BackupRowActions.tsx — imports MoreMenu from `@/components/ui`
-src/app/(staff)/setup/backup/_components/BackupsTable.tsx — backup list table
+src/app/(staff)/setup/backup/_components/BackupsTable.tsx — backup list table, paged
+src/app/(staff)/setup/backup/_components/BackupsTable.test.tsx — Tests that the backups table shows 50 a page
 src/app/(staff)/setup/backup/_components/NewBackupButton.tsx — back up now button
 src/app/(staff)/setup/backup/_components/RestoreBackupDialog.tsx — row Restore dialog with preview and deferred Restore
 src/app/(staff)/setup/backup/_components/RestorePreviewPanel.tsx — previews a restore for the backup chosen in RestoreBackupDialog (takes backupId)
@@ -2663,7 +2738,7 @@ src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — 
 src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 
 ## src/app/(staff)/setup/bin
-src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind and the deleted records with a detail line, who deleted them, and Restore
+src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind and the deleted records (50 a page) with a detail line, who deleted them, and Restore
 src/app/(staff)/setup/bin/page.test.tsx — Tests for the empty words and the row detail line
 
 ## src/app/(staff)/setup/bin/_components
@@ -2681,7 +2756,8 @@ src/app/(staff)/setup/bin/actions/purge-all-action.ts — runs the purge service
 src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
 
 ## src/app/(staff)/setup/connectors
-src/app/(staff)/setup/connectors/page.tsx — Connectors: AI, storage, email and accounting groups with the setup drawer and usage
+src/app/(staff)/setup/connectors/page.tsx — Connectors: AI, storage, email and accounting groups with the setup drawer, and the paged usage log
+src/app/(staff)/setup/connectors/page.test.tsx — Tests paging of the connector usage log
 
 ## src/app/(staff)/setup/connectors/_components
 src/app/(staff)/setup/connectors/_components/AcraFields.tsx — ACRA connector fields: the optional data.gov.sg API key
@@ -2801,7 +2877,8 @@ src/app/(staff)/setup/partials/[id]/actions/save-partial-action.test.ts — Test
 
 ## src/app/(staff)/setup/partials/_components
 src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
-src/app/(staff)/setup/partials/_components/PartialsTable.tsx — partials table with Columns chooser and Edit button per row
+src/app/(staff)/setup/partials/_components/PartialsTable.tsx — partials table, paged, with Columns chooser and Edit button per row
+src/app/(staff)/setup/partials/_components/PartialsTable.test.tsx — Tests that the partials table shows 50 a page
 
 ## src/app/(staff)/setup/partials/_lib
 src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
@@ -2862,7 +2939,7 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words and the category pill
 
 ## src/app/(staff)/setup/templates/_lib
@@ -2887,7 +2964,7 @@ src/app/(staff)/setup/users/_lib/email-parts.tsx — emailParts(): an email with
 src/app/(staff)/setup/users/_components/MemberIdentity.test.tsx — Tests that the email wraps only after the @ and keeps its hover title
 src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
 src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal
-src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with search and row actions; a search with no hits says so and offers Clear search
+src/app/(staff)/setup/users/_components/UsersTable.tsx — people table, paged, with search and row actions; a search with no hits says so and offers Clear search
 src/app/(staff)/setup/users/_components/UsersTable.test.tsx — Tests for the empty-list words
 
 ## src/app/(staff)/setup/users/_lib
@@ -2950,6 +3027,8 @@ src/app/(staff)/documents/esigning/_lib/sort-picked-files.test.ts — Tests the 
 src/app/(staff)/documents/forms/[id]/_lib/build-settings-tab-props.test.ts — Test: buildSettingsTabProps
 src/app/(staff)/documents/forms/[id]/_lib/build-settings-tab-props.ts — Reads a form (its stored settings and questions) into the props of the settings tab's cards
 src/app/(staff)/documents/forms/[id]/_lib/with-draft-times.ts — expiry uses the short weekday date
+src/app/(staff)/documents/forms/[id]/_lib/draft-sort-value.ts — The saved drafts sort keys and values
+src/app/(staff)/documents/forms/[id]/page.drafts.test.tsx — Tests paging and sorting of the saved drafts tab
 src/app/(staff)/documents/forms/[id]/_lib/with-submission-times.ts — adds server-formatted date text to form response rows
 src/app/(staff)/documents/forms/[id]/_lib/active-filter-labels.ts — The filters that are on, as plain words, so an empty result names them
 src/app/(staff)/documents/forms/[id]/_lib/build-export-href.ts — The export download address for the dialog's choices
@@ -3198,7 +3277,7 @@ src/app/(staff)/documents/forms/_components/FormSortMenu.test.tsx — Test: Form
 src/app/(staff)/documents/forms/_components/FormSortMenu.tsx — The sort control above the forms list
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/_components/ResponseAnswerValue.test.tsx — Tests: ResponseAnswerValue
-src/app/(staff)/documents/forms/_components/ResponseAnswerValue.tsx — One stored answer as staff see it
+src/app/(staff)/documents/forms/_components/ResponseAnswerValue.tsx — One stored answer as staff see it; a company name check also shows its outcome, matching records and data date
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.
 src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signature font.
 src/app/(public)/s/[token]/_lib/render-ticket.test.ts — Tests for the render tickets with a slow font
@@ -3461,9 +3540,9 @@ src/app/(public)/f/[publicId]/_components/PublicChoiceOption.tsx — One choice 
 src/app/(public)/f/[publicId]/_components/PublicCustomOptionInput.test.tsx — Test: a dropdown that also takes the person's own answer: a text box with the choices as suggestions (works with no script)
 src/app/(public)/f/[publicId]/_components/PublicCustomOptionInput.tsx — A dropdown that also takes the person's own answer: a text box with the choices' wording as suggestions (works with no script)
 src/app/(public)/f/[publicId]/_components/PublicFormSignatureControl.test.tsx — Test: a signature question on the public form: the typed-name box with no script; with script also a drawn, typed or uploaded picture
-src/app/(public)/f/[publicId]/_components/PublicFormSignatureControl.tsx — A signature question on the public form: the typed-name box with no script; with script a box that opens the dialog for a drawn, typed or uploaded picture
+src/app/(public)/f/[publicId]/_components/PublicFormSignatureControl.tsx — A signature question on the public form: the typed-name box with no script; with script one box that opens the dialog for a drawn, typed or uploaded picture (a name kept on a saved draft shows in the box)
 src/app/(public)/f/[publicId]/_components/PublicSearchableSelect.test.tsx — Test: a dropdown on the public form: the plain select, with a search box added by script when there are more than seven choices
-src/app/(public)/f/[publicId]/_components/PublicSearchableSelect.tsx — A dropdown on the public form: the plain select, with a search box added by script when there are more than seven choices; the pick shows in the box and can be cleared
+src/app/(public)/f/[publicId]/_components/PublicSearchableSelect.tsx — A dropdown on the public form: the plain select, with a search box added by script when there are more than seven choices, listing at most 50 matches; the pick shows in the box and can be cleared
 src/app/(public)/f/[publicId]/_components/PublicSignatureDialog.test.tsx — Test: the Create your signature dialog: draw, type or upload, the consent line and use-for-all, then Save signature
 src/app/(public)/f/[publicId]/_components/PublicSignatureDialog.tsx — The Create your signature dialog: draw, type or upload, the consent line and use-for-all, then Save signature; each opening starts clean
 src/app/(public)/f/[publicId]/_components/find-choice-entry.test.ts — Test: the answer entry (plain pick or pick with Other text) that belongs to one option, or undefined

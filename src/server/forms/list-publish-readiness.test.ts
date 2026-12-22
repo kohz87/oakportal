@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { listPublishReadiness } from "./list-publish-readiness";
 
@@ -11,6 +12,8 @@ const question = (overrides: Partial<Question> & { key: string }): Question => (
   options: null,
   condition: null,
   validation: null,
+  isRequired: false,
+  optionPresetId: null,
   ...overrides,
 });
 
@@ -88,6 +91,36 @@ describe("listPublishReadiness", () => {
     const readiness = run([bad("a"), bad("b"), bad("c"), bad("d"), bad("e")]);
     expect(readiness.blockers).toHaveLength(1);
     expect(readiness.blockers[0].message).toMatch(/5 questions have show or hide rules that Oakportal cannot check \(Bad a, Bad b, Bad c and 2 more\)/);
+  });
+
+  it("property: a dropdown linked to a list with no choices is warned about, and refused only when required, not open to typed answers and not yet published", () => {
+    fc.assert(
+      fc.property(
+        fc.record({
+          choices: fc.constantFrom<unknown>({ choices: [] }, [], { choices: [], mapTo: "contact.nationality" }, { choices: [{ label: "A", value: "a" }] }),
+          isRequired: fc.boolean(),
+          isReadOnly: fc.boolean(),
+          validation: fc.constantFrom<unknown>(null, { allowCustomOption: true }),
+          optionPresetId: fc.constantFrom(null, "list-1"),
+          status: fc.constantFrom("DRAFT" as const, "PUBLISHED" as const),
+          type: fc.constantFrom("DROPDOWN" as const, "SHORT_TEXT" as const),
+        }),
+        ({ choices, status, ...rest }) => {
+          const readiness = run([question({ key: "nat", label: "Nationality", options: choices, ...rest })], status);
+          const empty = rest.type === "DROPDOWN" && rest.optionPresetId !== null && JSON.stringify(choices).includes("[]");
+          const refused = empty && rest.isRequired && !rest.isReadOnly && rest.validation === null && status === "DRAFT";
+          const said = (items: { message: string; fieldId?: string }[]) => items.filter((item) => item.message.includes("empty or missing")).map((item) => item.fieldId);
+          expect(said(readiness.blockers)).toEqual(refused ? ["q-nat"] : []);
+          expect(said(readiness.warnings)).toEqual(empty && !refused ? ["q-nat"] : []);
+        },
+      ),
+    );
+  });
+
+  it("says nothing about the list of a dropdown whose choices come from a repeating section", () => {
+    const fed = question({ key: "who", type: "DROPDOWN", isRequired: true, optionPresetId: "list-1", options: { choices: [] }, validation: { optionsFromRepeatFieldKey: "name" } });
+    const readiness = run([fed]);
+    expect([...readiness.blockers, ...readiness.warnings].filter((item) => item.message.includes("empty or missing"))).toEqual([]);
   });
 
   it("lists duplicate choices once for a draft: as a blocker, not also as a warning", () => {

@@ -19,6 +19,8 @@
 
 .pub-label-line { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pub-label-line .info-tip { position: static; }
+/* "More information" always opens below the title: the closed pill stays beside it, an open one takes a full line of its own. */
+.pub-label-line > .pub-more[open] { flex-basis: 100%; }
 .pub-label-line .info-tip-pop { inset-inline: 0; width: auto; max-width: none; }
 .pub-hint { margin-top: 2px; overflow-wrap: anywhere; }
 .pub-plain { white-space: pre-wrap; margin: 0; }
@@ -42,6 +44,9 @@
 .pub-more summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 @media (max-width: 760px) {
   .pub-more summary { padding-block: 12px; }
+  /* The tinted box adds no height of its own to that finger-sized line. */
+  .pub-more[class*="pub-tint-"] { padding-block: 0; }
+  .pub-more[class*="pub-tint-"][open] { padding-bottom: 12px; }
 }
 
 .pub-tint-grey { background: var(--greyBg); }
@@ -57,7 +62,10 @@
 .pub-faq summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .pub-faq-list { display: grid; gap: 8px; }
 summary.pub-faq-head { display: list-item; cursor: pointer; }
-summary.pub-faq-head > div { display: inline; }
+summary.pub-faq-head > .pub-label { display: inline; }
+/* A stored title or question may hold a paragraph or heading: it stays on the line of the triangle, with no gap above. */
+.pub-faq-head :is(p, h1, h2, h3, h4, h5, h6, div, ul, ol, blockquote),
+.pub-faq summary :is(p, h1, h2, h3, h4, h5, h6, div, ul, ol, blockquote) { display: inline; margin: 0; }
 summary.pub-faq-head:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .pub-faq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .pub-faq-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
@@ -66,7 +74,44 @@ summary.pub-faq-head:focus-visible { outline: 2px solid var(--blue); outline-off
 
 .pub-resume { display: grid; gap: 10px; }
 .pub-resume .pub-resume-row { display: flex; gap: 8px; align-items: center; }
-@media (max-width: 480px) {
-  .pub-resume .pub-resume-row,
-  .pub-acts { flex-direction: column; align-items: stretch; }
+@media (max-width: 480px) { .pub-resume .pub-resume-row { flex-direction: column; align-items: stretch; } }
+
+/* One question is a head (label, hint, ID note) and a body (control, message). Alone they add no box of their own. */
+.pub-head,
+.pub-body { display: contents; }
+.pub-missing { color: var(--red); }
+
+/* From 640px wide the questions of one line share two rows, a head row and a body row, so their controls start at the same height
+   whatever the label lines hold (a "More information" pill, a two-line title, a hint). A choice list beside its label has its own grid.
+   A question with a show or hide rule sits in a fieldset, which cannot pass rows on: while it is shown it draws no box of its own (it stays
+   in the page to be hidden or switched off), and its question takes its width, its new line and its two rows. A cell that is not such a
+   question (an info block, a section, a choice list beside its label) spans both rows, so it does not stretch the row of a neighbour. */
+@supports (grid-template-rows: subgrid) {
+  @container pub-form (min-width: 640px) {
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > .pub-cell:not([hidden]) { grid-row: span 2; }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > div.pub-cell:not([hidden]):has(> .pub-row:not(.pub-row-inline)) {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > fieldset.pub-rule.pub-cell:not([hidden]):has(> .pub-row:not(.pub-row-inline)) { display: contents; }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > div.pub-cell > .pub-row:not(.pub-row-inline) { grid-row: 1 / span 2; }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > fieldset.pub-rule.pub-cell:not([hidden]) > .pub-row:not(.pub-row-inline) { grid-column: inherit; grid-row: span 2; }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > :is(div.pub-cell, fieldset.pub-rule.pub-cell:not([hidden])) > .pub-row:not(.pub-row-inline) {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      min-width: 0;
+    }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > .pub-cell > .pub-row:not(.pub-row-inline) > .pub-head,
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > .pub-cell > .pub-row:not(.pub-row-inline) > .pub-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > .pub-cell > .pub-row:not(.pub-row-inline) > .pub-head { grid-row: 1; padding-bottom: 6px; }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > .pub-cell > .pub-row:not(.pub-row-inline) > .pub-head:empty { display: none; padding: 0; }
+    :is(.pub-cells, .pub-card, .pub-rep-entry) > .pub-cell > .pub-row:not(.pub-row-inline) > .pub-body { grid-row: 2; }
+  }
 }

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, ListRow, PageHead, Pager, Pill } from "@/components/ui";
+import { ButtonLink, Card, ListRow, PageHead, Pager, Pill, withSort } from "@/components/ui";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseResponseFilter } from "@/server/forms/responses/parse-response-filter";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { paginateRows } from "@/lib/sort/paginate-rows";
+import { readSort } from "@/lib/sort/read-sort";
+import { sortRows } from "@/lib/sort/sort-rows";
+import { readPage } from "@/lib/url/read-page";
 import { NotFoundError } from "@/lib/errors";
 import { getForm } from "@/server/forms/get-form";
 import { listDrafts } from "@/server/forms/list-drafts";
@@ -13,6 +17,9 @@ import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
 import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { draftLifetimeDays } from "@/server/forms/draft-lifetime-days";
 import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
+import { listAutomations } from "@/server/automations/list-automations";
+import { isAiReviewOn } from "@/server/automations/is-ai-review-on";
+import { FormAutomationsCard } from "./_components/FormAutomationsCard";
 import { CopyLinkButton } from "../_components/CopyLinkButton";
 import { completionPercent } from "@/server/forms/completion-percent";
 import { FormOverviewStats } from "./_components/FormOverviewStats";
@@ -24,6 +31,7 @@ import { FormSettingsCards } from "./_components/settings/FormSettingsCards";
 import { buildSettingsTabProps } from "./_lib/build-settings-tab-props";
 import { buildResponsesHref } from "./_lib/build-responses-href";
 import { ResponsesToolbar } from "./_components/ResponsesToolbar";
+import { DRAFT_SORT_KEYS, draftSortValue } from "./_lib/draft-sort-value";
 import { withDraftTimes } from "./_lib/with-draft-times";
 import { withSubmissionTimes } from "./_lib/with-submission-times";
 import { FormTabNav } from "../_components/FormTabNav";
@@ -35,6 +43,7 @@ import { fieldCountText } from "../_lib/field-count-text";
 export const metadata: Metadata = { title: "Form · Oakportal" };
 
 const TABS = ["overview", "responses", "drafts", "settings"] as const;
+const DRAFT_PAGE_SIZE = 50;
 
 // One form: overview numbers and latest responses, the full responses and saved drafts, and the settings.
 export default async function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -64,12 +73,22 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     tab === "responses" ? await Promise.all([hasPermission(ctx, "forms", "update"), hasPermission(ctx, "forms", "delete")]) : [false, false];
   const responsesHref = buildResponsesHref(id, parsed.filter, { size: parsed.pageSize });
   const drafts = withDraftTimes(draftRows);
+  // Drafts are worked out whole (their progress comes from the answers), so the order is set on all of them and the page is cut after.
+  const draftSort = readSort(params, DRAFT_SORT_KEYS);
+  const draftPage = readPage(params.page);
+  const draftsHref = "/documents/forms/" + id + "?tab=drafts";
+  const draftsOnPage = tab === "drafts" ? paginateRows(sortRows(drafts, draftSort, draftSortValue), draftPage, DRAFT_PAGE_SIZE) : [];
   const url = buildFormPublicUrl(form.publicId);
   const published = form.status === "PUBLISHED";
   const settings = readFormSettings(form.settings);
   const draftDays = draftLifetimeDays(form.settings);
   const aiInUse = await findConnectorInUse(ctx, "AI");
   const hasAiConnector = aiInUse.connector !== null;
+  const showAutomations = tab === "overview" && (await hasPermission(ctx, "automations", "read"));
+  const automations = showAutomations ? await listAutomations(ctx, { formId: id }) : [];
+  const canCreateAutomation = showAutomations && (await hasPermission(ctx, "automations", "update"));
+  const reviewOn = tab === "overview" && (await isAiReviewOn(ctx, id));
+  const canTurnOnAiReview = canCreateAutomation && (await hasPermission(ctx, "automations", "approve"));
   const tabs = TABS.map((value) => ({
     value,
     label: value === "overview" ? "Overview" : value === "responses" ? "Responses " + form.submissionsCount : value === "drafts" ? "Saved drafts " + drafts.length : "Settings",
@@ -98,14 +117,15 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length, form.viewsCount)} drafts={drafts.length} views={form.viewsCount} formId={id} />
           <div className="row">
             <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
-              <FormResponsesTable formId={id} rows={responses} hasAiConnector={hasAiConnector} />
+              <FormResponsesTable formId={id} rows={responses} />
             </Card>
             <div className="side-col">
               <FormPublicLinkCard formId={id} url={url} published={published} />
+              {showAutomations ? <FormAutomationsCard formId={id} automations={automations} canCreate={canCreateAutomation} canTurnOnAiReview={canTurnOnAiReview} /> : null}
               <Card title="Where answers go">
                 <div className="list">
                   <ListRow title="Intake inbox" subtitle="Each response is checked there before it changes a record" href="/documents/intake" right={<Pill tone="violet">On</Pill>} />
-                  <ListRow title="AI check of answers" subtitle={hasAiConnector ? "Not available for forms yet" : aiInUse.needsDefault ? "Needs a default AI connector in Setup" : "Needs an AI connector in Setup"} right={<Pill tone="grey">Off</Pill>} />
+                  <ListRow title="AI check of answers" subtitle={reviewOn ? (hasAiConnector ? "An automation reviews each new response" : "An automation is on but cannot run without an AI connector") : hasAiConnector ? "Off until an automation with an AI review is turned on" : aiInUse.needsDefault ? "Needs a default AI connector in Setup" : "Needs an AI connector in Setup"} right={<Pill tone={reviewOn && hasAiConnector ? "violet" : "grey"}>{reviewOn && hasAiConnector ? "On" : "Off"}</Pill>} />
                 </div>
               </Card>
             </div>
@@ -118,7 +138,6 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           <FormResponsesTable
             formId={id}
             rows={responses}
-            hasAiConnector={hasAiConnector}
             answerColumns={submissions?.answerColumns ?? []}
             columnOrder={settings.responseTable.columnOrder}
             filter={parsed.filter}
@@ -134,7 +153,8 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       {tab === "drafts" ? (
         <section className="card">
           <p className="foot-note">{"People who saved part of the form. Their link keeps their answers for " + draftDays + (draftDays === 1 ? " day." : " days.")}</p>
-          <FormDraftsTable formId={id} rows={drafts} canExtend={await hasPermission(ctx, "forms", "update")} canDelete={await hasPermission(ctx, "forms", "delete")} />
+          <FormDraftsTable formId={id} rows={draftsOnPage} sort={{ current: draftSort, baseHref: draftsHref, presorted: true }} canExtend={await hasPermission(ctx, "forms", "update")} canDelete={await hasPermission(ctx, "forms", "delete")} />
+          <Pager page={draftPage} pageSize={DRAFT_PAGE_SIZE} total={drafts.length} baseHref={withSort(draftsHref, draftSort)} noun={["saved draft", "saved drafts"]} label="Draft pages" />
         </section>
       ) : null}
       {tab === "settings" ? (

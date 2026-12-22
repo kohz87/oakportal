@@ -43,7 +43,7 @@ src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip 
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText
 src/app/(staff)/_shared/form-text.ts — The trimmed text of one form field, or undefined when the field is missing or blank
-src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work red from overdue filings and tasks, Documents = the intake count) and the section tabs, from loadTabCounts and the task counts; the Work badge opens the overdue filings when any are late, else the late tasks
+src/app/(staff)/_shared/load-dock-badges.ts — The counts on the dock and section tabs, including automation runs needing attention.
 src/app/(staff)/_shared/load-dock-badges.test.ts — Tests where the Work badge points for late tasks, late filings and both
 src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
 src/app/(staff)/_shared/load-tab-counts.ts — Counts behind the section tabs (overdue, envelopes, forms, intake, agents), cached per request and shared by the dock and any page
@@ -108,7 +108,7 @@ src/app/(staff)/_shared/show-hidden-field-errors.ts — Shows again the messages
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — Through cell: Agent (MCP) pill, E-signing, Documents or Manual.
 src/app/(staff)/companies/[id]/_components/AuditThrough.test.tsx — Test: the Through cell per channel (MCP shows the shared audit channel label in violet, portal entries by area or Manual, client link)
-src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them; the total says when it leaves out waived and cancelled lines.
+src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them; the total says when it leaves out waived and cancelled lines. Billing lines are paged 50 at a time.
 src/app/(staff)/companies/[id]/_components/BillingTab.test.tsx — Test: the total's label and the card's plain wording
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers; issued shares are the total of the non-treasury lines.
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.test.tsx — Tests that the Profile tab and the overview show the same issued shares
@@ -334,7 +334,7 @@ src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action
 
 ## src/app/(staff)/services
 src/app/(staff)/services/page.test.tsx — Tests that Clear stays in the Archived view
-src/app/(staff)/services/page.tsx — Services page, limited to the header company; ?assign=owner opens the client owner dialog; a column sort orders every matching service across pages and loads the full rows of just that page
+src/app/(staff)/services/page.tsx — Services page, limited to the header company; ?assign=owner opens the client owner dialog; every view pages the matching services (by company, then name, unless a column sort is picked) and loads the full rows of just that page
 
 ## src/app/(staff)/services/_components
 src/app/(staff)/services/_components/AssignClientOwnerDialog.test.tsx — Tests that the owner dialog states the client-wide scope before the field
@@ -761,7 +761,7 @@ src/app/(staff)/services/_lib/next-deadline-label.ts — Next deadline cell text
 src/app/(staff)/services/_lib/count-phrase.ts — "1 deadline" or "3 deadlines"
 src/app/(staff)/services/_lib/service-owner-options.test.ts — Tests for service-owner-options
 src/app/(staff)/services/_lib/service-owner-options.ts — The Owner choices on Edit service and the Assign client owner dialog: "No owner" (the word the warning uses) then every workspace member
-src/app/(staff)/services/_lib/page-sorted-service-ids.ts — One page of a column-sorted Services list: sort keys of every match, sorted, cut to the page's ids
+src/app/(staff)/services/_lib/page-sorted-service-ids.ts — One page of the Services list: sort keys of every match, sorted by the picked column or else by company then service name, cut to the page's ids
 src/app/(staff)/services/_lib/service-sort-value.test.ts — Tests for service-sort-value
 src/app/(staff)/services/_lib/service-sort-value.ts — What a service row sorts on under a column key: the words the table shows (status, cadence), days for the two date columns, and
 src/app/(staff)/services/_lib/setup-outcome-text.test.ts — Tests for setup-outcome-text

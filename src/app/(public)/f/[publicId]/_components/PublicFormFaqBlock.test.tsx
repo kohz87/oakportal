@@ -50,4 +50,10 @@ describe("PublicFormFaqBlock", () => {
     expect(open).toMatch(/^<details class="pub-faq" open="">/);
     expect(renderToStaticMarkup(<PublicFormFaqBlock faq={faq("none")} />)).toMatch(/^<div class="pub-faq">/);
   });
+
+  it("draws the title as a span, so a paragraph or heading in a stored title stays valid inside the summary", () => {
+    const out = renderToStaticMarkup(<PublicFormFaqBlock faq={faq("none", { toggle: true, title: "<p>Commonly Asked Questions</p>" })} />);
+    expect(out).toMatch(/<summary class="pub-faq-head"><span class="field pub-label">/);
+    expect(out).not.toMatch(/<summary[^>]*><div/);
+  });
 });

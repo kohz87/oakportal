@@ -17,8 +17,10 @@ import { deleteTestWorkspace } from "../integration/helpers/delete-test-workspac
 import { makeMembership } from "../integration/helpers/make-membership";
 import { makeRole } from "../integration/helpers/make-role";
 import { readAvailableFixtureUrl } from "./oakcloud-backup/fixture-available";
-import { makeScratchDir } from "./oakcloud-backup/scratch-dir";
+import { makeScratchDirs } from "./oakcloud-backup/scratch-dir";
 import { holdFixtureLock } from "../helpers/with-fixture-lock";
+
+const scratchDir = makeScratchDirs();
 holdFixtureLock();
 
 const fixtureUrl = await readAvailableFixtureUrl();
@@ -30,10 +32,25 @@ let backup = "";
 let other: TestWorkspace | null = null;
 const extraUserIds: string[] = [];
 
+// The purge has failed now and then on an audit row written for the workspace while it ran (AuditLog_workspaceId_fkey). The writer is
+// not known, so a failure names the rows written during the purge.
+async function purge(input: Parameters<typeof purgeWorkspaceRun>[1]) {
+  const since = new Date();
+  try {
+    return await purgeWorkspaceRun(db, input);
+  } catch (err) {
+    const rows = await db.auditLog.findMany({
+      where: { workspace: { slug: input.workspaceSlug }, at: { gte: since } },
+      select: { at: true, action: true, actorName: true, summary: true },
+    });
+    throw new Error("Purge failed. Audit rows written during it: " + JSON.stringify(rows) + ". " + String(err), { cause: err });
+  }
+}
+
 async function leftovers(): Promise<void> {
   for (const slug of SLUGS) {
     if ((await db.workspace.findUnique({ where: { slug }, select: { id: true } })) === null) continue;
-    await purgeWorkspaceRun(db, { workspaceSlug: slug, dryRun: false, forceNotImported: true, reportsDir: dir, auditWorkspaceId: other?.workspaceId ?? null });
+    await purge({ workspaceSlug: slug, dryRun: false, forceNotImported: true, reportsDir: dir, auditWorkspaceId: other?.workspaceId ?? null });
   }
 }
 
@@ -50,7 +67,7 @@ function written(report: OakcloudImportReport, slug: string): Record<string, num
 describe.skipIf(fixtureUrl === null)("purge an imported workspace, then import it again", () => {
   beforeAll(async () => {
     process.env.ENCRYPTION_KEY ??= "made-up-test-encryption-key-0123456789abcdef";
-    dir = makeScratchDir();
+    dir = scratchDir();
     other = await createTestWorkspace(db, "purge-audit");
     const client = await openClient(fixtureUrl ?? "");
     try {
@@ -97,11 +114,11 @@ describe.skipIf(fixtureUrl === null)("purge an imported workspace, then import i
     const companiesBefore = await db.company.count({ where: { workspaceId } });
     expect(companiesBefore).toBeGreaterThan(0);
 
-    const dry = await purgeWorkspaceRun(db, { workspaceSlug: "juniper-fixture", dryRun: true, reportsDir: dir, auditWorkspaceId: other?.workspaceId });
+    const dry = await purge({ workspaceSlug: "juniper-fixture", dryRun: true, reportsDir: dir, auditWorkspaceId: other?.workspaceId });
     expect(await db.company.count({ where: { workspaceId } })).toBe(companiesBefore);
     expect(dry.files.removed).toBeGreaterThanOrEqual(storedBefore);
 
-    const real = await purgeWorkspaceRun(db, { workspaceSlug: "juniper-fixture", dryRun: false, reportsDir: dir, auditWorkspaceId: other?.workspaceId });
+    const real = await purge({ workspaceSlug: "juniper-fixture", dryRun: false, reportsDir: dir, auditWorkspaceId: other?.workspaceId });
     expect(real.counts).toEqual(dry.counts);
     expect(real.users).toEqual(dry.users);
     expect(real.files).toEqual(dry.files);

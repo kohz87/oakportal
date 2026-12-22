@@ -68,7 +68,9 @@ export async function syncAcraWorkspace(ctx: Ctx, options: { force?: boolean } =
       // A refusal still waiting for a person (and an acceptance not used yet) stays: this run imported nothing, so it neither decided nor used them.
       await writeAcraSyncState(ctx, token, { lastCompletedAt: new Date(), ...(state.refusedDrops == null ? { lastError: null } : {}) });
       const companiesUpdated = await updateCompaniesBestEffort(ctx, beat, apiKey);
-      return { synced: false, skipped: true, reason: "up-to-date", entityCount: state.entityCount, dataAsOf: lastUpdatedAt, companiesUpdated };
+      // A run that changed nothing keeps the last count, so the page does not read as if the data changed nothing.
+      if (companiesUpdated) await writeAcraSyncState(ctx, token, { companiesUpdated });
+      return { synced: false, skipped: true, reason: "up-to-date", entityCount: state.entityCount, dataAsOf: lastUpdatedAt, companiesUpdated: companiesUpdated ?? 0 };
     }
 
     // The acceptance of a smaller register is read and cleared as the import starts, so it applies to this run only. The run is then
@@ -89,9 +91,10 @@ export async function syncAcraWorkspace(ctx: Ctx, options: { force?: boolean } =
     // Only now that every dataset imported (and the run still owns the lock): drop the rows of older snapshots and save the state.
     const entityCount = await commitAcraSnapshot(ctx, token, lastUpdatedAt, keptByDataset, accepted);
     const companiesUpdated = await updateCompaniesBestEffort(ctx, beat, apiKey);
+    await writeAcraSyncState(ctx, token, { companiesUpdated });
 
     logger.info("ACRA sync completed", { workspaceId: ctx.workspaceId, entityCount, dataAsOf: lastUpdatedAt, companiesUpdated });
-    return { synced: true, skipped: false, entityCount, dataAsOf: lastUpdatedAt, companiesUpdated };
+    return { synced: true, skipped: false, entityCount, dataAsOf: lastUpdatedAt, companiesUpdated: companiesUpdated ?? 0 };
   } catch (err) {
     const message = acraSyncFailureMessage(err);
     logger.error("ACRA sync failed", { workspaceId: ctx.workspaceId, error: message, detail: acraSyncErrorText(err, apiKey) });

@@ -20,6 +20,8 @@ export async function addFormFieldAction(_previous: FormActionState, formData: F
       ...(readText(formData, "afterFieldId") ? { afterFieldId: readText(formData, "afterFieldId") } : {}),
       isRequired: formData.get("isRequired") === "on",
       choices: readLines(readText(formData, "choices")),
+      ...(formData.get("fromList") === "1" ? { fromList: true } : {}),
+      ...(readText(formData, "presetId") ? { presetId: readText(formData, "presetId") } : {}),
     });
     revalidateForms(formId);
     return { ok: true, formId };

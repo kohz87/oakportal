@@ -3,6 +3,7 @@ import type { AnswerField } from "@/server/forms/answer-types";
 import { matchStoredValue } from "@/server/forms/match-stored-value";
 import { answerClipLimit } from "@/server/forms/public/answer-clip-limit";
 import { clipAnswer } from "@/server/forms/public/clip-answer";
+import { idReasonOfError } from "@/server/forms/id-reason-of-error";
 import { WRONG_ID_MASK } from "./wrong-id-mask";
 import { isClearedSlot } from "./is-cleared-slot";
 import { isObjectRecord } from "./is-object-record";
@@ -13,7 +14,7 @@ export function draftSlotValue(field: AnswerField, raw: unknown, result: FieldAn
       // A blank box keeps the saved ID, and keeps an "asked again" marker (typed wrong, or dropped for an out-of-date page) only for a required
       // question: an optional one was asked once, so it may be left blank. (A page that was out of date re-marks its own dropped IDs when it is saved.)
       if (raw.trim() === "") return isObjectRecord(carried) && !(isClearedSlot(carried) && !field.isRequired) ? carried : "";
-      if (result.error !== null) return { masked: WRONG_ID_MASK, cleared: true };
+      if (result.error !== null) return { masked: WRONG_ID_MASK, cleared: true, reason: idReasonOfError(result.error) ?? "invalid" };
       return result.value ?? "";
     }
     if (isObjectRecord(raw)) return raw;

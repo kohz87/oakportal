@@ -22,6 +22,7 @@ import { mergeStoredEntryIds } from "./merge-stored-entry-ids";
 import { mergeStoredIdAnswers } from "./merge-stored-id-answers";
 import { FormStoppedError } from "./form-stopped-error";
 import { findActiveStops } from "./pages/find-active-stops";
+import { hiddenForStops } from "./pages/hidden-for-stops";
 
 export interface SubmitPublicFormInput {
   formId: string;
@@ -86,8 +87,8 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
   for (const [fieldKey, ids] of fileIds) stand[fieldKey] = ids;
   for (const upload of input.uploads) stand[upload.fieldKey] = [...(Array.isArray(stand[upload.fieldKey]) ? (stand[upload.fieldKey] as string[]) : []), "pending-upload"];
   // An info block that stops progress and is showing refuses the response before anything else is checked (as in Oakcloud).
-  const { hidden } = pruneHiddenAnswers(answerFields, stand);
-  const stops = findActiveStops(fields, hidden);
+  const { hidden, answers: shownAnswers } = pruneHiddenAnswers(answerFields, stand);
+  const stops = findActiveStops(fields, hiddenForStops(answerFields, shownAnswers, hidden));
   if (stops.length > 0) throw new FormStoppedError(stops.map((stop) => stop.key));
   validateFormAnswers(answerFields, stand);
   // A file for a question that is hidden is not part of the response: not stored, and a draft one is removed afterwards.

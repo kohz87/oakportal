@@ -4,6 +4,7 @@ import { ConflictError } from "@/lib/errors";
 import { toJsonOrDbNull } from "@/server/forms/to-json-or-db-null";
 import { loadLiveFieldValues } from "./appliers/load-live-field-values";
 import { sameLiveValue } from "./appliers/same-live-value";
+import { readAutoApplyMarks } from "./read-auto-apply-marks";
 
 interface RefreshRow { id: string; fieldKey: string; currentValue: unknown; decision: string }
 
@@ -12,11 +13,13 @@ interface RefreshRow { id: string; fieldKey: string; currentValue: unknown; deci
 // with the fresh values.
 export async function refreshCurrentValues<T extends RefreshRow>(
   ctx: Ctx,
-  proposal: { status: string; source: string; companyId: string | null; contactId: string | null },
+  proposal: { status: string; source: string; companyId: string | null; contactId: string | null; changes: unknown },
   rows: readonly T[],
 ): Promise<T[]> {
-  if (proposal.status !== "PENDING" || !["FORM", "BIZFILE"].includes(proposal.source)) return [...rows];
-  const open = rows.filter((row) => row.decision !== "REJECTED");
+  if (proposal.status !== "PENDING" || !["FORM", "BIZFILE", "AUTOMATION"].includes(proposal.source)) return [...rows];
+  // A field an automation filled in is closed: its current value stays as it was right after that write.
+  const written = new Set(readAutoApplyMarks(proposal.changes).written);
+  const open = rows.filter((row) => row.decision !== "REJECTED" && !written.has(row.id));
   if (open.length === 0) return [...rows];
   const live = await loadLiveFieldValues(ctx, proposal, open.map((row) => row.fieldKey));
   const scoped = getScopedDb(ctx);

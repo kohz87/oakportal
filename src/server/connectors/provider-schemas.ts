@@ -14,7 +14,7 @@ const httpsUrl = z
 export const AI_PROVIDER_IDS = ["openrouter", "anthropic", "openai"] as const;
 
 // The purposes that can use their own model. Others use the default model.
-export const AI_PURPOSES = ["bizfile-extraction", "signature-placement"] as const;
+export const AI_PURPOSES = ["bizfile-extraction", "signature-placement", "form-review"] as const;
 
 const purposeModels = z
   .record(z.string(), z.string().trim().max(200))

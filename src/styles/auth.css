@@ -31,7 +31,7 @@
 .pv-phone{width:min(390px,100%);margin-inline:auto;border:1px solid var(--hair);border-radius:28px;padding:14px 10px;background:var(--card);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 12%,transparent)}
 /* A previewed form inside its card fills the card (buttons not centred) and sits 8px lower than a bare title. */
 .auth-card .pv-frozen{align-items:stretch}
-.auth-card>h1+form,.auth-card>h1+.pv-frozen{margin-top:8px}
+.auth-card>h1+form,.auth-card>h1+.pv-frozen,.auth-card>.auth-head+form,.auth-card>.auth-head+.pv-frozen{margin-top:8px}
 /* The certificate check page is a proper page on a desktop, not a phone card. */
 .auth-card.wide{width:min(800px,100%)}
 /* A public form is a page-width column on a desktop (Oakcloud's 896px), the full width on a phone. */
@@ -39,6 +39,16 @@
 @media(max-width:480px){.auth-card.form{padding:22px 16px 20px;border-radius:22px}}
 .auth-logo{display:block;max-width:100%;max-height:96px;width:auto;height:auto;object-fit:contain}
 .auth-card .auth-brand{margin-bottom:6px}
+/* A form's head: the logo on the left, the title and subtext beside it. Pure CSS cannot make a picture fill a height the text sets
+   (its width would depend on that height), so the logo is as tall as one title line and subtext (58px), or one title line (40px). */
+.auth-head{display:flex;align-items:center;gap:16px;min-width:0}
+.auth-head-text{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto}
+.auth-head-text .auth-sub{margin:0}
+.auth-head>.auth-brand,.auth-head>.brand{flex:0 0 auto;margin:0}
+.auth-head>.auth-brand{display:flex;max-width:40%}
+.auth-head>.auth-brand .auth-logo{height:40px;width:auto;max-width:100%;object-fit:contain;object-position:left center}
+.auth-head.has-sub>.auth-brand .auth-logo{height:58px}
+@media(max-width:480px){.auth-head{flex-direction:column;align-items:flex-start;gap:8px}.auth-head>.auth-brand{max-width:100%}.auth-head>.auth-brand .auth-logo{height:auto;max-height:96px}}
 @media(min-width:481px){.auth-card.wide .kv{grid-template-columns:140px minmax(0,1fr)}}
 .auth-card.wide .auth-download-row>.btn{flex:0 0 auto}
 .cert-files h2{margin:6px 0 0;font-size:15px}

@@ -3,7 +3,7 @@
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src/components/auth
-src/components/auth/AuthCard.tsx — White card used by auth and public pages; `wide` for a page-width card, `size="form"` for a public form, `brand` for a logo or no mark
+src/components/auth/AuthCard.tsx — White card used by auth and public pages; `wide` for a page-width card, `size="form"` for a public form (logo beside the title and subtext), `brand` for a logo or no mark
 src/components/auth/AuthCard.test.tsx — Test: the card's size, brand and mark options
 src/components/auth/AuthNotice.tsx — Tone-coloured notice box for auth pages
 src/components/auth/PasswordInput.test.tsx — Tests for the Show / Hide password box
@@ -222,6 +222,10 @@ src/components/ui/write-stored-columns.ts — Saves column keys for a table
 src/components/ui/with-search-param.ts — Returns a query string with one parameter set, or removed when blank
 src/components/ui/with-search-param.test.ts — Tests for withSearchParam
 src/components/ui/use-url-filter.ts — Hook returning setFilter(key, value): changes one URL search parameter with router.replace
+src/components/ui/use-paged-rows.tsx — Pages a list that is already in the browser, and returns the pager
+src/components/ui/use-paged-rows.test.tsx — Tests for usePagedRows
+src/components/ui/paged-state.ts — The page a paged list is on, back to page 1 when its reset key changes
+src/components/ui/paged-state.test.ts — Tests for pagedState
 src/components/ui/InlineSearch.tsx — The search box above a list: live as you type, clear button resets the list, spinner and blocked clicks while results catch up
 src/components/ui/FilterPopover.tsx — The "Filters" pill button with an active count that opens a small popover of filter fields
 src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable chips for active filters and a Clear filters link
@@ -242,6 +246,8 @@ src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-for
 src/styles/forms.css — forms screens styles (list cards, builder, builder canvas widths, drop-off, progress, public FAQ, drawn signature, repeating sections on the public form, builder and response pages)
 src/styles/forms-info.css — Public form content: question hints and tooltips, info blocks, headings that start a card, FAQ tools, the resume link. Tokens only.
 src/styles/forms-info.test.ts — Tests: forms-info.css
+src/styles/forms-name-check.css — The name check's box, button row, result colours and spacing (app tokens only)
+src/styles/forms-name-check.test.ts — Tests every name-check class has a rule, with no literal colours
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows (main and side column side by side from 960px) and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Side rail (compact on tablets) or bottom dock (phones), one-row top bar from 768px (pickers fold up to 1099px; icon row on phones), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
@@ -401,9 +407,9 @@ src/components/ui/autosize-textarea.ts — JS autosize fallback for browsers wit
 src/components/ui/stat-columns.test.ts — Tests for the above
 src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
 src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel
-src/components/ui/Pager.tsx — Shared Previous/Next pager (links, or with onPage two buttons that stay and are aria-disabled at the ends) with a "x-y of N · page p of n" summary
+src/components/ui/Pager.tsx — Shared Previous/Next pager (links, or with onPage two buttons that stay and are aria-disabled at the ends) with a "x-y of N · page p of n" summary; pageParam names the page for a second list on the same page
 src/components/ui/pager-href.test.ts — Unit test for the pager link builder
-src/components/ui/pager-href.ts — Builds a list link with ?page=N, keeping the filters
+src/components/ui/pager-href.ts — Builds a list link with ?page=N (or another named page parameter), keeping the filters
 src/components/ui/MenuPop.test.tsx — Test for it
 src/components/ui/MenuPop.tsx — Popover as a named group that takes and returns focus
 src/components/ui/dialog-forms-no-autofocus.test.ts — Guards the focus-return fix
@@ -520,6 +526,10 @@ src/components/ui/calendar-focus-left.test.ts — Tests for calendarFocusLeft
 src/components/ui/date-input-wiring.test.ts — Pins, as text, where the date box and calendar are hooked into the dialog trap, popovers and form events
 src/components/shell/pressed-outside.ts — Whether a press is outside a popover (a press in an open date calendar is not)
 src/components/shell/pressed-outside.test.ts — Tests for pressedOutside
+src/components/shell/StuckUpdateNudge.tsx — Draws nothing; re-renders twice a second so a server action reply React lost track of still shows (mounted in the staff layout, so public pages do not run it)
+src/components/shell/start-render-nudge.ts — Calls a render on a 500 ms beat while the page is visible, with no timer while hidden; returns the stop
+src/components/shell/start-render-nudge.test.ts — Tests for startRenderNudge
+src/components/shell/stuck-update-nudge-mount.test.ts — Pins that only the staff layout mounts StuckUpdateNudge
 src/components/ui/calendar-constants.ts — Sizes, year limits and month and weekday labels of the calendar
 src/components/ui/calendar-key-action.ts — What a key pressed in the date text box does to the calendar (open, move in, close, commit on Enter)
 src/components/ui/calendar-key-action.test.ts — Tests for calendarKeyAction

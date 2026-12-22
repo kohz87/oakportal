@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Chip, describeEmpty, EmptyState, SearchField } from "@/components/ui";
+import { useState } from "react";
+import { Button, Chip, describeEmpty, EmptyState, Pager, SearchField, SegmentedControl } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { fieldLabel } from "@/lib/labels/field-label";
-import { filterTemplates } from "../_lib/filter-templates";
+import { pageTemplates, TEMPLATE_PAGE_SIZE } from "../_lib/page-templates";
 import type { WizardPreset, WizardTemplate } from "../_lib/wizard-types";
+import { SelectedCompanyChips } from "./SelectedCompanyChips";
 
 export interface WizardTemplateStepProps {
   templates: WizardTemplate[];
@@ -20,11 +22,15 @@ export interface WizardTemplateStepProps {
   onQuery: (query: string) => void;
 }
 
-// Step 1: pick the templates. Presets add a set in one click; Added removes a template again.
+// Step 1: pick the templates, 20 to a page. Presets add a set in one click; Added removes a template again. The chosen ones stay in view
+// as chips and under "Selected", whatever page, category or search is showing.
 export function WizardTemplateStep(props: WizardTemplateStepProps) {
   const { templates, presets, selectedIds, category, query } = props;
   const categories = ["All", ...new Set(templates.map((template) => template.category))];
-  const visible = filterTemplates(templates, category, query);
+  const [page, setPage] = useState(1);
+  const [view, setView] = useState<"all" | "selected">("all");
+  const shown = pageTemplates(templates, category, query, view === "selected", selectedIds, page);
+  const nothingSelected = view === "selected" && selectedIds.length === 0;
   const empty = describeEmpty({
     noun: "templates",
     search: query,
@@ -34,7 +40,27 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
   return (
     <section className="card" aria-label="Documents">
       <div className="tools">
-        <SearchField placeholder="Search templates by name" value={query} onChange={props.onQuery} />
+        <SearchField
+          placeholder="Search templates by name"
+          value={query}
+          onChange={(next) => {
+            setPage(1);
+            props.onQuery(next);
+          }}
+        />
+        <SegmentedControl
+          label="Templates to show"
+          compact
+          value={view}
+          onChange={(value) => {
+            setPage(1);
+            setView(value === "selected" ? "selected" : "all");
+          }}
+          items={[
+            { value: "all", label: "All" },
+            { value: "selected", label: "Selected (" + selectedIds.length + ")" },
+          ]}
+        />
         <span className="acts">
           {presets.map((preset) => (
             <Button key={preset.id} size="sm" onClick={() => props.onPreset(preset.templateIds)}>
@@ -45,11 +71,19 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
       </div>
       <div className="chips">
         {categories.map((value) => (
-          <Chip key={value} selected={category === value} onClick={() => props.onCategory(value)}>
+          <Chip
+            key={value}
+            selected={category === value}
+            onClick={() => {
+              setPage(1);
+              props.onCategory(value);
+            }}
+          >
             {value === "All" ? "All" : fieldLabel(value)} {value === "All" ? templates.length : templates.filter((template) => template.category === value).length}
           </Chip>
         ))}
       </div>
+      <SelectedCompanyChips companies={templates.filter((template) => selectedIds.includes(template.id))} onRemove={props.onToggle} label="Chosen templates" />
       {templates.length === 0 ? (
         <>
           <EmptyState title="No templates yet" description="Documents are made from templates, so add one first." />
@@ -57,25 +91,28 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
             <Link href="/setup/templates">Set up templates</Link>
           </p>
         </>
-      ) : visible.length === 0 ? (
+      ) : shown.total === 0 ? (
         <EmptyState
-          title={empty.title}
-          description={empty.hint}
+          title={nothingSelected ? "No templates selected" : empty.title}
+          description={nothingSelected ? "Add a template under All." : empty.hint}
           action={
-            <Button
-              size="sm"
-              onClick={() => {
-                props.onQuery("");
-                props.onCategory("All");
-              }}
-            >
-              {empty.clearLabel}
-            </Button>
+            nothingSelected ? null : (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setPage(1);
+                  props.onQuery("");
+                  props.onCategory("All");
+                }}
+              >
+                {empty.clearLabel}
+              </Button>
+            )
           }
         />
       ) : (
         <div className="list">
-          {visible.map((template) => {
+          {shown.rows.map((template) => {
             const picked = selectedIds.includes(template.id);
             return (
               <div key={template.id} className="li">
@@ -98,7 +135,7 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           })}
         </div>
       )}
+      <Pager page={shown.page} pageSize={TEMPLATE_PAGE_SIZE} total={shown.total} baseHref="" noun={["template", "templates"]} label="Template pages" onPage={setPage} />
     </section>
   );
 }
-

@@ -1,4 +1,5 @@
 import { acraSyncJob } from "./jobs/acra-sync";
+import { automationsRunJob } from "./jobs/automations-run";
 import { billingReconcileJob } from "./jobs/billing-reconcile";
 import { binPurgeJob } from "./jobs/bin-purge";
 import { cleanupAuthJob } from "./jobs/cleanup-auth";
@@ -43,4 +44,6 @@ export function registerCoreJobs(): void {
   if (!getJob("mailbox-sync")) registerJob("mailbox-sync", "*/15 * * * *", mailboxSyncJob);
   // Every 30 minutes: puts open deadlines and task due dates on the firm calendar of workspaces that switched it on.
   if (!getJob("firm-calendar-sync")) registerJob("firm-calendar-sync", "*/30 * * * *", firmCalendarSyncJob);
+  // Every minute: matches automation events to their runs and runs the due steps.
+  if (!getJob("automations-run")) registerJob("automations-run", "* * * * *", automationsRunJob);
 }

@@ -10,6 +10,8 @@ export interface AcraSyncStatePatch {
   refusedDrops?: Prisma.InputJsonValue | typeof Prisma.DbNull;
   refusedCounts?: Prisma.InputJsonValue | typeof Prisma.DbNull;
   smallerAccepted?: boolean;
+  /** How many companies the run changed; null when their update failed. */
+  companiesUpdated?: number | null;
 }
 
 // Saves part of the workspace's sync state row (id "main") for the run that holds the lock. The write is conditional on the run's token:

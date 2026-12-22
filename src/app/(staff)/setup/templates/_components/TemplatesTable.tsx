@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, Pill, SegmentedControl, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
+import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
@@ -39,6 +40,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { 
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
     key === "category" ? (TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category) : key === "isActive" ? (row.isActive ? "Active" : "Inactive") : (row as Record<string, unknown>)[key],
   );
+  const paged = usePagedRows(sorted, ["template", "templates"], [search, category, sort.current?.key, sort.current?.dir].join("|"));
   const empty = describeEmpty({
     noun: "templates",
     search,
@@ -69,7 +71,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { 
         tableId={TABLE_ID}
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={sorted}
+        rows={paged.rows}
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => templateRowHref(row, editing)}
@@ -77,6 +79,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { 
         emptyHint={empty.hint}
         emptyAction={<EmptyClear empty={empty} href="/setup/templates" />}
       />
+      {paged.pager}
     </>
   );
 }

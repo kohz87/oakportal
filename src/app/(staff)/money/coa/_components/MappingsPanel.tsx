@@ -1,4 +1,7 @@
-import { DataTable, type DataColumn } from "@/components/ui";
+import { DataTable, Pager, type DataColumn } from "@/components/ui";
+import { paginateRows } from "@/lib/sort/paginate-rows";
+import { sortRows } from "@/lib/sort/sort-rows";
+import { withSortParams } from "@/lib/sort/with-sort-params";
 import type { SortState } from "@/lib/sort/sort-types";
 import { providerLabel } from "@/server/coa/provider-label";
 import type { CompanyOption } from "@/server/coa/list-company-options";
@@ -13,7 +16,14 @@ export interface MappingsPanelProps {
   companies: readonly CompanyOption[];
   /** The table's order now (from the address). */
   sort?: SortState;
+  /** The page of the table, from 1. */
+  page?: number;
+  /** True when the list was cut at the most the page reads. */
+  cut?: boolean;
 }
+
+export const MAPPINGS_PAGE_SIZE = 50;
+const MAPPINGS_HREF = "/money/coa?mappings=1";
 
 type MappingRow = {
   id: string;
@@ -27,7 +37,7 @@ type MappingRow = {
 };
 
 // Mappings from accounts to the codes of each accounting system, one row per company and system.
-export function MappingsPanel({ mappings, accounts, companies, sort }: MappingsPanelProps) {
+export function MappingsPanel({ mappings, accounts, companies, sort, page = 1, cut = false }: MappingsPanelProps) {
   const accountById = new Map(accounts.map((row) => [row.id, row]));
   const companyById = new Map(companies.map((row) => [row.id, row.name]));
   const rows: MappingRow[] = mappings.map((mapping) => {
@@ -43,6 +53,8 @@ export function MappingsPanel({ mappings, accounts, companies, sort }: MappingsP
       mapping,
     };
   });
+  // The whole list is put in order first, then cut into pages, so a column sort covers every page.
+  const pageRows = paginateRows(sortRows(rows, sort, (row, key) => (row as Record<string, unknown>)[key]), page, MAPPINGS_PAGE_SIZE);
   const columns: DataColumn<MappingRow>[] = [
     { key: "account", label: "Account", render: (row) => <b>{row.account}</b> },
     { key: "company", label: "Company" },
@@ -62,13 +74,15 @@ export function MappingsPanel({ mappings, accounts, companies, sort }: MappingsP
       </div>
       <DataTable
         columns={columns}
-        rows={rows}
+        rows={pageRows}
         rowKey={(row) => row.id}
-        sort={{ current: sort, baseHref: "/money/coa?mappings=1" }}
+        sort={{ current: sort, baseHref: MAPPINGS_HREF, presorted: true }}
         rowActions={(row) => <MappingRowActions mapping={row.mapping} accounts={accounts} companies={companies} />}
         emptyText="No mappings yet"
         emptyHint="Map an account to the code your accounting system uses."
       />
+      <Pager page={page} pageSize={MAPPINGS_PAGE_SIZE} total={rows.length} more={cut} baseHref={withSortParams(MAPPINGS_HREF, sort)} noun={["mapping", "mappings"]} label="Mapping pages" />
+      {cut ? <p className="foot-note">Showing the first {mappings.length.toLocaleString("en-SG")} mappings.</p> : null}
     </section>
   );
 }

@@ -113,14 +113,14 @@ describe("public forms: fixes", () => {
     const row = await db.formDraft.findFirstOrThrow({ where: { formId: made.form.id } });
     const answers = row.answers as Record<string, unknown>;
     // The stored ID is gone; only the "cleared" marker is left, so a later resume still marks the question.
-    expect(answers.nric).toEqual({ masked: "Not valid, asked again", cleared: true });
+    expect(answers.nric).toEqual({ masked: "Not valid, asked again", cleared: true, reason: "invalid" });
     expect(answers.contact_email).toBe("mei@");
     expect(JSON.stringify(answers)).not.toContain("bad id");
     // The page marks both questions, with their own reasons.
     const state = await loadFormPageState({ workspaceId: made.workspaceId, formId: made.form.id, draft: token, link: null, done: false, msg: "invalid", bad: to.searchParams.get("bad") ?? "" });
     expect(state.kind).toBe("form");
     if (state.kind !== "form") return;
-    expect(state.form.fieldErrors.nric).toBe("This ID number was not valid. Enter it again.");
+    expect(state.form.fieldErrors.nric).toBe("Enter a valid ID number.");
     expect(state.form.fieldErrors.contact_email).toBe("Enter a valid email address.");
     expect(state.form.answers.contact_email).toBe("mei@");
     expect(state.form.answers.nric).toBeUndefined();
@@ -167,7 +167,7 @@ describe("public forms: fixes", () => {
     const plain = await loadFormPageState(input);
     if (plain.kind !== "form") throw new Error("expected form");
     expect(plain.form.storedIdKeys).toEqual([]);
-    expect(plain.form.fieldErrors.nric).toBe("Enter your ID number again.");
+    expect(plain.form.fieldErrors.nric).toBe("Enter a valid ID number.");
   });
 
   it("stores the personal link on the draft and carries it in the redirect", async () => {

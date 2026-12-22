@@ -23,13 +23,13 @@ describe("listForms", () => {
     expect(scoped.formField.findMany).not.toHaveBeenCalled();
   });
 
-  it("asks the database for last changed first by default, newest first for created, and orders by name here ignoring capitals", async () => {
+  it("asks the database for last changed first by default, newest first for created (the id last, so equal times keep one order between pages), and orders by name here ignoring capitals", async () => {
     scoped.form.findMany.mockResolvedValue([{ id: "f1", title: "banana" }, { id: "f2", title: "Apple" }, { id: "f3", title: "cherry" }]);
     scoped.formField.groupBy.mockResolvedValue([]);
     await listForms(ctx);
-    expect(scoped.form.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: { updatedAt: "desc" } }));
+    expect(scoped.form.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: [{ updatedAt: "desc" }, { id: "asc" }] }));
     await listForms(ctx, { sort: "created" });
-    expect(scoped.form.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: { createdAt: "desc" } }));
+    expect(scoped.form.findMany).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: [{ createdAt: "desc" }, { id: "asc" }] }));
     const byName = await listForms(ctx, { sort: "name" });
     expect(byName.map((row) => row.title)).toEqual(["Apple", "banana", "cherry"]);
   });

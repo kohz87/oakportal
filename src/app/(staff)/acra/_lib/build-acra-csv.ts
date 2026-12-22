@@ -1,29 +1,11 @@
 import { buildCsv } from "@/server/csv-export/build-csv";
-import { formatAcraDate } from "./format-acra-date";
+import { ACRA_COLUMN_DEFS } from "./acra-columns";
+import type { AcraRow } from "./acra-row";
 
-export interface AcraCsvRow {
-  uen: string;
-  entityName: string;
-  entityType: string | null;
-  entityStatus: string;
-  registrationIncorporateDate: string | null;
-  primarySsicCode: string | null;
-  primarySsicDescription: string | null;
-}
-
-const HEADER = ["UEN", "Entity name", "Type", "Status", "Incorporated", "Primary SSIC"];
-
-// The ACRA register as CSV, with the columns the page shows (type capitalised, dates as "27 Nov 2013", SSIC code and description).
-export function buildAcraCsv(rows: readonly AcraCsvRow[]): string {
+// The ACRA register as CSV, with the columns the table has (rows come from buildAcraRow: type capitalised, dates as "27 Nov 2013").
+export function buildAcraCsv(rows: readonly AcraRow[]): string {
   return buildCsv(
-    HEADER,
-    rows.map((row) => [
-      row.uen,
-      row.entityName,
-      row.entityType ? row.entityType.charAt(0).toUpperCase() + row.entityType.slice(1).toLowerCase() : "",
-      row.entityStatus,
-      formatAcraDate(row.registrationIncorporateDate),
-      [row.primarySsicCode, row.primarySsicDescription].filter(Boolean).join(" "),
-    ]),
+    ACRA_COLUMN_DEFS.map((column) => column.label),
+    rows.map((row) => ACRA_COLUMN_DEFS.map((column) => row[column.key])),
   );
 }

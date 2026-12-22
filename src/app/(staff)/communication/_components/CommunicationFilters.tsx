@@ -56,6 +56,9 @@ export function CommunicationFilters({ companies, filters }: CommunicationFilter
     const next = new URLSearchParams(params.toString());
     if (value) next.set(name, value);
     else next.delete(name);
+    // A new filter changes what is in both lists, so the page of each means nothing any more.
+    next.delete("emailPage");
+    next.delete("logPage");
     const query = next.toString();
     router.replace(query ? pathname + "?" + query : pathname, { scroll: false });
   };

@@ -9,6 +9,10 @@ const query = <T extends Row>(sql: string) => db.$queryRawUnsafe<T[]>(sql);
 
 const UNIQUE_KEYS = [
   "AgentToken:tokenHash",
+  "AutomationEvent:workspaceId,eventKey",
+  "AutomationRun:eventId,automationId",
+  "AutomationStepRun:runId,position",
+  "AutomationStepRun:workspaceId,effectKey",
   "ClientRequest:publicTokenHash",
   "Company:workspaceId,uen",
   "Contact:workspaceId,identificationType,idNumberHash",

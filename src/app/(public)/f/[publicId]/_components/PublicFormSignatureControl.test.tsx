@@ -11,6 +11,7 @@ vi.mock("react", async (original) => {
   return {
     ...real,
     useState: (initial: unknown) => (state.on ? fake.useState(initial) : real.useState(initial as never)),
+    useRef: (initial: unknown) => (state.on ? fake.useRef(initial) : real.useRef(initial as never)),
     useEffect: (effect: () => void, deps?: unknown[]) => (state.on ? fake.useEffect(effect, deps) : real.useEffect(effect, deps)),
   };
 });
@@ -46,6 +47,7 @@ describe("PublicFormSignatureControl", () => {
     });
     vi.stubGlobal("document", {
       querySelectorAll: () => ["SIG", ...otherKeys].map((key) => ({ getAttribute: () => key })),
+      getElementById: () => null,
     });
   });
   afterEach(() => {
@@ -95,6 +97,45 @@ describe("PublicFormSignatureControl", () => {
     expect(preview(tree)).toBeUndefined();
   });
 
+  it("with script there is no name box: one box to click, with the hint that says what it takes", () => {
+    const tree = mounted();
+    expect(findElements(tree, (el) => el.props.placeholder === "Type your name" || el.props.name === "answer:SIG")).toHaveLength(0);
+    expect(findElements(tree, (el) => el.props.className === "pub-sig-hint")[0]!.props.children).toBe("Click here to draw, type or upload your signature");
+  });
+
+  it("the box carries the question's id and its error marks, so the label and the first-wrong focus reach it", () => {
+    state.on = true;
+    state.slots.next = 0;
+    const withAria = () => {
+      state.slots.next = 0;
+      return PublicFormSignatureControl({ field, value: "", id: "sig", aria: { "aria-describedby": "sig-error", "aria-invalid": true, autoFocus: true } });
+    };
+    withAria();
+    const box = findElements(withAria(), (el) => el.props.className === "pub-sig-box")[0]!;
+    expect(box.props).toMatchObject({ id: "sig", "aria-describedby": "sig-error", "aria-invalid": true, autoFocus: true });
+  });
+
+  it("a name a saved draft holds is shown in the box and posted as it was, and Clear removes it", () => {
+    const tree = mounted("Ada Lovelace");
+    expect(findElements(tree, (el) => el.props.className === "pub-sig-typed")[0]!.props.children).toBe("Ada Lovelace");
+    expect(findElements(tree, (el) => el.props.name === "answer:SIG")[0]!.props.value).toBe("Ada Lovelace");
+    expect(buttonText(tree)).toEqual(["Edit", "Clear"]);
+    findElements(render("Ada Lovelace"), (el) => el.props.children === "Clear")[0]!.props.onClick();
+    const after = render("Ada Lovelace");
+    expect(findElements(after, (el) => el.props.name === "answer:SIG")).toHaveLength(0);
+    expect(buttonText(after)).toEqual(["Add signature"]);
+  });
+
+  it("tells the form when a signature is added or cleared, but not when the page first draws", () => {
+    const sent: string[] = [];
+    vi.stubGlobal("document", { getElementById: () => ({ dispatchEvent: (event: Event) => void sent.push(event.type) }), querySelectorAll: () => [] });
+    mounted();
+    expect(sent).toEqual([]);
+    adopt(PICTURE);
+    render();
+    expect(sent).toEqual(["input", "change"]);
+  });
+
   it("adopting a picture fills the hidden input and shows the preview", () => {
     mounted();
     adopt(PICTURE);
@@ -103,8 +144,8 @@ describe("PublicFormSignatureControl", () => {
     expect(hidden(tree)!.props.type).toBe("hidden");
     expect(preview(tree)!.props.src).toBe(PICTURE);
     expect(buttonText(tree)).toEqual(["Edit", "Clear"]);
-    // The typed box stops posting, so the picture is not overridden by a typed name.
-    expect(findElements(tree, (el) => el.props.placeholder === "Type your name")[0]!.props.name).toBeUndefined();
+    // With script there is no typed-name box to override the picture.
+    expect(findElements(tree, (el) => el.props.placeholder === "Type your name")).toHaveLength(0);
     expect(findElement<{ open: boolean }>(tree, PublicSignatureDialog)!.props.open).toBe(false);
   });
 

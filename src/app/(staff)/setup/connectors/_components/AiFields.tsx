@@ -9,6 +9,7 @@ import { SecretField } from "./SecretField";
 const PURPOSE_LABELS: Record<(typeof AI_PURPOSES)[number], string> = {
   "bizfile-extraction": "BizFile extraction",
   "signature-placement": "Signature placement",
+  "form-review": "Form response review",
 };
 
 // The AI provider, its key, the default model, and an optional model for each purpose.

@@ -66,7 +66,7 @@ export async function keepAnswersOnDraft(ctx: Ctx, form: FormData, target: FormP
       const wrong = new Set(Object.keys(err.fieldErrors));
       const clearIds = kept.fields.filter((field) => field.isIdNumber && bad.includes(field.key)).map((field) => field.key);
       saved = await save(Object.fromEntries(Object.entries(kept.answers).filter(([key]) => !wrong.has(key))), clearIds);
-      await keepTypedAnswers(ctx, saved.draftId, kept.fields, bad, kept.answers);
+      await keepTypedAnswers(ctx, saved.draftId, kept.fields, bad, kept.answers, err.fieldErrors);
     }
     for (const upload of kept.uploads) {
       await storeFormUpload(ctx, { formId: target.formId, fieldKey: upload.fieldKey, draftId: saved.draftId, file: upload.file });

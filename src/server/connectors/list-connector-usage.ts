@@ -6,14 +6,16 @@ import type { ConnectorUsageDto } from "./connector-dto";
 import { usageListSchema } from "./schemas";
 import { toUsageDto } from "./to-usage-dto";
 
-// The newest usage rows (connection tests and AI calls), optionally for one connector.
+// One page (50 rows unless limit says otherwise; page from 1) of the usage rows (connection tests and AI calls), newest first, optionally for one
+// connector. countConnectorUsage gives the total for the pager. Rows made in the same moment keep one order, by id.
 export async function listConnectorUsage(ctx: Ctx, input?: unknown): Promise<ConnectorUsageDto[]> {
   await requirePermission(ctx, "connectors", "read");
   const req = parseOrThrow(usageListSchema, input ?? {});
   const db = getScopedDb(ctx);
   const logs = await db.connectorUsageLog.findMany({
     where: req.connectorId ? { connectorId: req.connectorId } : {},
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    skip: (req.page - 1) * req.limit,
     take: req.limit,
   });
   const ids = [...new Set(logs.map((log) => log.connectorId))];

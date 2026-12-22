@@ -109,7 +109,7 @@ describe("middleware matcher", () => {
   });
 
   it("skips the public form post routes only", () => {
-    for (const action of ["save-draft", "upload", "submit", "step", "entries", "remove-file", "email-draft", "email-copy"]) expect(matcher.test("/f/hl-abc123/" + action), action).toBe(false);
+    for (const action of ["save-draft", "upload", "submit", "step", "entries", "remove-file", "email-draft", "email-copy", "name-check"]) expect(matcher.test("/f/hl-abc123/" + action), action).toBe(false);
     for (const path of ["/f/hl-abc123", "/f/hl-abc123/other", "/f/hl-abc123/seen"]) expect(matcher.test(path), path).toBe(true);
   });
 
