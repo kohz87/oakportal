@@ -198,6 +198,15 @@ A repeating section is the questions between a start and an end marker. On the p
 - A rule on a field with a fixed list of answers (yes or no, a choice, the entity type, the status) picks from that list; other fields get a test and a text box. A stored code always shows as its words.
 - The parts of the page that save on their own (text, field types, Word file) go through `TemplateVersionContext`'s `save`, so they wait for each other.
 - The row menu of the template list: Edit (may change templates, not a Word template), Duplicate (may create them), History (everyone who sees the list).
+- A section that is a standard clause says so in its settings, with *Make my own copy*: the clause's wording goes into the section as an edit, saved with the template.
+- Publishing a standard clause that templates use asks first and names every template it changes, also those that print it through another clause.
+
+## New from sections
+
+- Two equal columns (SideBySide `even`): a card per template at the left, one open at a time, with a tick per section; "Your template" at the right. A small screen shows Pick or Your template.
+- A picked row (`.tpl-picked`) has its name, "From …", the choice Own copy | Standard clause, and Up and Down. Where there is no choice, one plain sentence says why. Making a clause warns in amber that the source template will use it too.
+- Word templates sit together in one greyed card at the end.
+- The bar at the foot says the one thing that is missing, or "3 sections ready."
 
 ## Drawers, dialogs and focus
 

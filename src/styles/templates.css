@@ -24,6 +24,7 @@
 .tpl-page-text{min-height:880px}
 /* The template editor with sections: the list and the chosen section's settings at the left, the text at the right. */
 .tpl-two{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:30px;align-items:start}
+.tpl-two.tpl-even{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tpl-side{display:flex;flex-direction:column;gap:22px;min-width:0}.tpl-side .seg{align-self:flex-start}
 .tpl-view{display:none}
 .tpl-sec-list{margin:0 -14px}
@@ -37,6 +38,11 @@
 .tpl-paper .tpl-ref{border-bottom:1px dashed #6D28D9;cursor:default}.tpl-paper .tpl-ref::after{content:attr(data-label)}
 .tpl-paper .tpl-ref-gone{background:#fde68a;color:#7c2d12;border:0;border-radius:3px;padding:0 2px}
 @media (max-width:1100px){.tpl-two{grid-template-columns:minmax(0,1fr);gap:18px}.tpl-view{display:block}.tpl-show-text>.tpl-side,.tpl-show-side>.tpl-editor{display:none}}
+@media (max-width:1100px){.tpl-two.tpl-even{grid-template-columns:minmax(0,1fr)}}
+/* New from sections: a picked section with its choice under its name, templates that cannot be used, and references that lose their section. */
+.li.tpl-picked{align-items:center;padding:16px 2px}.tpl-picked .seg{align-self:flex-start;margin:10px 0 4px}.li.tpl-picked .a .tpl-warn{color:var(--amber)}
+.tpl-greyed{opacity:.55}
+.tpl-lost{font-size:13.5px;overflow-wrap:anywhere}.tpl-lost ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .tpl-partial-card{align-self:flex-start}.tpl-toolbar-end{margin-left:auto;display:inline-flex}
 .tpl-partial .tpl-paper{max-width:none;min-height:0;padding:18px 20px;font:15px/1.8 Georgia,"Times New Roman",serif;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:inset 0 0 0 1.5px light-dark(#E4E4E7,#34343B)}
 .tpl-partial .tpl-paper .ProseMirror{min-height:260px}

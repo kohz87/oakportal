@@ -18,7 +18,7 @@ import { discardReplacedDocx } from "@/server/generation/discard-replaced-docx";
 import { DOCX_MIME_TYPE } from "@/server/generation/read-generated-docx";
 import { copyTemplateName } from "./copy-template-name";
 import { getTemplate } from "./get-template";
-import { prepareTemplateWrite } from "./prepare-template-write";
+import { prepareTemplateSave } from "./prepare-template-save";
 import { readWordTemplateFileState } from "./read-word-template-file-state";
 import { requirePersonWriter } from "./require-person-writer";
 import { writeTemplateVersion } from "./versions/write-template-version";
@@ -43,7 +43,7 @@ export async function duplicateTemplate(ctx: Ctx, templateId: unknown): Promise<
     const renewed = renewSectionIds(contentJson, newId);
     // What a save derives from the sections must name the new ids; a template without sections is copied exactly as stored.
     if (renewed.ids.size > 0) {
-      const prepared = prepareTemplateWrite(renewed.doc);
+      const prepared = await prepareTemplateSave(ctx, renewed.doc);
       const derived = new Map((prepared.placeholders as unknown[]).filter(isRecord).map((entry) => [entry.key, entry]));
       content = prepared.content;
       contentJson = prepared.contentJson as typeof contentJson;

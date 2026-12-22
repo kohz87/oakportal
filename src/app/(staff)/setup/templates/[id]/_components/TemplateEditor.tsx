@@ -90,7 +90,7 @@ export function TemplateEditor({ template, partials, specs }: TemplateEditorProp
         </section>
       </form>
       {/* Outside the form: its boxes are part of the document, so a save must not send or reset them. */}
-      <RichEditor initialJson={template.contentJson} onChange={setJson} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} />} />
+      <RichEditor initialJson={template.contentJson} onChange={setJson} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} partials={partials} />} />
       <div className="tpl-save-row stuck">
         {/* Beside Save, so a refusal is in view wherever the page is scrolled. */}
         <FormError state={state} shownKeys={["name", "category", "pageSize", "description"]} />

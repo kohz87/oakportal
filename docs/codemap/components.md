@@ -294,7 +294,7 @@ src/components/editor/rich-editor-updates.test.tsx — tests that the editor rep
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
 src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control; side turns sections on and is drawn beside the text
-src/components/editor/SideBySide.tsx — The template editor's two columns, sections and text; one at a time on a small screen
+src/components/editor/SideBySide.tsx — Two columns (the template editor, New from sections); one at a time on a small screen
 src/components/editor/SectionMenu.tsx — Insert menu: a new section, or a reference to one
 src/components/editor/section-document.ts — The top of a template: blocks and sections; the only place a section fits
 src/components/editor/section-node.ts — The editor node of a section (oakSection), with its clipboard form
@@ -309,6 +309,8 @@ src/components/editor/put-cursor-in.ts — Puts the cursor at the first text of 
 src/components/editor/insert-section.ts — Adds a section after the cursor's; the first one also frames the text already there
 src/components/editor/move-piece.ts — Swaps a part with its neighbour
 src/components/editor/remove-piece.ts — Deletes a part with its text
+src/components/editor/replace-piece-content.ts — Puts other blocks in a section, whose settings stay
+src/components/editor/replace-piece-content.test.ts — Tests for it
 src/components/editor/wrap-piece.ts — Makes text outside the sections a section
 src/components/editor/set-section-attrs.ts — Changes a section's settings, not its text
 src/components/editor/section-editing.invariants.test.ts — Property test over random edits: the template can always be saved; pasted ids, references, clipboard

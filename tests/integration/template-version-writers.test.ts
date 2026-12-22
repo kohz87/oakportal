@@ -6,6 +6,7 @@ import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { buildDocx } from "@/lib/templates/oak-doc/build-test-docx";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
+import { composeTemplate } from "@/server/templates/compose/compose-template";
 import { duplicateTemplate } from "@/server/templates/duplicate-template";
 import { replaceWordTemplateFile } from "@/server/templates/replace-word-template-file";
 import { saveTemplateFieldTypes } from "@/server/templates/save-template-field-types";
@@ -13,6 +14,7 @@ import { updatePartial } from "@/server/templates/update-partial";
 import { updateTemplate } from "@/server/templates/update-template";
 import { restorePartialVersion } from "@/server/templates/versions/restore-partial-version";
 import { restoreTemplateVersion } from "@/server/templates/versions/restore-template-version";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { listVersionWriters } from "../lint/list-version-writers";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -37,6 +39,15 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
       const templateId = await newTemplate(user);
       await saveTemplateFieldTypes(user.ctx, { templateId, fields: [{ key: "custom.venue", valueType: "date", options: [] }] });
       return templateId;
+    },
+  },
+  "src/server/templates/compose/share-sections.ts": {
+    kind: "template", reason: "shared",
+    run: async (user) => {
+      const contentJson = { type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("a", "ZZ shared part", "on"), content: docOf("First {{custom.venue}}").content }] };
+      const { id } = (await createTemplate(user.ctx, { ...template(""), contentJson })).value;
+      await composeTemplate(user.ctx, { name: "ZZ UX TEST new", picks: [{ templateId: id, version: 1, piece: 0, mode: "linked" }], answers: [] });
+      return id;
     },
   },
   "src/server/templates/duplicate-template.ts": { kind: "template", reason: "duplicated", run: async (user) => (await duplicateTemplate(user.ctx, await newTemplate(user))).id },

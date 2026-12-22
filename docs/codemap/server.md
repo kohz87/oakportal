@@ -422,6 +422,18 @@ src/server/templates/count-templates.ts — counts all live templates (needs tem
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
 src/server/templates/duplicate-template.ts — Independent copy of a template at version 1, with new section ids; a Word template's file is copied to a stored file of its own
+src/server/templates/compose/compose-template.ts — New template from picked sections, own copies or standard clauses, in one transaction
+src/server/templates/compose/share-sections.ts — Makes sections standard clauses and lets their template use them, in the caller's transaction
+src/server/templates/compose/check-picks.ts — Refuses picks the screen would not offer; gives the ones that make a clause
+src/server/templates/compose/picked-blocks.ts — The blocks a pick has in the new template
+src/server/templates/compose/compose-input-schema.ts — What the screen sends
+src/server/templates/compose/compose-source.ts — One stored template as something to pick from
+src/server/templates/compose/list-compose-sources.ts — Every live template with its parts, for the screen
+src/server/templates/compose/load-clauses.ts — Live standard clauses: wording and label by reference name
+src/server/templates/compose/get-clause-wording.ts — A clause's published wording, for a template's own copy
+src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's standard clauses; every template save uses it
+src/server/templates/load-partial-keys.ts — Which partials each live partial names
+src/server/templates/free-partial-name.ts — The next free reference name
 src/server/templates/copy-template-name.ts — "Copy of <name>", cut to 200 characters
 src/server/templates/copy-template-name.test.ts — Tests for it
 src/server/templates/ensure-unsupported-tags.ts — The control tags of a Word template that Oakportal cannot fill yet. They are kept in the template's Word-file record when the file is imported or replaced; a template imported before that is read from its file once and the answer saved. Without the file, the field
@@ -429,8 +441,8 @@ src/server/templates/find-word-template-states.ts — The Oakcloud Word template
 src/server/templates/get-letterhead.ts — the workspace letterhead or null
 src/server/templates/get-partial.ts — one live partial or NotFound
 src/server/templates/get-template.ts — One live template with its editor JSON, or NotFoundError
-src/server/templates/insert-partial.ts — partial insert, its first version and audit in one transaction
-src/server/templates/insert-template.ts — Inserts a template, its first version and its audit entry in one transaction
+src/server/templates/insert-partial.ts — partial insert, its first version and audit in the caller's transaction
+src/server/templates/insert-template.ts — Inserts a template, its first version and its audit entry in the caller's transaction
 src/server/templates/letterhead-image-uri.ts — letterhead image as a data URI
 src/server/templates/letterhead-print.ts — letterhead for the PDF renderer
 src/server/templates/list-partials.ts — lists live partials with search and category
@@ -447,7 +459,7 @@ src/server/templates/decide-preview-sections.ts — Which sections the preview p
 src/server/templates/margins-of.ts — page margins from stored JSON or defaults
 src/server/templates/normalize-preset-name.ts — normalized preset name
 src/server/templates/partial-preview-html.ts — partial filled with the sample company
-src/server/templates/partial-usage.ts — counts templates using each partial
+src/server/templates/partial-usage.ts — counts templates printing each partial, also through another one
 src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
@@ -460,7 +472,7 @@ src/server/templates/scan-failures.ts — When each Word template file (by stora
 src/server/templates/schemas.ts — A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes
 src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JPEG letterhead image
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
-src/server/templates/templates-using-partial.ts — templates that reference one partial
+src/server/templates/templates-using-partial.ts — the same for someone who may read templates
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
 src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn; keeps the new version
 src/server/templates/update-template.ts — saves a template and keeps the new version; refuses when the page is out of date; saves at the same moment wait their turn
@@ -2673,9 +2685,9 @@ src/server/templates/partial-reference-name.test.ts — Tests for it.
 src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
 src/server/templates/scope-users-message.test.ts — Tests for it.
 src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus "and N more").
-src/server/templates/live-templates-using-partial.ts — Names of live templates that reference a partial, read inside a transaction
+src/server/templates/live-templates-using-partial.ts — Live templates that print a partial, also through another partial; in a transaction or outside one
 src/server/templates/template-users-message.ts — Refusal message when live templates still use a partial
-src/server/templates/partial-usage.test.ts — Test for paging
+src/server/templates/partial-usage.test.ts — Tests for paging and partials inside partials
 src/server/templates/word-file-cache.ts — What the last check of each Word template file found, so lists need not read every file each time. Keyed by storage key and checksum (a replaced file has a new key). Entries expire after ten minutes, and a generation that finds the file wrong forgets its entry.
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)

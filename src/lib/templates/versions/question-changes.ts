@@ -1,6 +1,6 @@
 import type { DetailChange } from "@/lib/diff/detail-change";
 import { definitionKey } from "@/lib/templates/fields/definition-key";
-import { FIELD_TYPE_LABELS } from "@/lib/templates/fields/field-type-labels";
+import { describeFieldType } from "@/lib/templates/fields/describe-field-type";
 import { isListDefinition } from "@/lib/templates/fields/is-list-definition";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { isRecord } from "@/lib/db/is-record";
@@ -17,8 +17,7 @@ export function questionChanges(before: unknown, after: unknown): DetailChange[]
     });
     return new Map(readFieldSpecs(placeholders, [...new Set(keys)]).map((spec) => [spec.key, spec]));
   };
-  const describe = (spec: { type: keyof typeof FIELD_TYPE_LABELS; choices: { label: string }[] } | undefined) =>
-    spec ? FIELD_TYPE_LABELS[spec.type] + (spec.choices.length > 0 ? ": " + spec.choices.map((choice) => choice.label).join(", ") : "") : null;
+  const describe = (spec: Parameters<typeof describeFieldType>[0] | undefined) => (spec ? describeFieldType(spec) : null);
   const old = read(before);
   const now = read(after);
   return [...new Set([...now.keys(), ...old.keys()])].flatMap((key) =>

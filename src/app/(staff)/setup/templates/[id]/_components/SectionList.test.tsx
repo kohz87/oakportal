@@ -1,7 +1,7 @@
 import { Editor, type JSONContent } from "@tiptap/core";
 import type { Editor as ReactEditor } from "@tiptap/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildEditorExtensions } from "@/components/editor/editor-extensions";
 import { pieceRanges } from "@/components/editor/piece-ranges";
 import { putCursorIn } from "@/components/editor/put-cursor-in";
@@ -9,6 +9,8 @@ import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { SectionList } from "./SectionList";
+
+vi.mock("../actions/get-clause-wording-action", () => ({ getClauseWordingAction: vi.fn() }));
 
 describe("the section list of the template editor", () => {
   const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
@@ -19,7 +21,7 @@ describe("the section list of the template editor", () => {
   function draw(content: JSONContent[], at = 0, specs: FieldSpec[] = []): string {
     const editor = new Editor({ element: null, extensions: buildEditorExtensions({ sections: true }), content: { type: "doc", content } });
     editor.view.dispatch(putCursorIn(editor.state.tr, pieceRanges(editor.state.doc)[at]!.from));
-    return renderToStaticMarkup(<SectionList editor={editor as ReactEditor} specs={specs} />);
+    return renderToStaticMarkup(<SectionList editor={editor as ReactEditor} specs={specs} partials={[{ name: "filing", label: "Filing with ACRA" }]} />);
   }
   const picks = (html: string) => [...html.matchAll(/aria-pressed="(true|false)">([^<]*)<span class="tpl-sec-use">([^<]*)</g)].map(([, on, name, use]) => [on === "true", name, use]);
 
@@ -68,5 +70,13 @@ describe("the section list of the template editor", () => {
 
   it("text outside the sections can be made one", () => {
     expect(draw([para("ZZ"), section("a", "One", {})])).toContain("Make it a section");
+  });
+
+  it("a section that is a standard clause says so by its name and offers an own copy; any other does not", () => {
+    const parts = [section("a", "Filing", {}, "{{> filing}}"), section("b", "Fees", {})];
+    const html = draw(parts);
+    expect(html).toContain("This is the standard clause “Filing with ACRA”");
+    expect(html).toContain("Make my own copy");
+    expect(draw(parts, 1)).not.toContain("Make my own copy");
   });
 });

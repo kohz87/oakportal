@@ -2937,6 +2937,7 @@ src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it 
 ## src/app/(staff)/setup/partials/[id]/_components
 src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor; it posts the version and draft time of the wording it holds (moved on only by its own save or a reset)
 src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
+src/app/(staff)/setup/partials/[id]/_components/PublishDialog.tsx — Asked before a clause that templates use is published: names every one
 
 ## src/app/(staff)/setup/partials/[id]/actions
 src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial (refuses a save with no page token; passes it to the service and returns the next one)
@@ -2996,6 +2997,8 @@ src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word
 src/app/(staff)/setup/templates/[id]/_components/SectionList.tsx — The sections beside the text: pick one, add one, and its settings below
 src/app/(staff)/setup/templates/[id]/_components/SectionList.test.tsx — Tests for the list, its settings and the answers a rule offers
 src/app/(staff)/setup/templates/[id]/_components/SectionSettings.tsx — Name, use, rule, up, down and remove for the chosen section
+src/app/(staff)/setup/templates/[id]/_components/ClauseNote.tsx — For a section that is a standard clause: what that means, and Make my own copy
+src/app/(staff)/setup/templates/[id]/_components/ClauseNote.test.tsx — Tests the copy, a section removed meanwhile, and refusals
 src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The field that turns a section on
 src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: picked from a list when the field has fixed answers, else a test with words
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
@@ -3022,6 +3025,7 @@ src/app/(staff)/setup/templates/[id]/_lib/save-status-text.test.ts — Tests for
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
 src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template (refuses a save with no page version; returns the new one)
+src/app/(staff)/setup/templates/[id]/actions/get-clause-wording-action.ts — Server action: the wording of a standard clause, for Make my own copy
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
 
@@ -3044,6 +3048,16 @@ src/app/(staff)/setup/templates/_lib/template-row-href.test.ts — Tests for it
 ## src/app/(staff)/setup/templates/actions
 src/app/(staff)/setup/templates/actions/create-template-action.ts — server action: create a template
 src/app/(staff)/setup/templates/actions/duplicate-template-action.ts — server action: duplicate a template and return the copy's id
+## src/app/(staff)/setup/templates/new-from-sections
+src/app/(staff)/setup/templates/new-from-sections/page.tsx — New from sections: a new template from sections of other ones; refused without `templates:create`
+src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.tsx — The screen: templates at the left, the new template at the right, the bar with Create template; holds the picks
+src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.test.tsx — Tests its order, missing parts, question clashes, what is sent, refusals and lost references
+src/app/(staff)/setup/templates/new-from-sections/_components/SourceCard.tsx — One template with a tick for each section; a section that cannot be used says why
+src/app/(staff)/setup/templates/new-from-sections/_components/PickedRow.tsx — One picked section: own copy or standard clause, up and down
+src/app/(staff)/setup/templates/new-from-sections/_lib/compose-status.ts — The line beside Create template, and whether it can be pressed
+src/app/(staff)/setup/templates/new-from-sections/_lib/swap-picks.ts — Moves one pick up or down
+src/app/(staff)/setup/templates/new-from-sections/_lib/swap-picks.test.ts — Property test for it
+src/app/(staff)/setup/templates/new-from-sections/actions/compose-template-action.ts — Server action: make the template and return its id
 
 ## src/app/(staff)/setup/users
 src/app/(staff)/setup/users/page.tsx — Users: staff table with roles, and the invite dialog

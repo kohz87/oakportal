@@ -19,7 +19,8 @@ vi.mock("react", async (original) => ({
   useMemo: (make: () => unknown) => make(),
   useRef: (value: unknown) => ({ current: value }),
   useEffect: () => undefined,
-  useContext: () => null,
+  // The value a context has without a provider.
+  useContext: (context: { _currentValue: unknown }) => context._currentValue,
 }));
 vi.mock("@/components/ui", async (original) => ({
   ...(await original<typeof import("@/components/ui")>()),

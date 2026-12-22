@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Editor } from "@tiptap/react";
+import type { PartialOption } from "@/components/editor/PartialMenu";
 import { movePiece } from "@/components/editor/move-piece";
 import type { PieceRange } from "@/components/editor/piece-ranges";
 import { removePiece } from "@/components/editor/remove-piece";
@@ -11,8 +12,10 @@ import { Button, ConfirmDialog, Field, SegmentedControl, TextInput } from "@/com
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import type { SectionAttrs, SectionUse } from "@/lib/templates/sections/oak-node-schemas";
+import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { ClauseNote } from "./ClauseNote";
 import { SectionRuleFields } from "./SectionRuleFields";
 
 export interface SectionSettingsProps {
@@ -21,6 +24,7 @@ export interface SectionSettingsProps {
   first: boolean;
   last: boolean;
   specs: readonly FieldSpec[];
+  partials: readonly PartialOption[];
 }
 
 const USES = [
@@ -35,7 +39,7 @@ const USE_NOTES: Record<SectionUse, string> = {
 };
 
 // The settings of the section the cursor is in. Every change goes into the document in the editor, so it is saved with the text and can be undone.
-export function SectionSettings({ editor, piece, first, last, specs }: SectionSettingsProps) {
+export function SectionSettings({ editor, piece, first, last, specs, partials }: SectionSettingsProps) {
   const [removing, setRemoving] = useState(false);
   const { attrs } = piece;
   if (!attrs) {
@@ -54,12 +58,14 @@ export function SectionSettings({ editor, piece, first, last, specs }: SectionSe
     if (tr) editor.view.dispatch(tr);
   };
   const doc = editor.getJSON() as TiptapNode;
+  const clause = sectionClause(editor.state.doc.nodeAt(piece.from)!.toJSON() as TiptapNode);
   const pointing = listRefs(doc).filter((id) => id === attrs.id).length;
   return (
     <section className="card" aria-label={"Settings of " + sectionLabel(attrs.title)}>
       <Field label="Section name">
         <TextInput value={attrs.title} maxLength={200} onChange={(event) => set({ title: event.target.value })} />
       </Field>
+      {clause !== null ? <ClauseNote key={attrs.id} editor={editor} sectionId={attrs.id} clause={clause} label={partials.find((one) => one.name === clause)?.label ?? clause} /> : null}
       <div className="field">
         <span>Used in a document</span>
         <SegmentedControl

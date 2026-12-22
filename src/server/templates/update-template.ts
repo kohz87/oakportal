@@ -5,16 +5,14 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
-import { asFieldType } from "@/lib/templates/fields/as-field-type";
-import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings";
-import { parseFieldChoices } from "@/lib/templates/fields/parse-field-choices";
+import { keepFieldSettings } from "@/lib/templates/fields/keep-field-settings";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { WORD_TEMPLATE_EDIT_REFUSAL } from "@/lib/templates/word-template-notes";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { lockTemplate } from "./lock-template";
-import { prepareTemplateWrite } from "./prepare-template-write";
+import { prepareTemplateSave } from "./prepare-template-save";
 import { requirePersonWriter } from "./require-person-writer";
 import { requireVersionUnchanged } from "./require-version-unchanged";
 import { templateInputSchema } from "./schemas";
@@ -34,14 +32,7 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown, seenV
     if (isOakDocTemplate(existing.contentJson)) throw new ValidationError(WORD_TEMPLATE_EDIT_REFUSAL);
     requireVersionUnchanged(seenVersion, existing.version, "template");
     const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? existing.contentJson : EMPTY_TEMPLATE_DOC);
-    const prepared = prepareTemplateWrite(doc);
-    // The field list is rebuilt from the text, so the types set on the Field types card are carried over by key.
-    const fieldKeys = new Set(prepared.placeholders.map((entry) => (entry as { key: string }).key));
-    const settings = (Array.isArray(existing.placeholders) ? existing.placeholders : []).flatMap((entry) => {
-      const record = entry as { key?: unknown; valueType?: unknown; options?: unknown } | null;
-      const valueType = asFieldType(record?.valueType);
-      return typeof record?.key === "string" && fieldKeys.has(record.key) && valueType ? [{ key: record.key, valueType, options: parseFieldChoices(record.options).map((choice) => choice.value) }] : [];
-    });
+    const prepared = await prepareTemplateSave(ctx, doc, tx);
     const updated = await tx.documentTemplate.update({
       where: { id },
       data: {
@@ -51,7 +42,7 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown, seenV
         pageSize: data.pageSize,
         content: prepared.content,
         contentJson: prepared.contentJson,
-        placeholders: mergeFieldSettings(prepared.placeholders, settings) as Prisma.InputJsonValue,
+        placeholders: keepFieldSettings(prepared.placeholders, existing.placeholders) as Prisma.InputJsonValue,
         version: { increment: 1 },
       },
     });

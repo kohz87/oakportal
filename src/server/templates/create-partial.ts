@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
@@ -16,7 +17,7 @@ export async function createPartial(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "partials", "create");
   const prepared = prepareTemplateWrite(data.contentJson ?? EMPTY_TEMPLATE_DOC);
   try {
-    const row = await insertPartial(ctx, userId, data, prepared);
+    const row = await getScopedDb(ctx).$transaction((tx) => insertPartial(tx, ctx, userId, data, prepared));
     return { kind: "done", value: row } satisfies WriteResult<typeof row>;
   } catch (err) {
     return uniquePartialNameError(err);

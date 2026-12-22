@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Editor } from "@tiptap/react";
+import type { PartialOption } from "@/components/editor/PartialMenu";
 import { insertSection } from "@/components/editor/insert-section";
 import { pieceRanges, type PieceRange } from "@/components/editor/piece-ranges";
 import { putCursorIn } from "@/components/editor/put-cursor-in";
@@ -20,11 +21,13 @@ import { SplitByHeadings } from "./SplitByHeadings";
 export interface SectionListProps {
   editor: Editor;
   specs: readonly FieldSpec[];
+  /** The standard clauses, for the name of one a section consists of. */
+  partials: readonly PartialOption[];
 }
 
 // The sections of a template beside its text. The one the cursor is in is chosen; choosing another puts the cursor there, scrolls to it and
 // shows its settings below.
-export function SectionList({ editor, specs }: SectionListProps) {
+export function SectionList({ editor, specs, partials }: SectionListProps) {
   // A template without sections has nothing to choose until its first one is made.
   const pieces = pieceRanges(editor.state.doc);
   const sectioned = pieces.some((piece) => piece.attrs);
@@ -69,7 +72,7 @@ export function SectionList({ editor, specs }: SectionListProps) {
           {added > 0 ? "Section added." : ""}
         </span>
       </Card>
-      {sectioned && chosen ? <SectionSettings editor={editor} piece={chosen} first={at === 0} last={at === pieces.length - 1} specs={specs} /> : null}
+      {sectioned && chosen ? <SectionSettings editor={editor} piece={chosen} first={at === 0} last={at === pieces.length - 1} specs={specs} partials={partials} /> : null}
     </>
   );
 }

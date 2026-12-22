@@ -12,6 +12,8 @@ export const TEMPLATE_VERSION_REASON_LABELS = {
   restored: "Restored",
   duplicated: "Duplicated",
   composed: "Made from sections",
+  // A section of it became a standard clause while another template was made from it.
+  shared: "Section made a standard clause",
   converted: "Converted from Word",
 } as const;
 

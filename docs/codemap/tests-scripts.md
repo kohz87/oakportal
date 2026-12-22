@@ -1172,6 +1172,7 @@ tests/integration/database-constraints.invariants.test.ts — Reads the test dat
 tests/integration/document-versions-schema.test.ts — Version tables and directors' fees: unique keys, workspace links, cascades, kept files, live state round trip, backup and restore
 tests/integration/document-versions.test.ts — Document versions on the real database: kept on every write, compare, restore and back, refusals, page size, files, purge, audit
 tests/integration/duplicate-template.test.ts — Duplicate template: equal but for name, ids and version; independence, own Word file, clean-up on failure and refusals
+tests/integration/compose-template.test.ts — New from sections: own copies, clauses, sharing all or nothing, question clashes, refusals, permissions
 
 ## SharePoint (Phase 9.3)
 tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken

@@ -752,6 +752,20 @@ src/lib/templates/image-data-uri.ts — A data URI for embedding an image in HTM
 src/lib/templates/is-blank-html.test.ts — Tests for blank-page detection, non-breaking spaces and the Word template notice
 src/lib/templates/is-blank-html.ts — True when HTML would print as an empty page: no text, picture, rule or table, ignoring the Oakcloud Word notice
 src/lib/templates/is-blank-block.ts — True for an empty paragraph
+src/lib/templates/clause-line.ts — The line that prints a standard clause
+src/lib/templates/clauses-within.ts — The standard clauses a template prints, also those inside other clauses
+src/lib/templates/expand-clauses.ts — Blocks with the wording of the given clauses in place of the lines that name them
+src/lib/templates/compose/compose-types.ts — New from sections: a template's parts, and a pick
+src/lib/templates/compose/outline-pieces.ts — The parts a template offers, with their questions, references and why one cannot be used or shared (screen and server)
+src/lib/templates/compose/outline-pieces.test.ts — Tests for it, the preview text and lost references
+src/lib/templates/compose/piece-title.ts — What a part is called
+src/lib/templates/compose/piece-preview.ts — The start of a part's text, fields by name
+src/lib/templates/compose/find-piece.ts — The template and part a pick names
+src/lib/templates/compose/merge-questions.ts — The questions of the picks together, and the ones asked in different ways
+src/lib/templates/compose/find-lost-refs.ts — References whose section is not picked, in words
+src/lib/templates/compose/build-composed-doc.ts — The new template's document: new section ids, references repaired per source template
+src/lib/templates/compose/composed-from.ts — Where a composed template came from, kept in its first version's details
+src/lib/templates/compose/compose.invariants.test.ts — Property tests: ids and references, printing, sharing changes nothing, question clashes
 src/lib/templates/render-section-ref.ts — A reference printed as its section's name, or a marked note when that is off or deleted
 src/lib/templates/is-masked-id.ts — True for a masked ID number as maskedId writes it
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
@@ -1522,6 +1536,8 @@ src/lib/templates/fields/is-list-definition.test.ts — Tests for is-list-defini
 src/lib/templates/fields/is-list-definition.ts — True for a template entry that names a repeating list, not a value to ask for
 src/lib/templates/fields/merge-field-settings.test.ts — Tests for merge-field-settings
 src/lib/templates/fields/merge-field-settings.ts — Writes the field types set in Oakportal into the template's definitions
+src/lib/templates/fields/keep-field-settings.ts — Carries the set field types over to a question list rebuilt from the text
+src/lib/templates/fields/describe-field-type.ts — A question's type in words: "Choice: Office, Online"
 src/lib/templates/fields/merge-field-specs.test.ts — Tests for merge-field-specs
 src/lib/templates/fields/merge-field-specs.ts — One field spec per key across the chosen templates
 src/lib/templates/fields/normalise-field-value.test.ts — Tests for normalise-field-value
