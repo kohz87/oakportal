@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 99 invariants. PROPERTY-TESTED 41; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 8; PROVEN (exhaustive) 32; PROVEN (database) 5; PROVEN (static check) 9; PROVEN (types) 1.
+Counts: 108 invariants. PROPERTY-TESTED 47; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 10; PROVEN (exhaustive) 32; PROVEN (database) 6; PROVEN (static check) 9; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -130,6 +130,12 @@ Counts: 99 invariants. PROPERTY-TESTED 41; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPL
 | 101 | A typed "Go to page" gives a whole page from 1 to the last, or nothing | src/components/ui/read-jump-page.ts | PROPERTY-TESTED | src/components/ui/read-jump-page.test.ts |
 | 102 | A list cut by the database and asked for a page past its end is read again as the last page | src/lib/sort/read-clamped-page.ts | PROPERTY-TESTED | src/lib/sort/read-clamped-page.test.ts, tests/integration/list-pages-past-the-end.test.ts |
 | 103 | A name-check proof passes only the form, question and name it was made for | src/server/forms/name-check/make-name-check-proof.ts | PROPERTY-TESTED | src/server/forms/name-check/make-name-check-proof.test.ts |
+| | **Sectioned templates, live documents and versions** | | | |
+| 104 | A sectioned document, a section or a live state that parses is stored back exactly as it was sent; other JSON is refused, never repaired | src/lib/templates/sections/*.ts, src/lib/live-doc/live-state-schema.ts | PROPERTY-TESTED | sections-contract.invariants.test.ts, live-state.invariants.test.ts |
+| 105 | A live state survives a Postgres JSON column. Counterexample found: the column sorts an object's keys, so the planned shape lost the order of sections and questions; fieldOrder and sectionOrder hold it | src/lib/live-doc/live-state-schema.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions-schema.test.ts |
+| 106 | No section's text is lost: an off section has its own parked copy, one that is on has none, and a required one is never off | src/lib/live-doc/live-state-schema.ts, find-live-state-problem.ts | PROPERTY-TESTED | live-state.invariants.test.ts |
+| 107 | One version row per template, clause or document and number, and one directors' fee per company and year, all inside one workspace | prisma/schema/docs-versions.prisma, crm-structure.prisma | PROVEN (database) | tests/integration/database-constraints.invariants.test.ts, document-versions-schema.test.ts |
+| 108 | A stored file a document version names keeps its row and its bytes. Counterexample found: discardStoredFile removed the bytes even when the row could not be deleted | src/server/vault/discard-stored-file.ts | COUNTEREXAMPLE, FIXED | tests/integration/document-versions-schema.test.ts |
 
 Held by example tests only (not proof):
 

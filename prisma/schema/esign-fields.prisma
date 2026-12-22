@@ -21,6 +21,8 @@ model EsigningDocumentFieldDefinition {
   label         String?
   placeholder   String?
   sortOrder     Int
+  // The signature block of the document this box belongs to (section, person, field). Null: a person placed it.
+  anchorKey     String?                      @db.VarChar(300)
   createdAt     DateTime                     @default(now())
   updatedAt     DateTime                     @updatedAt
   values        EsigningDocumentFieldValue[]

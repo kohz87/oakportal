@@ -747,6 +747,7 @@ src/lib/templates/has-own.ts — True when the object has the key as its own pro
 src/lib/templates/image-data-uri.ts — A data URI for embedding an image in HTML that is printed by the PDF renderer
 src/lib/templates/is-blank-html.test.ts — Tests for blank-page detection, non-breaking spaces and the Word template notice
 src/lib/templates/is-blank-html.ts — True when HTML would print as an empty page: no text, picture, rule or table, ignoring the Oakcloud Word notice
+src/lib/templates/is-masked-id.ts — True for a masked ID number as maskedId writes it
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
 src/lib/templates/is-oak-doc-template.test.ts — Tests for recognising Oakcloud Word templates
 src/lib/templates/is-oak-doc-template.ts — True for a template imported from Oakcloud as a Word file (editor JSON holds an oakDoc record)
@@ -1436,6 +1437,22 @@ src/lib/sharepoint/suffixed-file-name.ts — suffixedFileName(): "Deed (2).pdf" 
 src/lib/sharepoint/upload-new-file.ts — uploadNewFile(): puts a file under a free name (suffix on a clash), takes its own earlier upload as done
 src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
 src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on
+
+## src/lib/templates/sections
+src/lib/templates/sections/oak-node-schemas.ts — The shared contract: names, attributes and types of oakSection, oakField, oakRef and oakSignature, and a section's rule (zod, strict)
+src/lib/templates/sections/find-json-problem.ts — Why a value cannot be stored as JSON and read back the same (depth, characters Postgres refuses, not plain data), or null
+src/lib/templates/sections/storable-json-schema.ts — JSON from the browser that can be stored; piped into every shape below
+src/lib/templates/sections/find-node-problem.ts — Why editor JSON breaks the contract: node shape, attributes, section places and ids
+src/lib/templates/sections/sectioned-doc-schema.ts — sectionedDocSchema (a whole document or template) and sectionNodeSchema (one parked section)
+src/lib/templates/sections/clause-versions-schema.ts — The clauseVersions column: which standard clauses were current
+src/lib/templates/sections/template-version-reason.ts — Why a template or clause version was stored, with the words History shows
+src/lib/templates/sections/sections-contract.invariants.test.ts — Property tests: valid documents parse and store back the same; what is refused
+
+## src/lib/live-doc
+src/lib/live-doc/live-state-schema.ts — The liveState of a live document: values, sections, people, their order, and its types
+src/lib/live-doc/find-live-state-problem.ts — Why the parts of a live state disagree (order, parked sections, unmasked ID numbers, a person listed twice), or null
+src/lib/live-doc/document-version-reason.ts — Why a document version was stored, with the words History shows
+src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states parse and store back the same; what is refused
 
 ## src/lib/templates/fields
 src/lib/templates/fields/as-field-type.ts — The field type a stored value names, or null

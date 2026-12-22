@@ -1,0 +1,35 @@
+import { isMaskedId } from "@/lib/templates/is-masked-id";
+import type { LiveState } from "./live-state-schema";
+
+const ID_FIELDS: readonly string[] = ["idNumber", "identificationNumber"];
+
+// Why the parts of a live state do not agree with each other, or null when they do. The shape is checked before this.
+export function findLiveStateProblem(state: LiveState): string | null {
+  for (const [map, order] of [[state.fields, state.fieldOrder], [state.sections, state.sectionOrder]] as const) {
+    if (order.length !== Object.keys(map).length || new Set(order).size !== order.length || !order.every((key) => Object.hasOwn(map, key))) {
+      return "The order of the questions or sections does not match them.";
+    }
+  }
+  for (const [id, section] of Object.entries(state.sections)) {
+    for (const node of [section.parked, section.pattern]) if (node && node.attrs.id !== id) return "A section that was set aside belongs to another section.";
+    if (section.parked?.attrs.use === "required") return "A required section cannot be off.";
+  }
+  for (const field of Object.values(state.fields)) {
+    if (field.idKey && field.value !== "" && !isMaskedId(field.value)) return "An ID number must be stored masked.";
+  }
+  for (const list of new Set([...Object.keys(state.people), ...Object.keys(state.removedPeople)])) {
+    const here = Object.hasOwn(state.people, list) ? (state.people[list] ?? []) : [];
+    const removed = Object.hasOwn(state.removedPeople, list) ? (state.removedPeople[list] ?? []) : [];
+    const everyone = [...here, ...removed];
+    if (new Set(everyone.map((person) => person.key)).size !== everyone.length) return "A person is listed twice.";
+    for (const person of everyone) {
+      // A number somebody typed for this document has no record to be read again from, so it is kept as typed.
+      const open = Object.entries(person.fields).some(([key, field]) => ID_FIELDS.includes(key) && field.source !== "person" && field.value !== "" && !isMaskedId(field.value));
+      if (person.idKey && open) return "An ID number must be stored masked.";
+    }
+    for (const person of removed) {
+      for (const [id, node] of Object.entries(person.parked)) if (node.attrs.id !== id) return "A section that was set aside belongs to another section.";
+    }
+  }
+  return null;
+}

@@ -1,0 +1,74 @@
+import { z } from "zod";
+import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
+
+// The shared contract of sectioned templates and live documents: the attributes of the four Oakportal nodes in the editor JSON.
+// Every schema is strict and changes nothing (no trimming, no defaults), so what parses is stored exactly as it was sent.
+
+// The node names in contentJson.
+export const OAK_SECTION = "oakSection";
+export const OAK_FIELD = "oakField";
+export const OAK_REF = "oakRef";
+export const OAK_SIGNATURE = "oakSignature";
+
+export const SECTION_USES = ["required", "on", "off"] as const;
+export const SECTION_REPEATS = ["directors", "shareholders", "resolutions"] as const;
+export const SIGNATURE_FIELDS = ["signature", "name", "date"] as const;
+
+// The rule operators are those evaluateCondition decides; the type stops the two lists from drifting apart.
+type RuleOperator = OakDocCondition["operator"];
+const TRUTHY = "truthy" satisfies RuleOperator;
+const COMPARE = ["equals", "notEquals"] as const satisfies readonly Exclude<RuleOperator, typeof TRUTHY>[];
+
+// Neither can be "__proto__" or start with a symbol, so both are safe as keys of a stored object.
+export const sectionIdSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/, "This section's id is not valid.");
+// The same keys a {{field}} token may name.
+export const fieldKeySchema = z.string().max(200).regex(/^[A-Za-z][\w.]*$/, "This field's key is not valid.");
+// A list of people (or resolutions) and one entry's key in it. The key never changes while the document lives.
+export const personListSchema = z.string().max(100).regex(/^[A-Za-z][\w.]*$/, "This list's name is not valid.");
+export const personKeySchema = z.string().min(1).max(100);
+
+export const sectionRuleSchema = z.discriminatedUnion("op", [
+  z.strictObject({ field: fieldKeySchema, op: z.literal(TRUTHY) }),
+  z.strictObject({ field: fieldKeySchema, op: z.enum(COMPARE), value: z.string().max(500) }),
+]);
+
+export const sectionAttrsSchema = z.strictObject({
+  id: sectionIdSchema,
+  title: z.string().max(200),
+  use: z.enum(SECTION_USES),
+  rule: sectionRuleSchema.nullable(),
+  numbered: z.boolean(),
+  pageBreakBefore: z.boolean(),
+  repeat: z.enum(SECTION_REPEATS).nullable(),
+});
+
+export const fieldAttrsSchema = z.strictObject({
+  key: fieldKeySchema,
+  person: z.strictObject({ list: personListSchema, key: personKeySchema }).nullable(),
+});
+
+export const refAttrsSchema = z.strictObject({ sectionId: sectionIdSchema });
+
+export const signatureAttrsSchema = z.strictObject({
+  role: z.string().max(200),
+  fields: z
+    .array(z.enum(SIGNATURE_FIELDS))
+    .min(1, "A signature block needs at least one line.")
+    .refine((fields) => new Set(fields).size === fields.length, "A signature block lists each line once."),
+});
+
+export const OAK_NODE_ATTRS = {
+  [OAK_SECTION]: sectionAttrsSchema,
+  [OAK_FIELD]: fieldAttrsSchema,
+  [OAK_REF]: refAttrsSchema,
+  [OAK_SIGNATURE]: signatureAttrsSchema,
+} as const;
+
+export type SectionUse = (typeof SECTION_USES)[number];
+export type SectionRepeat = (typeof SECTION_REPEATS)[number];
+export type SignatureField = (typeof SIGNATURE_FIELDS)[number];
+export type SectionRule = z.infer<typeof sectionRuleSchema>;
+export type SectionAttrs = z.infer<typeof sectionAttrsSchema>;
+export type FieldAttrs = z.infer<typeof fieldAttrsSchema>;
+export type RefAttrs = z.infer<typeof refAttrsSchema>;
+export type SignatureAttrs = z.infer<typeof signatureAttrsSchema>;

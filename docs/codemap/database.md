@@ -9,7 +9,7 @@ prisma/schema/crm-company.prisma — Models for companies, former names, address
 prisma/schema/crm-contact.prisma — Models for contacts, contact details, company links, duplicate decisions and merges
 prisma/schema/crm-enums.prisma — CRM enums such as entity type, company status and stage, risk rating, address and contact type
 prisma/schema/crm-other.prisma — Models for communications, the ACRA register mirror and its sync state
-prisma/schema/crm-structure.prisma — Models for officers, share capital, shareholders, auditor and charges
+prisma/schema/crm-structure.prisma — Models for officers, share capital, shareholders, auditor, charges and directors' fees by financial year
 prisma/schema/identity.prisma — Models for users, memberships, roles, role permissions, sessions and password-reset tokens
 prisma/schema/platform.prisma — Models for connectors, stored files, outbox email and job runs
 prisma/schema/setup-ssic.prisma — Model SsicCode: the SSIC codes a workspace keeps for its company forms
@@ -100,6 +100,8 @@ prisma/schema/docs-enums.prisma — Enums for the documents module (vault, reque
 prisma/schema/docs-generation.prisma — Document generation: generated documents, their sections, comments and drafts, and batches
 prisma/schema/docs-requests.prisma — Document requests: a checklist sent to a company's contacts through one secure link
 prisma/schema/docs-templates.prisma — Document templates: Word-style templates, reusable partials, the workspace letterhead and template presets
+prisma/schema/docs-versions.prisma — History: the saved versions of templates, standard clauses and generated documents
+prisma/migrations/20261223000000_document_sections/migration.sql — Adds the three version tables, directors' fees, and the live-document and signature-anchor columns (additive)
 prisma/schema/docs-vault.prisma — Document vault: files, the processing record the queue reads, pages with text, tags,
 prisma/schema/esign-enums.prisma — E-signing enums: envelope, recipient, field, event, delivery, source and visibility
 prisma/schema/esign-envelopes.prisma — E-signing envelopes, their documents, recipients (with officer link) and who signs which document

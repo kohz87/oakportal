@@ -13,6 +13,9 @@ import type { LeftOutTemplateFile, PackedTemplateFile } from "./packed-template-
 import { readModelRows } from "./read-model-rows";
 import { redactBackupRows } from "./redact-backup-rows";
 
+// Models whose contentJson can point at a Word template file. A version keeps pointing at the file its template used then.
+const WORD_FILE_MODELS: readonly string[] = ["DocumentTemplate", "TemplatePartial", "DocumentTemplateVersion", "TemplatePartialVersion"];
+
 // Upper bound for the snapshot transaction that reads every model.
 const BACKUP_READ_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -48,18 +51,18 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
   const { storedFiles, templateJson, generatedAssets } = await scoped.$transaction(
     async (tx) => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+      const templateJson: unknown[] = [];
       for (const model of backupModelNames()) {
         const rows = redactBackupRows(model, (await readModelRows(tx, model)) as Record<string, unknown>[]);
+        if (WORD_FILE_MODELS.includes(model)) templateJson.push(...rows.map((row) => (row as { contentJson?: unknown }).contentJson));
         models[model] = rows.length;
         dataEntries.push({ name: dataEntryName(model), bytes: encodeNdjson(rows) });
       }
-      const templates = await tx.documentTemplate.findMany({ select: { contentJson: true } });
-      const partials = await tx.templatePartial.findMany({ select: { contentJson: true } });
       const generated = await tx.generatedDocument.findMany({ select: { id: true, metadata: true } });
       return {
         generatedAssets: generated.flatMap((row) => collectGeneratedAssets(row.id, row.metadata)),
         storedFiles: await tx.storedFile.findMany({ where: backupRowFilter("StoredFile") }),
-        templateJson: [...templates, ...partials].map((row) => row.contentJson),
+        templateJson,
       };
     },
     { isolationLevel: "RepeatableRead", timeout: BACKUP_READ_TIMEOUT_MS, maxWait: 30_000 },

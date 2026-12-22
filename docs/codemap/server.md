@@ -466,7 +466,7 @@ src/server/vault/decide-vault-duplicate.ts — Records what a person decided abo
 src/server/vault/delete-vault-document.ts — Moves a document to the bin. Its file and history stay until the bin is emptied
 src/server/vault/detect-vault-file.ts — Detects the real type from the bytes. Only PDF, PNG, JPEG, DOCX and XLSX are accepted
 src/server/vault/discard-orphan-vault-document.ts — bins a vault upload whose request item could not be marked received
-src/server/vault/discard-stored-file.ts — Removes a StoredFile row and its bytes after the document rows could not be saved
+src/server/vault/discard-stored-file.ts — Removes a StoredFile row and its bytes after the document rows could not be saved; keeps both while something points at the row
 src/server/vault/duplicate-status-for.test.ts — tests for duplicate status for
 src/server/vault/duplicate-status-for.ts — The duplicate state a decision leaves the document in
 src/server/vault/find-duplicate-by-hash.ts — The oldest live document with the same file bytes (SHA-256), or null

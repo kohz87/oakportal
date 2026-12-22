@@ -1061,6 +1061,8 @@ tests/lint/function-child-in-client.test.ts — Tests that rule on examples and 
 tests/helpers/fake-control.ts — A made-up form control of the public form, for testing the check that marks every wrong question
 tests/helpers/fake-form.ts — A made-up form of fake rows for the same check
 tests/helpers/fake-row.ts — A made-up question row built from fake controls
+tests/helpers/live-doc-arbitraries.ts — Random valid sections, documents and live states for property tests
+tests/helpers/make-section-node.ts — makeSectionNode(id, body): one section node as the editor writes it
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns
 tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test
@@ -1164,6 +1166,7 @@ scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The
 tests/lint/server-guards.invariants.test.ts — Static check: every server action and staff route reads the signed-in context, e-sign guards allow only draft or live
 tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
+tests/integration/document-versions-schema.test.ts — Version tables and directors' fees: unique keys, workspace links, cascades, kept files, live state round trip, backup and restore
 
 ## SharePoint (Phase 9.3)
 tests/helpers/fake-drive/fake-children-reply.ts — fake drive: a folder's children, paged by $top with an @odata.nextLink and $skiptoken
