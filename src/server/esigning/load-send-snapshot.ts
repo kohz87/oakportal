@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { checkGeneratedSources, type EnvelopeSource } from "./check-generated-sources";
 import type { SendSnapshot } from "./find-send-problems";
 
 // Everything the send rules look at, read in one place.
@@ -15,15 +16,11 @@ export async function loadSendSnapshot(
     title?: string;
     companyId?: string | null;
   },
-): Promise<SendSnapshot> {
+): Promise<SendSnapshot & { documents: EnvelopeSource[] }> {
   const scoped = getScopedDb(ctx);
   const [company, documents, recipients, fields] = await Promise.all([
     envelope.companyId ? scoped.company.findFirst({ where: { id: envelope.companyId }, select: { name: true } }) : null,
-    scoped.esigningEnvelopeDocument.findMany({
-      where: { envelopeId: envelope.id },
-      select: { id: true, fileName: true },
-      orderBy: { sortOrder: "asc" },
-    }),
+    checkGeneratedSources(ctx, envelope.id),
     scoped.esigningEnvelopeRecipient.findMany({
       where: { envelopeId: envelope.id, removedAt: null },
       select: { id: true, name: true, type: true, email: true, role: true, requiresAccessCode: true, signingOrder: true, signingGroup: true },

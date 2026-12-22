@@ -104,10 +104,13 @@ describe("turning headings into sections", () => {
 
 describe("the fields of a sectioned template", () => {
   it("are the fields of the same text without sections, each with the sections that hold it", () => {
+    // templateFieldRefs leaves a repeat's own name out everywhere; fieldsBySection only inside the repeat.
+    const plain = (keys: string[]) => keys.filter((key) => !key.startsWith("officer.")).sort();
     fc.assert(fc.property(wholeBlocks, wholeBlocks, wholeBlocks, (loose, first, second) => {
       const uses = fieldsBySection(doc(...loose, section("a", first), section("b", second)));
       const flat = doc(...loose, ...first, ...second);
-      expect(uses.map((use) => use.key).sort()).toEqual(templateFieldRefs(flat).map((one) => one.key).sort());
+      expect(uses.map((use) => use.key).sort()).toEqual(fieldsBySection(flat).map((use) => use.key).sort());
+      expect(plain(uses.map((use) => use.key))).toEqual(plain(templateFieldRefs(flat).map((one) => one.key)));
       for (const use of uses) expect(use.always || use.sections.length > 0).toBe(true);
       expect(fieldsBySection(flat).every((use) => use.always && use.sections.length === 0)).toBe(true);
     }), { numRuns: 200 });

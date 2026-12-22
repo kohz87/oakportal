@@ -12,7 +12,6 @@ import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings"
 import { listPieces } from "@/lib/templates/sections/list-pieces";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { readPlaceholderKeys } from "@/server/generation/read-placeholder-keys";
 import { insertTemplate } from "../insert-template";
 import { lockTemplate } from "../lock-template";
 import { prepareTemplateSave } from "../prepare-template-save";
@@ -66,10 +65,6 @@ export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: s
       const first = rows.get(picks[0]!.templateId)!;
       const { contentJson: doc, ...data } = parseOrThrow(templateInputSchema, { name, category: first.category, pageSize: first.pageSize, contentJson });
       const prepared = await prepareTemplateSave(ctx, doc!, tx);
-      // A repeat in one part names its items for the whole template, so a question of another part with that name would never be asked.
-      const asked = new Set(readPlaceholderKeys(prepared.placeholders));
-      const unasked = picks.flatMap((pick) => findPiece(sources, pick)!.piece.fields).find((field) => !asked.has(field.key));
-      if (unasked) throw new ValidationError("“" + unasked.label + "” can't be asked, because another picked section repeats a list under the same name. Rename one of them in its template first.");
       const from = ids.map((id) => ({ templateId: id, name: rows.get(id)!.name, version: rows.get(id)!.version, sections: picks.filter((pick) => pick.templateId === id).length }));
       const row = await insertTemplate(
         tx, ctx, userId, data,

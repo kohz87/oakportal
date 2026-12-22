@@ -161,11 +161,12 @@ describe("a new template from picked sections (integration)", () => {
     expect((await row((await make([{ key: "bank", templateId: a }])).id)).placeholders).toMatchObject([{ key: "bank", valueType: "text" }]);
   });
 
-  it("refuses a question that another part's repeat would swallow", async () => {
+  it("keeps a question that another part's repeat uses as the name of its item", async () => {
     const user = await person("alias");
     const a = await template(user, "ZZ UX TEST A", doc(para("{{#each officers as nominee}}"), para("{{nominee.name}}"), para("{{/each}}")));
     const b = await template(user, "ZZ UX TEST B", doc(para("{{nominee.email}}")));
-    await expect(composeTemplate(user.ctx, { name: "ZZ new", picks: [own(a, 0), own(b, 0)], answers: [] })).rejects.toThrow("repeats a list under the same name");
+    const made = await composeTemplate(user.ctx, { name: "ZZ new", picks: [own(a, 0), own(b, 0)], answers: [] });
+    expect((await row(made.id)).placeholders).toMatchObject([{ key: "nominee.email" }]);
   });
 
   it("refuses what the screen does not offer: stale pages, Word templates, repeats of a pick, references in a clause", async () => {

@@ -37,7 +37,7 @@ export async function runGenerationBatch(
       : !result.ok
       ? { status: "FAILED", message: result.error, missing: [] }
       : result.status === "GENERATED"
-        ? { status: "GENERATED", message: result.missing.length ? "Missing: " + result.missing.map(fieldLabel).join(", ") : "", missing: result.missing }
+        ? { status: "GENERATED", message: [result.missing.length ? "Missing: " + result.missing.map(fieldLabel).join(", ") + (result.message ? "." : "") : "", result.message].filter(Boolean).join(" "), missing: result.missing }
         : { status: "FAILED", message: result.message, missing: [] };
     rows = rows.map((row, position) => (position === index ? { ...row, ...next } : row));
     onUpdate(rows);

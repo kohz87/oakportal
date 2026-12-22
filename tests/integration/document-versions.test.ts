@@ -26,6 +26,7 @@ import { listDocumentVersions } from "@/server/generation/versions/list-document
 import { restoreDocumentVersion } from "@/server/generation/versions/restore-document-version";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
 import { purgeGeneratedDocuments } from "@/server/recycle-bin/purge-generated-documents";
+import { readPlaceholderValues } from "@/server/automations/actions/records/read-placeholder-values";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { uniqueSuffix } from "./helpers/unique-suffix";
@@ -129,12 +130,12 @@ describe("versions of a document (integration)", () => {
             await restore(user, documentId, old.number);
             const now = await read(documentId);
             expect(heldBy(now)).toEqual(heldBy(old));
-            expect({ pageSize: now.pageSize, diagnostics: await missingOf(documentId) }).toEqual(old.summary);
+            expect({ pageSize: now.pageSize, diagnostics: await missingOf(documentId), placeholderData: now.placeholderData }).toEqual(old.summary);
           }
           const [now, rows] = [await read(documentId), await versions(documentId)];
           expect(rows.map((row) => row.number)).toEqual(rows.map((_, index) => index + 1));
           expect(heldBy(rows.at(-1)!)).toEqual(heldBy(now));
-          expect(documentVersionSummarySchema.parse(rows.at(-1)!.summary)).toEqual({ pageSize: now.pageSize, diagnostics: await missingOf(documentId) });
+          expect(documentVersionSummarySchema.parse(rows.at(-1)!.summary)).toEqual({ pageSize: now.pageSize, diagnostics: await missingOf(documentId), placeholderData: now.placeholderData });
         }
       }),
       { numRuns: 8 },
@@ -203,6 +204,23 @@ describe("versions of a document (integration)", () => {
     await restore(user, documentId, 2);
     await finaliseGeneratedDocument(user.ctx, { documentId });
     expect((await versions(documentId)).map((row) => row.reason)).toEqual(["made", "saved", "restored", "restored", "finalised"]);
+  });
+
+  // Regression: the text went back and the values did not, so an automation read the values of another text.
+  it("an older version brings back the values it was filled with; one that never kept them leaves none", async () => {
+    const user = await person("dv-values");
+    const { template, ref, documentId } = await madeDraft(user);
+    const envelope = await putInEnvelope(user, documentId, "VOIDED");
+    const venue = () => readPlaceholderValues(user.ctx, envelope.id, "venue");
+    await db.generatedDocument.update({ where: { id: documentId }, data: { placeholderData: { venue: "ZZ Hall" } } });
+    await save(user, documentId, "Meeting at ZZ Hall");
+    await renderBatchItem(user.ctx, ref);
+    expect([template.name, await venue()]).toEqual(["ZZ UX TEST Notice", []]);
+    await restore(user, documentId, 2);
+    expect(await venue()).toEqual(["ZZ Hall"]);
+    await db.generatedDocumentVersion.updateMany({ where: { documentId, number: 1 }, data: { summary: { pageSize: "A4", diagnostics: null } } });
+    await restore(user, documentId, 1);
+    expect((await read(documentId)).placeholderData).toBeNull();
   });
 
   it("refuses to restore when finalised, archived, out for signing, out of date, by an agent, without permission or from another workspace", async () => {
@@ -300,6 +318,19 @@ describe("versions of a document (integration)", () => {
     expect(both.find((result) => result.status === "rejected")).toMatchObject({ reason: expect.any(ConflictError) });
     expect((await versions(doc.id)).map((row) => row.number)).toEqual([1, 2, 3]);
     expect(await files(user)).toBe(stored + 1);
+  });
+
+  // Regression: the PDF printed for a document that was finalised meanwhile stayed in storage.
+  it("making a document again, refused because it was finalised meanwhile, leaves no file", async () => {
+    const user = await person("dv-orphan");
+    const { ref, documentId } = await madeDraft(user);
+    const stored = await files(user);
+    vi.mocked(htmlToPdf).mockImplementationOnce(async () => {
+      await db.generatedDocument.update({ where: { id: documentId }, data: { status: "FINALIZED" } });
+      return new TextEncoder().encode(PDF + "refused");
+    });
+    expect(await renderBatchItem(user.ctx, ref)).toMatchObject({ status: "FAILED" });
+    expect(await files(user)).toBe(stored);
   });
 
   it("no audit entry quotes the document", async () => {

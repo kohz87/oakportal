@@ -28,14 +28,15 @@ export type ItemParts = {
 
 // What one batch item is made of, for checking it and for making it: both must see the same sections, answers and fields. The sections are
 // those decided when the batch started. A chosen person who is gone throws, or counts as no answer with skipGone.
+// since: when the batch started, which is when its people were picked.
 export async function loadItemParts(
   ctx: Ctx,
-  input: { configuration: unknown; companyId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; skipGone?: boolean },
+  input: { configuration: unknown; since: Date; companyId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; skipGone?: boolean },
 ): Promise<ItemParts> {
   const { configuration, companyId, master, template } = input;
   const { specs, questions } = batchQuestions(input.templates);
-  const answers = await resolveCompanyAnswers(ctx, { companyId, answers: readItemAnswers(configuration), questions }).catch((err: unknown): ResolvedAnswers => {
-    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {} };
+  const answers = await resolveCompanyAnswers(ctx, { companyId, answers: readItemAnswers(configuration), questions, since: input.since }).catch((err: unknown): ResolvedAnswers => {
+    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {}, typedIds: {} };
     throw err;
   });
   const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values });

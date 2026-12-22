@@ -20,7 +20,7 @@ import { restoreBlockedReason } from "./restore-blocked-reason";
 import { startDocumentChange } from "./start-document-change";
 
 // Puts an older version of a draft back as a new version, so a restore can itself be undone: its text or Word file, the PDF printed from it,
-// its page size, and which fields it still lacked, so finalising is refused or allowed as it was then. The name, comments and company stay.
+// its page size, the values it was filled with, and which fields it still lacked, so finalising is refused or allowed as it was then. The name, comments and company stay.
 // seenVersion is the newest version the page showed.
 export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: string; number: number; seenVersion: number }): Promise<{ number: number }> {
   await requirePermission(ctx, "generation", "update");
@@ -56,6 +56,8 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
           docxFileId: old.docxFileId,
           pdfFileId: printed ?? (pdfThere ? old.pdfFileId : null),
           pageSize: summary.pageSize,
+          // An older version that did not keep its values gets none: nothing may act on the values of another text.
+          placeholderData: summary.placeholderData ? toInputJson(summary.placeholderData) : Prisma.DbNull,
           revision: { increment: 1 },
         },
       });

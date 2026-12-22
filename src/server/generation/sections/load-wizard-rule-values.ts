@@ -23,6 +23,6 @@ export async function loadWizardRuleValues(ctx: Ctx, input: unknown): Promise<Ru
   const { templates } = await loadBatchTemplates(ctx, [...new Set(args.templateIds)].map((id) => ({ id, version: args.templateVersions[id] ?? null })));
   const { specs, questions } = batchQuestions(templates);
   const answers = await checkCompanyAnswers(ctx, { answers: args.companyAnswers, companyIds, questions });
-  const companies = await Promise.all(companyIds.map(async (id) => ({ id, answers: (await resolveCompanyAnswers(ctx, { companyId: id, answers: answers[id] ?? {}, questions })).values })));
+  const companies = await Promise.all(companyIds.map(async (id) => ({ id, answers: (await resolveCompanyAnswers(ctx, { companyId: id, answers: answers[id] ?? {}, questions, since: new Date() })).values })));
   return loadRuleValues(ctx, { templates, specs, master: args.masterValues, companies });
 }

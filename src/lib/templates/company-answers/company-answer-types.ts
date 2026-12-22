@@ -32,9 +32,15 @@ export type CompanyFee = { id: string; label: string; service: string; family: s
 // fees is null when the person may not see fees (nothing about them leaves the server).
 export type CompanySource = { companyId: string; companyName: string; people: CompanyPerson[]; contactsHidden: boolean; fees: CompanyFee[] | null };
 
+// Where a picked person was found: on the company's own list, or among all contacts with Someone else. A pick from the list ends when the
+// person leaves it.
+export const PERSON_ORIGINS = ["listed", "other"] as const;
+export type PersonOrigin = (typeof PERSON_ORIGINS)[number];
+
 // One answer: a person (by key), a fee (by id), text typed instead (with a typed person's other details), or nothing on purpose.
-export type CompanyAnswer = { person: string } | { fee: string } | { text: string; details?: Record<string, string> } | { none: true };
+// Only answers kept before 23 December 2026 have a person without an origin.
+export type CompanyAnswer = { person: string; origin?: PersonOrigin } | { fee: string } | { text: string; details?: Record<string, string> } | { none: true };
 // By company, then by the question's key.
 export type CompanyAnswers = Record<string, Record<string, CompanyAnswer>>;
 // What a batch item keeps: a fee is already the amount it stood for when the batch started.
-export type StoredCompanyAnswer = Extract<CompanyAnswer, { person: string } | { text: string }>;
+export type StoredCompanyAnswer = Extract<CompanyAnswer, { person: string; origin?: PersonOrigin } | { text: string }>;

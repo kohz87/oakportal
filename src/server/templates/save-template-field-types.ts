@@ -28,6 +28,8 @@ const INPUT = z.object({
       }),
     )
     .max(500),
+  // The question that holds the document's financial year, or null for Automatic. Absent: left as it is.
+  documentYearKey: z.string().trim().min(1).max(200).nullable().optional(),
 });
 
 // Saves the field types a template's fields are given on the Field types card. Works for Word and app-made templates; the content is
@@ -36,7 +38,7 @@ const INPUT = z.object({
 export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<{ version: number }> {
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "update");
-  const { templateId, seenVersion, fields } = parseOrThrow(INPUT, input);
+  const { templateId, seenVersion, fields, documentYearKey } = parseOrThrow(INPUT, input);
   if (fields.some((field) => field.valueType === "choice" && field.options.length === 0)) {
     throw new ValidationError("A choice needs at least one option.");
   }
@@ -46,6 +48,8 @@ export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<
   if (fields.some((field) => field.valueType === "fee" && field.options.length > 1)) {
     throw new ValidationError("A fee can name one service only.");
   }
+  if (documentYearKey && !fields.some((field) => field.key === documentYearKey)) throw new ValidationError("Choose the financial year from this template's own questions.");
+  const settings = documentYearKey === undefined ? fields : fields.map((field) => ({ ...field, documentYear: field.key === documentYearKey }));
   return getScopedDb(ctx).$transaction(async (tx) => {
     await lockTemplate(tx, ctx.workspaceId, templateId);
     const template = await tx.documentTemplate.findFirst({ where: { id: templateId, deletedAt: null } });
@@ -53,7 +57,7 @@ export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<
     requireVersionUnchanged(seenVersion, template.version, "template");
     const updated = await tx.documentTemplate.update({
       where: { id: template.id },
-      data: { placeholders: mergeFieldSettings(template.placeholders, fields) as Prisma.InputJsonValue, version: { increment: 1 } },
+      data: { placeholders: mergeFieldSettings(template.placeholders, settings) as Prisma.InputJsonValue, version: { increment: 1 } },
     });
     await writeTemplateVersion(tx, ctx, { before: template, after: updated, reason: "field_types" });
     await writeAudit(tx, ctx, {
@@ -62,7 +66,7 @@ export async function saveTemplateFieldTypes(ctx: Ctx, input: unknown): Promise<
       resourceId: templateId,
       summary: "Changed the field types of " + template.name,
       before: { version: template.version },
-      after: { version: updated.version, fields: fields.map((field) => ({ key: field.key, valueType: field.valueType })) },
+      after: { version: updated.version, fields: fields.map((field) => ({ key: field.key, valueType: field.valueType })), ...(documentYearKey === undefined ? {} : { documentYearKey }) },
     });
     return { version: updated.version };
   });

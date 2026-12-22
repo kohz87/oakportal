@@ -68,6 +68,9 @@ export async function renderWordBatchItem(
     answers: input.answers,
     picks: await readItemPeople(ctx, input.itemId),
   });
+  // An ID number typed for Someone else is masked in the fill, which is stored; the printed copy gets it in full.
+  const typedIds = Object.fromEntries(Object.entries(input.answers?.typedIds ?? {}).filter(([field]) => fill.values[field] === input.answers?.values[field]));
+  for (const number of Object.values(typedIds)) secrets.add(number);
   let printed = fill;
   let idAudit: { fields: string[]; count: number } | null = null;
   const wanted = idKeysInFill(fill, scan.controlTags);
@@ -78,7 +81,7 @@ export async function renderWordBatchItem(
     printed = withFullIdNumbers(fill, numbers);
     if (targets.length > 0) idAudit = { fields: wanted.fields, count: new Set(targets.map((target) => target.person)).size };
   }
-  const filled = await fillOakDoc(file.bytes, printed);
+  const filled = await fillOakDoc(file.bytes, { ...printed, values: { ...printed.values, ...typedIds } });
   const pdf = await convertDocxToPdf(filled.bytes);
   const baseName = sanitizeFileName(input.document.title);
   const docx = await storeFile(ctx, { name: baseName + ".docx", mimeType: DOCX_MIME_TYPE, bytes: filled.bytes });

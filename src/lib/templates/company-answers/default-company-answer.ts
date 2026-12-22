@@ -7,7 +7,7 @@ export function defaultCompanyAnswer(question: CompanyQuestion, source: Pick<Com
   if (question.type === "person") {
     if (source.contactsHidden && (question.groups.length === 0 || question.groups.includes("contacts"))) return undefined;
     const people = peopleForQuestion(question, source.people).flatMap((group) => group.people);
-    return people.length === 1 && people[0] ? { person: people[0].key } : undefined;
+    return people.length === 1 && people[0] ? { person: people[0].key, origin: "listed" } : undefined;
   }
   const wanted = question.service?.trim().toLowerCase();
   if (!wanted || !source.fees) return undefined;

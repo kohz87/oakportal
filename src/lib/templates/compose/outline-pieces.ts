@@ -1,9 +1,8 @@
-import { expandClauses } from "@/lib/templates/expand-clauses";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import type { PartialMap } from "@/lib/templates/render-types";
-import { repeatAliases } from "@/lib/templates/repeat-aliases";
+import { fieldsBySection } from "@/lib/templates/sections/fields-by-section";
 import { findOpenRepeat } from "@/lib/templates/sections/find-open-repeat";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
@@ -13,7 +12,6 @@ import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
-import { templateFieldRefs } from "@/lib/templates/template-field-refs";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { ComposePiece } from "./compose-types";
@@ -26,7 +24,6 @@ export type OutlineInput = { name: string; doc: TiptapNode; placeholders: unknow
 // offered. The browser shows this and the server checks a request against it, so both refuse the same things.
 export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }: OutlineInput): ComposePiece[] {
   const pieces = listPieces(doc);
-  const aliases = repeatAliases({ type: "doc", content: expandClauses(doc.content ?? [], clauses) });
   return pieces.flatMap(({ section, blocks }, index): ComposePiece[] => {
     if (!section && blocks.every(isBlankBlock)) return [];
     const content = [...blocks];
@@ -36,8 +33,6 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
     const title = pieceTitle(section, pieces.length, name);
     const alone: TiptapNode = { type: "doc", content: [section ?? { type: OAK_SECTION, attrs: newSectionAttrs("part", title, "required"), content }] };
     const missing = templatePartialKeys(body).filter((key) => !clauses.has(key));
-    const rule = section && section.attrs.use !== "required" ? section.attrs.rule : null;
-    const keys = [...templateFieldRefs({ type: "doc", content: expandClauses(content, clauses) }, aliases).map((ref) => ref.key), ...(rule ? [rule.field] : [])];
     return [{
       index,
       title,
@@ -64,7 +59,7 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
         const at = pieces.findIndex((piece) => piece.section?.attrs.id === id);
         return at === -1 ? { index: null, title: "a deleted section" } : { index: at, title: sectionLabel(pieces[at]!.section!.attrs.title) };
       }),
-      fields: readFieldSpecs(placeholders, [...new Set(keys)].filter((key) => !isCompanyDerivedKey(key))),
+      fields: readFieldSpecs(placeholders, fieldsBySection(alone, clauses).map((use) => use.key).filter((key) => !isCompanyDerivedKey(key))),
     }];
   });
 }

@@ -770,6 +770,7 @@ src/lib/templates/numbering/number-text.ts — The number as text before a block
 src/lib/templates/numbering/hangs-number.ts — Whether a number stands in its own column (not in centred or right-aligned text)
 src/lib/templates/numbering/dead-ref-text.ts — What stands in the text for a reference to a section the document does not have
 src/lib/templates/numbering/find-dead-refs.ts — Finds those references in a document's printed HTML
+src/lib/templates/numbering/dead-refs-text.ts — Says how many references point to a missing section, for a made document and a refused finalise
 src/lib/templates/numbering/numbering.invariants.test.ts — Property tests: no gaps, references show their target's number, dead ones are found, a save keeps it all
 src/lib/templates/clause-line.ts — The line that prints a standard clause
 src/lib/templates/clauses-within.ts — The standard clauses a template prints, also those inside other clauses

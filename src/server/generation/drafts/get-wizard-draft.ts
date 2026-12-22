@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { settleDraftOrigins } from "./settle-draft-origins";
 import { wizardStateSchema, type WizardDraftState } from "./schemas";
 
 // One of the person's own drafts, to resume it. The values come back as typed (the person is putting them back into the form
@@ -12,5 +13,5 @@ export async function getWizardDraft(ctx: Ctx, id: string): Promise<{ id: string
   const row = await getScopedDb(ctx).generationWizardDraft.findFirst({ where: { id, userId: ctx.userId } });
   const parsed = row ? wizardStateSchema.safeParse(row.state) : null;
   if (!row || !parsed?.success) throw new NotFoundError("Draft not found.");
-  return { id: row.id, state: parsed.data };
+  return { id: row.id, state: { ...parsed.data, companyAnswers: await settleDraftOrigins(ctx, parsed.data.companyAnswers, row.updatedAt) } };
 }

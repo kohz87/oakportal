@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
+import { holdDraftEnvelope } from "./hold-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { removeEnvelopeDocumentSchema } from "./schemas";
@@ -28,6 +29,8 @@ export async function removeEnvelopeDocument(ctx: Ctx, input: unknown): Promise<
     ? await scoped.storedFile.findFirst({ where: { id: document.storedFileId }, select: { id: true, storageKey: true } })
     : null;
   await scoped.$transaction(async (tx) => {
+    // The document's row goes after the envelope is held: a send may be reading the list.
+    await holdDraftEnvelope(tx, ctx.workspaceId, envelope.id);
     await tx.esigningEnvelopeDocument.delete({ where: { id: document.id } });
     await writeAudit(tx, ctx, {
       action: "ESIGNING_DOCUMENT_REMOVED",

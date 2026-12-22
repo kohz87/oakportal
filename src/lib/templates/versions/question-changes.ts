@@ -17,7 +17,8 @@ export function questionChanges(before: unknown, after: unknown): DetailChange[]
     });
     return new Map(readFieldSpecs(placeholders, [...new Set(keys)]).map((spec) => [spec.key, spec]));
   };
-  const describe = (spec: Parameters<typeof describeFieldType>[0] | undefined) => (spec ? describeFieldType(spec) : null);
+  const describe = (spec: (Parameters<typeof describeFieldType>[0] & { documentYear?: true }) | undefined) =>
+    spec ? describeFieldType(spec) + (spec.documentYear ? " · holds the financial year" : "") : null;
   const old = read(before);
   const now = read(after);
   return [...new Set([...now.keys(), ...old.keys()])].flatMap((key) =>

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { leavingHref } from "./leaving-href";
 
@@ -9,13 +9,19 @@ import { leavingHref } from "./leaving-href";
 //  - closing or refreshing the tab asks the browser's own question;
 //  - a click on any link that leaves the page (Cancel, the menus, tabs, breadcrumbs) asks "Leave without saving?" first.
 // The browser's Back button and the top-bar pickers (not links) are not caught. Put it next to the form it watches.
+// With saveFirst, a link to a History page saves instead of asking, and is followed only when that worked (true).
 // With dialog={false} only the browser's own question stays (for a page that must not be closed but has nothing to "save").
-export function UnsavedChangesGuard({ dirty, dialog = true }: { dirty: boolean; dialog?: boolean }) {
+export function UnsavedChangesGuard({ dirty, dialog = true, saveFirst }: { dirty: boolean; dialog?: boolean; saveFirst?: () => Promise<boolean> }) {
   const router = useRouter();
   const pathname = usePathname();
   const [target, setTarget] = useState<string | null>(null);
   // Set once the person chose Leave: the browser's own prompt then stays out of the way of the move. A new page starts afresh.
   const [left, setLeft] = useState(false);
+
+  const save = useRef(saveFirst);
+  useEffect(() => {
+    save.current = saveFirst;
+  });
 
   useEffect(() => setLeft(false), [pathname]);
 
@@ -36,7 +42,10 @@ export function UnsavedChangesGuard({ dirty, dialog = true }: { dirty: boolean; 
       if (!href) return;
       event.preventDefault();
       event.stopPropagation();
-      setTarget(href);
+      if (!save.current || !new URL(href, window.location.href).pathname.endsWith("/history")) return setTarget(href);
+      void save.current().then((saved) => {
+        if (saved) router.push(href);
+      });
     };
     window.addEventListener("beforeunload", beforeUnload);
     if (dialog) document.addEventListener("click", onClick, true);
@@ -44,7 +53,7 @@ export function UnsavedChangesGuard({ dirty, dialog = true }: { dirty: boolean; 
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", onClick, true);
     };
-  }, [dirty, left, dialog]);
+  }, [dirty, left, dialog, router]);
 
   return (
     <ConfirmDialog

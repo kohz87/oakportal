@@ -3,6 +3,10 @@ import "./load-test-env";
 import { afterAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { PermissionError, ValidationError } from "@/lib/errors";
+import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
+import { createTemplate } from "@/server/templates/create-template";
+import { printsDirectorsFees } from "@/server/templates/prints-directors-fees";
+import { updateTemplate } from "@/server/templates/update-template";
 import { saveTemplateFieldTypes } from "@/server/templates/save-template-field-types";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -62,6 +66,27 @@ describe("template field types (integration)", () => {
     await expect(saveTemplateFieldTypes(reader.ctx, { templateId: template.id, fields: [] })).rejects.toBeInstanceOf(PermissionError);
     const agent = { ...reader.ctx, actor: "agent" as const, channel: "mcp" as const };
     await expect(saveTemplateFieldTypes(agent, { templateId: template.id, fields: [] })).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  it("names the one question that holds the financial year, keeps it when the text is saved, and takes it off with Automatic", async () => {
+    const user = await makeVaultUser("field-types-year", GRANTS);
+    workspaces.push(user.workspaceId);
+    const contentJson = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "{{period_closing}} {{meeting_date}} {{company.directorsFees}}" }] }] };
+    const { value } = await createTemplate(user.ctx, { name: "ZZ UX TEST Year", category: "RESOLUTION", pageSize: "A4", contentJson });
+    const read = () => db.documentTemplate.findUniqueOrThrow({ where: { id: value.id } });
+    const named = async () => readFieldSpecs((await read()).placeholders, ["period_closing", "meeting_date"]).filter((spec) => spec.documentYear).map((spec) => spec.key);
+    const fields = ["period_closing", "meeting_date"].map((key) => ({ key, valueType: null, options: [] }));
+    const choose = (documentYearKey?: string | null) => saveTemplateFieldTypes(user.ctx, { templateId: value.id, fields, documentYearKey });
+    await choose("meeting_date");
+    await choose("period_closing");
+    expect(await named()).toEqual(["period_closing"]);
+    await updateTemplate(user.ctx, value.id, { name: "ZZ UX TEST Year", category: "RESOLUTION", pageSize: "A4", contentJson });
+    await choose(undefined);
+    expect(await named()).toEqual(["period_closing"]);
+    await expect(choose("company.name")).rejects.toBeInstanceOf(ValidationError);
+    expect(await printsDirectorsFees(user.ctx, await read())).toBe(true);
+    await choose(null);
+    expect(await named()).toEqual([]);
   });
 
   it("refuses a choice with no options", async () => {

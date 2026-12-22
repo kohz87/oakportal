@@ -7,12 +7,15 @@ import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { personIdFields } from "@/lib/templates/company-answers/person-id-fields";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
+import { findDeadRefs } from "@/lib/templates/numbering/find-dead-refs";
 import { printedTemplateText } from "@/lib/templates/sections/printed-template-text";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftDocument } from "./assert-draft-document";
+import { discardReplacedDocx } from "./discard-replaced-docx";
 import { claimBatchItem } from "./claim-batch-item";
 import { findMissingPlaceholders } from "./find-missing-placeholders";
 import { loadPrintData } from "./load-print-data";
@@ -34,6 +37,7 @@ import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent
 export interface RenderItemResult {
   status: "GENERATED" | "FAILED";
   missing: string[];
+  // Why it failed; for one that was made, what still stops it from being finalised beside the missing fields.
   message: string;
 }
 
@@ -50,11 +54,12 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
   // The full ID numbers read during this render, so a failure that is logged or shown can be scrubbed of them.
   const secrets = new Set<string>();
   try {
-    const { specs, questions, answers, typed, decisions, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, companyId: document.companyId, master, template, templates });
+    const { specs, questions, answers, typed, decisions, printed, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, master, template, templates });
     if (isOakDocTemplate(template.contentJson)) {
       const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
       return { status: "GENERATED", missing, message: "" };
     }
+    for (const number of Object.values(answers.typedIds)) secrets.add(number);
     const letterhead = await loadLetterhead(ctx);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
@@ -72,7 +77,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const html = renderTemplateHtml({
       contentJson: template.contentJson,
       contentHtml: template.content,
-      data: withMasterValues({ ...typed, ...loaded.idValues }, loaded.printData),
+      data: withMasterValues({ ...typed, ...loaded.idValues, ...answers.typedIds }, loaded.printData),
       partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
       // The sections as decided, so the printed copy cannot decide again on full ID numbers.
       ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
@@ -87,12 +92,12 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       header: chrome?.header,
       footer: chrome?.footer,
     });
+    const missing = findMissingPlaceholders(printed, data);
     const file = await storeFile(ctx, {
       name: sanitizeFileName(document.title) + ".pdf",
       mimeType: "application/pdf",
       bytes,
     });
-    const missing = findMissingPlaceholders(printed, data);
     await writeRenderedItem(ctx, {
       batchId,
       itemId,
@@ -106,8 +111,12 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       contentJson: template.contentJson,
       idAudit: loaded.idAudit,
       claim: options.claim,
+    }).catch(async (err: unknown) => {
+      // Nothing names the PDF of a refused write, and it may hold full ID numbers.
+      await discardReplacedDocx(ctx, file.id);
+      throw err;
     });
-    return { status: "GENERATED", missing, message: "" };
+    return { status: "GENERATED", missing, message: deadRefsText(findDeadRefs(html)) };
   } catch (err) {
     const safe = secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
     await markItemFailed(ctx, batchId, itemId, safe, options.claim);

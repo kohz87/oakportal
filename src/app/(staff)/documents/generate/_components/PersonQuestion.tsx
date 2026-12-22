@@ -43,6 +43,8 @@ export function PersonQuestion({ question, source, answer, contacts, name, probl
     ...(found ? [{ value: found.key, label: found.name + (found.detail ? " · " + found.detail : ""), group: "Found in contacts" }] : []),
     { value: OTHER, label: "Someone else" },
   ];
+  // Kept with the pick: a listed person counts only while they are on the list.
+  const pick = (key: string): CompanyAnswer => ({ person: key, origin: labels.has(key) ? "listed" : "other" });
   const type = (text: string, details = typed?.details) => onAnswer({ text, ...(details ? { details } : {}) });
   return (
     <div className="company-question">
@@ -54,7 +56,7 @@ export function PersonQuestion({ question, source, answer, contacts, name, probl
             options={options}
             onChange={(event) => {
               const value = event.target.value;
-              onAnswer(value === "" ? { none: true } : value === OTHER ? { text: "" } : { person: value });
+              onAnswer(value === "" ? { none: true } : value === OTHER ? { text: "" } : pick(value));
             }}
           />
         </Field>
@@ -72,7 +74,7 @@ export function PersonQuestion({ question, source, answer, contacts, name, probl
               name={name + "-contact"}
               label={"Contacts for " + question.label}
               hideCompanies={question.peopleOnly}
-              onToggle={(party) => onAnswer({ person: party.key }, party)}
+              onToggle={(party) => onAnswer(pick(party.key), party)}
             />
           )}
           {typed && typed.text.trim() !== ""

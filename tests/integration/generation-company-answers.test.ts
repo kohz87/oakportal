@@ -207,9 +207,12 @@ describe("a batch with each company's own answers", () => {
     const firm = await db.contact.create({ data: { workspaceId: t.ws.id, contactType: "CORPORATE", fullName: "ZZ Firm Ltd" } });
     const outsider = await db.contact.create({ data: { workspaceId: stranger.ws.id, contactType: "INDIVIDUAL", fullName: "ZZ Outsider" } });
     const start = (ctx: typeof t.full, answers: object, companyId = kopi.id) => startGenerationBatch(ctx, { templateIds: [t.template.id], companyIds: [kopi.id], masterValues: {}, companyAnswers: { [companyId]: answers } });
-    for (const key of ["officer:" + theirs.id, "officer:" + former.id, "officer:" + secretary.id, "contact:" + outsider.id]) {
-      await expect(start(t.full, { "nominee.name": { person: key } })).rejects.toThrow("no longer available");
+    for (const key of ["officer:" + theirs.id, "officer:" + former.id, "officer:" + secretary.id]) {
+      await expect(start(t.full, { "nominee.name": { person: key } })).rejects.toThrow("is no longer one of the people ZZ UX TEST Kopi lists");
     }
+    await expect(start(t.full, { "nominee.name": { person: "contact:" + outsider.id } })).rejects.toThrow("the chosen contact is no longer available");
+    // The company's own former officer is named; nobody from elsewhere is.
+    await expect(start(t.full, { "nominee.name": { person: "officer:" + former.id, origin: "listed" } })).rejects.toThrow("Nominee: ZZ Former is no longer");
     await expect(start(t.full, { "nominee.name": { person: "contact:" + firm.id } })).rejects.toThrow("not a company");
     await expect(start(t.full, { "nominee.fee": { fee: orchidFee.id } })).rejects.toThrow("no longer available");
     await expect(start(t.full, { bank: { text: "ZZ" } })).rejects.toThrow("not for a question");
@@ -225,10 +228,71 @@ describe("a batch with each company's own answers", () => {
     const company = await t.company("ZZ UX TEST Kopi");
     const tan = await t.officer(company.id, "ZZ Tan");
     const base = { companyId: company.id, documentId: "zz", master: { "custom.signatory": "typed" }, askedTags: ["custom.signatory"], tags: ["custom.signatory", "selectedDirector.name"], picks: { selectedDirector: ["officer:" + tan.id] } };
-    const answers = { values: { "custom.signatory": "ZZ Picked" }, dates: {}, idKeys: {} };
+    const answers = { values: { "custom.signatory": "ZZ Picked" }, dates: {}, idKeys: {}, typedIds: {} };
     const [before, after] = [await loadOakDocFill(t.full, base), await loadOakDocFill(t.full, { ...base, answers })];
     expect(before.values).toMatchObject({ "custom.signatory": "typed", "selectedDirector.name": "ZZ Tan" });
     expect({ ...after.values, "custom.signatory": "typed" }).toEqual(before.values);
     expect(after.values["custom.signatory"]).toBe("ZZ Picked");
+  });
+
+  // Regression: a director linked to a contact stayed usable after resigning, because the key is the contact's.
+  it("refuses a listed person who has left, at the start and when made again, and keeps one found with Someone else", async () => {
+    const t = await setup("answers-origin");
+    const kopi = await t.company("ZZ UX TEST Kopi");
+    const contact = await db.contact.create({ data: { workspaceId: t.ws.id, contactType: "INDIVIDUAL", fullName: "ZZ Linked" } });
+    const post = await t.officer(kopi.id, "ZZ Linked");
+    await db.companyOfficer.update({ where: { id: post.id }, data: { contactId: contact.id } });
+    const key = "contact:" + contact.id;
+    const start = (origin?: string) => startGenerationBatch(t.full, { templateIds: [t.template.id], companyIds: [kopi.id], masterValues: {}, companyAnswers: { [kopi.id]: { "nominee.name": { person: key, ...(origin ? { origin } : {}) } } } });
+    const make = (batch: Awaited<ReturnType<typeof start>>) => generateBatchItem(t.full, { batchId: batch.batchId, itemId: batch.items[0]!.itemId });
+    const forget = async (batch: Awaited<ReturnType<typeof start>>) => {
+      const item = await db.documentGenerationBatchItem.findUniqueOrThrow({ where: { id: batch.items[0]!.itemId } });
+      const old = JSON.parse(JSON.stringify(item.configuration).replace(/"origin":"(listed|other)",|,"origin":"(listed|other)"/g, ""));
+      await db.documentGenerationBatchItem.update({ where: { id: item.id }, data: { configuration: old } });
+    };
+    // The resignation is recorded only after the documents were made, with an earlier date.
+    const [listed, older] = [await start("listed"), await start("listed")];
+    await forget(older);
+    for (const batch of [listed, older]) expect((await make(batch)).status).toBe("GENERATED");
+    await db.companyOfficer.update({ where: { id: post.id }, data: { isCurrent: false, cessationDate: new Date(Date.now() - 20 * 86_400_000) } });
+    for (const batch of [listed, older]) {
+      const { documentId } = batch.items[0]!;
+      const before = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
+      const files = await db.storedFile.count({ where: { workspaceId: t.ws.id } });
+      expect(await make(batch)).toMatchObject({ status: "FAILED", message: "Nominee: ZZ Linked is no longer one of the people ZZ UX TEST Kopi lists for this question. On Generate documents, choose somebody else, or find ZZ Linked again with Someone else." });
+      expect((await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } })).content).toBe(before.content);
+      expect(await db.storedFile.count({ where: { workspaceId: t.ws.id } })).toBe(files);
+    }
+    await expect(start("listed")).rejects.toThrow("ZZ Linked is no longer one of the people");
+    // Found on purpose with Someone else, before and after origins were kept: still fine.
+    const [other, olderOther] = [await start("other"), await start("other")];
+    await forget(olderOther);
+    for (const batch of [other, olderOther]) expect((await make(batch)).status).toBe("GENERATED");
+  });
+
+  it("prints a typed ID number in full and stores it masked with the document's values", async () => {
+    const t = await setup("answers-typed-id");
+    const kopi = await t.company("ZZ UX TEST Kopi");
+    const started = await startGenerationBatch(t.full, { templateIds: [t.template.id], companyIds: [kopi.id], masterValues: {}, companyAnswers: { [kopi.id]: { "nominee.name": { text: "ZZ Typed", details: { "nominee.idNumber": KOPI_ID } } } } });
+    await generateBatchItem(t.full, { batchId: started.batchId, itemId: started.items[0]!.itemId });
+    const document = await db.generatedDocument.findUniqueOrThrow({ where: { id: started.items[0]!.documentId } });
+    expect(document.content).toContain("Nominee ZZ Typed, ID " + KOPI_ID);
+    expect(JSON.stringify(document.placeholderData)).not.toContain(KOPI_ID);
+    expect(JSON.stringify(document.placeholderData)).toContain("ZZ Typed");
+  });
+
+  it("shows no contact's e-mail, address or ID number to somebody who may not read contacts", async () => {
+    const t = await setup("answers-hidden");
+    const kopi = await t.company("ZZ UX TEST Kopi");
+    for (const [email, address] of [["one@example.com", "1 ZZ Quay"], ["two@example.com", "2 ZZ Quay"]]) {
+      const contact = await db.contact.create({ data: { workspaceId: t.ws.id, contactType: "INDIVIDUAL", fullName: "ZZ Same", fullAddress: address } });
+      await db.contactDetail.create({ data: { workspaceId: t.ws.id, contactId: contact.id, detailType: "EMAIL", value: email!, isPrimary: true } });
+      const post = await t.officer(kopi.id, "ZZ Same");
+      await db.companyOfficer.update({ where: { id: post.id }, data: { contactId: contact.id } });
+    }
+    const people = async (ctx: typeof t.full) => (await loadCompanySources(ctx, { templateIds: [t.template.id], companyIds: [kopi.id] }))[0]!.people;
+    expect(await people(t.plain)).toHaveLength(2);
+    expect(JSON.stringify(await people(t.plain))).not.toMatch(/example\.com|ZZ Quay/);
+    expect(JSON.stringify(await people(t.full))).toMatch(/example\.com|ZZ Quay/);
   });
 });

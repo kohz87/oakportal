@@ -10,6 +10,7 @@ import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { cancelGeneratedDocumentFilings } from "@/server/sharepoint/filing/cancel-generated-document-filings";
 import { loadDeleteBlockers } from "./load-delete-blockers";
 import { loadLiveDocument } from "./load-live-document";
+import { lockGeneratedDocument } from "./versions/lock-generated-document";
 
 export const deleteDocumentSchema = z.object({
   documentId: z.string().trim().min(1).max(64),
@@ -24,6 +25,8 @@ export async function deleteGeneratedDocument(ctx: Ctx, input: unknown): Promise
   assertPersonWrite(ctx);
   const doc = await loadLiveDocument(ctx, documentId);
   await getScopedDb(ctx).$transaction(async (tx) => {
+    // An envelope that is being given this document waits for the lock, or was given it before and shows below.
+    await lockGeneratedDocument(tx, ctx.workspaceId, documentId);
     const blocker = (await loadDeleteBlockers(ctx, [documentId], tx)).get(documentId);
     if (blocker) throw new ConflictError(blocker.reason);
     const result = await tx.generatedDocument.updateMany({

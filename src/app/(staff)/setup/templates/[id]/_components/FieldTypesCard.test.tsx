@@ -11,10 +11,10 @@ const SPECS: FieldSpec[] = [
   { key: "custom.agm_venue", label: "AGM venue", type: "text", choices: [], source: "inferred" },
 ];
 
-function render(specs: FieldSpec[], canEdit = true) {
+function render(specs: FieldSpec[], canEdit = true, asksYear = false) {
   return renderToStaticMarkup(
     <ToastContext.Provider value={{ toast: vi.fn() }}>
-      <FieldTypesCard templateId="tpl-zz-1" specs={specs} canEdit={canEdit} />
+      <FieldTypesCard templateId="tpl-zz-1" specs={specs} canEdit={canEdit} asksYear={asksYear} />
     </ToastContext.Provider>,
   );
 }
@@ -39,6 +39,14 @@ describe("FieldTypesCard", () => {
     const html = render(SPECS, false);
     expect(html).toContain("Only people who can change templates");
     expect(html.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("asks which question holds the financial year only when the template prints directors' fees, among the questions that can", () => {
+    expect(render(SPECS)).not.toContain("Financial year of the document");
+    const html = render([{ ...SPECS[0]!, documentYear: true }, { key: "custom.count", label: "Head count", type: "number", choices: [], source: "set" }], true, true);
+    const select = html.slice(html.indexOf("Financial year of the document"));
+    expect(select).toMatch(/<option value="custom\.agm_date" selected="">AGM date/);
+    expect(select).not.toContain('value="custom.count"');
   });
 
   it("says when the template asks for no values", () => {

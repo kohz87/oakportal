@@ -59,7 +59,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
   checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates });
   const { specs, questions } = batchQuestions(templates);
   const checkedAnswers = await checkCompanyAnswers(ctx, { answers: args.companyAnswers, companyIds, questions });
-  const resolved = await Promise.all(companyIds.map(async (id) => ({ id, answers: (await resolveCompanyAnswers(ctx, { companyId: id, answers: checkedAnswers[id] ?? {}, questions })).values })));
+  const resolved = await Promise.all(companyIds.map(async (id) => ({ id, answers: (await resolveCompanyAnswers(ctx, { companyId: id, answers: checkedAnswers[id] ?? {}, questions, since: new Date() })).values })));
   const ruleValues = await loadRuleValues(ctx, { templates, specs, master: args.masterValues, companies: resolved });
   // Each document with the sections it has and what it needs.
   const plan = planBatchItems(plans, companies, new Date()).flatMap((planned) => {

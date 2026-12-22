@@ -6,7 +6,8 @@ import { effectiveStatusWhere } from "@/server/esigning/effective-status-where";
 
 // A document that is sitting in an envelope that has been sent and not finished must not be unlocked or changed: the signers
 // would sign the old text while the document says something else. A completed, voided, declined or unsent envelope does not block.
-// A save passes its own transaction, so the check and the change are made together.
+// A change passes its own transaction, after locking the document (lockGeneratedDocument): a send locks it too, so the answer still holds when
+// the change is made.
 export async function assertNotOutForSigning(ctx: Ctx, generatedDocumentId: string, { before = "unlocking", client }: { before?: string; client?: ScopedTx } = {}): Promise<void> {
   const live = await (client ?? getScopedDb(ctx)).esigningEnvelopeDocument.findFirst({
     where: { generatedDocumentId, envelope: { deletedAt: null, ...effectiveStatusWhere(["SENT", "IN_PROGRESS"], new Date()) } as never },
