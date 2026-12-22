@@ -1,3 +1,4 @@
+import type { DocumentNumbers } from "./numbering/numbering-types";
 import type { TiptapNode } from "./tiptap-types";
 
 // Values for tokens. aliases hold the current item inside a repeat block.
@@ -18,6 +19,9 @@ export type RenderContext = {
   partials: PartialMap;
   // The template's sections by id, for references: their names and whether this document has them. Every section counts as on in source mode.
   sections: ReadonlyMap<string, { title: string; on: boolean }>;
+  // The numbers of this document, and the blocks that start a new page. Both are empty in source mode.
+  numbers: DocumentNumbers;
+  pageBreaks: ReadonlySet<TiptapNode>;
 };
 
 export type ExpandedBlock = {

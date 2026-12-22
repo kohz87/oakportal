@@ -10,6 +10,7 @@ import { assertDraftDocument } from "./assert-draft-document";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { loadLiveDocument } from "./load-live-document";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { pageFontOf } from "@/lib/templates/page-font-of";
 import { WORD_DOCUMENT_NO_EDIT } from "@/lib/templates/word-template-notes";
 import { findUnfilledPlaceholders } from "./find-unfilled-placeholders";
 import { prepareDocumentBody } from "./prepare-document-body";
@@ -37,7 +38,7 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   if (body.replace(/<[^>]*>/g, "").trim() === "" && !HAS_CONTENT.test(body)) {
     throw new ValidationError("The document cannot be empty.");
   }
-  const content = wrapDocumentHtml(body);
+  const content = wrapDocumentHtml(body, pageFontOf(doc.content));
   const unfilled = findUnfilledPlaceholders(body);
   const pdfFileId = await renderDocumentPdf(ctx, doc, content);
   const saving = getScopedDb(ctx).$transaction(async (tx) => {

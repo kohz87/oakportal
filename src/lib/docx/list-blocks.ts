@@ -1,6 +1,7 @@
 import type { Paragraph, Table } from "docx";
 import { isTag, type Element } from "domhandler";
 import { blockNodes } from "./block-nodes";
+import { keepFor } from "./keep-for";
 import { paragraphBlock } from "./paragraph-block";
 import type { BlockContext } from "./types";
 
@@ -17,9 +18,9 @@ export function listBlocks(el: Element, ctx: BlockContext): (Paragraph | Table)[
     ctx.registry.ordered.push({ reference, start: Number.isInteger(start) && start > 0 ? start : 1 });
   }
   const out: (Paragraph | Table)[] = [];
-  for (const li of el.children) {
-    if (!isTag(li) || li.name !== "li") continue;
-    const itemCtx: BlockContext = { ...ctx, indentTwips: 540 * (level + 1), item: { reference, level, instance: 1, used: false } };
+  const items = el.children.filter((li): li is Element => isTag(li) && li.name === "li");
+  for (const li of items) {
+    const itemCtx: BlockContext = { ...ctx, keep: keepFor(ctx.keep, li === items.at(-1)), indentTwips: ctx.listIndentTwips + 540 * (level + 1), item: { reference, level, instance: 1, used: false } };
     const blocks = blockNodes(li.children, itemCtx);
     if (!itemCtx.item?.used) blocks.unshift(paragraphBlock([], itemCtx));
     out.push(...blocks);

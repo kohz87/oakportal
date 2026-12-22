@@ -1,5 +1,6 @@
 import puppeteer from "puppeteer-core";
 import { chromePath } from "./chrome-path";
+import { embedPageFont } from "./embed-page-font";
 import { htmlBand } from "./html-band";
 import { reportChromeMissing } from "./report-chrome-missing";
 
@@ -36,7 +37,7 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       if (url.startsWith("data:") || url === "about:blank") void request.continue();
       else void request.abort();
     });
-    await page.setContent(input.html, { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
+    await page.setContent(embedPageFont(input.html), { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
     const hasBands = Boolean(input.header || input.footer);
     const pdf = await page.pdf({
       format: input.pageSize === "LETTER" ? "Letter" : "A4",

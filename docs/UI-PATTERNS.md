@@ -194,12 +194,14 @@ A repeating section is the questions between a start and an end marker. On the p
 - Two columns (`.tpl-two`, SideBySide): the section list and the chosen section's settings at the left, the text at the right. At 1100px and narrower a Sections | Text switch shows one at a time.
 - The chosen section is the one the cursor is in, so list, settings and text always agree. Picking a row (`.tpl-sec-pick`, name over a muted line of its use) puts the cursor there and scrolls to it, but leaves focus on the row.
 - Settings are part of the document: they are saved with the text, undone with Ctrl+Z, and sit outside the details form.
-- A reference shows its section's name, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
 - Preview PDF of a template with sections opens a dialog with a tick for each. The ticks start as the rules and defaults decide for the sample company, one click changes one, and the preview prints exactly what is ticked. A note names each question the sample company has no answer for.
 - Save template sits in a bar that stays at the foot of the editor (`.tpl-save-row.stuck`), beside what it will do: "Not saved yet. Saving makes version 5.", or "All saved. Documents already made never change." A refused save says why in the same bar.
 - A rule on a field with a fixed list of answers (yes or no, a choice, the entity type, the status) picks from that list; other fields get a test and a text box. A stored code always shows as its words.
 - The parts of the page that save on their own (text, field types, Word file) go through `TemplateVersionContext`'s `save`, so they wait for each other.
 - The row menu of the template list: Edit (may change templates, not a Word template), Duplicate (may create them), History (everyone who sees the list).
+- A reference shows its section's number, or its name when it has none, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
+- "Number this section" and "Start on a new page" are switches in the section's settings. A numbered section's heading (else its first paragraph) gets the number and its numbered lists count 1.1, 1.2, then (a), (i), (A). The stylesheet draws them (`.tpl-num`, `data-number`), so nobody can type in them; every section counts, on or off. A section that starts a new page has a dashed line with "New page" above it.
+- A printed reference to a section the document does not have is amber, and finalising is refused until its words are changed.
 
 ## Drawers, dialogs and focus
 

@@ -50,7 +50,7 @@ export function renderTemplateHtml(input: RenderTemplateInput): string {
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' +
     escapeHtml("Document") +
     "</title><style>" +
-    templatePageCss() +
+    templatePageCss("gelasio") +
     "</style></head><body><main>" +
     body +
     "</main></body></html>"

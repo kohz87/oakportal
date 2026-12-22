@@ -7,6 +7,7 @@ export function ruleBlock(ctx: BlockContext): Paragraph {
   return new Paragraph({
     border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "999999", space: 1 } },
     spacing: { after: 160 },
+    keepNext: ctx.keep === "all" || undefined,
     pageBreakBefore: takePageBreak(ctx) || undefined,
   });
 }

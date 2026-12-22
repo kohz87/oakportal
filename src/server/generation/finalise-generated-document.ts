@@ -9,6 +9,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardOrphanVaultDocument } from "@/server/vault/discard-orphan-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
 import { planGeneratedDocumentFiling } from "@/server/sharepoint/filing/plan-generated-document-filing";
+import { assertNoDeadRefs } from "./assert-no-dead-refs";
 import { assertNoMissingPlaceholders } from "./assert-no-missing-placeholders";
 import { loadLiveDocument } from "./load-live-document";
 import { lockFinalisedDocument } from "./lock-finalised-document";
@@ -34,6 +35,7 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
     throw new ConflictError(isOakDocTemplate(doc.contentJson) ? PDF_UNAVAILABLE_NOTE + ". Finalising needs a PDF." : "Generate the PDF before finalising.");
   }
   await assertNoMissingPlaceholders(ctx, documentId);
+  assertNoDeadRefs(doc);
   const { bytes } = await readStoredFile(ctx, doc.pdfFileId);
   const vault = await uploadVaultDocument(ctx, {
     file: { name: sanitizeFileName(doc.title) + ".pdf", type: "application/pdf", bytes },

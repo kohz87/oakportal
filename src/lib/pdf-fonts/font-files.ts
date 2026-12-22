@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fontDirCandidates } from "./font-dir-candidates";
+import { readFontFile } from "./read-font-file";
 
 export type NotoKey = "sans" | "tamil" | "sc" | "arabic" | "devanagari";
 
@@ -16,22 +14,8 @@ const FILES: Record<NotoKey, string> = {
   devanagari: "NotoSansDevanagari-Variable.ttf",
 };
 
-const cache = new Map<NotoKey, Uint8Array>();
-
-// Reads a Noto font once per process. Throws when no candidate folder has a readable file; callers treat that as
+// The bytes of a Noto font. Throws when no candidate folder has a readable file; callers treat that as
 // "this font covers nothing" so a missing file never fails a PDF.
 export function loadNotoBytes(key: NotoKey): Uint8Array {
-  const hit = cache.get(key);
-  if (hit) return hit;
-  let lastError: unknown = null;
-  for (const dir of fontDirCandidates()) {
-    try {
-      const bytes = new Uint8Array(readFileSync(path.join(dir, FILES[key])));
-      cache.set(key, bytes);
-      return bytes;
-    } catch (e) {
-      lastError = e;
-    }
-  }
-  throw new Error("Font file " + FILES[key] + " not found or unreadable: " + (lastError instanceof Error ? lastError.message : String(lastError)));
+  return readFontFile(FILES[key]);
 }

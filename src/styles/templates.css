@@ -36,6 +36,11 @@
 .tpl-paper .tpl-sec-on{background:#F6F4FF;box-shadow:0 0 0 14px #F6F4FF}
 .tpl-paper .tpl-ref{border-bottom:1px dashed #6D28D9;cursor:default}.tpl-paper .tpl-ref::after{content:attr(data-label)}
 .tpl-paper .tpl-ref-gone{background:#fde68a;color:#7c2d12;border:0;border-radius:3px;padding:0 2px}
+/* Numbers of a numbered section, drawn beside the text from number-decorations.ts: the same steps as on paper (number-styles.ts). */
+.tpl-paper .ProseMirror .tpl-num{position:relative;margin-left:36pt}.tpl-paper .tpl-num::before{content:attr(data-number);position:absolute;right:100%;width:36pt;text-indent:0;text-align:left;white-space:nowrap}
+.tpl-paper .ProseMirror .tpl-clauses{list-style:none;padding-left:0}.tpl-paper .ProseMirror .tpl-clauses>li>:not(.tpl-num){margin-left:36pt}
+.tpl-paper .tpl-sec-page{border-top:1px dashed #bbb;padding-top:8px}.tpl-paper .tpl-sec-page::before{content:"New page";display:block;margin-bottom:8px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
+.tpl-paper .ProseMirror [style*="break-before"]{border-top:1px dashed #bbb;padding-top:10px}
 @media (max-width:1100px){.tpl-two{grid-template-columns:minmax(0,1fr);gap:18px}.tpl-view{display:block}.tpl-show-text>.tpl-side,.tpl-show-side>.tpl-editor{display:none}}
 .tpl-partial-card{align-self:flex-start}.tpl-toolbar-end{margin-left:auto;display:inline-flex}
 .tpl-partial .tpl-paper{max-width:none;min-height:0;padding:18px 20px;font:15px/1.8 Georgia,"Times New Roman",serif;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:inset 0 0 0 1.5px light-dark(#E4E4E7,#34343B)}

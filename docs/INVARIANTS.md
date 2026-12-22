@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 131 invariants. PROPERTY-TESTED 63; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 14; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 10; PROVEN (types) 1.
+Counts: 135 invariants. PROPERTY-TESTED 67; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 14; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -151,6 +151,10 @@ Counts: 131 invariants. PROPERTY-TESTED 63; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 129 | The saves of one template page never conflict with each other: they run one at a time, in order, each with the version the last one made, and a failed one holds up none. Counterexample found: field types saved while the text was still saving were refused as somebody else's change | src/app/(staff)/setup/templates/[id]/_lib/save-queue.ts | COUNTEREXAMPLE, FIXED | save-queue.invariants.test.ts, TemplateVersionProvider.test.tsx |
 | 130 | Every blank a document prints is counted as missing, inside standard clauses too, whatever is ticked. Known counterexample, older than sections: a repeat's own name used outside its repeat ({{officer.name}}) prints blank and is not counted | src/lib/templates/sections/fields-by-section.ts, fields-in-use.ts | PROPERTY-TESTED, apart from that counterexample | src/lib/templates/sections/fields-in-use.invariants.test.ts |
 | 131 | A field that only an off section uses is not printed, asked or missing, and an ID number there is not read, printed or audited | src/lib/templates/sections/fields-in-use.ts, printed-template-text.ts | PROPERTY-TESTED | src/lib/templates/sections/fields-in-use.invariants.test.ts, tests/integration/generation-sections.test.ts |
+| 132 | For any mix of sections, section numbers run 1, 2, 3 and clauses .1, .2, .3 without gaps, each number is printed, and a reference shows its target's number, or its name when it has none | src/lib/templates/numbering/number-document.ts | PROPERTY-TESTED | src/lib/templates/numbering/numbering.invariants.test.ts |
+| 133 | A reference to a section that is off is found in the printed text, and still after the editor's save; a document that shows one is never finalised | src/lib/templates/numbering/find-dead-refs.ts, src/server/generation/assert-no-dead-refs.ts | PROPERTY-TESTED | src/lib/templates/numbering/numbering.invariants.test.ts, tests/integration/document-references.test.ts |
+| 134 | The numbers drawn in the template editor are the numbers printed when every section is on | src/components/editor/number-decorations.ts | PROPERTY-TESTED | src/components/editor/number-decorations.test.ts |
+| 135 | The server's HTML cleaner keeps every style a numbered or page-breaking block prints | src/lib/templates/sanitize-template-html.ts | PROPERTY-TESTED | src/lib/templates/numbering/numbering.invariants.test.ts |
 | | **People, fees and directors' fees in documents** | | | |
 | 120 | Every value a batch asks for is in exactly one place: shared, a person or fee question, or one person's detail | src/lib/templates/company-answers/split-company-questions.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
 | 121 | A person question offers each person once, under a heading they fit and the template allows, and no company where only a person can act | src/lib/templates/company-answers/people-for-question.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |

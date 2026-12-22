@@ -864,6 +864,7 @@ src/server/esigning/public/upng.ts — loads the @pdf-lib/upng codec from its CJ
 ## src/server/generation
 src/server/generation/add-task-blockers.ts — Blocks deleting a document that is the result of a live task stage, naming the task
 src/server/generation/assert-no-missing-placeholders.ts — refuses to finalise while the batch item still lists missing placeholders
+src/server/generation/assert-no-dead-refs.ts — refuses to finalise while the text shows a reference to a section the document does not have
 src/server/generation/build-generated-zip.ts — One zip of the PDFs of several generated documents, listing any left out
 src/server/generation/bulk-skip-reason.test.ts — Tests why each bulk action skips each status
 src/server/generation/bulk-skip-reason.ts — Why a bulk action leaves a document alone, by status

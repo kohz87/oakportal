@@ -11,6 +11,8 @@ export function newBlockContext(widthTwips: number, registry: ListRegistry, maxI
     align: null,
     registry,
     item: null,
+    listIndentTwips: 0,
+    keep: null,
     pageBreak: { pending: false },
   };
 }

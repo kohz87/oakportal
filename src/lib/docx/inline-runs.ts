@@ -1,6 +1,7 @@
 import { ExternalHyperlink, TextRun, type ParagraphChild } from "docx";
 import { isTag, isText, type ChildNode } from "domhandler";
 import { imageRun } from "./image-run";
+import { numberRun } from "./number-run";
 import { readStyle } from "./read-style";
 import type { BlockContext, RunStyle } from "./types";
 
@@ -28,7 +29,10 @@ export function inlineRuns(nodes: ChildNode[], style: RunStyle, ctx: BlockContex
       continue;
     }
     if (!isTag(node)) continue;
-    if (node.name === "br") {
+    const number = numberRun(node, style);
+    if (number) {
+      out.push(number);
+    } else if (node.name === "br") {
       out.push(new TextRun({ break: 1 }));
     } else if (node.name === "img") {
       const run = imageRun(node, ctx.widthPx, ctx.maxImageHeightPx);

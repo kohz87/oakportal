@@ -23,10 +23,13 @@ const PARTIALS = [
 ];
 const TEMPLATES = { AGM_NOTICE_DOC, CONFIDENTIALITY_PARTIAL_DOC, DIRECTORS_RESOLUTION_DOC, ENGAGEMENT_LETTER_DOC, SIGN_OFF_PARTIAL_DOC, EMPTY_TEMPLATE_DOC };
 
+// New documents name the bundled font first (2C); nothing else on the page may differ.
+const withoutBundledFont = (html: string) => html.replace("11pt/1.5 Gelasio,Georgia", "11pt/1.5 Georgia");
+
 // The stored snapshot was written by the code from before sections existed. It must never be updated for a change to sections.
 describe("a template without sections prints and is stored as it was before sections", () => {
   it.each(Object.entries(TEMPLATES))("%s", (_name, doc) => {
-    expect(renderTemplateHtml({ contentJson: doc, contentHtml: null, data: DATA, partials: PARTIALS })).toMatchSnapshot("printed");
+    expect(withoutBundledFont(renderTemplateHtml({ contentJson: doc, contentHtml: null, data: DATA, partials: PARTIALS }))).toMatchSnapshot("printed");
     expect(prepareTemplateWrite(doc)).toMatchSnapshot("stored");
   });
 });

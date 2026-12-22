@@ -96,9 +96,18 @@ describe.skipIf(!hasSoffice)("convertDocxToPdf with the real LibreOffice", () =>
 
   it("stops a real run that is given too little time, and leaves nothing running", async () => {
     delete process.env.OAK_SOFFICE;
-    await expect(convertDocxToPdf(await sample(), { timeoutMs: 80 })).rejects.toThrow("took too long");
+    // Its own temporary folder, so that only this run is looked for: another test file may be running LibreOffice at the same time.
+    const before = process.env.TMPDIR;
+    const folder = await tempFolder("own-soffice-run-");
+    process.env.TMPDIR = folder;
+    try {
+      await expect(convertDocxToPdf(await sample(), { timeoutMs: 80 })).rejects.toThrow("took too long");
+    } finally {
+      if (before === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = before;
+    }
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const left = spawnSync("pgrep", ["-f", "oakportal-docx-"]);
+    const left = spawnSync("pgrep", ["-f", folder]);
     expect(left.stdout.toString().trim()).toBe("");
   }, 60_000);
 });

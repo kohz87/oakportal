@@ -10,6 +10,8 @@ export function preBlock(el: Element, ctx: BlockContext): Paragraph {
   return new Paragraph({
     children: lines.map((line, at) => new TextRun({ text: line, font: "Courier New", break: at === 0 ? undefined : 1 })),
     indent: ctx.indentTwips > 0 ? { left: ctx.indentTwips } : undefined,
+    keepLines: ctx.keep !== null || undefined,
+    keepNext: ctx.keep === "all" || undefined,
     pageBreakBefore: takePageBreak(ctx) || undefined,
   });
 }

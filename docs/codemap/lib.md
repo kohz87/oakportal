@@ -718,7 +718,12 @@ src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOf
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
-src/lib/templates/align-style.ts — Inline style for a block's text alignment. Other values are ignored
+src/lib/pdf/embed-page-font.ts — Puts the bundled Gelasio files into a page for the printer
+src/lib/templates/text-align-of.ts — A block's text alignment, or null
+src/lib/templates/block-style.ts — Inline style of a printed block: alignment, indent under a number, page break
+src/lib/templates/first-printed-block.ts — The block that opens a section on paper and carries its page break
+src/lib/templates/page-font-of.ts — The font a printable page was made with, read from its styles
+src/lib/templates/page-font-of.test.ts — Tests that new documents print in the bundled font and older ones keep theirs
 src/lib/templates/apply-marks.ts — Wraps already-escaped inline HTML in the tags for its marks, first mark outermost
 src/lib/templates/block-line.ts — The trimmed text of a paragraph, used to recognise whole-line tokens. Other blocks give ""
 src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
@@ -752,7 +757,20 @@ src/lib/templates/image-data-uri.ts — A data URI for embedding an image in HTM
 src/lib/templates/is-blank-html.test.ts — Tests for blank-page detection, non-breaking spaces and the Word template notice
 src/lib/templates/is-blank-html.ts — True when HTML would print as an empty page: no text, picture, rule or table, ignoring the Oakcloud Word notice
 src/lib/templates/is-blank-block.ts — True for an empty paragraph
-src/lib/templates/render-section-ref.ts — A reference printed as its section's name, or a marked note when that is off or deleted
+src/lib/templates/render-section-ref.ts — A reference printed as its section's number, else its name, or a marked note when that is off or deleted
+src/lib/templates/numbering/number-document.ts — Works out every number of a document: sections 1, 2; clauses 1.1; then (a), (i), (A). Used by print and editor
+src/lib/templates/numbering/number-clauses.ts — Numbers the items of one list as clauses, level by level
+src/lib/templates/numbering/number-holder.ts — The block that shows a section's number: first heading, else first paragraph with text
+src/lib/templates/numbering/numbering-types.ts — Types of the parts to number and the numbers found
+src/lib/templates/numbering/clause-label.ts — The label of a clause from its section, depth and place
+src/lib/templates/numbering/letter-label.ts — a, b, … z, aa
+src/lib/templates/numbering/roman-label.ts — i, ii, iii, iv
+src/lib/templates/numbering/number-styles.ts — The indent step and the style of a number, shared by print, cleaner and editor
+src/lib/templates/numbering/number-text.ts — The number as text before a block's words
+src/lib/templates/numbering/hangs-number.ts — Whether a number stands in its own column (not in centred or right-aligned text)
+src/lib/templates/numbering/dead-ref-text.ts — What stands in the text for a reference to a section the document does not have
+src/lib/templates/numbering/find-dead-refs.ts — Finds those references in a document's printed HTML
+src/lib/templates/numbering/numbering.invariants.test.ts — Property tests: no gaps, references show their target's number, dead ones are found, a save keeps it all
 src/lib/templates/is-masked-id.ts — True for a masked ID number as maskedId writes it
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
 src/lib/templates/is-oak-doc-template.test.ts — Tests for recognising Oakcloud Word templates
@@ -1099,13 +1117,16 @@ src/lib/docx/image-run.ts — Embeds data-URI PNG, JPEG or GIF pictures, scaled 
 src/lib/docx/image-size.ts — Reads picture size from PNG, JPEG or GIF headers.
 src/lib/docx/inline-runs.ts — Text runs for inline content (bold, italic, underline, strike, links, breaks, images).
 src/lib/docx/list-blocks.ts — Bullet and numbered lists with nesting and per-list numbering.
+src/lib/docx/keep-for.ts — How one of several blocks is kept on a page with the rest
+src/lib/docx/number-run.ts — A clause number as text and a tab
+src/lib/docx/word-and-pdf-match.test.ts — Real Chrome and LibreOffice: same words, order and page breaks; bundled font; signature block kept whole
 src/lib/docx/new-block-context.ts — Makes a fresh block context for the body, header or footer.
 src/lib/docx/numbering-config.ts — Bullet and numbered list definitions.
 src/lib/docx/page-break-mode.ts — Detects a page-break style or class on an element.
 src/lib/docx/page-setup.ts — Word page size, margins and text width.
 src/lib/docx/paragraph-block.ts — One Word paragraph with alignment, list marker, indent and page break.
 src/lib/docx/pre-block.ts — Preformatted text block.
-src/lib/docx/read-style.ts — Reads text-align, colour and font-size from an inline style.
+src/lib/docx/read-style.ts — Reads text-align, colour, font-size, left margin and hanging first line from an inline style.
 src/lib/docx/rows-of.ts — Finds a table's rows across thead, tbody and tfoot.
 src/lib/docx/rule-block.ts — Horizontal rule paragraph.
 src/lib/docx/span-of.ts — Reads colspan and rowspan values.
@@ -1215,6 +1236,7 @@ src/lib/error-to-form.ts — The one shared mapper from a thrown value to form e
 src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed
 src/lib/pdf-fonts/create-font-set.ts — Per-document font set: Helvetica plus lazily embedded Noto fonts; measure and draw lay lines out both ways and shape Arabic, Devanagari and Tamil
 src/lib/pdf-fonts/font-files.ts — Locates and caches the Noto font files in assets/fonts (Latin, Arabic, Devanagari, Tamil, Chinese and Japanese)
+src/lib/pdf-fonts/read-font-file.ts — Reads and caches a font file from assets/fonts
 src/lib/pdf-fonts/index.ts — Public exports of the PDF font module
 src/lib/pdf-fonts/noto-covers.ts — Checks whether a Noto font has a glyph for a code point (the Devanagari font for its own script only)
 src/lib/pdf-fonts/pdf-fonts.test.ts — Tests for Chinese, curly quotes and Tamil stamping, the "?" fallback, and the certificate

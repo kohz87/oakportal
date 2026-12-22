@@ -1,13 +1,14 @@
 import { escapeHtml } from "./escape-html";
+import { deadRefText } from "./numbering/dead-ref-text";
 import type { RenderContext } from "./render-types";
 import { sectionLabel } from "./sections/section-label";
 import type { TiptapNode } from "./tiptap-types";
 
-// A reference to a section, printed as the section's name. When the section was deleted, or is off in this document, a marked note stands in
-// its place so that the gap is seen.
+// A reference to a section, printed as the section's number, or its name when it has none. When the section was deleted, or is off in this
+// document, a marked note stands in its place: the gap is seen, and it stops the document from being finalised (find-dead-refs.ts).
 export function renderSectionRef(node: TiptapNode, ctx: RenderContext): string {
-  const target = ctx.sections.get(String(node.attrs?.sectionId ?? ""));
-  if (target?.on) return escapeHtml(sectionLabel(target.title));
-  const note = target ? "section not used: " + sectionLabel(target.title) : "deleted section";
-  return '<span class="tpl-missing">[' + escapeHtml(note) + "]</span>";
+  const id = String(node.attrs?.sectionId ?? "");
+  const target = ctx.sections.get(id);
+  if (target?.on) return ctx.numbers.sections.get(id) ?? escapeHtml(sectionLabel(target.title));
+  return '<span class="tpl-missing">' + escapeHtml(deadRefText(target?.title ?? null)) + "</span>";
 }
