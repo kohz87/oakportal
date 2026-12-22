@@ -3,6 +3,9 @@
 import { useContext, useState, useTransition } from "react";
 import { ConfirmDialog, Field, TextArea } from "@/components/ui";
 import { ToastContext } from "@/components/ui/ToastContext";
+import { BackScopeContext } from "@/components/ui/back-scope-context";
+import { forgetWhileDeleting } from "@/lib/surface/back-trail/forget-while-deleting";
+import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { runConfirmedAction } from "@/app/(staff)/_shared/run-confirmed-action";
 import { deleteDraftResult } from "../_lib/delete-draft-result";
 
@@ -19,6 +22,7 @@ export function DeleteDraftDialog({ formId, draftId, open, onClose }: DeleteDraf
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const toast = useContext(ToastContext)?.toast;
+  const scope = useContext(BackScopeContext);
 
   function confirm() {
     const formData = new FormData();
@@ -27,7 +31,9 @@ export function DeleteDraftDialog({ formId, draftId, open, onClose }: DeleteDraf
     formData.set("reason", reason.trim());
     setError(null);
     startTransition(async () => {
-      const failure = await runConfirmedAction(deleteDraftResult, formData, "Draft deleted", toast);
+      const remove = (state: ActionState, data: FormData) =>
+        forgetWhileDeleting(scope, "/documents/forms/" + formId + "/drafts/" + draftId, () => deleteDraftResult(state, data));
+      const failure = await runConfirmedAction(remove, formData, "Draft deleted", toast);
       if (failure !== null) {
         setError(failure);
         return;

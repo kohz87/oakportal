@@ -92,7 +92,7 @@ src/server/audit-history/audit-kind-rules.ts — History kinds and the channel a
 src/server/audit-history/audit-kind-where.ts — Prisma filter for one audit history kind
 src/server/audit-history/classify-audit-kind.ts — Classifies an audit row into a history kind
 src/server/audit-history/list-audit-for-company.ts — Service: first page of a company's history, as plain rows
-src/server/audit-history/list-company-history.ts — Service: a company's history page by page, merging its vault, e-signing and logged-call audit rows by time (only the logged, edited and removed entries of calls, meetings and notes)
+src/server/audit-history/list-company-history.ts — Service: a company's history one page at a time with the total, merging its vault, e-signing and logged-call audit rows by time (only the logged, edited and removed entries of calls, meetings and notes)
 src/server/audit-history/list-company-history.test.ts — Checks a company's history includes its calls, meetings and notes (and leaves them out without permission)
 src/server/audit-history/load-company-resource-ids.ts — ids of a company's vault documents and envelopes the caller may read
 src/server/audit-history/list-audit-for-contact.ts — Service: audit history for a contact
@@ -246,8 +246,10 @@ src/server/contacts/load-company-label.ts — what to call the company a detail 
 src/server/contacts/load-contact-company-links.ts — Active company links (id, name) for a batch of contacts; names need companies:read
 src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type and company
 src/server/contacts/merge-contact-id-number.ts — Gives the master a source's ID number if it has none and clears every source's ID columns
+src/server/contacts/merge-contact-references-forms.test.ts — Tests that a contact merge moves response links
 src/server/contacts/merge-contact-references.ts — Re-points officer, shareholder, charge-holder, note and other references and pinned signers from merged contacts to the master
 src/server/contacts/merge-contacts.ts — Service: merges contacts into a master (needs contacts:delete) and records the merge
+src/server/contacts/move-response-contacts.ts — keeps each response's shown contact across a merge
 src/server/contacts/order-pair-by-master.test.ts — Tests for orderPairByMaster
 src/server/contacts/order-pair-by-master.ts — Puts the record that stays (more company links, then older) on the left of a duplicate pair
 src/server/contacts/record-duplicate-decision.ts — Service: records that two contacts are or are not duplicates
@@ -1005,15 +1007,19 @@ src/server/forms/list-option-presets.ts — The workspace's option lists with us
 src/server/forms/notify/build-staff-notice-mail.ts — The staff notice: the form, the reference, when it came in, who sent it, a link, and what is attached
 src/server/forms/notify/discard-temporary-notice-pdf.ts — Removes the temporary PDF of a staff notice
 src/server/forms/notify/notice-limits.ts — The limits on the files a staff notice carries, as Oakcloud sets them: at most 20 files (the PDF counts), and 20 MB in all
+src/server/forms/notify/notify-company-permission.test.ts — Tests that the staff notice job may read the company its PDF names
 src/server/forms/notify/notify-staff-of-response.ts — Emails the form's staff about a new response, after the submit has committed
 src/server/forms/notify/pick-notice-attachments.ts — Chooses the files a staff notice carries: the PDF first, then the uploads in order
 src/server/forms/notify/plan-staff-notice.test.ts — Tests for plan-staff-notice
 src/server/forms/notify/plan-staff-notice.ts — Whether a staff notice goes out for a form, to whom, and with what attachments
 src/server/forms/notify/store-notice-pdf.ts — Stores the response PDF for one staff notice
 src/server/forms/pdf/apply-file-name-template.ts — Fills a file name template: each [key] (letters, digits and underscores, any case) becomes its value, looked up in lower case; an unknown key
+src/server/forms/pdf/build-pdf-items.empty.test.ts — Tests that the PDF prints no empty section or heading
 src/server/forms/pdf/build-pdf-items.test.ts — Tests for build-pdf-items
 src/server/forms/pdf/build-pdf-items.ts — The items of a response PDF, in form order: a repeating section from buildRepeatEntries (section-fed names, signature pictures, widths), other answers through answerCellText
 src/server/forms/pdf/file-extension.ts — The extension a downloaded file gets: the one on its stored name, in lower case (IMG_1.JPG gives ".jpg"), else the one its file type
+src/server/forms/pdf/headings-with-nothing-under.test.ts — Tests finding headings with nothing printed under them
+src/server/forms/pdf/headings-with-nothing-under.ts — finds PDF headings with nothing printed under them
 src/server/forms/pdf/load-response-pdf-data.ts — Loads what one response's PDF is drawn from: the form, the answers, the logo, the footer and the file name
 src/server/forms/pdf/name-submission-files.ts — The download name of each file of one response, by upload id: the question's file-name template filled in, or the stored name
 src/server/forms/pdf/pdf-col-span.ts — The number of columns (of 12) a question of this width spans in the PDF grid
@@ -1047,31 +1053,51 @@ src/server/forms/public/receipt/receipt-view.ts — What the confirmation page s
 src/server/forms/responses/answer-cell-text.ts — One answer as the text of a list or export cell; a dropdown fed from a repeating section shows the person's name (give it the answers), a signature reads Signed
 src/server/forms/responses/answer-cell-text.test.ts — Tests: a section-fed dropdown cell shows names, a signature reads Signed, lists of rows read as lines
 src/server/forms/responses/answer-columns.ts — One column per answerable question, in the order of the form's responseTable settings
+src/server/forms/responses/assert-can-link-response.ts — only a signed-in person may link
 src/server/forms/responses/company-answer-key.ts — The key of the question mapped to "Company name", the one rule givenCompanyName also uses
+src/server/forms/responses/contact-search-sql.ts — contactSearchSql(pattern): the contact a response shows has a matching name or email
 src/server/forms/responses/date-range-bounds.test.ts — Tests for date-range-bounds
 src/server/forms/responses/date-range-bounds.ts — The instants bounding a Singapore day range (UTC+8, no daylight saving): gte is the start of the first day, lt the start of the day after
 src/server/forms/responses/delete-response-attachment.ts — Deletes one file from a live response: its bytes first, then, in one transaction, the answer that named it, the upload and the stored file,
 src/server/forms/responses/delete-response.ts — Deletes one response (soft: deletedAt is set), with its uploaded files and the stored files behind them
 src/server/forms/responses/delete-responses.ts — Deletes several responses, one at a time (each with its own transaction and audit entry)
 src/server/forms/responses/find-matching-ids.ts — The ids of the responses a where-piece matches, newest first, and the total
+src/server/forms/responses/link-pending-intake.ts — links the pending intake item when allowed
+src/server/forms/responses/link-response-record.test.ts — Tests who may link a response and what is written and audited
+src/server/forms/responses/link-response-record.ts — links or unlinks a response, with audit
+src/server/forms/responses/link-response-schema.test.ts — Tests the input rules for linking
+src/server/forms/responses/link-response-schema.ts — input rules for linking
 src/server/forms/responses/list-response-history.ts — The audit entries of one response, newest first (at most 50), for its History card
 src/server/forms/responses/load-attachment-rows.ts — The files of many responses, grouped by response id, with no bytes: two queries (the uploads, then their stored files)
+src/server/forms/responses/load-link-targets.ts — refuses deleted or other-workspace records
+src/server/forms/responses/load-link-views.ts — linked names, hidden without read permission
 src/server/forms/responses/load-response-files.ts — The uploads of one response with the storage fields of each stored file (the bytes are not read here)
+src/server/forms/responses/load-response-links.ts — loads what each response shows, for the current request
+src/server/forms/responses/lock-response-link.test.ts — Tests that only a live response of the workspace is locked
+src/server/forms/responses/lock-response-link.ts — reads a response's links under a row lock
 src/server/forms/responses/normalize-response-tags.ts — Tags as Oakcloud keeps them: trimmed, runs of spaces collapsed, cut at 48 characters, no empty or case-insensitive duplicates (the first
 src/server/forms/responses/order-column-keys.ts — The column keys in the order the form's table settings name them
 src/server/forms/responses/parse-response-filter.ts — The list's query words (status, q, tag, notTag, from, to, page, size) read into a filter
+src/server/forms/responses/read-removed-links.ts — the records a person removed from a response
 src/server/forms/responses/read-response-tags.ts — The tags stored on a response (metadata.responseTags, Oakcloud's key), normalised for reading
 src/server/forms/responses/read-review-state.test.ts — Tests for reading the review state from stored words
 src/server/forms/responses/read-review-state.ts — Reads a response's review state from Oakcloud's stored words (responseReviewStatus, else reviewedAt)
 src/server/forms/responses/remove-file-bytes.ts — Removes one stored file's bytes from the provider that holds them
 src/server/forms/responses/remove-upload-from-answers.ts — A copy of the answers with each id removed: a string answer equal to an id becomes "", an id inside a list is dropped, and repeat-group
+src/server/forms/responses/resolve-response-links.ts — the rule for which company and contact each response shows
 src/server/forms/responses/response-filter.ts — The words a response list can be filtered by
+src/server/forms/responses/response-link-reads.test.ts — Tests which company and contact a response shows in the page and list
+src/server/forms/responses/response-link-summary.test.ts — Tests the audit wording, which names no record
+src/server/forms/responses/response-link-summary.ts — audit wording for a link change
 src/server/forms/responses/response-reference.ts — The reference a person quotes for a response: the last 8 characters of its id, in upper case (the whole id when it is shorter)
 src/server/forms/responses/response-schemas.ts — The filter words of the responses list, shared by the list, the export and the bulk actions
 src/server/forms/responses/response-where-sql.ts — The FROM and WHERE of a response list, export or bulk action, as one SQL piece: this workspace, this form, live responses only, then the
 src/server/forms/responses/review-status-sql.ts — The review state of a response as one SQL CASE over s."metadata" (the FormSubmission alias)
 src/server/forms/responses/review-status.ts — The review states a staff person sets on a response
-src/server/forms/responses/search-filter-sql.ts — The search box: a respondent's name or email, the linked company's name, the company name typed on the form, a tag, or the reference
+src/server/forms/responses/search-filter-sql-link.test.ts — Tests the company search's link order in SQL
+src/server/forms/responses/search-filter-sql.ts — The search box: a respondent's name or email, the linked company's name, the linked contact's name or email, the company name typed on the form, a tag, or the reference
+src/server/forms/responses/search-link-contacts.test.ts — Tests the contact search for linking
+src/server/forms/responses/search-link-contacts.ts — contact search by name or email
 src/server/forms/responses/set-response-review-status.ts — Sets a response's review state, or undoes it with New
 src/server/forms/responses/set-response-tags.ts — Replaces a response's tags (metadata.responseTags, deleted when empty)
 src/server/forms/responses/status-filter-sql.ts — The status chip as SQL (null for All)
@@ -2044,6 +2070,7 @@ tests/integration/contact-merge-summaries.test.ts — integration tests for the 
 tests/integration/forms-draft-email-rate.test.ts — Tests: draft email rate limit
 tests/integration/forms-draft-email.test.ts — Tests: emailing a saved-draft link, keeping the page
 tests/integration/forms-merge-wiring.test.ts — Integration test: an entry add or a file removal on a later page keeps the earlier pages, the page parameter and the step limit; an always-today date is today in every entry
+tests/integration/forms-name-check-hold.test.ts — Company names are checked before a person goes on (real posts)
 tests/integration/forms-intrev-fixes.test.ts — Integration test: removing a person moves another page's person choice, Continue stops on entry errors and cleared IDs, hidden defaults plan pages, always-today dates at submit, remove-file stamp check, the ten-file limit
 tests/integration/forms-intrev2-fixes.test.ts — Integration test: the same Remove posted twice moves another page's person choice once, an optional ID asked again may be left blank, an entry added after a save is sent with the read-only default
 tests/integration/forms-intrev3-fixes.test.ts — Integration test: a read-only default kept for added entries (Continue and Save), an ID-number dropdown stores new-person:N (same page and another), dropped IDs stop Continue once, a double Remove keeps read-only answers aligned, the page of a failed post, the entries route file limit
@@ -2053,6 +2080,9 @@ tests/integration/forms-draft-staff.test.ts — Tests: extending a draft
 tests/integration/forms-public-content.test.ts — Tests: public question content from stored shapes
 tests/integration/forms-public-limits.test.ts — Tests: public text limits
 tests/integration/forms-resolve-ai-warning.test.ts — Tests: resolving an AI warning
+tests/integration/forms-respondent-name.test.ts — Chosen questions name responses and drafts (real database)
+tests/integration/forms-respondent-refill-race.test.ts — Renaming while a draft is submitted, or when a write fails
+tests/integration/forms-respondent-refill.test.ts — Saving the name questions renames stored responses and drafts
 tests/integration/generated-documents-manage.test.ts — tests for rename, archive, unarchive and the document's envelope list
 tests/integration/mcp-read-tools.test.ts — Tests for MCP read tools for e-signing, forms, billing and deadlines
 tests/integration/password-history.test.ts — Integration tests for password reuse refusal and history trimming
@@ -2921,6 +2951,7 @@ src/server/forms/plain-label.ts — A question label as plain text: every tag go
 src/server/forms/prepare-field-condition.ts — Checks the rule a save sends and returns what to store
 src/server/forms/prepare-field-label.ts — The label to store
 src/server/forms/readiness-types.ts — What the publish check and the builder's readiness card show
+src/server/forms/refill-respondent-names.ts — sets the respondent name again on a form's responses and saved drafts, with one audit row
 src/server/forms/rewrite-field-key-references.test.ts — Test: rewriteFieldKeyReferences
 src/server/forms/rewrite-field-key-references.ts — Renames an answer key inside a question's rule, option rules, date keys and upload name template
 src/server/forms/rewrite-settings-key-references.test.ts — Test: rewriteSettingsKeyReferences
@@ -3106,11 +3137,17 @@ src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (I
 src/server/forms/name-check/handle-name-check-post.ts — The check's handler: order of refusals, limits, open form, field check, a cap on searches running at once, then the result
 src/server/forms/name-check/handle-name-check-post.test.ts — Tests the handler's refusals and limits, no cookie, no write and no logged name
 src/server/forms/name-check/json-response.ts — A JSON answer with no caching
+src/server/forms/name-check/keep-name-checks.ts — writes seen names and results to the draft
+src/server/forms/name-check/kept-name-checks-keys.ts — draft metadata keys and their type
+src/server/forms/name-check/kept-name-checks.test.ts — Tests reading and keeping a draft's name checks
 src/server/forms/name-check/check-company-name.ts — Checks one name against this workspace's register copy; never throws
 src/server/forms/name-check/check-company-name.test.ts — Tests the check: matches, empty register, timeout, failed or cut read, no name logged
 src/server/forms/name-check/recheck-name-checks.ts — The check made on submit, for each shown name question; never trusts the browser
 src/server/forms/name-check/recheck-name-checks.test.ts — Tests the submit check, the question keys and the stored metadata
 src/server/forms/name-check/name-check-field-keys.ts — The keys of the company name questions in a form
+src/server/forms/name-check/name-check-hold-error.ts — stops an acceptable submit for an unseen name
+src/server/forms/name-check/name-check-proof-input-name.ts — form field name for the proof
+src/server/forms/name-check/name-check-proof-mac.ts — the proof's signature
 src/server/forms/name-check/with-name-check-results.ts — Puts a submission's results under nameCheckResults, keeping other metadata
 src/server/forms/name-check/find-register-candidates.ts — Reads the register rows that could match a name in one raw query, with a statement timeout of at most 3 s and a 500-row cap
 src/server/forms/name-check/find-register-candidates.test.ts — Tests the query: timeout in its transaction, workspace and rule filters, row cap and cut reads
@@ -3129,8 +3166,11 @@ src/server/forms/name-check/register-upper-name-sql.ts — SQL for the register 
 src/server/forms/name-check/register-accent-letters.ts — Accented letters and the plain letters they read as
 src/server/forms/name-check/accented-letter-class.ts — A pattern piece for one letter and its accented forms
 src/server/forms/name-check/accented-word-pattern.ts — A pattern piece for a word, each letter accent-tolerant
+src/server/forms/name-check/apply-name-check-hold.ts — the name rule on Continue
 src/server/forms/name-check/split-key-into-chunks.ts — Cuts a joined key where no known word crosses, so each piece is read alone
+src/server/forms/name-check/submit-with-name-check.ts — Submit with the name rule
 src/server/forms/name-check/list-chunk-readings.ts — Every way a key piece can be read as known words and plain letters
+src/server/forms/name-check/load-kept-name-checks.ts — reads a draft's kept checks
 src/server/forms/name-check/take-name-check-slot.ts — Limits register searches running at once in one process
 src/server/forms/name-check/read-register-state.ts — The register's date and row count for this workspace, read without an ACRA permission
 src/server/forms/name-check/is-register-row-kept.ts — The sync's own keep rule, applied to each row the query returns
@@ -3138,10 +3178,12 @@ src/server/forms/name-check/collect-name-matches.ts — The matching companies f
 src/server/forms/name-check/assess-company-name.ts — The outcome for a name against the rows read; a pure function
 src/server/forms/name-check/assess-company-name.test.ts — Tests the outcomes, never a struck-off or other-type row, and the ten-record limit
 src/server/forms/name-check/name-check-rules.ts — The matching word lists and limits, ported from Oakcloud (data only)
+src/server/forms/name-check/name-check-seen-input-name.ts — form field name for the seen name
 src/server/forms/name-check/normalize-company-name.ts — Trims a name and makes runs of spaces one space
 src/server/forms/name-check/normalize-for-rules.ts — The upper-case, letters-and-digits form of a name used by the rules
 src/server/forms/name-check/remove-diacritics.ts — Removes accents from a name
 src/server/forms/name-check/tokenize-name.ts — The words of a normalised name
+src/server/forms/name-check/with-kept-name-checks.ts — adds kept results to the page's questions
 src/server/forms/name-check/ends-with-tokens.ts — True when the words end with the given words
 src/server/forms/name-check/remove-longest-terminal-expression.ts — Removes the longest ignored ending (Pte Ltd, Group, and so on)
 src/server/forms/name-check/remove-singapore-words.ts — Drops the word SINGAPORE from a name's words
@@ -3157,12 +3199,20 @@ src/server/forms/name-check/read-name-check-body.ts — Reads a check body with 
 src/server/forms/name-check/read-name-check-body.test.ts — Tests the body reader: missing length, over the limit, a body longer than declared
 src/server/forms/name-check/name-check-request-schema.ts — The check request's shape: question key and a name of 2 to 300 characters
 src/server/forms/name-check/parse-name-check-request.ts — Reads a check request's text, or null when it is not one
+src/server/forms/name-check/pending-name-checks.ts — which name questions need checking
+src/server/forms/name-check/read-kept-name-checks.ts — reads kept checks from metadata safely
 src/server/forms/name-check/parse-name-check-request.test.ts — Tests request parsing: trim, length limits, wrong shapes
 src/server/forms/name-check/has-name-check-field.ts — True when the form has a company name question with this key
+src/server/forms/name-check/hold-for-name-check.test.ts — Tests which company names are held before going on
+src/server/forms/name-check/hold-for-name-check.ts — decides which names to show before going on
+src/server/forms/name-check/is-name-check-proof-valid.ts — verifies a check's proof
 src/server/forms/name-check/check-name-check-rate.ts — The check's own allowances per minute and hour, by address and form
+src/server/forms/name-check/check-pending-names.ts — checks unseen names, never throws
 src/server/forms/name-check/check-name-check-rate.test.ts — Tests the allowances, the stop at the first full one, and that keys hold no address
 src/server/forms/name-check/name-check-rate-key.ts — A keyed hash of a visitor's address bucket, for the rate keys (no address stored)
 src/server/forms/name-check/log-check-failure.ts — Logs that the register could not be read, with the error's name and code only
+src/server/forms/name-check/make-name-check-proof.test.ts — Tests the name check proof, with a property test
+src/server/forms/name-check/make-name-check-proof.ts — signs a check's proof
 src/server/forms/name-check/reason-code-of-check-error.ts — Tells a statement timeout from any other failed read
 
 ## src/server/workspace-settings
@@ -3212,6 +3262,8 @@ src/server/forms/built-in-nationalities.test.ts — Test: nATIONALITIES: Oakclou
 src/server/forms/built-in-nationalities.ts — NATIONALITIES: Oakcloud's list of nationalities
 src/server/forms/built-in-option-lists.test.ts — Test: bUILT_IN_OPTION_LISTS: the four built-in lists (countries, nationalities, currencies, SSIC) with Oakcloud's names and keys
 src/server/forms/built-in-option-lists.ts — BUILT_IN_OPTION_LISTS: the four built-in lists (countries, nationalities, currencies, SSIC) with Oakcloud's names and keys
+src/server/forms/can-name-respondent.test.ts — Tests which questions may name the respondent
+src/server/forms/can-name-respondent.ts — says whether a question's answer may name the respondent
 src/server/forms/check-signature-answer.test.ts — Test: checkSignatureAnswer(text, isRequired): a typed name (200 characters) or a drawn PNG within the size cap, re-encoded clean; anything else is refused
 src/server/forms/check-signature-answer.ts — checkSignatureAnswer(text, isRequired): a typed name (200 characters) or a drawn PNG within the size cap, re-encoded clean; anything else is refused
 src/server/forms/choice-settings-patch.test.ts — Test: choiceSettingsPatch(settings): the four choice validation keys in Oakcloud's names (off removes the key), for mergeFieldValidation
@@ -3272,7 +3324,7 @@ src/server/forms/public/kept-choice-answer.ts — keptChoiceAnswer(field, value)
 src/server/forms/public/pages/with-section-markers.ts — A page's questions with the start and end markers of each repeating section that has a question on the page
 src/server/forms/public/parse-option-rule.ts — parseOptionRule(text): a choice's rule from its data attribute, or null
 src/server/forms/public/public-choice-row-class.test.ts — Test: publicChoiceRowClass(field): the row class of a question (choices on the right get the inline class)
-src/server/forms/public/public-choice-row-class.ts — publicChoiceRowClass(field): the row class of a question (choices on the right get the inline class)
+src/server/forms/public/public-choice-row-class.ts — publicChoiceRowClass(field): the row class of a question (choices on the right get the inline class, except at 25% and 33% width)
 src/server/forms/public/public-option-to-choice.test.ts — Test: publicOptionToChoice(option): a public option back as a typed choice, for the page's own checks of a draft
 src/server/forms/public/public-option-to-choice.ts — publicOptionToChoice(option): a public option back as a typed choice, for the page's own checks of a draft
 src/server/forms/public/read-posted-children.ts — readPostedChildren(form, key, index, option): the nested picks posted under one option, with locked ones added
@@ -3291,8 +3343,11 @@ src/server/forms/public/to-public-option.ts — toPublicOption(option, children)
 src/server/forms/public/to-public-options.test.ts — Test: toPublicOptions(options): a question's choices as the browser gets them, nested choices one level
 src/server/forms/public/to-public-options.ts — toPublicOptions(options): a question's choices as the browser gets them, nested choices one level
 src/server/forms/rename-option-preset.ts — renameOptionPreset(ctx, input): renames an unprotected option list; a clashing name is refused; audited
+src/server/forms/renaming-unfinished-error.ts — the error for settings that were stored when the renaming stopped part way
 src/server/forms/replace-option-preset-csv.ts — replaceOptionPresetCsv(ctx, input): replaces an option list's choices from CSV; never for SSIC or a locked list; audited
 src/server/forms/resolve-preset-options.ts — resolvePresetOptions(ctx, rows): gives each question linked to a list the list's choices (SSIC from the workspace table); writes nothing
+src/server/forms/respondent-name-from-answers.test.ts — Tests building the respondent name
+src/server/forms/respondent-name-from-answers.ts — builds the respondent name from the chosen questions, in form order
 src/server/forms/same-stored-choices.test.ts — Test: sameStoredChoices(a, b): whether two stored option lists mean the same, so a save that changes nothing writes nothing
 src/server/forms/same-stored-choices.ts — sameStoredChoices(a, b): whether two stored option lists mean the same, so a save that changes nothing writes nothing
 src/server/forms/set-or-delete.ts — setOrDelete(target, key, value): sets a key, or removes it when the value is undefined

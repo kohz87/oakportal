@@ -29,6 +29,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
+        back={"/documents/generated/" + doc.id}
         breadcrumb={<Link href={"/documents/generated/" + doc.id}>{doc.title}</Link>}
         title="Edit document"
         subtitle={doc.title}

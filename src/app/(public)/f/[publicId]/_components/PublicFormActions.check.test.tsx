@@ -76,7 +76,7 @@ describe("PublicFormActions checks every question at once", () => {
     expect(buttons().every((button) => button.props.disabled === false)).toBe(true);
     expect(stored["pubform-submitted:k"]).toBeUndefined();
     const summary = findElements(render(), (el) => el.props.role === "alert");
-    expect(summary[0]!.props.children).toBe("3 questions need an answer.");
+    expect(summary[0]!.props.children).toBe("3 questions need your attention.");
   });
 
   it("lets Save and Back through without checking, as before", () => {
@@ -103,7 +103,7 @@ describe("PublicFormActions checks every question at once", () => {
     submit({ formNoValidate: false });
     rows[0]!.controls[0]!.value = "x";
     listeners["input"]!({ target: rows[0] } as unknown as Event);
-    expect(findElements(render(), (el) => el.props.role === "alert")[0]!.props.children).toBe("2 questions need an answer.");
+    expect(findElements(render(), (el) => el.props.role === "alert")[0]!.props.children).toBe("2 questions need your attention.");
     listeners["input"]!({ target: rows[1] } as unknown as Event);
     listeners["input"]!({ target: rows[2] } as unknown as Event);
     expect(findElements(render(), (el) => el.props.role === "alert")).toHaveLength(0);

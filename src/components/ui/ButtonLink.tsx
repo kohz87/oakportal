@@ -13,6 +13,8 @@ export interface ButtonLinkProps {
   target?: string;
   /** Set false for links to route handlers (CSV exports, file downloads, previews) so they are not fetched ahead of a click. */
   prefetch?: boolean;
+  /** Set false to keep the scroll position after the move. */
+  scroll?: boolean;
   rel?: string;
   "aria-label"?: string;
   title?: string;

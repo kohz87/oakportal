@@ -3,6 +3,7 @@ import { readFieldValidation } from "@/lib/forms/validation/read-field-validatio
 import { choiceEditorLabel } from "@/server/forms/choice-editor-label";
 import { classifyFieldOptions } from "@/server/forms/classify-field-options";
 import { readOptionsColumn } from "@/server/forms/read-options-column";
+import { isIdNumberField } from "@/server/forms/is-id-number-field";
 import { hasUnsupportedCondition } from "@/server/forms/has-unsupported-condition";
 import { parseFieldCondition } from "@/server/forms/parse-field-condition";
 import { describeFieldRule } from "@/server/forms/rules/describe-field-rule";
@@ -35,6 +36,7 @@ export function toEditableField(field: FormField, questions: readonly FormField[
     label: field.label,
     type: field.type,
     isRequired: field.isRequired,
+    isIdNumber: isIdNumberField(field),
     choices: options.entries.map((entry) => choiceEditorLabel(entry.label)),
     preselectedChoices: options.entries.filter((entry) => entry.defaultSelected && !entry.requiredSelected).map((entry) => choiceEditorLabel(entry.label)),
     lockedChoices: options.entries.filter((entry) => entry.requiredSelected).map((entry) => choiceEditorLabel(entry.label)),

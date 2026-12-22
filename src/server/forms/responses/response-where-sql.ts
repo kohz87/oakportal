@@ -12,6 +12,10 @@ export function responseWhereSql(input: {
   formId: string;
   filter: ResponseFilter;
   companyKey: string | null;
+  /** True when the person may view companies, so the search box may match a linked company's name. */
+  searchCompanyNames: boolean;
+  /** True when the person may view contacts, so the search box may match a linked contact's name or email. */
+  searchContacts: boolean;
   ids?: readonly string[];
 }): Prisma.Sql {
   const clauses: Prisma.Sql[] = [
@@ -21,7 +25,7 @@ export function responseWhereSql(input: {
   ];
   const status = statusFilterSql(input.filter.status);
   if (status) clauses.push(status);
-  const search = searchFilterSql(input.filter.q, input.companyKey);
+  const search = searchFilterSql(input.filter.q, input.companyKey, input.searchCompanyNames, input.searchContacts);
   if (search) clauses.push(search);
   clauses.push(...tagFilterSql(input.filter.tags, input.filter.notTags));
   const bounds = dateRangeBounds(input.filter.from, input.filter.to);

@@ -6,9 +6,9 @@ export interface PublicFormNoticeProps {
   code: FormNoticeCode;
 }
 
-const GOOD: readonly FormNoticeCode[] = ["saved", "uploaded", "resumed", "removed", "entries", "copy-sent"];
+const GOOD: readonly FormNoticeCode[] = ["saved", "uploaded", "resumed", "removed", "entries", "copy-sent", "name-checked"];
 
-// The sentence for a notice code: green when it went well, red when something needs another try. The page never shows text taken from the URL.
+// The sentence for a notice code: green when it went well (a name that was checked too: the result beside it has its own colour), red when something needs another try. The page never shows text taken from the URL.
 export function PublicFormNotice({ code }: PublicFormNoticeProps) {
   return <AuthNotice tone={GOOD.includes(code) ? "ok" : "bad"} title={formNoticeText(code)} />;
 }

@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
 import { AskScore } from "./AskScore";
 import { askScoreAvailable } from "./ask-score/ask-score-available";
+import { BackScopeProvider } from "./BackScopeProvider";
+import { BackTrail } from "./BackTrail";
 import { Dock } from "./Dock";
 import { FlashToast } from "./FlashToast";
 import type { NewMenuItem } from "./new-menu-items";
@@ -28,7 +30,7 @@ export interface AppShellProps {
   currentCompanyId: string;
   badges: BadgeMap;
   notifications: readonly NotificationItem[];
-  /** "<userId>:<workspaceId>": whose bell read marks are kept. */
+  /** "<userId>:<workspaceId>": whose bell read marks, Back trail and remembered list pages are kept. */
   notificationScope: string;
   signOut: () => Promise<void>;
   /** The New menu entries this person may finish. */
@@ -86,7 +88,13 @@ export function AppShell({
             askScore={askScoreAvailable(connectedScore, canConnectScore) ? { connected: connectedScore } : undefined}
           />
           <SectionTabs badges={badges} />
-          {children}
+          <BackScopeProvider scope={notificationScope}>
+            {/* Before the page, so the visit is recorded before the page's Back button reads the trail. */}
+            <Suspense fallback={null}>
+              <BackTrail scope={notificationScope} />
+            </Suspense>
+            {children}
+          </BackScopeProvider>
         </main>
         <AskScore connected={connectedScore} canSetUp={canSetUpScore} canConnect={canConnectScore} scoreBaseUrl={scoreBaseUrl} hasEarlierQuestions={user.hasSavedConversations !== false} />
         <SearchPalette search={searchAction} />

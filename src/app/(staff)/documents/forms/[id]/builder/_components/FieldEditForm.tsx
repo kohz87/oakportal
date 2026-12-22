@@ -1,7 +1,7 @@
 "use client";
 
 import { invalidBoxMessage } from "../_lib/invalid-box-message";
-import { useState, type FormEvent } from "react";
+import { startTransition, useEffect, useRef, useState, type FormEvent } from "react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { Button, FieldWarning } from "@/components/ui";
 import type { FormActionState } from "../../../_lib/form-action-state";
@@ -59,7 +59,7 @@ export function FieldEditForm({ formId, field, earlierFields, allFields, hasAnsw
     helpTooltip: { enabled: false, mode: "hover", text: "" },
     hideLabel: false,
     readOnly: false,
-    showOnSummary: false,
+    showOnSummary: false, nameCheckRequired: true,
     key: field.key,
     type: field.type,
     defaultValue: "",
@@ -86,20 +86,28 @@ export function FieldEditForm({ formId, field, earlierFields, allFields, hasAnsw
   }).map((value) => ({ value, label: FIELD_TYPE_LABEL[value] }));
 
   const labelMissing = missing === LABEL_MISSING;
-  const checkFirst = (event: FormEvent<HTMLFormElement>) => {
+  // Sent by hand: React clears a form whose action is a function when the action returns, also when the save was refused.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const bad = event.currentTarget.querySelector<HTMLInputElement>(":invalid");
     if (!bad) {
       setMissing(null);
+      if (pending) return;
+      const data = new FormData(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+      startTransition(() => formAction(data));
       return;
     }
-    event.preventDefault();
     setMissing(bad.name === "label" ? LABEL_MISSING : invalidBoxMessage(bad));
     const pane = bad.closest<HTMLElement>("[data-tab]")?.dataset.tab as FieldEditTab | undefined;
     if (pane) onTab(pane);
     requestAnimationFrame(() => bad.focus());
   };
   return (
-    <form action={formAction} onSubmit={checkFirst} onInput={() => setMissing(null)} noValidate className="stack">
+    <form ref={formRef} method="post" onSubmit={save} onInput={() => setMissing(null)} noValidate className="stack">
       <input type="hidden" name="formId" value={formId} />
       <input type="hidden" name="fieldId" value={field.id} />
       <input type="hidden" name="originalMapTo" value={field.mapTo ?? ""} />
@@ -128,7 +136,7 @@ export function FieldEditForm({ formId, field, earlierFields, allFields, hasAnsw
       ) : null}
       {hasRules ? (
         <div hidden={tab !== "rules"} data-tab="rules">
-          <FieldRulesFields field={{ ...field, rules: field.rules ?? readFieldValidation({}) }} dateFields={dateFields} />
+          <FieldRulesFields field={{ ...field, rules: field.rules ?? readFieldValidation({}) }} dateFields={dateFields} allFields={allFields} />
         </div>
       ) : null}
       {missing && !labelMissing ? (

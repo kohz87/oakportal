@@ -112,7 +112,7 @@ export function InfoTextEditor({ value, onChange, label, minHeight = 120 }: Info
         <EditorContent editor={editor} />
       </div>
       <Dialog open={linkOpen} onClose={closeLink} label="Add link">
-        <div className="stack">
+        <div className="stack form-gap">
           <Field label="Web address">
             <TextInput type="text" inputMode="url" value={href} placeholder="https://" onChange={(event) => setHref(event.target.value)} />
           </Field>

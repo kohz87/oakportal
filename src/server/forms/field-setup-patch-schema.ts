@@ -25,6 +25,7 @@ export const fieldSetupPatchSchema = z
     tooltipEnabled: z.boolean().optional(),
     tooltipMode: z.enum(["hover", "inline"]).optional(),
     showOnSummary: z.boolean().optional(),
+    nameCheckMode: z.enum(["strict", "advisory"]).optional(),
     key: z.string().regex(/^[a-z0-9_]{1,64}$/, KEY_MESSAGE).optional(),
     type: z.enum(FIELD_TYPES).optional(),
     info: z

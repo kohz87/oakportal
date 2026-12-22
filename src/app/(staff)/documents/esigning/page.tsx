@@ -6,6 +6,8 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
 import { logger } from "@/lib/log/logger";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { ENVELOPE_PAGE_SIZE } from "@/server/esigning/load-envelope-page";
+import { readClampedPage } from "@/lib/sort/read-clamped-page";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
@@ -40,9 +42,21 @@ type PageProps = {
 
 // The e-signing list, limited to the company picked in the top bar: tabs with counts (and a note when they are filtered), search, a table or cards view, and a "…" with the saved views, and paging.
 export default async function Page({ searchParams }: PageProps) {
-  const params = readEnvelopeListParams(await searchParams);
+  let params = readEnvelopeListParams(await searchParams);
   const ctx = await requireCtx();
   const companyId = await readCompanyScope(ctx);
+  let list: Awaited<ReturnType<typeof listEnvelopes>> | null = null;
+  try {
+    // A page past the end reads the last page; the links below then carry that page.
+    list = await readClampedPage(params.page, ENVELOPE_PAGE_SIZE, (page) =>
+      listEnvelopes(ctx, { status: params.tab, q: params.q || null, companyName: params.company || null, page, sort: params.sort, companyId }, { matchLines: true, followUp: true }),
+    );
+    params = { ...params, page: list.page };
+  } catch (err) {
+    unstable_rethrow(err);
+    if (err instanceof PermissionError) throw err;
+    logger.error("envelope list failed to load", { error: err instanceof Error ? err.name : "unknown" });
+  }
   // Cancel in the wizard returns to this view of the list (its tab, search and page).
   const newHref = "/documents/esigning/new?back=" + encodeURIComponent(buildEnvelopeListHref(params));
   const head = (
@@ -56,13 +70,7 @@ export default async function Page({ searchParams }: PageProps) {
       }
     />
   );
-  let list: Awaited<ReturnType<typeof listEnvelopes>>;
-  try {
-    list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, companyName: params.company || null, page: params.page, sort: params.sort, companyId }, { matchLines: true, followUp: true });
-  } catch (err) {
-    unstable_rethrow(err);
-    if (err instanceof PermissionError) throw err;
-    logger.error("envelope list failed to load", { error: err instanceof Error ? err.name : "unknown" });
+  if (!list) {
     return (
       <>
         {head}

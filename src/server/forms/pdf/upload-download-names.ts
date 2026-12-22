@@ -50,7 +50,11 @@ export function uploadDownloadNames(input: {
         file_index: String(index + 1),
       },
     });
-    const stem = safeFileName(stripTrailingExtension(applyFileNameTemplate(template, variables).trim(), extension), "", basename || "file");
+    // Masked before cleaning: dropping a character can join an ID number to the letter or digit beside it, where it is no longer
+    // recognised. Each value is masked too, as the pattern can put a letter or digit straight after it.
+    const masked = Object.fromEntries(Object.entries(variables).map(([key, value]) => [key, maskIdText(value)]));
+    const filled = maskIdText(applyFileNameTemplate(template, masked).trim());
+    const stem = safeFileName(stripTrailingExtension(filled, extension), "", maskIdText(basename) || "file");
     let name = stem + extension;
     for (let n = 2; taken.has(name.toLowerCase()); n++) name = stem + "-" + n + extension;
     taken.add(name.toLowerCase());

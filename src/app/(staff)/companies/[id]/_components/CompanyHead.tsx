@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { Avatar, ButtonLink, Pill, type SelectOption } from "@/components/ui";
+import { BackLink } from "@/components/ui/BackLink";
 import type { CompanyTab } from "./company-tabs";
 import { CompanyTabs } from "./CompanyTabs";
 import type { CompanyView } from "./company-view";
@@ -37,6 +38,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn =
   const acra = acraEntityStatusText(c.status, view.verification);
   return (
     <section className="card">
+      <BackLink fallback="/companies" />
       <div className="co-head">
         <div className="co-id">
           <Avatar name={c.name} className="co-hero" />

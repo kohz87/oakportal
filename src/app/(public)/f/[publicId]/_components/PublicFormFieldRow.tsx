@@ -1,4 +1,5 @@
 import { FieldWarning } from "@/components/ui";
+import { ID_NUMBER_KEPT_NOTE } from "@/lib/forms/id-number-kept-note";
 import type { DraftUpload } from "@/server/forms/public/load-draft-uploads";
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
 import { isStaticField } from "@/server/forms/public/static-field-types";
@@ -109,7 +110,7 @@ export function PublicFormFieldRow({ field, value, uploads = [], answers, today,
           ) : null}
           {field.hint ? <PublicFormHint id={id + "-hint"} content={field.hint} /> : null}
           {showIdNote ? (
-            <p id={id + "-note"} className="foot-note">For your safety the page never shows an ID number back. A saved draft keeps the one you gave: leave this blank to keep it, or type it again to replace it.</p>
+            <p id={id + "-note"} className="foot-note">{ID_NUMBER_KEPT_NOTE}</p>
           ) : null}
         </>,
       )}

@@ -1,6 +1,7 @@
 import type { SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
+import { clampPage } from "@/lib/sort/clamp-page";
 import { deadlineClearHref } from "../_lib/deadline-clear-href";
 import { deadlineEmpty } from "../_lib/deadline-empty";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
@@ -34,8 +35,13 @@ export async function DeadlineViewBody({ search, companies, owners }: { search: 
   };
   try {
     if (search.view === "table") {
-      const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page: search.page, limit: 50, sort: search.sort });
-      return <DeadlineTableView data={data} search={search} empty={empty} clearHref={clearHref} />;
+      const read = (page: number) => listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page, limit: 50, sort: search.sort });
+      let data = await read(search.page);
+      // A page past the end (the last row of the last page was just closed) shows the last page. Clamped here, not in the service,
+      // which other callers read page by page until one is empty.
+      const page = clampPage(search.page, data.total, data.limit);
+      if (page !== search.page) data = await read(page);
+      return <DeadlineTableView data={data} search={{ ...search, page }} empty={empty} clearHref={clearHref} />;
     }
     if (search.view === "calendar") {
       return <DeadlineCalendarSection ctx={ctx} search={search} query={{ ...filters, ...overdueOnly, ...unconfirmedOnly }} todayKey={storedDayKey(sgToday())} />;

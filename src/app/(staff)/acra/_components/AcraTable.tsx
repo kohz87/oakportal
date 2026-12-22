@@ -61,7 +61,6 @@ export function AcraTable({ rows, search, sort, emptyText, emptyHint }: AcraTabl
         emptyText={emptyText}
         emptyHint={emptyHint}
       />
-      {visible.includes("fye") ? <p className="foot-note">FYE (calculated) is worked back from the accounts due date. It is wrong if ACRA gave the company an extension of time.</p> : null}
     </>
   );
 }

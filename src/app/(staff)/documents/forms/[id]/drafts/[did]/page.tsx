@@ -47,6 +47,7 @@ export default async function Page(props: { params: Promise<{ id: string; did: s
   return (
     <>
       <PageHead
+        back={"/documents/forms/" + id + "?tab=drafts"}
         breadcrumb={
           <>
             <Link href="/documents/forms">Forms</Link> / <Link href={"/documents/forms/" + id}>{formTitle}</Link> / Saved draft

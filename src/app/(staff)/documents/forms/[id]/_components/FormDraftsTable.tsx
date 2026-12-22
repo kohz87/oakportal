@@ -9,7 +9,8 @@ const COLUMNS: DataColumn<DraftTableRow>[] = [
   {
     key: "respondentEmail",
     label: "Respondent",
-    render: (row) => <b>{row.respondentEmail ?? row.respondentName ?? "Unnamed"}</b>,
+    render: (row) => <b>{row.respondentName ?? row.respondentEmail ?? "Unnamed respondent"}</b>,
+    sub: (row) => (row.respondentName && row.respondentName !== row.respondentEmail ? row.respondentEmail : null),
   },
   { key: "companyName", label: "Company", render: (row) => responseCompanyLabel(row.companyName) },
   { key: "progress", label: "Progress", render: (row) => (
@@ -55,7 +56,7 @@ export function FormDraftsTable({ formId, rows, canExtend, canDelete, sort }: Fo
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/forms/" + formId + "/drafts/" + row.id}
-        rowActions={(row) => <DraftRowActions formId={formId} row={{ id: row.id, expiresOn: row.expiresOn, who: row.respondentEmail ?? row.respondentName ?? "Unnamed" }} canExtend={canExtend} canDelete={canDelete} />}
+        rowActions={(row) => <DraftRowActions formId={formId} row={{ id: row.id, expiresOn: row.expiresOn, who: row.respondentName ?? row.respondentEmail ?? "Unnamed respondent" }} canExtend={canExtend} canDelete={canDelete} />}
         emptyText="No saved drafts"
         emptyHint="People who save part of the form appear here until their link runs out."
       />

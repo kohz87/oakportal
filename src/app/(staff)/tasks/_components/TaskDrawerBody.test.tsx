@@ -13,7 +13,6 @@ vi.mock("@/server/tasks/get-task", () => ({
 vi.mock("../[id]/_components/StageList", () => ({ StageList: () => null }));
 vi.mock("../[id]/_components/TaskFailureNote", () => ({ TaskFailureNote: () => null }));
 vi.mock("./TaskDrawerActions", () => ({ TaskDrawerActions: () => null }));
-vi.mock("./TaskDrawerClose", () => ({ TaskDrawerClose: () => null }));
 
 import { TaskDrawerBody } from "./TaskDrawerBody";
 
@@ -24,15 +23,15 @@ describe("TaskDrawerBody", () => {
   });
 
   it("cuts a very long company name in the header and keeps it whole as the hover title", async () => {
-    const html = renderToStaticMarkup(await TaskDrawerBody({ taskId: "t1", closeHref: "/tasks" }));
+    const html = renderToStaticMarkup(await TaskDrawerBody({ taskId: "t1" }));
     expect(html).toContain('class="clip-name"');
     expect(html).toContain('title="' + LONG.replace(/&/g, "&amp;") + '"');
   });
 
   it("says Overdue beside the status of a late task, not of a completed one", async () => {
     state.dueDate = new Date("2020-01-01T00:00:00Z");
-    expect(renderToStaticMarkup(await TaskDrawerBody({ taskId: "t1", closeHref: "/tasks" }))).toContain(">Overdue<");
+    expect(renderToStaticMarkup(await TaskDrawerBody({ taskId: "t1" }))).toContain(">Overdue<");
     state.status = "COMPLETED";
-    expect(renderToStaticMarkup(await TaskDrawerBody({ taskId: "t1", closeHref: "/tasks" }))).not.toContain(">Overdue<");
+    expect(renderToStaticMarkup(await TaskDrawerBody({ taskId: "t1" }))).not.toContain(">Overdue<");
   });
 });

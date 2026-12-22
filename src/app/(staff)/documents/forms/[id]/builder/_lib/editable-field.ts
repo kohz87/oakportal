@@ -26,6 +26,8 @@ export interface EditableField {
   label: string | null;
   type: FormFieldType;
   isRequired: boolean;
+  /** The question holds an ID number (the same rule as submissions). */
+  isIdNumber?: boolean;
   choices: string[];
   /** Choices already selected when the client opens the form. */
   preselectedChoices?: string[];
@@ -42,7 +44,7 @@ export interface EditableField {
   /** The choices as editor rows: each keeps the index of the stored choice it came from, so rewording keeps its stored value. */
   optionDrafts?: OptionDraft[];
   /** The choice display settings stored on the question (Oakcloud's layout, side-by-side, minimum and own-answer keys). */
-  choiceSettings?: { layout: "list" | "buttons"; inlineRight: boolean; minSelected: number | null; allowCustom: boolean };
+  choiceSettings?: { layout: "list" | "buttons" | "row"; inlineRight: boolean; minSelected: number | null; allowCustom: boolean };
   /** The list the question is linked to (its choices come from the list), or null. */
   linkedPresetId?: string | null;
   /** An older copy of a list: its choices were copied onto the question and are not kept in step with the list. */

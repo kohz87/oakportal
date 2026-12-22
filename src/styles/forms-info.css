@@ -17,7 +17,28 @@
 .pub-heading-2 { font-size: 18px; }
 .pub-heading-3 { font-size: 16px; }
 
-.pub-label-line { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* The label stays at the top of its line and shares a baseline with "More information", so it lines up with the label of a
+   question that has neither a pill nor a tooltip. Where questions can sit side by side (a form 640px wide or more) the pill is
+   lifted by at least its own top space; stacked, it keeps that space, so it stays clear of the question above. The row gap
+   gives the lift back when the pill wraps under a long label. */
+.pub-label-line { --lift: 0px; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(6px + var(--lift)) 6px; }
+.pub-label-line > .pub-label + .pub-more { margin-top: calc(-1 * var(--lift)); }
+@container pub-form (min-width: 640px) {
+  .pub-label-line { --lift: 12px; }
+  /* Every head of a line gets the same space, so labels stay level and the pill keeps 10px from the box above. */
+  .pub-head, .pub-row-inline { padding-top: 6px; }
+}
+/* A narrow screen gives the pill's summary more top space. */
+@media (max-width: 760px) {
+  @container pub-form (min-width: 640px) {
+    .pub-label-line { --lift: 16px; }
+    /* The larger lift would bring the pill up to the box above: more space. A choice question beside its label has no head. */
+    .pub-head, .pub-row-inline { padding-top: 10px; }
+  }
+}
+/* The (i) button is taller than the label: its negative margins centre it on the label without moving the label, and it reaches
+   no further under the line than the 6px above the box. */
+.pub-label-line > .info-tip { align-self: flex-start; margin-block: -6px; }
 .pub-label-line .info-tip { position: static; }
 /* "More information" always opens below the title: the closed pill stays beside it, an open one takes a full line of its own. */
 .pub-label-line > .pub-more[open] { flex-basis: 100%; }
@@ -42,6 +63,9 @@
 .pub-more[class*="pub-tint-"] { padding: 8px 12px; }
 .pub-more summary { cursor: pointer; color: var(--blue); }
 .pub-more summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .pub-label-line > .info-tip { margin-block: -14px -6px; }
+}
 @media (max-width: 760px) {
   .pub-more summary { padding-block: 12px; }
   /* The tinted box adds no height of its own to that finger-sized line. */

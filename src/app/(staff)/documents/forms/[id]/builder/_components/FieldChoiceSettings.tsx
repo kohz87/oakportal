@@ -1,26 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SegmentedControl, TextInput, TogglePill } from "@/components/ui";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 
 export interface FieldChoiceSettingsField {
   type: string;
-  choiceLayout: "list" | "buttons";
+  choiceLayout: "list" | "buttons" | "row";
   choiceInlineRight: boolean;
   choiceMinSelected: number | null;
   choiceAllowCustom: boolean;
 }
 
-// The choice settings a question type offers: layout and side-by-side (choice questions), a minimum (multiple choice) and a typed answer (dropdown).
+// The choice settings a question type offers: layout and side of the question (choice questions), a minimum (multiple choice) and a typed answer (dropdown).
 export function FieldChoiceSettings({ field }: { field: FieldChoiceSettingsField }) {
-  const [layout, setLayout] = useState<"list" | "buttons">(field.choiceLayout);
+  const [layout, setLayout] = useState<FieldChoiceSettingsField["choiceLayout"]>(field.choiceLayout);
   const [minimum, setMinimum] = useState(field.choiceMinSelected === null ? "" : String(field.choiceMinSelected));
+  const root = useRef<HTMLFieldSetElement>(null);
   const isChoice = field.type === "SINGLE_CHOICE" || field.type === "MULTIPLE_CHOICE";
   const isMultiple = field.type === "MULTIPLE_CHOICE";
   const isDropdown = field.type === "DROPDOWN";
   if (!isChoice && !isDropdown) return null;
   return (
-    <fieldset className="frm-layout field-choice-settings">
+    <fieldset className="frm-layout field-choice-settings" ref={root}>
       <legend>Choices</legend>
       <input type="hidden" name="choiceSettingsFor" value={field.type} />
       {isChoice ? (
@@ -33,11 +35,16 @@ export function FieldChoiceSettings({ field }: { field: FieldChoiceSettingsField
               items={[
                 { value: "list", label: "List" },
                 { value: "buttons", label: "Buttons" },
+                { value: "row", label: "Side by side" },
               ]}
               value={layout}
-              onChange={(value) => setLayout(value === "buttons" ? "buttons" : "list")}
+              onChange={(value) => {
+                setLayout(value === "buttons" || value === "row" ? value : "list");
+                if (root.current) markDialogDirty(root.current);
+              }}
             />
           </div>
+          {layout === "row" ? <p className="foot-note">A choice with detail text, its own choices or a box to fill in takes a line of its own.</p> : null}
           <TogglePill name="choiceInlineRight" value="true" label="Show the choices on the right of the question" defaultChecked={field.choiceInlineRight} />
         </>
       ) : null}

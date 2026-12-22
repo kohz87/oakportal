@@ -20,6 +20,7 @@ export function diffFieldSetup(original: FieldSetup, next: FieldSetup): FieldSet
   if (original.hideLabel !== next.hideLabel) patch.hideLabel = next.hideLabel;
   if (original.readOnly !== next.readOnly) patch.isReadOnly = next.readOnly;
   if (original.showOnSummary !== next.showOnSummary) patch.showOnSummary = next.showOnSummary;
+  if (original.nameCheckRequired !== next.nameCheckRequired) patch.nameCheckMode = next.nameCheckRequired ? "strict" : "advisory";
   if (original.key !== next.key) patch.key = next.key;
   if (original.type !== next.type) patch.type = next.type;
   if (original.defaultValue !== next.defaultValue) patch.defaultValue = next.defaultValue === "" ? null : next.defaultValue;

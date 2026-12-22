@@ -152,7 +152,7 @@ src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredForm.tsx — Rea
 src/app/(staff)/companies/[id]/_components/fee-lines/ReviewAgainButton.tsx — Review again button
 src/app/(staff)/companies/[id]/_components/ConfirmPeriodRowButton.tsx — One-click confirm of a shown period
 src/app/(staff)/companies/[id]/_components/FinancialPeriodsCard.tsx — Financial periods card on the Services tab; anchor `#financial-periods`
-src/app/(staff)/companies/[id]/_components/financial-periods-return.test.tsx — Tests the financial periods anchor and the Back to deadlines link on the client page
+src/app/(staff)/companies/[id]/_components/financial-periods-return.test.tsx — Tests the financial periods anchor, and Back on the client page when the client cannot be opened
 src/app/(staff)/companies/[id]/_components/RemovePeriodButton.tsx — Remove button for a stored period
 src/app/(staff)/companies/[id]/_components/SetPeriodButton.tsx — Opens the "Set a period" dialog
 src/app/(staff)/companies/[id]/_components/SetPeriodForm.tsx — Form to set a period by hand
@@ -190,15 +190,16 @@ src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The fields in
 src/app/(staff)/deadlines/_components/DeadlineFilterForm.tsx — "…" filters menu for deadlines, after the view switch
 src/app/(staff)/deadlines/_components/DeadlineMatrixView.tsx — Matrix view: one row per company and one column per deadline type; its empty state names the active filters
 src/app/(staff)/deadlines/_components/DeadlineOwnerForm.tsx — Form that sets the staff owner of a deadline
-src/app/(staff)/deadlines/_components/DeadlinePager.tsx — Previous and next links for the table
 src/app/(staff)/deadlines/_components/DeadlineProof.tsx — The record of a closed or waived deadline: the note and file for a filing, or the reason for a waiver
 src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.tsx — Form that sets who files a deadline (firm, client or provider); no filer set shows our firm
 src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.test.tsx — Tests that no filer set shows our firm
 src/app/(staff)/deadlines/_components/DeadlineStatRow.tsx — Four counts across all deadlines
 src/app/(staff)/deadlines/_components/DeadlineStatRow.test.tsx — Tests the Overdue tile wording
 src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines; the Action follows the next step, and its empty state names the active filters
+src/app/(staff)/deadlines/_components/DeadlineTableView.test.tsx — tests the Deadlines table's pager
 src/app/(staff)/deadlines/_components/DeadlineTable.test.tsx — Tests the Action column for each kind of next step and the phone-layout class
 src/app/(staff)/deadlines/_components/DeadlineTableView.tsx — The table view: one page of deadlines, each row linking to its drawer
+src/app/(staff)/deadlines/_components/DeadlineViewBody.test.tsx — tests a Deadlines page past the end
 src/app/(staff)/deadlines/_components/DeadlineViewBody.tsx — Picks the matrix, table, calendar or workload body for the chosen view, with its empty-state words
 src/app/(staff)/deadlines/_components/DeadlineViewSwitch.tsx — Segmented control that switches between the deadline views
 src/app/(staff)/deadlines/_components/DeadlineWorkloadView.test.tsx — Tests for the workload rows linking to the owner-filtered table and reading as their visible text
@@ -211,6 +212,7 @@ src/app/(staff)/deadlines/_components/DeadlineCalendarNav.tsx — Previous month
 src/app/(staff)/deadlines/_components/DeadlineCalendarSection.test.tsx — Tests that the month is named once: by the month links, or by each card for a date range
 src/app/(staff)/deadlines/_components/DeadlineCalendarSection.tsx — The calendar view: one month at a time (the month in the address, the current month by default), with month links and an
 src/app/(staff)/deadlines/_components/DeadlineOverdueStrip.tsx — Late filings are due on days before today, so they may sit outside the month on show
+src/app/(staff)/deadlines/_components/DeadlineOwnerForm.saved.test.tsx — the owner form shows a saved message and leaves the drawer's memory of other typing alone
 
 ## src/app/(staff)/deadlines/_lib
 src/app/(staff)/deadlines/_lib/calendar-chip-tone.test.ts — test
@@ -622,6 +624,7 @@ src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.tsx — Confirmation t
 src/app/(staff)/tasks/[id]/_components/CurrentStageCard.test.tsx — Tests for CurrentStageCard: complete button and checklist boxes off while the task is paused
 src/app/(staff)/tasks/[id]/_components/CurrentStageCard.tsx — The stage the task is on now: its checklist and the form that completes it
 src/app/(staff)/tasks/[id]/_components/EditTaskForm.tsx — Form to edit task title, owner, due date and priority
+src/app/(staff)/tasks/[id]/_components/MarkFailedForm.saved.test.tsx — "Mark failed" reports success while its form is still on the page
 src/app/(staff)/tasks/[id]/_components/MarkFailedForm.tsx — Mark failed button and small form that asks for the reason
 src/app/(staff)/tasks/[id]/_components/StageList.tsx — Every stage of the task in order
 src/app/(staff)/tasks/[id]/_components/StageRow.tsx — One stage in the stage list: its place, type, checklist progress and status
@@ -660,7 +663,7 @@ src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per s
 src/app/(staff)/tasks/_components/TaskBoardCard.test.tsx — Tests that a board card is headed by the company, without a repeated title, and marks late work
 src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board, headed by its company
 src/app/(staff)/tasks/_components/TaskDrawerBody.test.tsx — Tests the drawer header: a long company name is cut with a hover title, and a late task says Overdue
-src/app/(staff)/tasks/_components/TaskDrawerBody.tsx — loads a task into the drawer: header with Close, stage list, one action row, failure note
+src/app/(staff)/tasks/_components/TaskDrawerBody.tsx — loads a task into the drawer: header row with title and X, stage list, one action row, failure note
 src/app/(staff)/tasks/_components/TaskDrawerFrame.tsx — task drawer shell (Escape or the scrim closes it)
 src/app/(staff)/tasks/_components/TaskFilterBar.tsx — "…" filters menu for the task list (Show, Status, Company, Owner; plus search on the board), with a no-JS form
 src/app/(staff)/tasks/_components/TaskFilterFields.tsx — Selects inside the filters menu, now including a Show (quick filter) select
@@ -778,7 +781,6 @@ src/app/(staff)/setup/rules/_lib/choose-rule-code.test.ts — Tests the rule cod
 src/app/(staff)/setup/rules/_lib/choose-rule-code.ts — Picks a unique rule code and reports typed-code conflicts
 src/app/(staff)/tasks/[id]/_lib/task-action-label.ts — Button wording of each task status change
 src/app/(staff)/tasks/_components/TaskDrawerActions.tsx — Drawer action row: one primary, Mark waiting, Hand to Score, Open task page, and More (Pause; Cancel and Mark failed below a divider)
-src/app/(staff)/tasks/_components/TaskDrawerClose.tsx — Close button in the drawer header
 src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task drawer (only rendered when it holds something)
 src/app/(staff)/tasks/_components/TaskBoardPipelinePicker.tsx — Pipeline chips above the board
 src/app/(staff)/tasks/_components/TaskCapNote.test.tsx — Tests for TaskCapNote

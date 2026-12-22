@@ -16,6 +16,7 @@ export default async function Page() {
   return (
     <>
       <PageHead
+        back="/"
         breadcrumb="Profile"
         title="Signature specimen"
         subtitle="Used to fill your signature fields faster; you are always asked before it is applied"

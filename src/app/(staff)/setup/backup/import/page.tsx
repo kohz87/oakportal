@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ButtonLink, Card, EmptyState, PageHead } from "@/components/ui";
+import { Card, EmptyState, PageHead } from "@/components/ui";
+import { BackLink } from "@/components/ui/BackLink";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
 import { assertOakcloudImportAccess } from "@/server/migration-import/access/assert-oakcloud-import-access";
@@ -20,9 +21,9 @@ export default async function Page() {
   const ctx = await requireCtx();
   const heading = (
     <PageHead
+      back="/setup/backup"
       title="Import from Oakcloud"
       subtitle="Every workspace in an Oakcloud backup is brought across. A preview comes first and writes nothing."
-      actions={<ButtonLink href="/setup/backup" variant="default">Back to backups</ButtonLink>}
     />
   );
   if (!oakcloudImportEnabled()) {
@@ -36,7 +37,7 @@ export default async function Page() {
   try {
     await assertOakcloudImportAccess(ctx);
   } catch (err) {
-    if (err instanceof PermissionError) return <EmptyState title="You cannot import backups." />;
+    if (err instanceof PermissionError) return <EmptyState title="You cannot import backups." action={<BackLink fallback="/setup/backup" />} />;
     throw err;
   }
   const [latest, staged] = await Promise.all([latestImportRecord(), listStagedOakbackups(ctx)]);

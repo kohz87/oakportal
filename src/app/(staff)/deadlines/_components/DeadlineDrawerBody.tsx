@@ -1,4 +1,4 @@
-import { EmptyState, type SelectOption } from "@/components/ui";
+import { DrawerHead, EmptyState, type SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
@@ -13,7 +13,12 @@ export async function DeadlineDrawerBody({ deadlineId, backHref }: { deadlineId:
     detail = await getDeadline(ctx, { deadlineId });
   } catch (err) {
     if (err instanceof AppError) {
-      return <EmptyState title="Deadline not found" description={err.message} />;
+      return (
+        <>
+          <DrawerHead title="Deadline" />
+          <EmptyState title="Deadline not found" description={err.message} />
+        </>
+      );
     }
     throw err;
   }

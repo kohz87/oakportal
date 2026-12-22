@@ -77,7 +77,7 @@ export async function runFormPost(
   const link = formString(capped.form, "link");
   // A failed post opens the page it came from (the address only ever holds a page key; the page checks it).
   const page = (formString(capped.form, "page") ?? "").slice(0, 200) || null;
-  const target: FormPostTarget = { publicId: canonicalId, workspaceId: found.workspaceId, formId: found.formId };
+  const target: FormPostTarget = { publicId: canonicalId, workspaceId: found.workspaceId, formId: found.formId, ip: clientIp(request.headers) };
   try {
     const location = await handle(ctx, capped.form, target);
     return seeOther(location, draftCookieForRedirect(location, canonicalId, limits === "step"));

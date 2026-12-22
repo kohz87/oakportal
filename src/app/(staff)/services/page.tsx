@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
+import { DrawerHead, EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { firstParam } from "@/lib/url/first-param";
 import { clampPage } from "@/lib/sort/clamp-page";
 import { readPage } from "@/lib/url/read-page";
@@ -138,7 +138,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           {owner ? (
             <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={owner.archived} ownerUserId={owner.ownerUserId} />
           ) : (
-            <EmptyState title="Service not found" description="It may have been removed." />
+            <>
+              <DrawerHead title="Service" />
+              <EmptyState title="Service not found" description="It may have been removed." />
+            </>
           )}
         </ServiceDrawerFrame>
       ) : null}

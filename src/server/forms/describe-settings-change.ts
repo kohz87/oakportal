@@ -12,6 +12,7 @@ const GROUP_OF_KEY: Record<string, string> = {
   hideFooter: "logo",
   fileNaming: "fileNaming",
   responseTable: "responseTable",
+  respondent: "respondent",
 };
 
 export function describeSettingsChange(patch: Record<string, unknown>, title: string): string {
@@ -30,6 +31,7 @@ export function describeSettingsChange(patch: Record<string, unknown>, title: st
   if (group === "closes") return "Changed when " + title + " closes";
   if (group === "logo") return "Changed the logo and footer on " + title;
   if (group === "fileNaming") return "Changed file names on " + title;
+  if (group === "respondent") return "Changed the respondent name on " + title;
   if (group === "responseTable") return "Changed the responses list columns on " + title;
   return "Changed settings on " + title;
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ButtonLink, DataTable, EmptyClear, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import type { EmptyDescription } from "@/components/ui/describe-empty";
 import type { DeadlineTableRow } from "../_lib/to-table-row";
@@ -39,8 +40,8 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
   },
 ];
 
-// The deadline table (mockup tools:false: no tools row, no column chooser).
-export function DeadlineTable({ rows, sort, empty, clearHref }: { rows: DeadlineTableRow[]; sort: DataTableSort; empty: EmptyDescription; clearHref: string }) {
+// The deadline table (mockup tools:false: no tools row, no column chooser). What is passed inside sits in the same card, below it.
+export function DeadlineTable({ rows, sort, empty, clearHref, children }: { rows: DeadlineTableRow[]; sort: DataTableSort; empty: EmptyDescription; clearHref: string; children?: ReactNode }) {
   return (
     <section className="card dl-table">
       <DataTable
@@ -55,6 +56,7 @@ export function DeadlineTable({ rows, sort, empty, clearHref }: { rows: Deadline
         emptyHint={empty.hint}
         emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
+      {children}
     </section>
   );
 }

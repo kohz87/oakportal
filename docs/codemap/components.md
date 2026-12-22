@@ -25,6 +25,10 @@ src/components/public/PublicFooter.tsx — Footer of client pages: Oakportal, th
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window owner (Ctrl J or the open event, ignored while a dialog is open); state in askScoreWindowReducer; knows the open company from the path
+src/components/shell/BackFromMissing.test.ts — tests Back on the not-found page
+src/components/shell/BackFromMissing.tsx — Back on the not-found page, which also forgets that address
+src/components/shell/BackScopeProvider.tsx — tells the pages below whose trail and list memory these are
+src/components/shell/BackTrail.tsx — records addresses, scroll and Back clicks, and restores scroll
 src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines, Billing, E-signing, Services, Contacts and Generated documents lists; listed A to Z, type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
 src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies A to Z by name for the company selector
 src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
@@ -67,6 +71,7 @@ src/components/shell/is-text-cut.ts — isTextCut(): true when an element's text
 src/components/shell/is-text-cut.test.ts — Tests for isTextCut
 src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cosel.ws-sel select, so search keeps its row at 768) calling a switch action
 src/components/shell/apply-theme.ts — Sets the theme on the document
+src/components/shell/back-trail-wiring.test.ts — Tests Back from the shell's recorder to the button
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
 src/components/shell/save-theme.ts — Applies and remembers a theme choice and tells every toggle
 src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map, each with the permissions it needs
@@ -86,9 +91,10 @@ src/components/shell/system-theme.ts — Reads the operating-system theme prefer
 src/components/shell/theme-type.ts — Theme type (light or dark)
 src/components/shell/use-palette-search.ts — Hook: clients and people for the typed text, fetched after a short pause, newest answer wins
 src/components/shell/use-theme.ts — Hook: the current theme and a toggle, shared by every toggle on the page
+src/components/shell/useDismiss.escape.test.ts — Tests that Escape closes an open menu before the panel around it
 src/components/shell/toIconName.ts — Narrows nav icon name to a known IconName
 src/components/shell/types.ts — Shell types: ShellUser, WorkspaceOption, CompanyOption, BadgeInfo, NotificationItem, SearchExtraItem
-src/components/shell/useDismiss.ts — Hook: close popover on outside click (pressedOutside), Escape, route change
+src/components/shell/useDismiss.ts — Hook: close popover on outside press (pressedOutside), focus moving outside (focusLeft), Escape, route change; while open it takes Escape before a drawer or dialog
 src/components/shell/count-unread-notifications.ts — countUnreadNotifications(): how many bell items are not marked read
 src/components/shell/dock-section.ts — dockSection(): the dock item lit for a path (profile pages light nothing)
 src/components/shell/dock-section.test.ts — Test: dock highlight for profile (none), Home, preview, edit and unknown pages
@@ -132,7 +138,7 @@ src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row,
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
-src/components/ui/Drawer.tsx — Side drawer with the same X button and discard question as Dialog
+src/components/ui/Drawer.tsx — Side drawer with the same discard question as Dialog; its X is in the content's DrawerHead
 src/components/ui/EmptyState.tsx — Empty state: one muted line (title and description as two sentences) for lists, or with table the mockup table empty state (inbox icon, bold title, hint)
 src/components/ui/count-search-results.ts — How many results the page shows now, for the screen reader announcement
 src/components/ui/describe-empty.test.ts — Tests for describeEmpty
@@ -152,7 +158,9 @@ src/components/ui/ValueMenu.tsx — a bold value with a chevron that opens a sho
 src/components/ui/value-menu-step.test.ts — Tests arrow, Home and End steps
 src/components/ui/value-menu-step.ts — Which item a key moves to in an open value menu
 src/components/ui/ValueMenu.test.tsx — Tests the value menu button, hidden items and disabled state
-src/components/ui/PageHead.tsx — Page header: title, subtitle, actions; the breadcrumb shows only when it holds a link
+src/components/ui/BackLink.tsx — The Back button above a sub-page's title
+src/components/ui/PageHead.back.test.tsx — Tests that a sub-page's header draws Back
+src/components/ui/PageHead.tsx — Page header: Back, title, subtitle, actions; the breadcrumb shows only when it holds a link
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
@@ -196,6 +204,9 @@ src/components/ui/live-search-href.ts — The address after a search change: sea
 src/components/ui/mark-search-scope.ts — Dims the list and makes rows, tabs, tiles, chips and pager inert while search results are out of date
 src/components/ui/pick-visible-columns.test.ts — Tests for pickVisibleColumns
 src/components/ui/pick-visible-columns.ts — Filters DataTable columns to the visible keys
+src/components/ui/read-jump-page.test.ts — tests reading a typed page number
+src/components/ui/read-jump-page.ts — reads a typed "Go to page" number; a page from 1 to the last, or null
+src/components/ui/read-paged-memory.ts — reads a list's remembered page and the filter it belonged to
 src/components/ui/read-stored-columns.test.ts — Tests for readStoredColumns
 src/components/ui/read-stored-columns.ts — Reads saved column keys for a table
 src/components/ui/default-storage.ts — The browser localStorage, or null when unavailable
@@ -207,6 +218,7 @@ src/components/ui/schedule-live-search.test.ts — Tests for scheduleLiveSearch
 src/components/ui/schedule-live-search.ts — Applies a search change after a pause; a cleared box applies at once; returns a cancel function
 src/components/ui/statusLabel.ts — Readable label for a status key (Finalized spelling)
 src/components/ui/statusTone.ts — Status word to pill tone
+src/components/ui/tab-memory.test.ts — Tests remembering and reading per-tab list memory
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
 src/components/ui/use-live-search.ts — State of a search box that lives in the address: debounced typing, instant clear and Enter, follows outside changes, announces results
 src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert (through holdInert, so overlapping panels cannot leave it inert) (steps aside while focus is in an open date calendar)
@@ -223,6 +235,8 @@ src/components/ui/with-search-param.ts — Returns a query string with one param
 src/components/ui/with-search-param.test.ts — Tests for withSearchParam
 src/components/ui/use-url-filter.ts — Hook returning setFilter(key, value): changes one URL search parameter with router.replace
 src/components/ui/use-paged-rows.tsx — Pages a list that is already in the browser, and returns the pager
+src/components/ui/use-tab-key.ts — builds a memory key from person, workspace, path and name
+src/components/ui/use-tab-memory.ts — page state kept across the tab's pages
 src/components/ui/use-paged-rows.test.tsx — Tests for usePagedRows
 src/components/ui/paged-state.ts — The page a paged list is on, back to page 1 when its reset key changes
 src/components/ui/paged-state.test.ts — Tests for pagedState
@@ -232,6 +246,7 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 
 ## src/styles
 src/styles/auth.css — Sign-in and public page styles
+src/styles/back-link-centred.test.ts — tests that Back is centred on centred pages
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus; the overview card grid (.ov-grid); the edit page grid and field rows.
 src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note, and a striped comparison table
@@ -241,6 +256,8 @@ src/styles/esigning-dead-classes.test.ts — Tests that the dropped wizard class
 src/styles/esigning-wizard-layout.test.ts — Tests the chosen tint, the stacked narrow form and the floating bar rules as sheet text
 src/styles/esigning-wizard.css — New envelope wizard: chosen-card avatar ring, the stacked Someone else form, the compact Pinned card and the people on step 5
 src/styles/floating-bar.css — The floating action bar: one row, two on a phone, above the dock
+src/styles/forms-choice-row.css — "Side by side" choices on the public form
+src/styles/forms-choice-row.test.ts — tests of the NF7 and NF11 style rules
 src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/forms.css — forms screens styles (list cards, builder, builder canvas widths, drop-off, progress, public FAQ, drawn signature, repeating sections on the public form, builder and response pages)
@@ -273,6 +290,7 @@ src/components/editor/editor-extensions.ts — The editor's nodes and marks; doc
 src/components/editor/EditorToolbar.tsx — Formatting toolbar; document mode adds undo, redo and table editing, compact mode is flat with worded buttons
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
+src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
 src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control
@@ -404,14 +422,22 @@ src/components/ui/min-width-style.ts — Header min-width style for fixed column
 src/components/ui/useErrorIntoView.ts — Scrolls a dialog's or drawer's first alert into view above the sticky footer
 src/components/ui/width-class.ts — `fx` or `tx` class for a column
 src/components/ui/autosize-textarea.ts — JS autosize fallback for browsers without `field-sizing`
+src/components/ui/back-scope-context.ts — the person-and-workspace context
 src/components/ui/stat-columns.test.ts — Tests for the above
 src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
 src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel
-src/components/ui/Pager.tsx — Shared Previous/Next pager (links, or with onPage two buttons that stay and are aria-disabled at the ends) with a "x-y of N · page p of n" summary; pageParam names the page for a second list on the same page
+src/components/ui/Pager.tsx — Shared Previous/Next and "Go to page" pager (links, or with onPage buttons that stay and are aria-disabled at the ends) with a "x-y of N · page p of n" summary; pageParam names the page for a second list on the same page
+src/components/ui/PagerJump.test.tsx — tests the jump box: keys, clicks, messages, size
+src/components/ui/PagerJump.tsx — "Go to page" box and Go button for a paged list (link or button mode)
+src/components/ui/show-list-start.ts — Scrolls a list's start into view after a page jump
+src/components/ui/show-list-start.test.ts — Tests for showListStart
 src/components/ui/pager-href.test.ts — Unit test for the pager link builder
 src/components/ui/pager-href.ts — Builds a list link with ?page=N (or another named page parameter), keeping the filters
 src/components/ui/MenuPop.test.tsx — Test for it
 src/components/ui/MenuPop.tsx — Popover as a named group that takes and returns focus
+src/components/ui/move-menu-focus.ts — Arrow keys, Home and End move between the choices of an open menu
+src/components/ui/move-menu-focus.test.ts — Tests for moveMenuFocus
+src/components/ui/MenuPop.keys.test.tsx — Tests that the shared menu moves focus with the arrow keys
 src/components/ui/dialog-forms-no-autofocus.test.ts — Guards the focus-return fix
 src/components/ui/useMenuFocus.ts — Focus handling for menus
 src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters on the left, "..." then Columns on the right
@@ -428,6 +454,7 @@ src/components/ui/is-leave-label.test.ts — Tests for isLeaveLabel
 src/components/ui/is-leave-label.ts — Whether a button text is a way out of a dialog (Cancel, Close), which asks first like the X
 src/components/ui/leaving-href.test.ts — Tests for leavingHref
 src/components/ui/leaving-href.ts — The path a clicked link would leave to, or null for new tabs, downloads, other sites and same-page links
+src/components/ui/list-memory.test.ts — Tests that a list's page and category come back after Back
 src/components/ui/lock-page-scroll.test.ts — Tests for the counted page scroll lock
 src/components/ui/lock-page-scroll.ts — Stops the page behind an open dialog or panel from scrolling (counted, so only the panel has a scrollbar)
 src/components/ui/mark-dialog-dirty.test.ts — Tests for markDialogDirty
@@ -527,9 +554,11 @@ src/components/ui/date-input-wiring.test.ts — Pins, as text, where the date bo
 src/components/shell/pressed-outside.ts — Whether a press is outside a popover (a press in an open date calendar is not)
 src/components/shell/pressed-outside.test.ts — Tests for pressedOutside
 src/components/shell/StuckUpdateNudge.tsx — Draws nothing; re-renders twice a second so a server action reply React lost track of still shows (mounted in the staff layout, so public pages do not run it)
+src/components/shell/focus-left.ts — focusLeft(area, target): focus has left a popover (not its calendar, a box around it, or a dialog it opened)
 src/components/shell/start-render-nudge.ts — Calls a render on a 500 ms beat while the page is visible, with no timer while hidden; returns the stop
 src/components/shell/start-render-nudge.test.ts — Tests for startRenderNudge
 src/components/shell/stuck-update-nudge-mount.test.ts — Pins that only the staff layout mounts StuckUpdateNudge
+src/components/shell/useDismiss.focus.test.ts — Tests an open menu closes when focus leaves it
 src/components/ui/calendar-constants.ts — Sizes, year limits and month and weekday labels of the calendar
 src/components/ui/calendar-key-action.ts — What a key pressed in the date text box does to the calendar (open, move in, close, commit on Enter)
 src/components/ui/calendar-key-action.test.ts — Tests for calendarKeyAction
@@ -556,6 +585,7 @@ src/components/ui/watch-calendar-escape.test.ts — Tests that Escape stops at t
 src/styles/calendar.css — The date calendar: popover card, month header, day buttons, Today (tokens only)
 src/styles/calendar-styles.test.ts — Tests that calendar.css has no hex colour, loads before touch.css, is 44px on touch and fits a phone
 src/components/ui/DateTimeInput.test.tsx — Checks the date and time box starts on a given moment and posts it unchanged
+src/components/ui/DrawerHead.tsx — A drawer's one header row: title (two lines at most) and the X, staying in view
 src/components/ui/TimeInput.test.tsx — Tests for TimeInput
 src/components/ui/TimeInput.tsx — Time of day box: free typing plus a list of times, written as 2:30 pm
 src/components/ui/time-options.test.ts — Tests for timeOptions
@@ -570,21 +600,29 @@ src/components/ui/column-resize-step.test.ts — Tests the arrow-key step of a c
 src/components/ui/column-resize-step.ts — How far an arrow key moves a column border: 16px, 64px with Shift
 src/components/ui/column-widths-storage-key.test.ts — Tests the saved-widths key and that it never collides with the visible-columns key
 src/components/ui/column-widths-storage-key.ts — The localStorage key that holds one table's resized column widths
+src/components/ui/drawer-close-context.ts — Context: the drawer's close, for the X in DrawerHead
+src/components/ui/drawer-head.test.tsx — Tests the drawer header row holds the title and the one X
 src/components/ui/measure-columns.test.tsx — Tests reading a table's drawn columns as percents, which can resize and their minimums
 src/components/ui/measure-columns.ts — Reads a table's drawn header cells: width as a percent, which ones can be resized, and each one's minimum
+src/components/ui/menus-share-dismiss.test.ts — Tests popovers close through useDismiss, not their own listeners
 src/components/ui/read-stored-widths.test.ts — Tests reading saved column widths, including bad or hostile saved text
 src/components/ui/read-stored-widths.ts — Reads a table's saved column widths; null when nothing usable is saved
+src/components/ui/read-tab-memory.ts — reads a remembered value
 src/components/ui/resize-columns.test.ts — Tests moving a column border: neighbour partner, minimums, total kept
 src/components/ui/resize-columns.ts — Moves the border between a column and its neighbour, keeping the total and every minimum
 src/components/ui/same-columns.test.ts — Tests the check that saved widths are for the columns now drawn
 src/components/ui/same-columns.ts — Says whether saved column widths are for exactly the columns now drawn (a column that came or went means they are not applied)
 src/components/ui/use-column-resize.test.tsx — Tests column resizing of a table box: handles, keys, drag, saving, reset, hidden columns
 src/components/ui/use-column-resize.tsx — Column resizing for one table box: places the grips in the header cells, holds the widths, saves them and writes their CSS (only while the columns drawn are the ones the widths were made for)
+src/components/ui/use-focus-heading-after-back.test.ts — Tests focus goes to the step heading after a wizard Back
+src/components/ui/use-focus-heading-after-back.ts — Hook: after a wizard's Back drops focus, the step's heading takes it
 src/components/ui/write-stored-widths.test.ts — Tests saving and clearing column widths, and that storage errors are ignored
 src/components/ui/write-stored-widths.ts — Saves a table's resized column widths; null clears them
+src/components/ui/write-tab-memory.ts — writes a remembered value
 src/styles/pickers.css — folder path (clickable parts and folder names underlined), new-folder form and refreshing-list styles
 src/styles/pickers-links.test.ts — Tests that clickable path parts and folder names are underlined with theme colours only, have a 44 px touch tap area on a pseudo-element, and are muted when disabled
 src/styles/table-rows.test.ts — Tests the table row colours (stripe, hover, ticked), the column grip rules and the e-signing list button styles
 src/styles/forms-choices.css — choices on the public form and in the builder: option boxes, buttons and cards, nested choices, signature box, searchable list, option lists dialog
 src/styles/forms-choices.test.ts — Test: the choices stylesheet uses no hex colours, has a phone rule, a pill focus style, equal-height pills and cards, and a locked-option style
 src/styles/forms-layout.test.ts — Test: repeat section spans the form grid, labels break between words, review control is a 2-column grid, answer labels align to the row top
+src/styles/walk-faults.test.ts — CSS rule tests for the layout faults found in the browser walk-through

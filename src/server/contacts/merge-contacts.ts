@@ -117,6 +117,7 @@ export async function mergeContacts(ctx: Ctx, input: unknown, options: { expecte
       companyCharges: references.charges,
       noteTabs: references.notes,
       contactFormLinks: references.formLinks,
+      formResponses: references.formResponses,
       pendingProposals: references.proposals,
       requestRecipients: references.requestRecipients,
       documentLinks: references.documentLinks,

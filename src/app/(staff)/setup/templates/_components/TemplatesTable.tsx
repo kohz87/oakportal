@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, Pill, SegmentedControl, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { usePagedRows } from "@/components/ui/use-paged-rows";
+import { useTabKey } from "@/components/ui/use-tab-key";
+import { useTabMemory } from "@/components/ui/use-tab-memory";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
@@ -35,12 +37,14 @@ const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 // always opens its own page (download or replace its Word file); without its file it cannot be generated from.
 export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
-  const [editing, setEditing] = useState(false);
+  const [mode, setMode] = useTabMemory<string>(useTabKey("template-mode"), "generate");
+  const editing = mode === "edit";
+  const pageKey = useTabKey("templates-page");
   // Category and status sort by the words shown, not the stored codes.
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
     key === "category" ? (TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category) : key === "isActive" ? (row.isActive ? "Active" : "Inactive") : (row as Record<string, unknown>)[key],
   );
-  const paged = usePagedRows(sorted, ["template", "templates"], [search, category, sort.current?.key, sort.current?.dir].join("|"));
+  const paged = usePagedRows(sorted, ["template", "templates"], [search, category, sort.current?.key, sort.current?.dir].join("|"), 50, false, pageKey);
   const empty = describeEmpty({
     noun: "templates",
     search,
@@ -62,7 +66,7 @@ export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { 
               { value: "edit", label: "Edit template" },
             ]}
             value={editing ? "edit" : "generate"}
-            onChange={(next) => setEditing(next === "edit")}
+            onChange={setMode}
           />
         </div>
       </div>

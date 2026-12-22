@@ -78,6 +78,7 @@ export default async function Page({ params }: PageProps) {
   return (
     <>
       <PageHead
+        back="/tasks"
         breadcrumb={<Link href="/tasks">Tasks</Link>}
         title={task.title}
         subtitle={subtitle}

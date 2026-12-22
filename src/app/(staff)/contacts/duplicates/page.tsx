@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ButtonLink, EmptyState, PageHead, Pager } from "@/components/ui";
+import { EmptyState, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { paginateRows } from "@/lib/sort/paginate-rows";
@@ -21,10 +21,10 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
   return (
     <>
       <PageHead
+        back="/contacts"
         breadcrumb={<Link href="/contacts">Contacts</Link>}
         title="Review duplicates"
         subtitle={subtitle}
-        actions={<ButtonLink href="/contacts">Back to contacts</ButtonLink>}
       />
       <section className="card" aria-label="Possible duplicates">
         {pairs.length === 0 ? (

@@ -1,6 +1,7 @@
 import { Button } from "./Button";
 import { ButtonLink } from "./ButtonLink";
 import { pagerHref } from "./pager-href";
+import { PagerJump } from "./PagerJump";
 
 export interface PagerProps {
   /** The current page, from 1. */
@@ -18,10 +19,12 @@ export interface PagerProps {
   onPage?: (page: number) => void;
   /** The address parameter that holds the page, when a page has two paged lists (for example "emailPage"). Default "page". */
   pageParam?: string;
+  /** Set false to keep the scroll position when a page link is followed. */
+  scroll?: boolean;
 }
 
-// Previous and next links for a long list, on the same look as the Audit log pager. Hidden when one page holds everything.
-export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", more = false, onPage, pageParam = "page" }: PagerProps) {
+// Previous, next and "Go to page" for a long list. Hidden when one page holds everything.
+export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", more = false, onPage, pageParam = "page", scroll }: PagerProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   if (pageCount <= 1) return null;
   const current = Math.min(Math.max(1, page), pageCount);
@@ -30,7 +33,7 @@ export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", 
   return (
     <nav className="tools-l" aria-label={label}>
       <span className="sub">
-        {first}-{last} of {total.toLocaleString("en-SG")}{more ? "+" : ""} {total === 1 ? noun[0] : noun[1]} · page {current} of {pageCount}
+        {first.toLocaleString("en-SG")}-{last.toLocaleString("en-SG")} of {total.toLocaleString("en-SG")}{more ? "+" : ""} {total === 1 ? noun[0] : noun[1]} · page {current.toLocaleString("en-SG")} of {pageCount.toLocaleString("en-SG")}
       </span>
       {onPage ? (
         // Both buttons stay, so the one just pressed keeps the keyboard focus on the first and last page.
@@ -45,17 +48,18 @@ export function Pager({ page, pageSize, total, baseHref, noun, label = "Pages", 
       ) : (
         <>
           {current > 1 ? (
-            <ButtonLink href={pagerHref(baseHref, current - 1, pageParam)} size="sm">
+            <ButtonLink href={pagerHref(baseHref, current - 1, pageParam)} size="sm" scroll={scroll}>
               Previous
             </ButtonLink>
           ) : null}
           {current < pageCount ? (
-            <ButtonLink href={pagerHref(baseHref, current + 1, pageParam)} size="sm">
+            <ButtonLink href={pagerHref(baseHref, current + 1, pageParam)} size="sm" scroll={scroll}>
               Next
             </ButtonLink>
           ) : null}
         </>
       )}
+      <PagerJump current={current} pageCount={pageCount} baseHref={baseHref} pageParam={pageParam} scroll={scroll} onPage={onPage} />
     </nav>
   );
 }

@@ -20,7 +20,7 @@ import { discardTemporaryNoticePdf } from "./discard-temporary-notice-pdf";
 // respondent's submit is not affected. Sends only when staff have switched it on. The temporary PDF is discarded once the mail is handed over
 // (every transport reads the bytes inside sendMail, so nothing reads it later).
 export async function notifyStaffOfResponse(input: { workspaceId: string; formId: string; submissionId: string }): Promise<void> {
-  const ctx = makeSystemCtx(input.workspaceId, "Form notice", ["forms:read"]);
+  const ctx = makeSystemCtx(input.workspaceId, "Form notice", ["forms:read", "companies:read"]);
   let temporary: { storedFileId: string; storageKey: string } | null = null;
   let recipientCount = 0;
   let mode: "attachments" | "link_only" = "link_only";

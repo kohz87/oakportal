@@ -1,7 +1,9 @@
 import type { ScopedTx } from "@/lib/db/scoped-types";
+import { moveResponseContacts } from "./move-response-contacts";
 
 // Re-points everything else that references a source contact to the master: officer and shareholder positions,
-// charges held (chargeHolder), note tabs, live form links, pending intake items, document request recipients, vault
+// charges held (chargeHolder), note tabs, live form links, the contact on form responses
+// (moveResponseContacts), pending intake items, document request recipients, vault
 // document links and pinned signers. Rows are moved as they are, deleted ones included, because the foreign keys restrict a contact
 // that is still referenced. A vault link the master (or an earlier source) already has for the same document is dropped, not duplicated, and
 // the master is pinned as a signer once if any of them was.
@@ -11,6 +13,8 @@ export async function mergeContactReferences(tx: ScopedTx, masterId: string, sou
   const shareholders = await tx.companyShareholder.updateMany({ where, data: { contactId: masterId } });
   const charges = await tx.companyCharge.updateMany({ where: { chargeHolderId: { in: [...sourceIds] } }, data: { chargeHolderId: masterId } });
   const notes = await tx.noteTab.updateMany({ where, data: { contactId: masterId } });
+  // Before form links and intake items move: it reads which contact each response shows now.
+  const formResponses = await moveResponseContacts(tx, masterId, sourceIds);
   const formLinks = await tx.contactFormLink.updateMany({ where: { ...where, unlinkedAt: null }, data: { contactId: masterId } });
   const proposals = await tx.proposal.updateMany({ where: { ...where, status: "PENDING" }, data: { contactId: masterId } });
   const recipients = await tx.documentRequestRecipient.updateMany({ where, data: { contactId: masterId } });
@@ -45,6 +49,7 @@ export async function mergeContactReferences(tx: ScopedTx, masterId: string, sou
     charges: charges.count,
     notes: notes.count,
     formLinks: formLinks.count,
+    formResponses,
     proposals: proposals.count,
     requestRecipients: recipients.count,
     documentLinks: documentLinks.count,

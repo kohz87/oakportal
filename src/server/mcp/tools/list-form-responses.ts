@@ -16,6 +16,6 @@ export const listFormResponsesTool = defineMcpTool({
     const page = await listSubmissions(ctx, { ...args, status: filter ?? "all", pageSize: 100 });
     return page.rows
       .slice(0, limit ?? 50)
-      .map(({ id, respondentName, respondentEmail, companyName, givenCompanyName, submittedAt, status, flagged }) => ({ id, respondentName, respondentEmail, companyName, givenCompanyName, submittedAt, status, flagged }));
+      .map(({ id, respondentName, respondentEmail, companyName, companyHidden, givenCompanyName, submittedAt, status, flagged }) => ({ id, respondentName, respondentEmail, companyName, companyHidden, givenCompanyName, submittedAt, status, flagged }));
   },
 });

@@ -1,6 +1,7 @@
 "use server";
 
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { RenamingUnfinishedError } from "@/server/forms/renaming-unfinished-error";
 import { saveFormSettings } from "@/server/forms/save-form-settings";
 import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
 import type { FormActionState } from "@/app/(staff)/documents/forms/_lib/form-action-state";
@@ -14,6 +15,8 @@ export async function saveFormSettingsAction(input: { formId: string; patch: Rec
     revalidateForms(input.formId);
     return { ok: true, formId: input.formId };
   } catch (err) {
+    // The choice is stored even though the renaming stopped, so the card must be shown what is stored.
+    if (err instanceof RenamingUnfinishedError) revalidateForms(input.formId);
     return mapActionError(err);
   }
 }

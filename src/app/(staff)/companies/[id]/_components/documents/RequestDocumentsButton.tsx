@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Button, Drawer } from "@/components/ui";
+import { Button, Drawer, DrawerHead } from "@/components/ui";
 import type { RequestContact } from "@/server/requests/list-request-contacts";
 import { RequestDocumentsForm } from "./RequestDocumentsForm";
 
@@ -22,6 +22,7 @@ export function RequestDocumentsButton({ companyId, contacts, label = "Request d
         {label}
       </Button>
       <Drawer open={open} onClose={close} label="Request documents">
+        <DrawerHead title="Request documents" />
         <RequestDocumentsForm companyId={companyId} contacts={contacts} onDone={close} />
       </Drawer>
     </>

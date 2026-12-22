@@ -40,7 +40,6 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
   useEffect(() => setDueExample(dueDateExample(new Date())), []);
   return (
     <form {...formProps} className="co-form">
-      <h2>Request documents</h2>
       <p className="foot-note">
         The client gets a secure link. Whatever they upload goes straight into this client’s vault, linked to this
         request, ready for review.

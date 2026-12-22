@@ -141,6 +141,24 @@ describe("a sent envelope's page", () => {
   });
 });
 
+describe("the CC people", () => {
+  const priya = { id: "c1", name: "Priya Raman", type: "CC", status: "QUEUED", email: "priya@kopi.example" };
+
+  it("have their own card right after the signers, only when there are some", async () => {
+    expect(await render()).not.toContain("Copies (CC)");
+    world.envelope = { ...SENT, recipients: [MEI, AHMAD, priya] };
+    const html = await render();
+    expect(html.indexOf("signers by")).toBeLessThan(html.indexOf("Copies (CC)"));
+    expect(html.replace(/<wbr\/>|<\/?span[^>]*>/g, "")).toContain("priya@kopi.example");
+    expect(html).not.toContain("Not sent the completed documents");
+  });
+
+  it("are said to get no completed documents only when copies are off", async () => {
+    world.envelope = { ...SENT, recipients: [MEI, priya], copyCcOnCompletion: false };
+    expect(await render()).toContain("Not sent the completed documents");
+  });
+});
+
 describe("the audit trail card", () => {
   it("is given the staff emails loaded for the people who acted, so a team member can be matched to their signer row", async () => {
     world.envelope = { ...SENT, events: [{ action: "SENT", actorUserId: "u1" }, { action: "LINK_RESENT", actorUserId: "u1" }, { action: "VIEWED", actorUserId: null }] };

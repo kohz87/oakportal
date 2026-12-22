@@ -22,6 +22,8 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/companies/_components/CompanyTable.tsx": 1,
   "src/app/(staff)/documents/forms/[id]/_components/FormResponsesTable.tsx": 1,
   "src/app/(staff)/documents/forms/[id]/_components/settings/ResponseColumnsCard.tsx": 1,
+  // The questions that name a response: a list pick.
+  "src/app/(staff)/documents/forms/[id]/_components/settings/RespondentSettingsCard.tsx": 1,
   "src/app/(staff)/documents/generate/_components/FieldInput.tsx": 1,
   "src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx": 2,
   "src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx": 1,

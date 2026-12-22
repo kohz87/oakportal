@@ -2,7 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { loadCompanyNames } from "./load-company-names";
+import { loadLinkViews } from "./responses/load-link-views";
+import { loadResponseLinks } from "./responses/load-response-links";
 import { readResponseTags } from "./responses/read-response-tags";
 import { readReviewState } from "./responses/read-review-state";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -27,13 +28,14 @@ export async function getSubmission(ctx: Ctx, input: unknown) {
     where: { id: data.submissionId, formId: data.formId, deletedAt: null },
   });
   if (!submission) throw new NotFoundError("Response not found");
-  const [form, storedFields, companies, proposal, files] = await Promise.all([
+  const [form, storedFields, shown, proposal, files] = await Promise.all([
     scoped.form.findFirst({ where: { id: data.formId }, select: { id: true, title: true, slug: true, description: true, submissionsCount: true } }),
     scoped.formField.findMany({ where: { formId: data.formId }, orderBy: { position: "asc" } }),
-    loadCompanyNames(ctx, submission.companyId ? [submission.companyId] : []),
+    loadResponseLinks(ctx, [submission]),
     scoped.proposal.findFirst({ where: { sourceKind: "FORM", sourceRef: submission.id }, select: { id: true, status: true, changes: true } }),
     listSubmissionUploads(ctx, submission.id),
   ]);
+  const links = await loadLinkViews(ctx, shown.get(submission.id) ?? submission);
   // A question linked to a list shows the list's wording for its choices.
   const fields = await resolvePresetOptions(ctx, storedFields);
   const downloadNames = nameSubmissionFiles({
@@ -47,7 +49,9 @@ export async function getSubmission(ctx: Ctx, input: unknown) {
     idNumbersMasked: hasIdNumberJson(submission.answers),
     form,
     fields,
-    companyName: submission.companyId ? (companies.get(submission.companyId) ?? null) : null,
+    // The company and contact the response shows; a name only for someone who may view that record.
+    links,
+    companyName: links.company.name,
     reviewState: readReviewState(submission.metadata),
     tags: readResponseTags(submission.metadata),
     proposal: proposal ? { ...proposal, changes: maskIdJson(proposal.changes) } : null,

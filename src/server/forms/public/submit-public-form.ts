@@ -21,6 +21,7 @@ import { staleIdSections } from "@/server/forms/repeat/stale-id-sections";
 import { mergeStoredEntryIds } from "./merge-stored-entry-ids";
 import { mergeStoredIdAnswers } from "./merge-stored-id-answers";
 import { FormStoppedError } from "./form-stopped-error";
+import { NameCheckHoldError } from "@/server/forms/name-check/name-check-hold-error";
 import { findActiveStops } from "./pages/find-active-stops";
 import { hiddenForStops } from "./pages/hidden-for-stops";
 
@@ -34,6 +35,8 @@ export interface SubmitPublicFormInput {
   submitToken?: string | null;
   // The stamps of saved ID numbers the page was drawn with (see idStamp); a section whose stamp no longer matches does not take saved IDs.
   idStamps?: Record<string, string>;
+  // Asked once the answers have passed, before anything is stored: true stops the submit with NameCheckHoldError.
+  holdBeforeStore?: (checked: { answers: Record<string, unknown>; hidden: ReadonlySet<string> }) => Promise<boolean>;
 }
 
 // Finishes a public response. The answers are checked first, with a stand-in for each attached file, so a response that
@@ -91,6 +94,7 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
   const stops = findActiveStops(fields, hiddenForStops(answerFields, shownAnswers, hidden));
   if (stops.length > 0) throw new FormStoppedError(stops.map((stop) => stop.key));
   validateFormAnswers(answerFields, stand);
+  if (input.holdBeforeStore && (await input.holdBeforeStore({ answers: merged, hidden }))) throw new NameCheckHoldError();
   // A file for a question that is hidden is not part of the response: not stored, and a draft one is removed afterwards.
   for (const upload of draftUploads) {
     if (hidden.has(upload.fieldKey) && fileIds.has(upload.fieldKey)) replacedUploads.push({ uploadId: upload.uploadId, fileId: upload.fileId });

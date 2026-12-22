@@ -9,6 +9,7 @@ function setupOf(over: Partial<FieldSetup> = {}): FieldSetup {
     placeholder: "",
     helpTooltip: { enabled: false, mode: "hover", text: "" },
     hideLabel: false,
+    nameCheckRequired: true,
     readOnly: false,
     showOnSummary: false,
     key: "zz_ux_test",
@@ -82,5 +83,15 @@ describe("diffFieldSetup", () => {
     const original = setupOf({ hint: "", info: { ...setupOf().info, inputType: "info_image", url: "https://example.test/a.png" } });
     const next = setupOf({ hint: "", info: { ...original.info, url: "https://example.test/b.png" } });
     expect(diffFieldSetup(original, next)).toEqual({ info: { url: "https://example.test/b.png" } });
+  });
+});
+
+describe("diffFieldSetup, the company name check", () => {
+  it("sends strict or advisory only when the switch moved", () => {
+    const on = setupOf();
+    const off = setupOf({ nameCheckRequired: false });
+    expect(diffFieldSetup(on, off)).toEqual({ nameCheckMode: "advisory" });
+    expect(diffFieldSetup(off, on)).toEqual({ nameCheckMode: "strict" });
+    expect(diffFieldSetup(off, off)).toBeNull();
   });
 });

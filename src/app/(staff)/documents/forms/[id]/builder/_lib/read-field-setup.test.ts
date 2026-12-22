@@ -92,6 +92,7 @@ describe("readFieldSetup", () => {
       hideLabel: false,
       readOnly: false,
       showOnSummary: false,
+      nameCheckRequired: true,
       key: "zz_ux_test",
       type: "PARAGRAPH",
       defaultValue: "",

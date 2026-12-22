@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ButtonLink, PageHead, Pager } from "@/components/ui";
+import { PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { formatDateTime } from "@/lib/time/format";
 import { NotFoundError } from "@/lib/errors";
@@ -69,13 +69,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <>
       <PageHead
+        back={"/automations/" + id}
         title={"Run history · " + automation.name}
         subtitle="Each time this automation was triggered. Open a run to see what it checked and what it did."
-        actions={
-          <ButtonLink href={"/automations/" + id} variant="ghost">
-            Back to automation
-          </ButtonLink>
-        }
       />
       <RunsFilterForm outcome={outcome} since={since} />
       <RunsTable rows={rows} />

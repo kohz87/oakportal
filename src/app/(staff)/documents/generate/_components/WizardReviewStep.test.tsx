@@ -22,6 +22,10 @@ describe("WizardReviewStep while generating", () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain("Keep this tab open until it finishes.");
   });
+  it("names the step button by where it is, since the page has a Back of its own", () => {
+    const html = renderToStaticMarkup(<WizardReviewStep {...base} running slow />);
+    expect(html).toContain("use Back at the bottom of the page to return to Configure");
+  });
   it("shows a server error as a message", () => {
     const html = renderToStaticMarkup(<WizardReviewStep {...base} running={false} slow={false} error="Oakportal could not be reached." />);
     expect(html).toContain('role="alert"');

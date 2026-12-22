@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, useToast } from "@/components/ui";
+import { BackScopeContext } from "@/components/ui/back-scope-context";
+import { forgetVisit } from "@/lib/surface/back-trail/forget-visit";
 import { MergeCompareDialog } from "./MergeCompareDialog";
 
 export interface MergeDuplicateButtonProps {
@@ -19,6 +21,7 @@ export function MergeDuplicateButton({ masterContactId, sourceContactId, matchin
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const scope = useContext(BackScopeContext);
   return (
     <>
       <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
@@ -32,7 +35,10 @@ export function MergeDuplicateButton({ masterContactId, sourceContactId, matchin
           onMerged={(keptContactId) => {
             setOpen(false);
             toast("Merged. The audit log records both records");
-            if (keptContactId !== masterContactId) router.push("/contacts/" + keptContactId);
+            if (keptContactId === masterContactId) return;
+            // This page's record is archived now: Back must not return to it.
+            if (scope) forgetVisit(scope, "/contacts/" + masterContactId);
+            router.push("/contacts/" + keptContactId);
           }}
         />
       ) : null}

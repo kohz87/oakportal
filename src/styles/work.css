@@ -35,14 +35,16 @@
 .segs i.c{background:light-dark(#9FC9B4,#3E7A60)}
 .segs i.c.w{background:var(--amber)}
 .segs i.c.f{background:var(--red)}
-.drawer-head{align-items:flex-start}
-.drawer-head h2{font-size:20px}
 /* The task drawer's action row sits on the left, as in the mockup (other drawers keep their buttons on the right). */
 .drawer>.acts.drawer-acts{justify-content:flex-start}
 .drawer-title{min-width:0}
 .drawer-title .crumb{display:block;overflow-wrap:anywhere}
-.drawer>.drawer-x:has(.modal-x)~.drawer-title{padding-right:40px}
-.drawer-x{position:sticky;top:0;order:-1;align-self:flex-end;z-index:1;background:var(--card);padding-bottom:2px}
+/* The drawer's header row: title and X. It sits above the section tabs' arrows (z 2) and covers the drawer's padding. */
+.drawer-bar{position:sticky;top:-22px;z-index:3;flex-shrink:0;display:flex;align-items:flex-start;gap:12px;margin:-22px -22px 0;padding:18px max(22px,env(safe-area-inset-right,0px)) 6px 22px;background:var(--card)}
+.drawer-bar h2{flex:1;min-width:0;align-self:center;margin:0;font-size:20px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.drawer-bar>.modal-x{flex-shrink:0}
+/* A field scrolled into view stops below the header row. */
+.drawer{scroll-padding-top:80px}
 /* Pipelines */
 .stage-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13.5px}
 .stage-days{color:var(--muted);margin-left:auto;text-align:right}

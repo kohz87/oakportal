@@ -11,6 +11,7 @@ import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { listTasks } from "@/server/tasks/list-tasks";
 import { countTasksByPipeline } from "@/server/tasks/count-tasks-by-pipeline";
 import { listBoardStages } from "@/server/tasks/list-board-stages";
+import { readClampedPage } from "@/lib/sort/read-clamped-page";
 import { readPage } from "@/lib/url/read-page";
 import { firstParam } from "@/lib/url/first-param";
 import { NewTaskButton } from "./_components/NewTaskButton";
@@ -45,7 +46,7 @@ type PageProps = {
 export default async function Page({ searchParams }: PageProps) {
   const rawSearch = await searchParams;
   const parsed = readTaskListFilters(rawSearch);
-  const page = readPage(rawSearch.page);
+  const asked = readPage(rawSearch.page);
   const taskId = firstParam(rawSearch.task)?.trim() || undefined;
   const ctx = await requireCtx();
   const filters = { ...parsed, companyId: parsed.companyId ? await liveCompanyId(ctx, parsed.companyId) : await readCompanyScope(ctx) };
@@ -58,7 +59,7 @@ export default async function Page({ searchParams }: PageProps) {
     : [];
   const boardPick = pickBoardPipeline(boardCounts, filters.pipeline);
   const [list, companies, members, pipelines, boardStages] = await Promise.all([
-    listTasks(ctx, {
+    readClampedPage(asked, pageSize, (page) => listTasks(ctx, {
       pipelineId: filters.view === "board" ? (boardPick.pipelineId ?? undefined) : undefined,
       quick: filters.quick,
       status: filters.status,
@@ -70,7 +71,7 @@ export default async function Page({ searchParams }: PageProps) {
       sort,
       limit: pageSize,
       page,
-    }),
+    })),
     loadCompanyChoices(ctx, [filters.companyId]),
     listWorkspaceMembers(ctx),
     loadPipelineChoices(ctx),
@@ -142,11 +143,11 @@ export default async function Page({ searchParams }: PageProps) {
       )}
       {taskId ? (
         <TaskDrawerFrame closeHref={hrefBase}>
-          <TaskDrawerBody taskId={taskId} closeHref={hrefBase} />
+          <TaskDrawerBody taskId={taskId} />
         </TaskDrawerFrame>
       ) : null}
       {list.capped ? <TaskCapNote /> : null}
-      <Pager page={page} pageSize={pageSize} total={list.total} baseHref={hrefBase} noun={["task", "tasks"]} />
+      <Pager page={list.page} pageSize={pageSize} total={list.total} baseHref={hrefBase} noun={["task", "tasks"]} />
     </>
   );
 }

@@ -143,6 +143,7 @@ export function buildFieldSetupData(field: FieldSetupSource, patch: FieldSetupPa
   const rules: Record<string, unknown> = {
     tooltipEnabled: patch.tooltipEnabled ?? (savesHelp && typeof storedRules.tooltipEnabled !== "boolean" ? false : undefined),
     tooltipMode: patch.tooltipMode ?? (patch.tooltipEnabled === false ? null : undefined),
+    nameCheckMode: patch.nameCheckMode,
     defaultValue: patch.defaultValue === undefined ? undefined : patch.defaultValue?.trim() || null,
     infoShowInPdf: flag(info.showInPdf),
     infoInlineCard: flag(info.inlineCard),

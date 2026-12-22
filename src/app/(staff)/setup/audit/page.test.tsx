@@ -63,13 +63,29 @@ describe("audit page", () => {
     expect(html).not.toContain("match these filters");
   });
 
-  it("points a page past the end back to page 1, keeping the filters", async () => {
-    vi.mocked(listAuditLog).mockResolvedValueOnce({ rows: [], total: 120, page: 99, pageSize: 50, pageCount: 3 });
-    const html = await render({ actor: "Mei", page: "99" });
-    expect(html).toContain("No entries on this page");
-    expect(html).not.toContain("No audit entries yet");
-    expect(html).not.toContain("No audit entries match");
-    expect(html).toMatch(/href="\/setup\/audit\?actor=Mei"[^>]*>Back to page 1</);
+  it("shows the last page for a page past the end", async () => {
+    vi.mocked(listAuditLog)
+      .mockResolvedValueOnce({ rows: [], total: 120, page: 9, pageSize: 50, pageCount: 3 })
+      .mockResolvedValueOnce({ rows: [], total: 120, page: 3, pageSize: 50, pageCount: 3 });
+    const html = await render({ actor: "Mei", page: "9" });
+    expect(listAuditLog).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ actor: "Mei", page: 3 }));
+    expect(html).toContain("101-120 of 120 entries · page 3 of 3");
+    expect(html).not.toContain("past the last entry");
+  });
+
+  it("offers a jump to a page, and every page link keeps the filters", async () => {
+    vi.mocked(listAuditLog).mockResolvedValueOnce({ rows: [], total: 120, page: 2, pageSize: 50, pageCount: 3 });
+    const html = await render({ actor: "Mei", page: "2" });
+    expect(html).toContain("Go to page");
+    expect(html).toContain("51-100 of 120 entries");
+    expect(html).toContain('href="/setup/audit?actor=Mei&amp;page=3"');
+  });
+
+  it("still says how many entries there are when they fit on one page", async () => {
+    vi.mocked(listAuditLog).mockResolvedValueOnce({ rows: [], total: 12, page: 1, pageSize: 50, pageCount: 1 });
+    const html = await render({});
+    expect(html).toContain("12 entries");
+    expect(html).not.toContain("Go to page");
   });
 
   it("leaves the CSV limit note to the Export menu, even past the limit", async () => {

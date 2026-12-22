@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, Icon, KeyValue, PageHead, Pill } from "@/components/ui";
+import { ButtonLink, Icon, PageHead, Pill } from "@/components/ui";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { buttonClasses } from "@/components/ui/buttonClasses";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatRelativeDateTime } from "@/lib/time/format";
@@ -13,6 +14,7 @@ import { readNameCheckResults } from "@/lib/forms/name-check/read-name-check-res
 import { getSubmission } from "@/server/forms/get-submission";
 import { givenCompanyName } from "@/server/forms/given-company-name";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { listCompanyOptions } from "@/server/companies/list-company-options";
 import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
 import { responseCompanyLabel } from "../../../_lib/response-company-label";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
@@ -29,6 +31,7 @@ import { RerunAiReviewButton } from "./_components/RerunAiReviewButton";
 import { ResponseDeleteButton } from "./_components/ResponseDeleteButton";
 import { ResponseHistoryCard } from "./_components/ResponseHistoryCard";
 import { ResponseReviewCard } from "./_components/ResponseReviewCard";
+import { ResponseRecordCard } from "./_components/ResponseRecordCard";
 import { ResponseAiCard } from "./_components/ResponseAiCard";
 import { ResponseAiReviewCard } from "./_components/ResponseAiReviewCard";
 import { ResponseAnswersCard } from "./_components/ResponseAnswersCard";
@@ -49,7 +52,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const { submission, form, fields, companyName, reviewState, tags, proposal, files, idNumbersMasked } = view;
+  const { submission, form, fields, links, reviewState, tags, proposal, files, idNumbersMasked } = view;
   // ID numbers kept as imported are shown masked; the same permission as a contact's ID number reveals them (audited).
   const canReveal = idNumbersMasked && ctx.actor === "person" && (await hasPermission(ctx, "contacts", "update"));
   const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
@@ -72,15 +75,19 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
     (await hasPermission(ctx, "automations", "approve")) &&
     (await hasPermission(ctx, "automations", "read")) &&
     (await findAiReviewAutomation(ctx, id)) !== null;
+  const [picksCompany, picksContact] = await Promise.all([hasPermission(ctx, "companies", "read"), hasPermission(ctx, "contacts", "read")]);
+  const companyOptions = canUpdate && picksCompany ? await listCompanyOptions(ctx, { includeIds: links.company.id ? [links.company.id] : [] }) : [];
+  const hidden = (noun: string) => "Linked (you can't view this " + noun + ")";
   return (
     <>
       <PageHead
+        back={"/documents/forms/" + id + "?tab=responses"}
         breadcrumb={
           <>
             <Link href="/documents/forms">Forms</Link> / <Link href={"/documents/forms/" + id}>{formTitle}</Link> / Response
           </>
         }
-        title={submission.respondentName ?? "Unnamed respondent"}
+        title={submission.respondentName?.trim() || submission.respondentEmail?.trim() || "Unnamed respondent"}
         subtitle={"Submitted " + formatRelativeDateTime(submission.submittedAt) + " · " + formTitle}
         actions={
           <>
@@ -128,16 +135,24 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
             canDelete={canDelete}
           />
           {canReveal ? <RevealResponseIdsButton formId={id} submissionId={rid} /> : null}
-          <Card title="Record">
-            <KeyValue
-              pairs={[
-                ["Company", responseCompanyLabel(companyName, givenCompanyName(fields, submission.answers))],
-                ["Reference", reference],
-                ["Status", <Pill key="status" tone={responseStatusTone(status)}>{status}</Pill>],
-                ["Respondent email", submission.respondentEmail ?? "Not given"],
-              ]}
-            />
-          </Card>
+          <ResponseRecordCard
+            formId={id}
+            submissionId={rid}
+            canUpdate={canUpdate}
+            company={{
+              id: links.company.id,
+              label: links.company.linked ? (links.company.name ? shortCompanyName(links.company.name) : hidden("company")) : null,
+              canChoose: picksCompany,
+              emptyText: responseCompanyLabel(null, givenCompanyName(fields, submission.answers)),
+            }}
+            contact={{ id: links.contact.id, label: links.contact.linked ? (links.contact.name ?? hidden("contact")) : null, canChoose: picksContact }}
+            companyOptions={companyOptions}
+            rows={[
+              ["Reference", reference],
+              ["Status", <Pill key="status" tone={responseStatusTone(status)}>{status}</Pill>],
+              ["Respondent email", submission.respondentEmail ?? "Not given"],
+            ]}
+          />
           <ResponseHistoryCard entries={history} />
         </div>
       </div>

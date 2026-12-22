@@ -36,6 +36,8 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261221130000_automations_permissions",
   // An index on AcraEntity and a nullable column on AcraSyncState, models that backups do not carry.
   "20261222090000_acra_paging",
+  // A nullable column and an index on FormSubmission, a model backups carry: older backups have no contactId, so restoring them leaves it empty.
+  "20261222100000_form_submission_contact",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

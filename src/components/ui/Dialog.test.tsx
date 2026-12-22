@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Dialog } from "./Dialog";
 import { Drawer } from "./Drawer";
+import { DrawerHead } from "./DrawerHead";
 
 const noop = () => undefined;
 
@@ -38,21 +39,14 @@ describe("Dialog", () => {
 });
 
 describe("Drawer", () => {
-  it("has an X button at the top, ahead of the content", () => {
+  it("has an X button in its header row, ahead of the content", () => {
     const html = renderToStaticMarkup(
       <Drawer open onClose={noop} label="Request documents">
+        <DrawerHead title="Request documents" />
         <p>Body</p>
       </Drawer>,
     );
     expect(html.indexOf("modal-x")).toBeGreaterThan(-1);
     expect(html.indexOf("modal-x")).toBeLessThan(html.indexOf("Body"));
-  });
-  it("can leave the X out when the body shows its own Close", () => {
-    const html = renderToStaticMarkup(
-      <Drawer open onClose={noop} hideClose>
-        <p>Body</p>
-      </Drawer>,
-    );
-    expect(html).not.toContain("modal-x");
   });
 });

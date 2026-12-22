@@ -33,6 +33,9 @@ describe("toEditableField", () => {
     const nested = row({ condition: { logic: "and", rules: [{ logic: "or", rules: [{ fieldKey: "a", operator: "is_empty" }] }] } });
     expect(toEditableField(nested, [controller, nested]).ruleUneditable).toBe(true);
   });
+  it("keeps a stored Side by side layout, so the next save does not turn it back into a list", () => {
+    expect(toEditableField(row({ type: "SINGLE_CHOICE", validation: { choiceLayout: "row" } }), []).choiceSettings?.layout).toBe("row");
+  });
   it("reads the setup, with the summary switch from the keys it is given", () => {
     const field = toEditableField(row({ subtext: "A hint" }), [], new Set(["dormant_details"]));
     expect(field.setup?.hint).toBe("A hint");

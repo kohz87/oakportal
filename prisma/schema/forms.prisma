@@ -104,6 +104,8 @@ model FormSubmission {
   formId                 String
   // Null until the response is linked to a company.
   companyId              String?
+  // Null until a person links the response to a contact (NF13). Set on its own: the stored answers are never copied into the contact.
+  contactId              String?
   status                 FormSubmissionStatus @default(COMPLETED)
   respondentName         String?
   respondentEmail        String?
@@ -118,6 +120,7 @@ model FormSubmission {
   workspace              Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   form                   Form                 @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Restrict)
   company                Company?             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  contact                Contact?             @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
   uploads                FormUpload[]
   contactLinks           ContactFormLink[]
 
@@ -126,6 +129,7 @@ model FormSubmission {
   @@index([workspaceId, formId, submittedAt])
   @@index([workspaceId, submittedAt])
   @@index([workspaceId, companyId])
+  @@index([workspaceId, contactId])
   @@index([workspaceId, hasUnresolvedAiWarning])
   @@index([workspaceId, aiReviewStatus])
 }

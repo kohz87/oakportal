@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AutomationBuilder, type AutomationBuilderProps } from "./AutomationBuilder";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, push: () => undefined }) }));
+vi.mock("@/components/ui/UnsavedChangesGuard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("../actions/save-automation-action", () => ({ saveAutomationAction: vi.fn() }));
 vi.mock("../actions/enable-automation-action", () => ({ enableAutomationAction: vi.fn() }));
 vi.mock("../actions/pause-automation-action", () => ({ pauseAutomationAction: vi.fn() }));

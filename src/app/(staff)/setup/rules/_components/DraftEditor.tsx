@@ -2,7 +2,7 @@
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useState } from "react";
-import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import { Button, Field, TextArea, TextInput, UnsavedChangesGuard } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { updateDraftAction } from "../actions/update-draft-action";
 import { buildDraftDefinition } from "../_lib/build-draft-definition";
@@ -33,8 +33,6 @@ export interface DraftEditorProps {
 
 // The open draft of a rule. Edits stay in the form until Save draft; the server checks the revision and the whole definition.
 export function DraftEditor(props: DraftEditorProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(updateDraftAction, null);
-  useSavedToast(state, "Draft saved");
   const [name, setName] = useState(props.name);
   const [description, setDescription] = useState(props.description);
   const [recurrence, setRecurrence] = useState<RecurrenceDraft>(() => recurrenceDraftOf(props.recurrence));
@@ -50,12 +48,23 @@ export function DraftEditor(props: DraftEditorProps) {
     parameters: parameters.items,
     milestones: milestones.items,
   });
+  // What is on screen, against what the last successful save sent (or what the page opened with).
+  const typed = JSON.stringify([name, description, recurrence, parameters.items, milestones.items]);
+  const [saved, setSaved] = useState(typed);
+  const save = async (previous: ActionState, formData: FormData) => {
+    const result = await updateDraftAction(previous, formData);
+    if (result?.ok) setSaved(typed);
+    return result;
+  };
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(save, null);
+  useSavedToast(state, "Draft saved");
   const serverErrors = state && !state.ok ? state.fieldErrors : {};
   const inline = (prefix: string) => [...errorsUnder(built.localErrors, prefix), ...errorsUnder(serverErrors, prefix)];
   const hasLocalErrors = Object.keys(built.localErrors).length > 0;
 
   return (
     <form action={formAction} onSubmit={(event) => { if (hasLocalErrors) event.preventDefault(); }} className="stack">
+      <UnsavedChangesGuard dirty={saved !== typed} />
       <input type="hidden" name="ruleId" value={props.ruleId} />
       <input type="hidden" name="expectedDraftRevision" value={props.draftRevision} />
       <input type="hidden" name="definitionJson" value={JSON.stringify(built.definition)} />

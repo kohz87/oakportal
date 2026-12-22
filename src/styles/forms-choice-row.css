@@ -1,0 +1,16 @@
+/* "Side by side" choices on the public form (O Yes  O No): one row that wraps. Import after forms-choices.css. */
+
+/* The group also has .fs, a column, and .fs.pub-choice sets gap: 0, so this selector must be more specific than both. */
+fieldset.fs.pub-choice.pub-choice-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  align-items: flex-start;
+}
+
+/* An option with detail text, an Other box or nested choices needs its own line: those sit under its label. */
+.pub-choice-row > .pub-opt:has(> .pub-opt-body),
+.pub-choice-row > .pub-opt:has(> .pub-opt-more),
+.pub-choice-row > .pub-opt:has(> .pub-opt-detail) {
+  flex-basis: 100%;
+}

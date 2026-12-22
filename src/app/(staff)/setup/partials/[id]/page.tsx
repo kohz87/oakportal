@@ -41,6 +41,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
+        back="/setup/partials"
         breadcrumb={
           <>
             <Link href="/setup/partials">Partials</Link> / {label}

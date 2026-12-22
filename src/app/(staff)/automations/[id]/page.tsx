@@ -57,6 +57,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <PageHead
+        back="/automations"
         title={detail.name}
         subtitle={subtitle}
         actions={

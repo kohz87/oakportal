@@ -9,12 +9,13 @@ vi.mock("@/components/ui", async (original) => ({ ...(await original<Record<stri
 
 const sort = { current: undefined, baseHref: "/acra" };
 
-describe("the calculated FYE note under the ACRA table", () => {
-  // Regression: a company with an extension of time showed a wrong year end with nothing on screen to say why.
-  it("warns about an extension of time while the FYE column is shown, and not otherwise", () => {
+describe("the calculated FYE column", () => {
+  // Tester feedback NF1: no line of explanation under the table; the heading still says the year end is calculated.
+  it("shows no note under the table, and keeps the FYE (calculated) heading", () => {
     state.visible = ["uen", "entityName", "fye"];
-    expect(renderToStaticMarkup(<AcraTable rows={[]} search={null} sort={sort} emptyText="None" />)).toContain("extension of time");
-    state.visible = ["uen", "entityName"];
-    expect(renderToStaticMarkup(<AcraTable rows={[]} search={null} sort={sort} emptyText="None" />)).not.toContain("extension of time");
+    const html = renderToStaticMarkup(<AcraTable rows={[]} search={null} sort={sort} emptyText="None" />);
+    expect(html).toContain("FYE (calculated)");
+    expect(html).not.toContain("extension of time");
+    expect(html).not.toContain("worked back");
   });
 });

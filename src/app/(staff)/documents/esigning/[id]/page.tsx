@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { ButtonLink, PageHead } from "@/components/ui";
+import { PageHead } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -24,6 +24,7 @@ import { wizardResumeHref } from "../new/_lib/wizard-resume-href";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
 import { ClosedNotice } from "./_components/ClosedNotice";
 import { CopyAsDraftButton } from "./_components/CopyAsDraftButton";
+import { CopyRecipientsCard } from "./_components/CopyRecipientsCard";
 import { loadClientsFolderName } from "@/server/sharepoint/load-clients-folder-name";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { DistributionCard } from "./_components/DistributionCard";
@@ -37,6 +38,7 @@ import { SignNowNotice } from "./_components/SignNowNotice";
 import { SignNowPrompt } from "./_components/SignNowPrompt";
 import { SummaryCard } from "./_components/SummaryCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
+import { copyRows } from "./_lib/copy-rows";
 import { downloadFailureText } from "./_lib/download-failure-text";
 import { envelopeBackHref } from "./_lib/envelope-back-href";
 import { envelopePreviewHref } from "./_lib/envelope-preview-href";
@@ -118,7 +120,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   return (
     <>
       <PageHead
-        breadcrumb={<ButtonLink href={backHref} size="sm">Back</ButtonLink>}
+        back={backHref}
         title={envelope.displayTitle}
         subtitle={subtitle || undefined}
         actions={
@@ -154,6 +156,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         notEmailedNames={waitingNames(notEmailed, signers.filter((signer) => !signer.viewedAt))}
       />
       <SignersCard envelope={envelope} sendsBy={sendsBy} canUpdate={canUpdate} />
+      <CopyRecipientsCard rows={copyRows(envelope)} copiesOff={envelope.copyCcOnCompletion === false} />
       <div className="row">
         <div className="grow esg-col esg-col-top">
           <DocumentsCard

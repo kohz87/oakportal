@@ -1,4 +1,4 @@
-import { Card, KeyValue, Pill, type SelectOption } from "@/components/ui";
+import { Card, DrawerHead, KeyValue, Pill, type SelectOption } from "@/components/ui";
 import type { getDeadline } from "@/server/deadlines/get-deadline";
 import { formatDate } from "@/lib/time/format";
 import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
@@ -28,9 +28,9 @@ export function DeadlineDetail({ detail, owners, backHref }: { detail: DeadlineD
   const confirmedFiler = detail.filingResponsibility === "CLIENT" ? "the client" : "the outside firm";
   return (
     <>
+      <DrawerHead title={detail.ruleName ?? detail.milestoneKey} />
       <div className="stack drawer-title">
         <span className="crumb">{detail.companyName ?? "Unknown client"}</span>
-        <h2>{detail.ruleName ?? detail.milestoneKey}</h2>
         <span>
           <Pill tone={view.tone}>{view.label}</Pill>
         </span>

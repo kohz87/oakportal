@@ -10,7 +10,7 @@ import { isFreshSave } from "./is-fresh-save";
 // "Shareholder added"), and the form tells the dialog or page around it that nothing is unsaved any more (FORM_SAVED_EVENT, sent
 // on formRef when given). The result the form started with never counts. Use it next to useActionState; useKeptForm does both itself.
 // Without a toast provider (a test) it stays quiet.
-export function useSavedToast(state: FormStateLike, message: string | undefined, formRef?: RefObject<HTMLFormElement | null>): void {
+export function useSavedToast(state: FormStateLike, message: string | undefined, formRef?: RefObject<HTMLElement | null>): void {
   const api = useContext(ToastContext);
   const first = useRef(state);
   useEffect(() => {

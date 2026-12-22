@@ -429,6 +429,28 @@ src/lib/surface/safe-back-href.ts — Accepts only an in-portal path as a Back l
 src/lib/surface/safe-back-href.test.ts — Tests that a Back link stays inside the portal
 src/lib/surface/without-trailing-slash.ts — Removes a trailing slash from a path
 src/lib/surface/safe-next-path.test.ts — Tests moved here, plus a backslash case
+src/lib/surface/back-trail/arrive.test.ts — Tests arriving at a page: the trail and the scroll to restore
+src/lib/surface/back-trail/arrive.ts — updates the trail on arrival and gives the scroll to restore after Back
+src/lib/surface/back-trail/back-trail-storage.test.ts — Tests reading and writing the trail in tab storage
+src/lib/surface/back-trail/came-by-back.ts — says whether Back led to the page a list is on
+src/lib/surface/back-trail/choose-back-href.test.ts — Tests where Back leads, with a property test that it stays in the portal
+src/lib/surface/back-trail/choose-back-href.ts — chooses `?back=`, the trail or the parent page; a `?back=` that is only the parent page keeps the parent's own address
+src/lib/surface/back-trail/every-hidden-page-has-back.test.ts — static test that every hidden page has Back, and no second one
+src/lib/surface/back-trail/forget-visit.ts — removes a merged or deleted record's address from the trail
+src/lib/surface/back-trail/forget-while-deleting.test.ts — Tests forgetting a page around a delete
+src/lib/surface/back-trail/forget-while-deleting.ts — Runs a delete with the record's page out of the Back trail, putting it back if refused
+src/lib/surface/back-trail/is-form-page.test.ts — Tests which addresses are form pages
+src/lib/surface/back-trail/is-form-page.ts — says whether an address is a new, edit, upload, import or builder page
+src/lib/surface/back-trail/previous-href.test.ts — Tests the previous address, with a property test
+src/lib/surface/back-trail/previous-href.ts — the previous address, skipping form pages, previews of this page and outside addresses
+src/lib/surface/back-trail/read-trail.ts — reads the trail from session storage, dropping damaged entries
+src/lib/surface/back-trail/record-visit.test.ts — Tests adding to the trail, with a property test
+src/lib/surface/back-trail/record-visit.ts — adds an address to the trail, drops a form page left on top, cuts back on a repeat
+src/lib/surface/back-trail/take-back-marker.ts — reads that note once and removes it
+src/lib/surface/back-trail/types.ts — trail entry and Back marker types, 20-address limit
+src/lib/surface/back-trail/write-back-arrival.ts — notes the page a Back button led to
+src/lib/surface/back-trail/write-back-marker.ts — notes a Back click for the next page
+src/lib/surface/back-trail/write-trail.ts — writes the trail, ignoring blocked storage
 
 ## src/lib/time
 src/lib/time/days-between.ts — Whole Singapore calendar days between two dates
@@ -1269,6 +1291,8 @@ src/lib/sort/sort-rows.ts — Sorts rows by a column, case-insensitive, empty va
 src/lib/sort/sort-types.ts — The sort state type (key and direction)
 src/lib/sort/prune-selection.test.ts — Tests pruning the selection
 src/lib/sort/prune-selection.ts — Keeps only the ticked ids that are still on screen
+src/lib/sort/read-clamped-page.test.ts — Property test: a list with rows never shows an empty page
+src/lib/sort/read-clamped-page.ts — Reads a database-cut list again as its last page when the page asked for is past the end
 
 ## word template extras (per-person answers, agreement slots)
 src/lib/templates/oak-doc/agreement-prototype-tags.ts — The tags of the layout pieces a Word letter's fee and company slots may hold. The renderer copies them for each company, service and charge and fills them; they never survive in the finished document.
@@ -1469,6 +1493,8 @@ src/lib/sharepoint/new-folder-name-problem.test.ts — Tests newFolderNameProble
 src/lib/sharepoint/new-folder-name-problem.ts — why SharePoint would not take a typed folder name, or null
 
 ## src/lib/forms
+src/lib/forms/id-number-kept-note.test.ts — Tests the note about a saved ID number
+src/lib/forms/id-number-kept-note.ts — the fixed note about a saved ID number
 src/lib/forms/input-type.test.ts — Tests for inputType
 src/lib/forms/checks/characters-text.test.ts — Tests for charactersText
 src/lib/forms/checks/characters-text.ts — A character count as a short phrase: "1 character", "5 characters" (and "0 characters")
@@ -1607,6 +1633,8 @@ src/lib/forms/settings/read-locale-code.test.ts — Tests for readLocaleCode
 src/lib/forms/settings/read-locale-code.ts — A locale code in its canonical form (Oakcloud normalizeLocaleCode), so "en-sg" reads as "en-SG"
 src/lib/forms/settings/read-notification-settings.test.ts — Tests for readNotificationSettings
 src/lib/forms/settings/read-notification-settings.ts — The notification settings (Oakcloud parseFormNotificationSettings)
+src/lib/forms/settings/read-respondent-settings.test.ts — Tests reading the respondent name settings
+src/lib/forms/settings/read-respondent-settings.ts — reads the chosen name questions (up to five) and any unfinished renaming from form settings
 src/lib/forms/settings/read-response-table-settings.test.ts — Tests for readResponseTableSettings
 src/lib/forms/settings/read-response-table-settings.ts — Reads the response table settings: summary fields, column order and column widths
 src/lib/forms/settings/read-save-and-continue.test.ts — Tests for readSaveAndContinue
@@ -1615,6 +1643,7 @@ src/lib/forms/settings/read-template-binding.test.ts — Tests for readTemplateB
 src/lib/forms/settings/read-template-binding.ts — The template this form was installed from (Oakcloud buildPublicFormSettings and the template service)
 
 ## src/lib/forms/validation
+src/lib/forms/validation/choice-layout.test.ts — round trip of the choice layout from the builder form to the public read
 src/lib/forms/validation/field-validation.ts — The stored validation keys of a form field (FormField.validation), as Oakcloud names them, typed after reading
 src/lib/forms/validation/merge-field-validation.test.ts — Tests for mergeFieldValidation
 src/lib/forms/validation/merge-field-validation.ts — Applies a patch to a stored validation value, changing only the patched keys (null removes one) and keeping the rest exactly

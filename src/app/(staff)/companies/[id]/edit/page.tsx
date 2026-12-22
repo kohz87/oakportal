@@ -27,6 +27,7 @@ export default async function Page({ params }: PageProps) {
   return (
     <>
       <PageHead
+        back={href}
         breadcrumb={
           <>
             <Link href="/companies">Companies</Link>

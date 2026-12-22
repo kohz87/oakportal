@@ -132,7 +132,7 @@ export function WordDocumentEditor({ documentId, revision, title }: WordDocument
           onSave={() => void save()}
         />
       </div>
-      <EditorSaveBar dirty={dirty} pending={pending} backHref={"/documents/generated/" + documentId} onSave={() => void save()} />
+      <EditorSaveBar dirty={dirty} pending={pending} onSave={() => void save()} />
     </>
   );
 }

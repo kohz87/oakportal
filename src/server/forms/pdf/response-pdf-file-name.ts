@@ -1,3 +1,4 @@
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { responseReference } from "@/server/forms/responses/response-reference";
 import { applyFileNameTemplate } from "./apply-file-name-template";
 import { responseNameVariables } from "./response-name-variables";
@@ -28,5 +29,6 @@ export function responsePdfFileName(input: {
     submittedAt: input.submittedAt,
     answers: input.answers,
   });
-  return safeFileName(stripTrailingExtension(applyFileNameTemplate(input.template, variables).trim(), ".pdf"), ".pdf", fallback);
+  // Masked after cleaning: dropping a character can join the two halves of an ID number that the answer's mask did not see.
+  return maskIdText(safeFileName(stripTrailingExtension(applyFileNameTemplate(input.template, variables).trim(), ".pdf"), ".pdf", fallback));
 }

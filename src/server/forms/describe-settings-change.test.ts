@@ -28,3 +28,9 @@ describe("describeSettingsChange", () => {
     expect(line).not.toContain("@");
   });
 });
+
+describe("describeSettingsChange and the respondent name", () => {
+  it("has its own sentence", () => {
+    expect(describeSettingsChange({ respondent: { nameFieldKeys: [] } }, "ZZ")).toBe("Changed the respondent name on ZZ");
+  });
+});

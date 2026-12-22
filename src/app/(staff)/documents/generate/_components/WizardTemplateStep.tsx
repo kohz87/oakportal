@@ -39,6 +39,9 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
   });
   return (
     <section className="card" aria-label="Documents">
+      <div className="card-h">
+        <h2>Documents</h2>
+      </div>
       <div className="tools">
         <SearchField
           placeholder="Search templates by name"

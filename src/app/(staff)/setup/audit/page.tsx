@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { ActiveFilterChips, describeEmpty, PageHead, Stat, StatRow } from "@/components/ui";
+import { ActiveFilterChips, describeEmpty, PageHead, Pager, Stat, StatRow } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { clampPage } from "@/lib/sort/clamp-page";
 import { AUDIT_EXPORT_LIMIT } from "@/server/audit-log/export-audit-log";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
 import { countFailedSignIns } from "@/server/audit-log/count-failed-sign-ins";
@@ -10,7 +11,6 @@ import { singaporeDayStart } from "@/server/audit-log/singapore-day-start";
 import { singaporeMonthStart } from "@/server/audit-log/singapore-month-start";
 import { AuditDetailDrawer } from "./_components/AuditDetailDrawer";
 import { AuditFilterBar } from "./_components/AuditFilterBar";
-import { AuditPager } from "./_components/AuditPager";
 import { AuditTable } from "./_components/AuditTable";
 import { auditFilterItems } from "./_lib/audit-filter-items";
 import { auditHref } from "./_lib/audit-href";
@@ -29,30 +29,30 @@ type PageProps = {
 // Every change in the workspace, with who made it and through which channel. A row opens its detail drawer.
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
-  const filter = readAuditSearch(params);
+  const asked = readAuditSearch(params);
   const entry = typeof params.entry === "string" ? params.entry : undefined;
   const ctx = await requireCtx();
   const now = new Date();
   const monthStart = singaporeMonthStart(now);
   const today = singaporeDayKey(now);
   const todayStart = singaporeDayStart(today);
-  const [list, stats, failedSignIns, detail] = await Promise.all([
-    listAuditLog(ctx, filter),
+  const [found, stats, failedSignIns, detail] = await Promise.all([
+    listAuditLog(ctx, asked),
     countAuditStats(ctx, monthStart),
     countFailedSignIns(ctx, todayStart),
     entry ? loadAuditDetail(ctx, entry) : Promise.resolve(null),
   ]);
+  // A page past the end (an old link) shows the last page.
+  const page = clampPage(asked.page, found.total, found.pageSize);
+  const filter = { ...asked, page };
+  const list = page === asked.page ? found : await listAuditLog(ctx, filter);
   const rows = list.rows.map((row) => toAuditRowView(row, filter));
   const filterItems = auditFilterItems(filter);
-  // An empty page of a list that has entries is a page past the end, so it points back to page 1 with the filters kept.
-  const pastEnd = list.total > 0;
-  const empty = pastEnd
-    ? { title: "No entries on this page", hint: "This page is past the last entry.", filtered: true, clearLabel: "Back to page 1" }
-    : describeEmpty({
-        noun: "audit entries",
-        filters: filterItems.map((item) => item.label),
-        firstRun: { title: "No audit entries yet", hint: "Changes made in the workspace show here." },
-      });
+  const empty = describeEmpty({
+    noun: "audit entries",
+    filters: filterItems.map((item) => item.label),
+    firstRun: { title: "No audit entries yet", hint: "Changes made in the workspace show here." },
+  });
   return (
     <>
       <PageHead
@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: PageProps) {
         <AuditTable
           rows={rows}
           empty={empty}
-          emptyHref={pastEnd ? auditHref("/setup/audit", filter, { page: null, entry: null }) : "/setup/audit"}
+          emptyHref="/setup/audit"
           sort={{ current: filter.sort, baseHref: auditHref("/setup/audit", filter, { page: null, entry: null, sort: null, dir: null }), presorted: true }}
           toolbarLeft={
             <>
@@ -84,7 +84,13 @@ export default async function Page({ searchParams }: PageProps) {
             </>
           }
         />
-        <AuditPager filter={filter} total={list.total} pageCount={list.pageCount} />
+        {list.pageCount > 1 ? (
+          <Pager page={filter.page} pageSize={list.pageSize} total={list.total} baseHref={auditHref("/setup/audit", filter, { page: null })} noun={["entry", "entries"]} label="Audit pages" />
+        ) : (
+          <span className="sub">
+            {list.total.toLocaleString("en-SG")} {list.total === 1 ? "entry" : "entries"}
+          </span>
+        )}
       </section>
       {detail ? <AuditDetailDrawer detail={detail} closeHref={auditHref("/setup/audit", filter, { entry: null })} /> : null}
     </>

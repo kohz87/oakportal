@@ -29,7 +29,7 @@ export function ResponseTagsDialog({
   return (
     <Dialog open={open} onClose={onClose} label="Edit tags">
       <h2>Edit tags</h2>
-      <form action={formAction} className="stack">
+      <form action={formAction} className="stack frm-space">
         <input type="hidden" name="formId" value={formId} />
         <input type="hidden" name="submissionId" value={submissionId} />
         <Field label="Tags">

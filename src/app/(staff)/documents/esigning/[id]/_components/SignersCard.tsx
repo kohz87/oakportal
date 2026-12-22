@@ -1,4 +1,5 @@
 import { Card, DataTable, EmptyState, StatusPill, type DataColumn } from "@/components/ui";
+import { breakableEmail } from "@/app/(staff)/_shared/breakable-email";
 import type { EnvelopeView } from "../_lib/envelope-types";
 import { signerRows, type SignerRowData } from "../_lib/signer-rows";
 import { CopyAllLinksButton } from "./CopyAllLinksButton";
@@ -16,20 +17,26 @@ const COLUMNS: readonly DataColumn<SignerRowData>[] = [
     ),
     sub: (row) => (row.note ? <span className={row.declined ? "esg-declined" : undefined}>{row.note}</span> : null),
   },
-  { key: "email", label: "Email" },
-  { key: "status", label: "Status", width: "nowrap", render: (row) => (row.status ? <StatusPill status={row.status} /> : "—") },
+  { key: "email", label: "Email", render: (row) => breakableEmail(row.email) },
+  { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
   { key: "viewed", label: "Viewed", width: "nowrap" },
   { key: "signed", label: "Signed", width: "nowrap" },
 ];
 
+// No column is clipped or hidden, and all stay on one line but the name and, below 1440px, the two times, which may wrap.
+// A card too narrow scrolls in its own box.
+// The rem values are each column's least width.
+const WIDTHS = { name: "9rem", email: "12rem", status: "7rem", viewed: "9rem", signed: "9rem" };
+const KEEP = ["email", "status", "viewed", "signed"];
+
 const SUBTITLES: Record<string, string> = { SEQUENTIAL: "Signing one by one", MIXED: "Signing in groups" };
 
-// The signers, one line each, with what can still be done for each in the row; the CC people follow in the same columns.
+// The signers, one line each, with what can still be done for each in the row.
 export function SignersCard({ envelope, sendsBy, canUpdate }: { envelope: EnvelopeView; sendsBy: string; canUpdate: boolean }) {
   const rows = signerRows(envelope, sendsBy);
   const live = envelope.status === "SENT" || envelope.status === "IN_PROGRESS";
   // A completed envelope has one thing left to do: unlock a signer who is locked out of their files.
-  const unlockOnly = envelope.status === "COMPLETED" && rows.some((row) => row.actions?.signer.locked);
+  const unlockOnly = envelope.status === "COMPLETED" && rows.some((row) => row.actions.signer.locked);
   const acts = canUpdate && (live || unlockOnly);
   const copyAll = canUpdate && live && sendsBy !== "EMAIL" && rows.some((row) => row.copyable);
   return (
@@ -45,11 +52,13 @@ export function SignersCard({ envelope, sendsBy, canUpdate }: { envelope: Envelo
       ) : (
         <DataTable<SignerRowData>
           columns={COLUMNS}
+          columnWidths={WIDTHS}
+          keepKeys={KEEP}
           rows={rows}
           rowKey={(row) => row.id}
           rowActions={
             acts
-              ? (row) => (row.actions ? <SignerActions envelopeId={envelope.id} deliveryMethod={sendsBy} {...row.actions} /> : null)
+              ? (row) => <SignerActions envelopeId={envelope.id} deliveryMethod={sendsBy} {...row.actions} />
               : undefined
           }
         />

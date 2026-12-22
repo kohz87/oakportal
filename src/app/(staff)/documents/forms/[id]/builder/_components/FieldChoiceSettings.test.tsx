@@ -36,6 +36,19 @@ describe("FieldChoiceSettings", () => {
     expect(markup).toContain("checked");
   });
 
+  it("offers Side by side, and opens on it when that is stored", () => {
+    const markup = html({ ...base, choiceLayout: "row" });
+    expect(markup).toContain("Side by side");
+    expect(markup).toContain('name="choiceLayout" value="row"');
+  });
+
+  it("says which choices still take a line of their own, for Side by side only", () => {
+    const note = "A choice with detail text, its own choices or a box to fill in takes a line of its own.";
+    expect(html({ ...base, choiceLayout: "row" })).toContain(note);
+    for (const choiceLayout of ["list", "buttons"] as const) expect(html({ ...base, choiceLayout })).not.toContain(note);
+    expect(html({ ...base, type: "DROPDOWN", choiceLayout: "row" })).not.toContain(note);
+  });
+
   it("minimum rejects a negative number", () => {
     expect(html(base)).toContain('min="0"');
   });

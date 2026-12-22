@@ -45,6 +45,9 @@ export function readRulesPatch(formData: FormData): { inputType?: string; rules?
     const raw = formData.get("rule:" + key);
     if (typeof raw === "string") set(key, key === "defaultValue" ? raw.replace(/\r\n/g, "\n") : raw);
   }
+  // The file name pattern is stored trimmed (the stored one is read trimmed too), so spaces alone change nothing.
+  const fileName = text("rule:uploadFileNameTemplate");
+  if (fileName !== null && fileName !== (original.uploadFileNameTemplate ?? "")) rules.uploadFileNameTemplate = fileName || null;
   for (const key of NUMBER_KEYS) {
     const raw = text("rule:" + key);
     if (raw !== null) set(key, numberFrom(raw));

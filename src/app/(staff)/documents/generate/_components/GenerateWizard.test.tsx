@@ -61,3 +61,12 @@ describe("GenerateWizard review step", () => {
     expect(review(4, 25)).not.toContain("in Shared setup.");
   });
 });
+
+describe("GenerateWizard Back", () => {
+  it("has the page's Back on step 1 only; later steps have the bar's own Back and no second one", () => {
+    const first = renderToStaticMarkup(<GenerateWizard templates={[template]} presets={[]} companies={companies} sessionScope="u:w" resume={{ id: "d1", state: draftState }} />);
+    expect(first).toContain("back-link");
+    expect(review(1, 1)).not.toContain("back-link");
+    expect(review(1, 1)).toContain(">Back</button>");
+  });
+});

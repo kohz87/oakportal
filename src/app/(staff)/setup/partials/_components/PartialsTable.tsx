@@ -2,6 +2,7 @@
 
 import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { usePagedRows } from "@/components/ui/use-paged-rows";
+import { useTabKey } from "@/components/ui/use-tab-key";
 import { formatRelativeDate } from "@/lib/time/format";
 import { PARTIAL_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { PartialListRow } from "../_lib/partial-rows";
@@ -27,7 +28,7 @@ export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
     key === "category" ? (PARTIAL_CATEGORY_LABELS[row.category] ?? row.category) : (row as Record<string, unknown>)[key],
   );
-  const paged = usePagedRows(sorted, ["partial", "partials"], [sort.current?.key, sort.current?.dir].join("|"));
+  const paged = usePagedRows(sorted, ["partial", "partials"], [sort.current?.key, sort.current?.dir].join("|"), 50, false, useTabKey("partials-page"));
   return (
     <>
       <div className="tools">

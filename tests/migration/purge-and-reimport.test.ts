@@ -119,7 +119,12 @@ describe.skipIf(fixtureUrl === null)("purge an imported workspace, then import i
     expect(dry.files.removed).toBeGreaterThanOrEqual(storedBefore);
 
     const real = await purge({ workspaceSlug: "juniper-fixture", dryRun: false, reportsDir: dir, auditWorkspaceId: other?.workspaceId });
-    expect(real.counts).toEqual(dry.counts);
+    // Another test running at the same time can write one more audit line for this workspace between the two counts
+    // (a job that visits every workspace), so audit lines may only have grown; every other table is exact.
+    const withoutAudit = (c: typeof dry.counts) => ({ ...c, deleted: c.deleted.filter((row) => row.table !== "AuditLog") });
+    const auditLines = (c: typeof dry.counts) => c.deleted.find((row) => row.table === "AuditLog")?.count ?? 0;
+    expect(withoutAudit(real.counts)).toEqual(withoutAudit(dry.counts));
+    expect(auditLines(real.counts)).toBeGreaterThanOrEqual(auditLines(dry.counts));
     expect(real.users).toEqual(dry.users);
     expect(real.files).toEqual(dry.files);
     expect(real.users.keptWithOtherMembership).toBe(1);

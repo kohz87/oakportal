@@ -23,6 +23,7 @@ import { pageProblemKeys } from "./page-problem-keys";
 import { keptFileCounts } from "./kept-file-counts";
 import { readAttachedUploads } from "./read-attached-uploads";
 import { answersForRules } from "./answers-for-rules";
+import { applyNameCheckHold } from "@/server/forms/name-check/apply-name-check-hold";
 import { pruneHiddenAnswers } from "../rules/prune-hidden-answers";
 
 // Continue and Back on a paged form. Back saves what is on the page and goes back, with no checks. Continue checks the
@@ -70,6 +71,9 @@ export async function handleStepPost(ctx: Ctx, form: FormData, target: FormPostT
   const droppedOnly = bad.length > 0 && bad.every((key) => droppedIdKeys(draftAnswers, [key]).has(key) && !Object.keys(errors).some((name) => name.split("#")[0] === key));
   if (bad.length > 0) return pathTo(current.key, { msg: droppedOnly ? "ids-dropped" : "invalid", bad });
   if (stop !== -1 && here >= stop) return pathTo(current.key, { msg: "stopped" });
+  // A company name not yet seen checked brings the page back once, with the result beside it. The next press goes on.
+  const unseen = await applyNameCheckHold(ctx, { draftId: kept.draftId, formId: target.formId, target, fields, hidden, answers: draftAnswers, onlyKeys: [...pageKeys], form });
+  if (unseen.length > 0) return pathTo(current.key, { msg: "name-checked" });
   const next = neighbourPage(pages, here, "next");
   if (next !== null) return pathTo(pages[next].key);
   if (settings.completion.reviewStep) return pathTo(current.key, { review: true });

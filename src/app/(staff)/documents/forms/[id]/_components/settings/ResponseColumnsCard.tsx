@@ -30,9 +30,9 @@ export function ResponseColumnsCard({ formId, answerable, summaryKeys, unknownSu
           </button>
         </div>
         {answerable.length === 0 ? <p className="foot-note">This form has no questions that take an answer yet.</p> : null}
-        <div className="stack">
+        <div className="stack tight">
           {answerable.map((item) => (
-            <label key={item.key} className="row-center">
+            <label key={item.key} className="row-center check-row">
               <input type="checkbox" checked={picked.includes(item.key)} onChange={(event) => toggle(item.key, event.target.checked)} />
               <span>{item.label}</span>
             </label>

@@ -78,7 +78,7 @@ export const saveFormFieldSchema = z.object({
   optionsOpenedWith: z.array(z.string().max(2000)).max(500).optional(),
   choiceSettings: z
     .object({
-      layout: z.enum(["list", "buttons"]).optional(),
+      layout: z.enum(["list", "buttons", "row"]).optional(),
       inlineRight: z.boolean().optional(),
       minSelected: z.number().int().min(0).max(500).nullable().optional(),
       allowCustom: z.boolean().optional(),

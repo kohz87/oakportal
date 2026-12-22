@@ -60,6 +60,7 @@ export default async function Page(props: {
   return (
     <>
       <PageHead
+        back="/documents/generated"
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title={doc.title}
         subtitle={doc.templateName ? "From template " + doc.templateName : undefined}

@@ -7,6 +7,7 @@ import { readSort } from "@/lib/sort/read-sort";
 import { CONTACT_SORT_KEYS } from "@/server/contacts/contact-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { clampPage } from "@/lib/sort/clamp-page";
 import { readPage } from "@/lib/url/read-page";
 import { firstParam } from "@/lib/url/first-param";
 import { contactTypeSchema } from "@/server/contacts/schemas";
@@ -39,18 +40,21 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   const search = (firstParam(params.q) ?? "").trim().slice(0, 100);
   const typeParsed = contactTypeSchema.safeParse(firstParam(params.type));
   const contactType = typeParsed.success ? typeParsed.data : undefined;
-  const page = readPage(params.page);
+  const asked = readPage(params.page);
   const sort = readSort(params, CONTACT_SORT_KEYS);
   const companyId = await readCompanyScope(ctx);
   const filter = { search: search || undefined, contactType, companyId };
-  const [found, matching, total, duplicates, companyChoices, canMerge] = await Promise.all([
-    listContacts(ctx, { ...filter, limit: LIST_LIMIT, page, sort }, { matchIdNumber: true }),
+  const [askedFor, matching, total, duplicates, companyChoices, canMerge] = await Promise.all([
+    listContacts(ctx, { ...filter, limit: LIST_LIMIT, page: asked, sort }, { matchIdNumber: true }),
     countListedContacts(ctx, filter, { matchIdNumber: true }),
     countContacts(ctx),
     loadIfPermitted(() => listDuplicatePairs(ctx)),
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
     hasPermission(ctx, "contacts", "delete"),
   ]);
+  // A page past the end (an old address, or contacts that have gone since) reads the last page instead.
+  const page = clampPage(asked, matching, LIST_LIMIT);
+  const found = page === asked ? askedFor : await listContacts(ctx, { ...filter, limit: LIST_LIMIT, page, sort }, { matchIdNumber: true });
   const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
   const rows: ContactListRow[] = found.map((row) => ({
     id: row.id,

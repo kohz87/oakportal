@@ -9,7 +9,7 @@ const base = { id: "q1", key: "visit", label: "Visit date", isRequired: false, c
 describe("FieldRulesFields", () => {
   it("shows the date groups for a date question with the stored rules as hidden originals", () => {
     const field = { ...base, type: "SHORT_TEXT", inputType: "date", rules: readFieldValidation({ minDate: "2027-01-01" }) } as EditableField & { rules: ReturnType<typeof readFieldValidation> };
-    const out = renderToStaticMarkup(<FieldRulesFields field={field} dateFields={[]} />);
+    const out = renderToStaticMarkup(<FieldRulesFields field={field} dateFields={[]} allFields={[]} />);
     expect(out).toContain('name="date-mode:min"');
     expect(out).toContain('name="date-mode:max"');
     expect(out).toContain('name="originalRules"');
@@ -18,6 +18,6 @@ describe("FieldRulesFields", () => {
 
   it("shows an empty line for a choice question", () => {
     const field = { ...base, type: "SINGLE_CHOICE", inputType: null, rules: readFieldValidation({}) } as EditableField & { rules: ReturnType<typeof readFieldValidation> };
-    expect(renderToStaticMarkup(<FieldRulesFields field={field} dateFields={[]} />)).toContain("No rules for this kind of question.");
+    expect(renderToStaticMarkup(<FieldRulesFields field={field} dateFields={[]} allFields={[]} />)).toContain("No rules for this kind of question.");
   });
 });

@@ -21,6 +21,7 @@ export default async function Page() {
   return (
     <>
       <PageHead
+        back="/documents/vault"
         breadcrumb={<Link href="/documents/vault">Document vault</Link>}
         title="Upload to the vault"
         subtitle="Invoices, receipts, bank statements, BizFiles and contracts"

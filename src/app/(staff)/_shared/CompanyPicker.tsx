@@ -30,6 +30,8 @@ export interface CompanyPickerProps {
   placeholder?: string;
   /** False when emptying the box to type a search must not count as choosing "no company" (the top-bar picker). Default true. */
   clearOnEmpty?: boolean;
+  /** Select the shown name when the box takes focus, so typing replaces it (a dialog that changes a company). */
+  selectOnFocus?: boolean;
   "aria-label"?: string;
   className?: string;
 }
@@ -38,7 +40,7 @@ const WAIT_MS = 200;
 
 // Type-ahead company picker for long lists: the chosen company's name always shows, and typing looks companies up on the
 // server (20 at a time), so no list is ever silently cut. The id travels in a hidden field named `name`.
-export function CompanyPicker({ name, options, value, defaultValue = "", onChange, emptyLabel, required, disabled, className, placeholder, clearOnEmpty = true, ...rest }: CompanyPickerProps) {
+export function CompanyPicker({ name, options, value, defaultValue = "", onChange, emptyLabel, required, disabled, className, placeholder, clearOnEmpty = true, selectOnFocus = false, ...rest }: CompanyPickerProps) {
   const id = useId();
   const fieldLabelId = useFieldLabelId();
   const start: CompanyPickerChoice[] = options.map((o) => (typeof o === "string" ? { value: o, label: o } : { value: o.value, label: o.label }));
@@ -154,6 +156,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
         // A long name is cut in a narrow column; hovering shows all of it.
         title={text || undefined}
         onClick={() => setOpen(true)}
+        onFocus={selectOnFocus ? (event) => event.target.select() : undefined}
         onChange={(event) => {
           setText(event.target.value);
           setTyped(true);

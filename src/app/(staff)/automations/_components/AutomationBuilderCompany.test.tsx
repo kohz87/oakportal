@@ -5,6 +5,7 @@ import type { ConditionsCardProps } from "./ConditionsCard";
 
 // The builder for a new-company automation and for Hand to Score, and the field names it gives a new condition.
 const seen = vi.hoisted(() => ({ cards: [] as ConditionsCardProps[] }));
+vi.mock("@/components/ui/UnsavedChangesGuard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("./ConditionsCard", async (importOriginal) => {
   const real = await importOriginal<typeof import("./ConditionsCard")>();
   return {

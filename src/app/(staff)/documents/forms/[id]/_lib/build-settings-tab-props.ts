@@ -5,11 +5,13 @@ import type { CompletionSettings, NotificationSettings } from "@/lib/forms/setti
 import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { isAnswerable } from "@/server/forms/answerable-types";
+import { readRepeatSections } from "@/server/forms/repeat/read-repeat-sections";
+import { fileNameQuestions } from "../../_lib/file-name-questions";
 
 export interface SettingsFormInput {
   id: string;
   settings: unknown;
-  fields: { id: string; key: string; label: string | null; type: FormFieldType; validation: unknown }[];
+  fields: { id: string; key: string; label: string | null; type: FormFieldType; inputType?: string | null; validation: unknown }[];
 }
 
 export interface SettingsTabProps {
@@ -26,8 +28,10 @@ export interface SettingsTabProps {
   hideLogo: boolean;
   hideFooter: boolean;
   pdfTemplate: string | null;
-  /** Every question key in form order, for the [key] chips. */
+  /** Every question key in form order: all of them are names a file name may use. */
   questionKeys: string[];
+  /** The questions the "Insert" list of a file name box offers. */
+  fileNameQuestions: { key: string; label: string }[];
   /** Questions that can take an answer, in form order: the columns the responses list can show. */
   answerable: { key: string; label: string }[];
   /** Stored response columns that are answerable questions of this form. */
@@ -60,6 +64,7 @@ export function buildSettingsTabProps(form: SettingsFormInput): SettingsTabProps
     hideFooter: settings.hideFooter,
     pdfTemplate: settings.fileNaming.pdfTemplate,
     questionKeys: form.fields.map((field) => field.key),
+    fileNameQuestions: fileNameQuestions(form.fields, new Set(readRepeatSections(form.fields).flatMap((section) => section.fields.map((member) => member.key)))),
     answerable,
     summaryKeys,
     unknownSummaryKeyCount: storedSummary.length - summaryKeys.length,

@@ -8,7 +8,7 @@ import { isDefaultCompletion } from "@/lib/forms/settings/is-default-completion"
 import { mergeSettingsSection } from "@/lib/forms/settings/merge-settings-section";
 import { normalizeRecipientEmails } from "@/lib/forms/settings/normalize-recipient-emails";
 
-const SECTION_KEYS = new Set(["completion", "notifications", "drafts", "fileNaming", "responseTable"]);
+const SECTION_KEYS = new Set(["completion", "notifications", "drafts", "fileNaming", "responseTable", "respondent"]);
 
 export function mergeFormSettings(stored: unknown, patch: FormSettingsPatch): Record<string, unknown> {
   const next: Record<string, unknown> = structuredClone(asJsonRecord(stored));

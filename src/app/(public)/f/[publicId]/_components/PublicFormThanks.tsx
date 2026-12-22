@@ -2,6 +2,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import type { FormNoticeCode } from "@/server/forms/public/form-notice-code";
 import type { ReceiptView } from "@/server/forms/public/receipt/receipt-view";
 import type { PublicFormFrame } from "../_lib/form-page-state";
+import { ClearNameChecks } from "./ClearNameChecks";
 import { publicFormBrandOf } from "./public-form-brand-of";
 import { PublicFormNotice } from "./PublicFormNotice";
 import { PublicFormReceiptActions } from "./PublicFormReceiptActions";
@@ -23,6 +24,7 @@ export interface PublicFormThanksProps {
 export function PublicFormThanks({ publicId, frame, heading, message, receipt, notice, expired }: PublicFormThanksProps) {
   return (
     <AuthCard title={heading} subtitle={message} brand={publicFormBrandOf(frame, publicId)}>
+      <ClearNameChecks publicId={publicId} />
       {notice ? <PublicFormNotice code={notice} /> : null}
       {receipt ? (
         <>

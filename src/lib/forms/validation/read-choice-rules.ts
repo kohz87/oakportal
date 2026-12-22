@@ -11,7 +11,7 @@ export function readChoiceRules(v: Record<string, unknown>): ChoiceRules {
     : null;
   return {
     choiceInlineRight: v.choiceInlineRight === true,
-    choiceLayout: readEnum(v.choiceLayout, ["list", "chips"] as const, "list"),
+    choiceLayout: readEnum(v.choiceLayout, ["list", "chips", "row"] as const, "list"),
     minSelectedOptions: minimum,
     allowCustomOption: v.allowCustomOption === true,
     optionsFromRepeatFieldKey: readText(v.optionsFromRepeatFieldKey, 120, "drop"),

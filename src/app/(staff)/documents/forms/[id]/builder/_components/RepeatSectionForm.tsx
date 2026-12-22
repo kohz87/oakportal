@@ -19,12 +19,14 @@ export interface RepeatSectionFormProps {
   members: { key: string; label: string }[];
   /** The total question already saved: kept as a choice even when it is not one of the members, so a save never erases it. */
   storedTotalKey?: string | null;
+  /** The save, wrapped by the drawer body, which also says that it worked. */
+  action?: (previous: FormActionState, formData: FormData) => Promise<FormActionState>;
 }
 
 // The start marker's settings in the builder drawer: title, labels, fewest and most entries, and the running total.
 // One Save. Blank most-entries or total boxes mean no limit or no total. Plain words only, no key names on screen.
-export function RepeatSectionForm({ formId, fieldId, title, settings, members, storedTotalKey = null }: RepeatSectionFormProps) {
-  const { state, blocked, formProps } = useKeptForm<FormActionState>(saveRepeatSectionAction, null, "Repeating section saved");
+export function RepeatSectionForm({ formId, fieldId, title, settings, members, storedTotalKey = null, action = saveRepeatSectionAction }: RepeatSectionFormProps) {
+  const { state, blocked, formProps } = useKeptForm<FormActionState>(action, null);
   const total = settings.total;
   const errors = state && !state.ok ? state.fieldErrors : {};
   const totalChoices = [{ value: "", label: "No total" }, ...members.map((member) => ({ value: member.key, label: member.label }))];

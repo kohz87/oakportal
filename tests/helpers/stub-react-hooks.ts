@@ -12,6 +12,7 @@ export function stubReactHooks(original: typeof import("react"), hooks: { slots:
       return [hooks.slots[index], set];
     },
     useEffect: (effect: () => unknown) => void effect(),
+    useRef: (value: unknown = null) => ({ current: value }),
     useActionState: (_action: unknown, initial: unknown) => [initial, (value: unknown) => hooks.dispatched.push(value), false],
     startTransition: (run: () => void) => run(),
   };

@@ -40,8 +40,6 @@
   .date-input-btn{top:0;right:0}
   .modal>.modal-x{top:8px;right:8px}
   .modal>.modal-x~h2:first-of-type{padding-right:44px}
-  .drawer>.drawer-x:has(.modal-x){margin-bottom:-58px}
-  .drawer>.drawer-x:has(.modal-x)~h2:first-of-type,.drawer>.drawer-x:has(.modal-x)~form>h2:first-child,.drawer>.drawer-x:has(.modal-x)~.drawer-title{padding-right:52px}
   /* Drop-down menus open under a button that is now 44px high. */
   .colsel .pop,.filter-pop,.more-menu .pop{top:48px}
   /* The role permission grid: rows as high as a tick box's tap area, so one row's area does not cover the next row's box. */

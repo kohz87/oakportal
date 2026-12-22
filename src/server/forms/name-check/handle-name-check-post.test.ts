@@ -17,6 +17,10 @@ vi.mock("@/lib/http/client-ip", () => ({ clientIp: () => "203.0.113.9" }));
 vi.mock("@/lib/log/logger", () => ({ logger: { warn: mocks.warn, info: mocks.warn, error: mocks.warn, debug: mocks.warn } }));
 
 import { handleNameCheckPost } from "./handle-name-check-post";
+import { isNameCheckProofValid } from "./is-name-check-proof-valid";
+
+// The proof is keyed from ENCRYPTION_KEY, so the test sets a fixed key of its own.
+process.env.ENCRYPTION_KEY = "cd".repeat(32);
 
 const PUBLIC_ID = "hl-test-abc123";
 const body = (value: unknown) => JSON.stringify(value);
@@ -50,7 +54,12 @@ describe("handleNameCheckPost", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toEqual(RESULT);
+    const { proof, ...answered } = await response.json();
+    expect(answered).toEqual(RESULT);
+    // The proof passes this name for this question of this form, and no other name.
+    const checked = { proof, formId: "form-test", fieldKey: "company_name", nowMs: Date.now() };
+    expect(isNameCheckProofValid({ ...checked, name: "ZZUXTEST CONSULTING" })).toBe(true);
+    expect(isNameCheckProofValid({ ...checked, name: "ZZUXTEST OTHER" })).toBe(false);
     expect(mocks.check).toHaveBeenCalledWith(expect.objectContaining({ channel: "client-link" }), "ZZUXTEST CONSULTING");
   });
 

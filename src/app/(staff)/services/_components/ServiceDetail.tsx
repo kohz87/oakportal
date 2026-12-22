@@ -1,4 +1,4 @@
-import { Card, EmptyState, KeyValue, Pill } from "@/components/ui";
+import { Card, DrawerHead, EmptyState, KeyValue, Pill } from "@/components/ui";
 import { formatDate } from "@/lib/time/format";
 import type { listClientServices } from "@/server/client-services/list-client-services";
 import { applicabilityView } from "../_lib/applicability-view";
@@ -39,9 +39,9 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
   const withFields = readOnly ? [] : parameterSets.filter((set) => set.definitions.length > 0);
   return (
     <>
+      <DrawerHead title={service.serviceName} />
       <div className="stack">
         <span className="crumb">{companyName}</span>
-        <h2>{service.serviceName}</h2>
         <span>
           <Pill tone={status.tone}>{status.label}</Pill>
           {readOnly ? <> <Pill tone="grey">Archived</Pill></> : null}

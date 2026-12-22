@@ -17,4 +17,8 @@ describe("RulesKeptNote", () => {
   it("shows nothing when nothing is kept", () => {
     expect(renderToStaticMarkup(<RulesKeptNote rules={readFieldValidation({})} />)).toBe("");
   });
+
+  it("says nothing about a file name, which the tab now edits", () => {
+    expect(renderToStaticMarkup(<RulesKeptNote rules={readFieldValidation({ uploadFileNameTemplate: "[name] card" })} />)).toBe("");
+  });
 });

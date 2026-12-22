@@ -2,6 +2,7 @@
 
 import { useActionState, useState, type ReactNode } from "react";
 import type { JSONContent } from "@tiptap/react";
+import { UnsavedChangesGuard } from "@/components/ui";
 import { RichEditor } from "@/components/editor/RichEditor";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import type { PartialOption } from "@/components/editor/PartialMenu";
@@ -36,7 +37,6 @@ const INITIAL: TemplateActionState = {};
 // The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
 // they travel with the form as hidden fields). The header buttons publish it, or keep it as a draft (the intent field).
 export function PartialEditor({ partial, partials, hasDraft, version, draftSavedAt, children }: PartialEditorProps) {
-  const [state, formAction, pending] = useActionState(savePartialAction, INITIAL);
   const docOf = (value: unknown): JSONContent | null => (isTiptapNode(value) ? value : null);
   const detailsFrom = (source: PartialEditorProps["partial"]): PartialDetails => ({
     name: source.name,
@@ -44,9 +44,28 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
     category: source.category,
     description: source.description ?? "",
   });
+  // Everything a save sends, as one string, to tell what is on screen from what was last saved.
+  const snapshot = (content: string, value: PartialDetails) => JSON.stringify([content, value.name, value.displayName, value.category, value.description]);
+  const textOf = (doc: JSONContent | null) => (doc ? JSON.stringify(doc) : "");
+  const loaded = () => snapshot(textOf(docOf(partial.contentJson)), detailsFrom(partial));
+  const [saved, setSaved] = useState(loaded);
+  // Set by a publish from this form while a draft existed, until that draft has gone from the page.
+  const [published, setPublished] = useState<string | null>(null);
+  const save = async (previous: TemplateActionState, formData: FormData) => {
+    const result = await savePartialAction(previous, formData);
+    if (result.ok) {
+      const field = (name: string) => String(formData.get(name) ?? "");
+      const sent = snapshot(field("contentJson"), { name: field("name"), displayName: field("displayName"), category: field("category"), description: field("description") });
+      setSaved(sent);
+      if (hasDraft && result.saved !== "draft" && result.seen) setPublished(sent);
+    }
+    return result;
+  };
+  const [state, formAction, pending] = useActionState(save, INITIAL);
   // Starts from what the editor shows, so a save before any typing does not send empty wording.
   const [json, setJson] = useState<JSONContent | null>(() => docOf(partial.contentJson));
   const [details, setDetails] = useState<PartialDetails>(() => ({ ...detailsFrom(partial), ...state.values }) as PartialDetails);
+  const current = snapshot(textOf(json), details);
   const [seenDraft, setSeenDraft] = useState(hasDraft);
   // The version and draft time the next save carries: from the page when the editor opens or is reset with it, and from this form's own save.
   // A page refresh for another reason (a company picked in the top bar) must not give old wording a newer token.
@@ -58,11 +77,14 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
     if (state.seen) setToken(state.seen);
   }
   // A discarded (or published) draft is gone: show the published partial again, so the discarded text cannot be sent.
+  // Not when this form published it and the person has typed on since: that typing stays, still unsaved.
   if (seenDraft !== hasDraft) {
     setSeenDraft(hasDraft);
-    if (!hasDraft) {
+    setPublished(null);
+    if (!hasDraft && (published === null || published === current)) {
       setJson(docOf(partial.contentJson));
       setDetails(detailsFrom(partial));
+      setSaved(loaded());
       setResets(resets + 1);
       setToken({ version, draftSavedAt });
     }
@@ -70,6 +92,7 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
     <>
+      <UnsavedChangesGuard dirty={current !== saved} />
       <section className="card grow tpl-partial-card">
         {/* A second save while one is running would carry the old token and be refused, so it is skipped. */}
         <form id="partial-form" action={formAction} onSubmit={(event) => { if (pending) event.preventDefault(); }} className="stack tpl-partial">
@@ -81,7 +104,7 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
           <input type="hidden" name="displayName" value={details.displayName} />
           <input type="hidden" name="category" value={details.category} />
           <input type="hidden" name="description" value={details.description} />
-          <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
+          <input type="hidden" name="contentJson" value={textOf(json)} />
           <div className={state.savedAt ? "tpl-save-row" : "sr-only"}>
             <span className="tpl-status" role="status">
               {state.savedAt ? (state.saved === "draft" ? "Draft saved " : "Published ") + state.savedAt : ""}

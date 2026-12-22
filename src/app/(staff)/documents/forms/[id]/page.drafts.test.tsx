@@ -35,6 +35,7 @@ vi.mock("../_components/CopyLinkButton", () => ({ CopyLinkButton: () => null }))
 vi.mock("../_components/FormTabNav", () => ({ FormTabNav: () => null }));
 vi.mock("./_components/FormDraftsTable", () => ({ FormDraftsTable: (props: { rows: { id: string }[] }) => table(props) }));
 vi.mock("./_components/FormSettingsSection", () => ({ FormSettingsSection: () => null }));
+vi.mock("./_components/settings/RespondentSettingsCard", () => ({ RespondentSettingsCard: () => null }));
 vi.mock("./_components/settings/FormSettingsCards", () => ({ FormSettingsCards: () => null }));
 
 const open = async (search: Record<string, string>) => {

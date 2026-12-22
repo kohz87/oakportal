@@ -24,6 +24,7 @@ vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
   return { RichEditor: () => createElement("div", { "data-editor": "" }) };
 });
+vi.mock("@/components/ui/UnsavedChangesGuard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("../actions/save-partial-action", () => ({ savePartialAction: async () => ({}) }));
 
 // The helpers live inside one describe so that the file declares no top-level functions (check:one-function).

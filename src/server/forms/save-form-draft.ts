@@ -20,6 +20,8 @@ import { generateFormToken } from "./generate-form-token";
 import { hashFormToken } from "./hash-form-token";
 import { loadPublishedForm } from "./load-published-form";
 import { pickRespondent } from "./pick-respondent";
+import { respondentNameFromAnswers } from "./respondent-name-from-answers";
+import { readRespondentSettings } from "@/lib/forms/settings/read-respondent-settings";
 import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
 import { loadDraftUploads } from "./public/load-draft-uploads";
 import { pruneHiddenAnswers } from "./rules/prune-hidden-answers";
@@ -31,6 +33,7 @@ import { reimposeDroppedIds } from "./repeat/reimpose-dropped-ids";
 import { shiftStoredEntries } from "./repeat/shift-stored-entries";
 import { shiftPersonChoices } from "./public/shift-person-choices";
 import { saveFormDraftSchema } from "./schemas";
+import type { ValidatedAnswers } from "./answer-types";
 import { toAnswerFields } from "./to-answer-fields";
 import { toInputJson } from "./to-input-json";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
@@ -127,6 +130,11 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
   const picked = pickRespondent(clearByTarget, findRespondentEmail(fields, values));
   // A page that has no name or email question keeps the ones saved from an earlier page.
   const respondent = onPage && existing ? { name: picked.name ?? existing.respondentName, email: picked.email ?? existing.respondentEmail } : picked;
+  // With name questions chosen, the name is worked out from everything saved (they may sit on several pages), so a cleared answer drops out.
+  const nameKeys = readRespondentSettings(asJsonRecord(form.settings)).nameFieldKeys;
+  if (nameKeys.length > 0) {
+    respondent.name = pickRespondent(collectMappedAnswers(form.fields, stored as ValidatedAnswers).clearByTarget, null, respondentNameFromAnswers(form.fields, stored, nameKeys)).name;
+  }
   // A carry draft (page Continue or Back) is not a saved draft: kept a week, left out of the staff lists. A person's own save
   // turns it into a saved draft; a failed submit keeps it a carry draft.
   const meta = asJsonRecord(existing?.metadata);

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FinancialPeriodsCard } from "./FinancialPeriodsCard";
 import Page from "../page";
 
+const load = vi.hoisted(() => ({ ok: true }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/server/companies/list-financial-periods", () => ({
   listFinancialPeriods: async () => ({ periods: [], missingFinancialYearEnd: false }),
@@ -11,7 +12,7 @@ vi.mock("./SetPeriodButton", () => ({ SetPeriodButton: () => null }));
 vi.mock("./RemovePeriodButton", () => ({ RemovePeriodButton: () => null }));
 vi.mock("./ConfirmPeriodRowButton", () => ({ ConfirmPeriodRowButton: () => null }));
 vi.mock("./load-company", () => ({
-  loadCompany: async () => ({ ok: true, ctx: { userId: "u1" }, view: { sharePointFolder: null } }),
+  loadCompany: async () => (load.ok ? { ok: true, ctx: { userId: "u1" }, view: { sharePointFolder: null } } : { ok: false, message: "ZZ UX TEST no access" }),
 }));
 vi.mock("./CompanyHead", () => ({ CompanyHead: () => null }));
 vi.mock("./TabBody", () => ({ TabBody: () => null }));
@@ -26,25 +27,11 @@ describe("financial periods card", () => {
   });
 });
 
-describe("company page back link", () => {
-  async function render(back: string | undefined): Promise<string> {
-    return renderToStaticMarkup(
-      await Page({ params: Promise.resolve({ id: "c1" }), searchParams: Promise.resolve({ tab: "services", back }) }),
-    );
-  }
-
-  it("goes back to the deadlines list it was opened from", async () => {
-    const html = await render("/deadlines?view=table&overdue=1");
-    expect(html).toContain("Back to deadlines");
-    expect(html).toContain('href="/deadlines?view=table&amp;overdue=1"');
-  });
-
-  it.each([
-    ["another site", "https://evil.example"],
-    ["a protocol-relative address", "//evil.example"],
-    ["a page that is not the deadlines list", "/companies"],
-    ["no back address", undefined],
-  ])("shows no back link for %s", async (_label, back) => {
-    expect(await render(back)).not.toContain("Back to deadlines");
+describe("company page Back button", () => {
+  it("is there when the client cannot be opened too", async () => {
+    load.ok = false;
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "c1" }), searchParams: Promise.resolve({}) }));
+    expect(html).toMatch(/<a [^>]*href="\/companies"[^>]*>.*Back<\/a>/);
+    load.ok = true;
   });
 });

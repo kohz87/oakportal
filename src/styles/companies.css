@@ -56,6 +56,8 @@
 /* Company Tasks tab: Task takes what is left; pipeline and stage keep room for two lines; assignee stays on one line. */
 .t td[data-col=pipelineName]{min-width:13rem}
 .t td[data-col=ownerName]{min-width:8rem}
+/* A phone row is two cells side by side: the desktop widths would print these over their neighbours. */
+@media (max-width:640px){.t td[data-col=pipelineName],.t td[data-col=ownerName]{min-width:0}}
 .co-task-pipeline{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .co-edit-actions{padding-top:2px}
 .co-edit-grid>.card:has(.cpick-list){position:relative;z-index:5}

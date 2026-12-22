@@ -1,6 +1,7 @@
 import type { FormField } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { companyAnswerKey } from "@/server/forms/responses/company-answer-key";
 import { findMatchingIds } from "@/server/forms/responses/find-matching-ids";
 import { loadAttachmentRows } from "@/server/forms/responses/load-attachment-rows";
@@ -34,6 +35,8 @@ export async function loadExportRows(
     formId: form.id,
     filter,
     companyKey: companyAnswerKey(fields),
+    searchCompanyNames: await hasPermission(ctx, "companies", "read"),
+    searchContacts: await hasPermission(ctx, "contacts", "read"),
     ids: request.scope === "selected" ? [...request.ids] : undefined,
   });
   const { ids, total: matched } = await findMatchingIds(ctx, where, null, request.rowLimit);

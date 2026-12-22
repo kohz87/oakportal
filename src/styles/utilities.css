@@ -24,6 +24,15 @@ form.stack,
   flex-wrap: wrap;
 }
 
+/* A tick box and its name: the name wraps beside the box, never below it. */
+.row-center.check-row {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.check-row > input { margin: 2px 0 0; }
+/* A note under a tick box starts where the names do (16px box and 8px gap). */
+.check-note { margin: 0 0 0 24px; }
+
 /* One line that ends in an ellipsis instead of widening its box; give the element its full text as a title (ClipText does). */
 .clip {
   display: block;
@@ -75,3 +84,8 @@ form.stack,
 }
 /* Text that may hold one very long unbroken word (a name): break it inside its own box instead of widening the page. */
 .wrap-any{overflow-wrap:anywhere}
+/* breakableEmail: a part never wraps inside, so the marked places are the only breaks. */
+.breakable-email > span { white-space: nowrap; }
+
+/* A wrapper that must not change the layout round it. */
+.contents { display: contents; }

@@ -1,4 +1,4 @@
-import { EmptyState } from "@/components/ui";
+import { DrawerHead, EmptyState } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { loadRuleParameters } from "@/server/catalog/load-rule-parameters";
@@ -30,7 +30,12 @@ export async function ServiceDrawerBody({ serviceId, companyId, companyName, arc
     const services = await listClientServices(ctx, { companyId, archived });
     const service = services.find((row) => row.id === serviceId);
     if (!service) {
-      return <EmptyState title="Service not found" description="It may have been removed." />;
+      return (
+        <>
+          <DrawerHead title="Service" />
+          <EmptyState title="Service not found" description="It may have been removed." />
+        </>
+      );
     }
     const [deadlines, parameterSets] = await Promise.all([
       listDeadlines(ctx, { serviceId, limit: 200 }),
@@ -70,7 +75,14 @@ export async function ServiceDrawerBody({ serviceId, companyId, companyName, arc
       />
     );
   } catch (err) {
-    if (err instanceof AppError) return <EmptyState title="This service cannot load" description={err.message} />;
+    if (err instanceof AppError) {
+      return (
+        <>
+          <DrawerHead title="Service" />
+          <EmptyState title="This service cannot load" description={err.message} />
+        </>
+      );
+    }
     throw err;
   }
 }

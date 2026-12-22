@@ -35,6 +35,7 @@ export function RulePageBody({ view, presets }: RulePageBodyProps) {
   return (
     <>
       <PageHead
+        back="/setup/rules"
         breadcrumb={<Link href="/setup/rules">Deadline rules</Link>}
         title={rule.name}
         subtitle={codeLabel(rule.code) + " · " + authority}

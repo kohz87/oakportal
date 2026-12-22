@@ -26,7 +26,11 @@ export function RichEditor({ initialJson, onChange, partials, compact = false, t
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
-    onUpdate: ({ editor: current }) => onChange(current.getJSON()),
+    // Only a change the person made counts. On first focus the editor adds an empty last line by itself (after a table, list or
+    // heading); that must not look like unsaved work. The next real edit sends the whole text, that line included.
+    onUpdate: ({ editor: current, transaction }) => {
+      if (transaction.docChanged) onChange(current.getJSON());
+    },
   });
   return (
     <div className="tpl-editor">

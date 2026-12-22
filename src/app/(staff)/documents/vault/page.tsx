@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink, PageHead, Pager } from "@/components/ui";
 import { DocumentCategory } from "@/generated/prisma/enums";
+import { readClampedPage } from "@/lib/sort/read-clamped-page";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -37,16 +38,16 @@ export default async function Page({ searchParams }: PageProps) {
   const ctx = await requireCtx();
   const [list, companyRows, aiState] = await Promise.all([
     params.view === "queue"
-      ? listVaultDocuments(ctx, {
+      ? readClampedPage(page, VAULT_PAGE_SIZE, (shown) => listVaultDocuments(ctx, {
           status: params.status,
           category: params.category ? (params.category as DocumentCategory) : null,
           companyId: params.companyId || null,
           q: params.q || undefined,
           limit: VAULT_PAGE_SIZE,
-          page,
+          page: shown,
           sort: params.sort,
           withCounts: true,
-        })
+        }))
       : Promise.resolve(null),
     loadCompanyChoices(ctx, [params.companyId]),
     getVaultAiState(ctx),
@@ -86,7 +87,7 @@ export default async function Page({ searchParams }: PageProps) {
               clearHref={buildVaultHref(params, { q: "", status: "all", category: "", companyId: "" })}
               sort={{ current: params.sort, baseHref: buildVaultHref(params, { sort: undefined }), presorted: true }}
             />
-            <Pager page={page} pageSize={VAULT_PAGE_SIZE} total={list.total} baseHref={buildVaultHref(params, {})} noun={["document", "documents"]} />
+            <Pager page={list.page} pageSize={VAULT_PAGE_SIZE} total={list.total} baseHref={buildVaultHref(params, {})} noun={["document", "documents"]} />
           </section>
         </>
       ) : params.view === "folders" ? (

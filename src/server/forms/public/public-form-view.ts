@@ -1,4 +1,5 @@
 import type { FieldValidation } from "@/lib/forms/validation/field-validation";
+import type { NameCheckResultValue } from "@/lib/forms/name-check/name-check-types";
 import type { InfoTint } from "@/lib/forms/tint-of-colour";
 import type { FaqBlock } from "./read-faq-block";
 import type { PublicChoiceSettings } from "./to-choice-settings";
@@ -62,6 +63,8 @@ export interface PublicFormField {
   conditionUnsupported?: boolean;
   /** The stored validation rules, read by readFieldValidation (the layout, hint and rule settings of the question). */
   validation?: FieldValidation;
+  /** Company name questions on a kept draft: the name last checked for this question and, when the server checked it, what it found. */
+  nameCheck?: { seen: string | null; result: NameCheckResultValue | null };
   /** How wide the question sits on the page, as a percent (25, 33, 50, 66, 75 or 100). */
   layoutWidth?: number;
   /** The question's subtext, shown under its label. */

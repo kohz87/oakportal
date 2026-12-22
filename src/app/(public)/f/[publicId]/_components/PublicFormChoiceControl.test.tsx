@@ -43,6 +43,21 @@ describe("PublicFormChoiceControl with imported choices", () => {
     expect(out).toContain("(Required)");
   });
 
+  it("lays the options side by side only when the question asks for it (NF7)", () => {
+    const markup = (layout: "list" | "buttons" | "row") =>
+      renderToStaticMarkup(
+        <PublicFormChoiceControl
+          field={{ ...field("SINGLE_CHOICE", [publicOption("Yes", "Yes"), publicOption("No", "No")]), choice: { layout, inlineRight: true, minSelected: null, allowCustom: false } }}
+          chosen={undefined}
+          aria={{}}
+        />,
+      );
+    expect(markup("row")).toContain('class="fs pub-choice pub-choice-row"');
+    expect(markup("row")).not.toContain("pub-opt-pill");
+    expect(markup("list")).toContain('class="fs pub-choice"');
+    expect(markup("buttons")).toContain('class="fs pub-choice pub-choice-buttons"');
+  });
+
   it("ticks only the chosen option", () => {
     const out = renderToStaticMarkup(
       <PublicFormChoiceControl

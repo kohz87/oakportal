@@ -12,12 +12,14 @@ export interface RepeatSectionRuleFormProps {
   formId: string;
   field: EditableField;
   earlierFields: RuleSourceField[];
+  /** The save, wrapped by the drawer body, which also says that it worked. */
+  action?: (previous: FormActionState, formData: FormData) => Promise<FormActionState>;
 }
 
 // The show or hide rule of a whole repeating section, on its start marker: the same conditions editor as on any question, saved with
 // the question save (the marker's title stays as it is, and a rule is only written once the person has changed it).
-export function RepeatSectionRuleForm({ formId, field, earlierFields }: RepeatSectionRuleFormProps) {
-  const { state, blocked, formProps } = useKeptForm<FormActionState>(saveFormFieldAction, null, "Rule saved");
+export function RepeatSectionRuleForm({ formId, field, earlierFields, action = saveFormFieldAction }: RepeatSectionRuleFormProps) {
+  const { state, blocked, formProps } = useKeptForm<FormActionState>(action, null);
   return (
     <form {...formProps} className="stack">
       <input type="hidden" name="formId" value={formId} />

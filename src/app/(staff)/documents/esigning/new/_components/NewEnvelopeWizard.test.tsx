@@ -50,6 +50,7 @@ vi.mock("@/components/ui", async (original) => ({
   },
 }));
 
+vi.mock("@/components/ui/BackLink", () => ({ BackLink: ({ fallback }: { fallback: string }) => <a data-back="" href={fallback}>Back</a> }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./use-wizard-controls", () => ({
   useWizardControls: (input: { backHref?: string }) => {
@@ -76,6 +77,12 @@ vi.mock("./StepDelivery", () => ({ StepDelivery: () => null }));
 vi.mock("./StepReview", () => ({ StepReview: () => null }));
 
 describe("NewEnvelopeWizard", () => {
+  it("has the shared Back button, with or without a saved draft", () => {
+    seen.state = { ...initialWizardState("c1", "Kopi Lane Holdings Pte. Ltd."), envelopeId: "e1" };
+    const html = renderToStaticMarkup(<NewEnvelopeWizard initial={seen.state as never} pickers={{} as never} prefill={null} backHref="/companies/c1" />);
+    expect(html).toContain('<a data-back="" href="/companies/c1">Back</a>');
+  });
+
   it("sends the breadcrumb and Cancel back where the person came from", () => {
     const initial = initialWizardState("c1", "Kopi Lane Holdings Pte. Ltd.");
     seen.state = initial;
@@ -177,5 +184,13 @@ describe("NewEnvelopeWizard", () => {
     // Steps closed only by the upload say so; steps that were already closed keep the usual reason.
     expect(seen.steps.map((step) => step.disabledReason)).toEqual([undefined, "Wait until this has finished", "Wait until this has finished", undefined, undefined]);
     seen.busy = null;
+  });
+});
+
+describe("NewEnvelopeWizard Back", () => {
+  it.each([2, 3, 4, 5])("leaves only the step's own Back on step %i", (step) => {
+    seen.state = { ...initialWizardState(null, null), step, envelopeId: "e1", delivery: { method: "email" }, signers: [], documents: [], fields: [] };
+    const html = renderToStaticMarkup(<NewEnvelopeWizard initial={seen.state as never} pickers={{} as never} prefill={null} />);
+    expect(html).not.toContain("data-back");
   });
 });

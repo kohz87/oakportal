@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
-import { DataTable, Drawer, KeyValue, Pill, type DataColumn } from "@/components/ui";
+import { DataTable, Drawer, DrawerHead, KeyValue, Pill, type DataColumn } from "@/components/ui";
 import { auditActionTitle } from "../_lib/audit-action-title";
 import type { AuditDetailView } from "../_lib/load-audit-detail";
 
@@ -36,8 +36,8 @@ export function AuditDetailDrawer({ detail, closeHref }: AuditDetailDrawerProps)
   const hasSecret = detail.rows.some((row) => row.secret);
   return (
     <Drawer open label="Audit entry" onClose={() => router.replace(closeHref)}>
+      <DrawerHead title={auditActionTitle(detail.action)} hover={detail.action} />
       <div className="stack">
-        <h2 title={detail.action}>{auditActionTitle(detail.action)}</h2>
         <Pill tone="blue">{detail.source}</Pill>
         <p>{plainAuditSummary(detail.summary)}</p>
         <KeyValue
@@ -56,9 +56,6 @@ export function AuditDetailDrawer({ detail, closeHref }: AuditDetailDrawerProps)
           <DataTable columns={COLUMNS} rows={diff} rowKey={(row) => row.key} />
         )}
         {hasSecret ? <p className="sub">Secret values such as passwords and tokens are never shown.</p> : null}
-        <button type="button" className="btn" onClick={() => router.replace(closeHref)}>
-          Close
-        </button>
       </div>
     </Drawer>
   );

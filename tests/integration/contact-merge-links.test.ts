@@ -68,6 +68,57 @@ describe("merging contacts moves the other things that point at the merged conta
   });
 });
 
+describe("merging contacts moves a linked form response (NF13)", () => {
+  it("re-points the response to the master", async () => {
+    const master = await contact("ZZ UX TEST Response Master");
+    const dup = await contact("ZZ UX TEST Response Dup");
+    const slug = "ux-merge-response-" + Date.now();
+    const form = await db.form.create({ data: { workspaceId: staff.workspaceId, title: "ZZ UX TEST Form", slug, publicId: slug, status: "PUBLISHED" } });
+    const response = await db.formSubmission.create({ data: { workspaceId: staff.workspaceId, formId: form.id, answers: {}, contactId: dup.id } });
+    await merge(master.id, [dup.id]);
+    expect((await db.formSubmission.findUniqueOrThrow({ where: { id: response.id } })).contactId).toBe(master.id);
+  });
+
+  it("keeps the contact a decided intake item showed, and keeps a removed one removed", async () => {
+    const master = await contact("ZZ UX TEST Intake Master");
+    const dup = await contact("ZZ UX TEST Intake Dup");
+    const slug = "ux-merge-intake-" + Date.now();
+    const form = await db.form.create({ data: { workspaceId: staff.workspaceId, title: "ZZ UX TEST Form", slug, publicId: slug, status: "PUBLISHED" } });
+    const respond = async (metadata?: { removedLinks: { contact: string } }, status: "APPLIED" | "PENDING" = "APPLIED") => {
+      const response = await db.formSubmission.create({ data: { workspaceId: staff.workspaceId, formId: form.id, answers: {}, ...(metadata ? { metadata } : {}) } });
+      await db.proposal.create({
+        data: { workspaceId: staff.workspaceId, source: "FORM", sourceName: "Form", resource: "contacts", changes: {}, title: "ZZ UX TEST", status, sourceKind: "FORM", sourceRef: response.id, contactId: dup.id },
+      });
+      return response.id;
+    };
+    const shown = await respond();
+    const removed = await respond({ removedLinks: { contact: dup.id } });
+    const pending = await respond(undefined, "PENDING");
+    await merge(master.id, [dup.id]);
+    const read = (id: string) => db.formSubmission.findUniqueOrThrow({ where: { id } });
+    expect((await read(shown)).contactId).toBe(master.id);
+    // A pending item moves to the master; the response keeps no link of its own.
+    expect((await read(pending)).contactId).toBeNull();
+    expect((await db.proposal.findFirstOrThrow({ where: { sourceRef: pending } })).contactId).toBe(master.id);
+    expect(await read(removed)).toMatchObject({ contactId: null, metadata: { removedLinks: { contact: master.id } } });
+  });
+
+  it("shows the master where the duplicate was removed and the master was then linked in Intake", async () => {
+    const master = await contact("ZZ UX TEST Relink Master");
+    const dup = await contact("ZZ UX TEST Relink Dup");
+    const slug = "ux-merge-relink-" + Date.now();
+    const form = await db.form.create({ data: { workspaceId: staff.workspaceId, title: "ZZ UX TEST Form", slug, publicId: slug, status: "PUBLISHED" } });
+    const response = await db.formSubmission.create({
+      data: { workspaceId: staff.workspaceId, formId: form.id, answers: {}, metadata: { removedLinks: { contact: dup.id } } },
+    });
+    await db.proposal.create({
+      data: { workspaceId: staff.workspaceId, source: "FORM", sourceName: "Form", resource: "contacts", changes: {}, title: "ZZ UX TEST", status: "APPLIED", sourceKind: "FORM", sourceRef: response.id, contactId: master.id },
+    });
+    await merge(master.id, [dup.id]);
+    expect((await db.formSubmission.findUniqueOrThrow({ where: { id: response.id } })).metadata).toEqual({ removedLinks: {} });
+  });
+});
+
 describe("merging contacts keeps the pinned signer", () => {
   const pin = (contactId: string) => db.esigningPinnedSigner.create({ data: { workspaceId: staff.workspaceId, contactId, pinnedById: staff.userId } });
   const pinned = async (ids: string[]) =>

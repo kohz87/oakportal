@@ -29,6 +29,7 @@ export default async function Page() {
   return (
     <>
       <PageHead
+        back="/companies"
         breadcrumb={<Link href="/companies">Companies</Link>}
         title="Add company"
         subtitle="Fill in the profile, or start from a BizFile and review what is read."

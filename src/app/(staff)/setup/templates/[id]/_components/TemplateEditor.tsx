@@ -3,7 +3,7 @@
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useState } from "react";
 import type { JSONContent } from "@tiptap/react";
-import { Field, SelectInput, TextInput } from "@/components/ui";
+import { Field, SelectInput, TextInput, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { RichEditor } from "@/components/editor/RichEditor";
@@ -28,13 +28,24 @@ const INITIAL: TemplateActionState = {};
 
 // The template form: details, the document editor. Save is in the page head. The document is posted as JSON in a hidden field.
 export function TemplateEditor({ template, partials }: TemplateEditorProps) {
-  const { state, formProps } = useKeptForm(saveTemplateAction, INITIAL);
   const [json, setJson] = useState<JSONContent | null>(null);
+  // The document editor is not a form field: its text is compared with what the last successful save sent, so typing
+  // while a save is on its way still counts as unsaved.
+  const [savedText, setSavedText] = useState("");
+  const save = async (previous: TemplateActionState, formData: FormData) => {
+    const result = await saveTemplateAction(previous, formData);
+    if (result.ok) setSavedText(String(formData.get("contentJson") ?? ""));
+    return result;
+  };
+  const { state, formProps } = useKeptForm(save, INITIAL);
+  const text = json ? JSON.stringify(json) : "";
+  const fieldsChanged = useDirtyForm(formProps.ref);
   const errors = state.fieldErrors ?? {};
   return (
     <form {...formProps} id="template-form" className="tpl-editor">
+      <UnsavedChangesGuard dirty={fieldsChanged || text !== savedText} />
       <input type="hidden" name="id" value={template.id} />
-      <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
+      <input type="hidden" name="contentJson" value={text} />
       {/* Save is in the page head; what it did, or why it failed, shows up here next to it. Before a save the row takes no room,
           but stays mounted so the status is announced when it fills. */}
       <div className={state.savedAt ? "tpl-save-row" : "sr-only"}>

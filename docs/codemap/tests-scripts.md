@@ -86,6 +86,7 @@ tests/integration/generation-template-content.test.ts — Integration test: gene
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
+tests/integration/list-pages-past-the-end.test.ts — A page past the end of a list shows its last page
 tests/integration/microsoft-sign-in.test.ts — integration: Microsoft sign-in start and callback with the fake Graph and a local key (happy path, first link, refusals, rate limit, http/localhost)
 tests/integration/microsoft-sign-in-review.test.ts — integration: one connector per workspace, fixed secret choice, Microsoft sessions refused once sign-in is off or unlinked (30 second cache expiry, a workspace switched on later), the tenant guard (saving, switching on or off, making the default; only the connector sign-in would use counts, in this and other workspaces; upper or lower case; other connector types untouched; an old non-GUID connector is not counted), switching workspace, public surface 404, callback refusals (switched off, error, settings changed, bad cookie)
 tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
@@ -1233,3 +1234,5 @@ tests/integration/picker-documents-paging.test.ts — server paging and search o
 tests/integration/sharepoint-folder-browse.test.ts — browse, search and create of client folders against a fake drive
 tests/integration/sharepoint-folder-trail.test.ts — the folder path and library name
 tests/integration/esigning-send-needs-signature.test.ts — Tests that sending is refused, and nothing is mailed, when a document has no signature field
+tests/integration/forms-response-link.test.ts — Link contact on a form response against the real database: search, link, change, remove, permissions
+tests/integration/forms-response-search-contact.test.ts — Responses search by the linked contact: own, intake and personal-link contact, removed links, contacts:read

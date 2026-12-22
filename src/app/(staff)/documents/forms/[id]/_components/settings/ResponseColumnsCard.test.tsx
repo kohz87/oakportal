@@ -62,4 +62,9 @@ describe("ResponseColumnsCard", () => {
     findElements(card(["email"]), (element) => element.type === SettingsSaveRow)[0]!.props.onSave();
     expect(mocks.save).toHaveBeenCalledWith({ responseTable: { summaryFieldKeys: ["name", "email"] } });
   });
+
+  it("keeps a long name beside its box", () => {
+    const names = findElements(card([]), (element) => element.type === "label").map((label) => label.props.className);
+    expect(names).toEqual(["row-center check-row", "row-center check-row", "row-center check-row"]);
+  });
 });

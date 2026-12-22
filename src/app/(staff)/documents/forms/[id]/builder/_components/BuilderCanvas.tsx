@@ -3,6 +3,7 @@
 import { useState, type DragEvent } from "react";
 import { Button, Dialog, EmptyState } from "@/components/ui";
 import { readInputType } from "@/lib/forms/input-type";
+import { isAnswerable } from "@/server/forms/answerable-types";
 import { AddFieldForm } from "./AddFieldForm";
 import { BuilderFieldRow } from "./BuilderFieldRow";
 import { BuilderFieldSearch } from "./BuilderFieldSearch";
@@ -108,7 +109,8 @@ export function BuilderCanvas({ formId, fields, presets, canEdit, hasAnswers = f
     const label = plainTextLabel(field.label);
     const edge = drop?.id === field.id ? drop.edge : null;
     const className = ["frm-row", builderCellClass(field), field.sectionTitle ? "frm-rep" : "", edge ? "frm-drop-" + edge : "", dragId === field.id ? "frm-dragging" : ""].filter(Boolean).join(" ");
-    const earlierFields: RuleSourceField[] = ordered.slice(0, index).map((earlier) => ({ key: earlier.key, label: earlier.label ?? earlier.key, choices: earlier.ruleChoices, multiple: earlier.type === "MULTIPLE_CHOICE" }));
+    // A condition reads an answer, so page breaks and text blocks are not offered to it.
+    const earlierFields: RuleSourceField[] = ordered.slice(0, index).filter((earlier) => isAnswerable(earlier.type)).map((earlier) => ({ key: earlier.key, label: earlier.label ?? earlier.key, choices: earlier.ruleChoices, multiple: earlier.type === "MULTIPLE_CHOICE" }));
     const dateFields = ordered.filter((other) => other.inputType === "date" && other.type === "SHORT_TEXT" && other.id !== field.id).map((other) => ({ key: other.key, label: other.label ?? other.key }));
     return (
       <div

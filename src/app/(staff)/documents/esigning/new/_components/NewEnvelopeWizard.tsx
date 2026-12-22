@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink, ConfirmDialog, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
+import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
@@ -29,7 +30,7 @@ export interface NewEnvelopeWizardProps {
   prefill: PrefillSource | null;
   /** A message to show on opening, for example why the document named in the link could not be added. */
   notice?: string | null;
-  /** Where the breadcrumb and Cancel go: the page the person came from. */
+  /** Where the breadcrumb, Cancel and (with no Back trail) Back go: the page the person came from. */
   backHref?: string;
 }
 
@@ -56,6 +57,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { state } = ctl;
+  const { areaRef, wentBack } = useFocusHeadingAfterBack<HTMLDivElement>(state.step, ctl.busy !== null);
   // The buttons are at the foot of the page and the message at its head, so bring a new message into view.
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -92,6 +94,8 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
   return (
     <>
       <PageHead
+        // From step 2 on the bar at the foot has its own Back: one Back only. The breadcrumb still leads out.
+        back={state.step === 1 ? backHref : undefined}
         breadcrumb={
           <>
             <Link href={backHref}>{backLabel}</Link> / New envelope
@@ -108,7 +112,9 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
       <div className="steps-line esg-steps">
         <Stepper steps={steps} current={state.step} onStep={(n) => unlessTyped(() => void ctl.stepTo(n as WizardStepNumber))} />
       </div>
-      {body}
+      <div className="contents" ref={areaRef}>
+        {body}
+      </div>
       <WizardNav
         back={nav.back}
         primaryLabel={nav.primaryLabel}
@@ -119,7 +125,9 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
         working={ctl.busy === "send" ? (state.delivery.method === "link" ? "Creating links…" : "Sending…") : undefined}
         onBack={() =>
           unlessTyped(() => {
-            if (nav.back) void ctl.stepTo(nav.back);
+            if (!nav.back) return;
+            wentBack();
+            void ctl.stepTo(nav.back);
           })
         }
         onSaveExit={() => unlessTyped(() => void ctl.saveAndExit())}

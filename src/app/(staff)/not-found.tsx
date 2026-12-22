@@ -1,3 +1,4 @@
+import { BackFromMissing } from "@/components/shell/BackFromMissing";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
 
@@ -8,8 +9,9 @@ export default function StaffNotFound() {
       <Icon name="inbox" size={22} />
       <h1>Not found</h1>
       <span>This page or record does not exist, or it is not in this workspace.</span>
+      <BackFromMissing />
       <ButtonLink href="/" variant="primary">
-        Back to Home
+        Go to Home
       </ButtonLink>
     </div>
   );

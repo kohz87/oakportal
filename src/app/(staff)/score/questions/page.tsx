@@ -27,6 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <PageHead
+        back="/"
         title="Earlier questions"
         subtitle="Everything you asked Score, newest first. Only you can see these"
         actions={

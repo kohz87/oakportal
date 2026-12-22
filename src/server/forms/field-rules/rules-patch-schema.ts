@@ -34,6 +34,7 @@ export const rulesPatchSchema = z
     maxFileSizeMb: z.number().int().min(1).max(100).nullable().optional(),
     allowMultipleFiles: z.boolean().nullable().optional(),
     allowedMimeTypes: z.array(z.string().max(200)).max(20).nullable().optional(),
+    uploadFileNameTemplate: z.string().max(240).nullable().optional(),
   })
   .strict();
 

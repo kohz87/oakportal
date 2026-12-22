@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import type { ConditionModel } from "@/server/forms/rules/condition-model";
 import { describeFieldRule } from "@/server/forms/rules/describe-field-rule";
 import { readConditionGroups } from "@/server/forms/rules/read-condition-groups";
@@ -25,6 +26,7 @@ export interface FieldConditionsEditorProps {
 export function FieldConditionsEditor({ field, earlierFields, formId, subject = "question" }: FieldConditionsEditorProps) {
   const [model, setModel] = useState<ConditionModel>(() => readConditionGroups(field.conditionRaw) ?? { groups: [] });
   const [edited, setEdited] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
 
   if (field.ruleUneditable) {
     return <UneditableRuleNotice formId={formId} field={field} earlierFields={earlierFields} subject={subject} />;
@@ -33,6 +35,8 @@ export function FieldConditionsEditor({ field, earlierFields, formId, subject = 
   const apply = (action: ConditionAction) => {
     setModel((current) => reduceConditionModel(current, action));
     setEdited(true);
+    // Remove and All/Any are plain buttons, which send no input event, so the drawer is told here.
+    if (root.current) markDialogDirty(root.current);
   };
 
   const firstKey = earlierFields[0]?.key ?? "";
@@ -43,7 +47,7 @@ export function FieldConditionsEditor({ field, earlierFields, formId, subject = 
   const summary = describeFieldRule(writeConditionGroups(model), questions) ?? "Shown when the conditions below are met.";
 
   return (
-    <div className="stack">
+    <div className="stack" ref={root}>
       {model.groups.length > 0 ? <p>{summary}</p> : null}
       {model.groups.length === 0 ? (
         <div className="stack">

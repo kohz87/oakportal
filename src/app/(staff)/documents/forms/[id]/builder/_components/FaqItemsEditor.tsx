@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { Button, Card, Field, TextInput } from "@/components/ui";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import type { FieldSetup } from "../_lib/field-setup";
 import { HtmlOrSourceEditor } from "./HtmlOrSourceEditor";
 
@@ -13,15 +15,21 @@ export interface FaqItemsEditorProps {
 // keeps at least one item, so the last one cannot be removed. Each item keeps its id when it is edited or moved.
 export function FaqItemsEditor({ items, onItems }: FaqItemsEditorProps) {
   const last = items.length - 1;
+  const root = useRef<HTMLDivElement>(null);
+  // Move, Remove and Add are plain buttons, which send no input event, so the drawer is told here.
+  const change = (next: FaqItem[]) => {
+    onItems(next);
+    if (root.current) markDialogDirty(root.current);
+  };
 
   const move = (index: number, to: number) => {
     const next = [...items];
     [next[index], next[to]] = [next[to], next[index]];
-    onItems(next);
+    change(next);
   };
 
   return (
-    <div className="stack">
+    <div className="stack" ref={root}>
       {items.map((item, index) => (
         <Card key={item.id} title={`Item ${index + 1}`}>
           <div className="stack">
@@ -48,7 +56,7 @@ export function FaqItemsEditor({ items, onItems }: FaqItemsEditorProps) {
               <Button size="sm" disabled={index === last} onClick={() => move(index, index + 1)}>
                 Move down
               </Button>
-              <Button size="sm" variant="danger" disabled={items.length === 1} onClick={() => onItems(items.filter((other) => other.id !== item.id))}>
+              <Button size="sm" variant="danger" disabled={items.length === 1} onClick={() => change(items.filter((other) => other.id !== item.id))}>
                 Remove
               </Button>
             </div>
@@ -59,7 +67,7 @@ export function FaqItemsEditor({ items, onItems }: FaqItemsEditorProps) {
         <Button
           icon="plus"
           onClick={() =>
-            onItems([...items, { id: globalThis.crypto.randomUUID(), header: `Question ${items.length + 1}`, bodyHtml: "<p>Answer the question here.</p>" }])
+            change([...items, { id: globalThis.crypto.randomUUID(), header: `Question ${items.length + 1}`, bodyHtml: "<p>Answer the question here.</p>" }])
           }
         >
           Add item

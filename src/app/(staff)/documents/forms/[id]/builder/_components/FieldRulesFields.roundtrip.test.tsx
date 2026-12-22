@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { readRulesPatch } from "../_lib/read-rules-patch";
 import type { EditableField } from "../_lib/editable-field";
+import { rulesPatchSchema } from "@/server/forms/field-rules/rules-patch-schema";
+import { planRulesSave } from "@/server/forms/field-rules/plan-rules-save";
+import { findElements } from "../../../../../../../../tests/helpers/find-elements";
 import { FieldRulesFields } from "./FieldRulesFields";
+import { UploadFileNameField } from "./UploadFileNameField";
 
 // What a browser would post for the rules tab, read from its markup (no DOM here): text and hidden boxes by value, ticked boxes,
 // and the chosen (else first) option of each select.
@@ -33,6 +37,8 @@ const CASES: [string, Partial<EditableField>, Record<string, unknown>][] = [
   ["upload types out of order, an alias and a type Oakportal cannot check", { type: "FILE_UPLOAD" }, { allowedMimeTypes: ["image/png", "application/pdf", "image/jpg", "video/mp4"], maxFileSizeMb: 50 }],
   ["upload with an image wildcard", { type: "FILE_UPLOAD" }, { allowedMimeTypes: ["image/*", "video/mp4"], allowMultipleFiles: true }],
   ["upload with nothing stored", { type: "FILE_UPLOAD" }, {}],
+  ["upload with a file name", { type: "FILE_UPLOAD" }, { uploadFileNameTemplate: "Identification card [name]" }],
+  ["upload with an imported file name that has outer spaces", { type: "FILE_UPLOAD" }, { uploadFileNameTemplate: " [name] card " }],
   ["a phone default and a zone outside the lists", { inputType: "phone" }, { phoneDefaultCountryCode: "+999", splitPhoneCountryCode: true }],
   ["a time default outside the list", { inputType: "time_timezone" }, { timezoneDefault: "Pacific/Auckland" }],
   ["a date today with a relative bound and a date default", { inputType: "date" }, { minDate: "today", maxDateFieldKey: "start", maxDateOffsetMonths: 2, maxDateOffsetDays: -1, defaultToday: true }],
@@ -50,7 +56,7 @@ const CASES: [string, Partial<EditableField>, Record<string, unknown>][] = [
 describe("the Rules tab posts nothing that changes an imported question on a plain save", () => {
   for (const [name, field, stored] of CASES) {
     it(name, () => {
-      const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, ...field, rules: readFieldValidation(stored) }} dateFields={dateFields} />);
+      const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, ...field, rules: readFieldValidation(stored) }} dateFields={dateFields} allFields={[]} />);
       expect(readRulesPatch(posted(html))).toEqual({});
     });
   }
@@ -58,7 +64,7 @@ describe("the Rules tab posts nothing that changes an imported question on a pla
 
 describe("the Rules tab default boxes", () => {
   const render = (field: Partial<EditableField>, stored: Record<string, unknown>) =>
-    renderToStaticMarkup(<FieldRulesFields field={{ ...base, ...field, rules: readFieldValidation(stored) }} dateFields={dateFields} />);
+    renderToStaticMarkup(<FieldRulesFields field={{ ...base, ...field, rules: readFieldValidation(stored) }} dateFields={dateFields} allFields={[]} />);
   it("shows a number default such as 1,000 in a plain text box, as stored", () => {
     const html = render({ inputType: "number" }, { defaultValue: "1,000" });
     expect(html).toMatch(/<input[^>]*name="rule:defaultValue"[^>]*value="1,000"|<input[^>]*value="1,000"[^>]*name="rule:defaultValue"/);
@@ -72,20 +78,56 @@ describe("the Rules tab default boxes", () => {
 
 describe("the Rules tab on an imported question", () => {
   it("does not mark a stored upload limit above 25 MB as invalid, so the question can still be saved", () => {
-    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, type: "FILE_UPLOAD", rules: readFieldValidation({ maxFileSizeMb: 50 }) }} dateFields={[]} />);
+    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, type: "FILE_UPLOAD", rules: readFieldValidation({ maxFileSizeMb: 50 }) }} dateFields={[]} allFields={[]} />);
     const box = /<input[^>]*name="rule:maxFileSizeMb"[^>]*>/.exec(html)?.[0] ?? "";
     expect(box).toContain('value="50"');
     expect(box).not.toContain("max=");
   });
   it("offers a dropdown's own choices as its default", () => {
     const choices = [{ value: "a", label: "Option A" }];
-    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, type: "DROPDOWN", ruleChoices: choices, rules: readFieldValidation({}) }} dateFields={[]} />);
+    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, type: "DROPDOWN", ruleChoices: choices, rules: readFieldValidation({}) }} dateFields={[]} allFields={[]} />);
     expect(html).toContain('name="rule:defaultValue"');
     expect(html).toContain("Option A");
   });
   it("shows both ends of a date question with a fixed limit and a count from another date", () => {
-    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, inputType: "date", rules: readFieldValidation({ minDate: "today", minDateFieldKey: "start" }) }} dateFields={dateFields} />);
+    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, inputType: "date", rules: readFieldValidation({ minDate: "today", minDateFieldKey: "start" }) }} dateFields={dateFields} allFields={[]} />);
     expect(html).toContain('name="rule:minDateFieldKey"');
     expect(html).toContain('name="date-mode:min"');
+  });
+});
+
+describe("the file name of an upload question, from the Rules tab to what is stored", () => {
+  // The same three steps a save takes: read the posted boxes, check them, work out the stored rules.
+  const save = (stored: Record<string, unknown>, typed: string) => {
+    const html = renderToStaticMarkup(<FieldRulesFields field={{ ...base, type: "FILE_UPLOAD", rules: readFieldValidation(stored) }} dateFields={[]} allFields={[]} />);
+    const form = posted(html);
+    expect(form.has("rule:uploadFileNameTemplate")).toBe(true);
+    form.set("rule:uploadFileNameTemplate", typed);
+    const rules = rulesPatchSchema.parse(readRulesPatch(form).rules);
+    return planRulesSave({ key: "q", type: "FILE_UPLOAD", inputType: null, validation: stored as never }, { rules }, []).validation;
+  };
+
+  it("stores a typed name, trimmed", () => {
+    expect(save({}, "  Identification card ")).toEqual({ uploadFileNameTemplate: "Identification card" });
+  });
+
+  it("clears the name when the box is emptied, keeping the other rules", () => {
+    expect(save({ uploadFileNameTemplate: "Card", maxFileSizeMb: 5 }, "")).toEqual({ maxFileSizeMb: 5 });
+  });
+
+  it("refuses a name of more than 240 characters", () => {
+    expect(() => save({}, "a".repeat(241))).toThrow();
+  });
+
+  it("offers the other questions to insert, not files or questions in a repeating section", () => {
+    const all: EditableField[] = [
+      { ...base, key: "name", label: "Full name" },
+      { ...base, key: "q", type: "FILE_UPLOAD" },
+      { ...base, key: "director", sectionTitle: "Directors" },
+    ];
+    const tree = FieldRulesFields({ field: { ...base, type: "FILE_UPLOAD", rules: readFieldValidation({}) }, dateFields: [], allFields: all });
+    const box = findElements(tree, (element) => element.type === UploadFileNameField)[0]!;
+    expect(box.props.questions).toEqual([{ key: "name", label: "Full name" }]);
+    expect(box.props.keys).toEqual(["name", "q", "director"]);
   });
 });

@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { Drawer } from "@/components/ui";
+import { Drawer, DrawerHead } from "@/components/ui";
 import { Tabs } from "@/components/ui/Tabs";
 import { saveFormFieldAction } from "../actions/save-form-field-action";
 import type { FormActionState } from "../../../_lib/form-action-state";
@@ -34,15 +34,14 @@ export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, a
   const [tab, setTab] = useState<FieldEditTab>("general");
   // Held here, not in the form: the form starts again (new key) once the saved question changes, which would swallow the saved message.
   const [state, formAction, pending] = useActionState<FormActionState, FormData>(saveFormFieldAction, null);
-  useSavedToast(state, "Question saved");
+  // The wrapper outlives the form (re-keyed after a save), so the drawer hears that nothing is unsaved any more.
+  const savedRef = useRef<HTMLDivElement>(null);
+  useSavedToast(state, "Question saved", savedRef);
   if (!field) return null;
   if (repeatMarkerLabel(field)?.startsWith("Repeating section")) {
     return (
-      <Drawer open={open} onClose={onClose} hideClose label={"Edit " + repeatMarkerLabel(field)}>
-        <div className="card-h">
-          <h2>{repeatMarkerLabel(field)}</h2>
-          <button type="button" className="btn sm" onClick={onClose}>Close</button>
-        </div>
+      <Drawer open={open} onClose={onClose} label={"Edit " + repeatMarkerLabel(field)}>
+        <DrawerHead title={repeatMarkerLabel(field) ?? "Repeating section"} />
         <RepeatMarkerDrawerBody key={field.id} formId={formId} field={field} earlierFields={earlierFields} />
         <FieldRowActions formId={formId} fieldId={field.id} isFirst={isFirst} isLast={isLast} marker />
       </Drawer>
@@ -60,13 +59,12 @@ export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, a
   // A new key once the saved question changes, so the form starts again from what was saved.
   const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.linkedPresetId, field.optionDrafts, field.choiceSettings, field.condition, field.conditionRaw, field.conditionUnsupported, field.ruleSummary, field.setup, field.inputType, field.rules]);
   return (
-    <Drawer open={open} onClose={onClose} hideClose label={"Edit " + (field.label ?? "question")}>
-      <div className="card-h">
-        <h2>{field.label ?? "Question"}</h2>
-        <button type="button" className="btn sm" onClick={onClose}>Close</button>
-      </div>
+    <Drawer open={open} onClose={onClose} label={"Edit " + (field.label ?? "question")}>
+      <DrawerHead title={field.label ?? "Question"} />
       <Tabs items={tabs} value={tab} onChange={(value) => setTab(value as FieldEditTab)} label="Question settings" />
-      <FieldEditForm key={formKey} formId={formId} field={field} earlierFields={earlierFields} allFields={allFields} hasAnswers={hasAnswers} hasSetup={hasSetup} presets={presets} dateFields={dateFields} hasRules={hasRules} tab={tab} onTab={setTab} hasOptions={hasOptions} formAction={formAction} state={state} pending={pending} />
+      <div ref={savedRef} className="frm-space">
+        <FieldEditForm key={formKey} formId={formId} field={field} earlierFields={earlierFields} allFields={allFields} hasAnswers={hasAnswers} hasSetup={hasSetup} presets={presets} dateFields={dateFields} hasRules={hasRules} tab={tab} onTab={setTab} hasOptions={hasOptions} formAction={formAction} state={state} pending={pending} />
+      </div>
       <FieldRowActions formId={formId} fieldId={field.id} isFirst={isFirst} isLast={isLast} />
     </Drawer>
   );

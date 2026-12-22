@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { SegmentedControl, TogglePill } from "@/components/ui";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import type { FaqDefaultState } from "@/lib/forms/validation/field-validation";
 import type { FieldSetup } from "../_lib/field-setup";
 
@@ -14,8 +16,9 @@ const DEFAULT_STATES: readonly FaqDefaultState[] = ["collapsed", "expanded", "fi
 // The settings of an FAQ block: which items are open when the form opens (all closed, all open, or only the first open),
 // the search box, and the main header that hides the list behind it.
 export function FaqSettingsFields({ faq, update }: FaqSettingsFieldsProps) {
+  const root = useRef<HTMLDivElement>(null);
   return (
-    <div className="stack">
+    <div className="stack" ref={root}>
       <p className="foot-note">Items when the form opens</p>
       <SegmentedControl
         label="Items when the form opens"
@@ -27,7 +30,10 @@ export function FaqSettingsFields({ faq, update }: FaqSettingsFieldsProps) {
         value={faq.defaultState}
         onChange={(value) => {
           const picked = DEFAULT_STATES.find((state) => state === value);
-          if (picked) update({ defaultState: picked });
+          if (!picked) return;
+          update({ defaultState: picked });
+          // These are plain buttons, which send no input event, so the drawer is told here.
+          if (root.current) markDialogDirty(root.current);
         }}
       />
       <TogglePill label="Show search" checked={faq.search} onChange={(search) => update({ search })} />

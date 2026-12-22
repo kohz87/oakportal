@@ -1,8 +1,12 @@
+import { NAME_CHECK_NAME_MIN_LENGTH } from "@/lib/forms/name-check/name-check-types";
 import { minSelectedMessage } from "@/server/forms/choices/min-selected-message";
+import { nameCheckSeenInputName } from "@/server/forms/name-check/name-check-seen-input-name";
+import { normalizeCompanyName } from "@/server/forms/name-check/normalize-company-name";
 import type { PubControl, PubRow } from "./pub-row-types";
 import { PUB_CONTROLS } from "./pub-row-types";
 
 export const REQUIRED_TEXT = "This question is required.";
+export const CHECK_NAME_TEXT = "Check this name before you go on.";
 
 // What is wrong with one question of the page, in the server's own words, or null when it is fine (or when the browser would let it
 // through today). A question that a rule has hidden, a read-only one and one the draft already holds (a stored ID number, a stored
@@ -37,6 +41,12 @@ export function readRowProblem(row: PubRow): string | null {
     // dropdown is asked as usual, a long searched list too (its hidden select still holds every choice).
     const nothingToPick = row.getAttribute("data-pub-feeds") === "1" && named?.options !== undefined && named.options.length <= 1;
     if (named && !nothingToPick && named.value.trim() === "") return REQUIRED_TEXT;
+  }
+  // The mark is there only on a company name question that must be checked and can be (the page has loaded and has a check button).
+  const mark = type === "COMPANY_NAME_CHECK" ? controls.find((control) => control.name === nameCheckSeenInputName(key)) : undefined;
+  if (mark) {
+    const name = normalizeCompanyName(controls.find((control) => control.name === "answer:" + key)?.value ?? "");
+    if (name.length >= NAME_CHECK_NAME_MIN_LENGTH && name !== mark.value) return CHECK_NAME_TEXT;
   }
   const wrong: PubControl | undefined = controls.find((control) => control.willValidate !== false && control.validity !== undefined && !control.validity.valid && !(kept && control.validity.valueMissing));
   if (!wrong) return null;

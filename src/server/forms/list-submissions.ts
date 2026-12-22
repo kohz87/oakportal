@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { ResponseStatus } from "./derive-response-status";
@@ -15,6 +16,7 @@ import { answerColumnsFor, type AnswerColumn } from "./responses/answer-columns"
 import { companyAnswerKey } from "./responses/company-answer-key";
 import { findMatchingIds } from "./responses/find-matching-ids";
 import { loadAttachmentRows } from "./responses/load-attachment-rows";
+import { loadResponseLinks } from "./responses/load-response-links";
 import { listSubmissionsSchema } from "./responses/response-schemas";
 import { responseWhereSql } from "./responses/response-where-sql";
 import type { ReviewStatus } from "./responses/review-status";
@@ -28,6 +30,8 @@ export interface SubmissionRow {
   respondentName: string | null;
   respondentEmail: string | null;
   companyName: string | null;
+  /** True when the response has a company this person may not view; companyName is then null. */
+  companyHidden?: boolean;
   /** The company name the respondent typed, while the response is not linked to a company yet. */
   givenCompanyName: string | null;
   submittedAt: Date;
@@ -55,19 +59,22 @@ export interface SubmissionPage {
 const CELL_LENGTH = 200;
 
 // One page of the responses to a form, newest first. Filtering, search and paging happen in the database, so every response can be reached.
-// Search reads names, email, company, tags and the reference, never the other answers. Cells hold only short answer texts, never raw answers.
+// Search reads names, email, company, the linked contact, tags and the reference, never the other answers. Cells hold only short answer texts, never raw answers.
 export async function listSubmissions(ctx: Ctx, input: unknown): Promise<SubmissionPage> {
   const data = parseOrThrow(listSubmissionsSchema, input);
   await requirePermission(ctx, "forms", "read");
   const form = await loadFormOrThrow(ctx, data.formId);
   const db = getScopedDb(ctx);
   const fields = await db.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } });
+  const seesCompanies = await hasPermission(ctx, "companies", "read");
   const answerColumns = answerColumnsFor(fields, readFormSettings(form.settings).responseTable);
   const where = responseWhereSql({
     workspaceId: ctx.workspaceId,
     formId: form.id,
     filter: { status: data.status, q: data.q, tags: data.tags, notTags: data.notTags, from: data.from ?? null, to: data.to ?? null },
     companyKey: companyAnswerKey(fields),
+    searchCompanyNames: seesCompanies,
+    searchContacts: await hasPermission(ctx, "contacts", "read"),
   });
   let pageNumber = data.page;
   let found = await findMatchingIds(ctx, where, { offset: (pageNumber - 1) * data.pageSize, limit: data.pageSize });
@@ -79,14 +86,15 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
   if (found.ids.length === 0) return { rows: [], total: found.total, page: pageNumber, pageSize: data.pageSize, answerColumns };
   const loaded = await db.formSubmission.findMany({
     where: { id: { in: found.ids }, formId: form.id, deletedAt: null },
-    select: { id: true, respondentName: true, respondentEmail: true, companyId: true, answers: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
+    select: { id: true, respondentName: true, respondentEmail: true, companyId: true, contactId: true, answers: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
   });
   const byId = new Map(loaded.map((row) => [row.id, row]));
-  const [intake, companies, attachments] = await Promise.all([
+  const [intake, links, attachments] = await Promise.all([
     loadIntakeProposalRefs(ctx, found.ids),
-    loadCompanyNames(ctx, loaded.flatMap((row) => (row.companyId ? [row.companyId] : []))),
+    loadResponseLinks(ctx, loaded),
     loadAttachmentRows(ctx, found.ids),
   ]);
+  const companies = seesCompanies ? await loadCompanyNames(ctx, [...links.values()].flatMap((link) => (link.companyId ? [link.companyId] : []))) : new Map<string, string>();
   const columns = answerColumns.flatMap((column) => {
     const field = fields.find((candidate) => candidate.key === column.key);
     return field ? [{ key: column.key, field }] : [];
@@ -97,6 +105,7 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
     const row = byId.get(id);
     if (!row) continue;
     const files = attachments.get(id) ?? [];
+    const companyId = links.get(id)?.companyId ?? null;
     const names = nameOwnerFiles(files, { fieldTemplates, form, submissionId: id, submittedAt: row.submittedAt, answers: maskedAnswerRecord(row.answers, fields) });
     const parts = toSubmissionRow({
       row,
@@ -110,8 +119,9 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
       reference: parts.reference,
       respondentName: row.respondentName,
       respondentEmail: row.respondentEmail,
-      companyName: row.companyId ? (companies.get(row.companyId) ?? null) : null,
-      givenCompanyName: row.companyId ? null : givenCompanyName(fields, row.answers),
+      companyName: companyId ? (companies.get(companyId) ?? null) : null,
+      companyHidden: companyId !== null && !seesCompanies,
+      givenCompanyName: companyId ? null : givenCompanyName(fields, row.answers),
       submittedAt: row.submittedAt,
       status: parts.status,
       reviewStatus: parts.reviewStatus,

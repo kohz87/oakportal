@@ -34,6 +34,7 @@ model Contact {
   esigningPinnedSigners     EsigningPinnedSigner[]
   shareholdings             CompanyShareholder[]
   contactDetails            ContactDetail[]
+  formSubmissions           FormSubmission[]
   noteTabs                  NoteTab[]
   duplicateDecisionsAsLeft  ContactDuplicateDecision[]  @relation("DuplicateLeft")
   duplicateDecisionsAsRight ContactDuplicateDecision[]  @relation("DuplicateRight")

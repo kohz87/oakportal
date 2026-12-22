@@ -81,7 +81,7 @@ export function ExportResponsesDialog({
       {scope === "selected" ? (
         <p className="mut">Only the ticked responses are exported.</p>
       ) : (
-      <div className="stack">
+      <div className="stack frm-space">
         <Field label="From">
           <DateInput value={from} max={to || undefined} invalidMessage={range} onChange={(event) => setFrom(event.target.value)} />
         </Field>

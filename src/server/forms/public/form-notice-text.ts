@@ -19,6 +19,7 @@ const TEXT: Record<FormNoticeCode, string> = {
   "draft-email-failed": "We could not send that email. Copy the link below instead, or try again later.",
   "draft-email-rate": "That link has been emailed several times already. Copy it from below, or try again in an hour.",
   entries: "Your answers are kept. Carry on with the form.",
+  "name-checked": "We checked the company name. Read the result below, then go on, or change the name.",
   "copy-sent": "We have emailed you a link to your answers. It works for 7 days.",
   "copy-failed": "We could not email you a copy. Please try again later.",
   "copy-limit": "A copy was asked for too many times. Wait a while and try again.",

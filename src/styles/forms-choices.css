@@ -305,6 +305,11 @@ fieldset.fs.pub-choice.pub-choice-buttons {
   min-width: 0;
 }
 
+/* Switches side by side are told apart. */
+.opt-row-flags {
+  column-gap: 16px;
+}
+
 .opt-handle {
   cursor: grab;
   color: var(--muted);
@@ -327,7 +332,7 @@ fieldset.fs.pub-choice.pub-choice-buttons {
 .opt-child {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 6px 16px;
   align-items: center;
 }
 
@@ -346,17 +351,30 @@ fieldset.fs.pub-choice.pub-choice-buttons {
   }
 }
 
-/* Choices on the right of the question: label left, choices right from 640px; stacked on a phone. */
-@media (min-width: 640px) {
+/* Choices on the right of the question: label left, choices right when the form is 640px wide or more; stacked in a narrower one.
+   Questions of 25% and 33% never get this class. */
+@container pub-form (min-width: 640px) {
   .pub-row-inline {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The choices take only the width they need (at most half); the label gets the rest. */
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
     column-gap: 16px;
     align-items: start;
   }
 
+  /* A box or nested choices open under a choice: equal halves, so nothing moves while the person ticks or types. */
+  .pub-row-inline:has(.pub-opt-more) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+  /* Label hidden and no hint: nothing belongs on the left, so the choices start there, still full width. */
+  .pub-row-inline:not(:has(> .pub-label-line, > .pub-hint)) { display: flex; align-items: stretch; }
+
   .pub-row-inline > * {
     grid-column: 1;
+  }
+
+  /* A choice has 8px above its text and a taller line: the label starts as far down, so a one-line label is level with it. */
+  .pub-row-inline > .pub-label-line {
+    padding-top: 9px;
   }
 
   .pub-row-inline > .pub-choice {

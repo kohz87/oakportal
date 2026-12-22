@@ -4,6 +4,7 @@ import { VaultUploadPanel } from "./VaultUploadPanel";
 
 vi.mock("@/app/(staff)/_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: vi.fn() }));
 vi.mock("../../actions/upload-vault-file-action", () => ({ uploadVaultFileAction: vi.fn() }));
+vi.mock("@/components/ui/UnsavedChangesGuard", () => ({ UnsavedChangesGuard: () => null }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 
 describe("VaultUploadPanel", () => {

@@ -66,4 +66,19 @@ describe("buildSettingsTabProps", () => {
     expect(props.closesAt?.toISOString()).toBe("2026-12-25T06:00:00.000Z");
     expect(props.pdfTemplate).toBe("[form_title]");
   });
+
+  it("offers for file names only the questions whose answer can name a file", () => {
+    const props = buildSettingsTabProps({
+      ...importedForm,
+      fields: [
+        ...importedForm.fields,
+        { id: "f5", key: "page", label: "Page 2", type: "PAGE_BREAK", validation: null },
+        { id: "f6", key: "start", label: "Directors", type: "PAGE_BREAK", inputType: "repeat_start", validation: null },
+        { id: "f7", key: "director", label: "Director", type: "SHORT_TEXT", validation: null },
+        { id: "f8", key: "end", label: "End", type: "PAGE_BREAK", inputType: "repeat_end", validation: null },
+      ],
+    });
+    expect(props.fileNameQuestions).toEqual([{ key: "name", label: "Full name" }]);
+    expect(props.questionKeys).toContain("director");
+  });
 });

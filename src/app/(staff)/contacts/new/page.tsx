@@ -12,6 +12,7 @@ export default async function Page() {
   return (
     <>
       <PageHead
+        back="/contacts"
         breadcrumb={<Link href="/contacts">Contacts</Link>}
         title="Add contact"
         subtitle="An individual (director, shareholder) or a corporate (company, organisation)"

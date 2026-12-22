@@ -3,4 +3,6 @@ export interface FormPostTarget {
   publicId: string;
   workspaceId: string;
   formId: string;
+  /** The caller's address, for the allowances counted while the post is handled. */
+  ip?: string;
 }

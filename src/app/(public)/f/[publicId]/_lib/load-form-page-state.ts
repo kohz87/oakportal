@@ -25,6 +25,7 @@ import { showsResumeCard } from "./shows-resume-card";
 import { loadReceiptView } from "@/server/forms/public/receipt/load-receipt-view";
 import { receiptText } from "@/server/forms/public/receipt/receipt-text";
 import { loadPageDraft } from "./load-page-draft";
+import { withKeptNameChecks } from "@/server/forms/name-check/with-kept-name-checks";
 import { loadPageLink } from "./load-page-link";
 import type { FormPageState } from "./form-page-state";
 
@@ -84,7 +85,7 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   const draft = foreign ? { token: null, loaded: null, expired: false, storedFiles: [] } satisfies typeof found : found;
   // Every question goes to the page: its rules run there as the person answers. One with a rule is never browser-required.
   const draftAnswers = draft.loaded?.answers ?? {};
-  const fields = withDynamicOptions(relaxRuleFields(allFields), draftAnswers);
+  const fields = await withKeptNameChecks(ctx, withDynamicOptions(relaxRuleFields(allFields), draftAnswers), draft.loaded?.draftId ?? null);
   const draftToken = draft.loaded ? draft.token : null;
   // "Welcome back" is for a resumed saved draft, not for the next page of a form being filled in.
   const quiet = input.stepped === true || input.draftFromCookie === true;

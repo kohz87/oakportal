@@ -33,6 +33,11 @@ export const formSettingsPatchSchema = z.strictObject({
     .optional(),
   hideLogo: z.boolean().optional(),
   hideFooter: z.boolean().optional(),
+  respondent: z
+    .strictObject({
+      nameFieldKeys: z.array(z.string().max(120)).max(5).optional(),
+    })
+    .optional(),
   fileNaming: z
     .strictObject({
       pdfTemplate: z.string().max(240).nullable().optional(),

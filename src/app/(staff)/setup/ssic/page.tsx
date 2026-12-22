@@ -1,3 +1,4 @@
+import { readClampedPage } from "@/lib/sort/read-clamped-page";
 import type { Metadata } from "next";
 import { EmptyClear, InlineSearch, PageHead, Pager, describeEmpty } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -24,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     hasPermission(ctx, "catalog", "update"),
     hasPermission(ctx, "catalog", "delete"),
   ]);
-  const list = await listSsicCodes(ctx, { search: q, show: archivedView ? "archived" : "active", page, pageSize: PAGE_SIZE });
+  const list = await readClampedPage(page, PAGE_SIZE, (shown) => listSsicCodes(ctx, { search: q, show: archivedView ? "archived" : "active", page: shown, pageSize: PAGE_SIZE }));
   const empty = describeEmpty({
     noun: archivedView ? "archived SSIC codes" : "SSIC codes",
     search: q,

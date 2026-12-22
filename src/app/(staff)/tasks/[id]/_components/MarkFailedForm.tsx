@@ -1,8 +1,9 @@
 "use client";
 
-import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useContext, useEffect, useRef, useState } from "react";
 import { Button, Field, TextArea } from "@/components/ui";
+import { FORM_SAVED_EVENT } from "@/components/ui/form-saved-event";
+import { ToastContext } from "@/components/ui/ToastContext";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
 import { markTaskFailedAction } from "../../actions/mark-task-failed-action";
@@ -10,10 +11,19 @@ import { markTaskFailedAction } from "../../actions/mark-task-failed-action";
 // "Mark failed": opens a small form that asks why, so the reason is kept with the task.
 export function MarkFailedForm({ taskId }: { taskId: string }) {
   const [open, setOpen] = useState(false);
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(markTaskFailedAction, null);
-  useSavedToast(state, "Task marked as failed");
-  const messages = failureMessages(state);
+  const api = useContext(ToastContext);
   const formRef = useRef<HTMLFormElement>(null);
+  // Said here, while the form is still on the page: a failed task takes this form away with the same answer, so an effect would never
+  // run, and the drawer around it would still ask "Discard what you typed?".
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(async (previous, data) => {
+    const result = await markTaskFailedAction(previous, data);
+    if (result.ok) {
+      formRef.current?.dispatchEvent(new Event(FORM_SAVED_EVENT, { bubbles: true }));
+      api?.toast("Task marked as failed");
+    }
+    return result;
+  }, null);
+  const messages = failureMessages(state);
   // The menu stays open while the form is filled in (so an error shows); once the task is marked failed it closes.
   useEffect(() => {
     if (!state?.ok) return;

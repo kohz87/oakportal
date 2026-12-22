@@ -8,7 +8,7 @@ export const DRAFT_SORT_KEYS = ["respondentEmail", "companyName", "progress", "l
 export function draftSortValue(row: DraftTableRow, key: string): unknown {
   if (key === "lastSavedText") return row.lastSavedAtMs;
   if (key === "expiresText") return row.expiresAtMs;
-  if (key === "respondentEmail") return row.respondentEmail ?? row.respondentName ?? "Unnamed";
+  if (key === "respondentEmail") return row.respondentName ?? row.respondentEmail ?? "Unnamed respondent";
   if (key === "companyName") return responseCompanyLabel(row.companyName);
   return (row as unknown as Record<string, unknown>)[key];
 }

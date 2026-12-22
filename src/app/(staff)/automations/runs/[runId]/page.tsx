@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, PageHead } from "@/components/ui";
+import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
@@ -40,13 +40,9 @@ export default async function Page({ params }: { params: Promise<{ runId: string
   return (
     <>
       <PageHead
+        back={"/automations/" + run.automationId + "/runs"}
         title={"Run of " + run.automationName}
         subtitle={outcomeLine + " · " + formatDateTime(run.createdAt)}
-        actions={
-          <ButtonLink href={"/automations/" + run.automationId + "/runs"} variant="ghost">
-            All runs
-          </ButtonLink>
-        }
       />
       <RunFactsCard
         triggerLabel={TRIGGER_LABEL[run.event.trigger as keyof typeof TRIGGER_LABEL] ?? "A trigger"}

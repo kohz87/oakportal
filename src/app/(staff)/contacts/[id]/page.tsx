@@ -38,6 +38,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
+        back="/contacts"
         breadcrumb={<Link href="/contacts">Contacts</Link>}
         title={contact.fullName}
         subtitle={typeLabel + (contact.nationality ? " · " + contact.nationality : "")}

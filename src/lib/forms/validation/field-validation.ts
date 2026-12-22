@@ -1,6 +1,6 @@
 // The stored validation keys of a form field (FormField.validation), as Oakcloud names them, typed after reading. Each section
 // reader returns one of these types; readFieldValidation joins them into one flat object. Types only, no values.
-export type ChoiceLayout = "list" | "chips";
+export type ChoiceLayout = "list" | "chips" | "row";
 export type TooltipMode = "hover" | "inline";
 export type FaqDefaultState = "collapsed" | "expanded" | "first_expanded";
 export type NameCheckMode = "strict" | "advisory";

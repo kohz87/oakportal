@@ -2,14 +2,25 @@
 
 ## Unreleased
 
+- Company page, ACRA: Accounts due and Last annual return filed show ACRA's date, or "NIL" when ACRA has none. A company without an ACRA record shows its own dates as before. Last AGM shows only when a date is stored.
+- Lists in pages: type a page number to go straight to it. A page past the end shows the last page.
+- Back: every sub-page has a Back button that returns to the page you came from with its filters, page, tab and scroll position, or to the parent page when it was opened from a link.
+- Client forms, company name check: a company name must be checked before going on. The result is still advice and never blocks, and neither does a check that is unavailable. "People must check the name before they go on" in the builder switches this off for a question.
+- Client forms, choices: "Side by side" shows choices in one row, and choices on the right of the question use the full width.
+- Form builder: closing the question panel after saving no longer asks to discard. Upload questions take a file name. File name boxes have an Insert menu. ID questions show the note people see when they return to a saved form. Spacing is reviewed throughout.
+- Form settings: "Respondent name" chooses the questions that name each response, and renames responses already received.
+- Form responses: link a response to a company or a contact from its Record card (migration `20261222100000_form_submission_contact`, one nullable column). Search finds the linked contact.
+- Form PDF: a repeating section with no entries no longer prints its heading.
+- E-signing: people who get a copy are listed under "Copies (CC)"; the signers table shows every column.
+- Side panels and menus: one header with one close button; menus work with the arrow keys and close when you leave them.
 - Client forms, look: the logo sits beside the form's title and subtext; questions side by side start their boxes at the same height; "More information" always opens below the question's title; a FAQ's triangle stays on the line of its title.
 - Client forms, dates and signatures: with script on, every date question uses Oakportal's own date box and calendar. A signature question is one box, "Click here to draw, type or upload your signature", without the separate name box (without script the name box remains).
 - Client forms, missing answers: Continue, Review and Submit mark every question that needs an answer at once, say how many there are and move to the first one.
-- Client forms, company name check: a company name question has a "Check name" button that compares the name with the ACRA records Oakportal holds. The result is advice and never stops the form; the name is checked again on submit and staff see the outcome with the response.
+- Client forms, company name check: a company name question has a "Check name" button that compares the name with the ACRA records Oakportal holds. The result is advice; the name is checked again on submit and staff see the outcome with the response.
 - Form builder, dropdown from a list: "Dropdown from a list" fills a question's choices from a saved list, such as SSIC codes. On the public form a long list shows the first 50 matches; type to narrow it.
 - Oakcloud import: questions that take their choices from a list, and notes on contacts, are no longer left out. For an earlier import, `scripts/migration/repair/restore-dropped-rows.ts` previews, then adds, what was left out (docs/migration/RUNBOOK.md).
 - Client forms, roles and ID numbers: each person in a repeating section is offered the roles that apply to them, a notice that does not apply to them no longer blocks Continue, and a refused ID number in such a section says why.
-- ACRA, company pages: the compliance card shows the date of the ACRA data and, where ACRA's date differs from the company's, ACRA's date beside it. Each sync moves Last annual return filed and Accounts due forward, and the ACRA page says how many companies changed. Last AGM is not in ACRA data.
+- ACRA, company pages: the compliance card shows the date of the ACRA data. Each sync moves Last annual return filed and Accounts due forward, and the ACRA page says how many companies changed.
 - ACRA records: many more columns to choose from, including a financial year end worked back from the accounts due date (wrong if ACRA gave an extension of time). The same columns are in the CSV. Sorting covers the whole register.
 - Lists in pages: ACRA records, forms and saved drafts, generated documents, intake, Communication, contact and automation run history, services, agreements, rates, account mappings, company tabs, vault folders, templates, partials, users, backups, the recycle bin and other long lists show pages, 50 rows on most. "Select all" on Generated documents now covers the page in view. A few short lists and histories still stop at a limit without pages.
 - Services: the page no longer opens on an empty first page when many companies have no active service.

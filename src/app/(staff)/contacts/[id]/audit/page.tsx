@@ -60,6 +60,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   return (
     <>
       <PageHead
+        back={"/contacts/" + id}
         breadcrumb={
           <>
             <Link href="/contacts">Contacts</Link> / <Link href={"/contacts/" + id}>{contact.fullName}</Link> / Audit history

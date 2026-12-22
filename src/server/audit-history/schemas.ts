@@ -26,6 +26,8 @@ export const listAuditForCompanySchema = z.object({
 export const listCompanyHistorySchema = listAuditForCompanySchema.extend({
   page: z.number().int().min(1).max(1000).default(1),
   sort: auditSortSchema.optional(),
+  /** Set to count the whole history too (for a pager); otherwise total is null. */
+  withTotal: z.boolean().default(false),
 });
 
 export const listAuditForContactSchema = z.object({

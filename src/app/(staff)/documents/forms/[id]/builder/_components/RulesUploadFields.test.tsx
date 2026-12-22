@@ -4,6 +4,11 @@ import { readFieldValidation } from "@/lib/forms/validation/read-field-validatio
 import { RulesUploadFields } from "./RulesUploadFields";
 
 describe("RulesUploadFields", () => {
+  it("keeps the file types and their heading close together", () => {
+    const out = renderToStaticMarkup(<RulesUploadFields rules={readFieldValidation({})} />);
+    expect(out).toContain('<div class="stack tight"><p class="label">Accepted file types</p>');
+  });
+
   it("holds an imported 50 MB limit to 25 MB with a note", () => {
     const out = renderToStaticMarkup(<RulesUploadFields rules={readFieldValidation({ maxFileSizeMb: 50 })} />);
     expect(out).toContain('value="50"');

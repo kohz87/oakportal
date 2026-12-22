@@ -10,7 +10,7 @@ export interface PublicChoiceOptionProps {
   index: number;
   multiple: boolean;
   entry?: StoredChoiceAnswer;
-  layout: "list" | "buttons";
+  layout: "list" | "buttons" | "row";
   /** True when the page holds an answer (a draft or the defaults): a choice not in it starts unticked. Defaults to whether entry is set. */
   hasDraft?: boolean;
   /** The page was opened from a saved draft: nested choices not in it start unticked. */

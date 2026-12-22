@@ -40,7 +40,7 @@ function mount() {
   return {
     elements,
     editor: all.find((element) => "document" in element.props)!,
-    bar: all.find((element) => "onSave" in element.props && "backHref" in element.props)!,
+    bar: all.find((element) => "onSave" in element.props && "dirty" in element.props)!,
   };
 }
 

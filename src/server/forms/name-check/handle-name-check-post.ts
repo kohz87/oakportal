@@ -7,6 +7,7 @@ import { checkCompanyName } from "./check-company-name";
 import { checkNameCheckRate } from "./check-name-check-rate";
 import { hasNameCheckField } from "./has-name-check-field";
 import { jsonResponse } from "./json-response";
+import { makeNameCheckProof } from "./make-name-check-proof";
 import { NAME_CHECK_BODY_MAX_BYTES } from "./name-check-body-limit";
 import { takeNameCheckSlot } from "./take-name-check-slot";
 import { parseNameCheckRequest } from "./parse-name-check-request";
@@ -15,7 +16,7 @@ import { readNameCheckBody } from "./read-name-check-body";
 // POST /f/<publicId>/name-check, sent by the company name question on a public form. The order of the checks: a server action
 // is refused; the declared length is required and small; the public id must resolve (unknown is a 404, and nothing is recorded);
 // the name-check allowances are taken; the form must be open; the body is read with its cap; the question must be a company name
-// question of this form; then the check runs, if one of the few search places is free (otherwise 429). Answers with the result as JSON. Nothing is written to the database.
+// question of this form; then the check runs, if one of the few search places is free (otherwise 429). Answers with the result and a signed proof of the check as JSON. Nothing is written to the database.
 export async function handleNameCheckPost(request: Request, publicId: string): Promise<Response> {
   if (isServerActionRequest(request.headers)) return new Response("Forbidden", { status: 403 });
   const header = request.headers.get("content-length");
@@ -36,7 +37,10 @@ export async function handleNameCheckPost(request: Request, publicId: string): P
   const release = takeNameCheckSlot();
   if (!release) return jsonResponse({ error: "Too many checks. Try again later." }, 429);
   try {
-    return jsonResponse(await checkCompanyName(ctx, parsed.name), 200);
+    const result = await checkCompanyName(ctx, parsed.name);
+    // The proof lets Continue and Submit know this very name was checked for this question, without searching again.
+    const proof = makeNameCheckProof({ formId: found.formId, fieldKey: parsed.fieldKey, name: parsed.name, nowMs: Date.now() });
+    return jsonResponse({ ...result, proof }, 200);
   } finally {
     release();
   }

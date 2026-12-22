@@ -39,6 +39,14 @@ const liveText = (tree: ReturnType<typeof draw>) => findElements(tree, (element)
     vi.mocked(reorderFormFieldsAction).mockResolvedValue({ ok: true, formId: "form_1" });
   });
 
+  it("offers only questions that take an answer to a condition, so a new one never starts on a page break", () => {
+    const pageBreak: EditableField = { ...question(1, "Page 2"), type: "PAGE_BREAK" };
+    const words: EditableField = { ...question(2, "Read this"), type: "PARAGRAPH" };
+    const tree = draw({ fields: [pageBreak, words, question(3, "Phone"), question(4, "Notes")] });
+    const last = findElements(tree, (element) => element.type === BuilderFieldRow).at(-1)!;
+    expect(last.props.earlierFields.map((other: { key: string }) => other.key)).toEqual(["q3"]);
+  });
+
   it("shows the search box only with more than five questions", () => {
     expect(search(draw({ fields: six.slice(0, 5) }))).toBeUndefined();
     expect(search(draw({ fields: six }))).toBeDefined();

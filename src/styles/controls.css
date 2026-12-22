@@ -75,6 +75,8 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical;fie
 .field>.input{flex-shrink:0}
 /* A read-only box (the UEN of an existing company) looks locked, not editable. */
 .input[readonly]{opacity:.7;cursor:not-allowed}
+/* The pager's "Go to page" box: as tall as the small buttons beside it. On touch, touch.css's min-height keeps it at 44px. */
+.input.pager-jump-input{width:8rem;height:32px}
 .tools-search{display:flex;flex:1 1 220px;max-width:360px}.tools-search .filter{flex:1 1 auto;max-width:none}
 .tools-l.fill{flex:1 1 220px}
 .input[type=file]{padding:5px 6px;cursor:pointer}

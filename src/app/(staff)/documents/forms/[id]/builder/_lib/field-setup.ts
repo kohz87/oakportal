@@ -11,6 +11,8 @@ export interface FieldSetup {
   hideLabel: boolean;
   readOnly: boolean;
   showOnSummary: boolean;
+  /** Company name questions: true when people must check the name before they go on. */
+  nameCheckRequired: boolean;
   key: string;
   type: FormFieldType;
   defaultValue: string;

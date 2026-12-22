@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import type { ScrollBoxProps } from "@/components/ui/ScrollBox";
+import { fitTable } from "@/components/ui/fit-table";
 import type { EnvelopeView } from "../_lib/envelope-types";
 import { SignersCard } from "./SignersCard";
 
@@ -12,6 +14,14 @@ vi.mock("./SignerActions", () => ({
       {turnHeld ? " after others" : ""}
     </i>
   ),
+}));
+// The table box is drawn as it is, keeping what it was told about the columns.
+const box = vi.hoisted(() => ({ props: null as unknown }));
+vi.mock("@/components/ui/ScrollBox", () => ({
+  ScrollBox: (props: ScrollBoxProps) => {
+    box.props = props;
+    return <div>{props.children}</div>;
+  },
 }));
 vi.mock("./CopyAllLinksButton", () => ({ CopyAllLinksButton: () => <i>copy all links</i> }));
 
@@ -33,7 +43,8 @@ const render = (patch: object = {}, sendsBy = "EMAIL", canUpdate = true) =>
 describe("SignersCard", () => {
   it("shows the email and both times in the signer's row, with a dash until they happen", () => {
     const html = render({ recipients: [{ ...MEI, status: "SIGNED", viewedAt: new Date("2026-12-01T02:00:00Z"), signedAt: new Date("2026-12-02T03:00:00Z") }] });
-    expect(html).toContain("mei.ling@kopi.example");
+    expect(html.replace(/<wbr\/>|<\/?span[^>]*>/g, "")).toContain("mei.ling@kopi.example");
+    expect(html).toContain("<span>mei</span><wbr/><span>.ling@</span><wbr/><span>kopi</span><wbr/><span>.example</span>");
     expect(html).toContain("1 Dec 2026");
     expect(html).toContain("2 Dec 2026");
     expect(render()).toContain("—");
@@ -112,11 +123,48 @@ describe("SignersCard", () => {
     expect(readFileSync("src/styles/esigning-envelope.css", "utf8")).toContain(".esg-signers table.t tbody tr:last-child { border-bottom: 0; }");
   });
 
-  it("is inset like every other card, not flush", () => {
+  it("keeps the usual cell padding at the card's edges, and none of it on a phone card", () => {
     expect(render()).toContain('class="card esg-signers"');
     const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
-    expect(css).toContain(".esg-signers table.t th:first-child, .esg-signers table.t td:first-child { padding-left: 0; }");
+    expect(css).not.toMatch(/(first|last)-child\s*\{\s*padding-(left|right):\s*0/);
     expect(css).toContain(".esg-signers table.t td { padding-inline: 0; }");
+  });
+
+  it("keeps the email and the other columns on one line, never clipped", () => {
+    const html = render();
+    expect(html).toContain('class="t cols-fixed"');
+    for (const key of ["name", "email", "status", "viewed", "signed"]) {
+      expect(html).toMatch(new RegExp(`<td [^>]*class="(?:w-nowrap )?fx"[^>]*data-col="${key}"`));
+    }
+  });
+
+  it("lets a long name, and the line saying what holds a signer up, wrap", () => {
+    expect(readFileSync("src/styles/esigning-envelope.css", "utf8")).toContain('.esg-signers table.t.cols-fixed td[data-col="name"] { white-space: normal; }');
+  });
+
+  it("tightens the cells and lets the two times break below 1440px, so a smaller desktop fits its columns", () => {
+    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
+    const block = css.match(/@media \(min-width:768px\) and \(max-width:1439\.98px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(block).toContain(".esg-signers table.t th, .esg-signers table.t td { padding-inline: 8px; }");
+    expect(block).toMatch(/data-col="viewed"\], [^{]*data-col="signed"\] \{ white-space: normal; \}/);
+    // The phone's cards come later in the file, so their zero padding still wins on a low screen.
+    expect(css.indexOf("padding-inline: 8px")).toBeLessThan(css.indexOf(".esg-signers table.t td { padding-inline: 0; }"));
+    expect(render()).toMatch(/<th [^>]*style="[^"]*:9rem[^"]*"[^>]*data-col="name"/);
+  });
+
+  it("makes room under the table while a row's menu is open, so a table that scrolls does not cut the menu off", () => {
+    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
+    expect(css).toMatch(
+      /@media \(min-width:768px\) and \(min-height:561px\),\(min-width:901px\) \{\s*\.esg-signers \.t-scroll\[data-over\]:has\(td\.act \[aria-expanded="true"\]\) \{ padding-bottom: 220px; \}\s*\}/,
+    );
+  });
+
+  it("never hides a column, so there is no Showing all columns line and no Fit to width button", () => {
+    render();
+    const { columns, extraPx } = box.props as ScrollBoxProps;
+    for (const width of [320, 700, 1000]) {
+      expect(fitTable({ width, columns, extraPx, showAll: false, measured: 0 }).labels).toEqual([]);
+    }
   });
 
   it("offers to copy all links only when links are shared by hand", () => {
@@ -125,14 +173,12 @@ describe("SignersCard", () => {
     expect(render({}, "SHARE_LINK", false)).not.toContain("copy all links");
   });
 
-  it("lists the CC people under the signers, in the same columns and with no actions", () => {
+  it("leaves the CC people out: they are not signers", () => {
     const priya = { id: "c1", name: "Priya Raman", type: "CC", email: "priya@kopi.example" };
     const html = render({ recipients: [priya, MEI] });
-    expect(html.match(/<table/g)).toHaveLength(1);
-    expect(html).toContain("Gets a copy when completed");
-    expect(html.indexOf("mei.ling@kopi.example")).toBeLessThan(html.indexOf("priya@kopi.example"));
-    expect(html).not.toContain("actions for Priya Raman");
-    expect(render({ recipients: [priya, MEI], copyCcOnCompletion: false })).toContain("Not sent the completed documents");
+    expect(html).not.toContain("Priya Raman");
+    expect(html).not.toContain("priya@kopi.example");
+    expect(html).not.toContain("Gets a copy when completed");
   });
 
   it("tells the row's actions whether anyone signs before them", () => {

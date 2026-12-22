@@ -6,6 +6,10 @@ import { responseReference } from "@/server/forms/responses/response-reference";
 import { listSubmissions } from "@/server/forms/list-submissions";
 import { countNewResponses } from "@/server/forms/count-new-responses";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { makeMembership } from "./helpers/make-membership";
+import { makeRole } from "./helpers/make-role";
+import { makeUser } from "./helpers/make-user";
+import { personCtx } from "./helpers/person-ctx";
 import { makeResponseFixture } from "./helpers/make-response-fixture";
 import { makeVaultUser } from "./helpers/make-vault-user";
 
@@ -103,7 +107,8 @@ describe("the responses list", () => {
   });
 
   it("searches name, email, company, the typed company, tags and the reference, never other answers", async () => {
-    const f = await makeResponseFixture("forms-list-search");
+    // Searching by the linked company's name needs companies:read.
+    const f = await makeResponseFixture("forms-list-search", [["forms", "READ"], ["companies", "READ"]]);
     try {
       const company = await db.company.create({ data: { workspaceId: f.workspaceId, uen: "201900001A", name: "Sembawang Marine Pte. Ltd." } });
       const byName = await f.addResponse({ respondentName: "Arjun Nair" });
@@ -126,6 +131,38 @@ describe("the responses list", () => {
       // % and _ are plain characters, not wildcards.
       expect(await find("%")).toEqual([]);
       expect(await find("_")).toEqual([]);
+    } finally {
+      await deleteTestWorkspace(db, f.workspaceId);
+    }
+  });
+
+  it("shows and searches the company linked in intake, unless the response has its own or the link was removed (NF13)", async () => {
+    const f = await makeResponseFixture("forms-list-link", [["forms", "READ"], ["companies", "READ"]]);
+    try {
+      const company = (uen: string, name: string) => db.company.create({ data: { workspaceId: f.workspaceId, uen, name } });
+      const intake = await company("201900002B", "ZZ UX TEST Intake Pte. Ltd.");
+      const own = await company("201900003C", "ZZ UX TEST Own Pte. Ltd.");
+      const inIntake = async (extra: Record<string, unknown>) => {
+        const response = await f.addResponse(extra);
+        await db.proposal.create({ data: { workspaceId: f.workspaceId, source: "FORM", sourceName: "Form", resource: "forms", changes: {}, sourceKind: "FORM", sourceRef: response.id, companyId: intake.id } });
+        return response;
+      };
+      const old = await inIntake({});
+      const relinked = await inIntake({ companyId: own.id });
+      await inIntake({ metadata: { removedLinks: { company: intake.id } } });
+      // Removed one company, then another was linked in Intake: that one shows and is searched.
+      const later = await f.addResponse({ metadata: { removedLinks: { company: intake.id } } });
+      const newer = await company("201900004D", "ZZ UX TEST Later Pte. Ltd.");
+      await db.proposal.create({ data: { workspaceId: f.workspaceId, source: "FORM", sourceName: "Form", resource: "forms", changes: {}, sourceKind: "FORM", sourceRef: later.id, companyId: newer.id } });
+      const find = async (ctx: typeof f.staff.ctx, q: string) => (await listSubmissions(ctx, { formId: f.formId, q })).rows.map((row) => row.id);
+      expect(await find(f.staff.ctx, "ux test intake")).toEqual([old.id]);
+      expect(await find(f.staff.ctx, "ux test own")).toEqual([relinked.id]);
+      expect(await find(f.staff.ctx, "ux test later")).toEqual([later.id]);
+      // Without companies:read the name is neither shown nor searched.
+      const formsOnly = await makeRole(f.workspaceId, [["forms", "READ"]]);
+      const reader = await makeUser({ name: "ZZ UX TEST Reader" });
+      await makeMembership(reader.id, f.workspaceId, formsOnly.id);
+      expect(await find(personCtx(reader.id, f.workspaceId, formsOnly.id), "ux test")).toEqual([]);
     } finally {
       await deleteTestWorkspace(db, f.workspaceId);
     }

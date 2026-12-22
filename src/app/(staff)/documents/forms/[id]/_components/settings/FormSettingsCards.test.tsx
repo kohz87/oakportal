@@ -21,6 +21,7 @@ const props: SettingsTabProps = {
   hideFooter: false,
   pdfTemplate: null,
   questionKeys: ["name"],
+  fileNameQuestions: [{ key: "name", label: "Full name" }],
   answerable: [{ key: "name", label: "Full name" }],
   summaryKeys: [],
   unknownSummaryKeyCount: 0,
@@ -31,5 +32,9 @@ describe("FormSettingsCards", () => {
   it("renders the seven cards with their titles in order", () => {
     const titles = [...renderToStaticMarkup(<FormSettingsCards {...props} />).matchAll(/<h2>([^<]*)<\/h2>/g)].map((match) => match[1]);
     expect(titles).toEqual(["Thank-you page", "Staff emails", "Saved drafts", "Closing", "Logo and footer", "File names", "Responses list"]);
+  });
+
+  it("spaces its boxes and buttons as the Forms screens do", () => {
+    expect(renderToStaticMarkup(<FormSettingsCards {...props} />)).toMatch(/^<div class="stack frm-space">/);
   });
 });

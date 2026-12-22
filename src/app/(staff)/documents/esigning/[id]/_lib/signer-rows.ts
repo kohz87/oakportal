@@ -19,19 +19,17 @@ export interface SignerRowData {
   note: string | null;
   declined: boolean;
   email: string;
-  /** The status pill; null for a CC person, who has none. */
-  status: string | null;
+  status: string;
   viewed: string | null;
   signed: string | null;
-  /** What the row's actions need; null for a CC person, who has none. */
-  actions: Omit<SignerActionsProps, "envelopeId" | "deliveryMethod"> | null;
+  actions: Omit<SignerActionsProps, "envelopeId" | "deliveryMethod">;
   /** A waiting signer with a stored link, so "Copy all links" has something to copy. */
   copyable: boolean;
 }
 
 const GROUP_RANK: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
 
-// The signers of an envelope as table rows, in signing order, then the CC people in the same columns. Pure.
+// The signers of an envelope as table rows, in signing order, without the CC people (copyRows). Pure.
 export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowData[] {
   const signers = envelope.recipients.filter((recipient) => recipient.type === "SIGNER");
   const rank = (recipient: (typeof signers)[number]) =>
@@ -40,7 +38,7 @@ export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowDa
   const notEmailed = notEmailedIds(envelope.events, true);
   const problems = mailProblemIds(envelope.events);
   const neverSent = notEmailedIds(envelope.events);
-  const signerRows = [...signers]
+  return [...signers]
     .sort((a, b) => rank(a) - rank(b))
     .map((recipient) => {
       const stopped = stoppedSignerText(recipient.status, envelope.status);
@@ -76,21 +74,4 @@ export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowDa
         copyable: waiting && recipient.linkAvailable,
       };
     });
-  const copyNote = envelope.copyCcOnCompletion === false ? "Not sent the completed documents" : "Gets a copy when completed";
-  const copyRows: SignerRowData[] = envelope.recipients
-    .filter((recipient) => recipient.type === "CC")
-    .map((recipient) => ({
-      id: recipient.id,
-      name: recipient.name,
-      role: "CC",
-      note: copyNote,
-      declined: false,
-      email: recipient.email ?? "No email address",
-      status: null,
-      viewed: null,
-      signed: null,
-      actions: null,
-      copyable: false,
-    }));
-  return [...signerRows, ...copyRows];
 }

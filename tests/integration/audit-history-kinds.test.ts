@@ -67,7 +67,8 @@ describe("history kind filters stay inside the company", () => {
   };
   for (const kind of ["agent", "sign", "docs", "change"] as const) {
     it("kind " + kind + " returns only this company's rows of that kind", async () => {
-      const { rows } = await listCompanyHistory(ctx, { companyId: companyA, kind });
+      const { rows, total } = await listCompanyHistory(ctx, { companyId: companyA, withTotal: true, kind });
+      expect(total).toBe(expected[kind].length);
       expect(rows.map((row) => row.action).sort()).toEqual(expected[kind]);
       expect(rows.every((row) => row.kind === kind)).toBe(true);
     });
@@ -76,6 +77,19 @@ describe("history kind filters stay inside the company", () => {
   it("with no kind returns all four rows of this company and nothing else", async () => {
     const { rows } = await listCompanyHistory(ctx, { companyId: companyA });
     expect(rows).toHaveLength(4);
+  });
+
+  it("counts the whole history, not just the page", async () => {
+    const { rows, total } = await listCompanyHistory(ctx, { companyId: companyA, withTotal: true, limit: 3, page: 2 });
+    expect(rows).toHaveLength(1);
+    expect(total).toBe(4);
+  });
+
+  it("gives no total to someone who may not read companies or the audit log", async () => {
+    const role = await makeRole(workspaceId, [["contacts", "READ"]]);
+    const user = await makeUser({ name: "ZZ UX TEST Reader" });
+    await makeMembership(user.id, workspaceId, role.id);
+    await expect(listCompanyHistory(personCtx(user.id, workspaceId, role.id), { companyId: companyA })).rejects.toThrow("permission");
   });
 
   it("listAuditForResource keeps its resource filter for every kind", async () => {

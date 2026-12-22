@@ -14,7 +14,7 @@ export interface PublicFormChoiceControlProps {
 }
 
 // Single choice (radio buttons) or multiple choice (check boxes), one box per option with its tooltip, Other box and nested
-// choices. As list or as buttons. The wrong-answer marks sit on the group (PublicFormFieldRow), not on each option; only the first
+// choices. As a list, side by side or as buttons. The wrong-answer marks sit on the group (PublicFormFieldRow), not on each option; only the first
 // option takes focus. Everything shows and posts with no script; script only hides a choice whose rule does not hold.
 export function PublicFormChoiceControl({ field, chosen, aria, hasDraft: fromDraft = false }: PublicFormChoiceControlProps) {
   const multiple = field.type === "MULTIPLE_CHOICE";
@@ -24,7 +24,7 @@ export function PublicFormChoiceControl({ field, chosen, aria, hasDraft: fromDra
   const hasDraft = fromDraft || items.length > 0;
   return (
     <>
-      <fieldset className={"fs pub-choice" + (layout === "buttons" ? " pub-choice-buttons" : "")}>
+      <fieldset className={"fs pub-choice" + (layout === "buttons" ? " pub-choice-buttons" : layout === "row" ? " pub-choice-row" : "")}>
         {field.options.map((option, index) => (
           <PublicChoiceOption
             key={index + ":" + option.value}

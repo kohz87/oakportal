@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, ButtonLink, Card, Field, SelectInput } from "@/components/ui";
+import { Button, ButtonLink, Card, Field, SelectInput, UnsavedChangesGuard } from "@/components/ui";
 import type { FinancialModelOptions } from "@/server/vault/financial/financial-types";
 import { FinancialUploadOptionsPanel, type UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
 import { runUploadQueue } from "../_lib/run-upload-queue";
@@ -66,6 +66,8 @@ export function VaultUploadPanel({ companies, categories, models, initialCompany
   const change = (patch: Partial<UploadOptionsValue>) => setOptions((current) => ({ ...current, ...patch }));
   return (
     <div className="row">
+    {/* Leaving while files are being sent would hide which of them arrived. */}
+    <UnsavedChangesGuard dirty={running} />
     <section className="card grow">
       <div className="stack vault-panel vault-upload-form">
       <Field label="Company">
@@ -101,7 +103,7 @@ export function VaultUploadPanel({ companies, categories, models, initialCompany
         </div>
       ) : null}
       <div className="acts">
-        {running ? null : <ButtonLink href="/documents/vault">{sent ? "Back to the vault" : "Cancel"}</ButtonLink>}
+        {running ? null : <ButtonLink href="/documents/vault">{sent ? "Open the vault" : "Cancel"}</ButtonLink>}
         {waiting > 0 && !running ? (
           <Button variant="primary" icon="upload" disabled={mergeTooBig} onClick={() => void start(files)}>
             Start upload

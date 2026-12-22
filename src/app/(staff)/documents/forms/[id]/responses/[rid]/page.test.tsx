@@ -2,20 +2,24 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ canUpdate: false, canEditForms: false, flagged: false, metadata: null as unknown }));
+const state = vi.hoisted(() => ({ canUpdate: false, canEditForms: false, flagged: false, metadata: null as unknown, name: "Mei Ling Tan" as string | null, email: null as string | null, companyLinked: false, companyHidden: false }));
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({
   hasPermission: async (_ctx: unknown, resource: string, action: string) =>
-    resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : resource === "forms" && action === "update" ? state.canEditForms : false,
+    resource === "companies" || resource === "contacts" ? true : resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : resource === "forms" && action === "update" ? state.canEditForms : false,
 }));
 vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null, needsDefault: false }) }));
 vi.mock("@/server/forms/get-submission", () => ({
   getSubmission: async () => ({
-    submission: { id: "cabcdef0123456789", answers: {}, metadata: state.metadata, hasUnresolvedAiWarning: state.flagged, respondentName: "Mei Ling Tan", submittedAt: new Date("2026-12-01T02:00:00Z"), respondentEmail: null },
+    submission: { id: "cabcdef0123456789", answers: {}, metadata: state.metadata, hasUnresolvedAiWarning: state.flagged, respondentName: state.name, submittedAt: new Date("2026-12-01T02:00:00Z"), respondentEmail: state.email },
     form: { title: "ZZ Test form" },
     fields: [],
     companyName: null,
+    links: {
+      company: { id: state.companyHidden ? null : state.companyLinked ? "c1" : null, name: state.companyLinked && !state.companyHidden ? "ZZ UX TEST Company" : null, linked: state.companyLinked },
+      contact: { id: null, name: null, linked: false },
+    },
     reviewState: { status: "new", at: null, byId: null },
     tags: [],
     proposal: null,
@@ -38,6 +42,22 @@ vi.mock("./_components/ResponseAnswersCard", () => ({ ResponseAnswersCard: () =>
 vi.mock("./_components/ResponseAttachmentsCard", () => ({ ResponseAttachmentsCard: () => null }));
 vi.mock("./_components/ResolveAiWarningButton", () => ({ ResolveAiWarningButton: () => <button type="button">Resolve warning</button> }));
 vi.mock("./_components/RevealResponseIdsButton", () => ({ RevealResponseIdsButton: () => null }));
+vi.mock("@/components/ui/useToast", () => ({ useToast: () => ({ toast: () => {} }) }));
+vi.mock("./actions/link-response-record-action", () => ({ linkResponseRecordAction: async () => ({ ok: true }) }));
+vi.mock("./actions/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
+vi.mock("@/app/(staff)/_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: async () => [] }));
+vi.mock("@/server/companies/list-company-options", () => ({ listCompanyOptions: async () => [{ value: "c2", label: "ZZ UX TEST Listed Company" }] }));
+vi.mock("./_components/ResponseRecordCard", async (actual) => {
+  const { ResponseRecordCard } = await actual<typeof import("./_components/ResponseRecordCard")>();
+  return {
+    ResponseRecordCard: (props: Parameters<typeof ResponseRecordCard>[0]) => (
+      <>
+        <ResponseRecordCard {...props} />
+        <span>{"options:" + (props.companyOptions ?? []).map((option) => option.label).join(",")}</span>
+      </>
+    ),
+  };
+});
 
 async function render() {
   return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "f1", rid: "r1" }) }));
@@ -49,6 +69,10 @@ beforeEach(() => {
   state.flagged = false;
   state.metadata = null;
   runs.list = [];
+  state.name = "Mei Ling Tan";
+  state.email = null;
+  state.companyLinked = false;
+  state.companyHidden = false;
 });
 
 const REVIEW = { aiReview: { status: "completed", reviewRequired: true, severity: "high", summary: "The date looks wrong.", tags: ["date"], sections: [], warningSignature: "s1" } };
@@ -98,5 +122,43 @@ describe("form response page AI card setup link", () => {
     state.canUpdate = true;
     const html = await render();
     expect(html).toContain('href="/setup/connectors"');
+  });
+});
+
+describe("form response page title and Back", () => {
+  it("is the respondent's name, then email, then Unnamed respondent", async () => {
+    state.email = "zz.uxtest@example.com";
+    expect(await render()).toMatch(/<h1[^>]*>Mei Ling Tan</);
+    state.name = "  ";
+    expect(await render()).toMatch(/<h1[^>]*>zz\.uxtest@example\.com</);
+    state.name = null;
+    state.email = "";
+    expect(await render()).toMatch(/<h1[^>]*>Unnamed respondent</);
+  });
+
+  it("goes back to the form's Responses tab", async () => {
+    expect(await render()).toContain('href="/documents/forms/f1?tab=responses"');
+  });
+});
+
+describe("form response page Record card (NF13)", () => {
+  it("offers to link a company and a contact to a person who can edit forms", async () => {
+    state.canEditForms = true;
+    const html = await render();
+    expect(html).toContain("Link company");
+    expect(html).toContain("Link contact");
+  });
+
+  it("gives the company picker its first companies, only to a person who can edit forms", async () => {
+    expect(await render()).not.toContain("ZZ UX TEST Listed Company");
+    state.canEditForms = true;
+    expect(await render()).toContain("options:ZZ UX TEST Listed Company");
+  });
+
+  it("shows the linked company, or that one is linked when the person may not view it", async () => {
+    state.companyLinked = true;
+    expect(await render()).toContain("ZZ UX TEST Company");
+    state.companyHidden = true;
+    expect(await render()).toContain("Linked (you can&#x27;t view this company)");
   });
 });

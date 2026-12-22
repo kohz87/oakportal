@@ -12,7 +12,7 @@ const ORIGINAL = {
   helpTooltip: { enabled: false, mode: "hover", text: "" },
   hideLabel: false,
   readOnly: false,
-  showOnSummary: false,
+  showOnSummary: false, nameCheckRequired: true,
   key: "zz_ux_test",
   type: "SHORT_TEXT",
   defaultValue: "",

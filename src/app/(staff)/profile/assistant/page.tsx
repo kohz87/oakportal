@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const opened = open ? await getConversation(ctx, { id: open }).catch((err: unknown) => (err instanceof AppError ? null : Promise.reject(err))) : null;
   return (
     <>
-      <PageHead breadcrumb="Profile" title="Saved conversations" subtitle="Chats you saved with the earlier assistant, private to you" />
+      <PageHead back="/" breadcrumb="Profile" title="Saved conversations" subtitle="Chats you saved with the earlier assistant, private to you" />
       <Card title="What this page is" subtitle="A read-only archive">
         <p className="as-text">
           These are chats you saved with the earlier assistant. That chat is switched off and nobody answers messages saved here any more, so

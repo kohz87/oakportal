@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { FormFieldType } from "@/generated/prisma/enums";
+import { ID_NUMBER_KEPT_NOTE } from "@/lib/forms/id-number-kept-note";
 import type { EditableField } from "../_lib/editable-field";
 import type { FieldSetup } from "../_lib/field-setup";
 import { FieldSetupFields } from "./FieldSetupFields";
@@ -12,6 +13,7 @@ const setup: FieldSetup = {
   hideLabel: false,
   readOnly: false,
   showOnSummary: false,
+  nameCheckRequired: true,
   key: "zz_name",
   type: "SHORT_TEXT",
   defaultValue: "",
@@ -139,5 +141,23 @@ describe("FieldSetupFields", () => {
     const html = renderToStaticMarkup(<FieldSetupFields setup={setup} update={() => {}} field={field} keyUsers={[]} typeChoices={textTypes} hasAnswers={false} />);
     const text = html.replace(/<[^>]+>/g, " ");
     expect(text).not.toMatch(/\b[A-Z]{2,}_[A-Z_]+\b/);
+  });
+
+  it("offers the name check switch for a company name question only", () => {
+    const draw = (type: FormFieldType) =>
+      renderToStaticMarkup(<FieldSetupFields setup={{ ...setup, type }} update={() => {}} field={{ ...field, type }} keyUsers={[]} typeChoices={textTypes} hasAnswers={false} />);
+    expect(draw("COMPANY_NAME_CHECK")).toContain("People must check the name before they go on");
+    expect(draw("SHORT_TEXT")).not.toContain("People must check the name");
+  });
+
+  it("shows staff the fixed ID number note a returning person sees", () => {
+    const html = renderToStaticMarkup(<FieldSetupFields setup={setup} update={() => {}} field={{ ...field, isIdNumber: true }} keyUsers={[]} typeChoices={textTypes} hasAnswers={false} />);
+    expect(html).toContain("It cannot be changed:");
+    expect(html).toContain(ID_NUMBER_KEPT_NOTE);
+  });
+
+  it("puts the ID number note on its own, above the Behaviour heading", () => {
+    const html = renderToStaticMarkup(<FieldSetupFields setup={setup} update={() => {}} field={{ ...field, isIdNumber: true }} keyUsers={[]} typeChoices={textTypes} hasAnswers={false} />);
+    expect(html.indexOf(ID_NUMBER_KEPT_NOTE)).toBeLessThan(html.indexOf(">Behaviour<"));
   });
 });

@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useContext, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field } from "@/components/ui/Field";
+import { BackScopeContext } from "@/components/ui/back-scope-context";
 import { MoreMenu } from "@/components/ui/MoreMenu";
 import { TextArea } from "@/components/ui/TextArea";
+import { forgetWhileDeleting } from "@/lib/surface/back-trail/forget-while-deleting";
 import type { FormActionState } from "@/app/(staff)/documents/forms/_lib/form-action-state";
 import { deleteResponseAction } from "../actions/delete-response-action";
 
@@ -13,7 +15,12 @@ import { deleteResponseAction } from "../actions/delete-response-action";
 export function ResponseDeleteButton({ formId, submissionId }: { formId: string; submissionId: string }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const [state, formAction, pending] = useActionState<FormActionState, FormData>(deleteResponseAction, null);
+  const scope = useContext(BackScopeContext);
+  const [state, formAction, pending] = useActionState<FormActionState, FormData>(
+    (previous, formData) =>
+      forgetWhileDeleting(scope, "/documents/forms/" + formId + "/responses/" + submissionId, () => deleteResponseAction(previous, formData)),
+    null,
+  );
   return (
     <>
       <MoreMenu label="More actions">

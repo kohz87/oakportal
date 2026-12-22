@@ -49,7 +49,7 @@ export function WizardReviewStep({ rows, missing, personProblems, running, slow 
           <span className="a">
             <b>This is taking longer than usual</b>
             <span>
-              It may still finish — check <Link href="/documents/generated" target="_blank" rel="noopener">Generated documents</Link> (opens in a new tab). Keep this tab open until it finishes. You can also use Back to return to Configure; drafts already made stay in the list.
+              It may still finish — check <Link href="/documents/generated" target="_blank" rel="noopener">Generated documents</Link> (opens in a new tab). Keep this tab open until it finishes. You can also use Back at the bottom of the page to return to Configure; drafts already made stay in the list.
             </span>
           </span>
         </div>

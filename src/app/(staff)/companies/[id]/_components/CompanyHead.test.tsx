@@ -63,6 +63,9 @@ describe("CompanyHead", () => {
     expect(html).toContain("New task");
     expect(html).toContain("More menu");
   });
+  it("has the Back button, to the companies list until the page it was opened from is known", () => {
+    expect(render()).toMatch(/<a href="\/companies"><svg(?:(?!<\/a>).)*<\/svg> Back<\/a>/);
+  });
   it("lists the five facts in order", () => {
     const html = render();
     const labels = ["Client stage", "ACRA entity status", "Relationship owner", "Risk assessment", "SharePoint folder"];

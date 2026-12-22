@@ -1,5 +1,8 @@
 import type { FormFieldType } from "@/generated/prisma/enums";
+import { useRef } from "react";
+import { ID_NUMBER_KEPT_NOTE } from "@/lib/forms/id-number-kept-note";
 import { CountedTextInput, Field, SegmentedControl, SelectInput, SectionLabel, TextArea, TextInput, TogglePill } from "@/components/ui";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import type { EditableField } from "../_lib/editable-field";
 import type { FieldSetup } from "../_lib/field-setup";
 import { HtmlOrSourceEditor } from "./HtmlOrSourceEditor";
@@ -28,9 +31,11 @@ export function FieldSetupFields({ setup, update, field, keyUsers, typeChoices, 
   const usersNote = keyUsers.length === 0 ? null : keyUsers.length === 1 ? `1 other question uses this key in its rule: ${names}` : `${keyUsers.length} other questions use this key in their rules: ${names}`;
   const tooltipOn = setup.helpTooltip.enabled;
   const clickMode = setup.helpTooltip.mode === "inline";
+  // The way the help opens is picked with plain buttons, which send no input event, so the drawer is told there.
+  const root = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="stack">
+    <div className="stack" ref={root}>
       <SectionLabel>Wording</SectionLabel>
       <Field label="Hint under the label">
         <CountedTextInput limit={500} value={setup.hint} onChange={(event) => update({ hint: event.target.value })} />
@@ -52,7 +57,10 @@ export function FieldSetupFields({ setup, update, field, keyUsers, typeChoices, 
               { value: "inline", label: "Show on click" },
             ]}
             value={clickMode ? "inline" : "hover"}
-            onChange={(value) => update({ helpTooltip: { ...setup.helpTooltip, mode: value === "inline" ? "inline" : "hover" } })}
+            onChange={(value) => {
+              update({ helpTooltip: { ...setup.helpTooltip, mode: value === "inline" ? "inline" : "hover" } });
+              if (root.current) markDialogDirty(root.current);
+            }}
           />
           {clickMode ? (
             <div className="field">
@@ -72,7 +80,25 @@ export function FieldSetupFields({ setup, update, field, keyUsers, typeChoices, 
         </>
       ) : null}
 
+      {/* Outside Behaviour: it is a fact about the question, not the text of a switch. */}
+      {field.isIdNumber ? (
+        <>
+          <SectionLabel>ID number</SectionLabel>
+          <p className="foot-note">
+            Someone returning to a saved form sees this. It cannot be changed: &quot;{ID_NUMBER_KEPT_NOTE}&quot;
+          </p>
+        </>
+      ) : null}
+
       <SectionLabel>Behaviour</SectionLabel>
+      {setup.type === "COMPANY_NAME_CHECK" ? (
+        <TogglePill
+          label="People must check the name before they go on"
+          checked={setup.nameCheckRequired}
+          description="What the check finds never stops them, and neither does a check that cannot be made."
+          onChange={(nameCheckRequired) => update({ nameCheckRequired })}
+        />
+      ) : null}
       <TogglePill label="Hide label" checked={setup.hideLabel} onChange={(hideLabel) => update({ hideLabel })} />
       <TogglePill label="Read only" checked={setup.readOnly} onChange={(readOnly) => update({ readOnly })} />
       <TogglePill

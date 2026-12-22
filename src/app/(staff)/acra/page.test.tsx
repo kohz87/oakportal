@@ -213,3 +213,15 @@ describe("ACRA records page", () => {
     expect(html).toContain("dialog:Made up elsewhere|close:/acra?sort=uen&amp;page=2");
   });
 });
+
+describe("ACRA records page, pages", () => {
+  it("offers a jump to a page over the matches of a search, and the page links keep the search", async () => {
+    state.hasData = true;
+    state.total = 2000;
+    state.more = true;
+    const html = await render({ q: "zz" });
+    expect(html).toContain("of 2,000+ records");
+    expect(html).toContain("Go to page");
+    expect(html).toContain('href="/acra?q=zz&amp;page=2"');
+  });
+});

@@ -22,6 +22,7 @@ export function readFieldSetup(field: FormField, summaryKeys: ReadonlySet<string
     hideLabel: field.hideLabel,
     readOnly: field.isReadOnly,
     showOnSummary: summaryKeys.has(field.key),
+    nameCheckRequired: v.nameCheckMode !== "advisory",
     key: field.key,
     type: field.type,
     defaultValue: v.defaultValue ?? "",

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { Card, PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { generatedBatchHref } from "@/lib/links/generated-batch-href";
 import { batchCountText } from "../_lib/batch-count-text";
@@ -125,6 +126,12 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     if (resume && draftId === resume.id && !running && !finished) void draft.save({ ...state, step });
   }
 
+  const { areaRef, wentBack } = useFocusHeadingAfterBack(state.step, false);
+  const back = (step: WizardState["step"]) => () => {
+    wentBack();
+    goTo(step);
+  };
+
   async function saveAndExit() {
     if (!(await draft.save())) return;
     toast("Draft saved. Find it under Saved drafts on Generate documents.");
@@ -197,7 +204,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           />
         ),
         nav: {
-          onBack: () => goTo(1),
+          onBack: back(1),
           reason: state.companyIds.length === 0 || limitProblem !== null ? (limitProblem ?? "Pick at least one company to continue.") : null,
           primary: { label: "Next: configure", shortLabel: "Next", onClick: () => goTo(3) },
         },
@@ -227,7 +234,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           </>
         ),
         nav: {
-          onBack: () => goTo(2),
+          onBack: back(2),
           reason: valueProblemLines.length > 0 ? "Fix this first: " + valueProblemLines.join(" ") : null,
           primary: { label: "Next: review", shortLabel: "Next", onClick: () => goTo(4) },
         },
@@ -253,7 +260,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         />
       ),
       nav: {
-        onBack: running && !slow ? undefined : () => goTo(3),
+        onBack: running && !slow ? undefined : back(3),
         reason,
         primary: finished
           ? { label: "Open generated documents", shortLabel: "Open", href: batchId ? generatedBatchHref(batchId) : "/documents/generated" }
@@ -269,6 +276,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       {/* While drafts are being made, leaving or reloading would cut the batch short. */}
       <UnsavedChangesGuard dirty={running} dialog={!slow} />
       <PageHead
+        // From step 2 on the bar at the foot has its own Back: one Back only.
+        back={state.step === 1 ? "/documents/generated" : undefined}
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
         subtitle="Batch: pick documents, set them up once, check the data, then generate"
@@ -285,7 +294,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />
       </div>
       <div className="row">
-        <section className="grow" aria-label="Batch steps">
+        <section className="grow" aria-label="Batch steps" ref={areaRef}>
           {main}
         </section>
         <aside className="side-col gen-side" aria-label="This batch">

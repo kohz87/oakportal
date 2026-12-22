@@ -1,3 +1,4 @@
+import { ID_NUMBER_KEPT_NOTE } from "@/lib/forms/id-number-kept-note";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readRepeatSections } from "@/server/forms/repeat/read-repeat-sections";
@@ -65,7 +66,7 @@ describe("PublicFormRepeatEntry", () => {
 
   it("says the stored ID keeps the one given, and shows the error for a cleared one", () => {
     const stored = render({ idState: { pid: ["none", "stored"] } });
-    expect(stored).toContain("keeps the one you gave");
+    expect(stored).toContain(ID_NUMBER_KEPT_NOTE);
     const cleared = render({ idState: { pid: ["none", "cleared"] } });
     expect(cleared).toContain("Enter your ID number again.");
   });

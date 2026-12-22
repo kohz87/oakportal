@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Drawer } from "@/components/ui";
-import { DrawerClose } from "../../_shared/DrawerClose";
 
 export interface ServiceDrawerFrameProps {
   closeHref: string;
@@ -14,9 +13,8 @@ export interface ServiceDrawerFrameProps {
 export function ServiceDrawerFrame({ closeHref, children }: ServiceDrawerFrameProps) {
   const router = useRouter();
   return (
-    <Drawer open hideClose label="Service" onClose={() => router.push(closeHref, { scroll: false })}>
+    <Drawer open label="Service" onClose={() => router.push(closeHref, { scroll: false })}>
       {children}
-      <DrawerClose href={closeHref} label="Close service panel" />
     </Drawer>
   );
 }

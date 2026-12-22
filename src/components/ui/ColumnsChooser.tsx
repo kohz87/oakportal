@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useDismiss } from "@/components/shell/useDismiss";
 import { Icon } from "./Icon";
 import { MenuPop } from "./MenuPop";
 import { resolveVisibleColumns, type ColumnOption } from "./resolve-visible-columns";
@@ -20,21 +21,7 @@ export function ColumnsChooser({ tableId, columns, value, onChange }: ColumnsCho
   const shown = resolveVisibleColumns(columns, value);
   const popId = "columns-pop-" + tableId;
 
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(rootRef, open, () => setOpen(false));
 
   function toggle(key: string, checked: boolean) {
     const requested = checked ? [...shown, key] : shown.filter((item) => item !== key);

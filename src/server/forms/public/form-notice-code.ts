@@ -18,6 +18,7 @@ export type FormNoticeCode =
   | "draft-email-failed"
   | "draft-email-rate"
   | "entries"
+  | "name-checked"
   | "copy-sent"
   | "copy-failed"
   | "copy-limit";
@@ -41,6 +42,7 @@ export const FORM_NOTICE_CODES: readonly FormNoticeCode[] = [
   "draft-email-failed",
   "draft-email-rate",
   "entries",
+  "name-checked",
   "copy-sent",
   "copy-failed",
   "copy-limit",

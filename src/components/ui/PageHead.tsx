@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
+import { BackLink } from "./BackLink";
 import { nodeText } from "./node-text";
 
 export interface PageHeadProps {
+  /** The parent page's address. Every sub-page gives it: it draws the Back button. */
+  back?: string;
   /** Shown only when it is not plain text, that is, when it holds a link (detail pages), as in the mockup. */
   breadcrumb?: ReactNode;
   title: ReactNode;
@@ -12,10 +15,11 @@ export interface PageHeadProps {
 }
 
 // The page heading. A long name is cut to two lines (breadcrumb: one) so it never widens the page; the hover text holds the whole name.
-export function PageHead({ breadcrumb, title, subtitle, actions, clientName }: PageHeadProps) {
+export function PageHead({ back, breadcrumb, title, subtitle, actions, clientName }: PageHeadProps) {
   return (
     <div className="head" data-client-name={clientName}>
       <div className="stack">
+        {back ? <BackLink fallback={back} /> : null}
         {breadcrumb && typeof breadcrumb !== "string" ? (
           <span className="crumb" title={nodeText(breadcrumb) || undefined}>
             {breadcrumb}

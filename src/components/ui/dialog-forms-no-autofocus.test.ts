@@ -7,6 +7,7 @@ const FORMS = [
   "src/app/(staff)/documents/forms/_components/NewFormForm.tsx",
   "src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx",
   "src/app/(staff)/setup/partials/_components/NewPartialForm.tsx",
+  "src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/LinkResponseDialog.tsx",
 ];
 
 describe("forms that open inside a Dialog", () => {

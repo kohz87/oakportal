@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Icon, PageHead } from "@/components/ui";
+import { Icon, PageHead } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { formatBytes } from "@/lib/backup/format-bytes";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -40,6 +40,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
+        back="/setup/templates"
         breadcrumb={<Link href="/setup/templates">Document templates</Link>}
         title={template.name}
         subtitle={word ? WORD_TEMPLATE_LABEL + "." : "Fields such as {{company.name}} fill in from the company record."}
@@ -70,9 +71,6 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             <span className="a">
               <b>{WORD_TEMPLATE_EDIT_REFUSAL}</b>
             </span>
-            <ButtonLink href="/setup/templates" size="sm">
-              Back to templates
-            </ButtonLink>
           </div>
           <FieldTypesCard templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} primary />
         </>

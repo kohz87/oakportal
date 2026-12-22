@@ -28,6 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <>
       <PageHead
+        back="/companies"
         breadcrumb="Client view"
         title="Preview a client link"
         subtitle="What a client sees from their secure link; no account needed"

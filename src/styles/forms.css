@@ -175,13 +175,26 @@ fieldset.pub-rule.pub-cell:not([hidden]) { display: flex; }
 
 /* Builder list: a row is the grip, the question button and its menu; a drag shows a line where the question will land. */
 .frm-row { display: flex; align-items: stretch; gap: 6px; position: relative; }
-.frm-row > .frm-field { flex: 1 1 auto; min-width: 0; width: auto; }
+.frm-row > .frm-field { flex: 1 1 auto; min-width: 0; width: auto; flex-wrap: wrap; align-content: center; row-gap: 6px; }
+/* In a narrow card the pills go under the text, so the title keeps the width. */
+.frm-row > .frm-field > .a { flex: 1 1 110px; }
+.frm-row > .frm-field > .acts { flex: 0 1 auto; }
 .frm-row.frm-dragging { opacity: .5; }
 .frm-row.frm-drop-before::before, .frm-row.frm-drop-after::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--violet); }
 .frm-row.frm-drop-before::before { top: -5px; }
 .frm-row.frm-drop-after::after { bottom: -5px; }
 .frm-grip { align-self: center; flex: none; cursor: grab; padding-inline: 8px; }
 .frm-grip:active { cursor: grabbing; }
+/* The row's "..." keeps its width beside a long question: base.css lets everything shrink, which pushed the button out of the column. */
+.frm-row > .colsel { flex: none; }
+/* A quarter-wide question on a laptop-sized canvas: the grip and the "..." stay full size; the card's padding and text give way. */
+@container frm-canvas (min-width: 640px) and (max-width: 820px) {
+  .frm-row.frm-w-25 { gap: 2px; }
+  .frm-row.frm-w-25 > .frm-field { padding-inline: 8px; overflow-wrap: anywhere; }
+  .frm-row.frm-w-25 > .frm-field .pill { height: auto; min-height: 24px; padding: 2px 6px; border-radius: 12px; }
+  .frm-row.frm-w-25 > .frm-field .pill-t { white-space: normal; overflow-wrap: normal; }
+  .frm-row.frm-w-25 > .frm-field .pill::before { display: none; }
+}
 .frm-search { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
 
 /* Conditions editor: a group card, and a row of question, check and answer that wraps to one column on a phone. */
@@ -241,3 +254,26 @@ fieldset.pub-rule.pub-cell:not([hidden]) { display: flex; }
 .pub-receipt-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
 .pub-receipt-actions form { margin: 0; }
 @media (max-width: 480px) { .pub-receipt-actions > *, .pub-receipt-actions .btn { width: 100%; justify-content: center; } }
+
+/* Forms panels and cards: .stack alone puts 2px between things (a list); under .frm-space fields and buttons sit 14px apart, as in a form.
+   A note stays near the field (or note) above it, a new small heading gets more room, and .tight keeps a label with its list. */
+.frm-space .stack, .stack.frm-space { gap: 14px; }
+.frm-space .stack.tight { gap: 4px; }
+/* A card's title keeps its subtitle close, as on every other card. */
+.frm-space .card-h .stack { gap: 2px; }
+/* A bare paragraph brings its own margin, which would add to the gap. */
+.frm-space .stack > p, .stack.frm-space > p { margin: 0; }
+.frm-space .stack > :is(.field, .foot-note, .mut) + :is(.foot-note, .mut), .stack.frm-space > :is(.field, .foot-note, .mut) + :is(.foot-note, .mut) { margin-top: -8px; }
+.frm-space .sec-label:not(:first-child) { margin-top: 10px; }
+.frm-space [data-tab]:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* The Insert menu of a file name box: a long list scrolls inside the menu. */
+.frm-insert-list { max-height: 50vh; overflow-y: auto; }
+/* On a phone the menu stays inside the side panel: a long label wraps. */
+.frm-insert-list { max-width: calc(100vw - 72px); overflow-wrap: anywhere; }
+/* The list scrolls, which would cut a ring drawn outside a choice: draw it inside. The two headings are labels, not choices. */
+.frm-insert-list button:focus-visible { outline-offset: -2px; }
+.pop .frm-insert-list .pop-head { margin: 0; padding: 10px 12px 4px; border: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+/* A file name box and its "Insert" button, clear of each other. */
+.stack.file-name-box { gap: 8px; }
+/* Change and Remove link on a response's Record card stay side by side; where they do not fit beside the name, both go to the next line. */
+.rsp-link-acts { display: inline-flex; gap: 4px; white-space: nowrap; vertical-align: middle; }

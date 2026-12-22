@@ -136,3 +136,11 @@ describe("buildFieldSetupData", () => {
     expect(out.columns).toEqual({});
   });
 });
+
+describe("buildFieldSetupData, the company name check", () => {
+  it("stores advisory or strict and leaves every other rule as it was", () => {
+    const stored = base({ type: "COMPANY_NAME_CHECK" as FormFieldType, validation: { layoutBreakBefore: true } });
+    expect(buildFieldSetupData(stored, { nameCheckMode: "advisory" }).columns.validation).toEqual({ layoutBreakBefore: true, nameCheckMode: "advisory" });
+    expect(buildFieldSetupData(stored, {}).columns).not.toHaveProperty("validation");
+  });
+});

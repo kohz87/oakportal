@@ -18,6 +18,9 @@ import { loadDraftForSubmit } from "./load-draft-for-submit";
 import { loadOpenContactLink } from "./load-open-contact-link";
 import { loadPublishedForm } from "./load-published-form";
 import { pickRespondent } from "./pick-respondent";
+import { respondentNameFromAnswers } from "./respondent-name-from-answers";
+import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
+import { readRespondentSettings } from "@/lib/forms/settings/read-respondent-settings";
 import { nameCheckFieldKeys } from "./name-check/name-check-field-keys";
 import { recheckNameChecks } from "./name-check/recheck-name-checks";
 import { withNameCheckResults } from "./name-check/with-name-check-results";
@@ -82,11 +85,13 @@ export async function submitFormAnswers(
     companyId,
     mapsCompany: mapped.some((entry) => entry.target.startsWith("company.")),
   });
+  const answers = encodeAnswers(fields, values);
+  const nameKeys = readRespondentSettings(asJsonRecord(form.settings)).nameFieldKeys;
   const respondent = pickRespondent(
     clearByTarget,
     findRespondentEmail(fields, values),
+    respondentNameFromAnswers(form.fields, answers, nameKeys),
   );
-  const answers = encodeAnswers(fields, values);
   const idNumberMatch = findIdNumberMatch(form.fields, values);
   const uploadIds = collectUploadFileIds(fields, values);
   const submissionId = data.submitToken

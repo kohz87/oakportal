@@ -9,11 +9,11 @@ export interface TaskDrawerFrameProps {
   children: ReactNode;
 }
 
-// The task drawer. Closing it (Escape or the scrim; the Close button is in the body) removes the task param from the address bar.
+// The task drawer. Closing it (the X, Escape or the scrim) removes the task param from the address bar.
 export function TaskDrawerFrame({ closeHref, children }: TaskDrawerFrameProps) {
   const router = useRouter();
   return (
-    <Drawer open hideClose label="Task" onClose={() => router.push(closeHref, { scroll: false })}>
+    <Drawer open label="Task" onClose={() => router.push(closeHref, { scroll: false })}>
       {children}
     </Drawer>
   );

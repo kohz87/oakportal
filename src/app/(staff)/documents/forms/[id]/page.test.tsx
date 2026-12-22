@@ -21,6 +21,7 @@ vi.mock("./_components/FormPublicLinkCard", () => ({ FormPublicLinkCard: () => n
 vi.mock("./_components/FormResponsesTable", () => ({ FormResponsesTable: () => null }));
 vi.mock("./_components/FormDraftsTable", () => ({ FormDraftsTable: () => null }));
 vi.mock("./_components/FormSettingsSection", () => ({ FormSettingsSection: () => null }));
+vi.mock("./_components/settings/RespondentSettingsCard", () => ({ RespondentSettingsCard: () => null }));
 vi.mock("./_components/settings/FormSettingsCards", () => ({ FormSettingsCards: () => null }));
 vi.mock("./_components/ResponsesToolbar", () => ({ ResponsesToolbar: () => null }));
 vi.mock("./_components/TurnOnAiReviewButton", () => ({ TurnOnAiReviewButton: () => null }));

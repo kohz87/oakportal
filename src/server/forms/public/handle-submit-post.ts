@@ -24,7 +24,7 @@ import { readIdStamps } from "./read-id-stamps";
 import { saveDraftAfterInvalid } from "./save-draft-after-invalid";
 import { scopedFieldsOf } from "./scoped-fields-of";
 import { submitTokenFromForm } from "./submit-token-from-form";
-import { submitPublicForm } from "./submit-public-form";
+import { submitWithNameCheck } from "@/server/forms/name-check/submit-with-name-check";
 import { notifyStaffOfResponse } from "@/server/forms/notify/notify-staff-of-response";
 import { makeReceiptToken } from "./receipt/make-receipt-token";
 import { runAfterResponse } from "@/lib/http/run-after-response";
@@ -58,12 +58,12 @@ export async function handleSubmitPost(ctx: Ctx, form: FormData, target: FormPos
   }
   const contactLinkId = await contactLinkIdFromForm(form, target);
   const onlyKeys = scope.kind === "page" ? scope.keys : scope.kind === "review" ? [] : undefined;
-  const keep = { answers: posted, fields, uploads, contactLinkId, onlyKeys };
+  const keep = { answers: posted, fields, uploads, contactLinkId, onlyKeys, notice: "invalid" as const };
   // A file that failed its check blocks the submit, but the answers are kept.
-  if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { ...keep, notice: "invalid", rejectedKeys: rejected });
+  if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { ...keep, rejectedKeys: rejected });
   let result: { submissionId: string; created: boolean };
   try {
-    result = await submitPublicForm(ctx, {
+    const sent = await submitWithNameCheck(ctx, form, target, {
       formId: target.formId,
       answers,
       uploads,
@@ -71,10 +71,12 @@ export async function handleSubmitPost(ctx: Ctx, form: FormData, target: FormPos
       contactLinkId,
       submitToken: submitTokenFromForm(form),
       idStamps: readIdStamps(form),
-    });
+    }, keep);
+    if ("path" in sent) return sent.path;
+    result = sent.result;
   } catch (err) {
     if (err instanceof FormStoppedError) return saveDraftAfterInvalid(ctx, form, target, { ...keep, notice: "stopped" });
-    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { ...keep, notice: "invalid" });
+    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, keep);
     throw err;
   }
   // The staff email goes after the response is stored, never to the respondent, and a failure of it never reaches the respondent.

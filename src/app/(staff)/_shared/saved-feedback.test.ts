@@ -43,13 +43,18 @@ const TOASTING_FORMS = [
   "profile/signature/_components/TypedSignatureForm.tsx",
   "setup/rules/_components/DraftEditor.tsx",
   "setup/roles/_components/RolePermissionEditor.tsx",
-  "tasks/[id]/_components/MarkFailedForm.tsx"
+  "deadlines/_components/DeadlineOwnerForm.tsx",
 ];
 
 describe("forms that save show a toast", () => {
   it.each(TOASTING_FORMS)("%s tells the person it worked", (path) => {
     const source = read(path);
     expect(source).toMatch(/useSavedToast\(|useKeptForm(<[^>]*>)?\([^;]*, "[A-Z]/);
+  });
+
+  // Its own test (MarkFailedForm.saved.test.tsx) checks when it says so: the form leaves the page with the answer.
+  it("Mark failed tells the person it worked", () => {
+    expect(read("tasks/[id]/_components/MarkFailedForm.tsx")).toContain('toast("Task marked as failed")');
   });
 
   it("the tiny grey Saved. lines are gone", () => {

@@ -1,7 +1,7 @@
 import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
 
 // Renames an answer key wherever the form settings name it: the response table (summary keys, column order and widths),
-// the PDF file name template, and the per-field translations of each locale. Returns null when nothing changed.
+// the PDF file name template, the respondent name questions, and the per-field translations of each locale. Returns null when nothing changed.
 export function rewriteSettingsKeyReferences(settings: unknown, oldKey: string, newKey: string): Record<string, unknown> | null {
   const record = asJsonRecord(settings);
   const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
@@ -16,6 +16,14 @@ export function rewriteSettingsKeyReferences(settings: unknown, oldKey: string, 
       table.columnWidths = Object.fromEntries(Object.entries(table.columnWidths).map(([name, width]) => [renameKey(name), width]));
     }
     next.responseTable = table;
+  }
+
+  if (isRecord(record.respondent) && Array.isArray(record.respondent.nameFieldKeys)) {
+    next.respondent = { ...record.respondent, nameFieldKeys: record.respondent.nameFieldKeys.map(renameKey) };
+    const earlier = record.respondent.renamingFrom;
+    if (Array.isArray(earlier)) {
+      next.respondent = { ...(next.respondent as object), renamingFrom: earlier.map((keys) => (Array.isArray(keys) ? keys.map(renameKey) : keys)) };
+    }
   }
 
   if (isRecord(record.fileNaming) && typeof record.fileNaming.pdfTemplate === "string") {

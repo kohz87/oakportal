@@ -71,8 +71,8 @@ export function FormResponsesTable({
   const allTicked = rows.length > 0 && rows.every((row) => selected.includes(row.id));
   const columns = useMemo<DataColumn<Row>[]>(() => {
     const fixed: DataColumn<Row>[] = [
-      { key: "respondent", label: "Respondent", render: (row) => <b>{row.respondentName ?? "Unnamed respondent"}</b>, sub: (row) => row.respondentEmail },
-      { key: "company", label: "Company", render: (row) => responseCompanyLabel(row.companyName, row.givenCompanyName) },
+      { key: "respondent", label: "Respondent", render: (row) => <b>{row.respondentName ?? row.respondentEmail ?? "Unnamed respondent"}</b>, sub: (row) => (row.respondentName && row.respondentName !== row.respondentEmail ? row.respondentEmail : null) },
+      { key: "company", label: "Company", render: (row) => (row.companyHidden ? "Linked (you can't view this company)" : responseCompanyLabel(row.companyName, row.givenCompanyName)) },
       { key: "submittedText", label: "Submitted", width: "nowrap", render: (row) => row.submittedText },
       { key: "status", label: "Status", render: (row) => <Pill tone={responseStatusTone(row.status)}>{row.status}</Pill> },
       { key: "tags", label: "Tags", sortable: false, render: (row) => (row.tags.length > 0 ? <TagPills tags={row.tags} /> : <span className="mut">—</span>) },

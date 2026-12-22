@@ -21,6 +21,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<{ 
   return (
     <>
       <PageHead
+        back="/companies"
         breadcrumb={<Link href="/companies">Companies</Link>}
         title="Upload BizFile"
         subtitle="The business profile is read for you; you review every change in the intake inbox before it is saved"

@@ -33,6 +33,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
+        back={"/contacts/" + id}
         breadcrumb={
           <>
             <Link href="/contacts">Contacts</Link>

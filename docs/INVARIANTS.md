@@ -125,6 +125,19 @@ Counts: 99 invariants. PROPERTY-TESTED 41; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPL
 | 97 | One Score job link per automation step, and the same webhook id on every try: both ids come from the step's effect key, not the clock; a step that has its link calls Score no more. One Score job after a timeout, or a crash between the answer and the link, rests on Score, which drops a repeated id for 24 hours and does not use it up on a refused call (Score API-CONTRACT §17, read from its source, not tested here). A call more than 24 hours after an earlier one can start a second job. Retry asks for a confirmation first for every Hand to Score step that could first have been tried more than 24 hours ago, whatever its last error, and for every Hand to Score step in RESTORED state, whatever its age; the runner's own later tries after a pause or outage of more than 24 hours are not asked (an open owner question) | src/server/score/automation-webhook-id.ts, record-automation-score-link.ts, src/server/automations/actions/score/run-hand-to-score-step.ts, src/server/automations/needs-score-retry-confirm.ts | PROPERTY-TESTED (the ids); the single link and the Retry confirmation by example | src/server/score/automation-webhook-id.test.ts; tests/integration/automation-hand-to-score.test.ts (retry and lost link); automation-score-retry.test.ts (the confirmation); src/app/(staff)/automations/actions/retry-step-action.test.ts |
 | 98 | A switched-off Score trigger is never called by an automation: turning the step on is refused, and at run time nothing is read or sent | src/server/automations/problems-for-hand-to-score.ts, actions/score/run-hand-to-score-step.ts, src/server/score/load-score-trigger.ts | PROVEN (exhaustive) | tests/integration/automation-hand-to-score-kinds.test.ts (all four kinds, not set up and switched off, at turn-on and at run time) |
 | 99 | No automation starts Score work while a client-facing act tool is on: turning the step on is refused, and at run time nothing is read or sent. A tool switched on after the call was made is not covered | src/server/mcp/client-act-tools-on.ts, src/server/automations/problems-for-hand-to-score.ts, actions/score/run-hand-to-score-step.ts | PROVEN (exhaustive) for turn-on over the five tools; run time by example | tests/integration/automation-hand-to-score-guards.test.ts |
+| | **Back, page jump, links and name checks** | | | |
+| 100 | The Back trail never holds two entries with one path, never keeps a form page on top after another page, and holds at most 20; Back never leads to the current page or outside the portal | src/lib/surface/back-trail/*.ts | PROPERTY-TESTED | record-visit.test.ts, previous-href.test.ts, choose-back-href.test.ts |
+| 101 | A typed "Go to page" gives a whole page from 1 to the last, or nothing | src/components/ui/read-jump-page.ts | PROPERTY-TESTED | src/components/ui/read-jump-page.test.ts |
+| 102 | A list cut by the database and asked for a page past its end is read again as the last page | src/lib/sort/read-clamped-page.ts | PROPERTY-TESTED | src/lib/sort/read-clamped-page.test.ts, tests/integration/list-pages-past-the-end.test.ts |
+| 103 | A name-check proof passes only the form, question and name it was made for | src/server/forms/name-check/make-name-check-proof.ts | PROPERTY-TESTED | src/server/forms/name-check/make-name-check-proof.test.ts |
+
+Held by example tests only (not proof):
+
+- A response shows its own link, else the intake item's, else (contact) the personal link's, and never the record a person removed (response-link-reads.test.ts).
+- A PDF never prints a repeating section with no entries (build-pdf-items.empty.test.ts).
+- A save that worked clears "typed" in a dialog or panel; a refused one does not (use-saved-toast.dialog.test.ts).
+- An ID-number question never names a respondent (can-name-respondent.test.ts).
+- An unseen company name is held once when a check was possible (hold-for-name-check.test.ts).
 
 ## Not claimed
 

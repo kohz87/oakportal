@@ -9,6 +9,9 @@ import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
 import { formSettingsPatchSchema } from "@/lib/forms/settings/form-settings-patch-schema";
 import { mergeFormSettings } from "@/lib/forms/settings/merge-form-settings";
 import { readFormSettings } from "@/lib/forms/settings/read-form-settings";
+import { readRespondentSettings } from "@/lib/forms/settings/read-respondent-settings";
+import { errorCodeOf } from "@/lib/log/error-code-of";
+import { logger } from "@/lib/log/logger";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { singaporeLocalToIso } from "@/lib/time/singapore-local-to-iso";
@@ -16,6 +19,8 @@ import { describeSettingsChange } from "./describe-settings-change";
 import { orderKeysByForm } from "./order-keys-by-form";
 import { isAnswerable } from "./answerable-types";
 import { loadFormOrThrow } from "./load-form-or-throw";
+import { refillRespondentNames } from "./refill-respondent-names";
+import { RenamingUnfinishedError } from "./renaming-unfinished-error";
 
 const saveSettingsInputSchema = z.object({
   formId: z.string().trim().min(1).max(64),
@@ -65,19 +70,40 @@ export async function saveFormSettings(ctx: Ctx, input: unknown) {
     const message = "Add at least one email address first.";
     throw new ValidationError(message, { "notifications.completionRecipientEmails": [message] });
   }
-  if (isDeepStrictEqual(asJsonRecord(before.settings), merged)) return null;
+  // Saving the name questions renames what was received, after the settings are stored. It runs even when they did not change,
+  // so saving again finishes a renaming that stopped part way.
+  const renames = patch.respondent?.nameFieldKeys !== undefined;
+  const unchanged = isDeepStrictEqual(asJsonRecord(before.settings), merged);
+  // The choice being replaced is stored with the new one, so the renaming knows which names it gave, also on a second try.
+  if (renames && !unchanged) {
+    const was = readRespondentSettings(asJsonRecord(before.settings));
+    const earlier = [...(was.renamingFrom ?? []), was.nameFieldKeys].filter((keys) => keys.length > 0);
+    merged.respondent = { ...asJsonRecord(merged.respondent), renamingFrom: [...new Map(earlier.map((keys) => [JSON.stringify(keys), keys])).values()] };
+  }
 
-  return scoped.$transaction(async (tx) => {
-    const form = await tx.form.update({
-      where: { id: before.id },
-      data: { settings: toInputJson(merged), updatedById: ctx.userId },
-    });
-    await writeAudit(tx, ctx, {
-      action: "FORM_UPDATED",
-      resource: "forms",
-      resourceId: form.id,
-      summary: describeSettingsChange(patch as Record<string, unknown>, form.title),
-    });
-    return form;
-  });
+  const saved = unchanged
+    ? null
+    : await scoped.$transaction(async (tx) => {
+        const form = await tx.form.update({
+          where: { id: before.id },
+          data: { settings: toInputJson(merged), updatedById: ctx.userId },
+        });
+        await writeAudit(tx, ctx, {
+          action: "FORM_UPDATED",
+          resource: "forms",
+          resourceId: form.id,
+          summary: describeSettingsChange(patch as Record<string, unknown>, form.title),
+        });
+        return form;
+      });
+  if (renames) {
+    try {
+      await refillRespondentNames(ctx, before.id);
+    } catch (err) {
+      // The name and code only: a database message can carry answers.
+      logger.warn("Respondent names were not all set again", { errorName: err instanceof Error ? err.name : typeof err, errorCode: errorCodeOf(err) });
+      throw new RenamingUnfinishedError();
+    }
+  }
+  return saved;
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EditorSaveBar } from "./EditorSaveBar";
 
 const render = (props: Partial<Parameters<typeof EditorSaveBar>[0]>) =>
-  renderToStaticMarkup(<EditorSaveBar dirty={false} pending={false} backHref="/documents/generated/d1" {...props} />);
+  renderToStaticMarkup(<EditorSaveBar dirty={false} pending={false} {...props} />);
 
 describe("EditorSaveBar", () => {
   it("says all changes are saved when nothing is unsaved", () => {
@@ -20,7 +20,7 @@ describe("EditorSaveBar", () => {
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Save<\/button>/);
   });
 
-  it("links back to the document", () => {
-    expect(render({})).toContain('href="/documents/generated/d1"');
+  it("has no way back of its own: the page heading has the Back button", () => {
+    expect(render({})).not.toContain("<a ");
   });
 });

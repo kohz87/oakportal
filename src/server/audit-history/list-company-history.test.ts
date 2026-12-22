@@ -2,15 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   findMany: vi.fn(async () => []),
+  count: vi.fn(async () => 7),
   hasPermission: vi.fn(async () => true),
   communicationIds: vi.fn(async (): Promise<string[] | null> => ["m1"]),
 }));
 
-vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ auditLog: { findMany: mocks.findMany } }) }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ auditLog: { findMany: mocks.findMany, count: mocks.count } }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: mocks.hasPermission }));
 vi.mock("./load-company-resource-ids", () => ({ loadCompanyResourceIds: async () => ({ documentIds: [], envelopeIds: [] }) }));
 vi.mock("./load-company-communication-ids", () => ({ loadCompanyCommunicationIds: mocks.communicationIds }));
 
+import { listAuditForCompany } from "./list-audit-for-company";
 import { listCompanyHistory } from "./list-company-history";
 
 const ctx = { workspaceId: "w1", userId: "u1" } as never;
@@ -36,5 +38,23 @@ describe("a company's history includes its calls, meetings and notes", () => {
     mocks.communicationIds.mockResolvedValueOnce(null);
     await listCompanyHistory(ctx, { companyId: "co1" });
     expect(JSON.stringify(sourcesOf())).not.toContain("communication");
+  });
+});
+
+describe("a company's history total", () => {
+  beforeEach(() => {
+    mocks.findMany.mockClear();
+    mocks.count.mockClear();
+  });
+  it("counts with the same filter as the rows, so the number of pages matches the list", async () => {
+    const result = await listCompanyHistory(ctx, { companyId: "co1", kind: "docs", withTotal: true });
+    const read = (mocks.findMany.mock.calls[0] as unknown as [{ where: unknown }])[0];
+    expect(mocks.count).toHaveBeenCalledWith({ where: read.where });
+    expect(result.total).toBe(7);
+  });
+  it("does not count for a reader of the rows only (the company Overview and Activity tabs)", async () => {
+    await listAuditForCompany(ctx, { companyId: "co1", limit: 2 });
+    expect(mocks.count).not.toHaveBeenCalled();
+    expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 2 }));
   });
 });

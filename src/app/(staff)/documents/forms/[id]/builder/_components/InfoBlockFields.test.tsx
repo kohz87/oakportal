@@ -23,7 +23,7 @@ const setup: FieldSetup = {
   helpTooltip: { enabled: false, mode: "hover", text: "" },
   hideLabel: false,
   readOnly: false,
-  showOnSummary: false,
+  showOnSummary: false, nameCheckRequired: true,
   key: "zz_info",
   type: "PARAGRAPH",
   defaultValue: "",

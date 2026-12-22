@@ -28,6 +28,10 @@ import { FormResponsesTable } from "./_components/FormResponsesTable";
 import { FormDraftsTable } from "./_components/FormDraftsTable";
 import { FormSettingsSection } from "./_components/FormSettingsSection";
 import { FormSettingsCards } from "./_components/settings/FormSettingsCards";
+import { RespondentSettingsCard } from "./_components/settings/RespondentSettingsCard";
+import { respondentNameQuestions } from "./_lib/respondent-name-questions";
+import { readRespondentSettings } from "@/lib/forms/settings/read-respondent-settings";
+import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
 import { buildSettingsTabProps } from "./_lib/build-settings-tab-props";
 import { buildResponsesHref } from "./_lib/build-responses-href";
 import { ResponsesToolbar } from "./_components/ResponsesToolbar";
@@ -94,9 +98,11 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     label: value === "overview" ? "Overview" : value === "responses" ? "Responses " + form.submissionsCount : value === "drafts" ? "Saved drafts " + drafts.length : "Settings",
     href: "/documents/forms/" + id + "?tab=" + value,
   }));
+  const respondent = readRespondentSettings(asJsonRecord(form.settings));
   return (
     <>
       <PageHead
+        back="/documents/forms"
         breadcrumb={
           <>
             <Link href="/documents/forms">Forms</Link> / {form.title}
@@ -158,18 +164,22 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         </section>
       ) : null}
       {tab === "settings" ? (
-        <FormSettingsSection
-          formId={id}
-          title={form.title}
-          description={form.description ?? ""}
-          tags={form.tags}
-          status={form.status}
-          link={url.replace(/^https?:\/\//, "")}
-          saveAndContinue={settings.saveAndContinue}
-          draftDays={draftDays}
-        />
+        // One list, so the gap between every pair of Settings cards is the same.
+        <div className="stack form-gap">
+          <FormSettingsSection
+            formId={id}
+            title={form.title}
+            description={form.description ?? ""}
+            tags={form.tags}
+            status={form.status}
+            link={url.replace(/^https?:\/\//, "")}
+            saveAndContinue={settings.saveAndContinue}
+            draftDays={draftDays}
+          />
+          <FormSettingsCards {...buildSettingsTabProps(form)} />
+          <RespondentSettingsCard formId={id} questions={respondentNameQuestions(form.fields)} chosen={respondent.nameFieldKeys} unfinished={respondent.renamingFrom !== undefined} />
+        </div>
       ) : null}
-      {tab === "settings" ? <FormSettingsCards {...buildSettingsTabProps(form)} /> : null}
     </>
   );
 }

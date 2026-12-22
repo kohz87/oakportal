@@ -37,7 +37,7 @@ export function ResponseReviewCard({ formId, submissionId, status, setByText, ta
   }
   return (
     <Card id="review" title="Review" subtitle={state && state.ok ? "Just now" : setByText}>
-      <div className="stack">
+      <div className="stack frm-space">
         <p>
           <Pill tone={reviewStatusTone(shown)}>{REVIEW_STATUS_LABEL[shown]}</Pill>
         </p>
@@ -69,7 +69,7 @@ export function ResponseReviewCard({ formId, submissionId, status, setByText, ta
         <TagPills tags={tags} max={20} />
         {canUpdate ? (
           <div className="acts">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setEditingTags(true)}>
+            <Button type="button" size="sm" onClick={() => setEditingTags(true)}>
               {tags.length > 0 ? "Edit tags" : "Add tags"}
             </Button>
           </div>

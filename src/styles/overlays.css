@@ -21,6 +21,9 @@
 .modal>.acts:last-child,.modal form:last-child>.acts:last-child,.modal .acts.dlg-foot,.modal>.svc-actions:last-child,.modal form:last-child>.svc-actions:last-child,.modal>.tools:last-child,.modal form:last-child>.tools:last-child{position:sticky;bottom:-22px;z-index:1;background:var(--card);border-top:1px solid var(--hair);margin:0 -22px -22px;padding:12px 22px 16px;border-radius:0 0 24px 24px}
 .drawer{position:fixed;top:10px;right:10px;bottom:10px;z-index:55;width:min(520px,calc(100% - 20px));background:var(--card);border-radius:24px;padding:22px max(22px,env(safe-area-inset-right,0px)) 22px 22px;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
 
+/* A tab bar clips on a narrow screen, which lets a flex column squeeze it to nothing beside a long tab: it keeps its height. */
+.drawer>.pn,.modal>.pn{flex-shrink:0}
+
 /* The X button at the top right of every dialog and panel. */
 .modal-x{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
 .modal-x:hover{background:var(--soft);color:var(--ink)}
@@ -30,9 +33,6 @@
 html.overlay-open{overflow:hidden}
 /* A question asked over an open panel (Discard what you typed?) sits above it. */
 .drawer~.overlay{z-index:70}
-/* In a panel the X shares the first row with the heading instead of taking a row of its own. */
-.drawer>.drawer-x:has(.modal-x){margin-bottom:-46px}
-.drawer>.drawer-x:has(.modal-x)~h2:first-of-type,.drawer>.drawer-x:has(.modal-x)~form>h2:first-child{padding-right:40px}
 /* A row that was just added glows for a moment so the eye finds it. */
 @keyframes row-new-glow{from{background:var(--greenBg)}to{background:transparent}}
 .row-new{animation:row-new-glow 2.4s ease-out}

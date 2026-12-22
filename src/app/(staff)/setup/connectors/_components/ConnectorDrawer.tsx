@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Drawer } from "@/components/ui";
+import { Drawer, DrawerHead } from "@/components/ui";
 import type { ConnectorType } from "@/generated/prisma/client";
 import type { ConnectorDto } from "@/server/connectors/connector-dto";
 import { CONNECTOR_TYPE_LABELS } from "@/server/connectors/provider-labels";
@@ -22,8 +22,8 @@ export function ConnectorDrawer({ connector, newType, closeHref, redirectUri }: 
   const title = connector ? "Configure " + connector.name : "Add connector";
   return (
     <Drawer open onClose={close} label={title}>
+      <DrawerHead title={title} />
       <div className="stack">
-        <h2>{title}</h2>
         <span className="s">
           {connector ? CONNECTOR_TYPE_LABELS[connector.type] : "Secrets are encrypted and never shown again."}
         </span>

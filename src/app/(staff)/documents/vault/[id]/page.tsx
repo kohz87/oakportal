@@ -99,6 +99,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   return (
     <>
       <PageHead
+        back="/documents/vault"
         breadcrumb={<Link href="/documents/vault">Document vault</Link>}
         title={readableFileName({ fileName: doc.fileName, originalFileName: doc.originalFileName, category: doc.category, companyName: detail.companyName, createdAt: doc.createdAt })}
         subtitle={(detail.companyName ?? "No company") + " · " + (doc.category ? humanizeEnum(doc.category) : "No category")}

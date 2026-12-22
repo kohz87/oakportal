@@ -11,6 +11,10 @@ body:not(.esg-fs) .app:has(.sfab,.spanel:not([hidden])) .main>.top{margin-right:
 .head .crumb{font-size:13.5px;color:var(--muted);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* A Back button as the crumb stands off the title as a text crumb does, and its focus ring is not clipped. */
 .head .crumb:has(.btn){overflow:visible;margin-bottom:6px}
+/* The Back button sits above a title in a column: it keeps its own width. */
+.back-link{align-self:flex-start;margin-bottom:6px}
+/* In a centred page (Not found, a refusal) it stands with the rest, not at the left edge. */
+.empty .back-link{align-self:center;margin-bottom:0}
 /* A long name in the page heading stops at two lines (the hover text and the page itself hold the rest) and never widens the page. */
 .head h1{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
 .head .sub{overflow-wrap:anywhere}

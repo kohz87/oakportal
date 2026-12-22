@@ -24,7 +24,7 @@ export function BuilderResponsesPanel({ formId, rows, dropoff }: BuilderResponse
               <ListRow
                 key={row.id}
                 href={"/documents/forms/" + formId + "/responses/" + row.id}
-                title={row.respondentName ?? "Unnamed respondent"}
+                title={row.respondentName ?? row.respondentEmail ?? "Unnamed respondent"}
                 subtitle={formatRelativeDateTime(row.submittedAt)}
                 right={<Pill tone={responseStatusTone(row.status)}>{row.status}</Pill>}
               />

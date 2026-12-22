@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { UnsavedChangesGuard } from "@/components/ui";
 import type { AutomationActionName, AutomationTriggerName } from "@/server/automations/automation-kinds";
 import { COMPANY_CONDITION_FIELDS } from "@/server/automations/company-condition-fields";
 import type { RecentResponse } from "@/server/automations/list-recent-responses";
@@ -72,6 +73,7 @@ export function AutomationBuilder(props: AutomationBuilderProps) {
   const subjects = forCompanies ? COMPANY_CONDITION_FIELDS : answerSubjects(questions);
   return (
     <div className="stack">
+      <UnsavedChangesGuard dirty={dirty && canEdit} />
       {readOnly && isOn ? <p className="foot-note">This automation is on. Pause it to change it. Runs already made keep the copy they were made with.</p> : null}
       <TriggerCard
         trigger={draft.trigger}

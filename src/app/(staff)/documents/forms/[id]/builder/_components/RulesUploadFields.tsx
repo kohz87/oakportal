@@ -24,10 +24,12 @@ export function RulesUploadFields({ rules }: RulesUploadFieldsProps) {
       {size !== null && size > 25 ? <p className="foot-note">Oakportal holds this question to 25 MB.</p> : null}
       <TogglePill name="rule:allowMultipleFiles" value="on" label="Allow several files" defaultChecked={rules.allowMultipleFiles} />
       <input type="hidden" name="rule-set:allowMultipleFiles" value="1" />
-      <p className="label">Accepted file types</p>
-      {FORM_UPLOAD_TYPES.map((type) => (
-        <TogglePill key={type.mime} name={"rule-type:" + type.mime} value="on" label={type.label} defaultChecked={isOn(type)} />
-      ))}
+      <div className="stack tight">
+        <p className="label">Accepted file types</p>
+        {FORM_UPLOAD_TYPES.map((type) => (
+          <TogglePill key={type.mime} name={"rule-type:" + type.mime} value="on" label={type.label} defaultChecked={isOn(type)} />
+        ))}
+      </div>
       <input type="hidden" name="rule-set:allowedMimeTypes" value="1" />
       {other.map((mime) => (
         <input key={mime} type="hidden" name="kept-type" value={mime} />

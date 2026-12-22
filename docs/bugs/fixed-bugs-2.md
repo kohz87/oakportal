@@ -254,3 +254,21 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 - Row 96: restore notes name workspaces only to people who may switch to them; needs an integration test.
 - Row 109: stage numbers start at 1; the number is written inside JSX with no test.
 - Row 141: picking a company clears its stage error; client component state.
+
+## Tester feedback, 22 Dec 2026 (second set)
+
+| Bug | Pinned by |
+|---|---|
+| The question drawer asked to discard after a save | FieldEditDrawer.saved.test.tsx |
+| A refused question save cleared typed text | FieldEditForm.kept.test.tsx |
+| Changes made with buttons closed the drawer without a question | button-changes.dirty.test.tsx |
+| Escape in a menu inside a drawer also closed the drawer | useDismiss.escape.test.ts |
+| Empty repeating section printed its title in the PDF | build-pdf-items.empty.test.ts |
+| The "..." button stuck out beside a long question; uneven labels | forms-layout.test.ts, forms-choice-row.test.ts |
+| "Not in ACRA data" and "Not set" beside an ACRA date | ComplianceCard.test.tsx |
+| Back lost the list's filters and page | back-trail tests |
+| Back to a deleted response or draft showed "Not found" | ResponseDeleteButton.test.ts, DeleteDraft.trail.test.ts |
+| A page past the end showed an empty list | tests/integration/list-pages-past-the-end.test.ts |
+| Every response read "Unnamed respondent" | respondent-name-from-answers.test.ts, forms-respondent-name.test.ts |
+| A company name could be sent without "Check name" | hold-for-name-check.test.ts, forms-name-check-hold.test.ts |
+

@@ -17,6 +17,7 @@ export const ICONS = {
   form: "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"></rect><path d=\"M9 8h6M9 12h6M9 16h3\"></path>",
   pen: "<path d=\"M4 20h4L19 9l-4-4L4 16z\"></path><path d=\"m13.5 6.5 4 4\"></path>",
   chevron: "<path d=\"m9 6 6 6-6 6\"></path>",
+  back: "<path d=\"m15 6-6 6 6 6\"></path>",
   down: "<path d=\"m6 9 6 6 6-6\"></path>",
   arrowUp: "<path d=\"M12 19V5M5 12l7-7 7 7\"></path>",
   arrowDown: "<path d=\"M12 5v14M5 12l7 7 7-7\"></path>",

@@ -42,3 +42,14 @@ describe("rewriteSettingsKeyReferences", () => {
     });
   });
 });
+
+describe("rewriteSettingsKeyReferences and the respondent name questions", () => {
+  it("follows a renamed question", () => {
+    expect(rewriteSettingsKeyReferences({ respondent: { nameFieldKeys: ["old", "other"] } }, "old", "new")).toEqual({ respondent: { nameFieldKeys: ["new", "other"] } });
+  });
+
+  it("follows it in the choices a renaming has not finished replacing", () => {
+    const stored = { respondent: { nameFieldKeys: [], renamingFrom: [["old", "other"]] } };
+    expect(rewriteSettingsKeyReferences(stored, "old", "new")).toEqual({ respondent: { nameFieldKeys: [], renamingFrom: [["new", "other"]] } });
+  });
+});

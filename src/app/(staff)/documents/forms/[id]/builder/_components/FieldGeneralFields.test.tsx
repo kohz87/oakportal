@@ -24,7 +24,7 @@ const setupOf = (inputType: string | null): FieldSetup => ({
   helpTooltip: { enabled: false, mode: "hover", text: "" },
   hideLabel: false,
   readOnly: false,
-  showOnSummary: false,
+  showOnSummary: false, nameCheckRequired: true,
   key: "dormant_details",
   type: "PARAGRAPH",
   defaultValue: "",

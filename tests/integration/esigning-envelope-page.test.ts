@@ -33,7 +33,7 @@ let voidedId: string;
 let draftId: string;
 
 const open = (id: string, query: Record<string, string> = {}) => EnvelopePage({ params: Promise.resolve({ id }), searchParams: Promise.resolve(query) });
-const breadcrumbHref = (tree: unknown) => (all(tree, PageHead)[0]!.props.breadcrumb as ReactElement<{ href: string }>).props.href;
+const backHref = (tree: unknown) => all(tree, PageHead)[0]!.props.back;
 
 beforeAll(async () => {
   staff = await makeVaultUser("esign-envelope-page", [
@@ -56,9 +56,9 @@ afterAll(async () => {
 describe("the envelope page", () => {
   it("returns to the list as it was left, at this envelope's row, and never to another site", async () => {
     const back = "/documents/esigning?tab=void&q=pack&page=2";
-    expect(breadcrumbHref(await open(voidedId, { back }))).toBe(back + "#row-" + voidedId);
-    expect(breadcrumbHref(await open(voidedId, { back: "https://evil.example" }))).toBe("/documents/esigning#row-" + voidedId);
-    expect(breadcrumbHref(await open(voidedId))).toBe("/documents/esigning");
+    expect(backHref(await open(voidedId, { back }))).toBe(back + "#row-" + voidedId);
+    expect(backHref(await open(voidedId, { back: "https://evil.example" }))).toBe("/documents/esigning#row-" + voidedId);
+    expect(backHref(await open(voidedId))).toBe("/documents/esigning");
   });
 
   it("says why a voided envelope is closed and offers a copy", async () => {

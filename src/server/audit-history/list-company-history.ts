@@ -38,13 +38,17 @@ export async function listCompanyHistory(ctx: Ctx, input: ListCompanyHistoryInpu
   }
   if (documentIds.length > 0) sources.push({ resource: "vault", resourceId: { in: documentIds } });
   if (envelopeIds.length > 0) sources.push({ resource: "esigning", resourceId: { in: envelopeIds } });
-  const rows = await getScopedDb(ctx).auditLog.findMany({
-    where: { AND: [{ OR: sources }, ...(data.kind ? [auditKindWhere(data.kind)] : [])] },
-    orderBy: auditOrderBy(data.sort),
-    skip: (data.page - 1) * data.limit,
-    take: data.limit + 1,
-    select: { id: true, at: true, actorType: true, actorName: true, channel: true, action: true, summary: true },
-  });
-  const page = rows.slice(0, data.limit);
-  return { rows: page.map((row) => ({ ...maskAuditRow(row), kind: classifyAuditKind(row) })), hasMore: rows.length > data.limit };
+  const where: Prisma.AuditLogWhereInput = { AND: [{ OR: sources }, ...(data.kind ? [auditKindWhere(data.kind)] : [])] };
+  const scoped = getScopedDb(ctx);
+  const [rows, total] = await Promise.all([
+    scoped.auditLog.findMany({
+      where,
+      orderBy: auditOrderBy(data.sort),
+      skip: (data.page - 1) * data.limit,
+      take: data.limit,
+      select: { id: true, at: true, actorType: true, actorName: true, channel: true, action: true, summary: true },
+    }),
+    data.withTotal ? scoped.auditLog.count({ where }) : null,
+  ]);
+  return { rows: rows.map((row) => ({ ...maskAuditRow(row), kind: classifyAuditKind(row) })), total };
 }
