@@ -6,7 +6,7 @@ import { takePageBreak } from "./take-page-break";
 import type { BlockContext } from "./types";
 
 // One Word paragraph from inline content. A list item's first paragraph carries its marker; a trailing line
-// break is dropped, as a browser draws no extra line for it.
+// break is dropped, as a browser draws no extra line for it. ctx already holds the left margin of the element's own style (block-element.ts).
 export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el?: Element; heading?: (typeof HeadingLevel)[keyof typeof HeadingLevel] } = {}): Paragraph {
   const read = opts.el ? readStyle(opts.el) : null;
   const last = nodes[nodes.length - 1];
@@ -18,7 +18,11 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
     heading: opts.heading,
     alignment: read?.align ?? ctx.align ?? undefined,
     numbering: item ? { reference: item.reference, level: item.level, instance: item.instance } : undefined,
-    indent: !item && ctx.indentTwips > 0 ? { left: ctx.indentTwips } : undefined,
+    indent: item
+      ? ctx.listIndentTwips > 0 ? { left: ctx.indentTwips, hanging: 360 } : undefined
+      : ctx.indentTwips > 0 ? { left: ctx.indentTwips, ...(read?.hangingTwips ? { hanging: read.hangingTwips } : {}) } : undefined,
+    keepLines: ctx.keep !== null || undefined,
+    keepNext: ctx.keep === "all" || undefined,
     pageBreakBefore: takePageBreak(ctx) || undefined,
   });
 }

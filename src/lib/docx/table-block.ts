@@ -23,8 +23,9 @@ export function tableBlock(el: Element, ctx: BlockContext): (Paragraph | Table)[
     layout: TableLayoutType.FIXED,
     borders: { top: LINE, bottom: LINE, left: LINE, right: LINE, insideHorizontal: LINE, insideVertical: LINE },
     rows: rows.map(
-      (cells) =>
+      (cells, row) =>
         new TableRow({
+          cantSplit: ctx.keep !== null || undefined,
           children: cells.map((cell) => {
             const read = readStyle(cell);
             const width = column * spanOf(cell.attribs.colspan);
@@ -34,11 +35,14 @@ export function tableBlock(el: Element, ctx: BlockContext): (Paragraph | Table)[
               widthPx: Math.max(20, Math.floor((width - 240) / 15)),
               indentTwips: 0,
               item: null,
+              listIndentTwips: 0,
+              // A row stays with the next one through its paragraphs; the last row of the block may part from what follows.
+              keep: ctx.keep === "group" ? (row < rows.length - 1 ? "all" : "lines") : ctx.keep,
               align: read.align ?? ctx.align,
               style: { ...ctx.style, ...read.run, ...(cell.name === "th" ? { bold: true } : {}) },
             };
             const children = blockNodes(cell.children, cellCtx);
-            if (children.length === 0 || !(children[children.length - 1] instanceof Paragraph)) children.push(new Paragraph({}));
+            if (children.length === 0 || !(children[children.length - 1] instanceof Paragraph)) children.push(new Paragraph({ keepNext: cellCtx.keep === "all" || undefined }));
             return new TableCell({
               children,
               width: { size: width, type: WidthType.DXA },
@@ -50,5 +54,5 @@ export function tableBlock(el: Element, ctx: BlockContext): (Paragraph | Table)[
         }),
     ),
   });
-  return [...lead, table, new Paragraph({ spacing: { after: 0, line: 240 } })];
+  return [...lead, table, new Paragraph({ spacing: { after: 0, line: 240 }, keepNext: ctx.keep === "all" || undefined })];
 }

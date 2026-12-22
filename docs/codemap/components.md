@@ -302,7 +302,12 @@ src/components/editor/ref-node.ts — The editor node of a reference to a sectio
 src/components/editor/read-section-attrs.ts — The settings of a pasted section, or false when they are not valid
 src/components/editor/section-upkeep.ts — Editor extension: keeps section ids different and draws the decorations below
 src/components/editor/renew-pasted-sections.ts — New ids for pasted copies of sections; the one that was there keeps its id
-src/components/editor/section-decorations.ts — Marks the section the cursor is in and writes the section names on references
+src/components/editor/section-decorations.ts — Marks the section the cursor is in and new pages, draws the numbers, and writes the number or name on references
+src/components/editor/number-decorations.ts — The numbers of numbered sections, drawn beside the text and never stored
+src/components/editor/number-decorations.test.ts — Tests that the editor draws the printed numbers, and that a made document keeps them through a save
+src/components/editor/kept-layout.ts — Editor extension: a made document keeps its page breaks and clause indents
+src/components/editor/read-kept-style.ts — Reads those from a block's style attribute
+src/components/editor/number-mark.ts — Editor mark that keeps the column of a clause number
 src/components/editor/piece-ranges.ts — The parts of the template in the editor, with their positions
 src/components/editor/selected-piece.ts — The part the cursor is in
 src/components/editor/put-cursor-in.ts — Puts the cursor at the first text of a block

@@ -7,7 +7,7 @@ import type { PieceRange } from "@/components/editor/piece-ranges";
 import { removePiece } from "@/components/editor/remove-piece";
 import { setSectionAttrs } from "@/components/editor/set-section-attrs";
 import { wrapPiece } from "@/components/editor/wrap-piece";
-import { Button, ConfirmDialog, Field, SegmentedControl, TextInput } from "@/components/ui";
+import { Button, ConfirmDialog, Field, SegmentedControl, TextInput, TogglePill } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import type { SectionAttrs, SectionUse } from "@/lib/templates/sections/oak-node-schemas";
@@ -73,6 +73,13 @@ export function SectionSettings({ editor, piece, first, last, specs }: SectionSe
         <span className="foot-note">{USE_NOTES[attrs.use]}</span>
       </div>
       {attrs.use === "required" ? null : <SectionRuleFields key={attrs.id} rule={attrs.rule} doc={doc} specs={specs} onChange={(rule) => set({ rule })} />}
+      <TogglePill
+        label="Number this section"
+        description="Its heading gets the next number. Numbered lists in it count 1.1, 1.2, then (a)."
+        checked={attrs.numbered}
+        onChange={(numbered) => set({ numbered })}
+      />
+      <TogglePill label="Start on a new page" checked={attrs.pageBreakBefore} onChange={(pageBreakBefore) => set({ pageBreakBefore })} />
       <div className="acts">
         <Button icon="arrowUp" disabled={first} onClick={() => move(-1)}>
           Up

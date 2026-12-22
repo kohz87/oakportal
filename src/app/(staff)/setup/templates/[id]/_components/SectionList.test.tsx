@@ -44,6 +44,14 @@ describe("the section list of the template editor", () => {
     expect(html).not.toContain("Turn headings into sections");
   });
 
+  it("shows whether the chosen section is numbered and starts a new page", () => {
+    const switches = (attrs: Partial<SectionAttrs>) => [...draw([section("a", "ZZ", attrs)]).matchAll(/<input type="checkbox" role="switch"[^>]*>/g)].map(([input]) => input.includes('checked=""'));
+    expect(switches({})).toEqual([false, false]);
+    expect(switches({ numbered: true })).toEqual([true, false]);
+    expect(switches({ pageBreakBefore: true })).toEqual([false, true]);
+    expect(draw([section("a", "ZZ", {})])).toContain("Number this section");
+  });
+
   it("offers Yes and No for a yes or no question, and a test with words for any other", () => {
     const parts = (rule: SectionAttrs["rule"]) => [section("a", "ZZ", { use: "off", rule })];
     const yes = draw(parts({ field: "nominee", op: "equals", value: "No" }), 0, YES_NO);
