@@ -139,7 +139,7 @@ describe("live documents and the rules of the other documents (integration)", ()
     await generateBatchItem(t.ctx, t.ref);
     expect((await t.row()).content).toContain("Closing 31 Dec 2024: fees USD 1,000.00.");
     await db.documentGenerationBatch.update({ where: { id: t.ref.batchId }, data: { masterFieldValues: { bank: "ZZ Bank", closing: "2025-12-31" } } });
-    expect(await refreshLetterValues(t.ctx, t.documentId)).toEqual({ left: "", missing: ["nominee.address"], message: "" });
+    expect(await refreshLetterValues(t.ctx, t.documentId)).toEqual({ people: "", left: [], joined: [], missing: ["nominee.address"], message: "" });
     expect((await t.row()).content).toContain("Closing 31 Dec 2025: fees USD 2,000.00.");
     // A year typed in the letter wins over the agreement's.
     await t.save((live) => put(live, { closing: typed("31 Dec 2024"), "company.directorsFees": { value: "", source: "company", sourceNote: null, idKey: null } }));
@@ -200,6 +200,6 @@ describe("live documents and the rules of the other documents (integration)", ()
     const t = await setup("join-refs", undefined, [part("one", "on", { type: "paragraph", content: [{ type: "text", text: "See " }, { type: "oakRef", attrs: { sectionId: "two" } }] }), part("two", "off", line("Two"))]);
     const { message } = await generateBatchItem(t.ctx, t.ref);
     expect(message).toContain("1 reference points to a section this document does not have");
-    expect(await refreshLetterValues(t.ctx, t.documentId)).toEqual({ left: "", missing: [], message });
+    expect(await refreshLetterValues(t.ctx, t.documentId)).toEqual({ people: "", left: [], joined: [], missing: [], message });
   });
 });

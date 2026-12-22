@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { FieldType } from "@/lib/templates/fields/field-spec";
-import { fieldKeySchema, personKeySchema, personListSchema, sectionIdSchema } from "@/lib/templates/sections/oak-node-schemas";
+import { fieldKeySchema, personKeySchema, personListSchema, sectionIdSchema, signatureIdSchema } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionNodeSchema } from "@/lib/templates/sections/sectioned-doc-schema";
 import { storableJsonSchema } from "@/lib/templates/sections/storable-json-schema";
 import { findLiveStateProblem } from "./find-live-state-problem";
@@ -57,6 +57,9 @@ export const liveSectionSchema = z.discriminatedUnion("on", [
 export const livePersonSchema = z.strictObject({
   key: personKeySchema,
   idKey: idKeySchema.nullable(),
+  // Set when somebody typed another person in their place: key still names the record they were read from, but this person is not that record.
+  // It is made anew each time, so the signature lines of the person before never pass for theirs.
+  other: signatureIdSchema.optional(),
   // A field has an idKey of its own only for an ID number typed over the record's.
   fields: z.record(fieldKeySchema, z.strictObject({ value: valueSchema, source: sourceSchema, idKey: idKeySchema.startsWith("typed:").optional() })),
 });

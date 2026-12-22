@@ -16,6 +16,7 @@ import { isSectionNode } from "@/lib/templates/sections/is-section-node";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
+import { nameSignatures } from "@/lib/templates/signatures/name-signatures";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { fieldSource } from "./field-source";
 import { listFieldAttrs } from "./list-field-attrs";
@@ -58,7 +59,8 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   const ctx: RenderContext = { mode: "preview", partials, sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set(), fields: new Map(), signatures: new Map() };
   const fill = (blocks: readonly TiptapNode[]) =>
     expandBlocks(blocks, root, ctx).flatMap(({ node, scope }) =>
-      tokenNodes(settleAliasRoles(node, scope), (key) => {
+      // Of repeats inside each other, the innermost is whose the block is.
+      tokenNodes(settleAliasRoles(node, scope, Object.values(scope.aliases).flatMap((row) => refs.get(row) ?? []).at(-1) ?? null), (key) => {
         const [head = "", ...rest] = key.split(".");
         const person = Object.hasOwn(scope.aliases, head) && rest.length > 0 ? refs.get(scope.aliases[head]) : undefined;
         return person ? { key: rest.join("."), person } : { key, person: null };
@@ -70,10 +72,10 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   const parts: SectionNode[] = taken.size === 0 ? [] : pieces.map(({ section, blocks }, i) => {
     let id = "text-" + (i + 1);
     while (!section && taken.has(id)) id += "x";
-    const content = fill(blocks);
+    const content = nameSignatures(fill(blocks));
     return { type: OAK_SECTION, attrs: section?.attrs ?? { id, title: "", use: "required", rule: null, numbered: false, pageBreakBefore: false, repeat: null }, content: content.length > 0 ? content : [{ type: "paragraph" }] };
   });
-  const whole = taken.size === 0 ? fill(template.content ?? []) : [];
+  const whole = taken.size === 0 ? nameSignatures(fill(template.content ?? [])) : [];
   const deciders = new Map(input.decisions.map((one) => [one.id, one]));
   const sections = parts.map((node): [string, LiveSection] => {
     const decision = deciders.get(node.attrs.id);

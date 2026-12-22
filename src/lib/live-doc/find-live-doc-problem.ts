@@ -1,10 +1,11 @@
 import { listSections } from "@/lib/templates/sections/list-sections";
-import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import type { FieldAttrs, SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { listFieldNodes } from "./list-field-nodes";
 import type { LiveDocument } from "./live-document";
 import { LIVE_MARK_TYPES, LIVE_NODE_TYPES } from "./live-node-types";
 import { liveSectionNodes } from "./live-section-nodes";
+import { listSignatureNodes } from "./list-signature-nodes";
 import { copyOwner } from "./people/copy-owner";
 import { entryField } from "./people/entry-field";
 import { readLiveField } from "./read-live-field";
@@ -14,7 +15,7 @@ const RELOAD = " Reload the page and try again.";
 
 // Why a text and its values do not belong together, or null: the text holds exactly the sections that are on, in the document's order, with
 // nothing beside them; each person's copy is on or off with its repeated section; a section is required in its settings and in the state or in
-// neither; and every node, mark and field, those set aside too, is one the document knows. The shape of both was checked before this.
+// neither; every signature block has an id of its own in its section; and every node, mark and field, those set aside too, is one the document knows. The shape of both was checked before this.
 export function findLiveDocProblem(live: LiveDocument): string | null {
   const { doc, state } = live;
   const inText = listSections(doc).map((node) => node.attrs.id);
@@ -40,5 +41,11 @@ export function findLiveDocProblem(live: LiveDocument): string | null {
     texts.flatMap(listFieldNodes).some(unknown) ||
     // In a pattern, a field about the entry of the list belongs to nobody yet.
     patterns.some((pattern) => listFieldNodes(pattern).some((node) => !entryField((node.attrs as FieldAttrs).key, pattern.attrs.repeat!, { list: "", key: "" }) && unknown(node)));
-  return strange ? "The text holds a field this document does not have." + RELOAD : null;
+  if (strange) return "The text holds a field this document does not have." + RELOAD;
+  // A box for signing follows the id of its block, so two blocks of one section may not share one.
+  const holders = state.sectionOrder.length === 0 ? [doc] : [...listSections(doc), ...texts.slice(1), ...patterns];
+  const blocks = holders.map((holder) => listSignatureNodes(holder).map((node) => node.attrs as SignatureAttrs));
+  if (blocks.some((own) => new Set(own.map((one) => one.id)).size !== own.length)) return "Two signature blocks have the same id." + RELOAD;
+  const nobody = blocks.flat().some(({ person }) => person && !(Object.hasOwn(state.people, person.list) && state.people[person.list]!.some((one) => one.key === person.key)));
+  return nobody ? "A signature block is for somebody this document does not have." + RELOAD : null;
 }

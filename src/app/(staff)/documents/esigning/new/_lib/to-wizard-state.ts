@@ -32,6 +32,7 @@ export function toWizardState(view: EnvelopeViewData): WizardState {
       envelopeDocumentId: document.id,
       name: stripExtension(document.fileName),
       pageCount: document.pageCount,
+      hash: document.hash,
       sourceLabel: sourceLabel(document.sourceKind),
       sourceId: document.sourceId,
       visibility: document.visibility as CopyVisibility,

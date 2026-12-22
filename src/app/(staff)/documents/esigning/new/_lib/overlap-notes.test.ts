@@ -3,7 +3,7 @@ import { overlapNotes } from "./overlap-notes";
 import type { WizardDocument, WizardField } from "./wizard-types";
 
 const f = (key: string, extra: Partial<WizardField> = {}): WizardField => ({ key, documentId: "d1", page: 1, signerId: "a", kind: "SIGNATURE", rect: { x: 0.1, y: 0.1, width: 0.2, height: 0.1 }, required: true, label: "", ...extra });
-const doc = (name: string, envelopeDocumentId: string): WizardDocument => ({ envelopeDocumentId, name, pageCount: 3, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null });
+const doc = (name: string, envelopeDocumentId: string): WizardDocument => ({ envelopeDocumentId, name, pageCount: 3, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null });
 
 describe("overlapNotes", () => {
   it("gives one line for a page where two fields overlap", () => {

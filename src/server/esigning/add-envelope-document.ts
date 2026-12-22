@@ -29,7 +29,7 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 export async function addEnvelopeDocument(
   ctx: Ctx,
   input: unknown,
-): Promise<{ envelopeDocumentId: string; pageCount: number; placedFieldIds: string[] }> {
+): Promise<{ envelopeDocumentId: string; pageCount: number; originalHash: string; placedFieldIds: string[] }> {
   const data = parseOrThrow(addEnvelopeDocumentSchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
@@ -99,7 +99,7 @@ export async function addEnvelopeDocument(
         metadata: { change: "document_added", envelopeDocumentId: row.id },
       });
       const placedFieldIds = resolved.generatedDocumentId ? await placeAnchoredFields(tx, ctx, envelope.id, { documentId: row.id }) : [];
-      return { envelopeDocumentId: row.id, pageCount, placedFieldIds };
+      return { envelopeDocumentId: row.id, pageCount, originalHash, placedFieldIds };
     });
   } catch (err) {
     if (uploaded) await discardStoredFile(ctx, uploaded);

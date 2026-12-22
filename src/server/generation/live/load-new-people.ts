@@ -4,7 +4,6 @@ import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { LivePerson } from "@/lib/live-doc/live-state-schema";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { repeatedSections } from "@/lib/live-doc/people/repeated-sections";
-import { checkLivePicks } from "./check-live-picks";
 import { loadLivePeople } from "./load-live-people";
 
 // The people an edited document has that the stored one had not, as the records give them now: what the browser says of them is compared with
@@ -22,9 +21,7 @@ export async function loadNewPeople(ctx: Ctx, input: { before: LiveDocument; aft
     const keys = [...new Set(added.map((one) => personRecordKey(one.key)))];
     if (keys.length === 0) continue;
     if (!companyId) throw new ValidationError("This document has no company, so nobody can be added to it.");
-    const pick = { companyId, state: before.state, list, keys };
-    await checkLivePicks(ctx, pick);
-    fresh[list] = await loadLivePeople(ctx, pick);
+    fresh[list] = await loadLivePeople(ctx, { companyId, state: before.state, list, keys });
   }
   return fresh;
 }

@@ -5,6 +5,7 @@ export interface EnvelopeViewDocument {
   id: string;
   fileName: string;
   pageCount: number;
+  hash: string;
   sourceKind: string;
   sourceId: string | null;
   visibility: CopyVisibility;

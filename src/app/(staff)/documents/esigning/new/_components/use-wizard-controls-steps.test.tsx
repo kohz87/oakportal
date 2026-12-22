@@ -76,7 +76,7 @@ describe("the stepper", () => {
       ...initialWizardState(null, null),
       envelopeId: "e1",
       title: "ZZ UX TEST pack",
-      documents: [{ envelopeDocumentId: "d1", name: "Lease", pageCount: 2, sourceLabel: "", sourceId: null, visibility: "EVERYONE", companyId: null }],
+      documents: [{ envelopeDocumentId: "d1", name: "Lease", pageCount: 2, hash: "zz", sourceLabel: "", sourceId: null, visibility: "EVERYONE", companyId: null }],
       signers: [signer],
       ...extra,
     };

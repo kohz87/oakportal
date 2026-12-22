@@ -32,7 +32,7 @@ export async function uploadDocumentAction(formData: FormData): Promise<UploadOu
     });
     const added = await addEnvelopeDocument(ctx, { envelopeId, source: { kind: "UPLOAD", file } });
     revalidatePath("/documents/esigning");
-    return { ok: true, name: file.name, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount };
+    return { ok: true, name: file.name, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount, hash: added.originalHash };
   } catch (err) {
     if (ctx && envelopeId) envelopeId = await discardFreshDraft(ctx, envelopeId, created);
     return { ...mapActionError(err), envelopeId };

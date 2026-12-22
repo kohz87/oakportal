@@ -25,7 +25,10 @@ src/components/editor/live-document-node.ts — The top of a live document: sect
 src/components/editor/live-editing.invariants.test.ts — Property tests: whatever is typed, ticked, answered or undone, a live document can be saved; undo, own text, next blank
 src/components/editor/live-people-editing.test.ts — Tests people and signature blocks in the live editor: Undo, own wording, blanks
 src/components/editor/live-signature-node.ts — The signature block of a made document, drawn as it prints
-src/components/editor/live-upkeep.ts — Draws the values, opens a clicked field, keeps the sections whole, copies and pastes fields
+src/components/editor/live-upkeep.ts — Draws the values, opens a clicked field, keeps the sections whole and signature blocks apart, copies and pastes fields
+src/components/editor/keep-signature-ids.ts — Gives a signature block that was pasted, dragged or joined into a section an id of its own
+src/components/editor/keep-signature-ids.test.ts — Tests the ids of signature blocks through deleting, pasting, Undo and switching sections
+src/components/editor/signatures-by-section.ts — The ids of the signature blocks of each section, and where each stands
 src/components/editor/made-text-keys.ts — How every line of the document read when it was made, sections that were off too
 src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
 src/components/editor/node-fields.ts — The fields a piece of a live document shows: its own, or those in what a signature block signs as

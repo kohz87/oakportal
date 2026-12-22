@@ -28,7 +28,7 @@ export type ItemParts = {
   // The fields in this document's text: its sections that are on, its standard clauses and what stands outside sections.
   printed: string[];
   yearEnd: string | null | undefined;
-  // The people its repeated sections list, by the list's tag. Empty for a Word template, which reads its own.
+  // The people its repeated sections list, on or off, by the list's tag. Empty for a Word template, which reads its own.
   people: RepeatPeople;
 };
 
@@ -48,11 +48,11 @@ export async function loadItemParts(
   const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values });
   const { printed, asked } = fieldsInUse(template.uses, decisions);
   const typed = { ...formatFieldValues(master, specs).values, ...answers.values };
-  const on = new Set(decisions.filter((one) => one.on).map((one) => one.id));
   const people = await loadRepeatPeople(ctx, {
     companyId,
     since: input.since,
-    sections: template.sections.filter(({ attrs }) => on.has(attrs.id)),
+    sections: template.sections,
+    on: new Set(decisions.filter((one) => one.on).map((one) => one.id)),
     partials: input.partials,
     placeholders: template.placeholders,
     picks: itemPeople(configuration),

@@ -1,8 +1,7 @@
-import { evaluateCondition } from "@/lib/templates/oak-doc/evaluate-condition";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { listPieces } from "@/lib/templates/sections/list-pieces";
-import { personRule } from "./person-rule";
+import { personRuleHolds } from "./person-rule-holds";
 import type { RepeatRow } from "./repeat-row";
 import { repeatListTag } from "./repeat-list-tag";
 
@@ -27,11 +26,7 @@ export function listCopies(doc: TiptapNode, decisions: readonly { id: string; on
     const first = used[0]?.section;
     if (tag === null || !first) return used.map((part) => ({ ...part, row: null }));
     return rowsOf(first).flatMap((row) =>
-      used.flatMap((part) => {
-        const rule = part.section && personRule(part.section);
-        const holds = !rule || evaluateCondition({ field: rule.field, operator: rule.op, ...(rule.op === "truthy" ? {} : { value: rule.value }) }, row.values);
-        return holds ? [{ ...part, row }] : [];
-      }),
+      used.flatMap((part) => (!part.section || personRuleHolds(part.section, row) ? [{ ...part, row }] : [])),
     );
   });
 }

@@ -16,6 +16,7 @@ export interface AddedDocument {
   envelopeId: string;
   envelopeDocumentId: string;
   pageCount: number;
+  hash: string;
   /** The fields the signers already chosen got on its signature blocks. */
   placed?: WizardField[];
 }
@@ -45,7 +46,7 @@ export async function addDocumentAction(input: unknown): Promise<AddDocumentOutc
         : { kind: "GENERATED" as const, generatedDocumentId: parsed.documentId };
     const added = await addEnvelopeDocument(ctx, { envelopeId, source });
     revalidatePath("/documents/esigning");
-    return { ok: true, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount, placed: await loadPlacedFields(ctx, envelopeId, added.placedFieldIds) };
+    return { ok: true, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount, hash: added.originalHash, placed: await loadPlacedFields(ctx, envelopeId, added.placedFieldIds) };
   } catch (err) {
     if (ctx && envelopeId) envelopeId = await discardFreshDraft(ctx, envelopeId, created);
     return { ...mapActionError(err), envelopeId };

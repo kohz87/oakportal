@@ -562,6 +562,7 @@ src/server/esigning/agent-envelope-title.ts — The envelope title from its docu
 src/server/esigning/ask-for-placements.test.ts — Tests the AI call's time limit, unreadable files and documents without text
 src/server/esigning/ask-for-placements.ts — Sends the documents' page text and signers to the AI and returns its proposals, auditing counts first
 src/server/esigning/assert-draft-envelope.ts — Only a draft can be edited; a sent envelope is changed by voiding it or correcting a signer
+src/server/esigning/assert-documents-seen.ts — Refuses a page that showed other documents than the envelope holds now
 src/server/esigning/assert-envelope-state.ts — Throws a conflict unless the envelope is in one of the allowed statuses
 src/server/esigning/assert-recipient-links.ts — E-signing: assert recipient links
 src/server/esigning/auto-place-layout.test.ts — Tests for auto place layout
@@ -3281,10 +3282,12 @@ src/server/generation/id-numbers/find-gone-id-owners.ts — Which of these recor
 ## src/server/generation/live
 src/server/generation/live/assert-live-id-owners.ts — The browser says whose a masked ID number is, and the full one is printed from that
 src/server/generation/live/assert-not-live-text.ts — A draft with live text is never made again from its template: that would throw away what was written in it
-src/server/generation/live/check-live-picks.ts — Refuses people a list of a live document may not name, or whom this person may not pick
 src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names
 src/server/generation/live/load-live-lists.ts — Whom the document's company lists today for each repeated list
 src/server/generation/live/load-live-people.ts — People of the company as a live list keeps them, read now, ID numbers masked
+src/server/generation/live/assert-ids-in-full.ts — Stops a page with dots for an ID number from being finalised
+src/server/generation/live/list-new-people.ts — Who joined the company since a document was made
+src/server/generation/live/open-live-draft.ts — A live draft for a person to change, or the reason why not
 src/server/generation/live/load-live-sources.ts — What the document's own company offers for its person and fee questions: its people as they are today, and its fees for someone who may see them
 src/server/generation/live/load-new-people.ts — The people an edited document has that the stored one had not, as the records give them
 src/server/generation/live/make-live-item.ts — The live document of one batch item, with the masked data it was made from
@@ -3335,6 +3338,7 @@ src/server/generation/people/load-picked-people.ts — The picked people as Word
 src/server/generation/people/search-party-contacts.ts — Contacts matching a search for a people list, each with an e-mail or company to tell them apart (never by ID number)
 src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list
 src/server/generation/people/stale-pick-error.ts — The refusal, by name, of a picked person the company no longer lists
+src/server/generation/people/read-picked-people.ts — The picked people as items, and the keys of those who are gone; the company is read once
 src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
 src/server/generation/generated-list-where.ts — the where clause of the generated documents list
 src/server/sharepoint/browse-library-folders.ts — Service: one page of folders inside the clients folder (companies:update)
@@ -3466,6 +3470,7 @@ src/server/templates/versions/partial-restore-problem.ts — Why a clause versio
 
 ## src/server/generation/versions
 src/server/generation/versions/start-document-change.ts — First step of every write that changes a document's text: locks it, refuses one out for signing, keeps the text from before history began
+src/server/generation/versions/load-made-live.ts — A live document as it was first made
 src/server/generation/versions/keep-document-version.ts — Last step: keeps the document as it now stands as its next version
 src/server/generation/versions/lock-generated-document.ts — Locks one generated document's row until the transaction ends
 src/server/generation/versions/find-newest-version-number.ts — The number of a document's newest version, 0 when none is kept
@@ -3513,6 +3518,10 @@ src/server/esigning/anchors/match-signers.test.ts — Tests and property tests t
 src/server/esigning/anchors/match-signers.ts — Which signer each person of the signature blocks is: by the same contact or officer, then by exactly the same name when only one of each has it; everyone else is left out
 src/server/esigning/anchors/place-anchored-fields.ts — Puts a box on each line of the signature blocks of a draft's documents for the signer who is that person, where they have no signature yet
 src/server/esigning/anchors/place-blocks-first.ts — The first step of Auto-place: boxes on the documents' own signature blocks
+src/server/esigning/anchors/box-select.ts — The columns of a box that openSignLines reads
+src/server/esigning/anchors/find-unsigned-block-warnings.ts — One warning for each document with a signature block nobody signs
+src/server/esigning/anchors/open-sign-lines.ts — The signature blocks of a document no box stands on yet
+src/server/esigning/anchors/open-sign-lines.test.ts — Tests which blocks count as without a box
 src/server/esigning/anchors/refresh-draft-envelopes.ts — A document that was unlocked, changed and finalised again is brought up to date in every envelope not sent yet: its fingerprint and pages, and the boxes on its signature blocks, which move with the text
 
 ## src/server/generation/person-answers

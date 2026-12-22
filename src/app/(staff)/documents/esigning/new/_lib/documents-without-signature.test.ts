@@ -5,7 +5,7 @@ import type { WizardDocument, WizardField, WizardSigner } from "./wizard-types";
 const doc = (id: string): WizardDocument => ({
   envelopeDocumentId: id,
   name: "ZZ UX TEST " + id + ".pdf",
-  pageCount: 2,
+  pageCount: 2, hash: "zz",
   sourceLabel: "Upload",
   sourceId: null,
   visibility: "EVERYONE",

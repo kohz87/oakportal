@@ -25,7 +25,7 @@ function wizard(extra: Partial<WizardState> = {}) {
     ...initialWizardState(null, null),
     envelopeId: "e1",
     step: 3,
-    documents: [{ envelopeDocumentId: "d1", name: "Lease.pdf", pageCount: 1, sourceLabel: "", sourceId: null, visibility: "EVERYONE", companyId: null }],
+    documents: [{ envelopeDocumentId: "d1", name: "Lease.pdf", pageCount: 1, hash: "zz", sourceLabel: "", sourceId: null, visibility: "EVERYONE", companyId: null }],
     signers,
     fields: [fieldOfA],
     selectedFieldKey: "1",

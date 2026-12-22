@@ -26,7 +26,7 @@ export interface WizardControls {
   problems: SendProblem[];
   // Things to check before sending that do not stop it (text that cannot be printed).
   warnings: string[];
-  /** Signature blocks of the documents that match no signer. */
+  /** Signature blocks of the documents that have no signature box. */
   blocks: WizardSignatureBlock[];
   assignBlock: (block: WizardSignatureBlock, signerId: string) => void;
   checked: boolean;

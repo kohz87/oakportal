@@ -124,7 +124,9 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     });
     const before = await fieldsOf(draft.envelopeId);
     expect(before.map((field) => field.anchorKey !== null)).toEqual([true, true, true, false, true]);
-    expect((await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId })).warnings).toEqual([]);
+    // The other Tan's block has nobody, and that is said each time.
+    const open = expect.stringContaining("has a signature block with no signature field: ZZ Tan, Director (page ") as string;
+    expect((await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId })).warnings).toEqual([open]);
 
     // One envelope as sent, by its status alone: unlocking is refused while a document is out for signing, so this one was voided.
     await sendEnvelope(staff.ctx, { envelopeId: sent.envelopeId });
@@ -149,7 +151,8 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     const newRow = await rowOf(draft.envelopeId);
     expect(newRow.originalHash).toBe(createHash("sha256").update(stored.bytes).digest("hex"));
     expect(newRow.pageCount).toBeGreaterThan(1);
-    const warning = [newRow.fileName + " was changed and finalised again. Check the 1 field you placed on it yourself: the text may have moved."];
+    const textMoved = newRow.fileName + " was changed and finalised again. Check the 1 field you placed on it yourself: the text may have moved.";
+    const warning = expect.arrayContaining([textMoved, open]) as string[];
     const check = await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId });
     expect(check).toMatchObject({ ok: true, warnings: warning });
     // Saving the same boxes keeps the warning; moving the one it is about ends it.
@@ -157,7 +160,7 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of signature blocks", () =
     await setEnvelopeFields(staff.ctx, { envelopeId: draft.envelopeId, fields: same });
     expect((await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId })).warnings).toEqual(warning);
     await setEnvelopeFields(staff.ctx, { envelopeId: draft.envelopeId, fields: same.map((field, index) => (index === 3 ? { ...field, page: 2 } : field)) });
-    expect((await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId })).warnings).toEqual([]);
+    expect((await validateEnvelopeForSend(staff.ctx, { envelopeId: draft.envelopeId })).warnings).toEqual([open]);
 
     // A block that is gone takes its boxes along; the others stay.
     const block = /<div style="break-inside:avoid[^>]*>(?:(?!<\/div>)[\s\S])*Witness[\s\S]*?<\/div>/;

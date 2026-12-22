@@ -11,13 +11,13 @@ export interface SignatureBlocksCardProps {
   onAssign: (block: WizardSignatureBlock, signerId: string) => void;
 }
 
-// The signature blocks of the documents that match no signer: a person says who signs each, and its fields are placed on its lines.
+// The signature blocks of the documents without a box: a person says who signs each, and its fields are placed on its lines.
 export function SignatureBlocksCard({ blocks, documents, signers, onAssign }: SignatureBlocksCardProps) {
   if (blocks.length === 0) return null;
   const nameOf = (id: string) => documents.find((document) => document.envelopeDocumentId === id)?.name ?? "";
   return (
     <Card title="Who signs here?">
-      <p className="foot-note">These signature blocks match no signer. Choose who signs and the fields are placed.</p>
+      <p className="foot-note">These signature blocks have no signature field. Choose who signs and the fields are placed.</p>
       {blocks.map((block) => (
         <Field key={block.documentId + block.key} label={block.who + " (" + nameOf(block.documentId) + ", page " + block.page + ")"}>
           <SelectInput

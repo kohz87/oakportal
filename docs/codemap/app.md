@@ -1470,6 +1470,7 @@ src/app/(staff)/documents/esigning/new/_components/KeyboardShortcuts.test.tsx �
 src/app/(staff)/documents/esigning/new/_components/SignatureBlocksCard.test.tsx — Tests that the card names each block's person, document and page, and that a choice places a field on each of its lines
 src/app/(staff)/documents/esigning/new/_components/SignatureBlocksCard.tsx — "Who signs here?" on step 3: the signature blocks no signer matches, each with a choice of signer that places its fields
 src/app/(staff)/documents/esigning/new/_lib/documents-without-signature.ts — the documents that have no signature field of a current signer
+src/app/(staff)/documents/esigning/new/_lib/document-hashes.ts — The fingerprint of each document as the page got it, sent along with a save or a send
 src/app/(staff)/documents/esigning/new/_lib/documents-without-signature.test.ts — Tests which documents count as missing a signature
 src/app/(staff)/documents/esigning/new/_lib/tab-key-target.ts — the tab an arrow, Home or End key moves to
 src/app/(staff)/documents/esigning/new/_lib/tab-key-target.test.ts — Tests the tab keys
@@ -2212,6 +2213,7 @@ src/app/(staff)/documents/generated/[id]/edit/_components/LiveEditor.tsx — The
 src/app/(staff)/documents/generated/[id]/edit/_components/LivePeople.tsx — The cards "Directors who sign": a tick for each person a repeated section prints for
 src/app/(staff)/documents/generated/[id]/edit/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
 src/app/(staff)/documents/generated/[id]/edit/_components/SectionTicks.tsx — The sections of a live document with their ticks
+src/app/(staff)/documents/generated/[id]/edit/_components/SamePerson.tsx — Asks whether another name for a listed person is a corrected spelling or somebody else
 
 ## src/app/(staff)/documents/generated/[id]/edit/_lib
 src/app/(staff)/documents/generated/[id]/edit/_lib/chosen-field.ts — The field to change when a place of the text is clicked, also inside a signature block
@@ -2483,6 +2485,7 @@ src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.test.tsx 
 src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — Agreement card: the primary company and the agreement's key facts
 src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/AddJoinedButton.tsx — Puts whoever joined the company since the letter was made into it
 src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — Cancel draft or Terminate dialog: says which services end and that billing stops; the reason is kept in the audit log
 src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.test.tsx — Checks the wording for cancelling a draft against terminating an effective agreement
 

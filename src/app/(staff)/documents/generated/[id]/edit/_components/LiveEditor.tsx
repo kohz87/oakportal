@@ -25,11 +25,13 @@ import type { LivePerson, LiveState } from "@/lib/live-doc/live-state-schema";
 import { addPerson } from "@/lib/live-doc/people/add-person";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
+import { replacePerson } from "@/lib/live-doc/people/replace-person";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { toggleSection } from "@/lib/live-doc/toggle-section";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
 import type { Party } from "@/lib/templates/party/party-types";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { EditorSaveBar } from "../../_components/EditorSaveBar";
 import { pickLivePeopleAction } from "../actions/pick-live-people-action";
@@ -112,13 +114,14 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
     editor.view.dispatch(tr);
   };
   // Returns true when a rule switched a section, which then has its own message.
-  const change = (values: LiveValues, person: FieldAttrs["person"] = null): boolean => {
+  const change = (values: LiveValues, person: FieldAttrs["person"] = null, another = false): boolean => {
     if (!editor) return false;
     const now = readLiveEditor(editor.state.doc);
     const key = Object.keys(values).join();
     const going = typing.current?.key === key && typing.current.doc === editor.state.doc ? typing.current : null;
     const { step, before } = going ?? { step: {}, before: now.state };
-    const { live: next, moved } = applyLiveRules({ doc: now.doc, state: setLiveValues(now.state, values, person, userId) });
+    const typed = setLiveValues(now.state, values, person, userId);
+    const { live: next, moved } = applyLiveRules({ doc: now.doc, state: another && person ? replacePerson(typed, person, newSignatureId()) : typed });
     // The editor's history joins the changes of one composition into one step.
     put(next, (tr) => tr.setMeta("composition", step));
     typing.current = { key, doc: editor.state.doc, before, step };
@@ -261,9 +264,10 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
           source={source}
           names={names}
           anchor={() => editor.view.nodeDOM(popAt!) as Element | null}
-          onChange={(values) => {
+          onChange={(values, another) => {
             closePop();
-            if (Object.keys(values).length === 0 || change(values, popAttrs.person)) return;
+            if (Object.keys(values).length === 0 || change(values, popAttrs.person, another)) return;
+            if (another) return toast("Now another person. Their ID number is blank, and marked in the text.", { key: "live-document" });
             toast(values[popAttrs.key]?.value.trim() === "" ? "Now blank, and marked in the text." : "Changed in " + countNoun(places, "place") + ". Your wording is untouched.", { key: "live-document" });
           }}
           onOwnText={popField?.type.name !== "oakField" ? null : (text) => {

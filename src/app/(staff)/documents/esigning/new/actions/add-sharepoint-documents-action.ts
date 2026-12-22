@@ -57,7 +57,7 @@ export async function addSharePointDocumentsAction(input: unknown): Promise<Shar
       envelopeId ??= await ensureDraft(ctx, { envelopeId: parsed.envelopeId, companyId, title });
       try {
         const result = await addEnvelopeDocument(ctx, { envelopeId, source: { kind: "SHAREPOINT", driveId: file.driveId, itemId: file.itemId, file: { name: file.name, bytes: file.bytes } } });
-        added.push({ envelopeId, envelopeDocumentId: result.envelopeDocumentId, pageCount: result.pageCount, name: file.name, itemId: file.itemId });
+        added.push({ envelopeId, envelopeDocumentId: result.envelopeDocumentId, pageCount: result.pageCount, hash: result.originalHash, name: file.name, itemId: file.itemId });
       } catch (err) {
         failed.push({ name: file.name, error: mapActionError(err).error });
       }

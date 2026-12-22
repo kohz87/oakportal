@@ -1,8 +1,8 @@
 import { isRecord } from "@/lib/db/is-record";
-import { PERSON_ID_NAMES } from "@/lib/templates/company-answers/person-detail-names";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
 import { fieldKeySchema, personListSchema } from "@/lib/templates/sections/oak-node-schemas";
+import { isIdName } from "./is-id-name";
 import type { LivePerson } from "./live-state-schema";
 
 export type PersonRef = { list: string; key: string };
@@ -16,7 +16,7 @@ export function makeLivePeople(data: Readonly<Record<string, unknown>>, idKeys: 
     if (!Array.isArray(rows) || !personListSchema.safeParse(list).success) continue;
     people[list] = rows.filter(isRecord).map((row, i) => {
       const values = Object.entries(row).filter(([key]) => fieldKeySchema.safeParse(key).success).map(([key, value]) => [key, formatTokenValue(value) ?? ""] as const);
-      const masked = values.every(([key, value]) => !(PERSON_ID_NAMES as readonly string[]).includes(key) || value === "" || isMaskedId(value));
+      const masked = values.every(([key, value]) => !isIdName(key) || value === "" || isMaskedId(value));
       const key = "p" + (i + 1);
       refs.set(row, { list, key });
       return { key, idKey: masked ? (idKeys[list]?.[i] ?? null) : null, fields: Object.fromEntries(values.map(([name, value]) => [name, { value, source: "company" as const }])) };

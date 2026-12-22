@@ -31,7 +31,7 @@ export function livePeopleLists(state: LiveState, offered: Readonly<Record<strin
       const party = parties?.find((one) => one.key === key);
       const person = known.find((one) => personRecordKey(one.key) === key);
       const left = parties && !party && person && Object.values(person.fields).some((field) => field.source === "company");
-      return { key, name: person ? nameOf(person) : party!.name, note: party ? party.roles.join(", ") : left ? "Not on the company record any more" : "", on: here.some((one) => personRecordKey(one.key) === key) };
+      return { key, name: person ? nameOf(person) : party!.name, note: person?.other ? "Typed here in place of a listed person" : party ? party.roles.join(", ") : left ? "Not on the company record any more" : "", on: here.some((one) => personRecordKey(one.key) === key) };
     });
     const title = (TITLES[repeat] || sectionLabel(patterns[0]!.attrs.title)) + (signs ? " who sign" : "");
     const who = repeat === "resolutions" ? "The resolutions typed for this document." : repeat === "contacts" ? "The people this document names here." : "The current " + repeat + " on the company record.";

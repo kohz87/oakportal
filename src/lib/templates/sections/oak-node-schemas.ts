@@ -42,12 +42,17 @@ export const sectionAttrsSchema = z.strictObject({
   repeat: z.enum(SECTION_REPEATS).nullable(),
 });
 
+const listedPersonSchema = z.strictObject({ list: personListSchema, key: personKeySchema });
+
 export const fieldAttrsSchema = z.strictObject({
   key: fieldKeySchema,
-  person: z.strictObject({ list: personListSchema, key: personKeySchema }).nullable(),
+  person: listedPersonSchema.nullable(),
 });
 
 export const refAttrsSchema = z.strictObject({ sectionId: sectionIdSchema });
+
+// Which signature block of its section one is. Made once and never given to another block, so a signature box stays with its line.
+export const signatureIdSchema = z.string().regex(/^[a-z0-9]{1,40}$/, "This signature block's id is not valid.");
 
 export const signatureAttrsSchema = z.strictObject({
   role: z.string().max(200),
@@ -55,6 +60,9 @@ export const signatureAttrsSchema = z.strictObject({
     .array(z.enum(SIGNATURE_FIELDS))
     .min(1, "A signature block needs at least one line.")
     .refine((fields) => new Set(fields).size === fields.length, "A signature block lists each line once."),
+  // Only in a live document (name-signatures.ts). person is whose block it is when an {{#each}} wrote it out.
+  id: signatureIdSchema.optional(),
+  person: listedPersonSchema.nullable().optional(),
 });
 
 export const OAK_NODE_ATTRS = {

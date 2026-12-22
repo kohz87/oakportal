@@ -8,7 +8,7 @@ const okResult = (envelopeId: string): UploadOutcome => ({
   name: "x.pdf",
   envelopeId,
   envelopeDocumentId: "ed-" + envelopeId,
-  pageCount: 1,
+  pageCount: 1, hash: "zz",
 });
 const refused = (envelopeId: string | null, error: string): UploadOutcome => ({
   ok: false,

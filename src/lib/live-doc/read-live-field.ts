@@ -1,5 +1,5 @@
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import { PERSON_ID_NAMES } from "@/lib/templates/company-answers/person-detail-names";
+import { isIdName } from "./is-id-name";
 import type { LiveSource, LiveState } from "./live-state-schema";
 import { personFieldLabel } from "./person-field-label";
 
@@ -24,7 +24,7 @@ export function readLiveField(state: LiveState, { key, person }: FieldAttrs): Li
   const found = [state.people, state.removedPeople].flatMap((lists) => (Object.hasOwn(lists, person.list) ? lists[person.list]! : [])).find((one) => one.key === person.key);
   if (!found || !Object.hasOwn(found.fields, key)) return null;
   const { value, source, idKey: typedKey } = found.fields[key]!;
-  const isId = (PERSON_ID_NAMES as readonly string[]).includes(key) && source !== "person" && value !== "";
+  const isId = isIdName(key) && source !== "person" && value !== "";
   const name = Object.hasOwn(found.fields, "name") ? found.fields.name!.value : "";
   return { value, label: personFieldLabel(person.list, key), source, idKey: value === "" ? null : (typedKey ?? (isId ? found.idKey : null)), personName: name || null };
 }

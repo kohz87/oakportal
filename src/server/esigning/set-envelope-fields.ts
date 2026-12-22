@@ -6,7 +6,9 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { anchorKeyAt } from "./anchors/anchor-key-at";
 import { loadEnvelopeAnchors } from "./anchors/load-envelope-anchors";
+import { assertDocumentsSeen } from "./assert-documents-seen";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
+import { holdDraftEnvelope } from "./hold-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { setEnvelopeFieldsSchema } from "./schemas";
@@ -15,7 +17,8 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Replaces every field of a draft. Each field must sit on a page of its document and belong to a signer of the envelope.
 // Who signs which document follows from the fields (see syncSignerDocuments). A field that stands exactly on a line of a signature block belongs to
-// that line (anchorKey); one put anywhere else is the person's own. A field that did not change keeps the date it was placed.
+// that line (anchorKey); one put anywhere else is the person's own. A field that did not change keeps the date it was placed. A page says which
+// documents it showed (seen), and is refused when they are others now.
 export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(setEnvelopeFieldsSchema, input);
   personUserId(ctx, "change envelopes");
@@ -23,29 +26,28 @@ export async function setEnvelopeFields(ctx: Ctx, input: unknown): Promise<{ cou
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);
   const scoped = getScopedDb(ctx);
-  const documents = await scoped.esigningEnvelopeDocument.findMany({
-    where: { envelopeId: envelope.id },
-    select: { id: true, pageCount: true, fileName: true },
-  });
-  const byId = new Map(documents.map((document) => [document.id, document]));
   const signers = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null },
     select: { id: true },
   });
   const signerIds = new Set(signers.map((signer) => signer.id));
 
-  data.fields.forEach((field) => {
-    const document = byId.get(field.envelopeDocumentId);
-    if (!document) throw new ValidationError("A field points at a document that is not in this envelope.");
-    if (field.page > document.pageCount) {
-      throw new ValidationError("A field is on page " + field.page + ", but " + document.fileName + " has " + document.pageCount + ".");
-    }
-    if (!signerIds.has(field.recipientId)) {
-      throw new ValidationError("A field belongs to someone who does not sign this envelope.");
-    }
-  });
-
   await scoped.$transaction(async (tx) => {
+    // From here on nobody can send the envelope or bring a document in it up to date, so the places are on the pages they were chosen on.
+    await holdDraftEnvelope(tx, ctx.workspaceId, envelope.id);
+    const documents = await tx.esigningEnvelopeDocument.findMany({ where: { envelopeId: envelope.id }, select: { id: true, pageCount: true, fileName: true, originalHash: true } });
+    if (data.seen) assertDocumentsSeen(documents, data.seen);
+    const byId = new Map(documents.map((document) => [document.id, document]));
+    data.fields.forEach((field) => {
+      const document = byId.get(field.envelopeDocumentId);
+      if (!document) throw new ValidationError("A field points at a document that is not in this envelope.");
+      if (field.page > document.pageCount) {
+        throw new ValidationError("A field is on page " + field.page + ", but " + document.fileName + " has " + document.pageCount + ".");
+      }
+      if (!signerIds.has(field.recipientId)) {
+        throw new ValidationError("A field belongs to someone who does not sign this envelope.");
+      }
+    });
     const anchors = new Map((await loadEnvelopeAnchors(tx, envelope.id)).map((document) => [document.documentId, document.anchors]));
     const before = await tx.esigningDocumentFieldDefinition.findMany({ where: { envelopeId: envelope.id } });
     const placeOf = (field: { documentId: string; pageNumber: number; xPercent: number; yPercent: number; widthPercent: number; heightPercent: number }) =>

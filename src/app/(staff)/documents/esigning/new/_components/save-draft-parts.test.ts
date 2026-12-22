@@ -37,7 +37,7 @@ function draft(): WizardState {
     ...initialWizardState(null, null),
     envelopeId: "e1",
     title: "ZZ UX TEST pack",
-    documents: [{ envelopeDocumentId: "ed-1", name: "Lease", pageCount: 2, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null }],
+    documents: [{ envelopeDocumentId: "ed-1", name: "Lease", pageCount: 2, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null }],
     signers: [signer("rec-1")],
     fields: [field("rec-1")],
   };

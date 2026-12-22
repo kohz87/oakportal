@@ -18,6 +18,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { makeLiveExample } from "../../../../tests/helpers/make-live-example";
 import { addPerson } from "./add-person";
 import { dropListedPerson } from "./drop-listed-person";
+import { madeLineWords } from "./made-line-words";
 import { removePerson } from "./remove-person";
 import { toLivePerson } from "./to-live-person";
 
@@ -123,7 +124,7 @@ describe("a person taken out of a list written line by line", () => {
   const data = { officers: [{ name: "ZZ Tan", idNumber: "S••••567D" }, { name: "ZZ Lim", idNumber: "S••••568D" }] };
   it("takes their lines along and leaves every other line, and what somebody wrote", () => {
     const live = makeLiveExample(each, data);
-    const left = dropListedPerson(live, "officers", "p1");
+    const left = dropListedPerson(live, "officers", "p1", madeLineWords(live));
     expect(renderLiveHtml(left)).toBe("<p>ZZ start</p>\n<p>Director ZZ Lim</p>\n<p>ID S••••568D</p>\n<p>ZZ end</p>");
     expect(left.state.people.officers!.map((one) => one.key)).toEqual(["p2"]);
     expect(checkLiveJson(stored(left))).toEqual(left);
@@ -132,8 +133,8 @@ describe("a person taken out of a list written line by line", () => {
     const field = (key: string) => ({ type: "oakField", attrs: { key: "name", person: { list: "officers", key } } });
     const live = makeLiveExample(doc(section("a", {}, ...each.content!.slice(1, -1))), data);
     const both: LiveDocument = { ...live, doc: doc({ ...live.doc.content![0]!, content: [{ type: "paragraph", content: [field("p1"), { type: "text", text: " and " }, field("p2")] }] }) };
-    expect(renderLiveHtml(dropListedPerson(both, "officers", "p1"))).toBe("<p> and ZZ Lim</p>");
-    const nobody = dropListedPerson(dropListedPerson(live, "officers", "p1"), "officers", "p2");
+    expect(renderLiveHtml(dropListedPerson(both, "officers", "p1", madeLineWords(live)))).toBe("<p> and ZZ Lim</p>");
+    const nobody = dropListedPerson(dropListedPerson(live, "officers", "p1", madeLineWords(live)), "officers", "p2", madeLineWords(live));
     expect(nobody.doc.content![0]!.content).toEqual([{ type: "paragraph" }]);
     expect(checkLiveJson(stored(nobody))).toEqual(nobody);
   });

@@ -4,6 +4,7 @@ import type { RepeatRow } from "@/lib/templates/repeats/repeat-row";
 import type { LiveState } from "./live-state-schema";
 import type { CopyOwner } from "./people/copy-owner";
 import { personFieldKey } from "./people/person-field-key";
+import { personSignKey } from "./people/person-sign-key";
 import { printedLiveValue, type IdNumbers } from "./printed-live-value";
 import { readLiveField } from "./read-live-field";
 
@@ -14,5 +15,5 @@ export function liveScope(state: LiveState, owner: CopyOwner | null, idNumbers: 
   if (!owner) return { scope: { data, aliases: {} }, row: null };
   const { list, person } = owner;
   const values = Object.fromEntries(Object.keys(person.fields).map((key) => [personFieldKey(list, key), printedLiveValue(readLiveField(state, { key, person: { list, key: person.key } }), idNumbers)]));
-  return { scope: { data, aliases: nestedValues(values) }, row: { key: person.key, values } };
+  return { scope: { data, aliases: nestedValues(values) }, row: { key: personSignKey(person), values } };
 }

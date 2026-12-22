@@ -1,6 +1,5 @@
 import type { LivePerson } from "@/lib/live-doc/live-state-schema";
-import { evaluateCondition } from "@/lib/templates/oak-doc/evaluate-condition";
-import { personRule } from "@/lib/templates/repeats/person-rule";
+import { personRuleHolds } from "@/lib/templates/repeats/person-rule-holds";
 import { OAK_FIELD, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -15,8 +14,7 @@ export function makePersonCopy(pattern: SectionNode, person: LivePerson): Sectio
   const { repeat } = pattern.attrs;
   const list = liveListName(pattern.attrs);
   if (repeat === null || list === null) return null;
-  const rule = personRule(pattern.attrs);
-  if (rule && !evaluateCondition({ field: rule.field, operator: rule.op, ...(rule.op === "truthy" ? {} : { value: rule.value }) }, livePersonRow(person, list).values)) return null;
+  if (!personRuleHolds(pattern.attrs, livePersonRow(person, list))) return null;
   const tie = (node: TiptapNode): TiptapNode => {
     if (node.type !== OAK_FIELD) return node.content ? { ...node, content: node.content.map(tie) } : node;
     const attrs = node.attrs as FieldAttrs;

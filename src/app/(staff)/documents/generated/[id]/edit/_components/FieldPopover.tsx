@@ -8,6 +8,7 @@ import { TextInput } from "@/components/ui/TextInput";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { liveSourceText } from "@/lib/live-doc/live-source-text";
+import { asksSamePerson } from "@/lib/live-doc/people/asks-same-person";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
@@ -17,6 +18,7 @@ import { focusFirst } from "../_lib/focus-first";
 import { setLiveValues, type LiveValues } from "../_lib/set-live-values";
 import { typedValue } from "../_lib/typed-value";
 import { LiveAnswer } from "./LiveAnswer";
+import { SamePerson } from "./SamePerson";
 
 export interface FieldPopoverProps {
   boxRef: RefObject<HTMLDivElement | null>;
@@ -29,15 +31,17 @@ export interface FieldPopoverProps {
   names: Readonly<Record<string, string>>;
   /** The field in the text, to stand beside. */
   anchor: () => Element | null;
-  onChange: (values: LiveValues) => void;
+  /** another: the name typed is that of another person, not a corrected spelling. */
+  onChange: (values: LiveValues, another: boolean) => void;
   /** Null where the text of the place is not a person's to write, as in a signature block. */
   onOwnText: ((text: string) => void) | null;
 }
 
 // What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only
-// here as the person's own words. Nothing changes until one of the two is chosen.
+// here as the person's own words. Another name for a listed person is asked about first: a corrected spelling keeps their record. Nothing changes until one of the two is chosen.
 export function FieldPopover({ boxRef, documentId, state, attrs, places, source, names, anchor, onChange, onOwnText }: FieldPopoverProps) {
   const [values, setValues] = useState<LiveValues>({});
+  const [asking, setAsking] = useState(false);
   const field = readLiveField(state, attrs);
   const draft = setLiveValues(state, values, attrs.person, null);
   const value = readLiveField(draft, attrs)?.value ?? "";
@@ -57,7 +61,7 @@ export function FieldPopover({ boxRef, documentId, state, attrs, places, source,
     if (at.bottom > box.getBoundingClientRect().top && getComputedStyle(box).position === "fixed") anchor()?.scrollIntoView({ block: "center" });
   });
   // Before the next key is read, so nothing typed right after a click is lost.
-  useLayoutEffect(() => focusFirst(boxRef.current), [boxRef]);
+  useLayoutEffect(() => focusFirst(boxRef.current), [boxRef, asking]);
 
   const label = field?.label ?? attrs.key;
   const change = (next: LiveValues) => setValues((now) => ({ ...now, ...next }));
@@ -65,44 +69,49 @@ export function FieldPopover({ boxRef, documentId, state, attrs, places, source,
   const spec = stored && liveFieldSpecs(state).find((one) => one.key === attrs.key);
   return (
     <OverlayPortal>
-      <div ref={boxRef} className="live-pop" role="dialog" aria-label={label}>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            onChange(values);
-          }}
-        >
-          {spec ? (
-            <LiveAnswer
-              documentId={documentId}
-              state={draft}
-              spec={spec}
-              question={splitCompanyQuestions(liveFieldSpecs(state)).questions.find((one) => one.key === attrs.key) ?? null}
-              source={source}
-              name="live-field"
-              onChange={change}
-            />
-          ) : field ? (
-            <Field label={field.personName ? label + " · " + field.personName : label}>
-              <TextInput name="live-field" value={value} maxLength={500} onChange={(event) => change({ [attrs.key]: typedValue(event.target.value) })} />
-            </Field>
-          ) : (
-            <p>This field has no value in this document. Select it in the text and type over it.</p>
-          )}
-          <p className="live-pop-from">{field?.value && from ? (from.source === "person" || from.source === "batch" ? "" : "From: ") + liveSourceText(from) : "No value yet"}</p>
-          {field ? (
-            <>
-              <Button type="submit">{places > 1 ? "Change in all " + places + " places" : "Change it"}</Button>
-              {onOwnText ? (
-                <Button variant="ghost" disabled={masked} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
-                  Only here, as my own text
-                </Button>
-              ) : null}
-              {masked && onOwnText ? <p className="live-pop-from">The document prints the full number. To write your own here, type the number first.</p> : null}
-            </>
-          ) : null}
-        </form>
+      <div ref={boxRef} className="live-pop" role="dialog" aria-label={asking ? "Same person?" : label}>
+        {asking ? (
+          <SamePerson before={field?.value ?? ""} after={value} onSame={() => onChange(values, false)} onOther={() => onChange(values, true)} />
+        ) : (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              if (asksSamePerson(attrs, field?.value ?? "", value)) setAsking(true);
+              else onChange(values, false);
+            }}
+          >
+            {spec ? (
+              <LiveAnswer
+                documentId={documentId}
+                state={draft}
+                spec={spec}
+                question={splitCompanyQuestions(liveFieldSpecs(state)).questions.find((one) => one.key === attrs.key) ?? null}
+                source={source}
+                name="live-field"
+                onChange={change}
+              />
+            ) : field ? (
+              <Field label={field.personName ? label + " · " + field.personName : label}>
+                <TextInput name="live-field" value={value} maxLength={500} onChange={(event) => change({ [attrs.key]: typedValue(event.target.value) })} />
+              </Field>
+            ) : (
+              <p>This field has no value in this document. Select it in the text and type over it.</p>
+            )}
+            <p className="live-pop-from">{field?.value && from ? (from.source === "person" || from.source === "batch" ? "" : "From: ") + liveSourceText(from) : "No value yet"}</p>
+            {field ? (
+              <>
+                <Button type="submit">{places > 1 ? "Change in all " + places + " places" : "Change it"}</Button>
+                {onOwnText ? (
+                  <Button variant="ghost" disabled={masked} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
+                    Only here, as my own text
+                  </Button>
+                ) : null}
+                {masked && onOwnText ? <p className="live-pop-from">The document prints the full number. To write your own here, type the number first.</p> : null}
+              </>
+            ) : null}
+          </form>
+        )}
       </div>
     </OverlayPortal>
   );

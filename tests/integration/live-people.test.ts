@@ -161,16 +161,16 @@ describe("a letter whose values are read again (integration)", () => {
     const t = await setup("live-letter-left", [line("ZZ of {{company.name}}"), ...each, SIGN]);
     const stays = { list: LIST, key: t.keys[1]! };
     await t.save((now) => ({ ...now, state: setField(now.state, { key: "name", person: stays }, { value: "ZZ Lim Ah Moi", source: "person", sourceNote: null, idKey: null, at: new Date().toISOString(), byId: null }) }));
-    expect(await refreshLetterValues(t.ctx, t.documentId)).toMatchObject({ left: "" });
+    expect(await refreshLetterValues(t.ctx, t.documentId)).toMatchObject({ people: "" });
     await t.leave(0);
-    expect(await refreshLetterValues(t.ctx, t.documentId)).toMatchObject({ left: "ZZ Tan is no longer listed for this company, so they were taken out of this letter." });
+    expect(await refreshLetterValues(t.ctx, t.documentId)).toMatchObject({ people: "ZZ Tan is no longer listed for this company, so they were taken out of this letter." });
     const { content } = await t.row();
     expect(content).not.toContain("ZZ Tan");
     expect(content).toContain("Listed ZZ Lim");
     expect(content).toContain("I, ZZ Lim Ah Moi, " + IDS[1]);
     expect(await t.signers()).toEqual([t.keys[1]]);
     const revision = (await t.row()).revision;
-    expect(await refreshLetterValues(t.ctx, t.documentId)).toMatchObject({ left: "" });
+    expect(await refreshLetterValues(t.ctx, t.documentId)).toMatchObject({ people: "" });
     expect((await t.row()).revision).toBe(revision);
   });
 
@@ -196,7 +196,7 @@ describe("a letter whose values are read again (integration)", () => {
     }
     expect((await t.row()).content.match(/Agent [\w ]+/g)).toEqual(["Agent ZZ Tan", "Agent ZZ Linked", "Agent ZZ Only a contact"]);
     await db.companyOfficer.update({ where: { id: linked.id }, data: { isCurrent: false, cessationDate: new Date(Date.now() - 86_400_000) } });
-    expect((await refreshLetterValues(t.ctx, t.documentId))!.left).toContain("ZZ Linked is no longer listed");
+    expect((await refreshLetterValues(t.ctx, t.documentId))!.people).toContain("ZZ Linked is no longer listed");
     expect((await t.row()).content.match(/Agent [\w ]+/g)).toEqual(["Agent ZZ Tan", "Agent ZZ Only a contact"]);
   });
 });

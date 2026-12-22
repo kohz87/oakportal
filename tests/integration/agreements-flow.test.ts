@@ -214,15 +214,19 @@ describe("service agreements", () => {
       await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: { type: "doc", content: [line("Between us and"), line("{{#each officers as officer}}"), line("Director {{officer.name}}"), line("{{/each}}")] } } });
       const leaver = await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: t.primary.id, role: "DIRECTOR", name: "ZZ Leaver", isCurrent: true } });
       const draft = await createAgreementDraft(t.ctx, t.draftInput);
-      expect(await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).toMatchObject({ status: "GENERATED", left: "" });
+      expect(await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).toMatchObject({ status: "GENERATED", people: "", left: [], joined: [] });
       const letter = () => db.generatedDocument.findUniqueOrThrow({ where: { id: draft.generatedDocumentId } });
       expect((await letter()).content).toContain("Director ZZ Leaver");
       await db.companyOfficer.update({ where: { id: leaver.id }, data: { isCurrent: false, cessationDate: new Date(Date.now() - 86_400_000) } });
-      const send = () => sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      const send = (withoutJoined: string[] = []) => sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId, withoutJoined });
       await expect(send()).rejects.toThrow("ZZ Leaver is no longer listed for this company, so they were taken out of this letter. Read the letter, then send it again.");
       expect(await letter()).toMatchObject({ status: "DRAFT", content: expect.not.stringContaining("ZZ Leaver") });
       expect((await letter()).content).toContain("Director Mei Ling Tan");
-      expect((await send()).envelopeId).toBeTruthy();
+      // Whoever joined since is asked about each time, until they are put in or left out by name.
+      await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: t.primary.id, role: "DIRECTOR", name: "ZZ Joiner", isCurrent: true } });
+      for (const left of [[], ["ZZ Leaver"]]) await expect(send(left)).rejects.toMatchObject({ message: "ZZ Joiner is now listed for this company but not in this letter.", fieldErrors: { joined: ["ZZ Joiner"] } });
+      expect(await letter()).toMatchObject({ status: "DRAFT", content: expect.not.stringContaining("ZZ Joiner") });
+      expect((await send(["ZZ Joiner"])).envelopeId).toBeTruthy();
       expect((await letter()).status).toBe("FINALIZED");
     } finally {
       await deleteTestWorkspace(db, t.ws.id);

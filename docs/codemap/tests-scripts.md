@@ -821,6 +821,7 @@ tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejecte
 tests/integration/mcp-merge-contacts-proposal.test.ts — approved, rejected and stale cases for contact merge
 tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and stale cases for task status
 tests/integration/esigning-anchored-fields.test.ts — With the real Chrome: boxes go to the matching signer, move with the text in a draft envelope and never in a sent one, and hand-placed ones are pointed out
+tests/integration/signature-boxes.invariants.test.ts — From template to box through the server, in any order of changes: each signature block has one box or a warning; old pages, new officers, ID numbers with dots
 tests/integration/generation-repeats.test.ts — Sections for each person through generation: everyone or the picked ones, ID numbers read only for who is printed, answers about each person, contact lists
 tests/integration/live-documents-join.test.ts — Live documents under the rules of the others: typed ID numbers, people who left, the document's year, refused writes, automation values
 tests/integration/live-documents.test.ts — Making, saving, finalising and picking in live documents; clashes; ID numbers; letters refreshed

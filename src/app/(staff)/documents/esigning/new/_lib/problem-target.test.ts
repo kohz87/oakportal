@@ -3,7 +3,7 @@ import type { SendProblem } from "../actions/send-problem";
 import { problemTarget } from "./problem-target";
 import type { WizardDocument } from "./wizard-types";
 
-const doc = (envelopeDocumentId: string): WizardDocument => ({ envelopeDocumentId, name: "Lease.pdf", pageCount: 2, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null });
+const doc = (envelopeDocumentId: string): WizardDocument => ({ envelopeDocumentId, name: "Lease.pdf", pageCount: 2, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null });
 const state = { documents: [doc("d1"), doc("d2")] };
 const problem = (code: string, extra: Partial<SendProblem> = {}): SendProblem => ({ code, message: code, ...extra });
 

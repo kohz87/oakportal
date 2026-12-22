@@ -9,17 +9,13 @@ import { findLiveChangeProblem } from "@/lib/live-doc/find-live-change-problem";
 import { maskTypedIds } from "@/lib/live-doc/mask-typed-ids";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { stampLiveChanges } from "@/lib/live-doc/stamp-live-changes";
-import { requirePermission } from "@/lib/permissions/require-permission";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { assertPersonWrite } from "@/server/vault/assert-person-write";
-import { assertDraftDocument } from "../assert-draft-document";
-import { loadLiveDocument } from "../load-live-document";
 import { documentRefSchema } from "../schemas";
 import { assertLiveIdOwners } from "./assert-live-id-owners";
 import { loadNewPeople } from "./load-new-people";
 import { loadTypedIds } from "./load-typed-ids";
-import { readStoredLive } from "./read-stored-live";
+import { openLiveDraft } from "./open-live-draft";
 import { writeLiveDocument } from "./write-live-document";
 
 const MAX_JSON = 4_000_000;
@@ -30,12 +26,7 @@ const inputSchema = documentRefSchema.extend({ revision: z.number().int().min(0)
 // before it is stored. Agents are refused.
 export async function saveLiveDocument(ctx: Ctx, input: unknown): Promise<{ revision: number; number: number }> {
   const sent = parseOrThrow(inputSchema, input);
-  await requirePermission(ctx, "generation", "update");
-  assertPersonWrite(ctx);
-  const doc = await loadLiveDocument(ctx, sent.documentId);
-  assertDraftDocument(doc);
-  const before = readStoredLive(doc);
-  if (!before) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
+  const { doc, live: before } = await openLiveDraft(ctx, sent.documentId);
   if (doc.revision !== sent.revision) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
   if (JSON.stringify([sent.contentJson, sent.liveState]).length > MAX_JSON) throw new ValidationError("This document is too long to save.");
   const checked = checkLiveJson(sent);

@@ -200,6 +200,7 @@ src/lib/errors.ts — AppError and its four typed errors (not found, permission,
 src/lib/esigning-fields/fit-text-box.ts — Pure layout of text in a field box: wrap, shrink to a minimum, or say it does not fit.
 src/lib/esigning-fields/fit-text-box.test.ts — Tests the text box layout.
 src/lib/esigning-fields/sort-signer-fields.ts — The order a signer reads fields in: page, top to bottom, left to right.
+src/lib/esigning/documents-changed-message.ts — What a page is told that shows an envelope's documents as they were before
 src/lib/http-status-of.test.ts — Tests for httpStatusOf
 src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 
@@ -541,6 +542,7 @@ src/lib/labels/fye-label.ts — Financial year end as "31 Dec", or null when not
 src/lib/labels/humanize-enum.test.ts — Tests for humanize-enum
 src/lib/labels/humanize-enum.ts — Turns an enum value into readable text, keeping acronyms upper case
 src/lib/labels/name-from-email.ts — a display name from an email address
+src/lib/labels/join-names.ts — Names in a sentence: "A, B and C"
 src/lib/labels/risk-label.test.ts — Tests for risk-label
 src/lib/labels/risk-label.ts — Readable name for a risk rating
 src/lib/labels/risk-text.test.ts — Tests for risk-text
@@ -1542,8 +1544,6 @@ src/lib/templates/sections/holds-node-type.ts — True when a node of this type 
 ## src/lib/live-doc
 src/lib/live-doc/chosen-sections.ts — The sections a person ticks: every one but people's copies
 src/lib/live-doc/count-dead-refs.ts — How many references point to a section that is not in the text
-src/lib/live-doc/left-people-text.test.ts — Tests the sentence about people who left
-src/lib/live-doc/left-people-text.ts — Says who was taken out of a letter because they left the company
 src/lib/live-doc/list-field-attrs.ts — Every field some blocks print, also those in what a signature block signs as
 src/lib/live-doc/list-live-fields.ts — Every field the text of a live document prints, in order, each with its person
 src/lib/live-doc/live-scope.ts — The values a section prints its signature roles with, and the person it is for
@@ -1559,6 +1559,11 @@ src/lib/live-doc/check-live-json.ts — The text and values of a live document a
 src/lib/live-doc/field-input-value.ts — A printed value as its box takes it: "1 Dec 2026" as "2026-12-01", "2:30 pm" as "14:30", "Yes" as "yes"
 src/lib/live-doc/field-source.ts — Where the value of a template field comes from when a document is made: the records Oakportal reads itself, an engagement letter's agreement, else the batch
 src/lib/live-doc/find-blanks.ts — Every place in the text whose field has no value, in order
+src/lib/live-doc/change-live-text.ts — A change made to all text of a live document, also what is off, taken out or a pattern
+src/lib/live-doc/find-masked-ids.ts — Whose ID numbers the printed page shows with dots
+src/lib/live-doc/is-id-name.ts — Whether a person's detail is an ID number
+src/lib/live-doc/list-signature-nodes.ts — Every signature block under a node, in order
+src/lib/live-doc/sign-keys.invariants.test.ts — Property tests that a signature line's key stays with its role and person whatever is changed
 src/lib/live-doc/find-live-change-problem.ts — Why a changed document cannot have come from the stored one, or null
 src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not belong together, or null
 src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
@@ -1662,6 +1667,7 @@ src/lib/templates/party/merge-parties.ts — One line per person across officers
 src/lib/templates/party/party-rule.test.ts — Tests for party-rule
 src/lib/templates/party/party-rule.ts — For a list or single picker tag: its sources, roles and whether everyone is listed
 src/lib/templates/party/party-types.ts — Types: people offered, picking rules and picks
+src/lib/templates/party/party-record-keys.ts — Every key a person's records can be picked by
 src/lib/templates/party/pick-tags-of.ts — The lists and single pickers a Word file asks people for
 src/lib/paging/picker-page-size.ts — rows per page in the pickers
 src/lib/paging/slice-page.test.ts — Tests slicePage
@@ -1945,6 +1951,18 @@ src/lib/templates/sections/repeat-item-names.ts — What one entry of a repeated
 ## src/lib/live-doc/people
 src/lib/live-doc/people/add-person.ts — Adds a person at the end of a list: each repeated section of the list that is used gets a copy for them
 src/lib/live-doc/people/copy-owner.ts — Whose copy a section of the document is, and of which repeated section; null for a section that is nobody's copy
+src/lib/live-doc/people/add-listed-person.ts — Adds a person to a list an {{#each}} wrote out, with lines like the last person's
+src/lib/live-doc/people/asks-same-person.ts — Whether a new value may be another person's name
+src/lib/live-doc/people/is-person-line.ts — True for one line of the text: a paragraph, a heading or a table row
+src/lib/live-doc/people/line-words.ts — What a line says, whoever of a list it is about
+src/lib/live-doc/people/list-owned-nodes.ts — Whom of a list the fields and signature blocks under a node belong to
+src/lib/live-doc/people/listed-people.invariants.test.ts — Tests and property tests of people in a written-out list, and of another person typed in one's place
+src/lib/live-doc/people/made-line-words.ts — The words of every line as the document was made, to tell which were written on
+src/lib/live-doc/people/moved-people-text.ts — Says who left the company, who joined, and who was put into a letter
+src/lib/live-doc/people/moved-people-text.test.ts — Tests that sentence
+src/lib/live-doc/people/person-sign-key.ts — Who a person is in the keys of their signature lines
+src/lib/live-doc/people/replace-person.ts — Makes a listed person somebody else: no ID number, no match by record
+src/lib/live-doc/people/same-listed-person.ts — Whether two rows of a company's list are one person
 src/lib/live-doc/people/drop-listed-person.ts — Takes a person out of a list an {{#each}} wrote out, line by line
 src/lib/live-doc/people/entry-field.ts — The field {{director.name}} is in one person's copy; null when it is not about the entry
 src/lib/live-doc/people/follow-people.ts — The stored document with its people changed as in the edited one, for comparing the rest
@@ -1987,6 +2005,7 @@ src/lib/templates/repeats/person-lists.test.ts — Tests the fields about each p
 src/lib/templates/repeats/person-questions-in-doc.ts — What these sections ask about each person of their lists ({{item.shares}} in the text, or in the rule per person), by the list's tag
 src/lib/templates/repeats/person-rule-text.ts — A rule per person in words: "companies only", or "only when Role is Managing director"
 src/lib/templates/repeats/person-rule.ts — The rule that says for whom a repeated section prints ("if this director is a company"), or null
+src/lib/templates/repeats/person-rule-holds.ts — Whether a repeated section prints for one person
 src/lib/templates/repeats/preview-people.ts — The lists the preview of a template prints: the sample company's directors and shareholders, its primary contact in every list of contacts, and one resolution that shows its two fields, so that no repeated section is missing from the preview
 src/lib/templates/repeats/printed-person-fields.ts — Every field about a person that this document prints, with the person: once for each copy its rules per person let through
 src/lib/templates/repeats/read-repeat-rows.ts — The entries a repeated section prints, from the template data: people under the list's tag, resolutions from the text typed for them
@@ -2003,4 +2022,6 @@ src/lib/templates/signatures/place-signatures.ts — Whom each signature block o
 src/lib/templates/signatures/render-signature.ts — A signature block: room to sign over a line, then the name, what the person signs as, and a line for the date
 src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
 src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
+src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
+src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in

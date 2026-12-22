@@ -38,7 +38,7 @@ vi.mock("./EnvelopeDocRow", () => ({
 }));
 
 const documents: WizardDocument[] = [
-  { envelopeDocumentId: "d1", name: "Loan", pageCount: 1, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null },
+  { envelopeDocumentId: "d1", name: "Loan", pageCount: 1, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null },
 ];
 
 describe("EnvelopeDocsCard", () => {

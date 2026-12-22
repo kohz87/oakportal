@@ -50,7 +50,7 @@ describe("useWizardControls and the company", () => {
     hooks.cells = [];
     vi.mocked(removeDocumentAction).mockReset().mockResolvedValue({ ok: true });
     vi.mocked(updateDraftCompanyAction).mockReset().mockResolvedValue({ ok: true, clearedRecipientIds: ["r1"] });
-    vi.mocked(addDocumentAction).mockReset().mockResolvedValue({ ok: true, envelopeId: "e1", envelopeDocumentId: "d9", pageCount: 1 });
+    vi.mocked(addDocumentAction).mockReset().mockResolvedValue({ ok: true, envelopeId: "e1", envelopeDocumentId: "d9", pageCount: 1, hash: "zz" });
     initial = {
       ...initialWizardState("c1", "Old Pte. Ltd."),
       envelopeId: "e1",
@@ -58,7 +58,7 @@ describe("useWizardControls and the company", () => {
       documents: [["theirs", "c1"], ["upload", null]].map(([id, companyId]) => ({
         envelopeDocumentId: id!,
         name: id!,
-        pageCount: 1,
+        pageCount: 1, hash: "zz",
         sourceLabel: "Upload",
         sourceId: null,
         visibility: "EVERYONE" as const,

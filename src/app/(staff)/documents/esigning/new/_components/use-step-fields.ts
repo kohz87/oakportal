@@ -7,6 +7,7 @@ import { saveFieldsAction } from "../actions/save-fields-action";
 import type { SendProblem } from "../actions/send-problem";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
 import { changedField } from "../_lib/changed-field";
+import { documentHashes } from "../_lib/document-hashes";
 import { fieldInputs } from "../_lib/field-inputs";
 import { keepFieldKeys } from "../_lib/keep-field-keys";
 import { restoreDeletedField } from "../_lib/restore-deleted-field";
@@ -19,7 +20,7 @@ import type { WizardStore } from "./wizard-store";
 export function useStepFields(store: WizardStore) {
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
-  // Signature blocks of the documents that match no signer, as of the last save or check.
+  // Signature blocks of the documents that have no signature box yet, as of the last save or check.
   const [blocks, setBlocks] = useState<WizardSignatureBlock[]>([]);
   const [checked, setChecked] = useState(false);
   const history = useFieldHistory();
@@ -39,7 +40,7 @@ export function useStepFields(store: WizardStore) {
   // Saves the fields as they are now. A save that fails keeps the page and sets the message.
   async function persistFields(envelopeId: string, fields: WizardField[]): Promise<boolean> {
     // Some saves are not waited for (placing a field), so a thrown one is caught here.
-    const result = await saveFieldsAction({ envelopeId, fields: fieldInputs(fields) }).catch(() => null);
+    const result = await saveFieldsAction({ envelopeId, seen: documentHashes(store.latest.current.documents), fields: fieldInputs(fields) }).catch(() => null);
     if (!result) {
       store.failSave();
       store.setError("The fields could not be saved. Check your connection and try again.");
@@ -74,7 +75,7 @@ export function useStepFields(store: WizardStore) {
     if (save && store.state.envelopeId) void persistFields(store.state.envelopeId, fields);
   }
 
-  // A person says who signs a block that matched nobody: its fields are placed on its lines, as one undo step.
+  // A person says who signs a block without a box: its fields are placed on its free lines, as one undo step.
   function assignBlock(block: WizardSignatureBlock, signerId: string) {
     setBlocks((previous) => previous.filter((one) => one !== block));
     setFields([...store.latest.current.fields, ...signatureBlockFields(block, signerId)], true);

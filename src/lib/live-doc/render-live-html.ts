@@ -10,6 +10,7 @@ import { liveFieldTexts } from "./live-field-texts";
 import { liveScope } from "./live-scope";
 import { liveSectionNodes } from "./live-section-nodes";
 import { copyOwner } from "./people/copy-owner";
+import { personSignKey } from "./people/person-sign-key";
 import type { IdNumbers } from "./printed-live-value";
 
 // The printed text of a live document: the same HTML the template gave, with today's values, numbers and page breaks. Text is never read for
@@ -34,7 +35,10 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
     numbers,
     pageBreaks: new Set(pieces.flatMap(({ section, expanded }) => (section?.pageBreakBefore ? (firstPrintedBlock(expanded, numbers) ?? []) : []))),
     fields: liveFieldTexts(own, state, idNumbers),
-    signatures: placeSignatures(pieces),
+    signatures: placeSignatures(pieces, (person) => {
+      const found = person && state.people[person.list]?.find((one) => one.key === person.key);
+      return found?.other ? personSignKey(found) : null;
+    }),
   };
   return pieces.flatMap(({ expanded }) => expanded.map(({ node, scope }) => renderNode(node, scope, ctx))).join("\n");
 }

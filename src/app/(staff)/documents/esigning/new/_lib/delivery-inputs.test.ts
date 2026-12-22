@@ -47,7 +47,7 @@ describe("deliveryInput", () => {
   it("no longer carries the certificate switch, and still takes a stored payload that has it", () => {
     const delivery = initialWizardState(null, null).delivery;
     expect(deliveryInput(delivery)).not.toHaveProperty("attachCertificate");
-    const stored = { envelopeId: "env1", signingOrder: "Parallel", recipients: [], delivery: { ...delivery, attachCertificate: true } };
+    const stored = { envelopeId: "env1", seen: {}, signingOrder: "Parallel", recipients: [], delivery: { ...delivery, attachCertificate: true } };
     expect(sendPayloadSchema.safeParse(stored).success).toBe(true);
     expect(setEnvelopeDeliverySchema.safeParse({ envelopeId: "env1", ...deliveryInput(delivery), attachCertificate: true }).success).toBe(true);
   });
@@ -61,7 +61,7 @@ describe("deliveryInput", () => {
   it("keeps the fixed date through the action's own schema, and refuses keep-the-date with no date", () => {
     const fixedExpiresAt = "2026-12-01T06:00:00.000Z";
     const delivery = { ...initialWizardState(null, null).delivery, expiryDays: -1, fixedExpiresAt };
-    const payload = { envelopeId: "env1", signingOrder: "Parallel", recipients: [], mode: "send", delivery };
+    const payload = { envelopeId: "env1", seen: {}, signingOrder: "Parallel", recipients: [], mode: "send", delivery };
     const parsed = sendPayloadSchema.parse(payload);
     expect(deliveryInput(parsed.delivery).expiresAt).toEqual(new Date(fixedExpiresAt));
     expect(sendPayloadSchema.safeParse({ ...payload, delivery: { ...delivery, fixedExpiresAt: null } }).success).toBe(false);

@@ -3,19 +3,15 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
 import type { LiveField } from "@/lib/live-doc/live-state-schema";
-import { requirePermission } from "@/lib/permissions/require-permission";
 import { PERSON_ORIGINS } from "@/lib/templates/company-answers/company-answer-types";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { fieldKeySchema } from "@/lib/templates/sections/oak-node-schemas";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { assertPersonWrite } from "@/server/vault/assert-person-write";
-import { assertDraftDocument } from "../assert-draft-document";
-import { loadLiveDocument } from "../load-live-document";
 import { documentRefSchema } from "../schemas";
 import { checkCompanyAnswers } from "../sources/check-company-answers";
 import { resolveCompanyAnswers } from "../sources/resolve-company-answers";
-import { readStoredLive } from "./read-stored-live";
+import { openLiveDraft } from "./open-live-draft";
 
 const inputSchema = documentRefSchema.extend({
   key: fieldKeySchema,
@@ -28,13 +24,9 @@ export type PickedValue = Pick<LiveField, "value" | "source" | "sourceNote" | "i
 // masked. A person who has left the company's list since the page was opened is refused by name. Nothing is saved; the page puts them in the text and saves with the rest.
 export async function pickLiveAnswer(ctx: Ctx, input: unknown): Promise<Record<string, PickedValue>> {
   const { documentId, key, answer } = parseOrThrow(inputSchema, input);
-  await requirePermission(ctx, "generation", "update");
-  assertPersonWrite(ctx);
-  const doc = await loadLiveDocument(ctx, documentId);
-  assertDraftDocument(doc);
-  const live = readStoredLive(doc);
-  const companyId = doc.companyId;
-  if (!live || !companyId) throw new ConflictError("This document has no company to pick from. Reload the page.");
+  const { doc, live } = await openLiveDraft(ctx, documentId);
+  const { companyId } = doc;
+  if (!companyId) throw new ConflictError("This document has no company to pick from. Reload the page.");
   const questions = splitCompanyQuestions(liveFieldSpecs(live.state)).questions.filter((question) => question.key === key);
   if (questions.length === 0) throw new ValidationError("This document does not ask that question. Reload the page.");
   const checked = await checkCompanyAnswers(ctx, { answers: { [companyId]: { [key]: answer } }, companyIds: [companyId], questions, place: "In the document" });

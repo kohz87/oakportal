@@ -7,14 +7,15 @@ import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
 import { revalidateAgreement } from "@/app/(staff)/money/agreements/_lib/revalidate-agreement";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
 
-// Renders the engagement letter from the current draft. The result lists any letter placeholders still empty, and what else to know about it.
-export async function generateLetterAction(_previous: unknown, formData: FormData): Promise<ActionResult<{ missing: string[]; notes: string[] }>> {
+// Renders the engagement letter from the current draft. The result lists any letter placeholders still empty, what else to know about it, and who joined
+// the company and is not in it (joined); with addJoined they are put in.
+export async function generateLetterAction(_previous: unknown, formData: FormData): Promise<ActionResult<{ missing: string[]; notes: string[]; joined: string[] }>> {
   const agreementId = formText(formData, "agreementId") ?? "";
   try {
     const ctx = await requireCtx();
-    const result = await generateEngagementLetter(ctx, { agreementId });
+    const result = await generateEngagementLetter(ctx, { agreementId, addJoined: formText(formData, "addJoined") !== undefined });
     revalidateAgreement(agreementId);
-    return { ok: true, missing: result.missing, notes: [result.left, result.message].filter(Boolean) };
+    return { ok: true, missing: result.missing, notes: [result.people, result.message].filter(Boolean), joined: result.joined };
   } catch (err) {
     return mapActionError(err);
   }

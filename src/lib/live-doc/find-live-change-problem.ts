@@ -6,7 +6,7 @@ import { sameJson } from "./same-json";
 
 // Why a changed document cannot have come from this one, or null. A section may only say it was decided for the batch if it was. People may be
 // taken out and brought back, and added as the records have them (fresh, read by the server); a listed person's value may only name another
-// source than somebody typing it if it had it.
+// source than somebody typing it if it had it, and they may become somebody else (other) without the ID number they had.
 export function findLiveChangeProblem(before: LiveDocument, after: LiveDocument, fresh: Readonly<Record<string, readonly LivePerson[]>> = {}): string | null {
   const expected = followPeople(before, after, fresh);
   const batch = after.state.sectionOrder.some((id) => {
@@ -19,6 +19,8 @@ export function findLiveChangeProblem(before: LiveDocument, after: LiveDocument,
   const claimed = [...new Set([...Object.keys(after.state.people), ...Object.keys(after.state.removedPeople)])].some((list) =>
     everyone(after.state, list).some((one) => {
       const old = everyone(expected.state, list).find((other) => other.key === one.key)!;
+      // Whoever was replaced never becomes the person of the record again, and the ID number of the person before never stays.
+      if (one.other !== old.other && (!one.other || Object.values(one.fields).some((field) => field.idKey && Object.values(old.fields).some((was) => was.idKey === field.idKey)))) return true;
       return Object.entries(one.fields).some(([key, field]) => field.source !== "person" && !sameJson(field, old.fields[key]));
     }),
   );

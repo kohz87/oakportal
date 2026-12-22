@@ -247,6 +247,9 @@ A repeating section is the questions between a start and an end marker. On the p
 ## People and signature blocks
 
 - In the editor of a made document each list of people has its own card ("Directors who sign" when its section has a signature block) with a tick for each person (`LivePeople`). Unticking keeps their text for later, and a note marks who is no longer on the company record. A click on a signature block opens `.live-pop` for what its person signs as.
-- A person picked by the system must match by record or by a name only one of each has. Everything else is asked: "Who signs here?" on the fields step lists each signature block with who the document says signs there, the document and the page, and a choice of signer. The card is not there when there is nothing to ask.
+- A person picked by the system must match by record or by a name only one of each has. Everything else is asked: "Who signs here?" on the fields step lists each signature block with who the document says signs there, the document and the page, and a choice of signer. The card is not there when there is nothing to ask. A block nobody signs is also a warning on the review step.
+- Another name typed for a listed person asks "Same person?" in the same `.live-pop`: "Same person, name corrected" or "Another person". Nothing changes until one is chosen.
+- A letter that lacks somebody who joined the company says so in one sentence, with "Add them to the letter" under it and, when sending, "Prepare without them".
+- A page that shows a document as it was before says so in one sentence with a "Reload the page" button beside it, and saves nothing.
 - Settings of a piece in the text (a signature block) open in the side column while the piece is selected, in the place of the section's settings.
 - A rule per person reads as whom the section is for ("For each director, companies only"), never as when it is on.

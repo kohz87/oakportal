@@ -7,6 +7,7 @@ import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { OAK_FIELD, OAK_SIGNATURE, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { flattenPastedSections } from "./flatten-pasted-sections";
 import { keepLiveSections } from "./keep-live-sections";
+import { keepSignatureIds } from "./keep-signature-ids";
 import { liveDecorations } from "./live-decorations";
 import { madeTextKeys } from "./made-text-keys";
 import { FIELD_DATA } from "./read-field-attrs";
@@ -25,7 +26,7 @@ const OPENS: ReadonlySet<string> = new Set([OAK_FIELD, OAK_SIGNATURE]);
 const KEY = new PluginKey<DecorationSet>("liveUpkeep");
 
 // Everything a live document needs from its editor besides the nodes: it draws the values, opens a field that is clicked, keeps the sections
-// whole, and copies and pastes fields.
+// whole and the signature blocks apart, and copies and pastes fields.
 export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
   name: "liveUpkeep",
   addOptions() {
@@ -45,9 +46,10 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
       return false;
     };
     return [
+      new Plugin({ appendTransaction: keepLiveSections }),
+      new Plugin({ appendTransaction: keepSignatureIds }),
       new Plugin<DecorationSet>({
         key: KEY,
-        appendTransaction: keepLiveSections,
         state: {
           init: (_config, state) => liveDecorations(state.doc, made),
           apply: (tr, old) => (tr.docChanged ? liveDecorations(tr.doc, made) : old),

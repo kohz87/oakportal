@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
@@ -13,13 +14,16 @@ import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { agreementRefSchema } from "./schemas";
 
+const letterSchema = agreementRefSchema.extend({ addJoined: z.boolean().default(false) });
+
 // Renders the engagement letter from the current draft agreement. Each call brings a draft letter up to date with the agreement: a letter with
-// live fields has its values read again and keeps what was written in it, and left says who was taken out of it because they left the company; any other is made again. A finalised letter is not touched.
+// live fields has its values read again and keeps what was written in it, and people says who was taken out of it because they left the company and who joined it since;
+// those (joined) are put in with addJoined. Any other is made again. A finalised letter is not touched.
 export async function generateEngagementLetter(
   ctx: Ctx,
   input: unknown,
-): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; message: string; left: string }> {
-  const data = parseOrThrow(agreementRefSchema, input);
+): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; message: string; people: string; left: string[]; joined: string[] }> {
+  const data = parseOrThrow(letterSchema, input);
   await requirePermission(ctx, "billing", "update");
   await requirePermission(ctx, "generation", "update");
   assertPersonWrite(ctx);
@@ -39,7 +43,7 @@ export async function generateEngagementLetter(
   if (document.status !== "DRAFT") {
     throw new ConflictError("The engagement letter is final. Unlock it in generated documents to regenerate it.");
   }
-  const refreshed = await refreshLetterValues(ctx, agreement.generatedDocumentId);
+  const refreshed = await refreshLetterValues(ctx, agreement.generatedDocumentId, { addJoined: data.addJoined });
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
   const result = refreshed ? { status: "GENERATED" as const, ...refreshed } : await generateBatchItem(ctx, { batchId: letter.batchId, itemId: letter.id });
   if (result.status === "FAILED") {
@@ -53,5 +57,5 @@ export async function generateEngagementLetter(
       summary: "Generated the engagement letter" + (result.missing.length ? " (" + countNoun(result.missing.length, "placeholder") + " missing)" : ""),
     }),
   );
-  return { status: result.status, missing: result.missing, message: result.message, left: refreshed?.left ?? "" };
+  return { status: result.status, missing: result.missing, message: result.message, people: refreshed?.people ?? "", left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
 }

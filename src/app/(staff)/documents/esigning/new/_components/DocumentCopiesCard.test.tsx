@@ -4,8 +4,8 @@ import type { WizardDocument } from "../_lib/wizard-types";
 import { DocumentCopiesCard } from "./DocumentCopiesCard";
 
 const documents: WizardDocument[] = [
-  { envelopeDocumentId: "d1", name: "Resolution.pdf", pageCount: 2, sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null },
-  { envelopeDocumentId: "d2", name: "Annex.pdf", pageCount: 1, sourceLabel: "Upload", sourceId: null, visibility: "SIGNERS_ONLY", companyId: null },
+  { envelopeDocumentId: "d1", name: "Resolution.pdf", pageCount: 2, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "EVERYONE", companyId: null },
+  { envelopeDocumentId: "d2", name: "Annex.pdf", pageCount: 1, hash: "zz", sourceLabel: "Upload", sourceId: null, visibility: "SIGNERS_ONLY", companyId: null },
 ];
 
 describe("DocumentCopiesCard", () => {

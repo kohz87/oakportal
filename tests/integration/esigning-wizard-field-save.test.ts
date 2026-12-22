@@ -41,6 +41,7 @@ describe("saving the wizard's fields", () => {
     const base = { documentId: added.envelopeDocumentId, page: 1, signerId: recipients[0]!.id, x: 0.1, width: 0.2, height: 0.05 };
     const saved = await saveFieldsAction({
       envelopeId,
+      seen: { [added.envelopeDocumentId]: added.originalHash },
       fields: [
         { ...base, key: "a", kind: "TEXT", y: 0.1, required: true, label: "Job title" },
         { ...base, key: "b", kind: "CHECKBOX", y: 0.3, required: false, label: "" },

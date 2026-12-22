@@ -18,6 +18,7 @@ export async function saveFieldsAction(input: unknown): Promise<ActionResult<{ p
     const parsed = parseOrThrow(fieldsPayloadSchema, input);
     await setEnvelopeFields(ctx, {
       envelopeId: parsed.envelopeId,
+      seen: parsed.seen,
       fields: parsed.fields.map((field) => ({
         envelopeDocumentId: field.documentId,
         recipientId: field.signerId,

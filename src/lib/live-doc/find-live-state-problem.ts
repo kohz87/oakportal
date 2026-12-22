@@ -1,7 +1,6 @@
 import { isMaskedId } from "@/lib/templates/is-masked-id";
+import { isIdName } from "./is-id-name";
 import type { LiveState } from "./live-state-schema";
-
-const ID_FIELDS: readonly string[] = ["idNumber", "identificationNumber"];
 
 // Why the parts of a live state do not agree with each other, or null when they do. The shape is checked before this.
 export function findLiveStateProblem(state: LiveState): string | null {
@@ -25,7 +24,8 @@ export function findLiveStateProblem(state: LiveState): string | null {
     for (const person of everyone) {
       if (Object.values(person.fields).some((field) => field.idKey && field.value !== "" && !isMaskedId(field.value))) return "An ID number must be stored masked.";
       // One somebody typed arrives from the browser as typed; the save masks it before it is stored.
-      const open = Object.entries(person.fields).some(([key, field]) => ID_FIELDS.includes(key) && field.source !== "person" && field.value !== "" && !isMaskedId(field.value));
+      const open = Object.entries(person.fields).some(([key, field]) => isIdName(key) && field.source !== "person" && field.value !== "" && !isMaskedId(field.value));
+      if (person.other && Object.entries(person.fields).some(([key, field]) => isIdName(key) && field.source !== "person")) return "Somebody typed in place of a listed person has none of their ID numbers.";
       if (person.idKey && open) return "An ID number must be stored masked.";
     }
     for (const person of removed) {

@@ -6,7 +6,7 @@ function docs(...names: string[]): WizardDocument[] {
   return names.map((name, i) => ({
     envelopeDocumentId: "ed" + i,
     name,
-    pageCount: 1,
+    pageCount: 1, hash: "zz",
     sourceLabel: "Upload",
     sourceId: null,
     visibility: "EVERYONE",

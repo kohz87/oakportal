@@ -6,6 +6,10 @@ export type SignatureShown = { signLines: readonly { text: string; blank: boolea
 
 // The signature block of a made document: drawn as it prints, with its person's name and what they sign as, which follow the values.
 export const LiveSignatureNode = SignatureNode.extend({
+  addAttributes() {
+    // Which block of its section it is, and whose when an {{#each}} wrote it out (name-signatures.ts). A copied block carries neither.
+    return { ...this.parent?.(), id: { default: null, rendered: false }, person: { default: null, rendered: false } };
+  },
   addNodeView() {
     return ({ node, decorations }) => {
       const dom = document.createElement("div");

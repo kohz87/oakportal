@@ -11,12 +11,13 @@ import { expiresAtFromDays } from "./expires-at-from-days";
 import { findSendProblems } from "./find-send-problems";
 import { firstActiveSignerIds } from "./first-active-signers";
 import { checkGeneratedSources } from "./check-generated-sources";
+import { assertDocumentsSeen } from "./assert-documents-seen";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
 import { loadSendSnapshot } from "./load-send-snapshot";
 import { lockEnvelopeSources } from "./lock-envelope-sources";
 import { personUserId } from "./person-user-id";
-import { envelopeOnlySchema } from "./schemas";
+import { sendEnvelopeSchema } from "./schemas";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { recordMailProblem } from "./record-mail-problem";
@@ -32,7 +33,7 @@ interface Activated {
   token: string;
 }
 
-// Sends a draft: checks it, gives the first group (or everyone, in parallel) a link, and moves it to Sent.
+// Sends a draft, unless its documents are no longer those the page showed (seen): checks it, gives the first group (or everyone, in parallel) a link, and moves it to Sent.
 // Each link is a fresh token, stored as a hash plus an encrypted copy. Email goes out after the commit.
 // Returns the links for staff to copy. emailFailed lists signers whose email could not be sent (their link still works); emailMaybeSent those whose email may have gone out (check Sent Items).
 // emailOff names the signers whose email only reached the local outbox, because email is not set up here: nothing went to them.
@@ -40,7 +41,7 @@ export async function sendEnvelope(
   ctx: Ctx,
   input: unknown,
 ): Promise<{ links: { recipientId: string; name: string; url: string }[]; emailFailed: string[]; emailMaybeSent: string[]; emailOff?: string[] }> {
-  const data = parseOrThrow(envelopeOnlySchema, input);
+  const data = parseOrThrow(sendEnvelopeSchema, input);
   personUserId(ctx, "send envelopes");
   await requirePermission(ctx, "esigning", "update");
   const base = signingBaseUrl();
@@ -68,6 +69,7 @@ export async function sendEnvelope(
     if (claimed.count !== 1) throw new ConflictError("This envelope was already sent.");
     // The documents are read again now that they are locked: the ones checked above, and each still the PDF that was added.
     const sources = await checkGeneratedSources(ctx, envelope.id, tx);
+    if (data.seen) assertDocumentsSeen(sources, data.seen);
     const listed = (rows: typeof sources) => rows.map((row) => row.id + row.originalHash).sort().join();
     if (listed(sources) !== listed(snapshot.documents)) throw new ConflictError("The documents of this envelope were changed while it was being sent. Check them and send it again.");
     const changed = sources.find((source) => source.problem);

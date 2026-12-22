@@ -95,4 +95,35 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     expect(roles).toEqual(["Director", "Chairman"]);
     expect(await page.$(".tpl-paper .oak-field-blank")).toBeNull();
   });
+
+  it("another name asks whether it is the same person: a corrected spelling keeps the ID number, somebody else has none", async () => {
+    const numbered = (key: string, name: string) => ({ ...row(key, name), idKey: key, values: { ...row(key, name).values, "director.identificationNumber": "S••••567D" } });
+    const template: TiptapNode = { type: "doc", content: [{ type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("I, {{director.name}}, ID {{director.identificationNumber}}."), { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } }] }] };
+    const live = makeLiveExample(template, { [LIST]: [numbered("officer:a", "ZZ Tan")] });
+    const rename = async (name: string, answer: string | null) => {
+      await show({ live, made: live, source: null, lists: LISTS });
+      await page.locator(".tpl-paper .oak-field ::-p-text(ZZ Tan)").click();
+      await page.waitForSelector(".live-pop input");
+      await page.$eval(".live-pop input", (el) => (el as HTMLInputElement).select());
+      await page.keyboard.type(name);
+      await page.keyboard.press("Enter");
+      await settle();
+      if (answer === null) return expect(await page.$(".live-pop")).toBeNull();
+      const asked = await page.$eval(".live-pop", (el) => (el as HTMLElement).innerText);
+      expect(asked).toContain("Same person?");
+      expect(asked).toContain("“ZZ Tan” becomes “" + name + "”.");
+      // Nothing changes until it is answered.
+      expect(await paper()).toContain("I, ZZ Tan, ID S••••567D.");
+      await page.locator(`.live-pop button ::-p-text(${answer})`).click();
+      await settle();
+    };
+    await rename("zz tan", null);
+    expect(await paper()).toContain("I, zz tan, ID S••••567D.");
+    await rename("ZZ Tann", "Same person, name corrected");
+    expect(await paper()).toContain("I, ZZ Tann, ID S••••567D.");
+    await rename("ZZ Ong", "Another person");
+    expect(await paper()).toContain("I, ZZ Ong");
+    expect(await paper()).not.toContain("••••");
+    expect(await page.$$(".tpl-paper .oak-field-blank")).toHaveLength(1);
+  });
 });

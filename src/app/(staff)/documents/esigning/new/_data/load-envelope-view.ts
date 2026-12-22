@@ -20,6 +20,7 @@ export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<En
       id: document.id,
       fileName: document.fileName,
       pageCount: document.pageCount,
+      hash: document.originalHash,
       sourceKind: document.sourceKind,
       sourceId: document.sourceId,
       visibility: document.visibility,

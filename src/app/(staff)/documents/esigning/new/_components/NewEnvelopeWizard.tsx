@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ButtonLink, ConfirmDialog, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
+import { Button, ButtonLink, ConfirmDialog, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
+import { DOCUMENTS_CHANGED_MESSAGE } from "@/lib/esigning/documents-changed-message";
 import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
@@ -57,6 +58,8 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { state } = ctl;
+  // What is on screen can't be saved over the newer documents, so nothing is asked when the page is loaded again.
+  const outdated = ctl.error?.includes(DOCUMENTS_CHANGED_MESSAGE) ?? false;
   const { areaRef, wentBack, wentNext } = useFocusHeadingAfterBack<HTMLDivElement>(state.step, ctl.busy !== null, "#wizard-documents h2");
   // The buttons are at the foot of the page and the message at its head, so bring a new message into view.
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -111,6 +114,14 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
       {ctl.error ? (
         <p role="alert" className="form-error full" ref={errorRef}>
           {ctl.error}
+          {outdated ? (
+            <>
+              {" "}
+              <Button size="sm" onClick={() => window.location.assign("/documents/esigning/new?envelope=" + state.envelopeId)}>
+                Reload the page
+              </Button>
+            </>
+          ) : null}
         </p>
       ) : null}
       <div className="steps-line esg-steps">
@@ -139,7 +150,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
         status={status === "none" ? undefined : <DraftSavedNote status={status} savedAt={ctl.savedAt} />}
         discard={state.envelopeId ? <DiscardDraftButton envelopeId={state.envelopeId} backHref={backHref} /> : undefined}
       />
-      <UnsavedChangesGuard dirty={ctl.dirty} />
+      <UnsavedChangesGuard dirty={ctl.dirty && !outdated} />
       <ConfirmDialog
         open={leaving !== null}
         title="Leave what you typed?"
