@@ -78,7 +78,7 @@ export function LiveAnswer({ documentId, state, spec, question, source, name, hi
   return (
     <div className="live-answer">
       {question.type === "person" ? (
-        <PersonQuestion question={question} source={from} answer={answer} contacts={contacts} name={name} problems={{}} onAnswer={(next, found) => void answerWith(next, found)} />
+        <PersonQuestion question={question} source={from} answer={answer} details={Object.fromEntries(question.details.map(({ key }) => [key, state.fields[key]?.value ?? ""]))} contacts={contacts} name={name} problems={{}} onAnswer={(next, found) => void answerWith(next, found)} />
       ) : (
         <FeeQuestion question={question} source={from} answer={answer} name={name} onAnswer={(next) => void answerWith(next)} />
       )}

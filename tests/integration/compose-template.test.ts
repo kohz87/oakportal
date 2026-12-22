@@ -76,7 +76,7 @@ describe("a new template from picked sections (integration)", () => {
     // The reference to the picked section follows it; the other keeps an id nothing has, so it shows as a blank.
     expect(one!.content.slice(0, 2)).toEqual([refTo(two!.attrs.id), refTo("s3")]);
     expect(made.placeholders).toEqual([
-      { type: "field", key: "nominee", sections: [], always: false, decides: [two!.attrs.id], valueType: "boolean" },
+      { type: "field", key: "nominee", sections: [], always: false, decides: [two!.attrs.id], valueType: "boolean", yesNo: true },
       { type: "field", key: "venue", sections: [whole!.attrs.id], always: false, decides: [] },
       { type: "field", key: "bank", sections: [one!.attrs.id], always: false, decides: [], valueType: "choice", options: ["ZZ Bank"] },
     ]);

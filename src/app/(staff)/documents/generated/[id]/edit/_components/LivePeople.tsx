@@ -18,7 +18,7 @@ export interface LivePeopleProps {
 export function LivePeople({ state, offered, busy, onPerson }: LivePeopleProps) {
   return livePeopleLists(state, offered).map(({ list, title, subtitle, rows, contacts }) => (
     <Card key={list} title={title} subtitle={subtitle}>
-      <div className="live-people">
+      <div className="list live-people">
         {rows.length === 0 ? <p className="sub">Nobody yet.</p> : null}
         {rows.map(({ key, name, note, on }) => {
           const id = "live-person-" + list + "-" + key;

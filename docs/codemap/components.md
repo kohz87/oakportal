@@ -42,7 +42,7 @@ src/components/editor/set-signature-attrs.ts — Changes settings of one signatu
 src/components/editor/settle-pasted-fields.ts — Pasted HTML with only the fields this document has too
 src/components/editor/shown-field-text.ts — The words a field shows, for copying it as text: its value, or its name in brackets while it is blank
 src/components/editor/signature-editing.test.ts — Tests adding, selecting, changing and pasting a signature block in the editor
-src/components/editor/signature-lines.ts — The lines of a signature block of a made document, with its person and blanks
+src/components/editor/live-signature-lines.ts — The lines of a signature block of a made document, with its person and blanks
 src/components/editor/signature-node.ts — The signature block as an editor node: one piece between the paragraphs
 src/components/editor/text-block-key.ts — What a line of text says, for telling whether it is still as it was made
 src/components/editor/write-own-text.ts — Puts these words in the place of the field at pos, looking as the field did, so that place no longer follows the value
@@ -443,6 +443,8 @@ src/components/public/PreviewBanner.tsx — Banner and Back button on a staff pr
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
 src/components/public/dead-link-title.test.tsx — Checks all public dead-link screens show the same text
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
+src/components/editor/token-decorations.ts — The chips over a template's {{codes}}: a field's plain name, its code in the tooltip and while the cursor touches it
+src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
 src/components/ui/register-overlay.test.ts — Its test
 src/components/ui/register-overlay.ts — Overlay stack so Escape closes only the top one
 src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the viewport (observers).

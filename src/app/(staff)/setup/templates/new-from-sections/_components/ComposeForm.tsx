@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { SideBySide } from "@/components/editor/SideBySide";
 import { Button, ButtonLink, Card, Field, SelectInput, TextInput, UnsavedChangesGuard } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { ComposePick, ComposePiece, ComposeSource } from "@/lib/templates/compose/compose-types";
 import { findLostRefs } from "@/lib/templates/compose/find-lost-refs";
 import { findPiece } from "@/lib/templates/compose/find-piece";
@@ -27,7 +28,10 @@ export interface ComposeFormProps {
 export function ComposeForm({ sources, canShare }: ComposeFormProps) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const usable = sources.filter((source) => !source.word);
+  const written = sources.filter((source) => !source.word);
+  // A template without text has nothing to pick.
+  const usable = written.filter((source) => source.pieces.length > 0);
+  const empty = written.length - usable.length;
   const [open, setOpen] = useState<string | null>(usable[0]?.id ?? null);
   const [picks, setPicks] = useState<ComposePick[]>([]);
   const [name, setName] = useState("");
@@ -84,6 +88,7 @@ export function ComposeForm({ sources, canShare }: ComposeFormProps) {
                 onPick={(piece) => toggle(source.id, piece)}
               />
             ))}
+            {empty > 0 ? <p className="foot-note">{countNoun(empty, "template") + (empty === 1 ? " has" : " have") + " no text yet, so " + (empty === 1 ? "it is" : "they are") + " not listed."}</p> : null}
             {words.length > 0 ? (
               <Card title="Word templates" subtitle="Convert one first to pick its sections.">
                 <div className="list tpl-greyed">

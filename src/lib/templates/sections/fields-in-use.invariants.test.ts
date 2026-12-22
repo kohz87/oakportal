@@ -49,6 +49,16 @@ describe("the fields one document needs", () => {
     }), { numRuns: 200 });
   });
 
+  it("a question is a yes or no only when every rule that reads it takes a Yes or a No and nothing prints it", () => {
+    const of = (...parts: TiptapNode[]) => fieldsBySection(doc(...parts)).find(({ key }) => key === "bank")?.yesNo;
+    const ruled = (id: string, field: string, value: string, content = "ZZ") => section(id, [text(content)], { rule: { field, op: "equals", value } });
+    expect(of(ruled("a", "bank", "Yes"), ruled("b", "bank", "No"))).toBe(true);
+    expect(of(ruled("a", "bank", "Yes"), ruled("b", "bank", "DBS"))).toBeUndefined();
+    expect(of(ruled("a", "bank", "Yes"), text("{{bank}}"))).toBeUndefined();
+    expect(of(ruled("a", "bank", "Yes", "{{bank}}"))).toBeUndefined();
+    expect(fieldsBySection(doc(ruled("a", "company.name", "Yes")))[0]!.yesNo).toBeUndefined();
+  });
+
   it("a field in two sections is needed when either is on; a rule's field is asked only while the rule still decides", () => {
     const parts = doc(section("a", [text("{{fee}}")]), section("b", [text("{{fee}}")], { rule: { field: "nominee", op: "truthy" } }));
     const uses = fieldsBySection(parts);

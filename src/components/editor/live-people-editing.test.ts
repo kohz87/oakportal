@@ -9,12 +9,12 @@ import { setField } from "@/lib/live-doc/set-field";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { makeLiveExample } from "../../../tests/helpers/make-live-example";
 import { buildEditorExtensions } from "./editor-extensions";
+import { liveSignatureLines } from "./live-signature-lines";
 import { madeTextKeys } from "./made-text-keys";
 import { nextBlankPos } from "./next-blank-pos";
 import { nodeFields } from "./node-fields";
 import { putLiveDocument } from "./put-live-document";
 import { readLiveEditor } from "./read-live-editor";
-import { signatureLines } from "./signature-lines";
 import { textBlockKey } from "./text-block-key";
 
 const LIST = "repeat.directors";
@@ -66,8 +66,8 @@ describe("people in the editor of a live document", () => {
     const person = { list: LIST, key: "b" };
     expect(nodeFields(doc, pos)).toEqual([{ key: "role", person }]);
     const id = doc.resolve(pos).node(1).attrs.id as string;
-    const lines = () => signatureLines(now(editor).state, id, { role: "{{director.role}}", fields: ["signature", "name"] });
-    expect(lines().map((one) => [one.text, one.blank])).toEqual([["Signature", false], ["ZZ b", false], [expect.any(String), true]]);
+    const lines = () => liveSignatureLines(now(editor).state, id, { role: "{{director.role}}", fields: ["signature", "name"] });
+    expect(lines().map((one) => [one.text, one.blank])).toEqual([["\n\n" + "_".repeat(30), false], ["ZZ b", false], [expect.any(String), true]]);
     editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(doc, pos)));
     const live = now(editor);
     put(editor, { ...live, state: setField(live.state, { key: "role", person }, { value: "Chair", source: "person", sourceNote: null, idKey: null, at: "2026-12-23T05:00:00.000Z", byId: null }) });

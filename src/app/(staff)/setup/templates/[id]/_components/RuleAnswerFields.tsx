@@ -3,11 +3,13 @@
 import { Field, SelectInput, TextInput } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { SectionRule } from "@/lib/templates/sections/oak-node-schemas";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { ruleAnswerOptions } from "../_lib/rule-answer-options";
 import { ruleAnswers } from "../_lib/rule-answers";
 
 export interface RuleAnswerFieldsProps {
   rule: SectionRule;
+  doc: TiptapNode;
   specs: readonly FieldSpec[];
   onChange: (rule: SectionRule) => void;
 }
@@ -20,8 +22,8 @@ const TESTS = [
 const NOTE = <span className="foot-note">A person&apos;s own tick always wins over the rule.</span>;
 
 // The answer that turns a section on: picked from the field's own answers when it has a fixed list, else a test with the words to compare.
-export function RuleAnswerFields({ rule, specs, onChange }: RuleAnswerFieldsProps) {
-  const answers = ruleAnswers(rule.field, specs);
+export function RuleAnswerFields({ rule, doc, specs, onChange }: RuleAnswerFieldsProps) {
+  const answers = ruleAnswers(rule.field, specs, doc);
   if (answers) {
     const { rules, options, chosen } = ruleAnswerOptions(rule, answers);
     return (

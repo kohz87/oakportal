@@ -126,7 +126,7 @@ describe("the fields of a sectioned template", () => {
     expect(prepareTemplateWrite(parts).placeholders).toEqual([
       { type: "field", key: "fee", sections: ["a", "b"], always: false, decides: [] },
       { type: "field", key: "term", sections: ["a"], always: true, decides: [] },
-      { type: "field", key: "local", sections: [], always: false, decides: ["b"] },
+      { type: "field", key: "local", sections: [], always: false, decides: ["b"], yesNo: true },
     ]);
   });
 

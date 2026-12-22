@@ -1,4 +1,5 @@
 import { fieldLabel } from "@/lib/labels/field-label";
+import { personQuestionLabel } from "@/lib/templates/company-answers/person-question-label";
 import { OPTION_TYPES, type FieldSpec, type FieldType } from "./field-spec";
 import { inferFieldType } from "./infer-field-type";
 import { asFieldType } from "./as-field-type";
@@ -10,7 +11,7 @@ import { settingMatchesEntry } from "./setting-matches-entry";
 const STORED_TYPES: readonly FieldType[] = ["date", "number", "currency", "boolean", "textarea"];
 
 // One spec per key, in order. The template's definition of a key (when it has one) sets the type; a key with no definition, or a
-// definition with no usable type, is inferred from its key and label. Structural list entries and per-person entries are skipped.
+// definition with no usable type, is inferred from its key and label, or is a yes or no when it only decides sections (FieldUse.yesNo). A person question is named after the person. Structural list entries and per-person entries are skipped.
 export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): FieldSpec[] {
   const entries = (Array.isArray(placeholders) ? placeholders : []).filter(
     (entry): entry is Record<string, unknown> =>
@@ -18,9 +19,9 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
   );
   const specs = keys.map((key): FieldSpec => {
     const entry = entries.find((item) => settingMatchesEntry(item, key));
-    const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : fieldLabel(key);
     const choices = parseFieldChoices(entry?.options);
     const setType = asFieldType(entry?.valueType);
+    const label = typeof entry?.label === "string" && entry.label.trim() ? entry.label.trim() : setType === "person" ? personQuestionLabel(key) : fieldLabel(key);
     if (setType) {
       return { key, label, type: setType, choices: OPTION_TYPES.includes(setType) ? choices : [], source: "set" };
     }
@@ -33,7 +34,7 @@ export function readFieldSpecs(placeholders: unknown, keys: readonly string[]): 
     if (storedType && STORED_TYPES.includes(storedType)) {
       return { key, label, type: storedType, choices: [], source: "stored" };
     }
-    return { key, label, type: inferFieldType(key, label), choices: [], source: "inferred" };
+    return { key, label, type: entry?.yesNo === true ? "boolean" : inferFieldType(key, label), choices: [], source: "inferred" };
   });
   const isYear = (key: string) => entries.some((item) => item.documentYear === true && settingMatchesEntry(item, key));
   return specs.map((spec) => (isYear(spec.key) ? { ...spec, documentYear: true } : spec));

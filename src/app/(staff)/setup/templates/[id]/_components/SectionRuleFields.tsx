@@ -29,7 +29,7 @@ export function SectionRuleFields({ rule, doc, specs, onChange }: SectionRuleFie
           onChange={(event) => {
             const field = event.target.value;
             setAsking(field === NEW_QUESTION);
-            if (field !== NEW_QUESTION) onChange(field ? startRule(field, specs) : null);
+            if (field !== NEW_QUESTION) onChange(field ? startRule(field, specs, doc) : null);
           }}
         />
       </Field>
@@ -38,11 +38,11 @@ export function SectionRuleFields({ rule, doc, specs, onChange }: SectionRuleFie
           doc={doc}
           onAdd={(field) => {
             setAsking(false);
-            onChange(startRule(field, specs));
+            onChange(startRule(field, specs, doc));
           }}
         />
       ) : null}
-      {rule && !asking ? <RuleAnswerFields rule={rule} specs={specs} onChange={onChange} /> : null}
+      {rule && !asking ? <RuleAnswerFields rule={rule} doc={doc} specs={specs} onChange={onChange} /> : null}
     </>
   );
 }

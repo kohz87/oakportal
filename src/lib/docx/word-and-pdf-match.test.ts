@@ -103,6 +103,20 @@ describe.skipIf(!ready)("the PDF and the Word file of one document", () => {
     }
   }, 120_000);
 
+  it("the words that lead to a signature block go to the next page with it, in both", async () => {
+    const sign: TiptapNode = { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name", "date"] } };
+    // From a page with room for everything to one where the block no longer fits.
+    const results = await Promise.all([24, 26, 28].map(async (lines) => {
+      const contentJson = { type: "doc", content: [...Array.from({ length: lines }, (_, i) => para(text("Line " + i))), para(text("ZZ I agree.")), sign] };
+      const html = renderTemplateHtml({ contentJson, data: {}, partials: [] });
+      const [pdf, word] = await Promise.all([htmlToPdf({ html, pageSize: "A4", margins: MARGINS }), buildDocx({ title: "ZZ", bodyHtml: readEditableHtml(html), pageSize: "A4", margins: MARGINS, headerHtml: "", footerHtml: "" }).then((bytes) => convertDocxToPdf(bytes))]);
+      if (word.kind !== "pdf") throw new Error("LibreOffice made no PDF.");
+      return [await pageWords(pdf), await pageWords(word.bytes)];
+    }));
+    for (const pages of results.flat()) expect(pages.find((page) => page.includes("ZZIagree."))).toContain("Director");
+    expect(results.some(([pdf]) => pdf!.length === 2)).toBe(true);
+  }, 120_000);
+
   it("writes a clause as a hanging paragraph with its number as text, a tab and a page break", async () => {
     const html = renderTemplateHtml({ contentJson: { type: "doc", content: [section("a", { numbered: true, pageBreakBefore: true }, list("orderedList", [para(text("ZZ clause")), list("bulletList", [para(text("dot"))])]))] }, data: {}, partials: [] });
     const bytes = await buildDocx({ title: "ZZ", bodyHtml: readEditableHtml(html), pageSize: "A4", margins: MARGINS, headerHtml: "", footerHtml: "" });

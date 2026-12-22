@@ -123,7 +123,9 @@ A value that is changed from a short list (the client stage and the relationship
 - A long pick list that stays on the page (no reload) is 20 to a page with `Pager` and its `onPage`; keep what is chosen in view (removable chips and a "Selected (N)" view). The lists in the e-signing "Add documents" card and the SharePoint folder dialog are 10 to a page: rows are two lines, inside a card or dialog.
 - A control's problem sits inside its `Field`, linked with `aria-describedby`. `Pager` also draws "Go to page" (`PagerJump`); a list does not add its own. Keep the Pager inside the list's card: after a page jump the card's start is scrolled into view. With `onPage`, `Pager` keeps both buttons (aria-disabled at the ends) so keyboard focus stays.
 - A folder path is `PathCrumbs` (src/components/ui/PathCrumbs.tsx): every part but the current one is a button, a part above where the person may go is plain text, and on a narrow screen the middle folds into a "…" menu. A clickable path part or folder name is underlined (always, and on hover and focus); the current folder and text-only parts are not.
-- A person or a fee is asked company by company, in the "For each company" card (CompanyAnswersCard, on Configure): one block per company, one dropdown per question. The dropdown starts with "Choose", groups people under Directors, Secretaries, Shareholders, Other officers and Contacts, and ends with "Someone else" (search contacts or type a name) or "Type another amount". The only person who fits, or the named service's single fee, is filled in already; "Choose" picked on purpose stays empty. A picked person's other details are named under the box, never asked. A person who may not see fees gets a plain amount box.
+- A person or a fee is asked company by company, in the "For each company" card (CompanyAnswersCard, on Configure): one block per company, one dropdown per question. The dropdown starts with "Choose", groups people under Directors, Secretaries, Shareholders, Other officers and Contacts, and ends with "Someone else" (search contacts or type a name) or "Type another amount". The only person who fits, or the named service's single fee, is filled in already; "Choose" picked on purpose stays empty. A picked person's other details stand in one quiet line under the box ("ID number: S••••567D · Address: none on record"), never asked. A person who may not see fees gets a plain amount box.
+- What a company's record or a picked person lacks for the documents is named on Configure, by company, in "Not on record" (MissingDetailsCard), and again on Review. The card is not there when nothing is missing. "Ready" on Shared values means every value is answered; else it says how many are still blank.
+- A question that only decides sections is a tick for Yes, and its rule offers Yes and No at once, until its type is set to something else. A person question without a name of its own is named after the person ("New director").
 - Sections are ticked on Configure, one card per template that has them (SectionsCard): first the batch's ticks, each with the reason under its name, then one line per company saying only what differs, with Change opening that company's own ticks. A section its rule decides shows a half tick until somebody ticks it; "Use the rule" gives it back. With one company the card shows its own result and no list.
 - Questions follow the ticks at once. A value not every company needs says "Only for …"; the ones nobody needs are named in one line. What was typed is kept while its section is off, but not checked or sent. Review lists the sections of each document.
 - People are picked, not listed: choose the source (officers, shareholders, any contact), then tick; only picked people are asked their details.
@@ -205,6 +207,9 @@ A repeating section is the questions between a start and an end marker. On the p
 - Turning a template on or off always goes through one dialog (TemplateSwitchDialog) and takes one press. It is named after what it does: "Use this one" (a version takes its Word template's place), "Go back to the Word template", "Turn on", "Turn off". It shows What moves or What uses it (presets, automations with an On pill, runs under way), then what the conversion from Word reported. When something stops it, the reason is in red at the top and Close is the only button.
 - "Use this one" is a button on the conversion report (the primary one) and on the new template's page. The other three are in the "…" menu there.
 - A Word template that is off can be downloaded but takes no new file; its page says to turn it on first.
+- A field in the text shows its plain name as a violet chip, with its code in the tooltip; the code shows while the cursor touches it (`token-decorations.ts`). The preview PDF names a blank the same way.
+- A signature block looks as it prints, line for line (`signatures/signature-lines.ts` draws both).
+- On a phone the toolbar is one row that scrolls sideways, and its menus open at the foot of the screen.
 - A reference shows its section's number, or its name when it has none, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
 - "Number this section" and "Start on a new page" are switches in the section's settings. A numbered section's heading (else its first paragraph) gets the number and its numbered lists count 1.1, 1.2, then (a), (i), (A). The stylesheet draws them (`.tpl-num`, `data-number`), so nobody can type in them; every section counts, on or off. A section that starts a new page has a dashed line with "New page" above it.
 - A printed reference to a section the document does not have is amber, and finalising is refused until its words are changed.
@@ -215,7 +220,8 @@ A repeating section is the questions between a start and an end marker. On the p
 
 - Two equal columns (SideBySide `even`): a card per template at the left, one open at a time, with a tick per section; "Your template" at the right. A small screen shows Pick or Your template.
 - A picked row (`.tpl-picked`) has its name, "From …", the choice Own copy | Standard clause, and Up and Down. Where there is no choice, one plain sentence says why. Making a clause warns in amber that the source template will use it too.
-- Word templates sit together in one greyed card at the end.
+- Templates without text are left out; one quiet line says how many. Word templates sit together in one greyed card at the end.
+- On a wide screen "Your template" stays in view while the list scrolls, and scrolls by itself when it is long.
 - The bar at the foot says the one thing that is missing, or "3 sections ready."
 
 ## Drawers, dialogs and focus
@@ -236,6 +242,7 @@ A repeating section is the questions between a start and an end marker. On the p
 - When an answer switches a section by its rule, a message says which and offers Undo. A person's own tick is never moved. Text of a section that is off is kept with its edits.
 - When the answer that holds the financial year changes, directors' fees read from the record turn into a marked blank; they come back when the saved year does.
 - The paper of every editor (`.tpl-paper`) has the printed page's font (Gelasio, `--font-gelasio`), its level figures and its heading sizes; a test compares the two.
+- A document with only required sections lists none of them.
 - A document with nothing to tick or ask takes the full width: the left side must then draw nothing at all (`.tpl-side:empty`).
 - Why a save was refused is shown inside the save bar (`EditorSaveBar` `error`), never below the document.
 

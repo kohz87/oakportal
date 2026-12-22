@@ -5,14 +5,18 @@ import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
 import { batchAsks } from "./batch-asks";
 import { companyAnswerState } from "./company-answer-state";
+import { configureDetailsInput } from "./configure-details-input";
 import { masterPayload } from "./master-payload";
+import { missingDetails } from "./missing-details";
 import { ruleValuesInput } from "./rule-values-input";
 import { sectionPlan } from "./section-plan";
+import { useConfigureDetails } from "./use-configure-details";
 import { useRuleValues } from "./use-rule-values";
 import { validSectionTicks } from "./valid-section-ticks";
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 
-// Which sections each document of the batch will have, what is therefore asked, and the answers as they are sent. Everything the person
+// Which sections each document of the batch will have, what is therefore asked, the answers as they are sent, and
+// what the companies' records lack. Everything the person
 // typed stays in state: an answer whose section is off is neither checked nor sent, and is there again when the section comes back.
 export function useSectionPlan(input: {
   state: WizardState;
@@ -39,5 +43,7 @@ export function useSectionPlan(input: {
   const rules = useRuleValues(wanted, questions.length > 0 && company.loading);
   const plan = sectionPlan({ templates, companyIds, ticks, shared, loaded: rules.values });
   const asks = batchAsks(plan, specs, questions, companies);
-  return { ticks, plan, asks, answers: answersFor(asks.ofCompany), loading: rules.loading, error: rules.error };
+  const answers = answersFor(asks.ofCompany);
+  const details = useConfigureDetails(state.step < 3 ? null : configureDetailsInput({ plan, specs, questions, shared, answers: answers.payload }), rules.loading || (questions.length > 0 && company.loading));
+  return { ticks, plan, asks, answers, loading: rules.loading, error: rules.error, details: { of: details.values, missing: missingDetails(details.values, companies, asks.ofCompany), error: details.error } };
 }

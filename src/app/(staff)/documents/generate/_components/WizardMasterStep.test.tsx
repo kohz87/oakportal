@@ -14,9 +14,11 @@ describe("WizardMasterStep badge", () => {
     expect(html).toContain("Fix 1 field");
     expect(html).not.toContain(">Ready<");
   });
-  it("says Ready when only an optional value is blank", () => {
+  it("names an optional value that is blank, and says Ready once everything is answered", () => {
     const html = renderToStaticMarkup(<WizardMasterStep specs={specs} values={{ "custom.agm_time": "2:30 pm", "custom.agm_venue": "" }} onChange={() => undefined} />);
-    expect(html).toContain(">Ready<");
+    expect(html).toContain(">1 still blank<");
+    expect(html).not.toContain(">Ready<");
+    expect(renderToStaticMarkup(<WizardMasterStep specs={specs} values={{ "custom.agm_time": "2:30 pm", "custom.agm_venue": "ZZ" }} onChange={() => undefined} />)).toContain(">Ready<");
     expect(html).not.toContain("Missing data");
     expect(html).not.toContain("Fix ");
   });

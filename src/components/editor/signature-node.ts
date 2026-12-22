@@ -1,10 +1,13 @@
 import { Node } from "@tiptap/core";
 import { OAK_SIGNATURE, SIGNATURE_FIELDS, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { FIELD_TOKEN } from "@/lib/templates/placeholder-token";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
+import { signatureLines } from "@/lib/templates/signatures/signature-lines";
 import { readSignatureAttrs } from "./read-signature-attrs";
 
 const DATA = "data-oak-signature";
 
-// A signature block, one piece between the paragraphs. It is drawn with the lines it prints (render-signature.ts): room to sign, the name,
+// A signature block, one piece between the paragraphs. It is drawn as it prints (signatures/signature-lines.ts): room to sign, the name,
 // what the person signs as, and the date. Click it to choose its settings.
 export const SignatureNode = Node.create({
   name: OAK_SIGNATURE,
@@ -18,7 +21,8 @@ export const SignatureNode = Node.create({
   },
   renderHTML({ node }) {
     const { role, fields } = node.attrs as SignatureAttrs;
-    const lines = [...(fields.includes("signature") ? ["Signature"] : []), ...(fields.includes("name") ? ["Name"] : []), ...(role.trim() ? [role] : []), ...(fields.includes("date") ? ["Date"] : [])];
-    return ["div", { [DATA]: JSON.stringify({ role, fields }), class: "tpl-sign" + (fields.includes("signature") ? " room" : "") }, ...lines.map((line) => ["span", {}, line])];
+    const says = role.replace(FIELD_TOKEN, (_token, key: string) => ruleFieldLabel(key));
+    const lines = signatureLines({ fields }, "", says).map(({ text, fill }) => ["span", {}, text + fill]);
+    return ["div", { [DATA]: JSON.stringify({ role, fields }), class: "tpl-sign" }, ...lines];
   },
 });

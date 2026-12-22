@@ -8,6 +8,7 @@ import { currentCompanyAnswer } from "@/lib/templates/company-answers/current-co
 import { peopleForQuestion } from "@/lib/templates/company-answers/people-for-question";
 import { personOptionLabels } from "@/lib/templates/company-answers/person-option-labels";
 import type { Party } from "@/lib/templates/party/party-types";
+import { personDetailsText } from "../_lib/person-details-text";
 import { FieldInput } from "./FieldInput";
 import { PartyContactSearch } from "./PartyContactSearch";
 
@@ -17,6 +18,8 @@ export interface PersonQuestionProps {
   question: PersonQuestionSpec;
   source: CompanySource;
   answer: CompanyAnswer | undefined;
+  /** The picked person's other details as they print, by field; empty until they are known. */
+  details: Readonly<Record<string, string>>;
   /** People found by searching the contacts, by key. */
   contacts: Readonly<Record<string, Party>>;
   /** Unique on the page. */
@@ -28,7 +31,7 @@ export interface PersonQuestionProps {
 
 // One person, picked from the company's current people under their headings, or Someone else: found in contacts or typed. A picked person
 // fills their other details too; a typed one is asked for them.
-export function PersonQuestion({ question, source, answer, contacts, name, problems, onAnswer }: PersonQuestionProps) {
+export function PersonQuestion({ question, source, answer, details, contacts, name, problems, onAnswer }: PersonQuestionProps) {
   const groups = peopleForQuestion(question, source.people);
   const labels = personOptionLabels(groups.flatMap((group) => group.people));
   const current = currentCompanyAnswer(question, source, answer, contacts);
@@ -61,7 +64,7 @@ export function PersonQuestion({ question, source, answer, contacts, name, probl
           />
         </Field>
       ) : null}
-      {picked && question.details.length > 0 ? <p className="foot-note">{"Also fills in: " + question.details.map((detail) => detail.label).join(", ") + "."}</p> : null}
+      {picked && question.details.length > 0 ? <p className="foot-note">{personDetailsText(question, details)}</p> : null}
       {open ? (
         <div className="company-question-other">
           <Field label={groups.length > 0 ? "Type a name" : question.label}>

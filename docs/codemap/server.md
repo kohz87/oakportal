@@ -3308,6 +3308,7 @@ src/server/generation/sections/load-picked-templates.ts — The active templates
 src/server/generation/sections/template-field-uses.ts — Every value a template needs and the sections that use it
 src/server/generation/sections/load-rule-values.ts — What the section rules read, by company then template
 src/server/generation/sections/load-wizard-rule-values.ts — The same for the Generate wizard, before the batch starts
+src/server/generation/sections/resolve-wizard-answers.ts — The wizard's templates, questions and each company's answers as they would print, permissions checked
 src/server/generation/sections/check-section-ticks.ts — Refuses ticks from an agent or automation and ones for a wrong company, template or section
 src/server/generation/sections/decide-item-sections.ts — Which sections one company's document has
 src/server/generation/sections/read-item-sections.ts — The sections kept on a batch item
@@ -3317,6 +3318,7 @@ src/server/generation/sections/read-item-deciders.ts — What decided each secti
 
 ## src/server/generation/sources
 src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)
+src/server/generation/sources/load-configure-details.ts — What each company's record lacks for its documents, and the masked details of its picked people
 src/server/generation/sources/load-company-people.ts — A company's current people with the record each heading reads from (server only)
 src/server/generation/sources/list-company-people.ts — The same people as the browser gets them; namesakes carry a masked detail
 src/server/generation/sources/list-company-fees.ts — Active fees on active services; null for someone who may not see fees

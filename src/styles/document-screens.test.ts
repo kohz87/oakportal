@@ -33,6 +33,15 @@ describe("the screens of document generation", () => {
     expect(css("documents")).toContain(".gen-main+.side-col>.card:last-child{flex:0 0 auto}");
   });
 
+  it("the editor's toolbar is one row that scrolls on a phone, with its menus over the page", () => {
+    expect(paper).toMatch(/@media \(max-width:600px\)\{\.tpl-toolbar:not\(\.tpl-toolbar-flat\)\{flex-wrap:nowrap;overflow-x:auto/);
+    expect(paper).toMatch(/\.tpl-pop-list\{position:fixed/);
+  });
+
+  it("the new template stays in view beside the list on a wide screen only", () => {
+    expect(paper).toMatch(/@media \(min-width:1101px\)\{\.tpl-even>\.tpl-editor\{position:sticky/);
+  });
+
   it("Back alone takes no row of its own on a phone", () => {
     expect(css("floating-bar")).toContain(".floatbar-start:not(:has(.floatbar-hint)) ~ .floatbar-end { flex: 1 1 auto; }");
   });

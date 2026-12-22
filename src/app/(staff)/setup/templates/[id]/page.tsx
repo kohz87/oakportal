@@ -62,7 +62,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         back="/setup/templates"
         breadcrumb={<Link href="/setup/templates">Document templates</Link>}
         title={template.name}
-        subtitle={(template.isActive ? "" : "Turned off, so it can't be picked for new documents. ") + (word ? WORD_TEMPLATE_LABEL + "." : "Fields such as {{company.name}} fill in from the company record.")}
+        subtitle={(template.isActive ? "" : "Turned off, so it can't be picked for new documents. ") + (word ? WORD_TEMPLATE_LABEL + "." : "Fields such as Company name fill in from the company record.")}
         actions={
           word ? (
             <>

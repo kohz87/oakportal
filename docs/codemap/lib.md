@@ -738,6 +738,8 @@ src/lib/templates/collect-text-blocks.ts — The text of every block that holds 
 src/lib/templates/date-text.ts — "25 Nov 2026" in Singapore time, or null when there is no date
 src/lib/templates/empty-template-doc.ts — The document a new template starts with: one empty paragraph
 src/lib/templates/escape-html.ts — Escapes text for HTML content and attribute values
+src/lib/templates/name-missing-fields.ts — A preview with each gap under its plain name instead of its code
+src/lib/templates/name-missing-fields.test.ts — Tests that only gaps are renamed
 src/lib/templates/drop-doubled-stop.test.ts — Tests for dropDoubledStop
 src/lib/templates/drop-doubled-stop.ts — Drops a value's closing full stop when the sentence's own full stop follows, so no ".." prints
 src/lib/templates/fill-tokens-doubled-stop.test.ts — Tests: HTML fill prints one full stop
@@ -1135,6 +1137,7 @@ src/lib/docx/image-size.ts — Reads picture size from PNG, JPEG or GIF headers.
 src/lib/docx/inline-runs.ts — Text runs for inline content (bold, italic, underline, strike, links, breaks, images).
 src/lib/docx/list-blocks.ts — Bullet and numbered lists with nesting and per-list numbering.
 src/lib/docx/keep-for.ts — How one of several blocks is kept on a page with the rest
+src/lib/docx/keeps-together.ts — Whether a block must stay on one page
 src/lib/docx/number-run.ts — A clause number as text and a tab
 src/lib/docx/word-and-pdf-match.test.ts — Real Chrome and LibreOffice: same words, order and page breaks; bundled font; signature block kept whole
 src/lib/docx/new-block-context.ts — Makes a fresh block context for the body, header or footer.
@@ -1506,6 +1509,7 @@ src/lib/templates/sections/stored-rule-value.ts — A rule's value as the record
 src/lib/templates/sections/record-codes.invariants.test.ts — Every such field and code: a rule compares the stored code; finds a field missing from the list
 src/lib/templates/sections/apply-sections.ts — The document with only the sections that are on; one without sections comes back as the same object
 src/lib/templates/sections/fields-by-section.ts — Every field of a template, inside its standard clauses too, with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
+src/lib/templates/sections/is-yes-no-rule.ts — Whether a Yes or a No answers a rule
 src/lib/templates/sections/fields-in-use.ts — The fields one document prints and asks for, given its sections
 src/lib/templates/sections/fields-in-use.invariants.test.ts — Properties: every blank is counted, and an off section's fields and ID numbers are not
 src/lib/templates/sections/certain-field-keys.ts — The fields that print whatever is ticked
@@ -1649,6 +1653,7 @@ src/lib/templates/company-answers/person-base-key.ts — The key a person's othe
 src/lib/templates/company-answers/person-detail-names.ts — The details a picked person supplies, and which print an ID number
 src/lib/templates/company-answers/person-id-fields.ts — The ID-number fields the person questions supply
 src/lib/templates/company-answers/person-option-labels.ts — One line per person, never two the same
+src/lib/templates/company-answers/person-question-label.ts — What a person question is called when it was given no name ("New director")
 src/lib/templates/company-answers/questions-in-use.ts — The person and fee questions some fields need, with only those details
 src/lib/templates/company-answers/split-company-questions.ts — Parts a batch's values into shared ones and per-company questions
 
@@ -2020,6 +2025,8 @@ src/lib/templates/repeats/whole-rule.ts — The rule that says whether the whole
 ## src/lib/templates/signatures
 src/lib/templates/signatures/place-signatures.ts — Whom each signature block of a document is for
 src/lib/templates/signatures/render-signature.ts — A signature block: room to sign over a line, then the name, what the person signs as, and a line for the date
+src/lib/templates/signatures/signature-lines.ts — The lines of a signature block, the same on paper and in the editors
+src/lib/templates/signatures/signature-lines.test.ts — Property test: the editor draws the lines that print
 src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
 src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id

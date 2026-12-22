@@ -3,6 +3,7 @@
 import { Card } from "@/components/ui/Card";
 import type { CompanyAnswer, CompanyAnswers, CompanyQuestion, CompanySource } from "@/lib/templates/company-answers/company-answer-types";
 import type { Party } from "@/lib/templates/party/party-types";
+import type { ConfigureDetails } from "@/server/generation/sources/load-configure-details";
 import type { CompanyAnswerProblem } from "../_lib/company-answer-state";
 import { FeeQuestion } from "./FeeQuestion";
 import { PersonQuestion } from "./PersonQuestion";
@@ -16,6 +17,8 @@ export interface CompanyAnswersCardProps {
   answers: CompanyAnswers;
   contacts: Readonly<Record<string, Party>>;
   problems: CompanyAnswerProblem[];
+  /** What the server found about each company, with the details of the people picked for it. */
+  details: ConfigureDetails;
   loading: boolean;
   error: string | null;
   onAnswer: (companyId: string, key: string, answer: CompanyAnswer, found?: Party) => void;
@@ -23,7 +26,7 @@ export interface CompanyAnswersCardProps {
 
 // The questions each company answers for itself: who, and which fee, from its own record. One block per company that is
 // asked something. Nothing shows when none is.
-export function CompanyAnswersCard({ questionsOf, asked, sources, answers, contacts, problems, loading, error, onAnswer }: CompanyAnswersCardProps) {
+export function CompanyAnswersCard({ questionsOf, asked, sources, answers, contacts, problems, details, loading, error, onAnswer }: CompanyAnswersCardProps) {
   if (!asked) return null;
   return (
     <Card id="company-answers" title="For each company" subtitle="People and fees come from each company's own record">
@@ -48,7 +51,7 @@ export function CompanyAnswersCard({ questionsOf, asked, sources, answers, conta
                 onAnswer: (answer: CompanyAnswer, found?: Party) => onAnswer(source.companyId, question.key, answer, found),
               };
               return question.type === "person" ? (
-                <PersonQuestion key={question.key} question={question} contacts={contacts} problems={own} {...common} />
+                <PersonQuestion key={question.key} question={question} details={details[source.companyId]?.people ?? {}} contacts={contacts} problems={own} {...common} />
               ) : (
                 <FeeQuestion key={question.key} question={question} problem={own[question.key]} {...common} />
               );

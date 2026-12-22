@@ -2,6 +2,7 @@ import type { Paragraph, Table } from "docx";
 import { isTag, isText, type ChildNode } from "domhandler";
 import { blockElement } from "./block-element";
 import { keepFor } from "./keep-for";
+import { keepsTogether } from "./keeps-together";
 import { paragraphBlock } from "./paragraph-block";
 import type { BlockContext } from "./types";
 
@@ -21,10 +22,14 @@ export function blockNodes(nodes: ChildNode[], ctx: BlockContext): (Paragraph | 
     if (loose.some(shows)) out.push(paragraphBlock(loose, { ...ctx, keep: keepFor(ctx.keep, last !== undefined && loose.includes(last)) }));
     loose = [];
   };
+  const elements = nodes.filter(isTag);
   for (const node of nodes) {
     if (isTag(node) && BLOCK_TAGS.has(node.name)) {
       flush();
-      out.push(...blockElement(node, { ...ctx, keep: keepFor(ctx.keep, node === last) }));
+      const next = elements[elements.indexOf(node) + 1];
+      // The words that lead to a signature block stay with it, as in the PDF (template-page-css.ts).
+      const leads = node.name === "p" && next?.name === "div" && keepsTogether(next);
+      out.push(...blockElement(node, { ...ctx, keep: leads ? "all" : keepFor(ctx.keep, node === last) }));
     } else {
       loose.push(node);
     }

@@ -2,6 +2,7 @@ import type { Paragraph, Table } from "docx";
 import type { Element } from "domhandler";
 import { blockNodes } from "./block-nodes";
 import { headingBlock } from "./heading-block";
+import { keepsTogether } from "./keeps-together";
 import { listBlocks } from "./list-blocks";
 import { pageBreakMode } from "./page-break-mode";
 import { paragraphBlock } from "./paragraph-block";
@@ -11,8 +12,6 @@ import { ruleBlock } from "./rule-block";
 import { tableBlock } from "./table-block";
 import type { BlockContext } from "./types";
 
-const KEEP_TOGETHER = /(^|;)\s*(page-)?break-inside:\s*avoid/i;
-
 // The Word blocks for one block-level element (p, headings, lists, quotes, pre, rules, tables and plain containers).
 export function blockElement(el: Element, outer: BlockContext): (Paragraph | Table)[] {
   const own = readStyle(el);
@@ -20,7 +19,7 @@ export function blockElement(el: Element, outer: BlockContext): (Paragraph | Tab
     ...outer,
     indentTwips: outer.indentTwips + own.indentTwips,
     listIndentTwips: outer.listIndentTwips + own.indentTwips,
-    keep: outer.keep ?? (KEEP_TOGETHER.test(el.attribs.style ?? "") ? "group" : null),
+    keep: outer.keep ?? (keepsTogether(el) ? "group" : null),
   };
   const mode = pageBreakMode(el);
   if (mode === "before") ctx.pageBreak.pending = true;

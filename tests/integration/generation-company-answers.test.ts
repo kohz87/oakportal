@@ -6,6 +6,7 @@ import { encryptText } from "@/lib/crypto/encrypt-text";
 import { db } from "@/lib/db/client";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { loadOakDocFill } from "@/server/generation/load-oak-doc-fill";
+import { loadConfigureDetails } from "@/server/generation/sources/load-configure-details";
 import { loadCompanySources } from "@/server/generation/sources/load-company-sources";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -112,6 +113,34 @@ describe("what a company offers", () => {
     const [source] = await loadCompanySources(t.plain, { templateIds: [t.template.id], companyIds: [company.id] });
     expect(source!.fees).toBeNull();
     expect(JSON.stringify(source)).not.toMatch(/2,?400|Nominee director service/);
+  });
+});
+
+describe("what Configure tells before anything is made", () => {
+  it("names what the record lacks and the picked person's details, masked, and the same blanks as the document then has", async () => {
+    const t = await setup("answers-details");
+    const kopi = await t.company("ZZ UX TEST Kopi");
+    const tan = await t.officer(kopi.id, "ZZ Tan", { number: KOPI_ID });
+    const answers = { [kopi.id]: { "nominee.name": { person: "officer:" + tan.id }, "nominee.fee": { text: "1500" } } };
+    const input = { templateIds: [t.template.id], companyIds: [kopi.id], companyAnswers: answers, documents: [{ companyId: kopi.id, keys: ["company.name", "company.directorsFees", "bank", "zz.unknown"] }] };
+    const found = (await loadConfigureDetails(t.full, input))[kopi.id]!;
+    expect(found.missing).toEqual(["company.directorsFees"]);
+    expect(found.people).toEqual({ "nominee.idNumber": expect.stringMatching(/•.*567D$/), "nominee.address": "" });
+    expect(JSON.stringify(found)).not.toContain(KOPI_ID);
+    const started = await startGenerationBatch(t.full, { templateIds: [t.template.id], companyIds: [kopi.id], masterValues: { bank: "ZZ" }, companyAnswers: answers });
+    const made = await generateBatchItem(t.full, { batchId: started.batchId, itemId: started.items[0]!.itemId });
+    expect([...made.missing].sort()).toEqual(["company.directorsFees", "nominee.address"]);
+    expect((await loadConfigureDetails(t.plain, input))[kopi.id]!.people).toEqual({});
+  });
+
+  it("another workspace's company, template or person gives nothing", async () => {
+    const [t, stranger] = [await setup("details-own"), await setup("details-stranger")];
+    const [kopi, own] = [await t.company("ZZ UX TEST Kopi"), await stranger.company("ZZ UX TEST Own")];
+    const tan = await t.officer(kopi.id, "ZZ Tan", { number: KOPI_ID });
+    const ask = (templateId: string, companyId: string, companyAnswers = {}) => loadConfigureDetails(stranger.full, { templateIds: [templateId], companyIds: [companyId], companyAnswers, documents: [{ companyId: kopi.id, keys: ["company.uen", "company.directorsFees"] }] });
+    await expect(ask(stranger.template.id, kopi.id)).rejects.toThrow("no longer available");
+    expect(await ask(stranger.template.id, own.id)).toEqual({ [own.id]: { missing: [], people: {} } });
+    await expect(ask(stranger.template.id, own.id, { [own.id]: { "nominee.name": { person: "officer:" + tan.id } } })).rejects.toThrow();
   });
 });
 

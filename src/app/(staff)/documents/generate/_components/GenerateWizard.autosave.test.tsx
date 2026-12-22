@@ -19,6 +19,7 @@ vi.mock("../_lib/use-people-setup", () => ({
 }));
 vi.mock("../_lib/use-wizard-session", () => ({ useWizardSession: vi.fn() }));
 vi.mock("../actions/load-company-sources-action", () => ({ loadCompanySourcesAction: vi.fn() }));
+vi.mock("../actions/load-configure-details-action", () => ({ loadConfigureDetailsAction: vi.fn() }));
 vi.mock("../actions/load-rule-values-action", () => ({ loadRuleValuesAction: vi.fn() }));
 vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemAction: vi.fn() }));
 vi.mock("../actions/start-generation-batch-action", () => ({ startGenerationBatchAction: vi.fn() }));

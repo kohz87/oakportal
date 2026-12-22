@@ -4,6 +4,7 @@ import { buildSnapshotData } from "@/lib/templates/build-snapshot-data";
 import { DEFAULT_MARGINS, type PageMargins } from "@/lib/templates/template-page-css";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
+import { nameMissingFields } from "@/lib/templates/name-missing-fields";
 import { letterheadChrome } from "@/lib/templates/letterhead-chrome";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
@@ -50,6 +51,6 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
     ticks: { person: ticks },
   });
-  const bytes = await htmlToPdf({ html, pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
+  const bytes = await htmlToPdf({ html: nameMissingFields(html), pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
   return { bytes, fileName: sanitizeFileName(template.name) + ".pdf" };
 }

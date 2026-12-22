@@ -9,8 +9,8 @@ import { OAK_FIELD, OAK_REF, OAK_SECTION, OAK_SIGNATURE, type FieldAttrs, type S
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { FieldShown } from "./field-node";
 import type { SignatureShown } from "./live-signature-node";
+import { liveSignatureLines } from "./live-signature-lines";
 import { numberDecorations } from "./number-decorations";
-import { signatureLines } from "./signature-lines";
 import { textBlockKey } from "./text-block-key";
 
 // What the editor of a live document draws over the text: each field's value or, on amber, its name; the lines of each signature block; the numbers; what each reference points
@@ -45,9 +45,7 @@ export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null
       if (!target) add({ "data-label": deadRefText(known?.attrs.title ?? null), class: "tpl-ref-gone" });
       else add({ "data-label": target.number ?? target.title, title: target.title });
     } else if (type === OAK_SIGNATURE) {
-      const attrs = node.attrs as SignatureAttrs;
-      const signLines = signatureLines(state, section, attrs);
-      add({ class: attrs.fields.includes("signature") ? "tpl-sign room" : "tpl-sign" }, { signLines });
+      add({ class: "tpl-sign" }, { signLines: liveSignatureLines(state, section, node.attrs as SignatureAttrs) });
     } else if (type === OAK_SECTION && (node.attrs as SectionAttrs).pageBreakBefore) add({ class: "tpl-sec-page" });
     else if (node.isTextblock && made && node.content.size > 0 && !made.has(textBlockKey(node))) add({ class: "oak-own" });
   });

@@ -2053,6 +2053,7 @@ src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Reque
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
 src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
+src/app/(staff)/documents/generate/_components/MissingDetailsCard.tsx — What the companies' records lack for these documents, on Configure
 src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
 src/app/(staff)/documents/generate/_components/SectionsCard.tsx — step 3, Sections: one template's ticks for the batch, then what differs per company
 src/app/(staff)/documents/generate/_components/SectionsCard.test.tsx — Tests the Sections card, one company alone, and the review's list
@@ -2103,6 +2104,12 @@ src/app/(staff)/documents/generate/_lib/with-default-answers.ts — Fills the de
 src/app/(staff)/documents/generate/_lib/use-section-plan.ts — Sections, questions and answers to send, given everything ticked and typed
 src/app/(staff)/documents/generate/_lib/use-rule-values.ts — Loads what the rules read from the companies' records, after typing pauses
 src/app/(staff)/documents/generate/_lib/rule-values-input.ts — What to ask the server for the rules, or null when the page knows it all
+src/app/(staff)/documents/generate/_lib/use-server-values.ts — Values the server works out from what is chosen on the page, after typing pauses
+src/app/(staff)/documents/generate/_lib/use-configure-details.ts — Loads what each company's record lacks and the details of the people picked
+src/app/(staff)/documents/generate/_lib/configure-details-input.ts — What to ask the server about the companies on Configure, or null when nothing comes from a record
+src/app/(staff)/documents/generate/_lib/missing-details.ts — By company, the names of what its record and its picked people lack
+src/app/(staff)/documents/generate/_lib/missing-details.test.ts — Tests what is asked and named as missing, and the line under a picked person
+src/app/(staff)/documents/generate/_lib/person-details-text.ts — The line under a picked person: their other details as they will print
 src/app/(staff)/documents/generate/_lib/section-plan.ts — The sections and fields of each document of the batch
 src/app/(staff)/documents/generate/_lib/section-plan.test.ts — Tests for the plan, what is asked, ticks, a company's line and a reopened draft
 src/app/(staff)/documents/generate/_lib/batch-asks.ts — Which values are asked, for whom, and which are not
@@ -2117,6 +2124,7 @@ src/app/(staff)/documents/generate/_lib/asks-about-people.ts — True for a temp
 src/app/(staff)/documents/generate/_lib/lists-in-use.test.ts — Tests which lists of people the wizard asks each company about, from the sections that are on
 src/app/(staff)/documents/generate/_lib/lists-in-use.ts — The lists of people the documents of this batch really print: a list is asked for a company only when one of its templates has a section for it that is on there
 src/app/(staff)/documents/generate/actions/load-rule-values-action.ts — Server action: what the section rules read for each company
+src/app/(staff)/documents/generate/actions/load-configure-details-action.ts — Server action: what each company's record lacks, and the picked people's details
 src/app/(staff)/documents/generate/actions/load-company-sources-action.ts — Server action: the people and fees each chosen company offers
 src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps a batch with no saved draft in the browser tab so a refresh brings it back
 src/app/(staff)/documents/generate/_lib/is-draft-gone.ts — True when the server says the saved draft is no longer there
@@ -2225,6 +2233,7 @@ src/app/(staff)/documents/generated/[id]/edit/_lib/live-people-lists.ts — The 
 src/app/(staff)/documents/generated/[id]/edit/_lib/live-section-reason.ts — Why this document has a section or not, in a line under its tick
 src/app/(staff)/documents/generated/[id]/edit/_lib/live-answer-now.test.ts — Tests which listed fee or typed amount the document's amount shows as
 src/app/(staff)/documents/generated/[id]/edit/_lib/tickable-sections.ts — The sections a document lists with a tick
+src/app/(staff)/documents/generated/[id]/edit/_lib/tickable-sections.test.ts — Tests that a document with only required sections lists none
 src/app/(staff)/documents/generated/[id]/edit/_components/LiveQuestions.test.tsx — Tests the card's wording without sections, and that an empty left side draws nothing
 src/app/(staff)/documents/generated/[id]/edit/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
 src/app/(staff)/documents/generated/[id]/edit/_lib/set-live-values.ts — The document's values with these changed, by this person, now. person is set when they are the details of one listed person

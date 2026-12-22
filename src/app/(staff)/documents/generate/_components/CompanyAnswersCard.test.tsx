@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../actions/search-party-contacts-action", () => ({ searchPartyContactsAction: vi.fn() }));
 
 import type { CompanyAnswer, CompanyQuestion, CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import type { ConfigureDetails } from "@/server/generation/sources/load-configure-details";
 import { CompanyAnswersCard } from "./CompanyAnswersCard";
 
 const PERSON: CompanyQuestion = {
@@ -19,8 +20,8 @@ const SOURCE: CompanySource = {
   ],
   fees: [{ id: "f1", label: "Nominee director service, S$2,400 a year", service: "Nominee director service", family: "ZZ", fixed: true, amount: "S$2,400.00" }, { id: "f2", label: "Payroll, priced by quantity", service: "Payroll", family: "ZZ", fixed: false, amount: null }],
 };
-const show = (question: CompanyQuestion, answer?: CompanyAnswer, source = SOURCE) =>
-  renderToStaticMarkup(<CompanyAnswersCard questionsOf={() => [question]} asked sources={[source]} answers={answer ? { c1: { [question.key]: answer } } : {}} contacts={{}} problems={[]} loading={false} error={null} onAnswer={() => {}} />);
+const show = (question: CompanyQuestion, answer?: CompanyAnswer, source = SOURCE, details: ConfigureDetails = {}) =>
+  renderToStaticMarkup(<CompanyAnswersCard questionsOf={() => [question]} asked sources={[source]} answers={answer ? { c1: { [question.key]: answer } } : {}} contacts={{}} problems={[]} details={details} loading={false} error={null} onAnswer={() => {}} />);
 
 describe("CompanyAnswersCard", () => {
   it("lists the company's people under their headings, two of one name apart, with Someone else last", () => {
@@ -31,8 +32,11 @@ describe("CompanyAnswersCard", () => {
     expect(html).not.toContain("Search contacts");
   });
 
-  it("says what a pick fills in, and asks for it when a name is typed instead", () => {
+  it("says what a pick fills in, with the values once they are known, and asks for it when a name is typed instead", () => {
     expect(show(PERSON, { person: "officer:1" })).toContain("Also fills in: Nominee&#x27;s address.");
+    const picked = (address: string) => show(PERSON, { person: "officer:1" }, SOURCE, { c1: { missing: [], people: { "nominee.address": address } } });
+    expect(picked("1 ZZ Road\nSingapore 048616")).toContain("Address: 1 ZZ Road, Singapore 048616<");
+    expect(picked(" ")).toContain("Address: none on record<");
     const typed = show(PERSON, { text: "ZZ Nora" });
     expect(typed).toContain("Search contacts");
     expect(typed).toContain('name="company-c1-nominee.name-nominee.address"');

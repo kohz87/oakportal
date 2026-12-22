@@ -105,6 +105,14 @@ describe("New from sections", () => {
     expect(lost()).toEqual([]);
   });
 
+  it("leaves a template without text out of the list, and says how many there are", () => {
+    const listed = ComposeForm({ sources: [source("blank", []), ...SOURCES], canShare: true });
+    slots.next = 0;
+    const side = findElements(listed, (element) => element.type === SideBySide)[0]!.props.side as ReactNode;
+    expect(findElements(side, (element) => element.type === SourceCard).map((element) => element.props.source.id)).toEqual(["one", "two", "off"]);
+    expect(findElements(side, (element) => element.type === "p").map((element) => element.props.children)).toEqual(["1 template has no text yet, so it is not listed."]);
+  });
+
   it("greys Word templates and names them, and a section that cannot be used says why", () => {
     const words = all((element) => element.props.title === "Word templates")[0]!;
     expect(words.props.subtitle).toContain("Convert one first");

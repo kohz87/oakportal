@@ -38,6 +38,7 @@ import {
 } from "../_lib/wizard-types";
 import { CompanyAnswersCard } from "./CompanyAnswersCard";
 import { DiscardBatchDraftButton } from "./DiscardBatchDraftButton";
+import { MissingDetailsCard } from "./MissingDetailsCard";
 import { PeopleCard } from "./PeopleCard";
 import { ReviewSectionsCard } from "./ReviewSectionsCard";
 import { SectionsCard } from "./SectionsCard";
@@ -124,7 +125,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const labelOf = (key: string) => merged.get(key)?.label ?? ruleFieldLabel(key);
   const personProblems = [...people.problems, ...people.answerProblems];
   const masterValues = masterPayload(keys, state.masterValues, specs);
-  const missing = [...missingMasterValues(keys.filter((key) => printed.has(key)), masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key)), ...sections.answers.missing];
+  const missing = [...missingMasterValues(keys.filter((key) => printed.has(key)), masterValues).map((key) => merged.get(key)?.label ?? fieldLabel(key)), ...sections.answers.missing, ...sections.details.missing.flatMap(({ company: name, labels }) => labels.map((label) => label + " (" + name + ")"))];
   const limitProblem = companyLimitProblem(state.companyIds.length, state.templateIds.length);
   const valueProblems = masterValueProblems(specs, state.masterValues);
   const valueProblemLines = specs.flatMap((spec) => (valueProblems[spec.key] ? [spec.label + ": " + valueProblems[spec.key]] : [])).concat(sections.answers.problems.map((problem) => problem.label + ": " + problem.message));
@@ -265,10 +266,12 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
               answers={state.companyAnswers}
               contacts={state.pickedContacts}
               problems={sections.answers.problems}
+              details={sections.details.of}
               loading={company.loading}
               error={company.error}
               onAnswer={company.answer}
             />
+            <MissingDetailsCard missing={sections.details.missing} error={sections.details.error} />
             <PeopleCard
               sections={people.sections}
               chosen={people.chosen}

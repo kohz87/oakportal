@@ -49,9 +49,9 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     expect(await side()).toContain("Directors who sign");
     expect(await side()).toContain("The current directors on the company record. Each one gets a signature block.");
     expect(await ticked()).toEqual([true, true, false, false]);
-    const blocks = await page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n")));
-    expect(blocks[0]).toEqual(["Signature", "ZZ Tan", "Director"]);
-    expect(blocks[1]!.slice(0, 2)).toEqual(["Signature", "ZZ Lim"]);
+    const blocks = await page.$$eval(".tpl-paper .tpl-sign", (all) => all.map((one) => (one as HTMLElement).innerText.split("\n").filter((one) => one.trim() !== "")));
+    expect(blocks[0]).toEqual(["_".repeat(30), "ZZ Tan", "Director"]);
+    expect(blocks[1]!.slice(0, 2)).toEqual(["_".repeat(30), "ZZ Lim"]);
     expect(await page.$$(".tpl-paper .tpl-sign .oak-field-blank")).toHaveLength(1);
   });
 

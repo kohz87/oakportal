@@ -17,17 +17,14 @@ export interface SourceCardProps {
 // One template to pick from: its name, how many of its sections are picked, and (when open) a tick for each. A section that cannot be used is
 // greyed and says why.
 export function SourceCard({ source, picked, open, onToggle, onPick }: SourceCardProps) {
-  const empty = source.pieces.length === 0;
   return (
     <Card
       title={source.name}
-      subtitle={(source.active ? "" : "Switched off. ") + (empty ? "It has no text yet." : countNoun(picked.size, "section") + " picked")}
+      subtitle={(source.active ? "" : "Switched off. ") + countNoun(picked.size, "section") + " picked"}
       actions={
-        empty ? null : (
-          <Button onClick={onToggle} aria-expanded={open} aria-label={(open ? "Close " : "Show sections of ") + source.name}>
-            {open ? "Close" : "Show sections"}
-          </Button>
-        )
+        <Button onClick={onToggle} aria-expanded={open} aria-label={(open ? "Close " : "Show sections of ") + source.name}>
+          {open ? "Close" : "Show sections"}
+        </Button>
       }
     >
       {open ? (

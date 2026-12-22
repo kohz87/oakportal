@@ -41,11 +41,11 @@ describe("sections in templates (integration)", () => {
     expect(value.contentJson).toEqual(SECTIONED);
     expect(value.placeholders).toEqual([
       { type: "field", key: "meeting.venue", sections: ["a"], always: false, decides: [] },
-      { type: "field", key: "nominee", sections: [], always: false, decides: ["b"] },
+      { type: "field", key: "nominee", sections: [], always: false, decides: ["b"], yesNo: true },
     ]);
     await saveTemplateFieldTypes(user.ctx, { templateId: value.id, fields: [{ key: "nominee", valueType: "boolean", options: [] }] });
     const saved = await updateTemplate(user.ctx, value.id, { ...BASE, contentJson: SECTIONED });
-    expect(saved.value.placeholders).toContainEqual({ type: "field", key: "nominee", sections: [], always: false, decides: ["b"], valueType: "boolean" });
+    expect(saved.value.placeholders).toContainEqual({ type: "field", key: "nominee", sections: [], always: false, decides: ["b"], valueType: "boolean", yesNo: true });
   });
 
   it("refuses a repeat across two sections, naming the place, and leaves the template as it was", async () => {

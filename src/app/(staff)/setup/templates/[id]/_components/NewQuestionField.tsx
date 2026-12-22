@@ -42,7 +42,7 @@ export function NewQuestionField({ doc, onAdd }: NewQuestionFieldProps) {
             {error}
           </span>
         ) : (
-          <span className="foot-note">Asked each time a document is made.</span>
+          <span className="foot-note">Asked each time a document is made, to answer Yes or No. For other answers, save and set its type under Field types.</span>
         )}
       </Field>
       <div className="acts">
