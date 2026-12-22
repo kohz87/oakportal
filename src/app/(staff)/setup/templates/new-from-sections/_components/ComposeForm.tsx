@@ -104,7 +104,7 @@ export function ComposeForm({ sources, canShare }: ComposeFormProps) {
         }
       >
         <div className="tpl-editor">
-          <Card title="Your template" subtitle="An own copy never changes with its source. A standard clause changes in every template that uses it, never in a document.">
+          <Card title="Your template" subtitle="Your own copy stays as it is when its source changes. A standard clause changes in every template that uses it, never in a document.">
             <Field label="Name">
               <TextInput value={name} maxLength={200} required placeholder="For example, Bank account and filing" onChange={(event) => setName(event.target.value)} />
             </Field>

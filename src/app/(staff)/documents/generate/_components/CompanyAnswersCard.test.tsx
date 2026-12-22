@@ -17,7 +17,7 @@ const SOURCE: CompanySource = {
     { key: "officer:1", name: "ZZ Tan", headings: ["directors"], corporate: false, detail: "S••••123A" },
     { key: "officer:2", name: "ZZ Tan", headings: ["secretaries"], corporate: false, detail: "S••••456B" },
   ],
-  fees: [{ id: "f1", label: "Nominee director service, S$2,400 a year", service: "Nominee director service", family: "ZZ", fixed: true }, { id: "f2", label: "Payroll, priced by quantity", service: "Payroll", family: "ZZ", fixed: false }],
+  fees: [{ id: "f1", label: "Nominee director service, S$2,400 a year", service: "Nominee director service", family: "ZZ", fixed: true, amount: "S$2,400.00" }, { id: "f2", label: "Payroll, priced by quantity", service: "Payroll", family: "ZZ", fixed: false, amount: null }],
 };
 const show = (question: CompanyQuestion, answer?: CompanyAnswer, source = SOURCE) =>
   renderToStaticMarkup(<CompanyAnswersCard questionsOf={() => [question]} asked sources={[source]} answers={answer ? { c1: { [question.key]: answer } } : {}} contacts={{}} problems={[]} loading={false} error={null} onAnswer={() => {}} />);

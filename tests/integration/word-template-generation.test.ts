@@ -151,7 +151,7 @@ describe("generating from an Oakcloud Word template", () => {
     await getStorageProvider().remove(ws.id + "/templates/oakdoc/wg-missing.docx");
     const result = await renderBatchItem(ctx, { batchId, itemId });
     expect(result.status).toBe("FAILED");
-    expect(result.message).toBe("The Word file for this template hasn't been imported yet. An administrator can restore Word files in Setup › Backup.");
+    expect(result.message).toBe("The Word file for this template hasn't been imported yet. An administrator can upload it in Setup › Templates, or restore it in Setup › Backup.");
     const gone = await wordTemplate(ws.id, user.id, "Never imported", null, ["company.name"], ws.id + "/templates/oakdoc/nothing.docx");
     const company = await db.company.findFirstOrThrow({ where: { workspaceId: ws.id } });
     await expect(startGenerationBatch(ctx, { templateIds: [gone.id], companyIds: [company.id], masterValues: {} })).rejects.toBeInstanceOf(ValidationError);

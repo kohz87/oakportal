@@ -85,7 +85,7 @@ export function PersonQuestion({ question, source, answer, contacts, name, probl
                   name={name + "-" + detail.key}
                   value={typed.details?.[detail.key] ?? ""}
                   problem={problems[detail.key]}
-                  placeholder="Leave blank to show a highlighted placeholder"
+                  placeholder="Can stay blank for now"
                   onChange={(value) => type(typed.text, { ...typed.details, [detail.key]: value })}
                 />
               ))

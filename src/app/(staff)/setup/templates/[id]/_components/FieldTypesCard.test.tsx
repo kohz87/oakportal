@@ -50,6 +50,6 @@ describe("FieldTypesCard", () => {
   });
 
   it("says when the template asks for no values", () => {
-    expect(render([])).toContain("This template asks for no values.");
+    expect(render([])).toContain("The saved template asks for no values.");
   });
 });

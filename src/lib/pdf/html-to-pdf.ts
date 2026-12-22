@@ -44,8 +44,8 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       printBackground: true,
       timeout: RENDER_TIMEOUT_MS,
       displayHeaderFooter: hasBands,
-      headerTemplate: input.header ? htmlBand(input.header) : "<span></span>",
-      footerTemplate: input.footer ? htmlBand(input.footer) : "<span></span>",
+      headerTemplate: input.header ? htmlBand(input.header, input.margins) : "<span></span>",
+      footerTemplate: input.footer ? htmlBand(input.footer, input.margins) : "<span></span>",
       margin: {
         top: input.margins.top + "mm",
         right: input.margins.right + "mm",

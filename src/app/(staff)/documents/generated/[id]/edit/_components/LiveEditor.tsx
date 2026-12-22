@@ -39,6 +39,7 @@ import { saveLiveDocumentAction } from "../actions/save-live-document-action";
 import { chosenField } from "../_lib/chosen-field";
 import { countFieldPlaces } from "../_lib/count-field-places";
 import { movedSectionsText } from "../_lib/moved-sections-text";
+import { tickableSections } from "../_lib/tickable-sections";
 import { setLiveValues, type LiveValues } from "../_lib/set-live-values";
 import { BlankStepper } from "./BlankStepper";
 import { FieldPopover } from "./FieldPopover";
@@ -228,7 +229,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
           <>
             <SectionTicks sections={shown.sections} state={state} onTick={tick} />
             <LivePeople state={state} offered={lists} busy={picking} onPerson={(...picked) => void setPerson(...picked)} />
-            <LiveQuestions documentId={documentId} state={state} questions={shown.questions} source={source} names={names} onChange={change} />
+            <LiveQuestions documentId={documentId} state={state} sectioned={tickableSections(shown.sections).length > 0} questions={shown.questions} source={source} names={names} onChange={change} />
           </>
         }
       >
@@ -240,12 +241,14 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
           </div>
         </div>
       </SideBySide>
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
       <EditorSaveBar
+        error={
+          error ? (
+            <p className="form-error full" role="alert">
+              {error}
+            </p>
+          ) : null
+        }
         dirty={dirty}
         pending={saving}
         onSave={() => void save()}

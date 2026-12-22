@@ -15,6 +15,10 @@
   .floatbar-end { flex: 1 0 100%; gap: 8px; }
   .floatbar .btn { padding-inline: 14px; }
   .floatbar .btn svg { display: none; }
+  /* Back alone needs no row of its own. */
+  .floatbar-start:empty { display: none; }
+  .floatbar-start:not(:has(.floatbar-hint)) { flex: 0 0 auto; }
+  .floatbar-start:not(:has(.floatbar-hint)) ~ .floatbar-end { flex: 1 1 auto; }
   .floatbar-long { display: none; }
   .floatbar-short { display: inline; }
 }

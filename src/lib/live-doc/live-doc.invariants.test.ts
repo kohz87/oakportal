@@ -146,6 +146,11 @@ describe("what a field prints", () => {
       expect(printFieldValue(spec(type), fieldInputValue(printed, type))).toBe(printed);
     }
   });
+  it("an amount in its box has no S$ of its own: the box shows one", () => {
+    expect(fieldInputValue("S$2,400.00", "currency")).toBe("2,400.00");
+    expect(fieldInputValue("S$2,400.00", "fee")).toBe("2,400.00");
+    expect(fieldInputValue("S$ is text here", "text")).toBe("S$ is text here");
+  });
 });
 
 describe("what a browser may send", () => {

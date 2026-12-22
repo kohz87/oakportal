@@ -89,7 +89,7 @@ describe("splitCompanyQuestions", () => {
 });
 
 describe("defaultCompanyAnswer for a fee", () => {
-  const fee = (id: string, service: string, fixed = true): CompanyFee => ({ id, label: id, service, family: "ZZ Family", fixed });
+  const fee = (id: string, service: string, fixed = true): CompanyFee => ({ id, label: id, service, family: "ZZ Family", fixed, amount: fixed ? "S$1.00" : null });
   const source = (fees: CompanyFee[] | null): Pick<CompanySource, "people" | "contactsHidden" | "fees"> => ({ people: [], contactsHidden: false, fees });
   const asked = (service: string | null) => ({ key: "f", label: "Fee", type: "fee" as const, service });
 

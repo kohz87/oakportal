@@ -76,6 +76,10 @@ describe("the parts a template offers for a new one", () => {
   });
 
   it("cuts a long start at a word", () => {
+    // The heading is the name above the preview already; a part with only a place to sign says so.
+    expect(piecePreview([line("Opening"), line("Resolved that")], "Opening")).toBe("Resolved that");
+    expect(piecePreview([line("Opening")], "Opening")).toBe("Opening");
+    expect(piecePreview([line("Signed"), { type: "oakSignature", attrs: { role: "Director", fields: ["signature"] } }], "Signed")).toBe("A signature block");
     const preview = piecePreview([line("{{#each officers as officer}}"), line("That the Company enter into a nominee director agreement with the new director today")]);
     expect(preview).toBe("That the Company enter into a nominee director agreement…");
     expect(piecePreview([])).toBe("");

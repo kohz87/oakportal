@@ -15,7 +15,7 @@ export async function loadLiveSources(ctx: Ctx, input: { companyId: string | nul
   try {
     const listed = await listCompanyPeople(ctx, companyId);
     const fees = types.has("fee") ? await listCompanyFees(ctx, companyId) : null;
-    return { companyId, ...listed, fees: fees && fees.map(({ id, label, service, family, fixed }) => ({ id, label, service, family, fixed })) };
+    return { companyId, ...listed, fees };
   } catch (err) {
     if (err instanceof NotFoundError) return null;
     throw err;

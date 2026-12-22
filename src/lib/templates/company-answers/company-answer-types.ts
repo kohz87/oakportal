@@ -25,8 +25,9 @@ export type FeeQuestionSpec = Extract<CompanyQuestion, { type: "fee" }>;
 // One of a company's current people, as the browser gets them. detail tells two people of one name apart; an ID number in it is masked.
 export type CompanyPerson = { key: string; name: string; headings: PersonHeading[]; corporate: boolean; detail: string };
 
-// A fee on one of a company's active services. fixed is false for a fee priced by quantity, which has no single amount to fill in.
-export type CompanyFee = { id: string; label: string; service: string; family: string; fixed: boolean };
+// A fee on one of a company's active services. fixed is false for a fee priced by quantity, which has no single amount to fill in; amount is what a
+// fixed fee prints.
+export type CompanyFee = { id: string; label: string; service: string; family: string; fixed: boolean; amount: string | null };
 
 // What one company offers. contactsHidden: the person may not read contacts, so the list may be short of some and there is no search.
 // fees is null when the person may not see fees (nothing about them leaves the server).

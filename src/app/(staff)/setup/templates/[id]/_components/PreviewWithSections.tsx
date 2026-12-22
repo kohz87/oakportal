@@ -36,18 +36,18 @@ export function PreviewWithSections({ href, sections, decisions }: PreviewWithSe
       <Dialog open={open} onClose={() => setOpen(false)} label="Preview PDF" keepWhenTyped>
         <h2>Preview PDF</h2>
         <p>Tick the sections to print. The preview shows the template as last saved, with the sample company.</p>
-        <div className="stack">
+        <div className="list">
           {sections.map((section) => (
-            <label key={section.id} className="check-row">
+            <label key={section.id} className="li wiz-pick">
               <input
                 type="checkbox"
                 checked={section.use === "required" || ticks[section.id] === true}
                 disabled={section.use === "required"}
                 onChange={(event) => setChanged({ ...changed, [section.id]: event.target.checked })}
               />
-              <span>
-                {sectionLabel(section.title)}
-                <span className="tpl-sec-use">{describeSectionUse(section, ruleFieldLabel)}</span>
+              <span className="a">
+                <b>{sectionLabel(section.title)}</b>
+                <span>{describeSectionUse(section, ruleFieldLabel)}</span>
               </span>
             </label>
           ))}

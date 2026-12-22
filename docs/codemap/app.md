@@ -46,7 +46,7 @@ src/app/(staff)/documents/forms/[id]/builder/_components/HtmlOrSourceEditor.tsx 
 src/app/(staff)/documents/forms/[id]/builder/_lib/info-editor-link-options.test.ts — Test: INFO_EDITOR_LINK_OPTIONS
 src/app/(staff)/documents/forms/[id]/builder/_lib/info-editor-link-options.ts — The link options of the info text editor: no target or rel, so its own output stays editable
 src/app/favicon.ico — Site icon
-src/app/fonts.ts — Google fonts (Geist, Geist Mono, signature script) and their CSS variables
+src/app/fonts.ts — Fonts (Geist, Geist Mono, signature script, and Gelasio for the text of documents) and their CSS variables
 src/app/layout.tsx — Root layout: html/body, title, globals.css
 src/app/page-titles.test.ts — Test: every page sets a browser-tab title ending in "· Oakportal"
 
@@ -2162,7 +2162,7 @@ src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — Text
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the spelling of the empty envelopes card
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
 src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.test.tsx — Tests the three save states of the editor save row
-src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving or saved, and Save
+src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving, saved or why a save was refused, and Save
 src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalize button form; secondary where Edit is the main action
 src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.test.tsx — Tests Delete needs permission and an archived document has no Archive in the menu
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
@@ -2223,6 +2223,9 @@ src/app/(staff)/documents/generated/[id]/edit/_lib/live-answer-now.ts — The an
 src/app/(staff)/documents/generated/[id]/edit/_lib/live-people-lists.test.ts — Tests the rows, order, notes and titles of the people cards
 src/app/(staff)/documents/generated/[id]/edit/_lib/live-people-lists.ts — The lists of people a live document prints, each with whoever is in it and whoever could be
 src/app/(staff)/documents/generated/[id]/edit/_lib/live-section-reason.ts — Why this document has a section or not, in a line under its tick
+src/app/(staff)/documents/generated/[id]/edit/_lib/live-answer-now.test.ts — Tests which listed fee or typed amount the document's amount shows as
+src/app/(staff)/documents/generated/[id]/edit/_lib/tickable-sections.ts — The sections a document lists with a tick
+src/app/(staff)/documents/generated/[id]/edit/_components/LiveQuestions.test.tsx — Tests the card's wording without sections, and that an empty left side draws nothing
 src/app/(staff)/documents/generated/[id]/edit/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
 src/app/(staff)/documents/generated/[id]/edit/_lib/set-live-values.ts — The document's values with these changed, by this person, now. person is set when they are the details of one listed person
 src/app/(staff)/documents/generated/[id]/edit/_lib/typed-value.ts — A value somebody typed in the document itself
@@ -3601,6 +3604,9 @@ src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The people l
 src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — Server action: the people lists, their questions and who can be picked
 src/app/(staff)/documents/generate/actions/search-party-contacts-action.ts — Server action: search contacts for a people list
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
+src/app/(staff)/documents/generate/_lib/needs-person-row.ts — Whether a picked person needs a row under the list, or their tick says it all
+src/app/(staff)/documents/generate/_lib/needs-person-row.test.ts — Tests for the above
+src/app/(staff)/documents/generate/_lib/person-fields-asked.ts — What one picked person is asked
 src/app/(staff)/documents/generate/_lib/master-value-problems.test.ts — Checks time keys are recognised and a typed value that is not a time is flagged
 src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed so far, by key
 src/app/(staff)/documents/generate/_lib/company-limit.test.ts — Tests for companyLimit

@@ -23,6 +23,8 @@ export interface FieldTypeRowProps {
 export function FieldTypeRow({ spec, type, options, disabled, suppliedBy, onChange }: FieldTypeRowProps) {
   const chosen = options.split("\n").filter(Boolean);
   const optionsList = (Object.keys(FIELD_TYPE_LABELS) as FieldType[]).map((item) => ({ value: item, label: FIELD_TYPE_LABELS[item] }));
+  // Once a type is set here, the one Automatic would give is not known on this page.
+  const automatic = spec.source === "set" ? "Automatic" : "Automatic (" + FIELD_TYPE_LABELS[spec.type].charAt(0).toLowerCase() + FIELD_TYPE_LABELS[spec.type].slice(1) + ")";
   return (
     <div className="field-type-row">
       <p className="field-type-name">{spec.label}</p>
@@ -30,7 +32,7 @@ export function FieldTypeRow({ spec, type, options, disabled, suppliedBy, onChan
         <SelectInput
           disabled={disabled}
           value={type ?? ""}
-          options={[{ value: "", label: "Automatic (" + FIELD_TYPE_LABELS[spec.type].charAt(0).toLowerCase() + FIELD_TYPE_LABELS[spec.type].slice(1) + ")" }, ...optionsList]}
+          options={[{ value: "", label: automatic }, ...optionsList]}
           onChange={(event) => {
             const next = event.target.value === "" ? null : (event.target.value as FieldType);
             // Options mean something else for each of these types, so they start empty.

@@ -7,6 +7,7 @@ describe("fieldLabel", () => {
     expect(fieldLabel("custom.agm_date")).toBe("AGM date");
     expect(fieldLabel("meeting.venue")).toBe("Meeting venue");
     expect(fieldLabel("meetingVenue")).toBe("Meeting venue");
+    expect(fieldLabel("new_director.idNumber")).toBe("New director ID number");
     expect(fieldLabel("Directors")).toBe("Directors");
   });
 });

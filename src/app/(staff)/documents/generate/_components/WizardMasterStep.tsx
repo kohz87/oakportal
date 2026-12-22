@@ -47,7 +47,7 @@ export function WizardMasterStep({ specs, values, problems = {}, hints = {}, not
             value={values[spec.key] ?? ""}
             problem={problems[spec.key]}
             hint={hints[spec.key]}
-            placeholder="Leave blank to show a highlighted placeholder"
+            placeholder="Can stay blank for now"
             onChange={(value) => onChange(spec.key, value)}
           />
         ))}

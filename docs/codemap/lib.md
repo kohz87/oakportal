@@ -717,7 +717,7 @@ src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
 src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOffice (OAK_SOFFICE overrides the "soffice" command). "unavailable" means LibreOffice is not installed, which is not an error: the document stays Word-only. A conversion that was started and failed throws.
-src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates
+src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
 src/lib/pdf/embed-page-font.ts — Puts the bundled Gelasio files into a page for the printer
@@ -1556,7 +1556,7 @@ src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states 
 src/lib/live-doc/apply-live-rules.ts — Decides the sections again after a value changed and says which moved; a person's tick stays
 src/lib/live-doc/blank-keys.ts — The names of the fields still blank in the text, each once, for the notes on the generation record: "officers.address" for a listed person's
 src/lib/live-doc/check-live-json.ts — The text and values of a live document as sent or stored, checked
-src/lib/live-doc/field-input-value.ts — A printed value as its box takes it: "1 Dec 2026" as "2026-12-01", "2:30 pm" as "14:30", "Yes" as "yes"
+src/lib/live-doc/field-input-value.ts — A printed value as its box takes it: "1 Dec 2026" as "2026-12-01", "2:30 pm" as "14:30", "Yes" as "yes", "S$2,400.00" as "2,400.00"
 src/lib/live-doc/field-source.ts — Where the value of a template field comes from when a document is made: the records Oakportal reads itself, an engagement letter's agreement, else the batch
 src/lib/live-doc/find-blanks.ts — Every place in the text whose field has no value, in order
 src/lib/live-doc/change-live-text.ts — A change made to all text of a live document, also what is off, taken out or a pattern

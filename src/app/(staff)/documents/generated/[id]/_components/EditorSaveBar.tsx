@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui";
 
 export interface EditorSaveBarProps {
@@ -13,13 +14,16 @@ export interface EditorSaveBarProps {
   status?: string;
   /** True when there is nothing to save. */
   disabled?: boolean;
+  /** Why the last save was refused, as an alert. In the bar, so it is in view wherever the page is scrolled. */
+  error?: ReactNode;
 }
 
 // The line under the editor: what is happening to the text, and Save. It stays at the bottom of the editor while the page scrolls.
-export function EditorSaveBar({ dirty, pending, onSave, label = "Save", status: said, disabled = false }: EditorSaveBarProps) {
+export function EditorSaveBar({ dirty, pending, onSave, label = "Save", status: said, disabled = false, error }: EditorSaveBarProps) {
   const status = said ?? (pending ? "Saving..." : dirty ? "Unsaved changes. Saving prints the PDF again." : "All changes saved.");
   return (
     <div className="tpl-save-row stuck">
+      {error}
       <span className="tpl-status" role="status">
         {status}
       </span>

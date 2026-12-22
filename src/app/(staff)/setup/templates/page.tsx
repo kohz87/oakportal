@@ -17,7 +17,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The Word templates behind document generation. ?q= searches by name; ?cat= still narrows to one category.
+// The templates behind document generation. ?q= searches by name; ?cat= still narrows to one category.
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
   const ctx = await requireCtx();
@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: PageProps) {
     <>
       <PageHead
         title="Document templates"
-        subtitle={countNoun(total, "Word template") + " used by document generation"}
+        subtitle={countNoun(total, "template") + " used by document generation"}
         actions={
           <>
             {canCreate ? <ButtonLink href="/setup/templates/new-from-sections">New from sections</ButtonLink> : null}

@@ -683,6 +683,7 @@ src/styles/table-rows.test.ts — Tests the table row colours (stripe, hover, ti
 src/styles/forms-choices.css — choices on the public form and in the builder: option boxes, buttons and cards, nested choices, signature box, searchable list, option lists dialog
 src/styles/forms-choices.test.ts — Test: the choices stylesheet uses no hex colours, has a phone rule, a pill focus style, equal-height pills and cards, and a locked-option style
 src/styles/forms-layout.test.ts — Test: repeat section spans the form grid, labels break between words, review control is a 2-column grid, answer labels align to the row top
+src/styles/document-screens.test.ts — CSS rule tests for the screens of document generation: the editor's paper matches the printed page
 src/styles/walk-faults.test.ts — CSS rule tests for the layout faults found in the browser walk-through
 
 ## src/components/history

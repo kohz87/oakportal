@@ -235,6 +235,9 @@ A repeating section is the questions between a start and an end marker. On the p
 - A value in the text is pale violet and a blank is amber with the field's name. Clicking one opens `.live-pop`: change it everywhere, or only here as my own text. A violet line stands beside a paragraph somebody rewrote. "Next blank" walks through the blanks.
 - When an answer switches a section by its rule, a message says which and offers Undo. A person's own tick is never moved. Text of a section that is off is kept with its edits.
 - When the answer that holds the financial year changes, directors' fees read from the record turn into a marked blank; they come back when the saved year does.
+- The paper of every editor (`.tpl-paper`) has the printed page's font (Gelasio, `--font-gelasio`), its level figures and its heading sizes; a test compares the two.
+- A document with nothing to tick or ask takes the full width: the left side must then draw nothing at all (`.tpl-side:empty`).
+- Why a save was refused is shown inside the save bar (`EditorSaveBar` `error`), never below the document.
 
 ## History pages
 

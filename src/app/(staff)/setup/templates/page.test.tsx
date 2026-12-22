@@ -20,8 +20,8 @@ vi.mock("next/navigation", () => ({
 describe("templates page", () => {
   it("subtitle counts every template, not the search results", async () => {
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ q: "zzz" }) }));
-    expect(html).toContain("5 Word templates used by document generation");
-    expect(html).not.toContain("0 Word templates");
+    expect(html).toContain("5 templates used by document generation");
+    expect(html).not.toContain("0 templates");
     expect(html).toContain("No templates match “zzz”");
     expect(html).toContain("Clear search");
   });

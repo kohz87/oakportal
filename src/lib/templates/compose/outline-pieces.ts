@@ -37,7 +37,7 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
     return [{
       index,
       title,
-      preview: piecePreview(wording),
+      preview: piecePreview(wording, title),
       clause: clause === null ? null : clauseLabel(clause),
       holds: templatePartialKeys({ type: "doc", content: wording }).map(clauseLabel),
       problem:

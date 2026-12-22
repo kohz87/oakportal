@@ -5,7 +5,7 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 export function fieldLabel(key: string): string {
   const spaced = key
     .replace(/^custom\./i, "")
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
     .replace(/[._-]+/g, "_")
     .trim();
   return spaced ? humanizeEnum(spaced) : key;

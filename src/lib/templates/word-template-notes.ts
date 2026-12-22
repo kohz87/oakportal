@@ -8,7 +8,7 @@ export const WORD_TEMPLATE_PREVIEW_REFUSAL = "Word templates can't be previewed 
 export const WORD_TEMPLATE_EDIT_REFUSAL = "Word templates can't be edited here. Replace the Word file instead.";
 export const WORD_TEMPLATE_OFF = "This Word template is turned off, so its file can't be replaced. Turn it on first.";
 export const WORD_TEMPLATE_REFUSAL =
-  "The Word file for this template hasn't been imported yet. An administrator can restore Word files in Setup › Backup.";
+  "The Word file for this template hasn't been imported yet. An administrator can upload it in Setup › Templates, or restore it in Setup › Backup.";
 export const WORD_TEMPLATE_MISMATCH = "The Word file for this template doesn't match its record. An administrator can replace it in Setup › Templates.";
 export const PDF_UNAVAILABLE_NOTE = "PDF not available yet: LibreOffice isn't installed on the server";
 export const WORD_DOCUMENT_NO_EDIT = "This document is a Word file, so its text can't be edited here. Download the Word file to change it.";

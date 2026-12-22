@@ -83,8 +83,7 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
           <EditorContent editor={editor} />
         </div>
       </div>
-      <EditorSaveBar dirty={html !== saved} pending={pending} />
-      <FormError state={state} />
+      <EditorSaveBar dirty={html !== saved} pending={pending} error={<FormError state={state} />} />
     </form>
   );
 }

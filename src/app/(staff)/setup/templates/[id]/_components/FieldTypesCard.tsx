@@ -49,7 +49,7 @@ export function FieldTypesCard({ templateId, specs, canEdit, primary = false, as
   if (specs.length === 0) {
     return (
       <Card id="field-types" title="Field types">
-        <p className="sub">This template asks for no values.</p>
+        <p className="sub">The saved template asks for no values. One you add to the text shows here once it is saved.</p>
       </Card>
     );
   }

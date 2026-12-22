@@ -34,7 +34,7 @@ export async function loadCompanySources(ctx: Ctx, input: { templateIds: readonl
         companyName: company.name,
         people: listed.people,
         contactsHidden: listed.contactsHidden,
-        fees: fees && fees.map(({ id, label, service, family, fixed }) => ({ id, label, service, family, fixed })),
+        fees,
       };
     }),
   );

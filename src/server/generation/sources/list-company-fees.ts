@@ -11,7 +11,7 @@ const FREQUENCY: Record<BillingFrequency, string> = { MONTHLY: "a month", QUARTE
 // The active fees on a company's active services, as "Nominee director service, S$2,400 a year", with the amount each prints. A fee priced
 // by quantity is listed with no amount. Null, and nothing read, for someone who may not see fees (billing:read). A service that has ended,
 // or is paused, and a fee included at no charge are left out.
-export async function listCompanyFees(ctx: Ctx, companyId: string): Promise<(CompanyFee & { amount: string | null })[] | null> {
+export async function listCompanyFees(ctx: Ctx, companyId: string): Promise<CompanyFee[] | null> {
   if (!(await hasPermission(ctx, "billing", "read"))) return null;
   const db = getScopedDb(ctx);
   const services = await db.clientService.findMany({

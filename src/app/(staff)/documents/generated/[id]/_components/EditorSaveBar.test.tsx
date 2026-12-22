@@ -20,6 +20,11 @@ describe("EditorSaveBar", () => {
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Save<\/button>/);
   });
 
+  // Regression: the message of a refused save stood below the document, out of view, so pressing Save seemed to do nothing.
+  it("shows why a save was refused inside the bar", () => {
+    expect(render({ dirty: true, error: <p role="alert">Someone else saved first.</p> })).toMatch(/^<div class="tpl-save-row stuck"><p role="alert">Someone else saved first\.<\/p>/);
+  });
+
   it("has no way back of its own: the page heading has the Back button", () => {
     expect(render({})).not.toContain("<a ");
   });
