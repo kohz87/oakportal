@@ -309,14 +309,14 @@ describe("regenerate-deadlines script", () => {
     const lonely = await db.company.create({
       data: { workspaceId: ws.workspaceId, uen: "T" + uniqueSuffix().slice(0, 8).toUpperCase() + "L", name: "Lonely " + uniqueSuffix(), financialYearEndDay: 30, financialYearEndMonth: 6 },
     });
-    const before = { rules: await db.clientServiceDeadlineRule.count(), deadlines: await db.deadlineOccurrence.count({ where: { workspaceId: ws.workspaceId } }) };
+    const before = { rules: await db.clientServiceDeadlineRule.count({ where: { workspaceId: ws.workspaceId } }), deadlines: await db.deadlineOccurrence.count({ where: { workspaceId: ws.workspaceId } }) };
 
     const dry = await regenerateDeadlines(db, { apply: false, workspaceId: ws.workspaceId, writeReport });
     expect(dry).toMatchObject({ mode: "dry-run", state: "plan", servicesChecked: 1 });
     expect(dry.services[0]).toMatchObject({ clientServiceId: service.id, rulesAttached: 1 });
     expect(dry.services[0]!.created).toBeGreaterThan(0);
     expect(dry.companiesWithYearEndAndNoActiveService.ids).toEqual([lonely.id]);
-    expect(await db.clientServiceDeadlineRule.count()).toBe(before.rules);
+    expect(await db.clientServiceDeadlineRule.count({ where: { workspaceId: ws.workspaceId } })).toBe(before.rules);
     expect(await db.deadlineOccurrence.count({ where: { workspaceId: ws.workspaceId } })).toBe(before.deadlines);
     expect(JSON.stringify(dry)).not.toContain("Kopi Lane");
 
