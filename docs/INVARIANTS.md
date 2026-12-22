@@ -147,6 +147,8 @@ Counts: 124 invariants. PROPERTY-TESTED 60; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 117 | An off section leaves nothing in print, not even through the stored HTML that stands in for empty editor text | src/lib/templates/render-template-html.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
 | 118 | Turning headings into sections keeps every block and prints the same | src/lib/templates/sections/split-by-headings.ts | PROPERTY-TESTED | src/lib/templates/sections/section-printing.invariants.test.ts |
 | 119 | Whatever is added, moved, removed, pasted or undone in the template editor, section ids differ, no section is inside another, and the section that was there keeps its id | src/components/editor/section-*.ts, renew-pasted-sections.ts | PROPERTY-TESTED | src/components/editor/section-editing.invariants.test.ts |
+| NEW | Every blank a document prints is counted as missing, inside standard clauses too, whatever is ticked. Known counterexample, older than sections: a repeat's own name used outside its repeat ({{officer.name}}) prints blank and is not counted | src/lib/templates/sections/fields-by-section.ts, fields-in-use.ts | PROPERTY-TESTED, apart from that counterexample | src/lib/templates/sections/fields-in-use.invariants.test.ts |
+| NEW | A field that only an off section uses is not printed, asked or missing, and an ID number there is not read, printed or audited | src/lib/templates/sections/fields-in-use.ts, printed-template-text.ts | PROPERTY-TESTED | src/lib/templates/sections/fields-in-use.invariants.test.ts, tests/integration/generation-sections.test.ts |
 | | **People, fees and directors' fees in documents** | | | |
 | 120 | Every value a batch asks for is in exactly one place: shared, a person or fee question, or one person's detail | src/lib/templates/company-answers/split-company-questions.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
 | 121 | A person question offers each person once, under a heading they fit and the template allows, and no company where only a person can act | src/lib/templates/company-answers/people-for-question.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
@@ -156,6 +158,7 @@ Counts: 124 invariants. PROPERTY-TESTED 60; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 
 Held by example tests only (not proof):
 
+- The sections the wizard shows for a batch are those the server then gives each document (tests/integration/generation-sections.test.ts, 25 companies).
 - A response shows its own link, else the intake item's, else (contact) the personal link's, and never the record a person removed (response-link-reads.test.ts).
 - A PDF never prints a repeating section with no entries (build-pdf-items.empty.test.ts).
 - A save that worked clears "typed" in a dialog or panel; a refused one does not (use-saved-toast.dialog.test.ts).

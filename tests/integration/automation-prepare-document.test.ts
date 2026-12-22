@@ -2,6 +2,8 @@ import "./load-test-env";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { idForEffect } from "@/server/automations/run/id-for-effect";
 import { markStepNeedsAttention } from "@/server/automations/run/mark-step-needs-attention";
 import { runPrepareDocumentStep, NEEDS_COMPANY_TEXT } from "@/server/automations/actions/documents/run-prepare-document-step";
@@ -66,6 +68,26 @@ describe("prepare a document", () => {
     expect(doc.status).toBe("DRAFT");
     expect(doc.finalizedAt).toBeNull();
     expect(await db.esigningEnvelope.count({ where: { workspaceId: fx.workspaceId } })).toBe(0);
+  });
+
+  it("a missing answer holds the step up only when a section that is on prints it", async () => {
+    const fx = await setup("prep-sections");
+    const text = (value: string) => ({ type: "paragraph", content: [{ type: "text", text: value }] });
+    const section = (id: string, use: SectionAttrs["use"], value: string, rule: SectionAttrs["rule"] = null) => ({ type: "oakSection", attrs: { ...newSectionAttrs(id, "ZZ " + id, use), rule }, content: [text(value)] });
+    const template = await db.documentTemplate.create({
+      data: {
+        workspaceId: fx.workspaceId, name: "ZZ UX TEST Sections", content: "", createdById: fx.staff.userId, isActive: true, placeholders: [],
+        contentJson: { type: "doc", content: [section("open", "required", "Dear {{client_name}}"), section("extra", "off", "Because {{reason}}", { field: "client_name", op: "equals", value: "ZZ Needs It" })] },
+      },
+    });
+    for (const [name, held] of [["ZZ Plain", false], ["ZZ Needs It", true]] as const) {
+      const response = await fx.addResponse({ answers: { client_name: name }, companyId: fx.staff.company.id });
+      const { adapterInput } = await prepareStep(fx, response.id, template.id);
+      const config = { templateIds: [template.id], values: { client_name: "answer:client_name", reason: "answer:reason" } };
+      const run = runPrepareDocumentStep({ ...adapterInput, config });
+      if (held) await expect(run).rejects.toThrow("There is no answer yet for: reason.");
+      else await expect(run).resolves.toMatchObject({ outputKind: "generatedDocument" });
+    }
   });
 
   it("after a crash that came after the batch was saved, the retry renders the same document, once", async () => {

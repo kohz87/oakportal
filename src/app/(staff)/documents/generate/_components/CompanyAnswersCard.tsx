@@ -8,7 +8,10 @@ import { FeeQuestion } from "./FeeQuestion";
 import { PersonQuestion } from "./PersonQuestion";
 
 export interface CompanyAnswersCardProps {
-  questions: CompanyQuestion[];
+  /** The questions one company answers for itself, given its sections. */
+  questionsOf: (companyId: string) => CompanyQuestion[];
+  /** False when no company is asked anything. */
+  asked: boolean;
   sources: CompanySource[];
   answers: CompanyAnswers;
   contacts: Readonly<Record<string, Party>>;
@@ -18,10 +21,10 @@ export interface CompanyAnswersCardProps {
   onAnswer: (companyId: string, key: string, answer: CompanyAnswer, found?: Party) => void;
 }
 
-// The questions each company answers for itself: who, and which fee, from its own record. One block per company. Nothing shows when the
-// templates ask for neither.
-export function CompanyAnswersCard({ questions, sources, answers, contacts, problems, loading, error, onAnswer }: CompanyAnswersCardProps) {
-  if (questions.length === 0) return null;
+// The questions each company answers for itself: who, and which fee, from its own record. One block per company that is
+// asked something. Nothing shows when none is.
+export function CompanyAnswersCard({ questionsOf, asked, sources, answers, contacts, problems, loading, error, onAnswer }: CompanyAnswersCardProps) {
+  if (!asked) return null;
   return (
     <Card id="company-answers" title="For each company" subtitle="People and fees come from each company's own record">
       {loading ? <p className="sub">Loading people and fees…</p> : null}
@@ -31,6 +34,8 @@ export function CompanyAnswersCard({ questions, sources, answers, contacts, prob
         </p>
       ) : null}
       {sources.map((source) => {
+        const questions = questionsOf(source.companyId);
+        if (questions.length === 0) return null;
         const own = Object.fromEntries(problems.filter((problem) => problem.companyId === source.companyId).map((problem) => [problem.key, problem.message]));
         return (
           <section key={source.companyId} className="people-block" aria-label={source.companyName}>

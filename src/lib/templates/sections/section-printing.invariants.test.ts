@@ -109,7 +109,7 @@ describe("the fields of a sectioned template", () => {
       const flat = doc(...loose, ...first, ...second);
       expect(uses.map((use) => use.key).sort()).toEqual(templateFieldRefs(flat).map((one) => one.key).sort());
       for (const use of uses) expect(use.always || use.sections.length > 0).toBe(true);
-      expect(fieldsBySection(flat)).toEqual([]);
+      expect(fieldsBySection(flat).every((use) => use.always && use.sections.length === 0)).toBe(true);
     }), { numRuns: 200 });
   });
 

@@ -7,6 +7,7 @@ import { withDefaultAnswers } from "./with-default-answers";
 
 const person: CompanyQuestion = { key: "nominee.name", label: "Nominee", type: "person", groups: ["directors"], peopleOnly: true, details: [] };
 const fee: CompanyQuestion = { key: "nominee.fee", label: "Yearly fee", type: "fee", service: null };
+const asks = (question: CompanyQuestion) => () => ({ questions: [question], printed: new Set([question.key]) });
 const director = (key: string) => ({ key, name: "ZZ Tan", headings: ["directors" as const], corporate: false, detail: "" });
 const source = (id: string, people = [director("officer:" + id)]): CompanySource => ({ companyId: id, companyName: "ZZ " + id, people, contactsHidden: false, fees: [] });
 
@@ -19,20 +20,33 @@ describe("company answers in the wizard", () => {
   });
 
   it("clears what was picked for a company when it is unticked, and keeps the others", () => {
-    const state = { companyIds: ["a", "b"], companyAnswers: { a: { "nominee.name": { person: "officer:a" } }, b: { "nominee.name": { person: "officer:b" } } } };
+    const state = { companyIds: ["a", "b"], sectionTicks: { batch: { t1: { s1: true } }, companies: { a: { t1: { s1: false } }, b: { t1: { s2: true } } } }, companyAnswers: { a: { "nominee.name": { person: "officer:a" } }, b: { "nominee.name": { person: "officer:b" } } } };
     const after = toggleCompany(state, "a");
-    expect(after).toEqual({ companyIds: ["b"], companyAnswers: { b: state.companyAnswers.b } });
+    expect(after).toEqual({ companyIds: ["b"], companyAnswers: { b: state.companyAnswers.b }, sectionTicks: { batch: { t1: { s1: true } }, companies: { b: { t1: { s2: true } } } } });
     expect(toggleCompany(after, "a").companyAnswers).toEqual({ b: state.companyAnswers.b });
   });
 
   it("never sends a person who is another company's, and says the question is empty", () => {
-    const result = companyAnswerState({ a: { "nominee.name": { person: "officer:b" } } }, [person], [source("a")], {});
+    const result = companyAnswerState({ a: { "nominee.name": { person: "officer:b" } } }, asks(person), [source("a")], {});
     expect(result).toEqual({ payload: {}, problems: [], missing: ["Nominee (ZZ a)"] });
   });
 
+  it("does not send, check or miss what a company's sections leave out, and keeps it typed", () => {
+    const address = { key: "nominee.address", label: "Address", type: "date" as const, choices: [], source: "set" as const };
+    const full: CompanyQuestion = { ...person, type: "person", details: [address] } as CompanyQuestion;
+    const answers = { a: { "nominee.name": { text: "ZZ Nora", details: { "nominee.address": "not a date" } }, "nominee.fee": { text: "lots" } } };
+    const nothing = companyAnswerState(answers, () => ({ questions: [], printed: new Set() }), [source("a")], {});
+    expect(nothing).toEqual({ payload: {}, problems: [], missing: [] });
+    const nameOnly = companyAnswerState(answers, asks({ ...full, details: [] } as CompanyQuestion), [source("a")], {});
+    expect(nameOnly).toEqual({ payload: { a: { "nominee.name": { text: "ZZ Nora" } } }, problems: [], missing: [] });
+    expect(companyAnswerState(answers, asks(full), [source("a")], {}).problems.map((problem) => problem.key)).toEqual(["nominee.address"]);
+    // A question that only decides a section may stay empty.
+    expect(companyAnswerState({}, () => ({ questions: [person], printed: new Set() }), [source("a")], {}).missing).toEqual([]);
+  });
+
   it("refuses a typed amount that is not one", () => {
-    const result = companyAnswerState({ a: { "nominee.fee": { text: "lots" } } }, [fee], [source("a")], {});
-    expect(result.problems).toEqual([{ companyId: "a", key: "nominee.fee", label: "Yearly fee (ZZ a)", message: "Enter a number." }]);
+    const result = companyAnswerState({ a: { "nominee.fee": { text: "lots" } } }, asks(fee), [source("a")], {});
+    expect(result.problems).toEqual([{ companyId: "a", question: "nominee.fee", key: "nominee.fee", label: "Yearly fee (ZZ a)", message: "Enter a number." }]);
   });
 
   it("keeps nothing typed in the browser tab", () => {

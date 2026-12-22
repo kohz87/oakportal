@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Generate documents, sections: tick a template's sections once for the batch and change them for the companies that differ. A rule decides company by company until you tick. Only what the sections that are on need is asked, checked and missing, and an ID number in a section that is off is never read. Review lists the sections of each document. A batch uses the template as it was on your page, even if somebody saves it meanwhile.
+- Generate documents: fields inside standard clauses are now asked for, and a blank one stops the document from being finalised.
 - Templates and standard clauses keep their history: every save keeps a version. The History page shows who changed what and when, compares two versions word by word, and restores an old one as a new version. Word templates offer each version's file to download and restore. Saving a template from a page that is out of date is refused, so nobody's changes are overwritten.
 - Company profile: Directors' fees keeps one total for each financial year, with its currency. The history names the year, not the amount.
 - Generate documents: a template can ask for a person or a fee ("Field types" on the template). Each company in a batch answers from its own record: its current directors, secretaries, shareholders and contacts, or the fees on its active services. One pick also fills the person's ID number, address and nationality.

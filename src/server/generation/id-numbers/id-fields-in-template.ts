@@ -1,9 +1,8 @@
 export type IdFieldInput = {
   // Oakcloud Word templates carry their fields as control tags; null for an app-made template.
   controlTags: readonly string[] | null;
-  // The app-made template's content and the partials it includes, as text.
+  // The text the app-made document prints (printedTemplateText).
   content: string;
-  partials: readonly string[];
   // The ID fields the person questions supply ("nominee.idNumber"): each is that one person's number, not the officers'.
   supplied?: readonly string[];
 };
@@ -18,7 +17,7 @@ export function idFieldsInTemplate(input: IdFieldInput): string[] {
       if (tag.endsWith(".identificationNumber")) fields.add(tag);
     }
   } else {
-    const text = [input.content, ...input.partials].join("\n");
+    const text = input.content;
     const aliases = new Set([...text.matchAll(/\{\{#each\s+[\w.]+\s+as\s+(\w+)\s*\}\}/g)].map((match) => match[1]));
     for (const match of text.matchAll(/([\w.]*)\.(idNumber|identificationNumber)\s*\}\}/g)) {
       const field = match[1] + "." + match[2];

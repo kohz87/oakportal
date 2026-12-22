@@ -1,0 +1,49 @@
+import type { Ctx } from "@/lib/ctx/types";
+import type { DocumentPageSize } from "@/generated/prisma/client";
+import { getScopedDb } from "@/lib/db/scoped";
+import { collectTextBlocks } from "@/lib/templates/collect-text-blocks";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { partialMap } from "@/lib/templates/partial-map";
+import type { PartialMap } from "@/lib/templates/render-types";
+import type { FieldUse } from "@/lib/templates/sections/fields-by-section";
+import { listSections } from "@/lib/templates/sections/list-sections";
+import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
+import { loadPartials } from "../load-partials";
+import { templateFieldUses } from "./template-field-uses";
+
+export type BatchTemplate = {
+  id: string;
+  category: string;
+  version: number;
+  pageSize: DocumentPageSize;
+  content: string;
+  contentJson: unknown;
+  placeholders: unknown;
+  // Every value the document may need and where; the fields inside its standard clauses too.
+  uses: FieldUse[];
+  sections: SectionNode[];
+};
+
+// The templates of a batch, in the order given, each as it was at the version asked for (null means as it is now), and the standard
+// clauses as they are now. The template's own row stands in when that version was not kept, when it is a Word template (its file is always
+// the newest one), and when the version has no text to print, so that adding the text and trying again works. A template archived after
+// the batch started still counts.
+export async function loadBatchTemplates(ctx: Ctx, refs: readonly { id: string; version: number | null }[]): Promise<{ templates: BatchTemplate[]; partials: PartialMap }> {
+  const db = getScopedDb(ctx);
+  const select = { category: true, version: true, pageSize: true, content: true, contentJson: true, placeholders: true } as const;
+  const [rows, clauses] = await Promise.all([db.documentTemplate.findMany({ where: { id: { in: refs.map((ref) => ref.id) } }, select: { id: true, ...select } }), loadPartials(ctx)]);
+  const older = refs.flatMap(({ id, version }) => (version !== null && rows.some((row) => row.id === id && row.version !== version) ? [{ templateId: id, version }] : []));
+  const kept = older.length > 0 ? await db.documentTemplateVersion.findMany({ where: { OR: older }, select: { templateId: true, ...select } }) : [];
+  const partials = partialMap(clauses);
+  const templates = refs.flatMap(({ id }) => {
+    const live = rows.find((row) => row.id === id);
+    if (!live) return [];
+    const old = isOakDocTemplate(live.contentJson) ? undefined : kept.find((row) => row.templateId === id);
+    const hasText = old && isTiptapNode(old.contentJson) && collectTextBlocks(old.contentJson).some((text) => text.trim() !== "");
+    const { category, version, pageSize, content, contentJson, placeholders } = hasText ? old : live;
+    const sections = isTiptapNode(contentJson) ? listSections(contentJson) : [];
+    return [{ id, category, version, pageSize, content, contentJson, placeholders, uses: templateFieldUses({ category, contentJson, placeholders }, partials), sections }];
+  });
+  return { templates, partials };
+}

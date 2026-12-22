@@ -20,7 +20,7 @@ const SOURCE: CompanySource = {
   fees: [{ id: "f1", label: "Nominee director service, S$2,400 a year", service: "Nominee director service", family: "ZZ", fixed: true }, { id: "f2", label: "Payroll, priced by quantity", service: "Payroll", family: "ZZ", fixed: false }],
 };
 const show = (question: CompanyQuestion, answer?: CompanyAnswer, source = SOURCE) =>
-  renderToStaticMarkup(<CompanyAnswersCard questions={[question]} sources={[source]} answers={answer ? { c1: { [question.key]: answer } } : {}} contacts={{}} problems={[]} loading={false} error={null} onAnswer={() => {}} />);
+  renderToStaticMarkup(<CompanyAnswersCard questionsOf={() => [question]} asked sources={[source]} answers={answer ? { c1: { [question.key]: answer } } : {}} contacts={{}} problems={[]} loading={false} error={null} onAnswer={() => {}} />);
 
 describe("CompanyAnswersCard", () => {
   it("lists the company's people under their headings, two of one name apart, with Someone else last", () => {

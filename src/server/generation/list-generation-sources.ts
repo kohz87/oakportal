@@ -1,20 +1,26 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { partialMap } from "@/lib/templates/partial-map";
+import { listSections } from "@/lib/templates/sections/list-sections";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { askedFieldKeys } from "./asked-field-keys";
+import { loadPartials } from "./load-partials";
+import { templateFieldUses } from "./sections/template-field-uses";
 
-// What the Generate wizard offers: active templates with their placeholder keys, presets and companies.
+// What the Generate wizard offers: active templates with the keys each needs (those inside its standard clauses too), presets and companies.
+// An Oakportal template says which version this is; one with sections also says which section uses each key.
 export async function listGenerationSources(ctx: Ctx) {
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
   const db = getScopedDb(ctx);
-  const [templates, presets, presetItems, companies, word] = await Promise.all([
+  const [templates, presets, presetItems, companies, word, clauses] = await Promise.all([
     db.documentTemplate.findMany({
       where: { deletedAt: null, isActive: true },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, category: true, placeholders: true },
+      select: { id: true, name: true, category: true, placeholders: true, version: true, contentJson: true },
     }),
     db.documentTemplatePreset.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.documentTemplatePresetItem.findMany({
@@ -27,12 +33,19 @@ export async function listGenerationSources(ctx: Ctx) {
       select: { id: true, name: true, uen: true },
     }),
     findWordTemplateStates(ctx),
+    loadPartials(ctx),
   ]);
+  const partials = partialMap(clauses);
   return {
     templates: templates.map((template) => {
       // A Word template's per-person questions are asked person by person, and picked people supply their own details.
-      const placeholderKeys = askedFieldKeys(template.placeholders, word.get(template.id) ?? null);
+      const state = word.get(template.id);
+      const uses = state ? null : templateFieldUses(template, partials);
+      const placeholderKeys = uses ? uses.map((use) => use.key) : askedFieldKeys(template.placeholders, state ?? null);
+      const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map(({ attrs }) => ({ attrs })) : [];
       return {
+      ...(uses ? { version: template.version } : {}),
+      ...(uses && sections.length > 0 ? { uses, sections } : {}),
       id: template.id,
       name: template.name,
       category: template.category,

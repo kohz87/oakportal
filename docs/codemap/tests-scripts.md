@@ -1223,6 +1223,7 @@ tests/integration/esigning-list-company.test.ts — Integration test: the envelo
 tests/integration/esigning-outbound-order.test.ts — Tests the review step names a shared address in the order the completion mail does
 tests/integration/esigning-pinned-signers.test.ts — integration tests for pinning signers: audit, repeats, permissions, workspaces, archived contacts
 tests/integration/full-id-numbers.test.ts — Full ID numbers print in documents; stored data, audit and vault text stay masked, unlabelled passport numbers too
+tests/integration/generation-sections.test.ts — Sections in a batch: what is asked, missing and audited, who may tick, versions, 25 companies, drafts
 tests/integration/generation-company-answers.test.ts — Each company's own people and fees in a batch: what is offered, refused, printed and stored
 tests/integration/generation-field-keys.test.ts — A list entry is never offered as a shared value
 tests/integration/generation-parties.test.ts — People offered, searched (with what tells two apart), checked and printed for people lists

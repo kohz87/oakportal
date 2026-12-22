@@ -3,15 +3,14 @@
 import { useEffect } from "react";
 import type { CompanyAnswer, CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
 import type { Party } from "@/lib/templates/party/party-types";
-import { companyAnswerState } from "./company-answer-state";
 import { useCompanySources } from "./use-company-sources";
 import { withDefaultAnswers } from "./with-default-answers";
 import type { WizardState } from "./wizard-types";
 
-// The "For each company" card's state: what each chosen company offers, and its answers to the person and fee questions. A question nobody
+// The "For each company" card's state: what each chosen company offers for the person and fee questions, and how an answer is kept. A question nobody
 // has touched gets its default (the only person who fits, the named service's single fee) when the lists arrive.
-export function useCompanyAnswers(state: WizardState, update: (patch: Partial<WizardState>) => void, questions: readonly CompanyQuestion[], onFilled?: (patch: Partial<WizardState>) => void) {
-  const { sources, loading, error } = useCompanySources(questions.length > 0, state.templateIds, state.companyIds);
+export function useCompanyAnswers(state: WizardState, update: (patch: Partial<WizardState>) => void, questions: readonly CompanyQuestion[], templateVersions: Readonly<Record<string, number>>, onFilled?: (patch: Partial<WizardState>) => void) {
+  const { sources, loading, error } = useCompanySources(questions.length > 0, state.templateIds, state.companyIds, templateVersions);
 
   useEffect(() => {
     const companyAnswers = withDefaultAnswers(state.companyAnswers, questions, sources);
@@ -29,5 +28,5 @@ export function useCompanyAnswers(state: WizardState, update: (patch: Partial<Wi
       ...(found ? { pickedContacts: { ...state.pickedContacts, [found.key]: found } } : {}),
     });
 
-  return { sources, loading, error, answer, ...companyAnswerState(state.companyAnswers, questions, sources, state.pickedContacts) };
+  return { sources, loading, error, answer };
 }

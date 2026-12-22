@@ -313,10 +313,12 @@ src/server/generation/list-generated-documents.ts — One page of generated docu
 src/server/generation/generated-sort-keys.ts — The generated documents columns that sort the list
 src/server/generation/sort-generated-ids.ts — The ids of one page of generated documents in a column's order
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
-src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
+src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with the keys each needs (standard clauses too), their version and sections, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
-src/server/generation/load-batch-item-context.ts — One batch item with its batch, template, generated document and the batch's template ids. The document must have a company
-src/server/generation/load-batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
+src/server/generation/load-batch-item-context.ts — One batch item with its batch, generated document and every template of the batch as it was when the batch started. The document must have a company
+src/server/generation/batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
+src/server/generation/needed-template-keys.ts — The keys an agent or automation gives for a template, standard clauses included, less company fields and sections only a person can switch on
+src/server/generation/list-needed-keys.ts — Those keys for several templates, by id
 src/server/generation/load-contact-details.ts — Each contact's e-mail and phone, by contact id: general first, else one kept for a company.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-left-blank.ts — The fields of a Word document that Oakportal holds no record of and so printed blank (a shareholder's address, say), from its generation record. Plain tags such as "shareholder.address"; empty for any other document.
@@ -3249,16 +3251,27 @@ src/server/generation/id-numbers/scrub-id-numbers.ts — Removes decrypted numbe
 src/server/generation/id-numbers/with-full-id-numbers.ts — A copy of a Word fill with full ID numbers, to print from
 src/server/generation/id-numbers/write-id-number-audit.ts — The one audit entry per run that printed ID numbers: fields and count
 
+## src/server/generation/sections
+src/server/generation/sections/load-batch-templates.ts — A batch's templates at the versions asked for, with where each uses its fields, and the standard clauses
+src/server/generation/sections/load-picked-templates.ts — The active templates a person picked, at the version their page showed; a version that is gone is refused
+src/server/generation/sections/template-field-uses.ts — Every value a template needs and the sections that use it
+src/server/generation/sections/load-rule-values.ts — What the section rules read, by company then template
+src/server/generation/sections/load-wizard-rule-values.ts — The same for the Generate wizard, before the batch starts
+src/server/generation/sections/check-section-ticks.ts — Refuses ticks from an agent or automation and ones for a wrong company, template or section
+src/server/generation/sections/decide-item-sections.ts — Which sections one company's document has
+src/server/generation/sections/read-item-sections.ts — The sections kept on a batch item
+src/server/generation/sections/keep-asked-answers.ts — The person and fee answers a company's documents ask for
+src/server/generation/sections/load-item-parts.ts — One batch item's sections, answers and fields, shared by checking and making it
+
 ## src/server/generation/sources
 src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)
 src/server/generation/sources/load-company-people.ts — A company's current people with the record each heading reads from (server only)
 src/server/generation/sources/list-company-people.ts — The same people as the browser gets them; namesakes carry a masked detail
 src/server/generation/sources/list-company-fees.ts — Active fees on active services; null for someone who may not see fees
-src/server/generation/sources/load-batch-questions.ts — Every value a batch's templates ask for, and the person and fee questions among them
+src/server/generation/sources/batch-questions.ts — Every value a batch's templates ask for, and the person and fee questions among them
 src/server/generation/sources/find-answer-person.ts — The person a key names for one question, or a refusal
 src/server/generation/sources/check-company-answers.ts — Checks a batch's answers; a picked fee becomes its amount
 src/server/generation/sources/resolve-company-answers.ts — What one company's answers print, ID numbers masked with whose they are
-src/server/generation/sources/load-item-answers.ts — One batch item's answers ready to print, with its questions and types
 src/server/generation/sources/read-item-answers.ts — Reads the answers kept on a batch item
 src/server/generation/sources/person-contact-select.ts — The contact columns a picked person is read from
 src/server/generation/sources/split-namesakes.ts — Parts rows that only share a name when they cannot be one person
