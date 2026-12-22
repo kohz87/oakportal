@@ -1255,3 +1255,10 @@ tests/integration/partial-versions.test.ts — Standard clause versions on the r
 tests/lint/template-versions-kept.test.ts — Every file that writes a template or clause also keeps its version, or is on a reasoned list
 tests/lint/document-versions-kept.test.ts — Every file that writes a generated document's text also keeps its version, or is on a reasoned list
 tests/lint/list-version-writers.ts — Every app file that writes a template or clause, and whether it calls the function that keeps the version
+
+## Word converter
+tests/helpers/word-sample.ts — Pieces of made-up Word files for the converter's tests, in the shapes Oakcloud writes them
+tests/integration/convert-word-template.test.ts — Making an Oakportal version: turned off, report kept, Word template untouched, refusals, workspaces, sample PDF
+tests/survey-word-templates.test.ts — Test: the survey counts tags and codes and prints no wording
+scripts/dev/lib/survey-word-templates.ts — The report of what each file uses and what converting it would find: one line a file, by number, then how many files have each report code and each control tag
+scripts/dev/survey-word-templates.ts — Counts what Word templates use and what converting them would report; no wording, no database

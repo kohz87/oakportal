@@ -198,6 +198,9 @@ A repeating section is the questions between a start and an end marker. On the p
 - Save template sits in a bar that stays at the foot of the editor (`.tpl-save-row.stuck`), beside what it will do: "Not saved yet. Saving makes version 5.", or "All saved. Documents already made never change." A refused save says why in the same bar.
 - A rule on a field with a fixed list of answers (yes or no, a choice, the entity type, the status) picks from that list; other fields get a test and a text box. A stored code always shows as its words.
 - The parts of the page that save on their own (text, field types, Word file) go through `TemplateVersionContext`'s `save`, so they wait for each other.
+- A Word template's page has "Make an Oakportal version". It opens a page of its own that says what will happen, with one button, and lists the versions already made.
+- A conversion report (`/convert` of the new template) goes from what matters most to least: whether both print the same words, Not carried over, Needs your eye, Carried over. Each note is a plain sentence with the places it was found under it (three, then how many more).
+- Two PDFs side by side sit in a `.grid` of two cards, each with Open PDF. On a narrow screen they stack.
 - The row menu of the template list: Edit (may change templates, not a Word template), Duplicate (may create them), History (everyone who sees the list).
 - A reference shows its section's number, or its name when it has none, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
 - "Number this section" and "Start on a new page" are switches in the section's settings. A numbered section's heading (else its first paragraph) gets the number and its numbered lists count 1.1, 1.2, then (a), (i), (A). The stylesheet draws them (`.tpl-num`, `data-number`), so nobody can type in them; every section counts, on or off. A section that starts a new page has a dashed line with "New page" above it.

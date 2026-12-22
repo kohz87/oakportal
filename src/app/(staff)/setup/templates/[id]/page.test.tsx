@@ -13,6 +13,8 @@ vi.mock("@/server/templates/get-template", () => ({
     contentJson: { type: "doc", content: [] },
   }),
 }));
+const conversion = vi.hoisted(() => ({ made: false }));
+vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => (conversion.made ? {} : null) }));
 vi.mock("@/server/templates/list-partials", () => ({ listPartials: async () => [] }));
 vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
@@ -55,6 +57,14 @@ describe("template edit page", () => {
     expect(save[0]!.index!).toBeGreaterThan(html.indexOf("</form>"));
     // Why a save was refused shows in the same bar, not at the top of a long page.
     expect(html).toMatch(/tpl-save-row stuck"><div class="form-error full" role="alert">/);
+  });
+
+  it("links to the conversion report only for a template made from a Word template", async () => {
+    const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(await show()).not.toContain("Conversion report");
+    conversion.made = true;
+    expect(await show()).toContain('href="/setup/templates/t1/convert"');
+    conversion.made = false;
   });
 
   it("gives the form the id the button submits", async () => {

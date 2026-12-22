@@ -14,6 +14,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
+import { getConversion } from "@/server/templates/convert-word/get-conversion";
 import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
@@ -47,6 +48,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const history = <ButtonLink href={"/setup/templates/" + template.id + "/history"}>History</ButtonLink>;
   const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
   const decisions = sections.length > 0 ? await decidePreviewSections(ctx, sections) : [];
+  const converted = !word && (await getConversion(ctx, template.id)) !== null;
   const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
     <TemplateVersionProvider version={template.version}>
@@ -59,12 +61,14 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           word ? (
             <>
               {history}
+              <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Make an Oakportal version</ButtonLink>
               {menu}
             </>
           ) : (
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
             <>
               {history}
+              {converted ? <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Conversion report</ButtonLink> : null}
               {sections.length > 0 ? (
                 <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} />
               ) : (

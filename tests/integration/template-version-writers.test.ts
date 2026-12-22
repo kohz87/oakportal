@@ -7,6 +7,7 @@ import { buildDocx } from "@/lib/templates/oak-doc/build-test-docx";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { composeTemplate } from "@/server/templates/compose/compose-template";
+import { convertWordTemplate } from "@/server/templates/convert-word/convert-word-template";
 import { duplicateTemplate } from "@/server/templates/duplicate-template";
 import { replaceWordTemplateFile } from "@/server/templates/replace-word-template-file";
 import { saveTemplateFieldTypes } from "@/server/templates/save-template-field-types";
@@ -70,6 +71,17 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
       const { id } = await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
       await replaceWordTemplateFile(user.ctx, { templateId: id, fileName: "ZZ two.docx", bytes: await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" }) });
       return id;
+    },
+  },
+  "src/server/templates/convert-word/convert-word-template.ts": {
+    kind: "template", reason: "converted",
+    run: async (user) => {
+      const bytes = await buildDocx({ body: "<w:p><w:r><w:t>ZZ</w:t></w:r></w:p>" });
+      const storageKey = user.workspaceId + "/templates/oakdoc/zz-convert.docx";
+      await getStorageProvider().put(storageKey, bytes);
+      const oakDoc = { storageKey, sha256: createHash("sha256").update(bytes).digest("hex"), fileName: "ZZ.docx", fileSize: bytes.byteLength, fieldTags: [], unsupportedTags: [], schemaVersion: 1 };
+      const { id } = await db.documentTemplate.create({ data: { workspaceId: user.workspaceId, name: "ZZ UX TEST Word", category: "OTHER", content: "", contentJson: { oakDoc, oakDocPartials: [] }, createdById: user.userId } });
+      return (await convertWordTemplate(user.ctx, id)).id;
     },
   },
   "src/server/templates/insert-partial.ts": { kind: "partial", reason: "created", run: async (user) => (await createPartial(user.ctx, clause("zz-one", "First"))).value.id },

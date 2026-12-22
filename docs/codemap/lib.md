@@ -729,7 +729,7 @@ src/lib/templates/block-line.ts — The trimmed text of a paragraph, used to rec
 src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
 src/lib/templates/build-snapshot-data.test.ts — tests for build snapshot data
 src/lib/templates/build-snapshot-data.ts — The data a template is filled with, from plain snapshots. Keys match PLACEHOLDER_CATALOGUE and
-src/lib/templates/company-detail-data.ts — GST, activity, auditor, share classes and one year's directors' fees as template values
+src/lib/templates/company-detail-data.ts — GST, activity, auditor, address in parts, first year end, share classes and one year's directors' fees as template values
 src/lib/templates/company-detail-data.test.ts — Tests: another year's directors' fees are never used
 src/lib/templates/build-template-data-types.ts — Plain snapshots of what a template can show. Filled from the database by the server layer
 src/lib/templates/collect-text-blocks.ts — The text of every block that holds inline content, so a token is never split across blocks
@@ -1823,3 +1823,55 @@ src/lib/templates/versions/word-file-changes.ts — A replaced Word file, in wor
 src/lib/templates/versions/template-changes.ts — Everything but the wording that differs between two template versions
 src/lib/templates/versions/partial-changes.ts — The same for a standard clause
 src/lib/templates/versions/template-changes.test.ts — Tests for templateChanges
+
+## src/lib/templates/oak-doc/to-tiptap (Word template to Oakportal template)
+src/lib/templates/oak-doc/to-tiptap/add-note.ts — Writes one line of the report, at the place being read
+src/lib/templates/oak-doc/to-tiptap/compare-converted-words.ts — Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go, and compares the words they print, in order
+src/lib/templates/oak-doc/to-tiptap/condition-cases.ts — The sets of answers that make each condition go every way: everything answered, everything blank, and for each field a condition tests, a blank, "No" and each value it is compared with
+src/lib/templates/oak-doc/to-tiptap/conversion-report-schema.ts — Shapes of the conversion report and of the details kept on a converted template's first version
+src/lib/templates/oak-doc/to-tiptap/convert-condition.ts — A Word condition as a section's setting
+src/lib/templates/oak-doc/to-tiptap/convert-oak-doc.invariants.test.ts — Property test on random Word files: no control or word disappears unreported, and both print the same words when nothing is reported missing
+src/lib/templates/oak-doc/to-tiptap/convert-oak-doc.test.ts — Tests with made-up Word files: what becomes what, what cannot carry and is reported, and refused files
+src/lib/templates/oak-doc/to-tiptap/convert-oak-doc.ts — A Word template as an Oakportal template: its text with fields, sections and lists, and what needs a person's eye
+src/lib/templates/oak-doc/to-tiptap/convert-types.ts — Types the converter passes along: scope, blocks, list lines, styles and what one conversion writes down
+src/lib/templates/oak-doc/to-tiptap/converted-conditions.invariants.test.ts — Property test: a converted condition decides as Word does for every stored value and blank
+src/lib/templates/oak-doc/to-tiptap/converted-key.ts — The key a Word field has in the new template: the same one, so answers and automations still fit
+src/lib/templates/oak-doc/to-tiptap/converted-placeholders.test.ts — Tests that questions keep their type and choices, and picked people are asked for
+src/lib/templates/oak-doc/to-tiptap/converted-placeholders.ts — The new template's field definitions, with the type and choices each question had in the Word template
+src/lib/templates/oak-doc/to-tiptap/cut-text.ts — Text cut to a length with "…", never through a character
+src/lib/templates/oak-doc/to-tiptap/describe-condition.ts — A Word condition in words: "Directors' fees has a value"
+src/lib/templates/oak-doc/to-tiptap/enter-control.ts — Goes into a control that holds blocks, table rows or cells: what is inside, and what that depends on now
+src/lib/templates/oak-doc/to-tiptap/field-block.ts — A field control around whole paragraphs: Word prints the value in the first one and clears the rest, so it is one paragraph with the field in it, set as the first one is
+src/lib/templates/oak-doc/to-tiptap/field-token.ts — The {{key}} text a Word field becomes, written down with whatever about it needs a look; null when its name cannot be a key
+src/lib/templates/oak-doc/to-tiptap/group-sections.ts — The blocks as sections: a new one wherever the condition, the list or the page changes
+src/lib/templates/oak-doc/to-tiptap/is-alone-in-list.ts — True when a control holds everything that a repeating section repeats: nothing stands beside it, or beside what it is in, up to the repeated item
+src/lib/templates/oak-doc/to-tiptap/is-slot-tag.ts — True for a control that stands for a whole list: the numbered resolutions, or an agreement's services, fees or companies
+src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a partial, a signature marker or no tag at all
+src/lib/templates/oak-doc/to-tiptap/is-word-on.ts — Whether a Word on/off property (w:b, w:caps, w:pageBreakBefore) is on: there, and not set to "0", "false" or "none"
+src/lib/templates/oak-doc/to-tiptap/list-nodes.ts — Blocks as the editor's nodes, with neighbouring list lines gathered into lists, one inside another by depth
+src/lib/templates/oak-doc/to-tiptap/list-ref-of.ts — The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items), or null
+src/lib/templates/oak-doc/to-tiptap/name-of-blocks.ts — A name for a section made of these blocks: its first heading, or its first words, with each field by its label
+src/lib/templates/oak-doc/to-tiptap/nested-values.ts — "director.name" and "director.address.full" as nested values, the way a template looks them up
+src/lib/templates/oak-doc/to-tiptap/note-word-part.ts — Says in the report what the editor cannot hold of a Word element that is not plain text
+src/lib/templates/oak-doc/to-tiptap/person-field-base.ts — For a field about one picked person: the start of its key ("secretary") and which of the company's people may be picked (none means any)
+src/lib/templates/oak-doc/to-tiptap/place-of.ts — Where something is, by the words that stand there: Near “The directors resolved…”
+src/lib/templates/oak-doc/to-tiptap/plain-words.ts — The words of a printed text for comparing: bullets are left out (the list draws them now), a blank field reads the same in both, and capitals are the same letters, since every field that loses its capitals is in the report by itself
+src/lib/templates/oak-doc/to-tiptap/prepare-word-copy.ts — A copy of the Word file for comparing words, never kept: without its headers and footers, with {{tag}} as the sample text of every field (so a blank reads the same in both documents), and with the agreement's slots as the blank fields the converter leaves for them
+src/lib/templates/oak-doc/to-tiptap/print-converted-words.ts — The text the converted template prints for these values, by the same rules and renderer that print a document
+src/lib/templates/oak-doc/to-tiptap/read-filled-words.ts — The text a filled Word document prints, in order, read straight from its XML
+src/lib/templates/oak-doc/to-tiptap/read-word-links.ts — The web and mail addresses a Word document links to, by relationship id
+src/lib/templates/oak-doc/to-tiptap/read-word-numbering.ts — The automatic lists of a Word file by number: how each depth is written ("decimal", "bullet") and where it starts
+src/lib/templates/oak-doc/to-tiptap/read-word-styles.ts — The styles of a Word file by id, each with what it takes from the style it is based on: whether it is a heading (the editor has three levels), its bold, italic, underline and capitals, and its list
+src/lib/templates/oak-doc/to-tiptap/repeat-of-tag.ts — What a Word repeating section becomes: a repeated section, or for officers of named posts ("repeat.officers.secretary") one person who is asked for ("secretary")
+src/lib/templates/oak-doc/to-tiptap/run-marks.ts — The marks a run has: those of its style, then what its own properties switch on or off
+src/lib/templates/oak-doc/to-tiptap/same-condition.ts — True when two conditions always decide the same, because they are the same test (or there is none)
+src/lib/templates/oak-doc/to-tiptap/sample-fill.ts — The made-up answers for one comparison run, for Word and for the converted template
+src/lib/templates/oak-doc/to-tiptap/slot-blocks.ts — The numbered resolutions as a section repeated for each resolution (heading and wording), and an engagement letter's services, fees or companies as a field on its own line that holds their place
+src/lib/templates/oak-doc/to-tiptap/table-rows.ts — Rows as the editor's, with cells that reach across columns or down rows
+src/lib/templates/oak-doc/to-tiptap/word-blocks.ts — The blocks of a Word document, cell or control, in order, each with the condition and the list it depends on
+src/lib/templates/oak-doc/to-tiptap/word-cell.ts — One Word table cell. field: the field control around the whole cell, whose value is then the cell's text
+src/lib/templates/oak-doc/to-tiptap/word-inline.ts — The text, fields, links and breaks inside a Word paragraph as editor text
+src/lib/templates/oak-doc/to-tiptap/word-paragraph.ts — One Word paragraph as a paragraph, heading or list line
+src/lib/templates/oak-doc/to-tiptap/word-table.ts — One Word table
+src/lib/templates/render-value-text.test.ts — Tests: one full stop across marks, values of several lines, and what a repeated section does not ask
+src/lib/templates/sections/repeat-item-names.ts — What one entry of a repeated section is called in its fields: {{director.name}} in a section for each director

@@ -4,12 +4,14 @@ import { templateFieldRefs } from "@/lib/templates/template-field-refs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { listPieces } from "./list-pieces";
 import { listPrintedBlocks } from "./list-printed-blocks";
+import { REPEAT_ITEM_NAMES } from "./repeat-item-names";
 
 // Where a template uses one field. sections: the sections whose text holds it. always: true when text outside the sections
 // holds it too, so it is needed whatever is ticked. decides: the sections whose rule tests it. All keep the document's order.
 export type FieldUse = { key: string; sections: string[]; always: boolean; decides: string[] };
 
-// Every field of a template and where it is used; without sections every field is needed always. A field that only a rule tests is here
+// Every field of a template and where it is used; without sections every field is needed always. A repeated section's own fields are filled from its
+// list, so they are no questions. A field that only a rule tests is here
 // too, so that it is asked. The rule of a required section is never read, so it asks nothing. With partials, the fields inside the
 // standard clauses count where the clause stands; a stored template leaves them out, because a clause may change after it is saved.
 export function fieldsBySection(doc: TiptapNode, partials: PartialMap = new Map()): FieldUse[] {
@@ -24,7 +26,8 @@ export function fieldsBySection(doc: TiptapNode, partials: PartialMap = new Map(
   for (const { section, blocks } of listPieces(doc)) {
     const rule = section && section.attrs.use !== "required" ? section.attrs.rule : null;
     if (section && rule) entryOf(rule.field).decides.push(section.attrs.id);
-    const keys = new Set(listPrintedBlocks(blocks, partials, aliases).flatMap((block) => templateFieldRefs(block.node, block.aliases).map((ref) => ref.key)));
+    const listed = section?.attrs.repeat ? new Set([...aliases, ...REPEAT_ITEM_NAMES[section.attrs.repeat]]) : aliases;
+    const keys = new Set(listPrintedBlocks(blocks, partials, listed).flatMap((block) => templateFieldRefs(block.node, block.aliases).map((ref) => ref.key)));
     for (const key of keys) {
       if (section) entryOf(key).sections.push(section.attrs.id);
       else entryOf(key).always = true;

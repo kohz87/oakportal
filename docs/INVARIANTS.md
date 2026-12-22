@@ -12,7 +12,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 140 invariants. PROPERTY-TESTED 70; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 16; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
+Counts: 143 invariants. PROPERTY-TESTED 72; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 17; PROVEN (exhaustive) 33; PROVEN (database) 6; PROVEN (static check) 11; PROVEN (types) 1.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -155,6 +155,9 @@ Counts: 140 invariants. PROPERTY-TESTED 70; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMP
 | 133 | A reference to a section that is off is found in the printed text, and still after the editor's save; a document that shows one is never finalised | src/lib/templates/numbering/find-dead-refs.ts, src/server/generation/assert-no-dead-refs.ts | PROPERTY-TESTED | src/lib/templates/numbering/numbering.invariants.test.ts, tests/integration/document-references.test.ts |
 | 134 | The numbers drawn in the template editor are the numbers printed when every section is on | src/components/editor/number-decorations.ts | PROPERTY-TESTED | src/components/editor/number-decorations.test.ts |
 | 135 | The server's HTML cleaner keeps every style a numbered or page-breaking block prints | src/lib/templates/sanitize-template-html.ts | PROPERTY-TESTED | src/lib/templates/numbering/numbering.invariants.test.ts |
+| 141 | A converted Word condition decides as Word does for every stored value and blank: the section's default is what Word decides for a blank. A condition that cannot be a rule is reported and its text always prints | src/lib/templates/oak-doc/to-tiptap/convert-condition.ts | PROPERTY-TESTED | src/lib/templates/oak-doc/to-tiptap/converted-conditions.invariants.test.ts |
+| 142 | Converting a Word template loses no tagged control and no word: each is in the new template or in the report. Counterexample found: a list or condition left with nothing in it vanished unreported | src/lib/templates/oak-doc/to-tiptap/convert-oak-doc.ts | COUNTEREXAMPLE, FIXED; now PROPERTY-TESTED on random files | src/lib/templates/oak-doc/to-tiptap/convert-oak-doc.invariants.test.ts |
+| 143 | When the report says nothing was left out, the filled Word file and the filled Oakportal version print the same words, whichever way the conditions go | src/lib/templates/oak-doc/to-tiptap/compare-converted-words.ts | PROPERTY-TESTED on random files; also run on every conversion | src/lib/templates/oak-doc/to-tiptap/convert-oak-doc.invariants.test.ts |
 | | **People, fees and directors' fees in documents** | | | |
 | 120 | Every value a batch asks for is in exactly one place: shared, a person or fee question, or one person's detail | src/lib/templates/company-answers/split-company-questions.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |
 | 121 | A person question offers each person once, under a heading they fit and the template allows, and no company where only a person can act | src/lib/templates/company-answers/people-for-question.ts | PROPERTY-TESTED | src/lib/templates/company-answers/company-answers.invariants.test.ts |

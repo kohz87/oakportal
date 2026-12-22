@@ -37,6 +37,10 @@ export type CompanyDetailSnapshot = {
   secondaryActivity: string | null;
   auditorName: string | null;
   auditorAddress: string | null;
+  /** The registered address in parts and as a letter prints it, by part ("block", "letter"). */
+  address?: Record<string, string>;
+  /** The first financial year end ("2026-12-31"). */
+  firstYearEnd?: string | null;
   shareClasses: { shareClass: string; shares: bigint; cents: number; currency: string }[];
   directorsFees: { yearEnd: string; cents: number; currency: string }[];
   latestYearEnd: string | null;
