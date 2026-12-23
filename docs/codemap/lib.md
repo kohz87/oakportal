@@ -1159,6 +1159,7 @@ src/lib/docx/table-block.ts — Tables with borders, column widths, spans and bo
 src/lib/docx/take-page-break.ts — Hands a pending page break to the next block once.
 src/lib/docx/text-of.ts — Plain text of an element.
 src/lib/docx/types.ts — Shared types for the HTML-to-Word builder (run style, block context, list registry).
+src/lib/docx/letter-print.test.ts — Tests with the real Chrome and LibreOffice that the PDF and the Word file have the same fonts and number of pages
 src/lib/backup/restore/apply-cycle-fixups.ts — Writes the circular links back after all inserts.
 src/lib/backup/restore/apply-redacted-values.ts — Keeps a live copy when its hash matches, otherwise leaves it empty.
 src/lib/backup/restore/apply-redacted-values.test.ts — Tests which blanked values a restore keeps or counts as lost
@@ -1273,6 +1274,12 @@ src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding
 src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
 src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
+src/lib/pdf-fonts/bundled-fonts.ts — The document fonts whose four files are all on this server
+src/lib/pdf-fonts/bundled-fonts.test.ts — Tests that only complete fonts are offered, and that only their files are served, to staff
+src/lib/pdf-fonts/font-face-css.ts — The four faces of a document font as CSS with the files inside; missing files give way to the next bundled font, and the log says so
+src/lib/pdf-fonts/font-face-css.test.ts — Tests that every font file and licence is there, goes into the page, and what stands in for a missing one
+src/lib/pdf-fonts/font-faces.ts — The four looks of a document font (regular, bold, italic, bold italic), each with its file name
+src/lib/pdf-fonts/next-font.ts — The font words print in: their own when its files are there, else the one nearest in look
 src/lib/pdf-fonts/bidi-class.ts — Bidi class of one character for the line layout (the UAX #9 table, simplified)
 src/lib/pdf-fonts/draw-shaped-run.ts — Draws shaped glyphs at their fontkit positions, with TJ numbers and text rises
 src/lib/pdf-fonts/layout-runs.test.ts — Tests run order and mirroring in mixed Arabic, Devanagari and Latin lines
@@ -1396,6 +1403,11 @@ src/lib/templates/oak-doc/word-table-row.ts — A table row that does not split 
 src/lib/templates/oak-doc/person-include-key.ts — The reserved answer that ticks a person into their section's list. A section with no one ticked lists everyone; with some ticked, only them.
 src/lib/templates/oak-doc/included-people.ts — The people who stay in a section's list: the ones ticked, or everyone when no one is ticked.
 src/lib/templates/oak-doc/is-corporate-item.ts — True for a listed person that is a company
+src/lib/templates/oak-doc/agreement-field-values.ts — The dates and term an engagement letter reads from its batch
+src/lib/templates/oak-doc/is-list-field-tag.ts — True for a field about one entry of a list, an agreement's signers and representatives too
+src/lib/templates/oak-doc/list-field-controls.ts — Every place a Word file prints a field: how, and the conditions it stands in
+src/lib/templates/oak-doc/print-control-value.ts — A value as a field of a Word file prints it, in its date pattern and case
+src/lib/templates/oak-doc/read-control-style.ts — The date pattern and case one field of a Word file asks for
 src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.
 
 ## src/lib/version
@@ -1612,6 +1624,9 @@ src/lib/live-doc/live-field-places.ts — How many places of the text show each 
 src/lib/live-doc/live-year-end.ts — The financial year a live document is about, from the questions its sections ask now
 src/lib/live-doc/drop-other-year-fees.ts — Blanks the directors' fees when the document is about another year than the saved one
 src/lib/live-doc/live-join.test.ts — Tests typed ID numbers, repeat names, the year question, lines of a value and automation values in live documents
+src/lib/live-doc/is-blank-field.ts — True for a field without a value that somebody has to fill in
+src/lib/live-doc/stamp-live-letter.ts — A changed live document as it is stored: its fonts and sizes print by the rule of the document it was made from
+src/lib/live-doc/live-letter.test.ts — Tests that a live document takes its template's font, keeps it through a save, and refuses a font not on the list
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -1899,6 +1914,7 @@ src/lib/templates/versions/word-file-changes.ts — A replaced Word file, in wor
 src/lib/templates/versions/template-changes.ts — Everything but the wording that differs between two template versions
 src/lib/templates/versions/partial-changes.ts — The same for a standard clause
 src/lib/templates/versions/template-changes.test.ts — Tests for templateChanges
+src/lib/templates/versions/letter-changes.ts — The change of the font and spacing of the whole text between two versions
 
 ## src/lib/templates/switch
 src/lib/templates/switch/template-switch-types.ts — The plan the switch dialog shows: kind, presets, automations, runs, report, stops and stamp
@@ -1956,8 +1972,37 @@ src/lib/templates/oak-doc/to-tiptap/word-inline.ts — The text, fields, links a
 src/lib/templates/oak-doc/to-tiptap/word-numbers.test.ts — Tests Word's own numbers, hidden fields, untested conditions and the report's sentences
 src/lib/templates/oak-doc/to-tiptap/word-paragraph.ts — One Word paragraph as a paragraph, heading or list line
 src/lib/templates/oak-doc/to-tiptap/word-table.ts — One Word table
+src/lib/templates/oak-doc/to-tiptap/agreement-block.ts — An engagement letter's services, fees or companies as one block with the Word layout, or the standard one when that does not fit
+src/lib/templates/oak-doc/to-tiptap/agreement-layout-context.ts — The converter while it reads the layout inside an agreement slot: its fields become places, its notes are kept apart
+src/lib/templates/oak-doc/to-tiptap/agreement-letter.test.ts — Tests converting an engagement letter: nothing missing, same words, layouts that do not fit, signature markers
+src/lib/templates/oak-doc/to-tiptap/compare-converted-words.test.ts — Tests that lost capitals and changed date forms count as other words
+src/lib/templates/oak-doc/to-tiptap/converter-version.ts — The converter's version number: reports of an older one can no longer be relied on
+src/lib/templates/oak-doc/to-tiptap/drop-signing-space.ts — Takes away the blank lines right before a signature block, which has its own room to sign
+src/lib/templates/oak-doc/to-tiptap/fee-layout.ts — The fee layout of a Word fee slot as table rows, each with what it repeats for
+src/lib/templates/oak-doc/to-tiptap/is-marker-text.ts — True for what a signature marker shows only to be seen in Word
+src/lib/templates/oak-doc/to-tiptap/join-looks.ts — The marks of two styles together, where the font and size of the second win
+src/lib/templates/oak-doc/to-tiptap/last-look.ts — The font or size among a run's marks, the last one counting, or null
+src/lib/templates/oak-doc/to-tiptap/letter-look.ts — The prefixes a run's font and size have among its marks
+src/lib/templates/oak-doc/to-tiptap/letter-marks.ts — The text style with the font and size words have in Word; one Oakportal has not becomes the nearest and is reported
+src/lib/templates/oak-doc/to-tiptap/most-used.ts — The value with the most weight, the first when two are equal
+src/lib/templates/oak-doc/to-tiptap/note-missing-fonts.ts — Reports each font of the new template whose files are not on this server, and what prints instead
+src/lib/templates/oak-doc/to-tiptap/note-table-lines.ts — Reports that a Word table without lines prints with lines now
+src/lib/templates/oak-doc/to-tiptap/paragraph-spacing.ts — The spacing one paragraph has in Word, from the file, its table's style, its own style and itself
+src/lib/templates/oak-doc/to-tiptap/read-word-capitals.ts — Whether a run of a Word file prints in capitals, read apart from the converter so that lost ones are seen
+src/lib/templates/oak-doc/to-tiptap/read-word-defaults.ts — The font, size and spacing a Word file gives text before any style, and its theme fonts
+src/lib/templates/oak-doc/to-tiptap/row-cells.ts — The cells of one Word table row, also those inside a control
+src/lib/templates/oak-doc/to-tiptap/settle-letter.ts — Gives the new template the font and size most of its words have; only words that differ keep a mark
+src/lib/templates/oak-doc/to-tiptap/settle-spacing.ts — The spacing most paragraphs have, for the whole page; what differs goes in the report
+src/lib/templates/oak-doc/to-tiptap/signature-block.ts — A Word signature marker as a signature block with only the line to sign on
+src/lib/templates/oak-doc/to-tiptap/signature-purpose-of.ts — Whose signature a Word signature marker is for, or null
+src/lib/templates/oak-doc/to-tiptap/take-signature-markers.ts — Takes the signature markers out of a line of text, so that each becomes a block under it
+src/lib/templates/oak-doc/to-tiptap/without-signatures.ts — The document without its signature blocks, for comparing words
+src/lib/templates/oak-doc/to-tiptap/word-align.ts — Word's names for how a paragraph is aligned, as the editor's
+src/lib/templates/oak-doc/to-tiptap/word-letter.test.ts — Tests and a property test of the font, size and spacing a Word template keeps, and what is reported
+src/lib/templates/oak-doc/to-tiptap/word-spacing.ts — The space around a paragraph and the height of its lines as Word writes them, over what it has already
 src/lib/templates/render-value-text.test.ts — Tests: one full stop across marks, values of several lines, and what a repeated section does not ask
 src/lib/templates/sections/repeat-item-names.ts — What one entry of a repeated section is called in its fields: {{director.name}} in a section for each director
+src/lib/templates/sections/agreement-attrs-schema.ts — The shape of an agreement block's settings: services, fee table or companies, each with its layout
 
 ## src/lib/live-doc/people
 src/lib/live-doc/people/add-person.ts — Adds a person at the end of a list: each repeated section of the list that is used gets a copy for them
@@ -1995,6 +2040,8 @@ src/lib/live-doc/people/start-people.ts — Writes out the repeated sections of 
 src/lib/live-doc/people/to-live-person.ts — A chosen person as the live document keeps them
 src/lib/live-doc/people/update-person.ts — Brings one person's details up to the record; what was typed stays
 src/lib/live-doc/people/with-pattern-fields.ts — The person with every detail the repeated sections print, blank where the record has none
+src/lib/live-doc/people/set-listed-people.ts — The document with exactly these people in a list, in this order; whoever stays keeps what was written in their part
+src/lib/live-doc/people/set-listed-people.test.ts — Property test and test of that: order, details of now, and own wording
 
 ## src/lib/pdf
 src/lib/pdf/html-to-signable-pdf.ts — Prints a document to PDF and says where each line of its signature blocks stands in it
@@ -2002,9 +2049,76 @@ src/lib/pdf/link-sign-marks.ts — Wraps each marked line of a signature block i
 src/lib/pdf/read-sign-anchors.ts — Reads the box of each marked line from the links Chrome wrote (link-sign-marks.ts), and returns the PDF without them
 src/lib/pdf/sign-anchor-schema.ts — Where a line of a signature block stands in a PDF: its page, from 1, and its box as shares of that page, from the top left corner, as signature boxes are stored
 src/lib/pdf/sign-anchors.test.ts — Tests with the real Chrome that signature lines are read from the PDF at their place, move to the next page with the text, and leave no address behind
+src/lib/pdf/fonts-in-page.ts — The fonts a printable page asks for: its own, and those of words set in another
+src/lib/pdf/page-fonts.test.ts — Tests with the real Chrome that every font is inside the PDF, the letterhead's too, where none is installed
 
 ## src/lib/templates
 src/lib/templates/nested-values.ts — "director.name" and "director.address.full" as nested values, the way a template looks them up
+src/lib/templates/hidden-contact-key.ts — The key that stands for every blank contact detail told to somebody who may not read contacts
+
+## src/lib/templates/agreement
+src/lib/templates/agreement/agreement-block-html.ts — What one agreement block prints for an agreement, for the editors, by the renderer that prints the letter
+src/lib/templates/agreement/agreement-layout-nodes.ts — The nodes of the layout kept inside an agreement block
+src/lib/templates/agreement/agreement-letter.invariants.test.ts — Property test: a converted engagement letter prints the same words and amounts as the Word letter, whatever the agreement
+src/lib/templates/agreement/agreement-part-labels.ts — What each block filled from an agreement is called on screen
+src/lib/templates/agreement/agreement-tokens.ts — The places in an agreement block's layout that are filled in, their names on screen, and which each kind of fee row can hold
+src/lib/templates/agreement/block-wording.ts — The fixed words of an agreement block while somebody edits them; an emptied box keeps its place
+src/lib/templates/agreement/charge-lines.ts — The lines inside a service's rows that print once per charge
+src/lib/templates/agreement/expand-company-lines.ts — The companies an agreement covers, in the template's own lines or as "1. Name (UEN: x)"
+src/lib/templates/agreement/expand-fee-table.ts — The fee table of an agreement as an ordinary table, in the template's own layout or the standard one
+src/lib/templates/agreement/fill-layout.ts — A copy of a piece of layout with the given places filled in
+src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout of an agreement block cannot be printed, or null
+src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
+src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
+src/lib/templates/agreement/is-layout-node.ts — True for a piece of layout that holds only what a table or a list of lines can
+src/lib/templates/agreement/layout-text.ts — The words under a node of an agreement block's layout
+src/lib/templates/agreement/layout-words.ts — The fixed words of an agreement block's layout, in order, and the block with one of them changed
+src/lib/templates/agreement/named-agreement.ts — An agreement whose every value is its own name, for the template editor
+src/lib/templates/agreement/render-agreement.ts — Prints an agreement block: its services, fee table or companies, or only its name without an agreement
+src/lib/templates/agreement/sample-agreement-people.ts — The made-up signers and authorised representatives in the preview of an engagement letter
+src/lib/templates/agreement/sample-agreement.ts — The made-up agreement in the preview of an engagement letter
+src/lib/templates/agreement/service-sections-html.ts — The services of an agreement with their scope of work, each after the first on a new page
+src/lib/templates/agreement/standard-fee-rows.ts — The rows of the standard fee table, as the Word letter has it
+src/lib/templates/agreement/tokens-in-layout.ts — The names of the places a piece of layout holds, in order
+
+## src/lib/templates/letter (fonts, sizes and spacing)
+src/lib/templates/letter/change-letter-marks.ts — Stored JSON with a change made to the attributes of every text style in it
+src/lib/templates/letter/clean-font-family.ts — A style attribute with each font written as Oakportal's own list, or left out when it is none of them
+src/lib/templates/letter/describe-page-letter.ts — The font and spacing of a page in words, for the history
+src/lib/templates/letter/document-fonts.ts — The fonts a document can be set in, with their bundled files, and the sizes to pick from
+src/lib/templates/letter/find-letter-problem.ts — Why the fonts and sizes of editor JSON cannot be saved, or null
+src/lib/templates/letter/follow-letter.ts — Gives a paragraph, heading or list item the font and size all its words share, so its number and line height follow
+src/lib/templates/letter/follow-letter.test.ts — Tests for it
+src/lib/templates/letter/font-key-of.ts — The font of the list that a font name or CSS font list means, or null
+src/lib/templates/letter/font-size-css.ts — The sizes stored text may have, now and from before there was a list, and a stored size as CSS
+src/lib/templates/letter/heading-sizes.ts — The sizes of the three headings for text of a given size
+src/lib/templates/letter/is-font-key.ts — Whether a stored value is the key of a font of the list
+src/lib/templates/letter/is-letter-mark.ts — Whether a text style holds only a font and size that text can have
+src/lib/templates/letter/is-letter-size.ts — Whether a number of points is a size text can have
+src/lib/templates/letter/letter-mark-of.ts — The mark in the head of a printable page that says how its fonts and sizes print, or null
+src/lib/templates/letter/letter-meta.ts — Writes that mark, only where it makes a difference
+src/lib/templates/letter/letter-rule.ts — How the fonts and sizes of a text print: as chosen ("now"), or as before fonts could be chosen ("kept")
+src/lib/templates/letter/letter-vars.ts — The font and spacing of a page as CSS variables for the paper on screen
+src/lib/templates/letter/letter.invariants.test.ts — Property tests: any mix of fonts and sizes comes back the same from the page and the Word file, and nothing outside the list gets through
+src/lib/templates/letter/list-letter-marks.ts — The attributes of every text style anywhere in stored JSON
+src/lib/templates/letter/nearest-font.ts — The font of the list for any font name: itself, or the one most like it
+src/lib/templates/letter/nearest-font.test.ts — Tests the nearest font and the nearest size
+src/lib/templates/letter/nearest-letter-size.ts — The size nearest to a number of points that text can have
+src/lib/templates/letter/old-documents.test.ts — Tests that documents, letterheads and Word files from before fonts stay exactly as they were
+src/lib/templates/letter/own-page-letter.ts — A page's font and spacing as stored: null when it is the default
+src/lib/templates/letter/page-letter-of.ts — The font and spacing a template or live document has of its own, or null
+src/lib/templates/letter/page-letter.ts — The shape of a template's font, size, line height and paragraph spacing, and the default
+src/lib/templates/letter/read-letter.ts — Stored JSON as it is to be read: sizes from before fonts that never printed are set aside, not dropped
+src/lib/templates/letter/size-in-points.ts — A CSS size in points or pixels as points, or null
+src/lib/templates/letter/stamp-letter.ts — A text with the mark that says how its fonts and sizes print, only where it makes a difference
+src/lib/templates/letter/tidy-letter.ts — Stored JSON whose text styles name only what they set
+
+## src/lib/templates/record-fields
+src/lib/templates/record-fields/list-uses.ts — The company's lists a template goes through with {{#each}}, and the sections that use them
+src/lib/templates/record-fields/record-change-problem.ts — Why a value typed over the record's cannot be used, or null
+src/lib/templates/record-fields/record-change-text.ts — What a changed record value prints, in the record's own style
+src/lib/templates/record-fields/record-field-type.ts — How a company record field is typed when it may be changed for one batch; null for every other field
+src/lib/templates/record-fields/with-record-changes.ts — The company's data with the values changed for one batch put in their place
 
 ## src/lib/templates/repeats
 src/lib/templates/repeats/doc-people.ts — What a template with repeated sections asks about people: the lists to pick, their names and sections, and the questions for each person
@@ -2038,3 +2152,4 @@ src/lib/templates/signatures/sign-place.ts — Where a signature block stands: i
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
+src/lib/templates/signatures/signature-purpose-labels.ts — Whose signature a block of an engagement letter is for, in words

@@ -1270,6 +1270,59 @@ tests/lint/list-version-writers.ts — Every app file that writes a template or 
 tests/helpers/word-sample.ts — Pieces of made-up Word files for the converter's tests, in the shapes Oakcloud writes them
 tests/integration/convert-word-template.test.ts — Making an Oakportal version: turned off, report kept, Word template untouched, refusals, workspaces, sample PDF
 tests/integration/switch-template.test.ts — Use this one and going back, turning on and off, what stops it, races, permissions, open batches and runs, the Word file and the recycle bin
+tests/integration/convert-word-templates-script.test.ts — The script that moves Word templates, step by step: dry run, convert, switch, remove, what holds each, a failure halfway, permissions, arguments
+tests/integration/convert-word-templates-safety.test.ts — The same script when things are not as it left them: what differs in print, changes made at that moment, approvals, the report file, undo, older converters, two runs at once
+tests/integration/bin-replaced-word-template.test.ts — A Word template whose Oakportal version took its place stays in the recycle bin through the nightly clean-up until a person deletes it
+tests/integration/agreement-letter-oakportal.test.ts — An engagement letter from an Oakportal template: same amounts as the Word letter, read again from its agreement, size limit, signing blocks, refusal without an agreement (skipped without Chrome)
+tests/integration/helpers/store-word-template.ts — A made-up Word template with its file in storage
+tests/helpers/agreement-letter-sample.ts — A made-up engagement letter in Word with every kind of control a real one has, its fee table laid out in one of three ways
+tests/scripts/convert-word-version-problems.test.ts — Tests that every note of the converter has plain words and holds the version, but for the two proven harmless
 tests/survey-word-templates.test.ts — Test: the survey counts tags and codes and prints no wording
 scripts/dev/lib/survey-word-templates.ts — The report of what each file uses and what converting it would find: one line a file, by number, then how many files have each report code and each control tag
 scripts/dev/survey-word-templates.ts — Counts what Word templates use and what converting them would report; no wording, no database
+
+## scripts/migration/convert-word
+scripts/migration/convert-word-templates.ts — Moves a workspace from its Word templates to Oakportal versions, one step a run: dry run, --apply, --switch, --remove or --undo
+scripts/migration/convert-word/conversion-note-codes.ts — The kinds of thing a conversion found, each once, as codes without wording
+scripts/migration/convert-word/convert-code-words.ts — What each code of the report says in plain words, and which codes a person may set aside with --approve
+scripts/migration/convert-word/convert-one-template.ts — Makes the Oakportal version of one Word template that has none; with --again also where an older converter made it and nobody touched it
+scripts/migration/convert-word/convert-report-text.ts — The summary at the end of a run: how many Word templates stand where, and how many have each code
+scripts/migration/convert-word/convert-report-types.ts — Types of the report: the steps, where a Word template stands, and the lines of the report file
+scripts/migration/convert-word/is-named-by-draft.ts — Whether anybody's saved draft of the Generate wizard names a template
+scripts/migration/convert-word/list-template-needs.ts — What still needs a Word template that was replaced, as codes: open agreements, draft envelopes, automations, presets, wizard drafts, unfinished documents
+scripts/migration/convert-word/new-entry.ts — The report entry of one Word template, empty but for what is given
+scripts/migration/convert-word/newest-version-of.ts — The newest Oakportal version made from the Word file a template has now, also one in the recycle bin, or null
+scripts/migration/convert-word/note-words.ts — What each kind of conversion note means for what prints, in plain words, and the two that change nothing
+scripts/migration/convert-word/open-report-file.ts — Opens a new report file before anything changes and writes it line by line; never writes over an earlier report
+scripts/migration/convert-word/parse-convert-args.ts — Reads the script's command line, one step at a time, and holds its usage text
+scripts/migration/convert-word/read-switch-report.ts — What a --switch run's report was about to switch, last one first, for an undo; refuses any other file
+scripts/migration/convert-word/read-word-template-stage.ts — Where a Word template stands now (to convert, to switch, held or replaced), what holds it up, and the planned switch
+scripts/migration/convert-word/remove-word-template.ts — Moves a replaced Word template that nothing needs to the recycle bin, checked again under the locks
+scripts/migration/convert-word/report-entry-text.ts — One template of the report as printed: its ids, what became of it, and why
+scripts/migration/convert-word/require-known-approvals.ts — Refuses the run when an approved id is not the newest version of one of the Word templates
+scripts/migration/convert-word/require-same-stage.ts — Refuses when a template no longer stands where it stood when the decision was made
+scripts/migration/convert-word/run-convert-command.ts — One call of the script: reads its arguments and files, runs the step, prints each template and returns the exit code
+scripts/migration/convert-word/run-convert-step.ts — Runs one step over every Word template of a workspace, or an undo over one report; one that fails is reported and the rest go on
+scripts/migration/convert-word/staff-ctx.ts — The named staff user as the one who makes the changes; refuses somebody who is not an active member
+scripts/migration/convert-word/switch-plan-codes.ts — What in a planned switch is a reason not to make it: an automation that does not fit, a stop, or a run under way
+scripts/migration/convert-word/switch-word-template.ts — Puts a version in its Word template's place when nothing holds it or a person approved it, after writing the line an undo needs
+scripts/migration/convert-word/try-conversion.ts — What converting a Word template would find, without making anything
+scripts/migration/convert-word/undo-switch.ts — Puts a Word template back in the place a run gave to its version, unless the version changed since or something needs it
+scripts/migration/convert-word/version-problems.ts — Why a conversion report does not let a version take its Word template's place by itself, as codes and in plain words
+
+## Fonts and sizes of documents
+tests/helpers/knows-print-before-fonts.ts — The last commit before documents could have fonts, and whether this copy of the repository still has it
+tests/helpers/load-print-before-fonts.ts — Builds the printing code as it was in that commit, to compare what is printed now against
+tests/helpers/read-pdf-fonts.ts — How many pages a PDF has, and the names of the fonts inside it
+tests/helpers/without-installed-fonts.ts — Runs something as on a server that has none of the document fonts installed
+tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
+tests/integration/letter-controls-browser.test.ts — The font and size controls in a real Chrome: Undo, mixed selections, pasting from Word, the keyboard, a phone (skipped without Chrome)
+tests/integration/older-documents-print.invariants.test.ts — Property tests against the code of before: documents and templates from before fonts print the same, also after an edit elsewhere
+tests/integration/older-documents-stored.test.ts — Stored documents from before fonts keep their look when edited, compared, restored and downloaded as Word
+
+## Company record in Generate
+tests/integration/generation-contact-privacy.test.ts — Somebody who may not read contacts learns no contact detail from the section rules or from what is missing
+tests/integration/generation-record-changes.test.ts — A record value changed for one batch prints for that company only, is refused where it may not be changed, and leaves the record as it is
+tests/integration/generation-record-values.test.ts — What the company record card shows is what the documents print, who sees what, and how many queries it takes
+tests/integration/helpers/make-record-fixture.ts — A workspace with a person who may read contacts and one who may not, companies, and templates of both kinds that print the given fields
+tests/integration/helpers/printed-record-values.ts — What a document made from those templates says for each field, null for a marked blank

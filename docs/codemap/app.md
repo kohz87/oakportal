@@ -1107,6 +1107,9 @@ src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence 
 ## src/app/(staff)/contacts/new
 src/app/(staff)/contacts/new/page.tsx — Add contact page
 
+## src/app/(staff)/document-fonts/[file]
+src/app/(staff)/document-fonts/[file]/route.ts — Serves one file of a bundled document font to signed-in staff, for the editors
+
 ## src/app/(staff)/documents/esigning
 src/app/(staff)/documents/esigning/esigning-columns.test.ts — Tests that every e-signing page is two independent columns and nothing pairs cards in rows
 src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, a note when counts are filtered and on Needs attention, saved views, table or cards, search and paging, limited to the header company with its chip; the SharePoint filing list above the tabs when copies are waiting or stuck; New envelope and the drop strip return to this view on Cancel; says when the list cannot be loaded and offers Try again, with a second search box for the company name beside the main one
@@ -2053,7 +2056,6 @@ src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Reque
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
 src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
-src/app/(staff)/documents/generate/_components/MissingDetailsCard.tsx — What the companies' records lack for these documents, on Configure
 src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
 src/app/(staff)/documents/generate/_components/SectionsCard.tsx — step 3, Sections: one template's ticks for the batch, then what differs per company
 src/app/(staff)/documents/generate/_components/SectionsCard.test.tsx — Tests the Sections card, one company alone, and the review's list
@@ -2075,6 +2077,15 @@ src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: 
 src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message and its link, a server error shown as a message, and empty values named by label
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets, 20 templates a page, with the chosen ones as chips and under Selected
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.test.tsx — Tests template paging and that a pick on another page stays in view
+src/app/(staff)/documents/generate/_components/CompanySummaryCard.tsx — The picked companies' main details from their records, one open or several folded
+src/app/(staff)/documents/generate/_components/CompanySummaryFacts.tsx — One company's main details, a line each, with "Not on record" for what is lacking
+src/app/(staff)/documents/generate/_components/RecordCard.tsx — step 3, From the company record: every value the documents take from it, what is not on record, and changes for these documents only
+src/app/(staff)/documents/generate/_components/RecordCard.test.tsx — Tests the record card, and the review's list of what was changed
+src/app/(staff)/documents/generate/_components/RecordCompany.tsx — One company of the record card: its fields, the people of its lists, and what is not on record
+src/app/(staff)/documents/generate/_components/RecordFieldRow.tsx — One record field with its value as it prints, and a box to change it for these documents
+src/app/(staff)/documents/generate/_components/RecordFieldRow.test.tsx — Tests that only different text is a change, and where the focus goes
+src/app/(staff)/documents/generate/_components/ReviewRecordCard.tsx — step 4: what is used instead of the company record in these documents
+src/app/(staff)/documents/generate/_components/GenerateWizard.read-again.test.tsx — Test: Read again reads all four sources, and a change waits for the records before it is sent
 src/app/(staff)/documents/generate/_lib/page-templates.ts — One page of the wizard's templates after category, search and the Selected view
 src/app/(staff)/documents/generate/_lib/page-templates.test.ts — Tests for pageTemplates
 
@@ -2147,11 +2158,29 @@ src/app/(staff)/documents/generate/_lib/wizard-session.test.ts — test for read
 src/app/(staff)/documents/generate/_lib/wizard-session.ts — Reads the batch kept in the browser tab, dropping what no longer exists
 src/app/(staff)/documents/generate/_lib/wizard-tests.test.ts — tests for the wizard helpers
 src/app/(staff)/documents/generate/_lib/wizard-types.ts — wizard state and row types
+src/app/(staff)/documents/generate/_lib/differs-from-record.ts — Whether text typed in a record value's box is a change
+src/app/(staff)/documents/generate/_lib/document-record-keys.ts — The record fields and company lists one document prints
+src/app/(staff)/documents/generate/_lib/join-answers.ts — Two sets of company answers as one
+src/app/(staff)/documents/generate/_lib/missing-key-label.ts — What a field with no data is called after generating; a hidden contact detail is only "a contact detail"
+src/app/(staff)/documents/generate/_lib/person-blanks.ts — The printed details that the people picked for one company lack, by name
+src/app/(staff)/documents/generate/_lib/printed-record-keys.ts — The record fields a template prints somewhere, whatever sections are on
+src/app/(staff)/documents/generate/_lib/record-changes.ts — The record values changed by hand as they are sent, and what is wrong with the others
+src/app/(staff)/documents/generate/_lib/record-lists.ts — The lists of officers and shareholders the documents print, who is picked now, and whether that differs from the record
+src/app/(staff)/documents/generate/_lib/record-rows.ts — One company's record fields as the card shows them: value, blank, note, and what a change prints
+src/app/(staff)/documents/generate/_lib/record-rows.test.ts — Tests the card's rows, the changes that are sent and the lists of people
+src/app/(staff)/documents/generate/_lib/refreshed-picks.ts — The picks after the lists were read again: a list with everyone in it gets everyone there is now, a changed one stays
+src/app/(staff)/documents/generate/_lib/sendable-record-keys.ts — The record fields of one company whose change is sent
+src/app/(staff)/documents/generate/_lib/set-record-change.ts — The answers with one record value changed for this batch, or the record's own back
+src/app/(staff)/documents/generate/_lib/stale-record-note.ts — The note under a record value that stays as it is while another one it goes with was changed
+src/app/(staff)/documents/generate/_lib/use-company-summaries.ts — Loads the main details of the picked companies, by company
+src/app/(staff)/documents/generate/_lib/use-lists-again.test.ts — Tests that the lists of people and fees are read once more when told to, and never shown for another company
+src/app/(staff)/documents/generate/_lib/use-server-values.test.ts — Tests that a late answer for an earlier choice is never shown, and that the same is asked once
 
 ## src/app/(staff)/documents/generate/actions
 src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
 src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — Server action: contacts with email for a company's request
 src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
+src/app/(staff)/documents/generate/actions/load-company-summaries-action.ts — Server action: the main details of the picked companies
 
 ## src/app/(staff)/documents/generated
 src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table with bulk actions, 50 a page with sorting across pages, limited to the header company (not on a batch link)
@@ -3082,6 +3111,9 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field ty
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
+src/app/(staff)/setup/templates/[id]/_components/AgreementSettings.tsx — The settings of the agreement block that is selected in the text: new page for the services, or the fixed words of the fee table or companies
+src/app/(staff)/setup/templates/[id]/_components/AgreementSettings.test.tsx — Tests that typed wording is in the text at once, and that an emptied box keeps its place
+src/app/(staff)/setup/templates/[id]/_components/PageLetterFields.tsx — The font and size of the whole template
 
 ## src/app/(staff)/setup/templates/[id]/_lib
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
