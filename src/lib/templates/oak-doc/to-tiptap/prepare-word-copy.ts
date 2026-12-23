@@ -17,6 +17,7 @@ import { serialiseWordXml } from "@/lib/templates/oak-doc/serialise-word-xml";
 import { setTextValue } from "@/lib/templates/oak-doc/set-text-value";
 import { isMarkerText } from "./is-marker-text";
 import { isStructureTag } from "./is-structure-tag";
+import { signLineParagraph } from "./sign-line-paragraph";
 import { signaturePurposeOf } from "./signature-purpose-of";
 
 // An agreement slot, or a piece of the layout in one: filling it writes over what it shows.
@@ -27,8 +28,8 @@ export type WordCopy = { bytes: Uint8Array; tags: string[]; dated: string[]; con
 
 // A copy of the Word file for comparing words, never kept: without its headers and footers, with {{tag}} as the sample text of every field
 // (so a blank reads the same in both documents), and with nothing where a
-// signature marker only shows itself. The agreement's slots keep their layout. Also the fields it needs answers for and the conditions its text uses.
-export async function prepareWordCopy(source: Uint8Array): Promise<WordCopy> {
+// signature marker only shows itself; with signLines a line to sign on stays, for comparing prints. The agreement's slots keep their layout. Also the fields it needs answers for and the conditions its text uses.
+export async function prepareWordCopy(source: Uint8Array, signLines = false): Promise<WordCopy> {
   const zip = await openDocxZip(source);
   const definitions = readConditionDefinitions(await readZipPart(zip, "docProps/custom.xml"));
   const part = parseWordXml((await readZipPart(zip, "word/document.xml")) ?? "");
@@ -46,7 +47,7 @@ export async function prepareWordCopy(source: Uint8Array): Promise<WordCopy> {
       conditions.set(tag, condition);
       tags.add(condition.field);
     }
-    if (signaturePurposeOf(tag) && isMarkerText(elementText(sdt))) for (const text of findDescendants(sdt, "w:t")) setTextValue(text, "");
+    if (signaturePurposeOf(tag) && isMarkerText(elementText(sdt)) && !(signLines && signLineParagraph(sdt))) for (const text of findDescendants(sdt, "w:t")) setTextValue(text, "");
     if (isStructureTag(tag) || tag === "resolution.items" || SLOT.test(tag)) continue;
     findDescendants(sdt, "w:t").forEach((text: Element, index) => setTextValue(text, index === 0 ? "{{" + tag + "}}" : ""));
   }

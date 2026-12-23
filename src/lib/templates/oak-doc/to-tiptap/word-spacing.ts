@@ -27,9 +27,11 @@ export function wordSpacing(properties: Element | undefined, inherited: WordSpac
   const drawn = childNamed(properties, "w:pBdr");
   const contextual = childNamed(properties, "w:contextualSpacing");
   const read = (from: Record<string, string>, names: readonly string[]) => names.map((name) => from[name]).find((value) => value !== undefined && Number.isFinite(Number(value)));
+  const negative = (value: string | undefined) => (value === undefined ? undefined : -Number(value));
   const number = (from: Record<string, string>, names: readonly string[], before: number) => Number(read(from, names) ?? before);
   const space = (name: string, before: number) => (["1", "true", "on"].includes(own[name + "Autospacing"] ?? "") ? AUTOMATIC : number(own, [name], before));
-  const hanging = read(place, ["w:hanging"]);
+  // A file can say both. LibreOffice, which prints the Word files here, goes by the first line then, even when it is told as none.
+  const first = read(place, ["w:firstLine"]) ?? negative(read(place, ["w:hanging"]));
   const on = (name: string, before: boolean) => (childNamed(properties, name) ? isWordOn(childNamed(properties, name)) : before);
   const shading = childNamed(properties, "w:shd");
   const edge = (name: string, before: WordEdge | null) => (childNamed(drawn, name) ? readWordEdge(childNamed(drawn, name)) : before);
@@ -40,7 +42,7 @@ export function wordSpacing(properties: Element | undefined, inherited: WordSpac
     rule: own["w:lineRule"] ?? inherited.rule,
     left: number(place, ["w:left", "w:start"], inherited.left),
     right: number(place, ["w:right", "w:end"], inherited.right),
-    first: hanging !== undefined ? -Number(hanging) : number(place, ["w:firstLine"], inherited.first),
+    first: Number(first ?? inherited.first),
     contextual: contextual ? isWordOn(contextual) : inherited.contextual,
     over: edge("w:top", inherited.over),
     under: edge("w:bottom", inherited.under),

@@ -43,7 +43,7 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
   "page-break": "A page break is gone.",
   "page-setup": "Something about the page is not as in Word: parts with margins or paper of their own, a line grid, lines around the page, or where its text starts.",
   partial: "A reusable Word partial is plain text.",
-  "person-field-unknown": "A field about a person of a list is none Oakportal has: it stays blank and has to be filled in each document. Word printed nothing there.",
+  "person-field-unknown": "A field about a person of a list is none Oakportal has. Word printed nothing there, so it was left out.",
   "person-no-name": "Details of a person are separate questions, because the text does not give the name.",
   "person-outside-list": "A field about one person of a list stands outside that list.",
   picture: "A picture, shape or text box was left out.",
@@ -62,12 +62,11 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
   "small-capitals": "Small capitals print as full capitals.",
   "spacing-limit": "Lines or paragraphs print closer together or further apart, at the nearest spacing Oakportal has.",
   symbol: "A symbol from a symbol font was left out.",
-  tab: "A tab goes to a kind of stop Oakportal has not, or is struck through, so what follows it does not line up as in Word.",
+  tab: "A tab goes to a kind of stop Oakportal has not, so what follows it does not line up as in Word.",
   "table-lines": "A table style, or a row by itself, sets part of a table apart by lines, colour, letters or place. That is gone.",
   "table-place": "A table with a place of its own on the page stands between the paragraphs.",
   "table-room": "The room between the cells of a table is gone.",
   "table-split": "A table with rows that repeat or have a condition is several tables, and their column widths are not known.",
-  "table-width": "The table of fees is as wide as the text, not as wide as in Word.",
   "text-colour": "Coloured text prints in black.",
   "text-effect": "Letters struck through twice, outlined, shadowed, raised or sunken print plainly.",
   "text-lost": "Some text could not be read.",
@@ -79,4 +78,4 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
 };
 
 // The "changed" notes proven to change nothing that prints (version-problems.test.ts). Every other one, and any that is new, holds the version.
-export const HARMLESS_NOTES: ReadonlySet<string> = new Set(["emptied-field", "condition-undefined"]);
+export const HARMLESS_NOTES: ReadonlySet<string> = new Set(["emptied-field", "condition-undefined", "person-field-unknown"]);

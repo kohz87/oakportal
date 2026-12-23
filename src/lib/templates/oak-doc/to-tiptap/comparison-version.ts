@@ -3,4 +3,5 @@
 // 1: every result from before the version was kept with it.
 // 2: what prints only on a condition is printed too, and lines more than half a point thicker or thinner differ.
 // 3: details of people are left out as well as empty, a document only one of the two refuses is told, and underlined spaces are never dropped.
-export const COMPARISON_VERSION = 3;
+// 4: a line to sign on is compared too, a word too long for its place no longer makes the whole document smaller, and rows of a table part over two pages as in Word.
+export const COMPARISON_VERSION = 4;

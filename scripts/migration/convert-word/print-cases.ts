@@ -16,7 +16,7 @@ const SHORT_RESOLUTIONS = "## " + SAMPLE_RESOLUTIONS[0]!.heading + "\n" + SAMPLE
 // tested: what conditions are told on Oakportal's side instead of the value that prints.
 // source: the Word file to fill, a copy without its headers and footers.
 export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<{ source: Uint8Array; cases: { answers: PrintCase["answers"]; fill: OakDocFill; data: Record<string, unknown>; tested?: Record<string, string> }[] }> {
-  const copy = await prepareWordCopy(bytes);
+  const copy = await prepareWordCopy(bytes, true);
   const fillWith = (people: number) => sampleFill(copy, converted.fields, { when: "", values: {}, officers: people, people });
   const full = fillWith(2);
   // What the agreement gives is always there.

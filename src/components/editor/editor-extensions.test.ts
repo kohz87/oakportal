@@ -6,11 +6,11 @@ import { prepareDocumentBody } from "@/server/generation/prepare-document-body";
 const names = (extensions: ReturnType<typeof buildEditorExtensions>) => extensions.map((extension) => extension.name);
 
 describe("buildEditorExtensions", () => {
-  it("leaves out pictures and colour for templates, which do have fonts and sizes", () => {
+  it("leaves out pictures and free colours for templates, which do have fonts, sizes and the colours of a Word file", () => {
     const list = names(buildEditorExtensions());
     expect(list).not.toContain("image");
     expect(list).not.toContain("color");
-    expect(Object.keys(getSchema(buildEditorExtensions()).marks.textStyle?.spec.attrs ?? {}).sort()).toEqual(["fontFamily", "fontSize", "unprinted"]);
+    expect(Object.keys(getSchema(buildEditorExtensions()).marks.textStyle?.spec.attrs ?? {}).sort()).toEqual(["color", "fontFamily", "fontSize", "unprinted"]);
   });
 
   // The editor drops whatever its schema has no place for, so these are what keeps a picture, colour and size through a save.

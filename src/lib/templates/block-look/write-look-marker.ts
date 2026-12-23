@@ -7,7 +7,7 @@ export function writeLookMarker({ kind, look }: BlockLook): string {
     kind === "table"
       ? [["left", look.left], ["width", look.width], ["seam", look.seam], ["cut", look.cut]]
       : kind === "cell"
-        ? [...CELL_SIDES.map((side): [string, string] => [side, lineText(look.lines[side])]), ["padding", CELL_SIDES.map((side) => look.padding[side]).join("_")], ["align", look.align], ["width", look.width], ["height", look.height], ["whole", look.whole && 1], ["edge", look.edge && lineText(look.edge.top) + "." + lineText(look.edge.bottom)]]
+        ? [...CELL_SIDES.map((side): [string, string] => [side, lineText(look.lines[side])]), ["padding", CELL_SIDES.map((side) => look.padding[side]).join("_")], ["align", look.align], ["width", look.width], ["height", look.height], ["whole", look.whole && 1], ["exact", look.exact && 1], ["edge", look.edge && lineText(look.edge.top) + "." + lineText(look.edge.bottom)]]
         : kind === "list"
           ? [["after", look.after], ["left", look.left], ["hang", look.hang], ["mark", look.mark], ["form", look.form && look.form.numbers + "_" + look.form.around]]
           : kind === "tab"

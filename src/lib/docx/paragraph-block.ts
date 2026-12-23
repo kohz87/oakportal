@@ -1,4 +1,4 @@
-import { Paragraph, type HeadingLevel } from "docx";
+import { Paragraph, TabStopType, type HeadingLevel } from "docx";
 import { isTag, type ChildNode, type Element } from "domhandler";
 import { inlineRuns } from "./inline-runs";
 import { lookParagraph } from "./look-paragraph";
@@ -18,6 +18,10 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
   const { font, size } = { ...ctx.style, ...read?.run };
   const look = read?.look?.kind === "paragraph" ? read.look.look : null;
   const own = look ? lookParagraph(look, ctx.ownLine, ctx.indentTwips) : null;
+  // The first line of an item may have its words elsewhere than its other lines have; its mark stands as far before them all the same.
+  const words = item?.hangTwips !== undefined && look?.first ? Math.round(look.first * 20) : 0;
+  const itemLeft = ctx.indentTwips + (look?.left === undefined ? 0 : Math.round(look.left * 20));
+  const out = (item?.hangTwips ?? 0) - words;
   return new Paragraph({
     run: ctx.follows && (font || size) ? { font, size } : undefined,
     children: inlineRuns(content, { ...ctx.style, ...read?.run }, ctx),
@@ -26,11 +30,11 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
     numbering: item ? { reference: item.reference, level: item.level, instance: item.instance } : undefined,
     spacing: own?.spacing,
     border: own?.border,
-    tabStops: own?.tabStops,
+    tabStops: words ? [{ type: TabStopType.LEFT, position: itemLeft + words }] : own?.tabStops,
     indent: own && !item && !read?.hangingTwips
       ? own.indent
       : item?.hangTwips !== undefined
-      ? { ...own?.indent, left: ctx.indentTwips + (look?.left === undefined ? 0 : Math.round(look.left * 20)), hanging: item.hangTwips }
+      ? { ...own?.indent, left: itemLeft, hanging: out < 0 ? undefined : out, firstLine: out < 0 ? -out : undefined }
       : item
       ? ctx.listIndentTwips > 0 ? { left: ctx.indentTwips, hanging: 360 } : undefined
       : ctx.indentTwips > 0 ? { left: ctx.indentTwips, ...(read?.hangingTwips ? { hanging: read.hangingTwips } : {}) } : undefined,

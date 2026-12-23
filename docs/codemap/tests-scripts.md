@@ -1162,6 +1162,7 @@ tests/scripts/convert-word-any-file.invariants.test.ts — Any mix of margins, t
 tests/scripts/convert-word-compare-print.test.ts — What the print comparison sees: columns, drawn lines, bold, fonts, colours and pages
 tests/scripts/convert-word-conditions-print.test.ts — Text that prints only on a condition is printed and compared, an empty line on one stays, and what no case prints holds the version
 tests/scripts/convert-word-prints-equal.test.ts — Made-up Word files print the same in Oakportal, as PDF and as its own Word file, whoever fills them in
+tests/scripts/convert-word-agreement-print.test.ts — The fee table, scope of work and places to sign of an engagement letter print as in Word, as PDF and as Word file
 tests/integration/list-sorting.test.ts — Integration test: company and contact lists sort without regard to capitals and by column, across pages
 tests/integration/deadline-list-sort.test.ts — Tests for deadline-list-sort
 tests/integration/service-deadline-setup.test.ts — Tests for service-deadline-setup
@@ -1285,7 +1286,7 @@ tests/helpers/agreement-letter-sample.ts — A made-up engagement letter in Word
 tests/helpers/any-word-file.ts — Made-up Word files at random: margins, tabs, indents, lists, styles, colours and tables whose rows repeat
 tests/helpers/can-print-both.ts — Whether this computer has both Chrome and LibreOffice, so that a test can really print with them
 tests/helpers/convert-sample.ts — Converts a made-up Word file, its sections numbered s1, s2 and so on
-tests/scripts/convert-word-version-problems.test.ts — Tests that every note of the converter has plain words and holds the version, but for the two proven harmless
+tests/scripts/convert-word-version-problems.test.ts — Tests that every note of the converter has plain words and holds the version, but for the three proven harmless
 tests/survey-word-templates.test.ts — Test: the survey counts tags and codes and prints no wording
 scripts/dev/lib/survey-word-templates.ts — The report of what each file uses and what converting it would find: one line a file, by number, then how many files have each report code and each control tag
 scripts/dev/survey-word-templates.ts — Counts what Word templates use and what converting them would report; no wording, no database
@@ -1351,9 +1352,11 @@ tests/helpers/texts-of-pdf.ts — What stands where in a PDF by pdf.js's own lis
 tests/helpers/without-installed-fonts.ts — Runs something as on a server that has none of the document fonts installed
 tests/helpers/word-lost-looks.ts — Made-up Word files with looks Oakportal has not, each with the note that has to hold it
 tests/helpers/word-print-bodies.ts — Made-up Word files that must print in Oakportal as they do in Word
+tests/helpers/word-print-shapes.ts — More made-up Word files that must print as in Word: numbers, rows over pages, lines through text, colours
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/letter-controls-browser.test.ts — The font and size controls in a real Chrome: Undo, mixed selections, pasting from Word, the keyboard, a phone (skipped without Chrome)
 tests/integration/older-documents-print.invariants.test.ts — Property tests against the code of before: documents and templates from before fonts print the same, also after an edit elsewhere
+tests/integration/converted-before-exact-print.invariants.test.ts — Templates converted before their tables printed to the point print the same page, Word file and PDF as with the code of then
 tests/integration/older-documents-stored.test.ts — Stored documents from before fonts keep their look when edited, compared, restored and downloaded as Word
 
 ## Company record in Generate

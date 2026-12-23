@@ -44,8 +44,9 @@ export const CELL_SIDES = ["top", "right", "bottom", "left"] as const;
 export type CellSide = (typeof CELL_SIDES)[number];
 export const CELL_ALIGNS = ["top", "middle", "bottom"] as const;
 // A side without a line is null. padding: from the lines to the text. height: the least it has. whole: its row is not parted by the end of a page. edge: the line it has instead at the top or bottom of the whole table, for a cell of a table that
-// was cut in pieces, any of which may be the first or last to print (settle-cut-tables.ts); a printed page has only the line it came to.
-export type CellLook = { lines: Record<CellSide, DrawnLine | null>; padding: Record<CellSide, number>; align: (typeof CELL_ALIGNS)[number]; width?: number; height?: number; whole?: true; edge?: { top: DrawnLine | null; bottom: DrawnLine | null } };
+// was cut in pieces, any of which may be the first or last to print (settle-cut-tables.ts); a printed page has only the line it came to. exact: its lines take no more room than in Word, where a browser prints thin ones thicker,
+// and a word too long for it goes on in the next line instead of making it wider.
+export type CellLook = { lines: Record<CellSide, DrawnLine | null>; padding: Record<CellSide, number>; align: (typeof CELL_ALIGNS)[number]; width?: number; height?: number; whole?: true; exact?: true; edge?: { top: DrawnLine | null; bottom: DrawnLine | null } };
 
 // A tab in a line of text has no settings: where it goes is its paragraph's.
 export type TabLook = Record<string, never>;

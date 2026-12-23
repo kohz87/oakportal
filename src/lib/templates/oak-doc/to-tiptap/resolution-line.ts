@@ -42,6 +42,8 @@ export function resolutionLine(cx: Converter, { paragraphProperties, runProperti
   if (kind === "heading" && ["center", "right"].includes(align ?? "")) noteTab(cx, "align");
   if (spacing.over || spacing.under) addNote(cx, "changed", "section-edge", "Word draws one line around all the resolutions. Here each paragraph of them has its own.");
   notePlainLooks(cx, looks, KEYS[kind]);
+  // Its words keep their colour (letter-marks.ts); in Word the number has it too.
+  if (kind === "heading" && letters.some(({ attrs }) => attrs?.color)) addNote(cx, "changed", "text-colour", "The numbers of coloured resolutions print in black.");
   if (looks.has("smallcaps") && !looks.has("caps")) addNote(cx, "changed", "small-capitals", "Small capitals print as full capitals.");
   const attrs = { ...(kind === "heading" ? { level: 3 } : {}), ...(align ? { textAlign: align } : {}) };
   const node: TiptapNode = { type: kind === "heading" ? "heading" : "paragraph", ...(Object.keys(attrs).length > 0 ? { attrs } : {}), content: [{ type: "text", text: "{{" + KEYS[kind] + "}}", ...(marks.length > 0 ? { marks } : {}) }] };

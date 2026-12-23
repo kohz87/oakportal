@@ -27,10 +27,13 @@ export function tableBlock(el: Element, ctx: BlockContext, next?: Element): (Par
   const total = own?.width ? Math.round(own.width * 20) : Math.max(columns * 400, ctx.widthTwips - ctx.indentTwips);
   const column = Math.floor(total / columns);
   const widths = own ? lookColumns(rows, columns, total) : Array.from({ length: columns }, () => column);
+  const corner = rows[0]?.[0] && readStyle(rows[0][0]).look;
+  // Only for a table of a template read since this was known; an older document keeps its place.
+  const inside = ctx.insideIndent && corner?.kind === "cell" && corner.look.exact ? corner.look.padding.left : 0;
   const lead = takePageBreak(ctx) ? [new Paragraph({ pageBreakBefore: true })] : [];
   const table = new Table({
     width: { size: own ? widths.reduce((sum, one) => sum + one, 0) : column * columns, type: WidthType.DXA },
-    ...(own ? { indent: { size: ctx.indentTwips + Math.round(own.left * 20), type: WidthType.DXA } } : {}),
+    ...(own ? { indent: { size: ctx.indentTwips + Math.round((own.left + inside) * 20), type: WidthType.DXA } } : {}),
     columnWidths: widths,
     layout: TableLayoutType.FIXED,
     borders: { top: LINE, bottom: LINE, left: LINE, right: LINE, insideHorizontal: LINE, insideVertical: LINE },

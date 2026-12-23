@@ -14,7 +14,7 @@ export type WordCell = { element: Element; look?: CellLook; span: number; merge:
 export function tableRows(cx: Converter, rows: readonly { header: boolean; cells: readonly WordCell[]; place: string }[]): TiptapNode[] {
   // The cells reaching down, by the column they start in.
   let down = new Map<number, { node: TiptapNode; span: number }>();
-  return rows.map(({ header, cells, place }) => {
+  const made = rows.map(({ header, cells, place }) => {
     let column = 0;
     const next = new Map<number, { node: TiptapNode; span: number }>();
     const content: TiptapNode[] = [];
@@ -41,4 +41,15 @@ export function tableRows(cx: Converter, rows: readonly { header: boolean; cells
     down = next;
     return { type: "tableRow", content };
   });
+  // Where a cell that reaches down needs more room than its rows have, Word gives it to the last of them and a browser to all that have no height: the others get the least there is.
+  made.forEach(({ content }, at) => {
+    const reach = Math.max(1, ...content.map((cell) => Number(cell.attrs?.rowspan) || 1));
+    for (const row of made.slice(at, at + reach - 1)) {
+      for (const cell of row.content) {
+        const look = cell.attrs?.look as CellLook | undefined;
+        if (look && !look.height && !cell.attrs?.rowspan) cell.attrs = { ...cell.attrs, look: { ...look, height: 1 } };
+      }
+    }
+  });
+  return made;
 }

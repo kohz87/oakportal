@@ -719,10 +719,13 @@ src/lib/jobs/jobs/forms-cleanup.ts — purges expired form drafts and orphan for
 src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (registered at 27 4 * * *)
 src/lib/jobs/jobs/workspace-backups.ts — Job: runs every workspace backup schedule that is due (every 15 minutes)
 src/lib/pdf/band-room.ts — How much of the page a letterhead band needs, in millimetres from the edge
+src/lib/pdf/break-long-words.ts — Runs in the printing browser: lets words too long for their place go on in the next line, so that the page is not printed smaller
+src/lib/pdf/long-words.test.ts — Tests with the real Chrome that a value too long for its place never prints the whole document smaller
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
 src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOffice (OAK_SOFFICE overrides the "soffice" command). "unavailable" means LibreOffice is not installed, which is not an error: the document stays Word-only. A conversion that was started and failed throws.
+src/lib/pdf/hold-cell-ends.ts — Runs in the printing browser: keeps the space under the last line of a table row on the page of that line, as Word does
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text, or where it stood on older documents
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
@@ -745,6 +748,8 @@ src/lib/templates/block-look/block-look-of.ts — The look a node has of its own
 src/lib/templates/block-look/block-look-schemas.ts — What a look of each kind may hold when it is saved: lengths within limits, in steps of a twentieth of a point, and lines of the lists
 src/lib/templates/block-look/block-look-types.ts — How a paragraph, list, table, cell or tab is set where it differs from its page, kept as attrs.look
 src/lib/templates/block-look/block-look.test.ts — Looks come back from their marker as they were, and nothing else is read or saved
+src/lib/templates/block-look/cell-page-css.ts — The rules of a page whose tables print to the point as in Word; nothing for a page without one
+src/lib/templates/block-look/cell-page-css.test.ts — Tests that only a page with cells that print to the point gets their rules
 src/lib/templates/block-look/clean-cell-spans.ts — How far a cell reaches over columns and rows, kept only for a cell with a look of its own: pages from before there were looks never kept it, and print as they did
 src/lib/templates/block-look/clean-look-style.ts — A style attribute for the HTML cleaner: of a look only its marker stays, and only when it means one
 src/lib/templates/block-look/drop-empty-looks.ts — Stored JSON without the empty look (null) an editor writes on every paragraph, table and cell, so a text nobody gave one is stored as it always was
@@ -1294,6 +1299,7 @@ src/lib/pdf/limit-soffice-runs.ts — Runs one LibreOffice job when a place is f
 src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
 src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.
 src/lib/pdf/run-soffice.ts — Runs LibreOffice (or a stand-in) as the leader of its own process group, so a run that hangs can be stopped with everything it started. Resolves "missing" when the command does not exist, "timeout" after the time limit (the whole group is killed), else
+src/lib/pdf/set-long-words.ts — Runs break-long-words on a printable page, on lines of the width it prints with
 src/lib/pdf/strip-external-links.test.ts — Tests for stripExternalLinks
 src/lib/pdf/strip-external-links.ts — A copy of the Word file with its outside links to pictures, embedded objects, templates and frames removed (web links stay), so LibreOffice never goes to the network while it makes the PDF. Returns the bytes unchanged when there is nothing to remove.
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
@@ -2000,12 +2006,17 @@ src/lib/templates/oak-doc/to-tiptap/field-token.ts — The {{key}} text a Word f
 src/lib/templates/oak-doc/to-tiptap/group-sections.ts — The blocks as sections: a new one wherever the condition, the list or the page changes
 src/lib/templates/oak-doc/to-tiptap/is-slot-tag.ts — True for a control that stands for a whole list: the numbered resolutions, or an agreement's services, fees or companies
 src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a partial, a signature marker or no tag at all
+src/lib/templates/oak-doc/to-tiptap/is-unknown-person-field.ts — Whether a field about a listed person is a detail Oakportal has not
 src/lib/templates/oak-doc/to-tiptap/is-word-on.ts — Whether a Word on/off property (w:b, w:caps, w:pageBreakBefore) is on: there, and not set to "0", "false" or "none"
 src/lib/templates/oak-doc/to-tiptap/list-form-of.ts — How Word writes the numbers of a list, as Oakportal does: (a), i., 1); null for one with other words or another number in it
 src/lib/templates/oak-doc/to-tiptap/list-nodes.ts — Blocks as the editor's nodes, with neighbouring list lines gathered into lists, one inside another by depth
 src/lib/templates/oak-doc/to-tiptap/list-ref-of.ts — The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items), or null
+src/lib/templates/oak-doc/to-tiptap/mark-place.ts — Where the bullet or number of a list line stands and where its words begin
+src/lib/templates/oak-doc/to-tiptap/mark-place.test.ts — Tests and a property test of where numbers and their words stand, and how far apart usual tab stops are
 src/lib/templates/oak-doc/to-tiptap/meeting-of.ts — What a Word paragraph does where it meets another, for one whose neighbours only the printing tells
 src/lib/templates/oak-doc/to-tiptap/name-of-blocks.ts — A name for a section made of these blocks: its first heading, or its first words, with each field by its label
+src/lib/templates/oak-doc/to-tiptap/nearest-person-field.ts — The detail Oakportal has of a listed person whose name is nearest to that of an unknown one, for the report
+src/lib/templates/oak-doc/to-tiptap/person-fields.test.ts — Tests that a detail Oakportal has not of a listed person is left out and reported with the nearest one
 src/lib/templates/oak-doc/to-tiptap/neighbour-key.ts — What two paragraphs must have in common for Word to draw their lines as one block
 src/lib/templates/oak-doc/to-tiptap/note-word-part.ts — Says in the report what the editor cannot hold of a Word element that is not plain text
 src/lib/templates/oak-doc/to-tiptap/open-meetings.ts — The paragraphs at the edges of sections that would look different beside one neighbour than beside another
@@ -2014,6 +2025,7 @@ src/lib/templates/oak-doc/to-tiptap/place-of.ts — Where something is, by the w
 src/lib/templates/oak-doc/to-tiptap/plain-words.ts — The words of a printed text for comparing: bullets are left out (the list draws them now), a blank field reads the same in both, and capitals are the same letters, since every field that loses its capitals is in the report by itself
 src/lib/templates/oak-doc/to-tiptap/prepare-word-copy.ts — A copy of the Word file for comparing words, never kept: without its headers and footers, with {{tag}} as the sample text of every field (so a blank reads the same in both documents), and with the agreement's slots as the blank fields the converter leaves for them
 src/lib/templates/oak-doc/to-tiptap/print-converted-words.ts — The text the converted template prints for these values, by the same rules and renderer that print a document
+src/lib/templates/oak-doc/to-tiptap/printed-tab-step.ts — How far apart the usual tab stops are in a Word file without any settings
 src/lib/templates/oak-doc/to-tiptap/read-filled-words.ts — The text a filled Word document prints, in order, read straight from its XML
 src/lib/templates/oak-doc/to-tiptap/read-word-links.ts — The web and mail addresses a Word document links to, by relationship id
 src/lib/templates/oak-doc/to-tiptap/read-word-numbering.ts — The automatic lists of a Word file by number: how each depth is written ("decimal", "bullet") and where it starts
@@ -2022,6 +2034,9 @@ src/lib/templates/oak-doc/to-tiptap/repeat-of-tag.ts — What a Word repeating s
 src/lib/templates/oak-doc/to-tiptap/run-marks.ts — The marks a run has: those of its style, then what its own properties switch on or off
 src/lib/templates/oak-doc/to-tiptap/same-condition.ts — True when two conditions always decide the same, because they are the same test (or there is none)
 src/lib/templates/oak-doc/to-tiptap/sample-fill.ts — The made-up answers for one comparison run, for Word and for the converted template
+src/lib/templates/oak-doc/to-tiptap/service-model.ts — How the lines of a scope of work are set: as the first paragraph and words of the slot in the Word letter
+src/lib/templates/oak-doc/to-tiptap/sign-line-paragraph.ts — The paragraph a Word signature marker is all of, when it shows a line of underscores or nothing
+src/lib/templates/oak-doc/to-tiptap/signature-place.ts — Where the line to sign on stands in the Word file, for the signature block made of it
 src/lib/templates/oak-doc/to-tiptap/slot-blocks.ts — The numbered resolutions as a section repeated for each resolution (heading and wording), and an engagement letter's services, fees or companies as a field on its own line that holds their place
 src/lib/templates/oak-doc/to-tiptap/space-beside.ts — The space above and under a Word paragraph between the two next to it
 src/lib/templates/oak-doc/to-tiptap/table-rows.ts — Rows as the editor's, with cells that reach across columns or down rows
@@ -2190,6 +2205,8 @@ src/lib/templates/agreement/named-agreement.ts — An agreement whose every valu
 src/lib/templates/agreement/render-agreement.ts — Prints an agreement block: its services, fee table or companies, or only its name without an agreement
 src/lib/templates/agreement/sample-agreement-people.ts — The made-up signers and authorised representatives in the preview of an engagement letter
 src/lib/templates/agreement/sample-agreement.ts — The made-up agreement in the preview of an engagement letter
+src/lib/templates/agreement/service-line.ts — One line of a scope of work set as the slot of the Word letter is, with the marks its text has itself
+src/lib/templates/agreement/service-nodes.ts — The scopes of work of an agreement as paragraphs set as the slot of the Word letter is
 src/lib/templates/agreement/service-sections-html.ts — The services of an agreement with their scope of work, each after the first on a new page
 src/lib/templates/agreement/standard-fee-rows.ts — The rows of the standard fee table, as the Word letter has it
 src/lib/templates/agreement/tokens-in-layout.ts — The names of the places a piece of layout holds, in order
@@ -2225,6 +2242,7 @@ src/lib/templates/letter/page-letter.ts — The shape of a template's font, size
 src/lib/templates/letter/read-letter.ts — Stored JSON as it is to be read: sizes from before fonts that never printed are set aside, not dropped
 src/lib/templates/letter/size-in-points.ts — A CSS size in points or pixels as points, or null
 src/lib/templates/letter/stamp-letter.ts — A text with the mark that says how its fonts and sizes print, only where it makes a difference
+src/lib/templates/letter/text-colours.ts — The colours words can have besides black: the standard ones of Word and that of its links
 src/lib/templates/letter/tidy-letter.ts — Stored JSON whose text styles name only what they set
 
 ## src/lib/templates/record-fields
@@ -2271,4 +2289,5 @@ src/lib/templates/signatures/sign-place.ts — Where a signature block stands: i
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
+src/lib/templates/signatures/signature-place-schema.ts — The place of the line to sign on that a Word template gave a signature block, and the room above and below it
 src/lib/templates/signatures/signature-purpose-labels.ts — Whose signature a block of an engagement letter is for, in words

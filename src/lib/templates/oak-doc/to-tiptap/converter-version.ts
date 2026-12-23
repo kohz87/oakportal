@@ -6,4 +6,6 @@
 // 5: empty details of a person print nothing; every space is kept; tables as wide as they say, and rows that stay whole; numbers such as (a) and i.; underlined tabs; the space between two sections settled when a document prints.
 // 6: an empty line that prints only on a condition, or for each person, stays an empty line.
 // 7: a field about a listed person that Oakportal has not is noted, and has to be filled.
-export const CONVERTER_VERSION = 7;
+// 8: a place to sign stands on its own line of the Word file, as long as there; the fee table has its place and width, and a scope of work the letters of its slot; plain colours of text; the rows of a table as high as in Word, a too long word goes on
+// in the next line, a struck tab has its line, and a detail of a person Oakportal has not is left out.
+export const CONVERTER_VERSION = 8;

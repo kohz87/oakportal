@@ -1,3 +1,4 @@
+import type { TableLook } from "@/lib/templates/block-look/block-look-types";
 import { isTag, type ChildNode, type Element } from "domhandler";
 import { AGREEMENT_PROTOTYPE_TAGS as TAGS } from "@/lib/templates/oak-doc/agreement-prototype-tags";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
@@ -5,7 +6,6 @@ import { elementText } from "@/lib/templates/oak-doc/element-text";
 import { findControlsTagged } from "@/lib/templates/oak-doc/find-controls-tagged";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import type { FeeRow, FeeRowPart } from "@/lib/templates/sections/agreement-attrs-schema";
-import { addNote } from "./add-note";
 import type { Converter, Scope } from "./convert-types";
 import { isWordOn } from "./is-word-on";
 import { rowCells } from "./row-cells";
@@ -19,9 +19,9 @@ const ROW_CONTROLS: ReadonlyMap<string, { part: FeeRowPart; inside: FeeRowPart }
   [TAGS.feeChargeRow, { part: "charge", inside: "service" }],
 ]);
 
-// The fee layout inside a Word fee slot as the rows of one table, each with what it repeats for. "standard" when the slot has no layout, as
+// The fee layout inside a Word fee slot as the rows of one table, each with what it repeats for, and the place and width of that table. "standard" when the slot has no layout, as
 // the Word letter then prints the standard table; "unfit" when it is not one table with its rows in the order an Oakportal letter prints them.
-export function feeLayout(cx: Converter, slot: Element, scope: Scope): FeeRow[] | "standard" | "unfit" {
+export function feeLayout(cx: Converter, slot: Element, scope: Scope): { rows: FeeRow[]; look: TableLook } | "standard" | "unfit" {
   if (findControlsTagged(slot, TAGS.feeCompany).length === 0) return "standard";
   if ([...ROW_CONTROLS.keys()].some((tag) => findControlsTagged(slot, tag).length > 1)) return "unfit";
   const content = childNamed(slot, "w:sdtContent")?.children.filter(isTag) ?? [];
@@ -43,8 +43,6 @@ export function feeLayout(cx: Converter, slot: Element, scope: Scope): FeeRow[] 
   };
   walk(tables[0]!.children, "once");
   if (!fits) return "unfit";
-  const { left, width } = tableLooks(cx, tables[0]!, rows);
-  // The agreement's table has rows and cells of its own, but no place.
-  if (left !== 0 || (width !== undefined && Math.abs(width * 20 - cx.textWidth) > 40)) addNote(cx, "changed", "table-width", "The table of fees is as wide as the text now.");
-  return tableRows(cx, rows).map((row, index) => ({ part: rows[index]!.part, row }));
+  const look = tableLooks(cx, tables[0]!, rows);
+  return { rows: tableRows(cx, rows).map((row, index) => ({ part: rows[index]!.part, row })), look };
 }

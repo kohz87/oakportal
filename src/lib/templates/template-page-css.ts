@@ -21,17 +21,18 @@ export type PageFont = "georgia" | "gelasio" | PageLetter;
 // page-font-of.ts looks for exactly these.
 export const KERNING_OFF = ";font-kerning:none";
 export const JUSTIFY = ";--oak-justify:";
+export const WORD_LINES = ";--oak-lines:word";
 export const SPACES_KEPT = 'p,h1,h2,h3,h4{white-space:pre-wrap}:is([style*="--oak-look:tab"],[style*="--oak-look: tab"]){white-space:normal}';
 
 // The stylesheet of a printed page in this font and spacing.
 export function templatePageCss(font: PageFont): string {
   const isOld = font === "georgia";
-  const { sizePt, lineHeight, afterPt, kerning, justify, spaces } = typeof font === "string" ? DEFAULT_LETTER : font;
+  const { sizePt, lineHeight, afterPt, kerning, justify, spaces, lines } = typeof font === "string" ? DEFAULT_LETTER : font;
   const family = typeof font === "string" ? (isOld ? "" : "Gelasio,") + 'Georgia,"Times New Roman",serif' : DOCUMENT_FONTS[font.font].stack;
   const [h1, h2, h3] = headingSizes(sizePt);
   const after = "margin:0 0 " + afterPt + "pt";
   return [
-    "body{margin:0;font:" + sizePt + "pt/" + lineHeight + " " + family + ";color:#1a1a1a" + (isOld ? "" : ";font-variant-numeric:lining-nums") + (kerning === false ? KERNING_OFF : "") + (justify ? JUSTIFY + justify : "") + "}",
+    "body{margin:0;font:" + sizePt + "pt/" + lineHeight + " " + family + ";color:#1a1a1a" + (isOld ? "" : ";font-variant-numeric:lining-nums") + (kerning === false ? KERNING_OFF : "") + (justify ? JUSTIFY + justify : "") + (lines ? WORD_LINES : "") + "}",
     "h1{font-size:" + h1 + "pt;margin:0 0 8pt}h2{font-size:" + h2 + "pt;margin:12pt 0 6pt}h3{font-size:" + h3 + "pt;margin:10pt 0 4pt}",
     "p{" + after + "}",
     // The words that lead to a signature block ("I, …, agree to these resolutions.") go to the next page with it. Older documents keep their pages.

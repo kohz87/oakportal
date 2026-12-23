@@ -25,7 +25,7 @@ export function readLookMarker(marker: string): BlockLook | null {
     kind === "table"
       ? { left: number(parts.get("left")), width: number(parts.get("width")), seam: number(parts.get("seam")), cut: number(parts.get("cut")) }
       : kind === "cell"
-        ? { lines: sides((side) => line(parts.get(side))), padding: sides((_side, index) => Number(parts.get("padding")?.split("_")[index])), align: parts.get("align"), width: number(parts.get("width")), height: number(parts.get("height")), whole: parts.get("whole") === "1" ? true : undefined, edge: edge && { top: line(edge[0]), bottom: line(edge[1]) } }
+        ? { lines: sides((side) => line(parts.get(side))), padding: sides((_side, index) => Number(parts.get("padding")?.split("_")[index])), align: parts.get("align"), width: number(parts.get("width")), height: number(parts.get("height")), whole: parts.get("whole") === "1" ? true : undefined, exact: parts.get("exact") === "1" ? true : undefined, edge: edge && { top: line(edge[0]), bottom: line(edge[1]) } }
         : kind === "list"
           ? { after: number(parts.get("after")), left: number(parts.get("left")), hang: number(parts.get("hang")), mark: parts.get("mark"), form: form && { numbers: form[0], around: form[1] } }
           : kind === "tab"

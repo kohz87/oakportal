@@ -33,6 +33,7 @@ describe("what holds a converted version", () => {
     const proofs: Record<string, string> = {
       "emptied-field": W.p(W.run("Kept ") + W.field("custom.gone", "Gone", "", "<w:showingPlcHdr/>") + W.run("words")),
       "condition-undefined": W.text("Before") + W.when("nowhere", W.text("Always there")) + W.text("After"),
+      "person-field-unknown": W.text("Before") + W.repeat("repeat.shareholders", W.p(W.field("shareholder.name") + W.run(" pays ") + W.field("shareholder.zzNothing"))) + W.text("After"),
     };
     expect(Object.keys(proofs).sort()).toEqual([...HARMLESS_NOTES].sort());
     for (const [code, body] of Object.entries(proofs)) {

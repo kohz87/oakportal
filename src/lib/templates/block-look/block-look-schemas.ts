@@ -47,6 +47,7 @@ export const cellLookSchema: z.ZodType<CellLook> = z.strictObject({
   width: pointsSchema(1, 1200).optional(),
   height: pointsSchema(1, 1200).optional(),
   whole: z.literal(true).optional(),
+  exact: z.literal(true).optional(),
   edge: z.strictObject({ top: line, bottom: line }).optional(),
 });
 export const tabLookSchema: z.ZodType<TabLook> = z.strictObject({});

@@ -10,19 +10,20 @@ import { isListFieldTag } from "@/lib/templates/oak-doc/is-list-field-tag";
 import { readTitleOptions } from "@/lib/templates/oak-doc/read-title-options";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
-import { PERSON_FIELDS } from "@/lib/templates/repeats/person-fields";
 import { fieldKeySchema } from "@/lib/templates/sections/oak-node-schemas";
 import { REPEAT_ITEM_NAMES } from "@/lib/templates/sections/repeat-item-names";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { addNote } from "./add-note";
 import type { Converter, Scope } from "./convert-types";
 import { convertedKey } from "./converted-key";
+import { isUnknownPersonField } from "./is-unknown-person-field";
+import { nearestPersonField } from "./nearest-person-field";
 
 const SAMPLE_DATE = "2026-12-01";
 const PLAIN_DATE = "d MMM yyyy";
 
 // The {{key}} text a Word field becomes and how it prints its value, written down with whatever about it needs a look; null when its name cannot be a key. inCapitals: the text it
-// stands in is set in capitals.
+// stands in is set in capitals. An empty text is a field that is left out.
 export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals = false): { text: string; look: FieldLook | null } | null {
   const tag = sdtPropertyVal(sdt, "tag");
   const place = cx.layout?.get(tag);
@@ -36,6 +37,13 @@ export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals
   const head = key.split(".")[0] ?? key;
   const inList = scope.repeat !== null && REPEAT_ITEM_NAMES[scope.repeat.kind].includes(head);
   const list = inList ? scope.repeat!.tag : null;
+  // Word fills a detail nobody has with nothing, so nothing stands there.
+  if (list && !place && isUnknownPersonField(scope.repeat!.kind, key)) {
+    const near = nearestPersonField(scope.repeat!.kind, key);
+    const people = scope.repeat!.kind === "authorisedRepresentatives" ? "authorised representatives" : scope.repeat!.kind;
+    addNote(cx, "changed", "person-field-unknown", label + " in the list of " + people + " is no detail Oakportal has of a person. Word printed nothing there, so it was left out." + (near ? " The nearest detail Oakportal has is “" + near.label + "”." : ""), tag, people + (near ? ", nearest: " + near.label : ""));
+    return { text: "", look: null };
+  }
   const id = tag + "|" + (list ?? "");
   const used = cx.fields.get(id);
   cx.fields.set(id, { tag, key, list, count: (used?.count ?? 0) + 1 });
@@ -51,7 +59,6 @@ export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals
     else if (tag.startsWith("system.") && key === tag) addNote(cx, "changed", "asked-now", label + " filled itself in Word. It is a question now.", tag);
     else if (tag.startsWith("agreement.")) addNote(cx, "changed", "agreement-field", label + " comes from the agreement. In a document made without one it is a question.", tag);
   }
-  if (list && !place && !key.startsWith("item.") && !PERSON_FIELDS[scope.repeat!.kind].some((field) => field.key === key)) addNote(cx, "missing", "person-field-unknown", label + " is no detail Oakportal has of a person, so it stays blank and has to be filled.", tag);
   const detail = /^selected(?:Contact|Director|Shareholder)\.(.+)$/.exec(key)?.[1] ?? null;
   if (detail !== null && !(PERSON_DETAIL_NAMES as readonly string[]).includes(detail)) addNote(cx, "changed", "asked-now", label + " is not filled by picking the person. It is a question of its own now.", tag);
   const letterCase = inCapitals ? "upper" : options.textCase;

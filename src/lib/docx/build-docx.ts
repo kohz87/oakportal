@@ -33,7 +33,8 @@ export async function buildDocx(input: BuildDocxInput): Promise<Uint8Array> {
   const registry: ListRegistry = { ordered: [] };
   // The default page counts its lines from the size of the text, in Word too (docx-styles.ts).
   const ownLine = typeof input.pageFont === "object" ? DOCUMENT_FONTS[input.pageFont.font].line : 1;
-  const body = blockNodes(parseDocument(input.bodyHtml).children, newBlockContext(setup.widthTwips, registry, null, input.follows, ownLine, typeof input.pageFont === "object" && input.pageFont.spaces === "kept"));
+  const isOlder = typeof input.pageFont === "object" && input.pageFont.justify === "word";
+  const body = blockNodes(parseDocument(input.bodyHtml).children, { ...newBlockContext(setup.widthTwips, registry, null, input.follows, ownLine, typeof input.pageFont === "object" && input.pageFont.spaces === "kept"), insideIndent: isOlder });
   const band = (html: string) => bandBlocks(html, pageSetup(input.pageSize, input.margins).widthTwips, registry, input.margins, input.textMargins ?? null);
   const header = band(input.headerHtml);
   const footer = band(input.footerHtml);
@@ -41,7 +42,7 @@ export async function buildDocx(input: BuildDocxInput): Promise<Uint8Array> {
     title: input.title,
     creator: "Oakportal",
     // Word lays justified lines out as it did for the file the template was made from.
-    ...(typeof input.pageFont === "object" && input.pageFont.justify === "word" ? { compatibility: { version: 14 } } : {}),
+    ...(isOlder ? { compatibility: { version: 14 } } : {}),
     styles: docxStyles(input.pageFont ?? "gelasio"),
     numbering: { config: numberingConfig(registry) },
     sections: [

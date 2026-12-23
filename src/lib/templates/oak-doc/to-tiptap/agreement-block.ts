@@ -12,6 +12,7 @@ import type { Block, Converter, Scope } from "./convert-types";
 import { feeLayout } from "./fee-layout";
 import { isWordOn } from "./is-word-on";
 import { listNodes } from "./list-nodes";
+import { serviceModel } from "./service-model";
 import { wordBlocks } from "./word-blocks";
 import { WORD_ALIGN } from "./word-align";
 
@@ -26,11 +27,11 @@ export function agreementBlock(cx: Converter, slot: Element, scope: Scope, part:
   const read = (): AgreementPrints | null => {
     if (part === "services") {
       const model = childNamed(findDescendants(slot, "w:p")[0], "w:pPr");
-      return { part, newPage: isWordOn(childNamed(model, "w:pageBreakBefore")), align: WORD_ALIGN[childNamed(model, "w:jc")?.attribs["w:val"] ?? ""] ?? null };
+      return { part, newPage: isWordOn(childNamed(model, "w:pageBreakBefore")), align: WORD_ALIGN[childNamed(model, "w:jc")?.attribs["w:val"] ?? ""] ?? null, model: serviceModel(inner, slot) };
     }
     if (part === "fees") {
       const rows = feeLayout(inner, slot, scope);
-      return rows === "unfit" ? null : { part, rows: rows === "standard" ? null : rows };
+      return rows === "unfit" ? null : rows === "standard" ? { part, rows: null } : { part, ...rows };
     }
     const content = childNamed(slot, "w:sdtContent");
     if (!content || findControlsTagged(content, TAGS.entityName).length === 0) return standard;

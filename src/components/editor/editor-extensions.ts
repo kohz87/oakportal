@@ -19,6 +19,7 @@ import { SectionDocument } from "./section-document";
 import { SectionNode } from "./section-node";
 import { SectionUpkeep } from "./section-upkeep";
 import { SignatureNode } from "./signature-node";
+import { TextInk } from "./text-ink";
 import { TextLetter } from "./text-letter";
 import StarterKit from "@tiptap/starter-kit";
 
@@ -26,10 +27,10 @@ import StarterKit from "@tiptap/starter-kit";
 // generated document's finished text) also keeps pictures, text colour, page breaks and clause numbers: what the server's HTML cleaner keeps. The template
 // editor has sections, references to them and signature blocks; a partial has none, because it is itself placed inside a section. live is a made
 // document whose fields and sections still work: it has the pictures and colours too, and its braces are only text.
-// Fonts, sizes, spacing and lines work in every editor, and a field can say how it prints wherever there are fields; follows is false for a text from before there were any (letter-rule.ts).
+// A template keeps the few colours a Word file gave it. Fonts, sizes, spacing and lines work in every editor, and a field can say how it prints wherever there are fields; follows is false for a text from before there were any (letter-rule.ts).
 export function buildEditorExtensions({ documentMode = false, sections = false, live, follows = true }: { documentMode?: boolean; sections?: boolean; live?: LiveUpkeepOptions; follows?: boolean } = {}) {
   return [
-    ...(documentMode || live ? [Image.configure({ inline: true, allowBase64: true }), Color] : []),
+    ...(documentMode || live ? [Image.configure({ inline: true, allowBase64: true }), Color] : [TextInk]),
     TextStyle,
     TextLetter.configure({ follows }),
     BlockLookAttribute,

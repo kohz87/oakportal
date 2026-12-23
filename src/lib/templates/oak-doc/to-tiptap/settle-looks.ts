@@ -3,10 +3,12 @@ import { agreementLayoutNodes } from "@/lib/templates/agreement/agreement-layout
 import { roundPoints } from "@/lib/templates/block-look/round-points";
 import type { ListLook, ParagraphLook } from "@/lib/templates/block-look/block-look-types";
 import { DEFAULT_LETTER, type PageLetter } from "@/lib/templates/letter/page-letter";
+import { OAK_SIGNATURE, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { isSectionNode } from "@/lib/templates/sections/is-section-node";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { Converter, WordFormat } from "./convert-types";
 import { fitParagraphLook } from "./fit-paragraph-look";
+import { markPlace } from "./mark-place";
 import { openMeetings } from "./open-meetings";
 import { sectionNeighbours } from "./section-neighbours";
 import { settleList } from "./settle-list";
@@ -31,7 +33,9 @@ export function settleLooks(cx: Converter, content: readonly TiptapNode[], page:
         // The list stands where its first line does; one that stands elsewhere is moved from there.
         const left = roundPoints(spacing.left / 20 - list.left);
         if (left !== 0) look.left = left;
-        if (roundPoints(-spacing.first / 20) !== list.hang) {
+        const stands = markPlace(cx, format, letter.sizePt);
+        if (stands?.first !== undefined) look.first = stands.first;
+        if (stands ? stands.hang !== list.hang : roundPoints(-spacing.first / 20) !== list.hang) {
           cx.place = place;
           addNote(cx, "changed", "list-place", "The bullet or number of this line does not stand as far before its words as in Word.");
         }
@@ -69,7 +73,7 @@ export function settleLooks(cx: Converter, content: readonly TiptapNode[], page:
     };
     // A list ends with the space of its last line, not with the page's. outer: how far the words around it are moved in.
     const list = (node: TiptapNode, outer: number): TiptapNode | undefined => {
-      const own = settleList(cx, node, outer);
+      const own = settleList(cx, node, outer, letter.sizePt);
       const placed = own ? { left: outer + own.left!, hang: own.hang! } : null;
       let last: TiptapNode | undefined;
       for (const item of node.content ?? []) {
@@ -88,10 +92,14 @@ export function settleLooks(cx: Converter, content: readonly TiptapNode[], page:
     for (const node of nodes) {
       if (["paragraph", "heading"].includes(node.type)) run.push({ node, numbered, list: undefined });
       else if (["bulletList", "orderedList"].includes(node.type)) list(node, 0);
+      else if (node.type === OAK_SIGNATURE && (node.attrs as SignatureAttrs).place) run.push({ node: (node.attrs as SignatureAttrs).place!.line, numbered, list: undefined });
       else {
         end(undefined);
         for (const row of node.type === "table" ? (node.content ?? []) : []) for (const cell of row.content ?? []) walk(cell.content ?? [], false, undefined, undefined);
-        for (const inner of agreementLayoutNodes(node)) walk(inner.type === "tableRow" ? (inner.content ?? []).flatMap((cell) => cell.content ?? []) : [inner], false, undefined, undefined);
+        const layout = agreementLayoutNodes(node);
+        // The lines of a service follow one another.
+        if ((node.attrs?.prints as { part?: string } | undefined)?.part === "services") walk(layout, false, undefined, undefined);
+        else for (const inner of layout) for (const own of inner.type === "tableRow" ? (inner.content ?? []).map((cell) => cell.content ?? []) : [[inner]]) walk(own, false, undefined, undefined);
       }
     }
     end(after);

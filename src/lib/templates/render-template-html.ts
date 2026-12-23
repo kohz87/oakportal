@@ -12,6 +12,7 @@ import { letterMeta } from "./letter/letter-meta";
 import { letterRule } from "./letter/letter-rule";
 import { readLetter } from "./letter/read-letter";
 import { pageLetterOf } from "./letter/page-letter-of";
+import { cellPageCss } from "./block-look/cell-page-css";
 import { listPageCss } from "./block-look/list-page-css";
 import { tabPageCss } from "@/lib/templates/tabs/tab-page-css";
 import { ownMarginsCss } from "./margins/own-margins-css";
@@ -67,6 +68,7 @@ export function renderTemplateHtml(input: RenderTemplateInput): string {
     "</title><style>" +
     templatePageCss(pageLetterOf(doc) ?? "gelasio") +
     listPageCss(body) +
+    cellPageCss(body) +
     tabPageCss(body) +
     ownMarginsCss(ownMarginsOf(doc)) +
     "</style></head><body><main>" +
