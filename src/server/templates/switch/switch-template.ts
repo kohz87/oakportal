@@ -43,7 +43,7 @@ export async function switchTemplate(ctx: Ctx, input: unknown, check?: (planned:
       let version: number | null = null;
       if (on && plan.kind === "use") {
         const after = await tx.documentTemplate.update({ where: { id: on.id }, data: { isActive: true, version: { increment: 1 } } });
-        await writeTemplateVersion(tx, ctx, { before: on, after, reason: "switched_on", details: toInputJsonObject({ wordTemplateId: off!.id, kept, ...(approved.length > 0 ? { approved: [...approved] } : {}) } satisfies SwitchRecord) });
+        await writeTemplateVersion(tx, ctx, { before: on, after, reason: "switched_on", details: toInputJsonObject({ wordTemplateId: off!.id, kept, ...(approved.length > 0 ? { approved: [...approved], wordVersion: off!.version } : {}) } satisfies SwitchRecord) });
         version = after.version;
       } else if (on) await tx.documentTemplate.update({ where: { id: on.id }, data: { isActive: true } });
       if (on) await moveTemplateLinks(tx, ctx, { presets, steps }, on.id);

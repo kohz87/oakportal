@@ -11,7 +11,7 @@ import { coverConditions } from "./cover-conditions";
 // Resolutions without a subject, the second of them without wording.
 const SHORT_RESOLUTIONS = "## " + SAMPLE_RESOLUTIONS[0]!.heading + "\n" + SAMPLE_RESOLUTIONS[0]!.wording + "\n## " + SAMPLE_RESOLUTIONS[1]!.heading;
 
-// The answers both templates are printed with: everything filled with two people in every list and post; as little filled as a document that can be finalised may have; and, where the file repeats text for people, one of them and three; then what prints only on a condition none of these met.
+// The answers both templates are printed with: everything filled with two people in every list and post; as little filled as a document that can be finalised may have; and, where the file repeats text for people, one of them and three; what is not known of people left out; then what prints only on a condition none of these met.
 // A field of the text itself that stays empty keeps a document from being finalised, on both roads. So only one that nothing printed asks for, such as one a condition tests, is left empty; and everything about a listed person but the name.
 // tested: what conditions are told on Oakportal's side instead of the value that prints.
 // source: the Word file to fill, a copy without its headers and footers.
@@ -35,6 +35,15 @@ export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc):
     empty = empty.filter((tag) => !missing.includes(tag));
     blank = least();
   }
+  // Details nobody knows of a person are absent there, not empty: a condition that asks for one refuses the document. So once with all of them absent, which is told as refused or not and, when it is, once more with those empty that a condition asks for.
+  const isKnown = (tag: string) => !/^(director|shareholder|officer|contact)\./.test(tag) || /\.(name|isCorporate)$/.test(tag);
+  const asked = new Set(copy.conditions.map(({ field }) => field));
+  const leaveOut = (kept: (tag: string) => boolean) => {
+    const made = least();
+    for (const person of Object.values(made.fill.items).flat()) person.values = Object.fromEntries(Object.entries(person.values).filter(([tag]) => isKnown(tag) || kept(tag)));
+    return { answers: "details left out" as const, ...made };
+  };
+  const out = copy.tags.every(isKnown) && [...asked].every(isKnown) ? [] : [leaveOut(() => false), ...([...asked].every(isKnown) ? [] : [leaveOut((tag) => asked.has(tag))])];
   const repeats = copy.tags.some((tag) => tag.startsWith("repeat."));
   const shown = [
     { answers: "everything filled" as const, ...full },
@@ -54,10 +63,10 @@ export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc):
       return made;
     };
     // Text that stands on "is empty" while the field itself prints elsewhere: a document like that can't be finalised, so the field prints as filled and only the condition is told that it is empty.
-    const asked = (await fillOakDoc(copy.bytes, make(own).fill)).unresolvedTags.filter((tag) => own[tag] === "");
-    const made = make(Object.fromEntries(Object.entries(own).filter(([tag]) => !asked.includes(tag))));
-    for (const tag of asked) made.fill.conditionValues![tag] = "";
-    conditional.push({ answers: "conditional text" as const, ...made, tested: Object.fromEntries(asked.map((tag) => [convertedKey(tag), ""])) });
+    const wanted = (await fillOakDoc(copy.bytes, make(own).fill)).unresolvedTags.filter((tag) => own[tag] === "");
+    const made = make(Object.fromEntries(Object.entries(own).filter(([tag]) => !wanted.includes(tag))));
+    for (const tag of wanted) made.fill.conditionValues![tag] = "";
+    conditional.push({ answers: "conditional text" as const, ...made, tested: Object.fromEntries(wanted.map((tag) => [convertedKey(tag), ""])) });
   }
-  return { source: copy.bytes, cases: [...shown, ...conditional] };
+  return { source: copy.bytes, cases: [...shown, ...out, ...conditional] };
 }

@@ -6,6 +6,7 @@ import { addPerson } from "@/lib/live-doc/people/add-person";
 import { dropListedPerson } from "@/lib/live-doc/people/drop-listed-person";
 import { listOwnedNodes } from "@/lib/live-doc/people/list-owned-nodes";
 import { listRepeat } from "@/lib/live-doc/people/list-repeat";
+import { livePersonRow } from "@/lib/live-doc/people/live-person-row";
 import { madeLineWords } from "@/lib/live-doc/people/made-line-words";
 import type { MovedPeople } from "@/lib/live-doc/people/moved-people-text";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
@@ -16,6 +17,7 @@ import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
 import { updatePerson } from "@/lib/live-doc/people/update-person";
 import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import { partyRule } from "@/lib/templates/party/party-rule";
+import { assertPersonRulesDecided } from "@/lib/templates/repeats/assert-person-rules-decided";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import { toRepeatRows } from "@/lib/templates/repeats/to-repeat-rows";
 import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
@@ -56,7 +58,10 @@ export async function refreshLivePeople(
       const read = async (keys: string[]) => toRepeatRows((await readPickedPeople(ctx, { companyId, keys, rule })).items).map((person) => toLivePerson(person));
       now = await read([...new Set(people.map((one) => personRecordKey(one.key)))]);
       const joined = shown ? await read(await listNewPeople(ctx, { companyId, rule, known })) : [];
-      for (const person of joined) join(person, () => addPerson(live, list, person));
+      for (const person of joined) join(person, () => {
+        if (live.state.emptyDetails) assertPersonRulesDecided(patterns.map(({ attrs }) => attrs), () => [livePersonRow(person, list)]);
+        return addPerson(live, list, person);
+      });
     } else if (inText.size > 0) {
       for (const person of now) if (!known.some((one) => sameListedPerson(one, person))) join(person, () => addListedPerson(live, list, person, words, newSignatureId));
     }

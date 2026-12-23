@@ -49,6 +49,7 @@ describe("what a kept comparison says", () => {
     for (const comparison of [undefined, COMPARISON_VERSION - 1, COMPARISON_VERSION + 1]) expect(problems({ comparison })).toEqual(["COMPARED_BY_OTHER_VERSION"]);
     expect(problems({ unprinted: 2 })).toEqual(["CONDITION_NOT_PRINTED"]);
     expect(printResultText({ ...same, unprinted: 2 } as PrintResult).at(-1)).toBe("Print: 2 conditional parts printed in none of these cases");
+    expect(problems({ oneRefused: true })).toEqual(["ONE_REFUSED"]);
     expect(printProblems(samePrint({ differ: 1 }))).toEqual(["PRINT_DIFFERS"]);
     for (const none of [undefined, { problem: "NO_CHROME" as const }]) expect(printProblems(none)).toEqual(["PRINT_NOT_COMPARED"]);
   });
@@ -83,6 +84,31 @@ describe.runIf(canPrintBoth())("text that prints only for a certain answer, real
     const print = await comparePrint(bytes, await convertSample(bytes));
     expect(print).toMatchObject({ unprinted: 1 });
     expect(printProblems(print)).toEqual(["CONDITION_NOT_PRINTED"]);
+  }, 90_000);
+
+  // Fault 2 of the review of round 4.
+  it.concurrent("prints people whose details nobody knows, and both refuse a condition on one of them", async () => {
+    const list = (inner: string) => W.repeat("repeat.shareholders", W.p(W.field("shareholder.name")) + inner);
+    const known = { address: { field: "shareholder.address", operator: "truthy" as const } };
+    const plain = await printableWord(list(W.p(W.field("shareholder.address"))) + W.text("ZZ end"));
+    const asking = await printableWord(list(W.when("address", W.p(W.field("shareholder.address"), HIGH))) + W.text("ZZ end"), { conditions: known });
+    for (const [bytes, times] of [[plain, 1], [asking, 2]] as const) {
+      const made = await convertSample(bytes);
+      const out = (await printCases(bytes, made)).cases.filter((one) => one.answers === "details left out");
+      expect(out).toHaveLength(times);
+      expect(out[0]!.fill.items["repeat.shareholders"]!.every(({ values }) => !Object.hasOwn(values, "shareholder.address") && Object.hasOwn(values, "shareholder.name"))).toBe(true);
+      const print = await comparePrint(bytes, made);
+      expect("cases" in print && print.cases.filter((one) => one.answers === "details left out")).toHaveLength(1);
+      expect(printProblems(print)).toEqual([]);
+    }
+  }, 90_000);
+
+  it.concurrent("tells when only one of the two refuses", async () => {
+    const bytes = await printableWord(W.repeat("repeat.shareholders", W.when("address", W.p(W.field("shareholder.name")))) + W.text("ZZ end"), { conditions: { address: { field: "shareholder.address", operator: "truthy" } } });
+    const made = await convertSample(bytes);
+    const doc = structuredClone(made.doc);
+    for (const node of doc.content!) if (node.attrs?.repeat) node.attrs.rule = null;
+    expect(printProblems(await comparePrint(bytes, { ...made, doc }))).toContain("ONE_REFUSED");
   }, 90_000);
 
   // Fault 2: a real document lost the line, and all below it stood higher.

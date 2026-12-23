@@ -29,7 +29,7 @@ import { writeRenderedWordItem } from "./write-rendered-word-item";
 // Generates one draft from an Oakcloud Word template: the Word file is read from storage (checked against its checksum), filled with
 // the company's data, kept as the document's Word file, and turned into a PDF when LibreOffice is installed. Without it the document is
 // Word-only. If the document cannot be saved (it changed meanwhile), the files just stored are removed again. Returns the field tags
-// that had no value.
+// that had no value (missing), and those about people of a list that Oakportal has no record of and so printed blank.
 // Full ID numbers go into the files only (for a person allowed to generate); what is stored beside them stays masked. Each number read
 // is added to secrets, so the caller can scrub a failure of it.
 export async function renderWordBatchItem(
@@ -47,7 +47,7 @@ export async function renderWordBatchItem(
     claim?: StepClaim;
   },
   secrets: Set<string>,
-): Promise<string[]> {
+): Promise<{ missing: string[]; blank: string[] }> {
   const file = await readWordTemplateFileState(input.template.contentJson);
   if (file.state === "missing") throw new ValidationError(WORD_TEMPLATE_REFUSAL);
   if (file.state === "mismatch") throw new ValidationError(WORD_TEMPLATE_MISMATCH);
@@ -108,5 +108,5 @@ export async function renderWordBatchItem(
     await discardReplacedDocx(ctx, pdfFileId);
     throw err;
   }
-  return filled.unresolvedTags;
+  return { missing: filled.unresolvedTags, blank: filled.blankedTags };
 }

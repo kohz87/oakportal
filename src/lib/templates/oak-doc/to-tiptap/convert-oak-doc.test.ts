@@ -131,6 +131,12 @@ describe("conditions and repeats", () => {
 });
 
 describe("what does not carry over", () => {
+  // Fault 3 of the review of round 4.
+  it("notes a field about a listed person that Oakportal has not, which holds the version", async () => {
+    const { notes } = await convert(W.repeat("repeat.shareholders", W.p(["shareholder.name", "shareholder.address", "shareholder.something", "item.shares"].map((tag) => W.field(tag)).join(""))) + W.repeat("repeat.officers.secretary", W.p(W.field("officer.name") + W.field("officer.phone") + W.field("officer.adress"))));
+    expect(notes.map((note) => [note.part, note.code, note.tag])).toEqual([["missing", "person-field-unknown", "shareholder.something"], ["missing", "person-field-unknown", "officer.adress"]]);
+  });
+
   it("reports a condition it cannot make a rule of, keeps the text, and shows the words differ", async () => {
     const person = { corp: { field: "director.isCorporate", operator: "truthy" as const }, number: { field: "director.identificationNumber", operator: "equals" as const, value: "S1234567D" } };
     const cases: [string, string][] = [

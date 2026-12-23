@@ -17,7 +17,7 @@ describe.runIf(canPrintBoth())("a converted template beside its Word template, b
     const bytes = await printableWord(body, parts);
     const made = await convertSample(bytes);
     const found: string[] = [];
-    for (const sample of await printSamples(bytes, made)) {
+    for (const sample of (await printSamples(bytes, made)).printed) {
       const [word, ours, own] = [await readPdfLines(sample.word!), await readPdfLines(sample.made), await readPdfLines(await printOwnWordFile(sample.html, made.pageSize))];
       for (const [name, print, most] of [["PDF", ours, 1], ["Word file", own, 0.15]] as const) {
         const one = compareLines(word, print, linePlaces(sample.html));
@@ -32,7 +32,7 @@ describe.runIf(canPrintBoth())("a converted template beside its Word template, b
     const bytes = await printableWord(W.text("ZZ start") + W.text("", '<w:spacing w:before="800"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1"/></w:pBdr>') + W.text("ZZ Name") + W.text("ZZ end"));
     const made = await convertSample(bytes);
     const bare = JSON.parse(JSON.stringify(made.doc), (key, value) => (key === "look" ? undefined : value));
-    const [sample] = await printSamples(bytes, { ...made, doc: bare }, "everything filled");
+    const [sample] = (await printSamples(bytes, { ...made, doc: bare }, "everything filled")).printed;
     const one = compareLines(await readPdfLines(sample!.word!), await readPdfLines(sample!.made));
     expect([one.differ, one.drawn]).toEqual([2, 1]);
   }, 60_000);

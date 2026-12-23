@@ -1,4 +1,3 @@
-import { ValidationError } from "@/lib/errors";
 import { cleanWordTables } from "./clean-word-tables";
 import { composeResolutions } from "./compose-resolutions";
 import { fillAgreementSlots } from "./fill-agreement-slots";
@@ -15,6 +14,7 @@ import { resolveConditions } from "./resolve-conditions";
 import { resolveRepeaters } from "./resolve-repeaters";
 import { resolveScalarFields } from "./resolve-scalar-fields";
 import { serialiseWordXml } from "./serialise-word-xml";
+import { UndecidedConditionError } from "./undecided-condition-error";
 
 // Fills an Oakcloud Word template the way Oakcloud does, in the same order: an engagement letter's services, fees and companies slots
 // filled from its agreement, deleted fields cleared and edge text moved out, numbered
@@ -35,9 +35,7 @@ export async function fillOakDoc(bytes: Uint8Array, fill: OakDocFill): Promise<O
     moveEdgeText(part.doc);
     if (name === "word/document.xml") composeResolutions(part.doc, fill.values["resolution.items"] ?? "");
     const bad = resolveConditions(part.doc, definitions, { ...fill.values, ...fill.conditionValues }, { defer: isItemFieldTag });
-    if (bad.length > 0) {
-      throw new ValidationError("This Word template has conditions on fields Oakportal has no data for yet: " + bad.join(", ") + ".");
-    }
+    if (bad.length > 0) throw new UndecidedConditionError(bad);
     for (const tag of resolveRepeaters(part.doc, fill.items, definitions)) blanked.add(tag);
     resolveConditions(part.doc, definitions, {}, { blank: isItemFieldTag });
     for (const tag of resolveScalarFields(part.doc, fill.values, fill.dates)) unresolved.add(tag);

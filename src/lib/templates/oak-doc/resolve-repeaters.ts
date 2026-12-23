@@ -1,6 +1,5 @@
 import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
 import { Element, cloneNode, isTag, type ParentNode } from "domhandler";
-import { ValidationError } from "@/lib/errors";
 import { childNamed } from "./child-named";
 import { detachNode } from "./detach-node";
 import { findDescendants } from "./find-descendants";
@@ -11,6 +10,7 @@ import type { OakDocCondition, OakDocItem } from "./oak-doc-types";
 import { reseedCopy } from "./reseed-copy";
 import { resolveConditions } from "./resolve-conditions";
 import { sdtPropertyVal } from "./sdt-property-val";
+import { UndecidedConditionError } from "./undecided-condition-error";
 import { unwrapSdt } from "./unwrap-sdt";
 import { writeControlValue } from "./write-control-value";
 
@@ -71,8 +71,6 @@ export function resolveRepeaters(
     }
     detachNode(section);
   }
-  if (unresolvedConditions.size > 0) {
-    throw new ValidationError("This Word template has conditions on fields Oakportal has no data for yet: " + [...unresolvedConditions].sort().join(", ") + ".");
-  }
+  if (unresolvedConditions.size > 0) throw new UndecidedConditionError(unresolvedConditions);
   return [...blanked].sort();
 }

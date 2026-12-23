@@ -321,7 +321,7 @@ src/server/generation/needed-template-keys.ts — The keys an agent or automatio
 src/server/generation/list-needed-keys.ts — Those keys for several templates, by id
 src/server/generation/load-contact-details.ts — Each contact's e-mail and phone, by contact id: general first, else one kept for a company.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
-src/server/generation/load-left-blank.ts — The fields of a Word document that Oakportal holds no record of and so printed blank (a shareholder's address, say), from its generation record. Plain tags such as "shareholder.address"; empty for any other document.
+src/server/generation/load-left-blank.ts — The details of people a document prints nothing for, from its generation record; those of a contact by name only for somebody who may read contacts
 src/server/generation/load-letterhead-chrome.ts — The running header and footer for a letterhead, with its images embedded
 src/server/generation/load-letterhead.ts — The workspace letterhead when it is switched on, otherwise null
 src/server/generation/load-live-document.ts — A generated document that has not been deleted, in the caller's workspace
@@ -3555,6 +3555,6 @@ src/server/generation/person-answers/item-person-answers.ts — The answers abou
 ## src/server/generation/repeats
 src/server/generation/repeats/default-people.ts — Whom a list prints when nobody chose (an agent or an automation made the document): every current director or shareholder, and for a list of contacts all of the company's contacts, as in a Word template
 src/server/generation/repeats/load-repeat-people.ts — The people of every list the repeated sections print for one company, picked or by default, with their answers
-src/server/generation/repeats/missing-person-fields.ts — The fields about a person that this document prints without a value for at least one of them, each once
+src/server/generation/repeats/empty-person-fields.ts — The fields about a person that this document prints without a value: those that have to be filled, and those that are only told
 src/server/generation/repeats/people-to-print.ts — The people as they are printed: each known full ID number in place of the masked one
 src/server/generation/repeats/printed-person-ids.ts — The ID-number fields the repeated sections of this document print, and whose each is: only the people a section really prints, so nobody else's number is read

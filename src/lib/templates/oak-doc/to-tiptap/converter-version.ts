@@ -5,4 +5,5 @@
 // 4: page margins, tabs, lists and headings as they stand in Word, tables that are cut keep their outer lines, any date pattern, justified lines, and a note for everything else that prints differently.
 // 5: empty details of a person print nothing; every space is kept; tables as wide as they say, and rows that stay whole; numbers such as (a) and i.; underlined tabs; the space between two sections settled when a document prints.
 // 6: an empty line that prints only on a condition, or for each person, stays an empty line.
-export const CONVERTER_VERSION = 6;
+// 7: a field about a listed person that Oakportal has not is noted, and has to be filled.
+export const CONVERTER_VERSION = 7;

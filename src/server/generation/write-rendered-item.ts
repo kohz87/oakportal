@@ -29,6 +29,8 @@ export interface RenderedItemWrite {
   // Where its signature blocks stand in that PDF.
   signAnchors: readonly SignAnchor[];
   missing: string[];
+  // Details of people that are empty and print nothing. Not missing: they never block finalising.
+  blank: string[];
   // The live text with its values; for a draft that is not live, the template's JSON and null.
   contentJson: unknown;
   liveState?: LiveState | null;
@@ -69,7 +71,7 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
       where: { id: input.itemId, batchId: input.batchId },
       data: {
         status: "GENERATED",
-        validationDiagnostics: { missing: input.missing },
+        validationDiagnostics: { missing: input.missing, blank: input.blank },
         lastError: Prisma.DbNull,
         generationClaimedAt: null,
       },

@@ -22,7 +22,7 @@ const letterSchema = agreementRefSchema.extend({ addJoined: z.boolean().default(
 export async function generateEngagementLetter(
   ctx: Ctx,
   input: unknown,
-): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; message: string; people: string; left: string[]; joined: string[] }> {
+): Promise<{ status: "GENERATED" | "FAILED"; missing: string[]; blank: string[]; message: string; people: string; left: string[]; joined: string[] }> {
   const data = parseOrThrow(letterSchema, input);
   await requirePermission(ctx, "billing", "update");
   await requirePermission(ctx, "generation", "update");
@@ -57,5 +57,5 @@ export async function generateEngagementLetter(
       summary: "Generated the engagement letter" + (result.missing.length ? " (" + countNoun(result.missing.length, "placeholder") + " missing)" : ""),
     }),
   );
-  return { status: result.status, missing: result.missing, message: result.message, people: refreshed?.people ?? "", left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
+  return { status: result.status, missing: result.missing, blank: result.blank, message: result.message, people: refreshed?.people ?? "", left: refreshed?.left ?? [], joined: refreshed?.joined ?? [] };
 }

@@ -19,6 +19,7 @@ import { chosenSections } from "@/lib/live-doc/chosen-sections";
 import { countDeadRefs } from "@/lib/live-doc/count-dead-refs";
 import { dropOtherYearFees } from "@/lib/live-doc/drop-other-year-fees";
 import { findBlanks } from "@/lib/live-doc/find-blanks";
+import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveQuestions } from "@/lib/live-doc/live-questions";
 import type { LivePerson, LiveState } from "@/lib/live-doc/live-state-schema";
@@ -39,6 +40,7 @@ import type { Party } from "@/lib/templates/party/party-types";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
+import { leftBlankText } from "@/app/(staff)/documents/generate/_lib/left-blank-text";
 import { EditorSaveBar } from "../../_components/EditorSaveBar";
 import { pickLivePeopleAction } from "../actions/pick-live-people-action";
 import { saveLiveDocumentAction } from "../actions/save-live-document-action";
@@ -100,7 +102,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
   const page = pageLetterOf(live.doc);
   const shown = useMemo(() => {
     const sections = chosenSections(live).map((node) => node.attrs);
-    return { sections, questions: liveQuestions(live), blanks: findBlanks(live).length, deadRefs: countDeadRefs(live) };
+    return { sections, questions: liveQuestions(live), blanks: findBlanks(live).length, leftBlank: leftBlankText(leftBlankKeys(live)), deadRefs: countDeadRefs(live) };
   }, [live]);
   const dirty = doc !== null && saved.doc !== null && !doc.eq(saved.doc);
 
@@ -242,7 +244,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
       >
         <div className="tpl-editor">
           <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />
-          <BlankStepper blanks={shown.blanks} deadRefs={shown.deadRefs} onNext={nextBlank} />
+          <BlankStepper blanks={shown.blanks} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} onNext={nextBlank} />
           <div className="tpl-paper live-paper" style={{ ...letterVars(page), ...marginVars(ownMarginsOf(live.doc)) }}>
             <EditorContent editor={editor} />
           </div>
@@ -278,7 +280,8 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
             closePop();
             if (Object.keys(values).length === 0 || change(values, popAttrs.person, another)) return;
             if (another) return toast("Now another person. Their ID number is blank, and marked in the text.", { key: "live-document" });
-            toast(values[popAttrs.key]?.value.trim() === "" ? "Now blank, and marked in the text." : "Changed in " + countNoun(places, "place") + ". Your wording is untouched.", { key: "live-document" });
+            const printsNothing = readLiveField(readLiveEditor(editor.state.doc).state, popAttrs)?.mayBeBlank;
+            toast(values[popAttrs.key]?.value.trim() === "" ? (printsNothing ? "Now blank. Nothing prints there." : "Now blank, and marked in the text.") : "Changed in " + countNoun(places, "place") + ". Your wording is untouched.", { key: "live-document" });
           }}
           onOwnText={popField?.type.name !== "oakField" ? null : (text) => {
             const tr = writeOwnText(editor.state, popAt!, text);

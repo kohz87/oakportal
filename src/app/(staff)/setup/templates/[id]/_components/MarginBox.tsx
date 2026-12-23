@@ -29,6 +29,7 @@ export function MarginBox({ label, value, onPick, form }: MarginBoxProps) {
       <input
         className="input"
         type="text"
+        name={"pageMargin" + label}
         inputMode="decimal"
         autoComplete="off"
         form={form}
@@ -47,7 +48,7 @@ export function MarginBox({ label, value, onPick, form }: MarginBoxProps) {
           settle();
         }}
       />
-      <FieldMessages messages={refused ? ["Type a number from 0 to " + MOST_MARGIN_MM + ". It is " + value + " mm again."] : undefined} />
+      <FieldMessages name={"pageMargin" + label} messages={refused ? ["Type a number from 0 to " + MOST_MARGIN_MM + ". It is " + value + " mm again."] : undefined} />
     </Field>
   );
 }

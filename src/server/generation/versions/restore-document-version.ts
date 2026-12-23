@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { toInputJson } from "@/lib/db/to-input-json";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { documentVersionSummarySchema } from "@/lib/live-doc/document-version-summary";
+import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
@@ -76,7 +77,7 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
       });
       if (summary.diagnostics) {
         const item = await tx.documentGenerationBatchItem.findFirst({ where: { generatedDocumentId: documentId }, orderBy: { createdAt: "desc" }, select: { id: true } });
-        if (item) await tx.documentGenerationBatchItem.updateMany({ where: { id: item.id }, data: { validationDiagnostics: toInputJson(summary.diagnostics) } });
+        if (item) await tx.documentGenerationBatchItem.updateMany({ where: { id: item.id }, data: { validationDiagnostics: toInputJson({ ...summary.diagnostics, ...(live ? { blank: leftBlankKeys(live) } : {}) }) } });
       }
       if (page?.idAudit) {
         const item = await tx.documentGenerationBatchItem.findFirst({ where: { generatedDocumentId: documentId }, orderBy: { createdAt: "desc" }, select: { batchId: true } });

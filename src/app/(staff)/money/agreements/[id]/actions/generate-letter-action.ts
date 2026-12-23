@@ -3,6 +3,7 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import type { ActionResult } from "@/app/(staff)/_shared/action-result";
 import { formText } from "@/app/(staff)/_shared/form-text";
+import { leftBlankText } from "@/app/(staff)/documents/generate/_lib/left-blank-text";
 import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
 import { revalidateAgreement } from "@/app/(staff)/money/agreements/_lib/revalidate-agreement";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
@@ -15,7 +16,7 @@ export async function generateLetterAction(_previous: unknown, formData: FormDat
     const ctx = await requireCtx();
     const result = await generateEngagementLetter(ctx, { agreementId, addJoined: formText(formData, "addJoined") !== undefined });
     revalidateAgreement(agreementId);
-    return { ok: true, missing: result.missing, notes: [result.people, result.message].filter(Boolean), joined: result.joined };
+    return { ok: true, missing: result.missing, notes: [result.blank.length > 0 ? "Left blank: " + leftBlankText(result.blank) + "." : "", result.people, result.message].filter(Boolean), joined: result.joined };
   } catch (err) {
     return mapActionError(err);
   }

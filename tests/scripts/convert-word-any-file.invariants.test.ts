@@ -23,7 +23,7 @@ describe.runIf(canPrintBoth())("any mix of margins, tabs, indents, lists, styles
       const { codes } = versionProblems({ fields: made.fields, sections: 1, notes: made.notes, words: { ran: true, same: true, places: [], untested: 0 } } as never);
       // What is held for a note is not switched, however it prints.
       if (codes.length > 0) return;
-      for (const { answers, word, made: ours, html } of await printSamples(bytes, made)) {
+      for (const { answers, word, made: ours, html } of (await printSamples(bytes, made)).printed) {
         const one = compareLines(await readPdfLines(word!), await readPdfLines(ours), linePlaces(html));
         if (!isSamePrint({ cases: [{ answers, ...one }] })) continue;
         const [then, now] = [await textsOfPdf(word!), await textsOfPdf(ours)];

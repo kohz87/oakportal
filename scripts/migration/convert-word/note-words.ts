@@ -43,6 +43,7 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
   "page-break": "A page break is gone.",
   "page-setup": "Something about the page is not as in Word: parts with margins or paper of their own, a line grid, lines around the page, or where its text starts.",
   partial: "A reusable Word partial is plain text.",
+  "person-field-unknown": "A field about a person of a list is none Oakportal has: it stays blank and has to be filled in each document. Word printed nothing there.",
   "person-no-name": "Details of a person are separate questions, because the text does not give the name.",
   "person-outside-list": "A field about one person of a list stands outside that list.",
   picture: "A picture, shape or text box was left out.",

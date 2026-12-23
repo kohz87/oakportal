@@ -8,6 +8,7 @@ import { applyLiveRules } from "@/lib/live-doc/apply-live-rules";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
 import { checkLiveJson } from "@/lib/live-doc/check-live-json";
 import { fieldSource } from "@/lib/live-doc/field-source";
+import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
 import { liveYearEnd } from "@/lib/live-doc/live-year-end";
 import { makeLivePeople } from "@/lib/live-doc/make-live-people";
@@ -42,7 +43,7 @@ import { writeLiveDocument } from "./write-live-document";
 // nothing changed, unless the page still shows dots for an ID number this person may print. Whoever has left the company is taken out, and whoever
 // joined is named (joined) or, with addJoined, put in; people says so in a sentence (empty when nobody came or went). message: what still stops it from being finalised beside the missing fields. Null for a letter that is not live. The
 // caller checks permissions.
-export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoined = false }: { addJoined?: boolean } = {}): Promise<{ missing: string[]; message: string; people: string; left: string[]; joined: string[] } | null> {
+export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoined = false }: { addJoined?: boolean } = {}): Promise<{ missing: string[]; blank: string[]; message: string; people: string; left: string[]; joined: string[] } | null> {
   const doc = await loadLiveDocument(ctx, documentId);
   const before = readStoredLive(doc);
   if (!before) return null;
@@ -87,5 +88,5 @@ export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoi
   // What could not be opened again must never be stored: a scope of work can be too large for the letter.
   if (reprint) checkLiveJson({ contentJson: after.doc, liveState: after.state });
   if (reprint) await writeLiveDocument(ctx, { doc, before, after, typedIds, reason: "refreshed" });
-  return { missing: blankKeys(after), message: deadRefsText(findDeadRefs(renderLiveHtml(after))), people, left: moved.left, joined };
+  return { missing: blankKeys(after), blank: leftBlankKeys(after), message: deadRefsText(findDeadRefs(renderLiveHtml(after))), people, left: moved.left, joined };
 }
