@@ -16,6 +16,7 @@ import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { addNote } from "./add-note";
 import type { Converter, Scope } from "./convert-types";
 import { convertedKey } from "./converted-key";
+import { isBlankedPersonField } from "./is-blanked-person-field";
 import { isUnknownPersonField } from "./is-unknown-person-field";
 import { nearestPersonField } from "./nearest-person-field";
 
@@ -37,12 +38,18 @@ export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals
   const head = key.split(".")[0] ?? key;
   const inList = scope.repeat !== null && REPEAT_ITEM_NAMES[scope.repeat.kind].includes(head);
   const list = inList ? scope.repeat!.tag : null;
-  // Word fills a detail nobody has with nothing, so nothing stands there.
   if (list && !place && isUnknownPersonField(scope.repeat!.kind, key)) {
     const near = nearestPersonField(scope.repeat!.kind, key);
     const people = scope.repeat!.kind === "authorisedRepresentatives" ? "authorised representatives" : scope.repeat!.kind;
-    addNote(cx, "changed", "person-field-unknown", label + " in the list of " + people + " is no detail Oakportal has of a person. Word printed nothing there, so it was left out." + (near ? " The nearest detail Oakportal has is “" + near.label + "”." : ""), tag, people + (near ? ", nearest: " + near.label : ""));
-    return { text: "", look: null };
+    const says = label + " in the list of " + people + " is no detail Oakportal has" + (scope.repeat!.kind === "resolutions" ? ". " : " of a person. ");
+    const nearest = near ? " The nearest detail Oakportal has is “" + near.label + "”." : "";
+    const detail = people + (near ? ", nearest: " + near.label : "");
+    // Word fills it with nothing, so nothing stands there.
+    if (isBlankedPersonField(scope.repeat!.kind, key)) {
+      addNote(cx, "changed", "person-field-unknown", says + "Word printed nothing there, so it was left out." + nearest, tag, detail);
+      return { text: "", look: null };
+    }
+    addNote(cx, "missing", "person-field-open", says + "It stays blank and has to be filled in each document, as in Word." + nearest, tag, detail);
   }
   const id = tag + "|" + (list ?? "");
   const used = cx.fields.get(id);

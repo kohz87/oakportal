@@ -43,6 +43,7 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
   "page-break": "A page break is gone.",
   "page-setup": "Something about the page is not as in Word: parts with margins or paper of their own, a line grid, lines around the page, or where its text starts.",
   partial: "A reusable Word partial is plain text.",
+  "person-field-open": "A field about a signer, an authorised representative or a resolution is none Oakportal has: it stays blank and has to be filled in each document, as in Word.",
   "person-field-unknown": "A field about a person of a list is none Oakportal has. Word printed nothing there, so it was left out.",
   "person-no-name": "Details of a person are separate questions, because the text does not give the name.",
   "person-outside-list": "A field about one person of a list stands outside that list.",
@@ -55,6 +56,7 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
   resolutions: "The resolutions print only on a condition: a subject line typed above the first one has no place.",
   "row-height": "A table row of exactly one height grows with its text.",
   "section-edge": "Word draws one line around all the resolutions; here each paragraph of them has its own.",
+  "service-wording": "Links in a scope of work print as plain text, and pictures and rules in it are left out, as in the Word letter.",
   "signature-block": "A place to sign is a signature block, with a line to sign on.",
   "signature-marker": "A signature position is gone: it is placed when the document goes out for signing.",
   "slot-in-line": "A list that shares its line with other text cannot print.",
@@ -78,4 +80,4 @@ export const NOTE_WORDS: Readonly<Record<string, string>> = {
 };
 
 // The "changed" notes proven to change nothing that prints (version-problems.test.ts). Every other one, and any that is new, holds the version.
-export const HARMLESS_NOTES: ReadonlySet<string> = new Set(["emptied-field", "condition-undefined", "person-field-unknown"]);
+export const HARMLESS_NOTES: ReadonlySet<string> = new Set(["emptied-field", "condition-undefined", "person-field-unknown", "service-wording"]);

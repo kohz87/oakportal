@@ -1310,7 +1310,7 @@ scripts/migration/convert-word/line-places.ts — Says for a printed line which 
 scripts/migration/convert-word/list-template-needs.ts — What still needs a Word template that was replaced, as codes: open agreements, draft envelopes, automations, presets, wizard drafts, unfinished documents
 scripts/migration/convert-word/new-entry.ts — The report entry of one Word template, empty but for what is given
 scripts/migration/convert-word/newest-version-of.ts — The newest Oakportal version made from the Word file a template has now, also one in the recycle bin, or null
-scripts/migration/convert-word/note-words.ts — What each kind of conversion note means for what prints, in plain words, and the two that change nothing
+scripts/migration/convert-word/note-words.ts — What each kind of conversion note means for what prints, in plain words, and the few that change nothing
 scripts/migration/convert-word/open-pdf.ts — Opens a PDF to be read, with the names of its fonts
 scripts/migration/convert-word/open-report-file.ts — Opens a new report file before anything changes and writes it line by line; never writes over an earlier report
 scripts/migration/convert-word/pair-lines.ts — Pairs the lines with the same words in two prints, in order, as many as can be

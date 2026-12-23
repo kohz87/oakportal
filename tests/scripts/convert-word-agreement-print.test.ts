@@ -31,7 +31,7 @@ const BODIES: Readonly<Record<string, { body: string; notes: string[] }>> = {
   },
   "the scope of work in the letters of its place": {
     body: W.text("ZZ Scope") + W.control("agreement.serviceSections", W.p(W.run("[Services]", '<w:b w:val="0"/><w:sz w:val="18"/>'), spaced(60, 140) + '<w:ind w:left="400"/><w:jc w:val="both"/>')) + END,
-    notes: [],
+    notes: ["service-wording"],
   },
   "a line to sign on after blank lines": {
     body: W.text("ZZ For the firm") + W.text("").repeat(3) + sign("provider", W.text("________________________", spaced(0, 60))) + W.text("ZZ Partner") + END,

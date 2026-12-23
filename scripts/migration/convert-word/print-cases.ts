@@ -3,6 +3,9 @@ import { fillOakDoc } from "../../../src/lib/templates/oak-doc/fill-oak-doc";
 import type { OakDocFill } from "../../../src/lib/templates/oak-doc/oak-doc-types";
 import type { ConvertedOakDoc } from "../../../src/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
 import { convertedKey } from "../../../src/lib/templates/oak-doc/to-tiptap/converted-key";
+import { isBlankedPersonField } from "../../../src/lib/templates/oak-doc/to-tiptap/is-blanked-person-field";
+import { isUnknownPersonField } from "../../../src/lib/templates/oak-doc/to-tiptap/is-unknown-person-field";
+import { repeatOfTag } from "../../../src/lib/templates/oak-doc/to-tiptap/repeat-of-tag";
 import { prepareWordCopy } from "../../../src/lib/templates/oak-doc/to-tiptap/prepare-word-copy";
 import type { PrintCase } from "../../../src/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 import { sampleFill, SAMPLE_RESOLUTIONS } from "../../../src/lib/templates/oak-doc/to-tiptap/sample-fill";
@@ -23,8 +26,10 @@ export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc):
   let empty = Object.keys(full.fill.values).filter((tag) => tag !== "resolution.items" && !tag.startsWith("agreement"));
   const least = () => {
     const made = sampleFill(copy, converted.fields, { when: "", values: { ...Object.fromEntries(empty.map((tag) => [tag, ""])), "resolution.items": SHORT_RESOLUTIONS }, officers: 2, people: 2 });
-    for (const person of Object.values(made.fill.items).flat()) {
-      for (const tag of Object.keys(person.values)) if (!/\.name$/i.test(tag) || tag.startsWith("item.")) person.values[tag] = "";
+    for (const [list, person] of Object.entries(made.fill.items).flatMap(([tag, people]) => people.map((one) => [repeatOfTag(tag)?.kind, one] as const))) {
+      // One that Word leaves standing, as nobody can fill it, is never filled with nothing.
+      const isOpen = (tag: string) => list !== undefined && isUnknownPersonField(list, convertedKey(tag)) && !isBlankedPersonField(list, convertedKey(tag));
+      for (const tag of Object.keys(person.values)) if (!isOpen(tag) && (!/\.name$/i.test(tag) || tag.startsWith("item."))) person.values[tag] = "";
       person.dates = {};
     }
     return made;

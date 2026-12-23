@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import { parseDocument } from "htmlparser2";
 import { signMarkSchema, type SignMark } from "@/lib/templates/signatures/sign-mark";
 
-export type LinkedSignMarks = { html: string; marks: { url: string; mark: SignMark }[] };
+// room: how far the box of a line reaches above and below it, in points.
+export type LinkedSignMarks = { html: string; marks: { url: string; mark: SignMark; room?: { above: number; below: number } }[] };
 
 const MARKED = /<span data-sign="([^"]*)"(?: data-room="([\d.]+) ([\d.]+) ([01])")?>([\s\S]*?)<\/span>/g;
 
@@ -25,7 +26,7 @@ export function linkSignMarks(html: string): LinkedSignMarks {
     const url = host + marks.length;
     // The box reaches over the room beside the line and moves nothing.
     const room = above === undefined ? "" : ";padding:" + above + "pt 0 " + below + "pt;margin:-" + above + "pt 0 -" + below + "pt" + (wide === "1" ? ";width:100%" : "");
-    marks.push({ url, mark: parsed.data });
+    marks.push({ url, mark: parsed.data, ...(above === undefined ? {} : { room: { above: Number(above), below: Number(below) } }) });
     return '<a href="' + url + '" style="display:inline-block;color:inherit;text-decoration:none' + room + '">' + inner + "</a>";
   });
   return { html: linked, marks };

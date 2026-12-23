@@ -8,8 +8,8 @@ export function dropSigningSpace(cx: Pick<Converter, "formats">, blocks: readonl
   for (const block of blocks) {
     const place = block.node.type === OAK_SIGNATURE ? (block.node.attrs as SignatureAttrs).place : null;
     if (place) {
-      // Its line stands where it does in Word, blank lines and all: they are the room to sign.
-      for (let at = out.length - 1; at >= 0 && isSpareLine(cx, out[at]!.node); at--) {
+      // Its line stands where it does in Word, blank lines and all: they are the room to sign, as far as they stand on its page.
+      for (let at = out.length - 1; at >= 0 && isSpareLine(cx, out[at]!.node) && !out[at]!.breakAfter && !(out[at + 1] ?? block).breakBefore; at--) {
         const { spacing, mark } = cx.formats.get(out[at]!.node) ?? {};
         place.above = Math.min(60, Math.round(place.above + (mark?.pt ?? 11) * 1.2 + ((spacing?.before ?? 0) + (spacing?.after ?? 0)) / 20));
       }

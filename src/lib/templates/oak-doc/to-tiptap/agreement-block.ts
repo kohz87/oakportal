@@ -43,6 +43,8 @@ export function agreementBlock(cx: Converter, slot: Element, scope: Scope, part:
   };
   const prints = read();
   const fits = prints !== null && agreementPrintsSchema.safeParse(prints).success && !inner.notes.some((note) => note.part === "missing");
+  // The wording comes with each agreement, so nobody knows yet whether it has any of these.
+  if (fits && prints.part === "services" && prints.model) addNote(cx, "changed", "service-wording", "Links in the scope of work print as plain text, and pictures and rules in it are left out. The Word letter did the same.", sdtPropertyVal(slot, "tag"));
   if (fits) cx.notes.push(...inner.notes);
   else addNote(cx, "missing", "agreement-block", "The agreement's " + WHAT[part] + " stand here in a layout of their own that Oakportal cannot print. They print in the standard layout, without its other wording.", sdtPropertyVal(slot, "tag"));
   return { node: { type: OAK_AGREEMENT, attrs: { prints: fits ? prints : standard } }, rule: scope.rule, repeat: scope.repeat, list: null, breakBefore: false, breakAfter: false, place: cx.place };

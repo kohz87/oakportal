@@ -719,8 +719,9 @@ src/lib/jobs/jobs/forms-cleanup.ts — purges expired form drafts and orphan for
 src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (registered at 27 4 * * *)
 src/lib/jobs/jobs/workspace-backups.ts — Job: runs every workspace backup schedule that is due (every 15 minutes)
 src/lib/pdf/band-room.ts — How much of the page a letterhead band needs, in millimetres from the edge
-src/lib/pdf/break-long-words.ts — Runs in the printing browser: lets words too long for their place go on in the next line, so that the page is not printed smaller
-src/lib/pdf/long-words.test.ts — Tests with the real Chrome that a value too long for its place never prints the whole document smaller
+src/lib/pdf/break-long-words.ts — Runs in the printing browser: lets long words (addresses, references; never a number, date or ID) without room in their column go on in the next line, and a table in a clause be as wide as its room, so that the page is not printed smaller
+src/lib/pdf/long-tables.test.ts — Tests with the real Chrome that a table of some hundred rows is laid out a few times, not once for each row
+src/lib/pdf/long-words.test.ts — Tests with the real Chrome that a value too long for its place never prints the whole document smaller, and that nothing else breaks
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
@@ -2006,6 +2007,7 @@ src/lib/templates/oak-doc/to-tiptap/field-token.ts — The {{key}} text a Word f
 src/lib/templates/oak-doc/to-tiptap/group-sections.ts — The blocks as sections: a new one wherever the condition, the list or the page changes
 src/lib/templates/oak-doc/to-tiptap/is-slot-tag.ts — True for a control that stands for a whole list: the numbered resolutions, or an agreement's services, fees or companies
 src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a partial, a signature marker or no tag at all
+src/lib/templates/oak-doc/to-tiptap/is-blanked-person-field.ts — Whether such a detail prints nothing in Word: only for directors, shareholders, contacts and officers
 src/lib/templates/oak-doc/to-tiptap/is-unknown-person-field.ts — Whether a field about a listed person is a detail Oakportal has not
 src/lib/templates/oak-doc/to-tiptap/is-word-on.ts — Whether a Word on/off property (w:b, w:caps, w:pageBreakBefore) is on: there, and not set to "0", "false" or "none"
 src/lib/templates/oak-doc/to-tiptap/list-form-of.ts — How Word writes the numbers of a list, as Oakportal does: (a), i., 1); null for one with other words or another number in it
@@ -2035,6 +2037,7 @@ src/lib/templates/oak-doc/to-tiptap/run-marks.ts — The marks a run has: those 
 src/lib/templates/oak-doc/to-tiptap/same-condition.ts — True when two conditions always decide the same, because they are the same test (or there is none)
 src/lib/templates/oak-doc/to-tiptap/sample-fill.ts — The made-up answers for one comparison run, for Word and for the converted template
 src/lib/templates/oak-doc/to-tiptap/service-model.ts — How the lines of a scope of work are set: as the first paragraph and words of the slot in the Word letter
+src/lib/templates/oak-doc/to-tiptap/sign-line.test.ts — Tests which lines to sign on of a Word file keep their own place, and how much room above them counts
 src/lib/templates/oak-doc/to-tiptap/sign-line-paragraph.ts — The paragraph a Word signature marker is all of, when it shows a line of underscores or nothing
 src/lib/templates/oak-doc/to-tiptap/signature-place.ts — Where the line to sign on stands in the Word file, for the signature block made of it
 src/lib/templates/oak-doc/to-tiptap/slot-blocks.ts — The numbered resolutions as a section repeated for each resolution (heading and wording), and an engagement letter's services, fees or companies as a field on its own line that holds their place
@@ -2216,7 +2219,7 @@ src/lib/templates/letter/change-letter-marks.ts — Stored JSON with a change ma
 src/lib/templates/letter/clean-font-family.ts — A style attribute with each font written as Oakportal's own list, or left out when it is none of them
 src/lib/templates/letter/describe-page-letter.ts — The font and spacing of a page in words, for the history
 src/lib/templates/letter/document-fonts.ts — The fonts a document can be set in, with their bundled files, and the sizes to pick from
-src/lib/templates/letter/find-letter-problem.ts — Why the fonts and sizes of editor JSON cannot be saved, or null
+src/lib/templates/letter/find-letter-problem.ts — Why the fonts, sizes and colours of editor JSON cannot be saved, or null
 src/lib/templates/letter/follow-letter.ts — Gives a paragraph, heading or list item the font and size all its words share, so its number and line height follow
 src/lib/templates/letter/follow-letter.test.ts — Tests for it
 src/lib/templates/letter/font-key-of.ts — The font of the list that a font name or CSS font list means, or null
