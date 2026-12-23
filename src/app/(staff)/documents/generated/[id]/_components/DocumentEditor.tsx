@@ -6,6 +6,8 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import { UnsavedChangesGuard, useToast } from "@/components/ui";
 import { buildEditorExtensions } from "@/components/editor/editor-extensions";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
+import { letterVars } from "@/lib/templates/letter/letter-vars";
+import { DEFAULT_LETTER, type PageLetter } from "@/lib/templates/letter/page-letter";
 import type { ActionState } from "../../../../_shared/action-result";
 import { FormError } from "../../../../_shared/FormError";
 import { EditorSaveBar } from "./EditorSaveBar";
@@ -15,11 +17,15 @@ export interface DocumentEditorProps {
   documentId: string;
   revision: number;
   initialHtml: string;
+  /** The font and spacing the document was made with; null for the default. */
+  letter?: PageLetter | null;
+  /** Whether a paragraph takes the font and size of its words: not in a document from before they could be chosen. */
+  follows?: boolean;
 }
 
 // The template editor in document mode: formatting only, no placeholder menus. The page scrolls; nothing inside does.
 // The edited HTML is posted in a hidden field and cleaned again on the server. Ctrl+S or Cmd+S saves.
-export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEditorProps) {
+export function DocumentEditor({ documentId, revision, initialHtml, letter = null, follows = true }: DocumentEditorProps) {
   // The text as last saved (or as opened): leaving with anything different asks first.
   const [saved, setSaved] = useState(initialHtml);
   const { toast } = useToast();
@@ -44,7 +50,7 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
   useSavedToast(state, "Document saved. The PDF was printed again.");
   const [html, setHtml] = useState(initialHtml);
   const editor = useEditor({
-    extensions: buildEditorExtensions({ documentMode: true }),
+    extensions: buildEditorExtensions({ documentMode: true, follows }),
     content: initialHtml,
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
@@ -78,8 +84,8 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
       <input type="hidden" name="revision" value={currentRevision} />
       <input type="hidden" name="html" value={html} />
       <div className="tpl-editor">
-        <EditorToolbar editor={editor} documentMode />
-        <div className="tpl-paper">
+        <EditorToolbar editor={editor} documentMode page={letter ?? DEFAULT_LETTER} />
+        <div className="tpl-paper" style={letterVars(letter)}>
           <EditorContent editor={editor} />
         </div>
       </div>

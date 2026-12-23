@@ -5,6 +5,7 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
 import { lockPartial } from "./lock-partial";
@@ -25,13 +26,14 @@ export async function savePartialDraft(ctx: Ctx, partialId: string, input: unkno
     const existing = await tx.templatePartialDraft.findFirst({ where: { partialId: partial.id }, select: { id: true, contentJson: true, updatedAt: true } });
     requirePartialUnchanged(seen, { version: partial.version, draftUpdatedAt: existing?.updatedAt ?? null });
     // A save that sends no wording keeps the wording already there; it never empties the draft.
-    const doc = data.contentJson ?? ([existing?.contentJson, partial.contentJson] as unknown[]).find(isTiptapNode) ?? EMPTY_TEMPLATE_DOC;
+    const kept = ([existing?.contentJson, partial.contentJson] as unknown[]).find(isTiptapNode);
+    const doc = data.contentJson ?? (kept ? readLetter(kept) : EMPTY_TEMPLATE_DOC);
     const fields = {
       name: data.name,
       displayName: data.displayName,
       description: data.description,
       category: data.category,
-      contentJson: prepareTemplateWrite(doc).contentJson,
+      contentJson: prepareTemplateWrite(doc, undefined, kept).contentJson,
       savedById: userId,
     };
     const row = existing

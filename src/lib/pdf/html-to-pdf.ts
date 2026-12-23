@@ -1,4 +1,7 @@
 import puppeteer from "puppeteer-core";
+import { fontFaceCss } from "@/lib/pdf-fonts/font-face-css";
+import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
+import { pageFontOf } from "@/lib/templates/page-font-of";
 import { chromePath } from "./chrome-path";
 import { embedPageFont } from "./embed-page-font";
 import { htmlBand } from "./html-band";
@@ -41,14 +44,18 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     });
     await page.setContent(embedPageFont(input.html), { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
     const bandMargins = input.oldBands ? null : input.margins;
+    const font = pageFontOf(input.html);
     const hasBands = Boolean(input.header || input.footer);
+    const bandFont = hasBands && typeof font !== "string" ? { stack: DOCUMENT_FONTS[font.font].stack, css: fontFaceCss(font.font) } : null;
+    // Chrome prints the bands at once and does not wait for a font in them. One the page has loaded, from the very same file, is there already.
+    if (bandFont) await page.evaluate(async () => void (await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)))));
     const pdf = await page.pdf({
       format: input.pageSize === "LETTER" ? "Letter" : "A4",
       printBackground: true,
       timeout: RENDER_TIMEOUT_MS,
       displayHeaderFooter: hasBands,
-      headerTemplate: input.header ? htmlBand(input.header, bandMargins) : "<span></span>",
-      footerTemplate: input.footer ? htmlBand(input.footer, bandMargins) : "<span></span>",
+      headerTemplate: input.header ? htmlBand(input.header, bandMargins, bandFont) : "<span></span>",
+      footerTemplate: input.footer ? htmlBand(input.footer, bandMargins, bandFont) : "<span></span>",
       margin: {
         top: input.margins.top + "mm",
         right: input.margins.right + "mm",

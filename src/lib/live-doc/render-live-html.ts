@@ -1,4 +1,6 @@
 import { firstPrintedBlock } from "@/lib/templates/first-printed-block";
+import { followLetter } from "@/lib/templates/letter/follow-letter";
+import { letterRule } from "@/lib/templates/letter/letter-rule";
 import { numberDocument } from "@/lib/templates/numbering/number-document";
 import { renderNode } from "@/lib/templates/render-node";
 import type { RenderContext } from "@/lib/templates/render-types";
@@ -27,12 +29,14 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
     return { section: owner?.pattern.attrs ?? section?.attrs ?? null, row, expanded: blocks.map((node) => ({ node, scope })) };
   });
   const numbers = numberDocument(pieces.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, blocks: expanded.map((block) => block.node) })));
+  const follows = letterRule(doc, { doc, state }) === "now";
   const printed = new Set(pieces.map(({ section }) => section?.id));
   const ctx: RenderContext = {
     mode: "source",
     partials: new Map(),
     sections: new Map(liveSectionNodes({ doc, state }).map(({ attrs: { id, title } }) => [id, { title, on: printed.has(id) }])),
     numbers,
+    follows,
     pageBreaks: new Set(pieces.flatMap(({ section, expanded }) => (section?.pageBreakBefore ? (firstPrintedBlock(expanded, numbers) ?? []) : []))),
     fields: liveFieldTexts(own, state, idNumbers),
     signatures: placeSignatures(pieces, (person) => {
@@ -40,5 +44,6 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
       return found?.other ? personSignKey(found) : null;
     }),
   };
-  return pieces.flatMap(({ expanded }) => expanded.map(({ node, scope }) => renderNode(node, scope, ctx))).join("\n");
+  const html = pieces.flatMap(({ expanded }) => expanded.map(({ node, scope }) => renderNode(node, scope, ctx))).join("\n");
+  return follows ? followLetter(html) : html;
 }

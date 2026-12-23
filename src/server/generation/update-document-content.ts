@@ -8,19 +8,17 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { assertDraftDocument } from "./assert-draft-document";
 import { discardReplacedDocx } from "./discard-replaced-docx";
+import { editedDocumentHtml } from "./edited-document-html";
 import { loadLiveDocument } from "./load-live-document";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
-import { pageFontOf } from "@/lib/templates/page-font-of";
 import { WORD_DOCUMENT_NO_EDIT } from "@/lib/templates/word-template-notes";
 import { findUnfilledPlaceholders } from "./find-unfilled-placeholders";
-import { prepareDocumentBody } from "./prepare-document-body";
 import { refreshMissingPlaceholders } from "./refresh-missing-placeholders";
 import { renderDocumentPdf } from "./render-document-pdf";
 import { updateDocumentContentSchema } from "./schemas";
 import { storedSignAnchors } from "./stored-sign-anchors";
 import { keepDocumentVersion } from "./versions/keep-document-version";
 import { startDocumentChange } from "./versions/start-document-change";
-import { wrapDocumentHtml } from "./wrap-document-html";
 
 const HAS_CONTENT = /<(img|hr|table)[\s>]/i;
 
@@ -37,11 +35,10 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   // Its text and values are saved by save-live-document.ts; plain HTML would lose its fields.
   if (doc.liveState !== null) throw new ConflictError("This document has live fields now. Reload the page to edit it.");
   if (doc.revision !== revision) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
-  const body = prepareDocumentBody(html);
+  const { body, content } = editedDocumentHtml(doc.content, html);
   if (body.replace(/<[^>]*>/g, "").trim() === "" && !HAS_CONTENT.test(body)) {
     throw new ValidationError("The document cannot be empty.");
   }
-  const content = wrapDocumentHtml(body, pageFontOf(doc.content));
   const unfilled = findUnfilledPlaceholders(body);
   const { id: pdfFileId, signAnchors } = await renderDocumentPdf(ctx, doc, content);
   const saving = getScopedDb(ctx).$transaction(async (tx) => {

@@ -1,0 +1,22 @@
+/* The fonts documents are set in (lib/templates/letter/document-fonts.ts), from the same files the PDF is printed with: an editor shows the letter
+   as it prints. The browser fetches one only when words on the page use it; one whose file is missing gives way to the next in its list. */
+@font-face{font-family:"Liberation Sans";font-weight:400;font-style:normal;font-display:swap;src:url("/document-fonts/LiberationSans-Regular.ttf") format("truetype")}
+@font-face{font-family:"Liberation Sans";font-weight:700;font-style:normal;font-display:swap;src:url("/document-fonts/LiberationSans-Bold.ttf") format("truetype")}
+@font-face{font-family:"Liberation Sans";font-weight:400;font-style:italic;font-display:swap;src:url("/document-fonts/LiberationSans-Italic.ttf") format("truetype")}
+@font-face{font-family:"Liberation Sans";font-weight:700;font-style:italic;font-display:swap;src:url("/document-fonts/LiberationSans-BoldItalic.ttf") format("truetype")}
+@font-face{font-family:"Liberation Serif";font-weight:400;font-style:normal;font-display:swap;src:url("/document-fonts/LiberationSerif-Regular.ttf") format("truetype")}
+@font-face{font-family:"Liberation Serif";font-weight:700;font-style:normal;font-display:swap;src:url("/document-fonts/LiberationSerif-Bold.ttf") format("truetype")}
+@font-face{font-family:"Liberation Serif";font-weight:400;font-style:italic;font-display:swap;src:url("/document-fonts/LiberationSerif-Italic.ttf") format("truetype")}
+@font-face{font-family:"Liberation Serif";font-weight:700;font-style:italic;font-display:swap;src:url("/document-fonts/LiberationSerif-BoldItalic.ttf") format("truetype")}
+@font-face{font-family:"Carlito";font-weight:400;font-style:normal;font-display:swap;src:url("/document-fonts/Carlito-Regular.ttf") format("truetype")}
+@font-face{font-family:"Carlito";font-weight:700;font-style:normal;font-display:swap;src:url("/document-fonts/Carlito-Bold.ttf") format("truetype")}
+@font-face{font-family:"Carlito";font-weight:400;font-style:italic;font-display:swap;src:url("/document-fonts/Carlito-Italic.ttf") format("truetype")}
+@font-face{font-family:"Carlito";font-weight:700;font-style:italic;font-display:swap;src:url("/document-fonts/Carlito-BoldItalic.ttf") format("truetype")}
+@font-face{font-family:"Caladea";font-weight:400;font-style:normal;font-display:swap;src:url("/document-fonts/Caladea-Regular.ttf") format("truetype")}
+@font-face{font-family:"Caladea";font-weight:700;font-style:normal;font-display:swap;src:url("/document-fonts/Caladea-Bold.ttf") format("truetype")}
+@font-face{font-family:"Caladea";font-weight:400;font-style:italic;font-display:swap;src:url("/document-fonts/Caladea-Italic.ttf") format("truetype")}
+@font-face{font-family:"Caladea";font-weight:700;font-style:italic;font-display:swap;src:url("/document-fonts/Caladea-BoldItalic.ttf") format("truetype")}
+@font-face{font-family:"Gelasio";font-weight:400;font-style:normal;font-display:swap;src:url("/document-fonts/Gelasio-Regular.ttf") format("truetype")}
+@font-face{font-family:"Gelasio";font-weight:700;font-style:normal;font-display:swap;src:url("/document-fonts/Gelasio-Bold.ttf") format("truetype")}
+@font-face{font-family:"Gelasio";font-weight:400;font-style:italic;font-display:swap;src:url("/document-fonts/Gelasio-Italic.ttf") format("truetype")}
+@font-face{font-family:"Gelasio";font-weight:700;font-style:italic;font-display:swap;src:url("/document-fonts/Gelasio-BoldItalic.ttf") format("truetype")}

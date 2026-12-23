@@ -7,6 +7,7 @@ import { ConflictError } from "@/lib/errors";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
 import { liveChangeSummary } from "@/lib/live-doc/live-change-summary";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { stampLiveLetter } from "@/lib/live-doc/stamp-live-letter";
 import { livePlaceholderData } from "@/lib/live-doc/live-placeholder-data";
 import type { TypedIds } from "@/lib/live-doc/mask-typed-ids";
 import { discardReplacedDocx } from "../discard-replaced-docx";
@@ -33,7 +34,8 @@ export async function writeLiveDocument(
     reason: "saved" | "refreshed";
   },
 ): Promise<{ revision: number; number: number }> {
-  const { doc, before, after, typedIds, reason } = input;
+  const { doc, before, typedIds, reason } = input;
+  const after = stampLiveLetter(before, input.after);
   const secrets = new Set<string>();
   try {
     const { html, idAudit } = await printLiveHtml(ctx, after, secrets, typedIds);

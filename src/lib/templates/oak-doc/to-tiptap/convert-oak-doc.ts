@@ -12,6 +12,7 @@ import { readConditionDefinitions } from "@/lib/templates/oak-doc/read-condition
 import { readDocxParts } from "@/lib/templates/oak-doc/read-docx-parts";
 import { readZipPart } from "@/lib/templates/oak-doc/read-zip-part";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
+import { FONT_KEYS, type FontKey } from "@/lib/templates/letter/document-fonts";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
@@ -19,11 +20,14 @@ import type { ConversionNote, ConvertedField } from "./conversion-report-schema"
 import type { Converter } from "./convert-types";
 import { convertedKey } from "./converted-key";
 import { groupSections } from "./group-sections";
+import { noteMissingFonts } from "./note-missing-fonts";
 import { personFieldBase } from "./person-field-base";
+import { readWordDefaults } from "./read-word-defaults";
 import { readWordLinks } from "./read-word-links";
 import { readWordNumbering } from "./read-word-numbering";
 import { readWordStyles } from "./read-word-styles";
 import { sameCondition } from "./same-condition";
+import { settleLetter } from "./settle-letter";
 import { wordBlocks } from "./word-blocks";
 
 const DOCUMENT = "word/document.xml";
@@ -33,15 +37,21 @@ export type ConvertedOakDoc = { doc: TiptapNode; fields: ConvertedField[]; notes
 
 // A Word template as an Oakportal template: its text with fields, sections and lists, and what needs a person's eye. The file is only read.
 // It is first tidied the way filling it does, so what Word would never print is not carried. Every tagged control ends up in the new
-// template (fields, sections) or in the notes. Throws a plain-English error for a file that is not Word, or is too large or too deep.
-export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Promise<ConvertedOakDoc> {
+// template (fields, sections) or in the notes. bundled: the fonts whose files are on this server. Throws a plain-English error for a file that is not Word, or is too large or too deep.
+export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bundled: readonly FontKey[] = FONT_KEYS): Promise<ConvertedOakDoc> {
   const zip = await openDocxZip(bytes);
   const main = await readZipPart(zip, DOCUMENT);
   if (main === undefined) throw new ValidationError("That file is not a Word document.");
   const part = (name: string) => readZipPart(zip, name);
+  const stylesXml = await part("word/styles.xml");
+  const defaults = readWordDefaults(stylesXml, await part("word/theme/theme1.xml"));
   const cx: Converter = {
     definitions: readConditionDefinitions(await part("docProps/custom.xml")),
-    styles: readWordStyles(await part("word/styles.xml")),
+    styles: readWordStyles(stylesXml, defaults?.spacing),
+    defaults,
+    spacings: [],
+    cellSpacings: [],
+    tableStyle: "",
     numbering: readWordNumbering(await part("word/numbering.xml")),
     links: readWordLinks(await part("word/_rels/document.xml.rels")),
     notes: [],
@@ -72,6 +82,8 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Pr
     addNote(cx, "changed", "empty-control", (rule ? "A condition" : "A repeating list") + " here has nothing left in it, so it was left out.", tag);
   }
   const { content, repeats } = groupSections(cx, blocks, makeId);
+  const page = settleLetter(cx, content);
+  noteMissingFonts(cx, page, content, bundled);
   cx.place = "Somewhere in the text";
   for (const sdt of tagged.filter((one) => !cx.accounted.has(one))) {
     const tag = sdtPropertyVal(sdt, "tag");
@@ -92,5 +104,5 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string): Pr
       if (tag) addNote(cx, "missing", "header-field", "The field " + named(tag) + " was left out with it.", tag);
     }
   }
-  return { doc: { type: "doc", content: content.length > 0 ? content : [{ type: "paragraph" }] }, fields, notes: cx.notes, repeats };
+  return { doc: { type: "doc", ...(page ? { attrs: { page } } : {}), content: content.length > 0 ? content : [{ type: "paragraph" }] }, fields, notes: cx.notes, repeats };
 }

@@ -13,12 +13,14 @@ import { enterControl } from "./enter-control";
 import { fieldToken } from "./field-token";
 import { isSlotTag } from "./is-slot-tag";
 import { isStructureTag } from "./is-structure-tag";
+import { joinLooks } from "./join-looks";
+import { letterMarks } from "./letter-marks";
 import { noteWordPart } from "./note-word-part";
 import { runMarks } from "./run-marks";
 
 export type WordInline = { nodes: TiptapNode[]; breakBefore: boolean; breakAfter: boolean };
 
-// The text of one Word paragraph as the editor's text: marks, links and line breaks kept, a field as its {{key}}. Page breaks come back
+// The text of one Word paragraph as the editor's text: marks, fonts, sizes, links and line breaks kept, a field as its {{key}}. Page breaks come back
 // beside it. What the editor has no place for goes in the report.
 export function wordInline(cx: Converter, children: readonly ChildNode[], scope: Scope, inherited: ReadonlySet<string>): WordInline {
   const out: WordInline = { nodes: [], breakBefore: false, breakAfter: false };
@@ -31,7 +33,7 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
       addNote(cx, "missing", "page-break", "A page break in the middle of this text is gone.");
       out.breakAfter = false;
     }
-    const list: TiptapMark[] = ["bold", "italic", "underline", "strike"].filter((mark) => marks.has(mark)).map((type) => ({ type }));
+    const list: TiptapMark[] = [...letterMarks(cx, marks), ...["bold", "italic", "underline", "strike"].filter((mark) => marks.has(mark)).map((type) => ({ type }))];
     if (href) list.push({ type: "link", attrs: { href } });
     const previous = out.nodes.at(-1);
     if (previous?.type === "text" && JSON.stringify(previous.marks ?? []) === JSON.stringify(list)) previous.text += text;
@@ -69,7 +71,7 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
     last = "";
     return true;
   };
-  const styled = (properties: Element | undefined, base: ReadonlySet<string>) => runMarks(properties, new Set([...base, ...(cx.styles.get(childNamed(properties, "w:rStyle")?.attribs["w:val"] ?? "")?.marks ?? [])]));
+  const styled = (properties: Element | undefined, base: ReadonlySet<string>) => runMarks(properties, joinLooks(base, cx.styles.get(childNamed(properties, "w:rStyle")?.attribs["w:val"] ?? "")?.marks ?? new Set()));
   const run = (element: Element, base: ReadonlySet<string>, href: string | null) => {
     const properties = childNamed(element, "w:rPr");
     const marks = styled(properties, base);

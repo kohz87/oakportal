@@ -1,5 +1,8 @@
 import { expandBlocks } from "./expand-blocks";
 import { firstPrintedBlock } from "./first-printed-block";
+import { followLetter } from "./letter/follow-letter";
+import { letterRule } from "./letter/letter-rule";
+import { readLetter } from "./letter/read-letter";
 import { numberDocument } from "./numbering/number-document";
 import { renderNode } from "./render-node";
 import type { ExpandedBlock, PartialMap, RenderMode, RenderContext, TemplateScope } from "./render-types";
@@ -17,12 +20,14 @@ import type { TiptapNode } from "./tiptap-types";
 // expanded, and only the sections that are on are printed, numbered and on the page they ask for: by the ticks given, else by their rules and
 // defaults. A repeated section is printed for each person or resolution of its list. In source mode the tokens are kept as written and every section is there, without numbers or page breaks.
 export function renderTemplateBody(
-  doc: TiptapNode,
+  stored: TiptapNode,
   data: Record<string, unknown>,
   partials: PartialMap,
   mode: RenderMode,
   ticks: Pick<DecideInput, "person" | "batch"> = {},
 ): string {
+  const doc = readLetter(stored);
+  const isNow = letterRule(doc) === "now";
   const sections = listSections(doc);
   const decisions = decideSections(sections, { ...ticks, values: sectionRuleValues(sections, data) });
   const scope: TemplateScope = { data, aliases: {} };
@@ -38,7 +43,11 @@ export function renderTemplateBody(
     fields: new Map(),
     signatures: new Map(),
   };
-  const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) => blocks.map((block) => renderNode(block.node, block.scope, numbered)).join("\n");
+  const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) =>
+    blocks.map(({ node, scope: own, follows = isNow }) => {
+      const html = renderNode(node, own, { ...numbered, follows });
+      return follows && !source ? followLetter(html) : html;
+    }).join("\n");
   if (source) return print(listPieces(doc).flatMap((piece) => piece.blocks.map((node) => ({ node, scope }))), ctx);
   // A repeat, a copy for a person or a shared clause gives the same node more than once; each place gets a node of its own, because numbers
   // and signature blocks go by the node.

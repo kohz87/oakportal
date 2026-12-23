@@ -1,4 +1,5 @@
 import { isRecord } from "@/lib/db/is-record";
+import { pageLetterSchema } from "@/lib/templates/letter/page-letter";
 import { OAK_FIELD, OAK_NODE_ATTRS, OAK_REF, OAK_SECTION, OAK_SIGNATURE } from "./oak-node-schemas";
 
 const NODE_KEYS = new Set(["type", "attrs", "content", "marks", "text"]);
@@ -6,7 +7,7 @@ const ONE_PIECE: readonly string[] = [OAK_FIELD, OAK_REF, OAK_SIGNATURE];
 const DAMAGED = "A part of the document is not valid.";
 
 // Why editor JSON does not keep the shared contract, or null when it does: every node has the editor's shape, the Oakportal nodes have
-// valid attributes, one-piece nodes hold nothing, and sections have different ids and sit only where asked ("root": the node given is
+// valid attributes, the whole text a font of the list, one-piece nodes hold nothing, and sections have different ids and sit only where asked ("root": the node given is
 // the section; "children": directly under it). Which other node types are allowed is the editor's business, not this check's.
 export function findNodeProblem(root: unknown, sectionsAt: "root" | "children"): string | null {
   const sectionDepth = sectionsAt === "root" ? 0 : 1;
@@ -17,6 +18,7 @@ export function findNodeProblem(root: unknown, sectionsAt: "root" | "children"):
     if (!isRecord(node) || typeof node.type !== "string" || node.type === "" || Object.keys(node).some((key) => !NODE_KEYS.has(key))) return DAMAGED;
     const { type, attrs, content, marks, text } = node;
     if (attrs !== undefined && !isRecord(attrs)) return DAMAGED;
+    if (type === "doc" && attrs?.page != null && !pageLetterSchema.safeParse(attrs.page).success) return "The font of the whole text is not one Oakportal has. Choose it again.";
     if (type === "text" ? typeof text !== "string" || text === "" || content !== undefined : text !== undefined) return DAMAGED;
     if (marks !== undefined && !(Array.isArray(marks) && marks.every((mark) => isRecord(mark) && typeof mark.type === "string"))) return DAMAGED;
     if (Object.hasOwn(OAK_NODE_ATTRS, type)) {

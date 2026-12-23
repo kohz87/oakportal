@@ -1,5 +1,7 @@
 import { AlignmentType } from "docx";
 import type { Element } from "domhandler";
+import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
+import { fontKeyOf } from "@/lib/templates/letter/font-key-of";
 import type { RunStyle } from "./types";
 
 export interface ReadStyle {
@@ -17,9 +19,9 @@ const ALIGN: Record<string, (typeof AlignmentType)[keyof typeof AlignmentType]> 
   justify: AlignmentType.JUSTIFIED,
 };
 
-// The text alignment, colour, size, left margin and hanging first line an element carries in its style attribute. Anything else is ignored.
+// The text alignment, colour, font (by the name Word knows), size, left margin and hanging first line an element carries in its style attribute. Anything else is ignored.
 export function readStyle(el: Element): ReadStyle {
-  const run: { color?: string; size?: number } = {};
+  const run: { color?: string; size?: number; font?: string } = {};
   let align: ReadStyle["align"] = null;
   let indentTwips = 0;
   let hangingTwips = 0;
@@ -32,10 +34,12 @@ export function readStyle(el: Element): ReadStyle {
     if (key === "color" && /^#[0-9a-f]{3,6}$/.test(value)) {
       run.color = (value.length === 4 ? value.slice(1).replace(/./g, "$&$&") : value.slice(1)).padEnd(6, "0").toUpperCase();
     }
+    const font = key === "font-family" ? fontKeyOf(value) : null;
+    if (font) run.font = DOCUMENT_FONTS[font].label;
     const points = /^(-?)(\d{1,3})pt$/.exec(value);
     if (key === "margin-left" && points && !points[1]) indentTwips = Number(points[2]) * 20;
     if (key === "text-indent" && points?.[1]) hangingTwips = Number(points[2]) * 20;
-    const size = /^(\d{1,2})(px|pt)$/.exec(value);
+    const size = /^(\d{1,2}(?:\.5)?)(px|pt)$/.exec(value);
     if (key === "font-size" && size) run.size = Math.round(Number(size[1]) * (size[2] === "pt" ? 2 : 1.5));
   }
   return { align, run, indentTwips, hangingTwips };

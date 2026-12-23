@@ -10,6 +10,7 @@ import { diffHtml } from "@/lib/diff/diff-html";
 import { NotFoundError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { templateChanges } from "@/lib/templates/versions/template-changes";
 import { getTemplate } from "@/server/templates/get-template";
 import { findChangedClauses } from "@/server/templates/versions/find-changed-clauses";
@@ -71,6 +72,7 @@ export default async function Page(props: PageProps) {
         view={view}
         changes={templateChanges(older, newer)}
         rows={word ? null : diffHtml(older.content, newer.content)}
+        letter={pageLetterOf(newer.contentJson)}
         notes={clauseNotes(await findChangedClauses(ctx, selected.clauseVersions), selected.version)}
         restore={
           canRestore ? (

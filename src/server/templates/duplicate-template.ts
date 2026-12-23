@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { renewSectionIds } from "@/lib/templates/sections/renew-section-ids";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
@@ -39,10 +40,10 @@ export async function duplicateTemplate(ctx: Ctx, templateId: unknown): Promise<
     const json = contentJson as { oakDoc: object };
     contentJson = { ...json, oakDoc: { ...json.oakDoc, storageKey: stored.storageKey } };
   } else if (isTiptapNode(contentJson)) {
-    const renewed = renewSectionIds(contentJson, newId);
+    const renewed = renewSectionIds(readLetter(contentJson), newId);
     // What a save derives from the sections must name the new ids; a template without sections is copied exactly as stored.
     if (renewed.ids.size > 0) {
-      const prepared = await prepareTemplateSave(ctx, renewed.doc);
+      const prepared = await prepareTemplateSave(ctx, renewed.doc, undefined, contentJson);
       const derived = new Map((prepared.placeholders as unknown[]).filter(isRecord).map((entry) => [entry.key, entry]));
       content = prepared.content;
       contentJson = prepared.contentJson as typeof contentJson;

@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
 import { AppShell } from "@/components/shell/AppShell";
 import { StuckUpdateNudge } from "@/components/shell/StuckUpdateNudge";
 import { NO_ACCESS_MESSAGE } from "@/lib/auth/no-access-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSession } from "@/lib/auth/read-session";
 import { PermissionError } from "@/lib/errors";
+import { bundledFonts } from "@/lib/pdf-fonts/bundled-fonts";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { getBuildInfo } from "@/lib/version/get-build-info";
 import { listWorkspacesForUser } from "@/lib/workspace/list-workspaces-for-user";
@@ -75,7 +77,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
         canConnectScore={canConnectScore}
         scoreBaseUrl={scoreBaseUrl}
       >
-        {children}
+        <DocumentFontsProvider fonts={bundledFonts()}>{children}</DocumentFontsProvider>
       </AppShell>
       <StuckUpdateNudge />
     </>
