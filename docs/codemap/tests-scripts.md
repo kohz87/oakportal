@@ -143,6 +143,8 @@ tests/integration/send-for-signing-changes-browser.test.ts — Send for signing 
 tests/integration/send-for-signing-changes.test.ts — What goes out for signing is what this person had on the screen last (docs/INVARIANTS.md): somebody else changes something between making and sending, or an answer is lost
 tests/integration/send-for-signing-seal.test.ts — The server's side of the seal: it sends only what the page's seal names, and an envelope that went out keeps its files and its status
 tests/integration/send-for-signing-seal-browser.test.ts — The page's side of the seal in a real Chrome: what was not on the screen is said before it goes, and every stop has a way on
+tests/integration/send-for-signing-unseen.test.ts — What the page does not show stops a company too: hidden contact details, the letterhead, an ID number behind the same mask; the envelope's title follows its documents
+tests/integration/send-actions.invariants.test.ts — Every stop has a way on that can succeed, and each one, pressed in a real Chrome, changes the page
 tests/integration/send-for-signing-stops.test.ts — Every stop the server can give, brought about for real, and got past with an action the page offers
 tests/integration/send-for-signing-orders.invariants.test.ts — Property test: two tabs, changes by others at any moment and lost answers; what went out is what the page that sent it showed last
 

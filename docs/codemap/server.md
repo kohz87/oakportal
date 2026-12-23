@@ -2292,6 +2292,7 @@ src/server/generation/update-document-content.ts — service that saves a draft'
 src/server/generation/wrap-document-html.ts — wraps a body in the printable HTML shell
 src/server/generation/read-document-anchors.ts — Where the signature blocks of a document stand in its stored PDF. None when the places kept were read from another file, are damaged, or were never read, so a box is never placed by the page of an older print
 src/server/generation/stored-sign-anchors.ts — What to write in signAnchors beside the PDF a document gets, so that the two always change together
+src/server/generation/read-print-marks.ts — What the stored PDF of a document was printed with, or null when that is not known of this file
 
 ## src/server/intake/appliers
 src/server/intake/appliers/agent-write-field-keys.ts — field keys for the five new proposal types
@@ -3349,6 +3350,7 @@ src/server/generation/sources/find-former-person.ts — The name of somebody a c
 src/server/generation/sources/check-company-answers.ts — Checks a batch's answers; a picked fee becomes its amount
 src/server/generation/sources/resolve-company-answers.ts — What one company's answers print, ID numbers masked with whose they are
 src/server/generation/sources/read-item-answers.ts — Reads the answers kept on a batch item
+src/server/generation/sources/picked-detail-keys.ts — The details beside the name of every person picked for a question of a batch item
 src/server/generation/sources/person-contact-select.ts — The contact columns a picked person is read from
 src/server/generation/sources/split-namesakes.ts — Parts rows that only share a name when they cannot be one person
 src/server/generation/sources/split-namesakes.test.ts — Tests for splitNamesakes
@@ -3611,6 +3613,8 @@ src/server/generation/signing/seal/seal-word-text.ts — The seal of a Word file
 src/server/generation/signing/seal/seal-signers.ts — The seal of who signs, in their order, with the email of their record
 src/server/generation/signing/seal/seal-draft.ts — The seal of a made document as it is stored
 src/server/generation/signing/seal/seal-company.ts — The seal of what is about to go out for one company, made anew from what is stored
+src/server/generation/signing/seal/letterhead-mark.ts — Stands for the letterhead a page is printed with: its text, images and margins, or none
+src/server/generation/signing/seal/id-number-marks.ts — Stands for the ID number behind each record key: a keyed mark, never the number or its hash
 src/server/generation/signing/assert-signer-emails.ts — Every signer needs an email of their own before anything is finalised or made for them
 src/server/generation/signing/batch-files-seen.ts — The fingerprint of the PDF of each document as it was when it was checked, by its id in the envelope
 src/server/generation/signing/batch-envelope-id.ts — The id of the envelope that takes one company's documents of a batch
@@ -3625,6 +3629,7 @@ src/server/generation/signing/openable-emails.ts — The signers as a draft enve
 src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks)
 src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
 src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
+src/server/generation/signing/shown-signers.ts — Who signs, as the browser gets them: what the page shows of each and nothing else
 src/server/generation/signing/send-batch-company.ts — Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and places the documents themselves name, and goes out
 src/server/generation/signing/send-batch-schema.ts — One company's documents of a batch, handed to e-signing
 src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to hand the drafts of a batch to e-signing and send them

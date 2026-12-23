@@ -16,6 +16,8 @@ export interface ButtonLinkProps {
   /** Set false to keep the scroll position after the move. */
   scroll?: boolean;
   rel?: string;
+  /** Set true to load the page anew: a link to the page one is on keeps everything as it is there. */
+  reload?: boolean;
   "aria-label"?: string;
   title?: string;
   /** Told when it is followed, beside going there. */
@@ -30,12 +32,17 @@ export function ButtonLink({
   icon,
   className,
   children,
+  reload = false,
+  prefetch,
+  scroll,
   ...rest
 }: ButtonLinkProps) {
-  return (
-    <Link href={href} className={buttonClasses({ variant, size, className })} {...rest}>
+  const all = { href, className: buttonClasses({ variant, size, className }), ...rest };
+  const inside = (
+    <>
       {icon ? <Icon name={icon} size={16} /> : null}
       {children}
-    </Link>
+    </>
   );
+  return reload ? <a {...all}>{inside}</a> : <Link {...all} prefetch={prefetch} scroll={scroll}>{inside}</Link>;
 }

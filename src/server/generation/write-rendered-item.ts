@@ -7,6 +7,7 @@ import type { TypedIds } from "@/lib/live-doc/mask-typed-ids";
 import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { SignAnchor } from "@/lib/pdf/sign-anchor-schema";
+import type { PrintMarks } from "@/lib/seal/print-marks";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
@@ -28,6 +29,8 @@ export interface RenderedItemWrite {
   pdfFileId: string;
   // Where its signature blocks stand in that PDF.
   signAnchors: readonly SignAnchor[];
+  // What the page of a live document was printed with.
+  printed?: PrintMarks;
   missing: string[];
   // Details of people that are empty and print nothing. Not missing: they never block finalising.
   blank: string[];
@@ -54,7 +57,7 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
         content: input.html,
         placeholderData: input.data as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
-        signAnchors: storedSignAnchors(input.pdfFileId, input.signAnchors),
+        signAnchors: storedSignAnchors(input.pdfFileId, input.signAnchors, input.printed),
         docxFileId: null,
         pageSize: input.template.pageSize,
         templateNameNote: input.template.name,

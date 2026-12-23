@@ -12,21 +12,21 @@ import { withWordTicks } from "./with-word-ticks";
 const PARTS = ["name", "words", "value a", "value b"];
 const seal = fc.record(Object.fromEntries(PARTS.map((part) => [part, fc.option(fc.record({ label: fc.constant("Label of " + part), mark: fc.constantFrom("1", "2", null) }), { nil: undefined })]))).map((parts) => Object.fromEntries(Object.entries(parts).filter(([, one]) => one)) as DocumentSeal);
 // What a document is read from: the wording and one value of the record, which are nobody's here, and an answer, which is.
-type From = { clause: string; address: string; answer: string };
+type From = { clause: string; address: string; answer: string; number?: string };
 const from = fc.record({ clause: fc.constantFrom("one hundred", "nine thousand"), address: fc.constantFrom("ZZ 1", "ZZ 2"), answer: fc.constantFrom("a", "b") });
-const read = ({ clause, address, answer }: From, at: string): DrawnDocument => {
+const read = ({ clause, address, answer, number = "1" }: From, at: string): DrawnDocument => {
   const live = { doc: { type: "doc", content: [{ type: "text", text: clause }] }, state: { fields: { address: { value: address, at }, answer: { value: answer, at } } } } as unknown as LiveDocument;
   const mark = (label: string, value: string) => ({ label, mark: value });
-  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], lost: false } };
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], lost: false } };
 };
 
 describe("what goes out for signing is what the person had on the screen last", () => {
-  it("two seals differ in exactly the parts that are not the same, and a part this person may not see says nothing", () => {
+  it("two seals differ in exactly the parts that are not the same, and one without a mark is the same as another without only", () => {
     fc.assert(
       fc.property(seal, seal, (a, b) => {
         expect(sealDifferences(a, a)).toEqual([]);
         expect(sealDifferences(a, b).sort()).toEqual(sealDifferences(b, a).sort());
-        const different = PARTS.filter((part) => a[part]?.mark !== b[part]?.mark && a[part]?.mark !== null && b[part]?.mark !== null);
+        const different = PARTS.filter((part) => a[part]?.mark !== b[part]?.mark);
         expect(sealDifferences(a, b).sort()).toEqual(different.map((part) => "Label of " + part).sort());
       }),
     );
@@ -48,6 +48,9 @@ describe("what goes out for signing is what the person had on the screen last", 
     const one = read({ clause: "one hundred", address: "ZZ 1", answer: "a" }, "2026-12-23T01:00:00Z");
     const other = read({ clause: "nine thousand", address: "ZZ 1", answer: "a" }, "2026-12-23T01:00:00Z");
     expect(documentView(one, { ...other, one: { ...other.one, read: one.one.read } })).toEqual({ view: "moved", what: [] });
+    // Another ID number behind the same mask looks the same, and is not.
+    const number = read({ clause: "one hundred", address: "ZZ 1", answer: "a", number: "2" }, "2026-12-23T01:00:00Z");
+    expect(documentView(one, number)).toEqual({ view: "moved", what: ["an ID number"] });
     expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something changed just now, and ZZ Letter for ZZ Co with it. Look at it again before you send.");
     expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and UEN changed just now, and ZZ Letter with it. Look at it again before you send.");
   });

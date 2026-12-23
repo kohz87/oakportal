@@ -42,7 +42,8 @@ export default async function Page({ searchParams }: PageProps) {
     : await resolveInitialCompany(companyParam, sources.companies, (companyId) => findGenerationCompany(ctx, companyId));
   return (
     <GenerateWizard
-      key={resume?.id ?? "new"}
+      // By the address, not by the draft that was found: starting the batch deletes its draft, and the page has to go on showing how it goes.
+      key={typeof draftParam === "string" ? draftParam : "new"}
       templates={sources.templates}
       presets={sources.presets}
       companies={companies}

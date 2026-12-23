@@ -4,6 +4,8 @@ import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-com
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
 import { ValidationError } from "@/lib/errors";
 import { hideContactValues } from "@/lib/live-doc/hide-contact-values";
+import { isTypedIdKey } from "@/lib/live-doc/is-typed-id-key";
+import { listPrintedIds } from "@/lib/live-doc/list-printed-ids";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -22,11 +24,14 @@ import { isTimeKey } from "@/lib/time/is-time-key";
 import { formatTimeText } from "@/lib/time/format-time-text";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { findIdTargets } from "../id-numbers/find-id-targets";
+import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
 import { loadWordFill } from "../load-word-fill";
 import { makeLiveItem } from "../live/make-live-item";
 import type { PersonQuestionSection } from "../person-answers/person-question-types";
 import { startGenerationBatchSchema } from "../schemas";
 import { loadItemParts } from "../sections/load-item-parts";
+import { idNumberMarks } from "../signing/seal/id-number-marks";
 import { loadRecordReader } from "../sources/load-record-reader";
 import { readWordRecordFields } from "../sources/read-word-record-fields";
 import { prepareBatch } from "./prepare-batch";
@@ -49,7 +54,8 @@ const inputSchema = startGenerationBatchSchema.omit({ companyIds: true, masterVa
 // the server can decide. asks: the shared questions no place of its text shows, because they only decide what is printed (an {{#if}}) or are written out (resolutions).
 // title, version: the name it will have, and of which version of its template it is. read: the seal of what it was read from (sealReading). seal: of a Word file, whose text is not
 // shown, of all it would be filled with; null when that cannot be told yet.
-export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; word: boolean; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[] };
+// ids: marks of the ID numbers it would print in full and shows masked (idNumberMarks), so that another number behind the same mask is noticed.
+export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; ids: Record<string, string>; word: boolean; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[] };
 
 export type OpenedSetup = {
   documents: SetupDocument[];
@@ -103,12 +109,18 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
       read: sealReading({ contentJson: source.contentJson, partials, record, labels: made.whole.state.fields, lists: batch.filled?.lists }),
       // What keeps it from being filled is told by the checks of the batch; without a seal it is shown before it goes.
       seal: word ? await loadWordFill(ctx, { companyId, documentId: "", master, template: source, specs: parts.specs, answers: parts.answers, configuration }).then(({ seal }) => seal, (err: unknown) => { if (err instanceof ValidationError) return null; throw err; }) : null,
+      ids: {},
       word,
       live: mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held),
       record,
       asks: fieldsInUse(source.uses, parts.decisions).asked.filter((key) => shared.has(key) && !Object.hasOwn(made.whole.state.fields, key)),
       held,
     });
+  }
+  const idKeys = documents.map((one) => (one.word ? [] : listPrintedIds(one.live).map(({ idKey }) => idKey).filter((key) => !isTypedIdKey(key))));
+  if (idKeys.some((keys) => keys.length > 0) && (await mayPrintFullIds(ctx))) {
+    const marks = idNumberMarks(await findIdTargets(ctx, [...new Set(idKeys.flat())]));
+    for (const [at, one] of documents.entries()) one.ids = Object.fromEntries(Object.entries(marks).filter(([key]) => idKeys[at]!.includes(key)));
   }
   const { filled } = batch;
   if (!filled) throw new ValidationError("The answers of this batch could not be read.");

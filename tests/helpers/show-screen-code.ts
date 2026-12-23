@@ -12,8 +12,8 @@ export async function showScreenCode(page: Page, { code, action, address, instea
       on.onResolve({ filter: /\/actions\/[a-z-]+-action$/ }, ({ path }) => ({ path: path.split("/").at(-1)!, namespace: "action" }));
       on.onLoad({ filter: /.*/, namespace: "action" }, ({ path }) => ({ contents: action(path) }));
       for (const [name, contents] of Object.entries(instead)) {
-        on.onResolve({ filter: new RegExp("/" + name + "$") }, () => ({ path: name, namespace: "instead" }));
-        on.onLoad({ filter: new RegExp("^" + name + "$"), namespace: "instead" }, () => ({ contents }));
+        on.onResolve({ filter: new RegExp("(^|/)" + name + "$") }, () => ({ path: name, namespace: "instead" }));
+        on.onLoad({ filter: new RegExp("^" + name + "$"), namespace: "instead" }, () => ({ contents, resolveDir: process.cwd() }));
       }
     },
   };

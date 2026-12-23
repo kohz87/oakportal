@@ -12,8 +12,12 @@ import { scanOakDocFile, type OakDocFileScan } from "@/lib/templates/oak-doc/sca
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
 import { loadOakDocFill } from "./load-oak-doc-fill";
+import { findIdTargets } from "./id-numbers/find-id-targets";
+import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
+import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
 import { itemPeople } from "./person-answers/item-people";
 import { itemPersonAnswers } from "./person-answers/item-person-answers";
+import { idNumberMarks } from "./signing/seal/id-number-marks";
 import { sealWordText } from "./signing/seal/seal-word-text";
 import type { ResolvedAnswers } from "./sources/resolve-company-answers";
 
@@ -33,7 +37,8 @@ export interface WordFillInput {
 
 // The Word file of a template, read from storage (checked against its checksum), what it is filled with for one company, and the seal of the two. The page reads it before the
 // document is made and the draft is made from it, so that both have one seal when nothing changed in between. typedIds: the ID numbers that were typed; the fill has them masked.
-export async function loadWordFill(ctx: Ctx, { companyId, documentId, master, template, specs, answers, configuration }: WordFillInput): Promise<{ bytes: Uint8Array; scan: OakDocFileScan; fill: OakDocFill; typedIds: Record<string, string>; seal: DocumentSeal }> {
+// idTargets: the numbers of records to print in full (idFields), the very ones that are sealed.
+export async function loadWordFill(ctx: Ctx, { companyId, documentId, master, template, specs, answers, configuration }: WordFillInput): Promise<{ bytes: Uint8Array; scan: OakDocFileScan; fill: OakDocFill; typedIds: Record<string, string>; idFields: string[]; idTargets: Awaited<ReturnType<typeof findIdTargets>>; seal: DocumentSeal }> {
   const file = await readWordTemplateFileState(template.contentJson);
   if (file.state === "missing") throw new ValidationError(WORD_TEMPLATE_REFUSAL);
   if (file.state === "mismatch") throw new ValidationError(WORD_TEMPLATE_MISMATCH);
@@ -53,6 +58,9 @@ export async function loadWordFill(ctx: Ctx, { companyId, documentId, master, te
     picks: itemPeople(configuration),
   });
   const typedIds = Object.fromEntries(Object.entries(answers?.typedIds ?? {}).filter(([field]) => fill.values[field] === answers?.values[field]));
-  const seal = sealWordText({ sha256: createHash("sha256").update(file.bytes).digest("hex"), tags: [...scan.controlTags, ...scan.fieldTags], fill, typedIds });
-  return { bytes: file.bytes, scan, fill, typedIds, seal };
+  // The records' numbers the file prints in full, for a person who may have them printed.
+  const wanted = idKeysInFill(fill, scan.controlTags);
+  const idTargets = wanted.keys.length > 0 && (await mayPrintFullIds(ctx)) ? await findIdTargets(ctx, wanted.keys) : [];
+  const seal = sealWordText({ sha256: createHash("sha256").update(file.bytes).digest("hex"), tags: [...scan.controlTags, ...scan.fieldTags], fill, typedIds, ids: idNumberMarks(idTargets) });
+  return { bytes: file.bytes, scan, fill, typedIds, idFields: wanted.fields, idTargets, seal };
 }

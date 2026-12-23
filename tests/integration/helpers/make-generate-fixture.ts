@@ -60,5 +60,5 @@ export async function makeGenerateFixture(label: string) {
   const consent = await template("ZZ UX TEST Consent to act", "RESOLUTION", CONSENT);
   const letter = await template("ZZ UX TEST Cover letter", "LETTER", LETTER);
   const word = await t.word(["company.name", "custom.zz_reason"], "ZZ UX TEST Word notice");
-  return { ...t, maker, companies, resolution, consent, letter, word };
+  return { ...t, maker, companies, resolution, consent, letter, word, wordOf: t.word };
 }

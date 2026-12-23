@@ -1,3 +1,4 @@
+import { sameJson } from "@/lib/live-doc/same-json";
 import { sealDifferences } from "@/lib/seal/seal-differences";
 import { sameShown } from "./same-shown";
 import type { OpenedDocument } from "./setup-types";
@@ -10,7 +11,7 @@ export type DocumentView = { view: "new" | "seen" | "own" | "moved"; what: strin
 // What the person at this page has seen of a document. drawn: as it was on their screen last; now: as it would be made.
 export function documentView(drawn: DrawnDocument | undefined, now: DrawnDocument): DocumentView {
   if (!drawn) return { view: "new", what: [] };
-  const inside = sealDifferences(drawn.one.seal ?? {}, now.one.seal ?? {});
+  const inside = [...sealDifferences(drawn.one.seal ?? {}, now.one.seal ?? {}), ...(sameJson(drawn.one.ids, now.one.ids) ? [] : ["an ID number"])];
   if (drawn.one === now.one || (inside.length === 0 && sameShown(drawn.one.live, now.one.live))) return { view: "seen", what: [] };
   const what = sealDifferences(drawn.one.read, now.one.read);
   if (what.length > 0) return { view: "moved", what };

@@ -8,6 +8,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { wordToDecide } from "@/lib/esigning/word-to-decide";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import type { CompanySeal } from "@/lib/seal/document-seal";
 import { sealDifferences } from "@/lib/seal/seal-differences";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -19,6 +20,7 @@ import { personUserId } from "@/server/esigning/person-user-id";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
+import { updateEnvelopeDraft } from "@/server/esigning/update-envelope-draft";
 import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
 import { withSendGuard } from "@/server/esigning/with-send-guard";
 import { assertCanFinalise } from "../assert-can-finalise";
@@ -37,11 +39,13 @@ import { fillBatchEnvelope } from "./fill-batch-envelope";
 import { loadBatchCompany } from "./load-batch-company";
 import { notEmailedSigners } from "./not-emailed-signers";
 import { openableEmails } from "./openable-emails";
-import { planSigners, type SigningPlan } from "./plan-signers";
+import { planSigners } from "./plan-signers";
+import type { SetupSigners } from "./read-setup-signers";
 import { requireSendRights } from "./require-send-rights";
 import { sealCompany } from "./seal/seal-company";
 import { sendBatchSchema } from "./send-batch-schema";
 import { SendStop } from "./send-stop";
+import { shownSigners } from "./shown-signers";
 
 const CLOSED = { VOIDED: "voided", DECLINED: "declined", EXPIRED: "expired" } as const;
 
@@ -58,7 +62,7 @@ export interface SentCompany {
   // The documents to look at, as they are now, and what is different in each, in words.
   changed: { id: string; title: string; revision: number; what: string[] }[];
   // When something changed: what is different in who signs, everything as it is now, and its seal, which the page may send once it has shown it.
-  now: ({ what: string[]; seal: CompanySeal } & Pick<SigningPlan, "signers" | "documents">) | null;
+  now: ({ what: string[]; seal: CompanySeal } & Pick<SetupSigners, "signers" | "documents">) | null;
 }
 
 // Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and
@@ -74,7 +78,7 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
   const result = (status: SentCompany["status"], more: Partial<SentCompany> = {}): SentCompany => ({ envelopeId, status, notMailed: [], notRecorded: [], mailOff: false, changed: [], now: null, ...more });
   return withSendGuard(envelopeId, async () => {
     const db = getScopedDb(ctx);
-    const known = await db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { status: true, deletedAt: true, expiresAt: true } });
+    const known = await db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { title: true, status: true, deletedAt: true, expiresAt: true } });
     if (known?.deletedAt) throw new SendStop("discarded", "The envelope made for these documents was discarded. Send them from Generated documents instead.");
     if (known && known.status !== "DRAFT") {
       const status = effectiveEnvelopeStatus(known, new Date());
@@ -94,10 +98,10 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
       const undecided = documents.find(({ id }) => wordIds.includes(id) && !args.onlyToRead.includes(id));
       if (undecided) throw new SendStop("word", wordToDecide(undecided.title), [undecided.id]);
       if (plan.problems.length > 0) throw new SendStop("places", plan.problems.join(" "), documents.map(({ id }) => id));
-      const seal = sealCompany(documents, plan.signers);
+      const seal = sealCompany(documents, plan.signers, await hasPermission(ctx, "contacts", "read"));
       const changed = documents.map(({ id, title, revision }) => ({ id, title, revision, what: sealDifferences(args.seal.documents[id] ?? {}, seal.documents[id]!) })).filter(({ what }) => what.length > 0);
       const what = sealDifferences(args.seal.signers, seal.signers);
-      if (changed.length > 0 || what.length > 0) return result("changed", { changed, now: { what, seal, signers: plan.signers, documents: plan.documents } });
+      if (changed.length > 0 || what.length > 0) return result("changed", { changed, now: { what, seal, signers: shownSigners(plan.signers), documents: plan.documents } });
       await SendStop.of("emails", [], () => assertSignerEmails(checked));
     }
     const signers = args.send ? checked : openableEmails(checked);
@@ -108,9 +112,12 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
     for (const one of documents) await assertFileOpens(ctx, one);
     for (const { id, revision, title } of drafts) await finaliseGeneratedDocument(ctx, { documentId: id }, { queueSharePointFiling: false, seen: { revision, title } });
     const names = documents.map(({ title }) => title);
-    if (!known) await createEnvelopeDraft(ctx, { title: defaultEnvelopeTitle(names).slice(0, 200), companyId: args.companyId }, { id: envelopeId });
+    const title = defaultEnvelopeTitle(names).slice(0, 200);
+    if (!known) await createEnvelopeDraft(ctx, { title, companyId: args.companyId }, { id: envelopeId });
     let state = "";
     try {
+      // Signers and reminders read this name too: one of an earlier press follows the documents.
+      if (known && known.title !== title) await updateEnvelopeDraft(ctx, { envelopeId, title });
       const { delivery } = initialWizardState(null, null);
       const wording = defaultWording({ documents: names.map((name) => ({ name })) as WizardState["documents"], companyName });
       await setEnvelopeDelivery(ctx, {

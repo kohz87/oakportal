@@ -45,6 +45,7 @@ import { printedPersonIds } from "./repeats/printed-person-ids";
 import { generateBatchItemSchema } from "./schemas";
 import { loadItemParts } from "./sections/load-item-parts";
 import { withMasterValues } from "./with-master-values";
+import { letterheadMark } from "./signing/seal/letterhead-mark";
 import { writeRenderedItem } from "./write-rendered-item";
 import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
 
@@ -111,9 +112,9 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
         ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
       });
       const empty = emptyPersonFields(template.contentJson, decisions, data, partials);
-      return { html, data, idAudit: loaded.idAudit, missing: [...findMissingPlaceholders(printed, data), ...empty.missing], blank: empty.blank };
+      return { html, data, idAudit: loaded.idAudit, ids: undefined, missing: [...findMissingPlaceholders(printed, data), ...empty.missing], blank: empty.blank };
     };
-    const { html, data, idAudit, missing, blank } = made ? { ...(await printLiveHtml(ctx, made.live, secrets, made.typedIds)), data: made.data, missing: blankKeys(made.live), blank: leftBlankKeys(made.live) } : await older();
+    const { html, data, idAudit, ids, missing, blank } = made ? { ...(await printLiveHtml(ctx, made.live, secrets, made.typedIds)), data: made.data, missing: blankKeys(made.live), blank: leftBlankKeys(made.live) } : await older();
     if (isBlankHtml(html)) {
       throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
@@ -139,6 +140,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       data,
       pdfFileId: file.id,
       signAnchors: anchors,
+      printed: ids && { letterhead: letterheadMark(activeLetterhead), ids },
       missing,
       blank,
       contentJson: made ? made.live.doc : template.contentJson,

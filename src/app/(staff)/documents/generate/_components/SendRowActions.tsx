@@ -37,7 +37,8 @@ export function SendRowActions({ row, name, busy, onAgain, onLeave }: SendRowAct
           ));
         }
         if (action === "drafts") return <ButtonLink key={action} size="sm" href="/documents/generated">Open Generated documents</ButtonLink>;
-        if (action === "restart") return <ButtonLink key={action} size="sm" href={"/documents/generate?companyId=" + row.job.companyId}>Make the documents again</ButtonLink>;
+        // From the start, without anything of this batch: by itself the page would stay as it is, on its own address.
+        if (action === "restart") return <ButtonLink key={action} size="sm" reload href={"/documents/generate?companyId=" + row.job.companyId}>Make the documents again</ButtonLink>;
         return null;
       })}
     </>

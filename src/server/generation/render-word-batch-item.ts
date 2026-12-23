@@ -7,10 +7,7 @@ import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import type { ResolvedAnswers } from "./sources/resolve-company-answers";
 import { discardReplacedDocx } from "./discard-replaced-docx";
-import { findIdTargets } from "./id-numbers/find-id-targets";
-import { idKeysInFill } from "./id-numbers/id-keys-in-fill";
 import { loadFullIdNumbers } from "./id-numbers/load-full-id-numbers";
-import { mayPrintFullIds } from "./id-numbers/may-print-full-ids";
 import { withFullIdNumbers } from "./id-numbers/with-full-id-numbers";
 import { loadWordFill } from "./load-word-fill";
 import { DOCX_MIME_TYPE } from "./read-generated-docx";
@@ -41,17 +38,15 @@ export async function renderWordBatchItem(
   secrets: Set<string>,
 ): Promise<{ missing: string[]; blank: string[] }> {
   // An ID number typed for Someone else is masked in the fill, which is stored; the printed copy gets it in full.
-  const { bytes, scan, fill, typedIds, seal } = await loadWordFill(ctx, { ...input, companyId: input.document.companyId, documentId: input.document.id });
+  const { bytes, fill, typedIds, idFields, idTargets, seal } = await loadWordFill(ctx, { ...input, companyId: input.document.companyId, documentId: input.document.id });
   for (const number of Object.values(typedIds)) secrets.add(number);
   let printed = fill;
   let idAudit: { fields: string[]; count: number } | null = null;
-  const wanted = idKeysInFill(fill, scan.controlTags);
-  if (wanted.keys.length > 0 && (await mayPrintFullIds(ctx))) {
-    const targets = await findIdTargets(ctx, wanted.keys);
-    const numbers = loadFullIdNumbers(targets);
+  if (idTargets.length > 0) {
+    const numbers = loadFullIdNumbers(idTargets);
     for (const number of numbers.values()) secrets.add(number);
     printed = withFullIdNumbers(fill, numbers);
-    if (targets.length > 0) idAudit = { fields: wanted.fields, count: new Set(targets.map((target) => target.person)).size };
+    idAudit = { fields: idFields, count: new Set(idTargets.map((target) => target.person)).size };
   }
   const filled = await fillOakDoc(bytes, { ...printed, values: { ...printed.values, ...typedIds } });
   const pdf = await convertDocxToPdf(filled.bytes);

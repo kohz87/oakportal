@@ -8,18 +8,21 @@ import { startSigningBatch } from "@/server/generation/signing/start-signing-bat
 
 type Ref = { id: string };
 
-// Sends a batch as the page does it, for the person ctx() names: make reads each document and makes the drafts from what the page shows (between: what happens while the batch is started), input is what Send gives for one company.
+// Sends a batch as the page does it, for the person ctx() names: make reads each document and makes the drafts from what the page shows (between: what happens while the batch is started; picks: who the lists and pickers name, for each company), input is what Send gives for one company.
 export function signingBatchDriver(ctx: () => Ctx, workspaceId: () => string) {
-  const make = async (templates: Ref[], companies: Ref[], sendKey: string, masterValues: Record<string, string> = {}, between: () => Promise<unknown> = async () => undefined) => {
+  const make = async (templates: Ref[], companies: Ref[], sendKey: string, masterValues: Record<string, string> = {}, between: () => Promise<unknown> = async () => undefined, picks: Record<string, string[]> = {}) => {
+    const people = Object.fromEntries(companies.map(({ id }) => [id, picks]));
     const ids = templates.map(({ id }) => id);
     const plans = [];
+    const opened = [];
     const shown = new Map<string, string>();
     for (const company of companies) {
-      const { documents } = await openSetupDocuments(ctx(), { templateIds: ids, templateVersions: {}, companyId: company.id, open: ids, sections: { batch: {}, companies: {} }, masterValues });
+      const { documents } = await openSetupDocuments(ctx(), { templateIds: ids, templateVersions: {}, companyId: company.id, open: ids, sections: { batch: {}, companies: {} }, masterValues, people });
+      opened.push(documents);
       for (const one of documents) if (!one.word) shown.set(company.id + one.templateId, JSON.stringify(one.live));
-      plans.push(await readSetupSigners(ctx(), { companyId: company.id, documents: documents.map((one) => ({ id: one.templateId, name: "ZZ " + one.templateId, title: one.title, version: one.version, shown: shown.get(company.id + one.templateId) ?? null, word: one.seal })) }));
+      plans.push(await readSetupSigners(ctx(), { companyId: company.id, documents: documents.map((one) => ({ id: one.templateId, name: "ZZ " + one.templateId, title: one.title, version: one.version, shown: shown.get(company.id + one.templateId) ?? null, word: one.seal, ids: one.ids })) }));
     }
-    const started = await startSigningBatch(ctx(), { templateIds: ids, companyIds: companies.map(({ id }) => id), masterValues, fillDefaults: true }, sendKey);
+    const started = await startSigningBatch(ctx(), { templateIds: ids, companyIds: companies.map(({ id }) => id), masterValues, people, fillDefaults: true }, sendKey);
     await between();
     const drafts = [];
     for (const item of started.items) {
@@ -27,7 +30,7 @@ export function signingBatchDriver(ctx: () => Ctx, workspaceId: () => string) {
       expect(made.status).toBe("GENERATED");
       drafts.push({ companyId: item.companyId, id: item.documentId, templateId: item.templateId, title: item.title });
     }
-    return { batchId: started.batchId, items: started.items, plans, drafts };
+    return { batchId: started.batchId, items: started.items, plans, opened, drafts };
   };
   type Made = Awaited<ReturnType<typeof make>>;
   const input = (made: Made, at: number, companies: Ref[], more: object = {}) => ({

@@ -2047,6 +2047,7 @@ src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draf
 
 ## src/app/(staff)/documents/generate
 src/app/(staff)/documents/generate/page.tsx — reads `?template=` to preselect a template and `?companyId=` to start with that company ticked (ignored when it is not found)
+src/app/(staff)/documents/generate/page.test.ts — Tests: a batch from a saved draft keeps its page when starting it deletes the draft
 
 ## src/app/(staff)/documents/generate/_components
 src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — The batch in two steps, and a third to send it for signing, with its floating bar, Save & Exit, Discard and re-saving of a resumed draft; takes `initialTemplateId`
@@ -2178,7 +2179,6 @@ src/app/(staff)/documents/generate/_lib/document-view.ts — What the person at 
 src/app/(staff)/documents/generate/_lib/few-names.ts — The first three of a list in words, and how many more there are
 src/app/(staff)/documents/generate/_lib/unopened-text.ts — What is asked before documents go that were not on the screen as they are now
 src/app/(staff)/documents/generate/_lib/send-actions.ts — The ways on from a company that did not go out, for each reason it stopped: at least one that can succeed, and leaving it out
-src/app/(staff)/documents/generate/_lib/send-actions.invariants.test.ts — Tests: every stop has a way on that can succeed
 src/app/(staff)/documents/generate/_lib/setup-input.invariants.test.ts — Tests: answers given back unchanged are the same answers
 src/app/(staff)/documents/generate/_lib/sent-message.test.ts — Tests: sentMessage
 src/app/(staff)/documents/generate/_lib/with-word-ticks.ts — Who signs, with what the person said of the documents of a Word file: only to read, or, without that, something to settle in e-signing

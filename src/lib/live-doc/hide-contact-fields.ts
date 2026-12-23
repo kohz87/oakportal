@@ -7,6 +7,6 @@ const CONTACT_FIELDS = ["email", "phone", "phoneAfterEmail"];
 export function hideContactFields(person: LivePerson): LivePerson {
   return {
     ...person,
-    fields: Object.fromEntries(Object.entries(person.fields).map(([key, field]) => [key, field.source === "contact" || CONTACT_FIELDS.includes(key) ? { value: HIDDEN_CONTACT_VALUE, source: field.source } : field])),
+    fields: Object.fromEntries(Object.entries(person.fields).map(([key, field]) => [key, field.source !== "person" && (field.source === "contact" || CONTACT_FIELDS.includes(key)) ? { value: HIDDEN_CONTACT_VALUE, source: field.source } : field])),
   };
 }

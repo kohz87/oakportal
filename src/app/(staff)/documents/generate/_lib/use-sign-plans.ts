@@ -41,7 +41,7 @@ export function useSignPlans({ open, companyIds, documents, templateName }: Sign
       setFailed(null);
       for (const companyId of ids.split("|")) {
         const known = opened()[companyId]?.documents ?? [];
-        const input = known.map((one) => ({ id: one.templateId, name: nameOf.current(one.templateId), title: one.title, version: one.version, shown: one.word ? null : JSON.stringify(one.live), word: one.seal }));
+        const input = known.map((one) => ({ id: one.templateId, name: nameOf.current(one.templateId), title: one.title, version: one.version, shown: one.word ? null : JSON.stringify(one.live), word: one.seal, ids: one.ids }));
         const stamp = JSON.stringify(input);
         if (read.current[companyId] === stamp) continue;
         delete read.current[companyId];

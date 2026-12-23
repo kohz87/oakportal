@@ -39,14 +39,14 @@ export async function writeLiveDocument(
   const after = stampLiveLetter(before, input.after);
   const secrets = new Set<string>();
   try {
-    const { html, idAudit } = await printLiveHtml(ctx, after, secrets, typedIds);
-    const { id: pdfFileId, signAnchors } = await renderDocumentPdf(ctx, doc, html);
+    const { html, idAudit, ids } = await printLiveHtml(ctx, after, secrets, typedIds);
+    const { id: pdfFileId, signAnchors, letterhead } = await renderDocumentPdf(ctx, doc, html);
     const change = liveChangeSummary(before, after);
     const saving = getScopedDb(ctx).$transaction(async (tx) => {
       const old = await startDocumentChange(tx, ctx, doc.id);
       const result = await tx.generatedDocument.updateMany({
         where: { id: doc.id, status: "DRAFT", deletedAt: null, revision: doc.revision, liveState: { not: Prisma.DbNull } },
-        data: { content: html, contentJson: toInputJson(after.doc), liveState: toInputJson(after.state), placeholderData: toInputJson(livePlaceholderData(old.placeholderData, after.state)), pdfFileId, signAnchors: storedSignAnchors(pdfFileId, signAnchors), docxFileId: null, revision: { increment: 1 } },
+        data: { content: html, contentJson: toInputJson(after.doc), liveState: toInputJson(after.state), placeholderData: toInputJson(livePlaceholderData(old.placeholderData, after.state)), pdfFileId, signAnchors: storedSignAnchors(pdfFileId, signAnchors, { letterhead, ids }), docxFileId: null, revision: { increment: 1 } },
       });
       if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
       await keepTypedIds(tx, doc.id, typedIds);

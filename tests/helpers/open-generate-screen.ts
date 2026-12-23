@@ -15,7 +15,7 @@ import { loadCompanySummaries } from "@/server/generation/sources/load-company-s
 import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
 import { readSetupSigners } from "@/server/generation/signing/read-setup-signers";
 import { sendBatchCompany } from "@/server/generation/signing/send-batch-company";
-import { sendFailure } from "@/server/generation/signing/send-failure";
+import { sendFailure, type SendFailure } from "@/server/generation/signing/send-failure";
 import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { showScreenCode } from "./show-screen-code";
@@ -30,6 +30,19 @@ const PAGE_CODE = `
   window.went = [];
   window.openScreen = (props) => createRoot(document.getElementById("app")).render(
     <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GenerateWizard {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+`;
+
+// A link of the app does not load a page: the router is told, and a page that is already there stays as it is. By itself it would load one here, where there is no router of Next.
+const LINK_CODE = `
+  import { createElement } from "react";
+  export default function Link({ prefetch, scroll, replace, onClick, ...rest }) {
+    return createElement("a", { ...rest, onClick(event) {
+      onClick?.(event);
+      if (event.defaultPrevented || rest.target === "_blank") return;
+      event.preventDefault();
+      window.went.push(rest.href);
+    } });
+  }
 `;
 
 // No PDF can be drawn on this page. window.pdf says what the preview does instead: "draw" (as if it had), "wait" (until window.drawn() is called) or "fail".
@@ -55,13 +68,15 @@ export type GenerateScreen = {
   fail: ((name: string, input: unknown) => boolean) | null;
   // Set to have the answer of an action lost: the server does it, and the page never hears.
   lose: ((name: string, input: unknown) => boolean) | null;
+  // Set to have a company stop on its way to e-signing: its answer instead of the server's, null for the server's own.
+  stop: ((input: SendBatchCompanyInput) => Promise<SendFailure | null>) | null;
 };
 
 // Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network.
 export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<GenerateScreen> {
   const asked: string[] = [];
   let answered = 0;
-  const screen: Pick<GenerateScreen, "fail" | "lose"> = { fail: null, lose: null };
+  const screen: Pick<GenerateScreen, "fail" | "lose" | "stop"> = { fail: null, lose: null, stop: null };
   const answers: Record<string, (input: never) => Promise<object>> = {
     "open-setup-documents-action": async (input) => ({ opened: await openSetupDocuments(ctx(), input) }),
     "pick-setup-answer-action": async (input) => ({ values: await pickSetupAnswer(ctx(), input) }),
@@ -71,8 +86,11 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     "start-generation-batch-action": async ({ draftId: _draft, sendKey, ...input }: StartBatchInput) => (sendKey === undefined ? startGenerationBatch(ctx(), input) : startSigningBatch(ctx(), input, sendKey)),
     "read-setup-signers-action": async (input) => readSetupSigners(ctx(), input),
     // Its failure also names the draft envelope it left, as the real action does.
-    "send-batch-company-action": async (input: SendBatchCompanyInput) =>
-      sendBatchCompany(ctx(), input).catch(async (err: unknown) => ({ ...errorToForm(err, "Action failed"), ok: false, ...(await sendFailure(ctx(), input, err)) })),
+    "send-batch-company-action": async (input: SendBatchCompanyInput) => {
+      const stopped = await screen.stop?.(input);
+      if (stopped) return { ok: false, error: "ZZ stopped by the test.", fieldErrors: {}, ...stopped };
+      return sendBatchCompany(ctx(), input).catch(async (err: unknown) => ({ ...errorToForm(err, "Action failed"), ok: false, ...(await sendFailure(ctx(), input, err)) }));
+    },
     "remake-batch-draft-action": async (input) => remakeBatchDraft(ctx(), input),
     "generate-batch-item-action": async (input) => makeDraftOnce(ctx(), input),
   };
@@ -92,7 +110,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   const load = await showScreenCode(page, {
     code: PAGE_CODE,
     address: "/documents/generate",
-    instead: { "render-pdf-pages": DRAW_CODE },
+    instead: { "render-pdf-pages": DRAW_CODE, "next/link": LINK_CODE },
     action: (name) => "export const " + name.replace(/-([a-z])/g, (_all, letter: string) => letter.toUpperCase()) + " = async (input) => JSON.parse(await window.askServer(" + JSON.stringify(name) + ", JSON.stringify(input)));",
   });
   const open: GenerateScreen["open"] = async (props = {}) => {

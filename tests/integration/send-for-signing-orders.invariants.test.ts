@@ -98,7 +98,7 @@ describe.skipIf(!existsSync(chromePath()))("whatever happens in whatever order, 
     const show = async (before: Tab | null): Promise<Tab> => {
       const { documents, versions } = await openSetupDocuments(ctx, { templateIds, templateVersions: {}, companyId: company.id, open: templateIds, sections: { batch: {}, companies: {} }, masterValues: {} });
       const shown = Object.fromEntries(documents.map((one) => [one.templateId, JSON.stringify(one.live)]));
-      const plan = await readSetupSigners(ctx, { companyId: company.id, documents: documents.map((one) => ({ id: one.templateId, name: "ZZ", title: one.title, version: one.version, shown: shown[one.templateId], word: null })) });
+      const plan = await readSetupSigners(ctx, { companyId: company.id, documents: documents.map((one) => ({ id: one.templateId, name: "ZZ", title: one.title, version: one.version, shown: shown[one.templateId], word: null, ids: one.ids })) });
       return { sendKey: before?.sendKey ?? firstKey, again: false, shown, versions, seal: plan.seal, batch: before?.batch ?? null, drawn: { documents: Object.fromEntries(documents.map((one) => [one.templateId, reads(one.title, one.live)])), signers: plan.signers } };
     };
     // One press of Send, as the page does it: the drafts first, those that are gone anew, then the company. Gives the page after it, and whether it was this press that sent.
