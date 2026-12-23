@@ -20,6 +20,8 @@ export type ConvertOptions = {
   approved?: readonly string[];
   // Convert again what an earlier converter made.
   again?: boolean;
+  // In a dry run, or with what is made: also print both and compare them.
+  comparePrint?: boolean;
   // For an undo: what the report to undo was about to switch.
   undo?: readonly SwitchingLine[];
   // Takes each line of the report as it is known.
@@ -29,7 +31,7 @@ export type ConvertOptions = {
 // Runs one step over every Word template of the workspace that is not in the recycle bin, or an undo over what one report switched. Only one run at a time
 // in a workspace. Each template is read right before it is changed, in a transaction of its own, and its line is written before the next one is begun. One that fails, whatever the reason,
 // is reported and the rest go on. Only a report that can't be written stops the run: nothing may change that no report says.
-export async function runConvertStep(ctx: Ctx, step: ConvertStep, { approved = [], again = false, undo = [], write = async () => {} }: ConvertOptions = {}): Promise<ConvertReport> {
+export async function runConvertStep(ctx: Ctx, step: ConvertStep, { approved = [], again = false, comparePrint = false, undo = [], write = async () => {} }: ConvertOptions = {}): Promise<ConvertReport> {
   const locked = await withAdvisoryLock("convert-word-templates:" + ctx.workspaceId, async () => {
     if (step !== "dry-run") await assertWorkspaceWritable(ctx.workspaceId);
     const allowed = new Set(approved);
@@ -47,13 +49,18 @@ export async function runConvertStep(ctx: Ctx, step: ConvertStep, { approved = [
         throw err;
       }
     };
+    const prints = comparePrint && step === "dry-run";
     const take = async (id: string, index: number): Promise<ConvertEntry> => {
       if (step === "undo") return undoSwitch(ctx, undo[index]!);
-      if (step === "apply") return convertOneTemplate(ctx, id, again);
+      if (step === "apply") return convertOneTemplate(ctx, id, again, comparePrint);
       if (step === "switch") return switchWordTemplate(ctx, id, allowed, put);
       if (step === "remove") return removeWordTemplate(ctx, id);
       const { entry } = await readWordTemplateStage(ctx, id);
-      return entry.outcome === "TO_CONVERT" ? { ...entry, ...(await tryConversion((await getTemplate(ctx, id)).contentJson)) } : entry;
+      const isNew = entry.outcome === "TO_CONVERT";
+      if (!isNew && !prints) return entry;
+      const { print, ...found } = await tryConversion((await getTemplate(ctx, id)).contentJson, prints);
+      // A version that is there already has its own report; only how it prints is added.
+      return { ...entry, ...(isNew ? found : {}), ...(print ? { print } : {}) };
     };
 
     await put({ line: "run", workspaceId: ctx.workspaceId, step, at: new Date().toISOString(), templates: ids.length });

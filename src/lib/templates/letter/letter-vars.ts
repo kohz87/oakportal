@@ -16,5 +16,6 @@ export function letterVars(letter: PageLetter | null): CSSProperties | undefined
     "--doc-h1": h1 + "pt",
     "--doc-h2": h2 + "pt",
     "--doc-h3": h3 + "pt",
+    ...(letter.kerning === false ? { fontKerning: "none" } : {}),
   } as CSSProperties;
 }

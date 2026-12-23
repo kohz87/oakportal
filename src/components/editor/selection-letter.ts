@@ -1,3 +1,4 @@
+import { OAK_TAB } from "@/lib/templates/tabs/tab-html";
 import type { EditorState } from "@tiptap/pm/state";
 import type { Mark, Node as ProseNode } from "@tiptap/pm/model";
 import type { FontKey } from "@/lib/templates/letter/document-fonts";
@@ -22,7 +23,7 @@ export function selectionLetter(state: EditorState, page: PageLetter | undefined
   const { selection, storedMarks, doc } = state;
   for (const { $from, $to } of selection.ranges) {
     doc.nodesBetween($from.pos, $to.pos, (node, _pos, parent) => {
-      if (node.isInline && node.type.name !== "hardBreak") add(node.marks, parent);
+      if (node.isInline && !["hardBreak", OAK_TAB].includes(node.type.name)) add(node.marks, parent);
     });
   }
   if (selection.empty || fonts.size === 0) {

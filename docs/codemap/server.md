@@ -3504,6 +3504,7 @@ src/server/generation/versions/restore-blocked-reason.ts — Why a document that
 src/server/generation/versions/list-document-files.ts — Every stored file a document and its versions name, for the purge
 src/server/generation/versions/discard-document-files.ts — Removes those files once the document is gone for good
 src/server/generation/versions/version-letter.ts — The font and spacing of one version of a document, or null for the default
+src/server/generation/versions/version-margins.ts — The page margins one version of a document has of its own, or null for the workspace's: read from its page, or from its text when it is a live one, which keeps no page
 
 ## src/server/templates/convert-word
 src/server/templates/convert-word/convert-word-template.ts — Makes an Oakportal version of a Word template: a new template beside it, turned off, whose first version keeps the report of what carried over and which Word file it came from
@@ -3514,6 +3515,7 @@ src/server/templates/convert-word/list-conversions.ts — The live Oakportal tem
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
 src/server/templates/letter-schemas.test.ts — Tests that templates and clauses are saved with fonts of the list only, and that the history tells a font change
+src/server/templates/workspace-margins.ts — The page margins this workspace's templates print with when they have none of their own: the letterhead's, or Oakportal's when no letterhead is on
 
 ## src/server/templates/switch
 src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, back, on or off, and the two templates that change places

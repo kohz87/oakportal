@@ -3113,7 +3113,9 @@ src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — Wha
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
 src/app/(staff)/setup/templates/[id]/_components/AgreementSettings.tsx — The settings of the agreement block that is selected in the text: new page for the services, or the fixed words of the fee table or companies
 src/app/(staff)/setup/templates/[id]/_components/AgreementSettings.test.tsx — Tests that typed wording is in the text at once, and that an emptied box keeps its place
+src/app/(staff)/setup/templates/[id]/_components/MarginBox.tsx — One page margin to type, in millimetres; what is no margin is put back
 src/app/(staff)/setup/templates/[id]/_components/PageLetterFields.tsx — The font and size of the whole template
+src/app/(staff)/setup/templates/[id]/_components/PageMarginFields.tsx — "Page margins" in the template editor: the workspace's, or four of the template's own
 
 ## src/app/(staff)/setup/templates/[id]/_lib
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select

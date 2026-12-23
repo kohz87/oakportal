@@ -3,13 +3,14 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { refTarget } from "@/lib/live-doc/ref-target";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
-import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
+import { printFieldLook } from "@/lib/templates/field-look/print-field-look";
 import { deadRefText } from "@/lib/templates/numbering/dead-ref-text";
 import { OAK_FIELD, OAK_REF, OAK_SECTION, OAK_SIGNATURE, type FieldAttrs, type SectionAttrs, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { FieldShown } from "./field-node";
 import type { SignatureShown } from "./live-signature-node";
 import { liveSignatureLines } from "./live-signature-lines";
+import { nodeFieldLook } from "./node-field-look";
 import { numberDecorations } from "./number-decorations";
 import { textBlockKey } from "./text-block-key";
 
@@ -37,7 +38,7 @@ export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null
       const blank = !field?.value.trim() && !field?.mayBeBlank;
       const label = field?.label ?? String(node.attrs.key);
       const next = parent?.maybeChild(index + 1)?.text ?? "";
-      add({ class: blank ? "oak-field oak-field-blank" : "oak-field", title: label }, { fieldText: blank ? label : dropDoubledStop(field!.value, next) });
+      add({ class: blank ? "oak-field oak-field-blank" : "oak-field", title: label }, { fieldText: blank ? label : printFieldLook(field!.value, nodeFieldLook(node.marks), next) });
     } else if (type === OAK_REF) {
       const id = String(node.attrs.sectionId);
       const target = targets.get(id);

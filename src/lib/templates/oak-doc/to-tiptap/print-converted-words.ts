@@ -11,9 +11,9 @@ import { listSections } from "@/lib/templates/sections/list-sections";
 import { sectionRuleValues } from "@/lib/templates/sections/section-rule-values";
 import type { ConvertedOakDoc } from "./convert-oak-doc";
 import { listCopies } from "@/lib/templates/repeats/list-copies";
+import { readRepeatRows } from "@/lib/templates/repeats/read-repeat-rows";
 import type { RepeatRow } from "@/lib/templates/repeats/repeat-row";
 import { nestedValues } from "@/lib/templates/nested-values";
-import { SAMPLE_RESOLUTIONS } from "./sample-fill";
 import { withoutSignatures } from "./without-signatures";
 
 // The text the converted template prints for these values, by the same rules and renderer that print a document. A repeated section is
@@ -22,11 +22,11 @@ export function printConvertedWords({ doc, repeats }: Pick<ConvertedOakDoc, "doc
   const sections = listSections(doc);
   const decisions = decideSections(sections, { values: sectionRuleValues(sections, data) });
   const ctx: RenderContext = { mode: "preview", partials: new Map(), sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set(), fields: new Map(), signatures: new Map(), agreement: SAMPLE_AGREEMENT };
-  const rowsOf = ({ id, repeat }: SectionAttrs): RepeatRow[] =>
-    (repeat === "resolutions" ? SAMPLE_RESOLUTIONS.map(({ heading, wording }) => ({ "resolution.heading": heading, "resolution.wording": wording })) : (items[repeats[id] ?? ""] ?? []).map((item) => item.values)).map((values, index) => ({ key: String(index + 1), values }));
+  const rowsOf = (attrs: SectionAttrs): readonly RepeatRow[] =>
+    attrs.repeat === "resolutions" ? readRepeatRows(attrs, data) : (items[repeats[attrs.id] ?? ""] ?? []).map((item, index) => ({ key: String(index + 1), values: item.values }));
   const html = listCopies(withoutSignatures(doc), decisions, rowsOf).map(({ section, row, blocks }) => {
     const printed = expandBlocks([...blocks], { data, aliases: row ? nestedValues(row.values) : {} }, ctx).map((block) => renderNode(block.node, block.scope, ctx)).join(" ");
-    return section?.repeat === "resolutions" ? row!.key + ". " + printed : printed;
+    return section?.repeat === "resolutions" ? row!.key + (section.numberStop ? ". " : " ") + printed : printed;
   });
   return decodeXmlText(html.join(" ").replace(/<(?:\/(?:p|h\d|li|td|th|tr)|br)[^>]*>/g, " ").replace(/<[^>]+>/g, ""));
 }

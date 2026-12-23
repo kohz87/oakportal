@@ -5,6 +5,7 @@ import { buildEditorExtensions } from "@/components/editor/editor-extensions";
 import { pieceRanges } from "@/components/editor/piece-ranges";
 import { removePiece } from "@/components/editor/remove-piece";
 import { Button } from "@/components/ui";
+import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { findElements } from "../../../../../../../tests/helpers/find-elements";
 import { getClauseWordingAction } from "../actions/get-clause-wording-action";
@@ -35,7 +36,7 @@ describe("Make my own copy", () => {
     press(editor);
     await work.done;
     expect(getClauseWordingAction).toHaveBeenCalledWith("filing");
-    expect(editor.getJSON().content).toEqual([section("a", "ZZ"), section("b", "ZZ filing text")]);
+    expect(dropEmptyLooks(editor.getJSON()).content).toEqual([section("a", "ZZ"), section("b", "ZZ filing text")]);
   });
 
   it("touches nothing when the section went away while the wording was on its way", async () => {
@@ -44,7 +45,7 @@ describe("Make my own copy", () => {
     press(editor);
     editor.view.dispatch(removePiece(editor.state, pieceRanges(editor.state.doc)[1]!));
     await work.done;
-    expect(editor.getJSON().content).toEqual([section("a", "ZZ")]);
+    expect(dropEmptyLooks(editor.getJSON()).content).toEqual([section("a", "ZZ")]);
   });
 
   it("says why when it is refused, and when the editor cannot hold the wording", async () => {
@@ -58,6 +59,6 @@ describe("Make my own copy", () => {
     press(editor);
     await work.done;
     expect(said()).toContain("could not be copied");
-    expect(editor.getJSON().content![1]).toEqual(section("b", "{{> filing}}"));
+    expect(dropEmptyLooks(editor.getJSON()).content![1]).toEqual(section("b", "{{> filing}}"));
   });
 });

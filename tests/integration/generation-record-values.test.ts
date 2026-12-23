@@ -3,6 +3,8 @@ import "./load-test-env";
 import fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
+import { FIELD_DATE_PATTERNS } from "@/lib/templates/field-look/date-patterns";
+import { FIELD_CASES } from "@/lib/templates/field-look/field-look-types";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { loadTemplateData } from "@/server/generation/load-template-data";
@@ -37,6 +39,7 @@ const text = fc.constantFrom("ZZ Kopi & Co", "ZZ <Lane> \"Two\"", "ZZ O'Lane", "
 const day = fc.date({ min: new Date("1990-01-01T00:00:00Z"), max: new Date("2025-12-31T00:00:00Z"), noInvalidDate: true }).map((date) => new Date(date.toISOString().slice(0, 10) + "T00:00:00Z"));
 const maybe = <T,>(one: fc.Arbitrary<T>) => fc.option(one, { nil: null });
 const style = fc.record({ title: fc.constantFrom("Field", "Field · UPPERCASE", "Field · Title Case", "Field · dd/MM/yyyy", "Field · do MMMM yyyy · UPPERCASE"), datePattern: fc.constantFrom(undefined, "d MMMM yyyy", "dd.MM.yy") });
+const look = maybe(fc.record({ date: maybe(fc.constantFrom(...FIELD_DATE_PATTERNS)), letterCase: maybe(fc.constantFrom(...FIELD_CASES)), paragraphs: fc.constant(false) }));
 const record = fc.record({
   name: text,
   entityType: maybe(fc.constantFrom("PRIVATE_LIMITED" as const, "SOLE_PROPRIETORSHIP" as const)),
@@ -54,9 +57,9 @@ const record = fc.record({
 describe("what the card shows is what the documents print", () => {
   it("for every field of the list, in an Oakportal and a Word template", async () => {
     const t = await setup("record-values");
-    const oak = await t.oakportal(KEYS);
     await fc.assert(
-      fc.asyncProperty(record, fc.array(style, { minLength: COMPANY_KEYS.length, maxLength: COMPANY_KEYS.length }), async ({ year, primary, secondary, auditor, address, entityType, ...rest }, styles) => {
+      fc.asyncProperty(record, fc.array(style, { minLength: COMPANY_KEYS.length, maxLength: COMPANY_KEYS.length }), fc.array(look, { minLength: KEYS.length, maxLength: KEYS.length }), async ({ year, primary, secondary, auditor, address, entityType, ...rest }, styles, looks) => {
+        const oak = await t.oakportal(KEYS, undefined, looks);
         const word = await t.word(COMPANY_KEYS.map((tag, index) => ({ tag, ...styles[index] })));
         const company = await t.company(rest.name, { ...rest, ...(entityType ? { entityType } : {}), financialYearEndDay: year?.[0], financialYearEndMonth: year?.[1], primarySsicDescription: primary, secondarySsicDescription: secondary });
         if (address) await t.address(company.id, { ...address, fullAddress: address.streetName + "\nSingapore 048616" });

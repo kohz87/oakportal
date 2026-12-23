@@ -1,4 +1,4 @@
-import { ExternalHyperlink, TextRun, type ParagraphChild } from "docx";
+import { ExternalHyperlink, Tab, TextRun, type ParagraphChild } from "docx";
 import { isTag, isText, type ChildNode } from "domhandler";
 import { imageRun } from "./image-run";
 import { numberRun } from "./number-run";
@@ -24,11 +24,15 @@ export function inlineRuns(nodes: ChildNode[], style: RunStyle, ctx: BlockContex
   const out: ParagraphChild[] = [];
   for (const node of nodes) {
     if (isText(node)) {
-      const text = node.data.replace(/\s+/g, " ");
+      const text = node.data.replace(ctx.keepsSpaces ? /[\t\r\n]/g : /\s+/g, " ");
       if (text !== "") out.push(new TextRun({ ...style, underline: style.underline ? {} : undefined, text }));
       continue;
     }
     if (!isTag(node)) continue;
+    if (readStyle(node).look?.kind === "tab") {
+      out.push(new TextRun({ ...style, underline: style.underline ? {} : undefined, children: [new Tab()] }));
+      continue;
+    }
     const number = numberRun(node, style);
     if (number) {
       out.push(number);

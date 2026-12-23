@@ -64,7 +64,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           description="This draft has no text. It was not generated, or its template had no text. Generate it again from Generate documents."
         />
       ) : isDraft ? (
-        <DocumentEditor documentId={doc.id} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} follows={doc.follows} />
+        <DocumentEditor documentId={doc.id} revision={doc.revision} initialHtml={doc.html} letter={doc.letter} margins={doc.margins} follows={doc.follows} />
       ) : (
         <ReadOnlyNotice documentId={doc.id} status={doc.status} signed={doc.signed} />
       )}

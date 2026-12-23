@@ -17,6 +17,7 @@ const ENTRY = `
   export { pageFontOf } from "@/lib/templates/page-font-of";
   export { buildDocx } from "@/lib/docx/build-docx";
   export { embedPageFont } from "@/lib/pdf/embed-page-font";
+  export { htmlToPdf } from "@/lib/pdf/html-to-pdf";
   export { htmlBand } from "@/lib/pdf/html-band";
   export { htmlToBlocks } from "@/lib/diff/html-to-blocks";
   export { buildEditorExtensions } from "@/components/editor/editor-extensions";
@@ -33,18 +34,19 @@ export type PrintBeforeFonts = {
   pageFontOf: (html: string) => "georgia" | "gelasio";
   buildDocx: typeof import("@/lib/docx/build-docx").buildDocx;
   embedPageFont: (html: string) => string;
+  htmlToPdf: typeof import("@/lib/pdf/html-to-pdf").htmlToPdf;
   htmlBand: (html: string, margins: { left: number; right: number } | null) => string;
   htmlToBlocks: typeof import("@/lib/diff/html-to-blocks").htmlToBlocks;
   buildEditorExtensions: typeof import("@/components/editor/editor-extensions").buildEditorExtensions;
 };
 
-// The printing code as it was in that commit, to hold what is printed now against. Nothing of it is written into the source.
-export async function loadPrintBeforeFonts(): Promise<PrintBeforeFonts> {
+// The printing code as it was in a commit, that of before the fonts unless another is given, to hold what is printed now against. Nothing of it is written into the source.
+export async function loadPrintBeforeFonts(commit = BEFORE_FONTS): Promise<PrintBeforeFonts> {
   const output = resolve("tests/output");
   mkdirSync(output, { recursive: true });
   const dir = mkdtempSync(join(output, "before-fonts-"));
   try {
-    const tar = execFileSync("git", ["archive", BEFORE_FONTS, "src"], { maxBuffer: 400_000_000 });
+    const tar = execFileSync("git", ["archive", commit, "src"], { maxBuffer: 400_000_000 });
     execFileSync("tar", ["-x", "-C", dir], { input: tar });
     const outfile = join(dir, "before.mjs");
     await build({ stdin: { contents: ENTRY, resolveDir: dir, loader: "ts" }, bundle: true, outfile, format: "esm", platform: "node", packages: "external", alias: { "@/generated": resolve("src/generated"), "@": join(dir, "src") }, logLevel: "error" });

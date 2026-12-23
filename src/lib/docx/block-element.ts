@@ -12,8 +12,8 @@ import { ruleBlock } from "./rule-block";
 import { tableBlock } from "./table-block";
 import type { BlockContext } from "./types";
 
-// The Word blocks for one block-level element (p, headings, lists, quotes, pre, rules, tables and plain containers).
-export function blockElement(el: Element, outer: BlockContext): (Paragraph | Table)[] {
+// The Word blocks for one block-level element (p, headings, lists, quotes, pre, rules, tables and plain containers). next: the element after it.
+export function blockElement(el: Element, outer: BlockContext, next?: Element): (Paragraph | Table)[] {
   const own = readStyle(el);
   const ctx: BlockContext = {
     ...outer,
@@ -48,7 +48,7 @@ export function blockElement(el: Element, outer: BlockContext): (Paragraph | Tab
       blocks = mode ? [] : [ruleBlock(ctx)];
       break;
     case "table":
-      blocks = tableBlock(el, ctx);
+      blocks = tableBlock(el, ctx, next);
       break;
     default:
       blocks = blockNodes(el.children, { ...ctx, align: own.align ?? ctx.align, style: { ...ctx.style, ...own.run } });

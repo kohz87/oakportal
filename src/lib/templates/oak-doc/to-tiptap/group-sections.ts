@@ -1,20 +1,21 @@
-import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
-import { OAK_SECTION, type SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { isSectionNode } from "@/lib/templates/sections/is-section-node";
+import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
 import { trimTitle } from "@/lib/templates/sections/trim-title";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
 import { convertCondition } from "./convert-condition";
 import type { Block, Converter } from "./convert-types";
+import { isSpareLine } from "./is-spare-line";
 import { listNodes } from "./list-nodes";
 import { nameOfBlocks } from "./name-of-blocks";
 import { sameCondition } from "./same-condition";
 
-type Part = Pick<Block, "rule" | "repeat"> & { breakBefore: boolean; blocks: Block[] };
+type Part = Pick<Block, "rule" | "repeat"> & { breakBefore: boolean; blocks: Block[]; isRoom?: true };
 
-// The blocks as sections: a new one wherever the condition, the list or the page changes. Blank lines between two sections only made room
-// and are left out. A document with none of these stays plain text without sections. Also says which list each repeated section is for.
+// The blocks as sections: a new one wherever the condition, the list or the page changes. Blank lines between two sections stay, in the
+// text beside them that always prints. A document with none of these stays plain text without sections. Also says which list each repeated section is for.
 export function groupSections(cx: Converter, blocks: readonly Block[], makeId: () => string): { content: TiptapNode[]; repeats: Record<string, string> } {
   const parts: Part[] = [];
   for (const [index, block] of blocks.entries()) {
@@ -34,8 +35,17 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
   const kept: Part[] = [];
   let carried = false;
   for (const part of parts) {
-    if (!part.rule && !part.repeat && part.blocks.every(({ node }) => isBlankBlock(node))) carried ||= part.breakBefore;
-    else {
+    const isFree = (one: Part | undefined) => one !== undefined && !one.rule && !one.repeat;
+    const last = kept.at(-1);
+    const isRoom = isFree(part) && part.blocks.every(({ node }) => isSpareLine(cx, node));
+    if (isRoom && part.breakBefore) carried = true;
+    // Room at the top of a page stays there: it goes with what follows.
+    if (isRoom && !part.breakBefore && last && isFree(last)) last.blocks.push(...part.blocks);
+    else if (isRoom) {
+      const next = parts[parts.indexOf(part) + 1];
+      if (next && isFree(next) && !next.breakBefore) next.blocks.unshift(...part.blocks);
+      else kept.push({ ...part, breakBefore: false, isRoom: true });
+    } else {
       kept.push({ ...part, breakBefore: part.breakBefore || carried });
       carried = false;
     }
@@ -52,11 +62,18 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
     }
   }
   const repeats: Record<string, string> = {};
-  const content = kept.map((part): TiptapNode => {
+  const content = kept.flatMap((part): TiptapNode[] => {
+    // Room between two parts that come and go stands outside them.
+    if (part.isRoom) {
+      for (const { node } of part.blocks) cx.formats.set(node, { ...cx.formats.get(node)!, isRoom: true });
+      return part.blocks.map(({ node }) => node);
+    }
+    // An empty line that prints on a condition or for each person is room too: a live document would take it for a section somebody emptied.
+    if (part.blocks.every(({ node }) => isSpareLine(cx, node))) for (const { node } of part.blocks) if (cx.formats.has(node)) cx.formats.set(node, { ...cx.formats.get(node)!, isRoom: true });
     const id = makeId();
     if (part.repeat) repeats[id] = part.repeat.tag;
     const setting = part.rule ? convertCondition(part.rule, part.repeat?.kind ?? null) : null;
-    return {
+    return [{
       type: OAK_SECTION,
       attrs: {
         ...newSectionAttrs(id, part.repeat ? trimTitle(part.repeat.name) : nameOfBlocks(part.blocks), setting?.use ?? "required"),
@@ -64,15 +81,24 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
         numbered: part.repeat?.kind === "resolutions",
         pageBreakBefore: part.breakBefore,
         repeat: part.repeat?.kind ?? null,
+        ...(part.repeat?.kind === "resolutions" ? { numberStop: true } : {}),
+        ...(part.repeat?.posts ? { posts: part.repeat.posts } : {}),
       },
       content: listNodes(part.blocks),
-    };
+    }];
   });
   // Two lists of the same people that follow one another print one after the other, not person by person: a blank line keeps them apart.
+  const listOf = (node: TiptapNode | undefined) => (node && isSectionNode(node) && node.attrs.repeat ? repeatListTag(node.attrs) : null);
+  const refs = kept.filter((part) => part.isRoom !== true).map((part) => part.repeat?.id);
+  let place = -1;
   const apart = content.flatMap((node, index): TiptapNode[] => {
-    const [a, b] = [kept[index - 1]?.repeat, kept[index]!.repeat];
-    const together = a && b && a.id !== b.id && repeatListTag(content[index - 1]!.attrs as SectionAttrs) === repeatListTag(node.attrs as SectionAttrs);
-    return together ? [{ type: "paragraph" }, node] : [node];
+    if (!isSectionNode(node)) return [node];
+    place += 1;
+    const isOther = listOf(node) !== null && listOf(node) === listOf(content[index - 1]) && refs[place] !== refs[place - 1];
+    if (!isOther) return [node];
+    cx.place = "Near “" + String(node.attrs.title) + "”";
+    addNote(cx, "changed", "repeat-apart", "Two lists of the same people stand right after one another. There is a blank line between them now, which keeps them apart.");
+    return [{ type: "paragraph" }, node];
   });
   return { content: apart, repeats };
 }

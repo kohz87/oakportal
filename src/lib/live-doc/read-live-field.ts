@@ -1,10 +1,12 @@
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
+import { mayBeEmpty } from "@/lib/templates/empty-details/may-be-empty";
 import { PERSON_FIELDS } from "@/lib/templates/repeats/person-fields";
 import { isIdName } from "./is-id-name";
 import type { LiveSource, LiveState } from "./live-state-schema";
 import { listRepeat } from "./people/list-repeat";
 import { personFieldKey } from "./people/person-field-key";
+import { personFieldName } from "./people/person-field-name";
 import { personFieldLabel } from "./person-field-label";
 
 export type LiveFieldReading = {
@@ -15,7 +17,7 @@ export type LiveFieldReading = {
   idKey: string | null;
   // The name of the listed person it belongs to.
   personName: string | null;
-  // Set for a detail its agreement may not hold about a signer or representative: blank, it prints nothing (is-blank-field.ts).
+  // Set for a detail its agreement may not hold about a signer or representative, and for one that is empty in a document whose empty details print nothing: blank, it prints nothing (is-blank-field.ts).
   mayBeBlank?: true;
 };
 
@@ -33,6 +35,8 @@ export function readLiveField(state: LiveState, { key, person }: FieldAttrs): Li
   const isId = isIdName(key) && source !== "person" && value !== "";
   const name = Object.hasOwn(found.fields, "name") ? found.fields.name!.value : "";
   const repeat = listRepeat(person.list);
-  const mayBeBlank = isAgreementRepeat(repeat) && PERSON_FIELDS[repeat].some((one) => one.key === personFieldKey(person.list, key));
+  const fullName = personFieldKey(person.list, key);
+  const isHidden = state.emptyDetails !== undefined && repeat !== null && value.trim() === "" && mayBeEmpty(fullName, (other) => found.fields[personFieldName(other)]?.value ?? "");
+  const mayBeBlank = isHidden || (isAgreementRepeat(repeat) && PERSON_FIELDS[repeat].some((one) => one.key === fullName));
   return { value, label: personFieldLabel(person.list, key), source, idKey: value === "" ? null : (typedKey ?? (isId ? found.idKey : null)), personName: name || null, ...(mayBeBlank ? { mayBeBlank } : {}) };
 }

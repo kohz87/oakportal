@@ -5,7 +5,7 @@ import { repeatListTag } from "./repeat-list-tag";
 
 // The entries a repeated section prints, from the template data: people under the list's tag, resolutions from the text typed for them.
 // A list that is not in the data has no entries, and neither has a section that does not repeat.
-export function readRepeatRows(attrs: Pick<SectionAttrs, "id" | "title" | "repeat">, data: Record<string, unknown>): readonly RepeatRow[] {
+export function readRepeatRows(attrs: Pick<SectionAttrs, "id" | "title" | "repeat" | "posts">, data: Record<string, unknown>): readonly RepeatRow[] {
   if (attrs.repeat === "resolutions") {
     const typed = data["resolution.items"];
     const { sections } = parseResolutionItems(typeof typed === "string" ? typed : "");

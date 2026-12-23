@@ -17,6 +17,8 @@ export function previewPeople(sections: readonly SectionAttrs[], { company, cont
       if (tag === null) return [];
       if (attrs.repeat === "resolutions") return [["resolution.items", "## {{resolution.heading}}\n{{resolution.wording}}"]];
       if (isAgreementRepeat(attrs.repeat)) return [[tag, SAMPLE_AGREEMENT_PEOPLE[attrs.repeat]]];
+      // The sample company's directors stand in for its officers.
+      if (attrs.repeat === "officers") return [[tag, toRepeatRows(people["repeat.directors"] ?? []).map((row) => ({ ...row, values: Object.fromEntries(Object.entries(row.values).map(([key, value]) => [key.replace(/^director\./, "officer."), value])) }))]];
       return [[tag, attrs.repeat === "contacts" ? sample : toRepeatRows(people[tag] ?? [])]];
     }),
   );

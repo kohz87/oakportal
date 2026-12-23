@@ -21,6 +21,7 @@ import { listPartials } from "@/server/templates/list-partials";
 import { loadTemplateFieldSpecs } from "@/server/templates/load-template-field-specs";
 import { printsDirectorsFees } from "@/server/templates/prints-directors-fees";
 import { findTemplateSwitch } from "@/server/templates/switch/find-template-switch";
+import { workspaceMargins } from "@/server/templates/workspace-margins";
 import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { TemplateSwitchButton } from "../_components/TemplateSwitchButton";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
@@ -120,6 +121,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           }}
           partials={partials.map((partial) => ({ name: partial.name, label: partial.displayName ?? partial.name }))}
           specs={fieldSpecs}
+          workspaceMargins={await workspaceMargins(ctx)}
         />
         <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} asksYear={asksYear} />
         </>

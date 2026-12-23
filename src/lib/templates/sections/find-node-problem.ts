@@ -1,5 +1,8 @@
 import { isRecord } from "@/lib/db/is-record";
+import { EMPTY_DETAILS_HIDDEN } from "@/lib/templates/empty-details/hides-empty-details";
+import { findLookProblem } from "@/lib/templates/block-look/find-look-problem";
 import { pageLetterSchema } from "@/lib/templates/letter/page-letter";
+import { ownMarginsSchema } from "@/lib/templates/margins/page-margins-schema";
 import { OAK_AGREEMENT, OAK_FIELD, OAK_NODE_ATTRS, OAK_REF, OAK_SECTION, OAK_SIGNATURE } from "./oak-node-schemas";
 
 const NODE_KEYS = new Set(["type", "attrs", "content", "marks", "text"]);
@@ -19,8 +22,12 @@ export function findNodeProblem(root: unknown, sectionsAt: "root" | "children"):
     const { type, attrs, content, marks, text } = node;
     if (attrs !== undefined && !isRecord(attrs)) return DAMAGED;
     if (type === "doc" && attrs?.page != null && !pageLetterSchema.safeParse(attrs.page).success) return "The font of the whole text is not one Oakportal has. Choose it again.";
+    if (type === "doc" && attrs?.margins != null && !ownMarginsSchema.safeParse(attrs.margins).success) return "The page margins are not ones Oakportal can print. Set them again.";
+    if (type === "doc" && attrs?.emptyDetails != null && attrs.emptyDetails !== EMPTY_DETAILS_HIDDEN) return DAMAGED;
     if (type === "text" ? typeof text !== "string" || text === "" || content !== undefined : text !== undefined) return DAMAGED;
     if (marks !== undefined && !(Array.isArray(marks) && marks.every((mark) => isRecord(mark) && typeof mark.type === "string"))) return DAMAGED;
+    const look = findLookProblem(node);
+    if (look) return look;
     if (Object.hasOwn(OAK_NODE_ATTRS, type)) {
       const parsed = OAK_NODE_ATTRS[type as keyof typeof OAK_NODE_ATTRS].safeParse(attrs);
       if (!parsed.success) return parsed.error.issues[0]?.message ?? DAMAGED;

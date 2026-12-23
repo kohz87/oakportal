@@ -14,7 +14,7 @@ export function numberDecorations(doc: ProseNode): EditorNumbers {
   const known = seen.get(doc);
   if (known) return known;
   const json = doc.toJSON() as TiptapNode;
-  const numbers = numberDocument(listPieces(json).map(({ section, blocks }) => ({ id: section?.attrs.id ?? null, numbered: section?.attrs.numbered === true, blocks })));
+  const numbers = numberDocument(listPieces(json).map(({ section, blocks }) => ({ id: section?.attrs.id ?? null, numbered: section?.attrs.numbered === true, numberStop: section?.attrs.numberStop, blocks })));
   // The JSON holds the same nodes in the same order as the editor's own document, so walking both in step gives each node its position.
   const nodes: TiptapNode[] = [];
   const collect = (node: TiptapNode) => node.content?.forEach((child) => (nodes.push(child), collect(child)));

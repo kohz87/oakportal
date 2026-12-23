@@ -88,6 +88,7 @@ export function SectionSettings({ editor, piece, first, last, specs, partials }:
         checked={attrs.numbered}
         onChange={(numbered) => set({ numbered })}
       />
+      {attrs.numbered ? <TogglePill label="Full stop after the number" description="Its heading shows “1.” instead of “1”." checked={attrs.numberStop === true} onChange={(on) => set({ numberStop: on || null })} /> : null}
       <TogglePill label="Start on a new page" checked={attrs.pageBreakBefore} onChange={(pageBreakBefore) => set({ pageBreakBefore })} />
       <div className="acts">
         <Button icon="arrowUp" disabled={first} onClick={() => move(-1)}>

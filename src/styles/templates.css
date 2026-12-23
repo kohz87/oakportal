@@ -10,9 +10,10 @@
 .field .tpl-size .input{flex:1 1 auto;min-width:0}
 .tpl-pop-list.tpl-size-list{min-width:150px;max-height:300px;overflow-y:auto}.tpl-size-list [aria-current]{background:var(--chosenBg)}
 .tpl-pop-anchor{position:relative}
+.tpl-pop-list.tpl-space{display:grid;gap:8px;padding:12px}.tpl-space-row{display:grid;grid-template-columns:1fr 124px;align-items:center;gap:8px;font-size:13px}.tpl-toolbar .tpl-space-row .input{width:124px;min-width:0;height:34px;font-size:13px}
 .tpl-pop-list{min-width:260px;max-width:min(360px,calc(100vw - 48px));max-height:none}
 .tpl-pop-group{font-size:12px;color:var(--muted);font-weight:600;padding:8px 12px 2px}
-.tpl-paper{width:100%;max-width:794px;min-height:1000px;margin:0 auto;box-sizing:border-box;padding:56px 64px;background:#fff;color:#1a1a1a;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4);font:var(--doc-size,11pt)/var(--doc-line,1.5) var(--doc-font,var(--font-gelasio),Georgia,"Times New Roman",serif);font-variant-numeric:lining-nums;overflow-wrap:anywhere}
+.tpl-paper{width:100%;max-width:794px;min-height:1000px;margin:0 auto;box-sizing:border-box;padding:var(--doc-top,56px) var(--doc-right,64px) var(--doc-bottom,56px) var(--doc-left,64px);background:#fff;color:#1a1a1a;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4);font:var(--doc-size,11pt)/var(--doc-line,1.5) var(--doc-font,var(--font-gelasio),Georgia,"Times New Roman",serif);font-variant-numeric:lining-nums;overflow-wrap:anywhere}
 .tpl-paper .ProseMirror{outline:none;min-height:880px}
 .tpl-paper .ProseMirror :is(h1,h2,h3){font-family:inherit;font-weight:700;letter-spacing:normal;line-height:inherit}
 .tpl-paper .ProseMirror h1{font-size:var(--doc-h1,16pt);margin:0 0 8pt}
@@ -20,6 +21,13 @@
 .tpl-paper .ProseMirror h3{font-size:var(--doc-h3,12pt);margin:10pt 0 4pt}
 .tpl-paper .ProseMirror p{margin:0 0 var(--doc-after,8pt)}
 .tpl-paper .ProseMirror ul,.tpl-paper .ProseMirror ol{padding-left:24px;margin:0 0 var(--doc-after,8pt)}
+/* The bullet or number of a list with a place of its own, as src/lib/templates/block-look/list-page-css.ts prints it. */
+.tpl-paper .ProseMirror [style*="--oak-hang"]>li>:first-child::before{display:inline-block;min-width:var(--oak-hang);margin-left:calc(-1*var(--oak-hang));text-indent:0;text-align:left;white-space:nowrap}
+.tpl-paper .ProseMirror ul[style*="--oak-hang"]>li>:first-child::before{content:var(--oak-mark,"•")}
+.tpl-paper .ProseMirror ol[style*="--oak-hang"]>li>:first-child::before{content:counter(list-item) "."}
+.tpl-paper .ProseMirror ol[style*="--oak-numbers"]>li>:first-child::before{content:var(--oak-open) counter(list-item,var(--oak-numbers)) var(--oak-close)}
+/* An underlined tab, as src/lib/templates/tabs/tab-page-css.ts prints it. */
+.tpl-paper .ProseMirror u [data-oak-tab]{border-bottom:max(1px,.07em) solid;vertical-align:-.13em}
 .tpl-paper .ProseMirror blockquote{margin:0 0 var(--doc-after,8pt) 16px;color:#444;border-left:3px solid #ddd;padding-left:12px}
 .tpl-paper .ProseMirror pre{background:#f4f4f5;padding:8px;border-radius:6px;white-space:pre-wrap}
 .tpl-paper .ProseMirror hr{border:0;border-top:1px solid #ccc;margin:12px 0}
@@ -90,6 +98,6 @@
 @media (max-width:900px){.tpl-save-row.stuck{bottom:calc(var(--dock-h) + 8px)}}
 .tpl-status{font-size:13px;color:var(--muted)}
 .tpl-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-form-grid{grid-template-columns:minmax(0,1fr)}}
-.tpl-form-grid .field:last-child{grid-column:1/-1}
+.tpl-form-grid>.field:last-child,.tpl-margins{grid-column:1/-1}.tpl-margins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-margins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpl-preview{padding:28px 32px;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
 @media (max-width:600px){.tpl-paper{padding:28px 18px;min-height:0}.tpl-paper .ProseMirror{min-height:520px}.tpl-page-text{min-height:520px}}

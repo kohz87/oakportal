@@ -1,3 +1,5 @@
+import type { FieldLook } from "@/lib/templates/field-look/field-look-types";
+import { printFieldLook } from "@/lib/templates/field-look/print-field-look";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { lookupPath } from "@/lib/templates/lookup-path";
 import { evaluateCondition } from "@/lib/templates/oak-doc/evaluate-condition";
@@ -8,14 +10,14 @@ import { PLACEHOLDER_CATALOGUE, REPEAT_BLOCKS } from "@/lib/templates/placeholde
 import type { RecordReader } from "./load-record-reader";
 
 // One record field the documents of a company print. value: as they print it, null when it prints as a blank. plain: the record's own text,
-// when that is something else (a Word field in capitals or with a date pattern). styles: how the fields that print it ask for it, when one asks
+// when that is something else (a field in capitals or with a date pattern). styles: how the fields that print it ask for it, when one asks
 // for anything. names: a list of people instead. hidden: it comes from the contacts, which this person may not read, so not even whether it is
 // blank is told. wordGap: the record has it (plain), but a Word template cannot print it. leftOut: it is blank, and the Word template leaves the
 // text about it out. templates: which ones, when they do not all print the same.
 export type RecordValue = { key: string; value: string | null; plain?: string; styles?: TitleOptions[]; names?: string[]; hidden?: true; wordGap?: true; leftOut?: true; templates?: string[] };
 
-// A document of the company: word is set for one made from a Word template, whose file says what it prints.
-export type RecordDocument = { template: string; yearEnd: string | null | undefined; keys: readonly string[]; word: readonly FieldControl[] | null };
+// A document of the company: word is set for one made from a Word template, whose file says what it prints. looks: how an Oakportal template prints a field, where it says so.
+export type RecordDocument = { template: string; yearEnd: string | null | undefined; keys: readonly string[]; looks?: ReadonlyMap<string, readonly (FieldLook | null)[]>; word: readonly FieldControl[] | null };
 
 const PLAIN: TitleOptions = { textCase: null, dateFormat: null };
 type Variant = RecordValue & { templates: string[]; styles: TitleOptions[] };
@@ -36,7 +38,7 @@ export function recordValues(documents: readonly RecordDocument[], reader: Recor
     found.set(one.key, variants.set(id, same));
   };
   const tested = { ...reader.word.values, ...reader.word.conditions };
-  for (const { template, yearEnd, keys, word } of documents) {
+  for (const { template, yearEnd, keys, looks, word } of documents) {
     const data = reader.plain(yearEnd);
     const read = (key: string) => formatTokenValue(lookupPath({ data, aliases: {} }, key));
     for (const { tag: key, style, conditions } of word ?? []) {
@@ -58,9 +60,12 @@ export function recordValues(documents: readonly RecordDocument[], reader: Recor
         add(template, { key, value: null, hidden: true });
         continue;
       }
-      const value = read(key);
-      add(template, { key, value });
-      if (value === null) missing.add(key);
+      const onRecord = read(key);
+      for (const look of looks?.get(key) ?? [null]) {
+        const value = onRecord === null ? null : printFieldLook(onRecord, look);
+        add(template, { key, value, ...(value !== onRecord ? { plain: onRecord! } : {}) }, look ? { textCase: look.letterCase, dateFormat: look.date } : PLAIN);
+      }
+      if (onRecord === null) missing.add(key);
     }
   }
   const order = [...PLACEHOLDER_CATALOGUE.map((entry) => entry.key), ...REPEAT_BLOCKS.map((block) => block.list as string)];

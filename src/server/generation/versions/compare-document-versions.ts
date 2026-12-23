@@ -3,6 +3,7 @@ import type { DetailChange } from "@/lib/diff/detail-change";
 import { diffBlocks } from "@/lib/diff/diff-blocks";
 import type { DiffRow } from "@/lib/diff/diff-types";
 import { documentVersionSummarySchema } from "@/lib/live-doc/document-version-summary";
+import { describeMargins } from "@/lib/templates/margins/describe-margins";
 import { changeOf } from "@/lib/templates/versions/change-of";
 import { letterChanges } from "@/lib/templates/versions/letter-changes";
 import type { PageLetter } from "@/lib/templates/letter/page-letter";
@@ -11,6 +12,7 @@ import { loadLiveDocument } from "../load-live-document";
 import { getDocumentVersion } from "./get-document-version";
 import { readVersionBlocks } from "./read-version-blocks";
 import { versionLetter } from "./version-letter";
+import { versionMargins } from "./version-margins";
 
 export interface DocumentComparison {
   // From the older version to the newer, whichever was given first; null when a version's Word file cannot be read.
@@ -41,7 +43,7 @@ export async function compareDocumentVersions(ctx: Ctx, documentId: string, firs
   return {
     rows: before && after ? diffBlocks(before, after) : null,
     // A version without a size of its own followed the template, so there is nothing to compare it with.
-    changes: [...(pageSize(older) && pageSize(newer) ? changeOf("Page size", pageSize(older), pageSize(newer)) : []), ...(word ? [] : letterChanges(versionLetter(older), versionLetter(newer)))],
+    changes: [...(pageSize(older) && pageSize(newer) ? changeOf("Page size", pageSize(older), pageSize(newer)) : []), ...(word ? [] : changeOf("Page margins", describeMargins(versionMargins(older)), describeMargins(versionMargins(newer)))), ...(word ? [] : letterChanges(versionLetter(older), versionLetter(newer)))],
     word,
     letter: word ? null : versionLetter(newer),
     unreadable: [...new Set([...(before ? [] : [older.number]), ...(after ? [] : [newer.number])])],

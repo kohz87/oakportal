@@ -1,3 +1,4 @@
+import type { PrintResult } from "@/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Ctx } from "@/lib/ctx/types";
@@ -11,7 +12,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { compareConvertedWords } from "@/lib/templates/oak-doc/to-tiptap/compare-converted-words";
 import type { ConversionDetails } from "@/lib/templates/oak-doc/to-tiptap/conversion-report-schema";
-import { convertOakDoc } from "@/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
+import { convertOakDoc, type ConvertedOakDoc } from "@/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
 import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
 import { convertedPlaceholders } from "@/lib/templates/oak-doc/to-tiptap/converted-placeholders";
 import { listSections } from "@/lib/templates/sections/list-sections";
@@ -27,8 +28,8 @@ import { convertedTemplateName } from "./converted-template-name";
 
 // Makes an Oakportal version of a Word template: a new template beside it, turned off, whose first version keeps the report of what
 // carried over and which Word file it came from. The Word template and its file are only read. The words both print are compared every
-// time. A file that is missing, changed or not readable makes nothing.
-export async function convertWordTemplate(ctx: Ctx, templateId: unknown): Promise<{ id: string; name: string }> {
+// time. A file that is missing, changed or not readable makes nothing. comparePrint also prints both, and what it finds is kept with the report.
+export async function convertWordTemplate(ctx: Ctx, templateId: unknown, comparePrint?: (bytes: Uint8Array, converted: ConvertedOakDoc) => Promise<PrintResult>): Promise<{ id: string; name: string }> {
   const userId = requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "create");
   const source = await getTemplate(ctx, parseOrThrow(z.string().min(1).max(64), templateId));
@@ -40,7 +41,7 @@ export async function convertWordTemplate(ctx: Ctx, templateId: unknown): Promis
     name: convertedTemplateName(source.name),
     description: source.description,
     category: source.category,
-    pageSize: source.pageSize,
+    pageSize: converted.pageSize,
     contentJson: converted.doc,
   });
   const prepared = prepareTemplateWrite(converted.doc);
@@ -51,6 +52,7 @@ export async function convertWordTemplate(ctx: Ctx, templateId: unknown): Promis
     sourceVersion: source.version,
     sourceSha256: createHash("sha256").update(file.bytes).digest("hex"),
     converter: CONVERTER_VERSION,
+    ...(comparePrint ? { print: await comparePrint(file.bytes, converted) } : {}),
     report: { fields: converted.fields, sections, notes: converted.notes, words: await compareConvertedWords(file.bytes, converted) },
   };
   const placeholders = toInputJson(convertedPlaceholders(prepared.placeholders, source.placeholders, converted.fields));

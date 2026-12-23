@@ -1,13 +1,14 @@
+import { plainLooks } from "./plain-looks";
 import type { Element } from "domhandler";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { isWordOn } from "./is-word-on";
 import { joinLooks } from "./join-looks";
 import { FONT_LOOK, SIZE_LOOK } from "./letter-look";
 
-const MARKS = { "w:b": "bold", "w:i": "italic", "w:u": "underline", "w:strike": "strike", "w:caps": "caps", "w:vanish": "vanish" };
+const MARKS = { "w:b": "bold", "w:i": "italic", "w:u": "underline", "w:strike": "strike", "w:caps": "caps", "w:smallCaps": "smallcaps", "w:vanish": "vanish" };
 
-// The marks a run has: those of its style, then what its own properties switch on or off, with its font and size (letter-look.ts). "caps" and
-// "vanish" (hidden text) are not marks of the editor; the caller deals with them.
+// The marks a run has: those of its style, then what its own properties switch on or off, with its font and size (letter-look.ts). "caps", "smallcaps" and
+// "vanish" (hidden text) are not marks of the editor; the caller deals with them, and so it does with the looks nobody can keep (plain-looks.ts).
 export function runMarks(properties: Element | undefined, inherited: ReadonlySet<string>): Set<string> {
   const marks = new Set(inherited);
   for (const [name, mark] of Object.entries(MARKS)) {
@@ -15,6 +16,10 @@ export function runMarks(properties: Element | undefined, inherited: ReadonlySet
     if (!property) continue;
     if (isWordOn(property)) marks.add(mark);
     else marks.delete(mark);
+  }
+  for (const [look, said] of Object.entries(plainLooks(properties))) {
+    if (said === true) marks.add(look);
+    else if (said === false) marks.delete(look);
   }
   const fonts = childNamed(properties, "w:rFonts")?.attribs ?? {};
   const theme = fonts["w:asciiTheme"] ?? fonts["w:hAnsiTheme"];

@@ -22,13 +22,11 @@ describe("the questions of a converted template", () => {
     expect(made[4]).toEqual({ type: "field", key: "company.name" });
   });
 
-  it("ask for a person where Word had a picked one or the officers of one post", () => {
-    const fields = [field("selectedDirector.name"), field("selectedDirector.email"), field("selectedShareholder.name"), field("officer.name", "secretary.name", "repeat.officers.secretary"), field("officer.name", "ceo.name", "repeat.officers.ceo"), field("director.name", "director.name", "repeat.directors")];
+  it("ask for a person where Word had a picked one, and nothing about the people of a list", () => {
+    const fields = [field("selectedDirector.name"), field("selectedDirector.email"), field("selectedShareholder.name"), field("officer.name", "officer.name", "repeat.officers.secretary"), field("director.name", "director.name", "repeat.directors")];
     expect(convertedPlaceholders([], [], fields)).toEqual([
       { key: "selectedDirector.name", valueType: "person", options: ["directors"] },
       { key: "selectedShareholder.name", valueType: "person", options: ["shareholders"] },
-      { key: "secretary.name", valueType: "person", options: ["secretaries"] },
-      { key: "ceo.name", valueType: "person", options: [] },
     ]);
   });
 });

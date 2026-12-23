@@ -6,7 +6,7 @@ import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 export function describeSection(attrs: SectionAttrs): string {
   return [
     describeSectionUse(attrs, ruleFieldLabel),
-    attrs.numbered ? "numbered" : null,
+    attrs.numbered ? (attrs.numberStop ? "numbered with a full stop" : "numbered") : null,
     attrs.pageBreakBefore ? "starts a new page" : null,
   ]
     .filter((part) => part !== null)

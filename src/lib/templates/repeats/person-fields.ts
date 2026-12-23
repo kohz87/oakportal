@@ -42,6 +42,7 @@ export const PERSON_FIELDS: Record<SectionRepeat, readonly PersonField[]> = {
     { key: "shareholder.isCorporate", label: "Is a company" },
   ],
   contacts: fieldsOf("contact"),
+  officers: fieldsOf("officer"),
   resolutions: [
     { key: "resolution.heading", label: "Heading" },
     { key: "resolution.wording", label: "Wording" },

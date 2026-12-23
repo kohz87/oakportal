@@ -2,6 +2,7 @@ import { z } from "zod";
 import { mapWithLimit } from "@/lib/async/map-with-limit";
 import type { Ctx } from "@/lib/ctx/types";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { fieldLooksByKey } from "@/lib/templates/field-look/field-looks-by-key";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { startGenerationBatchSchema } from "../schemas";
@@ -31,10 +32,11 @@ export async function loadConfigureDetails(ctx: Ctx, input: unknown): Promise<Co
   const details = new Set(mayReadContacts ? questions.flatMap((question) => (question.type === "person" ? question.details.map(({ key }) => key) : [])) : []);
   // Each Word file is read once, however many companies the batch has.
   const words = new Map(await Promise.all(templates.filter(({ contentJson }) => isOakDocTemplate(contentJson)).map(async ({ id, contentJson }) => [id, await readWordRecordFields(contentJson)] as const)));
+  const looks = new Map(templates.filter(({ id }) => !words.has(id)).map(({ id, contentJson }) => [id, fieldLooksByKey(contentJson)]));
   const found = await mapWithLimit(companies, COMPANIES_AT_ONCE, async ({ id, answers }): Promise<[string, ConfigureDetails[string]]> => {
     const documents = args.documents
       .filter((one) => one.companyId === id)
-      .map(({ templateId = "", yearEnd, keys }) => ({ template: templates.find((one) => one.id === templateId)?.name ?? "", yearEnd, keys, word: words.get(templateId) ?? null }));
+      .map(({ templateId = "", yearEnd, keys }) => ({ template: templates.find((one) => one.id === templateId)?.name ?? "", yearEnd, keys, looks: looks.get(templateId), word: words.get(templateId) ?? null }));
     const people = Object.fromEntries(Object.entries(answers).filter(([key]) => details.has(key)));
     if (documents.length === 0) return [id, { missing: [], people, record: [] }];
     const reader = await loadRecordReader(ctx, id, documents.some(({ word }) => word !== null));

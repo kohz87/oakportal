@@ -63,11 +63,11 @@ describe("what the comparison must not hide", () => {
 describe("the sentences of the report", () => {
   it("hold no keys, control names or date patterns", async () => {
     const { notes } = await convert(
-      W.p(W.run("On ") + W.field("custom.day_date", "Day · d MMMM yyyy") + W.field("custom.gone", "Gone", "", "<w:showingPlcHdr/>") + W.field("company.nothing")) + W.control("oakdoc.partial:abc", W.text("part")) + W.control("oakdoc.strange", W.text("odd")) + W.p(W.run("x") + '<w:r><w:sym w:font="Wingdings" w:char="F0A7"/></w:r>'),
+      W.p(W.run("On ") + W.field("custom.day_date", "Day", "", '<w:date><w:dateFormat w:val="yyyy, MMMM; dd"/></w:date>') + W.field("custom.gone", "Gone", "", "<w:showingPlcHdr/>") + W.field("company.nothing")) + W.control("oakdoc.partial:abc", W.text("part")) + W.control("oakdoc.strange", W.text("odd")) + W.p(W.run("x") + '<w:r><w:sym w:font="Wingdings" w:char="F0A7"/></w:r>'),
       { parts: { "word/header1.xml": "<w:hdr NS>" + W.p(W.field("company.uen")) + "</w:hdr>" } },
     );
     const said = notes.map((note) => note.what);
-    expect(said.join(" ")).toContain("printed like 1 December 2026. It now prints like 1 Dec 2026.");
+    expect(said.join(" ")).toContain("printed like 2026, December; 01. It now prints like 1 Dec 2026.");
     for (const one of said) expect(one).not.toMatch(/oakdoc|custom\.|company\.|yyyy|\(sym\)|_/);
   });
 });

@@ -8,19 +8,26 @@ import { restoreTemplate } from "@/server/recycle-bin/restore-template";
 import { savePreset } from "@/server/templates/save-preset";
 import { planTemplateSwitch } from "@/server/templates/switch/plan-template-switch";
 import { switchTemplate } from "@/server/templates/switch/switch-template";
+import type { PrintResult } from "@/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 import { convertReportText } from "../../scripts/migration/convert-word/convert-report-text";
 import type { ConvertStep } from "../../scripts/migration/convert-word/convert-report-types";
 import { parseConvertArgs } from "../../scripts/migration/convert-word/parse-convert-args";
 import { runConvertStep, type ConvertOptions } from "../../scripts/migration/convert-word/run-convert-step";
 import { staffCtx } from "../../scripts/migration/convert-word/staff-ctx";
 import { wordSample } from "../helpers/word-sample";
+import { samePrint } from "../helpers/same-print";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeAutomation } from "./helpers/make-automation";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { storeWordTemplate } from "./helpers/store-word-template";
 
 // Something outside the program breaks at the conversion with this number.
-const mocks = vi.hoisted(() => ({ calls: 0, stopAt: 0 }));
+const mocks = vi.hoisted(() => ({ calls: 0, stopAt: 0, print: null as PrintResult | null }));
+// The two prints are not made here (tests/scripts/convert-word-prints-equal.test.ts does that): what the comparison finds is told.
+vi.mock("../../scripts/migration/convert-word/compare-print", async (original) => {
+  const real = await original<typeof import("../../scripts/migration/convert-word/compare-print")>();
+  return { comparePrint: (...args: Parameters<typeof real.comparePrint>) => (mocks.print ? Promise.resolve(mocks.print) : real.comparePrint(...args)) };
+});
 vi.mock("@/server/templates/convert-word/convert-word-template", async (original) => {
   const real = await original<typeof import("@/server/templates/convert-word/convert-word-template")>();
   const convertWordTemplate: typeof real.convertWordTemplate = async (...args) => {
@@ -39,6 +46,7 @@ type User = Awaited<ReturnType<typeof makeVaultUser>>;
 
 describe("the script that moves Word templates to Oakportal versions", () => {
   const created: string[] = [];
+  mocks.print = samePrint();
   afterAll(async () => {
     for (const id of created) await deleteTestWorkspace(db, id);
   });
@@ -49,7 +57,7 @@ describe("the script that moves Word templates to Oakportal versions", () => {
   };
   const wordTemplate = (user: User, name?: string, bytes?: Uint8Array) => storeWordTemplate(user, { name, bytes });
   const holding = async () => W.file(W.p(W.run("Paid ") + W.when("fees", W.run("in full")) + W.field("company.name")), { fees: { field: "custom.fees", operator: "truthy" } });
-  const run = async (user: User, step: ConvertStep, options?: ConvertOptions) => runConvertStep(await staffCtx(user.workspaceId, user.userId), step, options);
+  const run = async (user: User, step: ConvertStep, options?: ConvertOptions) => runConvertStep(await staffCtx(user.workspaceId, user.userId), step, { ...(step === "apply" ? { comparePrint: true } : {}), ...options });
   const outcomes = async (user: User, step: ConvertStep) => (await run(user, step)).entries.map((entry) => [entry.outcome, ...entry.codes]);
   // Everything the script may change, as stored.
   const stored = async (user: User) => {
@@ -217,14 +225,16 @@ describe("the script that moves Word templates to Oakportal versions", () => {
 
   it("takes one step at a time and refuses what it does not know", () => {
     const who = ["--workspace", "w", "--user", "u"];
-    const none = { workspaceId: "w", user: "u", step: "dry-run", out: null, approved: [], again: false, undo: null };
+    const none = { workspaceId: "w", user: "u", step: "dry-run", out: null, approved: [], again: false, comparePrint: false, undo: null };
     expect(parseConvertArgs(who)).toEqual(none);
     expect(parseConvertArgs([...who, "--remove", "--out", "f"])).toEqual({ ...none, step: "remove", out: "f" });
     expect(parseConvertArgs([...who, "--switch", "--out", "f", "--approve", "a, b"])).toEqual({ ...none, step: "switch", out: "f", approved: ["a", "b"] });
     expect(parseConvertArgs([...who, "--apply", "--again"])).toEqual({ ...none, step: "apply", again: true });
     expect(parseConvertArgs([...who, "--undo", "f"])).toEqual({ ...none, step: "undo", undo: "f" });
+    expect(parseConvertArgs([...who, "--compare-print"])).toEqual({ ...none, comparePrint: true });
+    expect(parseConvertArgs([...who, "--apply", "--compare-print", "--again"])).toEqual({ ...none, step: "apply", again: true, comparePrint: true });
     const wrong = [
-      [], ["--workspace", "w"], [...who, "--apply", "--switch"], [...who, "--force"], [...who, "--out"], ["--workspace", "--user", "u"], [...who, "--user", "v"],
+      [...who, "--compare-print", "--remove"], [...who, "--compare-print", "--undo", "f"], [...who, "--compare-print", "--switch", "--out", "f"], [], ["--workspace", "w"], [...who, "--apply", "--switch"], [...who, "--force"], [...who, "--out"], ["--workspace", "--user", "u"], [...who, "--user", "v"],
       [...who, "--switch"], [...who, "--approve", "a"], [...who, "--switch", "--out", "f", "--approve", "a,,b"], [...who, "--again"], [...who, "--undo"], [...who, "--undo", "f", "--remove"],
     ];
     for (const args of wrong) expect(() => parseConvertArgs(args), args.join(" ")).toThrow("Usage:");

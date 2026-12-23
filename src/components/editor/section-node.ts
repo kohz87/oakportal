@@ -14,7 +14,7 @@ export const SectionNode = Node.create({
   selectable: false,
   addAttributes() {
     // rendered: false, because parseHTML and renderHTML below carry them all in one attribute.
-    return Object.fromEntries(Object.entries(newSectionAttrs("section", "", "required")).map(([name, value]) => [name, { default: value, rendered: false }]));
+    return Object.fromEntries(Object.entries({ ...newSectionAttrs("section", "", "required"), posts: null, numberStop: null }).map(([name, value]) => [name, { default: value, rendered: false }]));
   },
   parseHTML() {
     return [{ tag: "section[" + DATA + "]", getAttrs: (element) => readSectionAttrs(element.getAttribute(DATA)) }];

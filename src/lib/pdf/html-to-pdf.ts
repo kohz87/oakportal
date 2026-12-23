@@ -2,15 +2,20 @@ import puppeteer from "puppeteer-core";
 import { fontFaceCss } from "@/lib/pdf-fonts/font-face-css";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { pageFontOf } from "@/lib/templates/page-font-of";
+import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
+import { bandRoom } from "./band-room";
 import { chromePath } from "./chrome-path";
 import { embedPageFont } from "./embed-page-font";
+import { openPlainPage } from "./open-plain-page";
 import { htmlBand } from "./html-band";
 import { reportChromeMissing } from "./report-chrome-missing";
+import { setJustified } from "./set-justified";
+import { setTabs } from "./set-tabs";
 
 export type HtmlToPdfInput = {
   html: string;
   pageSize: "A4" | "LETTER";
-  // Millimetres.
+  // Millimetres: the workspace's margins, where the letterhead stands. The text has them too, unless the page has margins of its own (margins-in-page.ts).
   margins: { top: number; right: number; bottom: number; left: number };
   // Letterhead bands (sanitized HTML, images as data URIs), repeated on every page.
   header?: string;
@@ -31,17 +36,7 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     throw err;
   });
   try {
-    const page = await browser.newPage();
-    page.setDefaultTimeout(RENDER_TIMEOUT_MS);
-    page.setDefaultNavigationTimeout(RENDER_TIMEOUT_MS);
-    // Templates are plain documents: no scripts, and nothing may be fetched except inline data: URLs.
-    await page.setJavaScriptEnabled(false);
-    await page.setRequestInterception(true);
-    page.on("request", (request) => {
-      const url = request.url();
-      if (url.startsWith("data:") || url === "about:blank") void request.continue();
-      else void request.abort();
-    });
+    const page = await openPlainPage(browser, RENDER_TIMEOUT_MS);
     await page.setContent(embedPageFont(input.html), { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
     const bandMargins = input.oldBands ? null : input.margins;
     const font = pageFontOf(input.html);
@@ -49,6 +44,22 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     const bandFont = hasBands && typeof font !== "string" ? { stack: DOCUMENT_FONTS[font.font].stack, css: fontFaceCss(font.font) } : null;
     // Chrome prints the bands at once and does not wait for a font in them. One the page has loaded, from the very same file, is there already.
     if (bandFont) await page.evaluate(async () => void (await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)))));
+    const own = marginsInPage(input.html);
+    const text = { ...(own ?? input.margins) };
+    const width = input.pageSize === "LETTER" ? 215.9 : 210;
+    if (own && hasBands) {
+      // As in Word, a letterhead that reaches further down than the margin moves the text; it never prints over it.
+      const spare = await openPlainPage(browser, RENDER_TIMEOUT_MS);
+      if (input.header) text.top = Math.max(own.top, await bandRoom(spare, [input.header, bandMargins, bandFont], width));
+      if (input.footer) text.bottom = Math.max(own.bottom, await bandRoom(spare, [input.footer, bandMargins, bandFont], width));
+    }
+    // A hair less than there is: a line of words that only just fits goes on in Word, which counts in twentieths of a point.
+    const textWidth = Math.round((width - text.left - text.right - 0.04) * 100) / 100;
+    // Chrome cuts off what stands out into a side margin of its own, such as the first words of a hanging paragraph or the line of a table. A page with margins of its own has them inside the sheet instead,
+    // and is told its width: Chrome makes the text a third of a millimetre wider than the paper leaves room for.
+    if (own) await page.addStyleTag({ content: "main{width:" + textWidth + "mm;padding:0 " + text.right + "mm 0 " + text.left + "mm}" });
+    await setTabs(page, input.html, textWidth);
+    await setJustified(page, input.html, textWidth);
     const pdf = await page.pdf({
       format: input.pageSize === "LETTER" ? "Letter" : "A4",
       printBackground: true,
@@ -57,10 +68,10 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       headerTemplate: input.header ? htmlBand(input.header, bandMargins, bandFont) : "<span></span>",
       footerTemplate: input.footer ? htmlBand(input.footer, bandMargins, bandFont) : "<span></span>",
       margin: {
-        top: input.margins.top + "mm",
-        right: input.margins.right + "mm",
-        bottom: input.margins.bottom + "mm",
-        left: input.margins.left + "mm",
+        top: text.top + "mm",
+        right: own ? 0 : text.right + "mm",
+        bottom: text.bottom + "mm",
+        left: own ? 0 : text.left + "mm",
       },
     });
     return new Uint8Array(pdf);

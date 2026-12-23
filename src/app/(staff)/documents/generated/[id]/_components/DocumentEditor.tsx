@@ -6,6 +6,8 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import { UnsavedChangesGuard, useToast } from "@/components/ui";
 import { buildEditorExtensions } from "@/components/editor/editor-extensions";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
+import { marginVars } from "@/lib/templates/margins/margin-vars";
+import type { PageMargins } from "@/lib/templates/template-page-css";
 import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER, type PageLetter } from "@/lib/templates/letter/page-letter";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -19,13 +21,15 @@ export interface DocumentEditorProps {
   initialHtml: string;
   /** The font and spacing the document was made with; null for the default. */
   letter?: PageLetter | null;
+  /** The page margins it has of its own; null for the workspace's. */
+  margins?: PageMargins | null;
   /** Whether a paragraph takes the font and size of its words: not in a document from before they could be chosen. */
   follows?: boolean;
 }
 
 // The template editor in document mode: formatting only, no placeholder menus. The page scrolls; nothing inside does.
 // The edited HTML is posted in a hidden field and cleaned again on the server. Ctrl+S or Cmd+S saves.
-export function DocumentEditor({ documentId, revision, initialHtml, letter = null, follows = true }: DocumentEditorProps) {
+export function DocumentEditor({ documentId, revision, initialHtml, letter = null, margins = null, follows = true }: DocumentEditorProps) {
   // The text as last saved (or as opened): leaving with anything different asks first.
   const [saved, setSaved] = useState(initialHtml);
   const { toast } = useToast();
@@ -85,7 +89,7 @@ export function DocumentEditor({ documentId, revision, initialHtml, letter = nul
       <input type="hidden" name="html" value={html} />
       <div className="tpl-editor">
         <EditorToolbar editor={editor} documentMode page={letter ?? DEFAULT_LETTER} />
-        <div className="tpl-paper" style={letterVars(letter)}>
+        <div className="tpl-paper" style={{ ...letterVars(letter), ...marginVars(margins) }}>
           <EditorContent editor={editor} />
         </div>
       </div>

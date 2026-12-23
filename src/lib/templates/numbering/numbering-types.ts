@@ -1,7 +1,7 @@
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
-// One part of the text that is used, in order. id is null for text outside the sections, which is never numbered.
-export type NumberedPart = { id: string | null; numbered: boolean; blocks: readonly TiptapNode[] };
+// One part of the text that is used, in order. id is null for text outside the sections, which is never numbered. numberStop: its number ends in a full stop.
+export type NumberedPart = { id: string | null; numbered: boolean; numberStop?: boolean | null; blocks: readonly TiptapNode[] };
 
 // Where a block stands in a numbered section. label is the number printed before it, null for a block that only stands under one. level is how many
 // steps its text is moved in.

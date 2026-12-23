@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import { listRefs } from "@/lib/templates/sections/list-refs";
+import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { TEMPLATE_MARK_TYPES, TEMPLATE_NODE_TYPES } from "@/lib/templates/sections/template-node-types";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -22,7 +23,7 @@ import { wrapPiece } from "./wrap-piece";
 const para = (value: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: value }] });
 const ref = (sectionId: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "oakRef", attrs: { sectionId } }] });
 const section = (id: string, ...content: TiptapNode[]): TiptapNode => ({ type: "oakSection", attrs: newSectionAttrs(id, "Part " + id, "on"), content });
-const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", attrs: { page: null }, content });
+const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", attrs: { page: null, margins: null, emptyDetails: null }, content });
 
 // There is no page here: an editor without one gets its plugins by hand.
 function open(content: TiptapNode): Editor {
@@ -30,7 +31,8 @@ function open(content: TiptapNode): Editor {
   editor.view.updateState(editor.state.reconfigure({ plugins: editor.extensionManager.plugins }));
   return editor;
 }
-const json = (editor: Editor) => editor.getJSON() as TiptapNode;
+// As it is stored: without the empty look the editor writes on every paragraph.
+const json = (editor: Editor) => dropEmptyLooks(editor.getJSON() as TiptapNode);
 const ids = (editor: Editor) => pieceRanges(editor.state.doc).map((piece) => piece.attrs?.id ?? null);
 const run = (editor: Editor, tr: Transaction | null) => tr && editor.view.dispatch(tr);
 const at = (editor: Editor, index: number) => pieceRanges(editor.state.doc)[index]!;
@@ -142,7 +144,7 @@ describe("the template editor's sections", () => {
 
   it("a section and a reference copied to the clipboard come back with the same attributes", () => {
     const schema = getSchema(buildEditorExtensions({ sections: true }));
-    for (const [name, attrs] of [["oakSection", { ...newSectionAttrs("a", "ZZ <b>", "off"), rule: { field: "nominee", op: "equals", value: "Yes" } }], ["oakRef", { sectionId: "a" }]] as const) {
+    for (const [name, attrs] of [["oakSection", { ...newSectionAttrs("a", "ZZ <b>", "off"), rule: { field: "nominee", op: "equals", value: "Yes" }, posts: null, numberStop: null }], ["oakSection", { ...newSectionAttrs("a", "ZZ", "off"), repeat: "officers", posts: ["secretary"], numberStop: true }], ["oakRef", { sectionId: "a" }]] as const) {
       const type = schema.nodes[name]!;
       const [tag, written] = type.spec.toDOM!(type.create(attrs)) as unknown as [string, Record<string, string>];
       const rule = type.spec.parseDOM![0] as { tag: string; getAttrs: (element: unknown) => unknown };

@@ -1,7 +1,7 @@
 // The codes a person may set aside for one version with --approve: they ask for a person's judgment, and somebody has looked. Every other code is a
 // fact that has to change first.
 export const APPROVABLE_CODES: ReadonlySet<string> = new Set([
-  "MISSING_PARTS", "WORDS_DIFFER", "WORDS_NOT_COMPARED", "CONDITIONS_NOT_ALL_TRIED", "PRINTS_DIFFERENTLY", "CHANGED_SINCE_CONVERTED", "WENT_BACK_TO_WORD", "WORD_TEMPLATE_CHANGED",
+  "MISSING_PARTS", "WORDS_DIFFER", "WORDS_NOT_COMPARED", "CONDITIONS_NOT_ALL_TRIED", "PRINTS_DIFFERENTLY", "PRINT_NOT_COMPARED", "PRINT_DIFFERS", "CONDITION_NOT_PRINTED", "CHANGED_SINCE_CONVERTED", "WENT_BACK_TO_WORD", "WORD_TEMPLATE_CHANGED",
 ]);
 
 // What each code of a template says, in plain words.
@@ -11,10 +11,15 @@ export const CODE_WORDS: Readonly<Record<string, string>> = {
   WORDS_NOT_COMPARED: "The Word file could not be filled in, so nobody knows whether the words are the same.",
   CONDITIONS_NOT_ALL_TRIED: "There are too many conditions to try them all.",
   PRINTS_DIFFERENTLY: "Something prints or is filled in differently.",
-  CHANGED_SINCE_CONVERTED: "Somebody has changed the version since it was made, so its report is out of date.",
+  PRINT_NOT_COMPARED: "The two prints were not compared when the version was made, so nobody knows whether lines stand where they do in Word. --apply --again --compare-print makes one that is.",
+  PRINT_DIFFERS: "Printed side by side, lines do not stand or look as they do in Word.",
+  CONDITION_NOT_PRINTED: "Something that prints only on a condition was printed in none of the cases that were compared, so nobody knows whether it stands as in Word.",
+  COMPARED_BY_OTHER_VERSION: "Another version of the comparison compared the two prints, so its result cannot be relied on. --apply --again --compare-print makes one that is compared now.",
+  WORD_FILE_REPLACED: "The Word template has another file now than the one the version in its place was made from. Go back to the Word template, and make a new version of it.",
+  CHANGED_SINCE_CONVERTED: "Somebody changed the version after it was made and before it was in use, so its report is out of date.",
   WENT_BACK_TO_WORD: "The version was in use, and somebody went back to the Word template.",
   WORD_TEMPLATE_CHANGED: "The Word template was changed after the version was made, though its file is the same.",
-  MADE_BY_OLDER_CONVERTER: "An earlier converter made the version, so its report cannot be relied on. --apply --again makes a new one.",
+  MADE_BY_OLDER_CONVERTER: "Another converter than this one made the version, so its report cannot be relied on. --apply --again makes a new one.",
   VERSION_IN_BIN: "Somebody moved the version to the recycle bin, which counts as a no. Restore it, or make another one on screen.",
   VERSION_ALREADY_ON: "An Oakportal version is on beside the Word template. Turn one of the two off.",
   WORD_TEMPLATE_OFF: "The Word template is off, so nothing is switched in for it.",

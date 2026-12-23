@@ -25,5 +25,7 @@ export function convertReportText({ step, entries }: ConvertReport): string {
     return those.length === 0 ? [] : ["", those.length + " " + words, ...count(those.flatMap((entry) => [...entry.codes, ...entry.warnings.map((code) => "note " + code)]))];
   });
   const notes = count(entries.flatMap((entry) => entry.notes));
-  return [step + ": " + entries.length + " Word templates", ...outcomes, ...(notes.length > 0 ? ["", "Templates with each kind of note:", ...notes] : [])].join("\n");
+  // The two are printed without it, and it is the workspace's, not the template's.
+  const letterhead = entries.some((entry) => entry.print) ? ["", "The prints were compared without the letterhead. One that is taller than the page margin of a template moves its text down, so its pages may then end elsewhere than in Word."] : [];
+  return [step + ": " + entries.length + " Word templates", ...outcomes, ...(notes.length > 0 ? ["", "Templates with each kind of note:", ...notes] : []), ...letterhead].join("\n");
 }

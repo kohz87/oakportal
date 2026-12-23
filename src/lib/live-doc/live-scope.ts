@@ -15,5 +15,5 @@ export function liveScope(state: LiveState, owner: CopyOwner | null, idNumbers: 
   if (!owner) return { scope: { data, aliases: {} }, row: null };
   const { list, person } = owner;
   const values = Object.fromEntries(Object.keys(person.fields).map((key) => [personFieldKey(list, key), printedLiveValue(readLiveField(state, { key, person: { list, key: person.key } }), idNumbers)]));
-  return { scope: { data, aliases: nestedValues(values) }, row: { key: personSignKey(person), values } };
+  return { scope: { data, aliases: nestedValues(values), ...(state.emptyDetails ? { emptyDetails: true as const } : {}) }, row: { key: personSignKey(person), values } };
 }

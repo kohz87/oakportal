@@ -21,6 +21,7 @@ vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSect
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
 vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => [] }));
 vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees: async () => false }));
+vi.mock("@/server/templates/workspace-margins", () => ({ workspaceMargins: async () => ({ top: 25, right: 20, bottom: 25, left: 20 }) }));
 vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));

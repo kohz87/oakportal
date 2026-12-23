@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import JSZip from "jszip";
 import type { PermissionAction, Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
+import { FIELD_LOOK, type FieldLook } from "@/lib/templates/field-look/field-look-types";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { makeMembership } from "./make-membership";
 import { makeRole } from "./make-role";
@@ -15,7 +16,7 @@ const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/mai
 type WordField = { tag: string; title?: string; datePattern?: string; when?: { field: string; operator: string; value?: string } };
 
 // A workspace with somebody who may read contacts (full) and somebody who may not (plain), companies with a registered address, and
-// templates of both kinds that print each given field on a line of its own. A Word field may have options in its title, a date pattern, and a
+// templates of both kinds that print each given field on a line of its own, an Oakportal one in the looks given. A Word field may have options in its title, a date pattern, and a
 // condition of its own to stand in.
 export async function makeRecordFixture(label: string) {
   const ws = await makeWorkspace(label);
@@ -31,12 +32,12 @@ export async function makeRecordFixture(label: string) {
     db.company.create({ data: { workspaceId: ws.id, name, uen: "ZZUX" + randomUUID().slice(0, 8).toUpperCase(), ...data } });
   const address = (companyId: string, data: Partial<Prisma.CompanyAddressUncheckedCreateInput> = {}) =>
     db.companyAddress.create({ data: { workspaceId: ws.id, companyId, addressType: "REGISTERED_OFFICE", block: "1", streetName: "ZZ Road", postalCode: "048616", fullAddress: "1 ZZ Road\nSingapore 048616", ...data } });
-  const oakportal = (keys: readonly string[], name = "ZZ UX TEST Oakportal") => {
+  const oakportal = (keys: readonly string[], name = "ZZ UX TEST Oakportal", looks: readonly (FieldLook | null)[] = []) => {
     const lines = keys.map((key, index) => "[[" + index + "|{{" + key + "}}|]]");
     return db.documentTemplate.create({
       data: {
         workspaceId: ws.id, name, createdById: full.userId!, content: lines.map((line) => "<p>" + line + "</p>").join(""), placeholders: keys.map((key) => ({ key })),
-        contentJson: { type: "doc", content: lines.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) },
+        contentJson: { type: "doc", content: lines.map((text, index) => ({ type: "paragraph", content: [{ type: "text", text, ...(looks[index] ? { marks: [{ type: FIELD_LOOK, attrs: looks[index] }] } : {}) }] })) },
       },
     });
   };

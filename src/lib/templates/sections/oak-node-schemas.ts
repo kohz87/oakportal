@@ -1,19 +1,21 @@
 import { z } from "zod";
 import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
+import { OFFICER_POSTS } from "@/lib/templates/repeats/officer-posts";
 import { agreementAttrsSchema } from "./agreement-attrs-schema";
+import { OAK_SECTION } from "./oak-section-name";
 
 // The shared contract of sectioned templates and live documents: the attributes of the five Oakportal nodes in the editor JSON.
 // Every schema is strict and changes nothing (no trimming, no defaults), so what parses is stored exactly as it was sent.
 
 // The node names in contentJson.
-export const OAK_SECTION = "oakSection";
+export { OAK_SECTION } from "./oak-section-name";
 export const OAK_FIELD = "oakField";
 export const OAK_REF = "oakRef";
 export const OAK_SIGNATURE = "oakSignature";
 export const OAK_AGREEMENT = "oakAgreement";
 
 export const SECTION_USES = ["required", "on", "off"] as const;
-export const SECTION_REPEATS = ["directors", "shareholders", "contacts", "resolutions", "signers", "authorisedRepresentatives"] as const;
+export const SECTION_REPEATS = ["directors", "shareholders", "contacts", "resolutions", "signers", "authorisedRepresentatives", "officers"] as const;
 export const SIGNATURE_FIELDS = ["signature", "name", "date"] as const;
 // Whose signature a block of an engagement letter is for: the firm's, the client's on the letter or on a statement of work, or a specimen of an
 // authorised representative's.
@@ -43,8 +45,12 @@ export const sectionAttrsSchema = z.strictObject({
   use: z.enum(SECTION_USES),
   rule: sectionRuleSchema.nullable(),
   numbered: z.boolean(),
+  // Its number has a full stop, "1.", as Word numbers resolutions. The editor writes null for a number without one; it is not stored (drop-empty-looks.ts).
+  numberStop: z.boolean().nullable().optional(),
   pageBreakBefore: z.boolean(),
   repeat: z.enum(SECTION_REPEATS).nullable(),
+  // For a section that repeats for officers: only those who hold one of these posts. The editor writes null for none; it is not stored (drop-empty-looks.ts).
+  posts: z.array(z.enum(OFFICER_POSTS)).min(1).refine((posts) => new Set(posts).size === posts.length).nullable().optional(),
 });
 
 const listedPersonSchema = z.strictObject({ list: personListSchema, key: personKeySchema });

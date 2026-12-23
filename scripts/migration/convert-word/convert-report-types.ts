@@ -1,3 +1,5 @@
+import type { PrintResult } from "../../../src/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
+
 // The one thing a run does; "dry-run" changes nothing.
 export type ConvertStep = "dry-run" | "apply" | "switch" | "remove" | "undo";
 
@@ -18,6 +20,8 @@ export type ConvertEntry = {
   differs: string[];
   // What to know that stops nothing: WIZARD_DRAFT, RUN_STARTED_MEANWHILE.
   warnings: string[];
+  // Only with --compare-print.
+  print?: PrintResult;
 };
 
 // Written before a switch starts, so that a run that is cut off between the switch and its line can still be undone. madeVersion is the version

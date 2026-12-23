@@ -17,6 +17,7 @@ export function wordCell(cx: Converter, cell: Element, scope: Scope, field?: Ele
   const blocks = field ? fieldBlock(cx, field, inside) : wordBlocks(cx, cell.children.filter(isTag), inside);
   const content = listNodes(blocks);
   return {
+    element: cell,
     span: Math.max(1, Number(childNamed(properties, "w:gridSpan")?.attribs["w:val"]) || 1),
     merge: !merge ? "none" : merge.attribs["w:val"] === "restart" ? "start" : "more",
     content: content.length > 0 ? content : [EMPTY],

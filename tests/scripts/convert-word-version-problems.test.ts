@@ -2,14 +2,18 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compareConvertedWords } from "../../src/lib/templates/oak-doc/to-tiptap/compare-converted-words";
 import { convertOakDoc } from "../../src/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
+import { convertSample } from "../helpers/convert-sample";
+import { printableWord } from "../helpers/printable-word";
+import { wordLostLooks } from "../helpers/word-lost-looks";
 import { wordSample } from "../helpers/word-sample";
+import { PLAIN_LOOK_NOTES } from "../../src/lib/templates/oak-doc/to-tiptap/note-plain-looks";
 import { HARMLESS_NOTES, NOTE_WORDS } from "../../scripts/migration/convert-word/note-words";
 import { versionProblems } from "../../scripts/migration/convert-word/version-problems";
 
 const SAME = { ran: true, problem: null, cases: 1, untested: 0, same: true, differences: [] };
 const FOLDER = new URL("../../src/lib/templates/oak-doc/to-tiptap/", import.meta.url);
 const source = readdirSync(FOLDER).filter((name) => !name.includes(".test.")).map((name) => readFileSync(new URL(name, FOLDER), "utf8")).join("\n");
-const written = [...source.matchAll(/addNote\(cx, "(?:changed|missing)", "([\w-]+)"/g), ...source.matchAll(/refuse\("([\w-]+)"/g)].map((found) => found[1]!);
+const written = [...source.matchAll(/addNote\(cx, "(?:changed|missing)", "([\w-]+)"/g), ...source.matchAll(/refuse\("([\w-]+)"/g)].map((found) => found[1]!).concat(Object.values(PLAIN_LOOK_NOTES).map(([code]) => code));
 
 describe("what holds a converted version", () => {
   it("has plain words for every note the converter can write, and for no other", () => {
@@ -37,5 +41,11 @@ describe("what holds a converted version", () => {
       expect(made.notes.map((note) => note.code)).toEqual([code]);
       expect(await compareConvertedWords(bytes, made)).toMatchObject({ ran: true, same: true, untested: 0 });
     }
+  });
+
+  it.each(Object.entries(wordLostLooks()))("holds a version for what Oakportal has not: %s", async (_what, { code, body, styles, margins }) => {
+    const made = await convertSample(await printableWord(body, { styles, margins }));
+    expect([...new Set(made.notes.map((note) => note.code))]).toEqual([code]);
+    expect(versionProblems({ notes: made.notes, words: SAME }).codes).toEqual(["PRINTS_DIFFERENTLY"]);
   });
 });

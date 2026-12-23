@@ -30,7 +30,7 @@ async function convert(body: string, styles: string | null, parts: Record<string
 describe("the font and size of a Word template", () => {
   it("the most used pair becomes the template's own, and only the words that differ are marked", async () => {
     const made = await convert(W.text(LONG) + W.p(W.run("small", size(8)) + W.run("other", font("Times New Roman")) + W.run("both", font("Georgia") + size(12))), defaults(font("Arial") + size(10)));
-    expect(made.page).toEqual({ font: "arial", sizePt: 10, lineHeight: 1.15, afterPt: 0 });
+    expect(made.page).toEqual({ font: "arial", sizePt: 10, lineHeight: 1.15, afterPt: 0, kerning: false, spaces: "kept" });
     expect(made.looks).toEqual({ [LONG.trim()]: null, small: { fontFamily: null, fontSize: "8pt" }, other: { fontFamily: "times", fontSize: null }, both: { fontFamily: "georgia", fontSize: "12pt" } });
     expect(made.notes).toEqual([]);
   });
@@ -60,46 +60,54 @@ describe("the font and size of a Word template", () => {
     expect(made.notes).toEqual(["font: Text in Garamond prints in Times New Roman, the nearest font Oakportal has.", "font-size: Text of 5 pt prints at 8 pt."]);
   });
 
+  it("letters are drawn together only where the file asks for it, from the size it names", async () => {
+    const kern = async (run: string, more = "") => (await convert(W.text(LONG), defaults(font("Arial") + size(10) + run) + more)).page?.kerning;
+    expect([await kern(""), await kern('<w:kern w:val="2"/>'), await kern('<w:kern w:val="28"/>'), await kern('<w:kern w:val="2"/>', style("Normal", '<w:rPr><w:kern w:val="0"/></w:rPr>', 'w:type="paragraph" w:default="1"'))]).toEqual([false, undefined, false, false]);
+  });
+
   it("a heading keeps the size it has in Word", async () => {
     const styles = defaults(font("Arial") + size(10)) + '<w:style w:type="paragraph" w:styleId="H"><w:name w:val="heading 1"/><w:rPr><w:b/>' + size(12) + "</w:rPr></w:style>";
     const made = await convert(W.text("title", '<w:pStyle w:val="H"/>') + W.text(LONG), styles);
     expect(made.looks.title).toEqual({ fontFamily: null, fontSize: "12pt" });
   });
 
-  it("the spacing most paragraphs have becomes the template's, and other spacing is reported", async () => {
+  it("the spacing most paragraphs have becomes the template's, and another paragraph keeps its own", async () => {
     const spaced = (text: string, attributes: string) => W.text(text, "<w:spacing " + attributes + "/>");
     const base = defaults(font("Arial") + size(10), '<w:spacing w:after="120" w:line="360" w:lineRule="auto"/>');
     const made = await convert(W.text(LONG) + W.text(LONG) + spaced("ZZ", 'w:after="0"'), base);
     expect(made.page).toMatchObject({ lineHeight: 1.73, afterPt: 6 });
-    expect(made.notes).toEqual([expect.stringMatching(/^spacing: Some paragraphs \(1 of 3\)/)]);
+    expect(made.notes).toEqual([]);
+    expect(made.doc.content!.map((node) => node.attrs?.look)).toEqual([undefined, undefined, { after: 0 }]);
     expect((await convert(spaced(LONG, 'w:line="400" w:lineRule="exact"'), base)).page).toMatchObject({ lineHeight: 2, afterPt: 6 });
   });
 
   it("a file that says nothing about its look gives the template none", async () => {
     const made = await convert(W.text(LONG) + W.text("ZZ"), null);
-    expect(made.doc).toEqual({ type: "doc", content: [LONG, "ZZ"].map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
+    expect(made.doc).toEqual({ type: "doc", attrs: { margins: { top: 25.4, right: 25.4, bottom: 25.4, left: 25.4 }, emptyDetails: "nothing" }, content: [LONG, "ZZ"].map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
   });
 
-  it("counts the space above a paragraph with the one under it, whichever of the two a file uses", async () => {
+  it("keeps the space above a paragraph apart from the one under it", async () => {
     const spaced = (attributes: string) => W.text(LONG, "<w:spacing " + attributes + "/>");
     const above = await convert(spaced('w:before="120"') + spaced('w:before="120"') + spaced('w:after="120"') + spaced('w:before="60" w:after="60"'), defaults(font("Arial") + size(10)));
-    expect([above.page?.afterPt, above.notes]).toEqual([6, []]);
+    expect([above.page?.afterPt, above.notes]).toEqual([0, []]);
+    expect(above.doc.content!.map((node) => node.attrs?.look)).toEqual([{ before: 6 }, { before: 6 }, { after: 6 }, { before: 9, after: 3 }]);
     const styled = await convert(W.text(LONG), defaults(font("Arial") + size(10), '<w:spacing w:after="40"/>') + style("Normal", '<w:pPr><w:spacing w:before="200"/></w:pPr>', 'w:type="paragraph" w:default="1"'));
-    expect(styled.page?.afterPt).toBe(12);
-    const far = await convert(spaced('w:before="500" w:after="500"'), defaults(font("Arial") + size(10)));
-    expect([far.page?.afterPt, far.notes]).toEqual([36, ["spacing-limit: The space between paragraphs, in points, was 50 in Word. It is 36 now, the nearest Oakportal has."]]);
+    expect([styled.page?.afterPt, styled.doc.content![0]!.attrs?.look]).toEqual([2, { before: 10 }]);
+    const far = await convert(spaced('w:before="9000" w:after="1000"'), defaults(font("Arial") + size(10)));
+    expect([far.page?.afterPt, far.doc.content![0]!.attrs?.look, far.notes]).toEqual([36, { before: 400, after: 50 }, ["spacing-limit: The space above it, in points, was 450 in Word. It is 400 now, the nearest Oakportal has."]]);
   });
 
   describe("the spacing of text in tables", () => {
     const base = defaults(font("Arial") + size(10), '<w:spacing w:after="160"/>');
     const table = (cells: string[], id = "") => "<w:tbl>" + (id ? '<w:tblPr><w:tblStyle w:val="' + id + '"/></w:tblPr>' : "") + W.row(cells) + "</w:tbl>";
+    const cells = (doc: TiptapNode) => doc.content!.at(-1)!.content![0]!.content!.map((cell) => cell.content![0]!.attrs?.look);
     const grid = style("Grid", '<w:pPr><w:spacing w:after="0"/></w:pPr>', 'w:type="table"');
 
-    it("is reported where it differs from that of the page, also when the style of the table sets it", async () => {
+    it("is kept where it differs from that of the page, also when the style of the table sets it", async () => {
       const own = await convert(W.text(LONG) + table([W.text("ZZ a", '<w:spacing w:after="0"/>'), W.text("ZZ b")]), base);
-      expect([own.page?.afterPt, own.notes]).toEqual([8, [expect.stringMatching(/^table-spacing: Text in tables \(1 of 2 paragraphs\) had other spacing/)]]);
+      expect([own.page?.afterPt, own.notes, cells(own.doc)]).toEqual([8, [], [{ after: 0 }, undefined]]);
       const styled = await convert(W.text(LONG) + table([W.text("ZZ a"), W.text("ZZ b")], "Grid"), base + grid);
-      expect([styled.page?.afterPt, styled.notes]).toEqual([8, [expect.stringMatching(/^table-spacing: Text in tables \(2 of 2 paragraphs\)/)]]);
+      expect([styled.page?.afterPt, styled.notes, cells(styled.doc)]).toEqual([8, [], [{ after: 0 }, { after: 0 }]]);
       expect((await convert(W.text(LONG) + table([W.text("ZZ a")]), base + grid)).notes).toEqual([]);
     });
 
@@ -116,7 +124,7 @@ describe("the font and size of a Word template", () => {
     expect(many.page).toEqual({ font: "arial", sizePt: 10, lineHeight: 1.5, afterPt: 8 });
     expect(many.looks).toEqual({ [LONG.trim()]: null, "ZZ plain": { fontFamily: "georgia", fontSize: "11pt" } });
     const spaced = await convert(W.text(LONG, '<w:spacing w:before="40" w:after="60"/>') + W.text("ZZ"), null);
-    expect([spaced.page?.afterPt, spaced.notes.length]).toEqual([5, 1]);
+    expect([spaced.page?.afterPt, spaced.notes.length]).toEqual([3, 0]);
   });
 
   it("a font whose files are not on the server is kept, and the report says what prints until they are", async () => {

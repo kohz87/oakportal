@@ -1,18 +1,16 @@
 import type { Element } from "domhandler";
-import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { addNote } from "./add-note";
 import type { Converter, ListRef, WordStyle } from "./convert-types";
+import { listFormOf } from "./list-form-of";
+import { listLevelOf } from "./list-level-of";
 
 // The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items, and from one list to
 // the next of the same definition), or null. Counting uses the file as written, before any condition removes a line. A heading counts too, so
 // what is under it starts again, but it cannot be in a list here: the report says which number it had.
 export function listRefOf(cx: Converter, properties: Element | undefined, style: WordStyle | undefined, heading: boolean): ListRef | null {
-  const own = childNamed(properties, "w:numPr");
-  const list = childNamed(own, "w:numId")?.attribs["w:val"] ?? style?.numbering?.list;
-  if (!list || list === "0") return null;
-  const level = Math.min(8, Math.max(0, Number(childNamed(own, "w:ilvl")?.attribs["w:val"] ?? style?.numbering?.level ?? 0) || 0));
-  const levels = cx.numbering.get(list) ?? [];
-  const pattern = levels[level];
+  const named = listLevelOf(cx, properties, style);
+  if (!named) return null;
+  const { list, level, levels, pattern } = named;
   if (!pattern) {
     addNote(cx, "missing", "list-unknown", "Word may number this text by itself, in a way that could not be read. Any number or bullet in front of it is gone.");
     return null;
@@ -24,6 +22,12 @@ export function listRefOf(cx: Converter, properties: Element | undefined, style:
   if (first) cx.restarted.add(list + "|" + level);
   counts[level] = (first ? pattern.start - 1 : (counts[level] ?? pattern.start - 1)) + 1;
   counts.length = level + 1;
+  // A list that begins with a point under a point counts the one that is not there, so the next one is 2.
+  for (let above = 0; above < level; above++) {
+    if (counts[above] !== undefined) continue;
+    counts[above] = levels[above]?.start ?? 1;
+    if (!heading && levels[above]?.format !== "bullet") addNote(cx, "changed", "number-style", "This numbered list begins with a point under a point. Check its numbers against the Word file.");
+  }
   cx.counters.set(pattern.counter, counts);
   if (heading) {
     // Letters and Roman numerals are not worked out; their number is not quoted.
@@ -32,8 +36,8 @@ export function listRefOf(cx: Converter, properties: Element | undefined, style:
     addNote(cx, "missing", "heading-number", "Word numbered this heading by itself" + (plain && number ? " (" + number + ")" : "") + ". The number is gone. Type it, or number the section, and check any text that refers to it.");
     return null;
   }
-  if (pattern.format !== "decimal" || pattern.text !== "%" + (level + 1) + ".") {
-    addNote(cx, "changed", "number-style", "Word numbers this list in its own way (" + (pattern.text.replace(/%\d/g, "1") || pattern.format) + "). It is numbered 1., 2., 3. now.");
+  if (!listFormOf(pattern, level)) {
+    addNote(cx, "changed", "number-style", "Word numbers this list in its own way (" + (pattern.text.replace(/%\d/g, "1") || pattern.format) + "). It is numbered 1., 2., 3. now.", undefined, pattern.format);
   }
-  return { list, ordered: true, level, number: counts[level]! };
+  return { list, ordered: true, level, number: counts[level]!, form: pattern.format + " " + pattern.text };
 }

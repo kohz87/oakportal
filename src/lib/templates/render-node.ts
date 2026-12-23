@@ -1,6 +1,10 @@
+import { OAK_TAB, TAB_HTML } from "@/lib/templates/tabs/tab-html";
 import { renderAgreement } from "./agreement/render-agreement";
+import { applyMarks } from "./apply-marks";
 import { blockStyle } from "./block-style";
+import { isEmptyInside } from "./empty-details/is-empty-inside";
 import { hangsNumber } from "./numbering/hangs-number";
+import { splitParagraphs } from "./field-look/split-paragraphs";
 import { numberText } from "./numbering/number-text";
 import { renderChildren } from "./render-children";
 import { renderCell } from "./render-cell";
@@ -26,13 +30,22 @@ export function renderNode(node: TiptapNode, scope: TemplateScope, ctx: RenderCo
       return renderTextNode(node, scope, ctx);
     case "hardBreak":
       return "<br>";
+    case OAK_TAB:
+      // Only a line under it is seen on a tab.
+      return node.marks?.some((mark) => mark.type === "underline") ? applyMarks(TAB_HTML, node.marks) : TAB_HTML;
     case "paragraph": {
-      const inner = renderChildren(node, scope, ctx);
-      return "<p" + style + ">" + number + (inner === "" ? "<br>" : inner) + "</p>";
+      const all = renderChildren(node, scope, ctx);
+      const isEmptied = scope.emptyDetails && node.content?.length && isEmptyInside(all);
+      // A resolution without wording has no line for it. Any other line whose details are empty is there, with nothing on it.
+      if (isEmptied && Object.hasOwn(scope.aliases, "resolution")) return "";
+      const inner = isEmptied ? "" : all;
+      return "<p" + style + ">" + number + (inner === "" ? "<br>" : splitParagraphs(node, inner, style)) + "</p>";
     }
     case "heading": {
       const level = Math.min(4, Math.max(1, Number(node.attrs?.level) || 1));
-      return "<h" + level + style + ">" + number + renderChildren(node, scope, ctx) + "</h" + level + ">";
+      const inner = renderChildren(node, scope, ctx);
+      const isEmptied = scope.emptyDetails && number === "" && node.content?.length && isEmptyInside(inner);
+      return "<h" + level + style + ">" + number + (isEmptied ? "<br>" : inner) + "</h" + level + ">";
     }
     case "bulletList":
       return "<ul" + style + ">" + renderChildren(node, scope, ctx) + "</ul>";

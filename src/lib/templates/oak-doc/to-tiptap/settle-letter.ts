@@ -26,7 +26,9 @@ export function settleLetter(cx: Converter, content: readonly TiptapNode[]): Pag
   const body = words.some((one) => !one.heading) ? words.filter((one) => !one.heading) : words;
   const most = mostUsed(body.map(({ node, font, pt }) => [font + pt, node.text!.trim().length, { font, sizePt: pt }] as const));
   if (!most) return null;
-  const page: PageLetter = { ...most, ...settleSpacing(cx, most) };
+  const kerns = !cx.defaults || (cx.defaults.kernsFrom !== null && cx.defaults.kernsFrom <= most.sizePt);
+  const isJustified = (nodes: readonly TiptapNode[]): boolean => nodes.some((node) => node.attrs?.textAlign === "justify" || isJustified(node.content ?? []));
+  const page: PageLetter = { ...most, ...settleSpacing(cx, most), ...(kerns ? {} : { kerning: false as const }), ...(cx.defaults ? { spaces: "kept" as const } : {}), ...(cx.defaults && isJustified(content) ? { justify: cx.squeezes ? ("word2013" as const) : ("word" as const) } : {}) };
   for (const { node, heading, font, pt } of words) {
     const fontFamily = font === page.font ? null : font;
     const fontSize = pt === sizeOf(page.sizePt, heading) ? null : pt + "pt";

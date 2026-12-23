@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { getSchema } from "@tiptap/core";
 import { Node as ProseNode } from "@tiptap/pm/model";
 import fc from "fast-check";
@@ -12,7 +13,10 @@ import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { stampLiveLetter } from "@/lib/live-doc/stamp-live-letter";
 import { toggleSection } from "@/lib/live-doc/toggle-section";
 import { embedPageFont } from "@/lib/pdf/embed-page-font";
+import { chromePath } from "@/lib/pdf/chrome-path";
 import { htmlBand } from "@/lib/pdf/html-band";
+import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
+import { FONT_KEYS } from "@/lib/templates/letter/document-fonts";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import { readLetter } from "@/lib/templates/letter/read-letter";
 import { pageFontOf } from "@/lib/templates/page-font-of";
@@ -25,7 +29,7 @@ import { readStoredLive } from "@/server/generation/live/read-stored-live";
 import { readEditableHtml } from "@/server/generation/read-editable-html";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
 import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
-import { knowsPrintBeforeFonts } from "../helpers/knows-print-before-fonts";
+import { BEFORE_LOOKS, BEFORE_MARGINS, knowsPrintBeforeFonts } from "../helpers/knows-print-before-fonts";
 import { loadPrintBeforeFonts, type PrintBeforeFonts } from "../helpers/load-print-before-fonts";
 import { makeLiveExample } from "../helpers/make-live-example";
 
@@ -169,4 +173,77 @@ describe.runIf(knowsPrintBeforeFonts())("a document from before there were fonts
   it("the letterhead band of a page without a font of its own is the same", () => {
     for (const margins of [{ left: 20, right: 15 }, null]) expect(htmlBand(BAND.headerHtml, margins)).toBe(was.htmlBand(BAND.headerHtml, margins));
   });
+});
+
+// What a template could hold right before fields and blocks had looks: fonts, sizes, a page font, tables, lists, repeated sections and signature blocks.
+const styled = fc.record({ fontFamily: fc.constantFrom(null, ...FONT_KEYS), fontSize: fc.constantFrom(null, "8pt", "10pt", "14.5pt") });
+const words = fc.record({ look: fc.option(styled), bold: fc.boolean(), text: fc.constantFrom("ZZ words ", "{{company.name}}", " on {{meeting.date}}. ", "{{resolution.heading}}", "{{director.name}}", "{{director.address}}", "{{resolution.wording}}") });
+const align = fc.constantFrom(null, "center", "right", "justify");
+const line = fc.record({ kind: fc.constantFrom("paragraph", "heading", "bulletList", "orderedList", "table", "wideTable", "blank", "sign"), align, words: fc.array(words, { minLength: 1, maxLength: 3 }) });
+const piece = fc.record({ numbered: fc.boolean(), pageBreakBefore: fc.boolean(), repeat: fc.constantFrom(null, null, "directors", "resolutions"), lines: fc.array(line, { minLength: 1, maxLength: 4 }) });
+const pageLetter = fc.option(fc.record({ font: fc.constantFrom(...FONT_KEYS), sizePt: fc.constantFrom(9, 10, 12), lineHeight: fc.constantFrom(1, 1.15, 1.73), afterPt: fc.constantFrom(0, 6, 10) }));
+
+describe.each([["fields and blocks had looks", BEFORE_LOOKS], ["pages had margins", BEFORE_MARGINS]].filter(([, commit]) => knowsPrintBeforeFonts(commit)))("a document from before %s of their own, held against the code that made it", (_what, commit) => {
+  let was: PrintBeforeFonts;
+  beforeAll(async () => {
+    was = await loadPrintBeforeFonts(commit);
+  }, 60_000);
+  const DATA = {
+    company: { name: "ZZ Kopi Lane Pte. Ltd." }, "meeting.date": "1 Dec 2026", today: "23 Dec 2026", "resolution.items": "ZZ SUBJECT\n## ZZ ONE\nZZ first.\nZZ line\n\nZZ paragraph\n## ZZ TWO\nZZ second.",
+    "repeat.directors": ["ZZ Ang", "ZZ Tan"].map((name, index) => ({ key: String(index + 1), values: { "director.name": name } })),
+  };
+  const docOf = (pieces: typeof piece extends fc.Arbitrary<infer T> ? T[] : never, page: unknown): TiptapNode => {
+    const inline = (one: (typeof pieces)[number]["lines"][number]["words"][number]): TiptapNode => {
+      const marks = [...(one.look && (one.look.fontFamily || one.look.fontSize) ? [{ type: "textStyle", attrs: one.look }] : []), ...(one.bold ? [{ type: "bold" }] : [])];
+      return { type: "text", text: one.text, ...(marks.length > 0 ? { marks } : {}) };
+    };
+    const blockOf = (one: (typeof pieces)[number]["lines"][number]): TiptapNode => {
+      const paragraph: TiptapNode = { type: "paragraph", attrs: { textAlign: one.align }, ...(one.kind === "blank" ? {} : { content: one.words.map(inline) }) };
+      if (one.kind === "heading") return { type: "heading", attrs: { textAlign: one.align, level: 2 }, content: paragraph.content };
+      if (one.kind === "bulletList") return { type: one.kind, content: [{ type: "listItem", content: [paragraph] }, { type: "listItem", content: [paragraph] }] };
+      if (one.kind === "orderedList") return { type: one.kind, attrs: { start: 1, type: null }, content: [{ type: "listItem", content: [paragraph] }] };
+      if (one.kind === "sign") return { type: "oakSignature", attrs: { role: "ZZ Director", fields: ["signature", "name"] } };
+      const cell = (type: string, colspan = 1, rowspan = 1): TiptapNode => ({ type, attrs: { colspan, rowspan, colwidth: null }, content: [paragraph] });
+      if (one.kind === "wideTable") return { type: "table", content: [[cell("tableCell", 1, 2), cell("tableCell", 2)], [cell("tableCell"), cell("tableCell")], [cell("tableCell", 3)]].map((content) => ({ type: "tableRow", content })) };
+      return one.kind === "table" ? { type: "table", content: [{ type: "tableRow", content: [cell("tableHeader"), cell("tableHeader")] }, { type: "tableRow", content: [cell("tableCell"), cell("tableCell")] }] } : paragraph;
+    };
+    return {
+      type: "doc", ...(page ? { attrs: { page } } : {}),
+      content: pieces.map(({ numbered, pageBreakBefore, repeat, lines }, i) => ({ type: "oakSection", attrs: { ...newSectionAttrs("s" + i, "ZZ part " + i, "on"), numbered, pageBreakBefore, repeat }, content: lines.map(blockOf) })),
+    };
+  };
+
+  it("templates and live documents print, are stored and become Word files the same, also after opening and saving them now", async () => {
+    await fc.assert(fc.asyncProperty(fc.array(piece, { minLength: 1, maxLength: 3 }), pageLetter, async (pieces, page) => {
+      const old = was.prepareTemplateWrite(throughEditor(docOf(pieces, page), "template", was.buildEditorExtensions));
+      const now = prepareTemplateWrite(throughEditor(old.contentJson as TiptapNode, "template"), undefined, old.contentJson as TiptapNode);
+      expect(now.content).toBe(old.content);
+      expect(now.contentJson).toEqual(old.contentJson);
+      const html = renderTemplateHtml({ contentJson: now.contentJson, data: DATA, partials: [] });
+      expect(html).toBe(was.renderTemplateHtml({ contentJson: old.contentJson, data: DATA, partials: [] }));
+      const word = { ...PAGE, ...BAND, bodyHtml: readEditableHtml(html), pageFont: pageFontOf(html), follows: documentLetterRule(html) === "now" };
+      expect(pageFontOf(html)).toEqual(was.pageFontOf(html));
+      expect(htmlToBlocks(word.bodyHtml)).toEqual(was.htmlToBlocks(word.bodyHtml));
+      expect(await partsOf(await buildDocx(word))).toEqual(await partsOf(await was.buildDocx(word)));
+
+      const live = makeLiveExample(old.contentJson as TiptapNode, DATA);
+      const then = was.renderLiveHtml(was.checkLiveJson(stored(live)));
+      expect(renderLiveHtml(live)).toBe(then);
+      const saved = stampLiveLetter(live, { doc: throughEditor(live.doc, "live"), state: live.state });
+      expect(liveChangeSummary(live, saved)).toMatchObject({ text: false, summary: "Saved without changes" });
+      expect(renderLiveHtml(readStoredLive(stored(saved))!)).toBe(then);
+    }), { numRuns: 60 });
+  }, 120_000);
+
+  it.runIf(existsSync(chromePath()))("is the very same PDF from Chrome, with a letterhead, justified words and a tab typed in the text", async () => {
+    const long = "ZZ words of a letter\tthat go on for more than one line of the page, so that breaking lines is seen as well. ".repeat(4);
+    const wordsOf = (text: string) => [{ look: null, bold: false, text }] as never;
+    const old = docOf([{ numbered: true, pageBreakBefore: false, repeat: null, lines: [{ kind: "paragraph", align: "justify", words: wordsOf(long) }, { kind: "wideTable", align: null, words: wordsOf("ZZ cell") }, { kind: "bulletList", align: null, words: wordsOf(long) }] }], { font: "gelasio", sizePt: 10, lineHeight: 1.15, afterPt: 6 });
+    const html = renderTemplateHtml({ contentJson: old, data: DATA, partials: [] });
+    const input = { ...PAGE, html, header: BAND.headerHtml, footer: BAND.footerHtml };
+    // Without the time it was made, which is in every PDF.
+    const bytesOf = (pdf: Uint8Array) => Buffer.from(pdf).toString("latin1").replace(/\/(CreationDate|ModDate) ?\([^)]*\)/g, "").replace(/\/ID ?\[[^\]]*\]/g, "");
+    const [now, then] = await Promise.all([htmlToPdf(input), was.htmlToPdf(input)]);
+    expect(bytesOf(now) === bytesOf(then)).toBe(true);
+  }, 60_000);
 });
