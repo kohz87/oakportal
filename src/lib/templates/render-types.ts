@@ -1,4 +1,5 @@
 import type { DocumentNumbers } from "./numbering/numbering-types";
+import type { OakDocAgreement } from "./oak-doc/oak-doc-agreement-types";
 import type { SignPlace } from "./signatures/sign-mark";
 import type { TiptapNode } from "./tiptap-types";
 
@@ -29,6 +30,8 @@ export type RenderContext = {
   signatures: ReadonlyMap<TiptapNode, SignPlace>;
   // Whether the text being printed follows the rule "now" of letter-rule.ts.
   follows?: boolean;
+  // The agreement an engagement letter is made for, which its services, fees and companies come from. Left out for every other document.
+  agreement?: OakDocAgreement;
 };
 
 // The printed text of a live field; null when it has no value, and its name is shown in the marker instead.

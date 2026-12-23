@@ -6,6 +6,7 @@ import { readLetter } from "./letter/read-letter";
 import { numberDocument } from "./numbering/number-document";
 import { renderNode } from "./render-node";
 import type { ExpandedBlock, PartialMap, RenderMode, RenderContext, TemplateScope } from "./render-types";
+import type { OakDocAgreement } from "./oak-doc/oak-doc-agreement-types";
 import { nestedValues } from "./nested-values";
 import { listCopies } from "./repeats/list-copies";
 import { readRepeatRows } from "./repeats/read-repeat-rows";
@@ -18,13 +19,14 @@ import type { TiptapNode } from "./tiptap-types";
 
 // Renders the body of a template document as HTML. In preview mode the data fills the tokens, partial and repeat blocks are
 // expanded, and only the sections that are on are printed, numbered and on the page they ask for: by the ticks given, else by their rules and
-// defaults. A repeated section is printed for each person or resolution of its list. In source mode the tokens are kept as written and every section is there, without numbers or page breaks.
+// defaults. An engagement letter's services, fees and companies come from agreement. A repeated section is printed for each person or resolution of its list. In source mode the tokens are kept as written and every section is there, without numbers or page breaks.
 export function renderTemplateBody(
   stored: TiptapNode,
   data: Record<string, unknown>,
   partials: PartialMap,
   mode: RenderMode,
   ticks: Pick<DecideInput, "person" | "batch"> = {},
+  agreement?: OakDocAgreement,
 ): string {
   const doc = readLetter(stored);
   const isNow = letterRule(doc) === "now";
@@ -42,6 +44,7 @@ export function renderTemplateBody(
     pageBreaks: new Set(),
     fields: new Map(),
     signatures: new Map(),
+    ...(agreement && !source ? { agreement } : {}),
   };
   const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) =>
     blocks.map(({ node, scope: own, follows = isNow }) => {

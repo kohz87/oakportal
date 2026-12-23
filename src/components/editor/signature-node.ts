@@ -3,6 +3,7 @@ import { OAK_SIGNATURE, SIGNATURE_FIELDS, type SignatureAttrs } from "@/lib/temp
 import { FIELD_TOKEN } from "@/lib/templates/placeholder-token";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { signatureLines } from "@/lib/templates/signatures/signature-lines";
+import { SIGNATURE_PURPOSE_LABELS } from "@/lib/templates/signatures/signature-purpose-labels";
 import { readSignatureAttrs } from "./read-signature-attrs";
 
 const DATA = "data-oak-signature";
@@ -14,15 +15,15 @@ export const SignatureNode = Node.create({
   group: "block",
   atom: true,
   addAttributes() {
-    return { role: { default: "", rendered: false }, fields: { default: [...SIGNATURE_FIELDS], rendered: false } };
+    return { role: { default: "", rendered: false }, fields: { default: [...SIGNATURE_FIELDS], rendered: false }, purpose: { default: null, rendered: false } };
   },
   parseHTML() {
     return [{ tag: "div[" + DATA + "]", getAttrs: (element) => readSignatureAttrs(element.getAttribute(DATA)) }];
   },
   renderHTML({ node }) {
-    const { role, fields } = node.attrs as SignatureAttrs;
+    const { role, fields, purpose } = node.attrs as SignatureAttrs;
     const says = role.replace(FIELD_TOKEN, (_token, key: string) => ruleFieldLabel(key));
     const lines = signatureLines({ fields }, "", says).map(({ text, fill }) => ["span", {}, text + fill]);
-    return ["div", { [DATA]: JSON.stringify({ role, fields }), class: "tpl-sign" }, ...lines];
+    return ["div", { [DATA]: JSON.stringify({ role, fields, purpose }), class: "tpl-sign" }, ...(purpose ? [["span", { class: "tpl-sign-for" }, SIGNATURE_PURPOSE_LABELS[purpose]]] : []), ...lines];
   },
 });

@@ -62,8 +62,9 @@ export async function planTemplateSwitch(ctx: Ctx, templateId: string): Promise<
   if (found.kind === "use") {
     const rival = found.word.isActive ? null : await findStandIn(ctx, found.word.id);
     if (rival) stops.push("“" + rival.name + "” already stands in for this Word template. Go back to the Word template there first.");
+    // A version made since holds them as blocks; only an old one still asks for them as fields.
     if (readPlaceholderKeys(found.made.placeholders).some((key) => AGREEMENT_SLOTS.has(key))) {
-      stops.push("This letter prints an agreement's services, fees or companies, which an Oakportal template can't do yet. Keep the Word template for agreements.");
+      stops.push("This version was made before Oakportal templates could print an agreement's services, fees and companies. Make a new Oakportal version of the Word template, and use that one.");
     }
   }
   const stuck = swaps ? automations.filter((one) => one.on && one.problems.length > 0).length : 0;

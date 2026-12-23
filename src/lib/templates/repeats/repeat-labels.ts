@@ -6,4 +6,6 @@ export const REPEAT_LABELS: Record<SectionRepeat, string> = {
   shareholders: "each shareholder",
   contacts: "each contact picked",
   resolutions: "each resolution",
+  signers: "each signer of the agreement",
+  authorisedRepresentatives: "each authorised representative of the agreement",
 };

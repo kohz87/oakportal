@@ -2,14 +2,16 @@ import type { Element } from "domhandler";
 import { findDescendants } from "@/lib/templates/oak-doc/find-descendants";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import type { AgreementPart } from "@/lib/templates/sections/agreement-attrs-schema";
 import { addNote } from "./add-note";
+import { agreementBlock } from "./agreement-block";
 import type { Block, Converter, Scope } from "./convert-types";
 import { AGREEMENT_SLOTS } from "./is-structure-tag";
 
-const WHAT: Record<string, string> = { "agreement.serviceSections": "services", "agreement.feeTable": "fees", "agreement.entityAppendix": "companies" };
+const PARTS: Record<string, AgreementPart> = { "agreement.serviceSections": "services", "agreement.feeTable": "fees", "agreement.entityAppendix": "companies" };
 
 // The numbered resolutions as a section repeated for each resolution (heading and wording), and an engagement letter's services, fees or
-// companies as a field on its own line that holds their place.
+// companies as the block an agreement fills.
 export function slotBlocks(cx: Converter, slot: Element, scope: Scope): Block[] {
   const tag = sdtPropertyVal(slot, "tag");
   // The controls of the layout inside the slot belong to it.
@@ -17,11 +19,7 @@ export function slotBlocks(cx: Converter, slot: Element, scope: Scope): Block[] 
   const base = { rule: scope.rule, repeat: scope.repeat, list: null, breakBefore: false, breakAfter: false };
   const line = (type: string, text: string, attrs?: TiptapNode["attrs"]): TiptapNode => ({ type, ...(attrs ? { attrs } : {}), content: [{ type: "text", text }] });
   const agreement = AGREEMENT_SLOTS.get(tag);
-  if (agreement) {
-    cx.place = "The agreement's " + WHAT[agreement];
-    addNote(cx, "missing", "agreement-block", "The agreement's " + WHAT[agreement] + " are not printed by an Oakportal template yet. A blank field holds their place.", tag);
-    return [{ ...base, node: line("paragraph", "{{" + agreement + "}}"), place: cx.place }];
-  }
+  if (agreement) return [agreementBlock(cx, slot, scope, PARTS[agreement]!)];
   cx.place = "The numbered resolutions";
   if (scope.inCell || scope.repeat) {
     addNote(cx, "missing", "repeat-place", "The numbered resolutions stand inside a table or another list, where a section cannot be.", tag);

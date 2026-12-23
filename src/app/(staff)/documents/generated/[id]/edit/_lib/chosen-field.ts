@@ -1,6 +1,6 @@
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { nodeFields } from "@/components/editor/node-fields";
-import { readLiveField } from "@/lib/live-doc/read-live-field";
+import { isBlankField } from "@/lib/live-doc/is-blank-field";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 
@@ -9,5 +9,5 @@ import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 export function chosenField(doc: ProseNode, pos: number): FieldAttrs | null {
   const state = doc.attrs.live as LiveState;
   const fields = nodeFields(doc, pos);
-  return fields.find((attrs) => !readLiveField(state, attrs)?.value.trim()) ?? fields[0] ?? null;
+  return fields.find((attrs) => isBlankField(state, attrs)) ?? fields[0] ?? null;
 }

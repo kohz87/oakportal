@@ -2,16 +2,19 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { findReplacedWordTemplates } from "./find-replaced-word-templates";
 import { PURGE_BATCH_LIMIT } from "./purge-limit";
 import { tryPurge } from "./try-purge";
 
 // Hard-deletes templates deleted before the cutoff. Skipped: any template a generated document, a batch item or an
 // e-signing SharePoint filing uses (the filing holds a plain id). Preset items cascade.
+// A Word template that was replaced by its Oakportal version is the way back, so only a person deletes it for good, never the nightly job.
 export async function purgeDocumentTemplates(ctx: Ctx, cutoff: Date): Promise<{ purged: number; skipped: number }> {
   await requirePermission(ctx, "bin", "delete");
   const scoped = getScopedDb(ctx);
+  const kept = ctx.actor === "person" ? [] : [...(await findReplacedWordTemplates(ctx))];
   const candidates = await scoped.documentTemplate.findMany({
-    where: { deletedAt: { lt: cutoff }, generatedDocuments: { none: {} }, generationBatchItems: { none: {} } },
+    where: { id: { notIn: kept }, deletedAt: { lt: cutoff }, generatedDocuments: { none: {} }, generationBatchItems: { none: {} } },
     select: { id: true, name: true },
     take: PURGE_BATCH_LIMIT,
   });

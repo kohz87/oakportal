@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { FieldType } from "@/lib/templates/fields/field-spec";
+import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { fieldKeySchema, personKeySchema, personListSchema, sectionIdSchema, signatureIdSchema } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionNodeSchema } from "@/lib/templates/sections/sectioned-doc-schema";
-import { storableJsonSchema } from "@/lib/templates/sections/storable-json-schema";
+import { MAX_JSON_CHARS, storableJsonSchema } from "@/lib/templates/sections/storable-json-schema";
 import { findLiveStateProblem } from "./find-live-state-problem";
 
 // GeneratedDocument.liveState and GeneratedDocumentVersion.liveState: the values, sections and people of a live document. The text itself
@@ -67,6 +68,24 @@ export const livePersonSchema = z.strictObject({
 // A person taken out of the document, with their copy of each repeated section, by that section's id.
 export const removedPersonSchema = livePersonSchema.extend({ parked: z.record(sectionIdSchema, sectionNodeSchema) });
 
+const agreementText = z.string().max(2_000);
+// The agreement an engagement letter was made for, as it was read last: what its services, fee table and companies print. The scope of work is
+// HTML that was cleaned here, so it is never taken from a browser (find-live-change-problem.ts).
+export const liveAgreementSchema = z.strictObject({
+  entities: z.array(z.strictObject({ id: z.string().max(100), name: agreementText, uen: agreementText })).max(500),
+  services: z
+    .array(
+      z.strictObject({
+        id: z.string().max(100),
+        name: agreementText,
+        // As much as the whole letter may hold: a standard clause alone may be larger than any smaller limit here.
+        html: z.string().max(MAX_JSON_CHARS),
+        fees: z.array(z.strictObject({ entityId: z.string().max(100), description: agreementText, amountText: agreementText, wholeAmountText: agreementText })).max(2_000),
+      }),
+    )
+    .max(500),
+}) satisfies z.ZodType<OakDocAgreement>;
+
 export const liveStateSchema = storableJsonSchema.pipe(
   z
     .strictObject({
@@ -78,6 +97,8 @@ export const liveStateSchema = storableJsonSchema.pipe(
       sectionOrder: z.array(sectionIdSchema),
       people: z.record(personListSchema, z.array(livePersonSchema)),
       removedPeople: z.record(personListSchema, z.array(removedPersonSchema)),
+      // Only in an engagement letter.
+      agreement: liveAgreementSchema.optional(),
     })
     .superRefine((state, ctx) => {
       const problem = findLiveStateProblem(state);

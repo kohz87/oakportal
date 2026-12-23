@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
+import { agreementAttrsSchema } from "./agreement-attrs-schema";
 
-// The shared contract of sectioned templates and live documents: the attributes of the four Oakportal nodes in the editor JSON.
+// The shared contract of sectioned templates and live documents: the attributes of the five Oakportal nodes in the editor JSON.
 // Every schema is strict and changes nothing (no trimming, no defaults), so what parses is stored exactly as it was sent.
 
 // The node names in contentJson.
@@ -9,10 +10,14 @@ export const OAK_SECTION = "oakSection";
 export const OAK_FIELD = "oakField";
 export const OAK_REF = "oakRef";
 export const OAK_SIGNATURE = "oakSignature";
+export const OAK_AGREEMENT = "oakAgreement";
 
 export const SECTION_USES = ["required", "on", "off"] as const;
-export const SECTION_REPEATS = ["directors", "shareholders", "contacts", "resolutions"] as const;
+export const SECTION_REPEATS = ["directors", "shareholders", "contacts", "resolutions", "signers", "authorisedRepresentatives"] as const;
 export const SIGNATURE_FIELDS = ["signature", "name", "date"] as const;
+// Whose signature a block of an engagement letter is for: the firm's, the client's on the letter or on a statement of work, or a specimen of an
+// authorised representative's.
+export const SIGNATURE_PURPOSES = ["provider", "clientAcceptance", "statementOfWork", "specimen"] as const;
 
 // The rule operators are those evaluateCondition decides; the type stops the two lists from drifting apart.
 type RuleOperator = OakDocCondition["operator"];
@@ -60,6 +65,7 @@ export const signatureAttrsSchema = z.strictObject({
     .array(z.enum(SIGNATURE_FIELDS))
     .min(1, "A signature block needs at least one line.")
     .refine((fields) => new Set(fields).size === fields.length, "A signature block lists each line once."),
+  purpose: z.enum(SIGNATURE_PURPOSES).nullable().optional(),
   // Only in a live document (name-signatures.ts). person is whose block it is when an {{#each}} wrote it out.
   id: signatureIdSchema.optional(),
   person: listedPersonSchema.nullable().optional(),
@@ -70,10 +76,12 @@ export const OAK_NODE_ATTRS = {
   [OAK_FIELD]: fieldAttrsSchema,
   [OAK_REF]: refAttrsSchema,
   [OAK_SIGNATURE]: signatureAttrsSchema,
+  [OAK_AGREEMENT]: agreementAttrsSchema,
 } as const;
 
 export type SectionUse = (typeof SECTION_USES)[number];
 export type SectionRepeat = (typeof SECTION_REPEATS)[number];
+export type SignaturePurpose = (typeof SIGNATURE_PURPOSES)[number];
 export type SignatureField = (typeof SIGNATURE_FIELDS)[number];
 export type SectionRule = z.infer<typeof sectionRuleSchema>;
 export type SectionAttrs = z.infer<typeof sectionAttrsSchema>;

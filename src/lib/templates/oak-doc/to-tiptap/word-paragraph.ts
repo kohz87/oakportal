@@ -11,9 +11,9 @@ import { listRefOf } from "./list-ref-of";
 import { noteWordPart } from "./note-word-part";
 import { paragraphSpacing } from "./paragraph-spacing";
 import { placeOf } from "./place-of";
+import { WORD_ALIGN } from "./word-align";
 import { wordInline } from "./word-inline";
 
-const ALIGN: Record<string, string> = { center: "center", right: "right", end: "right", both: "justify", distribute: "justify" };
 const TYPED_BULLET = /^\s*[•●▪◦‣·]\s*/;
 
 // One Word paragraph as a paragraph, heading or list line. In a table cell a page break has no meaning and is reported.
@@ -45,7 +45,7 @@ export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): 
   const breakBefore = inline.breakBefore || isWordOn(childNamed(properties, "w:pageBreakBefore"));
   const breakAfter = inline.breakAfter || (section !== undefined && childNamed(section, "w:type")?.attribs["w:val"] !== "continuous");
   if (scope.inCell && (breakBefore || breakAfter)) addNote(cx, "missing", "page-break", "A page break inside a table is gone.");
-  const align = ALIGN[childNamed(properties, "w:jc")?.attribs["w:val"] ?? ""];
+  const align = WORD_ALIGN[childNamed(properties, "w:jc")?.attribs["w:val"] ?? ""];
   const attrs = { ...(heading ? { level: heading } : {}), ...(align ? { textAlign: align } : {}) };
   const node: TiptapNode = { type: heading ? "heading" : "paragraph", ...(Object.keys(attrs).length > 0 ? { attrs } : {}), ...(nodes.length > 0 ? { content: nodes } : {}) };
   if (paragraph.children.filter(isTag).some((child) => child.name === "w:framePr") || childNamed(properties, "w:framePr")) addNote(cx, "changed", "frame", "Text in a frame of its own prints in the run of the text.");

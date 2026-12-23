@@ -34,7 +34,7 @@ export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null
     const type = node.type.name;
     if (type === OAK_FIELD) {
       const field = readLiveField(state, node.attrs as FieldAttrs);
-      const blank = !field?.value.trim();
+      const blank = !field?.value.trim() && !field?.mayBeBlank;
       const label = field?.label ?? String(node.attrs.key);
       const next = parent?.maybeChild(index + 1)?.text ?? "";
       add({ class: blank ? "oak-field oak-field-blank" : "oak-field", title: label }, { fieldText: blank ? label : dropDoubledStop(field!.value, next) });

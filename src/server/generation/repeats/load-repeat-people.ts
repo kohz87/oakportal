@@ -9,6 +9,7 @@ import { personQuestionsInDoc } from "@/lib/templates/repeats/person-questions-i
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import { toRepeatRows, type RepeatPerson } from "@/lib/templates/repeats/to-repeat-rows";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
+import { loadAgreementPeople } from "../agreement/load-agreement-people";
 import { loadPickedPeople } from "../people/load-picked-people";
 import { readPickedPeople } from "../people/read-picked-people";
 import { defaultPeople } from "./default-people";
@@ -16,13 +17,15 @@ import { defaultPeople } from "./default-people";
 export type RepeatPeople = Record<string, RepeatPerson[]>;
 
 // The people of every list these sections print for one company, by the list's tag: those picked, else the list's default, each with the
-// answers given about them. ID numbers are masked. A section that is off has its people too: whoever switches it on later must find them there.
-// But it asks nothing yet, so answers are checked only for the sections that are on, and a picked person who is gone is left out of a list only
-// sections that are off print. For a section that is on, an answer that does not fit, or a picked person who is gone, throws.
+// answers given about them; an agreement's signers and representatives are those chosen on it. ID numbers are masked. A section that is off
+// has its people too: whoever switches it on later must find them there. But it asks nothing yet, so answers are checked only for the sections
+// that are on, and a picked person who is gone is left out of a list only sections that are off print. For a section that is on, an answer that
+// does not fit, or a picked person who is gone, throws.
 export async function loadRepeatPeople(
   ctx: Ctx,
   input: {
     companyId: string;
+    documentId: string;
     // When the people were picked.
     since: Date;
     sections: readonly SectionNode[];
@@ -50,5 +53,8 @@ export async function loadRepeatPeople(
   if (filled.issues.length > 0) {
     throw new ValidationError("Some answers about people need fixing before this document can be made. " + filled.issues.slice(0, 3).map((issue) => issue.message).join(" "));
   }
-  return Object.fromEntries(Object.entries(filled.items).map(([tag, list]) => [tag, toRepeatRows(list)]));
+  return {
+    ...Object.fromEntries(Object.entries(filled.items).map(([tag, list]) => [tag, toRepeatRows(list)])),
+    ...(await loadAgreementPeople(ctx, { companyId, documentId: input.documentId, repeats: input.sections.map(({ attrs }) => attrs.repeat) })),
+  };
 }

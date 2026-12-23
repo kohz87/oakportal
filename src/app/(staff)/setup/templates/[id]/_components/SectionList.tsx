@@ -6,6 +6,7 @@ import type { PartialOption } from "@/components/editor/PartialMenu";
 import { insertSection } from "@/components/editor/insert-section";
 import { pieceRanges, type PieceRange } from "@/components/editor/piece-ranges";
 import { putCursorIn } from "@/components/editor/put-cursor-in";
+import { selectedAgreement } from "@/components/editor/selected-agreement";
 import { selectedPiece } from "@/components/editor/selected-piece";
 import { selectedSignature } from "@/components/editor/selected-signature";
 import { Button, Card } from "@/components/ui";
@@ -16,6 +17,7 @@ import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { AgreementSettings } from "./AgreementSettings";
 import { SectionSettings } from "./SectionSettings";
 import { SignatureSettings } from "./SignatureSettings";
 import { SplitByHeadings } from "./SplitByHeadings";
@@ -36,6 +38,7 @@ export function SectionList({ editor, specs, partials }: SectionListProps) {
   const chosen = selectedPiece(editor.state);
   const at = pieces.findIndex((piece) => piece.from === chosen?.from);
   const signature = selectedSignature(editor.state);
+  const agreement = selectedAgreement(editor.state);
   const [added, setAdded] = useState(0);
   const choose = (piece: PieceRange) => {
     editor.view.dispatch(putCursorIn(editor.state.tr, piece.from));
@@ -76,6 +79,7 @@ export function SectionList({ editor, specs, partials }: SectionListProps) {
         </span>
       </Card>
       {signature ? <SignatureSettings key={signature.at} editor={editor} signature={signature} /> : null}
+      {agreement ? <AgreementSettings key={agreement.at} editor={editor} agreement={agreement} /> : null}
       {sectioned && chosen ? <SectionSettings editor={editor} piece={chosen} first={at === 0} last={at === pieces.length - 1} specs={specs} partials={partials} /> : null}
     </>
   );

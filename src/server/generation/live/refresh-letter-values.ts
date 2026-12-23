@@ -6,6 +6,7 @@ import { findMaskedIds } from "@/lib/live-doc/find-masked-ids";
 import { movedPeopleText } from "@/lib/live-doc/people/moved-people-text";
 import { applyLiveRules } from "@/lib/live-doc/apply-live-rules";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
+import { checkLiveJson } from "@/lib/live-doc/check-live-json";
 import { fieldSource } from "@/lib/live-doc/field-source";
 import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
 import { liveYearEnd } from "@/lib/live-doc/live-year-end";
@@ -23,6 +24,7 @@ import { lookupPath } from "@/lib/templates/lookup-path";
 import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
 import { findDeadRefs } from "@/lib/templates/numbering/find-dead-refs";
 import { assertDraftDocument } from "../assert-draft-document";
+import { letterFieldValues } from "../agreement/letter-field-values";
 import { loadLiveDocument } from "../load-live-document";
 import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
 import { loadPrintData } from "../load-print-data";
@@ -30,6 +32,7 @@ import { readItemAnswers } from "../sources/read-item-answers";
 import { resolveCompanyAnswers } from "../sources/resolve-company-answers";
 import { loadMadeLive } from "../versions/load-made-live";
 import { loadTypedIds } from "./load-typed-ids";
+import { refreshLiveAgreement } from "./refresh-live-agreement";
 import { refreshLivePeople } from "./refresh-live-people";
 import { readStoredLive } from "./read-stored-live";
 import { writeLiveDocument } from "./write-live-document";
@@ -70,15 +73,19 @@ export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoi
     return { doc: live.doc, state };
   };
   // The answers first: they decide the sections, and these say which question holds the financial year of the fees.
-  const answered = applyLiveRules(read(before, { ...formatFieldValues((batch.masterFieldValues ?? {}) as Record<string, string>, specs).values, ...answers.values, ...answers.typedIds }, false)).live;
+  const master = (batch.masterFieldValues ?? {}) as Record<string, string>;
+  const answered = applyLiveRules(read(before, { ...formatFieldValues(master, specs).values, ...letterFieldValues(ctx, master), ...answers.values, ...answers.typedIds }, false)).live;
   const loaded = await loadPrintData(ctx, companyId, { idFields: [], idKeys: {}, mayPrint: false, secrets: new Set(), documentYearEnd: liveYearEnd(answered) });
   const { people: listed } = makeLivePeople(loaded.data, loaded.peopleIdKeys);
   const { live: peopled, moved } = await refreshLivePeople(ctx, { live: read(answered, loaded.data, true), made: await loadMadeLive(ctx, documentId), companyId, listed, addJoined, ...by });
   const people = movedPeopleText(moved);
   const joined = [...new Set(moved.joined)];
   if (!peopled.doc.content?.length) throw new ConflictError(people + " Nothing of it is left. Make a new letter.", joined.length > 0 ? { joined } : {});
-  const { live: after, typedIds } = maskTypedIds(applyLiveRules(peopled).live, known, newId);
+  const current = await refreshLiveAgreement(ctx, { live: peopled, documentId, companyId, ...by });
+  const { live: after, typedIds } = maskTypedIds(applyLiveRules(current).live, known, newId);
   const reprint = !doc.pdfFileId || !sameJson(before, after) || (findMaskedIds(after, doc.content).length > 0 && (await mayPrintFullIds(ctx)));
+  // What could not be opened again must never be stored: a scope of work can be too large for the letter.
+  if (reprint) checkLiveJson({ contentJson: after.doc, liveState: after.state });
   if (reprint) await writeLiveDocument(ctx, { doc, before, after, typedIds, reason: "refreshed" });
   return { missing: blankKeys(after), message: deadRefsText(findDeadRefs(renderLiveHtml(after))), people, left: moved.left, joined };
 }

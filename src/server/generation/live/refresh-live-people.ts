@@ -14,6 +14,7 @@ import { repeatedSections } from "@/lib/live-doc/people/repeated-sections";
 import { sameListedPerson } from "@/lib/live-doc/people/same-listed-person";
 import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
 import { updatePerson } from "@/lib/live-doc/people/update-person";
+import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import { partyRule } from "@/lib/templates/party/party-rule";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import { toRepeatRows } from "@/lib/templates/repeats/to-repeat-rows";
@@ -24,7 +25,8 @@ import { listNewPeople } from "./list-new-people";
 // The document with everybody in its lists as the records have them now. listed holds the company's own lists, for those an {{#each}} wrote
 // out. Whoever has left is taken out: from a repeated section with their copy kept, from an {{#each}} line by line, without what somebody wrote
 // (made is the document as it was made; without it every line counts as written on). Whoever joined since is named, and put in only with
-// addJoined. What somebody typed about a person who is still there stays, and so does somebody typed in a listed person's place.
+// addJoined. What somebody typed about a person who is still there stays, and so does somebody typed in a listed person's place. An agreement's signers
+// and representatives are its own choice (refresh-live-agreement.ts).
 export async function refreshLivePeople(
   ctx: Ctx,
   input: { live: LiveDocument; made: LiveDocument | null; companyId: string; listed: Readonly<Record<string, readonly LivePerson[]>>; addJoined: boolean; at: string; byId: string | null },
@@ -42,7 +44,7 @@ export async function refreshLivePeople(
   };
   for (const [list, people] of Object.entries(live.state.people)) {
     const repeat = listRepeat(list);
-    if (repeat === "resolutions") continue;
+    if (repeat === "resolutions" || isAgreementRepeat(repeat)) continue;
     const known = [...people, ...(live.state.removedPeople[list] ?? [])];
     const patterns = repeat ? repeatedSections(live.state, list) : [];
     const shown = patterns.some(({ attrs }) => live.state.sections[attrs.id]!.on);

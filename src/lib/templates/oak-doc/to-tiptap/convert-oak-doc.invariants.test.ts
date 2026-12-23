@@ -97,7 +97,9 @@ describe("converting any Word template", () => {
         const words = await compareConvertedWords(bytes, converted);
         if (words.ran && !notes.some((note) => note.part === "missing")) {
           same += 1;
-          expect(words.differences).toEqual([]);
+          // Text for the holders of a post is for one of them now: only with two or three of them may the words differ.
+          expect(words.differences.filter((one) => !/^(Two|Three) people hold the post$/.test(one.when))).toEqual([]);
+          if (!notes.some((note) => note.code === "officer-one")) expect(words.same).toBe(true);
         }
       }),
       { numRuns: 300 },

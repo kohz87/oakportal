@@ -2,6 +2,7 @@ import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table
 import { Image } from "@tiptap/extension-image";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Color, TextStyle } from "@tiptap/extension-text-style";
+import { AgreementNode } from "./agreement-node";
 import { FieldTokenHighlight } from "./field-token-highlight";
 import { FieldNode } from "./field-node";
 import { KeptLayout } from "./kept-layout";
@@ -28,8 +29,8 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TextStyle,
     TextLetter.configure({ follows }),
     ...(documentMode ? [KeptLayout, NumberMark] : []),
-    ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, SectionUpkeep] : []),
-    ...(live ? [LiveDocumentNode, SectionNode, RefNode, FieldNode, LiveSignatureNode, LiveUpkeep.configure(live)] : []),
+    ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, SectionUpkeep] : []),
+    ...(live ? [LiveDocumentNode, SectionNode, RefNode, FieldNode, LiveSignatureNode, AgreementNode, LiveUpkeep.configure(live)] : []),
     // The empty last line the editor adds by itself would stand outside the sections, so it is not added after one, and never in a live document,
     // where it would look like an edit.
     StarterKit.configure({ heading: { levels: [1, 2, 3] }, ...(sections ? { document: false, trailingNode: { notAfter: [SectionNode.name] } } : {}), ...(live ? { document: false, trailingNode: false } : {}) }),
