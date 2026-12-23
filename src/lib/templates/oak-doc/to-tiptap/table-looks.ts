@@ -62,6 +62,7 @@ export function tableLooks(cx: Converter, table: Element, rows: readonly Row[], 
         align: ALIGNS[childNamed(properties, "w:vAlign")?.attribs["w:val"] ?? ""] ?? "top",
         ...(width >= 20 ? { width: Math.min(1200, roundPoints(width / 20)) } : {}),
         ...(isWhole ? { whole: true as const } : {}),
+        exact: true as const,
         ...(least === undefined ? {} : { height: Math.min(1200, Math.max(1, least)) }),
       };
       at += cell.span;

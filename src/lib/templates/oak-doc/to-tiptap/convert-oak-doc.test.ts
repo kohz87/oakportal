@@ -132,9 +132,9 @@ describe("conditions and repeats", () => {
 
 describe("what does not carry over", () => {
   // Fault 3 of the review of round 4.
-  it("notes a field about a listed person that Oakportal has not, which holds the version", async () => {
+  it("notes a field about a listed person that Oakportal has not, and leaves it out as Word does", async () => {
     const { notes } = await convert(W.repeat("repeat.shareholders", W.p(["shareholder.name", "shareholder.address", "shareholder.something", "item.shares"].map((tag) => W.field(tag)).join(""))) + W.repeat("repeat.officers.secretary", W.p(W.field("officer.name") + W.field("officer.phone") + W.field("officer.adress"))));
-    expect(notes.map((note) => [note.part, note.code, note.tag])).toEqual([["missing", "person-field-unknown", "shareholder.something"], ["missing", "person-field-unknown", "officer.adress"]]);
+    expect(notes.map((note) => [note.part, note.code, note.tag])).toEqual([["changed", "person-field-unknown", "shareholder.something"], ["changed", "person-field-unknown", "officer.adress"]]);
   });
 
   it("reports a condition it cannot make a rule of, keeps the text, and shows the words differ", async () => {
@@ -204,10 +204,9 @@ describe("what does not carry over", () => {
       ["tracked-change", W.p(text + "<w:ins>" + W.run(" new") + "</w:ins><w:del><w:r><w:delText>old</w:delText></w:r></w:del>")],
       ["columns", W.p(text) + '<w:sectPr><w:cols w:num="2"/></w:sectPr>'],
       ["small-capitals", W.p(text + W.run("Small", "<w:smallCaps/>"))],
-      ["text-colour", W.p(text + W.run("Red", '<w:color w:val="FF0000"/>'))],
+      ["text-colour", W.p(text + W.run("Red", '<w:color w:val="FF8800"/>'))],
       ["shading", W.p(text + W.run("Marked", '<w:highlight w:val="yellow"/>'))],
       ["tab", W.p(text + "<w:r><w:tab/></w:r>" + text, '<w:tabs><w:tab w:val="right" w:pos="9000"/></w:tabs>')],
-      ["tab", W.p(text + "<w:r><w:rPr><w:strike/></w:rPr><w:tab/></w:r>")],
       ["line-look", W.text("Signed", '<w:pBdr><w:bottom w:val="wave" w:sz="4"/></w:pBdr>')],
       ["date-format", W.p(text + W.field("custom.day_date", "Day", "", '<w:date><w:dateFormat w:val="yyyy, MMMM; dd"/></w:date>'))],
       ["no-source", W.p(text + W.field("company.nothing"))],

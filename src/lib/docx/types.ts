@@ -50,4 +50,6 @@ export interface BlockContext {
   keepsSpaces: boolean;
   // How high the font of the page is at single spacing, as a multiple of its size.
   ownLine: number;
+  // Whether the file is laid out as before Word 2013, where the place of a table is that of its text and not that of its edge (build-docx.ts).
+  insideIndent?: boolean;
 }

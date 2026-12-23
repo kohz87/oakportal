@@ -15,15 +15,15 @@ export const SignatureNode = Node.create({
   group: "block",
   atom: true,
   addAttributes() {
-    return { role: { default: "", rendered: false }, fields: { default: [...SIGNATURE_FIELDS], rendered: false }, purpose: { default: null, rendered: false } };
+    return { role: { default: "", rendered: false }, fields: { default: [...SIGNATURE_FIELDS], rendered: false }, purpose: { default: null, rendered: false }, place: { default: null, rendered: false } };
   },
   parseHTML() {
     return [{ tag: "div[" + DATA + "]", getAttrs: (element) => readSignatureAttrs(element.getAttribute(DATA)) }];
   },
   renderHTML({ node }) {
-    const { role, fields, purpose } = node.attrs as SignatureAttrs;
+    const { role, fields, purpose, place } = node.attrs as SignatureAttrs;
     const says = role.replace(FIELD_TOKEN, (_token, key: string) => ruleFieldLabel(key));
-    const lines = signatureLines({ fields }, "", says).map(({ text, fill }) => ["span", {}, text + fill]);
-    return ["div", { [DATA]: JSON.stringify({ role, fields, purpose }), class: "tpl-sign" }, ...(purpose ? [["span", { class: "tpl-sign-for" }, SIGNATURE_PURPOSE_LABELS[purpose]]] : []), ...lines];
+    const lines = signatureLines({ fields, place }, "", says).map(({ text, fill }) => ["span", {}, text + fill]);
+    return ["div", { [DATA]: JSON.stringify({ role, fields, purpose, ...(place ? { place } : {}) }), class: "tpl-sign" }, ...(purpose ? [["span", { class: "tpl-sign-for" }, SIGNATURE_PURPOSE_LABELS[purpose]]] : []), ...lines];
   },
 });

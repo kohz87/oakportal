@@ -67,4 +67,36 @@ describe("the marks of a printed signature block", () => {
       expect(raw).toContain("https://zz.example/real");
     }
   }, 60_000);
+
+  // A line that stands where a Word template has it: the box to sign in is the room beside it, and nothing moves for that.
+  it.runIf(hasChrome)("reach over the room beside a line with a place of its own, and move nothing", async () => {
+    const placed = (text: string, above: number, below: number): TiptapNode => ({ type: "oakSignature", attrs: { role: "", fields: ["signature"], purpose: "provider", place: { line: { type: "paragraph", content: [{ type: "text", text }] }, above, below } } });
+    const html = (above: number, below: number) => renderTemplateHtml({ contentJson: { type: "doc", content: [...Array.from({ length: 4 }, () => para("ZZ start")), placed("____________", above, below), para("ZZ under"), placed("\u00a0", 0, below), para("ZZ end")] }, data: {}, partials: [] });
+    const [bare, roomy] = await Promise.all([html(0, 0), html(40, 30)].map((one) => htmlToSignablePdf({ html: one, pageSize: "A4", margins: MARGINS })));
+    expect(await wordsOn(roomy!.bytes)).toEqual(await wordsOn(bare!.bytes));
+    const mm = (share: number) => share * 297;
+    const [line, blank] = roomy!.anchors.map((one, index) => ({ up: mm(bare!.anchors[index]!.y - one.y), more: mm(one.height - bare!.anchors[index]!.height), wide: one.width * 210 }));
+    expect([line!.up, line!.more].map((one) => Math.round(one))).toEqual([14, 25]);
+    expect([blank!.up, blank!.more].map((one) => Math.round(one))).toEqual([0, 11]);
+    expect(blank!.wide).toBeGreaterThan(165);
+    expect(line!.wide).toBeLessThan(40);
+  }, 60_000);
+
+  // Its room can run past the end of a page, above the line or under it: the box is the part on the page of the line.
+  it.runIf(hasChrome)("are on the page of their line, inside its text, wherever the page ends", async () => {
+    const placed = (above: number, below: number): TiptapNode => ({ type: "oakSignature", attrs: { role: "", fields: ["signature"], purpose: "provider", place: { line: { type: "paragraph", content: [{ type: "text", text: "____________" }] }, above, below } } });
+    const cases = ([[60, 100], [60, 0], [0, 100]] as const).flatMap(([above, below]) => [25, 27, 28, 29, 30, 32].map((lines) => ({ above, below, lines })));
+    for (const { above, below, lines } of cases) {
+      const html = renderTemplateHtml({ contentJson: { type: "doc", content: [...Array.from({ length: lines }, () => para("ZZ")), placed(above, below), para("ZZ end")] }, data: {}, partials: [] });
+      const { bytes, anchors } = await htmlToSignablePdf({ html, pageSize: "A4", margins: MARGINS });
+      const line = (await wordsOn(bytes)).find(({ text }) => text.includes("___"))!;
+      const [box] = anchors;
+      const says = [above, below, lines].join();
+      expect([says, anchors.length, box!.page]).toEqual([says, 1, line.page]);
+      expect(line.y, says).toBeGreaterThan(box!.y);
+      expect(line.y, says).toBeLessThanOrEqual(box!.y + box!.height + 0.002);
+      expect(box!.y * 297, says).toBeGreaterThan(24.4);
+      expect((box!.y + box!.height) * 297, says).toBeLessThan(272.5);
+    }
+  }, 120_000);
 });

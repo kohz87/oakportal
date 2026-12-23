@@ -1,5 +1,6 @@
 import { normaliseLabel } from "@/lib/templates/oak-doc/normalise-label";
 import type { OakDocAgreement, OakDocAgreementFee, OakDocAgreementService } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
+import type { TableLook } from "@/lib/templates/block-look/block-look-types";
 import type { FeeRow } from "@/lib/templates/sections/agreement-attrs-schema";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { chargeLines } from "./charge-lines";
@@ -8,8 +9,8 @@ import { standardFeeRows } from "./standard-fee-rows";
 
 // The fee table of an agreement as an ordinary table, by the template's own layout or the standard one: each company with fees, with its
 // services in the order drafted. A service whose single charge is named like it shows the amount on its own line; otherwise each charge has
-// its line. The words and amounts are those the Word letter prints (render-fee-prototype.ts, fill-sow-row.ts), and amounts are never added up.
-export function expandFeeTable(rows: readonly FeeRow[] | null, agreement: OakDocAgreement): TiptapNode[] {
+// its line. look: the place and width of a layout of its own. The words and amounts are those the Word letter prints (render-fee-prototype.ts, fill-sow-row.ts), and amounts are never added up.
+export function expandFeeTable(rows: readonly FeeRow[] | null, agreement: OakDocAgreement, look?: TableLook): TiptapNode[] {
   if (!rows) return [{ type: "table", content: standardFeeRows(agreement) }];
   const inside = rows.filter(({ part }) => part === "service" || part === "charge");
   const at = rows.findIndex(({ part }) => part !== "once");
@@ -42,5 +43,5 @@ export function expandFeeTable(rows: readonly FeeRow[] | null, agreement: OakDoc
     });
   });
   const content = rows.flatMap(({ part, row }, index) => [...(index === at ? companies : []), ...(part === "once" ? [row] : [])]);
-  return content.length > 0 ? [{ type: "table", content }] : [];
+  return content.length > 0 ? [{ type: "table", ...(look ? { attrs: { look } } : {}), content }] : [];
 }

@@ -75,6 +75,8 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
     if (found === null) return false;
     if (marks.has("smallcaps") && !marks.has("caps")) addNote(cx, "changed", "small-capitals", "Small capitals print as full capitals.");
     notePlainLooks(cx, marks, found.text);
+    // One that is left out is in the report.
+    if (found.text === "") hidden = true;
     push(found.text, marks, href, found.look);
     last = "";
     return true;
@@ -91,10 +93,10 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
       } else if (child.name === "w:tab") {
         // A hidden one takes no place.
         if (marks.has("vanish")) continue;
-        if (marks.has("strike")) noteTab(cx, "struck");
         notePlainLooks(cx, marks, " ");
-        // Its line is drawn in the letters of its place.
-        out.nodes.push({ type: OAK_TAB, ...(marks.has("underline") ? { marks: [...letterMarks(cx, marks), { type: "underline" }] } : {}) });
+        // Its lines are drawn in the letters of its place.
+        const drawn = ["underline", "strike"].filter((mark) => marks.has(mark)).map((type) => ({ type }));
+        out.nodes.push({ type: OAK_TAB, ...(drawn.length > 0 ? { marks: [...letterMarks(cx, marks), ...drawn] } : {}) });
         last = "";
       }
       else if (child.name === "w:noBreakHyphen") type("-", marks, href);

@@ -18,8 +18,9 @@ export type Scope = { rule: OakDocCondition | null; repeat: RepeatRef | null; in
 
 // A list paragraph: its list, depth and number (for a numbered one). list is null for a bullet typed as text. form: how its number is written.
 export type ListRef = { list: string | null; ordered: boolean; level: number; number: number; form?: string };
-// How the bullet or number of a line stands before it: what follows it and how it is aligned; mark: the bullet, null for one we have not. form: the numbers, where they are not 1., 2., 3.
-export type ListPlace = { after: string; align: string; mark: ListMark | null; form?: ListForm };
+// How the bullet or number of a line stands before it: what follows it and how it is aligned; mark: the bullet, null for one we have not. form: the numbers, where they are not 1., 2., 3. signs: how many letters and signs
+// the longest of them has.
+export type ListPlace = { after: string; align: string; mark: ListMark | null; form?: ListForm; signs: number };
 
 // One converted block and what it depends on.
 export type Block = Pick<Scope, "rule" | "repeat"> & { node: TiptapNode; list: ListRef | null; breakBefore: boolean; breakAfter: boolean; place: string };

@@ -26,8 +26,12 @@
 .tpl-paper .ProseMirror ul[style*="--oak-hang"]>li>:first-child::before{content:var(--oak-mark,"•")}
 .tpl-paper .ProseMirror ol[style*="--oak-hang"]>li>:first-child::before{content:counter(list-item) "."}
 .tpl-paper .ProseMirror ol[style*="--oak-numbers"]>li>:first-child::before{content:var(--oak-open) counter(list-item,var(--oak-numbers)) var(--oak-close)}
-/* An underlined tab, as src/lib/templates/tabs/tab-page-css.ts prints it. */
+/* An underlined or struck tab, as src/lib/templates/tabs/tab-page-css.ts prints it. */
 .tpl-paper .ProseMirror u [data-oak-tab]{border-bottom:max(1px,.07em) solid;vertical-align:-.13em}
+.tpl-paper .ProseMirror s [data-oak-tab]{border-bottom:max(1px,.07em) solid;vertical-align:.26em}
+.tpl-paper .ProseMirror :is(u s,s u) [data-oak-tab]{border-top:max(1px,.07em) solid;height:.39em;vertical-align:-.13em}
+/* A table row no higher than in Word, as src/lib/templates/block-look/cell-page-css.ts prints it. */
+.tpl-paper .ProseMirror :is(td,th)[style*="--oak-over"]::after{content:"";display:block;margin-top:calc(-1*var(--oak-over))}
 .tpl-paper .ProseMirror blockquote{margin:0 0 var(--doc-after,8pt) 16px;color:#444;border-left:3px solid #ddd;padding-left:12px}
 .tpl-paper .ProseMirror pre{background:#f4f4f5;padding:8px;border-radius:6px;white-space:pre-wrap}
 .tpl-paper .ProseMirror hr{border:0;border-top:1px solid #ccc;margin:12px 0}

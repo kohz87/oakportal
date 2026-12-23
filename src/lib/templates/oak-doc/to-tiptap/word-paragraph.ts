@@ -23,6 +23,9 @@ import { TYPED_BULLET } from "./typed-bullet";
 import { WORD_ALIGN } from "./word-align";
 import { wordInline } from "./word-inline";
 
+// How many signs the longest number of a kind has that a list is likely to come to.
+const LONGEST: Readonly<Record<string, number>> = { decimal: 2, lowerRoman: 5, upperRoman: 5 };
+
 // One Word paragraph as a paragraph, heading or list line. In a table cell a page break has no meaning and is reported.
 export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): Block {
   const text = elementText(paragraph).replace(/\s+/g, " ").trim();
@@ -49,7 +52,7 @@ export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): 
   let list = text === "" && heading ? null : listRefOf(cx, properties, style, heading !== null);
   const form = list?.ordered && numbered?.pattern ? listFormOf(numbered.pattern, numbered.level) : null;
   const isUsual = form?.numbers === "decimal" && form.around === "stop";
-  let listed: ListPlace | undefined = list && numbered?.pattern ? { after: numbered.pattern.after, align: numbered.pattern.align, mark: list.ordered ? null : listMarkOf(numbered.pattern.text), ...(form && !isUsual ? { form } : {}) } : undefined;
+  let listed: ListPlace | undefined = list && numbered?.pattern ? { after: numbered.pattern.after, align: numbered.pattern.align, mark: list.ordered ? null : listMarkOf(numbered.pattern.text), ...(form && !isUsual ? { form } : {}), signs: numbered.pattern.text.replace(/%\d/g, "0".repeat(LONGEST[numbered.pattern.format] ?? 1)).length } : undefined;
   const [first, second] = nodes;
   const bullet = first?.type === "text" ? (TYPED_BULLET.exec(first.text ?? "")?.[0] ?? null) : null;
   // A bullet typed before words that all start at one place is that of a list. Any other stays as it was typed, so that its lines break as they did.
@@ -59,7 +62,7 @@ export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): 
     if (first!.text === "") nodes.shift();
     if (nodes[0]?.type === OAK_TAB) nodes.shift();
     list = { list: null, ordered: false, level: 0, number: 0 };
-    listed = { after: "tab", align: "left", mark: listMarkOf(bullet) };
+    listed = { after: "tab", align: "left", mark: listMarkOf(bullet), signs: 1 };
   }
   const section = childNamed(properties, "w:sectPr");
   if (section) noteWordPart(cx, section);

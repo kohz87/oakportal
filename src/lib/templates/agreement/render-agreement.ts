@@ -18,7 +18,7 @@ export function renderAgreement(node: TiptapNode, scope: TemplateScope, ctx: Ren
   const print = (nodes: readonly TiptapNode[]) => nodes.map((one) => renderNode(one, scope, { ...ctx, mode: "source" })).join("\n");
   const html =
     prints.part === "services"
-      ? serviceSectionsHtml(agreement.services, { ...prints, startsPage: ctx.pageBreaks.has(node) })
-      : print(prints.part === "fees" ? expandFeeTable(prints.rows, agreement) : expandCompanyLines(prints.lines, agreement.entities));
+      ? serviceSectionsHtml(agreement.services, { ...prints, startsPage: ctx.pageBreaks.has(node), print })
+      : print(prints.part === "fees" ? expandFeeTable(prints.rows, agreement, prints.look) : expandCompanyLines(prints.lines, agreement.entities));
   return style === "" ? html : "<div" + style + ">" + html + "</div>";
 }

@@ -33,7 +33,8 @@ describe("converting an engagement letter", () => {
     const [services, fees] = printed(doc);
     expect(((fees as { rows: unknown }).rows as { part: string }[]).map(({ part }) => part)).toEqual(["once", "company", "company", "service", "charge", "once"]);
     expect(JSON.stringify(fees)).toContain("ZZ Statement of work");
-    expect(services).toEqual({ part: "services", newPage: true, align: "justify" });
+    const line = { type: "paragraph", attrs: { textAlign: "justify" }, content: [{ type: "text", text: "x" }] };
+    expect(services).toEqual({ part: "services", newPage: true, align: "justify", model: { lines: [line, line], off: [] } });
   });
 
   it("says so when a layout does not fit, and prints the standard one", async () => {

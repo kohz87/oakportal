@@ -45,6 +45,8 @@ src/components/editor/signature-editing.test.ts — Tests adding, selecting, cha
 src/components/editor/live-signature-lines.ts — The lines of a signature block of a made document, with its person and blanks
 src/components/editor/signature-node.ts — The signature block as an editor node: one piece between the paragraphs
 src/components/editor/text-block-key.ts — What a line of text says, for telling whether it is still as it was made
+src/components/editor/text-ink.ts — Editor extension of the template editor: keeps the few colours of words a Word file may give a template
+src/components/editor/text-ink.test.ts — Tests that a colour of our list stays through a save and a copy, and that no other gets in
 src/components/editor/write-own-text.ts — Puts these words in the place of the field at pos, looking as the field did, so that place no longer follows the value
 src/components/editor/agreement-node.ts — The services, fee table or companies of an engagement letter as an editor node: one piece, drawn as it prints
 src/components/editor/agreement-editing.test.ts — Tests adding, changing, deleting and pasting an agreement block in the editor

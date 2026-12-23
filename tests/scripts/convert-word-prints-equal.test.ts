@@ -9,11 +9,12 @@ import { convertSample } from "../helpers/convert-sample";
 import { printOwnWordFile } from "../helpers/print-own-word-file";
 import { printableWord } from "../helpers/printable-word";
 import { wordPrintBodies } from "../helpers/word-print-bodies";
+import { wordPrintShapes } from "../helpers/word-print-shapes";
 import { wordSample } from "../helpers/word-sample";
 
 // The real Chrome and LibreOffice: skipped where one of them is not installed.
 describe.runIf(canPrintBoth())("a converted template beside its Word template, both really printed", () => {
-  it.concurrent.each(Object.entries(wordPrintBodies()))("%s: every line stands and looks as in Word, whoever fills it in", async (_what, { body, ...parts }) => {
+  it.concurrent.each(Object.entries({ ...wordPrintBodies(), ...wordPrintShapes() }))("%s: every line stands and looks as in Word, whoever fills it in", async (_what, { body, ...parts }) => {
     const bytes = await printableWord(body, parts);
     const made = await convertSample(bytes);
     const found: string[] = [];

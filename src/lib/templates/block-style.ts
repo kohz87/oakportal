@@ -20,12 +20,15 @@ export function blockStyle(node: TiptapNode, ctx: RenderContext): string {
   const moved = mark && !isPlaced && (hangsNumber(node) || !mark.label) ? NUMBER_STEP_PT * Math.min(mark.level, MAX_NUMBER_LEVEL) : null;
   // The place of a numbered clause is its number's: a paragraph's own is not used there, and a table's counts from it.
   const placed: BlockLook | null = moved === null || !own ? own : own.kind === "table" ? { kind: "table", look: { ...own.look, left: roundPoints(own.look.left + moved) } } : own.kind === "paragraph" ? { kind: "paragraph", look: { ...own.look, left: undefined, first: undefined } } : own;
+  const signature = node.type === OAK_SIGNATURE ? (node.attrs as SignatureAttrs) : null;
+  // A line to sign on that is set as in its Word file goes over to a page as it does there.
+  const isLine = Boolean(signature?.place) && signature?.fields.join() === "signature";
   const styles = [
     align ? "text-align:" + align : "",
     moved !== null && own?.kind !== "table" ? "margin-left:" + moved + "pt" : "",
     mark?.label && hangsNumber(node) ? "text-indent:-" + NUMBER_STEP_PT + "pt" : "",
-    node.type === OAK_SIGNATURE ? "break-inside:avoid" : "",
-    node.type === OAK_SIGNATURE && (node.attrs as SignatureAttrs).fields.join() === "signature" ? "break-after:avoid" : "",
+    signature && !isLine ? "break-inside:avoid" : "",
+    signature && !isLine && signature.fields.join() === "signature" ? "break-after:avoid" : "",
     ctx.pageBreaks.has(node) ? "break-before:page" : "",
     placed ? lookStyle(placed) : "",
   ].filter(Boolean);

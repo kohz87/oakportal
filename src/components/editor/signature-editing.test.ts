@@ -1,5 +1,6 @@
 import { Editor, type JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
+import { dropEmptyLooks } from "@/lib/templates/block-look/drop-empty-looks";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -7,6 +8,7 @@ import { buildEditorExtensions } from "./editor-extensions";
 import { insertSignature } from "./insert-signature";
 import { pieceRanges } from "./piece-ranges";
 import { putCursorIn } from "./put-cursor-in";
+import { readSignatureAttrs } from "./read-signature-attrs";
 import { selectedSignature } from "./selected-signature";
 import { setSignatureAttrs } from "./set-signature-attrs";
 
@@ -20,7 +22,7 @@ describe("a signature block in the editor", () => {
     const editor = open([section("a", [para("ZZ"), para()]), section("b", [para("ZZ")])]);
     editor.view.dispatch(insertSignature(editor.state, "Director"));
     expect(shape(editor)).toEqual([["paragraph", "oakSignature", "paragraph"], ["paragraph"]]);
-    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Director", fields: ["signature", "name", "date"], purpose: null });
+    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Director", fields: ["signature", "name", "date"], purpose: null, place: null });
     // With the block selected, the next one goes after it.
     editor.view.dispatch(insertSignature(editor.state, ""));
     expect(shape(editor)[0]).toEqual(["paragraph", "oakSignature", "oakSignature", "paragraph"]);
@@ -35,7 +37,20 @@ describe("a signature block in the editor", () => {
     const editor = open([section("a", [para("ZZ")])]);
     editor.view.dispatch(insertSignature(editor.state, ""));
     editor.view.dispatch(setSignatureAttrs(editor.state, selectedSignature(editor.state)!, { role: "Company secretary", fields: ["signature"] }));
-    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Company secretary", fields: ["signature"], purpose: null });
+    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Company secretary", fields: ["signature"], purpose: null, place: null });
     expect(findTemplateDocProblem(editor.getJSON() as TiptapNode)).toBeNull();
+  });
+
+  it("keeps the place its line has in a Word file, through copying too, and is stored without one when it has none", () => {
+    const place = { line: { type: "paragraph", content: [{ type: "text", text: "____" }] }, above: 20, below: 0 };
+    const attrs = { role: "", fields: ["signature"], purpose: "provider", place };
+    const editor = open([section("a", [para("ZZ"), { type: "oakSignature", attrs }])]);
+    const node = editor.state.doc.firstChild!.child(1);
+    expect(node.attrs).toEqual(attrs);
+    expect(dropEmptyLooks(editor.getJSON())).toMatchObject({ content: [{ content: [{}, { attrs }] }] });
+    // What it is copied as holds it, and is read again.
+    const [, copied] = node.type.spec.toDOM!(node) as unknown as [string, Record<string, string>];
+    expect(readSignatureAttrs(Object.values(copied).find((one) => one.startsWith("{"))!)).toEqual(attrs);
+    expect(dropEmptyLooks({ type: "oakSignature", attrs: { ...attrs, place: null } })).toEqual({ type: "oakSignature", attrs: { role: "", fields: ["signature"], purpose: "provider" } });
   });
 });

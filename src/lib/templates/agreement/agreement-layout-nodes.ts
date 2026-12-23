@@ -7,5 +7,6 @@ export function agreementLayoutNodes(node: TiptapNode): readonly TiptapNode[] {
   if (node.type !== OAK_AGREEMENT) return [];
   const { prints } = node.attrs as AgreementAttrs;
   if (prints.part === "fees") return prints.rows?.map(({ row }) => row) ?? [];
+  if (prints.part === "services") return prints.model?.lines ?? [];
   return prints.part === "companies" ? (prints.lines ?? []) : [];
 }

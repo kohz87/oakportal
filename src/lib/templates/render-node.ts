@@ -32,7 +32,7 @@ export function renderNode(node: TiptapNode, scope: TemplateScope, ctx: RenderCo
       return "<br>";
     case OAK_TAB:
       // Only a line under it is seen on a tab.
-      return node.marks?.some((mark) => mark.type === "underline") ? applyMarks(TAB_HTML, node.marks) : TAB_HTML;
+      return node.marks?.some((mark) => ["underline", "strike"].includes(mark.type)) ? applyMarks(TAB_HTML, node.marks) : TAB_HTML;
     case "paragraph": {
       const all = renderChildren(node, scope, ctx);
       const isEmptied = scope.emptyDetails && node.content?.length && isEmptyInside(all);

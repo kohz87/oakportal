@@ -1,5 +1,6 @@
 import type { Element } from "domhandler";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
+import { TEXT_COLOURS } from "@/lib/templates/letter/text-colours";
 import { isShaded } from "./is-shaded";
 import { isWordOn } from "./is-word-on";
 
@@ -23,7 +24,7 @@ export function plainLooks(properties: Element | undefined): Record<PlainLook, b
   const shading = childNamed(properties, "w:shd");
   const raised = value("w:vertAlign");
   return {
-    colour: colour === undefined ? undefined : !DARK.test(colour),
+    colour: colour === undefined ? undefined : !DARK.test(colour) && !TEXT_COLOURS.has("#" + colour.toUpperCase()),
     shade: shading && isShaded(shading),
     marked: highlight === undefined ? undefined : highlight !== "none",
     "underline-kind": line === undefined ? undefined : !["single", "none"].includes(line),

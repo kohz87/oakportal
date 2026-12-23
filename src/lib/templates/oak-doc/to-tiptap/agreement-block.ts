@@ -12,6 +12,7 @@ import type { Block, Converter, Scope } from "./convert-types";
 import { feeLayout } from "./fee-layout";
 import { isWordOn } from "./is-word-on";
 import { listNodes } from "./list-nodes";
+import { serviceModel } from "./service-model";
 import { wordBlocks } from "./word-blocks";
 import { WORD_ALIGN } from "./word-align";
 
@@ -26,11 +27,11 @@ export function agreementBlock(cx: Converter, slot: Element, scope: Scope, part:
   const read = (): AgreementPrints | null => {
     if (part === "services") {
       const model = childNamed(findDescendants(slot, "w:p")[0], "w:pPr");
-      return { part, newPage: isWordOn(childNamed(model, "w:pageBreakBefore")), align: WORD_ALIGN[childNamed(model, "w:jc")?.attribs["w:val"] ?? ""] ?? null };
+      return { part, newPage: isWordOn(childNamed(model, "w:pageBreakBefore")), align: WORD_ALIGN[childNamed(model, "w:jc")?.attribs["w:val"] ?? ""] ?? null, model: serviceModel(inner, slot) };
     }
     if (part === "fees") {
       const rows = feeLayout(inner, slot, scope);
-      return rows === "unfit" ? null : { part, rows: rows === "standard" ? null : rows };
+      return rows === "unfit" ? null : rows === "standard" ? { part, rows: null } : { part, ...rows };
     }
     const content = childNamed(slot, "w:sdtContent");
     if (!content || findControlsTagged(content, TAGS.entityName).length === 0) return standard;
@@ -42,6 +43,8 @@ export function agreementBlock(cx: Converter, slot: Element, scope: Scope, part:
   };
   const prints = read();
   const fits = prints !== null && agreementPrintsSchema.safeParse(prints).success && !inner.notes.some((note) => note.part === "missing");
+  // The wording comes with each agreement, so nobody knows yet whether it has any of these.
+  if (fits && prints.part === "services" && prints.model) addNote(cx, "changed", "service-wording", "Links in the scope of work print as plain text, and pictures and rules in it are left out. The Word letter did the same.", sdtPropertyVal(slot, "tag"));
   if (fits) cx.notes.push(...inner.notes);
   else addNote(cx, "missing", "agreement-block", "The agreement's " + WHAT[part] + " stand here in a layout of their own that Oakportal cannot print. They print in the standard layout, without its other wording.", sdtPropertyVal(slot, "tag"));
   return { node: { type: OAK_AGREEMENT, attrs: { prints: fits ? prints : standard } }, rule: scope.rule, repeat: scope.repeat, list: null, breakBefore: false, breakAfter: false, place: cx.place };

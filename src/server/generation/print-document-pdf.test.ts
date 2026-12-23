@@ -7,6 +7,7 @@ vi.mock("puppeteer-core", () => ({
     launch: async () => ({
       newPage: async () => ({
         setDefaultTimeout: vi.fn(), setDefaultNavigationTimeout: vi.fn(), setJavaScriptEnabled: vi.fn(), setRequestInterception: vi.fn(), on: vi.fn(), setContent: vi.fn(),
+        viewport: () => null, setViewport: vi.fn(), evaluate: vi.fn(),
         pdf: async (options: { headerTemplate: string; footerTemplate: string }) => {
           pdf.headers.push(options.headerTemplate, options.footerTemplate);
           return new Uint8Array();

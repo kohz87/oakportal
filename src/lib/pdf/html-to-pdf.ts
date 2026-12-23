@@ -7,9 +7,12 @@ import { bandRoom } from "./band-room";
 import { chromePath } from "./chrome-path";
 import { embedPageFont } from "./embed-page-font";
 import { openPlainPage } from "./open-plain-page";
+import { holdCellEnds } from "./hold-cell-ends";
 import { htmlBand } from "./html-band";
 import { reportChromeMissing } from "./report-chrome-missing";
+import { runOnLines } from "./run-on-lines";
 import { setJustified } from "./set-justified";
+import { setLongWords } from "./set-long-words";
 import { setTabs } from "./set-tabs";
 
 export type HtmlToPdfInput = {
@@ -53,11 +56,14 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
       if (input.header) text.top = Math.max(own.top, await bandRoom(spare, [input.header, bandMargins, bandFont], width));
       if (input.footer) text.bottom = Math.max(own.bottom, await bandRoom(spare, [input.footer, bandMargins, bandFont], width));
     }
-    // A hair less than there is: a line of words that only just fits goes on in Word, which counts in twentieths of a point.
-    const textWidth = Math.round((width - text.left - text.right - 0.04) * 100) / 100;
+    // A hair less than there is: a line of words that only just fits goes on in Word, which counts in twentieths of a point. A page that asks for its lines has the hair measured since.
+    const hair = typeof font !== "string" && font.lines ? 0.05 : 0.04;
+    const textWidth = Math.round((width - text.left - text.right - hair) * 100) / 100;
     // Chrome cuts off what stands out into a side margin of its own, such as the first words of a hanging paragraph or the line of a table. A page with margins of its own has them inside the sheet instead,
     // and is told its width: Chrome makes the text a third of a millimetre wider than the paper leaves room for.
     if (own) await page.addStyleTag({ content: "main{width:" + textWidth + "mm;padding:0 " + text.right + "mm 0 " + text.left + "mm}" });
+    await setLongWords(page, textWidth);
+    if (input.html.includes("--oak-over")) await runOnLines(page, holdCellEnds.toString(), true, textWidth);
     await setTabs(page, input.html, textWidth);
     await setJustified(page, input.html, textWidth);
     const pdf = await page.pdf({

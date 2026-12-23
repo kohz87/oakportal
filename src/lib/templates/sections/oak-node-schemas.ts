@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
 import { OFFICER_POSTS } from "@/lib/templates/repeats/officer-posts";
+import { signaturePlaceSchema } from "@/lib/templates/signatures/signature-place-schema";
 import { agreementAttrsSchema } from "./agreement-attrs-schema";
 import { OAK_SECTION } from "./oak-section-name";
 
@@ -13,6 +14,8 @@ export const OAK_FIELD = "oakField";
 export const OAK_REF = "oakRef";
 export const OAK_SIGNATURE = "oakSignature";
 export const OAK_AGREEMENT = "oakAgreement";
+
+export type { SignaturePlace } from "@/lib/templates/signatures/signature-place-schema";
 
 export const SECTION_USES = ["required", "on", "off"] as const;
 export const SECTION_REPEATS = ["directors", "shareholders", "contacts", "resolutions", "signers", "authorisedRepresentatives", "officers"] as const;
@@ -72,6 +75,8 @@ export const signatureAttrsSchema = z.strictObject({
     .min(1, "A signature block needs at least one line.")
     .refine((fields) => new Set(fields).size === fields.length, "A signature block lists each line once."),
   purpose: z.enum(SIGNATURE_PURPOSES).nullable().optional(),
+  // Where the line to sign on stands, for a block made from a Word file. The editor writes null for none; it is not stored (drop-empty-looks.ts).
+  place: signaturePlaceSchema.nullable().optional(),
   // Only in a live document (name-signatures.ts). person is whose block it is when an {{#each}} wrote it out.
   id: signatureIdSchema.optional(),
   person: listedPersonSchema.nullable().optional(),

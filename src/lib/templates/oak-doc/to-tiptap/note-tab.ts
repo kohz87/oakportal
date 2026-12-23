@@ -3,7 +3,6 @@ import type { Converter } from "./convert-types";
 
 const WHY = {
   stop: "goes to a stop that centres, right-aligns or fills the way to it with dots",
-  struck: "is struck through",
   align: "stands in a line that is centred or set right",
   place: "is placed from the edge of the page",
 } as const;

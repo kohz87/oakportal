@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { compareConvertedWords } from "../../src/lib/templates/oak-doc/to-tiptap/compare-converted-words";
 import { convertOakDoc } from "../../src/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
+import { SAMPLE_AGREEMENT } from "../../src/lib/templates/agreement/sample-agreement";
 import { convertSample } from "../helpers/convert-sample";
 import { printableWord } from "../helpers/printable-word";
 import { wordLostLooks } from "../helpers/word-lost-looks";
@@ -30,9 +31,16 @@ describe("what holds a converted version", () => {
 
   it("the harmless ones print the same words, filled in and blank", async () => {
     const W = wordSample();
+    // A scope of work with all a letter leaves out: the Word letter does so too.
+    const [service] = SAMPLE_AGREEMENT.services;
+    const { html } = service!;
+    onTestFinished(() => void (service!.html = html));
+    service!.html = html + '<p>ZZ see <a href="https://example.com">our page</a></p><hr><p><img src="data:," alt="ZZ picture">ZZ last</p>';
     const proofs: Record<string, string> = {
       "emptied-field": W.p(W.run("Kept ") + W.field("custom.gone", "Gone", "", "<w:showingPlcHdr/>") + W.run("words")),
       "condition-undefined": W.text("Before") + W.when("nowhere", W.text("Always there")) + W.text("After"),
+      "person-field-unknown": W.text("Before") + W.repeat("repeat.shareholders", W.p(W.field("shareholder.name") + W.run(" pays ") + W.field("shareholder.zzNothing"))) + W.text("After"),
+      "service-wording": W.text("Before") + W.control("agreement.serviceSections", W.text("[Services]")) + W.text("After"),
     };
     expect(Object.keys(proofs).sort()).toEqual([...HARMLESS_NOTES].sort());
     for (const [code, body] of Object.entries(proofs)) {

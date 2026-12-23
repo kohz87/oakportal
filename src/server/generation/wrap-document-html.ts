@@ -1,4 +1,5 @@
 import { escapeHtml } from "@/lib/templates/escape-html";
+import { cellPageCss } from "@/lib/templates/block-look/cell-page-css";
 import { listPageCss } from "@/lib/templates/block-look/list-page-css";
 import { tabPageCss } from "@/lib/templates/tabs/tab-page-css";
 import { letterMeta } from "@/lib/templates/letter/letter-meta";
@@ -17,6 +18,7 @@ export function wrapDocumentHtml(bodyHtml: string, font: PageFont = "georgia", r
     "</title><style>" +
     templatePageCss(font) +
     listPageCss(bodyHtml) +
+    cellPageCss(bodyHtml) +
     tabPageCss(bodyHtml) +
     ownMarginsCss(margins) +
     "</style></head><body><main>" +
