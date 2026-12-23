@@ -3424,8 +3424,10 @@ src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tes
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.test.ts — Tests for it
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.ts — IDLE_ESIGNING_STATE in its own file
-src/app/(staff)/documents/esigning/[id]/_lib/not-emailed-ids.ts — Signers whose invitation never left because email is not set up here, and on request those whose invitation failed
+src/app/(staff)/documents/esigning/[id]/_lib/not-emailed-ids.ts — Signers whose invitation never left because email is not set up here, and on request those whose invitation failed or is not recorded
 src/app/(staff)/documents/esigning/[id]/_lib/not-emailed-ids.test.ts — Tests for signers never emailed
+src/app/(staff)/documents/esigning/[id]/_lib/unrecorded-mail-ids.ts — Signers whose invitation was due and has no outcome in the trail, because the server ended before the email was recorded
+src/app/(staff)/documents/esigning/[id]/_lib/unrecorded-mail-ids.test.ts — Tests what counts as a record of the invitation
 src/app/(staff)/documents/esigning/[id]/_lib/audit-people.test.ts — Tests the filter keys, labels, counts, and the email and portal-id merge rules
 src/app/(staff)/documents/esigning/[id]/_lib/audit-people.property.test.ts — Property tests: unique labels and keys, counts match rows, a clear email or portal proof merges, no proof never does
 src/app/(staff)/documents/esigning/[id]/_lib/audit-people.ts — Who each audit row is about, and the people the trail can be filtered by with counts

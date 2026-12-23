@@ -47,6 +47,8 @@ export function buildCertificateInput(
   const notMailed = new Set(
     bundle.events.filter((e) => e.action === "EMAIL_FAILED").map((e) => e.recipientId + "|" + eventMailOutcome(e.metadata).mail),
   );
+  // Signers whose invitation is recorded as gone out: where it was due and is not, the "sent" line says the same.
+  const invited = new Set(bundle.events.filter((e) => e.action === "EMAIL_SENT" && eventMailOutcome(e.metadata).mail === "invite").map((e) => e.recipientId));
   // A CC person added by address only is shown as "CC", never as the part of the address before "@". An audit line has no
   // email beside it, so it carries the address: two such people stay apart, also when corrections are folded.
   const recipientName = (id: string | null) => {
@@ -110,7 +112,7 @@ export function buildCertificateInput(
         // Nor a reminder written while email is not set up here ({ emailed: false }): it was not sent.
         .filter((e) => !((e.action === "REMINDER_SENT" || e.action === "EXPIRY_REMINDER_SENT") && wasNotEmailed(e.metadata)))
         // A link staff share was only made: the event says so ({ shared: true }); older events do not, and keep their wording.
-        .map((e) => ({ e, linkOnly: e.action === "SENT" && (isSharedLink(e.metadata) || notMailed.has(e.recipientId + "|" + (eventMailOutcome(e.metadata).mail ?? "invite"))) }))
+        .map((e) => ({ e, linkOnly: e.action === "SENT" && (isSharedLink(e.metadata) || (eventMailOutcome(e.metadata).mailDue && !invited.has(e.recipientId)) || notMailed.has(e.recipientId + "|" + (eventMailOutcome(e.metadata).mail ?? "invite"))) }))
         .map(({ e, linkOnly }) => ({
           at: e.createdAt,
           label: linkOnly ? "Signing link created" : certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt), eventMailOutcome(e.metadata).invitation, signingAccess(e.metadata)),

@@ -12,14 +12,16 @@ export async function activateNextSigners(
 ): Promise<string[]> {
   const rows = await tx.esigningEnvelopeRecipient.findMany({
     where: { workspaceId, envelopeId },
-    select: { id: true, type: true, status: true, signingOrder: true, signingGroup: true, removedAt: true },
+    select: { id: true, type: true, status: true, signingOrder: true, signingGroup: true, removedAt: true, email: true },
   });
   const all: TurnRecipient[] = rows;
   const due = all.filter((r) => r.status === "QUEUED" && isMyTurn(all, r, mode)).map((r) => r.id);
   // { shared: true }: staff pass the link on themselves, so the certificate must not say it was sent.
   const envelope = due.length > 0 ? await tx.esigningEnvelope.findFirst({ where: { workspaceId, id: envelopeId }, select: { deliveryMethod: true } }) : null;
-  const metadata = envelope?.deliveryMethod === "SHARE_LINK" ? { shared: true } : undefined;
+  // { mailDue: true }: as activateRecipient writes it, for a signer whose email goes out after the commit.
+  const emailed = new Set(rows.filter((row) => envelope?.deliveryMethod === "EMAIL" && row.email).map((row) => row.id));
   for (const id of due) {
+    const metadata = envelope?.deliveryMethod === "SHARE_LINK" ? { shared: true } : emailed.has(id) ? { mailDue: true } : undefined;
     const minted = mintRecipientToken();
     const moved = await tx.esigningEnvelopeRecipient.updateMany({
       where: { workspaceId, id, status: "QUEUED" },

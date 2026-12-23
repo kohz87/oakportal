@@ -26,19 +26,30 @@
 .esg-pages-name > .s { display: block; }
 /* "Download all" with the reason it last gave no zip beneath it. */
 .esg-download-all { align-items: flex-end; gap: 4px; }
-/* The signers and copies tables keep the usual cell padding, so text stays clear of a striped row's edge. Every column is one
-   line except the name, which gives way first: a long name, or what holds the signer up under it, wraps. */
-.esg-signers table.t.cols-fixed td[data-col="name"] { white-space: normal; }
+/* The signers and copies tables keep the usual cell padding, so text stays clear of a striped row's edge. The status and the actions are
+   one line; the rest gives way: a long name (or what holds the signer up under it), an email, and a time between date and time. */
+.esg-signers table.t.cols-fixed td:is([data-col="name"], [data-col="email"], [data-col="viewed"], [data-col="signed"]) { white-space: normal; }
 /* An email wraps only where emailParts allows: never in the middle of a word, on any width. */
 .esg-signers table.t td[data-col="email"] { overflow-wrap: normal; word-break: normal; }
-/* On a smaller desktop the cells sit closer and the two times may break between date and time, so the columns still fit. */
-@media (min-width:768px) and (max-width:1439.98px) {
+/* On a smaller desktop the signers' columns give way, so nothing scrolls sideways: the email stands under the name, and Signed under
+   Viewed, each with its own label. The columns are shared by all rows (subgrid), as in a table. */
+@media (min-width:768px) and (max-width:1439.98px) and (min-height:561px),(min-width:901px) and (max-width:1439.98px) {
   .esg-signers table.t th, .esg-signers table.t td { padding-inline: 8px; }
-  .esg-signers table.t.cols-fixed td[data-col="viewed"], .esg-signers table.t.cols-fixed td[data-col="signed"] { white-space: normal; }
-}
-/* A table too wide for its card scrolls in its own box, which would cut off a row's "..." menu: it grows while one is open. */
-@media (min-width:768px) and (min-height:561px),(min-width:901px) {
-  .esg-signers .t-scroll[data-over]:has(td.act [aria-expanded="true"]) { padding-bottom: 220px; }
+  .esg-signers table.t:has(th[data-col="signed"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; min-width: 0; }
+  .esg-signers table.t:has(th[data-col="signed"]) :is(thead, tbody, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .esg-signers table.t:has(th[data-col="signed"]) colgroup, .esg-signers .t-scroll:has(th[data-col="signed"]) .col-grip { display: none; }
+  .esg-signers tr:has(> [data-col="signed"]) { grid-template-rows: auto 1fr; border-bottom: 1px solid var(--hair); }
+  .esg-signers tbody tr:last-child:has(> [data-col="signed"]) { border-bottom: 0; }
+  .esg-signers tr:has(> [data-col="signed"]) > :is(td, th) { border-bottom: 0; width: auto; min-width: 0 !important; }
+  .esg-signers tr > [data-col="signed"], .esg-signers tr:has(> [data-col="signed"]) > [data-col="email"] { grid-row: 2; padding-top: 0; }
+  .esg-signers tr:has(> [data-col="signed"]) > :is([data-col="name"], [data-col="email"]) { grid-column: 1; }
+  .esg-signers tr:has(> [data-col="signed"]) > td:is([data-col="name"], [data-col="viewed"]) { padding-bottom: 2px; }
+  .esg-signers tr:has(> [data-col="signed"]) > [data-col="status"] { grid-column: 2; grid-row: 1 / 3; }
+  .esg-signers tr:has(> [data-col="signed"]) > :is([data-col="viewed"], [data-col="signed"]) { grid-column: 3; }
+  .esg-signers tr:has(> [data-col="signed"]) > .act { grid-column: 4; grid-row: 1 / 3; }
+  .esg-signers td:is([data-col="viewed"], [data-col="signed"])::before { content: attr(data-l) " "; color: var(--muted); }
+  /* The labels are in the rows, so the headings of what moved are only for screen readers. */
+  .esg-signers thead tr > th:is([data-col="viewed"], [data-col="signed"]), .esg-signers thead tr:has(> [data-col="signed"]) > th[data-col="email"] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
 /* As cards on a phone, they start and end where every card's text does. */
 @media (max-width:767.98px),(max-width:900px) and (max-height:560px) {

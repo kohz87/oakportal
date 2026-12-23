@@ -19,6 +19,13 @@ describe("emailHasReached", () => {
     expect(emailHasReached([event("SENT", { mail: "resend" })])).toBe(false);
   });
 
+  it("counts an invitation that was due only once it is recorded as sent", () => {
+    const due = event("SENT", { mailDue: true });
+    expect(emailHasReached([due])).toBe(false);
+    expect(emailHasReached([due, event("EMAIL_SENT", { mail: "invite" })])).toBe(true);
+    expect(emailHasReached([due, event("EMAIL_SENT", { mail: "invite", maybeSent: true })])).toBe(false);
+  });
+
   it("counts a later reminder or resend that went out, and not one that did not", () => {
     for (const action of ["MANUAL_REMINDER_SENT", "REMINDER_SENT", "EXPIRY_REMINDER_SENT"]) {
       expect(emailHasReached([invited, failed, event(action)])).toBe(true);

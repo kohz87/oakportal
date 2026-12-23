@@ -286,6 +286,7 @@ tests/integration/forms-public-logo.test.ts — Integration: the public logo rou
 tests/integration/forms-public-frame.test.ts — Integration: the closed and thank-you states carry the form's logo and footer choice
 tests/integration/forms-imported-rules.test.ts — Integration: imported show or hide rules on submit, draft, page, publish and builder
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
+tests/integration/whole-seed.test.ts — prisma/seed.ts runs to its end on an empty database of its own, twice, with no blank in a document
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
 tests/integration/intake-bizfile-new-company.test.ts — Integration tests for reading a BizFile as a new company: proposal, approval, existing UEN, clashes (mocked AI)
@@ -320,6 +321,7 @@ tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, conn
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/envelope-signers-browser.test.ts — The signers and copies of an envelope in Chrome from 390 to 1440 px: nothing wider than its box, no words over each other, no menu cut off
 tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
 tests/no-raw-codes-in-ui.test.ts — Fails when an ALL_CAPS code is written as visible text in a component
@@ -792,6 +794,7 @@ scripts/e2e/lib/add-linked-contact.mjs — E2E: makes a contact and links it as 
 scripts/e2e/lib/build-envelope.mjs — walks the New envelope wizard to the review step with one signer
 scripts/e2e/lib/check-mail-mode.mjs — refuses to run unless MAIL_MODE is outbox
 scripts/e2e/lib/check.mjs — throws a readable error when an expectation is not met
+scripts/e2e/lib/check-nothing-wider.mjs — E2E step: at 1000, 1100, 1200 and 1440 px no box on the page scrolls sideways and nothing runs over its card
 scripts/e2e/lib/click-until.mjs — repeats a click until the expected element shows
 scripts/e2e/lib/config.mjs — base URLs, Chrome path, output folder and the per-run stamp and name
 scripts/e2e/lib/dialog.mjs — returns the open dialog locator

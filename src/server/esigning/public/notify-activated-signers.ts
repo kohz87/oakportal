@@ -5,6 +5,7 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { getScopedDb } from "@/lib/db/scoped";
 import { buildYourTurnMail } from "../mail/build-your-turn-mail";
 import { loadMailSender } from "../mail/load-mail-sender";
+import { recordMailOutcome } from "../record-mail-outcome";
 import { recordMailProblem } from "../record-mail-problem";
 import { signingLinkUrl } from "./signing-link-url";
 
@@ -35,6 +36,7 @@ export async function notifyActivatedSigners(workspaceId: string, envelopeId: st
     try {
       const sent = await sendMail(ctx, { to: [r.email], ...mail });
       if (sent.mode === "outbox") await recordMailProblem(ctx, { envelopeId, recipientId: r.id, mail: "invite", mailOff: true });
+      else await recordMailOutcome(ctx, { envelopeId, recipientId: r.id, mail: "invite", result: "sent" });
     } catch (err) {
       logger.error("signing mail failed", { envelopeId, error: err instanceof Error ? err.message : "unknown" });
       await recordMailProblem(ctx, { envelopeId, recipientId: r.id, mail: "invite", maybeSent: isMailMaybeSent(err) });

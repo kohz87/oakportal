@@ -24,10 +24,10 @@ const COLUMNS: readonly DataColumn<SignerRowData>[] = [
   { key: "signed", label: "Signed", width: "nowrap" },
 ];
 
-// No column is clipped or hidden, and all stay on one line but the name and, below 1440px, the two times, which may wrap.
-// A card too narrow scrolls in its own box.
-// The rem values are each column's least width.
-const WIDTHS = { name: "9rem", email: "12rem", status: "7rem", viewed: "9rem", signed: "9rem" };
+// No column is clipped or hidden, and nothing scrolls sideways: the name, the email and the two times may wrap, and below 1440px the email
+// goes under the name and Signed under Viewed (esigning-envelope.css). The rem values are each column's least width there, low enough that
+// the table is never forced wider than its card.
+const WIDTHS = { name: "7rem", email: "8rem", status: "6rem", viewed: "6rem", signed: "6rem" };
 const KEEP = ["email", "status", "viewed", "signed"];
 
 const SUBTITLES: Record<string, string> = { SEQUENTIAL: "Signing one by one", MIXED: "Signing in groups" };

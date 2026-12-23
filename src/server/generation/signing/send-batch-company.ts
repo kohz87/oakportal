@@ -45,6 +45,8 @@ export interface SentCompany {
   status: "sent" | "already" | "draft" | "changed" | "elsewhere";
   // The signers whose email did not go out, may not have, or stayed here because email is not set up. They have a link either way.
   notMailed: string[];
+  // The signers no email is recorded for: an earlier send was cut off after the envelope went out.
+  notRecorded: string[];
   mailOff: boolean;
   // The documents to look at, as they are now.
   changed: { id: string; title: string; revision: number }[];
@@ -59,7 +61,7 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
   personUserId(ctx, "send envelopes");
   for (const [module, action] of SEND_RIGHTS) await requirePermission(ctx, module, action);
   const envelopeId = batchEnvelopeId(ctx, args.batchId, args.companyId);
-  const result = (status: SentCompany["status"], more: Partial<SentCompany> = {}): SentCompany => ({ envelopeId, status, notMailed: [], mailOff: false, changed: [], ...more });
+  const result = (status: SentCompany["status"], more: Partial<SentCompany> = {}): SentCompany => ({ envelopeId, status, notMailed: [], notRecorded: [], mailOff: false, changed: [], ...more });
   return withSendGuard(envelopeId, async () => {
     const db = getScopedDb(ctx);
     const { companyName, documents } = await loadBatchCompany(ctx, args.batchId, args.companyId);

@@ -38,6 +38,7 @@ describe("envelope wording", () => {
     expect(eventLabel("EMAIL_FAILED", null, "reminder")).toBe("Reminder email could not be sent");
     expect(eventLabel("EMAIL_FAILED", null, "resend")).toBe("Signing link email could not be sent");
     expect(eventLabel("EMAIL_SENT", null, "invite", true)).toBe("Invitation email may have been sent");
+    expect(eventLabel("EMAIL_SENT", null, "invite")).toBe("Invitation email sent");
     expect(eventLabel("MANUAL_REMINDER_SENT", null, null, true)).toBe("Reminder by staff may have been sent");
     expect(eventLabel("EXPIRY_REMINDER_SENT", null, null, true)).toBe("Reminder before expiry may have been sent");
   });

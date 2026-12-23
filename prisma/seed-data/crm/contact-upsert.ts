@@ -1,8 +1,5 @@
-import { encryptIdNumber } from "../../../src/lib/crypto/id-number/encrypt-id-number";
-import { hashIdNumber } from "../../../src/lib/crypto/id-number/hash-id-number";
-import { idNumberPrefix } from "../../../src/lib/crypto/id-number/id-number-prefix";
-import { idNumberLast4 } from "../../../src/lib/crypto/id-number/id-number-last4";
 import type { ContactSeed } from "./contacts-data";
+import { idNumberFields } from "./id-number-fields";
 import type { SeedDb } from "./types";
 
 export async function upsertContact(db: SeedDb, workspaceId: string, seed: ContactSeed): Promise<string> {
@@ -19,11 +16,7 @@ export async function upsertContact(db: SeedDb, workspaceId: string, seed: Conta
     canonicalName: seed.name.toLowerCase(),
     corporateName: seed.corporate ? seed.name : null,
     corporateUen: seed.corporate ? seed.idNumber : null,
-    identificationType: seed.idType,
-    idNumberEncrypted: encryptIdNumber(seed.idNumber),
-    idNumberPrefix: idNumberPrefix(seed.idNumber),
-    idNumberLast4: idNumberLast4(seed.idNumber),
-    idNumberHash: hashIdNumber(seed.idNumber),
+    ...idNumberFields(seed),
     nationality: seed.nationality,
     isActive: true,
   };

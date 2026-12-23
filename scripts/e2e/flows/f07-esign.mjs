@@ -1,5 +1,6 @@
 import { buildEnvelope } from "../lib/build-envelope.mjs";
 import { check } from "../lib/check.mjs";
+import { checkNothingWider } from "../lib/check-nothing-wider.mjs";
 import { go } from "../lib/go.mjs";
 import { readOutboxLink } from "../lib/read-outbox-link.mjs";
 import { signAsClient } from "../lib/sign-as-client.mjs";
@@ -17,6 +18,7 @@ export async function f07Esign(page) {
   state.envelopePath = new URL(page.url()).pathname;
   // The address changes before the page has loaded ("Loading the envelope…").
   await page.locator("main").getByText(/^Sent \d/).first().waitFor({ timeout: 30000 });
+  await checkNothingWider(page, "the envelope, sent");
   const outboxLink = new URL(await readOutboxLink(signerEmail));
   const origin = await signingOrigin();
   await signAsClient(page.context().browser(), origin + outboxLink.pathname, signerName);
@@ -30,6 +32,7 @@ export async function f07Esign(page) {
   // The ID of the signature stands at its signer, and the public check page finds it.
   const signatureId = text.match(/SIG-[A-Z0-9]{4}-[A-Z0-9]{4}/)?.[0];
   check(signatureId, "the signature's ID on the envelope page");
+  await checkNothingWider(page, "the envelope, completed");
   await page.goto(origin + "/verify/" + signatureId, { waitUntil: "networkidle" });
   const found = await page.locator("body").innerText();
   check(found.includes("This signature is genuine") && found.includes(signatureId), "the check page finds the signature");

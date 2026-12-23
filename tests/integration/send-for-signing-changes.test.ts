@@ -148,7 +148,7 @@ describe.skipIf(!existsSync(chromePath()))("a batch sent for signing after somet
     await db.esigningEnvelopeEvent.deleteMany({ where: { envelopeId: first.envelopeId, action: "EMAIL_FAILED" } });
     const [envelope] = await envelopes();
     await db.esigningEnvelopeEvent.create({ data: { workspaceId: t.ws.id, envelopeId: first.envelopeId, recipientId: envelope!.recipients[0]!.id, action: "EMAIL_FAILED", metadata: { mail: "invite" } } });
-    expect(await sendBatchCompany(ctx, input(made, 0, t.companies))).toMatchObject({ status: "already", mailOff: false, notMailed: [envelope!.recipients[0]!.name] });
+    expect(await sendBatchCompany(ctx, input(made, 0, t.companies))).toMatchObject({ status: "already", mailOff: false, notMailed: [envelope!.recipients[0]!.name], notRecorded: expect.arrayContaining(envelope!.recipients.slice(1).map(({ name }) => name)) });
   }, 120_000);
 
   it("is not offered to somebody who may not file in the vault, where finalised documents go", async () => {

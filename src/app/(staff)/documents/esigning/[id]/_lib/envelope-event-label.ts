@@ -106,6 +106,7 @@ export function eventLabel(action: string, change?: string | null, mail?: MailKi
   if (notEmailed && action === "LINK_RESENT") return NOT_EMAILED_LABELS.resend;
   if (action === "EMAIL_FAILED" && mail && mail !== "decline" && mail !== "completion-no-links") return FAILED_LABELS[mail];
   if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
+  if (action === "EMAIL_SENT" && mail === "invite") return "Invitation email sent";
   const sentChange = action === "CORRECTED" && change ? SENT_CHANGE_LABELS[change] : undefined;
   if (sentChange) return sentChange;
   return EVENT_LABELS[action] ?? action;

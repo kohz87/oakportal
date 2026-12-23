@@ -59,8 +59,8 @@ vi.mock("./_components/SendReminderButton", () => ({ SendReminderButton: () => <
 vi.mock("./_components/VoidEnvelopeForm", () => ({ VoidEnvelopeForm: () => null }));
 vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: ({ previewHref }: { previewHref: string | null }) => <i data-preview={previewHref ?? "none"} /> }));
 vi.mock("./_components/EmailFailedNotice", () => ({
-  EmailFailedNotice: ({ names, maybeSentNames, notEmailedNames }: { names: string[]; maybeSentNames: string[]; notEmailedNames: string[] }) => (
-    <i>{"failed: " + names.join() + "; maybe: " + maybeSentNames.join() + "; not emailed: " + notEmailedNames.join()}</i>
+  EmailFailedNotice: ({ names, maybeSentNames, notEmailedNames, unrecordedNames, canSendAgain }: { names: string[]; maybeSentNames: string[]; notEmailedNames: string[]; unrecordedNames: string[]; canSendAgain: boolean }) => (
+    <i>{"failed: " + names.join() + "; maybe: " + maybeSentNames.join() + "; not emailed: " + notEmailedNames.join() + (unrecordedNames.length ? "; no record: " + unrecordedNames.join() + (canSendAgain ? ", send again" : ", copy") : "")}</i>
   ),
 }));
 
@@ -80,6 +80,24 @@ beforeEach(() => {
   world.canCreate = true;
   world.emails = new Map();
   world.emailIds = [];
+});
+
+describe("a signer no email is recorded for", () => {
+  const due = (ageMs: number) => ({ ...SENT, events: [{ action: "SENT", recipientId: "a", mail: null, mailDue: true, createdAt: new Date(Date.now() - ageMs) }] });
+
+  it("is named with Send again, or with the link where nothing can be emailed", async () => {
+    world.envelope = due(120_000);
+    expect(await render()).toContain("no record: Mei Ling Tan, send again");
+    world.transport = "outbox";
+    expect(await render()).toContain("no record: Mei Ling Tan, copy");
+  });
+
+  it("is not named while the email may be on its way, nor once they opened the link", async () => {
+    world.envelope = due(5_000);
+    expect(await render()).not.toContain("no record");
+    world.envelope = { ...due(120_000), recipients: [{ ...MEI, viewedAt: new Date() }, AHMAD] };
+    expect(await render()).not.toContain("no record");
+  });
 });
 
 describe("the Back button", () => {

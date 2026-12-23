@@ -21,6 +21,7 @@ import { personUserId } from "./person-user-id";
 import { sendEnvelopeSchema } from "./schemas";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
+import { recordMailOutcome } from "./record-mail-outcome";
 import { recordMailProblem } from "./record-mail-problem";
 import { sendProblemsMessage } from "./send-problems-message";
 import { sendSigningEmail } from "./send-signing-email";
@@ -114,6 +115,8 @@ export async function sendEnvelope(
         if (mail.mode === "outbox") {
           emailOff.push(signer.name);
           await recordMailProblem(ctx, { envelopeId: envelope.id, recipientId: signer.recipientId, mail: "invite", mailOff: true });
+        } else {
+          await recordMailOutcome(ctx, { envelopeId: envelope.id, recipientId: signer.recipientId, mail: "invite", result: "sent" });
         }
       } catch (err) {
         // A send that may have gone out is not reported as failed (the page would invite a resend); it is listed apart, and the signer's link works either way.

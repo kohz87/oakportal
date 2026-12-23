@@ -14,7 +14,7 @@ export function AuditTrailCard({ envelope, staffNames, staffEmails }: { envelope
   const perSigner = envelope.events.some((event) => event.action === "SENT" && event.recipientId);
   const events = envelope.events.filter((event) => !(perSigner && event.action === "SENT" && !event.recipientId));
   // The "sent" event is written before its mail goes out: the invitation, or the reminder or resend that had to make the link.
-  // Where that mail failed or is in doubt, it only says the link was made.
+  // Where that mail has a row of its own, or none was recorded (mailDue), it only says the link was made.
   const doubted = new Set(envelope.events.filter((event) => event.action !== "SENT" && event.mail).map((event) => event.recipientId + "|" + event.mail));
   // Links staff share are created, never sent.
   const shared = envelope.deliveryMethod === "SHARE_LINK";
@@ -23,7 +23,7 @@ export function AuditTrailCard({ envelope, staffNames, staffEmails }: { envelope
   const { rowPeople, options } = auditPeople({ events: events.map((event) => ({ ...event, draft: isDraft(event) })), recipients: envelope.recipients, staffNames, staffEmails });
   const rows = events.map((event, index) => ({
     title:
-      event.action === "SENT" && (shared || doubted.has(event.recipientId + "|" + (event.mail ?? "invite")))
+      event.action === "SENT" && (shared || event.mailDue || doubted.has(event.recipientId + "|" + (event.mail ?? "invite")))
         ? "Signing link created"
         : eventLabel(event.action, event.change, event.mail, event.maybeSent, event.notEmailed, event.invitation, event.noLinks, event),
     // A completion copy to an extra address has no recipient: its address is named instead.

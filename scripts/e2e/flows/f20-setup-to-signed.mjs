@@ -1,4 +1,5 @@
 import { check } from "../lib/check.mjs";
+import { checkNothingWider } from "../lib/check-nothing-wider.mjs";
 import { clickUntil } from "../lib/click-until.mjs";
 import { NAME } from "../lib/config.mjs";
 import { go } from "../lib/go.mjs";
@@ -52,6 +53,7 @@ export async function f20SetupToSigned(page) {
     await page.getByRole("tab", { name: new RegExp("^" + paper + ".*, 0 of 1 signed$") }).waitFor({ timeout: 30000 });
     await page.getByRole("tab", { name: new RegExp("^" + letter + ".*, To read$") }).waitFor();
     await page.locator('[aria-label="Document pages"] canvas').first().waitFor({ timeout: 30000 });
+    await checkNothingWider(page, "the envelope, sent");
 
     const origin = await signingOrigin();
     await signAsClient(page.context().browser(), origin + new URL(await readOutboxLink(signerEmail)).pathname, state.officerName);
