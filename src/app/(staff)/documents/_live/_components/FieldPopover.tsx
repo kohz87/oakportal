@@ -18,6 +18,7 @@ import { focusFirst } from "../_lib/focus-first";
 import { setLiveValues, type LiveValues } from "../_lib/set-live-values";
 import { typedValue } from "../_lib/typed-value";
 import { LiveAnswer } from "./LiveAnswer";
+import { PersonDateBox } from "./PersonDateBox";
 import { SamePerson } from "./SamePerson";
 
 export interface FieldPopoverProps {
@@ -90,6 +91,8 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
                 name="live-field"
                 onChange={change}
               />
+            ) : field && /(^|\.)appointmentDate$/.test(attrs.key) ? (
+              <PersonDateBox label={field.personName ? label + " · " + field.personName : label} value={value} onChange={(printed) => change({ [attrs.key]: typedValue(printed) })} />
             ) : field ? (
               <Field label={field.personName ? label + " · " + field.personName : label}>
                 <TextInput name="live-field" value={value} maxLength={500} onChange={(event) => change({ [attrs.key]: typedValue(event.target.value) })} />
@@ -100,7 +103,7 @@ export function FieldPopover({ boxRef, state, attrs, places, asks, anchor, onCha
             <p className="live-pop-from">{field?.value && from ? ((stored && asks.sourceText?.(attrs.key, stored)) ?? (from.source === "person" || from.source === "batch" ? "" : "From: ") + liveSourceText(from)) : "No value yet"}</p>
             {field ? (
               <>
-                <Button type="submit">{places > 1 ? "Change in all " + places + " places" : "Change it"}</Button>
+                <Button type="submit">{(field.value ? "Change" : "Fill") + (places > 1 ? " in all " + places + " places" : field.value ? " it" : " it in")}</Button>
                 {onOwnText ? (
                   <Button variant="ghost" disabled={masked} onClick={() => (value === "" ? focusFirst(boxRef.current) : onOwnText(value))}>
                     Only here, as my own text

@@ -167,7 +167,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await page.waitForSelector(".live-pop");
     await page.select('[name="live-field"]', "officer:zz1");
     await settle();
-    await button("Change in all 2 places");
+    await button("Fill in all 2 places");
     await settle();
     await button("Next blank");
     await page.waitForSelector(".live-pop");

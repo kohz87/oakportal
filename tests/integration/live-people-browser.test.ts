@@ -96,6 +96,21 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     expect(await page.$(".tpl-paper .oak-field-blank")).toBeNull();
   });
 
+  it("a missing appointment date is filled in with a date box and its Today button", async () => {
+    const template: TiptapNode = { type: "doc", content: [{ type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("{{director.name}}, appointed {{director.appointmentDate}}.")] }] };
+    const undated = { ...row("officer:a", "ZZ Tan"), values: { ...row("officer:a", "ZZ Tan").values, "director.appointmentDate": "" } };
+    const live = makeLiveExample(template, { [LIST]: [undated] });
+    await show({ live, made: live, source: null, lists: LISTS });
+    await page.click(".tpl-paper .oak-field-blank");
+    await page.waitForSelector(".live-pop");
+    expect(await page.$eval(".live-pop", (el) => (el as HTMLElement).innerText)).toContain("Fill it in");
+    await page.locator(".live-pop button ::-p-text(Today)").click();
+    await settle();
+    await page.locator(".live-pop button ::-p-text(Fill it in)").click();
+    await settle();
+    expect(await paper()).toMatch(/ZZ Tan, appointed \d{1,2} [A-Z][a-z]{2} \d{4}\./);
+  });
+
   it("another name asks whether it is the same person: a corrected spelling keeps the ID number, somebody else has none", async () => {
     const numbered = (key: string, name: string) => ({ ...row(key, name), idKey: key, values: { ...row(key, name).values, "director.identificationNumber": "S••••567D" } });
     const template: TiptapNode = { type: "doc", content: [{ type: "oakSection", attrs: { ...newSectionAttrs("sign", "Signatures", "on"), repeat: "directors" }, content: [line("I, {{director.name}}, ID {{director.identificationNumber}}."), { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } }] }] };

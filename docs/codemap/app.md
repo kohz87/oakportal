@@ -3876,6 +3876,7 @@ src/app/(staff)/documents/generated/[id]/history/actions/restore-document-versio
 src/app/(staff)/documents/_live/_components/BlankStepper.test.tsx — What is left blank is told beside the blanks and counts as none
 src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and what the colours mean
 src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
+src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — The date of a listed person, such as the day of appointment, in a date box with Today
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the formatting bar at the left, its sections, people and questions at the right
