@@ -12,7 +12,7 @@ import { sectionLabel } from "@/lib/templates/sections/section-label";
 export type LivePeopleRow = { key: string; name: string; note: string; on: boolean };
 export type LivePeopleList = { list: string; title: string; subtitle: string; rows: LivePeopleRow[]; contacts: boolean };
 
-const TITLES = { directors: "Directors", shareholders: "Shareholders", contacts: "", resolutions: "Resolutions" } as const;
+const TITLES = { directors: "Directors", shareholders: "Shareholders", officers: "Officers", contacts: "", resolutions: "Resolutions" } as const;
 
 // The lists of people the repeated sections of a document print, each with whoever is in it and whoever could be. offered holds whom the
 // company lists today. The rows keep their order while people are ticked: the company's own first, then the others by name. A person with two

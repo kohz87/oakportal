@@ -1,3 +1,4 @@
+import { countNoun } from "../../../src/lib/labels/count-noun";
 import type { ConvertReport } from "./convert-report-types";
 
 const OUTCOMES = {
@@ -25,5 +26,7 @@ export function convertReportText({ step, entries }: ConvertReport): string {
     return those.length === 0 ? [] : ["", those.length + " " + words, ...count(those.flatMap((entry) => [...entry.codes, ...entry.warnings.map((code) => "note " + code)]))];
   });
   const notes = count(entries.flatMap((entry) => entry.notes));
-  return [step + ": " + entries.length + " Word templates", ...outcomes, ...(notes.length > 0 ? ["", "Templates with each kind of note:", ...notes] : [])].join("\n");
+  const margins = entries.filter(({ print }) => print && "sameMargins" in print && !print.sameMargins).length;
+  const differing = margins > 0 ? ["", countNoun(margins, "template") + " " + (margins === 1 ? "has" : "have") + " other page margins in Word than Oakportal prints with, so there the lines break elsewhere than measured here."] : [];
+  return [step + ": " + entries.length + " Word templates", ...outcomes, ...(notes.length > 0 ? ["", "Templates with each kind of note:", ...notes] : []), ...differing].join("\n");
 }

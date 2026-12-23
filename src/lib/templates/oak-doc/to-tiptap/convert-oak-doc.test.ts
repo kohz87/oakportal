@@ -28,7 +28,7 @@ describe("text, lists and tables", () => {
       { "word/styles.xml": styles },
     );
     expect(doc.content).toEqual([
-      { type: "heading", attrs: { level: 2, textAlign: "center" }, content: [{ type: "text", text: "Notice", marks: [{ type: "textStyle", attrs: { fontFamily: null, fontSize: "10pt" } }] }] },
+      { type: "heading", attrs: { level: 2, textAlign: "center", look: { before: 0, after: 0 } }, content: [{ type: "text", text: "Notice", marks: [{ type: "textStyle", attrs: { fontFamily: null, fontSize: "10pt" } }] }] },
       {
         type: "paragraph",
         attrs: { textAlign: "justify" },
@@ -107,19 +107,20 @@ describe("conditions and repeats", () => {
     expect(words.same).toBe(true);
   });
 
-  it("asks for one person where the officers of one post were listed", async () => {
-    const { fields, codes, words } = await convert(W.repeat("repeat.officers.secretary", W.p(W.field("officer.name") + W.run(", Secretary"))));
-    expect(fields).toEqual([{ tag: "officer.name", key: "secretary.name", list: "repeat.officers.secretary", count: 1 }]);
-    expect(codes).toEqual(["officer-one"]);
-    // One holder of the post prints the same; the second and third are lost, and that is said.
-    expect(words).toMatchObject({ ran: true, same: false, cases: 3 });
-    expect(words.differences.map((one) => [one.when, one.word.includes("officer.name 2"), one.word.includes("officer.name 3")])).toEqual([["Two people hold the post", true, false], ["Three people hold the post", true, true]]);
+  it("repeats for everybody who holds a post, as the Word file does", async () => {
+    const { sections, fields, codes, words } = await convert(W.repeat("repeat.officers.secretary", W.p(W.field("officer.name") + W.run(", Secretary"))));
+    expect(fields).toEqual([{ tag: "officer.name", key: "officer.name", list: "repeat.officers.secretary", count: 1 }]);
+    expect(sections[0]!.attrs).toMatchObject({ repeat: "officers", posts: ["secretary"] });
+    expect(codes).toEqual([]);
+    // Tried with one, two and three holders of the post.
+    expect(words).toMatchObject({ ran: true, same: true, cases: 3 });
   });
 
-  it("makes a repeated section of the numbered resolutions", async () => {
+  it("makes a repeated section of the numbered resolutions, under a section for their subject line", async () => {
     const { sections, words, codes } = await convert(W.text("RESOLVED") + W.control("resolution.items", W.text("[Numbered resolutions]")) + W.text("Signed"));
-    expect(sections[1]!.attrs).toMatchObject({ title: "Resolution", repeat: "resolutions", numbered: true });
-    expect(codes).toEqual(["resolutions"]);
+    expect(sections[1]!.attrs).toMatchObject({ title: "Resolution subject line", repeat: null, rule: { field: "resolution.subjectLine", op: "truthy" } });
+    expect(sections[2]!.attrs).toMatchObject({ title: "Resolution", repeat: "resolutions", numbered: true, numberStop: true });
+    expect(codes).toEqual([]);
     expect(words.same).toBe(true);
   });
 
@@ -196,18 +197,23 @@ describe("what does not carry over", () => {
       ["word-code", W.p(text + '<w:r><w:instrText> TOC \\o "1-3" </w:instrText></w:r>')],
       ["tracked-change", W.p(text + "<w:ins>" + W.run(" new") + "</w:ins><w:del><w:r><w:delText>old</w:delText></w:r></w:del>")],
       ["columns", W.p(text) + '<w:sectPr><w:cols w:num="2"/></w:sectPr>'],
-      ["text-case", W.p(text + W.field("company.name", "Company · UPPERCASE"))],
-      ["date-format", W.p(text + W.field("custom.day_date", "Day · d MMMM yyyy"))],
+      ["small-capitals", W.p(text + W.run("Small", "<w:smallCaps/>"))],
+      ["text-colour", W.p(text + W.run("Red", '<w:color w:val="FF0000"/>'))],
+      ["shading", W.p(text + W.run("Marked", '<w:highlight w:val="yellow"/>'))],
+      ["tab", W.p(text + "<w:r><w:tab/></w:r>" + text)],
+      ["line-look", W.text("Signed", '<w:pBdr><w:bottom w:val="wave" w:sz="4"/></w:pBdr>')],
+      ["date-format", W.p(text + W.field("custom.day_date", "Day · yyyy MMMM dd"))],
       ["no-source", W.p(text + W.field("company.nothing"))],
       ["partial", W.control("oakdoc.partial:abc", W.p(text))],
       ["signature-marker", W.p(text + W.control("oakdoc.signature.v2.witness", W.run("sign")))],
       ["slot-in-line", W.p(text + W.control("agreement.feeTable", text))],
-      ["table-lines", W.table([W.row([W.p(text)])], false)],
       ["braces", W.text("{{company.name}}")],
       ["hidden-text", W.p(text + W.run("secret", "<w:vanish/>"))],
       ["emptied-field", W.p(text + W.field("custom.gone", "Gone", "", "<w:showingPlcHdr/>"))],
     ];
     for (const [code, body] of cases) expect((await convert(body)).codes, code).toContain(code);
+    const parts = '<w:styles NS><w:style w:type="table" w:styleId="Parts"><w:tblStylePr w:type="firstRow"><w:tcPr><w:tcBorders><w:bottom w:val="single"/></w:tcBorders></w:tcPr></w:tblStylePr></w:style></w:styles>';
+    expect((await convert('<w:tbl><w:tblPr><w:tblStyle w:val="Parts"/></w:tblPr>' + W.row([W.p(text)]) + "</w:tbl>", {}, { "word/styles.xml": parts })).codes).toContain("table-lines");
     const headed = await convert(W.text("Body"), {}, { "word/header1.xml": "<w:hdr NS>" + W.p(W.run("Firm ") + W.field("company.uen")) + "</w:hdr>" });
     expect(headed.notes.map((note) => [note.code, note.tag])).toEqual([["header-footer", undefined], ["header-field", "company.uen"]]);
     expect(headed.words.same).toBe(true);

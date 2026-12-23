@@ -1,4 +1,7 @@
 import sanitize from "sanitize-html";
+import { cleanLookStyle } from "./block-look/clean-look-style";
+import { LOOK_PROPERTY } from "./block-look/look-style";
+import { rewriteLookStyles } from "./block-look/rewrite-look-styles";
 import { cleanFontFamily } from "./letter/clean-font-family";
 import { DOCUMENT_FONTS } from "./letter/document-fonts";
 import { BEFORE_SIZE_CSS, FONT_SIZE_CSS } from "./letter/font-size-css";
@@ -12,7 +15,8 @@ const FONTS = Object.values(DOCUMENT_FONTS).map((font) => new RegExp("^" + font.
 // letters: "now" for the text of a template or document made or saved since fonts can be chosen. Without it only what printed before is kept: whole
 // sizes and no fonts, so a letterhead or an older page that names more prints as it always did.
 export function sanitizeTemplateHtml(html: string, letters: "now" | "before" = "before"): string {
-  return sanitize(html, {
+  const clean = (style: string) => cleanLookStyle(letters === "now" ? cleanFontFamily(style) : style);
+  return rewriteLookStyles(sanitize(html, {
     allowedTags: ["p", "br", "div", "span", "strong", "b", "em", "i", "u", "s", "code", "pre", "hr", "blockquote", "h1", "h2", "h3", "h4", "ul", "ol", "li", "table", "tbody", "thead", "tr", "td", "th", "img", "a"],
     allowedAttributes: {
       a: ["href"],
@@ -35,11 +39,13 @@ export function sanitizeTemplateHtml(html: string, letters: "now" | "before" = "
         // A new page before a block, and a block (a signature block) that is not split over two pages.
         "break-before": [/^page$/],
         "break-inside": [/^avoid$/],
+        // The spacing and lines of a paragraph, table or cell: the marker alone, which has been read and written again by then.
+        [LOOK_PROPERTY]: [/^[a-z0-9 =_.-]+$/],
       },
     },
-    ...(letters === "before" ? {} : { transformTags: { "*": (tagName, attribs) => ({ tagName, attribs: attribs.style ? { ...attribs, style: cleanFontFamily(attribs.style) } : attribs }) } }),
+    ...(letters === "before" && !html.includes(LOOK_PROPERTY) ? {} : { transformTags: { "*": (tagName, attribs) => ({ tagName, attribs: attribs.style ? { ...attribs, style: clean(attribs.style) } : attribs }) } }),
     allowProtocolRelative: false,
     // A picture with no usable source (missing, "null", relative, or anything but an embedded image: the PDF printer fetches nothing from the web) would print as a broken image, so it is dropped.
     exclusiveFilter: (frame) => frame.tag === "img" && !/^data:image\//i.test(frame.attribs.src ?? ""),
-  });
+  }));
 }

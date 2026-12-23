@@ -217,14 +217,15 @@ describe("the script that moves Word templates to Oakportal versions", () => {
 
   it("takes one step at a time and refuses what it does not know", () => {
     const who = ["--workspace", "w", "--user", "u"];
-    const none = { workspaceId: "w", user: "u", step: "dry-run", out: null, approved: [], again: false, undo: null };
+    const none = { workspaceId: "w", user: "u", step: "dry-run", out: null, approved: [], again: false, comparePrint: false, undo: null };
     expect(parseConvertArgs(who)).toEqual(none);
     expect(parseConvertArgs([...who, "--remove", "--out", "f"])).toEqual({ ...none, step: "remove", out: "f" });
     expect(parseConvertArgs([...who, "--switch", "--out", "f", "--approve", "a, b"])).toEqual({ ...none, step: "switch", out: "f", approved: ["a", "b"] });
     expect(parseConvertArgs([...who, "--apply", "--again"])).toEqual({ ...none, step: "apply", again: true });
     expect(parseConvertArgs([...who, "--undo", "f"])).toEqual({ ...none, step: "undo", undo: "f" });
+    expect(parseConvertArgs([...who, "--compare-print"])).toEqual({ ...none, comparePrint: true });
     const wrong = [
-      [], ["--workspace", "w"], [...who, "--apply", "--switch"], [...who, "--force"], [...who, "--out"], ["--workspace", "--user", "u"], [...who, "--user", "v"],
+      [...who, "--compare-print", "--apply"],      [], ["--workspace", "w"], [...who, "--apply", "--switch"], [...who, "--force"], [...who, "--out"], ["--workspace", "--user", "u"], [...who, "--user", "v"],
       [...who, "--switch"], [...who, "--approve", "a"], [...who, "--switch", "--out", "f", "--approve", "a,,b"], [...who, "--again"], [...who, "--undo"], [...who, "--undo", "f", "--remove"],
     ];
     for (const args of wrong) expect(() => parseConvertArgs(args), args.join(" ")).toThrow("Usage:");

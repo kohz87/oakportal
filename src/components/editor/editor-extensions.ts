@@ -3,6 +3,8 @@ import { Image } from "@tiptap/extension-image";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { Color, TextStyle } from "@tiptap/extension-text-style";
 import { AgreementNode } from "./agreement-node";
+import { BlockLookAttribute } from "./block-look-attribute";
+import { FieldLookMark } from "./field-look-mark";
 import { FieldTokenHighlight } from "./field-token-highlight";
 import { FieldNode } from "./field-node";
 import { KeptLayout } from "./kept-layout";
@@ -22,13 +24,14 @@ import StarterKit from "@tiptap/starter-kit";
 // generated document's finished text) also keeps pictures, text colour, page breaks and clause numbers: what the server's HTML cleaner keeps. The template
 // editor has sections, references to them and signature blocks; a partial has none, because it is itself placed inside a section. live is a made
 // document whose fields and sections still work: it has the pictures and colours too, and its braces are only text.
-// Fonts and sizes work in every editor; follows is false for a text from before there were any (letter-rule.ts).
+// Fonts, sizes, spacing and lines work in every editor, and a field can say how it prints wherever there are fields; follows is false for a text from before there were any (letter-rule.ts).
 export function buildEditorExtensions({ documentMode = false, sections = false, live, follows = true }: { documentMode?: boolean; sections?: boolean; live?: LiveUpkeepOptions; follows?: boolean } = {}) {
   return [
     ...(documentMode || live ? [Image.configure({ inline: true, allowBase64: true }), Color] : []),
     TextStyle,
     TextLetter.configure({ follows }),
-    ...(documentMode ? [KeptLayout, NumberMark] : []),
+    BlockLookAttribute,
+    ...(documentMode ? [KeptLayout, NumberMark] : [FieldLookMark]),
     ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, SectionUpkeep] : []),
     ...(live ? [LiveDocumentNode, SectionNode, RefNode, FieldNode, LiveSignatureNode, AgreementNode, LiveUpkeep.configure(live)] : []),
     // The empty last line the editor adds by itself would stand outside the sections, so it is not added after one, and never in a live document,

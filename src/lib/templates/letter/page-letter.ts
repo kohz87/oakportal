@@ -9,6 +9,9 @@ export const pageLetterSchema = z.strictObject({
   sizePt: z.number().refine(isLetterSize),
   lineHeight: z.number().min(0.8).max(3),
   afterPt: z.number().min(0).max(36),
+  // false: letters are set side by side as they are, as Word does, and not drawn together ("To", "AV"). Only a template made from a Word file has it, so that its lines break at
+  // the same words.
+  kerning: z.literal(false).optional(),
 });
 
 export type PageLetter = z.infer<typeof pageLetterSchema>;

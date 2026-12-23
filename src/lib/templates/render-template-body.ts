@@ -59,7 +59,7 @@ export function renderTemplateBody(
     row,
     expanded: expandBlocks(blocks, row ? { data, aliases: nestedValues(row.values) } : scope, ctx).map((block) => ({ ...block, node: structuredClone(block.node) })),
   }));
-  const numbers = numberDocument(parts.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, blocks: expanded.map((block) => block.node) })));
+  const numbers = numberDocument(parts.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, numberStop: section?.numberStop, blocks: expanded.map((block) => block.node) })));
   const pageBreaks = new Set(parts.flatMap(({ section, expanded }) => (section?.pageBreakBefore ? (firstPrintedBlock(expanded, numbers) ?? []) : [])));
   return print(parts.flatMap((part) => part.expanded), { ...ctx, numbers, pageBreaks, signatures: placeSignatures(parts) });
 }

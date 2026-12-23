@@ -1,4 +1,5 @@
 import { isRecord } from "@/lib/db/is-record";
+import { findLookProblem } from "@/lib/templates/block-look/find-look-problem";
 
 // Which nodes may stand in which, inside a layout.
 const TEXT = ["text", "hardBreak"];
@@ -14,6 +15,7 @@ export function isLayoutNode(node: unknown, allowed: readonly string[] = LINES):
   if (Object.keys(node).some((key) => !["type", "attrs", "content", "marks", "text"].includes(key))) return false;
   if (node.attrs !== undefined && !isRecord(node.attrs)) return false;
   if (node.marks !== undefined && !(Array.isArray(node.marks) && node.marks.every((mark) => isRecord(mark) && typeof mark.type === "string"))) return false;
+  if (findLookProblem(node)) return false;
   if (node.type === "text" ? typeof node.text !== "string" || node.text === "" || node.content !== undefined : node.text !== undefined) return false;
   // A cell reaching over several rows would cross from one company or service into the next.
   if (isRecord(node.attrs) && Number(node.attrs.rowspan ?? 1) > 1) return false;

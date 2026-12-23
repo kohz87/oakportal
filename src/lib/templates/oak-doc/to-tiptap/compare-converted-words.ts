@@ -16,11 +16,11 @@ import { sampleFill } from "./sample-fill";
 
 const MAX_DIFFERENCES = 20;
 
-// Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go and with two and three people in a post it repeats for, and compares the
+// Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go with one, two and three people in a post it repeats for and with a subject line above the resolutions and without, and compares the
 // words they print, in order, capitals and dates as they print. untested says how many conditions there were too many to try. Run on every conversion. A Word file that cannot be filled at all is said so, not passed off as the same.
 export async function compareConvertedWords(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<WordComparison> {
   const copy = await prepareWordCopy(bytes);
-  const { cases, untested } = conditionCases(copy.conditions, copy.tags.some((tag) => "officer" in (repeatOfTag(tag) ?? {})));
+  const { cases, untested } = conditionCases(copy.conditions, copy.tags.some((tag) => repeatOfTag(tag)?.kind === "officers"), copy.tags.includes("resolution.items"));
   const differences: WordComparison["differences"] = [];
   let same = true;
   for (const one of cases) {

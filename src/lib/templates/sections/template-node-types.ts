@@ -1,3 +1,4 @@
+import { FIELD_LOOK } from "@/lib/templates/field-look/field-look-types";
 import { OAK_AGREEMENT, OAK_REF, OAK_SECTION, OAK_SIGNATURE } from "./oak-node-schemas";
 
 // What the template editor can make, and so all that a sectioned template may hold. In a template a field is {{key}} text, so oakField is not
@@ -8,4 +9,4 @@ export const TEMPLATE_NODE_TYPES: ReadonlySet<string> = new Set([
   OAK_SECTION, OAK_REF, OAK_SIGNATURE, OAK_AGREEMENT,
 ]);
 
-export const TEMPLATE_MARK_TYPES: ReadonlySet<string> = new Set(["bold", "italic", "underline", "strike", "code", "link", "textStyle"]);
+export const TEMPLATE_MARK_TYPES: ReadonlySet<string> = new Set(["bold", "italic", "underline", "strike", "code", "link", "textStyle", FIELD_LOOK]);

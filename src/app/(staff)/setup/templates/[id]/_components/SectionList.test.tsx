@@ -49,7 +49,9 @@ describe("the section list of the template editor", () => {
   it("shows whether the chosen section is numbered and starts a new page", () => {
     const switches = (attrs: Partial<SectionAttrs>) => [...draw([section("a", "ZZ", attrs)]).matchAll(/<input type="checkbox" role="switch"[^>]*>/g)].map(([input]) => input.includes('checked=""'));
     expect(switches({})).toEqual([false, false]);
-    expect(switches({ numbered: true })).toEqual([true, false]);
+    // Only a numbered section can have a full stop after its number.
+    expect(switches({ numbered: true })).toEqual([true, false, false]);
+    expect(switches({ numbered: true, numberStop: true })).toEqual([true, true, false]);
     expect(switches({ pageBreakBefore: true })).toEqual([false, true]);
     expect(draw([section("a", "ZZ", {})])).toContain("Number this section");
   });

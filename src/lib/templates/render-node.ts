@@ -1,6 +1,7 @@
 import { renderAgreement } from "./agreement/render-agreement";
 import { blockStyle } from "./block-style";
 import { hangsNumber } from "./numbering/hangs-number";
+import { splitParagraphs } from "./field-look/split-paragraphs";
 import { numberText } from "./numbering/number-text";
 import { renderChildren } from "./render-children";
 import { renderCell } from "./render-cell";
@@ -28,7 +29,7 @@ export function renderNode(node: TiptapNode, scope: TemplateScope, ctx: RenderCo
       return "<br>";
     case "paragraph": {
       const inner = renderChildren(node, scope, ctx);
-      return "<p" + style + ">" + number + (inner === "" ? "<br>" : inner) + "</p>";
+      return "<p" + style + ">" + number + (inner === "" ? "<br>" : splitParagraphs(node, inner, style)) + "</p>";
     }
     case "heading": {
       const level = Math.min(4, Math.max(1, Number(node.attrs?.level) || 1));

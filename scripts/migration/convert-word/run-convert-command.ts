@@ -15,7 +15,7 @@ export async function runConvertCommand(argv: readonly string[], print: (text: s
     print(CONVERT_USAGE);
     return 0;
   }
-  const { workspaceId, user, step, out, approved, again, undo: undoFile } = parseConvertArgs(argv);
+  const { workspaceId, user, step, out, approved, again, comparePrint, undo: undoFile } = parseConvertArgs(argv);
   const undo = undoFile ? readSwitchReport(await readFile(undoFile, "utf8"), workspaceId) : [];
   const ctx = await staffCtx(workspaceId, user);
   const file = out ? await openReportFile(out) : null;
@@ -27,7 +27,7 @@ export async function runConvertCommand(argv: readonly string[], print: (text: s
       if (line.line === "run") templates = line.templates;
       if (line.line === "template") print(reportEntryText(line, ++done + " of " + templates));
     };
-    const report = await runConvertStep(ctx, step, { approved, again, undo, write });
+    const report = await runConvertStep(ctx, step, { approved, again, comparePrint, undo, write });
     print("\n" + convertReportText(report));
     return report.entries.some((entry) => entry.outcome === "FAILED") ? 1 : 0;
   } finally {

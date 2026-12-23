@@ -3,19 +3,22 @@
 import { Field, SelectInput } from "@/components/ui";
 import { personRule } from "@/lib/templates/repeats/person-rule";
 import { personRuleText } from "@/lib/templates/repeats/person-rule-text";
+import { OFFICER_POSTS } from "@/lib/templates/repeats/officer-posts";
+import { postLabel } from "@/lib/templates/repeats/post-label";
 import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
 import { REPEAT_ITEM_NAMES } from "@/lib/templates/sections/repeat-item-names";
 import { SECTION_REPEATS, type SectionAttrs, type SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 
 export interface SectionRepeatFieldsProps {
   attrs: SectionAttrs;
-  onChange: (changes: Partial<Pick<SectionAttrs, "repeat" | "rule">>) => void;
+  onChange: (changes: Partial<Pick<SectionAttrs, "repeat" | "rule" | "posts">>) => void;
 }
 
 const NOTES: Record<SectionRepeat, string> = {
   directors: "Every director, unless someone picks fewer when the document is made. Repeated sections for directors that follow each other print together, person by person.",
   shareholders: "Every shareholder, unless someone picks fewer when the document is made. Repeated sections for shareholders that follow each other print together, person by person.",
   contacts: "Whoever makes the document picks the people. Sections with the same name share one list.",
+  officers: "Whoever makes the document picks the people, from the officers who hold these posts.",
   resolutions: "One for each resolution typed when the document is made.",
   signers: "The signers chosen on the agreement. Only for a letter made with New agreement.",
   authorisedRepresentatives: "The authorised representatives chosen on the agreement. Only for a letter made with New agreement.",
@@ -23,7 +26,7 @@ const NOTES: Record<SectionRepeat, string> = {
 
 // Whether a section prints once, or for each person or resolution of a list, and for which of the people.
 export function SectionRepeatFields({ attrs, onChange }: SectionRepeatFieldsProps) {
-  const { repeat } = attrs;
+  const { repeat, posts } = attrs;
   const rule = personRule(attrs);
   const field = (repeat ? REPEAT_ITEM_NAMES[repeat][0] : "") + ".isCorporate";
   const known = [
@@ -39,10 +42,19 @@ export function SectionRepeatFields({ attrs, onChange }: SectionRepeatFieldsProp
           value={repeat ?? ""}
           options={[{ value: "", label: "Once" }, ...SECTION_REPEATS.map((value) => ({ value, label: "For " + REPEAT_LABELS[value] }))]}
           // A rule about one person means nothing in another list.
-          onChange={(event) => onChange({ repeat: (event.target.value || null) as SectionRepeat | null, ...(rule ? { rule: null } : {}) })}
+          onChange={(event) => onChange({ repeat: (event.target.value || null) as SectionRepeat | null, posts: null, ...(rule ? { rule: null } : {}) })}
         />
         {repeat ? <span className="foot-note">{NOTES[repeat]}</span> : null}
       </Field>
+      {repeat === "officers" ? (
+        <Field label="Post">
+          <SelectInput
+            value={posts?.join("+") ?? ""}
+            options={[{ value: "", label: "Any post" }, ...(posts && posts.length > 1 ? [{ value: posts.join("+"), label: posts.map(postLabel).join(", ") }] : []), ...OFFICER_POSTS.map((post) => ({ value: post, label: postLabel(post) }))]}
+            onChange={(event) => onChange({ posts: OFFICER_POSTS.filter((post) => event.target.value.split("+").includes(post)).length > 0 ? OFFICER_POSTS.filter((post) => event.target.value.split("+").includes(post)) : null })}
+          />
+        </Field>
+      ) : null}
       {repeat && repeat !== "resolutions" ? (
         <Field label="Who it is for">
           <SelectInput

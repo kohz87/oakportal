@@ -29,7 +29,7 @@ export function blockNodes(nodes: ChildNode[], ctx: BlockContext): (Paragraph | 
       const next = elements[elements.indexOf(node) + 1];
       // The words that lead to a signature block stay with it, as in the PDF (template-page-css.ts).
       const leads = node.name === "p" && next?.name === "div" && keepsTogether(next);
-      out.push(...blockElement(node, { ...ctx, keep: leads ? "all" : keepFor(ctx.keep, node === last) }));
+      out.push(...blockElement(node, { ...ctx, keep: leads ? "all" : keepFor(ctx.keep, node === last) }, next));
     } else {
       loose.push(node);
     }

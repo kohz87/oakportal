@@ -1,6 +1,7 @@
 import { Document, Footer, Header, Packer, Paragraph } from "docx";
 import { parseDocument } from "htmlparser2";
 import { blockNodes } from "./block-nodes";
+import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import type { PageFont } from "@/lib/templates/template-page-css";
 import { docxStyles } from "./docx-styles";
 import { htmlBlocks } from "./html-blocks";
@@ -28,7 +29,9 @@ export interface BuildDocxInput {
 export async function buildDocx(input: BuildDocxInput): Promise<Uint8Array> {
   const setup = pageSetup(input.pageSize, input.margins);
   const registry: ListRegistry = { ordered: [] };
-  const body = blockNodes(parseDocument(input.bodyHtml).children, newBlockContext(setup.widthTwips, registry, null, input.follows));
+  // The default page counts its lines from the size of the text, in Word too (docx-styles.ts).
+  const ownLine = typeof input.pageFont === "object" ? DOCUMENT_FONTS[input.pageFont.font].line : 1;
+  const body = blockNodes(parseDocument(input.bodyHtml).children, newBlockContext(setup.widthTwips, registry, null, input.follows, ownLine));
   const band = (html: string) => (html.trim() === "" ? [] : htmlBlocks(html, newBlockContext(setup.widthTwips, registry, 60)));
   const header = band(input.headerHtml);
   const footer = band(input.footerHtml);

@@ -1,6 +1,7 @@
 import { Paragraph, type HeadingLevel } from "docx";
 import { isTag, type ChildNode, type Element } from "domhandler";
 import { inlineRuns } from "./inline-runs";
+import { lookParagraph } from "./look-paragraph";
 import { readStyle } from "./read-style";
 import { takePageBreak } from "./take-page-break";
 import type { BlockContext } from "./types";
@@ -15,13 +16,18 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
   if (item) item.used = true;
   // The mark at the end of the paragraph: Word takes the look of a bullet or number from it, and the height of an empty line.
   const { font, size } = { ...ctx.style, ...read?.run };
+  const own = read?.look?.kind === "paragraph" ? lookParagraph(read.look.look, ctx.ownLine, ctx.indentTwips) : null;
   return new Paragraph({
     run: ctx.follows && (font || size) ? { font, size } : undefined,
     children: inlineRuns(content, { ...ctx.style, ...read?.run }, ctx),
     heading: opts.heading,
     alignment: read?.align ?? ctx.align ?? undefined,
     numbering: item ? { reference: item.reference, level: item.level, instance: item.instance } : undefined,
-    indent: item
+    spacing: own?.spacing,
+    border: own?.border,
+    indent: own && !item && !read?.hangingTwips
+      ? own.indent
+      : item
       ? ctx.listIndentTwips > 0 ? { left: ctx.indentTwips, hanging: 360 } : undefined
       : ctx.indentTwips > 0 ? { left: ctx.indentTwips, ...(read?.hangingTwips ? { hanging: read.hangingTwips } : {}) } : undefined,
     keepLines: ctx.keep !== null || undefined,

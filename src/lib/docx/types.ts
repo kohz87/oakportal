@@ -41,4 +41,6 @@ export interface BlockContext {
   // Whether the mark of a paragraph and the words of a list item take the font and size of their element: only in the text of a document whose
   // paragraphs follow their words (letter-rule.ts), never in the letterhead.
   follows: boolean;
+  // How high the font of the page is at single spacing, as a multiple of its size.
+  ownLine: number;
 }

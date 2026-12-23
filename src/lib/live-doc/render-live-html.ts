@@ -24,11 +24,11 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
   const pieces = listPieces(own).map(({ section, blocks: all }) => {
     const owner = section && copyOwner(state, section.attrs.id);
     const { scope, row } = liveScope(state, owner, idNumbers);
-    // A section must hold a paragraph; one with nothing else in it was emptied, and prints nothing.
-    const blocks = section && all.length === 1 && all[0]!.type === "paragraph" && !all[0]!.content?.length ? [] : all;
+    // A section must hold a paragraph; one with nothing else in it was emptied, and prints nothing. A line that is set as a line (block-look) is there on purpose.
+    const blocks = section && all.length === 1 && all[0]!.type === "paragraph" && !all[0]!.content?.length && !all[0]!.attrs?.look ? [] : all;
     return { section: owner?.pattern.attrs ?? section?.attrs ?? null, row, expanded: blocks.map((node) => ({ node, scope })) };
   });
-  const numbers = numberDocument(pieces.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, blocks: expanded.map((block) => block.node) })));
+  const numbers = numberDocument(pieces.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, numberStop: section?.numberStop, blocks: expanded.map((block) => block.node) })));
   const follows = letterRule(doc, { doc, state }) === "now";
   const printed = new Set(pieces.map(({ section }) => section?.id));
   const ctx: RenderContext = {

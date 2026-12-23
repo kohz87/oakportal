@@ -12,6 +12,7 @@ import { liveDecorations } from "./live-decorations";
 import { madeTextKeys } from "./made-text-keys";
 import { FIELD_DATA } from "./read-field-attrs";
 import { settlePastedFields } from "./settle-pasted-fields";
+import { nodeFieldLook } from "./node-field-look";
 import { shownFieldText } from "./shown-field-text";
 
 export type LiveUpkeepOptions = {
@@ -38,7 +39,7 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
     const made = options.made && madeTextKeys(schema, options.made);
     const liveNow = () => editor.state.doc.attrs.live as LiveState | null;
     const copied = new DOMSerializer(
-      { ...DOMSerializer.nodesFromSchema(schema), [OAK_FIELD]: (node) => ["span", { [FIELD_DATA]: JSON.stringify(node.attrs) }, shownFieldText(liveNow(), node.attrs as FieldAttrs)] },
+      { ...DOMSerializer.nodesFromSchema(schema), [OAK_FIELD]: (node) => ["span", { [FIELD_DATA]: JSON.stringify(node.attrs) }, shownFieldText(liveNow(), node.attrs as FieldAttrs, nodeFieldLook(node.marks))] },
       DOMSerializer.marksFromSchema(schema),
     );
     const clicked = (node: ProseNode, pos: number, direct: boolean) => {
@@ -58,7 +59,7 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
           decorations: (state) => KEY.getState(state),
           clipboardSerializer: copied,
           clipboardTextSerializer: (slice) =>
-            slice.content.textBetween(0, slice.content.size, "\n\n", (leaf) => (leaf.type.name === OAK_FIELD ? shownFieldText(liveNow(), leaf.attrs as FieldAttrs) : leaf.type.name === "hardBreak" ? "\n" : "")),
+            slice.content.textBetween(0, slice.content.size, "\n\n", (leaf) => (leaf.type.name === OAK_FIELD ? shownFieldText(liveNow(), leaf.attrs as FieldAttrs, nodeFieldLook(leaf.marks)) : leaf.type.name === "hardBreak" ? "\n" : "")),
           transformPastedHTML: (html) => settlePastedFields(html, liveNow()),
           transformPasted: flattenPastedSections,
           handleClickOn: (_view, _pos, node, nodePos, _event, direct) => clicked(node, nodePos, direct),

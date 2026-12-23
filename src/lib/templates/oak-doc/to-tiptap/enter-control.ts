@@ -53,17 +53,13 @@ export function enterControl(cx: Converter, sdt: Element, scope: Scope, sentence
       addNote(cx, "missing", "repeat-kind", "This text repeated for each of “" + name + "”, a list Oakportal does not repeat. It prints once.", tag);
       return inside;
     }
-    if (sentence || scope.inCell || scope.repeat || scope.officer) {
+    if (sentence || scope.inCell || scope.repeat) {
       addNote(cx, "missing", "repeat-place", "This text repeated for each of “" + name + "” inside " + (sentence ? "a sentence" : scope.inCell ? "a table cell" : "another list") + ". It prints once.", tag);
       return inside;
     }
-    if ("officer" in people) {
-      addNote(cx, "changed", "officer-one", "This text repeated for every “" + name + "”. It is for one person now, picked when the document is made.", tag);
-      return { ...inside, scope: { ...scope, officer: { base: people.officer, tag } } };
-    }
     cx.repeats += 1;
     cx.entered.push({ tag, rule: null, repeat: cx.repeats, place: cx.place });
-    return { ...inside, scope: { ...scope, repeat: { id: cx.repeats, kind: people.kind, tag, name } } };
+    return { ...inside, scope: { ...scope, repeat: { id: cx.repeats, kind: people.kind, tag, name, ...(people.posts ? { posts: people.posts } : {}) } } };
   }
   if (tag.startsWith("oakdoc.partial:")) addNote(cx, "missing", "partial", "A reusable Word partial stood here. What the file shows of it is kept as text.", tag);
   else if (tag.startsWith("oakdoc.signature.")) addNote(cx, "missing", "signature-marker", "A signature position stood here. Place the signature when the document goes out for signing.", tag);

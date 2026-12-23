@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FIELD_LOOK } from "@/lib/templates/field-look/field-look-types";
 import { wordSample } from "../../../../../tests/helpers/word-sample";
 import { compareConvertedWords } from "./compare-converted-words";
 import { convertOakDoc } from "./convert-oak-doc";
@@ -20,25 +21,38 @@ describe("comparing the words of a Word template and its Oakportal version", () 
     ["in small capitals", W.p(W.field("company.name", "Name", "<w:smallCaps/>")), {}],
     ["by the style of the paragraph", W.p(W.field("company.name"), '<w:pStyle w:val="Loud"/>'), styles('<w:style w:type="paragraph" w:styleId="Loud"><w:basedOn w:val="Base"/></w:style><w:style w:type="paragraph" w:styleId="Base">' + CAPS + "</w:style>")],
     ["by the style every paragraph has", W.text("Quiet words"), styles('<w:style w:type="paragraph" w:default="1" w:styleId="Normal">' + CAPS + "</w:style>")],
-  ])("sees capitals that are lost: %s", async (_how, body, parts) => {
-    const { words } = await compare(body, parts);
-    expect(words).toMatchObject({ ran: true, same: false });
-    expect(words.differences[0]!.word).toBe(words.differences[0]!.word.toUpperCase());
+  ])("text in capitals prints the same: %s", async (how, body, parts) => {
+    const { codes, words } = await compare(body, parts);
+    // Small capitals are the only ones that look otherwise.
+    expect(codes).toEqual(how === "in small capitals" ? ["small-capitals"] : []);
+    expect(words).toMatchObject({ ran: true, same: true, differences: [] });
+  });
+
+  it.each([["lost capitals", FIELD_LOOK, W.p(W.field("company.name", "Name · UPPERCASE"))], ["a lost date form", FIELD_LOOK, W.p(W.field("custom.signed", "Signed · dd/MM/yyyy"))]])("still sees %s", async (_what, mark, body) => {
+    const bytes = await W.file(body);
+    const made = await convertOakDoc(bytes, () => "s1");
+    const bare = JSON.parse(JSON.stringify(made.doc), (key, value) => (key === "marks" ? value.filter((one: { type: string }) => one.type !== mark) : value));
+    expect(await compareConvertedWords(bytes, { ...made, doc: bare })).toMatchObject({ ran: true, same: false });
   });
 
   it("text the converter types in capitals itself is the same", async () => {
     expect((await compare(W.p(W.run("Loud words", "<w:caps/>") + W.run(" and Quiet ones")))).words).toMatchObject({ same: true, differences: [] });
   });
 
-  it.each(["dd/MM/yyyy", "dd MMM yyyy", "d MMMM yyyy", "do MMM yyyy", "MMM yyyy"])("sees a date that printed like %s", async (pattern) => {
+  it.each(["dd/MM/yyyy", "dd MMM yyyy", "d MMMM yyyy", "do MMM yyyy", "MMM yyyy"])("a date that printed like %s still does", async (pattern) => {
     for (const field of [W.field("custom.signed", "Signed · " + pattern), W.field("custom.signed", "Signed", "", '<w:date><w:dateFormat w:val="' + pattern + '"/></w:date>')]) {
       const { codes, words } = await compare(W.p(W.run("On ") + field));
-      expect(codes).toEqual(["date-format"]);
-      expect(words).toMatchObject({ ran: true, same: false });
-      expect(words.differences).toHaveLength(1);
+      expect(codes).toEqual([]);
+      expect(words).toMatchObject({ ran: true, same: true, differences: [] });
     }
     const listed = await compare(W.repeat("repeat.directors", W.p(W.field("director.appointmentDate", "Since · " + pattern))));
-    expect(listed.words.same).toBe(false);
+    expect([listed.codes, listed.words.same]).toEqual([[], true]);
+  });
+
+  it("sees a date in a form that is not in the list", async () => {
+    const { codes, words } = await compare(W.p(W.run("On ") + W.field("custom.signed", "Signed", "", '<w:date><w:dateFormat w:val="yyyy MMMM dd"/></w:date>')));
+    expect(codes).toEqual(["date-format"]);
+    expect(words).toMatchObject({ ran: true, same: false });
   });
 
   it("a date that prints as Oakportal prints it is the same", async () => {

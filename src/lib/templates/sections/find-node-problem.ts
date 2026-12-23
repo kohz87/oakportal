@@ -1,4 +1,5 @@
 import { isRecord } from "@/lib/db/is-record";
+import { findLookProblem } from "@/lib/templates/block-look/find-look-problem";
 import { pageLetterSchema } from "@/lib/templates/letter/page-letter";
 import { OAK_AGREEMENT, OAK_FIELD, OAK_NODE_ATTRS, OAK_REF, OAK_SECTION, OAK_SIGNATURE } from "./oak-node-schemas";
 
@@ -21,6 +22,8 @@ export function findNodeProblem(root: unknown, sectionsAt: "root" | "children"):
     if (type === "doc" && attrs?.page != null && !pageLetterSchema.safeParse(attrs.page).success) return "The font of the whole text is not one Oakportal has. Choose it again.";
     if (type === "text" ? typeof text !== "string" || text === "" || content !== undefined : text !== undefined) return DAMAGED;
     if (marks !== undefined && !(Array.isArray(marks) && marks.every((mark) => isRecord(mark) && typeof mark.type === "string"))) return DAMAGED;
+    const look = findLookProblem(node);
+    if (look) return look;
     if (Object.hasOwn(OAK_NODE_ATTRS, type)) {
       const parsed = OAK_NODE_ATTRS[type as keyof typeof OAK_NODE_ATTRS].safeParse(attrs);
       if (!parsed.success) return parsed.error.issues[0]?.message ?? DAMAGED;

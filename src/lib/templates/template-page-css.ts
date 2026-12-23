@@ -18,14 +18,18 @@ export type PageMargins = {
 // A template with a font and spacing of its own has them here (PageLetter). page-font-of.ts reads all of it back from the page.
 export type PageFont = "georgia" | "gelasio" | PageLetter;
 
+// page-font-of.ts looks for exactly this.
+export const KERNING_OFF = ";font-kerning:none";
+
+// The stylesheet of a printed page in this font and spacing.
 export function templatePageCss(font: PageFont): string {
   const isOld = font === "georgia";
-  const { sizePt, lineHeight, afterPt } = typeof font === "string" ? DEFAULT_LETTER : font;
+  const { sizePt, lineHeight, afterPt, kerning } = typeof font === "string" ? DEFAULT_LETTER : font;
   const family = typeof font === "string" ? (isOld ? "" : "Gelasio,") + 'Georgia,"Times New Roman",serif' : DOCUMENT_FONTS[font.font].stack;
   const [h1, h2, h3] = headingSizes(sizePt);
   const after = "margin:0 0 " + afterPt + "pt";
   return [
-    "body{margin:0;font:" + sizePt + "pt/" + lineHeight + " " + family + ";color:#1a1a1a" + (isOld ? "" : ";font-variant-numeric:lining-nums") + "}",
+    "body{margin:0;font:" + sizePt + "pt/" + lineHeight + " " + family + ";color:#1a1a1a" + (isOld ? "" : ";font-variant-numeric:lining-nums") + (kerning === false ? KERNING_OFF : "") + "}",
     "h1{font-size:" + h1 + "pt;margin:0 0 8pt}h2{font-size:" + h2 + "pt;margin:12pt 0 6pt}h3{font-size:" + h3 + "pt;margin:10pt 0 4pt}",
     "p{" + after + "}",
     // The words that lead to a signature block ("I, …, agree to these resolutions.") go to the next page with it. Older documents keep their pages.

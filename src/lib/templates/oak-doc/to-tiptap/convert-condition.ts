@@ -16,7 +16,7 @@ export type ConvertedCondition = { use: SectionUse; rule: SectionRule | null; pr
 // A field no rule can test leaves the text always on, to be looked at. In a repeated section (repeat), a condition on the person is the section's
 // rule per person, which says for whom it prints and not whether it is used.
 export function convertCondition(condition: OakDocCondition, repeat: SectionRepeat | null = null): ConvertedCondition {
-  const field = convertedKey(condition.field, null);
+  const field = convertedKey(condition.field);
   const value = condition.value ?? "";
   const use = evaluateCondition(condition, {}) ? "on" : "off";
   if (condition.operator !== "truthy" && storedRuleValue(field, value) !== value) return { use, rule: null, problem: "never-matches" };

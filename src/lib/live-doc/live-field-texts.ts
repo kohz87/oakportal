@@ -1,4 +1,5 @@
-import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
+import { fieldLookOf } from "@/lib/templates/field-look/field-look-of";
+import { printFieldLook } from "@/lib/templates/field-look/print-field-look";
 import { OAK_FIELD, type FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { FieldText } from "@/lib/templates/render-types";
@@ -15,7 +16,7 @@ export function liveFieldTexts(root: TiptapNode, state: LiveState, idNumbers: Id
       const attrs = child.attrs as FieldAttrs;
       const field = readLiveField(state, attrs);
       const value = printedLiveValue(field, idNumbers);
-      texts.set(child, { label: field?.label ?? attrs.key, text: value.trim() === "" ? (field?.mayBeBlank ? "" : null) : dropDoubledStop(value, all[i + 1]?.text ?? "") });
+      texts.set(child, { label: field?.label ?? attrs.key, text: value.trim() === "" ? (field?.mayBeBlank ? "" : null) : printFieldLook(value, fieldLookOf(child.marks), all[i + 1]?.text ?? "") });
     });
   walk(root);
   return texts;

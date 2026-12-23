@@ -1,6 +1,5 @@
 import { isTag, type ChildNode } from "domhandler";
 import { blockText } from "@/lib/templates/block-text";
-import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { CONDITION_TAG_PREFIX } from "@/lib/templates/oak-doc/condition-tag";
 import { findDescendants } from "@/lib/templates/oak-doc/find-descendants";
@@ -12,6 +11,7 @@ import { enterControl } from "./enter-control";
 import { fieldBlock } from "./field-block";
 import { isMarkerText } from "./is-marker-text";
 import { isSlotTag } from "./is-slot-tag";
+import { isSpareLine } from "./is-spare-line";
 import { isStructureTag } from "./is-structure-tag";
 import { placeOf } from "./place-of";
 import { noteWordPart } from "./note-word-part";
@@ -31,7 +31,7 @@ export function wordBlocks(cx: Converter, children: readonly ChildNode[], scope:
       const markers = takeSignatureMarkers(cx, child);
       if (markers.length > 0) {
         const line = wordBlocks(cx, [child], scope);
-        return [...(line.length === 1 && isBlankBlock(line[0]!.node) && !line[0]!.breakBefore && !line[0]!.breakAfter ? [] : line), ...markers.map(({ purpose, tag }) => signatureBlock(cx, scope, purpose, tag))];
+        return [...(line.length === 1 && isSpareLine(cx, line[0]!.node) && !line[0]!.breakBefore && !line[0]!.breakAfter ? [] : line), ...markers.map(({ purpose, tag }) => signatureBlock(cx, scope, purpose, tag))];
       }
       // A condition around all the text of a paragraph is a condition on the paragraph.
       const parts = child.children.filter(isTag).filter((one) => !PARAGRAPH_ONLY.has(one.name));
@@ -62,5 +62,5 @@ export function wordBlocks(cx: Converter, children: readonly ChildNode[], scope:
     }
     return noteWordPart(cx, child) ? wordBlocks(cx, childNamed(child, "w:sdtContent")?.children ?? child.children, scope) : [];
   });
-  return dropSigningSpace(blocks);
+  return dropSigningSpace(cx, blocks);
 }

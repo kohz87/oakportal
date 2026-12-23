@@ -22,13 +22,17 @@ import { convertedKey } from "./converted-key";
 import { groupSections } from "./group-sections";
 import { noteMissingFonts } from "./note-missing-fonts";
 import { personFieldBase } from "./person-field-base";
+import { readWordCompat } from "./read-word-compat";
 import { readWordDefaults } from "./read-word-defaults";
 import { readWordLinks } from "./read-word-links";
 import { readWordNumbering } from "./read-word-numbering";
 import { readWordStyles } from "./read-word-styles";
+import { readWordTableStyles } from "./read-word-table-styles";
 import { sameCondition } from "./same-condition";
 import { settleLetter } from "./settle-letter";
+import { settleLooks } from "./settle-looks";
 import { wordBlocks } from "./word-blocks";
+import { wordTextWidth } from "./word-text-width";
 
 const DOCUMENT = "word/document.xml";
 
@@ -51,6 +55,10 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bun
     defaults,
     spacings: [],
     cellSpacings: [],
+    formats: new Map(),
+    ...readWordCompat(await part("word/settings.xml")),
+    textWidth: 0,
+    tableStyles: readWordTableStyles(stylesXml),
     tableStyle: "",
     numbering: readWordNumbering(await part("word/numbering.xml")),
     links: readWordLinks(await part("word/_rels/document.xml.rels")),
@@ -65,17 +73,18 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bun
     place: "",
   };
   const { doc } = parseWordXml(main);
+  cx.textWidth = wordTextWidth(doc);
   const tagged = findDescendants(doc, "w:sdt").filter((sdt) => sdtPropertyVal(sdt, "tag") !== "");
   pruneDeletedFields(doc);
   moveEdgeText(doc);
-  const named = (tag: string) => "“" + ruleFieldLabel(convertedKey(tag, null)) + "”";
+  const named = (tag: string) => "“" + ruleFieldLabel(convertedKey(tag)) + "”";
   cx.place = "Somewhere in the text";
   for (const sdt of tagged.filter((one) => one.parent === null)) {
     cx.accounted.add(sdt);
     addNote(cx, "changed", "emptied-field", "The field " + named(sdtPropertyVal(sdt, "tag")) + " was emptied in Word and prints nothing there. It was left out.", sdtPropertyVal(sdt, "tag"));
   }
   const body: Element | undefined = childNamed(childNamed(doc, "w:document"), "w:body");
-  const blocks = wordBlocks(cx, body?.children ?? [], { rule: null, repeat: null, inCell: false, officer: null });
+  const blocks = wordBlocks(cx, body?.children ?? [], { rule: null, repeat: null, inCell: false });
   for (const { tag, rule, repeat, place } of cx.entered) {
     if (blocks.some((block) => (rule ? sameCondition(block.rule, rule) : block.repeat?.id === repeat))) continue;
     cx.place = place;
@@ -83,6 +92,7 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bun
   }
   const { content, repeats } = groupSections(cx, blocks, makeId);
   const page = settleLetter(cx, content);
+  settleLooks(cx, content, page);
   noteMissingFonts(cx, page, content, bundled);
   cx.place = "Somewhere in the text";
   for (const sdt of tagged.filter((one) => !cx.accounted.has(one))) {

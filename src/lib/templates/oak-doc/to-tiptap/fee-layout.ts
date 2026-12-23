@@ -5,10 +5,11 @@ import { elementText } from "@/lib/templates/oak-doc/element-text";
 import { findControlsTagged } from "@/lib/templates/oak-doc/find-controls-tagged";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import type { FeeRow, FeeRowPart } from "@/lib/templates/sections/agreement-attrs-schema";
+import { addNote } from "./add-note";
 import type { Converter, Scope } from "./convert-types";
 import { isWordOn } from "./is-word-on";
-import { noteTableLines } from "./note-table-lines";
 import { rowCells } from "./row-cells";
+import { tableLooks } from "./table-looks";
 import { tableRows, type WordCell } from "./table-rows";
 
 // What each layout control stands for, and what it must stand in.
@@ -26,13 +27,13 @@ export function feeLayout(cx: Converter, slot: Element, scope: Scope): FeeRow[] 
   const content = childNamed(slot, "w:sdtContent")?.children.filter(isTag) ?? [];
   const tables = content.filter((one) => one.name === "w:tbl");
   if (tables.length !== 1 || content.some((one) => one.name !== "w:tbl" && elementText(one).trim() !== "")) return "unfit";
-  const rows: { part: FeeRowPart; header: boolean; cells: WordCell[]; place: string }[] = [];
+  const rows: { part: FeeRowPart; header: boolean; cells: WordCell[]; element: Element; place: string }[] = [];
   let fits = true;
   const walk = (children: readonly ChildNode[], part: FeeRowPart): void => {
     for (const child of children.filter(isTag)) {
       if (child.name === "w:tr") {
         const header = rows.length === 0 && isWordOn(childNamed(childNamed(child, "w:trPr"), "w:tblHeader"));
-        rows.push({ part, header, cells: rowCells(cx, child.children, { ...scope, inCell: true }), place: cx.place });
+        rows.push({ part, header, cells: rowCells(cx, child.children, { ...scope, inCell: true }), element: child, place: cx.place });
       } else if (child.name === "w:sdt") {
         const control = ROW_CONTROLS.get(sdtPropertyVal(child, "tag"));
         if (control?.inside === part) walk(childNamed(child, "w:sdtContent")?.children ?? [], control.part);
@@ -42,6 +43,8 @@ export function feeLayout(cx: Converter, slot: Element, scope: Scope): FeeRow[] 
   };
   walk(tables[0]!.children, "once");
   if (!fits) return "unfit";
-  noteTableLines(cx, tables[0]!);
+  const { left, width } = tableLooks(cx, tables[0]!, rows);
+  // The agreement's table has rows and cells of its own, but no place.
+  if (left !== 0 || (width !== undefined && Math.abs(width * 20 - cx.textWidth) > 40)) addNote(cx, "changed", "table-width", "The table of fees is as wide as the text now.");
   return tableRows(cx, rows).map((row, index) => ({ part: rows[index]!.part, row }));
 }

@@ -3,6 +3,7 @@ import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { wholeRule } from "@/lib/templates/repeats/whole-rule";
 import { templateFieldRefs } from "@/lib/templates/template-field-refs";
+import { SUBJECT_LINE_KEY } from "@/lib/templates/resolutions/subject-line-key";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { isYesNoRule } from "./is-yes-no-rule";
 import { listPieces } from "./list-pieces";
@@ -22,7 +23,9 @@ export type FieldUse = { key: string; sections: string[]; always: boolean; decid
 export function fieldsBySection(doc: TiptapNode, partials: PartialMap = new Map()): FieldUse[] {
   const uses = new Map<string, FieldUse>();
   const otherRules = new Set<string>();
-  const entryOf = (key: string): FieldUse => {
+  const entryOf = (asked: string): FieldUse => {
+    // Their subject line is typed with the resolutions.
+    const key = asked === SUBJECT_LINE_KEY ? "resolution.items" : asked;
     const use = uses.get(key) ?? { key, sections: [], always: false, decides: [] };
     uses.set(key, use);
     return use;
@@ -38,7 +41,8 @@ export function fieldsBySection(doc: TiptapNode, partials: PartialMap = new Map(
     // The resolutions themselves are typed for the document, so a section that repeats for them asks for their text.
     if (section?.attrs.repeat === "resolutions") keys.add("resolution.items");
     for (const key of keys) {
-      if (section) entryOf(key).sections.push(section.attrs.id);
+      if (section && !entryOf(key).sections.includes(section.attrs.id)) entryOf(key).sections.push(section.attrs.id);
+      else if (section) continue;
       else entryOf(key).always = true;
     }
   }
