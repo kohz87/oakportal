@@ -3,6 +3,7 @@
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 
 import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
+import { asksPastOrFutureDay } from "@/lib/time/asks-past-or-future-day";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { updateServiceParametersAction } from "../actions/update-service-parameters-action";
 import type { ActionState } from "../../_shared/action-result";
@@ -39,7 +40,7 @@ export function ServiceParameterForm({ clientServiceId, ruleId, definitions }: S
               options={[{ value: "", label: "Keep current" }, ...field.options.map((option) => ({ value: option, label: option }))]}
             />
           ) : field.type === "DATE" ? (
-            <DateInput name={"param:" + field.key} />
+            <DateInput name={"param:" + field.key} todayShortcut={!asksPastOrFutureDay(field.label, field.key)} />
           ) : (
             <TextInput
               name={"param:" + field.key}

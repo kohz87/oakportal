@@ -28,11 +28,11 @@ export function PreviewDatesCard({ ruleId, versionId, versionLabel }: PreviewDat
         <input type="hidden" name="versionId" value={versionId ?? ""} />
         <div className="form-grid">
           <Field label="Period start">
-            <DateInput name="periodStart" required />
+            <DateInput name="periodStart" todayShortcut={false} required />
             <FieldMessages name="sample.periodStart" messages={errors["sample.periodStart"]} />
           </Field>
           <Field label="Period end">
-            <DateInput name="periodEnd" required />
+            <DateInput name="periodEnd" todayShortcut={false} required />
             <FieldMessages name="sample.periodEnd" messages={errors["sample.periodEnd"]} />
           </Field>
           <Field label="Financial year end, day">
@@ -43,7 +43,7 @@ export function PreviewDatesCard({ ruleId, versionId, versionLabel }: PreviewDat
             <TextInput type="number" name="fyeMonth" min={1} max={12} />
           </Field>
           <Field label="Incorporation date">
-            <DateInput name="incorporationDate" />
+            <DateInput name="incorporationDate" todayShortcut={false} />
             <FieldMessages name="sample.incorporationDate" messages={errors["sample.incorporationDate"]} />
           </Field>
         </div>

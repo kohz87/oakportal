@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DateInput } from "@/components/ui/DateInput";
+import { FieldLabelProvider } from "@/components/ui/FieldLabelProvider";
 import { readReferencedAnswers } from "@/lib/forms/checks/read-referenced-answers";
 import { dateBounds } from "@/lib/forms/checks/date-bounds";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
+import { asksPastOrFutureDay } from "@/lib/time/asks-past-or-future-day";
 import { answerInputName } from "@/server/forms/public/answer-input-name";
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
 import type { PublicFieldAria } from "./public-field-aria";
@@ -24,6 +26,7 @@ export interface PublicFormDateControlProps {
 // was entered and the focus, and stays on the browser's box while a date is half typed (a native box reads that as empty, so it could not be copied).
 // Fixed bounds are on the server markup; a relative bound follows the other date box as the person types or picks, and is never in
 // the markup: with script off a stale one could stop a submit in the browser, and the server checks every bound anyway.
+// The Today button in the box fills in the browser's Singapore day, and is left out for a birth, expiry or incorporation date.
 // Always-today shows today and cannot change.
 export function PublicFormDateControl({ field, value, id, aria, today }: PublicFormDateControlProps) {
   const ref = useRef<HTMLInputElement>(null);
@@ -88,20 +91,23 @@ export function PublicFormDateControl({ field, value, id, aria, today }: PublicF
 
   if (house) {
     return (
-      <DateInput
-        id={id}
-        name={name}
-        defaultValue={alwaysToday ? today : start}
-        min={bounds.min}
-        max={bounds.max}
-        required={field.isRequired}
-        readOnly={alwaysToday || field.isReadOnly}
-        // Every keystroke changes what the box posts (half-typed and unreadable text too), so the form is told on each one.
-        // Leaving the box or pressing Enter only rewrites the text, so nothing is said then: a late event would take a fresh mark off.
-        // A pick from the calendar tells the form by itself.
-        onInput={() => announceTypedDate(id)}
-        {...aria}
-      />
+      <FieldLabelProvider id={aria["aria-label"] ? undefined : id + "-label"}>
+        <DateInput
+          id={id}
+          name={name}
+          defaultValue={alwaysToday ? today : start}
+          min={bounds.min}
+          max={bounds.max}
+          required={field.isRequired}
+          readOnly={alwaysToday || field.isReadOnly}
+          todayShortcut={!asksPastOrFutureDay(field.label, field.key)}
+          // Every keystroke changes what the box posts (half-typed and unreadable text too), so the form is told on each one.
+          // Leaving the box or pressing Enter only rewrites the text, so nothing is said then: a late event would take a fresh mark off.
+          // A pick from the calendar tells the form by itself.
+          onInput={() => announceTypedDate(id)}
+          {...aria}
+        />
+      </FieldLabelProvider>
     );
   }
   // The first draw, and the whole page with script off. Its relative bound is left out (see above).

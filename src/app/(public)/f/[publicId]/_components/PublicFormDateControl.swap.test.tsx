@@ -89,6 +89,13 @@ describe("PublicFormDateControl once script runs", () => {
     expect(house(render()).defaultValue).toBe("2026-12-31");
   });
 
+  it("offers Today for a visit but not for a date of birth or an expiry", () => {
+    const offered = (label: string, key = "when") => findElement<{ todayShortcut: boolean }>(mounted({ ...field({}), label, key }), DateInput)!.props.todayShortcut;
+    expect(offered("Date of visit")).toBe(true);
+    expect(offered("Date of birth")).toBe(false);
+    expect(offered("When?", "passport_expiry")).toBe(false);
+  });
+
   it("shows today and cannot change it when always today is set", () => {
     const props = findElement<{ defaultValue: string; readOnly: boolean }>(mounted(field({ alwaysDefaultToday: true })), DateInput)!.props;
     expect(props).toMatchObject({ defaultValue: today, readOnly: true });
