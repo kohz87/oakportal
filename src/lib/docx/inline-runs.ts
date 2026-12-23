@@ -24,13 +24,13 @@ export function inlineRuns(nodes: ChildNode[], style: RunStyle, ctx: BlockContex
   const out: ParagraphChild[] = [];
   for (const node of nodes) {
     if (isText(node)) {
-      const text = node.data.replace(/\s+/g, " ");
+      const text = node.data.replace(ctx.keepsSpaces ? /[\t\r\n]/g : /\s+/g, " ");
       if (text !== "") out.push(new TextRun({ ...style, underline: style.underline ? {} : undefined, text }));
       continue;
     }
     if (!isTag(node)) continue;
     if (readStyle(node).look?.kind === "tab") {
-      out.push(new TextRun({ ...style, underline: undefined, children: [new Tab()] }));
+      out.push(new TextRun({ ...style, underline: style.underline ? {} : undefined, children: [new Tab()] }));
       continue;
     }
     const number = numberRun(node, style);

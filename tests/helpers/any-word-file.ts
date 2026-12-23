@@ -11,16 +11,16 @@ const paragraph = fc.record({
   before: fc.constantFrom(undefined, 0, 120, 240), after: fc.constantFrom(undefined, 0, 120, 200), line: fc.constantFrom(undefined, 240, 276, 360), left: fc.constantFrom(undefined, 0, 360, 720, 1440), hanging: fc.constantFrom(undefined, 360, 720),
   align: fc.constantFrom(undefined, undefined, "center", "both", "both"), under: fc.constantFrom(undefined, undefined, undefined, 4, 12),
   stops: fc.subarray([1440, 2835, 5040], { minLength: 0 }),
-  pieces: fc.array(fc.oneof({ weight: 30, arbitrary: fc.constantFrom("words" as const, "long" as const, "tab" as const, "field" as const, "date" as const, "bold" as const, "underlined" as const, "small" as const) }, { weight: 1, arbitrary: fc.constant("coloured" as const) }), { minLength: 1, maxLength: 5 }),
+  pieces: fc.array(fc.oneof({ weight: 30, arbitrary: fc.constantFrom("words" as const, "long" as const, "tab" as const, "lined" as const, "spaces" as const, "field" as const, "date" as const, "bold" as const, "underlined" as const, "small" as const) }, { weight: 1, arbitrary: fc.constant("coloured" as const) }), { minLength: 1, maxLength: 5 }),
 });
 const table = fc.record({
-  lines: fc.subarray(ALL), thick: fc.constantFrom(4, 12), styled: fc.constantFrom(undefined, undefined, undefined, true, false),
+  lines: fc.subarray(ALL), thick: fc.constantFrom(4, 12), styled: fc.constantFrom(undefined, undefined, undefined, true, false), wide: fc.constantFrom(["dxa", 8000], ["dxa", 8000], ["dxa", 9000], ["pct", 5000], ["auto", 0]), whole: fc.boolean(),
   rows: fc.array(fc.record({ is: fc.constantFrom("row", "row", "people", "fee"), one: paragraph }), { minLength: 1, maxLength: 4 }),
 });
 const part = fc.oneof(
   { weight: 5, arbitrary: paragraph.map((one) => ({ is: "paragraph" as const, one })) },
   { weight: 2, arbitrary: table.map((one) => ({ is: "table" as const, one })) },
-  { weight: 2, arbitrary: fc.record({ list: fc.constantFrom(1, 1, 2, 2, 3), levels: fc.array(fc.nat(1), { minLength: 1, maxLength: 3 }), long: fc.boolean() }).map((one) => ({ is: "list" as const, one })) },
+  { weight: 2, arbitrary: fc.record({ list: fc.constantFrom(1, 1, 2, 2, 3, 4), levels: fc.array(fc.nat(1), { minLength: 1, maxLength: 3 }), long: fc.boolean() }).map((one) => ({ is: "list" as const, one })) },
   { weight: 1, arbitrary: paragraph.map((one) => ({ is: "officers" as const, one })) },
   { weight: 1, arbitrary: paragraph.map((one) => ({ is: "fee" as const, one })) },
   { weight: 1, arbitrary: paragraph.map((one) => ({ is: "resolutions" as const, one })) },
@@ -42,7 +42,7 @@ export function wordFileOf({ parts, margins }: AnyWordFile) {
     );
   }
   const PIECES: Record<Paragraph["pieces"][number], () => string> = {
-    words: () => W.run("ZZ words "), long: () => W.run(WORDS), tab: () => TAB, field: () => W.field("company.name"), date: () => W.field("custom.signed", "Signed · dddd, d MMMM yyyy"),
+    words: () => W.run("ZZ words "), long: () => W.run(WORDS), tab: () => TAB, lined: () => '<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:tab/></w:r>', spaces: () => W.run("ZZ   far  apart  "), field: () => W.field("company.name"), date: () => W.field("custom.signed", "Signed · dddd, d MMMM yyyy"),
     bold: () => W.run("ZZ bold ", "<w:b/>"), underlined: () => W.run("ZZ under ", '<w:u w:val="single"/>'), coloured: () => W.run("ZZ red ", '<w:color w:val="FF0000"/>'), small: () => W.run("ZZ small ", '<w:sz w:val="16"/>'),
   };
   const paragraphOf = (one: Paragraph) => W.p(one.pieces.map((piece) => PIECES[piece]()).join(""), propertiesOf(one));
@@ -61,6 +61,7 @@ export function wordFileOf({ parts, margins }: AnyWordFile) {
     level(0, "decimal", "%1.", 720, 360) + level(1, "decimal", "%2.", 1440, 720),
     level(0, "bullet", "\uf0b7", 720, 360, "Symbol") + level(1, "bullet", "–", 1080, 360, "Arial"),
     level(0, "decimal", "%1.", 720, 720) + level(1, "lowerLetter", "(%2)", 1440, 720),
+    level(0, "upperRoman", "%1)", 720, 720) + level(1, "lowerRoman", "%2.", 1440, 720),
   ];
   const NUMBERING = LISTS.map((levels, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="multilevel"/>' + levels + "</w:abstractNum>").join("") + LISTS.map((_levels, index) => '<w:num w:numId="' + (index + 1) + '"><w:abstractNumId w:val="' + index + '"/></w:num>').join("");
   const CONDITIONS = { fee: { field: "custom.fee", operator: "truthy" as const } };
@@ -76,12 +77,12 @@ export function wordFileOf({ parts, margins }: AnyWordFile) {
       typed = true;
       return W.control("resolution.items", W.text("[Resolutions]", propertiesOf(made.one)));
     }
-    const { lines, thick, styled, rows } = made.one;
+    const { lines, thick, styled, rows, wide, whole } = made.one;
     const drawn = rows.map(({ is, one }) => {
-      const row = W.row([cell(is === "people" ? W.p(W.field("director.name")) : paragraphOf(one), 3000), cell(W.text("ZZ held"), 5000)]);
+      const row = W.row([cell(is === "people" ? W.p(W.field("director.name")) : paragraphOf(one), 3000), cell(is === "people" ? W.p(W.field("director.address")) : W.text("ZZ held"), 5000)], whole ? "<w:cantSplit/>" : "");
       return is === "people" ? W.repeat("repeat.directors", row) : is === "fee" ? W.when("fee", row) : row;
     });
-    return '<w:tbl><w:tblPr>' + (styled ? '<w:tblStyle w:val="Rows"/>' : "") + '<w:tblW w:w="8000" w:type="dxa"/><w:tblBorders>' + ALL.map((side) => "<w:" + side + (lines.includes(side) ? ' w:val="single" w:sz="' + thick + '"/>' : ' w:val="nil"/>')).join("") + '</w:tblBorders><w:tblCellMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>' + (styled === false ? '<w:tblLook w:firstRow="0"/>' : "") + '</w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="5000"/></w:tblGrid>' + drawn.join("") + "</w:tbl>" + W.text("ZZ after");
+    return '<w:tbl><w:tblPr>' + (styled ? '<w:tblStyle w:val="Rows"/>' : "") + '<w:tblW w:w="' + wide[1] + '" w:type="' + wide[0] + '"/><w:tblBorders>' + ALL.map((side) => "<w:" + side + (lines.includes(side) ? ' w:val="single" w:sz="' + thick + '"/>' : ' w:val="nil"/>')).join("") + '</w:tblBorders><w:tblCellMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar>' + (styled === false ? '<w:tblLook w:firstRow="0"/>' : "") + '</w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="5000"/></w:tblGrid>' + drawn.join("") + "</w:tbl>" + W.text("ZZ after");
   }).join("");
   return { body: body + W.text("ZZ end"), styles: STYLES, numbering: NUMBERING, conditions: CONDITIONS, margins };
 }

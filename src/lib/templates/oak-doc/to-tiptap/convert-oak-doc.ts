@@ -1,5 +1,6 @@
 import type { Element } from "domhandler";
 import { ValidationError } from "@/lib/errors";
+import { EMPTY_DETAILS_HIDDEN } from "@/lib/templates/empty-details/hides-empty-details";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { elementText } from "@/lib/templates/oak-doc/element-text";
@@ -117,5 +118,5 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bun
       if (tag) addNote(cx, "missing", "header-field", "The field " + named(tag) + " was left out with it.", tag);
     }
   }
-  return { doc: { type: "doc", attrs: { ...(page ? { page } : {}), margins }, content: content.length > 0 ? content : [{ type: "paragraph" }] }, pageSize, fields, notes: cx.notes, repeats };
+  return { doc: { type: "doc", attrs: { ...(page ? { page } : {}), margins, emptyDetails: EMPTY_DETAILS_HIDDEN }, content: content.length > 0 ? content : [{ type: "paragraph" }] }, pageSize, fields, notes: cx.notes, repeats };
 }

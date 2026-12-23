@@ -1,6 +1,7 @@
 import type { Element } from "domhandler";
 import { addNote } from "./add-note";
 import type { Converter, ListRef, WordStyle } from "./convert-types";
+import { listFormOf } from "./list-form-of";
 import { listLevelOf } from "./list-level-of";
 
 // The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items, and from one list to
@@ -35,8 +36,8 @@ export function listRefOf(cx: Converter, properties: Element | undefined, style:
     addNote(cx, "missing", "heading-number", "Word numbered this heading by itself" + (plain && number ? " (" + number + ")" : "") + ". The number is gone. Type it, or number the section, and check any text that refers to it.");
     return null;
   }
-  if (pattern.format !== "decimal" || pattern.text !== "%" + (level + 1) + ".") {
-    addNote(cx, "changed", "number-style", "Word numbers this list in its own way (" + (pattern.text.replace(/%\d/g, "1") || pattern.format) + "). It is numbered 1., 2., 3. now.");
+  if (!listFormOf(pattern, level)) {
+    addNote(cx, "changed", "number-style", "Word numbers this list in its own way (" + (pattern.text.replace(/%\d/g, "1") || pattern.format) + "). It is numbered 1., 2., 3. now.", undefined, pattern.format);
   }
-  return { list, ordered: true, level, number: counts[level]! };
+  return { list, ordered: true, level, number: counts[level]!, form: pattern.format + " " + pattern.text };
 }

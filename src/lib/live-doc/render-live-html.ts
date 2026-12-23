@@ -1,5 +1,6 @@
 import { isEmptiedLine } from "./is-emptied-line";
 import { settleCutTables } from "@/lib/templates/block-look/settle-cut-tables";
+import { settleMeetings } from "@/lib/templates/block-look/settle-meetings";
 import { firstPrintedBlock } from "@/lib/templates/first-printed-block";
 import { followLetter } from "@/lib/templates/letter/follow-letter";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
@@ -31,6 +32,7 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
     return { section: owner?.pattern.attrs ?? section?.attrs ?? null, row, expanded: blocks.map((node) => ({ node, scope })) };
   });
   settleCutTables(pieces.flatMap(({ expanded }) => expanded.map(({ node }) => node)));
+  settleMeetings(pieces.flatMap(({ expanded }) => expanded.map(({ node }) => node)));
   const numbers = numberDocument(pieces.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, numberStop: section?.numberStop, blocks: expanded.map((block) => block.node) })));
   const follows = letterRule(doc, { doc, state }) === "now";
   const printed = new Set(pieces.map(({ section }) => section?.id));

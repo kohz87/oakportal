@@ -99,6 +99,8 @@ export const liveStateSchema = storableJsonSchema.pipe(
       removedPeople: z.record(personListSchema, z.array(removedPersonSchema)),
       // Only in an engagement letter.
       agreement: liveAgreementSchema.optional(),
+      // Its template says that a detail a listed person does not have prints nothing (templates/empty-details/).
+      emptyDetails: z.literal("nothing").optional(),
     })
     .superRefine((state, ctx) => {
       const problem = findLiveStateProblem(state);

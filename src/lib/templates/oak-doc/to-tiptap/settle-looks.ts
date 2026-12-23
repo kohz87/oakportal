@@ -1,29 +1,32 @@
 import { addNote } from "./add-note";
 import { agreementLayoutNodes } from "@/lib/templates/agreement/agreement-layout-nodes";
 import { roundPoints } from "@/lib/templates/block-look/round-points";
-import type { ParagraphLook } from "@/lib/templates/block-look/block-look-types";
+import type { ListLook, ParagraphLook } from "@/lib/templates/block-look/block-look-types";
 import { DEFAULT_LETTER, type PageLetter } from "@/lib/templates/letter/page-letter";
 import { isSectionNode } from "@/lib/templates/sections/is-section-node";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
-import type { Converter } from "./convert-types";
+import type { Converter, WordFormat } from "./convert-types";
 import { fitParagraphLook } from "./fit-paragraph-look";
+import { openMeetings } from "./open-meetings";
 import { sectionNeighbours } from "./section-neighbours";
 import { settleList } from "./settle-list";
-import { wordParagraphLook, type Neighbours } from "./word-paragraph-look";
+import { wordParagraphLook } from "./word-paragraph-look";
 
+type Neighbour = WordFormat | undefined;
 type Placed = { node: TiptapNode; numbered: boolean; list: { left: number; hang: number } | null | undefined };
 
 // Gives every paragraph and heading the spacing, place, lines and tab stops it has in Word, and every list its place, where they differ from those of the page it is on. Changes the blocks it is given.
 export function settleLooks(cx: Converter, content: readonly TiptapNode[], page: PageLetter | null): void {
   const letter = page ?? DEFAULT_LETTER;
-  // before and after: what can stand at the two ends of the run, when it is one of a section.
-  const settle = (run: readonly Placed[], before: Neighbours, after: Neighbours) => {
+  const open = openMeetings(cx, content);
+  // before and after: what stands at the two ends of the run, when it is one of a section.
+  const settle = (run: readonly Placed[], before: Neighbour, after: Neighbour) => {
     const formats = run.map(({ node }) => cx.formats.get(node));
     run.forEach(({ node, list, numbered }, index) => {
       const format = formats[index];
       if (!format) return;
       const { spacing, place } = format;
-      const look: ParagraphLook = wordParagraphLook(cx, node, format, index === 0 ? before : [formats[index - 1]], index === run.length - 1 ? after : [formats[index + 1]], letter);
+      const look: ParagraphLook = wordParagraphLook(cx, node, format, index === 0 ? before : formats[index - 1], index === run.length - 1 ? after : formats[index + 1], letter, open);
       if (list) {
         // The list stands where its first line does; one that stands elsewhere is moved from there.
         const left = roundPoints(spacing.left / 20 - list.left);
@@ -50,14 +53,19 @@ export function settleLooks(cx: Converter, content: readonly TiptapNode[], page:
       if (Object.keys(fitted).length > 0) node.attrs = { ...node.attrs, look: fitted };
     });
   };
-  const walk = (nodes: readonly TiptapNode[], numbered: boolean, before: Neighbours, after: Neighbours): void => {
+  const walk = (nodes: readonly TiptapNode[], numbered: boolean, before: Neighbour, after: Neighbour): void => {
     let run: Placed[] = [];
     let first = before;
-    const end = (last: Neighbours) => {
+    const ends: { node: TiptapNode; own: ListLook | null; last: TiptapNode | undefined }[] = [];
+    const end = (last: Neighbour) => {
       settle(run, first, last);
+      for (const { node, own, last: line } of ends.splice(0)) {
+        const { after } = (line?.attrs?.look ?? {}) as ParagraphLook;
+        if (own || after !== undefined) node.attrs = { ...node.attrs, look: { ...(after === undefined ? {} : { after }), ...own } };
+      }
       run = [];
       // What follows the block that ended it has no paragraph before it.
-      first = [undefined];
+      first = undefined;
     };
     // A list ends with the space of its last line, not with the page's. outer: how far the words around it are moved in.
     const list = (node: TiptapNode, outer: number): TiptapNode | undefined => {
@@ -73,23 +81,22 @@ export function settleLooks(cx: Converter, content: readonly TiptapNode[], page:
           }
         }
       }
-      const format = last && cx.formats.get(last);
-      const after = format?.known && roundPoints(format.spacing.after / 20) !== letter.afterPt ? { after: Math.min(400, roundPoints(format.spacing.after / 20)) } : {};
-      if (own || Object.keys(after).length > 0) node.attrs = { ...node.attrs, look: { ...after, ...own } };
+      if (last && !cx.formats.get(last)?.known) last = undefined;
+      ends.push({ node, own, last });
       return last;
     };
     for (const node of nodes) {
       if (["paragraph", "heading"].includes(node.type)) run.push({ node, numbered, list: undefined });
       else if (["bulletList", "orderedList"].includes(node.type)) list(node, 0);
       else {
-        end([undefined]);
-        for (const row of node.type === "table" ? (node.content ?? []) : []) for (const cell of row.content ?? []) walk(cell.content ?? [], false, [undefined], [undefined]);
-        for (const inner of agreementLayoutNodes(node)) walk(inner.type === "tableRow" ? (inner.content ?? []).flatMap((cell) => cell.content ?? []) : [inner], false, [undefined], [undefined]);
+        end(undefined);
+        for (const row of node.type === "table" ? (node.content ?? []) : []) for (const cell of row.content ?? []) walk(cell.content ?? [], false, undefined, undefined);
+        for (const inner of agreementLayoutNodes(node)) walk(inner.type === "tableRow" ? (inner.content ?? []).flatMap((cell) => cell.content ?? []) : [inner], false, undefined, undefined);
       }
     }
     end(after);
   };
-  if (!content.some(isSectionNode)) return walk(content, false, [undefined], [undefined]);
+  if (!content.some(isSectionNode)) return walk(content, false, undefined, undefined);
   const around = sectionNeighbours(cx, content);
-  content.forEach((node, index) => walk(isSectionNode(node) ? (node.content ?? []) : [node], isSectionNode(node) && node.attrs.numbered, around[index]!.before, around[index]!.after));
+  content.forEach((node, index) => walk(isSectionNode(node) ? (node.content ?? []) : [node], isSectionNode(node) && node.attrs.numbered, around[index]!.before[0], around[index]!.after[0]));
 }

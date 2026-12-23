@@ -17,6 +17,7 @@ export function printResultText(print: PrintResult): string[] {
       (one.drawn > 0 ? ", " + countNoun(one.drawn, "drawn line") + " not as in Word" : ""),
     ...(isSamePrint({ cases: [one] }) ? [] : [
       ...one.where.map(({ kind, how, count }) => "  " + count + " in: " + kind + ", " + how),
+      ...(one.strokes ?? []).map(({ kind, how, count }) => "  " + count + " drawn: " + kind + ", " + how),
       ...one.starts.map(({ kind, count, mm }) => "  shift starts at: " + kind + ", " + countNoun(count, "time") + ", up to " + mm + " mm"),
     ]),
   ]);

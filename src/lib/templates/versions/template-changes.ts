@@ -2,6 +2,7 @@ import type { DocumentTemplateVersion } from "@/generated/prisma/client";
 import { isDeepStrictEqual } from "node:util";
 import type { DetailChange } from "@/lib/diff/detail-change";
 import { codeLabel } from "@/lib/labels/code-label";
+import { hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { describeMargins } from "@/lib/templates/margins/describe-margins";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
@@ -21,6 +22,7 @@ export function templateChanges(before: DocumentTemplateVersion, after: Document
     ...changeOf("Kind of template", codeLabel(before.compositionType), codeLabel(after.compositionType)),
     ...changeOf("Page size", pageSize(before.pageSize), pageSize(after.pageSize)),
     ...changeOf("Page margins", describeMargins(ownMarginsOf(before.contentJson)), describeMargins(ownMarginsOf(after.contentJson))),
+    ...changeOf("Details a person does not have", ...([before, after].map((one) => (hidesEmptyDetails(one.contentJson) ? "Print nothing" : "Are marked")) as [string, string])),
     ...letterChanges(pageLetterOf(before.contentJson), pageLetterOf(after.contentJson)),
     ...changeOf("SharePoint folder", before.sharePointRelativeFolderPath, after.sharePointRelativeFolderPath),
     ...(isDeepStrictEqual(before.resolutionPreset, after.resolutionPreset) ? [] : [{ label: "Resolutions filled in beforehand", before: before.resolutionPreset ? "Set" : null, after: after.resolutionPreset ? (before.resolutionPreset ? "Changed" : "Set") : null }]),

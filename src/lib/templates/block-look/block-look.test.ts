@@ -5,7 +5,7 @@ import { sanitizeTemplateHtml } from "@/lib/templates/sanitize-template-html";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { BLOCK_LOOK_SCHEMAS } from "./block-look-schemas";
-import { LINE_KINDS, LINE_SIZES, LINE_STYLES, LIST_MARKS, PAGE_HOLDS, type BlockLook, type ListMark } from "./block-look-types";
+import { LINE_KINDS, LINE_SIZES, LINE_STYLES, LIST_BRACKETS, LIST_MARKS, LIST_NUMBERS, PAGE_HOLDS, type BlockLook, type ListForm, type ListMark } from "./block-look-types";
 import { dropEmptyLooks } from "./drop-empty-looks";
 import { lookStyle } from "./look-style";
 import { readLookMarker } from "./read-look-marker";
@@ -20,10 +20,13 @@ const placed = fc.record({ style: fc.constantFrom(...LINE_STYLES), size: fc.cons
 const height = fc.constantFrom(...LINE_KINDS).chain((kind) => (kind === "times" ? fc.integer({ min: 50, max: 800 }).map((value) => value / 100) : points(1, 200)).map((value) => ({ kind, value })));
 const four = <T,>(one: fc.Arbitrary<T>) => fc.record({ top: one, right: one, bottom: one, left: one });
 const clean = <T extends object>(look: T) => Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as T;
-const paragraph = fc.record({ before: maybe(points(0, 400)), after: maybe(points(0, 400)), line: maybe(height), left: maybe(points(-100, 500)), right: maybe(points(-100, 500)), first: maybe(points(-300, 300)), over: maybe(placed), under: maybe(placed), tabs: maybe(fc.uniqueArray(points(1, 1200), { minLength: 1, maxLength: 40 }).map((stops) => stops.sort((a, b) => a - b))), room: maybe(fc.constant(true as const)), pages: maybe(fc.subarray([...PAGE_HOLDS], { minLength: 1 })) });
-const list = fc.oneof(fc.record({ after: maybe(points(0, 400)) }), fc.record({ after: maybe(points(0, 400)), left: points(-100, 500), hang: points(0, 300), mark: maybe(fc.constantFrom(...(Object.keys(LIST_MARKS) as ListMark[]))) }));
+const number = fc.integer({ min: 1, max: 2 ** 31 });
+const meets = fc.record({ style: number, alike: maybe(fc.constant(true as const)), lines: fc.oneof(fc.constant(0), number), between: maybe(placed), adds: maybe(fc.record({ before: points(0, 400), after: points(0, 400) })) }).map(clean);
+const form = fc.record({ numbers: fc.constantFrom(...LIST_NUMBERS), around: fc.constantFrom(...(Object.keys(LIST_BRACKETS) as ListForm["around"][])) }).filter(({ numbers, around }) => numbers !== "decimal" || around !== "stop");
+const paragraph = fc.record({ before: maybe(points(0, 400)), after: maybe(points(0, 400)), line: maybe(height), left: maybe(points(-100, 500)), right: maybe(points(-100, 500)), first: maybe(points(-300, 300)), over: maybe(placed), under: maybe(placed), tabs: maybe(fc.uniqueArray(points(1, 1200), { minLength: 1, maxLength: 40 }).map((stops) => stops.sort((a, b) => a - b))), room: maybe(fc.constant(true as const)), pages: maybe(fc.subarray([...PAGE_HOLDS], { minLength: 1 })), meets: maybe(meets) });
+const list = fc.oneof(fc.record({ after: maybe(points(0, 400)) }), fc.record({ after: maybe(points(0, 400)), left: points(-100, 500), hang: points(0, 300), mark: maybe(fc.constantFrom(...(Object.keys(LIST_MARKS) as ListMark[]))), form: maybe(form) }));
 const table = fc.record({ left: points(-100, 500), width: maybe(points(10, 1200)), seam: maybe(fc.constantFrom(...LINE_SIZES)), cut: maybe(fc.integer({ min: 1, max: 9999 })) });
-const cell = fc.record({ lines: four(fc.option(drawn)), padding: four(points(0, 100)), align: fc.constantFrom("top" as const, "middle" as const, "bottom" as const), width: maybe(points(1, 1200)), height: maybe(points(1, 1200)), edge: maybe(fc.record({ top: fc.option(drawn), bottom: fc.option(drawn) })) });
+const cell = fc.record({ lines: four(fc.option(drawn)), padding: four(points(0, 100)), align: fc.constantFrom("top" as const, "middle" as const, "bottom" as const), width: maybe(points(1, 1200)), height: maybe(points(1, 1200)), whole: maybe(fc.constant(true as const)), edge: maybe(fc.record({ top: fc.option(drawn), bottom: fc.option(drawn) })) });
 const anyLook = fc.oneof(
   paragraph.map((look) => ({ kind: "paragraph", look: clean(look) }) as BlockLook),
   list.map((look) => ({ kind: "list", look: clean(look) }) as BlockLook),
@@ -48,7 +51,7 @@ describe("the look of a paragraph, a table or a cell", () => {
   });
 
   it("is never read from a changed marker, and the CSS beside a marker is always our own", () => {
-    for (const marker of ["", "paragraph before=6 before=7", "paragraph  before=6", "paragraph before=6 after=x", "paragraph before=6;color:red", "table left=1 left=2", "cell top=none", "div before=6", "paragraph before=9999", "__proto__ before=1"]) expect(readLookMarker(marker), marker).toBeNull();
+    for (const marker of ["", "paragraph before=6 before=7", "paragraph  before=6", "paragraph before=6 after=x", "paragraph before=6;color:red", "table left=1 left=2", "cell top=none", "div before=6", "paragraph before=9999", "list form=decimal_stop left=1 hang=1", "list left=1 hang=1 form=decimal_stop", "list left=1 hang=1 form=red_both", "paragraph meets=1_2_0", "paragraph between=single_0.5_1", "cell whole=2", "__proto__ before=1"]) expect(readLookMarker(marker), marker).toBeNull();
     const evil = sanitizeTemplateHtml('<p style="--oak-look:paragraph before=6;margin-top:900pt;position:fixed;background:url(x)">ZZ</p>');
     expect(evil).toContain("margin-top:6pt");
     expect(evil).not.toMatch(/900|position|url/);

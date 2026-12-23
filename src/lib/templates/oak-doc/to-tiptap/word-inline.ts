@@ -91,9 +91,10 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
       } else if (child.name === "w:tab") {
         // A hidden one takes no place.
         if (marks.has("vanish")) continue;
-        if (marks.has("underline") || marks.has("strike")) noteTab(cx, "line");
+        if (marks.has("strike")) noteTab(cx, "struck");
         notePlainLooks(cx, marks, " ");
-        out.nodes.push({ type: OAK_TAB });
+        // Its line is drawn in the letters of its place.
+        out.nodes.push({ type: OAK_TAB, ...(marks.has("underline") ? { marks: [...letterMarks(cx, marks), { type: "underline" }] } : {}) });
         last = "";
       }
       else if (child.name === "w:noBreakHyphen") type("-", marks, href);

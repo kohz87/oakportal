@@ -7,6 +7,8 @@ import type { TiptapNode } from "./tiptap-types";
 export type TemplateScope = {
   data: Record<string, unknown>;
   aliases: Record<string, unknown>;
+  // Set inside the copy for one entry of a list, in a text where a detail that entry does not have prints nothing (empty-details/).
+  emptyDetails?: true;
 };
 
 // Partial documents by key. Their content is expanded in place when rendering.

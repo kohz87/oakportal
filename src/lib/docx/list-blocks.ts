@@ -21,7 +21,7 @@ export function listBlocks(el: Element, ctx: BlockContext): (Paragraph | Table)[
   const start = Number(el.attribs.start);
   if (place) {
     reference = "own-" + ctx.registry.ordered.length;
-    ctx.registry.ordered.push({ reference, start: Number.isInteger(start) && start > 0 ? start : 1, own: { bullet: el.name === "ol" ? null : LIST_MARKS[place.mark ?? "disc"], leftTwips, hangTwips: hangTwips! } });
+    ctx.registry.ordered.push({ reference, start: Number.isInteger(start) && start > 0 ? start : 1, own: { bullet: el.name === "ol" ? null : LIST_MARKS[place.mark ?? "disc"], form: place.form, leftTwips, hangTwips: hangTwips! } });
   } else if (el.name === "ol") {
     reference = "ol-" + ctx.registry.ordered.length;
     ctx.registry.ordered.push({ reference, start: Number.isInteger(start) && start > 0 ? start : 1 });

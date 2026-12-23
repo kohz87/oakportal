@@ -201,7 +201,7 @@ describe("what does not carry over", () => {
       ["text-colour", W.p(text + W.run("Red", '<w:color w:val="FF0000"/>'))],
       ["shading", W.p(text + W.run("Marked", '<w:highlight w:val="yellow"/>'))],
       ["tab", W.p(text + "<w:r><w:tab/></w:r>" + text, '<w:tabs><w:tab w:val="right" w:pos="9000"/></w:tabs>')],
-      ["tab", W.p(text + "<w:r><w:rPr><w:u w:val=\"single\"/></w:rPr><w:tab/></w:r>")],
+      ["tab", W.p(text + "<w:r><w:rPr><w:strike/></w:rPr><w:tab/></w:r>")],
       ["line-look", W.text("Signed", '<w:pBdr><w:bottom w:val="wave" w:sz="4"/></w:pBdr>')],
       ["date-format", W.p(text + W.field("custom.day_date", "Day", "", '<w:date><w:dateFormat w:val="yyyy, MMMM; dd"/></w:date>'))],
       ["no-source", W.p(text + W.field("company.nothing"))],

@@ -86,7 +86,7 @@ describe("whatever mix of dates, capitals, spacing, lines, tables, resolutions a
       const bytes = await W.file(bodyOf(parts) + W.text("ZZ end"), {}, { "word/styles.xml": "<w:styles NS>" + ARIAL_10 + "</w:styles>" });
       let id = 0;
       const made = await convertOakDoc(bytes, () => "s" + ++id);
-      // Lines between two paragraphs that meet at the edge of a section, and a tab in a line that is centred or set right, are told; nothing else is.
+      // A line around the resolutions, and a tab in a line that is centred or set right, are told; nothing else is.
       const told = [...new Set(made.notes.map((note) => note.code))];
       const body = JSON.stringify(parts);
       expect(told.filter((code) => !(code === "section-edge" && /"kind"/.test(body)) && !(code === "tab" && /"(?:center|right)"/.test(body)))).toEqual([]);

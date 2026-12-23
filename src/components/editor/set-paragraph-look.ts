@@ -10,7 +10,9 @@ export function setParagraphLook(editor: Editor, change: Partial<Record<"before"
   const tr = state.tr;
   for (const { pos, node } of selectedParagraphs(state)) {
     const now = (node.attrs.look ?? {}) as ParagraphLook;
-    const next = { ...now, ...(change ?? { before: undefined, after: undefined, line: undefined, over: undefined, under: undefined, tabs: undefined }) };
+    // One whose space or lines a person sets has them whatever is next to it.
+    const own = change === null || ["before", "after", "over", "under"].some((name) => Object.hasOwn(change, name));
+    const next = { ...now, ...(own ? { meets: undefined } : {}), ...(change ?? { before: undefined, after: undefined, line: undefined, over: undefined, under: undefined, tabs: undefined }) };
     const kept = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== undefined));
     if (paragraphLookSchema.safeParse(kept).success) tr.setNodeAttribute(pos, "look", Object.keys(kept).length > 0 ? kept : null);
   }

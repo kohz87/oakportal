@@ -224,7 +224,8 @@ describe("the script that moves Word templates, when things are not as it left t
     const { code, text } = await command(user, "--compare-print", "--out", out);
     expect(code).toBe(0);
     const says = text.split("\n").filter((line) => line.includes("Print, "));
-    expect(says).toHaveLength(2 * 2);
+    // One case for each of the two: nothing in this file may stay empty in a finished document.
+    expect(says).toHaveLength(2);
     for (const line of says) expect(line).toMatch(/^ {4}Print, [a-z ]+: pages 1 in Word and 1 in Oakportal, largest shift 0(\.\d+)? mm, 0 of 2 lines differ$/);
     expect(text + (await readFile(out, "utf8"))).not.toMatch(/secret|ZZ/);
     expect(text).not.toContain("page margins");

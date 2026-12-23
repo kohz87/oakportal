@@ -1,3 +1,4 @@
+import { EMPTY_DETAILS_HIDDEN, hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
 import { expandBlocks } from "@/lib/templates/expand-blocks";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { fieldLabel } from "@/lib/labels/field-label";
@@ -138,6 +139,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     people,
     removedPeople: {},
     ...(input.agreement ? { agreement: input.agreement } : {}),
+    ...(hidesEmptyDetails(template) ? { emptyDetails: EMPTY_DETAILS_HIDDEN } : {}),
   };
   // Resolutions are typed, not picked. Without any, one blank one stands there, so the gap is seen and can be filled.
   const lists = { ...input.people };

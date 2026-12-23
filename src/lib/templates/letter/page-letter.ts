@@ -14,6 +14,8 @@ export const pageLetterSchema = z.strictObject({
   kerning: z.literal(false).optional(),
   // Justified text is laid out as Word does it (lay-out-justified.ts): word for a file from before Word 2013, word2013 for one since. Only a template made from a Word file with such text has it.
   justify: z.enum(["word", "word2013"]).optional(),
+  // Every space prints, also several in a row and those a line begins with, as in Word; a browser prints one. Only a template made from a Word file has it.
+  spaces: z.literal("kept").optional(),
 });
 
 export type PageLetter = z.infer<typeof pageLetterSchema>;

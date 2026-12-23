@@ -2,6 +2,7 @@ import { BorderStyle, LineRuleType, Paragraph, Table, TableCell, TableLayoutType
 import { isTag, type Element } from "domhandler";
 import { blockNodes } from "./block-nodes";
 import { cellStarts } from "./cell-starts";
+import { isWholeRow } from "./is-whole-row";
 import { lookColumns } from "./look-columns";
 import { readStyle } from "./read-style";
 import { rowHeight } from "./row-height";
@@ -37,7 +38,7 @@ export function tableBlock(el: Element, ctx: BlockContext, next?: Element): (Par
       (cells, row) =>
         new TableRow({
           height: rowHeight(cells),
-          cantSplit: ctx.keep !== null || undefined,
+          cantSplit: ctx.keep !== null || isWholeRow(cells) || undefined,
           children: cells.map((cell, place) => {
             const read = readStyle(cell);
             const from = starts[row]![place]!;

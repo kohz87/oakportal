@@ -5,6 +5,7 @@ import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { addNote } from "./add-note";
 import type { Converter } from "./convert-types";
 import { drawnLine } from "./drawn-line";
+import { isWordOn } from "./is-word-on";
 import { setsApart } from "./sets-apart";
 import { noteShading } from "./note-shading";
 import { readWordEdge, type WordEdge } from "./read-word-edge";
@@ -30,7 +31,7 @@ export function tableLooks(cx: Converter, table: Element, rows: readonly Row[], 
   const named = (holder: Element | undefined, names: readonly string[]) => holder?.children.filter(isTag).find((child) => names.includes(child.name));
   const first = (holder: string, names: readonly string[]) => layers.map((layer) => named(childNamed(layer, holder), names)).find((found) => found !== undefined);
   const length = (element: Element | undefined) => (element && (element.attribs["w:type"] ?? "dxa") !== "pct" && element.attribs["w:type"] !== "auto" && Number.isFinite(Number(element.attribs["w:w"])) ? Number(element.attribs["w:w"]) : null);
-  const columns = tableColumns(table, rows);
+  const columns = tableColumns(table, rows, layers.map((layer) => childNamed(layer, "w:tblW")).find((found) => found !== undefined), cx.textWidth);
   const count = Math.max(0, ...rows.map(({ cells }) => cells.reduce((sum, cell) => sum + cell.span, 0)));
   const edgeOf = (names: readonly string[]): WordEdge | null => readWordEdge(first("w:tblBorders", names));
   const whole = { ...(Object.fromEntries(CELL_SIDES.map((side) => [side, edgeOf(NAMES[side])])) as Record<CellSide, WordEdge | null>), across: edgeOf(["w:insideH"]), down: edgeOf(["w:insideV"]) };
@@ -38,6 +39,7 @@ export function tableLooks(cx: Converter, table: Element, rows: readonly Row[], 
   rows.forEach(({ cells, element }, row) => {
     const height = childNamed(childNamed(element, "w:trPr"), "w:trHeight");
     const least = height && Number(height.attribs["w:val"]) > 0 ? roundPoints(Number(height.attribs["w:val"]) / 20) : undefined;
+    const isWhole = isWordOn(childNamed(childNamed(element, "w:trPr"), "w:cantSplit"));
     let at = 0;
     for (const cell of cells) {
       const properties = childNamed(cell.element, "w:tcPr");
@@ -59,6 +61,7 @@ export function tableLooks(cx: Converter, table: Element, rows: readonly Row[], 
         padding: sides((side) => Math.min(100, Math.max(0, roundPoints((length(named(margins, NAMES[side])) ?? length(first("w:tblCellMar", NAMES[side])) ?? ROOM[side]) / 20)))),
         align: ALIGNS[childNamed(properties, "w:vAlign")?.attribs["w:val"] ?? ""] ?? "top",
         ...(width >= 20 ? { width: Math.min(1200, roundPoints(width / 20)) } : {}),
+        ...(isWhole ? { whole: true as const } : {}),
         ...(least === undefined ? {} : { height: Math.min(1200, Math.max(1, least)) }),
       };
       at += cell.span;

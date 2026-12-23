@@ -3,4 +3,5 @@
 // 2: engagement letters; words compared with their capitals and dates, and with two and three people in a post.
 // 3: spacing, lines, tables, dates and letters carried as they are in Word; officers as a list; the subject line of the resolutions.
 // 4: page margins, tabs, lists and headings as they stand in Word, tables that are cut keep their outer lines, any date pattern, justified lines, and a note for everything else that prints differently.
-export const CONVERTER_VERSION = 4;
+// 5: empty details of a person print nothing; every space is kept; tables as wide as they say, and rows that stay whole; numbers such as (a) and i.; underlined tabs; the space between two sections settled when a document prints.
+export const CONVERTER_VERSION = 5;

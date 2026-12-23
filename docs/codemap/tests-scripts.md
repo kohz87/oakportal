@@ -1296,7 +1296,6 @@ scripts/migration/convert-word/convert-code-words.ts — What each code of the r
 scripts/migration/convert-word/convert-one-template.ts — Makes the Oakportal version of one Word template that has none; with --again also where an older converter made it and nobody touched it
 scripts/migration/convert-word/convert-report-text.ts — The summary at the end of a run: how many Word templates stand where, and how many have each code
 scripts/migration/convert-word/convert-report-types.ts — Types of the report: the steps, where a Word template stands, and the lines of the report file
-scripts/migration/convert-word/count-stray-strokes.ts — How many of the lines and boxes drawn in one of two prints have no like in the other, page by page
 scripts/migration/convert-word/font-family-of.ts — The font of the list a PDF's font name stands for ("BAAAAA+LiberationSans-Bold" is arial), under its own name or that of the free font with the same widths; the bare name for any other
 scripts/migration/convert-word/is-dark-colour.ts — Whether a colour of a PDF (#rrggbb) prints as black: Oakportal's text is a very dark grey, Word's is black
 scripts/migration/convert-word/is-named-by-draft.ts — Whether anybody's saved draft of the Generate wizard names a template
@@ -1326,6 +1325,8 @@ scripts/migration/convert-word/run-convert-command.ts — One call of the script
 scripts/migration/convert-word/run-convert-step.ts — Runs one step over every Word template of a workspace, or an undo over one report; one that fails is reported and the rest go on
 scripts/migration/convert-word/sample-html.ts — The printable page of a converted template, as it is stored, filled with the made-up answers its Word file was filled with (sample-fill.ts)
 scripts/migration/convert-word/staff-ctx.ts — The named staff user as the one who makes the changes; refuses somebody who is not an active member
+scripts/migration/convert-word/stray-strokes.ts — The drawn lines of one of two prints that have no like in the other: how many, of which kind and in which way they differ
+scripts/migration/convert-word/stroke-kind.ts — What a drawn line of a page is, by what is around it: the edge of a table, under words, beside words or the line of a paragraph
 scripts/migration/convert-word/switch-plan-codes.ts — What in a planned switch is a reason not to make it: an automation that does not fit, a stop, or a run under way
 scripts/migration/convert-word/switch-word-template.ts — Puts a version in its Word template's place when nothing holds it or a person approved it, after writing the line an undo needs
 scripts/migration/convert-word/try-conversion.ts — What converting a Word template would find, without making anything

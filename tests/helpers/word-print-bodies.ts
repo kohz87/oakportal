@@ -2,7 +2,7 @@ import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
 import { wordSample } from "./word-sample";
 
 const W = wordSample();
-export type PrintBody = { body: string; styles?: string; numbering?: string; margins?: readonly number[]; compat?: number; conditions?: Record<string, OakDocCondition> };
+export type PrintBody = { body: string; styles?: string; numbering?: string; margins?: readonly number[]; compat?: number; addsSpaces?: boolean; conditions?: Record<string, OakDocCondition> };
 
 // Made-up Word files that must print in Oakportal as they do in Word, each with the thing its name says.
 export function wordPrintBodies(): Readonly<Record<string, PrintBody>> {
@@ -35,9 +35,17 @@ export function wordPrintBodies(): Readonly<Record<string, PrintBody>> {
     level(0, "decimal", "%1.", 720, 360) + level(1, "decimal", "%2.", 1440, 720),
     level(0, "bullet", "\uf0b7", 720, 360, "Symbol"),
     level(0, "decimal", "%1.", 720, 720),
+    level(0, "lowerLetter", "(%1)", 720, 720) + level(1, "lowerRoman", "(%2)", 1440, 720),
+    level(0, "upperRoman", "%1.", 720, 720),
+    level(0, "decimal", "%1)", 720, 360),
+    level(0, "upperLetter", "%1", 720, 360),
   ];
   const NUMBERING = lists.map((levels, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="multilevel"/>' + levels + "</w:abstractNum>").join("") + lists.map((_levels, index) => '<w:num w:numId="' + (index + 1) + '"><w:abstractNumId w:val="' + index + '"/></w:num>').join("");
 
+  const LINED = '<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:tab/></w:r>';
+  const FRAME = "<w:tblBorders>" + ALL.map((side) => "<w:" + side + ' w:val="single" w:sz="4"/>').join("") + "</w:tblBorders>";
+  const FRAMED = '<w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="4" w:color="auto"/></w:pBdr>';
+  const FEE = { fee: { field: "custom.fees", operator: "truthy" as const } };
   const BOTH = '<w:jc w:val="both"/>';
   const SOME = "the company hereby confirms that all of its directors have read and agreed to this letter and to every fee in it as set out below unless a later letter says otherwise in words of its own so that no part of it can be taken to mean more than it says here".split(" ");
   // Paragraphs of words in an order of their own each, so that many lines end near the edge.
@@ -75,6 +83,22 @@ export function wordPrintBodies(): Readonly<Record<string, PrintBody>> {
     "justified text of a new file": { body: JUSTIFIED },
     "justified text of an old file": { body: JUSTIFIED, compat: 14 },
     "justified resolutions": { body: W.text("ZZ RESOLVED") + W.control("resolution.items", W.text("[Numbered resolutions]", spaced('w:after="120"') + BOTH)) + W.text("ZZ end") },
+    // Spaces typed to line words up, a justified line with a tab among them.
+    "more than one space between words": { body: W.text(LONG.replaceAll(" ", "  ") + LONG) + W.p(W.run("(a)  ") + TAB + W.run("  " + LONG.replace("this", "this   ")), indent('w:left="1134" w:hanging="567"')) + W.text("ZZ end") },
+    // Lines under an empty place, in the letters of its place.
+    "tabs with a line under them": { body: W.p(W.run("ZZ Name ") + LINED + LINED) + W.p(LINED + W.run("ZZ mid", '<w:u w:val="single"/>') + LINED + TAB + LINED) + W.p(W.run("ZZ s ", '<w:sz w:val="28"/>') + '<w:r><w:rPr><w:b/><w:sz w:val="28"/><w:u w:val="single"/></w:rPr><w:tab/></w:r>', stops(6000)) + W.text("ZZ end") },
+    // Numbers of all kinds.
+    "points (a), and (i) under them": { body: W.text("ZZ start") + W.text(LONG, numbered(4)) + W.text(LONG, numbered(4, 1)) + W.text("ZZ point", numbered(4, 1)) + W.text("ZZ point", numbered(4)) + W.text("ZZ end"), numbering: NUMBERING },
+    "points I., 1) and A": { body: W.text("ZZ start") + [5, 6, 7].map((list) => W.text(LONG, numbered(list)) + W.text("ZZ point", numbered(list)) + W.text("ZZ between")).join(""), numbering: NUMBERING },
+    // The table says how wide it is, whatever its columns add up to.
+    "tables wider and narrower than their columns": { body: [["dxa", 9026], ["pct", 5000], ["pct", 3000]].map(([type, wide]) => W.text("ZZ start") + '<w:tbl><w:tblPr><w:tblW w:w="' + wide + '" w:type="' + type + '"/>' + FRAME + '</w:tblPr><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="5000"/></w:tblGrid>' + row(W.text("ZZ Name"), W.text(LONG)) + "</w:tbl>").join("") + W.text("ZZ end") },
+    "rows that stay whole at the end of a page": { body: W.text("ZZ line").repeat(55) + table(ALL, [1, 2, 3].map((one) => W.row([cell(W.text("ZZ " + one), 3000), cell(W.text("ZZ held") + W.text("ZZ more") + W.text("ZZ last"), 6026)], "<w:cantSplit/>")).join("")) + W.text("ZZ end") },
+    // Which paragraphs meet is known only once the sections that print are.
+    "spaces where sections meet, in a file that adds them up": { body: W.text("ZZ start", spaced('w:after="100"')) + W.repeat("repeat.directors", W.p(W.field("director.name"), spaced('w:before="200" w:after="100"')) + W.text("ZZ Director", spaced('w:before="60" w:after="100"'))) + W.when("fee", W.text("ZZ fee", spaced('w:before="400"'))) + W.text("ZZ end", spaced('w:before="300"')), conditions: FEE, compat: 14, addsSpaces: true },
+    "lines where sections meet": { body: W.text("ZZ start", FRAMED) + W.when("fee", W.text("ZZ fee", FRAMED)) + W.text("ZZ after", FRAMED) + W.repeat("repeat.directors", W.p(W.field("director.name"), spaced('w:before="800"') + line("top"))) + W.text("ZZ end"), conditions: FEE },
+    "points of one style that repeat, and resolutions of it": { body: W.text("ZZ start", styled("Close")) + W.repeat("repeat.directors", W.p(W.field("director.name"), styled("Close", numbered(2)))) + W.text("ZZ RESOLVED", styled("Close")) + W.control("resolution.items", W.text("[Numbered resolutions]", styled("Close"))) + W.text("ZZ end", styled("Close")), styles: STYLES, numbering: NUMBERING },
+    // A person without an address or a number.
+    "details a person does not have": { body: W.repeat("repeat.directors", W.p(W.field("director.name") + W.run(" of ") + W.field("director.address") + W.run(", ID ") + W.field("director.identificationNumber"))  + W.p(W.field("director.address"))) + table(ALL, W.repeat("repeat.shareholders", row(W.p(W.field("shareholder.name")), W.p(W.field("shareholder.address"))))) + W.text("ZZ end") },
     // Page margins.
     "narrow margins": { body: W.text(LONG + LONG) + W.p(W.run("ZZ a") + TAB + W.run(LONG)) + table(ALL, row(W.text("ZZ Name"), W.text(LONG))) + W.text("ZZ end"), margins: [1083, 1083, 850, 1083] },
     "margins that are not the same all round": { body: W.text(LONG + LONG) + W.text("ZZ end"), margins: [1151, 1440, 1151, 1440] },

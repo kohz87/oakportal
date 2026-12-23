@@ -33,7 +33,7 @@ export async function buildDocx(input: BuildDocxInput): Promise<Uint8Array> {
   const registry: ListRegistry = { ordered: [] };
   // The default page counts its lines from the size of the text, in Word too (docx-styles.ts).
   const ownLine = typeof input.pageFont === "object" ? DOCUMENT_FONTS[input.pageFont.font].line : 1;
-  const body = blockNodes(parseDocument(input.bodyHtml).children, newBlockContext(setup.widthTwips, registry, null, input.follows, ownLine));
+  const body = blockNodes(parseDocument(input.bodyHtml).children, newBlockContext(setup.widthTwips, registry, null, input.follows, ownLine, typeof input.pageFont === "object" && input.pageFont.spaces === "kept"));
   const band = (html: string) => bandBlocks(html, pageSetup(input.pageSize, input.margins).widthTwips, registry, input.margins, input.textMargins ?? null);
   const header = band(input.headerHtml);
   const footer = band(input.footerHtml);

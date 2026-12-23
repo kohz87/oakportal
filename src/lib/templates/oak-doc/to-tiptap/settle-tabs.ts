@@ -15,7 +15,10 @@ export function settleTabs(cx: Converter, node: TiptapNode, { spacing, place }: 
   if (!node.content?.some((one) => one.type === OAK_TAB)) return {};
   cx.place = place;
   if (["center", "right"].includes(WORD_ALIGN[spacing.align] ?? "")) noteTab(cx, "align");
-  if (spacing.tabs.some((tab) => tab.kind !== "left" || !["none", ""].includes(tab.leader) || tab.at < 0)) noteTab(cx, "stop");
+  for (const { kind, leader, at } of spacing.tabs) {
+    const other = !["none", ""].includes(leader) ? "leader " + leader : kind !== "left" ? "stop " + kind : at < 0 ? "stop outside" : null;
+    if (other) noteTab(cx, "stop", other);
+  }
   const stops = spacing.tabs.filter((tab) => tab.at > 0).map((tab) => tab.at);
   const last = stops.at(-1) ?? 0;
   const usual = cx.tabStep === USUAL_STEP || cx.tabStep < 20 ? [] : Array.from({ length: MOST }, (_, index) => (Math.floor(last / cx.tabStep) + index + 1) * cx.tabStep).filter((at) => at <= cx.textWidth);

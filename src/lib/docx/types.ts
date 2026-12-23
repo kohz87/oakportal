@@ -1,3 +1,4 @@
+import type { ListForm } from "@/lib/templates/block-look/block-look-types";
 import type { AlignmentType, IRunOptions } from "docx";
 
 // The character look carried down from a parent element to the text inside it.
@@ -8,7 +9,7 @@ export interface OrderedListEntry {
   reference: string;
   start: number;
   // Set for a list with a place of its own, bulleted or numbered: its bullet (null for numbers), and where its words and marks stand.
-  own?: { bullet: string | null; leftTwips: number; hangTwips: number };
+  own?: { bullet: string | null; form?: ListForm; leftTwips: number; hangTwips: number };
 }
 
 // Shared by every list in one document: the ordered lists seen so far.
@@ -45,6 +46,8 @@ export interface BlockContext {
   // Whether the mark of a paragraph and the words of a list item take the font and size of their element: only in the text of a document whose
   // paragraphs follow their words (letter-rule.ts), never in the letterhead.
   follows: boolean;
+  // Whether every space prints, also several in a row (page-letter.ts).
+  keepsSpaces: boolean;
   // How high the font of the page is at single spacing, as a multiple of its size.
   ownLine: number;
 }

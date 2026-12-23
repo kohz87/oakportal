@@ -8,6 +8,7 @@ import { buildComposedDoc } from "@/lib/templates/compose/build-composed-doc";
 import type { ComposedFrom } from "@/lib/templates/compose/composed-from";
 import { findPiece } from "@/lib/templates/compose/find-piece";
 import { mergeQuestions } from "@/lib/templates/compose/merge-questions";
+import { EMPTY_DETAILS_HIDDEN, hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
 import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings";
 import { readLetter } from "@/lib/templates/letter/read-letter";
 import { pageAttrs } from "@/lib/templates/margins/page-attrs";
@@ -65,7 +66,10 @@ export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: s
         newId,
       );
       const first = rows.get(picks[0]!.templateId)!;
-      const contentJson = { ...composed, ...pageAttrs(first.contentJson) };
+      const own = pageAttrs(first.contentJson);
+      // Gaps are only hidden where every part was made that way.
+      const hidden = [...rows.values()].every((row) => hidesEmptyDetails(row.contentJson)) ? { emptyDetails: EMPTY_DETAILS_HIDDEN } : {};
+      const contentJson = { ...composed, ...own, ...("emptyDetails" in hidden ? { attrs: { ...own.attrs, ...hidden } } : {}) };
       const { contentJson: doc, ...data } = parseOrThrow(templateInputSchema, { name, category: first.category, pageSize: first.pageSize, contentJson });
       const prepared = await prepareTemplateSave(ctx, doc!, tx);
       const from = ids.map((id) => ({ templateId: id, name: rows.get(id)!.name, version: rows.get(id)!.version, sections: picks.filter((pick) => pick.templateId === id).length }));

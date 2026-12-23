@@ -177,7 +177,7 @@ describe.runIf(knowsPrintBeforeFonts())("a document from before there were fonts
 
 // What a template could hold right before fields and blocks had looks: fonts, sizes, a page font, tables, lists, repeated sections and signature blocks.
 const styled = fc.record({ fontFamily: fc.constantFrom(null, ...FONT_KEYS), fontSize: fc.constantFrom(null, "8pt", "10pt", "14.5pt") });
-const words = fc.record({ look: fc.option(styled), bold: fc.boolean(), text: fc.constantFrom("ZZ words ", "{{company.name}}", " on {{meeting.date}}. ", "{{resolution.heading}}", "{{director.name}}", "{{resolution.wording}}") });
+const words = fc.record({ look: fc.option(styled), bold: fc.boolean(), text: fc.constantFrom("ZZ words ", "{{company.name}}", " on {{meeting.date}}. ", "{{resolution.heading}}", "{{director.name}}", "{{director.address}}", "{{resolution.wording}}") });
 const align = fc.constantFrom(null, "center", "right", "justify");
 const line = fc.record({ kind: fc.constantFrom("paragraph", "heading", "bulletList", "orderedList", "table", "wideTable", "blank", "sign"), align, words: fc.array(words, { minLength: 1, maxLength: 3 }) });
 const piece = fc.record({ numbered: fc.boolean(), pageBreakBefore: fc.boolean(), repeat: fc.constantFrom(null, null, "directors", "resolutions"), lines: fc.array(line, { minLength: 1, maxLength: 4 }) });

@@ -1,4 +1,4 @@
-import type { ListMark } from "@/lib/templates/block-look/block-look-types";
+import type { ListForm, ListMark } from "@/lib/templates/block-look/block-look-types";
 import type { Element } from "domhandler";
 import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
 import type { FontKey } from "@/lib/templates/letter/document-fonts";
@@ -16,10 +16,10 @@ export type RepeatRef = { id: number; kind: SectionRepeat; tag: string; name: st
 // Where the converter is: what the blocks it finds depend on.
 export type Scope = { rule: OakDocCondition | null; repeat: RepeatRef | null; inCell: boolean };
 
-// A list paragraph: its list, depth and number (for a numbered one). list is null for a bullet typed as text.
-export type ListRef = { list: string | null; ordered: boolean; level: number; number: number };
-// How the bullet or number of a line stands before it: what follows it and how it is aligned; mark: the bullet, null for one we have not.
-export type ListPlace = { after: string; align: string; mark: ListMark | null };
+// A list paragraph: its list, depth and number (for a numbered one). list is null for a bullet typed as text. form: how its number is written.
+export type ListRef = { list: string | null; ordered: boolean; level: number; number: number; form?: string };
+// How the bullet or number of a line stands before it: what follows it and how it is aligned; mark: the bullet, null for one we have not. form: the numbers, where they are not 1., 2., 3.
+export type ListPlace = { after: string; align: string; mark: ListMark | null; form?: ListForm };
 
 // One converted block and what it depends on.
 export type Block = Pick<Scope, "rule" | "repeat"> & { node: TiptapNode; list: ListRef | null; breakBefore: boolean; breakAfter: boolean; place: string };

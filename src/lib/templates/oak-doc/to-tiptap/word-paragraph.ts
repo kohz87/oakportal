@@ -11,6 +11,7 @@ import { joinLooks } from "./join-looks";
 import { FONT_LOOK, SIZE_LOOK } from "./letter-look";
 import { isWordOn } from "./is-word-on";
 import { letterMarks } from "./letter-marks";
+import { listFormOf } from "./list-form-of";
 import { listLevelOf } from "./list-level-of";
 import { listMarkOf } from "./list-mark-of";
 import { listRefOf } from "./list-ref-of";
@@ -46,7 +47,9 @@ export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): 
   for (const one of inline.nodes) if (one.marks?.length === 0) delete one.marks;
   const { nodes } = inline;
   let list = text === "" && heading ? null : listRefOf(cx, properties, style, heading !== null);
-  let listed: ListPlace | undefined = list && numbered?.pattern ? { after: numbered.pattern.after, align: numbered.pattern.align, mark: list.ordered ? null : listMarkOf(numbered.pattern.text) } : undefined;
+  const form = list?.ordered && numbered?.pattern ? listFormOf(numbered.pattern, numbered.level) : null;
+  const isUsual = form?.numbers === "decimal" && form.around === "stop";
+  let listed: ListPlace | undefined = list && numbered?.pattern ? { after: numbered.pattern.after, align: numbered.pattern.align, mark: list.ordered ? null : listMarkOf(numbered.pattern.text), ...(form && !isUsual ? { form } : {}) } : undefined;
   const [first, second] = nodes;
   const bullet = first?.type === "text" ? (TYPED_BULLET.exec(first.text ?? "")?.[0] ?? null) : null;
   // A bullet typed before words that all start at one place is that of a list. Any other stays as it was typed, so that its lines break as they did.

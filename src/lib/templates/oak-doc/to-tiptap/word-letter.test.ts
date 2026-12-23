@@ -30,7 +30,7 @@ async function convert(body: string, styles: string | null, parts: Record<string
 describe("the font and size of a Word template", () => {
   it("the most used pair becomes the template's own, and only the words that differ are marked", async () => {
     const made = await convert(W.text(LONG) + W.p(W.run("small", size(8)) + W.run("other", font("Times New Roman")) + W.run("both", font("Georgia") + size(12))), defaults(font("Arial") + size(10)));
-    expect(made.page).toEqual({ font: "arial", sizePt: 10, lineHeight: 1.15, afterPt: 0, kerning: false });
+    expect(made.page).toEqual({ font: "arial", sizePt: 10, lineHeight: 1.15, afterPt: 0, kerning: false, spaces: "kept" });
     expect(made.looks).toEqual({ [LONG.trim()]: null, small: { fontFamily: null, fontSize: "8pt" }, other: { fontFamily: "times", fontSize: null }, both: { fontFamily: "georgia", fontSize: "12pt" } });
     expect(made.notes).toEqual([]);
   });
@@ -83,7 +83,7 @@ describe("the font and size of a Word template", () => {
 
   it("a file that says nothing about its look gives the template none", async () => {
     const made = await convert(W.text(LONG) + W.text("ZZ"), null);
-    expect(made.doc).toEqual({ type: "doc", attrs: { margins: { top: 25.4, right: 25.4, bottom: 25.4, left: 25.4 } }, content: [LONG, "ZZ"].map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
+    expect(made.doc).toEqual({ type: "doc", attrs: { margins: { top: 25.4, right: 25.4, bottom: 25.4, left: 25.4 }, emptyDetails: "nothing" }, content: [LONG, "ZZ"].map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
   });
 
   it("keeps the space above a paragraph apart from the one under it", async () => {

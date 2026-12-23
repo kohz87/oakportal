@@ -727,6 +727,10 @@ src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's 
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
 src/lib/pdf/embed-page-font.ts — Puts the bundled Gelasio files into a page for the printer
+src/lib/templates/empty-details/empty-details.test.ts — What an empty detail of a listed person prints, and what keeps a document from being finalised, in a template made from a Word file and in any other
+src/lib/templates/empty-details/hides-empty-details.ts — Whether a template says that a detail a listed person does not have prints nothing, as one made from a Word file does
+src/lib/templates/empty-details/is-empty-inside.ts — Whether the printed inside of a paragraph shows nothing
+src/lib/templates/empty-details/may-be-empty.ts — Whether a field about an entry of a list may be empty where empty details print nothing: any detail but the name, and one of the two parts of a resolution
 src/lib/templates/text-align-of.ts — A block's text alignment, or null
 src/lib/templates/block-style.ts — Inline style of a printed block: alignment, indent under a number, page break
 src/lib/templates/first-printed-block.ts — The block that opens a section on paper and carries its page break
@@ -752,6 +756,8 @@ src/lib/templates/block-look/rewrite-look-styles.ts — Cleaned HTML with the CS
 src/lib/templates/block-look/round-points.ts — A length in points in the steps Word stores, a twentieth of a point
 src/lib/templates/block-look/settle-cut-tables.test.ts — Which piece of a cut table has the frame
 src/lib/templates/block-look/settle-cut-tables.ts — Joins the pieces of a table that was cut at rows that come and go: the frame goes to the first and last piece that print
+src/lib/templates/block-look/settle-meetings.test.ts — What two paragraphs do to each other where they meet: one style, older files, the same lines, the end of a list
+src/lib/templates/block-look/settle-meetings.ts — The space and lines between two paragraphs that meet when a document prints, as Word sets them
 src/lib/templates/block-look/split-look-style.ts — A style attribute taken apart: the look its marker means, and the rest without the CSS that was made from it
 src/lib/templates/block-look/write-look-marker.ts — A look in the one line that a printed page carries of it (look-style.ts): "paragraph before=6 under=single_0.5_1"
 src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
@@ -1163,6 +1169,7 @@ src/lib/docx/html-blocks.ts — Word blocks for a piece of HTML (used for header
 src/lib/docx/image-run.ts — Embeds data-URI PNG, JPEG or GIF pictures, scaled to fit.
 src/lib/docx/image-size.ts — Reads picture size from PNG, JPEG or GIF headers.
 src/lib/docx/inline-runs.ts — Text runs for inline content (bold, italic, underline, strike, links, breaks, images).
+src/lib/docx/is-whole-row.ts — Whether a table row stays whole on one page, as one of its cells says
 src/lib/docx/list-blocks.ts — Bullet and numbered lists with nesting and per-list numbering.
 src/lib/docx/keep-for.ts — How one of several blocks is kept on a page with the rest
 src/lib/docx/keeps-together.ts — Whether a block must stay on one page
@@ -1986,10 +1993,14 @@ src/lib/templates/oak-doc/to-tiptap/group-sections.ts — The blocks as sections
 src/lib/templates/oak-doc/to-tiptap/is-slot-tag.ts — True for a control that stands for a whole list: the numbered resolutions, or an agreement's services, fees or companies
 src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a partial, a signature marker or no tag at all
 src/lib/templates/oak-doc/to-tiptap/is-word-on.ts — Whether a Word on/off property (w:b, w:caps, w:pageBreakBefore) is on: there, and not set to "0", "false" or "none"
+src/lib/templates/oak-doc/to-tiptap/list-form-of.ts — How Word writes the numbers of a list, as Oakportal does: (a), i., 1); null for one with other words or another number in it
 src/lib/templates/oak-doc/to-tiptap/list-nodes.ts — Blocks as the editor's nodes, with neighbouring list lines gathered into lists, one inside another by depth
 src/lib/templates/oak-doc/to-tiptap/list-ref-of.ts — The automatic list a Word paragraph is in, with the number Word gives it (it counts on through text between the items), or null
+src/lib/templates/oak-doc/to-tiptap/meeting-of.ts — What a Word paragraph does where it meets another, for one whose neighbours only the printing tells
 src/lib/templates/oak-doc/to-tiptap/name-of-blocks.ts — A name for a section made of these blocks: its first heading, or its first words, with each field by its label
+src/lib/templates/oak-doc/to-tiptap/neighbour-key.ts — What two paragraphs must have in common for Word to draw their lines as one block
 src/lib/templates/oak-doc/to-tiptap/note-word-part.ts — Says in the report what the editor cannot hold of a Word element that is not plain text
+src/lib/templates/oak-doc/to-tiptap/open-meetings.ts — The paragraphs at the edges of sections that would look different beside one neighbour than beside another
 src/lib/templates/oak-doc/to-tiptap/person-field-base.ts — For a field about one picked person: the start of its key ("secretary") and which of the company's people may be picked (none means any)
 src/lib/templates/oak-doc/to-tiptap/place-of.ts — Where something is, by the words that stand there: Near “The directors resolved…”
 src/lib/templates/oak-doc/to-tiptap/plain-words.ts — The words of a printed text for comparing: bullets are left out (the list draws them now), a blank field reads the same in both, and capitals are the same letters, since every field that loses its capitals is in the report by itself
@@ -2004,7 +2015,9 @@ src/lib/templates/oak-doc/to-tiptap/run-marks.ts — The marks a run has: those 
 src/lib/templates/oak-doc/to-tiptap/same-condition.ts — True when two conditions always decide the same, because they are the same test (or there is none)
 src/lib/templates/oak-doc/to-tiptap/sample-fill.ts — The made-up answers for one comparison run, for Word and for the converted template
 src/lib/templates/oak-doc/to-tiptap/slot-blocks.ts — The numbered resolutions as a section repeated for each resolution (heading and wording), and an engagement letter's services, fees or companies as a field on its own line that holds their place
+src/lib/templates/oak-doc/to-tiptap/space-beside.ts — The space above and under a Word paragraph between the two next to it
 src/lib/templates/oak-doc/to-tiptap/table-rows.ts — Rows as the editor's, with cells that reach across columns or down rows
+src/lib/templates/oak-doc/to-tiptap/text-number.ts — A whole number for a text, always the same for the same one
 src/lib/templates/oak-doc/to-tiptap/word-blocks.ts — The blocks of a Word document, cell or control, in order, each with the condition and the list it depends on
 src/lib/templates/oak-doc/to-tiptap/word-cell.ts — One Word table cell. field: the field control around the whole cell, whose value is then the cell's text
 src/lib/templates/oak-doc/to-tiptap/word-inline.ts — The text, fields, links and breaks inside a Word paragraph as editor text
@@ -2050,7 +2063,7 @@ src/lib/templates/oak-doc/to-tiptap/read-word-edge.ts — Reads a line Word draw
 src/lib/templates/oak-doc/to-tiptap/read-word-table-styles.ts — What each table style of a Word file says, and which rows and columns it sets apart
 src/lib/templates/oak-doc/to-tiptap/resolution-line.ts — One line of the numbered resolutions, set as filling the Word file sets it (resolution-paragraph.ts): in the look of the slot's first paragraph and first words; the subject and the heading in bold, the heading without the slot's indent; and a blank line in the wording starts a new paragraph
 src/lib/templates/oak-doc/to-tiptap/row-cells.ts — The cells of one Word table row, also those inside a control
-src/lib/templates/oak-doc/to-tiptap/section-neighbours.ts — The paragraphs that can stand right before and after each section, as sections come, go and repeat
+src/lib/templates/oak-doc/to-tiptap/section-neighbours.ts — The first and last paragraph of each section and those that can stand right before and after it, as sections come, go and repeat
 src/lib/templates/oak-doc/to-tiptap/sets-apart.ts — Whether the style of a table sets any of its rows, columns or cells apart that this table asks for
 src/lib/templates/oak-doc/to-tiptap/settle-letter.ts — Gives the new template the font and size most of its words have; only words that differ keep a mark
 src/lib/templates/oak-doc/to-tiptap/settle-list.ts — The place a list has in Word, from its first line; one Oakportal cannot place is reported
@@ -2059,7 +2072,7 @@ src/lib/templates/oak-doc/to-tiptap/settle-spacing.ts — The spacing most parag
 src/lib/templates/oak-doc/to-tiptap/settle-tabs.ts — The tab stops of a paragraph with a tab in it, for its look: those it has in Word, and in a file whose usual stops are not every half inch the usual ones after them too
 src/lib/templates/oak-doc/to-tiptap/signature-block.ts — A Word signature marker as a signature block with only the line to sign on
 src/lib/templates/oak-doc/to-tiptap/signature-purpose-of.ts — Whose signature a Word signature marker is for, or null
-src/lib/templates/oak-doc/to-tiptap/table-columns.ts — How wide the columns of a Word table are, in twentieths of a point: as its grid says, or else its cells
+src/lib/templates/oak-doc/to-tiptap/table-columns.ts — How wide the columns of a Word table are, in twentieths of a point: as its grid says, or else its cells, and together as wide as the table says it is
 src/lib/templates/oak-doc/to-tiptap/table-looks.ts — Gives each cell the lines, room, width and height it has in Word, and the table its place and width
 src/lib/templates/oak-doc/to-tiptap/take-signature-markers.ts — Takes the signature markers out of a line of text, so that each becomes a block under it
 src/lib/templates/oak-doc/to-tiptap/typed-bullet.ts — A bullet typed as a letter at the start of a line, with the space after it: the line becomes a line of a bulleted list
@@ -2134,6 +2147,7 @@ src/lib/templates/nested-values.ts — "director.name" and "director.address.ful
 src/lib/templates/hidden-contact-key.ts — The key that stands for every blank contact detail told to somebody who may not read contacts
 src/lib/templates/tabs/lay-out-tabs.ts — Makes every tab as wide as it takes to reach the next stop of its paragraph; used by the editor and sent to the printing browser as text
 src/lib/templates/tabs/tab-html.ts — The editor's node name for a tab, and the tab on a printed page
+src/lib/templates/tabs/tab-page-css.ts — The rule that draws the line under an underlined tab
 src/lib/templates/tabs/tab-step.ts — Without a stop of its own a tab goes to the next of these, in points: half an inch, as in Word
 src/lib/templates/resolutions/subject-line-key.ts — The field that prints the subject line typed above the first resolution
 src/lib/templates/resolutions/subject-line-of.ts — The subject line above the first resolution in the text typed for the resolutions, or undefined when there is none

@@ -8,10 +8,10 @@ const MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
 const PARTS = ["styles", "settings", "numbering"];
 export const ARIAL_10 = '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults>';
 
-// A made-up Word file that is whole enough for LibreOffice to print: A4, Arial 10 pt, margins of an inch unless margins says otherwise (top, right, bottom and left, in twentieths of a point), in the way of the Word version given (12, 14 or 15).
-export async function printableWord(body: string, { styles = "", compat = 15, numbering, conditions = {}, margins = [1440, 1440, 1440, 1440] }: { margins?: readonly number[]; styles?: string; compat?: number; numbering?: string; conditions?: Record<string, OakDocCondition> } = {}): Promise<Uint8Array> {
+// A made-up Word file that is whole enough for LibreOffice to print: A4, Arial 10 pt, margins of an inch unless margins says otherwise (top, right, bottom and left, in twentieths of a point), in the way of the Word version given (12, 14 or 15); addsSpaces: the space under a paragraph and the one above the next are added up.
+export async function printableWord(body: string, { styles = "", compat = 15, addsSpaces = false, numbering, conditions = {}, margins = [1440, 1440, 1440, 1440] }: { margins?: readonly number[]; styles?: string; compat?: number; addsSpaces?: boolean; numbering?: string; conditions?: Record<string, OakDocCondition> } = {}): Promise<Uint8Array> {
   const pageOf = ([top, right, bottom, left]: readonly number[]) => '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + top + '" w:right="' + right + '" w:bottom="' + bottom + '" w:left="' + left + '" w:header="708" w:footer="708"/></w:sectPr>';
-  const settings = '<w:settings NS><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="' + compat + '"/></w:compat></w:settings>';
+  const settings = '<w:settings NS><w:compat>' + (addsSpaces ? "<w:doNotUseHTMLParagraphAutoSpacing/>" : "") + '<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="' + compat + '"/></w:compat></w:settings>';
   const parts = { "word/styles.xml": "<w:styles NS>" + ARIAL_10 + styles + "</w:styles>", "word/settings.xml": settings, ...(numbering ? { "word/numbering.xml": "<w:numbering NS>" + numbering + "</w:numbering>" } : {}) };
   const zip = await JSZip.loadAsync(await wordSample().file(body + pageOf(margins), conditions, parts));
   const own = PARTS.filter((name) => zip.file("word/" + name + ".xml"));

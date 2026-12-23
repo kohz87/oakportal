@@ -1,8 +1,8 @@
 import type { LineChange, LinePlace, PrintCase } from "../../../src/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
-import { countStrayStrokes } from "./count-stray-strokes";
 import { pairLines } from "./pair-lines";
 import { BULLET_LETTER } from "./pdf-letters";
 import type { PdfLine, PdfLines } from "./read-pdf-lines";
+import { strayStrokes } from "./stray-strokes";
 
 // How far, in millimetres, a letter may stand from its place in the Word print and still count as the same: about half a line of 10 pt. LibreOffice and Chrome share the
 // space of a tall line out in ways of their own, which alone moves a line by up to 1.5 mm.
@@ -58,7 +58,7 @@ export function compareLines(word: PdfLines, made: PdfLines, kindOf: (line: PdfL
     lines: paired + Math.max(alone(0), alone(1)),
     shiftMm: round(shiftMm),
     differ: moved + Math.max(alone(0), alone(1)),
-    drawn: countStrayStrokes(word.drawn, made.drawn),
+    ...strayStrokes(word, made),
     where: [...where.values()],
     starts: [...starts.values()],
   };

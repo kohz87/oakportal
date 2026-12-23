@@ -25,6 +25,9 @@
 .tpl-paper .ProseMirror [style*="--oak-hang"]>li>:first-child::before{display:inline-block;min-width:var(--oak-hang);margin-left:calc(-1*var(--oak-hang));text-indent:0;text-align:left;white-space:nowrap}
 .tpl-paper .ProseMirror ul[style*="--oak-hang"]>li>:first-child::before{content:var(--oak-mark,"•")}
 .tpl-paper .ProseMirror ol[style*="--oak-hang"]>li>:first-child::before{content:counter(list-item) "."}
+.tpl-paper .ProseMirror ol[style*="--oak-numbers"]>li>:first-child::before{content:var(--oak-open) counter(list-item,var(--oak-numbers)) var(--oak-close)}
+/* An underlined tab, as src/lib/templates/tabs/tab-page-css.ts prints it. */
+.tpl-paper .ProseMirror u [data-oak-tab]{border-bottom:max(1px,.07em) solid;vertical-align:-.13em}
 .tpl-paper .ProseMirror blockquote{margin:0 0 var(--doc-after,8pt) 16px;color:#444;border-left:3px solid #ddd;padding-left:12px}
 .tpl-paper .ProseMirror pre{background:#f4f4f5;padding:8px;border-radius:6px;white-space:pre-wrap}
 .tpl-paper .ProseMirror hr{border:0;border-top:1px solid #ccc;margin:12px 0}

@@ -14,6 +14,7 @@ export function fixedLiveParts({ doc, state }: LiveDocument) {
     }),
     sectionOrder: state.sectionOrder,
     agreement: state.agreement ?? null,
+    emptyDetails: state.emptyDetails ?? null,
     settings: liveSectionNodes({ doc, state }).map((node) => node.attrs),
     patterns: state.sectionOrder.map((id) => state.sections[id]!.pattern),
     people: Object.fromEntries(Object.entries(state.people).map(([list, people]) => [list, people.map((one) => ({ key: one.key, ...who(one) }))])),

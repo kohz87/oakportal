@@ -43,25 +43,25 @@ export function layOutTabs(root: Element, forPrint: boolean): void {
     if (!isSpread) return;
     const places = tabs.map((tab) => tab.getBoundingClientRect());
     const walker = root.ownerDocument.createTreeWalker(block, 4);
-    const found: [Text, number[]][] = [];
+    const found: [Text, [number, number][]][] = [];
     const range = root.ownerDocument.createRange();
     for (let next = walker.nextNode() as Text | null; next; next = walker.nextNode() as Text | null) {
       if (next.parentElement?.matches(SELECTOR)) continue;
-      const spaces: number[] = [];
+      const spaces: [number, number][] = [];
       for (let index = next.data.indexOf(" "); index >= 0; index = next.data.indexOf(" ", index + 1)) {
         range.setStart(next, index);
         range.setEnd(next, index + 1);
         const place = range.getBoundingClientRect();
-        if (places.some((tab) => tab.bottom > place.top && tab.bottom <= place.bottom + 1 && place.left < tab.left)) spaces.push(index);
+        if (places.some((tab) => tab.bottom > place.top && tab.bottom <= place.bottom + 1 && place.left < tab.left)) spaces.push([index, place.width]);
       }
       if (spaces.length > 0) found.push([next, spaces]);
     }
     for (const [text, spaces] of found) {
-      for (const index of spaces.reverse()) {
+      for (const [index, width] of spaces.reverse()) {
         const rest = text.splitText(index);
         rest.data = rest.data.slice(1);
         const space = root.ownerDocument.createElement("span");
-        space.style.cssText = "display:inline-block;white-space:pre";
+        space.style.cssText = "display:inline-block;white-space:pre;width:" + width + "px";
         space.textContent = " ";
         rest.before(space);
       }

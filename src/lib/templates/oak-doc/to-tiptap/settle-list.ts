@@ -11,9 +11,14 @@ const WHAT = "The bullet or number of this list, or its words, do not stand exac
 export function settleList(cx: Converter, list: TiptapNode, outer: number): ListLook | null {
   const first = list.content?.[0]?.content?.[0];
   const format = first && cx.formats.get(first);
-  if (!format?.listed || !cx.defaults) return null;
+  if (!format?.listed) return null;
   const { spacing, listed, place } = format;
   cx.place = place;
+  // A file without styles says nothing of places, and a list without one of its own has the usual numbers.
+  if (!cx.defaults) {
+    if (listed.form) addNote(cx, "changed", "number-style", "Word numbers this list in its own way. It is numbered 1., 2., 3. now.", undefined, listed.form.numbers);
+    return null;
+  }
   if (list.type === "bulletList" && !listed.mark) addNote(cx, "changed", "list-mark", "The bullet of this list is one Oakportal has not. It prints as a round one.");
   const from = spacing.left + spacing.first;
   const fits = spacing.first < 0 && listed.after === "tab" && listed.align === "left" && !spacing.tabs.some(({ at }) => at > from && at < spacing.left);
@@ -21,5 +26,5 @@ export function settleList(cx: Converter, list: TiptapNode, outer: number): List
     addNote(cx, "changed", "list-place", WHAT);
     return null;
   }
-  return { left: Math.min(500, Math.max(-100, roundPoints(spacing.left / 20 - outer))), hang: Math.min(300, roundPoints(-spacing.first / 20)), ...(list.type === "bulletList" ? { mark: listed.mark ?? "disc" } : {}) };
+  return { left: Math.min(500, Math.max(-100, roundPoints(spacing.left / 20 - outer))), hang: Math.min(300, roundPoints(-spacing.first / 20)), ...(list.type === "bulletList" ? { mark: listed.mark ?? "disc" } : listed.form ? { form: listed.form } : {}) };
 }

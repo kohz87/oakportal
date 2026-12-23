@@ -23,7 +23,7 @@ import { wrapPiece } from "./wrap-piece";
 const para = (value: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "text", text: value }] });
 const ref = (sectionId: string): TiptapNode => ({ type: "paragraph", attrs: { textAlign: null }, content: [{ type: "oakRef", attrs: { sectionId } }] });
 const section = (id: string, ...content: TiptapNode[]): TiptapNode => ({ type: "oakSection", attrs: newSectionAttrs(id, "Part " + id, "on"), content });
-const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", attrs: { page: null, margins: null }, content });
+const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", attrs: { page: null, margins: null, emptyDetails: null }, content });
 
 // There is no page here: an editor without one gets its plugins by hand.
 function open(content: TiptapNode): Editor {
