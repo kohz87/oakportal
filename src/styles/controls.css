@@ -120,13 +120,13 @@ form:not(.acts)>.acts{margin-top:6px}
 /* The Today button in the date box: left of the calendar button, only when the box is wide enough for a date and both buttons. A date
    typed long ("30 September 2026") needs a wider one. Each limit is written twice (--today-from and @container) and must match: at the same
    width the frame shows the button and the box keeps its text clear of it. */
-.date-input{--today-from:224px}.date-input.long-date{--today-from:284px}
+.date-input{--today-from:219px}.date-input.long-date{--today-from:284px}
 /* A menu gives its own buttons side padding (.pop button), which squashed the calendar icon in a filter. */
 .date-input>.date-input-btn{padding:0}
 .date-input.has-today>.input{padding-right:clamp(42px,(100% - var(--today-from))*999,96px)}
 .date-input-side{position:absolute;left:0;right:0;top:0;height:0;container-type:inline-size;pointer-events:none}
 .date-input-side>.date-input-today{display:none;position:absolute;right:40px;top:7px;height:28px;padding:0 8px;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;pointer-events:auto}.date-input-side>.date-input-today:hover{background:var(--soft)}
-@container(width>224px){.date-input-side>.date-input-today{display:inline-flex}}
+@container(width>219px){.date-input-side>.date-input-today{display:inline-flex}}
 @container(width<=284px){.long-date>.date-input-side>.date-input-today{display:none}}
 .date-time-input{display:flex;flex-wrap:wrap;gap:8px;width:100%}.date-time-input>.date-input{flex:1 1 200px}.date-time-input>.input{flex:1 1 110px;min-width:0;width:auto}
 .time-input{position:relative;display:flex;width:100%;min-width:0}.time-input>.input{padding-right:48px;min-width:0}
