@@ -8,7 +8,7 @@ export async function loadBatchCompany(ctx: Ctx, batchId: string, companyId: str
   const batch = await db.documentGenerationBatch.findFirst({ where: { id: batchId, createdById: ctx.userId ?? "" }, select: { id: true } });
   if (!batch) throw new NotFoundError("These drafts were not found.");
   const items = await db.documentGenerationBatchItem.findMany({ where: { batchId, generatedDocument: { companyId } }, select: { status: true, generatedDocumentId: true }, orderBy: [{ displayOrder: "asc" }, { id: "asc" }] });
-  const rows = await db.generatedDocument.findMany({ where: { id: { in: items.flatMap((item) => item.generatedDocumentId ?? []) }, deletedAt: null }, select: { id: true, title: true, status: true, pdfFileId: true, signAnchors: true, contentJson: true, liveState: true } });
+  const rows = await db.generatedDocument.findMany({ where: { id: { in: items.flatMap((item) => item.generatedDocumentId ?? []) }, deletedAt: null }, select: { id: true, title: true, status: true, revision: true, pdfFileId: true, signAnchors: true, contentJson: true, liveState: true } });
   if (items.length === 0) throw new NotFoundError("These drafts were not found.");
   const company = await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } });
   if (!company) throw new NotFoundError("This company was not found.");

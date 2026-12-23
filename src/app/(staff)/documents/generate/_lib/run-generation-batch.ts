@@ -17,7 +17,7 @@ export async function runGenerationBatch(input: StartBatchInput, { shownOf, labe
   if (!started) return { ok: false, error: LOST_CONTACT };
   if (!started.ok) return { ok: false, error: started.error };
   const { batchId } = started;
-  let rows: RunRow[] = started.items.map((item) => ({ ...item, status: "NOT_STARTED", message: "", missing: [] }));
+  let rows: RunRow[] = started.items.map((item) => ({ ...item, status: "NOT_STARTED", message: "", missing: [], revision: null }));
   onUpdate(rows, batchId);
   const put = (itemId: string, next: Partial<RunRow>) => {
     rows = rows.map((row) => (row.itemId === itemId ? { ...row, ...next } : row));

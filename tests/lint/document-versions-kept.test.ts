@@ -14,6 +14,7 @@ const SAME_TEXT: Record<string, string> = {
   "src/server/generation/ensure-generated-pdf.ts": "stores the PDF of an older finalised document that had none",
   "src/server/generation/read-generated-docx.ts": "keeps the Word file made for a download",
   "src/server/generation/rename-generated-document.ts": "only the name",
+  "src/server/generation/signing/set-aside-batch.ts": "takes away empty drafts that were never made",
   "src/server/generation/start-generation-batch.ts": "starts an empty draft; making it keeps the first version",
   "src/server/generation/unarchive-generated-document.ts": "only the status",
   "src/server/generation/unlock-generated-document.ts": "only the status",

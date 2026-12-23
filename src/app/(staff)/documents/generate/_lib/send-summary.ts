@@ -2,14 +2,14 @@ import { countNoun } from "@/lib/labels/count-noun";
 import { signerEmailProblems } from "./signer-email-problems";
 import type { SignPlan } from "./use-sign-plans";
 
-// loading: not every company is read. sends: the companies whose envelope can go out; waits: those e-signing has to finish. fix: whose email is missing or wrong. mailOff: no email goes out here, so the links are copied.
+// loading: not every company is read. sends: the companies whose envelope can go out; waits: those e-signing has to finish. fix: whose email is missing or wrong. mailOff: no email goes out here, so the links are copied. held: the companies the person keeps for e-signing.
 export type SendSummary = { loading: boolean; sends: string[]; waits: string[]; fix: { companyId: string; name: string } | null; line: string };
 
 // What pressing Send would do, over all the companies, in one line: how many envelopes go to how many people, and how many are left in e-signing.
-export function sendSummary(companyIds: readonly string[], planOf: (companyId: string) => SignPlan | null, mailOff = false): SendSummary {
+export function sendSummary(companyIds: readonly string[], planOf: (companyId: string) => SignPlan | null, { mailOff = false, held = [] }: { mailOff?: boolean; held?: readonly string[] } = {}): SendSummary {
   const plans = companyIds.map((companyId) => ({ companyId, plan: planOf(companyId) }));
   const loading = plans.some(({ plan }) => plan === null);
-  const blocked = ({ plan }: (typeof plans)[number]) => plan !== null && (plan.problems.length > 0 || plan.signers.length === 0);
+  const blocked = ({ companyId, plan }: (typeof plans)[number]) => plan !== null && (held.includes(companyId) || plan.problems.length > 0 || plan.signers.length === 0);
   const sends = plans.filter((one) => one.plan !== null && !blocked(one));
   const waits = plans.filter(blocked).map(({ companyId }) => companyId);
   const fix = sends.flatMap(({ companyId, plan }) => {

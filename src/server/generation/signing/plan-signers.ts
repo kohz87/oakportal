@@ -8,7 +8,7 @@ export type PlannedSigner = { key: string; name: string; role: string; email: st
 
 export type SigningPlan = {
   signers: PlannedSigner[];
-  // toRead: it has no place to sign, and goes along with those that have.
+  // toRead: it has no place to sign, and goes along with those that have. Of a Word file (word) that is not known, so it is never marked here: a person says so.
   documents: { id: string; name: string; toRead: boolean }[];
   // What nobody can settle but by placing it in e-signing, in words.
   problems: string[];
@@ -16,7 +16,7 @@ export type SigningPlan = {
 
 // Who signs a company's documents and where, read from the signature blocks they print (marks). The same rules that put the boxes in the envelope
 // (matchSigners) say which signer each block is for, so a block no box would be put on is told here, before anything is sent.
-export async function planSigners(ctx: Ctx, input: { companyId: string; documents: readonly { id: string; name: string; marks: readonly SignMark[] }[] }): Promise<SigningPlan> {
+export async function planSigners(ctx: Ctx, input: { companyId: string; documents: readonly { id: string; name: string; marks: readonly SignMark[]; word?: boolean }[] }): Promise<SigningPlan> {
   const lines = input.documents.flatMap(({ id, name, marks }) => marks.map((mark) => ({ documentId: id, documentName: name, block: id + "|" + mark.key.slice(0, mark.key.lastIndexOf("|")), mark, key: mark.person ? personRecordKey(mark.person.key) : null })));
   const named = new Map(lines.flatMap(({ key, mark }) => (key === null ? [] : [[key, mark.person!.name] as const])));
   const groups = await loadSignPeople(ctx, input.companyId, [...named].map(([key, name]) => ({ key, name })));
@@ -43,7 +43,7 @@ export async function planSigners(ctx: Ctx, input: { companyId: string; document
   if (lines.length === 0) problems.add("No place to sign was found in these documents.");
   return {
     signers,
-    documents: input.documents.map(({ id, name, marks }) => ({ id, name, toRead: lines.length > 0 && marks.length === 0 })),
+    documents: input.documents.map(({ id, name, marks, word = false }) => ({ id, name, toRead: !word && lines.length > 0 && marks.length === 0 })),
     problems: [...problems],
   };
 }

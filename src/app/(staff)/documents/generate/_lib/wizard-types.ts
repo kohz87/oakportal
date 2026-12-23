@@ -110,6 +110,10 @@ export interface RunRow {
   templateName: string;
   status: RunStatus;
   message: string;
+  /** The draft as it was made from what this page shows; null when nobody here has seen it as it is. Known once it is made. */
+  revision: number | null;
+  /** Why it has to be looked at before it goes out for signing. */
+  changed?: string;
   // Placeholder keys the data did not fill (known once the draft is rendered).
   missing: MissingField[];
 }

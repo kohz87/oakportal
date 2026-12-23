@@ -912,6 +912,9 @@ src/server/generation/skipped-header.ts — The documents left out of a zip as a
 src/server/generation/start-envelope-from-generated.ts — Draft envelope from ticked finalised documents of one company; nothing is sent
 src/server/generation/zip-skip-text.ts — Why a document is left out of the zip, by code
 src/server/generation/read-own-values.ts — The shared values a person typed for one document only (configuration.ownValues): they stand in for the batch's. Empty for an item with none, and for damaged data
+src/server/generation/assert-can-finalise.ts — Everything a document needs before it is finalised; gives its PDF. Of several that go together all are asked first, so that none is finalised when another cannot be
+src/server/generation/make-draft-once.ts — Makes one draft of a batch for its page; asked again because the answer was lost, it says what was made then
+src/server/generation/shown-fingerprint.ts — Names what a page showed of a document (its JSON), so that it can be told later whether a draft was made from the same
 
 ## src/server/requests
 src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
@@ -3596,16 +3599,23 @@ src/server/generation/setup/tell-problem.ts — Something that keeps documents f
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
 src/server/generation/signing/assert-nothing-blank.ts — A document goes for signing only when every field in its text is filled in, whatever the page said
 src/server/generation/signing/assert-signer-emails.ts — Every signer needs an email of their own before anything is finalised or made for them
+src/server/generation/signing/batch-files-seen.ts — The fingerprint of the PDF of each document as it was when it was checked, by its id in the envelope
+src/server/generation/signing/changed-drafts.ts — The documents that are not as the page made or last showed them
 src/server/generation/signing/batch-envelope-id.ts — The id of the envelope that takes one company's documents of a batch
+src/server/generation/signing/envelope-left-by-batch.ts — Notes how the batch leaves the envelope it makes, and tells whether somebody worked in it since
+src/server/generation/signing/envelope-state.ts — Names everything staff can set on a draft envelope, to see later whether somebody changed it
 src/server/generation/signing/find-batch-envelope.ts — The envelope of one company of a batch, when there is one this person may open
 src/server/generation/signing/load-batch-company.ts — One company's documents of a batch this person started, in the order of the batch
 src/server/generation/signing/load-sign-people.ts — The people the signature blocks of a company's documents name, one group for each person, with the email and the address e-signing itself would fill in for them (its own signer sources, and what this person may see)
 src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Send for signing"
+src/server/generation/signing/not-emailed-signers.ts — The signers of an envelope that is out who have had no email as far as its trail tells
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
 src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks)
+src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
 src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
 src/server/generation/signing/send-batch-company.ts — Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and places the documents themselves name, and goes out
 src/server/generation/signing/send-batch-schema.ts — One company's documents of a batch, handed to e-signing
 src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to hand the drafts of a batch to e-signing and send them
+src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts
 src/server/generation/signing/signing-batch-id.ts — The id of the batch one page sends for signing
 src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes for signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope

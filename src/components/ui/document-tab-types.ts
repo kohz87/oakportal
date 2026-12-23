@@ -7,6 +7,6 @@ export interface DocumentTab {
   state: DocumentTabState;
   /** The line under the name, also read out: "2 to fill in", "Complete". */
   note?: string;
-  /** A low tab has room for a number only, before the name: "2". Without it a tab with something to do has a warning sign. */
-  count?: number;
+  /** A low tab has room for a number only, before the name: "2", or "1/3". Without it a tab with something to do has a warning sign. */
+  count?: number | string;
 }

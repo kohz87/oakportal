@@ -27,9 +27,11 @@ describe("what Send would do", () => {
 
   it("each company is either sent or left in e-signing, and the line counts every address once", () => {
     fc.assert(
-      fc.property(fc.array(plan, { minLength: 1, maxLength: 5 }), (plans) => {
+      fc.property(fc.array(plan, { minLength: 1, maxLength: 5 }), fc.subarray(["c0", "c1", "c2", "c3", "c4"]), (plans, held) => {
         const ids = plans.map((_one, at) => "c" + at);
-        const { loading, sends, waits, fix, line } = sendSummary(ids, (id) => plans[ids.indexOf(id)]!);
+        const { loading, sends, waits, fix, line } = sendSummary(ids, (id) => plans[ids.indexOf(id)]!, { held });
+        // Holding one back changes nothing for the others.
+        expect(sends).toEqual(sendSummary(ids, (id) => plans[ids.indexOf(id)]!).sends.filter((id) => !held.includes(id)));
         expect(loading).toBe(false);
         expect([...sends, ...waits].sort()).toEqual(ids);
         const going = plans.filter((_one, at) => sends.includes(ids[at]!));
@@ -44,7 +46,7 @@ describe("what Send would do", () => {
 
   it("with email off it says so instead", () => {
     const one: SignPlan = { signers: [{ key: "k", name: "ZZ", role: "Director", email: "zz@example.com", documentIds: ["d1"] }], documents: [], problems: [], word: [] };
-    expect(sendSummary(["c1"], () => one, true).line).toBe("1 envelope goes to 1 person. Email is not set up, so you copy their links.");
+    expect(sendSummary(["c1"], () => one, { mailOff: true }).line).toBe("1 envelope goes to 1 person. Email is not set up, so you copy their links.");
   });
 
   it("a company that is still being read holds Send back", () => {

@@ -15,14 +15,15 @@
 .li.esg-copy-row > .a { flex: 1 1 220px; }
 .li.esg-copy-row > select { flex: 0 1 280px; width: 280px; }
 .esg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-/* A document row wraps on a phone; the name keeps its own width. */
-.li.esg-file { flex-wrap: wrap; }
-.li.esg-file > .a { flex: 1 1 220px; }
-/* A document's or file's name reads as the row's title, not as the small grey line under it. */
-.li .a span.esg-file-name { font-size: 14.5px; color: var(--ink); }
-/* The icon sits level with the first line, and a long name wraps beside it. */
-.li .a span.esg-file-name { display: flex; align-items: flex-start; gap: 8px; }
-.esg-file-name > svg { flex: none; margin-top: 3px; }
+/* The documents as tabs over the pages of the chosen one. The pages have the width of the panel, so nothing scrolls inside it. */
+.stack.esg-documents { gap: 12px; min-width: 0; }
+.esg-documents > .card-h h2 { margin: 0; }
+.esg-pages { min-width: 0; }
+/* The pages are far longer than the cards beside them: the last of those keeps its own height. */
+.esg-col-top + .side-col > .card:last-child { flex: 0 0 auto; }
+.esg-pages > .card-h > .acts { flex: none; }
+.esg-pages-name { min-width: 0; overflow-wrap: anywhere; }
+.esg-pages-name > .s { display: block; }
 /* "Download all" with the reason it last gave no zip beneath it. */
 .esg-download-all { align-items: flex-end; gap: 4px; }
 /* The signers and copies tables keep the usual cell padding, so text stays clear of a striped row's edge. Every column is one

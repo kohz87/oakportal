@@ -9,15 +9,13 @@ import { chromePath } from "@/lib/pdf/chrome-path";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { listUnassignedBlocks } from "@/server/esigning/anchors/list-unassigned-blocks";
-import { generateBatchItem } from "@/server/generation/generate-batch-item";
-import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { maySendForSigning } from "@/server/generation/signing/may-send-for-signing";
-import { readSetupSigners } from "@/server/generation/signing/read-setup-signers";
 import { sendBatchCompany } from "@/server/generation/signing/send-batch-company";
 import { signingBatchId } from "@/server/generation/signing/signing-batch-id";
 import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeSigningBatchFixture } from "./helpers/make-signing-batch-fixture";
+import { signingBatchDriver } from "./helpers/signing-batch-driver";
 
 vi.mock("@/server/esigning/add-envelope-document", async (original) => {
   const real = await original<typeof import("@/server/esigning/add-envelope-document")>();
@@ -25,7 +23,6 @@ vi.mock("@/server/esigning/add-envelope-document", async (original) => {
 });
 
 type Fixture = Awaited<ReturnType<typeof makeSigningBatchFixture>>;
-type Ref = { id: string };
 
 // The real Chrome, because where people sign is read from the printed page.
 describe.skipIf(!existsSync(chromePath()))("a batch sent for signing", () => {
@@ -48,23 +45,7 @@ describe.skipIf(!existsSync(chromePath()))("a batch sent for signing", () => {
     for (const id of workspaces) await deleteTestWorkspace(db, id);
   });
 
-  const read = (templates: Ref[], company: Ref) => openSetupDocuments(ctx, { templateIds: templates.map(({ id }) => id), templateVersions: {}, companyId: company.id, open: templates.map(({ id }) => id), sections: { batch: {}, companies: {} } });
-  // As the page does it: each document is read, and the drafts are made from what the page shows.
-  const make = async (templates: Ref[], companies: Ref[], sendKey: string) => {
-    const plans = [];
-    const shown = new Map<string, string>();
-    for (const company of companies) {
-      const { documents } = await read(templates, company);
-      for (const one of documents) shown.set(company.id + one.templateId, JSON.stringify(one.live));
-      plans.push(await readSetupSigners(ctx, { companyId: company.id, documents: documents.map((one) => ({ id: one.templateId, name: "ZZ " + one.templateId, shown: shown.get(company.id + one.templateId)! })) }));
-    }
-    const started = await startSigningBatch(ctx, { templateIds: templates.map(({ id }) => id), companyIds: companies.map(({ id }) => id), masterValues: {}, fillDefaults: true }, sendKey);
-    for (const item of started.items) expect((await generateBatchItem(ctx, { batchId: started.batchId, itemId: item.itemId, shown: shown.get(item.companyId + item.templateId)! })).status).toBe("GENERATED");
-    return { batchId: started.batchId, items: started.items, plans };
-  };
-  type Made = Awaited<ReturnType<typeof make>>;
-  const input = (made: Made, at: number, companies: Ref[], more: object = {}) => ({ batchId: made.batchId, companyId: companies[at]!.id, signers: made.plans[at]!.signers.map(({ key: who, email }) => ({ key: who, email })), message: "ZZ please sign.", inTurn: false, remindEvery: null, send: true, ...more });
-  const envelopes = () => db.esigningEnvelope.findMany({ where: { workspaceId: t.ws.id }, include: { recipients: { orderBy: [{ signingOrder: "asc" }, { createdAt: "asc" }] }, documents: { orderBy: { sortOrder: "asc" } }, fieldDefinitions: true }, orderBy: { createdAt: "asc" } });
+  const { make, input, envelopes } = signingBatchDriver(() => ctx, () => t.ws.id);
 
   it("one envelope for each company takes all its documents, as they were made, to the people they name", async () => {
     const made = await make([t.papers, t.letter, t.minutes], t.companies, key());
@@ -112,11 +93,13 @@ describe.skipIf(!existsSync(chromePath()))("a batch sent for signing", () => {
     const both = await Promise.allSettled([press(), press(), press()]);
     expect(both.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
     expect((await press()).status).toBe("already");
-    // Another tab, or the page after a refresh, has the same key.
-    await expect(make([t.papers], [company!], sendKey)).rejects.toThrow(/already made for signing/);
+    // Another tab, or the page after a refresh, has the same key, and gets the same documents.
+    const copy = await make([t.papers], [company!], sendKey);
+    expect([copy.batchId, copy.drafts]).toEqual([made.batchId, made.drafts]);
+    expect((await sendBatchCompany(ctx, input(copy, 0, [company!]))).status).toBe("already");
     const other = key();
     const starts = await Promise.allSettled([1, 2, 3].map(() => startSigningBatch(ctx, { templateIds: [t.papers.id], companyIds: [company!.id], masterValues: {}, fillDefaults: true }, other)));
-    expect(starts.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    expect(new Set(starts.map((one) => JSON.stringify(one.status === "fulfilled" ? one.value : null))).size).toBe(1);
     expect(await db.documentGenerationBatch.count({ where: { id: signingBatchId(ctx, other) } })).toBe(1);
     expect(await envelopes()).toHaveLength(1);
     expect(await db.esigningEmailDelivery.count({ where: { workspaceId: t.ws.id, attemptCount: { gt: 1 } } })).toBe(0);

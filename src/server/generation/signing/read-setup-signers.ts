@@ -26,7 +26,7 @@ export async function readSetupSigners(ctx: Ctx, input: unknown): Promise<SetupS
   const { signers, ...plan } = await planSigners(ctx, {
     companyId,
     documents: documents.map(({ id, name, shown }) => {
-      if (shown === null) return { id, name, marks: [] };
+      if (shown === null) return { id, name, marks: [], word: true };
       let json: { doc?: unknown; state?: unknown } | null;
       try {
         json = JSON.parse(shown) as typeof json;

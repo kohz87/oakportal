@@ -139,6 +139,8 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
+tests/integration/send-for-signing-changes-browser.test.ts — Send for signing in a real Chrome when something changes on the way, or an answer of the server is lost: what goes out is what this person had on the screen last (docs/INVARIANTS.md)
+tests/integration/send-for-signing-changes.test.ts — What goes out for signing is what this person had on the screen last (docs/INVARIANTS.md): somebody else changes something between making and sending, or an answer is lost
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
@@ -167,6 +169,8 @@ tests/integration/helpers/mailbox-address.ts — the shared mailbox address of t
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 tests/integration/helpers/make-generate-fixture.ts — A workspace with two companies (three directors, a registered address each), three Oakportal templates that share questions, a list of people and a section to tick, and a Word one: what Generate documents needs
 tests/integration/helpers/shown-values.ts — What the page of a document that is not made yet shows for these fields: null for a blank, and for one it does not have
+tests/integration/helpers/signing-batch-driver.ts — Sends a batch as the page does it, for the person ctx() names: make reads each document and makes the drafts from what the page shows, input is what Send gives for one company
+tests/integration/helpers/signing-screen-driver.ts — The hands and eyes of a test on Generate documents: now() names the page, the screen and the person of this moment
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
@@ -792,8 +796,10 @@ scripts/e2e/lib/click-until.mjs — repeats a click until the expected element s
 scripts/e2e/lib/config.mjs — base URLs, Chrome path, output folder and the per-run stamp and name
 scripts/e2e/lib/dialog.mjs — returns the open dialog locator
 scripts/e2e/lib/go.mjs — opens a staff path and waits for the page to settle
+scripts/e2e/lib/make-signing-template.mjs — makes a template in Setup, with a signature block for each director when asked
 scripts/e2e/lib/make-invoice-pdf.mjs — builds a made-up one-page invoice PDF
 scripts/e2e/lib/open-dialog.mjs — presses a button until its dialog opens
+scripts/e2e/lib/pdf-text.mjs — the words of a PDF the signed-in person may open
 scripts/e2e/lib/read-outbox-link.mjs — finds the signing link in the newest outbox mail for an address
 scripts/e2e/lib/results.mjs — the list of flow outcomes
 scripts/e2e/lib/run-flow.mjs — runs one flow and records pass or fail with a screenshot
@@ -801,11 +807,12 @@ scripts/e2e/lib/shot.mjs — saves a full-page screenshot to tests/output/e2e
 scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session with a typed name
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
 scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
+scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, sent, signed, certificate and signature ID
 tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
 tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back
 scripts/e2e/lib/signing-origin.mjs — picks the public surface if it answers, else the staff process
 scripts/e2e/lib/state.mjs — ids and names that earlier flows pass to later ones
-scripts/e2e/run.mjs — signs in and runs the staff flows in order (flow 12 only with E2E_OAKCLOUD_BACKUP, or alone with E2E_ONLY=12), then reports pass/fail
+scripts/e2e/run.mjs — signs in and runs the staff flows in order (flow 12 only with E2E_OAKCLOUD_BACKUP), or only those E2E_ONLY names (E2E_ONLY=01,06,07,20), then reports pass/fail
 
 ## tests/integration
 tests/integration/acra-paging.test.ts — ACRA records paging, sorting and search, and a company's ACRA record by UEN, on the database

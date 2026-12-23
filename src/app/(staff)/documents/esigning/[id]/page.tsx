@@ -165,6 +165,8 @@ export default async function Page({ params, searchParams }: PageProps) {
             back={query.back ? backHref : undefined}
             downloadFailure={downloadFailureText(query.download)}
           />
+        </div>
+        <aside className="side-col">
           {live ? (
             <ScheduleCard
               envelopeId={envelope.id}
@@ -182,8 +184,6 @@ export default async function Page({ params, searchParams }: PageProps) {
           ) : null}
           <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} clientsFolder={filings.length > 0 ? await loadClientsFolderName(ctx) : undefined} />
           {completed ? <DistributionCard envelope={envelope} /> : null}
-        </div>
-        <aside className="side-col">
           <AuditTrailCard envelope={envelope} staffNames={staffNames} staffEmails={staffEmails} />
         </aside>
       </div>

@@ -6,8 +6,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { errorToForm } from "@/lib/error-to-form";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
-import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
+import { makeDraftOnce } from "@/server/generation/make-draft-once";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { pickSetupAnswer } from "@/server/generation/setup/pick-setup-answer";
 import { pickSetupPeople } from "@/server/generation/setup/pick-setup-people";
@@ -36,16 +36,21 @@ export type GenerateScreen = {
   open: (props?: Partial<GenerateWizardProps>) => Promise<void>;
   // The names of the server actions asked so far, in order.
   asked: string[];
+  // How many of them still have no answer.
+  waiting: () => number;
   // The page as Resume opens it.
   resume: (draftId: string) => Promise<void>;
   // Set to have the server refuse an action.
   fail: ((name: string, input: unknown) => boolean) | null;
+  // Set to have the answer of an action lost: the server does it, and the page never hears.
+  lose: ((name: string, input: unknown) => boolean) | null;
 };
 
 // Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network.
 export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<GenerateScreen> {
   const asked: string[] = [];
-  const screen: Pick<GenerateScreen, "fail"> = { fail: null };
+  let answered = 0;
+  const screen: Pick<GenerateScreen, "fail" | "lose"> = { fail: null, lose: null };
   const answers: Record<string, (input: never) => Promise<object>> = {
     "open-setup-documents-action": async (input) => ({ opened: await openSetupDocuments(ctx(), input) }),
     "pick-setup-answer-action": async (input) => ({ values: await pickSetupAnswer(ctx(), input) }),
@@ -57,14 +62,20 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     // Its failure also names the draft envelope it left, as the real action does.
     "send-batch-company-action": async (input: SendBatchCompanyInput) =>
       sendBatchCompany(ctx(), input).catch(async (err: unknown) => ({ ...errorToForm(err, "Action failed"), ok: false, envelopeId: await findBatchEnvelope(ctx(), input.batchId, input.companyId) })),
-    "generate-batch-item-action": async (input) => generateBatchItem(ctx(), input),
+    "generate-batch-item-action": async (input) => makeDraftOnce(ctx(), input),
   };
-  await page.exposeFunction("askServer", async (name: string, json: string) => {
-    asked.push(name);
+  const ask = async (name: string, json: string) => {
     if (screen.fail?.(name, JSON.parse(json))) return JSON.stringify({ ok: false, error: "ZZ refused by the test.", fieldErrors: {} });
     const answer = answers[name];
     if (!answer) return JSON.stringify({ ok: false, error: name + " is not part of this test.", fieldErrors: {} });
-    return JSON.stringify(await answer(JSON.parse(json) as never).then((result) => ({ ok: true, ...result }), (err: unknown) => ({ ok: false, ...errorToForm(err, "Action failed") })));
+    const lost = screen.lose?.(name, JSON.parse(json)) ?? false;
+    const result = await answer(JSON.parse(json) as never).then((given) => ({ ok: true, ...given }), (err: unknown) => ({ ok: false, ...errorToForm(err, "Action failed") }));
+    if (lost) throw new Error("ZZ the answer was lost.");
+    return JSON.stringify(result);
+  };
+  await page.exposeFunction("askServer", (name: string, json: string) => {
+    asked.push(name);
+    return ask(name, json).finally(() => answered++);
   });
   const load = await showScreenCode(page, {
     code: PAGE_CODE,
@@ -79,5 +90,5 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     await page.evaluate((json) => (window as unknown as { openScreen(props: unknown): void }).openScreen(JSON.parse(json)), JSON.stringify(all));
     await page.waitForSelector(".steps-line");
   };
-  return Object.assign(screen, { open, asked, resume: async (id: string) => open({ resume: await getWizardDraft(ctx(), id) }) });
+  return Object.assign(screen, { open, asked, waiting: () => asked.length - answered, resume: async (id: string) => open({ resume: await getWizardDraft(ctx(), id) }) });
 }

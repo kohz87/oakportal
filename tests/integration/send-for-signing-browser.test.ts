@@ -8,6 +8,7 @@ import { chromePath } from "@/lib/pdf/chrome-path";
 import { openGenerateScreen, type GenerateScreen } from "../helpers/open-generate-screen";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeSigningBatchFixture } from "./helpers/make-signing-batch-fixture";
+import { signingScreenDriver } from "./helpers/signing-screen-driver";
 
 // Send for signing in a real Chrome with the real server functions behind it: skipped when Chrome is not installed. No server and no network.
 describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
@@ -41,39 +42,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     screen = await openGenerateScreen(page, () => ctx);
   }, 60_000);
 
-  const wait = (ms = 60) => new Promise((done) => setTimeout(done, ms));
-  const quiet = async () => {
-    let before = -1;
-    while (before !== screen.asked.length) {
-      before = screen.asked.length;
-      await wait(800);
-    }
-  };
-  const said = async () => (await page.$eval("body", (el) => (el as HTMLElement).innerText)).replace(/\s+/g, " ");
-  const has = (text: string) => page.waitForFunction((words) => document.body.innerText.replace(/\s+/g, " ").includes(words), { timeout: 30_000 }, text).catch(async () => {
-    throw new Error("Not on the page: " + text + ". It says: " + (await said()));
-  });
-  const button = async (name: string) => {
-    await page.locator(`::-p-aria([name="${name}"][role="button"])`).click();
-    await wait();
-  };
-  const email = (name: string) => `input[aria-label="Email of ${name}"]`;
-  const type = async (name: string, text: string) => {
-    await page.click(email(name), { count: 3 });
-    await page.keyboard.press("Backspace");
-    await page.keyboard.type(text);
-    await wait();
-  };
-  // Choices as step 1 leaves them, kept by a saved draft, so that each test starts where it matters.
-  const start = async (templates: { id: string }[], companies: { id: string }[], canSend = true) => {
-    const state = { step: 1, steps: 2 as const, templateIds: templates.map(({ id }) => id), companyIds: companies.map(({ id }) => id), category: "All", query: "", masterValues: {}, personAnswers: {}, companyAnswers: {}, sectionTicks: { batch: {}, companies: {} }, people: {}, own: {}, wording: {}, versions: {}, pickedContacts: {} };
-    const draft = await db.generationWizardDraft.create({ data: { workspaceId: t.ws.id, userId: ctx.userId!, title: "ZZ UX TEST", state } as never });
-    await screen.open({ canSend, resume: { id: draft.id, state } });
-    await button("Next: fill in and edit");
-    await page.waitForSelector(".tpl-paper .ProseMirror");
-    await quiet();
-  };
-  const envelopes = () => db.esigningEnvelope.findMany({ where: { workspaceId: t.ws.id }, include: { recipients: true, documents: true } });
+  const { wait, quiet, said, has, button, went, type, start, envelopes } = signingScreenDriver(() => ({ page, screen, ctx }));
 
   it("a blank leads back to its place; filled in, each company's envelope goes to its people, once", async () => {
     await start([t.papers, t.letter, t.letterAsking], t.companies);
@@ -121,14 +90,16 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     expect(failures).toEqual([]);
   }, 180_000);
 
-  it("a second tab with the same batch is told it was made already", async () => {
+  const gone = () => page.waitForFunction(() => (window as unknown as { went: string[] }).went.length > 0, { timeout: 30_000 }).catch(async () => { throw new Error("It says: " + (await said())); });
+
+  it("a second tab with the same batch sends nothing again, and leads to the envelope", async () => {
     await start([t.papers], [t.companies[0]!]);
     await button("Next: signing");
     await has("1 envelope goes to 3 people by email.");
     await quiet();
     const kept = (await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } }))[0]!;
     await button("Send 1 envelope");
-    await has("Sent for signing");
+    await gone();
     // The copy was opened before the first one was sent.
     await screen.open({ canSend: true, resume: { id: kept.id, state: kept.state as never } });
     await page.waitForSelector(".tpl-paper .ProseMirror");
@@ -136,8 +107,11 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     await button("Next: signing");
     await has("1 envelope goes to 3 people by email.");
     await button("Send 1 envelope");
-    await has("already made for signing");
-    expect(await envelopes()).toHaveLength(1);
+    await gone();
+    const [envelope, ...none] = await envelopes();
+    expect([none, await went()]).toEqual([[], ["/documents/esigning/" + envelope!.id]]);
+    await has("It was sent before, so it was not sent again.");
+    expect(await db.generatedDocument.count({ where: { workspaceId: t.ws.id } })).toBe(1);
   }, 180_000);
 
   it("a record changed after the documents were looked at stops the sending, and shows them again", async () => {
@@ -152,7 +126,8 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     await button("Next: signing");
     await has("1 envelope goes to 3 people by email.");
     await button("Send 1 envelope");
-    await has("Sent for signing");
+    await gone();
+    expect((await envelopes()).map(({ status }) => status)).toEqual(["SENT"]);
   }, 180_000);
 
   it("one company that fails does not hold the other up, says why, and can be tried again", async () => {
@@ -178,14 +153,14 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     await has("1 envelope waits in e-signing for you to finish.");
     expect(await page.$('button[aria-label^="Send"]')).toBeNull();
     await page.locator(".gen-nav ::-p-text(Open in e-signing)").click();
-    await page.waitForFunction(() => (window as unknown as { went: string[] }).went.length > 0, { timeout: 30_000 }).catch(async () => { throw new Error("It says: " + (await said())); });
+    await gone();
     const [envelope] = await envelopes();
-    expect(await page.evaluate(() => (window as unknown as { went: string[] }).went)).toEqual(["/documents/esigning/new?envelope=" + envelope!.id]);
+    expect(await went()).toEqual(["/documents/esigning/new?envelope=" + envelope!.id]);
     expect([envelope!.status, envelope!.recipients.length, envelope!.documents.length]).toEqual(["DRAFT", 3, 1]);
   }, 180_000);
 
   it("somebody who may not send has Save as drafts and no third step", async () => {
-    await start([t.papers], [t.companies[0]!], false);
+    await start([t.papers], [t.companies[0]!], { canSend: false });
     expect(await said()).not.toMatch(/signing/i);
     await button("Save as drafts");
     await has("Drafts created");

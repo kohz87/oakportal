@@ -16,11 +16,15 @@ import { setupInput } from "./setup-input";
 import type { OpenedCompany } from "./setup-types";
 import { spreadChange } from "./spread-change";
 import { useLatest } from "./use-latest";
+import { whatMoved } from "./what-moved";
 import type { WizardState } from "./wizard-types";
 
 const LOST_CONTACT = "Oakportal could not be reached. Check your connection and try again. What you typed is still here.";
 // How long the typing has to rest before the documents are read again.
 const REST_MS = 600;
+
+/** A document that a reading changed without the person's doing. what: see whatMoved. */
+export type MovedDocument = DocumentAt & { what: string[] };
 
 export interface SetupDocumentsOptions {
   state: WizardState;
@@ -43,6 +47,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const tickets = useRef(0);
   // The desk that shows a document takes a new reading at once, before the next letter is typed.
   const screen = useRef<{ at: DocumentAt; show: (live: LiveDocument) => void } | null>(null);
+  // Changed by a reading since the person last had them on the screen: they are shown before anything goes out for signing.
+  const unseen = useRef<MovedDocument[]>([]);
   const picks = useRef<Record<string, PickedAnswer[]>>({});
   const settled = useRef(onSettled);
   const asked = useRef(keys);
@@ -53,6 +59,11 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   // A template that was read again may ask a question the page did not know when it opened.
   const keysNow = useCallback(() => [...new Set([...asked.current, ...Object.values(opened()).flatMap(({ specs }) => splitCompanyQuestions(specs).shared.map((spec) => spec.key))])].sort(), [opened]);
   const stampOf = useCallback((now: WizardState, id: string) => JSON.stringify(setupInput(now, id, keysNow())), [keysNow]);
+
+  const moved = useCallback(() => unseen.current, []);
+  const saw = useCallback((at: DocumentAt) => {
+    unseen.current = unseen.current.filter((one) => one.companyId !== at.companyId || one.templateId !== at.templateId);
+  }, []);
 
   // Reads one company's documents. Null once the page holds them as the answers are now; else why not, in words.
   const read = useCallback(
@@ -80,6 +91,14 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
         return { ...kept, versions: { ...Object.fromEntries(now.templateIds.flatMap((one) => (rest.versions[one] === undefined ? [] : [[one, rest.versions[one]]]))), ...now.versions } };
       });
       settled.current(before, after);
+      for (const one of next) {
+        const old = was?.documents.find((known) => known.templateId === one.templateId);
+        const what = old ? whatMoved({ document: old, lists: was!.lists }, { document: one, lists: rest.lists }, was!.stamp === stamp) : null;
+        if (!what) continue;
+        const at = { companyId: id, templateId: one.templateId };
+        const known = unseen.current.find((other) => other.companyId === id && other.templateId === one.templateId);
+        unseen.current = [...unseen.current.filter((other) => other !== known), { ...at, what: [...new Set([...(known?.what ?? []), ...what])] }];
+      }
       const { questions } = splitCompanyQuestions(rest.specs);
       picks.current[id] = [...(picks.current[id] ?? []), ...next.flatMap((one) => pickedValues(one.made.state, questions, after, { companyId: id, templateId: one.templateId }))].slice(-400);
       // A company nobody spoke of again keeps what was told about it until it is read for another reason.
@@ -100,9 +119,14 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const refused = failed !== null && failed.companyId === companyId && failed.stamp === stamp;
   useEffect(() => {
     if (companyId === null || !stale || refused) return;
-    const timer = setTimeout(() => void read(companyId), opened()[companyId] ? REST_MS : 0);
+    // The document on the screen changes before the person's eyes.
+    const readShown = async () => {
+      await read(companyId);
+      if (screen.current) saw(screen.current.at);
+    };
+    const timer = setTimeout(() => void readShown(), opened()[companyId] ? REST_MS : 0);
     return () => clearTimeout(timer);
-  }, [companyId, stamp, stale, refused, read, opened]);
+  }, [companyId, stamp, stale, refused, read, opened, saw]);
 
   // Somebody changed the document on the screen: its answers go to the batch, its words stay with it.
   const edit = useCallback(
@@ -131,6 +155,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   // Leaves out the documents of these templates and companies, with their wording: the next reading starts from the template.
   const forget = useCallback((drop: (at: DocumentAt) => boolean) => {
+    unseen.current = unseen.current.filter((one) => !drop(one));
     setOpened((all) => Object.fromEntries(Object.entries(all).map(([id, one]) => [id, { ...one, stamp: "", documents: one.documents.filter(({ templateId }) => !drop({ companyId: id, templateId })) }])));
     change((now) => ({
       ...now,
@@ -144,8 +169,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   const isCurrent = useCallback((id: string) => opened()[id]?.stamp === stampOf(latest(), id), [opened, latest, stampOf]);
   return useMemo(
-    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, retry: () => setFailed(null) }),
-    [companies, opened, loading, refused, failed, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow],
+    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, moved, saw, retry: () => setFailed(null) }),
+    [companies, opened, loading, refused, failed, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, moved, saw],
   );
 }
 

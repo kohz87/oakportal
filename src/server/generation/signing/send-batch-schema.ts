@@ -13,4 +13,8 @@ export const sendBatchSchema = z.object({
   inTurn: z.boolean(),
   remindEvery: z.number().int().refine((days) => (REMIND_EVERY_DAYS as readonly number[]).includes(days), "Choose one of the days offered.").nullable(),
   send: z.boolean(),
+  // The drafts as the page made or last showed them. revision null: this page has not shown it as it is now. Nothing else is sent.
+  drafts: z.array(z.object({ id, title: z.string().max(300), revision: z.number().int().min(0).nullable() })).max(100).default([]),
+  // The documents of a Word file the person said nobody has to sign.
+  onlyToRead: z.array(id).max(100).default([]),
 });

@@ -11,7 +11,8 @@ export type SetupInput = SetupRef & Pick<WizardState, "masterValues" | "companyA
 // What the server needs to make the documents of one company from the answers as they are. keys: the shared questions the chosen templates ask. Its text (JSON) also tells
 // whether documents made before are still what the answers give.
 export function setupInput(state: WizardState, companyId: string, keys: readonly string[]): SetupInput {
-  const only = <T>(all: Readonly<Record<string, T>>): Record<string, T> => (Object.hasOwn(all, companyId) ? { [companyId]: all[companyId]! } : {});
+  // An answer that was taken back leaves an empty entry, which says no more than none.
+  const only = <T extends object>(all: Readonly<Record<string, T>>): Record<string, T> => (Object.hasOwn(all, companyId) && Object.keys(all[companyId]!).length > 0 ? { [companyId]: all[companyId]! } : {});
   const { templateIds, versions, masterValues, companyAnswers, personAnswers, people, own, sectionTicks } = state;
   return {
     templateIds,

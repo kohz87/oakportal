@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
@@ -23,6 +23,7 @@ import { toggleId } from "../_lib/toggle-id";
 import { useBatchDraft } from "../_lib/use-batch-draft";
 import { FILL_IN_FIRST, useCreateBatch } from "../_lib/use-create-batch";
 import { useLatest } from "../_lib/use-latest";
+import type { SendRow } from "../_lib/use-send-batch";
 import { useSetupDocuments } from "../_lib/use-setup-documents";
 import { useSignStep } from "../_lib/use-sign-step";
 import { useSlowRun } from "../_lib/use-slow-run";
@@ -119,6 +120,12 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       setStarted(true);
     },
   });
+  // A document on the screen is seen, whatever changed in it.
+  const { saw } = documents;
+  const seenAt = state.step === 2 && at && documents.companies[at.companyId]?.documents.some(({ templateId }) => templateId === at.templateId) ? at.companyId + "|" + at.templateId : null;
+  useEffect(() => {
+    if (seenAt) saw({ companyId: seenAt.split("|")[0]!, templateId: seenAt.split("|")[1]! });
+  }, [seenAt, saw]);
   const running = batch.phase === "running";
   const finished = batch.phase === "finished";
   const sign = useSignStep({ state, latest, documents, batch, templateName, mailOff });
@@ -155,20 +162,27 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     window.scrollTo({ top: 0 });
     if (resume && draftId === resume.id) void draft.save(next);
   }
-  const { areaRef, wentBack } = useFocusHeadingAfterBack(state.step, false);
+  const { areaRef, wentBack, wentNext } = useFocusHeadingAfterBack(state.step, false);
   const back = () => {
     wentBack();
     goTo(state.step === 3 ? 2 : 1);
   };
   const toSigning = async () => {
     if (latest().step === 1) goTo(2);
-    if (await batch.readyToSend()) goTo(3);
+    if (!(await batch.readyToSend())) return;
+    // The button is "Send" in the next step: the keyboard goes to the step's heading, not on to that.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    wentNext();
+    goTo(3);
   };
-  const startSigning = async (go: boolean) => {
-    const done = await sign.start(go);
-    // One envelope that is not sent opens at once; of several there is a list.
-    if (done?.length === 1 && done[0]!.status === "draft") router.push("/documents/esigning/new?envelope=" + done[0]!.envelopeId);
+  // The envelope of a batch with one company opens at once; of several there is a list.
+  const openOnly = (row: SendRow | null | undefined) => {
+    if (state.companyIds.length !== 1 || !row?.envelopeId) return;
+    if (row.status === "draft") router.push("/documents/esigning/new?envelope=" + row.envelopeId);
+    if (row.status === "sent") router.push("/documents/esigning/" + row.envelopeId);
+    if (row.status === "sent" && row.message) toast(row.message);
   };
+  const startSigning = async (go: boolean) => openOnly((await sign.start(go))?.[0]);
 
   async function saveAndExit() {
     if (!(await draft.save(documents.keepWording()))) return;
@@ -207,7 +221,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "info" | "second" | "primary"> | null } = (() => {
     // Afterwards there is no step to go back to or on to: what comes next is in the head of the card.
-    if (sign.rows) return { main: <SendResultCard rows={sign.rows} busy={sign.busy} companyName={companyName} onAgain={(row) => void sign.again(row)} />, nav: null };
+    if (sign.rows) return { main: <SendResultCard rows={sign.rows} busy={sign.busy} companyName={companyName} onAgain={async (row) => openOnly(await sign.again(row))} />, nav: null };
     if (batch.rows) return { main: <BatchResultCard rows={batch.rows} slow={slow} finished={finished && !sign.busy} batchId={batch.batchId} onRetry={(row) => void batch.retry(row)} />, nav: null };
     if (state.step === 1 || !at) {
       return {
@@ -256,6 +270,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             choices={sign.choices}
             onChoices={(signing) => update({ signing })}
             onOpenInEsigning={() => void startSigning(false)}
+            held={sign.held}
+            onHold={sign.hold}
             loading={loading}
             busy={busy}
           />

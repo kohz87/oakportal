@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Pill, SelectInput } from "@/components/ui";
+import { Button, Card, Pill, SelectInput, TogglePill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { signerEmailProblems } from "../_lib/signer-email-problems";
 import type { useSignPlans } from "../_lib/use-sign-plans";
@@ -18,13 +18,16 @@ export interface SignStepProps {
   onChoices: (choices: SigningChoices) => void;
   /** Makes the drafts and their envelopes and leaves them unsent, to finish there. */
   onOpenInEsigning: () => void;
+  /** The companies whose envelope is finished in e-signing while the others are sent. */
+  held: readonly string[];
+  onHold: (companyId: string, held: boolean) => void;
   /** Some company is still being read, so nothing can be handed over yet. */
   loading: boolean;
   busy: boolean;
 }
 
-// Step 3: who signs one company's documents, with their emails to check, and the message that goes with the link. What this page cannot settle is said, with the way to e-signing.
-export function SignStep({ companies, companyId, onCompany, plans, choices, onChoices, onOpenInEsigning, loading, busy }: SignStepProps) {
+// Step 3: who signs one company's documents, with their emails to check, and the message that goes with the link. What this page cannot settle is said, with the way to e-signing: with several companies only the one on the screen goes that way.
+export function SignStep({ companies, companyId, onCompany, plans, choices, onChoices, onOpenInEsigning, held, onHold, loading, busy }: SignStepProps) {
   const stateOf = (id: string): "open" | "done" | null => {
     const plan = plans.planOf(id);
     if (!plan) return null;
@@ -32,9 +35,11 @@ export function SignStep({ companies, companyId, onCompany, plans, choices, onCh
   };
   const plan = plans.planOf(companyId);
   const failed = plans.failed;
+  const several = companies.length > 1;
   const here = stateOf(companyId);
   return (
     <div className="fill-step" inert={busy}>
+      <h2 className="sr-only">Send for signing</h2>
       {companies.length > 1 ? (
         <div className="doc-switch">
           <span className={cx("doc-pick", here && "doc-pick-" + here)}>
@@ -63,9 +68,11 @@ export function SignStep({ companies, companyId, onCompany, plans, choices, onCh
               <span key={problem}>{problem}</span>
             ))}
           </span>
-          <Button size="sm" disabled={loading} onClick={onOpenInEsigning}>
-            Open in e-signing
-          </Button>
+          {several ? null : (
+            <Button size="sm" disabled={loading} onClick={onOpenInEsigning}>
+              Open in e-signing
+            </Button>
+          )}
         </div>
       ) : null}
       {plan ? (
@@ -78,15 +85,22 @@ export function SignStep({ companies, companyId, onCompany, plans, choices, onCh
                   <div key={id} className="li">
                     <span className="a">
                       <b>{name}</b>
-                      {plan.word.includes(id) ? <span>From a Word file, so its place to sign is not known here. To have it signed, open in e-signing.</span> : null}
+                      {plan.word.includes(id) ? (
+                        <TogglePill
+                          label="Only to read"
+                          description={"From a Word file, so its place to sign is not known here. Tick this if nobody has to sign it" + (several ? ", for every company." : ".")}
+                          checked={plans.onlyToRead.includes(id)}
+                          onChange={(on) => plans.setToRead(id, on)}
+                        />
+                      ) : null}
                     </span>
-                    <Pill tone="grey">{toRead ? "To read" : "To sign"}</Pill>
+                    <Pill tone={plan.word.includes(id) && !toRead ? "amber" : "grey"}>{toRead ? "To read" : plan.word.includes(id) ? "To decide" : "To sign"}</Pill>
                   </div>
                 ))}
               </div>
             </Card>
           </div>
-          <SignMessageCard choices={choices} onChoices={onChoices} onOpenInEsigning={onOpenInEsigning} loading={loading} />
+          <SignMessageCard choices={choices} onChoices={onChoices} onOpenInEsigning={onOpenInEsigning} held={several ? held.includes(companyId) : null} onHold={(on) => onHold(companyId, on)} loading={loading} />
         </div>
       ) : failed ? null : (
         <p className="sub" role="status">

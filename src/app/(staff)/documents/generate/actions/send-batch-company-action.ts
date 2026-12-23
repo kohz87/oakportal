@@ -16,6 +16,10 @@ export interface SendBatchCompanyInput {
   remindEvery: number | null;
   /** False: the envelope is made ready in e-signing and not sent. */
   send: boolean;
+  /** The drafts as this page made or last showed them (ShownDraft); the server sends nothing else. */
+  drafts: { id: string; title: string; revision: number | null }[];
+  /** The documents of a Word file that nobody has to sign. */
+  onlyToRead: string[];
 }
 
 // Hands one company's documents to e-signing and sends them. A failure says why, and which draft envelope it left, if any.

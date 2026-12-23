@@ -205,6 +205,7 @@ src/lib/esigning-fields/fit-text-box.ts — Pure layout of text in a field box: 
 src/lib/esigning-fields/fit-text-box.test.ts — Tests the text box layout.
 src/lib/esigning-fields/sort-signer-fields.ts — The order a signer reads fields in: page, top to bottom, left to right.
 src/lib/esigning/documents-changed-message.ts — What a page is told that shows an envelope's documents as they were before
+src/lib/esigning/word-to-decide.ts — What is said of a document of a Word file nobody has decided about
 src/lib/http-status-of.test.ts — Tests for httpStatusOf
 src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 
@@ -1698,6 +1699,7 @@ src/lib/live-doc/is-record-detail.ts — Whether a field shows a detail Oakporta
 src/lib/live-doc/only-on-page-note.ts — The note on a value typed over a detail of a picked person (another address, say) in a document that is not made yet: the pick stays the answer, and only this page reads otherwise. It is never stored with a document
 src/lib/live-doc/refill-live.invariants.test.ts — Tests: answers and a person's own wording
 src/lib/live-doc/refill-live.ts — The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are off, is mine; its people, sections and values are fresh
+src/lib/live-doc/shown-text.ts — What a document shows, as one text to compare or to take a fingerprint of: its words, values, sections and people
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history

@@ -34,7 +34,8 @@ export async function f07Esign(page) {
   const found = await page.locator("body").innerText();
   check(found.includes("This signature is genuine") && found.includes(signatureId), "the check page finds the signature");
   await go(page, state.envelopePath);
-  // The Documents card lists the signed copy under its own file name.
+  // The certificate is the tab that is open; the signed copy has the first one, under its own file name.
+  await page.getByRole("tab", { name: /\(signed\)\.pdf, Signed$/ }).first().click();
   await page.getByRole("link", { name: /^Download .*\(signed\)\.pdf$/ }).waitFor();
   await go(page, "/documents/vault?q=" + encodeURIComponent(state.stamp));
   const names = await page.locator('main a[href^="/documents/vault/c"]').allInnerTexts();

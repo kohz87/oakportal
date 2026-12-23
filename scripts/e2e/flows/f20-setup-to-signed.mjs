@@ -1,0 +1,89 @@
+import { check } from "../lib/check.mjs";
+import { clickUntil } from "../lib/click-until.mjs";
+import { NAME } from "../lib/config.mjs";
+import { go } from "../lib/go.mjs";
+import { makeSigningTemplate } from "../lib/make-signing-template.mjs";
+import { pdfText } from "../lib/pdf-text.mjs";
+import { readOutboxLink } from "../lib/read-outbox-link.mjs";
+import { signAsClient } from "../lib/sign-as-client.mjs";
+import { signingOrigin } from "../lib/signing-origin.mjs";
+import { state } from "../lib/state.mjs";
+
+// 20. The whole way of a batch: choose the company and two documents, answer a date with "Today", change the wording, send for signing, sign as the customer, and find the
+// certificate and the signature's ID on the envelope, in the PDF and on the check page. It makes two templates of its own and turns them off at the end.
+export async function f20SetupToSigned(page) {
+  check(state.companyId, "company from step 1");
+  const paper = NAME + " Resolution";
+  const letter = NAME + " Letter";
+  const made = [];
+  try {
+    made.push(await makeSigningTemplate(page, { name: paper, text: "The directors of {{company.name}} met on {{meeting.date}} and approved the accounts.", signed: true }));
+    made.push(await makeSigningTemplate(page, { name: letter, text: "To {{company.name}}: please read the enclosed resolution and sign it.", signed: false }));
+
+    await go(page, "/documents/generate");
+    for (const name of [paper, letter]) {
+      await page.getByPlaceholder("Search templates by name").fill(name);
+      await page.getByRole("button", { name: "Add" }).first().click();
+    }
+    await page.getByPlaceholder("Search by name or UEN").fill(state.stamp);
+    await page.locator('main input[type="checkbox"]:visible').first().check();
+    await page.getByRole("button", { name: "Next: fill in and edit" }).click();
+    const text = page.locator(".tpl-paper .ProseMirror");
+    await text.waitFor({ timeout: 30000 });
+    const tab = page.getByRole("tab", { name: new RegExp("^" + paper) });
+    check(/1 to fill in/.test(await tab.getAttribute("aria-label")), "the date is still to fill in");
+    await clickUntil(page.getByRole("button", { name: /^Today/ }).first(), page.getByRole("tab", { name: paper + ", Complete" }));
+    // Wording of this document alone, typed in its page.
+    await text.locator("p", { hasText: "approved the accounts" }).click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" E2E own wording.");
+    check((await text.innerText()).includes("E2E own wording."), "the wording is on the page");
+
+    await page.getByRole("button", { name: "Next: signing" }).click();
+    const signerEmail = "e2e.director." + state.stamp + "@example.test";
+    const box = page.getByLabel("Email of " + state.officerName);
+    await box.waitFor({ timeout: 30000 });
+    await box.fill(signerEmail);
+    await page.getByText("1 envelope goes to 1 person").filter({ visible: true }).first().waitFor();
+    await page.getByRole("button", { name: "Send 1 envelope" }).click();
+    // One company: straight to its envelope.
+    await page.waitForURL(/\/documents\/esigning\/e[a-z0-9]+$/, { timeout: 60000 });
+    const envelope = new URL(page.url()).pathname;
+    await page.getByRole("tab", { name: new RegExp("^" + paper + ".*, 0 of 1 signed$") }).waitFor({ timeout: 30000 });
+    await page.getByRole("tab", { name: new RegExp("^" + letter + ".*, To read$") }).waitFor();
+    await page.locator('[aria-label="Document pages"] canvas').first().waitFor({ timeout: 30000 });
+
+    const origin = await signingOrigin();
+    await signAsClient(page.context().browser(), origin + new URL(await readOutboxLink(signerEmail)).pathname, state.officerName);
+    let shown = "";
+    for (let attempt = 0; attempt < 15 && !/Files ready/.test(shown); attempt++) {
+      if (attempt) await page.waitForTimeout(2000);
+      await go(page, envelope);
+      shown = await page.locator("main").innerText();
+    }
+    const signatureId = shown.match(/SIG-[A-Z0-9]{4}-[A-Z0-9]{4}/)?.[0];
+    check(signatureId, "the signature's ID on the envelope page");
+    check((await page.getByRole("tab").last().getAttribute("aria-label")) === "Certificate, Completed", "the certificate is the last tab");
+    await page.locator('[aria-label="Document pages"] canvas').first().waitFor({ timeout: 30000 });
+    await page.getByRole("tab", { name: new RegExp("^" + paper + ".*, Signed$") }).click();
+    const href = await page.getByRole("link", { name: /^Download .*\(signed\)\.pdf$/ }).getAttribute("href");
+    const words = await pdfText(page, new URL(href, page.url()).href);
+    for (const part of ["E2E own wording.", signatureId]) check(words.includes(part), "the signed PDF holds: " + part);
+
+    await page.goto(origin + "/verify/" + signatureId, { waitUntil: "networkidle" });
+    const found = await page.locator("body").innerText();
+    check(found.includes("This signature is genuine") && found.includes(signatureId), "the check page finds the signature");
+    return "sent, signed and checked: " + signatureId;
+  } finally {
+    // In a tab of its own, so the picture of a failure shows where the flow stopped.
+    const tidy = await page.context().newPage();
+    for (const template of made) {
+      await go(tidy, template);
+      await clickUntil(tidy.getByRole("button", { name: /^More actions/ }), tidy.getByRole("button", { name: "Turn off" }));
+      await tidy.getByRole("button", { name: "Turn off" }).click();
+      await tidy.getByRole("dialog").getByRole("button", { name: "Turn off" }).click();
+      await tidy.getByRole("dialog").waitFor({ state: "detached" });
+    }
+    await tidy.close();
+  }
+}

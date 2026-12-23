@@ -6,7 +6,7 @@ vi.mock("../actions/request-missing-action", () => ({ requestMissingAction: vi.f
 
 const { BatchResultCard } = await import("./BatchResultCard");
 
-const row = { itemId: "i", documentId: "d", templateId: "t", title: "ZZ Letter", companyId: "c", companyName: "ZZ Co", templateName: "ZZ Tpl", status: "GENERATING" as const, message: "", missing: [] };
+const row = { itemId: "i", documentId: "d", templateId: "t", title: "ZZ Letter", companyId: "c", companyName: "ZZ Co", templateName: "ZZ Tpl", status: "GENERATING" as const, message: "", missing: [], revision: 1 };
 const card = (more: Partial<Parameters<typeof BatchResultCard>[0]>) => renderToStaticMarkup(<BatchResultCard rows={[row]} slow={false} finished={false} onRetry={() => undefined} {...more} />);
 
 describe("BatchResultCard", () => {

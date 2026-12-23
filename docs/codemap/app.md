@@ -1153,6 +1153,7 @@ src/app/(staff)/documents/esigning/[id]/_components/CompletionPoll.tsx — Refre
 src/app/(staff)/documents/esigning/[id]/_components/RetryCompletionButton.tsx — "Try again" for a failed completion run, with a confirmation
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.test.tsx — Test that the reminder button previews before it sends
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.preview.test.tsx — Tests the reminder preview lists and its error when the call fails
+src/app/(staff)/documents/esigning/[id]/_components/EnvelopeDocuments.tsx — The documents of an envelope as tabs, and the pages of the chosen one in the page itself
 
 ## src/app/(staff)/documents/esigning/[id]/_lib
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
@@ -1185,6 +1186,8 @@ src/app/(staff)/documents/esigning/[id]/_lib/filing-folder-counts.ts — How man
 src/app/(staff)/documents/esigning/[id]/_lib/planned-completion-copies.ts — The completion mails an envelope is set to send, from the page's view of it
 src/app/(staff)/documents/esigning/[id]/_lib/schedule-refreshes.ts — Calls a refresh after each of a list of delays, then says so; cancelling says nothing
 src/app/(staff)/documents/esigning/[id]/_lib/schedule-refreshes.test.ts — Tests the delays, the stop and cancelling
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-tabs.invariants.test.ts — Tests: the tabs of an envelope's documents
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-tabs.ts — The tabs of an envelope's documents, each with how it stands: how many of the people who sign it have, "Signed", or "To read"
 
 ## src/app/(staff)/documents/esigning/[id]/actions
 src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.ts — Discards a never-sent draft, then returns to the `next` address in the portal or the e-signing list
@@ -2079,6 +2082,7 @@ src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one 
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
 src/app/(staff)/documents/generate/_components/SharedLine.tsx — The one quiet line under a box or switch that several documents or companies share, and the way to answer for this document alone and back
 src/app/(staff)/documents/generate/_components/SharedLine.test.tsx — Tests that one or two other documents are named and more are counted
+src/app/(staff)/documents/generate/_components/ChangedDrafts.tsx — The documents of one company that are not as the person saw them, as they are now, with the word to send them so
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
@@ -2167,6 +2171,12 @@ src/app/(staff)/documents/generate/_lib/use-setup-documents.ts — The documents
 src/app/(staff)/documents/generate/_lib/use-setup-reader.ts — How the page of a document that is not made yet asks the server about one person or fee. A pick is remembered with the values it gave, so that Undo goes back to the person and not only to their name
 src/app/(staff)/documents/generate/_lib/without-key.ts — A record without one of its entries
 src/app/(staff)/documents/generate/_lib/wording-only.ts — A document somebody wrote in, as it is kept with the batch: its text, and only the values typed on its page
+src/app/(staff)/documents/generate/_lib/before-it-goes.invariants.test.ts — Tests: what changed is named, a draft goes only as it was shown, and a Word document is to read or something to settle
+src/app/(staff)/documents/generate/_lib/moved-message.ts — Why a document has to be looked at again: what changed in the records (whatMoved) and which document shows it, in one sentence
+src/app/(staff)/documents/generate/_lib/setup-input.invariants.test.ts — Tests: answers given back unchanged are the same answers
+src/app/(staff)/documents/generate/_lib/sent-message.test.ts — Tests: sentMessage
+src/app/(staff)/documents/generate/_lib/what-moved.ts — What a new reading of a document brought that nobody on this page did: the labels of the record's values that are different, none when it is something else (a person of the record, a standard clause)
+src/app/(staff)/documents/generate/_lib/with-word-ticks.ts — Who signs, with what the person said of the documents of a Word file: only to read, or, without that, something to settle in e-signing
 
 ## src/app/(staff)/documents/generate/actions
 src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
@@ -3345,9 +3355,9 @@ src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People 
 src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
 src/app/(staff)/documents/generate/_components/SelectedCompanyChips.tsx — The chosen companies as removable chips
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies card: 20 a page, chips, the company limit
-src/app/(staff)/documents/generate/_components/SendResultCard.tsx — How each company's envelope went, with the way to e-signing in its head
+src/app/(staff)/documents/generate/_components/SendResultCard.tsx — How each company's envelope went, with the way to e-signing in its head; documents that changed are shown before they go
 src/app/(staff)/documents/generate/_components/SignMessageCard.tsx — The message and the settings for every envelope of the batch
-src/app/(staff)/documents/generate/_components/SignStep.tsx — Step 3: who signs one company's documents, with their emails to check, and the message that goes with the link
+src/app/(staff)/documents/generate/_components/SignStep.tsx — Step 3: who signs one company's documents, with their emails to check, "Only to read" for a Word document, and the message that goes with the link
 src/app/(staff)/documents/generate/_components/SignersToCheck.tsx — The people the documents name to sign, what they are and which documents, each with the email from their record in a box to check
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
@@ -3421,7 +3431,7 @@ src/app/(staff)/documents/esigning/[id]/_lib/audit-people.property.test.ts — P
 src/app/(staff)/documents/esigning/[id]/_lib/audit-people.ts — Who each audit row is about, and the people the trail can be filtered by with counts
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-outcomes.test.ts — Tests the completion mail outcomes, the sender's own copy and a run with no sender included
 src/app/(staff)/documents/esigning/[id]/_lib/completion-mail-outcomes.ts — Who the completion emails reached, failed, may not have reached or never left for, from the latest event of each; names the sender for their own copy, and notes a run with no sender apart from failed mails
-src/app/(staff)/documents/esigning/[id]/_lib/document-rows.ts — The rows of the Documents card: finished file or original, with their links
+src/app/(staff)/documents/esigning/[id]/_lib/document-rows.ts — The documents of an envelope for its page: finished file or original, with their links; the certificate last
 src/app/(staff)/documents/esigning/[id]/_lib/download-failure-text.ts — What to say after "Download all" came back without a zip
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-back-href.test.ts — Tests the return address, and that other sites, this page and the wizard are refused
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-back-href.ts — Where an envelope page's Back goes: the company or portal page it came from, else the list as it was left
@@ -3455,12 +3465,10 @@ src/app/(staff)/documents/esigning/[id]/_components/CopyAllLinksButton.test.tsx 
 src/app/(staff)/documents/esigning/[id]/_components/CopyAllLinksButton.tsx — Copy all links: every waiting signer's link with their name, for links shared by hand; a selectable box when the clipboard is refused
 src/app/(staff)/documents/esigning/[id]/_components/DistributionCard.test.tsx — Tests the distribution rows, the sender's row and the states with no record
 src/app/(staff)/documents/esigning/[id]/_components/DistributionCard.tsx — Completed documents & distribution: who was sent them, and anyone whose mail failed, may not have arrived or never left, and why there was no sender to mail, from the recorded events
-src/app/(staff)/documents/esigning/[id]/_components/DocumentFileRow.test.tsx — Tests that a long name is a full title, and the row links
-src/app/(staff)/documents/esigning/[id]/_components/DocumentFileRow.tsx — One document or finished file: full name, detail, Preview, Download and the original
 src/app/(staff)/documents/esigning/[id]/_components/DownloadAll.test.tsx — Tests that the reason shows and goes on the next try
 src/app/(staff)/documents/esigning/[id]/_components/DownloadAll.tsx — The "Download all" button, with why the last try gave no zip until it is tried again
 src/app/(staff)/documents/esigning/[id]/_components/DocumentsCard.test.tsx — Tests the three file states, the rows of a sent and a completed envelope and that no document shows twice
-src/app/(staff)/documents/esigning/[id]/_components/DocumentsCard.tsx — The Documents card: originals, or the finished files with their states, Try again and Download all
+src/app/(staff)/documents/esigning/[id]/_components/DocumentsCard.tsx — The documents of the envelope: their tabs and pages, how the finished files stand, Try again and Download all
 src/app/(staff)/documents/esigning/[id]/_components/ScheduleCard.test.tsx — Tests the card for emailed, shared and email-off envelopes
 src/app/(staff)/documents/esigning/[id]/_components/ScheduleCard.tsx — Schedule & reminders: expiry, time left, last and next reminder, frequency; Change for staff who may update
 src/app/(staff)/documents/esigning/[id]/_components/ScheduleDialog.test.tsx — Tests the offered choices, the expiry note, an unchanged save and no reminder settings for shared links
@@ -3643,7 +3651,6 @@ src/app/(staff)/documents/generate/_lib/filter-parties.ts — The people matchin
 src/app/(staff)/documents/generate/_lib/master-payload.test.ts — Tests for master-payload
 src/app/(staff)/documents/generate/_lib/master-payload.ts — The shared values as sent: those asked for, an unanswered one blank
 src/app/(staff)/documents/generate/_lib/rule-before-and-after-save.invariants.test.ts — Property test: a section rule decides the same before and after its template is saved, and an unanswered question leaves the default
-src/app/(staff)/documents/generate/_lib/first-moved.ts — The first document that shows something else than it did before; undefined when none does
 src/app/(staff)/documents/generate/_lib/first-not-ready.test.ts — Tests: firstNotReady
 src/app/(staff)/documents/generate/_lib/first-not-ready.ts — The first document of the batch that cannot go for signing: it could not be read or made (made: false), or it has a blank
 src/app/(staff)/documents/generate/_lib/new-send-key.ts — A name for one batch that nobody can guess
@@ -3654,7 +3661,7 @@ src/app/(staff)/documents/generate/_lib/send-summary.ts — What pressing Send w
 src/app/(staff)/documents/generate/_lib/sent-message.ts — What there is to know about an envelope that was handed to e-signing
 src/app/(staff)/documents/generate/_lib/signer-email-problems.ts — What is wrong with the email of each signer of one company, by signer; nothing for those that are right
 src/app/(staff)/documents/generate/_lib/signing-choices.ts — What is chosen for signing until somebody changes it: as a new envelope in e-signing starts
-src/app/(staff)/documents/generate/_lib/use-send-batch.ts — Send for signing: makes the drafts as "Save as drafts" does, and hands them to e-signing one company after another
+src/app/(staff)/documents/generate/_lib/use-send-batch.ts — Send for signing: makes the drafts as "Save as drafts" does, and hands them to e-signing one company after another; what changed waits until it was looked at
 src/app/(staff)/documents/generate/_lib/use-sign-plans.ts — Who signs each company's documents, read once for each text of them
 src/app/(staff)/documents/generate/_lib/use-sign-step.ts — Everything step 3 knows and does: who signs, what was chosen, what Send would do, and sending it
 
