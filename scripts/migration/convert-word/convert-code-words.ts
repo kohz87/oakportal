@@ -1,7 +1,7 @@
 // The codes a person may set aside for one version with --approve: they ask for a person's judgment, and somebody has looked. Every other code is a
 // fact that has to change first.
 export const APPROVABLE_CODES: ReadonlySet<string> = new Set([
-  "MISSING_PARTS", "WORDS_DIFFER", "WORDS_NOT_COMPARED", "CONDITIONS_NOT_ALL_TRIED", "PRINTS_DIFFERENTLY", "CHANGED_SINCE_CONVERTED", "WENT_BACK_TO_WORD", "WORD_TEMPLATE_CHANGED",
+  "MISSING_PARTS", "WORDS_DIFFER", "WORDS_NOT_COMPARED", "CONDITIONS_NOT_ALL_TRIED", "PRINTS_DIFFERENTLY", "PRINT_NOT_COMPARED", "PRINT_DIFFERS", "CHANGED_SINCE_CONVERTED", "WENT_BACK_TO_WORD", "WORD_TEMPLATE_CHANGED",
 ]);
 
 // What each code of a template says, in plain words.
@@ -11,6 +11,8 @@ export const CODE_WORDS: Readonly<Record<string, string>> = {
   WORDS_NOT_COMPARED: "The Word file could not be filled in, so nobody knows whether the words are the same.",
   CONDITIONS_NOT_ALL_TRIED: "There are too many conditions to try them all.",
   PRINTS_DIFFERENTLY: "Something prints or is filled in differently.",
+  PRINT_NOT_COMPARED: "The two prints were not compared when the version was made, so nobody knows whether lines stand where they do in Word. --apply --again --compare-print makes one that is.",
+  PRINT_DIFFERS: "Printed side by side, lines do not stand or look as they do in Word.",
   CHANGED_SINCE_CONVERTED: "Somebody has changed the version since it was made, so its report is out of date.",
   WENT_BACK_TO_WORD: "The version was in use, and somebody went back to the Word template.",
   WORD_TEMPLATE_CHANGED: "The Word template was changed after the version was made, though its file is the same.",

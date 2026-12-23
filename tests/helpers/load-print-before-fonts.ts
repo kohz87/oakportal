@@ -17,6 +17,7 @@ const ENTRY = `
   export { pageFontOf } from "@/lib/templates/page-font-of";
   export { buildDocx } from "@/lib/docx/build-docx";
   export { embedPageFont } from "@/lib/pdf/embed-page-font";
+  export { htmlToPdf } from "@/lib/pdf/html-to-pdf";
   export { htmlBand } from "@/lib/pdf/html-band";
   export { htmlToBlocks } from "@/lib/diff/html-to-blocks";
   export { buildEditorExtensions } from "@/components/editor/editor-extensions";
@@ -33,6 +34,7 @@ export type PrintBeforeFonts = {
   pageFontOf: (html: string) => "georgia" | "gelasio";
   buildDocx: typeof import("@/lib/docx/build-docx").buildDocx;
   embedPageFont: (html: string) => string;
+  htmlToPdf: typeof import("@/lib/pdf/html-to-pdf").htmlToPdf;
   htmlBand: (html: string, margins: { left: number; right: number } | null) => string;
   htmlToBlocks: typeof import("@/lib/diff/html-to-blocks").htmlToBlocks;
   buildEditorExtensions: typeof import("@/components/editor/editor-extensions").buildEditorExtensions;

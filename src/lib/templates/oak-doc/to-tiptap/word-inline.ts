@@ -5,6 +5,7 @@ import { elementText } from "@/lib/templates/oak-doc/element-text";
 import { findDescendants } from "@/lib/templates/oak-doc/find-descendants";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import { FIELD_LOOK, type FieldLook } from "@/lib/templates/field-look/field-look-types";
+import { OAK_TAB } from "@/lib/templates/tabs/tab-html";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import type { TiptapMark, TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
@@ -16,19 +17,17 @@ import { isSlotTag } from "./is-slot-tag";
 import { isStructureTag } from "./is-structure-tag";
 import { joinLooks } from "./join-looks";
 import { letterMarks } from "./letter-marks";
-import { noteRunColour } from "./note-run-colour";
+import { notePlainLooks } from "./note-plain-looks";
 import { noteTab } from "./note-tab";
 import { noteWordPart } from "./note-word-part";
 import { runMarks } from "./run-marks";
-import { TYPED_BULLET } from "./typed-bullet";
 
-// tabAfterBullet: a tab stood after a typed bullet, which is lost only where the line does not become a line of a list.
-export type WordInline = { nodes: TiptapNode[]; breakBefore: boolean; breakAfter: boolean; tabAfterBullet: boolean };
+export type WordInline = { nodes: TiptapNode[]; breakBefore: boolean; breakAfter: boolean };
 
 // The text of one Word paragraph as the editor's text: marks, fonts, sizes, links and line breaks kept, a field as its {{key}}. Page breaks come back
 // beside it. What the editor has no place for goes in the report.
 export function wordInline(cx: Converter, children: readonly ChildNode[], scope: Scope, inherited: ReadonlySet<string>): WordInline {
-  const out: WordInline = { nodes: [], breakBefore: false, breakAfter: false, tabAfterBullet: false };
+  const out: WordInline = { nodes: [], breakBefore: false, breakAfter: false };
   // The last typed letter, to keep braces typed as text from reading as a field.
   let last = "";
   let hidden = false;
@@ -50,6 +49,7 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
       hidden = true;
       return addNote(cx, "missing", "hidden-text", "Hidden text was left out.");
     }
+    notePlainLooks(cx, marks, raw);
     if (marks.has("smallcaps") && !marks.has("caps") && /\p{Ll}/u.test(raw)) addNote(cx, "changed", "small-capitals", "Small capitals print as full capitals.");
     let text = "";
     for (const letter of marks.has("caps") || marks.has("smallcaps") ? raw.toLocaleUpperCase("en-SG") : raw) {
@@ -74,6 +74,7 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
     const found = fieldToken(cx, sdt, scope, marks.has("caps") || marks.has("smallcaps"));
     if (found === null) return false;
     if (marks.has("smallcaps") && !marks.has("caps")) addNote(cx, "changed", "small-capitals", "Small capitals print as full capitals.");
+    notePlainLooks(cx, marks, found.text);
     push(found.text, marks, href, found.look);
     last = "";
     return true;
@@ -82,22 +83,25 @@ export function wordInline(cx: Converter, children: readonly ChildNode[], scope:
   const run = (element: Element, base: ReadonlySet<string>, href: string | null) => {
     const properties = childNamed(element, "w:rPr");
     const marks = styled(properties, base);
-    if (["superscript", "subscript"].includes(childNamed(properties, "w:vertAlign")?.attribs["w:val"] ?? "")) addNote(cx, "changed", "raised-text", "Raised or lowered text prints on the line.");
-    noteRunColour(cx, properties);
     for (const child of element.children.filter(isTag)) {
       if (child.name === "w:t") type(decodeXmlText(child.children.filter(isText).map((text) => text.data).join("")), marks, href);
-      else if (child.name === "w:tab" || child.name === "w:ptab") {
-        const [start, more] = out.nodes;
-        if (!more && start?.text?.replace(TYPED_BULLET, "") === "" && start.text.trim() !== "") out.tabAfterBullet = true;
-        else noteTab(cx);
+      else if (child.name === "w:ptab") {
+        noteTab(cx, "place");
         push(" ", marks, href);
+      } else if (child.name === "w:tab") {
+        // A hidden one takes no place.
+        if (marks.has("vanish")) continue;
+        if (marks.has("underline") || marks.has("strike")) noteTab(cx, "line");
+        notePlainLooks(cx, marks, " ");
+        out.nodes.push({ type: OAK_TAB });
+        last = "";
       }
       else if (child.name === "w:noBreakHyphen") type("-", marks, href);
       else if (child.name === "w:cr" || (child.name === "w:br" && !child.attribs["w:type"]) || child.attribs["w:type"] === "textWrapping") {
         out.nodes.push({ type: "hardBreak" });
         last = "";
       } else if (child.name === "w:br" && child.attribs["w:type"] === "page") {
-        if (out.nodes.every((node) => node.type === "text" && node.text?.trim() === "")) out.breakBefore = true;
+        if (out.nodes.every((node) => node.type === OAK_TAB || (node.type === "text" && node.text?.trim() === ""))) out.breakBefore = true;
         else out.breakAfter = true;
       } else noteWordPart(cx, child);
     }

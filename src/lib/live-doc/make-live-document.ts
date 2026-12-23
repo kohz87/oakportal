@@ -10,7 +10,7 @@ import { letterRule } from "@/lib/templates/letter/letter-rule";
 import { listLetterMarks } from "@/lib/templates/letter/list-letter-marks";
 import { readLetter } from "@/lib/templates/letter/read-letter";
 import { stampLetter } from "@/lib/templates/letter/stamp-letter";
-import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import { pageAttrs } from "@/lib/templates/margins/page-attrs";
 import { numberDocument } from "@/lib/templates/numbering/number-document";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
 import type { PartialMap, RenderContext, TemplateScope } from "@/lib/templates/render-types";
@@ -96,9 +96,8 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     if (decision && !decision.on && decision.by !== "required") return [node.attrs.id, { on: false, by: decision.by, parked: node, pattern: null }];
     return [node.attrs.id, { on: true, by: decision?.by ?? "required", parked: null, pattern: null }];
   });
-  // The template's own font and spacing, when it has them, go with the text.
-  const page = pageLetterOf(template);
-  const top = { type: "doc", ...(page ? { attrs: { page } } : {}) };
+  // The template's own font and spacing, and its page margins, when it has them, go with the text.
+  const top = { type: "doc", ...pageAttrs(template) };
   const all: TiptapNode = { ...top, content: taken.size > 0 ? parts : whole };
   // A field about the entry of a repeated section's list is that entry's, so it is no question.
   const used = all.content!.flatMap((node) => {

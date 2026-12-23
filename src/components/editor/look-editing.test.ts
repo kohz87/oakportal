@@ -20,7 +20,7 @@ describe("setting how text looks in the editor", () => {
     setParagraphLook(editor, { before: 12, line: { kind: "times", value: 1.5 }, under: UNDER });
     const set = { before: 12, line: { kind: "times", value: 1.5 }, under: UNDER };
     expect(looks(editor)).toEqual([{ left: 36, ...set }, set, null]);
-    expect(selectionLook(editor.state)).toEqual({ before: 12, after: "default", line: set.line, over: "default", under: UNDER });
+    expect(selectionLook(editor.state)).toEqual({ before: 12, after: "default", line: set.line, over: "default", under: UNDER, tabs: "default" });
     // A value there is not is not set.
     setParagraphLook(editor, { before: 9999 });
     expect(looks(editor)[1]).toEqual(set);

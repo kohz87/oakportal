@@ -6,6 +6,9 @@ import type { Editor, JSONContent } from "@tiptap/react";
 import { Button, Field, SelectInput, TextInput, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormError } from "@/app/(staff)/_shared/FormError";
+import { setPageMargins } from "@/components/editor/set-page-margins";
+import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
+import type { PageMargins } from "@/lib/templates/template-page-css";
 import { setPageLetter } from "@/components/editor/set-page-letter";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
@@ -15,6 +18,7 @@ import type { PartialOption } from "@/components/editor/PartialMenu";
 import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_OPTIONS } from "../../../_lib/template-options";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { PageLetterFields } from "./PageLetterFields";
+import { PageMarginFields } from "./PageMarginFields";
 import { SectionList } from "./SectionList";
 import { saveStatusText } from "../_lib/save-status-text";
 import { saveTemplateAction } from "../actions/save-template-action";
@@ -32,12 +36,14 @@ export interface TemplateEditorProps {
   partials: readonly PartialOption[];
   /** The questions the saved template asks, with their types: a section's rule offers their answers. */
   specs: readonly FieldSpec[];
+  /** The page margins it prints with while it has none of its own. */
+  workspaceMargins: PageMargins;
 }
 
 const INITIAL: TemplateActionState = {};
 
 // The template form: details, the sections and the document editor. The bar at the foot says which version saving makes. The document is posted as JSON in a hidden field.
-export function TemplateEditor({ template, partials, specs }: TemplateEditorProps) {
+export function TemplateEditor({ template, partials, specs, workspaceMargins }: TemplateEditorProps) {
   const [json, setJson] = useState<JSONContent | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   // The document editor is not a form field: its text is compared with what the last successful save sent, so typing
@@ -88,6 +94,7 @@ export function TemplateEditor({ template, partials, specs }: TemplateEditorProp
               <FieldMessages name="pageSize" messages={errors.pageSize} />
             </Field>
             <PageLetterFields value={pageLetterOf(json ?? template.contentJson) ?? DEFAULT_LETTER} onChange={(letter) => editor && setPageLetter(editor, letter)} />
+            <PageMarginFields value={ownMarginsOf(json ?? template.contentJson)} workspace={workspaceMargins} onChange={(margins) => editor && setPageMargins(editor, margins)} />
             <Field label="Description">
               <TextInput name="description" defaultValue={state.values?.description ?? template.description ?? ""} maxLength={1000} />
               <FieldMessages name="description" messages={errors.description} />

@@ -339,14 +339,19 @@ src/styles/filters.css — Styles for the Filters popover, inline search and act
 
 src/components/editor/editor-extensions.ts — The editor's nodes and marks; documentMode also keeps pictures, colours, fonts and sizes, sections adds sections and references
 src/components/editor/EditorToolbar.tsx — Formatting toolbar; document mode adds undo, redo and table editing, compact mode is flat with worded buttons
+src/components/editor/FieldLookMenu.tsx — How the field the cursor is in prints: its letters, and a date in one of the patterns of the list
+src/components/editor/LineSelect.tsx — Chooses a line over or under a paragraph
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
+src/components/editor/PointsBox.tsx — A length in points to type, blank for the template's
 src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control; side turns sections on and is drawn beside the text
 src/components/editor/SideBySide.tsx — Two columns (the template editor, New from sections, a made document); one at a time on a small screen
 src/components/editor/SectionMenu.tsx — Insert menu: a new section, or a reference to one
+src/components/editor/SpacingMenu.tsx — The spacing and lines of the selected paragraphs: the space above and under them, the height of their lines, a line to sign or part the text with, and the stops its tabs go to
+src/components/editor/TabStopsBox.tsx — The tab stops of the selected paragraphs, typed in points
 src/components/editor/section-document.ts — The top of a template: blocks and sections; the only place a section fits
 src/components/editor/section-node.ts — The editor node of a section (oakSection), with its clipboard form
 src/components/editor/ref-node.ts — The editor node of a reference to a section (oakRef)
@@ -373,6 +378,8 @@ src/components/editor/section-editing.invariants.test.ts — Property test over 
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
+src/components/editor/block-look-attribute.ts — The spacing and lines a paragraph, table or cell has of its own (block-look), in every editor, drawn as they print
+src/components/editor/field-look-mark.ts — How a field prints its value (field-look), on the text of its code or on the live field
 src/styles/templates.css — `.tpl-toolbar-flat`
 src/styles/history.css — The shared history screen: list, compare paper, restore bar, and its phone layout
 src/styles/vault.css — folders note style; the 390 rule that hid the page canvas is removed
@@ -466,6 +473,19 @@ src/components/public/dead-link-title.test.tsx — Checks all public dead-link s
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
 src/components/editor/token-decorations.ts — The chips over a template's {{codes}}: a field's plain name, its code in the tooltip and while the cursor touches it
 src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
+src/components/editor/look-editing.test.ts — Setting how paragraphs and fields look in the editor
+src/components/editor/margins-and-tabs.test.ts — Page margins and tabs in the editor: typing, Undo, the page and the Word file
+src/components/editor/node-field-look.ts — How a field of the editor prints, from its marks; null when it prints as it is typed
+src/components/editor/read-field-look.ts — How a copied field prints, from the attribute that carries it; null when it is not one of ours
+src/components/editor/read-typed-margin.ts — A typed page margin in millimetres to a hundredth ("25.4", "25,4 mm"), or null for anything that is none
+src/components/editor/read-typed-stops.ts — The tab stops somebody typed, in points ("144, 283.5"), from the left to the right and each once; an empty list for an empty box, null when anything in it is no place on the page
+src/components/editor/selected-fields.ts — The fields the selection touches, with their place and look
+src/components/editor/selected-paragraphs.ts — The paragraphs and headings the selection touches, with their place
+src/components/editor/selection-look.ts — The spacing, lines and tab stops the selected paragraphs share, for the Spacing menu
+src/components/editor/set-field-look.ts — Changes how the selected fields print
+src/components/editor/set-page-margins.ts — Gives the whole template page margins of its own, or with null the workspace's again, as one step for Undo
+src/components/editor/set-paragraph-look.ts — Changes the spacing, lines or tab stops of the selected paragraphs; undefined gives one back to the template, and null everything a person can set here
+src/components/editor/tab-node.ts — A tab in a line, one piece that can be typed around, copied and removed, in every editor
 src/components/ui/register-overlay.test.ts — Its test
 src/components/ui/register-overlay.ts — Overlay stack so Escape closes only the top one
 src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the viewport (observers).

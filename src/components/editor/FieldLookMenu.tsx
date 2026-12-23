@@ -32,6 +32,8 @@ export function FieldLookMenu({ editor }: { editor: Editor }) {
     setFieldLook(editor, change);
     editor.commands.focus();
   };
+  // A pattern that came from a Word file and is not in the list stands under it.
+  const own = [...new Set(fields.flatMap(({ look }) => (look?.date && !(FIELD_DATE_PATTERNS as readonly string[]).includes(look.date) ? [look.date] : [])))];
   return (
     <span className="tpl-pop-anchor" ref={box}>
       <button type="button" className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -47,7 +49,7 @@ export function FieldLookMenu({ editor }: { editor: Editor }) {
             </button>
           ))}
           <span className="tpl-pop-group">A date</span>
-          {FIELD_DATE_PATTERNS.map((pattern) => (
+          {[...FIELD_DATE_PATTERNS, ...own].map((pattern) => (
             <button key={pattern} type="button" role="menuitem" aria-current={isNow((look) => (look?.date ?? PLAIN_DATE) === pattern)} onClick={() => pick({ date: pattern === PLAIN_DATE ? null : pattern })}>
               {formatPatternDate(EXAMPLE, pattern)}
             </button>

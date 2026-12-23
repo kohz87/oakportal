@@ -1,13 +1,16 @@
+import { printComparisonSchema } from "./print-comparison-schema";
 import { z } from "zod";
 
 // What the converter found that is not simply the same in the new template. changed: it is there, but prints differently or needs a
-// setting. missing: it did not carry over. code names the kind of thing (for counting without any wording), tag the Word control.
+// setting. missing: it did not carry over. code names the kind of thing (for counting without any wording), tag the Word control,
+// detail a format code (never wording).
 export const conversionNoteSchema = z.object({
   part: z.enum(["changed", "missing"]),
   code: z.string().max(60),
   what: z.string().max(600),
   place: z.string().max(300),
   tag: z.string().max(300).optional(),
+  detail: z.string().max(60).optional(),
 });
 
 // A field of the Word file and the key it has now. list: the repeating section it is in.
@@ -40,6 +43,8 @@ export const conversionDetailsSchema = z.object({
   report: conversionReportSchema,
   // The converter that made it (converter-version.ts). A version from before this was kept has 1.
   converter: z.int().default(1),
+  // How its print compared with the Word file's, when the script that made it was asked to (scripts/migration/convert-word). On screen nobody prints both.
+  print: printComparisonSchema.optional(),
 });
 
 export type ConversionNote = z.infer<typeof conversionNoteSchema>;

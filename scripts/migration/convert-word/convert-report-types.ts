@@ -1,4 +1,4 @@
-import type { PrintComparison } from "./compare-lines";
+import type { PrintResult } from "../../../src/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 
 // The one thing a run does; "dry-run" changes nothing.
 export type ConvertStep = "dry-run" | "apply" | "switch" | "remove" | "undo";
@@ -6,10 +6,6 @@ export type ConvertStep = "dry-run" | "apply" | "switch" | "remove" | "undo";
 // Where a Word template stands. TO_CONVERT: no Oakportal version of its Word file. TO_SWITCH: a version that prints the same and misses
 // nothing. HELD: something a person has to look at first. REPLACED: its version is on in its place.
 export type WordTemplateStage = "TO_CONVERT" | "TO_SWITCH" | "HELD" | "REPLACED";
-
-// How the print of a converted template compares with that of its Word template (compare-print.ts), or why nobody knows. sameMargins: Oakportal prints this workspace's templates with
-// the margins the Word file has, to a millimetre; the comparison itself gives both the Word file's.
-export type PrintResult = (PrintComparison & { sameMargins: boolean }) | { problem: "NO_LIBREOFFICE" | "NO_CHROME" | "NOT_PRINTED" };
 
 export type ConvertEntry = {
   wordTemplateId: string;

@@ -6,6 +6,8 @@ import { buildEditorExtensions } from "./editor-extensions";
 import { EditorToolbar } from "./EditorToolbar";
 import { SideBySide } from "./SideBySide";
 import type { PartialOption } from "./PartialMenu";
+import { marginVars } from "@/lib/templates/margins/margin-vars";
+import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
@@ -49,7 +51,7 @@ export function RichEditor({ initialJson, onChange, partials, compact = false, t
   const page = (
     <div className="tpl-editor">
       <EditorToolbar editor={editor} partials={partials} compact={compact} end={toolbarEnd} sections={side !== undefined} page={side ? (letter ?? DEFAULT_LETTER) : undefined} />
-      <div className="tpl-paper" style={letterVars(letter)}>
+      <div className="tpl-paper" style={{ ...letterVars(letter), ...marginVars(ownMarginsOf(editor?.state.doc)) }}>
         <EditorContent editor={editor} />
       </div>
     </div>

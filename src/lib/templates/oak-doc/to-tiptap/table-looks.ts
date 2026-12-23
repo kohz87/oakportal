@@ -5,6 +5,7 @@ import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { addNote } from "./add-note";
 import type { Converter } from "./convert-types";
 import { drawnLine } from "./drawn-line";
+import { setsApart } from "./sets-apart";
 import { noteShading } from "./note-shading";
 import { readWordEdge, type WordEdge } from "./read-word-edge";
 import type { WordCell } from "./table-rows";
@@ -19,11 +20,12 @@ const ROOM: Record<CellSide, number> = { top: 0, right: 108, bottom: 0, left: 10
 type Row = { cells: WordCell[]; element: Element };
 
 // Gives each cell the lines, room, width and height it has in Word, and returns the place and width of the table. A cell's own settings come before the table's, those before its
-// style's. Changes the cells it is given.
-export function tableLooks(cx: Converter, table: Element, rows: readonly Row[]): TableLook {
+// style's. isCut: its rows print in pieces, any of which may be its first or last,
+// so each cell also gets the lines it has there (edge). Changes the cells it is given.
+export function tableLooks(cx: Converter, table: Element, rows: readonly Row[], isCut = false): TableLook {
   const own = childNamed(table, "w:tblPr");
   const style = cx.tableStyles.get(childNamed(own, "w:tblStyle")?.attribs["w:val"] ?? "") ?? cx.tableStyles.get("");
-  if (style?.hasParts) addNote(cx, "changed", "table-lines", "The style of this table draws lines of their own around some rows or columns. They are gone.");
+  if (style && setsApart(style, childNamed(own, "w:tblLook"))) addNote(cx, "changed", "table-lines", "The style of this table sets some rows, columns or all of its text apart, by lines, colour, letters or place. That is gone.");
   const layers = [...(own ? [own] : []), ...(style?.properties ?? [])];
   const named = (holder: Element | undefined, names: readonly string[]) => holder?.children.filter(isTag).find((child) => names.includes(child.name));
   const first = (holder: string, names: readonly string[]) => layers.map((layer) => named(childNamed(layer, holder), names)).find((found) => found !== undefined);
@@ -42,15 +44,18 @@ export function tableLooks(cx: Converter, table: Element, rows: readonly Row[]):
       const drawn = childNamed(properties, "w:tcBorders");
       const margins = childNamed(properties, "w:tcMar");
       const outer: Record<CellSide, boolean> = { top: row === 0, bottom: row === rows.length - 1, left: at === 0, right: at + cell.span >= count };
-      const lineOf = (side: CellSide) => {
+      const lineOf = (side: CellSide, isOuter: boolean) => {
         const said = named(drawn, NAMES[side]);
-        return drawnLine(cx, said ? readWordEdge(said) : outer[side] ? whole[side] : side === "top" || side === "bottom" ? whole.across : whole.down);
+        return drawnLine(cx, said ? readWordEdge(said) : isOuter ? whole[side] : side === "top" || side === "bottom" ? whole.across : whole.down);
       };
       const width = columns ? columns.slice(at, at + cell.span).reduce((sum, one) => sum + one, 0) : 0;
       const sides = <V,>(of: (side: CellSide) => V) => Object.fromEntries(CELL_SIDES.map((side) => [side, of(side)])) as Record<CellSide, V>;
       noteShading(cx, childNamed(properties, "w:shd"));
+      const lines = sides((side) => lineOf(side, outer[side] && !(isCut && ["top", "bottom"].includes(side))));
+      const edge = { top: lineOf("top", true), bottom: lineOf("bottom", true) };
       cell.look = {
-        lines: sides(lineOf),
+        lines,
+        ...(isCut && JSON.stringify(edge) !== JSON.stringify({ top: lines.top, bottom: lines.bottom }) ? { edge } : {}),
         padding: sides((side) => Math.min(100, Math.max(0, roundPoints((length(named(margins, NAMES[side])) ?? length(first("w:tblCellMar", NAMES[side])) ?? ROOM[side]) / 20)))),
         align: ALIGNS[childNamed(properties, "w:vAlign")?.attribs["w:val"] ?? ""] ?? "top",
         ...(width >= 20 ? { width: Math.min(1200, roundPoints(width / 20)) } : {}),

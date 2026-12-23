@@ -32,12 +32,13 @@ import { sameCondition } from "./same-condition";
 import { settleLetter } from "./settle-letter";
 import { settleLooks } from "./settle-looks";
 import { wordBlocks } from "./word-blocks";
+import { wordPage, type WordPage } from "./word-page";
 import { wordTextWidth } from "./word-text-width";
 
 const DOCUMENT = "word/document.xml";
 
 // repeats: the Word list (tag) each repeated section is for, by section id.
-export type ConvertedOakDoc = { doc: TiptapNode; fields: ConvertedField[]; notes: ConversionNote[]; repeats: Record<string, string> };
+export type ConvertedOakDoc = { doc: TiptapNode; pageSize: WordPage["pageSize"]; fields: ConvertedField[]; notes: ConversionNote[]; repeats: Record<string, string> };
 
 // A Word template as an Oakportal template: its text with fields, sections and lists, and what needs a person's eye. The file is only read.
 // It is first tidied the way filling it does, so what Word would never print is not carried. Every tagged control ends up in the new
@@ -69,11 +70,13 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bun
     counters: new Map(),
     restarted: new Set(),
     tables: 0,
+    cuts: 0,
     repeats: 0,
     place: "",
   };
   const { doc } = parseWordXml(main);
   cx.textWidth = wordTextWidth(doc);
+  const { pageSize, margins } = wordPage(cx, doc);
   const tagged = findDescendants(doc, "w:sdt").filter((sdt) => sdtPropertyVal(sdt, "tag") !== "");
   pruneDeletedFields(doc);
   moveEdgeText(doc);
@@ -114,5 +117,5 @@ export async function convertOakDoc(bytes: Uint8Array, makeId: () => string, bun
       if (tag) addNote(cx, "missing", "header-field", "The field " + named(tag) + " was left out with it.", tag);
     }
   }
-  return { doc: { type: "doc", ...(page ? { attrs: { page } } : {}), content: content.length > 0 ? content : [{ type: "paragraph" }] }, fields, notes: cx.notes, repeats };
+  return { doc: { type: "doc", attrs: { ...(page ? { page } : {}), margins }, content: content.length > 0 ? content : [{ type: "paragraph" }] }, pageSize, fields, notes: cx.notes, repeats };
 }

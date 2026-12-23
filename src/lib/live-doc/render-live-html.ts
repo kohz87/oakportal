@@ -1,3 +1,5 @@
+import { isEmptiedLine } from "./is-emptied-line";
+import { settleCutTables } from "@/lib/templates/block-look/settle-cut-tables";
 import { firstPrintedBlock } from "@/lib/templates/first-printed-block";
 import { followLetter } from "@/lib/templates/letter/follow-letter";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
@@ -24,10 +26,11 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
   const pieces = listPieces(own).map(({ section, blocks: all }) => {
     const owner = section && copyOwner(state, section.attrs.id);
     const { scope, row } = liveScope(state, owner, idNumbers);
-    // A section must hold a paragraph; one with nothing else in it was emptied, and prints nothing. A line that is set as a line (block-look) is there on purpose.
-    const blocks = section && all.length === 1 && all[0]!.type === "paragraph" && !all[0]!.content?.length && !all[0]!.attrs?.look ? [] : all;
+    // A section must hold a paragraph; one with nothing else in it was emptied, and prints nothing. Not a line to sign on, nor room that is there on purpose (is-emptied-line.ts).
+    const blocks = section && all.length === 1 && isEmptiedLine(all[0]!) ? [] : all;
     return { section: owner?.pattern.attrs ?? section?.attrs ?? null, row, expanded: blocks.map((node) => ({ node, scope })) };
   });
+  settleCutTables(pieces.flatMap(({ expanded }) => expanded.map(({ node }) => node)));
   const numbers = numberDocument(pieces.map(({ section, expanded }) => ({ id: section?.id ?? null, numbered: section?.numbered === true, numberStop: section?.numberStop, blocks: expanded.map((block) => block.node) })));
   const follows = letterRule(doc, { doc, state }) === "now";
   const printed = new Set(pieces.map(({ section }) => section?.id));

@@ -1,3 +1,4 @@
+import { TabNode } from "./tab-node";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { Image } from "@tiptap/extension-image";
 import { TextAlign } from "@tiptap/extension-text-align";
@@ -31,6 +32,7 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TextStyle,
     TextLetter.configure({ follows }),
     BlockLookAttribute,
+    TabNode,
     ...(documentMode ? [KeptLayout, NumberMark] : [FieldLookMark]),
     ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, SectionUpkeep] : []),
     ...(live ? [LiveDocumentNode, SectionNode, RefNode, FieldNode, LiveSignatureNode, AgreementNode, LiveUpkeep.configure(live)] : []),

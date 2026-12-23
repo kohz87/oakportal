@@ -12,6 +12,8 @@ export const pageLetterSchema = z.strictObject({
   // false: letters are set side by side as they are, as Word does, and not drawn together ("To", "AV"). Only a template made from a Word file has it, so that its lines break at
   // the same words.
   kerning: z.literal(false).optional(),
+  // Justified text is laid out as Word does it (lay-out-justified.ts): word for a file from before Word 2013, word2013 for one since. Only a template made from a Word file with such text has it.
+  justify: z.enum(["word", "word2013"]).optional(),
 });
 
 export type PageLetter = z.infer<typeof pageLetterSchema>;

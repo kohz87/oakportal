@@ -171,7 +171,7 @@ describe("what does not carry over", () => {
     const one = (text: string) => W.repeat("repeat.directors", W.p(W.run(text) + W.field("director.name")));
     const { doc, codes, words } = await convert(one("Present: ") + one("Signed: "));
     expect(doc.content!.map((node) => node.type)).toEqual(["oakSection", "paragraph", "oakSection"]);
-    expect(codes).toEqual([]);
+    expect(codes).toEqual(["repeat-apart"]);
     expect(words.same).toBe(true);
   });
 
@@ -200,9 +200,10 @@ describe("what does not carry over", () => {
       ["small-capitals", W.p(text + W.run("Small", "<w:smallCaps/>"))],
       ["text-colour", W.p(text + W.run("Red", '<w:color w:val="FF0000"/>'))],
       ["shading", W.p(text + W.run("Marked", '<w:highlight w:val="yellow"/>'))],
-      ["tab", W.p(text + "<w:r><w:tab/></w:r>" + text)],
+      ["tab", W.p(text + "<w:r><w:tab/></w:r>" + text, '<w:tabs><w:tab w:val="right" w:pos="9000"/></w:tabs>')],
+      ["tab", W.p(text + "<w:r><w:rPr><w:u w:val=\"single\"/></w:rPr><w:tab/></w:r>")],
       ["line-look", W.text("Signed", '<w:pBdr><w:bottom w:val="wave" w:sz="4"/></w:pBdr>')],
-      ["date-format", W.p(text + W.field("custom.day_date", "Day · yyyy MMMM dd"))],
+      ["date-format", W.p(text + W.field("custom.day_date", "Day", "", '<w:date><w:dateFormat w:val="yyyy, MMMM; dd"/></w:date>'))],
       ["no-source", W.p(text + W.field("company.nothing"))],
       ["partial", W.control("oakdoc.partial:abc", W.p(text))],
       ["signature-marker", W.p(text + W.control("oakdoc.signature.v2.witness", W.run("sign")))],

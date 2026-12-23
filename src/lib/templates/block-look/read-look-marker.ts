@@ -15,15 +15,22 @@ export function readLookMarker(marker: string): BlockLook | null {
   };
   const sides = <T>(of: (side: (typeof CELL_SIDES)[number], index: number) => T) => Object.fromEntries(CELL_SIDES.map((side, index) => [side, of(side, index)]));
   const height = parts.get("line")?.split("_");
+  // Sizes hold dots of their own ("single_0.5"), so the two lines are parted at the dot before a word.
+  const edge = parts.get("edge")?.split(/\.(?=[a-z])/);
   const raw =
     kind === "table"
-      ? { left: number(parts.get("left")), width: number(parts.get("width")), seam: number(parts.get("seam")) }
+      ? { left: number(parts.get("left")), width: number(parts.get("width")), seam: number(parts.get("seam")), cut: number(parts.get("cut")) }
       : kind === "cell"
-        ? { lines: sides((side) => line(parts.get(side))), padding: sides((_side, index) => Number(parts.get("padding")?.split("_")[index])), align: parts.get("align"), width: number(parts.get("width")), height: number(parts.get("height")) }
-        : {
+        ? { lines: sides((side) => line(parts.get(side))), padding: sides((_side, index) => Number(parts.get("padding")?.split("_")[index])), align: parts.get("align"), width: number(parts.get("width")), height: number(parts.get("height")), edge: edge && { top: line(edge[0]), bottom: line(edge[1]) } }
+        : kind === "list"
+          ? { after: number(parts.get("after")), left: number(parts.get("left")), hang: number(parts.get("hang")), mark: parts.get("mark") }
+          : kind === "tab"
+            ? {}
+            : {
             before: number(parts.get("before")), after: number(parts.get("after")), line: height && { kind: height[0], value: Number(height[1]) },
             left: number(parts.get("left")), right: number(parts.get("right")), first: number(parts.get("first")),
             over: line(parts.get("over")) ?? undefined, under: line(parts.get("under")) ?? undefined,
+            tabs: parts.get("tabs")?.split("_").map(Number), room: parts.get("room") === "1" ? true : undefined, pages: parts.get("pages")?.split("_"),
           };
   const { data } = BLOCK_LOOK_SCHEMAS[kind as BlockLook["kind"]].safeParse(Object.fromEntries(Object.entries(raw).filter(([, value]) => value !== undefined)));
   const look = data ? ({ kind, look: data } as BlockLook) : null;

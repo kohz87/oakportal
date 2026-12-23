@@ -25,7 +25,7 @@ export function tableRows(cx: Converter, rows: readonly { header: boolean; cells
       if (cell.merge === "more" && above?.span === cell.span && cell.content.every((node) => blockText(node).trim() === "")) {
         const look = above.node.attrs?.look as CellLook | undefined;
         // It ends with the line of its last piece, and is as high as all of them.
-        const joined = look && cell.look ? { ...look, lines: { ...look.lines, bottom: cell.look.lines.bottom }, ...(look.height && cell.look.height ? { height: Math.min(1200, look.height + cell.look.height) } : {}) } : look;
+        const joined = look && cell.look ? { ...look, lines: { ...look.lines, bottom: cell.look.lines.bottom }, ...(look.edge || cell.look.edge ? { edge: { top: (look.edge ?? look.lines).top, bottom: (cell.look.edge ?? cell.look.lines).bottom } } : {}), ...(look.height && cell.look.height ? { height: Math.min(1200, look.height + cell.look.height) } : {}) } : look;
         above.node.attrs = { ...above.node.attrs, rowspan: (Number(above.node.attrs?.rowspan) || 1) + 1, ...(joined ? { look: joined } : {}) };
         next.set(at, above);
         continue;

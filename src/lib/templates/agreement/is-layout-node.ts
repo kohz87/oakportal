@@ -1,12 +1,13 @@
+import { OAK_TAB } from "@/lib/templates/tabs/tab-html";
 import { isRecord } from "@/lib/db/is-record";
 import { findLookProblem } from "@/lib/templates/block-look/find-look-problem";
 
 // Which nodes may stand in which, inside a layout.
-const TEXT = ["text", "hardBreak"];
+const TEXT = ["text", "hardBreak", OAK_TAB];
 const LINES = ["paragraph", "heading", "bulletList", "orderedList"];
 const INSIDE: Readonly<Record<string, readonly string[]>> = {
   tableRow: ["tableCell", "tableHeader"], tableCell: LINES, tableHeader: LINES, bulletList: ["listItem"], orderedList: ["listItem"], listItem: LINES,
-  paragraph: TEXT, heading: TEXT, text: [], hardBreak: [],
+  paragraph: TEXT, heading: TEXT, text: [], hardBreak: [], [OAK_TAB]: [],
 };
 
 // True for a piece of an agreement block's layout that holds only what a table or a list of lines can, all the way down.

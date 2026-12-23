@@ -1,4 +1,5 @@
 import sanitize from "sanitize-html";
+import { cleanCellSpans } from "./block-look/clean-cell-spans";
 import { cleanLookStyle } from "./block-look/clean-look-style";
 import { LOOK_PROPERTY } from "./block-look/look-style";
 import { rewriteLookStyles } from "./block-look/rewrite-look-styles";
@@ -7,6 +8,7 @@ import { DOCUMENT_FONTS } from "./letter/document-fonts";
 import { BEFORE_SIZE_CSS, FONT_SIZE_CSS } from "./letter/font-size-css";
 import { MAX_NUMBER_LEVEL, NUMBER_STEP_PT } from "./numbering/number-styles";
 
+const SPANS = ["colspan", "rowspan"];
 const STEPS = Array.from({ length: MAX_NUMBER_LEVEL }, (_, i) => NUMBER_STEP_PT * (i + 1)).join("|");
 const FONTS = Object.values(DOCUMENT_FONTS).map((font) => new RegExp("^" + font.stack + "$"));
 
@@ -22,6 +24,7 @@ export function sanitizeTemplateHtml(html: string, letters: "now" | "before" = "
       a: ["href"],
       img: ["src", "alt", "width", "height"],
       "*": ["style"],
+      ...(html.includes(LOOK_PROPERTY) ? { td: SPANS, th: SPANS } : {}),
     },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["data"] },
@@ -43,7 +46,7 @@ export function sanitizeTemplateHtml(html: string, letters: "now" | "before" = "
         [LOOK_PROPERTY]: [/^[a-z0-9 =_.-]+$/],
       },
     },
-    ...(letters === "before" && !html.includes(LOOK_PROPERTY) ? {} : { transformTags: { "*": (tagName, attribs) => ({ tagName, attribs: attribs.style ? { ...attribs, style: clean(attribs.style) } : attribs }) } }),
+    ...(letters === "before" && !html.includes(LOOK_PROPERTY) ? {} : { transformTags: { "*": (tagName, attribs) => ({ tagName, attribs: cleanCellSpans(tagName, attribs.style ? { ...attribs, style: clean(attribs.style) } : attribs) }) } }),
     allowProtocolRelative: false,
     // A picture with no usable source (missing, "null", relative, or anything but an embedded image: the PDF printer fetches nothing from the web) would print as a broken image, so it is dropped.
     exclusiveFilter: (frame) => frame.tag === "img" && !/^data:image\//i.test(frame.attribs.src ?? ""),

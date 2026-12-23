@@ -4,9 +4,9 @@ import { RECORD_CODE_CHOICES } from "@/lib/templates/sections/record-code-choice
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { convertedKey } from "./converted-key";
 
-// officers: how many people hold each post the file repeats text for; one unless it says so. noSubject: nothing stands above the first
+// officers: how many people hold each post the file repeats text for; one unless it says so. people: how many are in any other list, two unless it says so. noSubject: nothing stands above the first
 // resolution.
-export type ConditionCase = { when: string; values: Record<string, string>; officers?: number; noSubject?: true };
+export type ConditionCase = { when: string; values: Record<string, string>; officers?: number; people?: number; noSubject?: true };
 const MAX_CASES = 40;
 
 // The sets of answers that make each condition go every way: everything answered, everything blank, and for each field a condition tests, a

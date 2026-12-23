@@ -1,6 +1,7 @@
 import type { DocumentPageSize } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { buildDocx } from "@/lib/docx/build-docx";
+import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
 import { pageFontOf } from "@/lib/templates/page-font-of";
 import { documentLetterRule } from "./document-letter-rule";
 import { loadLetterhead } from "./load-letterhead";
@@ -23,6 +24,7 @@ export async function renderDocumentDocx(
     follows: documentLetterRule(doc.content) === "now",
     pageSize: await loadPageSize(ctx, doc),
     margins: letterhead ? readPageMargins(letterhead.pageMargins) : DEFAULT_PAGE_MARGINS,
+    textMargins: marginsInPage(doc.content),
     headerHtml: chrome?.header ?? "",
     footerHtml: chrome?.footer ?? "",
   });

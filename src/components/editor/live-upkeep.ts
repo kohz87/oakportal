@@ -1,3 +1,4 @@
+import { OAK_TAB } from "@/lib/templates/tabs/tab-html";
 import { Extension } from "@tiptap/core";
 import { DOMSerializer, type Node as ProseNode } from "@tiptap/pm/model";
 import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
@@ -59,7 +60,7 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
           decorations: (state) => KEY.getState(state),
           clipboardSerializer: copied,
           clipboardTextSerializer: (slice) =>
-            slice.content.textBetween(0, slice.content.size, "\n\n", (leaf) => (leaf.type.name === OAK_FIELD ? shownFieldText(liveNow(), leaf.attrs as FieldAttrs, nodeFieldLook(leaf.marks)) : leaf.type.name === "hardBreak" ? "\n" : "")),
+            slice.content.textBetween(0, slice.content.size, "\n\n", (leaf) => (leaf.type.name === OAK_FIELD ? shownFieldText(liveNow(), leaf.attrs as FieldAttrs, nodeFieldLook(leaf.marks)) : leaf.type.name === "hardBreak" ? "\n" : leaf.type.name === OAK_TAB ? "\t" : "")),
           transformPastedHTML: (html) => settlePastedFields(html, liveNow()),
           transformPasted: flattenPastedSections,
           handleClickOn: (_view, _pos, node, nodePos, _event, direct) => clicked(node, nodePos, direct),

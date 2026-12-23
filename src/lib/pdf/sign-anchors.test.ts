@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
+import type { PageMargins } from "@/lib/templates/template-page-css";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { chromePath } from "./chrome-path";
 import { htmlToSignablePdf } from "./html-to-signable-pdf";
@@ -15,8 +16,8 @@ const para = (text: string, link?: string): TiptapNode => ({ type: "paragraph", 
 const sign: TiptapNode = { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name", "date"] } };
 const each: TiptapNode = { type: "oakSection", attrs: { id: "sign", title: "Sign", use: "required", rule: null, numbered: false, pageBreakBefore: false, repeat: "directors" }, content: [sign] };
 const rows = (count: number) => Array.from({ length: count }, (_, i) => ({ key: "officer:" + i, values: { "director.name": "ZZ Tan" } }));
-const page = (lines: number, people: number) =>
-  renderTemplateHtml({ contentJson: { type: "doc", content: [para("ZZ our site", "https://zz.example/real"), ...Array.from({ length: lines }, (_, i) => para("Line " + i)), each] }, data: { "repeat.directors": rows(people) }, partials: [] });
+const page = (lines: number, people: number, margins?: PageMargins) =>
+  renderTemplateHtml({ contentJson: { type: "doc", ...(margins ? { attrs: { margins } } : {}), content: [para("ZZ our site", "https://zz.example/real"), ...Array.from({ length: lines }, (_, i) => para("Line " + i)), each] }, data: { "repeat.directors": rows(people) }, partials: [] });
 
 // Where the words of a page start, as shares from the top left, to hold the boxes against what is really printed.
 async function wordsOn(pdf: Uint8Array) {
@@ -43,12 +44,14 @@ describe("the marks of a printed signature block", () => {
     expect((await readSignAnchors(plain, [])).bytes).toBe(plain);
   });
 
-  it.runIf(hasChrome)("have their exact place read from a real PDF, move to the next page with the text, and leave no address behind", async () => {
-    const [short, long] = await Promise.all([page(3, 12), page(26, 2)].map((html) => htmlToSignablePdf({ html, pageSize: "A4", margins: MARGINS })));
+  it.runIf(hasChrome)("have their exact place read from a real PDF, with margins of its own too, move to the next page with the text, and leave no address behind", async () => {
+    const [short, long, wide, narrow] = await Promise.all([page(3, 12), page(26, 2), page(3, 12, { top: 60, right: 10, bottom: 15, left: 45 }), page(3, 2, { top: 19.1, right: 19.1, bottom: 15, left: 19.1 })].map((html) => htmlToSignablePdf({ html, pageSize: "A4", margins: MARGINS })));
     expect(short!.anchors).toHaveLength(24);
     expect(new Set(short!.anchors.map((one) => one.page)).size).toBeGreaterThan(1);
     expect(long!.anchors[0]!.page).toBeGreaterThan(short!.anchors[0]!.page);
-    for (const { bytes, anchors } of [short!, long!]) {
+    // The first line to sign on stands at the left margin of the text.
+    for (const [printed, left] of [[short!, 20], [wide!, 45], [narrow!, 19.1]] as const) expect(Math.abs(printed.anchors[0]!.x * 210 - left)).toBeLessThan(0.3);
+    for (const { bytes, anchors } of [short!, long!, wide!, narrow!]) {
       const words = await wordsOn(bytes);
       for (const one of anchors) {
         // The line of underscores lies inside the box, on the box's page.

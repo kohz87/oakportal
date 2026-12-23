@@ -1,6 +1,7 @@
 import { BorderStyle, LineRuleType, Paragraph, Table, TableCell, TableLayoutType, TableRow, VerticalAlignTable, WidthType } from "docx";
 import { isTag, type Element } from "domhandler";
 import { blockNodes } from "./block-nodes";
+import { cellStarts } from "./cell-starts";
 import { lookColumns } from "./look-columns";
 import { readStyle } from "./read-style";
 import { rowHeight } from "./row-height";
@@ -17,7 +18,8 @@ const ALIGNS = { top: VerticalAlignTable.TOP, middle: VerticalAlignTable.CENTER,
 // under it. next: the element after it; Word sets two tables without a paragraph between them as one, which is how a table cut in pieces is put together again.
 export function tableBlock(el: Element, ctx: BlockContext, next?: Element): (Paragraph | Table)[] {
   const rows = rowsOf(el).map((tr) => tr.children.filter((cell): cell is Element => isTag(cell) && (cell.name === "td" || cell.name === "th")));
-  const columns = Math.max(0, ...rows.map((cells) => cells.reduce((sum, cell) => sum + spanOf(cell.attribs.colspan), 0)));
+  const starts = cellStarts(rows);
+  const columns = Math.max(0, ...rows.flatMap((cells, row) => cells.map((cell, place) => starts[row]![place]! + spanOf(cell.attribs.colspan))));
   if (columns === 0) return [];
   const { look } = readStyle(el);
   const own = look?.kind === "table" ? look.look : null;
@@ -38,7 +40,7 @@ export function tableBlock(el: Element, ctx: BlockContext, next?: Element): (Par
           cantSplit: ctx.keep !== null || undefined,
           children: cells.map((cell, place) => {
             const read = readStyle(cell);
-            const from = cells.slice(0, place).reduce((sum, one) => sum + spanOf(one.attribs.colspan), 0);
+            const from = starts[row]![place]!;
             const width = own ? widths.slice(from, from + spanOf(cell.attribs.colspan)).reduce((sum, one) => sum + one, 0) : column * spanOf(cell.attribs.colspan);
             const drawn = read.look?.kind === "cell" ? read.look.look : null;
             const room = drawn ? Math.round((drawn.padding.left + drawn.padding.right) * 20) : 240;

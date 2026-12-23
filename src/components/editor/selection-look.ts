@@ -3,7 +3,7 @@ import type { ParagraphLook } from "@/lib/templates/block-look/block-look-types"
 import { selectedParagraphs } from "./selected-paragraphs";
 
 type Shown<T> = T | "default" | null;
-export type SelectionLook = { [K in "before" | "after" | "line" | "over" | "under"]: Shown<NonNullable<ParagraphLook[K]>> };
+export type SelectionLook = { [K in "before" | "after" | "line" | "over" | "under" | "tabs"]: Shown<NonNullable<ParagraphLook[K]>> };
 
 // What the spacing menu shows for the selected paragraphs. "default": as the template has it; null: they differ.
 export function selectionLook(state: Pick<EditorState, "doc" | "selection">): SelectionLook {
@@ -12,5 +12,5 @@ export function selectionLook(state: Pick<EditorState, "doc" | "selection">): Se
     const values = new Set(looks.map((look) => JSON.stringify(look[name] ?? "default")));
     return (values.size > 1 ? null : JSON.parse([...values][0] ?? '"default"')) as SelectionLook[K];
   };
-  return { before: shown("before"), after: shown("after"), line: shown("line"), over: shown("over"), under: shown("under") };
+  return { before: shown("before"), after: shown("after"), line: shown("line"), over: shown("over"), under: shown("under"), tabs: shown("tabs") };
 }

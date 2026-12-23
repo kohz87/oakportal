@@ -26,8 +26,8 @@ const OF_DATE = [...FIELD_DATE_PATTERNS];
 const SIDES = ["top", "left", "bottom", "right", "insideH", "insideV"];
 const maybe = <T,>(one: fc.Arbitrary<T>) => fc.option(one);
 const line = fc.record({ kind: fc.constantFrom("single", "double", "dotted", "dashed"), size: fc.constantFrom(...LINE_SIZES).map((pt) => pt * 8), gap: fc.nat(8) });
-const spacing = fc.record({ before: maybe(fc.nat(600)), after: maybe(fc.nat(600)), line: maybe(fc.record({ rule: fc.constantFrom("auto", "exact", "atLeast"), size: fc.integer({ min: 240, max: 600 }) })), left: maybe(fc.nat(2000)), hanging: maybe(fc.nat(700)), over: maybe(line), under: maybe(line), align: maybe(fc.constantFrom("center", "right", "both")) });
-const piece = fc.record({ as: fc.constantFrom("words", "words", "company.name", "custom.signed", "custom.note"), caps: fc.boolean(), bold: fc.boolean(), pt: maybe(fc.constantFrom(8, 9, 12)), date: fc.constantFrom(null, ...OF_DATE), letters: fc.constantFrom("", " · UPPERCASE", " · Title Case") });
+const spacing = fc.record({ before: maybe(fc.nat(600)), after: maybe(fc.nat(600)), line: maybe(fc.record({ rule: fc.constantFrom("auto", "exact", "atLeast"), size: fc.integer({ min: 240, max: 600 }) })), left: maybe(fc.nat(2000)), hanging: maybe(fc.nat(700)), over: maybe(line), under: maybe(line), align: maybe(fc.constantFrom("center", "right", "both")), stops: fc.uniqueArray(fc.integer({ min: 100, max: 8000 }), { maxLength: 3 }) });
+const piece = fc.record({ as: fc.constantFrom("words", "words", "tab", "company.name", "custom.signed", "custom.note"), caps: fc.boolean(), bold: fc.boolean(), pt: maybe(fc.constantFrom(8, 9, 12)), date: fc.constantFrom(null, ...OF_DATE), letters: fc.constantFrom("", " · UPPERCASE", " · Title Case") });
 const paragraph = fc.record({ spacing, pieces: fc.array(piece, { maxLength: 4 }) });
 const table = fc.record({ lines: maybe(fc.subarray(SIDES)), room: maybe(fc.nat(200)), repeats: fc.boolean(), rows: fc.array(paragraph, { minLength: 1, maxLength: 3 }) });
 const part = fc.oneof({ weight: 5, arbitrary: paragraph.map((one) => ({ is: "paragraph" as const, one })) }, { weight: 2, arbitrary: table.map((one) => ({ is: "table" as const, one })) }, { weight: 1, arbitrary: paragraph.map((one) => ({ is: "officers" as const, one })) }, { weight: 1, arbitrary: spacing.map((one) => ({ is: "resolutions" as const, one })) });
@@ -36,10 +36,11 @@ type Spacing = typeof spacing extends fc.Arbitrary<infer T> ? T : never;
 type Paragraph = typeof paragraph extends fc.Arbitrary<infer T> ? T : never;
 type Part = typeof part extends fc.Arbitrary<infer T> ? T : never;
 
-function properties({ before, after, line: height, left, hanging, over, under, align }: Spacing): string {
+function properties({ before, after, line: height, left, hanging, over, under, align, stops }: Spacing): string {
   const drawn = (side: string, one: Spacing["over"]) => (one ? "<w:" + side + ' w:val="' + one.kind + '" w:sz="' + one.size + '" w:space="' + one.gap + '" w:color="auto"/>' : "");
   return (
     (over || under ? "<w:pBdr>" + drawn("top", over) + drawn("bottom", under) + "</w:pBdr>" : "") +
+    (stops.length > 0 ? "<w:tabs>" + [...stops].sort((a, b) => a - b).map((at) => '<w:tab w:val="left" w:pos="' + at + '"/>').join("") + "</w:tabs>" : "") +
     "<w:spacing" + (before === null ? "" : ' w:before="' + before + '"') + (after === null ? "" : ' w:after="' + after + '"') + (height ? ' w:line="' + height.size + '" w:lineRule="' + height.rule + '"' : "") + "/>" +
     "<w:ind" + (left === null ? "" : ' w:left="' + left + '"') + (hanging === null ? "" : ' w:hanging="' + hanging + '"') + "/>" + (align ? '<w:jc w:val="' + align + '"/>' : "")
   );
@@ -47,6 +48,7 @@ function properties({ before, after, line: height, left, hanging, over, under, a
 const inline = (pieces: Paragraph["pieces"]) =>
   pieces.map(({ as, caps, bold, pt, date, letters }, index) => {
     const format = (caps ? "<w:caps/>" : "") + (bold ? "<w:b/>" : "") + (pt ? '<w:sz w:val="' + pt * 2 + '"/>' : "");
+    if (as === "tab") return "<w:r><w:tab/></w:r>";
     return as === "words" ? W.run("ZZ Mixed words " + index + " ", format) : W.field(as, "Field" + letters + (date && as === "custom.signed" ? " · " + date : ""), format);
   }).join("");
 const block = (one: Paragraph) => W.p(inline(one.pieces), properties(one.spacing));
@@ -84,7 +86,10 @@ describe("whatever mix of dates, capitals, spacing, lines, tables, resolutions a
       const bytes = await W.file(bodyOf(parts) + W.text("ZZ end"), {}, { "word/styles.xml": "<w:styles NS>" + ARIAL_10 + "</w:styles>" });
       let id = 0;
       const made = await convertOakDoc(bytes, () => "s" + ++id);
-      expect(made.notes).toEqual([]);
+      // Lines between two paragraphs that meet at the edge of a section, and a tab in a line that is centred or set right, are told; nothing else is.
+      const told = [...new Set(made.notes.map((note) => note.code))];
+      const body = JSON.stringify(parts);
+      expect(told.filter((code) => !(code === "section-edge" && /"kind"/.test(body)) && !(code === "tab" && /"(?:center|right)"/.test(body)))).toEqual([]);
       expect(await compareConvertedWords(bytes, made)).toMatchObject({ ran: true, same: true, untested: 0 });
 
       const doc = saved(made.doc);

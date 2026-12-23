@@ -5,13 +5,18 @@ export function writeLookMarker({ kind, look }: BlockLook): string {
   const lineText = (line: DrawnLine | ParagraphLine | null) => (line ? [line.style, line.size, ...("gap" in line ? [line.gap] : [])].join("_") : "none");
   const parts: [string, string | number | undefined][] =
     kind === "table"
-      ? [["left", look.left], ["width", look.width], ["seam", look.seam]]
+      ? [["left", look.left], ["width", look.width], ["seam", look.seam], ["cut", look.cut]]
       : kind === "cell"
-        ? [...CELL_SIDES.map((side): [string, string] => [side, lineText(look.lines[side])]), ["padding", CELL_SIDES.map((side) => look.padding[side]).join("_")], ["align", look.align], ["width", look.width], ["height", look.height]]
-        : [
+        ? [...CELL_SIDES.map((side): [string, string] => [side, lineText(look.lines[side])]), ["padding", CELL_SIDES.map((side) => look.padding[side]).join("_")], ["align", look.align], ["width", look.width], ["height", look.height], ["edge", look.edge && lineText(look.edge.top) + "." + lineText(look.edge.bottom)]]
+        : kind === "list"
+          ? [["after", look.after], ["left", look.left], ["hang", look.hang], ["mark", look.mark]]
+          : kind === "tab"
+            ? []
+            : [
             ["before", look.before], ["after", look.after], ["line", look.line && look.line.kind + "_" + look.line.value],
             ["left", look.left], ["right", look.right], ["first", look.first],
             ["over", look.over && lineText(look.over)], ["under", look.under && lineText(look.under)],
+            ["tabs", look.tabs?.join("_")], ["room", look.room && 1], ["pages", look.pages?.join("_")],
           ];
   return [kind, ...parts.flatMap(([name, value]) => (value === undefined ? [] : [name + "=" + value]))].join(" ");
 }

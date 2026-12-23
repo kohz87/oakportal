@@ -9,7 +9,7 @@ const compare = async (body: string, parts: Record<string, string> = {}) => {
   const bytes = await W.file(body, {}, parts);
   let id = 0;
   const made = await convertOakDoc(bytes, () => "s" + ++id);
-  return { codes: made.notes.map((note) => note.code), words: await compareConvertedWords(bytes, made) };
+  return { notes: made.notes, codes: made.notes.map((note) => note.code), words: await compareConvertedWords(bytes, made) };
 };
 const styles = (list: string) => ({ "word/styles.xml": "<w:styles NS>" + list + "</w:styles>" });
 const CAPS = "<w:rPr><w:caps/></w:rPr>";
@@ -39,7 +39,7 @@ describe("comparing the words of a Word template and its Oakportal version", () 
     expect((await compare(W.p(W.run("Loud words", "<w:caps/>") + W.run(" and Quiet ones")))).words).toMatchObject({ same: true, differences: [] });
   });
 
-  it.each(["dd/MM/yyyy", "dd MMM yyyy", "d MMMM yyyy", "do MMM yyyy", "MMM yyyy"])("a date that printed like %s still does", async (pattern) => {
+  it.each(["dd/MM/yyyy", "dd MMM yyyy", "d MMMM yyyy", "do MMM yyyy", "MMM yyyy", "yyyy MMMM dd", "dddd dd.MM.yy"])("a date that printed like %s still does", async (pattern) => {
     for (const field of [W.field("custom.signed", "Signed · " + pattern), W.field("custom.signed", "Signed", "", '<w:date><w:dateFormat w:val="' + pattern + '"/></w:date>')]) {
       const { codes, words } = await compare(W.p(W.run("On ") + field));
       expect(codes).toEqual([]);
@@ -49,8 +49,9 @@ describe("comparing the words of a Word template and its Oakportal version", () 
     expect([listed.codes, listed.words.same]).toEqual([[], true]);
   });
 
-  it("sees a date in a form that is not in the list", async () => {
-    const { codes, words } = await compare(W.p(W.run("On ") + W.field("custom.signed", "Signed", "", '<w:date><w:dateFormat w:val="yyyy MMMM dd"/></w:date>')));
+  it("sees a date in a form no field can have, and names the form without its words", async () => {
+    const { codes, words, notes } = await compare(W.p(W.run("On ") + W.field("custom.signed", "Signed", "", '<w:date><w:dateFormat w:val="yyyy \'zz\' MMMM dd"/></w:date>')));
+    expect(notes[0]!.detail).toBe("yyyy 'xx' MMMM dd");
     expect(codes).toEqual(["date-format"]);
     expect(words).toMatchObject({ ran: true, same: false });
   });

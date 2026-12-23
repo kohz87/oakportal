@@ -5,7 +5,7 @@ import { sanitizeTemplateHtml } from "@/lib/templates/sanitize-template-html";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { BLOCK_LOOK_SCHEMAS } from "./block-look-schemas";
-import { LINE_KINDS, LINE_SIZES, LINE_STYLES, type BlockLook } from "./block-look-types";
+import { LINE_KINDS, LINE_SIZES, LINE_STYLES, LIST_MARKS, PAGE_HOLDS, type BlockLook, type ListMark } from "./block-look-types";
 import { dropEmptyLooks } from "./drop-empty-looks";
 import { lookStyle } from "./look-style";
 import { readLookMarker } from "./read-look-marker";
@@ -20,15 +20,18 @@ const placed = fc.record({ style: fc.constantFrom(...LINE_STYLES), size: fc.cons
 const height = fc.constantFrom(...LINE_KINDS).chain((kind) => (kind === "times" ? fc.integer({ min: 50, max: 800 }).map((value) => value / 100) : points(1, 200)).map((value) => ({ kind, value })));
 const four = <T,>(one: fc.Arbitrary<T>) => fc.record({ top: one, right: one, bottom: one, left: one });
 const clean = <T extends object>(look: T) => Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)) as T;
-const paragraph = fc.record({ before: maybe(points(0, 400)), after: maybe(points(0, 400)), line: maybe(height), left: maybe(points(-100, 500)), right: maybe(points(-100, 500)), first: maybe(points(-300, 300)), over: maybe(placed), under: maybe(placed) });
-const table = fc.record({ left: points(-100, 500), width: maybe(points(10, 1200)), seam: maybe(fc.constantFrom(...LINE_SIZES)) });
-const cell = fc.record({ lines: four(fc.option(drawn)), padding: four(points(0, 100)), align: fc.constantFrom("top" as const, "middle" as const, "bottom" as const), width: maybe(points(1, 1200)), height: maybe(points(1, 1200)) });
+const paragraph = fc.record({ before: maybe(points(0, 400)), after: maybe(points(0, 400)), line: maybe(height), left: maybe(points(-100, 500)), right: maybe(points(-100, 500)), first: maybe(points(-300, 300)), over: maybe(placed), under: maybe(placed), tabs: maybe(fc.uniqueArray(points(1, 1200), { minLength: 1, maxLength: 40 }).map((stops) => stops.sort((a, b) => a - b))), room: maybe(fc.constant(true as const)), pages: maybe(fc.subarray([...PAGE_HOLDS], { minLength: 1 })) });
+const list = fc.oneof(fc.record({ after: maybe(points(0, 400)) }), fc.record({ after: maybe(points(0, 400)), left: points(-100, 500), hang: points(0, 300), mark: maybe(fc.constantFrom(...(Object.keys(LIST_MARKS) as ListMark[]))) }));
+const table = fc.record({ left: points(-100, 500), width: maybe(points(10, 1200)), seam: maybe(fc.constantFrom(...LINE_SIZES)), cut: maybe(fc.integer({ min: 1, max: 9999 })) });
+const cell = fc.record({ lines: four(fc.option(drawn)), padding: four(points(0, 100)), align: fc.constantFrom("top" as const, "middle" as const, "bottom" as const), width: maybe(points(1, 1200)), height: maybe(points(1, 1200)), edge: maybe(fc.record({ top: fc.option(drawn), bottom: fc.option(drawn) })) });
 const anyLook = fc.oneof(
   paragraph.map((look) => ({ kind: "paragraph", look: clean(look) }) as BlockLook),
+  list.map((look) => ({ kind: "list", look: clean(look) }) as BlockLook),
+  fc.constant({ kind: "tab", look: {} } as BlockLook),
   table.map((look) => ({ kind: "table", look: clean(look) }) as BlockLook),
   cell.map((look) => ({ kind: "cell", look: clean(look) }) as BlockLook),
 );
-const TAG = { paragraph: ["<p", "</p>"], table: ["<table", "<tbody><tr><td><p>ZZ</p></td></tr></tbody></table>"], cell: ["<table><tbody><tr><td", "<p>ZZ</p></td></tr></tbody></table>"] } as const;
+const TAG = { paragraph: ["<p", "</p>"], list: ["<ul", "<li><p>ZZ</p></li></ul>"], tab: ["<p><span", "\t</span></p>"], table: ["<table", "<tbody><tr><td><p>ZZ</p></td></tr></tbody></table>"], cell: ["<table><tbody><tr><td", "<p>ZZ</p></td></tr></tbody></table>"] } as const;
 
 describe("the look of a paragraph, a table or a cell", () => {
   it("comes back from its marker, and from a page that was cleaned, exactly as it was", () => {
@@ -60,7 +63,8 @@ describe("the look of a paragraph, a table or a cell", () => {
       expect(findTemplateDocProblem(doc({ look })), JSON.stringify(look)).toMatch(/spacing or a line/);
     }
     expect(findTemplateDocProblem(doc({}, [{ type: FIELD_LOOK, attrs: { date: "dd/MM/yyyy", letterCase: "upper", paragraphs: false } }]))).toBeNull();
-    for (const attrs of [{ date: "yyyy MMMM dd", letterCase: null, paragraphs: false }, { date: null, letterCase: "lower", paragraphs: false }, { date: null, letterCase: null, paragraphs: false, css: "x" }, {}]) {
+    expect(findTemplateDocProblem(doc({}, [{ type: FIELD_LOOK, attrs: { date: "yyyy MMMM dd", letterCase: null, paragraphs: false } }]))).toBeNull();
+    for (const attrs of [{ date: "yyyy xx MMMM", letterCase: null, paragraphs: false }, { date: null, letterCase: "lower", paragraphs: false }, { date: null, letterCase: null, paragraphs: false, css: "x" }, {}]) {
       expect(findTemplateDocProblem(doc({}, [{ type: FIELD_LOOK, attrs }])), JSON.stringify(attrs)).toMatch(/A field prints in a way/);
     }
   });

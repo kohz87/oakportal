@@ -8,7 +8,6 @@ import { getTemplate } from "../../../src/server/templates/get-template";
 import { convertOneTemplate } from "./convert-one-template";
 import type { ConvertEntry, ConvertReport, ConvertStep, ReportLine, SwitchingLine } from "./convert-report-types";
 import { newEntry } from "./new-entry";
-import { portalPageMargins } from "./portal-page-margins";
 import { readWordTemplateStage } from "./read-word-template-stage";
 import { removeWordTemplate } from "./remove-word-template";
 import { requireKnownApprovals } from "./require-known-approvals";
@@ -21,7 +20,7 @@ export type ConvertOptions = {
   approved?: readonly string[];
   // Convert again what an earlier converter made.
   again?: boolean;
-  // In a dry run: also print both and compare where the text stands.
+  // In a dry run, or with what is made: also print both and compare them.
   comparePrint?: boolean;
   // For an undo: what the report to undo was about to switch.
   undo?: readonly SwitchingLine[];
@@ -50,16 +49,16 @@ export async function runConvertStep(ctx: Ctx, step: ConvertStep, { approved = [
         throw err;
       }
     };
-    const margins = comparePrint && step === "dry-run" ? await portalPageMargins(ctx) : null;
+    const prints = comparePrint && step === "dry-run";
     const take = async (id: string, index: number): Promise<ConvertEntry> => {
       if (step === "undo") return undoSwitch(ctx, undo[index]!);
-      if (step === "apply") return convertOneTemplate(ctx, id, again);
+      if (step === "apply") return convertOneTemplate(ctx, id, again, comparePrint);
       if (step === "switch") return switchWordTemplate(ctx, id, allowed, put);
       if (step === "remove") return removeWordTemplate(ctx, id);
       const { entry } = await readWordTemplateStage(ctx, id);
       const isNew = entry.outcome === "TO_CONVERT";
-      if (!isNew && !margins) return entry;
-      const { print, ...found } = await tryConversion((await getTemplate(ctx, id)).contentJson, margins);
+      if (!isNew && !prints) return entry;
+      const { print, ...found } = await tryConversion((await getTemplate(ctx, id)).contentJson, prints);
       // A version that is there already has its own report; only how it prints is added.
       return { ...entry, ...(isNew ? found : {}), ...(print ? { print } : {}) };
     };

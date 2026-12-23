@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { getSchema } from "@tiptap/core";
 import { Node as ProseNode } from "@tiptap/pm/model";
 import fc from "fast-check";
@@ -12,7 +13,9 @@ import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { stampLiveLetter } from "@/lib/live-doc/stamp-live-letter";
 import { toggleSection } from "@/lib/live-doc/toggle-section";
 import { embedPageFont } from "@/lib/pdf/embed-page-font";
+import { chromePath } from "@/lib/pdf/chrome-path";
 import { htmlBand } from "@/lib/pdf/html-band";
+import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
 import { FONT_KEYS } from "@/lib/templates/letter/document-fonts";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import { readLetter } from "@/lib/templates/letter/read-letter";
@@ -26,7 +29,7 @@ import { readStoredLive } from "@/server/generation/live/read-stored-live";
 import { readEditableHtml } from "@/server/generation/read-editable-html";
 import { wrapDocumentHtml } from "@/server/generation/wrap-document-html";
 import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
-import { BEFORE_LOOKS, knowsPrintBeforeFonts } from "../helpers/knows-print-before-fonts";
+import { BEFORE_LOOKS, BEFORE_MARGINS, knowsPrintBeforeFonts } from "../helpers/knows-print-before-fonts";
 import { loadPrintBeforeFonts, type PrintBeforeFonts } from "../helpers/load-print-before-fonts";
 import { makeLiveExample } from "../helpers/make-live-example";
 
@@ -176,14 +179,14 @@ describe.runIf(knowsPrintBeforeFonts())("a document from before there were fonts
 const styled = fc.record({ fontFamily: fc.constantFrom(null, ...FONT_KEYS), fontSize: fc.constantFrom(null, "8pt", "10pt", "14.5pt") });
 const words = fc.record({ look: fc.option(styled), bold: fc.boolean(), text: fc.constantFrom("ZZ words ", "{{company.name}}", " on {{meeting.date}}. ", "{{resolution.heading}}", "{{director.name}}", "{{resolution.wording}}") });
 const align = fc.constantFrom(null, "center", "right", "justify");
-const line = fc.record({ kind: fc.constantFrom("paragraph", "heading", "bulletList", "orderedList", "table", "blank", "sign"), align, words: fc.array(words, { minLength: 1, maxLength: 3 }) });
+const line = fc.record({ kind: fc.constantFrom("paragraph", "heading", "bulletList", "orderedList", "table", "wideTable", "blank", "sign"), align, words: fc.array(words, { minLength: 1, maxLength: 3 }) });
 const piece = fc.record({ numbered: fc.boolean(), pageBreakBefore: fc.boolean(), repeat: fc.constantFrom(null, null, "directors", "resolutions"), lines: fc.array(line, { minLength: 1, maxLength: 4 }) });
 const pageLetter = fc.option(fc.record({ font: fc.constantFrom(...FONT_KEYS), sizePt: fc.constantFrom(9, 10, 12), lineHeight: fc.constantFrom(1, 1.15, 1.73), afterPt: fc.constantFrom(0, 6, 10) }));
 
-describe.runIf(knowsPrintBeforeFonts(BEFORE_LOOKS))("a document from before fields and blocks had looks of their own, held against the code that made it", () => {
+describe.each([["fields and blocks had looks", BEFORE_LOOKS], ["pages had margins", BEFORE_MARGINS]].filter(([, commit]) => knowsPrintBeforeFonts(commit)))("a document from before %s of their own, held against the code that made it", (_what, commit) => {
   let was: PrintBeforeFonts;
   beforeAll(async () => {
-    was = await loadPrintBeforeFonts(BEFORE_LOOKS);
+    was = await loadPrintBeforeFonts(commit);
   }, 60_000);
   const DATA = {
     company: { name: "ZZ Kopi Lane Pte. Ltd." }, "meeting.date": "1 Dec 2026", today: "23 Dec 2026", "resolution.items": "ZZ SUBJECT\n## ZZ ONE\nZZ first.\nZZ line\n\nZZ paragraph\n## ZZ TWO\nZZ second.",
@@ -200,7 +203,8 @@ describe.runIf(knowsPrintBeforeFonts(BEFORE_LOOKS))("a document from before fiel
       if (one.kind === "bulletList") return { type: one.kind, content: [{ type: "listItem", content: [paragraph] }, { type: "listItem", content: [paragraph] }] };
       if (one.kind === "orderedList") return { type: one.kind, attrs: { start: 1, type: null }, content: [{ type: "listItem", content: [paragraph] }] };
       if (one.kind === "sign") return { type: "oakSignature", attrs: { role: "ZZ Director", fields: ["signature", "name"] } };
-      const cell = (type: string): TiptapNode => ({ type, attrs: { colspan: 1, rowspan: 1, colwidth: null }, content: [paragraph] });
+      const cell = (type: string, colspan = 1, rowspan = 1): TiptapNode => ({ type, attrs: { colspan, rowspan, colwidth: null }, content: [paragraph] });
+      if (one.kind === "wideTable") return { type: "table", content: [[cell("tableCell", 1, 2), cell("tableCell", 2)], [cell("tableCell"), cell("tableCell")], [cell("tableCell", 3)]].map((content) => ({ type: "tableRow", content })) };
       return one.kind === "table" ? { type: "table", content: [{ type: "tableRow", content: [cell("tableHeader"), cell("tableHeader")] }, { type: "tableRow", content: [cell("tableCell"), cell("tableCell")] }] } : paragraph;
     };
     return {
@@ -230,4 +234,16 @@ describe.runIf(knowsPrintBeforeFonts(BEFORE_LOOKS))("a document from before fiel
       expect(renderLiveHtml(readStoredLive(stored(saved))!)).toBe(then);
     }), { numRuns: 60 });
   }, 120_000);
+
+  it.runIf(existsSync(chromePath()))("is the very same PDF from Chrome, with a letterhead, justified words and a tab typed in the text", async () => {
+    const long = "ZZ words of a letter\tthat go on for more than one line of the page, so that breaking lines is seen as well. ".repeat(4);
+    const wordsOf = (text: string) => [{ look: null, bold: false, text }] as never;
+    const old = docOf([{ numbered: true, pageBreakBefore: false, repeat: null, lines: [{ kind: "paragraph", align: "justify", words: wordsOf(long) }, { kind: "wideTable", align: null, words: wordsOf("ZZ cell") }, { kind: "bulletList", align: null, words: wordsOf(long) }] }], { font: "gelasio", sizePt: 10, lineHeight: 1.15, afterPt: 6 });
+    const html = renderTemplateHtml({ contentJson: old, data: DATA, partials: [] });
+    const input = { ...PAGE, html, header: BAND.headerHtml, footer: BAND.footerHtml };
+    // Without the time it was made, which is in every PDF.
+    const bytesOf = (pdf: Uint8Array) => Buffer.from(pdf).toString("latin1").replace(/\/(CreationDate|ModDate) ?\([^)]*\)/g, "").replace(/\/ID ?\[[^\]]*\]/g, "");
+    const [now, then] = await Promise.all([htmlToPdf(input), was.htmlToPdf(input)]);
+    expect(bytesOf(now) === bytesOf(then)).toBe(true);
+  }, 60_000);
 });

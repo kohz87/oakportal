@@ -10,7 +10,7 @@ import { findPiece } from "@/lib/templates/compose/find-piece";
 import { mergeQuestions } from "@/lib/templates/compose/merge-questions";
 import { mergeFieldSettings } from "@/lib/templates/fields/merge-field-settings";
 import { readLetter } from "@/lib/templates/letter/read-letter";
-import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import { pageAttrs } from "@/lib/templates/margins/page-attrs";
 import { listPieces } from "@/lib/templates/sections/list-pieces";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -26,7 +26,7 @@ import { loadClauses } from "./load-clauses";
 import { pickedBlocks } from "./picked-blocks";
 import { shareSections } from "./share-sections";
 
-// Makes a template from parts of other ones, in the order given, with the page size, font and category of the first. An own copy has nothing to do
+// Makes a template from parts of other ones, in the order given, with the page size, margins, font and category of the first. An own copy has nothing to do
 // with its source afterwards. A section made a standard clause is changed in its own template too; the new clause, that template's new
 // version and the new template are stored together or not at all.
 export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: string; name: string }> {
@@ -65,8 +65,7 @@ export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: s
         newId,
       );
       const first = rows.get(picks[0]!.templateId)!;
-      const page = pageLetterOf(first.contentJson);
-      const contentJson = page ? { ...composed, attrs: { page } } : composed;
+      const contentJson = { ...composed, ...pageAttrs(first.contentJson) };
       const { contentJson: doc, ...data } = parseOrThrow(templateInputSchema, { name, category: first.category, pageSize: first.pageSize, contentJson });
       const prepared = await prepareTemplateSave(ctx, doc!, tx);
       const from = ids.map((id) => ({ templateId: id, name: rows.get(id)!.name, version: rows.get(id)!.version, sections: picks.filter((pick) => pick.templateId === id).length }));

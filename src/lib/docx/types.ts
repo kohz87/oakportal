@@ -7,6 +7,8 @@ export type RunStyle = Pick<IRunOptions, "bold" | "italics" | "strike" | "color"
 export interface OrderedListEntry {
   reference: string;
   start: number;
+  // Set for a list with a place of its own, bulleted or numbered: its bullet (null for numbers), and where its words and marks stand.
+  own?: { bullet: string | null; leftTwips: number; hangTwips: number };
 }
 
 // Shared by every list in one document: the ordered lists seen so far.
@@ -20,6 +22,8 @@ export interface PendingItem {
   level: number;
   instance: number;
   used: boolean;
+  // How far the mark stands before the words, in a list with a place of its own.
+  hangTwips?: number;
 }
 
 // Where a block is being built: the room it has, and what it inherits.

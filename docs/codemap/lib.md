@@ -718,6 +718,7 @@ src/lib/jobs/jobs/billing-reconcile.ts — nightly billing reconcile job (regist
 src/lib/jobs/jobs/forms-cleanup.ts — purges expired form drafts and orphan form uploads, and their stored files.
 src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (registered at 27 4 * * *)
 src/lib/jobs/jobs/workspace-backups.ts — Job: runs every workspace backup schedule that is due (every 15 minutes)
+src/lib/pdf/band-room.ts — How much of the page a letterhead band needs, in millimetres from the edge
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
@@ -733,6 +734,26 @@ src/lib/templates/page-font-of.ts — The font a printable page was made with, r
 src/lib/templates/page-font-of.test.ts — Tests that new documents print in the bundled font and older ones keep theirs
 src/lib/templates/apply-marks.ts — Wraps already-escaped inline HTML in the tags for its marks, first mark outermost
 src/lib/templates/block-line.ts — The trimmed text of a paragraph, used to recognise whole-line tokens. Other blocks give ""
+src/lib/templates/block-look/block-look-kinds.ts — Which nodes of the editor can have a look, and of what kind
+src/lib/templates/block-look/block-look-of.ts — The look a node has of its own, or null
+src/lib/templates/block-look/block-look-schemas.ts — What a look of each kind may hold when it is saved: lengths within limits, in steps of a twentieth of a point, and lines of the lists
+src/lib/templates/block-look/block-look-types.ts — How a paragraph, list, table, cell or tab is set where it differs from its page, kept as attrs.look
+src/lib/templates/block-look/block-look.test.ts — Looks come back from their marker as they were, and nothing else is read or saved
+src/lib/templates/block-look/clean-cell-spans.ts — How far a cell reaches over columns and rows, kept only for a cell with a look of its own: pages from before there were looks never kept it, and print as they did
+src/lib/templates/block-look/clean-look-style.ts — A style attribute for the HTML cleaner: of a look only its marker stays, and only when it means one
+src/lib/templates/block-look/drop-empty-looks.ts — Stored JSON without the empty look (null) an editor writes on every paragraph, table and cell, so a text nobody gave one is stored as it always was
+src/lib/templates/block-look/find-look-problem.ts — Why the looks on one node of editor JSON cannot be saved, or null: the spacing and lines of a paragraph, table or cell, and how a field prints
+src/lib/templates/block-look/list-page-css.ts — The rules that draw the bullet or number of a list with a place of its own (look-css.ts), as far before its words as it says
+src/lib/templates/block-look/look-css.ts — The CSS a look prints with, property by property
+src/lib/templates/block-look/look-style.ts — The name of the CSS property that carries a look
+src/lib/templates/block-look/points-schema.ts — A length in points within limits, in the steps Word stores (a twentieth of a point)
+src/lib/templates/block-look/read-look-marker.ts — The look a marker (write-look-marker.ts) means, or null for anything that is not exactly one
+src/lib/templates/block-look/rewrite-look-styles.ts — Cleaned HTML with the CSS of each look beside its marker again
+src/lib/templates/block-look/round-points.ts — A length in points in the steps Word stores, a twentieth of a point
+src/lib/templates/block-look/settle-cut-tables.test.ts — Which piece of a cut table has the frame
+src/lib/templates/block-look/settle-cut-tables.ts — Joins the pieces of a table that was cut at rows that come and go: the frame goes to the first and last piece that print
+src/lib/templates/block-look/split-look-style.ts — A style attribute taken apart: the look its marker means, and the rest without the CSS that was made from it
+src/lib/templates/block-look/write-look-marker.ts — A look in the one line that a printed page carries of it (look-style.ts): "paragraph before=6 under=single_0.5_1"
 src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
 src/lib/templates/build-snapshot-data.test.ts — tests for build snapshot data
 src/lib/templates/build-snapshot-data.ts — The data a template is filled with, from plain snapshots. Keys match PLACEHOLDER_CATALOGUE and
@@ -1130,10 +1151,12 @@ src/lib/crypto/id-number/mask-id-value.ts — Masks a whole value known to be an
 src/lib/crypto/id-number/replace-id-numbers.ts — Masks NRIC/FIN numbers and labelled passports, reporting each original/mask pair
 src/lib/crypto/id-number/check-nric-fin.test.ts — Added an M-series case
 src/lib/crypto/id-number/check-nric-fin.ts — Source-cited check tables; M-series numbers accepted on shape only
+src/lib/docx/band-blocks.ts — A letterhead band for the page header or footer of a Word file, kept where the workspace has it when the text has margins of its own
 src/lib/docx/block-element.ts — Dispatches one block element (p, headings, lists, quote, pre, rule, table, container) and applies page breaks.
 src/lib/docx/block-nodes.ts — Turns sibling nodes into Word blocks, gathering loose inline content into paragraphs.
 src/lib/docx/build-docx.test.ts — Unit test: unzips the DOCX and checks the XML.
 src/lib/docx/build-docx.ts — Builds the Word file from document HTML, page size, margins and letterhead bands.
+src/lib/docx/cell-starts.ts — The column each cell of a table starts in, row by row
 src/lib/docx/docx-styles.ts — Word default and heading styles matching the PDF.
 src/lib/docx/heading-block.ts — H1–h4 as Word headings.
 src/lib/docx/html-blocks.ts — Word blocks for a piece of HTML (used for header and footer bands).
@@ -1160,6 +1183,10 @@ src/lib/docx/take-page-break.ts — Hands a pending page break to the next block
 src/lib/docx/text-of.ts — Plain text of an element.
 src/lib/docx/types.ts — Shared types for the HTML-to-Word builder (run style, block context, list registry).
 src/lib/docx/letter-print.test.ts — Tests with the real Chrome and LibreOffice that the PDF and the Word file have the same fonts and number of pages
+src/lib/docx/look-columns.ts — How wide each column of a table is, in twips, from the cells that have a width of their own
+src/lib/docx/look-paragraph.ts — The spacing, indents and lines of a paragraph of its own, as Word stores them; what the look leaves out, Word takes from the page's style
+src/lib/docx/row-height.ts — The least height of a table row, from the cells that have one of their own; undefined lets the text decide
+src/lib/docx/word-line.ts — A drawn line as Word stores it, its width in eighths of a point
 src/lib/backup/restore/apply-cycle-fixups.ts — Writes the circular links back after all inserts.
 src/lib/backup/restore/apply-redacted-values.ts — Keeps a live copy when its hash matches, otherwise leaves it empty.
 src/lib/backup/restore/apply-redacted-values.test.ts — Tests which blanked values a restore keeps or counts as lost
@@ -1458,6 +1485,16 @@ src/lib/time/singapore-local-to-iso.ts — "YYYY-MM-DDTHH:mm" read as Singapore 
 src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
+src/lib/templates/field-look/date-patterns.ts — The ways of printing a date a person picks from, as the patterns format-pattern-date.ts reads; a field can have any other pattern of the same parts too (is-field-date-pattern.ts)
+src/lib/templates/field-look/field-look-of.ts — How a field with these marks prints, or null: as it is typed or recorded
+src/lib/templates/field-look/field-look-schema.ts — What the mark of a field may hold when it is saved: a date pattern, keys of the list and nothing else
+src/lib/templates/field-look/field-look-types.ts — The mark on the {{key}} text of a template, or on a live field, that says how the field prints its value
+src/lib/templates/field-look/field-looks-by-key.ts — How a stored template prints each of its fields: every look its places have, null for a place without one
+src/lib/templates/field-look/is-field-date-pattern.test.ts — Which date patterns a field can have
+src/lib/templates/field-look/is-field-date-pattern.ts — Whether a stored value is a date pattern a field can print: only parts of a day, month, year or weekday with plain signs between them, and at least one part
+src/lib/templates/field-look/print-field-look.test.ts — How a field prints dates and capitals
+src/lib/templates/field-look/print-field-look.ts — A value as its field prints it: in the date pattern and the letters the field asks for, by the code that fills a Word template
+src/lib/templates/field-look/split-paragraphs.ts — The printed inside of a paragraph that is one field whose blank lines start new paragraphs: closed and opened again at each, looking the same
 src/lib/templates/render-field.ts — A live field of a made document: its value, or its name in the marker when it has none, so the gap is seen
 src/lib/templates/render-image.ts — A picture in a made document
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
@@ -1625,6 +1662,8 @@ src/lib/live-doc/live-year-end.ts — The financial year a live document is abou
 src/lib/live-doc/drop-other-year-fees.ts — Blanks the directors' fees when the document is about another year than the saved one
 src/lib/live-doc/live-join.test.ts — Tests typed ID numbers, repeat names, the year question, lines of a value and automation values in live documents
 src/lib/live-doc/is-blank-field.ts — True for a field without a value that somebody has to fill in
+src/lib/live-doc/is-emptied-line.test.ts — Which empty line of a section still prints
+src/lib/live-doc/is-emptied-line.ts — Whether the only paragraph of a section is what is left when somebody took its text away, which prints nothing
 src/lib/live-doc/stamp-live-letter.ts — A changed live document as it is stored: its fonts and sizes print by the rule of the document it was made from
 src/lib/live-doc/live-letter.test.ts — Tests that a live document takes its template's font, keeps it through a save, and refuses a font not on the list
 
@@ -1976,33 +2015,67 @@ src/lib/templates/oak-doc/to-tiptap/agreement-block.ts — An engagement letter'
 src/lib/templates/oak-doc/to-tiptap/agreement-layout-context.ts — The converter while it reads the layout inside an agreement slot: its fields become places, its notes are kept apart
 src/lib/templates/oak-doc/to-tiptap/agreement-letter.test.ts — Tests converting an engagement letter: nothing missing, same words, layouts that do not fit, signature markers
 src/lib/templates/oak-doc/to-tiptap/compare-converted-words.test.ts — Tests that lost capitals and changed date forms count as other words
+src/lib/templates/oak-doc/to-tiptap/converted-looks.invariants.test.ts — Any looks of a Word file stay the same through saving, printing and reading back
 src/lib/templates/oak-doc/to-tiptap/converter-version.ts — The converter's version number: reports of an older one can no longer be relied on
+src/lib/templates/oak-doc/to-tiptap/date-pattern-code.ts — A date pattern of a Word file as a code for the report: its day, month and year parts and signs, with an x for every other letter, so that no wording gets in
+src/lib/templates/oak-doc/to-tiptap/drawn-line.ts — A line of a Word file as one of ours, null for none
 src/lib/templates/oak-doc/to-tiptap/drop-signing-space.ts — Takes away the blank lines right before a signature block, which has its own room to sign
 src/lib/templates/oak-doc/to-tiptap/fee-layout.ts — The fee layout of a Word fee slot as table rows, each with what it repeats for
+src/lib/templates/oak-doc/to-tiptap/fit-paragraph-look.ts — A look within what Oakportal can store
 src/lib/templates/oak-doc/to-tiptap/is-marker-text.ts — True for what a signature marker shows only to be seen in Word
+src/lib/templates/oak-doc/to-tiptap/is-same-print.ts — Whether the two prints were compared and are the same in every case that was tried
+src/lib/templates/oak-doc/to-tiptap/is-shaded.ts — Whether a shading of Word (w:shd) puts a colour or a pattern behind something
+src/lib/templates/oak-doc/to-tiptap/is-spare-line.ts — Whether a block is only room between others: an empty paragraph with no line drawn over or under it
 src/lib/templates/oak-doc/to-tiptap/join-looks.ts — The marks of two styles together, where the font and size of the second win
 src/lib/templates/oak-doc/to-tiptap/last-look.ts — The font or size among a run's marks, the last one counting, or null
 src/lib/templates/oak-doc/to-tiptap/letter-look.ts — The prefixes a run's font and size have among its marks
 src/lib/templates/oak-doc/to-tiptap/letter-marks.ts — The text style with the font and size words have in Word; one Oakportal has not becomes the nearest and is reported
+src/lib/templates/oak-doc/to-tiptap/list-level-of.ts — The list a Word paragraph names itself or its style names, its depth in it, and how that depth is written (undefined when the file does not say)
+src/lib/templates/oak-doc/to-tiptap/list-mark-of.ts — Our bullet for one of Word's, or null for one we have not
 src/lib/templates/oak-doc/to-tiptap/most-used.ts — The value with the most weight, the first when two are equal
 src/lib/templates/oak-doc/to-tiptap/note-missing-fonts.ts — Reports each font of the new template whose files are not on this server, and what prints instead
-src/lib/templates/oak-doc/to-tiptap/note-table-lines.ts — Reports that a Word table without lines prints with lines now
+src/lib/templates/oak-doc/to-tiptap/note-plain-looks.ts — Reports looks of words Oakportal does not have, such as a double underline or letters set apart
+src/lib/templates/oak-doc/to-tiptap/note-shading.ts — Says in the report that the colour behind some text or a cell (w:shd) is gone
+src/lib/templates/oak-doc/to-tiptap/note-tab.ts — Says that a tab of the Word file does not bring the words after it where Word does, and which kind of tab it is
+src/lib/templates/oak-doc/to-tiptap/note-table-parts.ts — Says in the report what a Word table has that Oakportal's have not: rows of an exact height, turned text, lines across a cell, room between cells, a place of its own on the page
+src/lib/templates/oak-doc/to-tiptap/paragraph-line-height.ts — The height of the lines of one paragraph where it is not what the page gives it anyway, or null
+src/lib/templates/oak-doc/to-tiptap/paragraph-lines.ts — The lines over and under one paragraph, given those before and after it
 src/lib/templates/oak-doc/to-tiptap/paragraph-spacing.ts — The spacing one paragraph has in Word, from the file, its table's style, its own style and itself
+src/lib/templates/oak-doc/to-tiptap/plain-looks.ts — The looks of words Oakportal does not have, as marks a run carries until they are reported
+src/lib/templates/oak-doc/to-tiptap/print-comparison-schema.ts — What a print comparison says, in counts and fixed words: for each set of answers the pages, the shift and which kinds of line differ how
 src/lib/templates/oak-doc/to-tiptap/read-word-capitals.ts — Whether a run of a Word file prints in capitals, read apart from the converter so that lost ones are seen
+src/lib/templates/oak-doc/to-tiptap/read-word-compat.ts — How a Word file is to be laid out, from its settings: added spaces, table places and justified lines
 src/lib/templates/oak-doc/to-tiptap/read-word-defaults.ts — The font, size and spacing a Word file gives text before any style, and its theme fonts
+src/lib/templates/oak-doc/to-tiptap/read-word-edge.ts — Reads a line Word draws: its kind, width, gap and colour
+src/lib/templates/oak-doc/to-tiptap/read-word-table-styles.ts — What each table style of a Word file says, and which rows and columns it sets apart
+src/lib/templates/oak-doc/to-tiptap/resolution-line.ts — One line of the numbered resolutions, set as filling the Word file sets it (resolution-paragraph.ts): in the look of the slot's first paragraph and first words; the subject and the heading in bold, the heading without the slot's indent; and a blank line in the wording starts a new paragraph
 src/lib/templates/oak-doc/to-tiptap/row-cells.ts — The cells of one Word table row, also those inside a control
+src/lib/templates/oak-doc/to-tiptap/section-neighbours.ts — The paragraphs that can stand right before and after each section, as sections come, go and repeat
+src/lib/templates/oak-doc/to-tiptap/sets-apart.ts — Whether the style of a table sets any of its rows, columns or cells apart that this table asks for
 src/lib/templates/oak-doc/to-tiptap/settle-letter.ts — Gives the new template the font and size most of its words have; only words that differ keep a mark
+src/lib/templates/oak-doc/to-tiptap/settle-list.ts — The place a list has in Word, from its first line; one Oakportal cannot place is reported
+src/lib/templates/oak-doc/to-tiptap/settle-looks.ts — Gives every paragraph and heading the spacing, place, lines and tab stops it has in Word, and every list its place, where they differ from those of the page it is on
 src/lib/templates/oak-doc/to-tiptap/settle-spacing.ts — The spacing most paragraphs have, for the whole page; what differs goes in the report
+src/lib/templates/oak-doc/to-tiptap/settle-tabs.ts — The tab stops of a paragraph with a tab in it, for its look: those it has in Word, and in a file whose usual stops are not every half inch the usual ones after them too
 src/lib/templates/oak-doc/to-tiptap/signature-block.ts — A Word signature marker as a signature block with only the line to sign on
 src/lib/templates/oak-doc/to-tiptap/signature-purpose-of.ts — Whose signature a Word signature marker is for, or null
+src/lib/templates/oak-doc/to-tiptap/table-columns.ts — How wide the columns of a Word table are, in twentieths of a point: as its grid says, or else its cells
+src/lib/templates/oak-doc/to-tiptap/table-looks.ts — Gives each cell the lines, room, width and height it has in Word, and the table its place and width
 src/lib/templates/oak-doc/to-tiptap/take-signature-markers.ts — Takes the signature markers out of a line of text, so that each becomes a block under it
+src/lib/templates/oak-doc/to-tiptap/typed-bullet.ts — A bullet typed as a letter at the start of a line, with the space after it: the line becomes a line of a bulleted list
 src/lib/templates/oak-doc/to-tiptap/without-signatures.ts — The document without its signature blocks, for comparing words
 src/lib/templates/oak-doc/to-tiptap/word-align.ts — Word's names for how a paragraph is aligned, as the editor's
 src/lib/templates/oak-doc/to-tiptap/word-letter.test.ts — Tests and a property test of the font, size and spacing a Word template keeps, and what is reported
+src/lib/templates/oak-doc/to-tiptap/word-line-height.ts — The height of a line of Word as ours
+src/lib/templates/oak-doc/to-tiptap/word-page.ts — The paper and page margins of a Word document; what one page setting cannot hold is reported
+src/lib/templates/oak-doc/to-tiptap/word-paragraph-look.ts — The spacing, place and lines one paragraph has in Word beside those before and after it
 src/lib/templates/oak-doc/to-tiptap/word-spacing.ts — The space around a paragraph and the height of its lines as Word writes them, over what it has already
+src/lib/templates/oak-doc/to-tiptap/word-tabs.ts — The tab stops of a Word paragraph, from its styles and itself, and what cleared them
+src/lib/templates/oak-doc/to-tiptap/word-text-width.ts — How wide the text of a Word document is between its margins, in twentieths of a point: that of its last section, or of an A4 page with Word's own margins
 src/lib/templates/render-value-text.test.ts — Tests: one full stop across marks, values of several lines, and what a repeated section does not ask
 src/lib/templates/sections/repeat-item-names.ts — What one entry of a repeated section is called in its fields: {{director.name}} in a section for each director
 src/lib/templates/sections/agreement-attrs-schema.ts — The shape of an agreement block's settings: services, fee table or companies, each with its layout
+src/lib/templates/sections/oak-section-name.ts — The name of a section in contentJson
 
 ## src/lib/live-doc/people
 src/lib/live-doc/people/add-person.ts — Adds a person at the end of a list: each repeated section of the list that is used gets a copy for them
@@ -2050,11 +2123,29 @@ src/lib/pdf/read-sign-anchors.ts — Reads the box of each marked line from the 
 src/lib/pdf/sign-anchor-schema.ts — Where a line of a signature block stands in a PDF: its page, from 1, and its box as shares of that page, from the top left corner, as signature boxes are stored
 src/lib/pdf/sign-anchors.test.ts — Tests with the real Chrome that signature lines are read from the PDF at their place, move to the next page with the text, and leave no address behind
 src/lib/pdf/fonts-in-page.ts — The fonts a printable page asks for: its own, and those of words set in another
+src/lib/pdf/own-margins.test.ts — Real PDFs with page margins of their own: the text moves, the letterhead stays, and a tall one is never printed over
 src/lib/pdf/page-fonts.test.ts — Tests with the real Chrome that every font is inside the PDF, the letterhead's too, where none is installed
+src/lib/pdf/run-on-lines.ts — Runs a function that sets the lines of the text, given as its source, while the text is as wide as it prints
+src/lib/pdf/set-justified.ts — Lays the justified lines of a printable page out as Word does
+src/lib/pdf/set-tabs.ts — Makes the tabs of a printable page reach their stops, on lines of the width they print with
 
 ## src/lib/templates
 src/lib/templates/nested-values.ts — "director.name" and "director.address.full" as nested values, the way a template looks them up
 src/lib/templates/hidden-contact-key.ts — The key that stands for every blank contact detail told to somebody who may not read contacts
+src/lib/templates/tabs/lay-out-tabs.ts — Makes every tab as wide as it takes to reach the next stop of its paragraph; used by the editor and sent to the printing browser as text
+src/lib/templates/tabs/tab-html.ts — The editor's node name for a tab, and the tab on a printed page
+src/lib/templates/tabs/tab-step.ts — Without a stop of its own a tab goes to the next of these, in points: half an inch, as in Word
+src/lib/templates/resolutions/subject-line-key.ts — The field that prints the subject line typed above the first resolution
+src/lib/templates/resolutions/subject-line-of.ts — The subject line above the first resolution in the text typed for the resolutions, or undefined when there is none
+src/lib/templates/margins/describe-margins.ts — Page margins in words, for the history and the settings: "25.4 mm top, 20 mm right, 25.4 mm bottom, 20 mm left"
+src/lib/templates/margins/margin-sides.ts — The sides of a page in the order CSS and the history name them
+src/lib/templates/margins/margin-vars.ts — The margins of its own as the values the paper on screen reads (templates.css), so its lines are as long as in print
+src/lib/templates/margins/margins-in-page.ts — The page margins a printable page was made with, read from its own styles (own-margins-css.ts), or null for the workspace's
+src/lib/templates/margins/own-margins-css.ts — The margins of its own as a printed page carries them, after its other styles: a property no browser reads
+src/lib/templates/margins/own-margins-of.ts — The page margins a template or live document has of its own, or null: it then has the workspace's
+src/lib/templates/margins/own-margins.test.ts — Any page margins stay the same from the template to its page, live document, History and Word file
+src/lib/templates/margins/page-attrs.ts — The top-node attributes of a text made from a template or live document: the font and spacing of the whole text and the page margins it has of its own
+src/lib/templates/margins/page-margins-schema.ts — The page margins a template can have of its own, in millimetres to a hundredth
 
 ## src/lib/templates/agreement
 src/lib/templates/agreement/agreement-block-html.ts — What one agreement block prints for an agreement, for the editors, by the renderer that prints the letter
@@ -2095,6 +2186,7 @@ src/lib/templates/letter/heading-sizes.ts — The sizes of the three headings fo
 src/lib/templates/letter/is-font-key.ts — Whether a stored value is the key of a font of the list
 src/lib/templates/letter/is-letter-mark.ts — Whether a text style holds only a font and size that text can have
 src/lib/templates/letter/is-letter-size.ts — Whether a number of points is a size text can have
+src/lib/templates/letter/lay-out-justified.ts — Breaks and fills the lines of justified text as Word does; sent to the printing browser as text
 src/lib/templates/letter/letter-mark-of.ts — The mark in the head of a printable page that says how its fonts and sizes print, or null
 src/lib/templates/letter/letter-meta.ts — Writes that mark, only where it makes a difference
 src/lib/templates/letter/letter-rule.ts — How the fonts and sizes of a text print: as chosen ("now"), or as before fonts could be chosen ("kept")
@@ -2124,6 +2216,8 @@ src/lib/templates/record-fields/with-record-changes.ts — The company's data wi
 src/lib/templates/repeats/doc-people.ts — What a template with repeated sections asks about people: the lists to pick, their names and sections, and the questions for each person
 src/lib/templates/repeats/is-person-rule-field.ts — True when a rule per person may test this field: something printed about each entry, or a question answered for each person (item.shares)
 src/lib/templates/repeats/list-copies.ts — The parts a document prints, in order: a repeated section once for each person its rule keeps, neighbours of one list person by person
+src/lib/templates/repeats/officer-posts.test.ts — The posts a repeated list is for
+src/lib/templates/repeats/officer-posts.ts — The posts an officer of a company can hold (the OfficerRole of the records), as a list tag names them: "repeat.officers.secretary+ceo"
 src/lib/templates/repeats/person-field-uses.ts — The fields about its own person that a repeated section prints ("director.address", "item.shares"), standard clauses included
 src/lib/templates/repeats/person-fields.ts — What a repeated section can print about each entry of its list, by field, with labels (PERSON_FIELDS)
 src/lib/templates/repeats/person-lists.test.ts — Tests the fields about each person against what the server fills in, what a template asks about people, its preview, and a rule per person in words
@@ -2131,6 +2225,7 @@ src/lib/templates/repeats/person-questions-in-doc.ts — What these sections ask
 src/lib/templates/repeats/person-rule-text.ts — A rule per person in words: "companies only", or "only when Role is Managing director"
 src/lib/templates/repeats/person-rule.ts — The rule that says for whom a repeated section prints ("if this director is a company"), or null
 src/lib/templates/repeats/person-rule-holds.ts — Whether a repeated section prints for one person
+src/lib/templates/repeats/post-label.ts — A post in words: "Managing director", "CEO"
 src/lib/templates/repeats/preview-people.ts — The lists the preview of a template prints: the sample company's directors and shareholders, its primary contact in every list of contacts, and one resolution that shows its two fields, so that no repeated section is missing from the preview
 src/lib/templates/repeats/printed-person-fields.ts — Every field about a person that this document prints, with the person: once for each copy its rules per person let through
 src/lib/templates/repeats/read-repeat-rows.ts — The entries a repeated section prints, from the template data: people under the list's tag, resolutions from the text typed for them

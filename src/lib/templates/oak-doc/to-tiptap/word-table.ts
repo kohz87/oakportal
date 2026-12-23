@@ -6,6 +6,7 @@ import type { Block, Converter, Scope } from "./convert-types";
 import { enterControl } from "./enter-control";
 import { isWordOn } from "./is-word-on";
 import { noteWordPart } from "./note-word-part";
+import { noteTableParts } from "./note-table-parts";
 import { rowCells } from "./row-cells";
 import { sameCondition } from "./same-condition";
 import { tableLooks } from "./table-looks";
@@ -36,7 +37,7 @@ export function wordTable(cx: Converter, table: Element, scope: Scope): Block[] 
   walk(table.children, scope);
   cx.tableStyle = around;
   cx.place = title.replace(/, row $/, "");
-  const look = tableLooks(cx, table, rows);
+  noteTableParts(cx, table, rows.map((row) => row.element));
   if (childNamed(table, "w:tblPr") && scope.inCell) addNote(cx, "changed", "inner-table", "A table stands inside a table cell. Check how it prints.");
   const parts: (typeof rows)[] = [];
   for (const row of rows) {
@@ -44,10 +45,11 @@ export function wordTable(cx: Converter, table: Element, scope: Scope): Block[] 
     if (before && before.repeat === row.scope.repeat && sameCondition(before.rule, row.scope.rule)) parts.at(-1)!.push(row);
     else parts.push([row]);
   }
+  const look = tableLooks(cx, table, rows, parts.length > 1);
+  if (parts.length > 1) cx.cuts += 1;
   if (parts.length > 1 && look.width === undefined) addNote(cx, "changed", "table-split", "Some rows repeat or have a condition, so this table is " + parts.length + " tables now, one under the other. Check the column widths.");
-  return parts.map((part, index): Block => {
-    const seam = index === 0 ? 0 : Math.max(0, ...part[0]!.cells.map((cell) => cell.look?.lines.top?.size ?? 0));
+  return parts.map((part): Block => {
     const content: TiptapNode[] = tableRows(cx, part);
-    return { node: { type: "table", attrs: { look: { ...look, ...(seam ? { seam } : {}) } }, content }, rule: part[0]!.scope.rule, repeat: part[0]!.scope.repeat, list: null, breakBefore: false, breakAfter: false, place: part[0]!.place };
+    return { node: { type: "table", attrs: { look: { ...look, ...(parts.length > 1 ? { cut: cx.cuts } : {}) } }, content }, rule: part[0]!.scope.rule, repeat: part[0]!.scope.repeat, list: null, breakBefore: false, breakAfter: false, place: part[0]!.place };
   });
 }

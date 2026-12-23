@@ -16,11 +16,13 @@ import { replaceWordTemplateFile } from "@/server/templates/replace-word-templat
 import { savePreset } from "@/server/templates/save-preset";
 import { planTemplateSwitch } from "@/server/templates/switch/plan-template-switch";
 import { switchTemplate } from "@/server/templates/switch/switch-template";
+import type { PrintResult } from "@/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 import type { ConvertStep, ReportLine } from "../../scripts/migration/convert-word/convert-report-types";
 import { runConvertCommand } from "../../scripts/migration/convert-word/run-convert-command";
 import { runConvertStep, type ConvertOptions } from "../../scripts/migration/convert-word/run-convert-step";
 import { staffCtx } from "../../scripts/migration/convert-word/staff-ctx";
 import { printableWord } from "../helpers/printable-word";
+import { samePrint } from "../helpers/same-print";
 import { wordSample } from "../helpers/word-sample";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeRunWithSteps } from "./helpers/make-run-with-steps";
@@ -28,7 +30,12 @@ import { makeVaultUser } from "./helpers/make-vault-user";
 import { storeWordTemplate } from "./helpers/store-word-template";
 
 // What somebody does right after the script has looked at a template and before its transaction begins: at the moment the locks are taken.
-const mocks = vi.hoisted(() => ({ meanwhile: null as null | (() => Promise<unknown>) }));
+const mocks = vi.hoisted(() => ({ meanwhile: null as null | (() => Promise<unknown>), print: null as PrintResult | null }));
+// The two prints are not made here (tests/scripts/convert-word-prints-equal.test.ts does that): what the comparison finds is told.
+vi.mock("../../scripts/migration/convert-word/compare-print", async (original) => {
+  const real = await original<typeof import("../../scripts/migration/convert-word/compare-print")>();
+  return { comparePrint: (...args: Parameters<typeof real.comparePrint>) => (mocks.print ? Promise.resolve(mocks.print) : real.comparePrint(...args)) };
+});
 vi.mock("@/server/templates/switch/lock-template-users", async (original) => {
   const real = await original<typeof import("@/server/templates/switch/lock-template-users")>();
   const lockTemplateUsers: typeof real.lockTemplateUsers = async (...args) => {
@@ -41,6 +48,8 @@ vi.mock("@/server/templates/switch/lock-template-users", async (original) => {
 });
 
 const W = wordSample();
+// A date control that prints the time too.
+const TIMED = '<w:date><w:dateFormat w:val="dd MMMM yyyy HH:mm"/></w:date>';
 const GRANTS: [string, PermissionAction][] = [
   ["templates", "CREATE"], ["templates", "READ"], ["templates", "UPDATE"], ["templates", "DELETE"], ["automations", "READ"], ["companies", "READ"], ["generation", "CREATE"], ["generation", "READ"], ["generation", "UPDATE"],
 ];
@@ -53,7 +62,7 @@ describe("the script that moves Word templates, when things are not as it left t
     folder = await mkdtemp(join(tmpdir(), "zz-convert-"));
   });
   beforeEach(() => {
-    mocks.meanwhile = null;
+    Object.assign(mocks, { meanwhile: null, print: samePrint() });
   });
   afterAll(async () => {
     await rm(folder, { recursive: true, force: true });
@@ -64,7 +73,7 @@ describe("the script that moves Word templates, when things are not as it left t
     created.push(user.workspaceId);
     return user;
   };
-  const run = async (user: User, step: ConvertStep, options?: ConvertOptions) => (await runConvertStep(await staffCtx(user.workspaceId, user.userId), step, options)).entries;
+  const run = async (user: User, step: ConvertStep, options?: ConvertOptions) => (await runConvertStep(await staffCtx(user.workspaceId, user.userId), step, { ...(step === "apply" ? { comparePrint: true } : {}), ...options })).entries;
   const told = async (user: User, step: ConvertStep, options?: ConvertOptions) => (await run(user, step, options)).map((entry) => [entry.outcome, ...entry.codes]);
   const template = (id: string) => db.documentTemplate.findUniqueOrThrow({ where: { id } });
   const press = async (user: User, id: string) => switchTemplate(user.ctx, { templateId: id, stamp: (await planTemplateSwitch(user.ctx, id)).plan.stamp });
@@ -78,9 +87,9 @@ describe("the script that moves Word templates, when things are not as it left t
 
   // Fault 1: each of these was switched in by itself, because only missing parts and differing words were looked at.
   it.each<[string, string[], string, () => Promise<Uint8Array>]>([
-    ["a date in a form Oakportal has not", ["WORDS_DIFFER", "PRINTS_DIFFERENTLY"], "A date prints in another form", () => W.file(W.p(W.field("custom.signed", "Signed · yyyy MMMM dd")))],
+    ["a date in a form Oakportal has not", ["WORDS_DIFFER", "PRINTS_DIFFERENTLY"], "A date prints in another form", () => W.file(W.p(W.field("custom.signed", "Signed", "", TIMED)))],
     ["small capitals", ["PRINTS_DIFFERENTLY"], "Small capitals print as full capitals", () => W.file(W.p(W.run("ZZ", "<w:smallCaps/>") + W.run(" small", "<w:smallCaps/>")))],
-    ["a tab", ["PRINTS_DIFFERENTLY"], "A tab prints as one space", () => W.file(W.p(W.run("ZZ") + "<w:r><w:tab/></w:r>" + W.run("ZZ")))],
+    ["a tab", ["PRINTS_DIFFERENTLY"], "A tab", () => W.file(W.p(W.run("ZZ") + "<w:r><w:tab/></w:r>" + W.run("ZZ"), '<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="5000"/></w:tabs>'))],
     ["a condition that never holds", ["PRINTS_DIFFERENTLY"], "compares printed words with a code", () => W.file(W.text("ZZ") + W.when("c", W.text("ZZ private")), { c: never("company.entityType") })],
     ["a value that is a question now", ["PRINTS_DIFFERENTLY"], "is a question now", () => W.file(W.p(W.field("system.documentNumber")))],
     ["more conditions than are tried", ["CONDITIONS_NOT_ALL_TRIED"], "could not be tried every way", () => W.file(Object.keys(many).map((name) => W.when(name, W.text("ZZ " + name))).join(""), many)],
@@ -111,7 +120,7 @@ describe("the script that moves Word templates, when things are not as it left t
 
   it("an approval does not put aside a fact", async () => {
     const user = await person("safe-approve");
-    const { word, madeId } = await converted(user, await W.file(W.p(W.field("custom.signed", "Signed · yyyy MMMM dd"))));
+    const { word, madeId } = await converted(user, await W.file(W.p(W.field("custom.signed", "Signed", "", TIMED))));
     await db.documentTemplate.update({ where: { id: word.id }, data: { isActive: false } });
     expect(await told(user, "switch", { approved: [madeId] })).toEqual([["HELD", "WORDS_DIFFER", "PRINTS_DIFFERENTLY", "WORD_TEMPLATE_OFF"]]);
   });
@@ -189,7 +198,7 @@ describe("the script that moves Word templates, when things are not as it left t
   it("writes the report as it goes, says each template in plain words, and never writes over a report", async () => {
     const user = await person("safe-report");
     const plain = await converted(user);
-    const held = await converted(user, await W.file(W.p(W.run("ZZ secret") + W.field("custom.signed", "ZZ secret · yyyy MMMM dd"))));
+    const held = await converted(user, await W.file(W.p(W.run("ZZ secret") + W.field("custom.signed", "ZZ secret", "", TIMED))));
     const out = join(folder, "report-" + user.workspaceId);
     await expect(command(user, "--switch", "--out", join(folder, "nowhere", "f"))).rejects.toThrow("can't be written");
     expect((await template(plain.word.id)).isActive).toBe(true);
@@ -199,7 +208,7 @@ describe("the script that moves Word templates, when things are not as it left t
     expect(lines.map((line) => line.line)).toEqual(["run", "switching", "template", "template", "end"]);
     expect((await stat(out)).mode & 0o777).toBe(0o600);
     expect(text).toContain("2 of 2  HELD  Word template " + held.word.id + ", version " + held.madeId);
-    expect(text).toContain("A date prints in another form: its own is not in the list a field can have.");
+    expect(text).toContain("A date prints in another form: its own has more than day, month, year and weekday parts. Format: dd MMMM yyyy xxxxx");
     expect(text + JSON.stringify(lines)).not.toMatch(/secret|ZZ/);
     await expect(command(user, "--switch", "--out", out)).rejects.toThrow("an earlier report is needed");
   });
@@ -209,16 +218,16 @@ describe("the script that moves Word templates, when things are not as it left t
     const same = await printableWord(W.text("ZZ secret") + W.p(W.field("company.name", "Name · UPPERCASE")));
     await storeWordTemplate(user, { bytes: same });
     await converted(user, same);
+    mocks.print = null;
     const before = await db.documentTemplate.findMany({ where: { workspaceId: user.workspaceId }, orderBy: { id: "asc" } });
     const out = join(folder, "print-" + user.workspaceId);
     const { code, text } = await command(user, "--compare-print", "--out", out);
     expect(code).toBe(0);
-    const says = text.split("\n").filter((line) => line.includes("Print:"));
-    expect(says).toHaveLength(2);
-    for (const line of says) expect(line).toMatch(/^ {4}Print: pages 1 in Word and 1 in Oakportal, largest shift 0\.\d mm, 0 of 2 lines differ, other page margins$/);
-    expect(text).toContain("2 templates have other page margins in Word");
+    const says = text.split("\n").filter((line) => line.includes("Print, "));
+    expect(says).toHaveLength(2 * 2);
+    for (const line of says) expect(line).toMatch(/^ {4}Print, [a-z ]+: pages 1 in Word and 1 in Oakportal, largest shift 0(\.\d+)? mm, 0 of 2 lines differ$/);
     expect(text + (await readFile(out, "utf8"))).not.toMatch(/secret|ZZ/);
-    expect((await command(user)).text).not.toContain("Print:");
+    expect(text).not.toContain("page margins");
     expect(await db.documentTemplate.findMany({ where: { workspaceId: user.workspaceId }, orderBy: { id: "asc" } })).toEqual(before);
   }, 60_000);
 
@@ -294,6 +303,39 @@ describe("the script that moves Word templates, when things are not as it left t
     expect((await told(user, "apply", { again: true }))[0]).toEqual(["TO_SWITCH"]);
     expect(await db.documentTemplate.count({ where: { workspaceId: user.workspaceId } })).toBe(5);
     expect((await told(user, "switch"))[0]).toEqual(["SWITCHED"]);
+  });
+
+  // Fault 11.
+  it("switches no version whose print was not compared, could not be, or differs, unless a person approves that one", async () => {
+    const user = await person("safe-unprinted");
+    const word = await storeWordTemplate(user);
+    const madeBy = async (options: ConvertOptions) => (await run(user, "apply", options))[0]!;
+    // Made without a print: held, and made again only with one.
+    const bare = await madeBy({ comparePrint: false });
+    expect([bare.outcome, bare.codes]).toEqual(["CONVERTED", ["PRINT_NOT_COMPARED"]]);
+    expect(await told(user, "apply", { again: true, comparePrint: false })).toEqual([["HELD", "PRINT_NOT_COMPARED"]]);
+    for (const print of [{ problem: "NO_CHROME" }, samePrint({ differ: 1 }), samePrint({ drawn: 1 }), samePrint({ madePages: 2 })] as PrintResult[]) {
+      mocks.print = print;
+      const code = "cases" in print ? "PRINT_DIFFERS" : "PRINT_NOT_COMPARED";
+      await db.documentTemplate.deleteMany({ where: { workspaceId: user.workspaceId, id: { not: word.id } } });
+      expect((await madeBy({})).codes).toEqual([code]);
+      expect(await told(user, "switch")).toEqual([["HELD", code]]);
+    }
+    expect((await template(word.id)).isActive).toBe(true);
+    const [held] = await run(user, "switch");
+    expect(await told(user, "switch", { approved: [held!.madeTemplateId!] })).toEqual([["SWITCHED", "PRINT_DIFFERS"]]);
+  });
+
+  // The second that may wait.
+  it("bins no Word template whose version an earlier converter made, and makes no other of it", async () => {
+    const user = await person("safe-older-remove");
+    const { word, madeId } = await converted(user);
+    await run(user, "switch");
+    const row = await db.documentTemplateVersion.findFirstOrThrow({ where: { templateId: madeId, reason: "converted" } });
+    await db.documentTemplateVersion.update({ where: { id: row.id }, data: { details: { ...(row.details as object), converter: 1 } } });
+    for (const [step, options] of [["remove", {}], ["apply", { again: true }]] as const) expect(await told(user, step, options)).toEqual([["REPLACED", "MADE_BY_OLDER_CONVERTER"]]);
+    expect((await template(word.id)).deletedAt).toBeNull();
+    expect(await db.documentTemplate.count({ where: { workspaceId: user.workspaceId } })).toBe(2);
   });
 
   it("a version in the bin is a no: no other is made or switched in", async () => {

@@ -13,7 +13,11 @@ export function versionProblems({ notes, words }: Pick<ConversionReport, "notes"
     ...(telling.some((note) => note.part === "changed") ? ["PRINTS_DIFFERENTLY"] : []),
   ];
   const times = (count: number) => (count > 1 ? " (" + count + " places)" : "");
-  const differs = [...new Set(telling.map((note) => note.code))].sort().map((code) => (NOTE_WORDS[code] ?? "Something else changed (" + code + ").") + times(telling.filter((note) => note.code === code).length));
+  const codesOf = (code: string) => {
+    const details = [...new Set(telling.flatMap((note) => (note.code === code && note.detail ? [note.detail] : [])))];
+    return details.length > 0 ? " Format: " + details.join(" | ") : "";
+  };
+  const differs = [...new Set(telling.map((note) => note.code))].sort().map((code) => (NOTE_WORDS[code] ?? "Something else changed (" + code + ").") + codesOf(code) + times(telling.filter((note) => note.code === code).length));
   if (words.ran && !words.same) differs.unshift("The words differ in " + countNoun(words.differences.length, "place") + " when both are filled in with the same answers.");
   if (words.untested > 0) differs.push(countNoun(words.untested, "condition") + " could not be tried every way.");
   return { codes, differs };

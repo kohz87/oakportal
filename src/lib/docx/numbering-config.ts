@@ -1,5 +1,5 @@
 import { AlignmentType, LevelFormat, type ILevelsOptions } from "docx";
-import type { ListRegistry } from "./types";
+import type { ListRegistry, OrderedListEntry } from "./types";
 
 const BULLETS = ["•", "◦", "▪"];
 const FORMATS = [LevelFormat.DECIMAL, LevelFormat.LOWER_LETTER, LevelFormat.LOWER_ROMAN];
@@ -13,11 +13,18 @@ export function numberingConfig(registry: ListRegistry) {
       ...make(level),
       style: { paragraph: { indent: { left: 540 * (level + 1), hanging: 360 } } },
     })) as ILevelsOptions[];
+  const ownLevels = ({ start }: OrderedListEntry, { bullet, leftTwips, hangTwips }: NonNullable<OrderedListEntry["own"]>): ILevelsOptions[] =>
+    Array.from({ length: 6 }, (_, level) => ({
+      level,
+      alignment: AlignmentType.LEFT,
+      ...(bullet ? { format: LevelFormat.BULLET, text: bullet } : { format: LevelFormat.DECIMAL, text: "%" + (level + 1) + ".", start }),
+      style: { paragraph: { indent: { left: leftTwips, hanging: hangTwips } } },
+    }));
   return [
     { reference: "ul", levels: levels((level) => ({ format: LevelFormat.BULLET, text: BULLETS[level % 3] })) },
     ...registry.ordered.map((entry) => ({
       reference: entry.reference,
-      levels: levels((level) => ({ format: FORMATS[level % 3], text: "%" + (level + 1) + ".", start: entry.start })),
+      levels: entry.own ? ownLevels(entry, entry.own) : levels((level) => ({ format: FORMATS[level % 3], text: "%" + (level + 1) + ".", start: entry.start })),
     })),
   ];
 }

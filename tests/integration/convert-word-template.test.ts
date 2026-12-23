@@ -50,12 +50,13 @@ describe("making an Oakportal version of a Word template", () => {
   };
   const rowOf = (id: string) => db.documentTemplate.findUniqueOrThrow({ where: { id } });
 
+  // The paper is that of the Word file, whatever its row says: that is what it prints on.
   it("makes a template beside it that is off, with the report in its first version, and leaves the Word template alone", async () => {
     const user = await person("conv-make");
     const source = await wordTemplate(user);
     const made = await convertWordTemplate(user.ctx, source.id);
     const row = await rowOf(made.id);
-    expect(row).toMatchObject({ name: "ZZ UX TEST Word (Oakportal)", isActive: false, version: 1, description: "Made up", category: "LETTER", pageSize: "LETTER", sharePointRelativeFolderPath: "ZZ/Letters", createdById: user.userId });
+    expect(row).toMatchObject({ name: "ZZ UX TEST Word (Oakportal)", isActive: false, version: 1, description: "Made up", category: "LETTER", pageSize: "A4", sharePointRelativeFolderPath: "ZZ/Letters", createdById: user.userId });
     expect((row.placeholders as { key: string; valueType?: string }[]).find((one) => one.key === "custom.fees")?.valueType).toBe("currency");
     expect(await rowOf(source.id)).toEqual(source);
     const key = (source.contentJson as { oakDoc: { storageKey: string } }).oakDoc.storageKey;

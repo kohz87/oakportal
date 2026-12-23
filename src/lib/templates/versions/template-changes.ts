@@ -3,6 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import type { DetailChange } from "@/lib/diff/detail-change";
 import { codeLabel } from "@/lib/labels/code-label";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import { describeMargins } from "@/lib/templates/margins/describe-margins";
+import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { changeOf } from "./change-of";
 import { letterChanges } from "./letter-changes";
 import { questionChanges } from "./question-changes";
@@ -18,6 +20,7 @@ export function templateChanges(before: DocumentTemplateVersion, after: Document
     ...changeOf("Category", codeLabel(before.category), codeLabel(after.category)),
     ...changeOf("Kind of template", codeLabel(before.compositionType), codeLabel(after.compositionType)),
     ...changeOf("Page size", pageSize(before.pageSize), pageSize(after.pageSize)),
+    ...changeOf("Page margins", describeMargins(ownMarginsOf(before.contentJson)), describeMargins(ownMarginsOf(after.contentJson))),
     ...letterChanges(pageLetterOf(before.contentJson), pageLetterOf(after.contentJson)),
     ...changeOf("SharePoint folder", before.sharePointRelativeFolderPath, after.sharePointRelativeFolderPath),
     ...(isDeepStrictEqual(before.resolutionPreset, after.resolutionPreset) ? [] : [{ label: "Resolutions filled in beforehand", before: before.resolutionPreset ? "Set" : null, after: after.resolutionPreset ? (before.resolutionPreset ? "Changed" : "Set") : null }]),

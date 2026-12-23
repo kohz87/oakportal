@@ -83,7 +83,7 @@ describe("the font and size of a Word template", () => {
 
   it("a file that says nothing about its look gives the template none", async () => {
     const made = await convert(W.text(LONG) + W.text("ZZ"), null);
-    expect(made.doc).toEqual({ type: "doc", content: [LONG, "ZZ"].map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
+    expect(made.doc).toEqual({ type: "doc", attrs: { margins: { top: 25.4, right: 25.4, bottom: 25.4, left: 25.4 } }, content: [LONG, "ZZ"].map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
   });
 
   it("keeps the space above a paragraph apart from the one under it", async () => {

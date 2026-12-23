@@ -1,3 +1,4 @@
+import { datePatternCode } from "./date-pattern-code";
 import type { Element } from "domhandler";
 import { PERSON_DETAIL_NAMES } from "@/lib/templates/company-answers/person-detail-names";
 import type { FieldLook } from "@/lib/templates/field-look/field-look-types";
@@ -41,7 +42,7 @@ export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals
   const options = readTitleOptions(sdtPropertyVal(sdt, "alias"));
   const pattern = childNamed(childNamed(childNamed(sdt, "w:sdtPr"), "w:date"), "w:dateFormat")?.attribs["w:val"] ?? options.dateFormat;
   const date = isFieldDatePattern(pattern) && pattern !== PLAIN_DATE ? pattern : null;
-  if (pattern && pattern !== PLAIN_DATE && !date && formatPatternDate(SAMPLE_DATE, pattern) !== formatPatternDate(SAMPLE_DATE)) addNote(cx, "changed", "date-format", label + " printed like " + (formatPatternDate(SAMPLE_DATE, pattern) ?? "Word wrote it") + ". It now prints like " + formatPatternDate(SAMPLE_DATE) + ".", tag);
+  if (pattern && pattern !== PLAIN_DATE && !date && formatPatternDate(SAMPLE_DATE, pattern) !== formatPatternDate(SAMPLE_DATE)) addNote(cx, "changed", "date-format", label + " printed like " + (formatPatternDate(SAMPLE_DATE, pattern) ?? "Word wrote it") + ". It now prints like " + formatPatternDate(SAMPLE_DATE) + ".", tag, datePatternCode(pattern));
   if (!list && !place) {
     if (isListFieldTag(tag)) addNote(cx, "missing", "person-outside-list", label + " is about one person of a list, but stands outside that list.", tag);
     else if (isCompanyDerivedKey(key) && !PLACEHOLDER_CATALOGUE.some((entry) => entry.key === key)) addNote(cx, "missing", "no-source", label + " is not in Oakportal's records, so it stays blank.", tag);

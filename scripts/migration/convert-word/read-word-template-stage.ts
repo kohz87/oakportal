@@ -1,3 +1,5 @@
+import { isSamePrint } from "../../../src/lib/templates/oak-doc/to-tiptap/is-same-print";
+import { getConversion } from "../../../src/server/templates/convert-word/get-conversion";
 import type { Ctx } from "../../../src/lib/ctx/types";
 import { getScopedDb } from "../../../src/lib/db/scoped";
 import { ConflictError } from "../../../src/lib/errors";
@@ -26,7 +28,11 @@ export type WordTemplateState = { entry: ConvertEntry & { outcome: WordTemplateS
 export async function readWordTemplateStage(ctx: Ctx, wordTemplateId: string): Promise<WordTemplateState> {
   const word = await getTemplate(ctx, wordTemplateId);
   const standIn = word.isActive ? null : await findStandIn(ctx, word.id);
-  if (standIn) return { entry: newEntry(word.id, "REPLACED", { madeTemplateId: standIn.id, codes: await listTemplateNeeds(ctx, word.id) }), planned: null };
+  if (standIn) {
+    // What an earlier converter made may miss something nobody was told of, so its Word template is kept.
+    const isOld = ((await getConversion(ctx, standIn.id))?.converter ?? 0) !== CONVERTER_VERSION;
+    return { entry: newEntry(word.id, "REPLACED", { madeTemplateId: standIn.id, codes: [...(isOld ? ["MADE_BY_OLDER_CONVERTER"] : []), ...(await listTemplateNeeds(ctx, word.id))] }), planned: null };
+  }
   const newest = await newestVersionOf(ctx, word);
   if (!newest) return { entry: newEntry(word.id, "TO_CONVERT"), planned: null };
 
@@ -34,6 +40,7 @@ export async function readWordTemplateStage(ctx: Ctx, wordTemplateId: string): P
   const live = await listConversions(ctx, word.id);
   const reliable = details !== null && details.converter >= CONVERTER_VERSION;
   const { codes, differs } = reliable ? versionProblems(details.report) : { codes: ["MADE_BY_OLDER_CONVERTER"], differs: [] };
+  if (reliable && !isSamePrint(details.print)) codes.push(details.print && "cases" in details.print ? "PRINT_DIFFERS" : "PRINT_NOT_COMPARED");
   if (reliable && details.sourceVersion !== word.version) codes.push("WORD_TEMPLATE_CHANGED");
   if (!word.isActive) codes.push("WORD_TEMPLATE_OFF");
   if (await readSwitchRecord(ctx, id)) codes.push("WENT_BACK_TO_WORD");
@@ -53,5 +60,5 @@ export async function readWordTemplateStage(ctx: Ctx, wordTemplateId: string): P
     }
   }
   const warnings = (await isNamedByDraft(ctx, word.id)) ? ["WIZARD_DRAFT"] : [];
-  return { entry: newEntry(word.id, codes.length > 0 ? "HELD" : "TO_SWITCH", { madeTemplateId: id, codes, differs, warnings, notes: reliable ? conversionNoteCodes(details.report.notes) : [] }), planned };
+  return { entry: newEntry(word.id, codes.length > 0 ? "HELD" : "TO_SWITCH", { madeTemplateId: id, codes, differs, warnings, notes: reliable ? conversionNoteCodes(details.report.notes) : [], ...(reliable && details.print ? { print: details.print } : {}) }), planned };
 }

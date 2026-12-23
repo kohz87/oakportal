@@ -1,5 +1,7 @@
 "use client";
 
+import { OAK_TAB } from "@/lib/templates/tabs/tab-html";
+import { TabStopsBox } from "./TabStopsBox";
 import { useCallback, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { useDismiss } from "@/components/shell/useDismiss";
@@ -11,7 +13,7 @@ import { setParagraphLook } from "./set-paragraph-look";
 
 const HEIGHTS = [1, 1.15, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
-// The spacing and lines of the selected paragraphs: the space above and under them, the height of their lines, and a line to sign or part the text with.
+// The spacing and lines of the selected paragraphs: the space above and under them, the height of their lines, a line to sign or part the text with, and the stops its tabs go to.
 export function SpacingMenu({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
@@ -54,6 +56,17 @@ export function SpacingMenu({ editor }: { editor: Editor }) {
           </label>
           <LineSelect label="Line above" value={look.over} onPick={(over) => setParagraphLook(editor, { over })} />
           <LineSelect label="Line under" value={look.under} onPick={(under) => setParagraphLook(editor, { under })} />
+          <TabStopsBox value={look.tabs} onPick={(tabs) => setParagraphLook(editor, { tabs })} />
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => {
+              setOpen(false);
+              editor.chain().focus().insertContent({ type: OAK_TAB }).run();
+            }}
+          >
+            Insert tab
+          </button>
           <button type="button" className="btn sm" onClick={() => setParagraphLook(editor, null)}>
             Template default
           </button>

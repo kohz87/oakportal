@@ -18,12 +18,14 @@ export function readWordNumbering(xml: string | undefined): Map<string, WordNumb
     const counter = pattern?.attribs["w:abstractNumId"] ?? "";
     const levels: WordNumberLevel[] = [];
     for (const level of pattern ? findDescendants(pattern, "w:lvl") : []) {
-      const value = (name: string) => childNamed(level, name)?.attribs["w:val"];
       const depth = Number(level.attribs["w:ilvl"]);
       const override = findDescendants(list, "w:lvlOverride").find((one) => Number(one.attribs["w:ilvl"]) === depth);
+      // A list can write one of its depths anew.
+      const own = childNamed(override, "w:lvl") ?? level;
+      const value = (name: string) => childNamed(own, name)?.attribs["w:val"];
       const again = childNamed(override, "w:startOverride")?.attribs["w:val"];
       const start = again ?? value("w:start") ?? "1";
-      if (Number.isInteger(depth) && depth >= 0 && depth < 9) levels[depth] = { format: value("w:numFmt") ?? "decimal", text: value("w:lvlText") ?? "", start: Number(start) || 1, counter, restart: again !== undefined };
+      if (Number.isInteger(depth) && depth >= 0 && depth < 9) levels[depth] = { format: value("w:numFmt") ?? "decimal", text: value("w:lvlText") ?? "", start: Number(start) || 1, counter, restart: again !== undefined, properties: childNamed(own, "w:pPr"), after: childNamed(own, "w:suff")?.attribs["w:val"] ?? "tab", align: childNamed(own, "w:lvlJc")?.attribs["w:val"] ?? "left" };
     }
     lists.set(list.attribs["w:numId"] ?? "", levels);
   }

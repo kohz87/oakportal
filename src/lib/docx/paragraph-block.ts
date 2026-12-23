@@ -16,7 +16,8 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
   if (item) item.used = true;
   // The mark at the end of the paragraph: Word takes the look of a bullet or number from it, and the height of an empty line.
   const { font, size } = { ...ctx.style, ...read?.run };
-  const own = read?.look?.kind === "paragraph" ? lookParagraph(read.look.look, ctx.ownLine, ctx.indentTwips) : null;
+  const look = read?.look?.kind === "paragraph" ? read.look.look : null;
+  const own = look ? lookParagraph(look, ctx.ownLine, ctx.indentTwips) : null;
   return new Paragraph({
     run: ctx.follows && (font || size) ? { font, size } : undefined,
     children: inlineRuns(content, { ...ctx.style, ...read?.run }, ctx),
@@ -25,13 +26,17 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
     numbering: item ? { reference: item.reference, level: item.level, instance: item.instance } : undefined,
     spacing: own?.spacing,
     border: own?.border,
+    tabStops: own?.tabStops,
     indent: own && !item && !read?.hangingTwips
       ? own.indent
+      : item?.hangTwips !== undefined
+      ? { ...own?.indent, left: ctx.indentTwips + (look?.left === undefined ? 0 : Math.round(look.left * 20)), hanging: item.hangTwips }
       : item
       ? ctx.listIndentTwips > 0 ? { left: ctx.indentTwips, hanging: 360 } : undefined
       : ctx.indentTwips > 0 ? { left: ctx.indentTwips, ...(read?.hangingTwips ? { hanging: read.hangingTwips } : {}) } : undefined,
-    keepLines: ctx.keep !== null || undefined,
-    keepNext: ctx.keep === "all" || undefined,
+    keepLines: ctx.keep !== null || own?.keepLines || undefined,
+    keepNext: ctx.keep === "all" || own?.keepNext || undefined,
+    widowControl: own?.widowControl,
     pageBreakBefore: takePageBreak(ctx) || undefined,
   });
 }

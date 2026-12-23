@@ -16,7 +16,7 @@ describe("replacePieceContent", () => {
     const editor = open(section("a", para("ZZ 1")), section("b", para("{{> filing}}")), section("c", para("ZZ 3")));
     editor.view.dispatch(replacePieceContent(editor.state, pieceRanges(editor.state.doc)[1]!, [para("ZZ own"), para("{{> inner}}")]));
     editor.state.doc.check();
-    expect(dropEmptyLooks(editor.getJSON())).toEqual({ type: "doc", attrs: { page: null }, content: [section("a", para("ZZ 1")), section("b", para("ZZ own"), para("{{> inner}}")), section("c", para("ZZ 3"))] });
+    expect(dropEmptyLooks(editor.getJSON())).toEqual({ type: "doc", attrs: { page: null, margins: null }, content: [section("a", para("ZZ 1")), section("b", para("ZZ own"), para("{{> inner}}")), section("c", para("ZZ 3"))] });
   });
 
   it("refuses blocks the editor cannot hold and leaves the text as it was", () => {

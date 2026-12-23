@@ -1,3 +1,4 @@
+import { OAK_TAB, TAB_HTML } from "@/lib/templates/tabs/tab-html";
 import { renderAgreement } from "./agreement/render-agreement";
 import { blockStyle } from "./block-style";
 import { hangsNumber } from "./numbering/hangs-number";
@@ -27,6 +28,8 @@ export function renderNode(node: TiptapNode, scope: TemplateScope, ctx: RenderCo
       return renderTextNode(node, scope, ctx);
     case "hardBreak":
       return "<br>";
+    case OAK_TAB:
+      return TAB_HTML;
     case "paragraph": {
       const inner = renderChildren(node, scope, ctx);
       return "<p" + style + ">" + number + (inner === "" ? "<br>" : splitParagraphs(node, inner, style)) + "</p>";

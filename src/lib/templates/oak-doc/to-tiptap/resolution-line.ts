@@ -5,10 +5,13 @@ import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import type { ResolutionPrototype } from "@/lib/templates/oak-doc/resolution-prototype";
 import { SUBJECT_LINE_KEY } from "@/lib/templates/resolutions/subject-line-key";
 import type { TiptapMark, TiptapNode } from "@/lib/templates/tiptap-types";
+import { addNote } from "./add-note";
 import type { Converter } from "./convert-types";
 import { joinLooks } from "./join-looks";
 import { letterMarks } from "./letter-marks";
 import { paragraphSpacing } from "./paragraph-spacing";
+import { notePlainLooks } from "./note-plain-looks";
+import { noteTab } from "./note-tab";
 import { runMarks } from "./run-marks";
 import { WORD_ALIGN } from "./word-align";
 
@@ -31,12 +34,19 @@ export function resolutionLine(cx: Converter, { paragraphProperties, runProperti
     ...["italic", "underline", "strike"].filter((mark) => looks.has(mark)).map((type) => ({ type })),
     ...(kind === "wording" || inCapitals ? [{ type: FIELD_LOOK, attrs: { date: null, letterCase: inCapitals ? "upper" : null, paragraphs: kind === "wording" } }] : []),
   ];
-  const align = WORD_ALIGN[childNamed(paragraphProperties, "w:jc")?.attribs["w:val"] ?? ""];
+  const { spacing: own, known } = paragraphSpacing(cx, paragraphProperties, style ?? plain, false);
+  // Filling sets a heading beside its number, whatever the place of the slot, and on the page of its wording.
+  const spacing = kind === "heading" ? { ...own, left: 0, first: 0, keepNext: true } : own;
+  const align = WORD_ALIGN[spacing.align];
+  // The heading follows its number after a tab.
+  if (kind === "heading" && ["center", "right"].includes(align ?? "")) noteTab(cx, "align");
+  if (spacing.over || spacing.under) addNote(cx, "changed", "section-edge", "Word draws one line around all the resolutions. Here each paragraph of them has its own.");
+  notePlainLooks(cx, looks, KEYS[kind]);
+  if (looks.has("smallcaps") && !looks.has("caps")) addNote(cx, "changed", "small-capitals", "Small capitals print as full capitals.");
   const attrs = { ...(kind === "heading" ? { level: 3 } : {}), ...(align ? { textAlign: align } : {}) };
   const node: TiptapNode = { type: kind === "heading" ? "heading" : "paragraph", ...(Object.keys(attrs).length > 0 ? { attrs } : {}), content: [{ type: "text", text: "{{" + KEYS[kind] + "}}", ...(marks.length > 0 ? { marks } : {}) }] };
-  const { spacing, known } = paragraphSpacing(cx, paragraphProperties, style ?? plain, false);
-  const own = letters[0]?.attrs;
+  const letter = letters[0]?.attrs;
   if (known) cx.spacings.push(spacing);
-  cx.formats.set(node, { spacing: kind === "heading" ? { ...spacing, left: 0, first: 0 } : spacing, known, style: named, mark: { font: isFontKey(own?.fontFamily) ? own.fontFamily : null, pt: sizeInPoints(own?.fontSize as string | null) }, place: cx.place });
+  cx.formats.set(node, { spacing, known, style: named, mark: { font: isFontKey(letter?.fontFamily) ? letter.fontFamily : null, pt: sizeInPoints(letter?.fontSize as string | null) }, place: cx.place });
   return node;
 }

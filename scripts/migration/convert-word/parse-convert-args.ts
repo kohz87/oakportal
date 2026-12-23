@@ -8,12 +8,13 @@ export const CONVERT_USAGE = [
   "  --out        a new file for the report, written template by template (ids, codes and fixed words only). Required with --switch: --undo needs it.",
   "Steps, one at a time:",
   "  (no step)    dry run: says where each template stands, and what converting would find; changes nothing",
-  "    --compare-print  also prints each Word template and what converting makes of it from the same made-up answers, both with the Word file's margins, and says",
-  "                 how many pages each has, the largest shift of a line in mm, and how many lines differ: moved more than " + SHIFT_TOLERANCE_MM + " mm, on another page, or broken at another",
-  "                 word. Takes a few seconds a template, and needs LibreOffice and Chrome on this computer",
+  "    --compare-print  also prints each Word template and what converting makes of it from the same made-up answers: everything filled, nothing optional",
+  "                 filled, one person, three people. Says how many pages each has, the largest shift in mm, and how many lines differ: moved more than " + SHIFT_TOLERANCE_MM + " mm, on another page,",
+  "                 broken at another word, or in other letters. Takes some seconds a template, and needs LibreOffice and Chrome on this computer",
   "  --apply      makes an Oakportal version, turned off, of every Word template that has none of its current file",
-  "    --again    also makes a new one where an earlier converter made the version and nobody has touched it",
-  "  --switch     puts each version that prints the same and misses nothing in its Word template's place, with its presets and automations",
+  "    --compare-print  also compares the prints as above and keeps the result with the version. --switch holds every version without it",
+  "    --again    also makes a new one where an earlier converter made the version, or with --compare-print where no print was compared, and nobody has touched it",
+  "  --switch     puts each version that --compare-print found the same and that misses nothing in its Word template's place, with its presets and automations",
   "    --approve <id>[,<id>]  also these versions, which a person has read and found right although the report holds them",
   "  --remove     moves the Word templates that were replaced, and that nothing needs any more, to the recycle bin. They stay there until a person deletes them",
   "  --undo <report>  puts back every Word template that the --switch run with this --out file replaced, unless its version was changed since",
@@ -55,7 +56,7 @@ export function parseConvertArgs(argv: readonly string[]): ConvertArgs {
   if (values.has("--approve") && approved.includes("")) refuse("--approve takes ids with a comma between them.");
   if (values.has("--approve") && step !== "switch") refuse("--approve belongs to --switch.");
   if (again && step !== "apply") refuse("--again belongs to --apply.");
-  if (comparePrint && step !== "dry-run") refuse("--compare-print belongs to a dry run.");
+  if (comparePrint && step !== "dry-run" && step !== "apply") refuse("--compare-print belongs to a dry run or --apply.");
   if (step === "switch" && out === null) refuse("--switch needs --out: without its report it can't be undone.");
   if (!workspaceId || !user) return refuse("--workspace and --user are required.");
   return { workspaceId, user, step, out, approved: approved.filter((id) => id !== ""), again, comparePrint, undo: values.get("--undo") ?? null };

@@ -30,6 +30,8 @@ import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { toggleSection } from "@/lib/live-doc/toggle-section";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
+import { marginVars } from "@/lib/templates/margins/margin-vars";
+import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
@@ -241,7 +243,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
         <div className="tpl-editor">
           <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />
           <BlankStepper blanks={shown.blanks} deadRefs={shown.deadRefs} onNext={nextBlank} />
-          <div className="tpl-paper live-paper" style={letterVars(page)}>
+          <div className="tpl-paper live-paper" style={{ ...letterVars(page), ...marginVars(ownMarginsOf(live.doc)) }}>
             <EditorContent editor={editor} />
           </div>
         </div>

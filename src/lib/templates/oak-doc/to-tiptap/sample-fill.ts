@@ -21,8 +21,8 @@ export const SAMPLE_SUBJECT = "ZZ SUBJECT OF THE RESOLUTIONS";
 const SAMPLE_DAY = "2026-12-01";
 
 // The made-up answers one Word template is filled with for one case, and the same answers by the converted template's keys. Two people are in
-// each list, the second one a company; a list of officers, or one Oakportal cannot repeat, has as many as the case says. A field with a date pattern (dated) holds a date. The agreement is the sample one, which printConvertedWords gives the other side.
-export function sampleFill({ tags, dated }: Pick<WordCopy, "tags" | "dated">, fields: readonly { tag: string; key: string }[], { values: answers, officers = 1, noSubject }: ConditionCase): { fill: OakDocFill; data: Record<string, unknown> } {
+// each list unless the case says otherwise, the second one a company; a list of officers, or one Oakportal cannot repeat, has as many as the case says. A field with a date pattern (dated) holds a date. The agreement is the sample one, which printConvertedWords gives the other side.
+export function sampleFill({ tags, dated }: Pick<WordCopy, "tags" | "dated">, fields: readonly { tag: string; key: string }[], { values: answers, officers = 1, people: inList = 2, noSubject }: ConditionCase): { fill: OakDocFill; data: Record<string, unknown> } {
   // Every value ends in a full stop, as "Pte. Ltd." does, so that a doubled one shows.
   const sample = (key: string, person = 0) => "ZZ " + key + (person ? " " + person : "") + " Ltd.";
   const items = (noSubject ? "" : SAMPLE_SUBJECT + "\n") + SAMPLE_RESOLUTIONS.map((one) => "## " + one.heading + "\n" + one.wording).join("\n");
@@ -46,7 +46,7 @@ export function sampleFill({ tags, dated }: Pick<WordCopy, "tags" | "dated">, fi
   }
   for (const tag of tags.filter((one) => one.startsWith("repeat."))) {
     const people = repeatOfTag(tag);
-    fill.items[tag] = Array.from({ length: people && people.kind !== "officers" ? 2 : officers }, (_one, index) => index + 1).map(
+    fill.items[tag] = Array.from({ length: people && people.kind !== "officers" ? inList : officers }, (_one, index) => index + 1).map(
       (person): OakDocItem => ({ dates: datesOf(tags.filter(listed)), values: Object.fromEntries([...tags.filter(listed), "director.isCorporate", "shareholder.isCorporate", "contact.isCorporate", "officer.isCorporate"].map((name) => [name, /\.isCorporate$/.test(name) ? (person === 2 ? "Yes" : "") : valueOf(name, name, person)])) }),
     );
   }

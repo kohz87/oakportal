@@ -1,3 +1,4 @@
+import { OAK_TAB } from "@/lib/templates/tabs/tab-html";
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
@@ -17,7 +18,7 @@ export function letterDecorations(doc: ProseNode): DecorationSet {
     const fonts = new Set<unknown>();
     const sizes = new Set<unknown>();
     node.descendants((inner) => {
-      if (!inner.isInline || inner.type.name === "hardBreak" || (inner.isText && inner.text!.trim() === "")) return;
+      if (!inner.isInline || ["hardBreak", OAK_TAB].includes(inner.type.name) || (inner.isText && inner.text!.trim() === "")) return;
       const attrs = inner.marks.find((mark) => mark.type.name === "textStyle")?.attrs;
       fonts.add(attrs?.fontFamily ?? null);
       sizes.add(attrs?.fontSize ?? null);

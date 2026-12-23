@@ -13,7 +13,7 @@ export function reportEntryText({ wordTemplateId, madeTemplateId, outcome, codes
     ...codes.map((code) => "    " + say(code)),
     ...differs.map((one) => "      - " + one),
     ...warnings.map((code) => "    Note: " + say(code)),
-    ...(print ? ["    " + printResultText(print)] : []),
+    ...(print ? printResultText(print).map((line) => "    " + line) : []),
     ...(differs.length > 0 && madeTemplateId && ["HELD", "CONVERTED"].includes(outcome) ? ["    The words themselves: /setup/templates/" + madeTemplateId + "/convert"] : []),
   ].join("\n");
 }

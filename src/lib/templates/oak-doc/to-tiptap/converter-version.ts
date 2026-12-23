@@ -2,4 +2,5 @@
 // converter keeps the report of that one, which can no longer be relied on (scripts/migration/convert-word/read-word-template-stage.ts).
 // 2: engagement letters; words compared with their capitals and dates, and with two and three people in a post.
 // 3: spacing, lines, tables, dates and letters carried as they are in Word; officers as a list; the subject line of the resolutions.
-export const CONVERTER_VERSION = 3;
+// 4: page margins, tabs, lists and headings as they stand in Word, tables that are cut keep their outer lines, any date pattern, justified lines, and a note for everything else that prints differently.
+export const CONVERTER_VERSION = 4;

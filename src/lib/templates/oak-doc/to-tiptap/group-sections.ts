@@ -93,7 +93,10 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
     if (!isSectionNode(node)) return [node];
     place += 1;
     const isOther = listOf(node) !== null && listOf(node) === listOf(content[index - 1]) && refs[place] !== refs[place - 1];
-    return isOther ? [{ type: "paragraph" }, node] : [node];
+    if (!isOther) return [node];
+    cx.place = "Near “" + String(node.attrs.title) + "”";
+    addNote(cx, "changed", "repeat-apart", "Two lists of the same people stand right after one another. There is a blank line between them now, which keeps them apart.");
+    return [{ type: "paragraph" }, node];
   });
   return { content: apart, repeats };
 }
