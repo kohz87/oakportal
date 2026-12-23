@@ -29,11 +29,11 @@ export function SetPeriodForm({ companyId, onDone }: SetPeriodFormProps) {
       <input type="hidden" name="companyId" value={companyId} />
       <p className="foot-note">A financial period normally runs year end to year end. Use this when a period was shorter or longer, for example a first period of up to 18 months. Deadlines are planned again from it.</p>
       <Field label="Starts on">
-        <DateInput name="periodStart" required />
+        <DateInput name="periodStart" todayShortcut={false} required />
       </Field>
       <FieldErrorText name="periodStart" errors={errors.periodStart} />
       <Field label="Ends on">
-        <DateInput name="periodEnd" required />
+        <DateInput name="periodEnd" todayShortcut={false} required />
       </Field>
       <FieldErrorText name="periodEnd" errors={errors.periodEnd} />
       <Field label="Note (optional)">

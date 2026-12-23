@@ -80,7 +80,7 @@ export function SignStep({ companies, companyId, onCompany, plans, choices, onCh
                       <b>{name}</b>
                       {plan.word.includes(id) ? <span>From a Word file, so its place to sign is not known here. To have it signed, open in e-signing.</span> : null}
                     </span>
-                    <Pill tone={toRead ? "grey" : "green"}>{toRead ? "To read" : "To sign"}</Pill>
+                    <Pill tone="grey">{toRead ? "To read" : "To sign"}</Pill>
                   </div>
                 ))}
               </div>

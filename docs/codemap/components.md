@@ -219,8 +219,20 @@ src/components/ui/PageHead.tsx — Page header: Back, title, subtitle, actions; 
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
-src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line), each with an optional count or check mark
+src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line), each with an optional count
 src/components/ui/SegmentedControl.test.tsx — Test: the thirds, grid and compact classes, and the plain pill without them
+src/components/ui/DocumentTabs.tsx — The documents of a batch or an envelope as tabs joined to the panel below; shared by Generate documents and Place fields
+src/components/ui/DocumentTabs.test.tsx — Tests the chosen tab, names, notes, marks, equal names and what +N says
+src/components/ui/DocumentTabsMore.tsx — "+3" at the end of the tabs: the documents that did not fit, in a list with how each stands
+src/components/ui/DocumentTabMark.tsx — The mark before a document's name: how much is still to do, or a check mark
+src/components/ui/document-tab-types.ts — A document of the tabs: its name, state, note and number
+src/components/ui/fit-document-tabs.ts — Which documents are tabs in a strip of a given width, and which are behind +N
+src/components/ui/fit-document-tabs.invariants.test.ts — Property tests: what is shown fits, the chosen one is shown, no document is lost
+src/components/ui/number-equal-names.ts — The whole names of documents, equal ones numbered
+src/components/ui/number-equal-names.test.ts — Tests that names stay whole and equal ones are numbered
+src/components/ui/tab-key-target.ts — The tab an arrow, Home or End key moves to
+src/components/ui/tab-key-target.test.ts — Tests the tab keys
+src/components/ui/use-element-width.ts — How wide an element is, kept up to date
 src/components/ui/SelectInput.tsx — Select element from options
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
@@ -317,6 +329,8 @@ src/styles/forms-choice-row.test.ts — tests of the NF7 and NF11 style rules
 src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/document-fonts.css — The fonts documents are set in, from the same files the PDF is printed with
+src/styles/document-tabs.css — The document tabs: separate shapes, the chosen one joined to its panel, one low line for many
+src/styles/document-tabs.test.ts — Tests that a name is cut and an equal name's number is not, and the greatest width
 src/styles/forms.css — forms screens styles (list cards, builder, builder canvas widths, drop-off, progress, public FAQ, drawn signature, repeating sections on the public form, builder and response pages)
 src/styles/forms-info.css — Public form content: question hints and tooltips, info blocks, headings that start a card, FAQ tools, the resume link. Tokens only.
 src/styles/forms-info.test.ts — Tests: forms-info.css
@@ -637,7 +651,11 @@ src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plu
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
 src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel, form by form (set by changes, cleared only by that form's successful save)
 src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages, wire, leave and sync rules
-src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026 and short years, posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar
+src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026, short years and "today", posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar, Today fills in today
+src/components/ui/DateInput.today.test.tsx — Tests the Today button: same result as the calendar's Today, typed today, its name, and the boxes without it
+src/components/ui/DateInputToday.tsx — The Today button inside the date box, named with its field, in a frame that hides it when the box is narrow
+src/components/ui/date-input-offers-today.ts — Whether the date box shows its Today button (allowed, editable, and empty or on another day)
+src/components/ui/date-input-offers-today.test.ts — Tests for dateInputOffersToday
 src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
 src/components/ui/date-input-message.ts — What is wrong with the text typed in a date box, read by the full rule (not a date, before min, after max)
 src/components/ui/date-input-text.ts — A YYYY-MM-DD day as the text the date box shows
@@ -657,7 +675,7 @@ src/components/ui/DateCalendar.tsx — The calendar panel (month header, day gri
 src/components/ui/DateInput.calendar.test.tsx — Tests that the date box itself opens the calendar, the native control is gone, and the calendar panel's markup and limits
 src/components/ui/inside-open-calendar.ts — Whether a press landed inside an open date calendar (so a popover holding the date box stays open)
 src/components/ui/inside-open-calendar.test.ts — Tests for insideOpenCalendar
-src/components/ui/announce-date-pick.ts — Tells the form a calendar pick is an edit (input and change events from the hidden field or the box's wrapper)
+src/components/ui/announce-date-pick.ts — Tells the form a calendar pick is an edit (input and change events from the hidden field or the box's wrapper, and one React's onChange on a parent hears)
 src/components/ui/announce-date-pick.test.ts — Tests for announceDatePick
 src/components/ui/calendar-focus-left.ts — Whether focus has left the calendar and its date box (checked a tick after a blur)
 src/components/ui/calendar-focus-left.test.ts — Tests for calendarFocusLeft
@@ -685,7 +703,9 @@ src/components/ui/calendar-years.ts — The years the calendar's year list holds
 src/components/ui/calendar-years.test.ts — Tests for calendarYears
 src/components/ui/clamp-day.ts — Keeps a YYYY-MM-DD day inside min and max
 src/components/ui/clamp-day.test.ts — Tests for clampDay
-src/components/ui/date-input-read.ts — The full reading rule of a typed date: the shared rule plus two-digit years (1/12/26, 28sep25), day first
+src/components/ui/date-input-read.ts — The full reading rule of a typed date: the shared rule plus two-digit years (1/12/26, 28sep25), day first, and "today" or "t"
+src/components/ui/is-today-word.ts — True for "today" or "t" typed in a date box
+src/components/ui/is-stored-today-word.ts — True while a date box still holds the word "today" it was given, which is posted as it was stored
 src/components/ui/date-input-read.test.ts — Tests for readDateInput
 src/components/ui/move-calendar-day.ts — Where focus goes in the calendar for an arrow, Home, End, PageUp or PageDown key
 src/components/ui/move-calendar-day.test.ts — Tests for moveCalendarDay

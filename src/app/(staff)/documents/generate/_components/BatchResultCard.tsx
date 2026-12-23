@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Card } from "@/components/ui";
+import { ButtonLink, Card } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
+import { generatedBatchHref } from "@/lib/links/generated-batch-href";
+import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { summariseRows } from "../_lib/summarise-rows";
 import type { RunRow } from "../_lib/wizard-types";
 import { RequestMissingPanel } from "./RequestMissingPanel";
@@ -13,13 +15,25 @@ export interface BatchResultCardProps {
   /** Making them has gone on past the time limit: the page says so and offers a way out. */
   slow: boolean;
   finished: boolean;
+  batchId?: string | null;
   onRetry: (row: RunRow) => void;
 }
 
 // The drafts of the batch while they are made and after, each with its own status. One that failed can be tried again; the others carry on.
-export function BatchResultCard({ rows, slow, finished, onRetry }: BatchResultCardProps) {
+export function BatchResultCard({ rows, slow, finished, batchId = null, onRetry }: BatchResultCardProps) {
+  const only = rows.length === 1 && rows[0]!.status === "GENERATED" ? rows[0]! : null;
   return (
-    <Card title={finished ? "Drafts created" : "Creating the drafts"} subtitle={countNoun(rows.length, "draft")}>
+    <Card
+      title={finished ? "Drafts created" : "Creating the drafts"}
+      subtitle={countNoun(rows.length, "draft")}
+      actions={
+        finished ? (
+          <ButtonLink variant="primary" href={only ? generatedDocumentHref(only.documentId) : batchId ? generatedBatchHref(batchId) : "/documents/generated"}>
+            {only ? "Open the draft" : "Open generated documents"}
+          </ButtonLink>
+        ) : null
+      }
+    >
       {slow ? (
         <div className="li boxed billing-banner" role="status">
           <span className="a">

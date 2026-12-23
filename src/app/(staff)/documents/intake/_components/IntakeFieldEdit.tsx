@@ -14,7 +14,7 @@ export interface IntakeFieldEditProps {
   value: string;
 }
 
-// Corrects one detail of a new company before it is created: a list for the entity type and status, a date box for dates, text otherwise.
+// Corrects one detail of a new company before it is created: a list for the entity type and status, a date box for dates (incorporation and registration, so no Today button), text otherwise.
 export function IntakeFieldEdit({ fieldId, fieldKey, label, value }: IntakeFieldEditProps) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -48,7 +48,7 @@ export function IntakeFieldEdit({ fieldId, fieldKey, label, value }: IntakeField
       {key === "entityType" || key === "status" ? (
         <SelectInput aria-label={label} value={text} options={key === "status" ? COMPANY_STATUS_OPTIONS : ENTITY_TYPE_OPTIONS} onChange={(event) => setText(event.target.value)} />
       ) : key.endsWith("Date") ? (
-        <DateInput aria-label={label} value={text} onChange={(event) => setText(event.target.value)} />
+        <DateInput aria-label={label} todayShortcut={false} value={text} onChange={(event) => setText(event.target.value)} />
       ) : (
         <TextInput aria-label={label} value={text} maxLength={200} onChange={(event) => setText(event.target.value)} />
       )}

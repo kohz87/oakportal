@@ -40,7 +40,7 @@ describe("PublicFormDateControl once script runs", () => {
     return render(f);
   };
   const nativeBox = (over: object = {}) => ({ value: "2026-12-31", validity: { badInput: false }, addEventListener: vi.fn(), removeEventListener: vi.fn(), ...over });
-  const house = (tree: ReturnType<typeof render>) => findElement<{ name: string; defaultValue: string; min?: string; max?: string; onInput: () => void }>(tree, DateInput)!.props;
+  const house = (tree: ReturnType<typeof render>) => findElement<{ name: string; defaultValue: string; min?: string; max?: string; onInput: () => void; onChange: () => void; onFocus: () => void }>(tree, DateInput)!.props;
 
   beforeEach(() => {
     state.slots.values.length = 0;
@@ -87,6 +87,40 @@ describe("PublicFormDateControl once script runs", () => {
     box.value = "2026-12-31";
     leave();
     expect(house(render()).defaultValue).toBe("2026-12-31");
+  });
+
+  it("offers Today for a visit but not for a date of birth or an expiry", () => {
+    const offered = (label: string, key = "when") => findElement<{ todayShortcut: boolean }>(mounted({ ...field({}), label, key }), DateInput)!.props.todayShortcut;
+    expect(offered("Date of visit")).toBe(true);
+    expect(offered("Date of birth")).toBe(false);
+    expect(offered("When?", "passport_expiry")).toBe(false);
+  });
+
+  it("moves a limit of today to the new day at the press, on a page left open past midnight, and never back", () => {
+    const rules = field({ minDate: "today", maxDate: "today" });
+    for (const told of ["onChange", "onInput", "onFocus"] as const) {
+      state.slots.values.length = 0;
+      vi.setSystemTime(new Date("2026-12-20T15:59:00Z"));
+      mounted(rules);
+      house(render(rules))[told]();
+      expect(house(render(rules)), told).toMatchObject({ min: today, max: today });
+      vi.setSystemTime(new Date("2026-12-20T16:01:00Z"));
+      house(render(rules))[told]();
+      expect(house(render(rules)), told).toMatchObject({ min: "2026-12-21", max: "2026-12-21" });
+      vi.setSystemTime(new Date("2026-12-19T04:00:00Z"));
+      house(render(rules))[told]();
+      expect(house(render(rules)), told).toMatchObject({ max: "2026-12-21" });
+    }
+  });
+
+  it("moves a limit of today together with one that follows another question", () => {
+    const rules = field({ maxDate: "today", minDateFieldKey: "start" });
+    answers = { "answer:start": "2026-12-01" };
+    vi.setSystemTime(new Date("2026-12-20T16:01:00Z"));
+    mounted(rules);
+    house(render(rules)).onChange();
+    render(rules);
+    expect(house(render(rules))).toMatchObject({ min: "2026-12-01", max: "2026-12-21" });
   });
 
   it("shows today and cannot change it when always today is set", () => {

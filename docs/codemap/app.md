@@ -1464,8 +1464,6 @@ src/app/(staff)/documents/esigning/new/_components/FieldToolsCard.test.tsx — T
 src/app/(staff)/documents/esigning/new/_components/FieldToolsNotes.test.tsx — Tests the overlap and problem lines, and that no empty card is drawn
 src/app/(staff)/documents/esigning/new/_components/UndoRedoButtons.tsx — the Undo, Redo and Stop buttons of step 3
 src/app/(staff)/documents/esigning/new/_components/UndoRedoButtons.test.tsx — Tests when Undo, Redo and Stop are on
-src/app/(staff)/documents/esigning/new/_components/DocumentTabs.tsx — the document tabs of step 3: one line per name with an ellipsis, the whole name in title and label, a warning icon and tooltip on a document that has no signature field
-src/app/(staff)/documents/esigning/new/_components/DocumentTabs.test.tsx — Tests the tabs' selection, whole names in title and label, and the warning tooltip
 src/app/(staff)/documents/esigning/new/_components/FieldViewCard.tsx — the right column's card for the current document: name, Full screen and zoom
 src/app/(staff)/documents/esigning/new/_components/FieldViewCard.test.tsx — Tests the document card's controls
 src/app/(staff)/documents/esigning/new/_components/KeyboardShortcuts.tsx — the closed list of step 3's keyboard shortcuts
@@ -1475,8 +1473,8 @@ src/app/(staff)/documents/esigning/new/_components/SignatureBlocksCard.tsx — "
 src/app/(staff)/documents/esigning/new/_lib/documents-without-signature.ts — the documents that have no signature field of a current signer
 src/app/(staff)/documents/esigning/new/_lib/document-hashes.ts — The fingerprint of each document as the page got it, sent along with a save or a send
 src/app/(staff)/documents/esigning/new/_lib/documents-without-signature.test.ts — Tests which documents count as missing a signature
-src/app/(staff)/documents/esigning/new/_lib/tab-key-target.ts — the tab an arrow, Home or End key moves to
-src/app/(staff)/documents/esigning/new/_lib/tab-key-target.test.ts — Tests the tab keys
+src/app/(staff)/documents/esigning/new/_lib/signing-tabs.ts — The tabs of Place fields: orange until the document has a signature field, then green; one to read needs none
+src/app/(staff)/documents/esigning/new/_lib/signing-tabs.test.ts — Tests when a document's tab is orange, green or neither
 src/app/(staff)/documents/esigning/new/_components/WizardColumns.test.tsx — Tests the main stack before the side stack, one row, side cards stacked with nothing between, no placeholder
 src/app/(staff)/documents/esigning/new/_components/WizardColumns.tsx — A wizard step's two independent columns: the main stack and the side stack, never rows of paired cards
 src/app/(staff)/documents/esigning/new/_components/ZoomControls.tsx — zoom out, zoom in and fit width, for both views of step 3
@@ -1649,8 +1647,6 @@ src/app/(staff)/documents/esigning/new/_lib/undo-field-edit.ts — steps one fie
 src/app/(staff)/documents/esigning/new/_lib/undo-field-edit.test.ts — Tests undo field edit
 src/app/(staff)/documents/esigning/new/_lib/field-history.ts — the undo and redo lists of step 3: type, empty value and limit
 src/app/(staff)/documents/esigning/new/_lib/wizard-schemas.ts — zod schemas for action inputs
-src/app/(staff)/documents/esigning/new/_lib/tab-document-names.ts — the whole document names for the tabs, equal names numbered
-src/app/(staff)/documents/esigning/new/_lib/tab-document-names.test.ts — Tests that names stay whole and equal ones are numbered
 src/app/(staff)/documents/esigning/new/_lib/title-saver.ts — saves a draft's title one at a time, answering whether the last one given was stored
 src/app/(staff)/documents/esigning/new/_lib/title-saver.test.ts — overlapping and failed title saves, and the saved note afterwards
 src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state shapes
@@ -2058,7 +2054,7 @@ src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 1:
 src/app/(staff)/documents/generate/_components/PersonQuestion.tsx — One person picked from the company's people, found in contacts, or typed
 src/app/(staff)/documents/generate/_components/FeeQuestion.tsx — One fee picked from the company's services, or another amount typed
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's floating bar: Back and why Next is off, saved note, Discard, Save & Exit, a second button (Save as drafts) and the primary one
-src/app/(staff)/documents/generate/_components/WizardNav.test.tsx — Tests the batch bar: order, reasons, link primary, short labels, saved note
+src/app/(staff)/documents/generate/_components/WizardNav.test.tsx — Tests the batch bar: order, reasons, short labels, saved note
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.tsx — Discard draft button of the batch bar; asks before deleting; an already gone draft counts as discarded
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.test.tsx — Tests for DiscardBatchDraftButton
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.test.tsx — Test: deleting a draft tells the wizard
@@ -2069,10 +2065,10 @@ src/app/(staff)/documents/generate/_components/CompanySummaryFacts.tsx — One c
 src/app/(staff)/documents/generate/_lib/page-templates.ts — One page of the wizard's templates after category, search and the Selected view
 src/app/(staff)/documents/generate/_lib/page-templates.test.ts — Tests for pageTemplates
 src/app/(staff)/documents/generate/_components/BatchResultCard.test.tsx — Tests the list of drafts while they are made and after
-src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The drafts of the batch while they are made and after, each with its own status. One that failed can be tried again; the others carry on
-src/app/(staff)/documents/generate/_components/DocumentSwitch.tsx — Which document of the batch is on the screen: a list of companies and a button for each document, with the number of its blanks or a check mark
-src/app/(staff)/documents/generate/_components/DocumentSwitch.test.tsx — Tests that each document and company says how many blanks it has, or that it is complete, in words too
-src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 2: every document of the batch before it is made, one at a time in the live editor, with a switch between them. The documents of a company are read when it is first shown
+src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The drafts of the batch while they are made and after, each with its own status. One that failed can be tried again; the others carry on. The way to them is in its head
+src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, with the number of blanks of each or a check mark
+src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says how many blanks it has, or that it is complete, and that one company has no list
+src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 2: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a company are read when it is first shown
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
 src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless it is given for this one alone
@@ -2082,6 +2078,7 @@ src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happene
 src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one listed person is asked, under their switch. A blank answer is told as wrong only once something was typed there
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
 src/app/(staff)/documents/generate/_components/SharedLine.tsx — The one quiet line under a box or switch that several documents or companies share, and the way to answer for this document alone and back
+src/app/(staff)/documents/generate/_components/SharedLine.test.tsx — Tests that one or two other documents are named and more are counted
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
@@ -3348,7 +3345,7 @@ src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People 
 src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
 src/app/(staff)/documents/generate/_components/SelectedCompanyChips.tsx — The chosen companies as removable chips
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies card: 20 a page, chips, the company limit
-src/app/(staff)/documents/generate/_components/SendResultCard.tsx — How each company's envelope went
+src/app/(staff)/documents/generate/_components/SendResultCard.tsx — How each company's envelope went, with the way to e-signing in its head
 src/app/(staff)/documents/generate/_components/SignMessageCard.tsx — The message and the settings for every envelope of the batch
 src/app/(staff)/documents/generate/_components/SignStep.tsx — Step 3: who signs one company's documents, with their emails to check, and the message that goes with the link
 src/app/(staff)/documents/generate/_components/SignersToCheck.tsx — The people the documents name to sign, what they are and which documents, each with the email from their record in a box to check
@@ -3819,7 +3816,7 @@ src/app/(staff)/documents/forms/actions/replace-option-preset-action.ts — Serv
 
 ## src/app/(staff)/documents/forms/[id]/_components/settings
 src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.test.tsx — Test: ClosingSettingsCard
-src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.tsx — Settings card: accepting responses and the close date and time (Singapore time)
+src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.tsx — Settings card: accepting responses and the close date and time (Singapore time); says a time that has passed before saving, and asks
 src/app/(staff)/documents/forms/[id]/_components/settings/CompletionSettingsCard.test.tsx — Test: CompletionSettingsCard
 src/app/(staff)/documents/forms/[id]/_components/settings/CompletionSettingsCard.tsx — Settings card: thank-you page title, message and submit button wording
 src/app/(staff)/documents/forms/[id]/_components/settings/DraftSettingsCard.test.tsx — Test: DraftSettingsCard

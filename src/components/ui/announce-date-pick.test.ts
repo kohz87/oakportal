@@ -15,6 +15,19 @@ describe("announceDatePick", () => {
     vi.runAllTimers();
     expect(heard).toEqual(["hidden input", "hidden change"]);
   });
+  it("also sends a change from the hidden list, the one React's onChange on a parent hears, after the others", () => {
+    vi.useFakeTimers();
+    const heard: string[] = [];
+    const [hidden, wrapper, listed] = ["hidden", "wrapper", "listed"].map((name) => {
+      const target = new EventTarget();
+      for (const type of ["input", "change"]) target.addEventListener(type, () => heard.push(name + " " + type));
+      return target;
+    });
+    announceDatePick(hidden!, wrapper!, listed);
+    announceDatePick(null, wrapper!, listed);
+    vi.runAllTimers();
+    expect(heard).toEqual(["hidden input", "hidden change", "listed change", "wrapper input", "wrapper change", "listed change"]);
+  });
   it("sends from the wrapper when the box has no hidden field (a date-and-time field), never from the text box", () => {
     vi.useFakeTimers();
     const wrapper = new EventTarget();

@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { countNoun } from "@/lib/labels/count-noun";
-import { generatedBatchHref } from "@/lib/links/generated-batch-href";
-import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
@@ -207,36 +205,10 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     ...(canSend ? [{ n: 3, label: "Send for signing", disabled: !ready || (state.step !== 3 && (busy || finished)) }] : []),
   ];
 
-  const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "info" | "keepInfo" | "second" | "primary"> } = (() => {
-    if (sign.rows) {
-      const only = sign.rows.length === 1 ? sign.rows[0]! : null;
-      return {
-        main: <SendResultCard rows={sign.rows} busy={sign.busy} companyName={companyName} onAgain={(row) => void sign.again(row)} />,
-        nav: {
-          reason: null,
-          primary: sign.busy
-            ? { label: "Sending…", shortLabel: "Sending…", disabled: true }
-            : only?.envelopeId && only.status === "sent"
-              ? { label: "Open the envelope", shortLabel: "Open", href: "/documents/esigning/" + only.envelopeId }
-              : { label: "Open e-signing", shortLabel: "Open", href: "/documents/esigning" },
-        },
-      };
-    }
-    if (batch.rows) {
-      const [only] = batch.rows;
-      const one = batch.rows.length === 1 && only?.status === "GENERATED" ? only : null;
-      return {
-        main: <BatchResultCard rows={batch.rows} slow={slow} finished={finished && !sign.busy} onRetry={(row) => void batch.retry(row)} />,
-        nav: {
-          reason: null,
-          primary: !finished || sign.busy
-            ? { label: "Creating…", shortLabel: "Creating…", disabled: true }
-            : one
-              ? { label: "Open the draft", shortLabel: "Open", href: generatedDocumentHref(one.documentId) }
-              : { label: "Open generated documents", shortLabel: "Open", href: batch.batchId ? generatedBatchHref(batch.batchId) : "/documents/generated" },
-        },
-      };
-    }
+  const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "info" | "second" | "primary"> | null } = (() => {
+    // Afterwards there is no step to go back to or on to: what comes next is in the head of the card.
+    if (sign.rows) return { main: <SendResultCard rows={sign.rows} busy={sign.busy} companyName={companyName} onAgain={(row) => void sign.again(row)} />, nav: null };
+    if (batch.rows) return { main: <BatchResultCard rows={batch.rows} slow={slow} finished={finished && !sign.busy} batchId={batch.batchId} onRetry={(row) => void batch.retry(row)} />, nav: null };
     if (state.step === 1 || !at) {
       return {
         main: (
@@ -292,7 +264,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           onBack: busy ? undefined : back,
           reason: busy ? null : loading ? (sign.plans.failed ? "Not everything could be read yet." : "Finding who signs…") : fix ? (state.companyIds.length > 1 ? companyName(fix.companyId) + ": check" : "Check") + " the email of " + fix.name + "." : null,
           info: busy ? "Checking everything once more…" : line,
-          keepInfo: true,
           primary:
             loading || sends.length > 0
               ? { label: busy ? "Checking…" : "Send " + countNoun(sends.length || count / state.templateIds.length, "envelope"), shortLabel: "Send", onClick: () => void startSigning(true), disabled: busy || draft.saving }
@@ -317,6 +288,14 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   // Told until the last blank of the documents read so far is filled in, in the bar, which is always in sight.
   const blankFirst = batch.error === FILL_IN_FIRST && firstNotReady({ ...state, companyIds: state.companyIds.filter(documents.isCurrent) }, documents.companies) !== null;
+  const checkWho = "Check who signs. Each company gets one envelope with all its documents";
+  // A phone has the line above Send up here, so that the bar at the foot is one low row.
+  const signSubtitle = sign.summary.loading ? checkWho : (
+    <>
+      <span className="sign-sub-wide">{checkWho}</span>
+      <span className="sign-sub-phone">{sign.summary.line}</span>
+    </>
+  );
   const error = batch.error === FILL_IN_FIRST && !blankFirst ? null : batch.error;
   return (
     <>
@@ -327,7 +306,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         back={state.step === 1 ? "/documents/generated" : undefined}
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
-        subtitle={state.step === 1 ? "Choose the documents and who they are for" : state.step === 2 ? "Fill in the documents as they will be, and change any wording" : sign.rows ? "Each company has an envelope of its own" : "Check who signs. Each company gets one envelope with all its documents"}
+        subtitle={state.step === 1 ? "Choose the documents and who they are for" : state.step === 2 ? "Fill in the documents as they will be, and change any wording" : sign.rows ? "Each company has an envelope of its own" : signSubtitle}
       />
       {state.step === 1 && !batch.rows ? (
         <WizardDraftsCard
@@ -358,22 +337,20 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           setRemoving(null);
         }}
       />
-      <WizardNav
-        {...nav}
-        {...(blankFirst && !busy ? { info: FILL_IN_FIRST, keepInfo: true } : {})}
-        note={finished ? null : draft.note}
-        noteFailed={draft.failed}
-        discard={draftId && !finished ? <DiscardBatchDraftButton draftId={draftId} disabled={busy || draft.saving} onDiscarded={discarded} /> : null}
-        saveExit={
-          finished
-            ? undefined
-            : {
-                onClick: saveAndExit,
-                disabled: busy || draft.saving || state.templateIds.length === 0,
-                title: state.templateIds.length === 0 ? "Add a template first, then save the draft." : undefined,
-              }
-        }
-      />
+      {nav ? (
+        <WizardNav
+          {...nav}
+          {...(blankFirst && !busy ? { info: FILL_IN_FIRST, keepInfo: true } : {})}
+          note={draft.note}
+          noteFailed={draft.failed}
+          discard={draftId ? <DiscardBatchDraftButton draftId={draftId} disabled={busy || draft.saving} onDiscarded={discarded} /> : null}
+          saveExit={{
+            onClick: saveAndExit,
+            disabled: busy || draft.saving || state.templateIds.length === 0,
+            title: state.templateIds.length === 0 ? "Add a template first, then save the draft." : undefined,
+          }}
+        />
+      ) : null}
     </>
   );
 }

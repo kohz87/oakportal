@@ -43,5 +43,7 @@
 @media (max-width:767.98px),(max-width:900px) and (max-height:560px) {
   .esg-signers table.t tr, .esg-signers table.t thead tr { padding-inline: 0; }
   .esg-signers table.t td { padding-inline: 0; }
+  /* The two times are side by side, so each may break between date and time. */
+  .esg-signers table.t.cols-fixed td:is([data-col="viewed"], [data-col="signed"]), .esg-signers table.t td:is([data-col="viewed"], [data-col="signed"]) * { white-space: normal; }
   .esg-signers table.t tbody tr:last-child { border-bottom: 0; }
 }

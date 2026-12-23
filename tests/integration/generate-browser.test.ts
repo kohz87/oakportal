@@ -71,7 +71,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await wait();
   };
   const doc = async (name: string) => {
-    await page.evaluate((text) => ([...document.querySelectorAll<HTMLElement>(".doc-switch [role=tab]")].find((one) => one.innerText.includes(text))!).click(), name);
+    await page.evaluate((text) => ([...document.querySelectorAll<HTMLElement>(".doc-tabs [role=tab]")].find((one) => one.innerText.includes(text))!).click(), name);
     await wait(150);
   };
   const company = async (id: string) => {
@@ -272,16 +272,16 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
 
   it("Next blank goes on to the next document, and the switch counts the blanks of each", async () => {
     await start([t.consent, t.letter]);
-    expect(await page.$$eval(".doc-switch [role=tab]", (all) => all.map((one) => one.textContent!.replace(/\s+/g, " ").trim()))).toEqual([expect.stringMatching(/Consent to act \d\d? blanks$/), expect.stringMatching(/Cover letter 22 blanks$/)]);
+    expect(await page.$$eval(".doc-tabs [role=tab]", (all) => all.map((one) => one.getAttribute("aria-label")))).toEqual([expect.stringMatching(/Consent to act, \d to fill in$/), expect.stringMatching(/Cover letter, 2 to fill in$/)]);
     await fill("meeting.date", "2027-01-15");
     await fill("effective.date", "2027-01-15");
-    for (let left = 0; left < 5 && (await page.$eval(".doc-switch .on", (el) => el.textContent!)).includes("Consent"); left += 1) {
+    for (let left = 0; left < 5 && (await page.$eval(".doc-tabs .on", (el) => el.textContent!)).includes("Consent"); left += 1) {
       await button("Next blank");
       await wait(300);
       await page.keyboard.press("Escape");
       await wait(100);
     }
-    expect(await page.$eval(".doc-switch .on", (el) => el.textContent!)).toContain("Cover letter");
+    expect(await page.$eval(".doc-tabs .on", (el) => el.textContent!)).toContain("Cover letter");
     expect(failures).toEqual([]);
   }, 60_000);
 

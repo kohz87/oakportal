@@ -1,4 +1,5 @@
 import { DateInput, Field, SelectInput, TextInput } from "@/components/ui";
+import { asksPastOrFutureDay } from "@/lib/time/asks-past-or-future-day";
 import type { AttachableRuleParameter } from "../_lib/list-attachable-rules";
 
 export interface ParameterFieldProps {
@@ -31,7 +32,7 @@ export function ParameterField({ parameter }: ParameterFieldProps) {
   if (parameter.type === "DATE") {
     return (
       <Field label={parameter.key}>
-        <DateInput name={name} />
+        <DateInput name={name} todayShortcut={!asksPastOrFutureDay(parameter.key)} />
       </Field>
     );
   }

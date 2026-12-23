@@ -79,7 +79,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     await start([t.papers, t.letter, t.letterAsking], t.companies);
     await button("Next: signing");
     await has("Fill in the orange fields first. Then it can be sent.");
-    expect(await page.$eval(".doc-switch .on", (el) => el.textContent!)).toContain("Cover letter");
+    expect(await page.$eval(".doc-tabs .on", (el) => el.textContent!)).toContain("Cover letter");
     expect(screen.asked).not.toContain("read-setup-signers-action");
     for (const key of ["meeting.date", "return.date"]) {
       const box = `[data-live-key="${key}"] :is(input:not([type=hidden]),select,textarea)`;
@@ -92,7 +92,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     await button("Next: signing");
     await has("2 envelopes go to 3 people by email.");
     expect(await said()).toMatch(/ZZ Tan Siti Director · signs ZZ UX TEST Resolution to sign/);
-    expect(await page.$$eval(".sign-step .t-grey", (all) => all.length)).toBe(2);
+    expect(await page.$$eval(".sign-step .t-grey", (all) => all.length)).toBe(3);
 
     // The same address twice, and none, hold Send back.
     await type("ZZ Lim Wei", "ZZ.tan.siti@example.com");

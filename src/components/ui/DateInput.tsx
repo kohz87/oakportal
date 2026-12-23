@@ -15,6 +15,8 @@ import { parseDateInput } from "@/lib/time/parse-date-input";
 import { calendarKeyAction } from "./calendar-key-action";
 import { CalendarPopover } from "./CalendarPopover";
 import { DateCalendar } from "./DateCalendar";
+import { DateInputToday } from "./DateInputToday";
+import { dateInputOffersToday } from "./date-input-offers-today";
 import { Icon } from "./Icon";
 
 export interface DateInputProps
@@ -31,13 +33,15 @@ export interface DateInputProps
   max?: string;
   /** A reason the date cannot be used (for example, a range that runs backwards). Holds the form back without showing a second message. */
   invalidMessage?: string | null;
+  /** The Today button in the box. Off where a past or future day is asked for by nature (date of birth, incorporation, expiry). */
+  todayShortcut?: boolean;
 }
 
 // The app's date box: a text box that shows and accepts "1 Dec 2026", day-first "01/12/2026" and short years ("1/12/26",
 // "28sep25"; never month first). A click anywhere in the box, or on the calendar button, opens our own calendar; ArrowDown opens
-// it from the keyboard and moves into it. The form receives "YYYY-MM-DD" under name, so the server is unchanged. Text that is not
+// it from the keyboard and moves into it. Today in the box fills in Singapore's today, as typing "today" or "t" does. The form receives "YYYY-MM-DD" under name, so the server is unchanged. Text that is not
 // a date is sent as typed, so the server refuses it with a message instead of saving a blank. Use it for every date field.
-export function DateInput({ name, value, defaultValue, onChange, min, max, invalidMessage, required, readOnly, disabled, className, placeholder = "e.g. 1 Dec 2026", onClick, onKeyDown, onBlur, ...rest }: DateInputProps) {
+export function DateInput({ name, value, defaultValue, onChange, min, max, invalidMessage, todayShortcut = true, required, readOnly, disabled, className, placeholder = "e.g. 1 Dec 2026", onClick, onKeyDown, onBlur, ...rest }: DateInputProps) {
   const initial = dateInputText(value ?? defaultValue ?? "");
   const [text, setText] = useState(initial);
   const [shown, setShown] = useState(false);
@@ -47,15 +51,19 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const hiddenRef = useRef<HTMLInputElement>(null);
+  const listedRef = useRef<HTMLSelectElement>(null);
   textRef.current = text;
   // The calendar follows a date typed in full; a half-typed year (1/12/20) must not flash as 2020.
   const day = parseDateInput(text);
   const message = dateInputMessage(text, min, max);
-  const wire = dateInputWire(text);
+  const stored = value ?? defaultValue;
+  const wire = dateInputWire(text, stored);
   const labelId = useFieldLabelId();
   const calendarId = useId();
   const editable = !readOnly && !disabled;
   const calendarOpen = open && editable;
+  const today = singaporeDayKey(new Date());
+  const offersToday = dateInputOffersToday({ text, today, min, max, editable, shortcut: todayShortcut });
 
   useEffect(() => {
     const next = value === undefined ? null : dateInputSync(value, textRef.current);
@@ -83,7 +91,7 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   };
   const leave = () => {
     setShown(true);
-    const left = dateInputLeave(text);
+    const left = dateInputLeave(text, stored);
     setText(left.text);
     if (left.notify !== null) onChange?.({ target: { value: left.notify } });
   };
@@ -99,7 +107,7 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   const pick = (picked: string) => {
     setText(dateInputText(picked));
     onChange?.({ target: { value: picked } });
-    announceDatePick(hiddenRef.current, wrapRef.current ?? document);
+    announceDatePick(hiddenRef.current, wrapRef.current ?? document, listedRef.current);
     closeToBox();
   };
   const onCalendarClose = useCallback(
@@ -134,7 +142,7 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   };
 
   return (
-    <span className="date-input" ref={wrapRef}>
+    <span className={cx("date-input", offersToday && "has-today", text.length > placeholder.length && "long-date")} ref={wrapRef}>
       <input
         {...rest}
         ref={inputRef}
@@ -163,6 +171,12 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
         onBlur={blur}
       />
       {name ? <input ref={hiddenRef} type="hidden" name={name} value={wire} disabled={disabled} /> : null}
+      {/* Nobody sees, reaches or posts this: a pick is told to React's onChange from it (announceDatePick). */}
+      {editable ? <select ref={listedRef} hidden disabled aria-hidden="true" /> : null}
+      {offersToday ? (
+        // The day is read again at the press: the page may have been open since yesterday.
+        <DateInputToday labelId={rest["aria-labelledby"] ?? labelId} label={rest["aria-label"]} onPress={() => pick(singaporeDayKey(new Date()))} />
+      ) : null}
       {editable ? (
         <button
           type="button"
@@ -182,7 +196,7 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
           <DateCalendar
             id={calendarId + "-panel"}
             value={day ?? ""}
-            today={singaporeDayKey(new Date())}
+            today={today}
             min={min}
             max={max}
             focusGrid={focusGrid}

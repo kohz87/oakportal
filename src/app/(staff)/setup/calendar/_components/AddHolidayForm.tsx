@@ -26,7 +26,7 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
     <form {...formProps} className="svc-form">
       <input type="hidden" name="calendarId" value={calendarId} />
       <Field label="Date">
-        <DateInput name="date" required />
+        <DateInput name="date" todayShortcut={false} required />
         <FieldMessages name="date" messages={errors.date} />
       </Field>
       <Field label="Name">

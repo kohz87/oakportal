@@ -26,7 +26,7 @@ export async function f08VaultInvoice(page) {
   const financial = page.locator("#financial");
   await financial.getByRole("textbox", { name: "Vendor", exact: true }).fill("E2E Harbourline Logistics Pte. Ltd.");
   await financial.getByRole("textbox", { name: "Document number" }).fill("INV-E2E-" + state.stamp.slice(-4));
-  await financial.getByLabel("Document date").fill("2026-11-20");
+  await financial.getByRole("combobox", { name: "Document date" }).fill("2026-11-20");
   await financial.getByRole("textbox", { name: "Subtotal" }).fill("1000.00");
   await financial.getByRole("textbox", { name: "Tax", exact: true }).fill("90.00");
   await financial.getByRole("textbox", { name: "Total", exact: true }).fill("1,090.00");

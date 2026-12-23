@@ -1,3 +1,4 @@
+import { countNoun } from "@/lib/labels/count-noun";
 import { joinNames } from "@/lib/labels/join-names";
 
 export interface SharedLineProps {
@@ -15,10 +16,10 @@ export interface SharedLineProps {
 // The one quiet line under a box or a switch that several documents or companies share: which ones follow, and the way to answer for this document alone and back.
 export function SharedLine({ others, companies = 1, own, label, onOwn }: SharedLineProps) {
   if (!own && others.length === 0 && companies < 2) return null;
-  const where = [companies > 1 ? "For all " + companies + " companies" : "", others.length > 0 ? (companies > 1 ? "also in " : "Also in ") + joinNames(others.length > 3 ? [...others.slice(0, 2), others.length - 2 + " more"] : [...others]) : ""].filter(Boolean).join(", ");
+  const where = [companies > 1 ? "For all " + companies + " companies" : "", others.length > 0 ? (companies > 1 ? "also in " : "Also in ") + (others.length > 2 ? countNoun(others.length, "other document") : joinNames([...others])) : ""].filter(Boolean).join(", ");
   return (
     <p className="foot-note live-links live-shared">
-      <span title={own ? undefined : where}>{own ? "Only in this document" : where}</span>
+      <span title={own ? undefined : others.length > 2 ? where + ": " + joinNames([...others]) : where}>{own ? "Only in this document" : where}</span>
       <button type="button" className="live-link" aria-label={(own ? "Same as the others: " : "Only here: ") + label} onClick={() => onOwn(!own)}>
         {own ? "Same as the others" : "Only here"}
       </button>

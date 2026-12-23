@@ -7,7 +7,7 @@ import { DateInput, type DateInputProps } from "./DateInput";
 import { FieldWarning } from "./FieldWarning";
 
 export type WarnedDateInputProps = DateInputProps & {
-  /** The date belongs in the past (a date of incorporation): warn about any day after today, not only one over 5 years away. */
+  /** The date belongs in the past (a date of incorporation): warn about any day after today, not only one over 5 years away, and offer no Today button. */
   inPast?: boolean;
 };
 
@@ -19,6 +19,7 @@ export function WarnedDateInput({ onChange, inPast = false, ...rest }: WarnedDat
   return (
     <>
       <DateInput
+        todayShortcut={!inPast}
         {...rest}
         onChange={(event) => {
           setTyped(event.target.value);

@@ -55,12 +55,6 @@ describe("WizardNav", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[^<]*<span class="floatbar-long">Next: configure<\/span>/);
   });
 
-  it("renders the primary as a link to its href", () => {
-    const html = render({ primary: { label: "Open generated documents", shortLabel: "Open", href: "/documents/generated" } });
-    expect(html).toMatch(/<a[^>]*href="\/documents\/generated"/);
-    expect(html).toContain('aria-label="Open generated documents"');
-  });
-
   it("renders a disabled primary while generating", () => {
     const html = render({ primary: { label: "Generating…", shortLabel: "Generating…", disabled: true } });
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[^<]*<span class="floatbar-long">Generating…<\/span>/);

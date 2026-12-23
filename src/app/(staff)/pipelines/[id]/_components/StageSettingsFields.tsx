@@ -77,7 +77,7 @@ export function StageSettingsFields({ actionType, saved }: StageSettingsFieldsPr
           />
         </Field>
         <Field label="Date (for a set date)">
-          <DateInput name="cfg_date" defaultValue={settingText(saved.date)} />
+          <DateInput name="cfg_date" todayShortcut={false} defaultValue={settingText(saved.date)} />
         </Field>
         <Field label="Days after the due date (negative for before)">
           <TextInput name="cfg_offsetDays" inputMode="numeric" maxLength={4} defaultValue={typeof saved.offsetDays === "number" ? String(saved.offsetDays) : ""} />

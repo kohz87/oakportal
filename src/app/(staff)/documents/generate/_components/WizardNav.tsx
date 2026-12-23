@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { Button, ButtonLink, FloatingBar } from "@/components/ui";
+import { Button, FloatingBar } from "@/components/ui";
 
 export interface WizardNavProps {
-  /** Missing on the first step, and while drafts are being made: there is nothing to go back to. */
+  /** Missing on the first step, and while everything is checked. */
   onBack?: () => void;
   /** Why the primary button is off; null when there is nothing to say. A reason turns the button off. */
   reason: string | null;
@@ -20,7 +20,7 @@ export interface WizardNavProps {
   saveExit?: { onClick: () => void; disabled: boolean; title?: string };
   /** Another way on, beside the primary button. */
   second?: { label: string; shortLabel: string; onClick: () => void; disabled?: boolean };
-  primary: { label: string; shortLabel: string; onClick?: () => void; href?: string; disabled?: boolean };
+  primary: { label: string; shortLabel: string; onClick?: () => void; disabled?: boolean };
 }
 
 // The batch's floating bar, the same place on every step: Back and why Next is off on the left; Discard draft, Save & Exit, another way on and
@@ -61,21 +61,15 @@ export function WizardNav({ onBack, reason, info = null, keepInfo = false, note,
               {words(second)}
             </Button>
           ) : null}
-          {primary.href ? (
-            <ButtonLink href={primary.href} variant="primary" aria-label={primary.label}>
-              {label}
-            </ButtonLink>
-          ) : (
-            <Button
-              variant="primary"
-              onClick={primary.onClick}
-              disabled={primary.disabled || reason !== null}
-              aria-label={primary.label}
-              aria-describedby={reason ? reasonId : undefined}
-            >
-              {label}
-            </Button>
-          )}
+          <Button
+            variant="primary"
+            onClick={primary.onClick}
+            disabled={primary.disabled || reason !== null}
+            aria-label={primary.label}
+            aria-describedby={reason ? reasonId : undefined}
+          >
+            {label}
+          </Button>
         </>
       }
     />

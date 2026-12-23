@@ -487,6 +487,8 @@ src/lib/time/ms-constants.ts — Shared MINUTE_MS, HOUR_MS, DAY_MS constants
 src/lib/time/format-money-decimal.test.ts — Tests for formatMoneyDecimal
 src/lib/time/format-money-decimal.ts — A decimal amount kept as text as money: S$1.00, S$0.0125
 src/lib/time/month-names.ts — Month names and short names to month numbers, for typed dates
+src/lib/time/asks-past-or-future-day.ts — Whether a date question's words ask for a past or future day (birth, incorporation, passport, expiry, year end)
+src/lib/time/asks-past-or-future-day.test.ts — Tests for asksPastOrFutureDay
 src/lib/time/parse-date-input.test.ts — Tests for parseDateInput and parseTimeInput
 src/lib/time/parse-date-input.ts — Reads a typed date (1 Dec 2026, 01/12/2026, 2026-12-01; day first) as a YYYY-MM-DD day key, or null
 src/lib/time/parse-time-input.ts — Reads a typed time of day (14:05, 2.05pm) as 24-hour HH:mm, or null

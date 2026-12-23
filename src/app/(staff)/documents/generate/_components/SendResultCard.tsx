@@ -25,9 +25,20 @@ export function SendResultCard({ rows, busy, companyName, onAgain }: SendResultC
   const sent = rows.filter(({ status }) => status === "sent").length;
   const failed = rows.filter(({ status }) => status === "failed").length;
   const left = rows.filter(({ status }) => status === "draft").length;
+  const only = rows.length === 1 && rows[0]!.status === "sent" ? rows[0]!.envelopeId : null;
   const told = [sent > 0 || failed > 0 ? countNoun(sent, "envelope") + " sent" : "", failed > 0 ? failed + " not sent" : "", left > 0 ? left + " to finish in e-signing" : ""].filter(Boolean).join(", ") + ".";
   return (
-    <Card title={busy ? "Sending for signing" : failed > 0 ? "Not everything was sent" : sent > 0 ? "Sent for signing" : "Ready in e-signing"} subtitle={busy ? "Keep this page open until it is done." : undefined}>
+    <Card
+      title={busy ? "Sending for signing" : failed > 0 ? "Not everything was sent" : sent > 0 ? "Sent for signing" : "Ready in e-signing"}
+      subtitle={busy ? "Keep this page open until it is done." : undefined}
+      actions={
+        busy ? null : (
+          <ButtonLink variant="primary" href={"/documents/esigning" + (only ? "/" + only : "")}>
+            {only ? "Open the envelope" : "Open e-signing"}
+          </ButtonLink>
+        )
+      }
+    >
       <p className="mut" role="status">
         {busy ? "" : told}
       </p>
@@ -48,7 +59,7 @@ export function SendResultCard({ rows, busy, companyName, onAgain }: SendResultC
                     Try again
                   </Button>
                 ) : null}
-                {row.envelopeId ? (
+                {row.envelopeId && !only ? (
                   <ButtonLink size="sm" href={open + row.envelopeId} aria-label={(open.endsWith("=") ? "Open in e-signing: " : "Open the envelope of ") + name}>
                     {open.endsWith("=") ? "Open in e-signing" : "Open"}
                   </ButtonLink>

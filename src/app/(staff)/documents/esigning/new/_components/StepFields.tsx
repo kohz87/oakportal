@@ -2,21 +2,20 @@
 
 import { useReducer, useRef, useState, type CSSProperties } from "react";
 import { Button, useToast } from "@/components/ui";
+import { DocumentTabs } from "@/components/ui/DocumentTabs";
 import { envelopeFileUrl } from "../_lib/envelope-file-url";
 import { fieldEdits } from "../_lib/field-edits";
 import { fieldPresetFor } from "../_lib/field-preset-for";
 import { changeFieldKind } from "../_lib/change-field-kind";
 import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
-import { tabDocumentNames } from "../_lib/tab-document-names";
 import { signatureGaps } from "../_lib/signature-gaps";
-import { documentsWithoutSignature } from "../_lib/documents-without-signature";
+import { signingTabs } from "../_lib/signing-tabs";
 import { overlapNotes } from "../_lib/overlap-notes";
 import { pageMarks } from "../_lib/page-marks";
 import { ZOOM_FIT } from "../_lib/step-zoom";
 import { zoomReducer } from "../_lib/zoom-reducer";
 import type { FieldKind } from "../_lib/wizard-types";
-import { DocumentTabs } from "./DocumentTabs";
 import { FieldActionBar } from "./FieldActionBar";
 import { FieldCanvas } from "./FieldCanvas";
 import { FieldToolsCard } from "./FieldToolsCard";
@@ -89,17 +88,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   const busy = ctl.busy !== null;
   // While signature blocks are being placed the step takes no clicks or keys (see useStepFields).
   const autoPlacing = ctl.busy === "auto";
-  const names = state.documents.map((item) => item.name);
-  // Whole names; two that are the same carry a number apart from the name, and the tab cuts a long name with an ellipsis.
-  const tabNames = tabDocumentNames(names);
   const src = envelopeFileUrl(state.envelopeId, documentId);
-  const unsigned = documentsWithoutSignature(state.documents, signers, state.fields);
-  const tabs = state.documents.map((item, index) => ({
-    id: item.envelopeDocumentId,
-    name: tabNames[index]!.name,
-    suffix: tabNames[index]!.suffix,
-    missing: unsigned.has(item.envelopeDocumentId),
-  }));
 
   // Choosing a signer only decides who the next field is for. A placed field changes signer in its own controls.
   const changeActive = (signerId: string) => ctl.update({ activeSignerId: signerId });
@@ -158,14 +147,14 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         {status}
       </p>
       <div className="row esg-fields-step" ref={rootRef} inert={autoPlacing}>
-        <section className="card grow esg-soft esg-fields-card esg-doc-panel">
+        <section className="grow esg-fields-card esg-doc-col">
           <DocumentTabs
-            tabs={tabs}
-            current={state.documents.indexOf(doc)}
+            documents={signingTabs(state.documents, signers, state.fields)}
+            current={documentId}
             panelId="esg-doc-panel"
-            onSelect={(index) => ctl.update({ documentIndex: index, page: 1, selectedFieldKey: null })}
+            onSelect={(id) => ctl.update({ documentIndex: state.documents.findIndex((item) => item.envelopeDocumentId === id), page: 1, selectedFieldKey: null })}
           />
-          <div id="esg-doc-panel" role="tabpanel" aria-labelledby={"doc-tab-" + documentId} className="esg-doc-body">
+          <div id="esg-doc-panel" role="tabpanel" aria-labelledby={"doc-tab-" + documentId} className="card doc-panel esg-doc-body">
             {/* Said to screen readers only: the armed field button and the signer chip show it on screen. */}
             <p className="sr-only" role="status">
               {tool && active && !full ? "Placing: " + tool.label + " for " + active.name : ""}

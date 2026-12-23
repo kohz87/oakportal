@@ -154,9 +154,8 @@ export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, und
   return (
     <div className="live-two">
       <div className="live-page" ref={sheet}>
-        {instead ? null : <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />}
+        {instead ?? <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />}
         <BlankStepper blanks={shown.blanks} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
-        {instead}
         <div className="live-pane" data-page-pane hidden={instead !== undefined}>
           <div className="tpl-paper live-paper" style={{ ...letterVars(page), ...marginVars(ownMarginsOf(live.doc)) }}>
             <EditorContent editor={editor} />

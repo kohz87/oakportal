@@ -39,7 +39,7 @@ export function DirectorFeesForm({ companyId, feesId, yearEnd, amount, currency,
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="feesId" value={feesId} />
       <Field label="Financial year ended">
-        <DateInput name="financialYearEnd" required defaultValue={yearEnd} />
+        <DateInput name="financialYearEnd" todayShortcut={false} required defaultValue={yearEnd} />
         <FieldErrorText name="financialYearEnd" errors={errors.financialYearEnd} />
       </Field>
       <Field label="Total fees for the year">
