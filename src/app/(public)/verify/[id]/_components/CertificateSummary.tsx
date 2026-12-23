@@ -14,6 +14,7 @@ export function CertificateSummary({ view }: { view: CertificateView }) {
           ["Signed by", view.signers.map((s) => (
             <span key={s.name + s.maskedEmail}>
               {s.name} ({s.role}) {s.maskedEmail}{s.signedAt ? " · " + formatDateTime(s.signedAt).replaceAll(" ", "\xa0") : ""}
+              {s.signatureId ? <><br />Signature ID: <span className="mono">{s.signatureId}</span></> : null}
               <br />
             </span>
           ))],

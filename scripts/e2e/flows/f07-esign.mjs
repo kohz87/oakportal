@@ -6,7 +6,7 @@ import { signAsClient } from "../lib/sign-as-client.mjs";
 import { signingOrigin } from "../lib/signing-origin.mjs";
 import { state } from "../lib/state.mjs";
 
-// 7. Send the finalised document for e-signing, sign from the outbox link, and find the signed copy in the vault.
+// 7. Send the finalised document for e-signing, sign from the outbox link, look the signature up by its ID, and find the signed copy in the vault.
 export async function f07Esign(page) {
   check(state.generatedPath, "finalised document from step 6");
   const signerName = "E2E Signer Mei Lin";
@@ -27,6 +27,13 @@ export async function f07Esign(page) {
     text = await page.locator("main").innerText();
   }
   check(/Completed/.test(text), "the envelope shows Completed");
+  // The ID of the signature stands at its signer, and the public check page finds it.
+  const signatureId = text.match(/SIG-[A-Z0-9]{4}-[A-Z0-9]{4}/)?.[0];
+  check(signatureId, "the signature's ID on the envelope page");
+  await page.goto(origin + "/verify/" + signatureId, { waitUntil: "networkidle" });
+  const found = await page.locator("body").innerText();
+  check(found.includes("This signature is genuine") && found.includes(signatureId), "the check page finds the signature");
+  await go(page, state.envelopePath);
   // The Documents card lists the signed copy under its own file name.
   await page.getByRole("link", { name: /^Download .*\(signed\)\.pdf$/ }).waitFor();
   await go(page, "/documents/vault?q=" + encodeURIComponent(state.stamp));

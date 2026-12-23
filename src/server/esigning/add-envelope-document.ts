@@ -84,6 +84,7 @@ export async function addEnvelopeDocument(
           pageCount,
           sortOrder: (last._max.sortOrder ?? -1) + 1,
           fileSize: resolved.bytes.byteLength,
+          toRead: data.toRead || null,
         },
         select: { id: true },
       });

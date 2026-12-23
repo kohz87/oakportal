@@ -6,7 +6,7 @@ import { readSourceDocument } from "./read-source-document";
 import type { FontReport } from "@/lib/pdf-fonts";
 import { stampSignedPdf, type StampPlacement } from "./stamp-signed-pdf";
 
-// Builds the signed PDF of one envelope document: every filled field is drawn at its position.
+// Builds the signed PDF of one envelope document: every filled field is drawn at its position, a signature with its ID.
 export async function stampEnvelopeDocument(
   ctx: Ctx,
   bundle: CompletionBundle,
@@ -38,7 +38,9 @@ export async function stampEnvelopeDocument(
         png = (await readStoredFile(ctx, value.signatureFileId)).bytes;
         signatureCache.set(value.signatureFileId, png);
       }
-      placements.push({ ...box, kind: "image", png });
+      // Initials get no ID: their boxes are small and there may be one on every page.
+      const signatureId = def.type === "SIGNATURE" ? (bundle.recipients.find((r) => r.id === def.recipientId)?.signatureId ?? null) : null;
+      placements.push({ ...box, kind: "image", png, signatureId });
       continue;
     }
     const text = def.type === "CHECKBOX" ? (value.value === "on" ? "X" : "") : (value.value ?? "");

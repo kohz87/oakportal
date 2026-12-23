@@ -127,6 +127,7 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                   pageCount: row.pageCount,
                   sortOrder: row.sortOrder,
                   fileSize: row.fileSize,
+                  toRead: row.toRead,
                 },
                 select: { id: true },
               });

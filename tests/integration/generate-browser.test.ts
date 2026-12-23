@@ -127,8 +127,8 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     }, name, kind === "template");
     await wait();
   };
-  const create = async (name: string) => {
-    await button(name);
+  const create = async () => {
+    await button("Save as drafts");
     await page.waitForFunction(() => document.body.innerText.includes("Drafts created"), { timeout: 60_000 });
   };
   const made = () => db.generatedDocument.findMany({ where: { workspaceId: t.ws.id }, orderBy: { createdAt: "asc" } });
@@ -214,7 +214,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(failures).toEqual([]);
   }, 90_000);
 
-  it("Create makes what is on the screen: the opened ones as edited, and those nobody opened from the same answers", async () => {
+  it("Save as drafts makes what is on the screen: the opened ones as edited, and those nobody opened from the same answers", async () => {
     await start([t.resolution, t.consent], t.companies);
     await page.select(box("new.name"), (await page.$$eval(box("new.name") + " option", (all) => (all as HTMLOptionElement[]).find((one) => one.textContent!.includes("ZZ Tan Siti"))!.value)));
     await wait(300);
@@ -227,7 +227,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     const consent = await paper();
     expect(consent).toContain("I, ZZ Tan Siti, of 5 ZZ Close, Singapore 258888, agree to act");
     expect(await said()).not.toContain("S1234567D");
-    await create("Create 4 drafts");
+    await create();
     const all = await made();
     const of = (templateId: string, at: number) => all.find((one) => one.templateId === templateId && one.companyId === t.companies[at]!.id)!;
     expect(words(text(of(t.resolution.id, 0)))).toBe(words(resolution));
@@ -257,7 +257,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await quiet();
     const kept = await page.evaluate(() => JSON.stringify(sessionStorage));
     printed.length = 0;
-    await create("Create draft");
+    await create();
     expect(await said()).toMatch(/Missing: [^.]*New director/);
     expect(await said()).not.toMatch(/New name/);
     const draft = (await made())[0]!;
@@ -300,16 +300,16 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await quiet();
     expect(await said()).not.toContain("was changed in Setup");
     await fill("meeting.date", "2027-01-15");
-    await create("Create draft");
+    await create();
     expect(text((await made())[0]!)).toBe("ZZ quite another text on 15 Jan 2027.");
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it("a record changed just before Create does not slip in unseen: the page is read again, and the draft is what it then shows", async () => {
+  it("a record changed just before Save as drafts does not slip in unseen: the page is read again, and the draft is what it then shows", async () => {
     await start([t.letter]);
     await write("Please sign the enclosed papers", " ZZ MINE");
     await db.company.update({ where: { id: t.companies[0]!.id }, data: { name: "ZZ UX TEST Renamed Pte. Ltd." } });
-    await create("Create draft");
+    await create();
     expect(text((await made())[0]!)).toMatch(/ZZ UX TEST Renamed Pte. Ltd.*Please sign the enclosed papers ZZ MINE/);
   }, 60_000);
 
@@ -319,7 +319,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(await said()).toContain("Its text is not shown here yet.");
     await fill("custom.zz_reason", "ZZ because");
     await quiet();
-    await create("Create draft");
+    await create();
     expect((await made())[0]!.docxFileId).toBeTruthy();
   }, 60_000);
 

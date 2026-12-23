@@ -10,28 +10,33 @@ export interface WizardNavProps {
   reason: string | null;
   /** A line for when there is no reason: what the primary button will do. */
   info?: string | null;
+  /** The line stays on a phone too, where it is hidden otherwise. */
+  keepInfo?: boolean;
   /** The quiet "Draft saved" note; null when there is nothing to say. */
   note: string | null;
   noteFailed?: boolean;
   /** The Discard draft button, once there is a draft. */
   discard?: ReactNode;
   saveExit?: { onClick: () => void; disabled: boolean; title?: string };
+  /** Another way on, beside the primary button. */
+  second?: { label: string; shortLabel: string; onClick: () => void; disabled?: boolean };
   primary: { label: string; shortLabel: string; onClick?: () => void; href?: string; disabled?: boolean };
 }
 
-// The batch's floating bar, the same place on every step: Back and why Next is off on the left; Discard draft, Save & Exit and the
-// primary button on the right.
-export function WizardNav({ onBack, reason, info = null, note, noteFailed = false, discard, saveExit, primary }: WizardNavProps) {
+// The batch's floating bar, the same place on every step: Back and why Next is off on the left; Discard draft, Save & Exit, another way on and
+// the primary button on the right.
+export function WizardNav({ onBack, reason, info = null, keepInfo = false, note, noteFailed = false, discard, saveExit, second, primary }: WizardNavProps) {
   const reasonId = useId();
-  const label = (
+  const words = (button: { label: string; shortLabel: string }) => (
     <>
-      <span className="floatbar-long">{primary.label}</span>
-      <span className="floatbar-short">{primary.shortLabel}</span>
+      <span className="floatbar-long">{button.label}</span>
+      <span className="floatbar-short">{button.shortLabel}</span>
     </>
   );
+  const label = words(primary);
   return (
     <FloatingBar
-      className={reason === null && info ? "gen-nav is-info" : "gen-nav"}
+      className={"gen-nav" + (second ? " has-second" : "") + (reason === null && info && !keepInfo ? " is-info" : "")}
       label="Batch steps controls"
       start={onBack ? <Button onClick={onBack}>Back</Button> : null}
       hint={reason ?? info}
@@ -49,6 +54,11 @@ export function WizardNav({ onBack, reason, info = null, note, noteFailed = fals
           {saveExit ? (
             <Button onClick={saveExit.onClick} disabled={saveExit.disabled} title={saveExit.title}>
               Save &amp; Exit
+            </Button>
+          ) : null}
+          {second ? (
+            <Button onClick={second.onClick} disabled={second.disabled} aria-label={second.label}>
+              {words(second)}
             </Button>
           ) : null}
           {primary.href ? (

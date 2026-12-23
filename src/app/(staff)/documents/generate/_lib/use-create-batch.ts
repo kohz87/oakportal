@@ -5,12 +5,16 @@ import { joinNames } from "@/lib/labels/join-names";
 import type { StartBatchInput } from "../actions/start-generation-batch-action";
 import { changedTemplates } from "./changed-templates";
 import type { DocumentAt } from "./document-at";
+import { firstMoved } from "./first-moved";
+import { firstNotReady } from "./first-not-ready";
 import { masterPayload } from "./master-payload";
 import { runBatchItem } from "./run-batch-item";
 import { runGenerationBatch } from "./run-generation-batch";
 import { setupBlockers } from "./setup-blockers";
 import type { SetupDocuments } from "./use-setup-documents";
 import type { RunRow, WizardState } from "./wizard-types";
+
+export const FILL_IN_FIRST = "Fill in the orange fields first. Then it can be sent.";
 
 export interface CreateBatchOptions {
   latest: () => WizardState;
@@ -22,8 +26,8 @@ export interface CreateBatchOptions {
   companyName: (id: string) => string;
   /** The words a template asks a field with. */
   questionLabel: (templateId: string, key: string) => string;
-  /** The page goes to the document something is wrong with. */
-  onShow: (at: DocumentAt) => void;
+  /** The page goes to the document something is wrong with. blank: to its first blank. */
+  onShow: (at: DocumentAt, blank?: boolean) => void;
   /** The batch exists now, and its saved draft is gone. */
   onStarted: () => void;
 }
@@ -48,13 +52,13 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
     return Object.hasOwn(fields, key) ? fields[key]!.label : questionLabel(templateId, key);
   };
 
-  // What has to be looked at first, in words, or null when the batch may start.
-  const check = async (): Promise<string | null> => {
+  // What has to be looked at first, in words, or null when the batch may start. toSend: it goes for signing, so every document is read and none may have a blank.
+  const check = async (toSend: boolean): Promise<string | null> => {
     const seen = changedTemplates(latest(), documents.opened());
     // The records may have moved since the page was read. A company nobody opened is made from the answers alone, unless a draft brought wording for it.
     for (const companyId of latest().companyIds) {
       const known = documents.opened()[companyId] !== undefined;
-      if (companyId !== at?.companyId && (known ? documents.isCurrent(companyId) : !latest().wording[companyId])) continue;
+      if (companyId !== at?.companyId && (known ? documents.isCurrent(companyId) : !toSend && !latest().wording[companyId])) continue;
       const problem = await documents.read(companyId);
       if (problem) return companyName(companyId) + ": " + problem;
     }
@@ -66,25 +70,51 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
       return "What you wrote in " + templateName(lost.templateId) + " for " + companyName(companyId) + " does not fit its text any more. Look at it before you create the drafts.";
     }
     const changed = changedTemplates(state, documents.opened()).filter((id) => !seen.includes(id));
-    if (changed.length > 0) return joinNames(changed.map(templateName)) + " changed in Setup just now. Read it again above, or choose Create once more to use the text you see.";
+    if (changed.length > 0) return joinNames(changed.map(templateName)) + " changed in Setup just now. Read it again above, or press the button once more to use the text you see.";
     const [first, ...more] = setupBlockers(state, documents.opened(), companyName);
-    return first ? "Fix this first: " + first + (more.length > 0 ? " And " + more.length + " more." : "") : null;
+    if (first) return "Fix this first: " + first + (more.length > 0 ? " And " + more.length + " more." : "");
+    const open = toSend ? firstNotReady(state, documents.opened()) : null;
+    if (!open) return null;
+    onShow(open.at, open.made);
+    return open.made ? FILL_IN_FIRST : templateName(open.at.templateId) + " for " + companyName(open.at.companyId) + " cannot be made yet, so nothing can be sent.";
   };
 
-  const create = async () => {
-    if (phase !== "open") return;
+  // Checks everything; what is wrong is told on the page. True when nothing is.
+  const checked = async (toSend: boolean): Promise<boolean> => {
     setPhase("checking");
     setError(null);
     documents.keepWording();
-    const problem = await check().catch(() => "Oakportal could not be reached. Check your connection and try again.");
-    if (problem) {
-      setError(problem);
+    const problem = await check(toSend).catch(() => "Oakportal could not be reached. Check your connection and try again.");
+    setError(problem);
+    if (problem) setPhase("open");
+    return problem === null;
+  };
+
+  // Whether the batch can go for signing as it is.
+  const readyToSend = async (): Promise<boolean> => {
+    if (phase !== "open" || !(await checked(true))) return false;
+    setPhase("open");
+    return true;
+  };
+
+  // Makes the drafts. sendKey: they go for signing next. Gives the batch and how each draft went; null when it did not start.
+  const create = async (sendKey?: string): Promise<{ batchId: string; rows: RunRow[] } | null> => {
+    if (phase !== "open") return null;
+    const before = documents.opened();
+    if (!(await checked(sendKey !== undefined))) return null;
+    // A record may have changed since the documents were looked at. Drafts take that along; what goes out for signing is what somebody saw.
+    const moved = sendKey === undefined ? undefined : firstMoved(latest().companyIds, before, documents.opened());
+    if (moved) {
+      setError("A record was changed just now, and " + templateName(moved.templateId) + " for " + companyName(moved.companyId) + " with it. Look at it again before you send.");
       setPhase("open");
-      return;
+      onShow(moved);
+      return null;
     }
     const { templateIds, companyIds, masterValues, companyAnswers, personAnswers, people, own, sectionTicks, versions } = latest();
-    const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draftId: draftId ?? undefined };
+    const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draftId: draftId ?? undefined, ...(sendKey === undefined ? {} : { sendKey }) };
+    let made: RunRow[] = [];
     const outcome = await runGenerationBatch(input, { shownOf, labelOf }, (next, id) => {
+      made = next;
       setRows(next);
       setBatchId(id);
       setPhase("running");
@@ -92,22 +122,28 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
     if (!outcome.ok) {
       setError(outcome.error);
       setPhase("open");
-      return;
+      return null;
     }
     setPhase("finished");
     onStarted();
+    return { batchId: outcome.batchId, rows: made };
   };
 
   // One draft that failed, once more: its document is read again first, so that it is made from the records as they are now, with the words somebody wrote.
-  const retry = async (row: RunRow) => {
-    if (phase !== "finished" || !batchId) return;
-    const put = (next: Partial<RunRow>) => setRows((all) => all?.map((one) => (one.itemId === row.itemId ? { ...one, ...next } : one)) ?? null);
+  const retry = async (row: RunRow): Promise<RunRow> => {
+    if (phase !== "finished" || !batchId) return row;
+    const put = (next: Partial<RunRow>): RunRow => {
+      setRows((all) => all?.map((one) => (one.itemId === row.itemId ? { ...one, ...next } : one)) ?? null);
+      return { ...row, ...next };
+    };
     put({ status: "GENERATING", message: "" });
     const problem = documents.opened()[row.companyId] ? await documents.read(row.companyId) : null;
     if (problem) return put({ status: "FAILED", message: problem });
     const shown = shownOf(row);
-    put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key)));
+    return put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key)));
   };
 
-  return { rows, batchId, phase, error, create, retry };
+  return { rows, batchId, phase, error, readyToSend, create, retry };
 }
+
+export type CreateBatch = ReturnType<typeof useCreateBatch>;

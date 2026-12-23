@@ -6,7 +6,7 @@ import { validSectionTicks } from "./valid-section-ticks";
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-type SavedState = { step: number; steps?: 2 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "versions">>;
+type SavedState = { step: number; steps?: 2 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "versions" | "sendKey" | "signing">>;
 
 // The wizard state to start from when a saved draft is resumed. Templates that no longer exist or are Word templates without their Word file, and companies that no longer exist, are dropped,
 // and the step falls back so the person never lands on a step they cannot use.
@@ -41,6 +41,8 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
     own: byDocument(saved.own),
     wording: byDocument(saved.wording),
     versions,
+    ...(saved.sendKey === undefined ? {} : { sendKey: saved.sendKey }),
+    ...(saved.signing === undefined ? {} : { signing: saved.signing }),
     personAnswers: Object.fromEntries(Object.entries(saved.personAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
   };
 }

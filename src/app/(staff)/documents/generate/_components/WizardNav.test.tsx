@@ -34,6 +34,13 @@ describe("WizardNav", () => {
     expect(render({ onBack: vi.fn() })).toContain(">Back<");
   });
 
+  it("puts another way on just before the primary button, and keeps its line on a phone when asked", () => {
+    const html = render({ second: { label: "Save as drafts", shortLabel: "Save drafts", onClick: vi.fn() }, info: "2 envelopes go to 3 people by email.", keepInfo: true });
+    expect(html.indexOf("Save as drafts")).toBeLessThan(html.indexOf("Next: configure"));
+    expect(html).not.toContain("is-info");
+    expect(render({ info: "ZZ" })).toContain("is-info");
+  });
+
   it("has no Save & Exit without saveExit", () => {
     expect(render()).not.toContain("Save &amp; Exit");
     expect(render({ saveExit: { onClick: vi.fn(), disabled: true, title: "Add a template first, then save the draft." } })).toContain("Save &amp; Exit");

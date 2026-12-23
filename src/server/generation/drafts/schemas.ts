@@ -27,6 +27,9 @@ export const wizardStateSchema = z.object({
   own: ownAnswersSchema.default({}),
   wording: keptWordingSchema.default({}),
   versions: z.record(z.string().max(64), z.number().int().min(1).max(2_147_483_647)).default({}),
+  // Names this batch when it goes for signing, so that a copy of its page cannot send it a second time; and what was chosen for that. No email address is kept.
+  sendKey: z.string().max(80).optional(),
+  signing: z.object({ message: z.string().max(2000), inTurn: z.boolean(), remindEvery: z.number().int().min(1).max(60).nullable() }).optional(),
   pickedContacts: z
     .record(z.string().max(80), z.object({ key: z.string().max(80), name: z.string().max(300), roles: z.array(z.string().max(80)).max(20), sources: z.array(z.enum(["officers", "shareholders", "contacts"])).max(3), corporate: z.boolean() }))
     .default({}),

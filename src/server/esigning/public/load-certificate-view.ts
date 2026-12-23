@@ -11,7 +11,7 @@ export interface CertificateView {
   completedAt: Date | null;
   companyName: string;
   documents: { fileName: string; restricted: boolean; signedSha256: string | null }[];
-  signers: { name: string; role: string; maskedEmail: string; signedAt: Date | null }[];
+  signers: { name: string; role: string; maskedEmail: string; signedAt: Date | null; signatureId: string | null }[];
 }
 
 // The public certificate: what the certificate states, with signer emails masked. Reads only through the envelope's ctx.
@@ -45,6 +45,6 @@ export async function loadCertificateView(ctx: Ctx): Promise<CertificateView> {
     })),
     signers: recipients
       .filter((r) => r.type === "SIGNER")
-      .map((r) => ({ name: r.name, role: r.role ?? "Signer", maskedEmail: maskEmail(r.email), signedAt: r.signedAt })),
+      .map((r) => ({ name: r.name, role: r.role ?? "Signer", maskedEmail: maskEmail(r.email), signedAt: r.signedAt, signatureId: r.signatureId })),
   };
 }

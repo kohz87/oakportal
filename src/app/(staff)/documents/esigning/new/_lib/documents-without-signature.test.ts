@@ -35,6 +35,10 @@ const documents = [doc("D1"), doc("D2")];
 const signers = [signer("S1")];
 
 describe("documentsWithoutSignature", () => {
+  it("leaves out a document that goes along to be read", () => {
+    expect([...documentsWithoutSignature([doc("D1"), { ...doc("D2"), toRead: true }], signers, [])]).toEqual(["D1"]);
+  });
+
   it("returns every document when there are no fields", () => {
     expect([...documentsWithoutSignature(documents, signers, [])].sort()).toEqual(["D1", "D2"]);
   });

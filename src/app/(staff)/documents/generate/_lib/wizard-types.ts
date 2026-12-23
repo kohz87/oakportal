@@ -46,8 +46,8 @@ export interface WizardCompany {
 }
 
 export interface WizardState {
-  /** 1: the company and documents. 2: filling them in. */
-  step: 1 | 2;
+  /** 1: the company and documents. 2: filling them in. 3: sending them for signing. */
+  step: 1 | 2 | 3;
   templateIds: string[];
   companyIds: string[];
   category: string;
@@ -71,7 +71,14 @@ export interface WizardState {
   versions: Record<string, number>;
   /** People found by searching the contacts, kept so their names can be shown again. */
   pickedContacts: Record<string, Party>;
+  /** Names this batch when it goes for signing: the server starts one key once, so a copy of the page cannot send it again. */
+  sendKey?: string;
+  /** What was chosen for signing. The email addresses are not in here: they stay on the page. */
+  signing?: SigningChoices;
 }
+
+/** remindEvery: days, or null for no reminders. */
+export type SigningChoices = { message: string; inTurn: boolean; remindEvery: number | null };
 
 export const INITIAL_WIZARD_STATE: WizardState = {
   step: 1,

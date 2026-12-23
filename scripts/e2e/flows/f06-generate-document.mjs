@@ -2,7 +2,7 @@ import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
 import { state } from "../lib/state.mjs";
 
-// 6. Generate a document in two steps, edit the draft and finalise it.
+// 6. Generate a document, save it as a draft, edit the draft and finalise it.
 export async function f06GenerateDocument(page) {
   check(state.companyId, "company from step 1");
   await go(page, "/documents/generate");
@@ -26,7 +26,8 @@ export async function f06GenerateDocument(page) {
   await paper.click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" E2E own wording.");
-  await page.getByRole("button", { name: "Create draft" }).click();
+  check(await page.getByRole("button", { name: "Next: signing" }).count(), "Send for signing is offered beside Save as drafts");
+  await page.getByRole("button", { name: "Save as drafts" }).click();
   await page.getByText("1 generated").waitFor({ timeout: 30000 });
   await go(page, "/documents/generated?q=" + encodeURIComponent(state.stamp));
   const link = page.locator('main a[href^="/documents/generated/c"]').first();

@@ -16,7 +16,7 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Puts a signature and a date for each signer on the last page of each document where they have no signature yet, stacked.
 // Fields already placed are never moved or deleted. A document with signature blocks of its own is left alone: its boxes go on those
-// (placeAnchoredFields), and a block nobody matches waits for a person.
+// (placeAnchoredFields), and a block nobody matches waits for a person. So is one that goes along to be read.
 export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(envelopeOnlySchema, input);
   if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
@@ -26,7 +26,7 @@ export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promis
   const scoped = getScopedDb(ctx);
   const withBlocks = (await loadEnvelopeAnchors(scoped, envelope.id)).map((document) => document.documentId);
   const documents = await scoped.esigningEnvelopeDocument.findMany({
-    where: { envelopeId: envelope.id, id: { notIn: withBlocks } },
+    where: { envelopeId: envelope.id, id: { notIn: withBlocks }, OR: [{ toRead: null }, { toRead: false }] },
     select: { id: true, pageCount: true },
     orderBy: { sortOrder: "asc" },
   });

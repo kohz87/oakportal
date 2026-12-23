@@ -10,6 +10,7 @@ export interface EnvelopeViewDocument {
   sourceId: string | null;
   visibility: CopyVisibility;
   companyId: string | null;
+  toRead?: boolean;
 }
 
 export interface EnvelopeViewRecipient {

@@ -21,6 +21,8 @@ export interface WizardDocument {
   visibility: CopyVisibility;
   /** The company of the vault or generated document; null for uploads, SharePoint copies and documents with none. */
   companyId: string | null;
+  /** It goes along to be read, so it needs no signature. */
+  toRead?: boolean;
 }
 
 export interface WizardSigner {

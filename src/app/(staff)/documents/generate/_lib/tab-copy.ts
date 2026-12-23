@@ -19,6 +19,7 @@ export function tabCopy(state: WizardState): { state: WizardState; whole: boolea
       return maskIdText(text) === text ? live : null;
     }),
   };
-  const counted = ({ masterValues, companyAnswers, personAnswers, own, wording }: WizardState) => JSON.stringify([masterValues, companyAnswers, own, Object.values(wording).map((list) => Object.keys(list)), Object.keys(personAnswers).filter((id) => Object.values(personAnswers[id]!).some((people) => Object.values(people).some((one) => Object.keys(one).length > 0)))]);
+  if (kept.signing && maskIdText(kept.signing.message) !== kept.signing.message) delete kept.signing;
+  const counted = ({ masterValues, companyAnswers, personAnswers, own, wording, signing }: WizardState) => JSON.stringify([signing, masterValues, companyAnswers, own, Object.values(wording).map((list) => Object.keys(list)), Object.keys(personAnswers).filter((id) => Object.values(personAnswers[id]!).some((people) => Object.values(people).some((one) => Object.keys(one).length > 0)))]);
   return { state: kept, whole: counted(kept) === counted(state) };
 }

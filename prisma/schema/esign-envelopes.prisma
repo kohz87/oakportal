@@ -103,6 +103,8 @@ model EsigningEnvelopeDocument {
   pageCount           Int
   sortOrder           Int
   fileSize            Int
+  // Goes along to be read: it needs no signature, and every signer sees it. Null: it has to be signed.
+  toRead              Boolean?
   createdAt           DateTime                          @default(now())
   updatedAt           DateTime                          @updatedAt
   recipientDocuments  EsigningRecipientDocument[]
@@ -162,6 +164,8 @@ model EsigningEnvelopeRecipient {
   consentUserAgent     String?
   viewedAt             DateTime?
   signedAt             DateTime?
+  // The ID of this person's signature (SIG-XXXX-XXXX), made when they finish signing and never changed. Null: not signed yet, or signed before there were any.
+  signatureId          String?                           @unique @db.VarChar(20)
   signedIp             String?
   signedUserAgent      String?
   declinedAt           DateTime?

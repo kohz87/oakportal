@@ -1,0 +1,64 @@
+"use client";
+
+import { Button, ButtonLink, Card, Pill, type PillTone } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
+import type { SendRow } from "../_lib/use-send-batch";
+
+export interface SendResultCardProps {
+  rows: readonly SendRow[];
+  /** Some are still on their way. */
+  busy: boolean;
+  companyName: (id: string) => string;
+  onAgain: (row: SendRow) => void;
+}
+
+const VIEW: Record<SendRow["status"], { label: string; tone: PillTone }> = {
+  waiting: { label: "Waiting", tone: "grey" },
+  sending: { label: "Sending", tone: "blue" },
+  sent: { label: "Sent", tone: "green" },
+  draft: { label: "In e-signing", tone: "amber" },
+  failed: { label: "Not sent", tone: "red" },
+};
+
+// How each company's envelope went. One that did not go out says why, and can be tried again or finished in e-signing; the others are not held up.
+export function SendResultCard({ rows, busy, companyName, onAgain }: SendResultCardProps) {
+  const sent = rows.filter(({ status }) => status === "sent").length;
+  const failed = rows.filter(({ status }) => status === "failed").length;
+  const left = rows.filter(({ status }) => status === "draft").length;
+  const told = [sent > 0 || failed > 0 ? countNoun(sent, "envelope") + " sent" : "", failed > 0 ? failed + " not sent" : "", left > 0 ? left + " to finish in e-signing" : ""].filter(Boolean).join(", ") + ".";
+  return (
+    <Card title={busy ? "Sending for signing" : failed > 0 ? "Not everything was sent" : sent > 0 ? "Sent for signing" : "Ready in e-signing"} subtitle={busy ? "Keep this page open until it is done." : undefined}>
+      <p className="mut" role="status">
+        {busy ? "" : told}
+      </p>
+      <div className="list">
+        {rows.map((row) => {
+          const name = companyName(row.job.companyId);
+          const open = row.status === "draft" || row.status === "failed" ? "/documents/esigning/new?envelope=" : "/documents/esigning/";
+          const people = countNoun(row.job.signers.length, "signer");
+          return (
+            <div key={row.job.companyId} className="li sent-row">
+              <span className="a">
+                <b>{name}</b>
+                <span className={row.status === "failed" ? "form-error" : undefined}>{row.message || people}</span>
+              </span>
+              <span className="acts">
+                {row.status === "failed" ? (
+                  <Button size="sm" disabled={busy} onClick={() => onAgain(row)} aria-label={"Try again for " + name}>
+                    Try again
+                  </Button>
+                ) : null}
+                {row.envelopeId ? (
+                  <ButtonLink size="sm" href={open + row.envelopeId} aria-label={(open.endsWith("=") ? "Open in e-signing: " : "Open the envelope of ") + name}>
+                    {open.endsWith("=") ? "Open in e-signing" : "Open"}
+                  </ButtonLink>
+                ) : null}
+                <Pill tone={VIEW[row.status].tone}>{VIEW[row.status].label}</Pill>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}

@@ -83,6 +83,7 @@ export function buildCertificateInput(
         viewedAt: r.viewedAt,
         consentedAt: r.consentedAt,
         signedAt: r.signedAt,
+        signatureId: r.signatureId,
         ip: r.signedIp ?? r.consentIp,
         userAgent: r.signedUserAgent ?? r.consentUserAgent,
         consentIp: r.consentIp,

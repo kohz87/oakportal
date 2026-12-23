@@ -35,6 +35,12 @@ describe("signatureGaps", () => {
     expect(signatureGaps([doc], [signer], [signature])).toEqual([]);
   });
 
+  it("asks nothing of a document that goes along to be read", () => {
+    const letter = { ...doc, envelopeDocumentId: "d2", name: "Cover letter.pdf" };
+    expect(signatureGaps([doc, { ...letter, toRead: true }], [signer], [signature])).toEqual([]);
+    expect(signatureGaps([doc, letter], [signer], [signature])).toEqual(["Cover letter needs a signature field."]);
+  });
+
   it("asks each signer for one signature somewhere, not one on every document", () => {
     const annex = { ...doc, envelopeDocumentId: "d2", name: "Annex.pdf" };
     const other = { ...signer, id: "r2", name: "Ravi Kumar" };

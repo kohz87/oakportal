@@ -18,7 +18,7 @@ import { loadSigningSession } from "./load-signing-session";
 import { notifyActivatedSigners } from "./notify-activated-signers";
 import { planFieldValues, type PlanField } from "./plan-field-values";
 import { savedPictureFlags } from "./saved-picture-flags";
-import { signUnderLock } from "./sign-under-lock";
+import { signEnvelope } from "./sign-envelope";
 import { signerCtx } from "./signer-ctx";
 
 export interface SubmitSignatureInput {
@@ -102,7 +102,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     const stored = await storeFile(sctx, { name: "initials.png", mimeType: "image/png", bytes: initialsBytes });
     initialsFileId = stored.id;
   }
-  const outcome = await signUnderLock(sctx, {
+  const outcome = await signEnvelope(sctx, {
     envelopeId: input.envelopeId,
     recipientId: input.recipientId,
     writes: plan.writes,

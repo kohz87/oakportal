@@ -52,13 +52,15 @@ export interface SetupDeskProps {
   onNextDocument: (() => void) | null;
   /** Somebody came here with Next blank, so the first blank opens. */
   startAtBlank: boolean;
+  /** Changes when somebody is led to the first blank of the document that is on the screen already. */
+  lead: number | null;
 }
 
 const NOBODY: Readonly<Record<string, string>> = {};
 
 // The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless
 // it is given for this one alone.
-export function SetupDesk({ at, one, company, state, latest, change, documents, nameOf, userId, onNextDocument, startAtBlank }: SetupDeskProps) {
+export function SetupDesk({ at, one, company, state, latest, change, documents, nameOf, userId, onNextDocument, startAtBlank, lead }: SetupDeskProps) {
   const { companyId, templateId } = at;
   const { specs, lists } = company;
   const { shared, questions } = useMemo(() => splitCompanyQuestions(specs), [specs]);
@@ -97,6 +99,12 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
       if (screen.current === mine) screen.current = null;
     };
   }, [editor, screen, opened, showLatest, companyId, templateId]);
+
+  const led = useRef(lead);
+  useEffect(() => {
+    if (lead !== null && lead !== led.current && editor) next.current(true);
+    led.current = lead;
+  }, [lead, editor]);
 
   const others = company.documents.filter((other) => other.templateId !== templateId);
   const read = () => void documents.read(companyId);

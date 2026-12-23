@@ -37,6 +37,7 @@ export function toWizardState(view: EnvelopeViewData): WizardState {
       sourceId: document.sourceId,
       visibility: document.visibility as CopyVisibility,
       companyId: document.companyId,
+      ...(document.toRead ? { toRead: true } : {}),
     })),
     signers,
     copyTo,

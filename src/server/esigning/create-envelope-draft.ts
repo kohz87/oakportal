@@ -2,7 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import { getEsigningCcEmails } from "@/lib/workspace/get-esigning-cc-emails";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ValidationError } from "@/lib/errors";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { addAlwaysCc } from "./add-always-cc";
@@ -15,9 +15,11 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 const MAX_ATTEMPTS = 3;
 
 // Starts a draft envelope, optionally for a company (null means ad hoc). The certificate id is retried on a clash.
+// A caller that must never make two gives the id (batchEnvelopeId): the database then takes the first one only.
 export async function createEnvelopeDraft(
   ctx: Ctx,
   input: unknown,
+  options: { id?: string } = {},
 ): Promise<{ envelopeId: string }> {
   const data = parseOrThrow(createEnvelopeDraftSchema, input);
   // The prepare_envelope act ctx carries the token creator's id, so the draft is theirs.
@@ -37,6 +39,7 @@ export async function createEnvelopeDraft(
       return await scoped.$transaction(async (tx) => {
         const row = await tx.esigningEnvelope.create({
           data: {
+            ...(options.id ? { id: options.id } : {}),
             workspaceId: ctx.workspaceId,
             companyId: data.companyId,
             createdById: userId,
@@ -59,6 +62,7 @@ export async function createEnvelopeDraft(
       });
     } catch (err) {
       const code = (err as { code?: string }).code;
+      if (code === "P2002" && options.id && (await scoped.esigningEnvelope.count({ where: { id: options.id } })) > 0) throw new ConflictError("This envelope is being made already. Wait a moment and try again.");
       if (code === "P2002" && attempt < MAX_ATTEMPTS) continue;
       throw err;
     }

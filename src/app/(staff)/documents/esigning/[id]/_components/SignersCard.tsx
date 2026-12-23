@@ -9,13 +9,14 @@ const COLUMNS: readonly DataColumn<SignerRowData>[] = [
   {
     key: "name",
     label: "Signer",
-    // One line for a signer with nothing to add; a second line only says what is holding them up.
+    // One line for a signer with nothing to add; a second line says what is holding them up, or the ID of their signature.
     render: (row) => (
       <span>
         <b>{row.name}</b> <span className="esg-muted">· {row.role}</span>
       </span>
     ),
-    sub: (row) => (row.note ? <span className={row.declined ? "esg-declined" : undefined}>{row.note}</span> : null),
+    sub: (row) =>
+      row.note ? <span className={row.declined ? "esg-declined" : undefined}>{row.note}</span> : row.signatureId ? <span>Signature ID <span className="mono">{row.signatureId}</span></span> : null,
   },
   { key: "email", label: "Email", render: (row) => breakableEmail(row.email) },
   { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },

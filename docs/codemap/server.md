@@ -2512,6 +2512,9 @@ tests/integration/contacts-communication-phase2.test.ts — Integration tests: m
 tests/integration/esigning-completed-files.test.ts — Tests the zip, the downloaded names matching the listed names (also in the list's popup), combined files and access
 tests/integration/esigning-recipient-links.test.ts — Tests who gets a link from Copy all links, the audit row and refusals, and that consent clears a failed-mail notice
 tests/integration/esigning-schedule.test.ts — Tests expiry and reminder changes, refusals, the next reminder (also after an unsent one) and the race with the expiry job
+tests/integration/send-for-signing-browser.test.ts — Tests: Send for signing in Chrome
+tests/integration/send-for-signing.test.ts — Tests: a batch sent for signing
+tests/integration/signature-ids.test.ts — Tests: the ID of a signature
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
@@ -3069,6 +3072,14 @@ src/server/esigning/certificate-file-name.ts — The file name of the certificat
 src/server/esigning/mail/sender-label.ts — How a mail names who sent it, from the sender and firm names that are known
 src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm names, blank or unreadable
 src/server/esigning/public/completion-preview-matches.test.ts — Tests the review step names who the completion mail goes to, and whether files are linked, as sending does
+src/server/esigning/public/draw-signature-id.invariants.test.ts — Tests: the ID printed under a signature
+src/server/esigning/public/draw-signature-id.ts — Prints the ID of a signature under it, in the signature's own box and clear of the words and lines of the page (marks), and returns the part of the box that is left for the signature above it
+src/server/esigning/public/drawn-lines.ts — The lines a page draws (a rule to sign on, the border of a table), each as its four corners in the page's own space, from the drawing steps pdf.js lists
+src/server/esigning/public/find-free-line.ts — Where a line of this size can stand in the box without touching a word or a line of the page (marks): as low as it can, in the middle before the sides
+src/server/esigning/public/is-signature-id.ts — Whether a typed ID has the form of a signature's (SIG-XXXX-XXXX)
+src/server/esigning/public/read-page-marks.ts — Where the words and the horizontal lines of these pages are, by page, as shares of the page as it is shown (top-left origin)
+src/server/esigning/public/sign-envelope.ts — Signs for one person, in one transaction
+src/server/esigning/public/multiply-matrix.ts — Two PDF transformations as one: n first, then m
 src/server/esigning/load-outbound-plan.ts — Loads a draft for the review step's "who gets what" (the sender and the way mail leaves included), people in the order the completion mail loads them
 src/server/esigning/build-completed-zip.ts — Zips a completed envelope's files under the names the page shows, certificate included
 src/server/esigning/build-envelope-company-where.test.ts — Tests the Company search condition of the envelope list
@@ -3546,6 +3557,8 @@ src/server/esigning/anchors/find-unsigned-block-warnings.ts — One warning for 
 src/server/esigning/anchors/open-sign-lines.ts — The signature blocks of a document no box stands on yet
 src/server/esigning/anchors/open-sign-lines.test.ts — Tests which blocks count as without a box
 src/server/esigning/anchors/refresh-draft-envelopes.ts — A document that was unlocked, changed and finalised again is brought up to date in every envelope not sent yet: its fingerprint and pages, and the boxes on its signature blocks, which move with the text
+src/server/esigning/generate-signature-id.ts — The public id of one signature, for example SIG-4M8T-WQ2C
+src/server/esigning/random-public-code.ts — A code people read from paper and type in: the prefix and two groups of four, for example OAK-7F3K-29QD
 
 ## src/server/generation/person-answers
 src/server/generation/person-answers/item-people.ts — The party keys a batch item was made for, per section tag (configuration.people)
@@ -3581,3 +3594,18 @@ src/server/generation/setup/settle-answers.ts — One company's part of a batch'
 src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
+src/server/generation/signing/assert-nothing-blank.ts — A document goes for signing only when every field in its text is filled in, whatever the page said
+src/server/generation/signing/assert-signer-emails.ts — Every signer needs an email of their own before anything is finalised or made for them
+src/server/generation/signing/batch-envelope-id.ts — The id of the envelope that takes one company's documents of a batch
+src/server/generation/signing/find-batch-envelope.ts — The envelope of one company of a batch, when there is one this person may open
+src/server/generation/signing/load-batch-company.ts — One company's documents of a batch this person started, in the order of the batch
+src/server/generation/signing/load-sign-people.ts — The people the signature blocks of a company's documents name, one group for each person, with the email and the address e-signing itself would fill in for them (its own signer sources, and what this person may see)
+src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Send for signing"
+src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
+src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks)
+src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
+src/server/generation/signing/send-batch-company.ts — Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and places the documents themselves name, and goes out
+src/server/generation/signing/send-batch-schema.ts — One company's documents of a batch, handed to e-signing
+src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to hand the drafts of a batch to e-signing and send them
+src/server/generation/signing/signing-batch-id.ts — The id of the batch one page sends for signing
+src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes for signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope

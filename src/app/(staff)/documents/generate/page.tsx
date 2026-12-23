@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
+import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
+import { maySendForSigning } from "@/server/generation/signing/may-send-for-signing";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
 import { findGenerationCompany } from "@/server/generation/find-generation-company";
@@ -10,7 +12,7 @@ import { GenerateWizard } from "./_components/GenerateWizard";
 
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
 
-// Two steps: choose the documents and companies, then fill in and edit every document before it is made.
+// Choose the documents and companies, fill in and edit every document before it is made, and send them for signing or save them as drafts.
 // Save & Exit keeps the wizard's choices; ?draft=<id> resumes one of the person's own drafts.
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -22,9 +24,11 @@ export default async function Page({ searchParams }: PageProps) {
   const draftParam = query.draft;
   const companyParam = typeof query.companyId === "string" && query.companyId !== "" ? query.companyId : null;
   const ctx = await requireCtx();
-  const [sources, saved, resume] = await Promise.all([
+  const [sources, saved, canSend, transport, resume] = await Promise.all([
     listGenerationSources(ctx),
     listWizardDrafts(ctx),
+    maySendForSigning(ctx),
+    resolveMailTransport(ctx).catch(() => null),
     typeof draftParam === "string"
       ? getWizardDraft(ctx, draftParam).catch((err: unknown) => {
           if (err instanceof NotFoundError) return undefined;
@@ -45,6 +49,8 @@ export default async function Page({ searchParams }: PageProps) {
       initialCompanyId={initialCompanyId}
       sessionScope={ctx.userId + ":" + ctx.workspaceId}
       userId={ctx.userId}
+      canSend={canSend}
+      mailOff={transport?.kind === "outbox"}
       initialTemplateId={typeof preselected === "string" ? preselected : undefined}
       savedDrafts={saved.drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}
       hasOlderDrafts={saved.older}

@@ -22,6 +22,8 @@ export interface SignerRowData {
   status: string;
   viewed: string | null;
   signed: string | null;
+  /** The ID of their signature; null before they sign, and for a signature made before there were IDs. */
+  signatureId: string | null;
   actions: Omit<SignerActionsProps, "envelopeId" | "deliveryMethod">;
   /** A waiting signer with a stored link, so "Copy all links" has something to copy. */
   copyable: boolean;
@@ -56,6 +58,7 @@ export function signerRows(envelope: EnvelopeView, sendsBy: string): SignerRowDa
         status: stopped !== null && envelope.status !== "DECLINED" ? envelope.status : signerStatusKey(recipient, envelope, notEmailed),
         viewed: recipient.viewedAt ? formatDateTimeSgt(recipient.viewedAt) : null,
         signed: recipient.signedAt ? formatDateTimeSgt(recipient.signedAt) : null,
+        signatureId: recipient.signatureId,
         actions: {
           signer: {
             id: recipient.id,
