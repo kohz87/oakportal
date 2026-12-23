@@ -4,6 +4,8 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { partialMap } from "@/lib/templates/partial-map";
 import { listSections } from "@/lib/templates/sections/list-sections";
+import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
+import { listUses } from "@/lib/templates/record-fields/list-uses";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { askedFieldKeys } from "./asked-field-keys";
@@ -11,7 +13,8 @@ import { loadPartials } from "./load-partials";
 import { templateFieldUses } from "./sections/template-field-uses";
 
 // What the Generate wizard offers: active templates with the keys each needs (those inside its standard clauses too), presets and companies.
-// An Oakportal template says which version this is; one with sections also says which section uses each key.
+// An Oakportal template says which version this is; one with sections also says which section uses each key. lists: the
+// company's lists it goes through ({{#each}}); recordKeys: the company fields a Word template names, for its file is not read here.
 export async function listGenerationSources(ctx: Ctx) {
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
@@ -42,10 +45,14 @@ export async function listGenerationSources(ctx: Ctx) {
       const state = word.get(template.id);
       const uses = state ? null : templateFieldUses(template, partials);
       const placeholderKeys = uses ? uses.map((use) => use.key) : askedFieldKeys(template.placeholders, state ?? null);
+      const lists = uses && isTiptapNode(template.contentJson) ? listUses(template.contentJson, partials) : [];
+      const recordKeys = state ? (readOakDocMetadata(template.contentJson)?.fieldTags ?? []).filter((tag) => tag.startsWith("company.")) : [];
       const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map(({ attrs }) => ({ attrs })) : [];
       return {
       ...(uses ? { version: template.version } : {}),
       ...(uses && sections.length > 0 ? { uses, sections } : {}),
+      ...(lists.length > 0 ? { lists } : {}),
+      ...(recordKeys.length > 0 ? { recordKeys } : {}),
       id: template.id,
       name: template.name,
       category: template.category,

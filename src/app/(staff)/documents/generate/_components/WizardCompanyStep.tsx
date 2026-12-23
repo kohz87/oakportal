@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button, Card, describeEmpty, EmptyState, SearchField } from "@/components/ui";
 import { Pager } from "@/components/ui/Pager";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -23,7 +23,7 @@ export interface WizardCompanyStepProps {
 }
 
 // Step 2: pick one or more companies, 20 to a page. Every chosen template is drafted for each chosen company. The chosen ones stay in
-// view as chips and under "Selected", whatever page or search is showing.
+// view as chips and under "Selected", whatever page or search is showing. On a phone each has a link to what its record fills in.
 export function WizardCompanyStep({ companies, selectedIds, query, templateCount, onToggle, onQuery }: WizardCompanyStepProps) {
   const [page, setPage] = useState(1);
   const [view, setView] = useState<"all" | "selected">("all");
@@ -82,13 +82,21 @@ export function WizardCompanyStep({ companies, selectedIds, query, templateCount
           {paginateRows(visible, current, PAGE_SIZE).map((company) => {
             const chosen = selectedIds.includes(company.id);
             return (
-              <label key={company.id} className={chosen ? "li wiz-pick on" : "li wiz-pick"}>
-                <input type="checkbox" checked={chosen} disabled={!chosen && full} onChange={() => onToggle(company.id)} aria-label={"Choose " + company.name} />
-                <span className="a">
-                  <b>{company.name}</b>
-                  <span>UEN {company.uen}</span>
-                </span>
-              </label>
+              <Fragment key={company.id}>
+                <label className={chosen ? "li wiz-pick on" : "li wiz-pick"}>
+                  <input type="checkbox" checked={chosen} disabled={!chosen && full} onChange={() => onToggle(company.id)} aria-label={"Choose " + company.name} />
+                  <span className="a">
+                    <b>{company.name}</b>
+                    <span>UEN {company.uen}</span>
+                  </span>
+                </label>
+                {/* On a phone the picked companies' details stand below the whole list. */}
+                {chosen ? (
+                  <a className="wiz-pick-more" href="#company-summary" aria-label={"See what the record of " + company.name + " fills in"}>
+                    See what its record fills in
+                  </a>
+                ) : null}
+              </Fragment>
             );
           })}
         </div>

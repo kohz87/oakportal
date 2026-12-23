@@ -126,7 +126,7 @@ describe("sections in a batch", () => {
     // The page shows what the server then does.
     const wizard = (await listGenerationSources(t.ctx)).templates.filter(({ id }) => id === t.template.id);
     const loaded = await loadWizardRuleValues(t.ctx, { ...input, masterValues: {} });
-    const shown = sectionPlan({ templates: wizard, companyIds: input.companyIds, ticks, shared: input.masterValues, loaded });
+    const shown = sectionPlan({ templates: wizard, companyIds: input.companyIds, ticks, shared: input.masterValues, loaded: loaded.values });
     for (const one of shown) expect(one.decisions.map(({ id, on, by }) => ({ id, on, by }))).toEqual(stored.get(one.companyId));
   });
 
@@ -200,6 +200,6 @@ describe("sections in a batch", () => {
   it("another workspace's company or template gives nothing about its records", async () => {
     const [t, stranger] = [await setup("sections-own", 1), await setup("sections-stranger", 1)];
     await expect(loadWizardRuleValues(stranger.ctx, { templateIds: [stranger.template.id], companyIds: [t.companies[0]!.id] })).rejects.toThrow("no longer available");
-    expect(await loadWizardRuleValues(stranger.ctx, { templateIds: [t.template.id], companyIds: [stranger.companies[0]!.id] })).toEqual({});
+    expect(await loadWizardRuleValues(stranger.ctx, { templateIds: [t.template.id], companyIds: [stranger.companies[0]!.id] })).toEqual({ values: {}, hidden: {} });
   });
 });

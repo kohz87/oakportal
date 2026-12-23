@@ -7,9 +7,11 @@ import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
 import { personItem } from "@/lib/templates/oak-doc/person-item";
 import { findAnswerPerson } from "./find-answer-person";
 import { loadCompanyPeople } from "./load-company-people";
+import { readRecordChanges, type RecordChanges } from "./read-record-changes";
 
 // typedIds: the full ID numbers a person typed for Someone else, by field. No record holds them, so they go straight to the printed copy.
-export type ResolvedAnswers = { values: Record<string, string>; dates: Record<string, string>; idKeys: Record<string, string>; typedIds: Record<string, string> };
+// record: the company record's own values changed for this batch.
+export type ResolvedAnswers = { values: Record<string, string>; dates: Record<string, string>; idKeys: Record<string, string>; typedIds: Record<string, string>; record: RecordChanges };
 
 // What one company's answers print: the name or amount under the question's key and a picked person's other details beside it. ID numbers
 // are masked here, a typed one too; idKeys says whose each picked one is, so the printed copy can carry the full number. A person no longer
@@ -18,7 +20,7 @@ export async function resolveCompanyAnswers(
   ctx: Ctx,
   input: { companyId: string; answers: Readonly<Record<string, StoredCompanyAnswer>>; questions: readonly CompanyQuestion[]; since: Date; place?: string },
 ): Promise<ResolvedAnswers> {
-  const resolved: ResolvedAnswers = { values: {}, dates: {}, idKeys: {}, typedIds: {} };
+  const resolved: ResolvedAnswers = { values: {}, dates: {}, idKeys: {}, typedIds: {}, record: readRecordChanges(input.answers) };
   const asked = input.questions.flatMap((question) => {
     const answer = input.answers[question.key];
     return answer ? [{ question, answer }] : [];

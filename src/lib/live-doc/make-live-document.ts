@@ -43,6 +43,8 @@ export type MakeLiveInput = {
   idKeys: Readonly<Record<string, string>>;
   // The people chosen for the repeated sections, by the name of their list (liveListName).
   people?: Readonly<Record<string, readonly LivePerson[]>>;
+  // The record fields whose value was changed for the batch: theirs did not come from the record.
+  changed?: ReadonlySet<string>;
   // The company's name, shown beside the values copied from its record.
   companyName: string;
   at: string;
@@ -99,7 +101,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     const spec = input.specs.find((one) => one.key === key);
     const value = formatTokenValue(lookupPath(root, key)) ?? "";
     const idKey = Object.hasOwn(input.idKeys, key) && (value === "" || isMaskedId(value)) ? input.idKeys[key]! : null;
-    const source = idKey ? "company" : fieldSource(key);
+    const source = idKey ? "company" : input.changed?.has(key) ? "batch" : fieldSource(key);
     return {
       value,
       type: spec?.type ?? (value.includes("\n") ? "textarea" : "text"),

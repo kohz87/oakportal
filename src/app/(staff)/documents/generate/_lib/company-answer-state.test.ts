@@ -61,5 +61,12 @@ describe("company answers in the wizard", () => {
 
   it("keeps nothing typed in the browser tab", () => {
     expect(sessionCompanyAnswers({ a: { x: { text: "S1234567D", details: { y: "S1234567D" } }, z: { fee: "f1" } } })).toEqual({ a: { z: { fee: "f1" } } });
+    // A changed record value is neither, so it is still there after a refresh; an ID number typed in one is not.
+    const changed = { a: { "company.registeredAddress": { text: "2 ZZ Quay" }, "company.incorporationDate": { text: "2020-02-29" } } };
+    expect(sessionCompanyAnswers(changed)).toEqual(changed);
+    // One too long for a batch would make the whole batch unreadable after a refresh, so only it is lost.
+    const long = { text: "Z".repeat(501) };
+    expect(sessionCompanyAnswers({ a: { ...changed.a, "company.registeredAddress": long } })).toEqual({ a: Object.fromEntries(Object.entries(changed.a).filter(([key]) => key !== "company.registeredAddress")) });
+    expect(sessionCompanyAnswers({ a: { "company.name": { text: "ZZ S1234567D" }, "company.uen": { text: "ZZ" } } })).toEqual({ a: {} });
   });
 });

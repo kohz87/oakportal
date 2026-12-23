@@ -21,12 +21,14 @@ export interface FieldInputProps {
   placeholder?: string;
   /** A quiet line under the control ("Only for ZZ Kopi Lane"). */
   hint?: string;
+  /** The most characters a text box takes, when it is not the usual 500 (5,000 for a long text). */
+  maxLength?: number;
   onChange: (value: string) => void;
 }
 
 // One value's control, from its type: a date box, a time box, a number or amount box, a long text box, a dropdown for a
 // choice and for yes or no, or a plain text box. An amount is grouped when it leaves the box and shows "S$" before it.
-export function FieldInput({ spec, name, value, problem, placeholder, hint, onChange }: FieldInputProps) {
+export function FieldInput({ spec, name, value, problem, placeholder, hint, maxLength, onChange }: FieldInputProps) {
   const errorId = useId();
   const invalid = problem ? true : undefined;
   const describedBy = problem ? errorId : undefined;
@@ -68,7 +70,7 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, onCh
         name={name}
         rows={spec.key === "resolution.items" ? 8 : 4}
         value={value}
-        maxLength={5000}
+        maxLength={maxLength ?? 5000}
         placeholder={spec.key === "resolution.items" ? "Subject of the resolutions (optional)\n## FIRST RESOLUTION HEADING\nRESOLVED that ...\n## SECOND RESOLUTION HEADING\nRESOLVED that ..." : placeholder}
         aria-invalid={invalid} aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
@@ -82,7 +84,7 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, onCh
         onChange={(event) => onChange(event.target.value)}
       />
     ) : (
-      <TextInput name={name} value={value} maxLength={500} aria-invalid={invalid} aria-describedby={describedBy} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
+      <TextInput name={name} value={value} maxLength={maxLength ?? 500} aria-invalid={invalid} aria-describedby={describedBy} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
     );
 
   return (

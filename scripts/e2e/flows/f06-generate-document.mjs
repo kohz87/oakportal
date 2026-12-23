@@ -12,6 +12,13 @@ export async function f06GenerateDocument(page) {
   await page.getByPlaceholder("Search by name or UEN").fill(state.stamp);
   await page.locator('main input[type="checkbox"]:visible').first().check();
   await page.getByRole("button", { name: "Next: configure" }).click();
+  // The company's record is shown first; a value opens for these documents only and goes back, with the focus following.
+  const record = page.locator("#company-record");
+  await record.getByRole("button", { name: /^Change .+ for / }).first().click({ timeout: 30000 });
+  check(await record.locator(".rec-change :is(input,textarea):focus").count(), "the opened box has the focus");
+  check((await record.getByText("Changed for these documents").count()) === 0, "opening a box changes nothing");
+  await record.getByRole("button", { name: /^Use the record's / }).first().click();
+  check((await record.locator(".rec-change").count()) === 0, "the record's value is back");
   await page.getByRole("button", { name: "Next: review" }).click();
   await page.getByRole("button", { name: /Generate 1 draft/ }).click();
   await page.getByText("1 generated").waitFor({ timeout: 30000 });

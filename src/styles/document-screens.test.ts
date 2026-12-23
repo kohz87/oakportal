@@ -33,6 +33,12 @@ describe("the screens of document generation", () => {
     expect(css("documents")).toContain(".gen-main+.side-col>.card:last-child{flex:0 0 auto}");
   });
 
+  it("a value from the company record shows in full, its row wraps on a phone, and only there a picked company links to its details", () => {
+    expect(css("documents")).toContain(".li .a>span.rec-value{display:block;-webkit-line-clamp:none;overflow:visible}");
+    expect(css("documents")).toContain(".li.rec-row{flex-wrap:wrap}.li.rec-row>.a{flex:1 1 180px}");
+    expect(css("documents")).toMatch(/\.wiz-pick-more\{display:none[^\n]*\n@media\(max-width:959\.98px\),\(max-height:560px\)\{\.wiz-pick-more\{display:block\}\}/);
+  });
+
   it("the editor's toolbar is one row that scrolls on a phone, with its menus over the page", () => {
     expect(paper).toMatch(/@media \(max-width:600px\)\{\.tpl-toolbar:not\(\.tpl-toolbar-flat\)\{flex-wrap:nowrap;overflow-x:auto/);
     expect(paper).toMatch(/\.tpl-pop-list\{position:fixed/);

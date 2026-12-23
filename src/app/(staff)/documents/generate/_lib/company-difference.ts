@@ -7,7 +7,7 @@ export function companyDifference(sections: readonly { attrs: SectionAttrs }[], 
   const parts = decisions.flatMap((decision) => {
     const section = sections.find(({ attrs }) => attrs.id === decision.id);
     if (!section || (decision.by !== "person" && decision.by !== "rule")) return [];
-    return [(decision.on ? "With " : "Without ") + sectionLabel(section.attrs.title) + (decision.by === "rule" ? " (rule)." : ".")];
+    return [(decision.on ? "With " : "Without ") + sectionLabel(section.attrs.title) + (decision.by !== "rule" ? "." : decision.hidden ? " (decided by a contact you can't see)." : " (rule).")];
   });
   return parts.length > 0 ? parts.join(" ") : "Same as the batch.";
 }

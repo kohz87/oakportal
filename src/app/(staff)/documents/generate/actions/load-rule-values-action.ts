@@ -2,8 +2,7 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
-import type { RuleValues } from "@/server/generation/sections/load-rule-values";
-import { loadWizardRuleValues } from "@/server/generation/sections/load-wizard-rule-values";
+import { loadWizardRuleValues, type WizardRuleValues } from "@/server/generation/sections/load-wizard-rule-values";
 import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
 
@@ -18,7 +17,7 @@ export interface RuleValuesInput {
 }
 
 // What the sections' rules read for each chosen company, from its record and its own answers.
-export async function loadRuleValuesAction(input: RuleValuesInput): Promise<ActionResult<{ values: RuleValues }>> {
+export async function loadRuleValuesAction(input: RuleValuesInput): Promise<ActionResult<{ values: WizardRuleValues }>> {
   try {
     return { ok: true, values: await loadWizardRuleValues(await requireCtx(), input) };
   } catch (err) {

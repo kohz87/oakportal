@@ -31,6 +31,13 @@ describe("runGenerationBatch when the server cannot be reached", () => {
     expect(last[0]?.status).toBe("FAILED");
     expect(last[0]?.message).toContain("could not be reached");
   });
+  it("says only that a contact detail is missing to somebody who may not read contacts", async () => {
+    start.mockResolvedValue(started);
+    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["hidden.contactDetail", "bank"], message: "" });
+    let last: { message: string }[] = [];
+    await runGenerationBatch(input, (rows) => (last = rows));
+    expect(last[0]!.message).toBe("Missing: a contact detail, Bank");
+  });
   it("shows a made document's missing values and its dead references together", async () => {
     start.mockResolvedValue(started);
     item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["bank"], message: "1 reference points to a section this document does not have." });

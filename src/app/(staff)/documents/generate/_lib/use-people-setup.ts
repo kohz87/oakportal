@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { defaultPicks } from "@/lib/templates/party/default-picks";
 import { legacyAnswersToPicks } from "@/lib/templates/party/legacy-answers-to-picks";
 import type { Party, PartyPicks } from "@/lib/templates/party/party-types";
@@ -9,20 +9,23 @@ import { listsInUse } from "./lists-in-use";
 import { personAnswerProblems } from "./person-answer-problems";
 import { peoplePayload } from "./people-payload";
 import { pickProblems } from "./pick-problems";
+import { refreshedPicks } from "./refreshed-picks";
 import { setPersonAnswer } from "./set-person-answer";
 import { togglePick } from "./toggle-pick";
 import { usePersonQuestions } from "./use-person-questions";
 import type { WizardState } from "./wizard-types";
 
 // The People card's state: the lists the chosen templates ask about, the picks, and the answers per picked person. When the lists load,
-// one with no picks yet gets its defaults, and answers saved by name (before people had keys) move to their keys.
-export function usePeopleSetup(state: WizardState, update: (patch: Partial<WizardState>) => void, templateIds: readonly string[], plan: Parameters<typeof listsInUse>[1], onFilled?: (patch: Partial<WizardState>) => void) {
-  const { sections: all, loading, error } = usePersonQuestions(templateIds, state.companyIds);
+// one with no picks yet gets its defaults, and answers saved by name (before people had keys) move to their keys. again: a higher number reads the lists once more, and one nobody changed follows the record.
+export function usePeopleSetup(state: WizardState, update: (patch: Partial<WizardState>) => void, templateIds: readonly string[], plan: Parameters<typeof listsInUse>[1], onFilled?: (patch: Partial<WizardState>) => void, again = 0) {
+  const { sections: all, loading, error } = usePersonQuestions(templateIds, state.companyIds, again);
+  const before = useRef(all);
   // Lists whose sections are all off keep their picks, but are neither shown, checked nor sent.
   const sections = listsInUse(all, plan);
 
   useEffect(() => {
-    let people: PartyPicks = state.people;
+    let people: PartyPicks = refreshedPicks(state.people, before.current, all);
+    if (all.length > 0) before.current = all;
     let personAnswers: Record<string, OakDocPersonAnswers> = state.personAnswers;
     for (const section of all) {
       for (const company of section.companies) {
@@ -72,6 +75,15 @@ export function usePeopleSetup(state: WizardState, update: (patch: Partial<Wizar
     });
   };
 
+  // Everyone the record gives for a list again, as when the page opened.
+  const pickRecord = (companyId: string, tag: string) => {
+    const section = all.find((one) => one.section === tag);
+    const company = section?.companies.find((one) => one.companyId === companyId);
+    if (!section || !company) return;
+    const candidates = [...new Map([...company.officers, ...company.shareholders].map((party) => [party.key, party])).values()];
+    update({ people: { ...state.people, [companyId]: { ...state.people[companyId], [tag]: defaultPicks(section.rule, candidates) } } });
+  };
+
   const answer = (companyId: string, tag: string, personKey: string, field: string, value: string) =>
     update({ personAnswers: setPersonAnswer(state.personAnswers, { companyId, section: tag, personKey, fieldKey: field }, value) });
 
@@ -84,6 +96,7 @@ export function usePeopleSetup(state: WizardState, update: (patch: Partial<Wizar
     answerProblems: personAnswerProblems(sections, state.personAnswers, state.masterValues, chosen),
     chosen,
     toggle,
+    pickRecord,
     answer,
     payload: { people, personAnswers: state.personAnswers },
   };

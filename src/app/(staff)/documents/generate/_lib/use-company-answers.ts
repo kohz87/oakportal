@@ -8,9 +8,9 @@ import { withDefaultAnswers } from "./with-default-answers";
 import type { WizardState } from "./wizard-types";
 
 // The "For each company" card's state: what each chosen company offers for the person and fee questions, and how an answer is kept. A question nobody
-// has touched gets its default (the only person who fits, the named service's single fee) when the lists arrive.
-export function useCompanyAnswers(state: WizardState, update: (patch: Partial<WizardState>) => void, questions: readonly CompanyQuestion[], templateVersions: Readonly<Record<string, number>>, onFilled?: (patch: Partial<WizardState>) => void) {
-  const { sources, loading, error } = useCompanySources(questions.length > 0, state.templateIds, state.companyIds, templateVersions);
+// has touched gets its default (the only person who fits, the named service's single fee) when the lists arrive. again: a higher number reads the lists once more.
+export function useCompanyAnswers(state: WizardState, update: (patch: Partial<WizardState>) => void, questions: readonly CompanyQuestion[], templateVersions: Readonly<Record<string, number>>, onFilled?: (patch: Partial<WizardState>) => void, again = 0) {
+  const { sources, loading, error } = useCompanySources(questions.length > 0, state.templateIds, state.companyIds, templateVersions, again);
 
   useEffect(() => {
     const companyAnswers = withDefaultAnswers(state.companyAnswers, questions, sources);

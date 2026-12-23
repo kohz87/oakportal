@@ -1,11 +1,9 @@
 import { Element, type ChildNode } from "domhandler";
-import { applyFieldCase } from "./apply-field-case";
 import { childNamed } from "./child-named";
 import { detachNode } from "./detach-node";
 import { findDescendants } from "./find-descendants";
-import { formatPatternDate } from "./format-pattern-date";
-import { readTitleOptions } from "./read-title-options";
-import { sdtPropertyVal } from "./sdt-property-val";
+import { printControlValue } from "./print-control-value";
+import { readControlStyle } from "./read-control-style";
 import { setTextValue } from "./set-text-value";
 
 // Writes a value into a field's content control, as Oakcloud does: the first text keeps its run formatting, line breaks become Word
@@ -17,11 +15,8 @@ export function writeControlValue(sdt: Element, value: string, isoDate?: string)
   const texts = findDescendants(content, "w:t");
   const first = texts[0];
   if (!first) return false;
-  const options = readTitleOptions(sdtPropertyVal(sdt, "alias"));
   const properties = childNamed(sdt, "w:sdtPr");
-  const pattern = childNamed(childNamed(properties, "w:date"), "w:dateFormat")?.attribs["w:val"] ?? options.dateFormat;
-  const dated = isoDate && pattern ? formatPatternDate(isoDate, pattern) : undefined;
-  const [firstLine = "", ...rest] = applyFieldCase(dated ?? value, options.textCase).replace(/\r\n?/g, "\n").split("\n");
+  const [firstLine = "", ...rest] = printControlValue(value, readControlStyle(sdt), isoDate).replace(/\r\n?/g, "\n").split("\n");
   for (const name of ["w:br", "w:cr"]) {
     for (const lineBreak of findDescendants(content, name)) {
       if (lineBreak.attribs["w:type"] !== "page") detachNode(lineBreak);

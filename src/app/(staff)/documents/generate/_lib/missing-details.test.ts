@@ -20,14 +20,16 @@ describe("what Configure asks the server about the companies", () => {
     const picked = { a: { "newDirector.name": { person: "officer:1" }, bank: { text: "ZZ" } }, b: { "newDirector.name": { text: "ZZ Typed" } } };
     expect(configureDetailsInput({ plan: [plan("a", ["company.uen", "bank"], ["year_end"], template("t", 4, PERSON_SPECS)), plan("b", ["company.uen"])], specs: [YEAR], shared: { year_end: "2026-06-30" }, answers: picked })).toEqual({
       templateIds: ["t"], companyIds: ["a", "b"], templateVersions: { t: 4 }, companyAnswers: { a: { "newDirector.name": { person: "officer:1" } } },
-      documents: [{ companyId: "a", yearEnd: "2026-06-30", keys: ["company.uen"] }, { companyId: "b", yearEnd: undefined, keys: ["company.uen"] }],
+      documents: [{ companyId: "a", templateId: "t", yearEnd: "2026-06-30", keys: ["company.uen"] }, { companyId: "b", templateId: "t", yearEnd: undefined, keys: ["company.uen"] }],
     });
   });
 
-  it("asks nothing when nothing comes from a record, and leaves a Word template out", () => {
+  it("asks nothing when nothing comes from a record, and leaves out a Word template that names no company field", () => {
     const ask = (one: DocumentPlan) => configureDetailsInput({ plan: [one], specs: [], shared: {}, answers: {} });
     expect(ask(plan("a", ["bank"]))).toBeNull();
     expect(ask(plan("a", ["company.uen"], [], template("w")))).toBeNull();
+    // A Word template has no version, and the server reads its file for what it really prints.
+    expect(ask(plan("a", [], [], { ...template("w"), recordKeys: ["company.uen"] }))).toEqual({ templateIds: ["w"], companyIds: ["a"], templateVersions: {}, companyAnswers: {}, documents: [{ companyId: "a", templateId: "w", yearEnd: undefined, keys: ["company.uen"] }] });
   });
 
   // Regression: a pick only a Word template asks for made the server refuse, and the check was lost for every company.
@@ -45,12 +47,14 @@ describe("what Configure says is missing", () => {
   const asks = (printed: string[]) => () => ({ questions: [PERSON], printed: new Set(printed) });
 
   it("names the blanks of the record and of the picked person by company, and only those a document prints", () => {
-    const found = { a: { missing: ["company.registeredAddress"], people: { "newDirector.idNumber": "S••••567D", "newDirector.address": " " } }, b: { missing: [], people: {} } };
+    const found = { a: { missing: ["company.registeredAddress"], people: { "newDirector.idNumber": "S••••567D", "newDirector.address": " " }, record: [] }, b: { missing: [], people: {}, record: [] } };
     const [only, ...more] = missingDetails(found, companies, asks(["newDirector.idNumber", "newDirector.address"]));
     expect(more).toEqual([]);
     expect(only!.company).toBe("ZZ A");
     expect(only!.labels).toEqual([expect.stringMatching(/address/i), "New director address"]);
     expect(missingDetails(found, companies, asks([]))[0]!.labels).toHaveLength(1);
+    // A value given for these documents is no longer a blank.
+    expect(missingDetails(found, companies, asks([]), { a: { "company.registeredAddress": { text: "2 ZZ Road" } } })).toEqual([]);
     expect(missingDetails({}, companies, asks([]))).toEqual([]);
   });
 

@@ -15,10 +15,12 @@ export async function decideItemSections(
     specs: readonly FieldSpec[];
     master: Readonly<Record<string, string>>;
     answers: Readonly<Record<string, string>>;
+    /** The company record's values changed for this batch, as they print. */
+    record?: Readonly<Record<string, string>>;
   },
 ): Promise<SectionDecision[]> {
   const { template, companyId, person = {}, batch = {} } = input;
   const open = template.sections.filter(({ attrs: { id } }) => !Object.hasOwn(person, id) && !Object.hasOwn(batch, id));
-  const values = await loadRuleValues(ctx, { templates: [{ ...template, sections: open }], specs: input.specs, master: input.master, companies: [{ id: companyId, answers: input.answers }] });
+  const values = await loadRuleValues(ctx, { templates: [{ ...template, sections: open }], specs: input.specs, master: input.master, companies: [{ id: companyId, answers: input.answers, record: input.record }] });
   return decideSections(template.sections, { person, batch, values: values[companyId]?.[template.id] ?? {} });
 }

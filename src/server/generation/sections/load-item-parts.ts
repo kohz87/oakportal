@@ -12,6 +12,7 @@ import { itemPersonAnswers } from "../person-answers/item-person-answers";
 import { loadRepeatPeople, type RepeatPeople } from "../repeats/load-repeat-people";
 import { batchQuestions } from "../sources/batch-questions";
 import { readItemAnswers } from "../sources/read-item-answers";
+import { readRecordChanges } from "../sources/read-record-changes";
 import { resolveCompanyAnswers, type ResolvedAnswers } from "../sources/resolve-company-answers";
 import { decideItemSections } from "./decide-item-sections";
 import type { BatchTemplate } from "./load-batch-templates";
@@ -42,10 +43,10 @@ export async function loadItemParts(
   const { configuration, companyId, master, template } = input;
   const { specs, questions } = batchQuestions(input.templates);
   const answers = await resolveCompanyAnswers(ctx, { companyId, answers: readItemAnswers(configuration), questions, since: input.since }).catch((err: unknown): ResolvedAnswers => {
-    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {}, typedIds: {} };
+    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {}, typedIds: {}, record: readRecordChanges(readItemAnswers(configuration)) };
     throw err;
   });
-  const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values });
+  const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values, record: answers.record.values });
   const { printed, asked } = fieldsInUse(template.uses, decisions);
   const typed = { ...formatFieldValues(master, specs).values, ...answers.values };
   const people = await loadRepeatPeople(ctx, {

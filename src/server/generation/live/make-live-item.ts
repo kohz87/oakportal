@@ -13,6 +13,7 @@ import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { lookupPath } from "@/lib/templates/lookup-path";
+import { withRecordChanges } from "@/lib/templates/record-fields/with-record-changes";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { sectionedDocSchema } from "@/lib/templates/sections/sectioned-doc-schema";
@@ -32,7 +33,7 @@ export async function makeLiveItem(
   const { template, parts } = input;
   if (!isTiptapNode(template.contentJson)) return null;
   const loaded = await loadPrintData(ctx, input.companyId, { idFields: [], idKeys: {}, documentYearEnd: parts.yearEnd, mayPrint: false, secrets: new Set() });
-  const data = withMasterValues(parts.typed, loaded.data);
+  const data = withMasterValues(parts.typed, withRecordChanges(loaded.data, parts.answers.record.values));
   const deciders = readItemDeciders(input.configuration);
   const whole = makeLiveDocument({
     template: template.contentJson,
@@ -42,6 +43,7 @@ export async function makeLiveItem(
     specs: parts.specs,
     peopleIdKeys: loaded.peopleIdKeys,
     idKeys: parts.answers.idKeys,
+    changed: new Set(Object.keys(parts.answers.record.values)),
     people: Object.fromEntries(template.sections.flatMap(({ attrs }) => {
       const tag = repeatListTag(attrs);
       return tag === null || !parts.people[tag] ? [] : [[liveListName(attrs)!, parts.people[tag].map((person) => toLivePerson(person))]];

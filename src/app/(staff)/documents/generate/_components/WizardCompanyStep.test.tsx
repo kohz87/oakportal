@@ -24,6 +24,10 @@ function renderStep(overrides: Partial<{ selectedIds: string[]; templateCount: n
 }
 
 describe("WizardCompanyStep", () => {
+  it("gives each picked company, and no other, a link to what its record fills in, which is below the list on a phone", () => {
+    const links = [...renderStep({ selectedIds: ["co2"] }).matchAll(/<a[^>]*href="#company-summary"[^>]*>/g)].map(([tag]) => tag);
+    expect(links).toEqual([expect.stringContaining('aria-label="See what the record of ZZ UX TEST Company 2 fills in"')]);
+  });
   it("shows one page of 20 of the 45 companies", () => {
     const html = renderStep();
     expect(html.match(/type="checkbox"/g)?.length).toBe(20);

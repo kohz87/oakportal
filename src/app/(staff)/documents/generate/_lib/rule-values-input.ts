@@ -9,7 +9,8 @@ import type { RuleValuesInput } from "../actions/load-rule-values-action";
 import type { WizardTemplate } from "./wizard-types";
 
 // What to ask the server so that the sections' rules can be shown, or null when every rule tests a shared value (the page knows those).
-// Only what such a rule depends on is sent: the year end that always prints, and the answers to the person and fee questions a rule tests.
+// Only what such a rule depends on is sent: the year end that always prints, the answers to the person and fee questions a rule tests, and
+// the changed record value it tests.
 export function ruleValuesInput(input: {
   templates: readonly WizardTemplate[];
   companyIds: readonly string[];
@@ -30,7 +31,7 @@ export function ruleValuesInput(input: {
   const certain = new Set(templates.flatMap(({ uses = [], sections = [] }) => certainFieldKeys(uses, sections)));
   const yearEnds = [...fields].some(isCompanyDerivedKey) ? specs.filter((spec) => certain.has(spec.key) && documentYearEnd([spec], {}) !== undefined) : [];
   const asked = questionsInUse(input.questions, fields).map(({ key }) => key);
-  const answers = Object.entries(input.answers).map(([companyId, own]) => [companyId, Object.fromEntries(Object.entries(own).filter(([key]) => asked.includes(key)))] as const);
+  const answers = Object.entries(input.answers).map(([companyId, own]) => [companyId, Object.fromEntries(Object.entries(own).filter(([key]) => asked.includes(key) || (isCompanyDerivedKey(key) && fields.has(key))))] as const);
   return {
     templateIds: input.templates.map(({ id }) => id),
     companyIds: [...companyIds],

@@ -10,6 +10,7 @@ import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
 import { findDeadRefs } from "@/lib/templates/numbering/find-dead-refs";
+import { withRecordChanges } from "@/lib/templates/record-fields/with-record-changes";
 import { printedTemplateText } from "@/lib/templates/sections/printed-template-text";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
@@ -86,11 +87,11 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
         mayPrint: await mayPrintFullIds(ctx),
         secrets,
       });
-      const data = withMasterValues(typed, { ...loaded.data, ...people });
+      const data = withMasterValues(typed, { ...withRecordChanges(loaded.data, answers.record.values), ...people });
       const html = renderTemplateHtml({
         contentJson: template.contentJson,
         contentHtml: template.content,
-        data: withMasterValues({ ...typed, ...loaded.idValues, ...answers.typedIds }, { ...loaded.printData, ...peopleToPrint(people, loaded.numbers) }),
+        data: withMasterValues({ ...typed, ...loaded.idValues, ...answers.typedIds }, { ...withRecordChanges(loaded.printData, answers.record.values), ...peopleToPrint(people, loaded.numbers) }),
         partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
         // The sections as decided, so the printed copy cannot decide again on full ID numbers.
         ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
