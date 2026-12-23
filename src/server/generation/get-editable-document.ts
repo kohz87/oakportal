@@ -1,9 +1,11 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { documentLetterRule } from "./document-letter-rule";
 import { isWordDocument } from "./is-word-document";
 import { readStoredLive } from "./live/read-stored-live";
 import { loadLiveDocument } from "./load-live-document";
+import { versionLetter } from "./versions/version-letter";
 import { readEditableHtml } from "./read-editable-html";
 import { documentRefSchema } from "./schemas";
 
@@ -25,5 +27,7 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
     // Set for a document with live fields; the others are edited as HTML.
     live: readStoredLive(doc),
     html: readEditableHtml(doc.content),
+    follows: documentLetterRule(doc.content) === "now",
+    letter: versionLetter({ content: doc.content, contentJson: null }),
   };
 }

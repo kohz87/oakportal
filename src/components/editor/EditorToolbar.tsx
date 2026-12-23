@@ -3,8 +3,10 @@
 import type { ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import type { PlaceholderEntry, RepeatBlock } from "@/lib/templates/placeholder-catalogue";
+import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import { ToolbarButton } from "./ToolbarButton";
 import { EditorHistoryButtons } from "./EditorHistoryButtons";
+import { LetterControls } from "./LetterControls";
 import { TableEditButtons } from "./TableEditButtons";
 import { PlaceholderMenu } from "./PlaceholderMenu";
 import { SectionMenu } from "./SectionMenu";
@@ -22,7 +24,9 @@ export interface EditorToolbarProps {
   documentMode?: boolean;
   // The template editor: the menu for sections and references to them.
   sections?: boolean;
-  // Compact: Bold, Italic, Underline, Numbered list and the Insert field and Insert partial menus (the partial editor).
+  // The font and spacing of the page, which text without its own has. Without it (a partial) they are not known here.
+  page?: PageLetter;
+  // Compact: font, size, Bold, Italic, Underline, Numbered list and the Insert field and Insert partial menus (the partial editor).
   compact?: boolean;
   // Compact mode: a control at the right end of the toolbar row.
   end?: ReactNode;
@@ -36,7 +40,7 @@ const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
 ];
 
 // The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
-export function EditorToolbar({ editor, partials = [], documentMode = false, sections = false, compact = false, end }: EditorToolbarProps) {
+export function EditorToolbar({ editor, partials = [], documentMode = false, sections = false, compact = false, end, page }: EditorToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   const insertField = (entry: Pick<PlaceholderEntry, "key">) =>
     editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
@@ -54,6 +58,7 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, sec
   if (compact) {
     return (
       <div className="tpl-toolbar tpl-toolbar-flat" role="toolbar" aria-label="Formatting">
+        <LetterControls editor={editor} />
         <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
           Bold
         </ToolbarButton>
@@ -87,6 +92,7 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, sec
           </option>
         ))}
       </select>
+      <LetterControls editor={editor} page={page} />
       <span className="tpl-sep" aria-hidden="true" />
       <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
         <b>B</b>

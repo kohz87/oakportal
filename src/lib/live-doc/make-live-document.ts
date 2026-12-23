@@ -4,7 +4,13 @@ import { fieldLabel } from "@/lib/labels/field-label";
 import { storeFieldChoices } from "@/lib/templates/fields/store-field-choices";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
+import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { lookupPath } from "@/lib/templates/lookup-path";
+import { letterRule } from "@/lib/templates/letter/letter-rule";
+import { listLetterMarks } from "@/lib/templates/letter/list-letter-marks";
+import { readLetter } from "@/lib/templates/letter/read-letter";
+import { stampLetter } from "@/lib/templates/letter/stamp-letter";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { numberDocument } from "@/lib/templates/numbering/number-document";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
 import type { PartialMap, RenderContext, TemplateScope } from "@/lib/templates/render-types";
@@ -43,6 +49,10 @@ export type MakeLiveInput = {
   idKeys: Readonly<Record<string, string>>;
   // The people chosen for the repeated sections, by the name of their list (liveListName).
   people?: Readonly<Record<string, readonly LivePerson[]>>;
+  // The record fields whose value was changed for the batch: theirs did not come from the record.
+  changed?: ReadonlySet<string>;
+  // The agreement an engagement letter is made for.
+  agreement?: OakDocAgreement;
   // The company's name, shown beside the values copied from its record.
   companyName: string;
   at: string;
@@ -53,19 +63,23 @@ export type MakeLiveInput = {
 // out once per person, each {{field}} a live field, the
 // sections that are off parked with their fields. From here on the document has everything it needs and never looks at the template again.
 export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
-  const { template, partials, data } = input;
+  const { partials, data } = input;
+  const template = readLetter(input.template);
+  // A document with text from before fonts could be chosen, its own or a standard clause's, prints that text as it always did.
+  let rule = letterRule(template);
   const { people, refs } = makeLivePeople(data, input.peopleIdKeys);
   const root: TemplateScope = { data, aliases: {} };
   const ctx: RenderContext = { mode: "preview", partials, sections: new Map(), numbers: numberDocument([]), pageBreaks: new Set(), fields: new Map(), signatures: new Map() };
   const fill = (blocks: readonly TiptapNode[]) =>
-    expandBlocks(blocks, root, ctx).flatMap(({ node, scope }) =>
+    expandBlocks(blocks, root, ctx).flatMap(({ node, scope, follows }) => {
+      if (follows === false && listLetterMarks(node).length > 0) rule = "kept";
       // Of repeats inside each other, the innermost is whose the block is.
-      tokenNodes(settleAliasRoles(node, scope, Object.values(scope.aliases).flatMap((row) => refs.get(row) ?? []).at(-1) ?? null), (key) => {
+      return tokenNodes(settleAliasRoles(node, scope, Object.values(scope.aliases).flatMap((row) => refs.get(row) ?? []).at(-1) ?? null), (key) => {
         const [head = "", ...rest] = key.split(".");
         const person = Object.hasOwn(scope.aliases, head) && rest.length > 0 ? refs.get(scope.aliases[head]) : undefined;
         return person ? { key: rest.join("."), person } : { key, person: null };
-      }),
-    );
+      });
+    });
   const taken = new Set(listSections(template).map((node) => node.attrs.id));
   const pieces = listPieces(template);
   // Text beside sections becomes a required section without a name, so that every part has one fixed place among the others.
@@ -82,7 +96,10 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     if (decision && !decision.on && decision.by !== "required") return [node.attrs.id, { on: false, by: decision.by, parked: node, pattern: null }];
     return [node.attrs.id, { on: true, by: decision?.by ?? "required", parked: null, pattern: null }];
   });
-  const all: TiptapNode = { type: "doc", content: taken.size > 0 ? parts : whole };
+  // The template's own font and spacing, when it has them, go with the text.
+  const page = pageLetterOf(template);
+  const top = { type: "doc", ...(page ? { attrs: { page } } : {}) };
+  const all: TiptapNode = { ...top, content: taken.size > 0 ? parts : whole };
   // A field about the entry of a repeated section's list is that entry's, so it is no question.
   const used = all.content!.flatMap((node) => {
     const repeat = isSectionNode(node) ? node.attrs.repeat : null;
@@ -99,7 +116,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     const spec = input.specs.find((one) => one.key === key);
     const value = formatTokenValue(lookupPath(root, key)) ?? "";
     const idKey = Object.hasOwn(input.idKeys, key) && (value === "" || isMaskedId(value)) ? input.idKeys[key]! : null;
-    const source = idKey ? "company" : fieldSource(key);
+    const source = idKey ? "company" : input.changed?.has(key) ? "batch" : fieldSource(key);
     return {
       value,
       type: spec?.type ?? (value.includes("\n") ? "textarea" : "text"),
@@ -121,6 +138,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     sectionOrder: sections.map(([id]) => id),
     people,
     removedPeople: {},
+    ...(input.agreement ? { agreement: input.agreement } : {}),
   };
   // Resolutions are typed, not picked. Without any, one blank one stands there, so the gap is seen and can be filled.
   const lists = { ...input.people };
@@ -129,6 +147,6 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     const rows = readRepeatRows(attrs, data);
     lists[liveListName(attrs)!] = (rows.length > 0 ? rows : [{ key: "1", values: { "resolution.heading": "", "resolution.wording": "" } }]).map((row) => toLivePerson(row, "batch"));
   }
-  if (taken.size > 0) return startPeople(all, state, lists);
-  return { doc: { type: "doc", content: whole.length > 0 ? whole : [{ type: "paragraph" }] }, state };
+  const made = taken.size > 0 ? startPeople(all, state, lists) : { doc: { ...top, content: whole.length > 0 ? whole : [{ type: "paragraph" }] }, state };
+  return { ...made, doc: stampLetter(made.doc, rule, made) };
 }

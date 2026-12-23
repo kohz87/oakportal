@@ -25,7 +25,7 @@ const COLUMNS: readonly DataColumn<BinRowView>[] = [
 const SORT_KEYS = ["label", "typeLabel", "deletedBy", "deleted"];
 const PAGE_SIZE = 50;
 
-// Deleted records, newest first. Restore puts a record back; Purge all deletes what can be deleted for good, and a background job removes records older than 30 days.
+// Deleted records, newest first. Restore puts a record back; Purge all deletes what can be deleted for good, and a background job removes records older than 30 days, except a Word template that was replaced by its Oakportal version.
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const sort = readSort(params, SORT_KEYS);
@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <PageHead
         title="Recycle bin"
         subtitle="Deleted records wait here; restore them or delete them for good"
-        actions={<PurgeAllButton empty={rows.length === 0} />}
+        actions={<PurgeAllButton empty={rows.length === 0} replacedWord={list.items.some((item) => item.replacedWord)} />}
       />
       <StatRow min={150}>
         {BIN_STAT_ORDER.filter((kind) => list.visible.includes(kind)).map((kind) => (

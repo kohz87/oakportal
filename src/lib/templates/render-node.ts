@@ -1,3 +1,4 @@
+import { renderAgreement } from "./agreement/render-agreement";
 import { blockStyle } from "./block-style";
 import { hangsNumber } from "./numbering/hangs-number";
 import { numberText } from "./numbering/number-text";
@@ -10,7 +11,7 @@ import { renderSectionRef } from "./render-section-ref";
 import { renderTextNode } from "./render-text-node";
 import type { RenderContext, TemplateScope } from "./render-types";
 import { renderSignature } from "./signatures/render-signature";
-import { OAK_FIELD, OAK_REF, OAK_SIGNATURE } from "./sections/oak-node-schemas";
+import { OAK_AGREEMENT, OAK_FIELD, OAK_REF, OAK_SIGNATURE } from "./sections/oak-node-schemas";
 import type { TiptapNode } from "./tiptap-types";
 
 // Renders one node of the tiptap document. Covers the StarterKit nodes, lists, tables, the pictures and live fields of a made document, and
@@ -62,6 +63,8 @@ export function renderNode(node: TiptapNode, scope: TemplateScope, ctx: RenderCo
       return renderSectionRef(node, ctx);
     case OAK_SIGNATURE:
       return renderSignature(node, scope, ctx);
+    case OAK_AGREEMENT:
+      return renderAgreement(node, scope, ctx);
     default:
       return renderChildren(node, scope, ctx);
   }

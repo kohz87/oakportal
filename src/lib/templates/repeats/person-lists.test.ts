@@ -33,6 +33,8 @@ describe("the fields about each person", () => {
     expect(keys("directors")).toEqual([...Object.keys(items["repeat.directors"]![0]!.values), "director.isCorporate"].sort());
     expect(keys("shareholders")).toEqual(Object.keys(items["repeat.shareholders"]![0]!.values).sort());
     expect(keys("contacts")).toEqual(Object.keys(personItem("contact", PERSON).values).sort());
+    expect(keys("signers")).toEqual(Object.keys(personItem("signer", PERSON).values).sort());
+    expect(keys("authorisedRepresentatives")).toEqual(Object.keys(personItem("authorisedRepresentative", PERSON).values).sort());
   });
 
   it("that print are listed with their person, through the rule per person, so nobody else's number is read", () => {
@@ -60,6 +62,9 @@ describe("what a template asks about people", () => {
       { ...section("t2", "contacts", [para("{{contact.name}}")], { rule: { field: "item.kind", op: "truthy" } }), attrs: { ...newSectionAttrs("t2", "transferor", "off"), repeat: "contacts", rule: { field: "item.kind", op: "truthy" } } },
       section("d", "directors", [para("{{director.name}}")]),
       section("r", "resolutions", [para("{{resolution.heading}}")]),
+      // Chosen on the agreement, so nobody is asked for them.
+      section("g", "signers", [para("{{signer.name}}")]),
+      section("a", "authorisedRepresentatives", [para("{{authorisedRepresentative.name}}")]),
     );
     const placeholders = [{ fieldKind: "personField", key: "item.shares", repeaterTag: "repeat.contacts.transferor", label: "Shares sold", type: "number", required: true }];
     const people = docPeople(listSections(body), new Map(), placeholders);
@@ -77,9 +82,12 @@ describe("the preview of a template", () => {
       section("s", "shareholders", [para("S {{shareholder.name}}")]),
       section("c", "contacts", [para("C {{contact.name}}")]),
       section("r", "resolutions", [para("R {{resolution.heading}}")]),
+      section("g", "signers", [para("G {{signer.name}}")]),
+      section("a", "authorisedRepresentatives", [para("A {{authorisedRepresentative.name}}")]),
     );
     const html = renderTemplateBody(body, previewPeople(listSections(body).map(({ attrs }) => attrs), { company: COMPANY, contact: { name: "ZZ Lim", email: null, phone: null } }), new Map(), "preview");
     for (const text of ["D ZZ Tan", "S ZZ Ltd", "C ZZ Lim", "R {{resolution.heading}}"]) expect(html).toContain(text);
+    expect(html).not.toMatch(/\{\{(signer|authorisedRepresentative)/);
   });
 });
 

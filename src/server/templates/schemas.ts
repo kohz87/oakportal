@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { findLetterProblem } from "@/lib/templates/letter/find-letter-problem";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
 import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -21,7 +22,10 @@ const templateDocSchema = docSchema.superRefine((doc, ctx) => {
   if (message) ctx.addIssue({ code: "custom", message });
 });
 
-const partialDocSchema = docSchema.refine((doc) => !holdsOakNode(doc), "A partial cannot hold sections or references to sections.");
+const partialDocSchema = docSchema.refine((doc) => !holdsOakNode(doc), "A partial cannot hold sections or references to sections.").superRefine((doc, ctx) => {
+  const message = findLetterProblem(doc);
+  if (message) ctx.addIssue({ code: "custom", message });
+});
 
 // Empty text becomes null; anything else is trimmed.
 const optionalText = (max: number) =>

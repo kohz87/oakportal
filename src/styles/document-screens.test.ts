@@ -8,6 +8,8 @@ const css = (name: string) => readFileSync(join(process.cwd(), "src/styles", nam
 // Faults found when the document generation was used in a browser on 23 December 2026. These read the rules; a browser measures the sizes.
 describe("the screens of document generation", () => {
   const paper = css("templates");
+  // What the paper has for a template without a font of its own: each value falls back to the default.
+  const plain = paper.replace(/var\(--doc-[a-z\d]+,([\d.]+(?:pt)?)\)/g, "$1");
 
   it("the paper of an editor has the font, the figures and the heading sizes of the printed page", () => {
     const page = templatePageCss("gelasio");
@@ -15,7 +17,7 @@ describe("the screens of document generation", () => {
     expect(page).toMatch(/Gelasio.*font-variant-numeric:lining-nums/);
     for (const heading of ["h1", "h2", "h3"]) {
       const rule = new RegExp(heading + "\\{(font-size:[^}]*)\\}").exec(page)![1]!;
-      expect(paper).toContain(".tpl-paper .ProseMirror " + heading + "{" + rule + "}");
+      expect(plain).toContain(".tpl-paper .ProseMirror " + heading + "{" + rule + "}");
     }
     expect(paper).toContain(".tpl-paper .ProseMirror :is(h1,h2,h3){font-family:inherit;font-weight:700");
   });
@@ -31,6 +33,12 @@ describe("the screens of document generation", () => {
 
   it("the last card beside a long document keeps its own height", () => {
     expect(css("documents")).toContain(".gen-main+.side-col>.card:last-child{flex:0 0 auto}");
+  });
+
+  it("a value from the company record shows in full, its row wraps on a phone, and only there a picked company links to its details", () => {
+    expect(css("documents")).toContain(".li .a>span.rec-value{display:block;-webkit-line-clamp:none;overflow:visible}");
+    expect(css("documents")).toContain(".li.rec-row{flex-wrap:wrap}.li.rec-row>.a{flex:1 1 180px}");
+    expect(css("documents")).toMatch(/\.wiz-pick-more\{display:none[^\n]*\n@media\(max-width:959\.98px\),\(max-height:560px\)\{\.wiz-pick-more\{display:block\}\}/);
   });
 
   it("the editor's toolbar is one row that scrolls on a phone, with its menus over the page", () => {

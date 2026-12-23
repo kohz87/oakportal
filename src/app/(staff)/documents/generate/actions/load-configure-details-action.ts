@@ -12,10 +12,10 @@ export interface ConfigureDetailsInput {
   templateVersions: Record<string, number>;
   /** Only the people picked from a list whose other details are asked for. */
   companyAnswers: CompanyAnswers;
-  documents: { companyId: string; yearEnd: string | null | undefined; keys: string[] }[];
+  documents: { companyId: string; templateId: string; yearEnd: string | null | undefined; keys: string[] }[];
 }
 
-// What each company's record lacks for its documents, and the details of the people picked for it.
+// What each company's record holds and lacks for its documents, and the details of the people picked for it.
 export async function loadConfigureDetailsAction(input: ConfigureDetailsInput): Promise<ActionResult<{ values: ConfigureDetails }>> {
   try {
     return { ok: true, values: await loadConfigureDetails(await requireCtx(), input) };

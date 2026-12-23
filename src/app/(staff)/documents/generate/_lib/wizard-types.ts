@@ -24,6 +24,10 @@ export interface WizardTemplate {
   /** Which section uses each key, and the sections in order. Absent for a template without sections: all of it always prints. */
   uses?: FieldUse[];
   sections?: { attrs: SectionAttrs }[];
+  /** The company's lists an Oakportal template goes through ({{#each}}), and where. */
+  lists?: FieldUse[];
+  /** The company fields a Word template names. The server reads its file for those it really prints. */
+  recordKeys?: string[];
 }
 
 export interface WizardPreset {
@@ -49,7 +53,7 @@ export interface WizardState {
   masterValues: Record<string, string>;
   /** Answers to the Word templates' per-person questions, by company. */
   personAnswers: Record<string, OakDocPersonAnswers>;
-  /** Each company's own answers to the person and fee questions, by company then question. */
+  /** Each company's own answers to the person and fee questions, by company then question, and the record values changed for this batch, by field. */
   companyAnswers: CompanyAnswers;
   /** The sections ticked or unticked by hand, for the batch and for single companies. */
   sectionTicks: BatchSectionTicks;

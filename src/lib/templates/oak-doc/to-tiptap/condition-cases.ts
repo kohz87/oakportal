@@ -4,13 +4,14 @@ import { RECORD_CODE_CHOICES } from "@/lib/templates/sections/record-code-choice
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { convertedKey } from "./converted-key";
 
-export type ConditionCase = { when: string; values: Record<string, string> };
+// officers: how many people hold each post the file repeats text for; one unless it says so.
+export type ConditionCase = { when: string; values: Record<string, string>; officers?: number };
 const MAX_CASES = 40;
 
 // The sets of answers that make each condition go every way: everything answered, everything blank, and for each field a condition tests, a
 // blank, "No" and each value it is compared with. A code (the entity type) is given as its code. Conditions about one person of a list
-// are not here. There is a limit; untested counts the conditions it leaves partly untried.
-export function conditionCases(conditions: readonly OakDocCondition[]): { cases: ConditionCase[]; untested: number } {
+// are not here. With officers (the file repeats text for the holders of a post) two and three people hold it too. There is a limit; untested counts the conditions it leaves partly untried.
+export function conditionCases(conditions: readonly OakDocCondition[], officers = false): { cases: ConditionCase[]; untested: number } {
   const wanted = new Map<string, Set<string>>();
   for (const { field, operator, value } of conditions) {
     if (isItemFieldTag(field)) continue;
@@ -25,7 +26,8 @@ export function conditionCases(conditions: readonly OakDocCondition[]): { cases:
     [...answers].map((answer): ConditionCase => ({ when: ruleFieldLabel(convertedKey(field, null)) + (answer ? " is " + answer : " is blank"), values: { [field]: answer } })),
   );
   const blank = wanted.size > 1 ? [{ when: "All of these are blank", values: Object.fromEntries([...wanted.keys()].map((field) => [field, ""])) }] : [];
-  const all: ConditionCase[] = [{ when: "Everything is filled in", values: {} }, ...blank, ...single];
+  const posts: ConditionCase[] = officers ? [{ when: "Two people hold the post", values: {}, officers: 2 }, { when: "Three people hold the post", values: {}, officers: 3 }] : [];
+  const all: ConditionCase[] = [{ when: "Everything is filled in", values: {} }, ...posts, ...blank, ...single];
   const left = new Set(all.slice(MAX_CASES).flatMap((one) => Object.keys(one.values)));
   return { cases: all.slice(0, MAX_CASES), untested: conditions.filter((condition) => left.has(condition.field)).length };
 }

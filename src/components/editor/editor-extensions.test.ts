@@ -6,12 +6,11 @@ import { prepareDocumentBody } from "@/server/generation/prepare-document-body";
 const names = (extensions: ReturnType<typeof buildEditorExtensions>) => extensions.map((extension) => extension.name);
 
 describe("buildEditorExtensions", () => {
-  it("leaves out the image, colour and font size extensions for templates", () => {
+  it("leaves out pictures and colour for templates, which do have fonts and sizes", () => {
     const list = names(buildEditorExtensions());
     expect(list).not.toContain("image");
-    expect(list).not.toContain("textStyle");
     expect(list).not.toContain("color");
-    expect(list).not.toContain("fontSize");
+    expect(Object.keys(getSchema(buildEditorExtensions()).marks.textStyle?.spec.attrs ?? {}).sort()).toEqual(["fontFamily", "fontSize", "unprinted"]);
   });
 
   // The editor drops whatever its schema has no place for, so these are what keeps a picture, colour and size through a save.
@@ -24,11 +23,14 @@ describe("buildEditorExtensions", () => {
   it("offers no formatting the server's cleaner would drop on save", () => {
     const schema = getSchema(buildEditorExtensions({ documentMode: true }));
     const mark = schema.marks.textStyle!;
-    expect(Object.keys(mark.spec.attrs ?? {}).sort()).toEqual(["color", "fontSize"]);
+    expect(Object.keys(mark.spec.attrs ?? {}).sort()).toEqual(["color", "fontFamily", "fontSize", "unprinted"]);
     expect(schema.marks.highlight).toBeUndefined();
-    const [tag, attrs] = mark.spec.toDOM!(mark.create({ color: "#1d4ed8", fontSize: "14pt" }), true) as [string, { style: string }];
+    // An old size that never printed is held, and never drawn.
+    expect(mark.spec.toDOM!(mark.create({ unprinted: "2em" }), true)).toEqual(["span", {}, 0]);
+    const [tag, attrs] = mark.spec.toDOM!(mark.create({ color: "#1d4ed8", fontFamily: "times", fontSize: "10.5pt" }), true) as [string, { style: string }];
     const saved = prepareDocumentBody("<p><" + tag + ' style="' + attrs.style + '">ZZ UX TEST</' + tag + "></p>");
     expect(saved).toContain("color:#1d4ed8");
-    expect(saved).toContain("font-size:14pt");
+    expect(saved).toContain("font-size:10.5pt");
+    expect(saved).toContain("font-family:Liberation Serif,Times New Roman,serif");
   });
 });

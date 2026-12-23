@@ -1,7 +1,7 @@
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { lookupPath } from "@/lib/templates/lookup-path";
 import type { TemplateData } from "@/lib/templates/template-data-types";
-import { agreementTermText } from "./agreement-term-text";
+import { agreementFieldValues } from "./agreement-field-values";
 import { formatPatternDate } from "./format-pattern-date";
 import { isoFromText } from "./iso-from-text";
 import { OAK_DOC_SCALAR_SOURCES } from "./oak-doc-scalar-sources";
@@ -27,14 +27,7 @@ export function buildOakDocValues(input: {
     values[tag] = text ?? "";
   }
   for (const tag of input.askedTags) values[tag] = input.master[tag] ?? "";
-  // An agreement's batch carries its own dates; an agreement without an effective date takes effect on its agreement date.
-  const agreementDate = input.master["agreement.date"];
-  if (agreementDate) {
-    values["agreement.agreementDate"] = agreementDate;
-    values["agreement.effectiveDate"] = input.master["agreement.effectiveDate"] || agreementDate;
-    values["agreement.termMonths"] = input.master["agreement.termMonths"] ?? "";
-    values["agreement.term"] = agreementTermText(input.master["agreement.termMonths"] ?? "");
-  }
+  Object.assign(values, agreementFieldValues(input.master));
   // A resolution date typed in the wizard prints as "1 Dec 2026" whichever way it was typed.
   const resolutionDate = isoFromText(input.master["resolution.date"]);
   if (resolutionDate) values["resolution.date"] = formatPatternDate(resolutionDate) ?? values["resolution.date"] ?? "";

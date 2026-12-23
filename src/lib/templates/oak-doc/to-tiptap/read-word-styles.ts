@@ -4,10 +4,11 @@ import { findDescendants } from "@/lib/templates/oak-doc/find-descendants";
 import { parseWordXml } from "@/lib/templates/oak-doc/parse-word-xml";
 import type { WordStyle } from "./convert-types";
 import { runMarks } from "./run-marks";
+import { WORD_SPACING, wordSpacing, type WordSpacing } from "./word-spacing";
 
 // The styles of a Word file by id, each with what it takes from the style it is based on: whether it is a heading (the editor has three
-// levels), its bold, italic, underline and capitals, and its list.
-export function readWordStyles(xml: string | undefined): Map<string, WordStyle> {
+// levels), its bold, italic, underline and capitals, its font and size, its list, and its spacing over that of the file (spacing).
+export function readWordStyles(xml: string | undefined, spacing: WordSpacing = WORD_SPACING): Map<string, WordStyle> {
   const styles = new Map<string, WordStyle>();
   if (!xml) return styles;
   const elements = new Map(findDescendants(parseWordXml(xml).doc, "w:style").map((style) => [style.attribs["w:styleId"] ?? "", style]));
@@ -25,6 +26,7 @@ export function readWordStyles(xml: string | undefined): Map<string, WordStyle> 
       heading: level ? Math.min(3, level) : (base?.heading ?? null),
       marks: runMarks(childNamed(style, "w:rPr"), base?.marks ?? new Set()),
       numbering: list ? { list, level: Number(childNamed(numbers, "w:ilvl")?.attribs["w:val"]) || 0 } : (base?.numbering ?? null),
+      spacing: wordSpacing(properties, base?.spacing ?? spacing),
     };
   };
   for (const [id, style] of elements) styles.set(id, read(style, new Set([style])));

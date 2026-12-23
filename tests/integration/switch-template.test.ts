@@ -162,7 +162,7 @@ describe("switching a template on and off", () => {
     expect(await db.documentTemplateVersion.count({ where: { templateId: made.id, reason: "switched_on" } })).toBe(1);
   });
 
-  it("lets one version stand in at a time, and keeps an agreement's letter in Word", async () => {
+  it("lets one version stand in at a time, and an agreement's letter takes its Word template's place too", async () => {
     const user = await person("switch-rival");
     const { word, made } = await pair(user);
     const second = await convertWordTemplate(user.ctx, word.id);
@@ -175,13 +175,20 @@ describe("switching a template on and off", () => {
 
     const letter = await wordTemplate(user, letterFile, "CONTRACT");
     const madeLetter = await convertWordTemplate(user.ctx, letter.id);
-    const { plan: kept } = await planTemplateSwitch(user.ctx, madeLetter.id);
-    expect(kept.stops[0]).toContain("Keep the Word template for agreements.");
-    await expect(switchTemplate(user.ctx, { templateId: madeLetter.id, stamp: kept.stamp })).rejects.toThrow("Keep the Word template");
-    // Agreements go on with the Word letter: a letter that is off is not offered.
-    const offered = (await listAgreementFormOptions(user.ctx, user.company.id)).templates.map((one) => one.id);
-    expect(offered).toContain(letter.id);
-    expect(offered).not.toContain(madeLetter.id);
+    const offered = async () => (await listAgreementFormOptions(user.ctx, user.company.id)).templates.map((one) => one.id).filter((id) => id === letter.id || id === madeLetter.id);
+    expect(await offered()).toEqual([letter.id]);
+    // One made before templates could hold these parts still asks for them as fields: it stays off.
+    const placeholders = (await db.documentTemplate.findUniqueOrThrow({ where: { id: madeLetter.id } })).placeholders;
+    await db.documentTemplate.update({ where: { id: madeLetter.id }, data: { placeholders: [{ key: "agreement.serviceSections" }] } });
+    const { plan: old } = await planTemplateSwitch(user.ctx, madeLetter.id);
+    expect(old.stops[0]).toContain("Make a new Oakportal version");
+    await expect(switchTemplate(user.ctx, { templateId: madeLetter.id, stamp: old.stamp })).rejects.toThrow("Make a new Oakportal version");
+    expect(await offered()).toEqual([letter.id]);
+
+    await db.documentTemplate.update({ where: { id: madeLetter.id }, data: { placeholders: placeholders ?? [] } });
+    expect((await press(user, madeLetter.id)).plan.stops).toEqual([]);
+    // New agreement offers the one that is on.
+    expect(await offered()).toEqual([madeLetter.id]);
   });
 
   it("turns a copy on and off on its own, showing who uses it and the report of the template it was copied from", async () => {

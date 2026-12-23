@@ -139,7 +139,7 @@ describe("what Configure tells before anything is made", () => {
     const tan = await t.officer(kopi.id, "ZZ Tan", { number: KOPI_ID });
     const ask = (templateId: string, companyId: string, companyAnswers = {}) => loadConfigureDetails(stranger.full, { templateIds: [templateId], companyIds: [companyId], companyAnswers, documents: [{ companyId: kopi.id, keys: ["company.uen", "company.directorsFees"] }] });
     await expect(ask(stranger.template.id, kopi.id)).rejects.toThrow("no longer available");
-    expect(await ask(stranger.template.id, own.id)).toEqual({ [own.id]: { missing: [], people: {} } });
+    expect(await ask(stranger.template.id, own.id)).toEqual({ [own.id]: { missing: [], people: {}, record: [] } });
     await expect(ask(stranger.template.id, own.id, { [own.id]: { "nominee.name": { person: "officer:" + tan.id } } })).rejects.toThrow();
   });
 });
@@ -257,7 +257,7 @@ describe("a batch with each company's own answers", () => {
     const company = await t.company("ZZ UX TEST Kopi");
     const tan = await t.officer(company.id, "ZZ Tan");
     const base = { companyId: company.id, documentId: "zz", master: { "custom.signatory": "typed" }, askedTags: ["custom.signatory"], tags: ["custom.signatory", "selectedDirector.name"], picks: { selectedDirector: ["officer:" + tan.id] } };
-    const answers = { values: { "custom.signatory": "ZZ Picked" }, dates: {}, idKeys: {}, typedIds: {} };
+    const answers = { values: { "custom.signatory": "ZZ Picked" }, dates: {}, idKeys: {}, typedIds: {}, record: { values: {}, dates: {} } };
     const [before, after] = [await loadOakDocFill(t.full, base), await loadOakDocFill(t.full, { ...base, answers })];
     expect(before.values).toMatchObject({ "custom.signatory": "typed", "selectedDirector.name": "ZZ Tan" });
     expect({ ...after.values, "custom.signatory": "typed" }).toEqual(before.values);

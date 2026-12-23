@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DetailChange } from "@/lib/diff/detail-change";
 import type { DiffRow } from "@/lib/diff/diff-types";
+import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import { ComparePaper } from "./ComparePaper";
 import { CompareWith } from "./CompareWith";
 import { DetailChanges } from "./DetailChanges";
@@ -20,6 +21,8 @@ export interface VersionHistoryProps {
   changes: readonly DetailChange[];
   /** The compared wording, from the older version to the newer (diffHtml), or null when it cannot be compared word by word. */
   rows: readonly DiffRow[] | null;
+  /** The font and spacing the newer version is set in; without it, the default. */
+  letter?: PageLetter | null;
   /** Lines worth knowing about the chosen version, e.g. that a standard clause has changed since. */
   notes?: readonly string[];
   /** Shown in place of the wording when rows is null (a Word file's download links). */
@@ -30,7 +33,7 @@ export interface VersionHistoryProps {
 
 // A history page's body: the versions at the left, what differs at the right, the restore bar at the foot. On a phone two tabs switch
 // between the two halves. Whichever version was picked first, "removed" and "added" always read from the older to the newer.
-export function VersionHistory({ baseHref, versions, current, view, changes, rows, notes = [], children, restore }: VersionHistoryProps) {
+export function VersionHistory({ baseHref, versions, current, view, changes, rows, letter, notes = [], children, restore }: VersionHistoryProps) {
   const same = view.selected === view.compared;
   const unchanged = !same && rows !== null && rows.every((row) => row.kind === "same");
   const lines = [...notes, ...(same ? ["Choose another version to compare."] : []), ...(unchanged ? ["The wording is the same in both versions."] : [])];
@@ -59,7 +62,7 @@ export function VersionHistory({ baseHref, versions, current, view, changes, row
             </p>
           ))}
           <DetailChanges changes={changes} />
-          {rows ? <ComparePaper rows={rows} /> : children}
+          {rows ? <ComparePaper rows={rows} letter={letter} /> : children}
         </div>
       </div>
       {restore}

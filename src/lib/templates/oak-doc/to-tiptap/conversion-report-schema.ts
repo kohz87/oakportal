@@ -38,6 +38,8 @@ export const conversionDetailsSchema = z.object({
   sourceVersion: z.int(),
   sourceSha256: z.string(),
   report: conversionReportSchema,
+  // The converter that made it (converter-version.ts). A version from before this was kept has 1.
+  converter: z.int().default(1),
 });
 
 export type ConversionNote = z.infer<typeof conversionNoteSchema>;

@@ -8,8 +8,9 @@ export type SectionTicks = Readonly<Record<string, boolean>>;
 
 export type SectionDecision =
   | { id: string; on: true; by: "required" }
-  // askField: the field the rule tests has no value yet, so the default stands in and the field is still a question.
-  | { id: string; on: boolean; by: "person" | "batch" | "rule" | "default"; askField: string | null };
+  // askField: the field the rule tests has no value yet, so the default stands in and the field is still a question. hidden: a contact this
+  // person may not see decides it, so only the outcome is told.
+  | { id: string; on: boolean; by: "person" | "batch" | "rule" | "default"; askField: string | null; hidden?: true };
 
 export type DecideInput = {
   // The ticks for this one company, then those for the whole batch.

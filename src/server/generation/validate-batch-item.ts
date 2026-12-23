@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { withRecordChanges } from "@/lib/templates/record-fields/with-record-changes";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { CLAIM_TIMEOUT_MS } from "./claim-batch-item";
 import { ConflictError } from "@/lib/errors";
@@ -24,8 +25,8 @@ export async function validateBatchItem(ctx: Ctx, input: unknown) {
   assertDraftDocument(document);
   assertNotLiveText(document);
   // A chosen person who is gone counts as no answer here: rendering, which comes next, says so on the item.
-  const { typed, printed, people, decisions, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, master, template, templates, partials, skipGone: true });
-  const data = withMasterValues(typed, { ...(await loadTemplateData(ctx, document.companyId, yearEnd)), ...people });
+  const { answers, typed, printed, people, decisions, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials, skipGone: true });
+  const data = withMasterValues(typed, { ...withRecordChanges(await loadTemplateData(ctx, document.companyId, yearEnd), answers.record.values), ...people });
   const missing = [...findMissingPlaceholders(printed, data), ...missingPersonFields(template.contentJson, decisions, data, partials)];
   const status = missing.length > 0 ? "NEEDS_INPUT" : "READY";
   // Never overwrite GENERATING: a render holding a fresh claim owns the item until it finishes.

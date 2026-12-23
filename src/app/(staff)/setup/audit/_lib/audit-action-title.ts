@@ -6,6 +6,7 @@ const TITLES: Record<string, string> = {
   ESIGNING_LINK_COPIED: "Signing link shown to staff",
   ESIGNING_SIGN_NOW_STARTED: "Signer opened Sign now from Oakportal",
   ESIGNING_SIGN_NOW_OPENED: "Signing page opened from Oakportal",
+  GENERATION_RECORD_CHANGED: "Company details changed for documents",
   GENERATION_ID_NUMBERS_INCLUDED: "ID numbers included in documents",
 };
 

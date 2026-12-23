@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findElements } from "../../../../../../tests/helpers/find-elements";
+import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
 import { saveWizardDraftAction } from "../actions/save-wizard-draft-action";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
 import type { WizardTemplate } from "../_lib/wizard-types";
@@ -38,9 +39,9 @@ const company = { id: "ZZ-CO-1", name: "ZZ UX TEST Company", uen: "ZZ-UEN-0001" 
 const saved = { templateIds: [template.id], companyIds: [company.id], category: "All", query: "", masterValues: {}, personAnswers: {}, people: {}, pickedContacts: {} };
 
 // Calls the wizard afresh, as a re-render would, and picks out the parts it wired up.
-function wizard(step = 1) {
+function wizard(step = 1, more: { template?: Partial<WizardTemplate>; companyAnswers?: CompanyAnswers } = {}) {
   hooks.next = 0;
-  const tree = GenerateWizard({ templates: [template], presets: [], companies: [company], sessionScope: "u:w", resume: { id: "ZZ-DRAFT-1", state: { ...saved, step } } });
+  const tree = GenerateWizard({ templates: [{ ...template, ...more.template }], presets: [], companies: [company], sessionScope: "u:w", resume: { id: "ZZ-DRAFT-1", state: { ...saved, step, companyAnswers: more.companyAnswers ?? {} } } });
   const nav = findElements(tree, (element) => element.type === WizardNav)[0].props as unknown as WizardNavProps;
   const card = findElements(tree, (element) => element.type === WizardDraftsCard)[0]?.props as unknown as { activeId: string | null; onDeleted: (id: string) => void };
   const discard = (nav.discard as { type: unknown; props: { onDiscarded: () => void } } | null) ?? null;
@@ -105,6 +106,19 @@ describe("GenerateWizard floating bar wiring", () => {
     people.loading = false;
     people.problems = [{ companyId: company.id, tag: "director", message: "Pick a director." }];
     expect(wizard(4).nav.reason).toBe("Fix the problems above before generating.");
+  });
+
+  // Both kinds of template: an Oakportal one says what it prints, a Word one which company fields it names.
+  it.each([{ placeholderKeys: ["company.name"], version: 1 }, { wordTemplate: true, recordKeys: ["company.name"] }])("sends the record values changed in a draft, but none that its documents do not print (%o)", async (own) => {
+    vi.mocked(runGenerationBatch).mockResolvedValue({ ok: false, error: "ZZ" });
+    const changed = { "company.name": { text: "ZZ Changed" }, "company.auditorName": { text: "ZZ" }, "company.uen": { text: "ZZ" } };
+    await wizard(4, { template: own, companyAnswers: { [company.id]: changed } }).nav.primary.onClick!();
+    expect(vi.mocked(runGenerationBatch).mock.calls[0]![0].companyAnswers).toEqual({ [company.id]: { "company.name": { text: "ZZ Changed" } } });
+  });
+
+  it("does not generate while a changed value is wrong", () => {
+    const wrong = { [company.id]: { "company.incorporationDate": { text: "someday" } } };
+    expect(wizard(4, { template: { placeholderKeys: ["company.incorporationDate"], version: 1 }, companyAnswers: wrong }).nav.reason).toBe("Fix the problems above before generating.");
   });
 
   it("after generating, links to this batch's documents and drops the draft buttons", async () => {

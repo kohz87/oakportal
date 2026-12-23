@@ -1,7 +1,7 @@
 import type { BlockContext, ListRegistry } from "./types";
 
 // A fresh context for one part of the document (the body, the header or the footer).
-export function newBlockContext(widthTwips: number, registry: ListRegistry, maxImageHeightPx: number | null): BlockContext {
+export function newBlockContext(widthTwips: number, registry: ListRegistry, maxImageHeightPx: number | null, follows = false): BlockContext {
   return {
     widthTwips,
     widthPx: Math.floor(widthTwips / 15),
@@ -14,5 +14,6 @@ export function newBlockContext(widthTwips: number, registry: ListRegistry, maxI
     listIndentTwips: 0,
     keep: null,
     pageBreak: { pending: false },
+    follows,
   };
 }

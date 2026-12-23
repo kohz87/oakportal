@@ -1,11 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { buildEditorExtensions } from "./editor-extensions";
 import { EditorToolbar } from "./EditorToolbar";
 import { SideBySide } from "./SideBySide";
 import type { PartialOption } from "./PartialMenu";
+import { letterVars } from "@/lib/templates/letter/letter-vars";
+import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
+import { letterRule } from "@/lib/templates/letter/letter-rule";
+import { readLetter } from "@/lib/templates/letter/read-letter";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 
 export interface RichEditorProps {
@@ -18,15 +23,19 @@ export interface RichEditorProps {
   toolbarEnd?: ReactNode;
   /** Turns sections on, and draws this beside the text (the template editor's section list). */
   side?: (editor: Editor) => ReactNode;
+  /** Given the editor once it is there, for controls that stand elsewhere on the screen. */
+  onReady?: (editor: Editor) => void;
 }
 
 // The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
 // nothing inside the editor scrolls on its own.
-export function RichEditor({ initialJson, onChange, partials, compact = false, toolbarEnd, side }: RichEditorProps) {
+export function RichEditor({ initialJson, onChange, partials, compact = false, toolbarEnd, side, onReady }: RichEditorProps) {
+  const [opened] = useState(() => (isTiptapNode(initialJson) ? readLetter(initialJson) : undefined));
   const editor = useEditor({
-    extensions: buildEditorExtensions({ sections: side !== undefined }),
-    content: isTiptapNode(initialJson) ? (initialJson as JSONContent) : undefined,
+    extensions: buildEditorExtensions({ sections: side !== undefined, follows: letterRule(opened) === "now" }),
+    content: opened as JSONContent | undefined,
     immediatelyRender: false,
+    onCreate: ({ editor: ready }) => onReady?.(ready),
     shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
     // Only a change the person made counts. On first focus the editor adds an empty last line by itself (after a table, list or
@@ -35,10 +44,12 @@ export function RichEditor({ initialJson, onChange, partials, compact = false, t
       if (transaction.docChanged) onChange(current.getJSON());
     },
   });
+  // A partial has no page of its own: its text takes the font of the template it is put in.
+  const letter = pageLetterOf(editor?.state.doc);
   const page = (
     <div className="tpl-editor">
-      <EditorToolbar editor={editor} partials={partials} compact={compact} end={toolbarEnd} sections={side !== undefined} />
-      <div className="tpl-paper">
+      <EditorToolbar editor={editor} partials={partials} compact={compact} end={toolbarEnd} sections={side !== undefined} page={side ? (letter ?? DEFAULT_LETTER) : undefined} />
+      <div className="tpl-paper" style={letterVars(letter)}>
         <EditorContent editor={editor} />
       </div>
     </div>

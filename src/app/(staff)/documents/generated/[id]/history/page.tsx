@@ -74,6 +74,7 @@ export default async function Page(props: PageProps) {
         view={view}
         changes={compared.changes}
         rows={compared.rows}
+        letter={compared.letter}
         notes={compared.word && compared.rows ? ["This is a Word file: only its words are compared, not its layout."] : []}
         restore={
           canRestore ? (

@@ -9,6 +9,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { fieldValueProblem } from "@/lib/templates/fields/field-value-problem";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { createdByFor } from "./created-by-for";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { decideSections } from "@/lib/templates/sections/decide-sections";
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
 import { batchFieldSpecs } from "./batch-field-specs";
@@ -23,6 +24,8 @@ import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 import { checkPicks } from "./people/check-picks";
 import { checkCompanyAnswers } from "./sources/check-company-answers";
 import { batchQuestions } from "./sources/batch-questions";
+import { changeableRecordKeys } from "./sources/changeable-record-keys";
+import { writeRecordChangeAudits } from "./sources/write-record-change-audits";
 import { loadGenerationCompanies } from "./load-generation-companies";
 import { planBatchItems } from "./plan-batch-items";
 import { MAX_BATCH_ITEMS, startGenerationBatchSchema } from "./schemas";
@@ -58,8 +61,12 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
   if (args.people) await checkPicks(ctx, { picks: args.people, companyIds });
   checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates });
   const { specs, questions } = batchQuestions(templates);
-  const checkedAnswers = await checkCompanyAnswers(ctx, { answers: args.companyAnswers, companyIds, questions });
-  const resolved = await Promise.all(companyIds.map(async (id) => ({ id, answers: (await resolveCompanyAnswers(ctx, { companyId: id, answers: checkedAnswers[id] ?? {}, questions, since: new Date() })).values })));
+  const recordKeys = await changeableRecordKeys(templates, args.companyAnswers);
+  const checkedAnswers = await checkCompanyAnswers(ctx, { answers: args.companyAnswers, companyIds, questions, recordKeys: new Set([...recordKeys.values()].flatMap((keys) => [...keys])) });
+  const resolved = await Promise.all(companyIds.map(async (id) => {
+    const { values, record } = await resolveCompanyAnswers(ctx, { companyId: id, answers: checkedAnswers[id] ?? {}, questions, since: new Date() });
+    return { id, answers: values, record: record.values };
+  }));
   const ruleValues = await loadRuleValues(ctx, { templates, specs, master: args.masterValues, companies: resolved });
   // Each document with the sections it has and what it needs.
   const plan = planBatchItems(plans, companies, new Date()).flatMap((planned) => {
@@ -76,7 +83,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
     const problem = fieldValueProblem(spec, args.masterValues[spec.key] ?? "");
     if (problem) throw new ValidationError(spec.label + ": " + problem, { masterValues: [spec.label + ": " + problem] });
   }
-  const companyAnswers = keepAskedAnswers(checkedAnswers, questions, plan.map((planned) => ({ companyId: planned.company.id, asked: planned.asked })));
+  const companyAnswers = keepAskedAnswers(checkedAnswers, questions, plan.map((planned) => ({ companyId: planned.company.id, asked: isOakDocTemplate(planned.source.contentJson) ? [...planned.asked, ...(recordKeys.get(planned.source.id) ?? [])] : planned.asked })));
   const idNumbers = (await mayPrintFullIds(ctx))
     ? await listBatchIdNumbers(ctx, plan.map((planned) => ({ template: planned.source, decisions: planned.decisions, companyId: planned.company.id, picks: args.people?.[planned.company.id] ?? null })), partials, { questions, answers: companyAnswers })
     : { fields: [], count: 0 };
@@ -143,6 +150,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown, options: { 
     }
     // One entry says this run prints ID numbers in full: the fields and how many people, never the values.
     await writeIdNumberAudit(tx, ctx, { batchId: batch.id, ...idNumbers, regenerated: false });
+    await writeRecordChangeAudits(tx, ctx, { batchId: batch.id, companies, answers: companyAnswers });
     await writeAudit(tx, ctx, {
       action: "GENERATION_BATCH_STARTED",
       resource: "generation",

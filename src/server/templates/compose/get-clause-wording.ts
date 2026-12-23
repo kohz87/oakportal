@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 // The published wording of a standard clause by its reference name, for a template that takes its own copy.
@@ -13,5 +14,5 @@ export async function getClauseWording(ctx: Ctx, name: string): Promise<TiptapNo
   const row = await getScopedDb(ctx).templatePartial.findFirst({ where: { name, deletedAt: null }, select: { contentJson: true } });
   if (!row) throw new NotFoundError("This standard clause can't be found any more.");
   if (!isTiptapNode(row.contentJson) || (row.contentJson.content ?? []).every(isBlankBlock)) throw new ValidationError("This standard clause has no text to copy.");
-  return row.contentJson;
+  return readLetter(row.contentJson);
 }

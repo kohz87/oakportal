@@ -87,7 +87,7 @@ describe.skipIf(!existsSync(chromePath()))("copying sections with the real clipb
     expect(JSON.stringify(now).match(/ZZ one/g)).toHaveLength(2);
     expect(sections(now).slice(0, 2).map((one) => one.attrs?.id)).toEqual(["a", "b"]);
     await press("z");
-    expect(await json("one")).toEqual(START);
+    expect(await json("one")).toEqual({ ...START, attrs: { page: null } });
   });
 
   it("cut and pasted back, a template is as it was; what is typed goes into the section", async () => {

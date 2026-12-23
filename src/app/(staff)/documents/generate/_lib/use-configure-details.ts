@@ -6,10 +6,10 @@ import { useServerValues } from "./use-server-values";
 
 const NONE: ConfigureDetails = {};
 
-// What each company's record lacks for its documents, and the details of the people picked. It only informs, so nothing waits for
-// it. While newer details load, what the records lack stays, but nobody's details do: they may be those of the person picked before.
-export function useConfigureDetails(input: ConfigureDetailsInput | null, waiting: boolean): { values: ConfigureDetails; loading: boolean; error: string | null } {
-  const found = useServerValues({ input, waiting, load: loadConfigureDetailsAction, none: NONE, failed: "The companies' records could not be checked for missing details: " });
+// What each company's record holds and lacks for its documents, and the details of the people picked. It only informs, so nothing waits for
+// it. While newer details load, what the records say stays, but nobody's details do: they may be those of the person picked before.
+export function useConfigureDetails(input: ConfigureDetailsInput | null, waiting: boolean, again = 0): { values: ConfigureDetails; loading: boolean; error: string | null } {
+  const found = useServerValues({ input, waiting, load: loadConfigureDetailsAction, none: NONE, failed: "The companies' records could not be checked for missing details: ", again });
   if (!found.loading) return found;
-  return { ...found, values: Object.fromEntries(Object.entries(found.values).map(([companyId, { missing }]) => [companyId, { missing, people: {} }])) };
+  return { ...found, values: Object.fromEntries(Object.entries(found.values).map(([companyId, own]) => [companyId, { ...own, people: {} }])) };
 }

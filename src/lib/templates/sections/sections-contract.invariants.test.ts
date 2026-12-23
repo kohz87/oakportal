@@ -70,7 +70,7 @@ describe("node attributes", () => {
   });
 
   it("a section can repeat for each person of a list, contacts included, or for each resolution", () => {
-    expect(SECTION_REPEATS).toEqual(["directors", "shareholders", "contacts", "resolutions"]);
+    expect(SECTION_REPEATS).toEqual(["directors", "shareholders", "contacts", "resolutions", "signers", "authorisedRepresentatives"]);
     for (const repeat of SECTION_REPEATS) expect(accepts(doc({ ...section("a"), attrs: { ...attrs, repeat } }))).toBe(true);
   });
 

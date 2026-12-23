@@ -2,15 +2,19 @@
 
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useContext, useState } from "react";
-import type { JSONContent } from "@tiptap/react";
+import type { Editor, JSONContent } from "@tiptap/react";
 import { Button, Field, SelectInput, TextInput, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormError } from "@/app/(staff)/_shared/FormError";
+import { setPageLetter } from "@/components/editor/set-page-letter";
+import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { RichEditor } from "@/components/editor/RichEditor";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { PartialOption } from "@/components/editor/PartialMenu";
 import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_OPTIONS } from "../../../_lib/template-options";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
+import { PageLetterFields } from "./PageLetterFields";
 import { SectionList } from "./SectionList";
 import { saveStatusText } from "../_lib/save-status-text";
 import { saveTemplateAction } from "../actions/save-template-action";
@@ -35,6 +39,7 @@ const INITIAL: TemplateActionState = {};
 // The template form: details, the sections and the document editor. The bar at the foot says which version saving makes. The document is posted as JSON in a hidden field.
 export function TemplateEditor({ template, partials, specs }: TemplateEditorProps) {
   const [json, setJson] = useState<JSONContent | null>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
   // The document editor is not a form field: its text is compared with what the last successful save sent, so typing
   // while a save is on its way still counts as unsaved.
   const [savedText, setSavedText] = useState("");
@@ -82,6 +87,7 @@ export function TemplateEditor({ template, partials, specs }: TemplateEditorProp
               <SelectInput name="pageSize" defaultValue={state.values?.pageSize ?? template.pageSize} options={PAGE_SIZE_OPTIONS} />
               <FieldMessages name="pageSize" messages={errors.pageSize} />
             </Field>
+            <PageLetterFields value={pageLetterOf(json ?? template.contentJson) ?? DEFAULT_LETTER} onChange={(letter) => editor && setPageLetter(editor, letter)} />
             <Field label="Description">
               <TextInput name="description" defaultValue={state.values?.description ?? template.description ?? ""} maxLength={1000} />
               <FieldMessages name="description" messages={errors.description} />
@@ -90,7 +96,7 @@ export function TemplateEditor({ template, partials, specs }: TemplateEditorProp
         </section>
       </form>
       {/* Outside the form: its boxes are part of the document, so a save must not send or reset them. */}
-      <RichEditor initialJson={template.contentJson} onChange={setJson} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} partials={partials} />} />
+      <RichEditor initialJson={template.contentJson} onChange={setJson} onReady={setEditor} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} partials={partials} />} />
       <div className="tpl-save-row stuck">
         {/* Beside Save, so a refusal is in view wherever the page is scrolled. */}
         <FormError state={state} shownKeys={["name", "category", "pageSize", "description"]} />

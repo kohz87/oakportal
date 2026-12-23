@@ -1,5 +1,7 @@
+import { agreementLayoutNodes } from "@/lib/templates/agreement/agreement-layout-nodes";
 import { listSections } from "@/lib/templates/sections/list-sections";
-import type { FieldAttrs, SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_AGREEMENT, type FieldAttrs, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { isFontKey } from "@/lib/templates/letter/is-font-key";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { listFieldNodes } from "./list-field-nodes";
 import type { LiveDocument } from "./live-document";
@@ -15,7 +17,7 @@ const RELOAD = " Reload the page and try again.";
 
 // Why a text and its values do not belong together, or null: the text holds exactly the sections that are on, in the document's order, with
 // nothing beside them; each person's copy is on or off with its repeated section; a section is required in its settings and in the state or in
-// neither; every signature block has an id of its own in its section; and every node, mark and field, those set aside too, is one the document knows. The shape of both was checked before this.
+// neither; every signature block has an id of its own in its section; and every node, mark and field, those set aside too, is one the document knows; and what an agreement fills has its agreement. The shape of both was checked before this.
 export function findLiveDocProblem(live: LiveDocument): string | null {
   const { doc, state } = live;
   const inText = listSections(doc).map((node) => node.attrs.id);
@@ -31,10 +33,12 @@ export function findLiveDocProblem(live: LiveDocument): string | null {
   const patterns = nodes.filter(({ attrs }) => state.sections[attrs.id]!.pattern !== null);
   const removed = Object.values(state.removedPeople).flat().flatMap((person) => Object.values(person.parked));
   const texts = [doc, ...nodes.filter(({ attrs }) => !state.sections[attrs.id]!.on && !patterns.some((one) => one.attrs.id === attrs.id)), ...removed];
+  // A size of another kind may have been pasted before there was a list. It never printed, so it is no reason to refuse the document.
   const stack: TiptapNode[] = [...texts, ...patterns];
   for (let node = stack.pop(); node; node = stack.pop()) {
-    if (!LIVE_NODE_TYPES.has(node.type) || node.marks?.some((mark) => !LIVE_MARK_TYPES.has(mark.type))) return "The document holds something the editor does not know." + RELOAD;
-    stack.push(...(node.content ?? []));
+    if (!LIVE_NODE_TYPES.has(node.type) || node.marks?.some((mark) => !LIVE_MARK_TYPES.has(mark.type) || !isFontKey(mark.attrs?.fontFamily ?? "arial"))) return "The document holds something the editor does not know." + RELOAD;
+    if (node.type === OAK_AGREEMENT && !state.agreement) return "This document prints an agreement's services, fees or companies, but was not made for an agreement." + RELOAD;
+    stack.push(...(node.content ?? []), ...agreementLayoutNodes(node));
   }
   const unknown = (node: TiptapNode) => !readLiveField(state, node.attrs as FieldAttrs);
   const strange =

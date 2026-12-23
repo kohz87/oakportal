@@ -38,4 +38,7 @@ export interface BlockContext {
   // the last paragraph may part from what follows the block.
   keep: "lines" | "all" | "group" | null;
   pageBreak: { pending: boolean };
+  // Whether the mark of a paragraph and the words of a list item take the font and size of their element: only in the text of a document whose
+  // paragraphs follow their words (letter-rule.ts), never in the letterhead.
+  follows: boolean;
 }

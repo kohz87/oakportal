@@ -9,6 +9,7 @@ import { keepFieldSettings } from "@/lib/templates/fields/keep-field-settings";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import { WORD_TEMPLATE_EDIT_REFUSAL } from "@/lib/templates/word-template-notes";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { lockTemplate } from "./lock-template";
@@ -31,8 +32,8 @@ export async function updateTemplate(ctx: Ctx, id: string, input: unknown, seenV
     if (!existing) throw new NotFoundError("Template not found.");
     if (isOakDocTemplate(existing.contentJson)) throw new ValidationError(WORD_TEMPLATE_EDIT_REFUSAL);
     requireVersionUnchanged(seenVersion, existing.version, "template");
-    const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? existing.contentJson : EMPTY_TEMPLATE_DOC);
-    const prepared = await prepareTemplateSave(ctx, doc, tx);
+    const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? readLetter(existing.contentJson) : EMPTY_TEMPLATE_DOC);
+    const prepared = await prepareTemplateSave(ctx, doc, tx, existing.contentJson);
     const updated = await tx.documentTemplate.update({
       where: { id },
       data: {

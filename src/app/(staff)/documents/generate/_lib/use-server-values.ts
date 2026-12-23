@@ -8,17 +8,18 @@ const PAUSE_MS = 300;
 
 // Values the server works out from what is chosen on the page. While newer ones load the last ones stay, so the page does not flicker; loading
 // says they may be out of date. input null: nothing is needed. waiting: the input is not complete yet. failed: how the message starts when they
-// cannot be read.
+// cannot be read. again: a higher number asks once more for the same.
 export function useServerValues<Input, Values extends object>(options: {
   input: Input | null;
   waiting: boolean;
   load: (input: Input) => Promise<ActionResult<{ values: Values }>>;
   none: Values;
   failed: string;
+  again?: number;
 }): { values: Values; loading: boolean; error: string | null } {
-  const { input, waiting, load, none, failed } = options;
+  const { input, waiting, load, none, failed, again = 0 } = options;
   const [loaded, setLoaded] = useState<{ key: string; values: Values; error: string | null } | null>(null);
-  const key = input ? JSON.stringify(input) : null;
+  const key = input ? JSON.stringify(input) + "#" + again : null;
   useEffect(() => {
     if (!input || key === null || waiting) return;
     let current = true;

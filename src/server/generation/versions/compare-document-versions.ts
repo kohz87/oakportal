@@ -4,10 +4,13 @@ import { diffBlocks } from "@/lib/diff/diff-blocks";
 import type { DiffRow } from "@/lib/diff/diff-types";
 import { documentVersionSummarySchema } from "@/lib/live-doc/document-version-summary";
 import { changeOf } from "@/lib/templates/versions/change-of";
+import { letterChanges } from "@/lib/templates/versions/letter-changes";
+import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import { isWordDocument } from "../is-word-document";
 import { loadLiveDocument } from "../load-live-document";
 import { getDocumentVersion } from "./get-document-version";
 import { readVersionBlocks } from "./read-version-blocks";
+import { versionLetter } from "./version-letter";
 
 export interface DocumentComparison {
   // From the older version to the newer, whichever was given first; null when a version's Word file cannot be read.
@@ -15,6 +18,8 @@ export interface DocumentComparison {
   changes: DetailChange[];
   // True when either is a Word document: only its words are compared.
   word: boolean;
+  // The font and spacing of the newer one, to show its words in; null for the default.
+  letter: PageLetter | null;
   // The versions whose words could not be read.
   unreadable: number[];
 }
@@ -32,11 +37,13 @@ export async function compareDocumentVersions(ctx: Ctx, documentId: string, firs
     const size = documentVersionSummarySchema.safeParse(version.summary).data?.pageSize;
     return size ? PAGE_SIZES[size] : null;
   };
+  const word = [older, newer].some((version) => isWordDocument({ ...doc, contentJson: version.contentJson }));
   return {
     rows: before && after ? diffBlocks(before, after) : null,
     // A version without a size of its own followed the template, so there is nothing to compare it with.
-    changes: pageSize(older) && pageSize(newer) ? changeOf("Page size", pageSize(older), pageSize(newer)) : [],
-    word: [older, newer].some((version) => isWordDocument({ ...doc, contentJson: version.contentJson })),
+    changes: [...(pageSize(older) && pageSize(newer) ? changeOf("Page size", pageSize(older), pageSize(newer)) : []), ...(word ? [] : letterChanges(versionLetter(older), versionLetter(newer)))],
+    word,
+    letter: word ? null : versionLetter(newer),
     unreadable: [...new Set([...(before ? [] : [older.number]), ...(after ? [] : [newer.number])])],
   };
 }

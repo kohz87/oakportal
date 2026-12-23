@@ -1,4 +1,5 @@
 import type { DocumentNumbers } from "./numbering/numbering-types";
+import type { OakDocAgreement } from "./oak-doc/oak-doc-agreement-types";
 import type { SignPlace } from "./signatures/sign-mark";
 import type { TiptapNode } from "./tiptap-types";
 
@@ -27,6 +28,10 @@ export type RenderContext = {
   fields: ReadonlyMap<TiptapNode, FieldText>;
   // Whom each signature block is for, by the block itself. Empty in source mode, and where the text is no document of its own.
   signatures: ReadonlyMap<TiptapNode, SignPlace>;
+  // Whether the text being printed follows the rule "now" of letter-rule.ts.
+  follows?: boolean;
+  // The agreement an engagement letter is made for, which its services, fees and companies come from. Left out for every other document.
+  agreement?: OakDocAgreement;
 };
 
 // The printed text of a live field; null when it has no value, and its name is shown in the marker instead.
@@ -35,4 +40,6 @@ export type FieldText = { text: string | null; label: string };
 export type ExpandedBlock = {
   node: TiptapNode;
   scope: TemplateScope;
+  // For a block of a standard clause: whether that clause follows the rule "now" of letter-rule.ts. Others go by the text they stand in.
+  follows?: boolean;
 };

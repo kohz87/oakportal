@@ -2419,6 +2419,7 @@ src/server/intake/is-agent-write-field.test.ts — Tests for isAgentWriteField
 src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
 src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
 src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind
+src/server/recycle-bin/find-replaced-word-templates.ts — The Word templates whose place an Oakportal version took and nobody went back to; the nightly clean-up leaves them
 tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once an hour per signer
 tests/integration/esigning-reminders-job.test.ts — The daily reminder job counts failed mails in its summary
 tests/integration/esigning-reminder-rules.test.ts — One hour per signer on every path, the reminder before expiry, and saved mail outcomes
@@ -2941,6 +2942,11 @@ src/server/generation/is-imported-word-document.ts — True for a document impor
 src/server/generation/asked-field-keys.ts — The keys a template asks a person for
 src/server/generation/load-oak-doc-items.ts — The people a Word template's sections and single pickers print, with picks applied
 src/server/generation/load-print-data.ts — An app-made document's data twice: masked to store, full ID numbers to print
+src/server/generation/document-letter-rule.ts — How the fonts and sizes of a stored page print: by its mark, or as before when it holds older sizes
+src/server/generation/edited-document-html.ts — The page of a document whose text was edited, with the font, spacing and size rule it had
+src/server/generation/agreement/letter-field-values.ts — The fields of an engagement letter nobody is asked for: who makes it, and its agreement's dates and term
+src/server/generation/agreement/load-agreement-people.ts — The signers and authorised representatives of a letter's agreement, in the order chosen there
+src/server/generation/agreement/load-letter-agreement.ts — The agreement an Oakportal template prints; refuses a document without one
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/generation/person-answers/read-item-people.ts — The picks kept with one batch item
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
@@ -3302,6 +3308,7 @@ src/server/generation/live/save-live-document.ts — Saves what a person changed
 src/server/generation/live/write-live-document.ts — Stores a changed live document
 src/server/generation/live/load-typed-ids.ts — The full ID numbers typed for a live document, from its batch item
 src/server/generation/live/keep-typed-ids.ts — Adds the ID numbers typed for a live document to its batch item
+src/server/generation/live/refresh-live-agreement.ts — A live letter with the services, fees, companies and people its agreement has now
 
 ## src/server/generation/sections
 src/server/generation/sections/load-batch-templates.ts — A batch's templates at the versions asked for, with where each uses its fields, and the standard clauses
@@ -3333,6 +3340,15 @@ src/server/generation/sources/read-item-answers.ts — Reads the answers kept on
 src/server/generation/sources/person-contact-select.ts — The contact columns a picked person is read from
 src/server/generation/sources/split-namesakes.ts — Parts rows that only share a name when they cannot be one person
 src/server/generation/sources/split-namesakes.test.ts — Tests for splitNamesakes
+src/server/generation/sources/changeable-record-keys.ts — The record fields each template prints that may be changed for a batch
+src/server/generation/sources/contact-detail-keys.ts — The details of a picked person that are read from the contacts
+src/server/generation/sources/hide-contact-keys.ts — The missing keys of a document as this person may be told: blank contact details are one and the same without contacts:read
+src/server/generation/sources/load-company-summaries.ts — The main details of the chosen companies, in four queries however many there are
+src/server/generation/sources/load-record-reader.ts — One company's record as its documents print it, read once for all its documents
+src/server/generation/sources/read-record-changes.ts — The record values changed for one batch as they print, with the date behind each date
+src/server/generation/sources/read-word-record-fields.ts — Every place a Word template's file prints a company field
+src/server/generation/sources/record-values.ts — Every record field the documents of one company print, and which will be marked blanks
+src/server/generation/sources/write-record-change-audits.ts — One audit entry for each company with changed record values: the fields' names, never a value
 
 ## src/server/generation/people
 src/server/generation/people/check-picks.ts — Refuses picks the company does not offer
@@ -3487,6 +3503,7 @@ src/server/generation/versions/restore-document-version.ts — Puts an old versi
 src/server/generation/versions/restore-blocked-reason.ts — Why a document that is not a draft cannot be restored
 src/server/generation/versions/list-document-files.ts — Every stored file a document and its versions name, for the purge
 src/server/generation/versions/discard-document-files.ts — Removes those files once the document is gone for good
+src/server/generation/versions/version-letter.ts — The font and spacing of one version of a document, or null for the default
 
 ## src/server/templates/convert-word
 src/server/templates/convert-word/convert-word-template.ts — Makes an Oakportal version of a Word template: a new template beside it, turned off, whose first version keeps the report of what carried over and which Word file it came from
@@ -3496,6 +3513,7 @@ src/server/templates/convert-word/find-conversion-report.ts — The report of th
 src/server/templates/convert-word/list-conversions.ts — The live Oakportal templates made from a Word template, newest first
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
+src/server/templates/letter-schemas.test.ts — Tests that templates and clauses are saved with fonts of the list only, and that the history tells a font change
 
 ## src/server/templates/switch
 src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, back, on or off, and the two templates that change places

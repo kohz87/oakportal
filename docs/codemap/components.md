@@ -46,6 +46,26 @@ src/components/editor/live-signature-lines.ts — The lines of a signature block
 src/components/editor/signature-node.ts — The signature block as an editor node: one piece between the paragraphs
 src/components/editor/text-block-key.ts — What a line of text says, for telling whether it is still as it was made
 src/components/editor/write-own-text.ts — Puts these words in the place of the field at pos, looking as the field did, so that place no longer follows the value
+src/components/editor/agreement-node.ts — The services, fee table or companies of an engagement letter as an editor node: one piece, drawn as it prints
+src/components/editor/agreement-editing.test.ts — Tests adding, changing, deleting and pasting an agreement block in the editor
+src/components/editor/insert-agreement.ts — Puts an agreement block in the standard layout after the paragraph the cursor is in, and selects it
+src/components/editor/read-agreement-prints.ts — What a pasted agreement block prints, or false when it is not valid: the block is then left out
+src/components/editor/selected-agreement.ts — The agreement block that is selected as one piece in the editor, or null
+src/components/editor/set-agreement-prints.ts — Changes what one agreement block prints, and keeps it selected so that its settings stay open
+src/components/editor/DocumentFontsProvider.tsx — Tells every document editor inside which fonts it can offer
+src/components/editor/document-fonts-context.ts — The context behind DocumentFontsProvider: the fonts whose files are on this server
+src/components/editor/FontSelect.tsx — The list of fonts; one in use stays in it even when its file is not on this server
+src/components/editor/SizeBox.tsx — A size in points: typed, picked from the list, or stepped through with the arrow keys
+src/components/editor/LetterControls.tsx — The font and size of the selected words, in the toolbar of every document editor
+src/components/editor/letter-controls.test.tsx — Tests how the font list and size box are drawn: fonts offered, mixed selections, Template default
+src/components/editor/letter-decorations.ts — Draws a paragraph, heading or list item in the font and size all its words share, so its number follows; never stored
+src/components/editor/letter-editing.test.ts — Tests setting and showing fonts and sizes, typed sizes, Undo, and text pasted from Word
+src/components/editor/read-typed-size.ts — A size a person typed ("10,5", "11 pt") as the nearest one text can have, or null
+src/components/editor/selection-letter.ts — The font and size of the selected words or of what is typed next; null when there are several
+src/components/editor/set-letter.ts — Gives the selected words, or what is typed next, a font or size, or takes it away
+src/components/editor/set-page-letter.ts — Sets the font and spacing of the whole template, as one step for Undo
+src/components/editor/settle-pasted-letter.ts — Pasted HTML with only the fonts and sizes Oakportal has, put on the words themselves
+src/components/editor/text-letter.ts — Editor extension: keeps the font and size of words, and cleans those of pasted text
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
@@ -290,6 +310,7 @@ src/styles/forms-choice-row.css — "Side by side" choices on the public form
 src/styles/forms-choice-row.test.ts — tests of the NF7 and NF11 style rules
 src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
+src/styles/document-fonts.css — The fonts documents are set in, from the same files the PDF is printed with
 src/styles/forms.css — forms screens styles (list cards, builder, builder canvas widths, drop-off, progress, public FAQ, drawn signature, repeating sections on the public form, builder and response pages)
 src/styles/forms-info.css — Public form content: question hints and tooltips, info blocks, headings that start a card, FAQ tools, the resume link. Tokens only.
 src/styles/forms-info.test.ts — Tests: forms-info.css

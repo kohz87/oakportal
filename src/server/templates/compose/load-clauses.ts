@@ -1,6 +1,7 @@
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import type { PartialMap } from "@/lib/templates/render-types";
 
 export type Clauses = { docs: PartialMap; labelOf: (name: string) => string };
@@ -9,5 +10,5 @@ export type Clauses = { docs: PartialMap; labelOf: (name: string) => string };
 export async function loadClauses(db: Pick<ScopedTx, "templatePartial">): Promise<Clauses> {
   const rows = await db.templatePartial.findMany({ where: { deletedAt: null }, select: { name: true, displayName: true, contentJson: true } });
   const labels = new Map(rows.map((row) => [row.name, row.displayName ?? row.name]));
-  return { docs: new Map(rows.map((row) => [row.name, isTiptapNode(row.contentJson) ? row.contentJson : EMPTY_TEMPLATE_DOC])), labelOf: (name) => labels.get(name) ?? name };
+  return { docs: new Map(rows.map((row) => [row.name, isTiptapNode(row.contentJson) ? readLetter(row.contentJson) : EMPTY_TEMPLATE_DOC])), labelOf: (name) => labels.get(name) ?? name };
 }

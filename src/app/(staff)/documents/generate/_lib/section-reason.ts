@@ -9,6 +9,7 @@ export function sectionReason(attrs: Pick<SectionAttrs, "repeat" | "rule">, deci
   if (decision.by === "required") return "Required";
   if (decision.by === "person") return "Changed for this company";
   if (decision.by === "batch") return "Your tick for the batch";
+  if (decision.hidden) return "Decided by a contact you can't see";
   if (decision.by === "rule" && rule) return "By rule: on when " + sectionRuleText(rule, labelOf);
   return decision.askField ? "Template default until " + labelOf(decision.askField) + " is known" : "Template default";
 }

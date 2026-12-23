@@ -4,14 +4,14 @@ import type { Ctx } from "@/lib/ctx/types";
 const busy = vi.hoisted(() => ({ now: 0, most: 0 }));
 const COMPANIES = Array.from({ length: 25 }, (_, index) => "ZZ-CO-" + index);
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
-vi.mock("../sections/resolve-wizard-answers", () => ({ resolveWizardAnswers: async (_: unknown, { companyIds }: { companyIds: string[] }) => ({ questions: [], companies: companyIds.map((id) => ({ id, answers: {} })) }) }));
-vi.mock("../load-template-data", () => ({
-  loadTemplateData: async (_: unknown, companyId: string) => {
+vi.mock("../sections/resolve-wizard-answers", () => ({ resolveWizardAnswers: async (_: unknown, { companyIds }: { companyIds: string[] }) => ({ templates: [], questions: [], companies: companyIds.map((id) => ({ id, answers: {} })) }) }));
+vi.mock("./load-record-reader", () => ({
+  loadRecordReader: async (_: unknown, companyId: string) => {
     busy.now += 1;
     busy.most = Math.max(busy.most, busy.now);
     await new Promise((done) => setTimeout(done, 1));
     busy.now -= 1;
-    return { company: { uen: companyId === "ZZ-CO-7" ? "" : "ZZ" } };
+    return { plain: () => ({ company: { uen: companyId === "ZZ-CO-7" ? "" : "ZZ" } }), word: {} };
   },
 }));
 

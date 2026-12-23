@@ -1,11 +1,13 @@
 import type { Element } from "domhandler";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { isWordOn } from "./is-word-on";
+import { joinLooks } from "./join-looks";
+import { FONT_LOOK, SIZE_LOOK } from "./letter-look";
 
 const MARKS = { "w:b": "bold", "w:i": "italic", "w:u": "underline", "w:strike": "strike", "w:caps": "caps", "w:vanish": "vanish" };
 
-// The marks a run has: those of its style, then what its own properties switch on or off. "caps" and "vanish" (hidden text) are not marks
-// of the editor; the caller deals with them.
+// The marks a run has: those of its style, then what its own properties switch on or off, with its font and size (letter-look.ts). "caps" and
+// "vanish" (hidden text) are not marks of the editor; the caller deals with them.
 export function runMarks(properties: Element | undefined, inherited: ReadonlySet<string>): Set<string> {
   const marks = new Set(inherited);
   for (const [name, mark] of Object.entries(MARKS)) {
@@ -14,5 +16,10 @@ export function runMarks(properties: Element | undefined, inherited: ReadonlySet
     if (isWordOn(property)) marks.add(mark);
     else marks.delete(mark);
   }
-  return marks;
+  const fonts = childNamed(properties, "w:rFonts")?.attribs ?? {};
+  const theme = fonts["w:asciiTheme"] ?? fonts["w:hAnsiTheme"];
+  // A theme font wins over a name beside it, as in Word.
+  const font = theme ? (theme.startsWith("major") ? "+major" : "+minor") : (fonts["w:ascii"] ?? fonts["w:hAnsi"]);
+  const halves = Number(childNamed(properties, "w:sz")?.attribs["w:val"]);
+  return joinLooks(marks, new Set([...(font ? [FONT_LOOK + font] : []), ...(halves > 0 ? [SIZE_LOOK + halves / 2] : [])]));
 }

@@ -7,11 +7,13 @@ import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
 import type { PartialMap } from "@/lib/templates/render-types";
 import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
+import { letterFieldValues } from "../agreement/letter-field-values";
 import { itemPeople } from "../person-answers/item-people";
 import { itemPersonAnswers } from "../person-answers/item-person-answers";
 import { loadRepeatPeople, type RepeatPeople } from "../repeats/load-repeat-people";
 import { batchQuestions } from "../sources/batch-questions";
 import { readItemAnswers } from "../sources/read-item-answers";
+import { readRecordChanges } from "../sources/read-record-changes";
 import { resolveCompanyAnswers, type ResolvedAnswers } from "../sources/resolve-company-answers";
 import { decideItemSections } from "./decide-item-sections";
 import type { BatchTemplate } from "./load-batch-templates";
@@ -37,19 +39,22 @@ export type ItemParts = {
 // since: when the batch started, which is when its people were picked.
 export async function loadItemParts(
   ctx: Ctx,
-  input: { configuration: unknown; since: Date; companyId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; partials: PartialMap; skipGone?: boolean },
+  input: { configuration: unknown; since: Date; companyId: string; documentId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; partials: PartialMap; skipGone?: boolean },
 ): Promise<ItemParts> {
-  const { configuration, companyId, master, template } = input;
+  const { configuration, companyId, template } = input;
+  const filled = letterFieldValues(ctx, input.master);
+  const master = { ...input.master, ...filled };
   const { specs, questions } = batchQuestions(input.templates);
   const answers = await resolveCompanyAnswers(ctx, { companyId, answers: readItemAnswers(configuration), questions, since: input.since }).catch((err: unknown): ResolvedAnswers => {
-    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {}, typedIds: {} };
+    if (input.skipGone && err instanceof ValidationError) return { values: {}, dates: {}, idKeys: {}, typedIds: {}, record: readRecordChanges(readItemAnswers(configuration)) };
     throw err;
   });
-  const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values });
+  const decisions = await decideItemSections(ctx, { template, companyId, person: readItemSections(configuration), specs, master, answers: answers.values, record: answers.record.values });
   const { printed, asked } = fieldsInUse(template.uses, decisions);
-  const typed = { ...formatFieldValues(master, specs).values, ...answers.values };
+  const typed = { ...formatFieldValues(master, specs).values, ...filled, ...answers.values };
   const people = await loadRepeatPeople(ctx, {
     companyId,
+    documentId: input.documentId,
     since: input.since,
     sections: template.sections,
     on: new Set(decisions.filter((one) => one.on).map((one) => one.id)),

@@ -7,4 +7,6 @@ export const REPEAT_ITEM_NAMES: Record<SectionRepeat, readonly string[]> = {
   shareholders: ["shareholder", "item"],
   contacts: ["contact", "item"],
   resolutions: ["resolution"],
+  signers: ["signer"],
+  authorisedRepresentatives: ["authorisedRepresentative"],
 };

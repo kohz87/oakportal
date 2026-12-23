@@ -1,6 +1,10 @@
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
+import { PERSON_FIELDS } from "@/lib/templates/repeats/person-fields";
 import { isIdName } from "./is-id-name";
 import type { LiveSource, LiveState } from "./live-state-schema";
+import { listRepeat } from "./people/list-repeat";
+import { personFieldKey } from "./people/person-field-key";
 import { personFieldLabel } from "./person-field-label";
 
 export type LiveFieldReading = {
@@ -11,6 +15,8 @@ export type LiveFieldReading = {
   idKey: string | null;
   // The name of the listed person it belongs to.
   personName: string | null;
+  // Set for a detail its agreement may not hold about a signer or representative: blank, it prints nothing (is-blank-field.ts).
+  mayBeBlank?: true;
 };
 
 // What a field in the text stands for now, or null when the document has no such field. Somebody taken out of the document still has their
@@ -26,5 +32,7 @@ export function readLiveField(state: LiveState, { key, person }: FieldAttrs): Li
   const { value, source, idKey: typedKey } = found.fields[key]!;
   const isId = isIdName(key) && source !== "person" && value !== "";
   const name = Object.hasOwn(found.fields, "name") ? found.fields.name!.value : "";
-  return { value, label: personFieldLabel(person.list, key), source, idKey: value === "" ? null : (typedKey ?? (isId ? found.idKey : null)), personName: name || null };
+  const repeat = listRepeat(person.list);
+  const mayBeBlank = isAgreementRepeat(repeat) && PERSON_FIELDS[repeat].some((one) => one.key === personFieldKey(person.list, key));
+  return { value, label: personFieldLabel(person.list, key), source, idKey: value === "" ? null : (typedKey ?? (isId ? found.idKey : null)), personName: name || null, ...(mayBeBlank ? { mayBeBlank } : {}) };
 }

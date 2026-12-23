@@ -17,6 +17,8 @@ import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { masterValueProblems } from "../_lib/master-value-problems";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { missingMasterValues } from "../_lib/missing-master-values";
+import { recordLists } from "../_lib/record-lists";
+import { setRecordChange } from "../_lib/set-record-change";
 import { reviewRows } from "../_lib/review-rows";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
 import { useBatchDraft } from "../_lib/use-batch-draft";
@@ -38,8 +40,10 @@ import {
 } from "../_lib/wizard-types";
 import { CompanyAnswersCard } from "./CompanyAnswersCard";
 import { DiscardBatchDraftButton } from "./DiscardBatchDraftButton";
-import { MissingDetailsCard } from "./MissingDetailsCard";
+import { CompanySummaryCard } from "./CompanySummaryCard";
 import { PeopleCard } from "./PeopleCard";
+import { RecordCard } from "./RecordCard";
+import { ReviewRecordCard } from "./ReviewRecordCard";
 import { ReviewSectionsCard } from "./ReviewSectionsCard";
 import { SectionsCard } from "./SectionsCard";
 import { WizardCompanyStep } from "./WizardCompanyStep";
@@ -114,10 +118,13 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   // A person or a fee is asked company by company; everything else once for the batch.
   const { shared, questions } = splitCompanyQuestions(allKeys.flatMap((key) => merged.get(key) ?? []));
   const templateVersions = Object.fromEntries(chosenTemplates.flatMap(({ id, version }) => (version === undefined ? [] : [[id, version]])));
-  const company = useCompanyAnswers(state, update, questions, templateVersions, draft.absorb);
+  // Read again reads all that comes from the records: their values, the rules' decisions, and the people and fees.
+  const [again, setAgain] = useState(0);
+  const company = useCompanyAnswers(state, update, questions, templateVersions, draft.absorb, again);
   // Only what the sections that are on need is asked, checked and sent.
-  const sections = useSectionPlan({ state, templates: chosenTemplates, companies: chosenCompanies, specs: shared, questions, company });
-  const people = usePeopleSetup(state, update, chosenTemplates.filter(asksAboutPeople).map((template) => template.id), sections.plan, draft.absorb);
+  const sections = useSectionPlan({ state, templates: chosenTemplates, companies: chosenCompanies, specs: shared, questions, company, again });
+  const people = usePeopleSetup(state, update, chosenTemplates.filter(asksAboutPeople).map((template) => template.id), sections.plan, draft.absorb, again);
+  const lists = recordLists(people.sections, people.chosen);
   const { specs, printed } = sections.asks;
   const keys = specs.map((spec) => spec.key);
   const companyAsks = chosenCompanies.some(({ id }) => sections.asks.ofCompany(id).questions.length > 0);
@@ -236,6 +243,19 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       return {
         main: (
           <div className="gen-main">
+            <RecordCard
+              companies={chosenCompanies}
+              details={sections.details.of}
+              answers={state.companyAnswers}
+              changes={sections.details.changes}
+              lists={lists}
+              asksOf={sections.asks.ofCompany}
+              loading={sections.details.loading}
+              error={sections.details.error}
+              onChange={(companyId, key, text) => update({ companyAnswers: setRecordChange(state.companyAnswers, { companyId, key }, text) })}
+              onUseList={people.pickRecord}
+              onReadAgain={() => setAgain((count) => count + 1)}
+            />
             {chosenTemplates.map((template) => (
               <SectionsCard
                 key={template.id}
@@ -271,7 +291,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
               error={company.error}
               onAnswer={company.answer}
             />
-            <MissingDetailsCard missing={sections.details.missing} error={sections.details.error} />
             <PeopleCard
               sections={people.sections}
               chosen={people.chosen}
@@ -298,6 +317,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       if (people.loading || (companyAsks && company.loading)) reason = "Checking the people details…";
       else if (sections.loading) reason = "Checking which sections each company needs…";
       else if (reviewProblems.length > 0) reason = "Fix the problems above before generating.";
+      // A change is sent only for a field the documents print, which the record tells.
+      else if (sections.details.loading && Object.keys(sections.details.changes).length > 0) reason = "Reading the companies' records…";
       else if (drafts.length === 0) reason = "Add a template and a company first.";
     }
     return {
@@ -312,6 +333,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             finished={finished}
             error={error}
           />
+          {running || finished ? null : <ReviewRecordCard companies={chosenCompanies} details={sections.details.of} changes={sections.details.changes} loading={sections.details.loading} lists={lists} />}
           {running || finished ? null : <ReviewSectionsCard plan={sections.plan} companies={chosenCompanies} />}
         </div>
       ),
@@ -369,6 +391,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
               </div>
             )}
           </Card>
+          {state.step === 2 ? <CompanySummaryCard companies={chosenCompanies} /> : null}
         </aside>
       </div>
       <WizardNav

@@ -75,6 +75,11 @@ export async function loadOakDocFill(
   });
   const dates = { ...buildOakDocDates({ incorporationDate: snapshot.company.incorporationDate, today, master }), ...typed.dates, ...input.answers?.dates, ...extras.dates };
   const idKeys: Record<string, string> = { ...input.answers?.idKeys };
+  // A record value changed for this batch stands in for the record's, and so does its date.
+  const changed = input.answers?.record ?? { values: {}, dates: {} };
+  for (const key of Object.keys(changed.values)) delete dates[key];
+  Object.assign(values, changed.values);
+  Object.assign(dates, changed.dates);
   // A single picker prints its one person, never the primary contact or a typed value; nobody chosen leaves its fields missing.
   for (const tag of SINGLE_PICK_TAGS) {
     if (!(tag in singles)) continue;

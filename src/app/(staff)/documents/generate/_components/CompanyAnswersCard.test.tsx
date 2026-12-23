@@ -34,7 +34,7 @@ describe("CompanyAnswersCard", () => {
 
   it("says what a pick fills in, with the values once they are known, and asks for it when a name is typed instead", () => {
     expect(show(PERSON, { person: "officer:1" })).toContain("Also fills in: Nominee&#x27;s address.");
-    const picked = (address: string) => show(PERSON, { person: "officer:1" }, SOURCE, { c1: { missing: [], people: { "nominee.address": address } } });
+    const picked = (address: string) => show(PERSON, { person: "officer:1" }, SOURCE, { c1: { missing: [], people: { "nominee.address": address }, record: [] } });
     expect(picked("1 ZZ Road\nSingapore 048616")).toContain("Address: 1 ZZ Road, Singapore 048616<");
     expect(picked(" ")).toContain("Address: none on record<");
     const typed = show(PERSON, { text: "ZZ Nora" });
