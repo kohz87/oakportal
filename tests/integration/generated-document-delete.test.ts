@@ -148,6 +148,8 @@ describe("delete a generated document", () => {
     const doc = await makeDocument(ws.id, user.id, "ZZ UX TEST Letter");
     await db.generatedDocument.update({ where: { id: doc.id }, data: { pdfFileId: file.id } });
     const { envelope, link } = await linkToEnvelope(ws, user, doc.id, "VOIDED", "ZZ UX TEST Pack");
+    // As adding it to the envelope notes it.
+    await db.esigningEnvelopeDocument.update({ where: { id: link.id }, data: { originalHash: file.sha256 } });
     await deleteGeneratedDocument(ctx, { documentId: doc.id, reason: "Envelope is closed" });
     const served = await getEnvelopeDocumentFile(ctx, { envelopeId: envelope.id, envelopeDocumentId: link.id });
     expect(Array.from(served.bytes)).toEqual(Array.from(PDF));

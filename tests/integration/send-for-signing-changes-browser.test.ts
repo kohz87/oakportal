@@ -20,7 +20,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
   let t: Awaited<ReturnType<typeof makeSigningBatchFixture>>;
   let ctx: Ctx;
   const workspaces: string[] = [];
-  const { quiet, said, has, button, buttons, went, start, envelopes } = signingScreenDriver(() => ({ page, screen, ctx }));
+  const { quiet, said, has, button, buttons, went, start, look, envelopes } = signingScreenDriver(() => ({ page, screen, ctx }));
 
   beforeAll(async () => {
     process.env.MAIL_MODE = "outbox";
@@ -50,6 +50,8 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
 
   it("a record changed before Next: signing is shown first, in each document it changed", async () => {
     await start([t.papers, t.minutes], [t.companies[0]!]);
+    await look("ZZ UX TEST Minutes to sign");
+    await look("ZZ UX TEST Resolution to sign");
     await rename(0, "ZZ UX TEST Changed Pte. Ltd.");
     await button("Next: signing");
     await has("Look at it again before you send.");
@@ -66,6 +68,8 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
 
   it("a change read in the background, in a document that is not on the screen, is shown before it goes", async () => {
     await start([t.letterAsking, t.minutes], [t.companies[0]!], { masterValues: { "meeting.date": "2027-01-15", "return.date": "2027-01-20" } });
+    await look("ZZ UX TEST Minutes to sign");
+    await look("ZZ UX TEST Cover letter");
     await rename(0, "ZZ UX TEST Changed Pte. Ltd.");
     // An answer changes, so the documents are read again.
     const box = `[data-live-key="return.date"] :is(input:not([type=hidden]),select,textarea)`;
@@ -84,9 +88,10 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
     await has("2 envelopes go to 3 people by email.");
     await rename(1, "ZZ UX TEST Changed Pte. Ltd.");
     await button("Send 2 envelopes");
+    await button("Send");
     await has("Not everything was sent");
     await button("Try again for " + HARBOUR);
-    await has("A record was changed just now");
+    await has("is not as you saw it (its name and Company name). Look at it before it goes out.");
     await quiet();
     expect((await envelopes()).map(({ companyId }) => companyId)).toEqual([t.companies[0]!.id]);
     await button("Send it like this for " + HARBOUR);
@@ -108,7 +113,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
     };
     await write("the accounts be approved", "the company be sold");
     await button("Try again for " + KOPI);
-    await has("was changed after it was made here");
+    await has("is not as you saw it (the wording).");
     expect(await envelopes()).toEqual([]);
     await write("the company be sold", "the company be closed");
     await button("Send it like this for " + KOPI);
@@ -127,6 +132,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
     let lost = 0;
     screen.lose = (name) => name === "generate-batch-item-action" && lost++ === 0;
     await button("Send 2 envelopes");
+    await button("Send");
     await has("Not everything was sent");
     await button("Try again for " + KOPI);
     await has("2 envelopes sent.");
@@ -161,6 +167,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome, after so
     await has("2 envelopes go to 3 people by email.");
     await button("Finish this one in e-signing");
     await button("Send 1 envelope");
+    await button("Send");
     await has("1 envelope sent, 1 to finish in e-signing.");
     expect((await envelopes()).map(({ companyId, status }) => [companyId, status])).toEqual([[t.companies[0]!.id, "DRAFT"], [t.companies[1]!.id, "SENT"]]);
   }, 180_000);

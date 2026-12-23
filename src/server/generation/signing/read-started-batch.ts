@@ -1,7 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { sameJson } from "@/lib/live-doc/same-json";
-import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { startGenerationBatchSchema } from "../schemas";
 import { prepareBatch } from "../setup/prepare-batch";
@@ -14,9 +13,6 @@ export async function readStartedBatch(ctx: Ctx, batchId: string, input: unknown
   const batch = await db.documentGenerationBatch.findFirst({ where: { id: batchId, createdById: ctx.userId ?? "" }, select: { deletedAt: true, masterFieldValues: true } });
   if (!batch) return null;
   if (batch.deletedAt) return { items: null, setAside: true };
-  await requirePermission(ctx, "generation", "create");
-  await requirePermission(ctx, "templates", "read");
-  await requirePermission(ctx, "companies", "read");
   const args = parseOrThrow(startGenerationBatchSchema, input);
   const [{ documents }, rows] = await Promise.all([
     prepareBatch(ctx, args),

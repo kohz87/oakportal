@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
@@ -37,6 +37,7 @@ import { FillStep } from "./FillStep";
 import { RemoveWordingDialog } from "./RemoveWordingDialog";
 import { SendResultCard } from "./SendResultCard";
 import { SignStep } from "./SignStep";
+import { UnopenedDialog } from "./UnopenedDialog";
 import { WizardCompanyStep } from "./WizardCompanyStep";
 import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardNav, type WizardNavProps } from "./WizardNav";
@@ -120,12 +121,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       setStarted(true);
     },
   });
-  // A document on the screen is seen, whatever changed in it.
-  const { saw } = documents;
-  const seenAt = state.step === 2 && at && documents.companies[at.companyId]?.documents.some(({ templateId }) => templateId === at.templateId) ? at.companyId + "|" + at.templateId : null;
-  useEffect(() => {
-    if (seenAt) saw({ companyId: seenAt.split("|")[0]!, templateId: seenAt.split("|")[1]! });
-  }, [seenAt, saw]);
   const running = batch.phase === "running";
   const finished = batch.phase === "finished";
   const sign = useSignStep({ state, latest, documents, batch, templateName, mailOff });
@@ -182,7 +177,13 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     if (row.status === "sent") router.push("/documents/esigning/" + row.envelopeId);
     if (row.status === "sent" && row.message) toast(row.message);
   };
-  const startSigning = async (go: boolean) => openOnly((await sign.start(go))?.[0]);
+  const startSigning = async (go: boolean, sure = false) => openOnly((await sign.start(go, sure))?.[0]);
+  const lookFirst = () => {
+    const [first] = sign.ask ?? [];
+    sign.stopAsking();
+    if (first) setWanted({ companyId: first.companyId, templateId: first.templateId });
+    goTo(2);
+  };
 
   async function saveAndExit() {
     if (!(await draft.save(documents.keepWording()))) return;
@@ -221,7 +222,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   const { main, nav }: { main: ReactNode; nav: Pick<WizardNavProps, "onBack" | "reason" | "info" | "second" | "primary"> | null } = (() => {
     // Afterwards there is no step to go back to or on to: what comes next is in the head of the card.
-    if (sign.rows) return { main: <SendResultCard rows={sign.rows} busy={sign.busy} companyName={companyName} onAgain={async (row) => openOnly(await sign.again(row))} />, nav: null };
+    if (sign.rows) return { main: <SendResultCard rows={sign.rows} busy={sign.busy} companyName={companyName} onAgain={async (row, how) => openOnly(await sign.again(row, how))} onLeave={sign.leave} onEmail={sign.setEmail} />, nav: null };
     if (batch.rows) return { main: <BatchResultCard rows={batch.rows} slow={slow} finished={finished && !sign.busy} batchId={batch.batchId} onRetry={(row) => void batch.retry(row)} />, nav: null };
     if (state.step === 1 || !at) {
       return {
@@ -267,6 +268,10 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             companyId={at.companyId}
             onCompany={(companyId) => setWanted({ ...at, companyId })}
             plans={sign.plans}
+            about={(templateId) => {
+              const one = documents.companies[at.companyId]?.documents.find((known) => known.templateId === templateId);
+              return one ? { title: one.title, view: documents.viewOf({ companyId: at.companyId, templateId }).view } : null;
+            }}
             choices={sign.choices}
             onChoices={(signing) => update({ signing })}
             onOpenInEsigning={() => void startSigning(false)}
@@ -345,6 +350,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           {error}
         </p>
       ) : null}
+      <UnopenedDialog documents={sign.ask} onLook={lookFirst} onSend={() => void startSigning(true, true)} />
       <RemoveWordingDialog
         names={removing?.names ?? []}
         onCancel={() => setRemoving(null)}

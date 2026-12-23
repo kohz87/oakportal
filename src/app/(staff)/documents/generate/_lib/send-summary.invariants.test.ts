@@ -8,7 +8,7 @@ import type { SignPlan } from "./use-sign-plans";
 
 const email = fc.oneof(fc.constantFrom("", " ", "zz.a@example.com", "ZZ.A@example.com ", "zz.b@example.com", "no address", "a@b", "zz@example"), fc.emailAddress(), fc.string({ maxLength: 12 }));
 const signers = fc.array(email, { maxLength: 5 }).map((all) => all.map((one, at) => ({ key: "k" + at, name: "ZZ " + at, role: "Director", email: one, documentIds: ["d1"] })));
-const plan = fc.record({ signers, blocked: fc.boolean() }).map(({ signers: people, blocked }): SignPlan => ({ signers: people, documents: [{ id: "d1", name: "ZZ", toRead: false }], problems: blocked ? ["ZZ nobody is named."] : [], word: [] }));
+const plan = fc.record({ signers, blocked: fc.boolean() }).map(({ signers: people, blocked }): SignPlan => ({ signers: people, documents: [{ id: "d1", name: "ZZ", toRead: false }], problems: blocked ? ["ZZ nobody is named."] : [], word: [], seal: { documents: {}, signers: {} } }));
 
 describe("what Send would do", () => {
   it("the page finds an email wrong exactly when the server refuses it", () => {
@@ -45,7 +45,7 @@ describe("what Send would do", () => {
   });
 
   it("with email off it says so instead", () => {
-    const one: SignPlan = { signers: [{ key: "k", name: "ZZ", role: "Director", email: "zz@example.com", documentIds: ["d1"] }], documents: [], problems: [], word: [] };
+    const one: SignPlan = { signers: [{ key: "k", name: "ZZ", role: "Director", email: "zz@example.com", documentIds: ["d1"] }], documents: [], problems: [], word: [], seal: { documents: {}, signers: {} } };
     expect(sendSummary(["c1"], () => one, { mailOff: true }).line).toBe("1 envelope goes to 1 person. Email is not set up, so you copy their links.");
   });
 

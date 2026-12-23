@@ -71,9 +71,11 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     // Nothing typed about people is kept in the tab or in the draft.
     await wait(400);
     expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain("zz.new.address");
-    // Twice, as fast as the page takes it.
+    // Some were not opened, which is asked about. Twice, as fast as the page takes it.
+    await button("Send 2 envelopes");
+    await has("haven’t been opened. Send them all the same?");
     await page.evaluate(() => {
-      const send = document.querySelector<HTMLButtonElement>('button[aria-label="Send 2 envelopes"]')!;
+      const send = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((one) => one.textContent === "Send")!;
       send.click();
       send.click();
     });
@@ -136,6 +138,7 @@ describe.skipIf(!existsSync(chromePath()))("Send for signing in Chrome", () => {
     await has("2 envelopes go to 3 people by email.");
     screen.fail = (name, input) => name === "send-batch-company-action" && (input as { companyId: string }).companyId === t.companies[0]!.id;
     await button("Send 2 envelopes");
+    await button("Send");
     await has("Not everything was sent");
     expect(await said()).toContain("1 envelope sent, 1 not sent.");
     expect((await envelopes()).map(({ companyId }) => companyId)).toEqual([t.companies[1]!.id]);

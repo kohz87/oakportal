@@ -4,7 +4,7 @@ import { signerEmailProblems } from "../_lib/signer-email-problems";
 import type { SignPlan } from "../_lib/use-sign-plans";
 
 export interface SignersToCheckProps {
-  plan: SignPlan;
+  plan: Pick<SignPlan, "signers" | "documents">;
   /** They sign in the order shown, so each has a number. */
   inTurn: boolean;
   onEmail: (key: string, email: string) => void;

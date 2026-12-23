@@ -41,7 +41,7 @@ export function useSignPlans({ open, companyIds, documents, templateName }: Sign
       setFailed(null);
       for (const companyId of ids.split("|")) {
         const known = opened()[companyId]?.documents ?? [];
-        const input = known.map((one) => ({ id: one.templateId, name: nameOf.current(one.templateId), shown: one.word ? null : JSON.stringify(one.live) }));
+        const input = known.map((one) => ({ id: one.templateId, name: nameOf.current(one.templateId), title: one.title, version: one.version, shown: one.word ? null : JSON.stringify(one.live), word: one.seal }));
         const stamp = JSON.stringify(input);
         if (read.current[companyId] === stamp) continue;
         delete read.current[companyId];
@@ -50,8 +50,8 @@ export function useSignPlans({ open, companyIds, documents, templateName }: Sign
         if (gone) return;
         if (!result?.ok) return setFailed({ companyId, error: result?.error ?? LOST_CONTACT });
         read.current[companyId] = stamp;
-        const { signers, documents: listed, problems } = result;
-        setPlans((all) => ({ ...all, [companyId]: { signers, documents: listed, problems, word: known.flatMap((one) => (one.word ? [one.templateId] : [])) } }));
+        const { signers, documents: listed, problems, seal } = result;
+        setPlans((all) => ({ ...all, [companyId]: { signers, documents: listed, problems, seal, word: known.flatMap((one) => (one.word ? [one.templateId] : [])) } }));
       }
     })();
     return () => {

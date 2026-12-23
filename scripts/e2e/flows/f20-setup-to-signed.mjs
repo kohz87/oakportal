@@ -47,6 +47,9 @@ export async function f20SetupToSigned(page) {
     await box.fill(signerEmail);
     await page.getByText("1 envelope goes to 1 person").filter({ visible: true }).first().waitFor();
     await page.getByRole("button", { name: "Send 1 envelope" }).click();
+    // The letter was never on the screen: that is asked about once.
+    await page.getByRole("dialog").getByText("1 document hasn’t been opened. Send it all the same?").waitFor();
+    await page.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).click();
     // One company: straight to its envelope.
     await page.waitForURL(/\/documents\/esigning\/e[a-z0-9]+$/, { timeout: 60000 });
     const envelope = new URL(page.url()).pathname;

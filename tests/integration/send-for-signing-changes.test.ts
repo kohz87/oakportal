@@ -59,23 +59,21 @@ describe.skipIf(!existsSync(chromePath()))("a batch sent for signing after somet
     const { id } = made.drafts[0]!;
     await colleagueWrites(id);
     const refused = await sendBatchCompany(ctx, input(made, 0, t.companies));
-    expect(refused).toMatchObject({ status: "changed", changed: [{ id, title: made.drafts[0]!.title }] });
+    expect(refused).toMatchObject({ status: "changed", changed: [{ id, title: made.drafts[0]!.title, what: ["the wording"] }] });
     expect(await envelopes()).toEqual([]);
     expect((await documents()).map(({ status }) => status)).toEqual(["DRAFT", "DRAFT"]);
     // Changed once more while it was being looked at: that is not what was shown either.
-    const looked = made.drafts.map((one) => ({ id: one.id, title: one.title, revision: refused.changed.find((other) => other.id === one.id)?.revision ?? one.revision }));
     await saveLiveDocument(t.full, await db.generatedDocument.findUniqueOrThrow({ where: { id } }).then((doc) => ({ documentId: id, revision: doc.revision, liveState: doc.liveState, contentJson: JSON.parse(JSON.stringify(doc.contentJson).replace("the company be sold", "the company be closed")) as unknown })));
-    const second = await sendBatchCompany(ctx, input(made, 0, t.companies, { drafts: looked }));
+    const second = await sendBatchCompany(ctx, input(made, 0, t.companies, { seal: refused.now!.seal }));
     expect(second.status).toBe("changed");
-    const last = looked.map((one) => ({ ...one, revision: second.changed.find((other) => other.id === one.id)?.revision ?? one.revision }));
-    expect((await sendBatchCompany(ctx, input(made, 0, t.companies, { drafts: last }))).status).toBe("sent");
+    expect((await sendBatchCompany(ctx, input(made, 0, t.companies, { seal: second.now!.seal }))).status).toBe("sent");
     expect((await documents())[0]!.content).toContain("the company be closed");
   }, 120_000);
 
   it("a draft that was renamed since is shown first too: the signers see its name", async () => {
     const made = await make([t.papers], [t.companies[0]!], key());
     await renameGeneratedDocument(t.full, { documentId: made.drafts[0]!.id, title: "ZZ UX TEST Another name" });
-    expect(await sendBatchCompany(ctx, input(made, 0, t.companies))).toMatchObject({ status: "changed", changed: [{ title: "ZZ UX TEST Another name" }] });
+    expect(await sendBatchCompany(ctx, input(made, 0, t.companies))).toMatchObject({ status: "changed", changed: [{ title: "ZZ UX TEST Another name", what: ["its name"] }] });
     expect(await envelopes()).toEqual([]);
   }, 120_000);
 
@@ -163,10 +161,11 @@ describe.skipIf(!existsSync(chromePath()))("a batch sent for signing after somet
     const { itemId } = made.items[0]!;
     const again = (shown?: string) => makeDraftOnce(ctx, { batchId: made.batchId, itemId, shown });
     const { liveState, contentJson } = (await documents())[0]!;
-    // Not what the page shows now: nothing is made again, and no revision says it may go out unseen.
-    expect(await again(JSON.stringify({ doc: contentJson, state: { ...(liveState as object), fields: {} } }))).toMatchObject({ status: "GENERATED", revision: null });
+    // Not what the page shows now: nothing is made again.
+    const [before] = await documents();
+    expect(await again(JSON.stringify({ doc: contentJson, state: { ...(liveState as object), fields: {} } }))).toMatchObject({ status: "GENERATED" });
+    expect((await documents())[0]).toEqual(before);
     await colleagueWrites(made.drafts[0]!.id);
-    expect((await documents())[0]!.revision).toBeGreaterThan(made.drafts[0]!.revision!);
     expect(await sendBatchCompany(ctx, input(made, 0, t.companies))).toMatchObject({ status: "changed" });
   }, 120_000);
 

@@ -44,6 +44,11 @@ export function signingScreenDriver(now: () => Now) {
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
   };
+  // Opens a document by its tab.
+  const look = async (name: string) => {
+    await now().page.$$eval('[role="tab"]', (all, wanted) => (all.find((one) => one.getAttribute("aria-label")!.startsWith(wanted)) as HTMLElement).click(), name);
+    await wait(500);
+  };
   const envelopes = () => db.esigningEnvelope.findMany({ where: { workspaceId: now().ctx.workspaceId }, include: { recipients: true, documents: true }, orderBy: { createdAt: "asc" } });
-  return { wait, quiet, said, has, button, buttons, went, type, start, envelopes };
+  return { wait, quiet, said, has, button, buttons, went, type, start, look, envelopes };
 }

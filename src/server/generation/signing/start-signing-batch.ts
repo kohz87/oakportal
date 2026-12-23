@@ -4,6 +4,7 @@ import { ConflictError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { startGenerationBatch } from "../start-generation-batch";
 import { readStartedBatch } from "./read-started-batch";
+import { requireSendRights } from "./require-send-rights";
 import { setAsideBatch } from "./set-aside-batch";
 import { signingBatchId } from "./signing-batch-id";
 
@@ -15,6 +16,7 @@ const MAX_TURNS = 20;
 // nothing of the first was made.
 export async function startSigningBatch(ctx: Ctx, input: unknown, sendKey: string) {
   const key = parseOrThrow(sendKeySchema, sendKey);
+  await requireSendRights(ctx);
   for (let turn = 0; turn < MAX_TURNS; turn += 1) {
     const batchId = signingBatchId(ctx, turn === 0 ? key : key + "|" + turn);
     let there = await readStartedBatch(ctx, batchId, input);

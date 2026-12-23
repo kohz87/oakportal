@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { joinNames } from "@/lib/labels/join-names";
+import { remakeBatchDraftAction } from "../actions/remake-batch-draft-action";
 import type { StartBatchInput } from "../actions/start-generation-batch-action";
 import { changedTemplates } from "./changed-templates";
 import type { DocumentAt } from "./document-at";
@@ -54,10 +55,11 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
 
   const nameOf = (at: DocumentAt) => templateName(at.templateId) + " for " + companyName(at.companyId);
 
-  // What has to be looked at first, in words, or null when the batch may start. toSend: it goes for signing, so every document is read, none may have a blank, and one that shows
-  // something else than the person saw is shown to them first.
+  // What has to be looked at first, in words, or null when the batch may start. toSend: it goes for signing, so every document is read, none may have a blank, and one that somebody
+  // else changed since it was on the screen is shown first.
   const check = async (toSend: boolean): Promise<string | null> => {
     const seen = changedTemplates(latest(), documents.opened());
+    const drawn = documents.drawn();
     // The records may have moved since the page was read. A company nobody opened is made from the answers alone, unless a draft brought wording for it.
     for (const companyId of latest().companyIds) {
       const known = documents.opened()[companyId];
@@ -79,18 +81,17 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
     if (first) return "Fix this first: " + first + (more.length > 0 ? " And " + more.length + " more." : "");
     if (!toSend) return null;
     const open = firstNotReady(state, documents.opened());
-    if (!open) return seenAll();
-    onShow(open.at, open.made);
-    return open.made ? FILL_IN_FIRST : nameOf(open.at) + " cannot be made yet, so nothing can be sent.";
-  };
-
-  // Leads to the first document that shows something else than the person saw last; null when they saw them all.
-  const seenAll = (): string | null => {
-    const moved = documents.moved().find(({ companyId, templateId }) => latest().companyIds.includes(companyId) && latest().templateIds.includes(templateId));
-    if (!moved) return null;
-    onShow({ companyId: moved.companyId, templateId: moved.templateId });
-    documents.saw(moved);
-    return movedMessage(moved.what, nameOf(moved));
+    if (open) {
+      onShow(open.at, open.made);
+      return open.made ? FILL_IN_FIRST : nameOf(open.at) + " cannot be made yet, so nothing can be sent.";
+    }
+    for (const to of state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })))) {
+      const { view, what } = documents.viewOf(to, drawn);
+      if (view !== "moved") continue;
+      onShow(to);
+      return movedMessage(what, nameOf(to));
+    }
+    return null;
   };
 
   // Checks everything; what is wrong is told on the page. True when nothing is.
@@ -137,20 +138,23 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
   const retry = async (row: RunRow): Promise<RunRow> => {
     if (phase !== "finished" || !batchId) return row;
     const put = (next: Partial<RunRow>): RunRow => {
-      setRows((all) => all?.map((one) => (one.itemId === row.itemId ? { ...one, ...next } : one)) ?? null);
+      setRows((all) => all?.map((one) => (one.itemId === row.itemId ? { ...one, documentId: row.documentId, ...next } : one)) ?? null);
       return { ...row, ...next };
     };
     put({ status: "GENERATING", message: "" });
     const problem = documents.opened()[row.companyId] ? await documents.read(row.companyId) : null;
     if (problem) return put({ status: "FAILED", message: problem });
     const shown = shownOf(row);
-    const made = await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key));
-    // Made from what the records say now, which nobody has seen yet: it is not sent before it was shown.
-    const moved = documents.moved().find(({ companyId, templateId }) => companyId === row.companyId && templateId === row.templateId);
-    return put(moved ? { ...made, revision: null, changed: movedMessage(moved.what, row.title) } : made);
+    return put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key)));
   };
 
-  return { rows, batchId, phase, error, readyToSend, create, retry };
+  // One draft anew, in the place of one that is in the recycle bin or whose file is lost.
+  const remake = async (row: RunRow): Promise<RunRow> => {
+    const next = await remakeBatchDraftAction({ batchId: batchId ?? "", documentId: row.documentId }).catch(() => null);
+    return next?.ok ? retry({ ...row, documentId: next.documentId }) : { ...row, status: "FAILED", message: next?.error ?? "Oakportal could not be reached. Check your connection and try again." };
+  };
+
+  return { rows, batchId, phase, error, readyToSend, create, retry, remake };
 }
 
 export type CreateBatch = ReturnType<typeof useCreateBatch>;

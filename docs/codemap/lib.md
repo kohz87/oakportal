@@ -360,6 +360,11 @@ src/lib/permissions/require-permission.ts — Throws PermissionError when not al
 src/lib/permissions/resources.ts — Permission resource list
 src/lib/permissions/to-permission-action.ts — Normalises action names
 
+## src/lib/seal
+src/lib/seal/document-seal.ts — What stands for a document, or for a company's signers, when it is told whether two are the same: a mark for each part that leaves the house
+src/lib/seal/document-seal-schema.ts — A seal as a page hands it back
+src/lib/seal/seal-differences.ts — The one comparison of what somebody saw with what is there now: the labels of the parts that are different
+
 ## src/lib/sharepoint
 src/lib/sharepoint/search-drive-items.ts — Graph search by name in a folder and below it, with a page limit
 

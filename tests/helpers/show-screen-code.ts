@@ -4,13 +4,17 @@ import { build, type Plugin } from "esbuild";
 import type { Page } from "puppeteer-core";
 
 // Puts a screen, with the app's own styles, on a page made from a string: no server and no network. action gives the code that stands in for a server action, by
-// its file name. Returns a way to load the page, which a second time is a refresh: the tab's storage stays.
-export async function showScreenCode(page: Page, { code, action, address }: { code: string; action: (name: string) => string; address: string }): Promise<() => Promise<void>> {
+// its file name; instead, the code that stands in for another module, by the end of its path. Returns a way to load the page, which a second time is a refresh: the tab's storage stays.
+export async function showScreenCode(page: Page, { code, action, address, instead = {} }: { code: string; action: (name: string) => string; address: string; instead?: Record<string, string> }): Promise<() => Promise<void>> {
   const actions: Plugin = {
     name: "no-server",
     setup(on) {
       on.onResolve({ filter: /\/actions\/[a-z-]+-action$/ }, ({ path }) => ({ path: path.split("/").at(-1)!, namespace: "action" }));
       on.onLoad({ filter: /.*/, namespace: "action" }, ({ path }) => ({ contents: action(path) }));
+      for (const [name, contents] of Object.entries(instead)) {
+        on.onResolve({ filter: new RegExp("/" + name + "$") }, () => ({ path: name, namespace: "instead" }));
+        on.onLoad({ filter: new RegExp("^" + name + "$"), namespace: "instead" }, () => ({ contents }));
+      }
     },
   };
   const { outputFiles } = await build({

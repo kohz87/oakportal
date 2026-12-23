@@ -100,6 +100,14 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
     };
   }, [editor, screen, opened, showLatest, companyId, templateId]);
 
+  // What stands here now is what this person has seen of the document: its text once the editor has it, or the questions of a Word file.
+  const { drew } = documents;
+  const { stamp } = company;
+  const there = editor !== null || one.word;
+  useEffect(() => {
+    if (there) drew({ companyId, templateId }, one, stamp);
+  }, [there, drew, companyId, templateId, one, stamp]);
+
   const led = useRef(lead);
   useEffect(() => {
     if (lead !== null && lead !== led.current && editor) next.current(true);

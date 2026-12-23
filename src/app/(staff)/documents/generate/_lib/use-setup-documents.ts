@@ -8,23 +8,24 @@ import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-com
 import { openSetupDocumentsAction } from "../actions/open-setup-documents-action";
 import type { PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
+import { documentAtKey } from "./document-at-key";
+import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
 import { keepSettled } from "./keep-settled";
 import { keptWording } from "./kept-wording";
 import { layWording } from "./lay-wording";
 import { pickedValues } from "./picked-values";
 import { setupInput } from "./setup-input";
-import type { OpenedCompany } from "./setup-types";
+import type { OpenedCompany, OpenedDocument } from "./setup-types";
 import { spreadChange } from "./spread-change";
 import { useLatest } from "./use-latest";
-import { whatMoved } from "./what-moved";
 import type { WizardState } from "./wizard-types";
 
 const LOST_CONTACT = "Oakportal could not be reached. Check your connection and try again. What you typed is still here.";
 // How long the typing has to rest before the documents are read again.
 const REST_MS = 600;
 
-/** A document that a reading changed without the person's doing. what: see whatMoved. */
-export type MovedDocument = DocumentAt & { what: string[] };
+/** The documents that were on the screen, as they were there last, by company and template. */
+export type DrawnDocuments = Readonly<Record<string, DrawnDocument>>;
 
 export interface SetupDocumentsOptions {
   state: WizardState;
@@ -47,8 +48,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const tickets = useRef(0);
   // The desk that shows a document takes a new reading at once, before the next letter is typed.
   const screen = useRef<{ at: DocumentAt; show: (live: LiveDocument) => void } | null>(null);
-  // Changed by a reading since the person last had them on the screen: they are shown before anything goes out for signing.
-  const unseen = useRef<MovedDocument[]>([]);
+  const onScreen = useRef<DrawnDocuments>({});
+  const [, setCount] = useState(0);
   const picks = useRef<Record<string, PickedAnswer[]>>({});
   const settled = useRef(onSettled);
   const asked = useRef(keys);
@@ -60,10 +61,19 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const keysNow = useCallback(() => [...new Set([...asked.current, ...Object.values(opened()).flatMap(({ specs }) => splitCompanyQuestions(specs).shared.map((spec) => spec.key))])].sort(), [opened]);
   const stampOf = useCallback((now: WizardState, id: string) => JSON.stringify(setupInput(now, id, keysNow())), [keysNow]);
 
-  const moved = useCallback(() => unseen.current, []);
-  const saw = useCallback((at: DocumentAt) => {
-    unseen.current = unseen.current.filter((one) => one.companyId !== at.companyId || one.templateId !== at.templateId);
+  // The desk has this document on the screen. Only what it says here counts as seen (docs/INVARIANTS.md).
+  const drew = useCallback((at: DocumentAt, one: OpenedDocument, stamp: string) => {
+    const first = !Object.hasOwn(onScreen.current, documentAtKey(at));
+    onScreen.current = { ...onScreen.current, [documentAtKey(at)]: { one, stamp } };
+    if (first) setCount((count) => count + 1);
   }, []);
+  const drawn = useCallback(() => onScreen.current, []);
+  // What was seen of a document that was read, of those on the screen until now, or until before.
+  const viewOf = useCallback((at: DocumentAt, before: DrawnDocuments = onScreen.current): DocumentView => {
+    const company = opened()[at.companyId];
+    const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
+    return one ? documentView(before[documentAtKey(at)], { one, stamp: company!.stamp }) : { view: "new", what: [] };
+  }, [opened]);
 
   // Reads one company's documents. Null once the page holds them as the answers are now; else why not, in words.
   const read = useCallback(
@@ -91,14 +101,6 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
         return { ...kept, versions: { ...Object.fromEntries(now.templateIds.flatMap((one) => (rest.versions[one] === undefined ? [] : [[one, rest.versions[one]]]))), ...now.versions } };
       });
       settled.current(before, after);
-      for (const one of next) {
-        const old = was?.documents.find((known) => known.templateId === one.templateId);
-        const what = old ? whatMoved({ document: old, lists: was!.lists }, { document: one, lists: rest.lists }, was!.stamp === stamp) : null;
-        if (!what) continue;
-        const at = { companyId: id, templateId: one.templateId };
-        const known = unseen.current.find((other) => other.companyId === id && other.templateId === one.templateId);
-        unseen.current = [...unseen.current.filter((other) => other !== known), { ...at, what: [...new Set([...(known?.what ?? []), ...what])] }];
-      }
       const { questions } = splitCompanyQuestions(rest.specs);
       picks.current[id] = [...(picks.current[id] ?? []), ...next.flatMap((one) => pickedValues(one.made.state, questions, after, { companyId: id, templateId: one.templateId }))].slice(-400);
       // A company nobody spoke of again keeps what was told about it until it is read for another reason.
@@ -119,14 +121,9 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const refused = failed !== null && failed.companyId === companyId && failed.stamp === stamp;
   useEffect(() => {
     if (companyId === null || !stale || refused) return;
-    // The document on the screen changes before the person's eyes.
-    const readShown = async () => {
-      await read(companyId);
-      if (screen.current) saw(screen.current.at);
-    };
-    const timer = setTimeout(() => void readShown(), opened()[companyId] ? REST_MS : 0);
+    const timer = setTimeout(() => void read(companyId), opened()[companyId] ? REST_MS : 0);
     return () => clearTimeout(timer);
-  }, [companyId, stamp, stale, refused, read, opened, saw]);
+  }, [companyId, stamp, stale, refused, read, opened]);
 
   // Somebody changed the document on the screen: its answers go to the batch, its words stay with it.
   const edit = useCallback(
@@ -155,7 +152,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   // Leaves out the documents of these templates and companies, with their wording: the next reading starts from the template.
   const forget = useCallback((drop: (at: DocumentAt) => boolean) => {
-    unseen.current = unseen.current.filter((one) => !drop(one));
+    onScreen.current = Object.fromEntries(Object.entries(onScreen.current).filter(([name]) => !drop({ companyId: name.split("|")[0]!, templateId: name.split("|")[1]! })));
     setOpened((all) => Object.fromEntries(Object.entries(all).map(([id, one]) => [id, { ...one, stamp: "", documents: one.documents.filter(({ templateId }) => !drop({ companyId: id, templateId })) }])));
     change((now) => ({
       ...now,
@@ -169,8 +166,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   const isCurrent = useCallback((id: string) => opened()[id]?.stamp === stampOf(latest(), id), [opened, latest, stampOf]);
   return useMemo(
-    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, moved, saw, retry: () => setFailed(null) }),
-    [companies, opened, loading, refused, failed, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, moved, saw],
+    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
+    [companies, opened, loading, refused, failed, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
   );
 }
 

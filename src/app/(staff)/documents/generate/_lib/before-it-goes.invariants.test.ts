@@ -1,60 +1,68 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
-import { changedDrafts } from "@/server/generation/signing/changed-drafts";
+import type { DocumentSeal } from "@/lib/seal/document-seal";
+import { sealDifferences } from "@/lib/seal/seal-differences";
+import { documentView, type DrawnDocument } from "./document-view";
 import { movedMessage } from "./moved-message";
-import type { OpenedDocument } from "./setup-types";
 import type { SignPlan } from "./use-sign-plans";
-import { whatMoved } from "./what-moved";
+import { unopenedText } from "./unopened-text";
 import { withWordTicks } from "./with-word-ticks";
 
-const KEYS = ["company.name", "company.uen", "company.registeredAddress"];
-const values = fc.tuple(...KEYS.map(() => fc.constantFrom("ZZ 1", "ZZ 2", "")));
-const document = (record: readonly string[], answer: string, at: string, words = "ZZ words"): OpenedDocument => {
-  const fields = Object.fromEntries([...KEYS.map((key, i) => [key, { label: "Label of " + key, value: record[i], at, byId: null }]), ["new.name", { label: "New", value: answer, at, byId: "zz" }]]);
-  const live = { doc: { type: "doc", content: [{ type: "text", text: words }] }, state: { fields } } as unknown as LiveDocument;
-  return { templateId: "t", word: false, made: live, live, record: Object.fromEntries(KEYS.map((key, i) => [key, record[i]!])), held: [], asks: [], lost: false };
+const PARTS = ["name", "words", "value a", "value b"];
+const seal = fc.record(Object.fromEntries(PARTS.map((part) => [part, fc.option(fc.record({ label: fc.constant("Label of " + part), mark: fc.constantFrom("1", "2", null) }), { nil: undefined })]))).map((parts) => Object.fromEntries(Object.entries(parts).filter(([, one]) => one)) as DocumentSeal);
+// What a document is read from: the wording and one value of the record, which are nobody's here, and an answer, which is.
+type From = { clause: string; address: string; answer: string };
+const from = fc.record({ clause: fc.constantFrom("one hundred", "nine thousand"), address: fc.constantFrom("ZZ 1", "ZZ 2"), answer: fc.constantFrom("a", "b") });
+const read = ({ clause, address, answer }: From, at: string): DrawnDocument => {
+  const live = { doc: { type: "doc", content: [{ type: "text", text: clause }] }, state: { fields: { address: { value: address, at }, answer: { value: answer, at } } } } as unknown as LiveDocument;
+  const mark = (label: string, value: string) => ({ label, mark: value });
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], lost: false } };
 };
-const read = (one: OpenedDocument, lists: unknown[] = []) => ({ document: one, lists: lists as never });
 
 describe("what goes out for signing is what the person had on the screen last", () => {
-  it("a new reading names exactly the values of the record that are different, whether or not an answer was changed too", () => {
+  it("two seals differ in exactly the parts that are not the same, and a part this person may not see says nothing", () => {
     fc.assert(
-      fc.property(values, values, fc.constantFrom("a", "b"), fc.constantFrom("a", "b"), (before, now, answer, next) => {
-        const what = whatMoved(read(document(before, answer, "2026-12-23T01:00:00Z")), read(document(now, next, "2026-12-23T02:00:00Z")), answer === next);
-        const different = KEYS.filter((_key, i) => before[i] !== now[i]).map((key) => "Label of " + key);
-        // The person's own answer is no news to them.
-        expect(what).toEqual(different.length > 0 ? different : null);
+      fc.property(seal, seal, (a, b) => {
+        expect(sealDifferences(a, a)).toEqual([]);
+        expect(sealDifferences(a, b).sort()).toEqual(sealDifferences(b, a).sort());
+        const different = PARTS.filter((part) => a[part]?.mark !== b[part]?.mark && a[part]?.mark !== null && b[part]?.mark !== null);
+        expect(sealDifferences(a, b).sort()).toEqual(different.map((part) => "Label of " + part).sort());
       }),
     );
   });
 
-  it("tells a change that no value shows: a person of the record, or a clause nobody here wrote", () => {
-    const one = document(["ZZ", "", ""], "a", "2026-12-23T01:00:00Z");
-    expect(whatMoved(read(one), read(document(["ZZ", "", ""], "a", "2026-12-23T01:00:00Z", "ZZ another clause")), true)).toEqual([]);
-    expect(whatMoved(read(one, []), read(document(["ZZ", "", ""], "b", "2026-12-23T01:00:00Z"), [{ section: "directors" }]), false)).toEqual([]);
-    expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something was changed just now, and ZZ Letter for ZZ Co with it. Look at it again before you send.");
-    expect(movedMessage(["Name", "UEN"], "ZZ Letter")).toBe("A record was changed just now (Name and UEN), and ZZ Letter with it. Look at it again before you send.");
-  });
-
-  it("a draft goes only at the revision and under the name that were shown", () => {
-    const draft = fc.record({ title: fc.constantFrom("ZZ A", "ZZ B"), revision: fc.integer({ min: 0, max: 2 }) });
-    const shown = fc.record({ title: fc.constantFrom("ZZ A", "ZZ B"), revision: fc.option(fc.integer({ min: 0, max: 2 })) });
+  it("a document read again is seen only when it shows the same, and what somebody else changed is told whether or not an answer was changed too", () => {
     fc.assert(
-      fc.property(fc.array(fc.tuple(draft, fc.option(shown)), { maxLength: 6 }), (all) => {
-        const documents = all.map(([one], i) => ({ id: "d" + i, ...one }));
-        const seen = all.flatMap(([, one], i) => (one ? [{ id: "d" + i, ...one }] : []));
-        const same = documents.filter((_one, i) => all[i]![1]?.revision === all[i]![0].revision && all[i]![1]?.title === all[i]![0].title);
-        expect(changedDrafts(documents, seen)).toEqual(documents.filter((one) => !same.includes(one)));
+      fc.property(from, from, (before, now) => {
+        const { view, what } = documentView(read(before, "2026-12-23T01:00:00Z"), read(now, "2026-12-23T02:00:00Z"));
+        const others = [...(before.clause !== now.clause ? ["the standard wording"] : []), ...(before.address !== now.address ? ["Address"] : [])];
+        expect(what).toEqual(others);
+        expect(view).toBe(others.length > 0 ? "moved" : before.answer === now.answer ? "seen" : "own");
+        expect(documentView(undefined, read(now, "2026-12-23T02:00:00Z")).view).toBe("new");
       }),
     );
+  });
+
+  it("tells a change that nothing read by name explains: from the same answers it is nobody's here", () => {
+    const one = read({ clause: "one hundred", address: "ZZ 1", answer: "a" }, "2026-12-23T01:00:00Z");
+    const other = read({ clause: "nine thousand", address: "ZZ 1", answer: "a" }, "2026-12-23T01:00:00Z");
+    expect(documentView(one, { ...other, one: { ...other.one, read: one.one.read } })).toEqual({ view: "moved", what: [] });
+    expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something changed just now, and ZZ Letter for ZZ Co with it. Look at it again before you send.");
+    expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and UEN changed just now, and ZZ Letter with it. Look at it again before you send.");
+  });
+
+  it("asks about the documents that go unseen, in words that hold for them", () => {
+    expect(unopenedText(["new", "new", "new"])).toBe("3 documents haven’t been opened. Send them all the same?");
+    expect(unopenedText(["new"])).toBe("1 document hasn’t been opened. Send it all the same?");
+    expect(unopenedText(["own", "new"])).toBe("2 documents haven’t been opened as they are now. Send them all the same?");
   });
 
   it("a Word document is never both unticked and on its way: each is either to read or something to settle", () => {
     const ids = ["a", "b", "c", "d"];
     fc.assert(
       fc.property(fc.subarray(ids), fc.subarray(ids), (word, ticks) => {
-        const plan: SignPlan = { signers: [], documents: ids.map((id) => ({ id, name: "ZZ " + id, toRead: id === "d" && !word.includes("d") })), problems: ["ZZ other"], word };
+        const plan: SignPlan = { signers: [], documents: ids.map((id) => ({ id, name: "ZZ " + id, toRead: id === "d" && !word.includes("d") })), problems: ["ZZ other"], word, seal: { documents: {}, signers: {} } };
         const { documents, problems } = withWordTicks(plan, ticks);
         for (const { id, name, toRead } of documents) {
           expect(toRead).toBe(word.includes(id) ? ticks.includes(id) : id === "d");

@@ -16,8 +16,8 @@ import { assertPersonWrite } from "@/server/vault/assert-person-write";
 export interface FinaliseOptions {
   /** False when the document is finalised only to be sent for signing: its signed copy is filed at completion, so the unsigned PDF is not queued. Default true. */
   queueSharePointFiling?: boolean;
-  /** The revision somebody looked at: another one is refused. */
-  revision?: number;
+  /** The document somebody looked at, by its revision and name (a new name makes no revision): another one is refused. */
+  seen?: { revision: number; title: string };
 }
 
 // Locks the document and files a copy of its PDF in the company's vault (source GENERATED), and queues its filing in SharePoint when that is on
@@ -29,7 +29,7 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
   const userId = ctx.userId;
   if (!userId) throw new PermissionError("Sign in to finalise a document.");
   const doc = await loadLiveDocument(ctx, documentId);
-  if (options.revision !== undefined && doc.revision !== options.revision) throw new ConflictError(doc.title + " was changed just now. Read it again before it is finalised.");
+  if (options.seen && (doc.revision !== options.seen.revision || doc.title !== options.seen.title)) throw new ConflictError(doc.title + " was changed just now. Read it again before it is finalised.");
   const { pdfFileId } = await assertCanFinalise(ctx, doc);
   const { bytes } = await readStoredFile(ctx, pdfFileId);
   const vault = await uploadVaultDocument(ctx, {

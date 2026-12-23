@@ -11,7 +11,7 @@ import { lockGeneratedDocument } from "./versions/lock-generated-document";
 
 export interface LockInput {
   documentId: string;
-  /** The revision that was read and rendered; the lock only takes while the document is still at it. */
+  /** The revision that was read and rendered; the lock only takes while the document is still at it, under the same name. */
   revision: number;
   userId: string;
   now: Date;
@@ -30,7 +30,7 @@ export async function lockFinalisedDocument(ctx: Ctx, input: LockInput): Promise
   await getScopedDb(ctx).$transaction(async (tx) => {
     await lockGeneratedDocument(tx, ctx.workspaceId, input.documentId);
     const result = await tx.generatedDocument.updateMany({
-      where: { id: input.documentId, status: "DRAFT", revision: input.revision, deletedAt: null },
+      where: { id: input.documentId, status: "DRAFT", revision: input.revision, title: input.title, deletedAt: null },
       data: {
         status: "FINALIZED",
         finalizedAt: input.now,

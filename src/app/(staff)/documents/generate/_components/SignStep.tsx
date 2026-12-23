@@ -2,6 +2,7 @@
 
 import { Button, Card, Pill, SelectInput, TogglePill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import type { DocumentView } from "../_lib/document-view";
 import { signerEmailProblems } from "../_lib/signer-email-problems";
 import type { useSignPlans } from "../_lib/use-sign-plans";
 import type { SigningChoices } from "../_lib/wizard-types";
@@ -14,6 +15,8 @@ export interface SignStepProps {
   companyId: string;
   onCompany: (id: string) => void;
   plans: ReturnType<typeof useSignPlans>;
+  /** The name a document of the company on the screen goes out under, and whether this person had it on the screen. */
+  about: (templateId: string) => { title: string; view: DocumentView["view"] } | null;
   choices: SigningChoices;
   onChoices: (choices: SigningChoices) => void;
   /** Makes the drafts and their envelopes and leaves them unsent, to finish there. */
@@ -27,7 +30,7 @@ export interface SignStepProps {
 }
 
 // Step 3: who signs one company's documents, with their emails to check, and the message that goes with the link. What this page cannot settle is said, with the way to e-signing: with several companies only the one on the screen goes that way.
-export function SignStep({ companies, companyId, onCompany, plans, choices, onChoices, onOpenInEsigning, held, onHold, loading, busy }: SignStepProps) {
+export function SignStep({ companies, companyId, onCompany, plans, about, choices, onChoices, onOpenInEsigning, held, onHold, loading, busy }: SignStepProps) {
   const stateOf = (id: string): "open" | "done" | null => {
     const plan = plans.planOf(id);
     if (!plan) return null;
@@ -82,9 +85,10 @@ export function SignStep({ companies, companyId, onCompany, plans, choices, onCh
             <Card title="Documents">
               <div className="list">
                 {plan.documents.map(({ id, name, toRead }) => (
-                  <div key={id} className="li">
+                  <div key={id} className="li sent-row">
                     <span className="a">
                       <b>{name}</b>
+                      {about(id) ? <span>{"Goes out as " + about(id)!.title}</span> : null}
                       {plan.word.includes(id) ? (
                         <TogglePill
                           label="Only to read"
@@ -94,7 +98,10 @@ export function SignStep({ companies, companyId, onCompany, plans, choices, onCh
                         />
                       ) : null}
                     </span>
-                    <Pill tone={plan.word.includes(id) && !toRead ? "amber" : "grey"}>{toRead ? "To read" : plan.word.includes(id) ? "To decide" : "To sign"}</Pill>
+                    <span className="acts">
+                      {about(id)?.view === "seen" ? null : <Pill tone="amber">{about(id)?.view === "new" ? "Not opened yet" : "Changed since you saw it"}</Pill>}
+                      <Pill tone={plan.word.includes(id) && !toRead ? "amber" : "grey"}>{toRead ? "To read" : plan.word.includes(id) ? "To decide" : "To sign"}</Pill>
+                    </span>
                   </div>
                 ))}
               </div>

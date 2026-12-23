@@ -2172,10 +2172,15 @@ src/app/(staff)/documents/generate/_lib/use-setup-reader.ts — How the page of 
 src/app/(staff)/documents/generate/_lib/without-key.ts — A record without one of its entries
 src/app/(staff)/documents/generate/_lib/wording-only.ts — A document somebody wrote in, as it is kept with the batch: its text, and only the values typed on its page
 src/app/(staff)/documents/generate/_lib/before-it-goes.invariants.test.ts — Tests: what changed is named, a draft goes only as it was shown, and a Word document is to read or something to settle
-src/app/(staff)/documents/generate/_lib/moved-message.ts — Why a document has to be looked at again: what changed in the records (whatMoved) and which document shows it, in one sentence
+src/app/(staff)/documents/generate/_lib/moved-message.ts — Why a document has to be looked at again: what somebody else changed and which document shows it, in one sentence
+src/app/(staff)/documents/generate/_lib/document-at-key.ts — The name one document of a batch has in a list of them
+src/app/(staff)/documents/generate/_lib/document-view.ts — What the person at the page has seen of a document: nothing yet, all of it, an older one only they changed, or one somebody else changed since
+src/app/(staff)/documents/generate/_lib/few-names.ts — The first three of a list in words, and how many more there are
+src/app/(staff)/documents/generate/_lib/unopened-text.ts — What is asked before documents go that were not on the screen as they are now
+src/app/(staff)/documents/generate/_lib/send-actions.ts — The ways on from a company that did not go out, for each reason it stopped: at least one that can succeed, and leaving it out
+src/app/(staff)/documents/generate/_lib/send-actions.invariants.test.ts — Tests: every stop has a way on that can succeed
 src/app/(staff)/documents/generate/_lib/setup-input.invariants.test.ts — Tests: answers given back unchanged are the same answers
 src/app/(staff)/documents/generate/_lib/sent-message.test.ts — Tests: sentMessage
-src/app/(staff)/documents/generate/_lib/what-moved.ts — What a new reading of a document brought that nobody on this page did: the labels of the record's values that are different, none when it is something else (a person of the record, a standard clause)
 src/app/(staff)/documents/generate/_lib/with-word-ticks.ts — Who signs, with what the person said of the documents of a Word file: only to read, or, without that, something to settle in e-signing
 
 ## src/app/(staff)/documents/generate/actions
@@ -3356,6 +3361,8 @@ src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picke
 src/app/(staff)/documents/generate/_components/SelectedCompanyChips.tsx — The chosen companies as removable chips
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies card: 20 a page, chips, the company limit
 src/app/(staff)/documents/generate/_components/SendResultCard.tsx — How each company's envelope went, with the way to e-signing in its head; documents that changed are shown before they go
+src/app/(staff)/documents/generate/_components/SendRowActions.tsx — The ways on from a company whose envelope did not go out: buttons and links for what sendActions names
+src/app/(staff)/documents/generate/_components/UnopenedDialog.tsx — Asks once before documents go that were not on the screen as they are now: "Look first" or "Send"
 src/app/(staff)/documents/generate/_components/SignMessageCard.tsx — The message and the settings for every envelope of the batch
 src/app/(staff)/documents/generate/_components/SignStep.tsx — Step 3: who signs one company's documents, with their emails to check, "Only to read" for a Word document, and the message that goes with the link
 src/app/(staff)/documents/generate/_components/SignersToCheck.tsx — The people the documents name to sign, what they are and which documents, each with the email from their record in a box to check
@@ -3632,6 +3639,7 @@ src/app/(staff)/documents/generate/_lib/set-person-answer.ts — The answers wit
 src/app/(staff)/documents/generate/actions/search-party-contacts-action.ts — Server action: search contacts for a people list
 src/app/(staff)/documents/generate/actions/read-setup-signers-action.ts — Who would sign one company's documents as the page shows them, with the emails from the records
 src/app/(staff)/documents/generate/actions/send-batch-company-action.ts — Hands one company's documents to e-signing and sends them
+src/app/(staff)/documents/generate/actions/remake-batch-draft-action.ts — Starts a draft of a batch anew, in the place of one that was deleted or lost its file
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
 src/app/(staff)/documents/generate/_lib/needs-person-row.ts — Whether a picked person needs a row under the list, or their tick says it all
 src/app/(staff)/documents/generate/_lib/needs-person-row.test.ts — Tests for the above

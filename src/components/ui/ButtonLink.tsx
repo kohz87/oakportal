@@ -18,6 +18,8 @@ export interface ButtonLinkProps {
   rel?: string;
   "aria-label"?: string;
   title?: string;
+  /** Told when it is followed, beside going there. */
+  onClick?: () => void;
   children: ReactNode;
 }
 

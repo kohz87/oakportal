@@ -7,12 +7,13 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { wordToDecide } from "@/lib/esigning/word-to-decide";
-import { requirePermission } from "@/lib/permissions/require-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import type { CompanySeal } from "@/lib/seal/document-seal";
+import { sealDifferences } from "@/lib/seal/seal-differences";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { listUnassignedBlocks } from "@/server/esigning/anchors/list-unassigned-blocks";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
+import { effectiveEnvelopeStatus } from "@/server/esigning/effective-envelope-status";
 import { loadDraftCc } from "@/server/esigning/load-draft-cc";
 import { personUserId } from "@/server/esigning/person-user-id";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
@@ -24,54 +25,64 @@ import { assertCanFinalise } from "../assert-can-finalise";
 import { finaliseGeneratedDocument } from "../finalise-generated-document";
 import { loadLiveDocument } from "../load-live-document";
 import { readDocumentAnchors } from "../read-document-anchors";
+import { assertFileOpens } from "./assert-file-opens";
 import { assertNothingBlank } from "./assert-nothing-blank";
 import { assertSignerEmails } from "./assert-signer-emails";
+import { assertOwnBatch } from "./assert-own-batch";
 import { batchEnvelopeId } from "./batch-envelope-id";
 import { batchFilesSeen } from "./batch-files-seen";
-import { changedDrafts } from "./changed-drafts";
 import { envelopeLeftByBatch } from "./envelope-left-by-batch";
 import { envelopeState } from "./envelope-state";
+import { fillBatchEnvelope } from "./fill-batch-envelope";
 import { loadBatchCompany } from "./load-batch-company";
 import { notEmailedSigners } from "./not-emailed-signers";
 import { openableEmails } from "./openable-emails";
-import { planSigners } from "./plan-signers";
-import { SEND_RIGHTS } from "./send-rights";
+import { planSigners, type SigningPlan } from "./plan-signers";
+import { requireSendRights } from "./require-send-rights";
+import { sealCompany } from "./seal/seal-company";
 import { sendBatchSchema } from "./send-batch-schema";
+import { SendStop } from "./send-stop";
+
+const CLOSED = { VOIDED: "voided", DECLINED: "declined", EXPIRED: "expired" } as const;
 
 export interface SentCompany {
   envelopeId: string;
-  // sent: it went out now. already: it had gone out before, by this page or a copy of it. draft: it waits in e-signing. changed: a document is not as the page showed
-  // it, so it is shown first. elsewhere: somebody changed the envelope in e-signing, so it is finished there.
-  status: "sent" | "already" | "draft" | "changed" | "elsewhere";
+  // sent: it went out now. already: it had gone out before, by this page or a copy of it. voided, declined, expired: it had, and is over. draft: it waits in e-signing. changed:
+  // something is not as the page showed it, so it is shown first. elsewhere: somebody changed the envelope in e-signing, so it is finished there.
+  status: "sent" | "already" | "draft" | "changed" | "elsewhere" | (typeof CLOSED)[keyof typeof CLOSED];
   // The signers whose email did not go out, may not have, or stayed here because email is not set up. They have a link either way.
   notMailed: string[];
   // The signers no email is recorded for: an earlier send was cut off after the envelope went out.
   notRecorded: string[];
   mailOff: boolean;
-  // The documents to look at, as they are now.
-  changed: { id: string; title: string; revision: number }[];
+  // The documents to look at, as they are now, and what is different in each, in words.
+  changed: { id: string; title: string; revision: number; what: string[] }[];
+  // When something changed: what is different in who signs, everything as it is now, and its seal, which the page may send once it has shown it.
+  now: ({ what: string[]; seal: CompanySeal } & Pick<SigningPlan, "signers" | "documents">) | null;
 }
 
 // Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and
-// places the documents themselves name, and goes out. Only what the page showed last goes out (docs/INVARIANTS.md): a draft or an envelope somebody changed since stops
-// it, before anything is finalised. The envelope's id follows from the batch and the company, so pressing again goes on where it stopped, and an envelope that is out is
-// never sent a second time.
+// places the documents themselves name, and goes out. Only what the page showed goes out (docs/INVARIANTS.md): the seal the page has is compared with one made anew from what is
+// stored, before anything is finalised, and each document is finalised only at the revision and under the name that seal was made from. The envelope's id follows from the batch and
+// the company, so pressing again goes on where it stopped, and an envelope that is out is never sent a second time.
 export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCompany> {
   const args = parseOrThrow(sendBatchSchema, input);
   personUserId(ctx, "send envelopes");
-  for (const [module, action] of SEND_RIGHTS) await requirePermission(ctx, module, action);
+  await requireSendRights(ctx);
+  await assertOwnBatch(ctx, args.batchId);
   const envelopeId = batchEnvelopeId(ctx, args.batchId, args.companyId);
-  const result = (status: SentCompany["status"], more: Partial<SentCompany> = {}): SentCompany => ({ envelopeId, status, notMailed: [], notRecorded: [], mailOff: false, changed: [], ...more });
+  const result = (status: SentCompany["status"], more: Partial<SentCompany> = {}): SentCompany => ({ envelopeId, status, notMailed: [], notRecorded: [], mailOff: false, changed: [], now: null, ...more });
   return withSendGuard(envelopeId, async () => {
     const db = getScopedDb(ctx);
-    const { companyName, documents } = await loadBatchCompany(ctx, args.batchId, args.companyId);
-    const known = await db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { status: true, deletedAt: true } });
-    if (known?.deletedAt) throw new ConflictError("The envelope made for these documents was discarded. Send them from Generated documents instead.");
-    if (known && known.status !== "DRAFT") return result("already", await notEmailedSigners(ctx, envelopeId));
+    const known = await db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { status: true, deletedAt: true, expiresAt: true } });
+    if (known?.deletedAt) throw new SendStop("discarded", "The envelope made for these documents was discarded. Send them from Generated documents instead.");
+    if (known && known.status !== "DRAFT") {
+      const status = effectiveEnvelopeStatus(known, new Date());
+      return Object.hasOwn(CLOSED, status) ? result(CLOSED[status as keyof typeof CLOSED]) : result("already", await notEmailedSigners(ctx, envelopeId));
+    }
+    const { companyName, documents } = await loadBatchCompany(ctx, args.batchId, args.companyId, Object.keys(args.seal.documents));
     const left = envelopeLeftByBatch(ctx, envelopeId);
     if (known && !(await left.untouched())) return result("elsewhere");
-    const changed = args.send ? changedDrafts(documents, args.drafts) : [];
-    if (changed.length > 0) return result("changed", { changed });
 
     assertNothingBlank(documents);
     // Read from the files that were made, not from what the page says.
@@ -81,17 +92,21 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
     const checked = plan.signers.map((signer) => ({ ...signer, email: emailOf.get(signer.key) ?? "" }));
     if (args.send) {
       const undecided = documents.find(({ id }) => wordIds.includes(id) && !args.onlyToRead.includes(id));
-      if (undecided) throw new ConflictError(wordToDecide(undecided.title));
-      if (plan.problems.length > 0) throw new ConflictError(plan.problems.join(" "));
-      if (emailOf.size !== plan.signers.length || plan.signers.some(({ key }) => !emailOf.has(key))) throw new ConflictError("Other people sign these documents than the page showed. Open them in e-signing and look at the signers.");
-      assertSignerEmails(checked);
+      if (undecided) throw new SendStop("word", wordToDecide(undecided.title), [undecided.id]);
+      if (plan.problems.length > 0) throw new SendStop("places", plan.problems.join(" "), documents.map(({ id }) => id));
+      const seal = sealCompany(documents, plan.signers);
+      const changed = documents.map(({ id, title, revision }) => ({ id, title, revision, what: sealDifferences(args.seal.documents[id] ?? {}, seal.documents[id]!) })).filter(({ what }) => what.length > 0);
+      const what = sealDifferences(args.seal.signers, seal.signers);
+      if (changed.length > 0 || what.length > 0) return result("changed", { changed, now: { what, seal, signers: plan.signers, documents: plan.documents } });
+      await SendStop.of("emails", [], () => assertSignerEmails(checked));
     }
     const signers = args.send ? checked : openableEmails(checked);
 
     // Finalised only to go for signing: the signed copies are filed when all have signed. None is before all can be.
     const drafts = documents.filter(({ status }) => status === "DRAFT");
-    for (const { id } of drafts) await assertCanFinalise(ctx, await loadLiveDocument(ctx, id));
-    for (const { id, revision } of drafts) await finaliseGeneratedDocument(ctx, { documentId: id }, { queueSharePointFiling: false, revision });
+    for (const { id } of drafts) await SendStop.of("unfinished", [id], async () => assertCanFinalise(ctx, await loadLiveDocument(ctx, id)));
+    for (const one of documents) await assertFileOpens(ctx, one);
+    for (const { id, revision, title } of drafts) await finaliseGeneratedDocument(ctx, { documentId: id }, { queueSharePointFiling: false, seen: { revision, title } });
     const names = documents.map(({ title }) => title);
     if (!known) await createEnvelopeDraft(ctx, { title: defaultEnvelopeTitle(names).slice(0, 200), companyId: args.companyId }, { id: envelopeId });
     let state = "";
@@ -102,10 +117,7 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
         envelopeId,
         ...deliveryInput({ ...delivery, method: "email", subject: wording.subject.slice(0, 200), message: args.message, remindersOn: args.remindEvery !== null, everyDays: args.remindEvery ?? delivery.everyDays }),
       });
-      const added = await db.esigningEnvelopeDocument.findMany({ where: { envelopeId }, select: { generatedDocumentId: true } });
-      for (const { id, toRead } of plan.documents) {
-        if (!added.some((row) => row.generatedDocumentId === id)) await addEnvelopeDocument(ctx, { envelopeId, source: { kind: "GENERATED", generatedDocumentId: id }, toRead: toRead || (args.onlyToRead.includes(id) && wordIds.includes(id)) });
-      }
+      await fillBatchEnvelope(ctx, envelopeId, plan.documents.map(({ id, toRead }, at) => ({ id, title: names[at]!, toRead: toRead || (args.onlyToRead.includes(id) && wordIds.includes(id)) })));
       await setEnvelopeRecipients(ctx, {
         envelopeId,
         signingOrder: args.inTurn ? "SEQUENTIAL" : "PARALLEL",
@@ -121,7 +133,7 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
     if (!args.send) return result("draft");
 
     const open = await listUnassignedBlocks(ctx, envelopeId);
-    if (open.length > 0) throw new ConflictError("Nobody signs at " + open[0]!.who + " in " + open[0]!.fileName + " yet. Open it in e-signing and choose who does.");
+    if (open.length > 0) throw new SendStop("places", "Nobody signs at " + open[0]!.who + " in " + open[0]!.fileName + " yet. Open it in e-signing and choose who does.");
     const check = await validateEnvelopeForSend(ctx, { envelopeId });
     if (!check.ok) throw new ValidationError(check.problems.map(({ message }) => message).join(" "));
     const sent = await sendEnvelope(ctx, { envelopeId, seen: await batchFilesSeen(ctx, envelopeId, documents) }, {

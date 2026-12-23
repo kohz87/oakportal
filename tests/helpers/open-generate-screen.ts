@@ -12,9 +12,10 @@ import { openSetupDocuments } from "@/server/generation/setup/open-setup-documen
 import { pickSetupAnswer } from "@/server/generation/setup/pick-setup-answer";
 import { pickSetupPeople } from "@/server/generation/setup/pick-setup-people";
 import { loadCompanySummaries } from "@/server/generation/sources/load-company-summaries";
-import { findBatchEnvelope } from "@/server/generation/signing/find-batch-envelope";
+import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
 import { readSetupSigners } from "@/server/generation/signing/read-setup-signers";
 import { sendBatchCompany } from "@/server/generation/signing/send-batch-company";
+import { sendFailure } from "@/server/generation/signing/send-failure";
 import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { showScreenCode } from "./show-screen-code";
@@ -29,6 +30,16 @@ const PAGE_CODE = `
   window.went = [];
   window.openScreen = (props) => createRoot(document.getElementById("app")).render(
     <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GenerateWizard {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+`;
+
+// No PDF can be drawn on this page. window.pdf says what the preview does instead: "draw" (as if it had), "wait" (until window.drawn() is called) or "fail".
+const DRAW_CODE = `
+  export const renderPdfPages = async (_src, _host, _signal, _failed, drawn) => {
+    if (window.pdf === "fail") throw new Error("ZZ cannot be drawn");
+    if (window.pdf === "wait") await new Promise((done) => (window.drawn = done));
+    drawn?.();
+    return 1;
+  };
 `;
 
 export type GenerateScreen = {
@@ -61,7 +72,8 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     "read-setup-signers-action": async (input) => readSetupSigners(ctx(), input),
     // Its failure also names the draft envelope it left, as the real action does.
     "send-batch-company-action": async (input: SendBatchCompanyInput) =>
-      sendBatchCompany(ctx(), input).catch(async (err: unknown) => ({ ...errorToForm(err, "Action failed"), ok: false, envelopeId: await findBatchEnvelope(ctx(), input.batchId, input.companyId) })),
+      sendBatchCompany(ctx(), input).catch(async (err: unknown) => ({ ...errorToForm(err, "Action failed"), ok: false, ...(await sendFailure(ctx(), input, err)) })),
+    "remake-batch-draft-action": async (input) => remakeBatchDraft(ctx(), input),
     "generate-batch-item-action": async (input) => makeDraftOnce(ctx(), input),
   };
   const ask = async (name: string, json: string) => {
@@ -80,6 +92,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   const load = await showScreenCode(page, {
     code: PAGE_CODE,
     address: "/documents/generate",
+    instead: { "render-pdf-pages": DRAW_CODE },
     action: (name) => "export const " + name.replace(/-([a-z])/g, (_all, letter: string) => letter.toUpperCase()) + " = async (input) => JSON.parse(await window.askServer(" + JSON.stringify(name) + ", JSON.stringify(input)));",
   });
   const open: GenerateScreen["open"] = async (props = {}) => {

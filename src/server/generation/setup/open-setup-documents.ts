@@ -9,6 +9,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
 import { hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
+import type { DocumentSeal } from "@/lib/seal/document-seal";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
@@ -21,6 +22,7 @@ import { isTimeKey } from "@/lib/time/is-time-key";
 import { formatTimeText } from "@/lib/time/format-time-text";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { loadWordFill } from "../load-word-fill";
 import { makeLiveItem } from "../live/make-live-item";
 import type { PersonQuestionSection } from "../person-answers/person-question-types";
 import { startGenerationBatchSchema } from "../schemas";
@@ -28,6 +30,7 @@ import { loadItemParts } from "../sections/load-item-parts";
 import { loadRecordReader } from "../sources/load-record-reader";
 import { readWordRecordFields } from "../sources/read-word-record-fields";
 import { prepareBatch } from "./prepare-batch";
+import { sealReading } from "./seal-reading";
 import { settleAnswers, type SettledAnswers } from "./settle-answers";
 import { tellProblem, type SetupProblem } from "./tell-problem";
 import { wordQuestionsTemplate } from "./word-questions-template";
@@ -44,7 +47,9 @@ const inputSchema = startGenerationBatchSchema.omit({ companyIds: true, masterVa
 // One document of the batch before it is made. live: its text with its values, or for a Word template (word) its questions alone. record: what the company's
 // records say for each of their fields, also one changed for this batch. held: the sections decided by a contact this person may not see, which only
 // the server can decide. asks: the shared questions no place of its text shows, because they only decide what is printed (an {{#if}}) or are written out (resolutions).
-export type SetupDocument = { templateId: string; word: boolean; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[] };
+// title, version: the name it will have, and of which version of its template it is. read: the seal of what it was read from (sealReading). seal: of a Word file, whose text is not
+// shown, of all it would be filled with; null when that cannot be told yet.
+export type SetupDocument = { templateId: string; title: string; version: number; read: DocumentSeal; seal: DocumentSeal | null; word: boolean; live: LiveDocument; record: Record<string, string>; held: string[]; asks: string[] };
 
 export type OpenedSetup = {
   documents: SetupDocument[];
@@ -90,11 +95,17 @@ export async function openSetupDocuments(ctx: Ctx, input: unknown): Promise<Open
     const picked = new Set(questions.flatMap((question) => (question.type === "person" && "person" in (one.answers[question.key] ?? {}) ? question.details.map((detail) => detail.key) : [])));
     const secret = (key: string) => !mayReadContacts && (key.startsWith("contact.") || picked.has(key));
     const held = source.sections.flatMap(({ attrs }) => (attrs.use !== "required" && secret(wholeRule(attrs)?.field ?? "") ? [attrs.id] : []));
+    const record = Object.fromEntries(made.whole.state.fieldOrder.filter((key) => isCompanyDerivedKey(key) && !secret(key)).map((key) => [key, formatTokenValue(lookupPath({ data: made.record, aliases: {} }, key)) ?? ""]));
     documents.push({
       templateId: source.id,
+      title: one.title,
+      version: source.version,
+      read: sealReading({ contentJson: source.contentJson, partials, record, labels: made.whole.state.fields, lists: batch.filled?.lists }),
+      // What keeps it from being filled is told by the checks of the batch; without a seal it is shown before it goes.
+      seal: word ? await loadWordFill(ctx, { companyId, documentId: "", master, template: source, specs: parts.specs, answers: parts.answers, configuration }).then(({ seal }) => seal, (err: unknown) => { if (err instanceof ValidationError) return null; throw err; }) : null,
       word,
       live: mayReadContacts ? made.whole : hideContactValues(made.whole, picked, held),
-      record: Object.fromEntries(made.whole.state.fieldOrder.filter((key) => isCompanyDerivedKey(key) && !secret(key)).map((key) => [key, formatTokenValue(lookupPath({ data: made.record, aliases: {} }, key)) ?? ""])),
+      record,
       asks: fieldsInUse(source.uses, parts.decisions).asked.filter((key) => shared.has(key) && !Object.hasOwn(made.whole.state.fields, key)),
       held,
     });

@@ -130,8 +130,10 @@ describe.skipIf(!existsSync(chromePath()))("a batch sent for signing", () => {
     const emails = (...all: string[]) => ({ ...base, signers: base.signers.map((one, at) => ({ ...one, email: all[at] ?? one.email })) });
     await expect(sendBatchCompany(ctx, emails("no address"))).rejects.toThrow(/Enter a valid email address/);
     await expect(sendBatchCompany(ctx, emails("zz.same@example.com", "ZZ.Same@example.com"))).rejects.toThrow(/zz\.same@example\.com|email/i);
-    await expect(sendBatchCompany(ctx, { ...base, signers: base.signers.slice(1) })).rejects.toThrow(/Other people sign these documents/);
-    await expect(sendBatchCompany(ctx, { ...base, signers: [...base.signers, { key: "officer:zz", email: "zz@example.com" }] })).rejects.toThrow(/Other people sign these documents/);
+    await expect(sendBatchCompany(ctx, { ...base, signers: base.signers.slice(1) })).rejects.toThrow(/Enter a valid email address/);
+    const [first] = base.signers;
+    const fewer = Object.fromEntries(Object.entries(base.seal.signers).filter(([part]) => part !== "signer " + first!.key));
+    expect(await sendBatchCompany(ctx, { ...base, seal: { ...base.seal, signers: fewer } })).toMatchObject({ status: "changed", changed: [], now: { what: ["the details of " + made.plans[0]!.signers[0]!.name] } });
     expect(await envelopes()).toEqual([]);
     expect((await db.generatedDocument.findMany({ where: { workspaceId: t.ws.id } })).map(({ status }) => status)).toEqual(["DRAFT"]);
   }, 120_000);

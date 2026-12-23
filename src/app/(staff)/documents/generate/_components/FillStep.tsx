@@ -46,7 +46,8 @@ export function FillStep({ at, onAt, state, latest, change, documents, templateN
   };
   const tabs = state.templateIds.map((id): DocumentTab => {
     const blanks = blanksOf(at.companyId, id);
-    return { id, name: templateName(id), ...(blanks === null ? { state: "none" } : blanks > 0 ? { state: "todo", note: blanks + " to fill in", count: blanks } : { state: "done", note: "Complete" }) };
+    const unopened = blanks === 0 && id !== at.templateId && documents.viewOf({ companyId: at.companyId, templateId: id }).view === "new";
+    return { id, name: templateName(id), ...(blanks === null ? { state: "none" } : unopened ? { state: "none", note: "Not opened yet" } : blanks > 0 ? { state: "todo", note: blanks + " to fill in", count: blanks } : { state: "done", note: "Complete" }) };
   });
   const show = (to: DocumentAt, blank = false) => {
     byBlank.current = blank ? to : null;

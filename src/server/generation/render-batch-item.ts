@@ -74,7 +74,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const parts = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials });
     const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
-      const empty = await renderWordBatchItem(ctx, { batchId, itemId, master, template, document, specs, answers, claim: options.claim }, secrets);
+      const empty = await renderWordBatchItem(ctx, { batchId, itemId, master, template, document, specs, answers, configuration: item.configuration, claim: options.claim }, secrets);
       return { status: "GENERATED", ...empty, message: "" };
     }
     if (hidesEmptyDetails(template.contentJson)) assertPersonRulesDecided(template.sections.map(({ attrs }) => attrs), (section) => people[repeatListTag(section) ?? ""] ?? []);
