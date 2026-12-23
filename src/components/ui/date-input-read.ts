@@ -1,7 +1,7 @@
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { parseDateInput } from "@/lib/time/parse-date-input";
+import { isTodayWord } from "./is-today-word";
 
-const TODAY_WORD = /^t(oday)?$/i;
 const TWO_DIGIT_YEAR_TAIL = /(\D)(\d{2})$/;
 
 // Reads a typed date for the date box: the shared rule (parseDateInput) first, then a two-digit year at the end ("1/12/26",
@@ -12,7 +12,7 @@ export function readDateInput(
   todayYear: number = Number(singaporeDayKey(new Date()).slice(0, 4)),
 ): string | null {
   const typed = text.trim();
-  if (TODAY_WORD.test(typed)) return singaporeDayKey(new Date());
+  if (isTodayWord(typed)) return singaporeDayKey(new Date());
   const full = parseDateInput(typed);
   if (full) return full;
   const tail = TWO_DIGIT_YEAR_TAIL.exec(typed);

@@ -51,11 +51,13 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const hiddenRef = useRef<HTMLInputElement>(null);
+  const listedRef = useRef<HTMLSelectElement>(null);
   textRef.current = text;
   // The calendar follows a date typed in full; a half-typed year (1/12/20) must not flash as 2020.
   const day = parseDateInput(text);
   const message = dateInputMessage(text, min, max);
-  const wire = dateInputWire(text);
+  const stored = value ?? defaultValue;
+  const wire = dateInputWire(text, stored);
   const labelId = useFieldLabelId();
   const calendarId = useId();
   const editable = !readOnly && !disabled;
@@ -89,7 +91,7 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   };
   const leave = () => {
     setShown(true);
-    const left = dateInputLeave(text);
+    const left = dateInputLeave(text, stored);
     setText(left.text);
     if (left.notify !== null) onChange?.({ target: { value: left.notify } });
   };
@@ -105,7 +107,7 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
   const pick = (picked: string) => {
     setText(dateInputText(picked));
     onChange?.({ target: { value: picked } });
-    announceDatePick(hiddenRef.current, wrapRef.current ?? document);
+    announceDatePick(hiddenRef.current, wrapRef.current ?? document, listedRef.current);
     closeToBox();
   };
   const onCalendarClose = useCallback(
@@ -169,6 +171,8 @@ export function DateInput({ name, value, defaultValue, onChange, min, max, inval
         onBlur={blur}
       />
       {name ? <input ref={hiddenRef} type="hidden" name={name} value={wire} disabled={disabled} /> : null}
+      {/* Nobody sees, reaches or posts this: a pick is told to React's onChange from it (announceDatePick). */}
+      {editable ? <select ref={listedRef} hidden disabled aria-hidden="true" /> : null}
       {offersToday ? (
         // The day is read again at the press: the page may have been open since yesterday.
         <DateInputToday labelId={rest["aria-labelledby"] ?? labelId} label={rest["aria-label"]} onPress={() => pick(singaporeDayKey(new Date()))} />

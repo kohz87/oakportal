@@ -41,13 +41,14 @@ function box(props: DateInputProps) {
     return tree;
   };
   const one = <P,>(type: unknown) => findElements(draw(), (element) => element.type === type)[0]?.props as P | undefined;
-  const text = () => findElements(draw(), (element) => element.props.type === "text")[0]!.props as unknown as { value: string; onClick: (e: unknown) => void; onChange: (e: unknown) => void; onKeyDown: (e: unknown) => void };
+  const text = () => findElements(draw(), (element) => element.props.type === "text")[0]!.props as unknown as { value: string; onClick: (e: unknown) => void; onChange: (e: unknown) => void; onKeyDown: (e: unknown) => void; onBlur: (e: unknown) => void };
   return {
     heard,
     today: () => one<DateInputTodayProps>(DateInputToday),
     calendar: () => one<DateCalendarProps>(DateCalendar),
     open: () => text().onClick({ defaultPrevented: false }),
     type: (value: string) => text().onChange({ target: { value } }),
+    leave: () => text().onBlur({ relatedTarget: null }),
     enter: () => text().onKeyDown({ key: "Enter", altKey: false, defaultPrevented: false, preventDefault: () => {} }),
     holds: () => ({ text: text().value, posted: findElements(draw(), (element) => element.props.type === "hidden")[0]!.props.value, heard: [...heard], open: one(DateCalendar) !== undefined }),
   };
@@ -91,6 +92,20 @@ describe("the date box's Today button", () => {
     }
   });
 
+  it("leaves a stored word today as it is until the person changes the box", () => {
+    for (const word of ["today", "Today", "t"]) {
+      const held = box({ defaultValue: word });
+      held.enter();
+      held.leave();
+      expect(held.holds(), word).toEqual({ text: word, posted: word, heard: [], open: false });
+      held.type("1 Dec 2026");
+      expect(held.holds().posted).toBe("2026-12-01");
+    }
+    const controlled = box({ value: "today" });
+    controlled.leave();
+    expect(controlled.holds()).toMatchObject({ posted: "today", heard: [] });
+  });
+
   it("property: is there exactly when the calendar's Today can be pressed and the box holds another day, and does the same", () => {
     const day = fc.option(fc.integer({ min: 1, max: 31 }).map((n) => "2026-12-" + String(n).padStart(2, "0")), { nil: undefined });
     fc.assert(
@@ -126,6 +141,7 @@ describe("where the Today button is", () => {
   });
   it("is in the date and time field and in both boxes of a range, each with its own name", () => {
     expect(has(<DateTimeInput name="at" />)).toBe(true);
+    expect(has(<DateTimeInput name="at" todayShortcut={false} />)).toBe(false);
     const range = renderToStaticMarkup(<DateRangeFields fromName="from" toName="to" fromLabel="From" toLabel="To" />);
     const names = [...range.matchAll(/date-input-today" aria-labelledby="\S+ ([^"]+)"/g)].map((match) => new RegExp('id="' + match[1] + '">([^<]*)<').exec(range)?.[1]);
     expect(names).toEqual(["From", "To"]);

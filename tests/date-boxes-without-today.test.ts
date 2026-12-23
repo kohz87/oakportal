@@ -8,6 +8,7 @@ const ALWAYS_OFF: Record<string, number> = {
   "src/app/(staff)/companies/[id]/_components/DirectorFeesForm.tsx": 1, // the financial year end
   "src/app/(staff)/companies/[id]/_components/SetPeriodForm.tsx": 2, // the ends of a financial period
   "src/app/(staff)/companies/_components/ChargeRow.tsx": 1, // when a charge was registered
+  "src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.tsx": 1, // today with no time is 00:00, which closes a form at once
   "src/app/(staff)/documents/forms/[id]/builder/_components/RulesDateBound.tsx": 1, // a fixed limit: "Today" in its list means a moving one
   "src/app/(staff)/documents/forms/[id]/builder/_components/RulesDefaultField.tsx": 1, // a fixed first answer, which would be old tomorrow
   "src/app/(staff)/documents/intake/_components/IntakeFieldEdit.tsx": 1, // incorporation and registration
