@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { fieldLabel } from "@/lib/labels/field-label";
 import { filterTemplates } from "./filter-templates";
 import { masterFieldKeys } from "./master-field-keys";
-import { missingMasterValues } from "./missing-master-values";
 import { toggleId } from "./toggle-id";
 
 describe("toggleId", () => {
@@ -41,10 +40,3 @@ describe("masterFieldKeys", () => {
     expect(keys).toEqual(["agm.date", "meeting.venue"]);
   });
 });
-
-describe("missingMasterValues", () => {
-  it("treats blank values as missing", () => {
-    expect(missingMasterValues(["a", "b"], { a: "Harbourline boardroom", b: "  " })).toEqual(["b"]);
-  });
-});
-

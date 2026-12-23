@@ -32,7 +32,7 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx": 1,
   "src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx": 1,
   "src/app/(staff)/documents/vault/_components/financial/FinancialReviewForm.tsx": 1,
-  "src/app/(staff)/documents/generated/[id]/edit/_components/LivePeople.tsx": 1,
+  "src/app/(staff)/documents/_live/_components/LivePeople.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedTable.tsx": 1,
   "src/app/(staff)/contacts/_components/ContactContactFields.tsx": 1,

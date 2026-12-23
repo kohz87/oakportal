@@ -911,6 +911,7 @@ src/server/generation/skipped-header.test.ts — Tests the capped list of docume
 src/server/generation/skipped-header.ts — The documents left out of a zip as a response header value, cut to fit
 src/server/generation/start-envelope-from-generated.ts — Draft envelope from ticked finalised documents of one company; nothing is sent
 src/server/generation/zip-skip-text.ts — Why a document is left out of the zip, by code
+src/server/generation/read-own-values.ts — The shared values a person typed for one document only (configuration.ownValues): they stand in for the batch's. Empty for an item with none, and for damaged data
 
 ## src/server/requests
 src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
@@ -3309,14 +3310,15 @@ src/server/generation/live/write-live-document.ts — Stores a changed live docu
 src/server/generation/live/load-typed-ids.ts — The full ID numbers typed for a live document, from its batch item
 src/server/generation/live/keep-typed-ids.ts — Adds the ID numbers typed for a live document to its batch item
 src/server/generation/live/refresh-live-agreement.ts — A live letter with the services, fees, companies and people its agreement has now
+src/server/generation/live/accept-shown-live.ts — The document as its page showed it, taken only as an edit of the one made here from the same answers: whatever stands in the page without anybody having typed it must read as the server reads it now, or nothing is made and the person is told what moved
+src/server/generation/live/check-edited-live.ts — What a person made of a live document, as it may be stored: only a change the editor can make, people and ID numbers read from the records and never taken from the browser, a typed ID number masked, and who changed which value written here
+src/server/generation/live/picked-answer.ts — A person or fee picked for the question key
 
 ## src/server/generation/sections
 src/server/generation/sections/load-batch-templates.ts — A batch's templates at the versions asked for, with where each uses its fields, and the standard clauses
 src/server/generation/sections/load-picked-templates.ts — The active templates a person picked, at the version their page showed; a version that is gone is refused
 src/server/generation/sections/template-field-uses.ts — Every value a template needs and the sections that use it
 src/server/generation/sections/load-rule-values.ts — What the section rules read, by company then template
-src/server/generation/sections/load-wizard-rule-values.ts — The same for the Generate wizard, before the batch starts
-src/server/generation/sections/resolve-wizard-answers.ts — The wizard's templates, questions and each company's answers as they would print, permissions checked
 src/server/generation/sections/check-section-ticks.ts — Refuses ticks from an agent or automation and ones for a wrong company, template or section
 src/server/generation/sections/decide-item-sections.ts — Which sections one company's document has
 src/server/generation/sections/read-item-sections.ts — The sections kept on a batch item
@@ -3326,8 +3328,6 @@ src/server/generation/sections/read-item-deciders.ts — What decided each secti
 
 ## src/server/generation/sources
 src/server/generation/sources/load-company-sources.ts — What each chosen company offers for the person and fee questions (for the wizard)
-src/server/generation/sources/load-configure-details.test.ts — Tests that companies are read several at once, but not all
-src/server/generation/sources/load-configure-details.ts — What each company's record lacks for its documents, and the masked details of its picked people
 src/server/generation/sources/load-company-people.ts — A company's current people with the record each heading reads from (server only)
 src/server/generation/sources/list-company-people.ts — The same people as the browser gets them; namesakes carry a masked detail
 src/server/generation/sources/list-company-fees.ts — Active fees on active services; null for someone who may not see fees
@@ -3347,7 +3347,6 @@ src/server/generation/sources/load-company-summaries.ts — The main details of 
 src/server/generation/sources/load-record-reader.ts — One company's record as its documents print it, read once for all its documents
 src/server/generation/sources/read-record-changes.ts — The record values changed for one batch as they print, with the date behind each date
 src/server/generation/sources/read-word-record-fields.ts — Every place a Word template's file prints a company field
-src/server/generation/sources/record-values.ts — Every record field the documents of one company print, and which will be marked blanks
 src/server/generation/sources/write-record-change-audits.ts — One audit entry for each company with changed record values: the fields' names, never a value
 
 ## src/server/generation/people
@@ -3551,6 +3550,11 @@ src/server/esigning/anchors/refresh-draft-envelopes.ts — A document that was u
 ## src/server/generation/person-answers
 src/server/generation/person-answers/item-people.ts — The party keys a batch item was made for, per section tag (configuration.people)
 src/server/generation/person-answers/item-person-answers.ts — The answers about each person kept with a batch item (configuration.personAnswers)
+src/server/generation/person-answers/lists-in-use.test.ts — Tests: the lists of people the wizard asks about
+src/server/generation/person-answers/lists-in-use.ts — The lists of people the documents of this batch really print: a list is asked for a company only when one of its templates has a section for it that is on there. A Word template always prints its lists
+src/server/generation/person-answers/person-answer-problems.ts — What is wrong with the answers about the picked people so far (an answer that is required, a number that is not one, numbers that do not add up), by company, in plain words
+src/server/generation/person-answers/pick-problems.test.ts — Tests: pickProblems
+src/server/generation/person-answers/pick-problems.ts — A section the template asks people about, with each chosen company's officers and shareholders
 
 ## src/server/generation/repeats
 src/server/generation/repeats/default-people.ts — Whom a list prints when nobody chose (an agent or an automation made the document): every current director or shareholder, and for a list of contacts all of the company's contacts, as in a Word template
@@ -3558,3 +3562,22 @@ src/server/generation/repeats/load-repeat-people.ts — The people of every list
 src/server/generation/repeats/empty-person-fields.ts — The fields about a person that this document prints without a value: those that have to be filled, and those that are only told
 src/server/generation/repeats/people-to-print.ts — The people as they are printed: each known full ID number in place of the masked one
 src/server/generation/repeats/printed-person-ids.ts — The ID-number fields the repeated sections of this document print, and whose each is: only the people a section really prints, so nobody else's number is read
+
+## src/server/generation/drafts
+src/server/generation/drafts/draft-step.ts — The step a saved draft was left at. One saved before 23 December 2026 counts four: its first two are now the first, its last two the second
+src/server/generation/drafts/kept-wording-schema.ts — The documents of a saved batch somebody wrote in, by company then template: each checked as any stored live document is
+
+## src/server/generation/setup
+src/server/generation/setup/check-setup-answers.ts — One company's answers, checked (checkCompanyAnswers)
+src/server/generation/setup/check-setup-picks.ts — One company's picked people, by list, checked (checkPicks). With tell each person is checked by themselves: one who left the company is told and left out, and the others stay
+src/server/generation/setup/fill-setup-defaults.ts — The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its service, and everyone in a list that starts with everyone
+src/server/generation/setup/load-setup-templates.ts — The batch a pick on the page is made in: its company and its templates at the versions the page shows
+src/server/generation/setup/open-setup-documents.ts — One document of the batch before it is made
+src/server/generation/setup/own-answers-schema.ts — The answers that hold for one document only ("Only here"), by company then template: they stand in for the batch's shared values, that company's own answers and its lists of people. Everything not named here follows the batch
+src/server/generation/setup/pick-setup-answer.ts — The values one picked person or fee gives the documents of a batch that is not made yet (pickedAnswer). What a contact holds stays hidden from somebody who may not read contacts, as in the rest of the page
+src/server/generation/setup/pick-setup-people.ts — One person to add to a list of a document that is not made yet, as the document will keep them (loadLivePeople). Nothing is saved
+src/server/generation/setup/prepare-batch.ts — One document of a batch before it is made: its template as the page showed it, its sections, the values typed for it, and what its batch item keeps, from which it is made now or again later
+src/server/generation/setup/settle-answers.ts — One company's part of a batch's answers. own: those for one document only, by template
+src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
+src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
+src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here

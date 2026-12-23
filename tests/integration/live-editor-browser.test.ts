@@ -267,15 +267,49 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     expect(await paper()).toContain("fees USD 1,000.00.");
   });
 
-  it("a small screen shows the document first, with its own names on the switch", async () => {
-    await page.setViewport({ width: 420, height: 900 });
-    const shown = () => page.$eval(".tpl-side", (el) => (el as HTMLElement).offsetParent !== null);
-    expect(await said(".tpl-view")).toMatch(/Questions\s+Document/);
-    expect(await shown()).toBe(false);
-    await page.locator(".tpl-view ::-p-text(Questions)").click();
+  it("the page is at the left and its questions at the right, in sight while the page scrolls; on a phone the page stands on top in a small window", async () => {
+    const at = (selector: string) => page.$eval(selector, (el) => (({ left, top, right, bottom, height }) => ({ left, top, right, bottom, height }))(el.getBoundingClientRect()));
+    expect((await at(".live-page")).right).toBeLessThan((await at(".live-side")).left);
+    await page.evaluate(() => scrollTo(0, 120));
     await settle();
-    expect(await shown()).toBe(true);
+    expect((await at(".live-side")).top).toBeGreaterThanOrEqual(0);
+    await page.setViewport({ width: 390, height: 844 });
+    await settle();
+    expect((await at(".live-pane")).height).toBeLessThanOrEqual(844 * 0.44 + 1);
+    await page.$eval(box("bank.name"), (el) => el.scrollIntoView({ block: "center" }));
+    await page.focus(box("bank.name"));
+    await new Promise((done) => setTimeout(done, 700));
+    const [pane, place, field] = [await at(".live-pane"), await at(".oak-field-on"), await at(box("bank.name"))];
+    expect(place.top).toBeGreaterThanOrEqual(pane.top);
+    expect(place.bottom).toBeLessThanOrEqual(pane.bottom);
+    expect(field.top).toBeGreaterThanOrEqual(pane.bottom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.setViewport({ width: 1440, height: 1000 });
+  });
+
+  it("the keyboard goes from a box to its place in the text, opens it there, and goes back to the box", async () => {
+    await page.focus(box("bank.name"));
+    await settle();
+    expect(await page.$$(".oak-field-on")).toHaveLength(1);
+    await page.keyboard.press("Escape");
+    await settle();
+    expect(await page.evaluate(() => document.activeElement?.className)).toContain("ProseMirror");
+    expect(await said(".tpl-paper .ProseMirror-selectednode")).toBe("Bank");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".live-pop");
+    await button("Go to its box");
+    await settle();
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("name"))).toBe("live-bank.name");
+  });
+
+  it("a record value that was typed over offers the record's own again", async () => {
+    await page.click(".live-details summary");
+    await fillBox(box("company.name"), "ZZ New Name Ltd.");
+    expect((await paper()).match(/ZZ New Name Ltd\./g)).toHaveLength(2);
+    await page.locator(".live-side ::-p-text(Use the record)").click();
+    await settle();
+    expect((await paper()).match(/ZZ Kopi Lane Pte\. Ltd\./g)).toHaveLength(2);
+    expect((await save()).state.fields["company.name"]).toMatchObject({ source: "company" });
   });
 
   it("typing in a 60-page document keeps up", async () => {

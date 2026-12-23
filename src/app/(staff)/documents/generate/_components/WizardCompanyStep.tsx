@@ -22,7 +22,7 @@ export interface WizardCompanyStepProps {
   onQuery: (query: string) => void;
 }
 
-// Step 2: pick one or more companies, 20 to a page. Every chosen template is drafted for each chosen company. The chosen ones stay in
+// Step 1, beside the templates: pick one or more companies, 20 to a page. Every chosen template is drafted for each chosen company. The chosen ones stay in
 // view as chips and under "Selected", whatever page or search is showing. On a phone each has a link to what its record fills in.
 export function WizardCompanyStep({ companies, selectedIds, query, templateCount, onToggle, onQuery }: WizardCompanyStepProps) {
   const [page, setPage] = useState(1);

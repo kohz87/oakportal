@@ -10,7 +10,7 @@ import { GenerateWizard } from "./_components/GenerateWizard";
 
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
 
-// Four steps: choose templates, choose companies, fill in shared values, then review and generate.
+// Two steps: choose the documents and companies, then fill in and edit every document before it is made.
 // Save & Exit keeps the wizard's choices; ?draft=<id> resumes one of the person's own drafts.
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -44,6 +44,7 @@ export default async function Page({ searchParams }: PageProps) {
       companies={companies}
       initialCompanyId={initialCompanyId}
       sessionScope={ctx.userId + ":" + ctx.workspaceId}
+      userId={ctx.userId}
       initialTemplateId={typeof preselected === "string" ? preselected : undefined}
       savedDrafts={saved.drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}
       hasOlderDrafts={saved.older}

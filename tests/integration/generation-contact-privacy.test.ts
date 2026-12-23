@@ -2,16 +2,13 @@
 import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Prisma } from "@/generated/prisma/client";
-import { companyDifference } from "@/app/(staff)/documents/generate/_lib/company-difference";
-import { sectionPlan } from "@/app/(staff)/documents/generate/_lib/section-plan";
-import { sectionReason } from "@/app/(staff)/documents/generate/_lib/section-reason";
 import { generateBatchItemAction } from "@/app/(staff)/documents/generate/actions/generate-batch-item-action";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
+import { HIDDEN_CONTACT_VALUE } from "@/lib/live-doc/hidden-contact-value";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import { listGenerationSources } from "@/server/generation/list-generation-sources";
-import { loadWizardRuleValues } from "@/server/generation/sections/load-wizard-rule-values";
+import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { loadCompanyPeople } from "@/server/generation/sources/load-company-people";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -50,31 +47,31 @@ async function setup(label: string) {
   await db.companyContact.create({ data: { workspaceId: t.ws.id, companyId: company.id, contactId: (await contact("ZZ Hidden", EMAIL)).id, relationship: "Primary", isPrimary: true } });
   await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: company.id, role: "DIRECTOR", name: "ZZ Tan", contactId: (await contact("ZZ Tan", "zz.tan@example.test")).id } });
   const tan = (await loadCompanyPeople(t.plain, company.id)).people.find(({ name }) => name === "ZZ Tan")!;
-  const [template] = (await listGenerationSources(t.full)).templates.filter(({ id }) => id === made.id);
   const companyAnswers = { [company.id]: { "nominee.name": { person: tan.key, origin: "listed" as const } } };
-  const read = (ctx: Ctx) => loadWizardRuleValues(ctx, { templateIds: [made.id], companyIds: [company.id], masterValues: {}, companyAnswers });
-  return { ...t, template: template!, company, companyAnswers, read };
+  const read = async (ctx: Ctx, person: Record<string, boolean> = {}) => (await openSetupDocuments(ctx, { templateIds: [made.id], companyId: company.id, open: [made.id], companyAnswers, sections: { batch: {}, companies: { [company.id]: { [made.id]: person } } } })).documents[0]!;
+  return { ...t, template: made, company, companyAnswers, read };
 }
 
 describe("somebody who may not read contacts", () => {
   it("is told only whether a section is on, never the contact's value or that there is none", async () => {
     const t = await setup("contact-rules");
-    expect((await t.read(t.full)).values[t.company.id]![t.template.id]).toMatchObject({ "contact.email": EMAIL, "company.name": "ZZ Kopi" });
+    const decided = ({ live }: Awaited<ReturnType<typeof t.read>>) => live.state.sectionOrder.filter((id) => id !== "text-1").map((id) => [id, live.state.sections[id]!.on]);
+    const seen = await t.read(t.full);
+    expect([seen.held, seen.live.state.fields["contact.name"]!.value]).toEqual([[], "ZZ Hidden"]);
     const told = await t.read(t.plain);
-    expect(told).toEqual({ values: { [t.company.id]: { [t.template.id]: { "company.name": "ZZ Kopi" } } }, hidden: { [t.company.id]: { [t.template.id]: { mail: true, phone: true, director: true } } } });
-    expect(JSON.stringify(told)).not.toContain("example.test");
-    // The page shows what the documents then have, says why without a value, and a tick still wins.
-    const plan = (person: Record<string, boolean> = {}) => sectionPlan({ templates: [t.template], companyIds: [t.company.id], ticks: { batch: {}, companies: { [t.company.id]: { [t.template.id]: person } } }, shared: { bank: "" }, loaded: told.values, hidden: told.hidden })[0]!.decisions;
+    expect(told.held).toEqual(["mail", "phone", "director"]);
+    // The template's own rule names an address; nothing the records hold is told.
+    expect(JSON.stringify([told.live.state, told.record])).not.toMatch(/example\.test|ZZ Hidden/);
+    // Nor by its section, that waits for a phone number the contact does not have.
+    expect([seen.live.state.sections.phone!.by, told.live.state.sections.phone!.by]).toEqual(["default", "rule"]);
+    // Not even that the contact has no phone: a blank and a value read the same.
+    expect([told.live.state.fields["contact.name"]!.value, told.live.state.fields["contact.phone"]!.value]).toEqual([HIDDEN_CONTACT_VALUE, HIDDEN_CONTACT_VALUE]);
+    // The page has the sections the documents then have, and a tick still wins.
+    expect(decided(told)).toEqual(decided(seen));
     const started = await startGenerationBatch(t.plain, { templateIds: [t.template.id], companyIds: [t.company.id], masterValues: { bank: "" }, companyAnswers: t.companyAnswers });
     const item = await db.documentGenerationBatchItem.findUniqueOrThrow({ where: { id: started.items[0]!.itemId } });
-    const decided = (item.configuration as { sections: { id: string; on: boolean }[] }).sections;
-    expect(plan().map(({ id, on }) => [id, on])).toEqual(decided.map(({ id, on }) => [id, on]));
-    const reasons = plan().map((one, index) => sectionReason(t.template.sections![index]!.attrs, one, (key) => key));
-    expect(reasons.slice(0, 3)).toEqual(Array(3).fill("Decided by a contact you can't see"));
-    expect(reasons[3]).toMatch(/^By rule/);
-    expect(companyDifference(t.template.sections!, plan())).toContain("With ZZ mail (decided by a contact you can't see).");
-    const [ticked] = plan({ mail: false });
-    expect([ticked!.on, sectionReason(t.template.sections![0]!.attrs, ticked!, (key) => key)]).toEqual([false, "Changed for this company"]);
+    expect((item.configuration as { sections: { id: string; on: boolean }[] }).sections.map(({ id, on }) => [id, on])).toEqual(decided(told));
+    expect(decided(await t.read(t.plain, { mail: false }))[0]).toEqual(["mail", false]);
   });
 
   it("hears after generating only that a contact detail is missing", async () => {

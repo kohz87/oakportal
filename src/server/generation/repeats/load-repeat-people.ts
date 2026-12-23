@@ -12,6 +12,7 @@ import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema"
 import { loadAgreementPeople } from "../agreement/load-agreement-people";
 import { loadPickedPeople } from "../people/load-picked-people";
 import { readPickedPeople } from "../people/read-picked-people";
+import type { TellProblem } from "../setup/tell-problem";
 import { defaultPeople } from "./default-people";
 
 export type RepeatPeople = Record<string, RepeatPerson[]>;
@@ -36,6 +37,8 @@ export async function loadRepeatPeople(
     picks: Readonly<Record<string, readonly string[]>> | null;
     answers: Readonly<OakDocPersonAnswers>;
     master: Readonly<Record<string, string>>;
+    // Given by the preview: what would throw is told, and the rest is shown.
+    tell?: TellProblem;
   },
 ): Promise<RepeatPeople> {
   const { companyId, picks } = input;
@@ -47,10 +50,10 @@ export async function loadRepeatPeople(
     if (tag === null || !rule) continue;
     const keys = picks && Object.hasOwn(picks, tag) ? (picks[tag] ?? []) : await defaultPeople(ctx, companyId, rule);
     const pick = { companyId, keys, rule, since: input.since };
-    items[tag] = needed.has(tag) ? await loadPickedPeople(ctx, pick) : (await readPickedPeople(ctx, pick)).items;
+    items[tag] = needed.has(tag) && !input.tell ? await loadPickedPeople(ctx, pick) : (await readPickedPeople(ctx, pick)).items;
   }
   const filled = fillPersonAnswers({ items, fields: personQuestionsInDoc(printed, input.partials, input.placeholders), answers: input.answers, shared: input.master });
-  if (filled.issues.length > 0) {
+  if (filled.issues.length > 0 && !input.tell) {
     throw new ValidationError("Some answers about people need fixing before this document can be made. " + filled.issues.slice(0, 3).map((issue) => issue.message).join(" "));
   }
   return {

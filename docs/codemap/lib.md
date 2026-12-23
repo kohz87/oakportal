@@ -1508,7 +1508,6 @@ src/lib/templates/field-look/date-patterns.ts — The ways of printing a date a 
 src/lib/templates/field-look/field-look-of.ts — How a field with these marks prints, or null: as it is typed or recorded
 src/lib/templates/field-look/field-look-schema.ts — What the mark of a field may hold when it is saved: a date pattern, keys of the list and nothing else
 src/lib/templates/field-look/field-look-types.ts — The mark on the {{key}} text of a template, or on a live field, that says how the field prints its value
-src/lib/templates/field-look/field-looks-by-key.ts — How a stored template prints each of its fields: every look its places have, null for a place without one
 src/lib/templates/field-look/is-field-date-pattern.test.ts — Which date patterns a field can have
 src/lib/templates/field-look/is-field-date-pattern.ts — Whether a stored value is a date pattern a field can print: only parts of a day, month, year or weekday with plain signs between them, and at least one part
 src/lib/templates/field-look/print-field-look.test.ts — How a field prints dates and capitals
@@ -1687,6 +1686,16 @@ src/lib/live-doc/is-emptied-line.test.ts — Which empty line of a section still
 src/lib/live-doc/is-emptied-line.ts — Whether the only paragraph of a section is what is left when somebody took its text away, which prints nothing
 src/lib/live-doc/stamp-live-letter.ts — A changed live document as it is stored: its fonts and sizes print by the rule of the document it was made from
 src/lib/live-doc/live-letter.test.ts — Tests that a live document takes its template's font, keeps it through a save, and refuses a font not on the list
+src/lib/live-doc/align-live.ts — The page a person made their documents from (shown), told in the terms of the document the server makes from the same answers (made): each value that reads the same is the server's own, with its source and owner, and only one that was typed may read otherwise
+src/lib/live-doc/has-own-wording.ts — Whether somebody changed more in a document than its answers: words, looks, a detail of a listed person, or a value no batch may change
+src/lib/live-doc/hidden-contact-value.ts — What stands in the preview of a document for a contact's detail that this person may not read. The made document has the detail itself
+src/lib/live-doc/hide-contact-fields.ts — A listed person as somebody who may not read contacts gets them: what is read from the contacts reads the same for everyone, blank or not
+src/lib/live-doc/hide-contact-values.ts — The document as somebody who may not read contacts gets it before it is made: every detail that comes from there reads the same, a blank one too, so not even that one is blank is told
+src/lib/live-doc/is-page-only-value.ts — Whether a value was typed in the text of one document and is no answer of a batch: over a detail of a picked person, over a record value no batch may change (a UEN, a contact's name), or a blank over one, because a batch without an answer prints what the record says. It belongs to that document like its wording
+src/lib/live-doc/is-record-detail.ts — Whether a field shows a detail Oakportal reads from its records itself (the company, its contact, the firm, today's date), so that the page lists it under the record details and not among the questions
+src/lib/live-doc/only-on-page-note.ts — The note on a value typed over a detail of a picked person (another address, say) in a document that is not made yet: the pick stays the answer, and only this page reads otherwise. It is never stored with a document
+src/lib/live-doc/refill-live.invariants.test.ts — Tests: answers and a person's own wording
+src/lib/live-doc/refill-live.ts — The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are off, is mine; its people, sections and values are fresh
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -1737,6 +1746,7 @@ src/lib/templates/company-answers/person-option-labels.ts — One line per perso
 src/lib/templates/company-answers/person-question-label.ts — What a person question is called when it was given no name ("New director")
 src/lib/templates/company-answers/questions-in-use.ts — The person and fee questions some fields need, with only those details
 src/lib/templates/company-answers/split-company-questions.ts — Parts a batch's values into shared ones and per-company questions
+src/lib/templates/company-answers/with-default-answers.ts — The answers with a default filled in for each question that has none yet. An answer already there, even "nothing on purpose", is kept. Gives back the same object when nothing was filled
 
 ## src/lib/templates/party
 src/lib/templates/party/default-picks.test.ts — Tests for default-picks
@@ -1767,6 +1777,7 @@ src/lib/sharepoint/linked-folder-label.test.ts — Tests linkedFolderLabel
 src/lib/sharepoint/linked-folder-label.ts — a linked folder's path from the clients folder down, from its web address
 src/lib/sharepoint/new-folder-name-problem.test.ts — Tests newFolderNameProblem
 src/lib/sharepoint/new-folder-name-problem.ts — why SharePoint would not take a typed folder name, or null
+src/lib/templates/party/offered-to.ts — Whom one company offers for a list, each once: its officers first, then the shareholders who are not among them
 
 ## src/lib/forms
 src/lib/forms/id-number-kept-note.test.ts — Tests the note about a saved ID number

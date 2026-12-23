@@ -111,8 +111,8 @@ describe("sections and their rules", () => {
   });
 
   it("asks only what the sections that are on need, and what decides one", () => {
-    expect(liveQuestions(live)).toEqual([{ key: "nominee", places: 0, decides: true }]);
-    expect(liveQuestions(answer(live, "Yes").live).map((one) => one.key).sort()).toEqual(["fee", "nominee"]);
+    expect(liveQuestions(live).questions).toEqual([{ key: "nominee", places: 0, decides: true }]);
+    expect(liveQuestions(answer(live, "Yes").live).questions.map((one) => one.key).sort()).toEqual(["fee", "nominee"]);
   });
 
   it("an edit is described by keys and counts, never by its words", () => {

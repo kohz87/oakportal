@@ -24,6 +24,7 @@ import { loadLetterAgreement } from "./agreement/load-letter-agreement";
 import { assertDraftDocument } from "./assert-draft-document";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { assertNotLiveText } from "./live/assert-not-live-text";
+import { acceptShownLive } from "./live/accept-shown-live";
 import { makeLiveItem } from "./live/make-live-item";
 import { printLiveHtml } from "./live/print-live-html";
 import { claimBatchItem } from "./claim-batch-item";
@@ -41,7 +42,7 @@ import { renderWordBatchItem } from "./render-word-batch-item";
 import { emptyPersonFields } from "./repeats/empty-person-fields";
 import { peopleToPrint } from "./repeats/people-to-print";
 import { printedPersonIds } from "./repeats/printed-person-ids";
-import { batchItemRefSchema } from "./schemas";
+import { generateBatchItemSchema } from "./schemas";
 import { loadItemParts } from "./sections/load-item-parts";
 import { withMasterValues } from "./with-master-values";
 import { writeRenderedItem } from "./write-rendered-item";
@@ -58,10 +59,10 @@ export interface RenderItemResult {
 
 // Renders one draft to PDF and keeps the file. An Oakcloud Word template is filled as a Word file instead (render-word-batch-item.ts). Rendering runs outside any transaction; failures are recorded on the item.
 export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim?: StepClaim } = {}): Promise<RenderItemResult> {
-  const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
+  const { batchId, itemId, shown } = parseOrThrow(generateBatchItemSchema, input);
   await requirePermission(ctx, "generation", "update");
   assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
-  const { batch, master, item, template, templates, partials, document } = await loadBatchItemContext(ctx, batchId, itemId);
+  const { master, item, template, templates, partials, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
   assertNotLiveText(document);
   if (!(await claimBatchItem(ctx, batchId, itemId))) {
@@ -73,7 +74,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const parts = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials });
     const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
-      const empty = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
+      const empty = await renderWordBatchItem(ctx, { batchId, itemId, master, template, document, specs, answers, claim: options.claim }, secrets);
       return { status: "GENERATED", ...empty, message: "" };
     }
     if (hidesEmptyDetails(template.contentJson)) assertPersonRulesDecided(template.sections.map(({ attrs }) => attrs), (section) => people[repeatListTag(section) ?? ""] ?? []);
@@ -82,7 +83,10 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
     const agreement = await loadLetterAgreement(ctx, { contentJson: template.contentJson, documentId: document.id });
-    const made = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId, agreement });
+    const fromAnswers = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId, agreement });
+    // The page somebody wrote in, when they did: made is then what they saw.
+    if (shown && !fromAnswers) throw new ValidationError("This template has no text that can be edited here. Reload the page.");
+    const made = fromAnswers && shown ? await acceptShownLive(ctx, { made: fromAnswers, shown, companyId: document.companyId }) : fromAnswers;
     // A template with only stored HTML has no text to make a live document from; its draft is made the older way.
     const older = async () => {
       const supplied = personIdFields(questions);

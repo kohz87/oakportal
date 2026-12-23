@@ -37,7 +37,8 @@ export async function renderWordBatchItem(
   input: {
     batchId: string;
     itemId: string;
-    batch: { masterFieldValues: unknown };
+    /** The values typed for this document. */
+    master: Readonly<Record<string, string>>;
     template: { name: string; contentJson: unknown; category: string; placeholders: unknown };
     document: { id: string; title: string; companyId: string };
     /** The types of the typed values, merged over the batch's templates. */
@@ -59,7 +60,7 @@ export async function renderWordBatchItem(
   const fill = await loadOakDocFill(ctx, {
     companyId: input.document.companyId,
     documentId: input.document.id,
-    master: input.batch.masterFieldValues,
+    master: input.master,
     askedTags: readOakDocAskedTags(input.template.contentJson, input.template.category),
     tags: scan.controlTags,
     personFields: personFieldsBySection(scan.personFields, readPersonFieldDefinitions(input.template.placeholders)),

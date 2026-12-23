@@ -52,6 +52,18 @@ Other pages, queries per request before (demo data): / 74, /companies 44, a comp
 
 Payload sizes seen: /communication 275 KB, /companies 154 KB, /tasks board 180 KB, /services 178 KB.
 
+### Generate documents, opening "Fill in and edit" (2026-12-23)
+
+From the press on Next until the document can be typed in, in Chrome with the real server functions and database but without Next's own request handling or a network, load average about 8 (4 runs each). Documents of 120 paragraphs, 240 fields each.
+
+| Batch | Time |
+|---|---|
+| 1 document | 117 to 123 ms |
+| 10 documents (5 companies) | 111 to 131 ms |
+| 100 documents (25 companies) | 162 to 188 ms |
+
+It hardly grows because only the documents of the company on the screen are read, in one request; another company takes 70 to 84 ms when it is first chosen. An answer is in the page within 30 ms.
+
 ## 3. Production build
 
 npm run build took 57 s to 89 s under load (82 s on an idle machine before). Not changed.

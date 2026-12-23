@@ -4,6 +4,8 @@ export interface SegmentedItem {
   value: string;
   label: string;
   count?: number;
+  /** What the number counts, for a screen reader ("3 blanks"). */
+  countLabel?: string;
 }
 
 export interface SegmentedControlProps {
@@ -37,7 +39,10 @@ export function SegmentedControl({ items, value, onChange, label, compact, third
             {item.count !== undefined ? (
               <>
                 {" "}
-                <span className="n">{item.count}</span>
+                <span className="n" aria-hidden={item.countLabel ? true : undefined}>
+                  {item.count}
+                </span>
+                {item.countLabel ? <span className="sr-only">{item.countLabel}</span> : null}
               </>
             ) : null}
           </button>

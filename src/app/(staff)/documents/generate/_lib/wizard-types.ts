@@ -1,3 +1,5 @@
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { NO_SECTION_TICKS, type BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
 import type { FieldUse } from "@/lib/templates/sections/fields-by-section";
@@ -43,11 +45,12 @@ export interface WizardCompany {
 }
 
 export interface WizardState {
-  step: number;
+  /** 1: the company and documents. 2: filling them in. */
+  step: 1 | 2;
   templateIds: string[];
   companyIds: string[];
   category: string;
-  /** The template search (step 1) and the company search (step 2) are separate, so text typed in one never shows in the other. */
+  /** The template search and the company search are separate, so text typed in one never shows in the other. */
   query: string;
   companyQuery: string;
   masterValues: Record<string, string>;
@@ -59,6 +62,12 @@ export interface WizardState {
   sectionTicks: BatchSectionTicks;
   /** Who was picked for each list, by company then section tag. */
   people: PartyPicks;
+  /** The answers that hold for one document only, by company then template. */
+  own: OwnAnswers;
+  /** The documents somebody wrote in, without the values the records and the answers give, by company then template. */
+  wording: Record<string, Record<string, LiveDocument>>;
+  /** The version of each template the documents are read from. */
+  versions: Record<string, number>;
   /** People found by searching the contacts, kept so their names can be shown again. */
   pickedContacts: Record<string, Party>;
 }
@@ -75,12 +84,18 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   companyAnswers: {},
   sectionTicks: NO_SECTION_TICKS,
   people: {},
+  own: {},
+  wording: {},
+  versions: {},
   pickedContacts: {},
 };
 
 export type RunStatus = "NOT_STARTED" | "GENERATING" | "GENERATED" | "FAILED";
 
 export interface RunRow {
+  itemId: string;
+  documentId: string;
+  templateId: string;
   title: string;
   companyId: string;
   companyName: string;

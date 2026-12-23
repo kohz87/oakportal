@@ -136,6 +136,9 @@ tests/integration/mailbox-sync-skip.test.ts — a message whose own values canno
 tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is changed, Read email is switched off (also while a page is being fetched) or its saved places are reset
 tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
+tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
+tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
+tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
@@ -162,6 +165,8 @@ tests/integration/helpers/delta-handler.ts — fake Graph handler for message de
 tests/integration/helpers/mail-item.ts — a made-up delta mail item (optional subject and sent time)
 tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
+tests/integration/helpers/make-generate-fixture.ts — A workspace with two companies (three directors, a registered address each), three Oakportal templates that share questions, a list of people and a section to tick, and a Word one: what Generate documents needs
+tests/integration/helpers/shown-values.ts — What the page of a document that is not made yet shows for these fields: null for a blank, and for one it does not have
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
@@ -1133,6 +1138,8 @@ tests/integration/validation-gaps.test.ts — Integration test: Create task, Add
 scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number needs a reason to reveal, then hides on Hide now
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
+tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
+tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
 ## template files restore
 scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and partials from the source.

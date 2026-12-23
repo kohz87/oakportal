@@ -8,6 +8,8 @@ export interface WizardNavProps {
   onBack?: () => void;
   /** Why the primary button is off; null when there is nothing to say. A reason turns the button off. */
   reason: string | null;
+  /** A line for when there is no reason: what the primary button will do. */
+  info?: string | null;
   /** The quiet "Draft saved" note; null when there is nothing to say. */
   note: string | null;
   noteFailed?: boolean;
@@ -19,7 +21,7 @@ export interface WizardNavProps {
 
 // The batch's floating bar, the same place on every step: Back and why Next is off on the left; Discard draft, Save & Exit and the
 // primary button on the right.
-export function WizardNav({ onBack, reason, note, noteFailed = false, discard, saveExit, primary }: WizardNavProps) {
+export function WizardNav({ onBack, reason, info = null, note, noteFailed = false, discard, saveExit, primary }: WizardNavProps) {
   const reasonId = useId();
   const label = (
     <>
@@ -29,10 +31,10 @@ export function WizardNav({ onBack, reason, note, noteFailed = false, discard, s
   );
   return (
     <FloatingBar
-      className="gen-nav"
+      className={reason === null && info ? "gen-nav is-info" : "gen-nav"}
       label="Batch steps controls"
       start={onBack ? <Button onClick={onBack}>Back</Button> : null}
-      hint={reason}
+      hint={reason ?? info}
       hintId={reasonId}
       status={
         note ? (

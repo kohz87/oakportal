@@ -9,6 +9,8 @@ import { mapActionError } from "../../../_shared/map-action-error";
 export interface GenerateItemInput {
   batchId: string;
   itemId: string;
+  /** The document as its page showed it (JSON), when somebody opened it there. */
+  shown?: string;
 }
 
 // Validates and renders one batch item. A render failure comes back as status FAILED, not as an error. What is missing

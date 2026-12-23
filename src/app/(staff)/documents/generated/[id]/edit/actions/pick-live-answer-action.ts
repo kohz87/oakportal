@@ -1,7 +1,8 @@
 "use server";
 
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { pickLiveAnswer, type PickedValue } from "@/server/generation/live/pick-live-answer";
+import { pickLiveAnswer } from "@/server/generation/live/pick-live-answer";
+import type { PickedValue } from "@/server/generation/live/picked-answer";
 import type { PersonOrigin } from "@/lib/templates/company-answers/company-answer-types";
 import type { ActionResult } from "../../../../../_shared/action-result";
 import { mapActionError } from "../../../../../_shared/map-action-error";

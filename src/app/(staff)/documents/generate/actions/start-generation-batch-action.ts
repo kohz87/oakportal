@@ -5,6 +5,7 @@ import type { CompanyAnswers } from "@/lib/templates/company-answers/company-ans
 import type { BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
+import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
 import { startGenerationBatch, type StartedBatchItem } from "@/server/generation/start-generation-batch";
 import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
@@ -23,6 +24,10 @@ export interface StartBatchInput {
   templateVersions?: Record<string, number>;
   /** Who each company's people lists and single pickers name, by company then list. */
   people?: Record<string, Record<string, string[]>>;
+  /** The answers for one document only, by company then template. */
+  own?: OwnAnswers;
+  /** A company nobody opened gets the defaults its page would have shown. */
+  fillDefaults?: boolean;
   /** The saved draft this batch came from; it is removed once the batch has started. */
   draftId?: string;
 }

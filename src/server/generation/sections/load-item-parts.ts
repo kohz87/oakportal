@@ -15,6 +15,7 @@ import { batchQuestions } from "../sources/batch-questions";
 import { readItemAnswers } from "../sources/read-item-answers";
 import { readRecordChanges } from "../sources/read-record-changes";
 import { resolveCompanyAnswers, type ResolvedAnswers } from "../sources/resolve-company-answers";
+import type { TellProblem } from "../setup/tell-problem";
 import { decideItemSections } from "./decide-item-sections";
 import type { BatchTemplate } from "./load-batch-templates";
 import { readItemSections } from "./read-item-sections";
@@ -36,10 +37,11 @@ export type ItemParts = {
 
 // What one batch item is made of, for checking it and for making it: both must see the same sections, answers and fields. The sections are
 // those decided when the batch started. A chosen person who is gone throws, or counts as no answer with skipGone.
+// tell: the preview, where nothing about the people throws (loadRepeatPeople).
 // since: when the batch started, which is when its people were picked.
 export async function loadItemParts(
   ctx: Ctx,
-  input: { configuration: unknown; since: Date; companyId: string; documentId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; partials: PartialMap; skipGone?: boolean },
+  input: { configuration: unknown; since: Date; companyId: string; documentId: string; master: Readonly<Record<string, string>>; template: BatchTemplate; templates: readonly BatchTemplate[]; partials: PartialMap; skipGone?: boolean; tell?: TellProblem },
 ): Promise<ItemParts> {
   const { configuration, companyId, template } = input;
   const filled = letterFieldValues(ctx, input.master);
@@ -63,6 +65,7 @@ export async function loadItemParts(
     picks: itemPeople(configuration),
     answers: itemPersonAnswers(configuration),
     master,
+    tell: input.tell,
   }).catch((err: unknown): RepeatPeople => {
     if (input.skipGone && err instanceof ValidationError) return {};
     throw err;

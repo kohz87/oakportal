@@ -68,6 +68,9 @@ src/components/editor/set-letter.ts — Gives the selected words, or what is typ
 src/components/editor/set-page-letter.ts — Sets the font and spacing of the whole template, as one step for Undo
 src/components/editor/settle-pasted-letter.ts — Pasted HTML with only the fonts and sizes Oakportal has, put on the words themselves
 src/components/editor/text-letter.ts — Editor extension: keeps the font and size of words, and cleans those of pasted text
+src/components/editor/field-place.ts — Where the text first shows this question, or null when it does not
+src/components/editor/live-editor-json.ts — A live document as the editor would hand it back untouched. The editor fills in what a stored text leaves out, so two documents are compared only in this form
+src/components/editor/live-place.ts — Give a transaction this with a field's key, or null, to mark the places of the box somebody is in
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)

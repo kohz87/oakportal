@@ -70,7 +70,7 @@ describe("ID numbers a person typed", () => {
 });
 
 describe("the names of a repeat's items", () => {
-  const asked = (live: LiveDocument) => liveQuestions(live).map((one) => one.key);
+  const asked = (live: LiveDocument) => liveQuestions(live).questions.map((one) => one.key);
   it("outside their repeat are a question, also once somebody answered it", () => {
     const live = makeLiveExample(doc(line("{{#each officers as officer}}"), line("{{officer.name}}"), line("{{/each}}"), line("Signed by {{officer.name}}")), { officers: [{ name: "ZZ Tan" }] });
     expect(asked(live)).toEqual(["officer.name"]);
@@ -82,7 +82,7 @@ describe("the names of a repeat's items", () => {
     const repeated = section("each", { repeat: "directors" }, line("{{director.name}}, {{item.shares}}, {{venue}}"));
     const data = { "repeat.directors": [{ key: "officer:a", values: { "director.name": "ZZ Tan", "item.shares": "10" } }] };
     expect(asked(makeLiveExample(doc(repeated), data))).toEqual(["venue"]);
-    expect(liveQuestions(makeLiveExample(doc(repeated, section("b", {}, line("{{director.name}}"))), data)).map((one) => [one.key, one.places])).toEqual([["venue", 1], ["director.name", 1]]);
+    expect(liveQuestions(makeLiveExample(doc(repeated, section("b", {}, line("{{director.name}}"))), data)).questions.map((one) => [one.key, one.places])).toEqual([["venue", 1], ["director.name", 1]]);
   });
 });
 

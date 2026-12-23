@@ -1,11 +1,15 @@
 import { z } from "zod";
 import { companyAnswersSchema } from "@/lib/templates/company-answers/company-answers-schema";
 import { batchSectionTicksSchema, NO_SECTION_TICKS } from "@/lib/templates/sections/batch-section-ticks-schema";
+import { ownAnswersSchema } from "../setup/own-answers-schema";
+import { keptWordingSchema } from "./kept-wording-schema";
 import { personAnswersSchema } from "../person-answers/person-answers-schema";
 
 // What the Generate wizard keeps: the chosen templates and companies, the shared values and where the person was.
 export const wizardStateSchema = z.object({
+  // Of two steps (steps: 2), or of the four there were before (draftStep).
   step: z.number().int().min(1).max(4),
+  steps: z.literal(2).optional(),
   templateIds: z.array(z.string().min(1).max(60)).max(200),
   companyIds: z.array(z.string().min(1).max(60)).max(500),
   category: z.string().max(100),
@@ -19,6 +23,10 @@ export const wizardStateSchema = z.object({
   sectionTicks: batchSectionTicksSchema.default(NO_SECTION_TICKS),
   // The people picked, and the names of the ones found by searching the contacts (so they can be shown again).
   people: z.record(z.string().max(64), z.record(z.string().max(120), z.array(z.string().max(80)).max(200))).default({}),
+  // The answers for one document only, the documents somebody wrote in, and the version of each template they were read from.
+  own: ownAnswersSchema.default({}),
+  wording: keptWordingSchema.default({}),
+  versions: z.record(z.string().max(64), z.number().int().min(1).max(2_147_483_647)).default({}),
   pickedContacts: z
     .record(z.string().max(80), z.object({ key: z.string().max(80), name: z.string().max(300), roles: z.array(z.string().max(80)).max(20), sources: z.array(z.enum(["officers", "shareholders", "contacts"])).max(3), corporate: z.boolean() }))
     .default({}),

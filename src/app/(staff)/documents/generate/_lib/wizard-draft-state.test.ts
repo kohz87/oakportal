@@ -9,7 +9,7 @@ describe("wizardStateFromDraft", () => {
   it("keeps the step and values and drops templates that no longer exist", () => {
     const state = wizardStateFromDraft(saved, templates, companies);
     expect(state.templateIds).toEqual(["t1"]);
-    expect(state.step).toBe(4);
+    expect(state.step).toBe(2);
     expect(state.masterValues).toEqual({ a: "b" });
   });
   it("drops a Word template whose Word file is missing, and keeps one whose file is in place", () => {
@@ -22,7 +22,7 @@ describe("wizardStateFromDraft", () => {
   });
   it("falls back to a step the person can use", () => {
     expect(wizardStateFromDraft({ ...saved, templateIds: ["gone"] }, templates, companies).step).toBe(1);
-    expect(wizardStateFromDraft({ ...saved, companyIds: ["gone"] }, templates, companies).step).toBe(2);
+    expect(wizardStateFromDraft({ ...saved, companyIds: ["gone"] }, templates, companies).step).toBe(1);
   });
   it("turns saved text into what a date or amount control holds", () => {
     const typed = [{ ...templates[0]!, fieldSpecs: [{ key: "custom.agm_date", label: "AGM date", type: "date" as const, choices: [], source: "stored" as const }] }];

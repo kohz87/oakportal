@@ -58,7 +58,7 @@ export function WizardDraftsCard({ drafts, activeId, hasOlder = false, onDeleted
             className="draft-row"
             title={draft.title}
             subtitle={
-              "Step " + draft.step + " of 4 · " + draft.templateCount + (draft.templateCount === 1 ? " template" : " templates") +
+              "Step " + draft.step + " of 2 · " + draft.templateCount + (draft.templateCount === 1 ? " template" : " templates") +
               " · " + draft.companyCount + (draft.companyCount === 1 ? " company" : " companies") +
               (draft.values.length ? " · " + draft.values.map((item) => fieldLabel(item.key) + ": " + draftValueText(item.key, item.value)).join(", ") : "") +
               " · saved " + formatDateTime(new Date(draft.updatedAt))

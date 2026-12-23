@@ -8,7 +8,7 @@ vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemActio
 const { runGenerationBatch } = await import("./run-generation-batch");
 
 const input = { templateIds: ["t"], companyIds: ["c"], masterValues: {} };
-const started = { ok: true, batchId: "b1", items: [{ itemId: "i1", documentId: "d1", title: "T", companyId: "c", companyName: "Co", templateName: "Tpl" }] };
+const started = { ok: true, batchId: "b1", items: [{ itemId: "i1", documentId: "d1", title: "T", templateId: "t", companyId: "c", companyName: "Co", templateName: "Tpl" }] };
 
 beforeEach(() => {
   start.mockReset();
@@ -18,7 +18,7 @@ beforeEach(() => {
 describe("runGenerationBatch when the server cannot be reached", () => {
   it("returns a message when starting the batch throws, instead of never finishing", async () => {
     start.mockRejectedValue(new Error("fetch failed"));
-    const outcome = await runGenerationBatch(input, () => undefined);
+    const outcome = await runGenerationBatch(input, () => undefined, () => undefined);
     expect(outcome.ok).toBe(false);
     expect(!outcome.ok && outcome.error).toContain("could not be reached");
   });
@@ -26,7 +26,7 @@ describe("runGenerationBatch when the server cannot be reached", () => {
     start.mockResolvedValue(started);
     item.mockRejectedValue(new Error("fetch failed"));
     let last: { status: string; message: string }[] = [];
-    const outcome = await runGenerationBatch(input, (rows) => (last = rows));
+    const outcome = await runGenerationBatch(input, () => undefined, (rows) => (last = rows));
     expect(outcome).toEqual({ ok: true, batchId: "b1" });
     expect(last[0]?.status).toBe("FAILED");
     expect(last[0]?.message).toContain("could not be reached");
@@ -35,18 +35,24 @@ describe("runGenerationBatch when the server cannot be reached", () => {
     start.mockResolvedValue(started);
     item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["hidden.contactDetail", "bank"], blank: ["shareholder.address"], message: "" });
     let last: { message: string }[] = [];
-    await runGenerationBatch(input, (rows) => (last = rows));
+    await runGenerationBatch(input, () => undefined, (rows) => (last = rows));
     expect(last[0]!.message).toBe("Missing: a contact detail, Bank. Left blank: Shareholder address");
   });
   it("shows a made document's missing values and its dead references together", async () => {
     start.mockResolvedValue(started);
     item.mockResolvedValue({ ok: true, status: "GENERATED", missing: ["bank"], blank: [], message: "1 reference points to a section this document does not have." });
     let last: { status: string; message: string }[] = [];
-    await runGenerationBatch(input, (rows) => (last = rows));
+    await runGenerationBatch(input, () => undefined, (rows) => (last = rows));
     expect(last[0]).toMatchObject({ status: "GENERATED", message: "Missing: Bank. 1 reference points to a section this document does not have." });
   });
   it("shows a server error message as it is", async () => {
     start.mockResolvedValue({ ok: false, error: "Choose at least one template." });
-    expect(await runGenerationBatch(input, () => undefined)).toEqual({ ok: false, error: "Choose at least one template." });
+    expect(await runGenerationBatch(input, () => undefined, () => undefined)).toEqual({ ok: false, error: "Choose at least one template." });
+  });
+  it("sends the page of a document somebody opened, and nothing for one nobody did", async () => {
+    start.mockResolvedValue({ ...started, items: [started.items[0], { ...started.items[0], itemId: "i2", templateId: "t2" }] });
+    item.mockResolvedValue({ ok: true, status: "GENERATED", missing: [], blank: [], message: "" });
+    await runGenerationBatch(input, ({ companyId, templateId }) => (companyId === "c" && templateId === "t2" ? "{}" : undefined), () => undefined);
+    expect(item.mock.calls).toEqual([[{ batchId: "b1", itemId: "i1" }], [{ batchId: "b1", itemId: "i2", shown: "{}" }]]);
   });
 });

@@ -5,8 +5,9 @@ import { toggleSection } from "./toggle-section";
 
 export type MovedSection = { id: string; title: string; on: boolean };
 
-// Decides the sections again after a value changed, and says which ones moved. A person's tick, for this document or its batch, stays.
-export function applyLiveRules(live: LiveDocument): { live: LiveDocument; moved: MovedSection[] } {
+// Decides the sections again after a value changed, and says which ones moved. A person's tick, for this document or its batch, stays. held: sections decided
+// by a value that is hidden from the reader, which only the server can decide.
+export function applyLiveRules(live: LiveDocument, held: ReadonlySet<string> = new Set()): { live: LiveDocument; moved: MovedSection[] } {
   const { sections, fields } = live.state;
   const nodes = chosenSections(live);
   const ticks = (by: string) => Object.fromEntries(Object.entries(sections).flatMap(([id, one]) => (one.by === by ? [[id, one.on]] : [])));
@@ -16,7 +17,7 @@ export function applyLiveRules(live: LiveDocument): { live: LiveDocument; moved:
   const decisions = decideSections(nodes, { person: ticks("person"), batch: ticks("batch"), values });
   // Those that come on first, so that switching off never meets a text with only one section left when another is coming.
   for (const decision of [...decisions].sort((a, b) => Number(b.on) - Number(a.on))) {
-    if (decision.by !== "rule" && decision.by !== "default") continue;
+    if ((decision.by !== "rule" && decision.by !== "default") || held.has(decision.id)) continue;
     const { id, on, by } = decision;
     next = toggleSection(next, id, on, by);
     const title = nodes.find((node) => node.attrs.id === id)!.attrs.title;

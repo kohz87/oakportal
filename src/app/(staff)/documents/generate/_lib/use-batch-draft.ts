@@ -57,10 +57,10 @@ export function useBatchDraft({ state, draftId, resumed, onSaved, onGone }: UseB
   }
 
   // Values the page filled in itself (the default people) are not the person's changes: a saved batch stays saved.
-  function absorb(patch: Partial<WizardState>) {
-    setSavedKey((key) => (key === batchDraftKey(state) ? batchDraftKey({ ...state, ...patch }) : key));
+  function absorb(before: WizardState, after: WizardState) {
+    setSavedKey((key) => (key !== null && key === batchDraftKey(before) ? batchDraftKey(after) : key));
   }
 
   const note = batchDraftNote({ draftId, savedKey, key: batchDraftKey(state), saving, failed, savedAt });
-  return { note, failed, saving, save, absorb };
+  return { note, failed, saving, save, absorb, isUnsaved: (batch: WizardState) => savedKey !== batchDraftKey(batch) };
 }

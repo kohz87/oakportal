@@ -1,4 +1,4 @@
-// The line under "This batch": the documents it will make once a company is picked, and what is missing until then.
+// The line beside Next: how many documents the batch will make once a company is picked, and what is missing until then.
 export function batchCountText(templates: number, companies: number): string {
   if (templates === 0) return "Nothing chosen yet";
   const chosen = templates + (templates === 1 ? " template" : " templates");
