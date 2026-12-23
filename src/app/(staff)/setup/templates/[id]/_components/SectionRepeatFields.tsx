@@ -17,6 +17,8 @@ const NOTES: Record<SectionRepeat, string> = {
   shareholders: "Every shareholder, unless someone picks fewer when the document is made. Repeated sections for shareholders that follow each other print together, person by person.",
   contacts: "Whoever makes the document picks the people. Sections with the same name share one list.",
   resolutions: "One for each resolution typed when the document is made.",
+  signers: "The signers chosen on the agreement. Only for a letter made with New agreement.",
+  authorisedRepresentatives: "The authorised representatives chosen on the agreement. Only for a letter made with New agreement.",
 };
 
 // Whether a section prints once, or for each person or resolution of a list, and for which of the people.

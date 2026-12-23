@@ -1,8 +1,8 @@
 import { isRecord } from "@/lib/db/is-record";
-import { OAK_FIELD, OAK_NODE_ATTRS, OAK_REF, OAK_SECTION, OAK_SIGNATURE } from "./oak-node-schemas";
+import { OAK_AGREEMENT, OAK_FIELD, OAK_NODE_ATTRS, OAK_REF, OAK_SECTION, OAK_SIGNATURE } from "./oak-node-schemas";
 
 const NODE_KEYS = new Set(["type", "attrs", "content", "marks", "text"]);
-const ONE_PIECE: readonly string[] = [OAK_FIELD, OAK_REF, OAK_SIGNATURE];
+const ONE_PIECE: readonly string[] = [OAK_FIELD, OAK_REF, OAK_SIGNATURE, OAK_AGREEMENT];
 const DAMAGED = "A part of the document is not valid.";
 
 // Why editor JSON does not keep the shared contract, or null when it does: every node has the editor's shape, the Oakportal nodes have

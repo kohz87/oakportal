@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
+import { SAMPLE_AGREEMENT } from "@/lib/templates/agreement/sample-agreement";
 import { buildSnapshotData } from "@/lib/templates/build-snapshot-data";
 import { DEFAULT_MARGINS, type PageMargins } from "@/lib/templates/template-page-css";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
@@ -27,7 +28,7 @@ import { marginsOf } from "./margins-of";
 export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
 // Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled. A section follows the
-// tick given for it, else its rule and default; a repeated one prints for the sample company's people. Refuses a Word template.
+// tick given for it, else its rule and default; a repeated one prints for the sample company's people, and an engagement letter for a made-up agreement. Refuses a Word template.
 export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: SectionTicks = {}): Promise<RenderedTemplatePdf> {
   await requirePermission(ctx, "templates", "read");
   const template = await getTemplate(ctx, templateId);
@@ -50,6 +51,7 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     data,
     partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
     ticks: { person: ticks },
+    agreement: SAMPLE_AGREEMENT,
   });
   const bytes = await htmlToPdf({ html: nameMissingFields(html), pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
   return { bytes, fileName: sanitizeFileName(template.name) + ".pdf" };

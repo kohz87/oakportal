@@ -31,6 +31,7 @@ export function liveChangeSummary(before: LiveDocument, after: LiveDocument): Li
     on.length > 0 ? "turned on " + countNoun(on.length, "section") : "",
     off.length > 0 ? "turned off " + countNoun(off.length, "section") : "",
     text ? "edited the text" : "",
+    sameJson(before.state.agreement ?? null, after.state.agreement ?? null) ? "" : "read the agreement again",
   ].filter(Boolean).join(", ") || "saved without changes";
   return { fields, people, added, removed, on, off, text, summary: said[0]!.toUpperCase() + said.slice(1) };
 }

@@ -35,6 +35,7 @@ export function renderLiveHtml({ doc, state }: LiveDocument, idNumbers: IdNumber
     numbers,
     pageBreaks: new Set(pieces.flatMap(({ section, expanded }) => (section?.pageBreakBefore ? (firstPrintedBlock(expanded, numbers) ?? []) : []))),
     fields: liveFieldTexts(own, state, idNumbers),
+    ...(state.agreement ? { agreement: state.agreement } : {}),
     signatures: placeSignatures(pieces, (person) => {
       const found = person && state.people[person.list]?.find((one) => one.key === person.key);
       return found?.other ? personSignKey(found) : null;

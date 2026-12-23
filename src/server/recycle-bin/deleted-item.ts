@@ -10,4 +10,6 @@ export interface DeletedItem {
   deletedAt: Date;
   deletedById: string | null;
   reason: string | null;
+  /** A Word template its Oakportal version replaced: it stays in the bin until a person deletes it. */
+  replacedWord?: boolean;
 }

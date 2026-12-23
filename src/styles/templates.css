@@ -43,6 +43,10 @@
 .tpl-paper .tpl-sign{border-radius:4px;cursor:pointer}.tpl-paper .tpl-sign:hover{background:#F6F4FF}
 .tpl-paper .tpl-sign>span{display:block;width:fit-content;margin:0 0 8pt;white-space:pre-line}
 .tpl-paper .tpl-sign.ProseMirror-selectednode{outline:2px solid #6D28D9;outline-offset:6px}
+.tpl-paper .tpl-sign-for{font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
+/* What an agreement fills in an engagement letter: one piece, with its name above it (agreement-node.ts). */
+.tpl-paper .tpl-agr{border-radius:4px;cursor:pointer;margin:0 0 8pt}.tpl-paper .tpl-agr:hover{background:#F6F4FF}.tpl-paper .tpl-agr.ProseMirror-selectednode{outline:2px solid #6D28D9;outline-offset:6px}
+.tpl-paper .tpl-agr::before{content:attr(data-label);display:block;margin-bottom:6px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
 /* Numbers of a numbered section, drawn beside the text from number-decorations.ts: the same steps as on paper (number-styles.ts). */
 .tpl-paper .ProseMirror .tpl-num{position:relative;margin-left:36pt}.tpl-paper .tpl-num::before{content:attr(data-number);position:absolute;right:100%;width:36pt;text-indent:0;text-align:left;white-space:nowrap}
 .tpl-paper .ProseMirror .tpl-clauses{list-style:none;padding-left:0}.tpl-paper .ProseMirror .tpl-clauses>li>:not(.tpl-num){margin-left:36pt}

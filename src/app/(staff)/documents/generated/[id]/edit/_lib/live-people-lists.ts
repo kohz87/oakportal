@@ -2,6 +2,7 @@ import type { LivePerson, LiveState } from "@/lib/live-doc/live-state-schema";
 import { listRepeat } from "@/lib/live-doc/people/list-repeat";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { repeatedSections } from "@/lib/live-doc/people/repeated-sections";
+import { isAgreementRepeat } from "@/lib/templates/agreement/is-agreement-repeat";
 import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
 import type { Party } from "@/lib/templates/party/party-types";
 import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
@@ -15,12 +16,12 @@ const TITLES = { directors: "Directors", shareholders: "Shareholders", contacts:
 
 // The lists of people the repeated sections of a document print, each with whoever is in it and whoever could be. offered holds whom the
 // company lists today. The rows keep their order while people are ticked: the company's own first, then the others by name. A person with two
-// shareholdings is one row.
+// shareholdings is one row. The signers and representatives of an agreement are changed on the agreement, so their lists are not here.
 export function livePeopleLists(state: LiveState, offered: Readonly<Record<string, readonly Party[]>>): LivePeopleList[] {
   return Object.keys(state.people).flatMap((list) => {
     const repeat = listRepeat(list);
     const patterns = repeatedSections(state, list);
-    if (!repeat || patterns.length === 0 || !patterns.some(({ attrs }) => state.sections[attrs.id]!.on)) return [];
+    if (!repeat || isAgreementRepeat(repeat) || patterns.length === 0 || !patterns.some(({ attrs }) => state.sections[attrs.id]!.on)) return [];
     const signs = patterns.some((pattern) => holdsNodeType(pattern, OAK_SIGNATURE));
     const parties = offered[list];
     const here = state.people[list]!;

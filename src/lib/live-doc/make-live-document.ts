@@ -4,6 +4,7 @@ import { fieldLabel } from "@/lib/labels/field-label";
 import { storeFieldChoices } from "@/lib/templates/fields/store-field-choices";
 import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isMaskedId } from "@/lib/templates/is-masked-id";
+import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { lookupPath } from "@/lib/templates/lookup-path";
 import { numberDocument } from "@/lib/templates/numbering/number-document";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
@@ -43,6 +44,8 @@ export type MakeLiveInput = {
   idKeys: Readonly<Record<string, string>>;
   // The people chosen for the repeated sections, by the name of their list (liveListName).
   people?: Readonly<Record<string, readonly LivePerson[]>>;
+  // The agreement an engagement letter is made for.
+  agreement?: OakDocAgreement;
   // The company's name, shown beside the values copied from its record.
   companyName: string;
   at: string;
@@ -121,6 +124,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     sectionOrder: sections.map(([id]) => id),
     people,
     removedPeople: {},
+    ...(input.agreement ? { agreement: input.agreement } : {}),
   };
   // Resolutions are typed, not picked. Without any, one blank one stands there, so the gap is seen and can be filled.
   const lists = { ...input.people };

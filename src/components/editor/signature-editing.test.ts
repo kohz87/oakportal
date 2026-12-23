@@ -20,7 +20,7 @@ describe("a signature block in the editor", () => {
     const editor = open([section("a", [para("ZZ"), para()]), section("b", [para("ZZ")])]);
     editor.view.dispatch(insertSignature(editor.state, "Director"));
     expect(shape(editor)).toEqual([["paragraph", "oakSignature", "paragraph"], ["paragraph"]]);
-    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Director", fields: ["signature", "name", "date"] });
+    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Director", fields: ["signature", "name", "date"], purpose: null });
     // With the block selected, the next one goes after it.
     editor.view.dispatch(insertSignature(editor.state, ""));
     expect(shape(editor)[0]).toEqual(["paragraph", "oakSignature", "oakSignature", "paragraph"]);
@@ -35,7 +35,7 @@ describe("a signature block in the editor", () => {
     const editor = open([section("a", [para("ZZ")])]);
     editor.view.dispatch(insertSignature(editor.state, ""));
     editor.view.dispatch(setSignatureAttrs(editor.state, selectedSignature(editor.state)!, { role: "Company secretary", fields: ["signature"] }));
-    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Company secretary", fields: ["signature"] });
+    expect(selectedSignature(editor.state)?.attrs).toEqual({ role: "Company secretary", fields: ["signature"], purpose: null });
     expect(findTemplateDocProblem(editor.getJSON() as TiptapNode)).toBeNull();
   });
 });

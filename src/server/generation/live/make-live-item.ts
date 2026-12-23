@@ -13,6 +13,7 @@ import { formatTokenValue } from "@/lib/templates/format-token-value";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { lookupPath } from "@/lib/templates/lookup-path";
+import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { sectionedDocSchema } from "@/lib/templates/sections/sectioned-doc-schema";
@@ -27,7 +28,7 @@ import { withMasterValues } from "../with-master-values";
 // (only stored HTML), or its text is damaged: such a draft is made the older way.
 export async function makeLiveItem(
   ctx: Ctx,
-  input: { template: BatchTemplate; partials: PartialMap; parts: ItemParts; configuration: unknown; companyId: string },
+  input: { template: BatchTemplate; partials: PartialMap; parts: ItemParts; configuration: unknown; companyId: string; agreement?: OakDocAgreement },
 ): Promise<{ live: LiveDocument; data: TemplateData; typedIds: TypedIds } | null> {
   const { template, parts } = input;
   if (!isTiptapNode(template.contentJson)) return null;
@@ -46,6 +47,7 @@ export async function makeLiveItem(
       const tag = repeatListTag(attrs);
       return tag === null || !parts.people[tag] ? [] : [[liveListName(attrs)!, parts.people[tag].map((person) => toLivePerson(person))]];
     })),
+    agreement: input.agreement,
     companyName: formatTokenValue(lookupPath({ data, aliases: {} }, "company.name")) ?? "",
     at: new Date().toISOString(),
     byId: ctx.userId,

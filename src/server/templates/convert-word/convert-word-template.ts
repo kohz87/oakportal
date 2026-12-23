@@ -11,6 +11,7 @@ import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { compareConvertedWords } from "@/lib/templates/oak-doc/to-tiptap/compare-converted-words";
 import type { ConversionDetails } from "@/lib/templates/oak-doc/to-tiptap/conversion-report-schema";
 import { convertOakDoc } from "@/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
+import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
 import { convertedPlaceholders } from "@/lib/templates/oak-doc/to-tiptap/converted-placeholders";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
@@ -48,6 +49,7 @@ export async function convertWordTemplate(ctx: Ctx, templateId: unknown): Promis
     sourceName: source.name,
     sourceVersion: source.version,
     sourceSha256: createHash("sha256").update(file.bytes).digest("hex"),
+    converter: CONVERTER_VERSION,
     report: { fields: converted.fields, sections, notes: converted.notes, words: await compareConvertedWords(file.bytes, converted) },
   };
   const placeholders = toInputJson(convertedPlaceholders(prepared.placeholders, source.placeholders, converted.fields));

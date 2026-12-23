@@ -15,6 +15,7 @@ import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import type { StepClaim } from "@/server/automations/run/hold-step-claim";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { loadLetterAgreement } from "./agreement/load-letter-agreement";
 import { assertDraftDocument } from "./assert-draft-document";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { assertNotLiveText } from "./live/assert-not-live-text";
@@ -62,7 +63,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
   // The full ID numbers read during this render, so a failure that is logged or shown can be scrubbed of them.
   const secrets = new Set<string>();
   try {
-    const parts = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, master, template, templates, partials });
+    const parts = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials });
     const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
       const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
@@ -72,7 +73,8 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const letterhead = await loadLetterhead(ctx);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
-    const made = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId });
+    const agreement = await loadLetterAgreement(ctx, { contentJson: template.contentJson, documentId: document.id });
+    const made = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId, agreement });
     // A template with only stored HTML has no text to make a live document from; its draft is made the older way.
     const older = async () => {
       const supplied = personIdFields(questions);
@@ -92,6 +94,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
         contentHtml: template.content,
         data: withMasterValues({ ...typed, ...loaded.idValues, ...answers.typedIds }, { ...loaded.printData, ...peopleToPrint(people, loaded.numbers) }),
         partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
+        agreement,
         // The sections as decided, so the printed copy cannot decide again on full ID numbers.
         ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
       });

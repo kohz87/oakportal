@@ -11,23 +11,25 @@ import { plainWords } from "./plain-words";
 import { prepareWordCopy } from "./prepare-word-copy";
 import { printConvertedWords } from "./print-converted-words";
 import { readFilledWords } from "./read-filled-words";
+import { repeatOfTag } from "./repeat-of-tag";
 import { sampleFill } from "./sample-fill";
 
 const MAX_DIFFERENCES = 20;
 
-// Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go, and compares the
-// words they print, in order. untested says how many conditions there were too many to try. Run on every conversion. A Word file that cannot be filled at all is said so, not passed off as the same.
+// Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go and with two and three people in a post it repeats for, and compares the
+// words they print, in order, capitals and dates as they print. untested says how many conditions there were too many to try. Run on every conversion. A Word file that cannot be filled at all is said so, not passed off as the same.
 export async function compareConvertedWords(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<WordComparison> {
   const copy = await prepareWordCopy(bytes);
-  const { cases, untested } = conditionCases(copy.conditions);
+  const { cases, untested } = conditionCases(copy.conditions, copy.tags.some((tag) => "officer" in (repeatOfTag(tag) ?? {})));
   const differences: WordComparison["differences"] = [];
   let same = true;
   for (const one of cases) {
-    const { fill, data } = sampleFill(copy.tags, converted.fields, one);
+    const { fill, data } = sampleFill(copy, converted.fields, one);
     let word: string;
     try {
       const filled = await fillOakDoc(copy.bytes, fill);
-      word = plainWords(readFilledWords((await readZipPart(await openDocxZip(filled.bytes), "word/document.xml")) ?? ""));
+      const zip = await openDocxZip(filled.bytes);
+      word = plainWords(readFilledWords((await readZipPart(zip, "word/document.xml")) ?? "", await readZipPart(zip, "word/styles.xml")));
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       return { ran: false, problem: err.message, cases: 0, untested, same: false, differences: [] };

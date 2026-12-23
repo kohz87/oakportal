@@ -15,7 +15,7 @@ export function liveFieldTexts(root: TiptapNode, state: LiveState, idNumbers: Id
       const attrs = child.attrs as FieldAttrs;
       const field = readLiveField(state, attrs);
       const value = printedLiveValue(field, idNumbers);
-      texts.set(child, { label: field?.label ?? attrs.key, text: value.trim() === "" ? null : dropDoubledStop(value, all[i + 1]?.text ?? "") });
+      texts.set(child, { label: field?.label ?? attrs.key, text: value.trim() === "" ? (field?.mayBeBlank ? "" : null) : dropDoubledStop(value, all[i + 1]?.text ?? "") });
     });
   walk(root);
   return texts;

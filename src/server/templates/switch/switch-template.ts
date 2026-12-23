@@ -22,8 +22,9 @@ const AUDIT: Record<TemplateSwitchKind, { action: string; summary: string }> = {
 
 // Turns a template on or off as the dialog showed it; an Oakportal version and its Word template change places, with their presets and
 // automation steps, all in one transaction. Refused when anything shown has changed since (stamp), or when something stops it. Documents
-// already made or started keep their template. version is the new version of a template that took a Word template's place, else null.
-export async function switchTemplate(ctx: Ctx, input: unknown): Promise<{ kind: TemplateSwitchKind; version: number | null }> {
+// already made or started keep their template. check runs under the locks, after the plan is made again and before anything changes: it throws when a caller has
+// reasons of its own not to switch. version is the new version of a template that took a Word template's place, else null.
+export async function switchTemplate(ctx: Ctx, input: unknown, check?: (planned: PlannedSwitch) => Promise<void>): Promise<{ kind: TemplateSwitchKind; version: number | null }> {
   const { templateId, stamp } = parseOrThrow(INPUT, input);
   const same = (planned: PlannedSwitch) => {
     if (planned.plan.stamp !== stamp) throw new ConflictError("Something here changed while you were looking. Check it again.");
@@ -34,8 +35,10 @@ export async function switchTemplate(ctx: Ctx, input: unknown): Promise<{ kind: 
   return getScopedDb(ctx).$transaction(
     async (tx) => {
       await lockTemplateUsers(tx, ctx.workspaceId, [first.on, first.off].flatMap((one) => one?.id ?? []));
-      const { plan, on, off, presets, steps, kept } = same(await planTemplateSwitch(ctx, templateId));
+      const planned = same(await planTemplateSwitch(ctx, templateId));
+      const { plan, on, off, presets, steps, kept } = planned;
       if (plan.stops.length > 0) throw new ValidationError(plan.stops.join(" "));
+      await check?.(planned);
       if (off?.isActive) await tx.documentTemplate.update({ where: { id: off.id }, data: { isActive: false } });
       let version: number | null = null;
       if (on && plan.kind === "use") {
@@ -51,7 +54,7 @@ export async function switchTemplate(ctx: Ctx, input: unknown): Promise<{ kind: 
         resourceId: (on ?? off)!.id,
         summary: summary + plan.name,
         before: { on: off?.isActive ? off.id : null },
-        after: { on: on?.id ?? null, presetIds: [...new Set(presets.map((one) => one.holderId))], automationIds: [...new Set(steps.map((one) => one.automation.id))] },
+        after: { on: on?.id ?? null, presetIds: [...new Set(presets.map((one) => one.holderId))], automationIds: [...new Set(steps.map((one) => one.automation.id))], ...(plan.kind === "use" ? { wordTemplateId: off!.id } : {}) },
       });
       return { kind: plan.kind, version };
     },

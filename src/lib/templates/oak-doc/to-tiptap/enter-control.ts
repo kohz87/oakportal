@@ -2,7 +2,7 @@ import { isTag, type ChildNode, type Element } from "domhandler";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { CONDITION_TAG_PREFIX } from "@/lib/templates/oak-doc/condition-tag";
-import { isItemFieldTag } from "@/lib/templates/oak-doc/is-item-field-tag";
+import { isListFieldTag } from "@/lib/templates/oak-doc/is-list-field-tag";
 import { personSectionLabel } from "@/lib/templates/oak-doc/person-section-label";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import { addNote } from "./add-note";
@@ -37,7 +37,7 @@ export function enterControl(cx: Converter, sdt: Element, scope: Scope, sentence
     // In a list, the text under the condition becomes a section of its own for the same people: sections of one list that stand together print person
     // by person, so nothing moves.
     const { problem } = convertCondition(condition, scope.repeat?.kind ?? null);
-    if (problem === "no-field" && isItemFieldTag(condition.field)) return refuse("condition-person", "That is decided for each person, and only a section for each of them can do that.");
+    if (problem === "no-field" && isListFieldTag(condition.field)) return refuse("condition-person", "That is decided for each person, and only a section for each of them can do that.");
     if (problem === "no-field") return refuse("condition-field", ruleFieldLabel(condition.field) + " cannot be tested in Oakportal.");
     if (problem === "never-matches") addNote(cx, "changed", "condition-never", "The Word file tests the printed words here (" + about + "), but compares them with a code, so they never match. The section keeps that answer. Check what was meant.", tag);
     cx.entered.push({ tag, rule: condition, repeat: null, place: cx.place });

@@ -24,7 +24,7 @@ export async function validateBatchItem(ctx: Ctx, input: unknown) {
   assertDraftDocument(document);
   assertNotLiveText(document);
   // A chosen person who is gone counts as no answer here: rendering, which comes next, says so on the item.
-  const { typed, printed, people, decisions, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, master, template, templates, partials, skipGone: true });
+  const { typed, printed, people, decisions, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials, skipGone: true });
   const data = withMasterValues(typed, { ...(await loadTemplateData(ctx, document.companyId, yearEnd)), ...people });
   const missing = [...findMissingPlaceholders(printed, data), ...missingPersonFields(template.contentJson, decisions, data, partials)];
   const status = missing.length > 0 ? "NEEDS_INPUT" : "READY";

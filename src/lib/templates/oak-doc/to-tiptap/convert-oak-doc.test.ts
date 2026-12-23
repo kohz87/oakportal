@@ -111,7 +111,9 @@ describe("conditions and repeats", () => {
     const { fields, codes, words } = await convert(W.repeat("repeat.officers.secretary", W.p(W.field("officer.name") + W.run(", Secretary"))));
     expect(fields).toEqual([{ tag: "officer.name", key: "secretary.name", list: "repeat.officers.secretary", count: 1 }]);
     expect(codes).toEqual(["officer-one"]);
-    expect(words.same).toBe(true);
+    // One holder of the post prints the same; the second and third are lost, and that is said.
+    expect(words).toMatchObject({ ran: true, same: false, cases: 3 });
+    expect(words.differences.map((one) => [one.when, one.word.includes("officer.name 2"), one.word.includes("officer.name 3")])).toEqual([["Two people hold the post", true, false], ["Three people hold the post", true, true]]);
   });
 
   it("makes a repeated section of the numbered resolutions", async () => {
@@ -198,8 +200,8 @@ describe("what does not carry over", () => {
       ["date-format", W.p(text + W.field("custom.day_date", "Day · d MMMM yyyy"))],
       ["no-source", W.p(text + W.field("company.nothing"))],
       ["partial", W.control("oakdoc.partial:abc", W.p(text))],
-      ["signature-marker", W.p(text + W.control("oakdoc.signature.v1.provider", W.run("sign")))],
-      ["agreement-block", W.p(W.control("agreement.feeTable", text))],
+      ["signature-marker", W.p(text + W.control("oakdoc.signature.v2.witness", W.run("sign")))],
+      ["slot-in-line", W.p(text + W.control("agreement.feeTable", text))],
       ["table-lines", W.table([W.row([W.p(text)])], false)],
       ["braces", W.text("{{company.name}}")],
       ["hidden-text", W.p(text + W.run("secret", "<w:vanish/>"))],
@@ -215,7 +217,7 @@ describe("what does not carry over", () => {
     const boxed = await convert(W.p(W.run("seen ") + "<w:r><w:pict><w:txbxContent>" + W.text("boxed words") + "</w:txbxContent></w:pict></w:r>"));
     expect(boxed.words.differences).toEqual([{ when: "Everything is filled in", word: expect.stringContaining("boxed words"), oakportal: "" }]);
     const shared = await convert(W.p(W.run("Fees: ") + W.control("agreement.feeTable", W.run("fees"))));
-    expect(shared.words).toMatchObject({ ran: false, same: false, problem: expect.stringContaining("made for an agreement") });
+    expect(shared.words).toMatchObject({ ran: false, same: false, problem: expect.stringContaining("shares its line with other text") });
   });
 
   it("refuses a file that is not Word, or is nested too deeply", async () => {

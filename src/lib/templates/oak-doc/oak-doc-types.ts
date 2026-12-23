@@ -43,6 +43,8 @@ export type OakDocPerson = {
   nationality: string;
   appointmentDate: Date | null;
   idKey?: string;
+  // The record they were read from, for somebody without an ID number here ("officer:<id>").
+  recordKey?: string;
 };
 
 export type OakDocPeople = {

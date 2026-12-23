@@ -1,6 +1,6 @@
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { NodeSelection, type EditorState } from "@tiptap/pm/state";
-import { readLiveField } from "@/lib/live-doc/read-live-field";
+import { isBlankField } from "@/lib/live-doc/is-blank-field";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { nodeFields } from "./node-fields";
 
@@ -9,7 +9,7 @@ import { nodeFields } from "./node-fields";
 export function nextBlankPos({ doc, selection }: EditorState): number | null {
   const live = doc.attrs.live as LiveState;
   const blanks: number[] = [];
-  doc.descendants((node: ProseNode, pos) => void (node.isAtom && nodeFields(doc, pos).some((attrs) => !readLiveField(live, attrs)?.value.trim()) && blanks.push(pos)));
+  doc.descendants((node: ProseNode, pos) => void (node.isAtom && nodeFields(doc, pos).some((attrs) => isBlankField(live, attrs)) && blanks.push(pos)));
   // A field that is itself chosen was the last stop.
   const from = selection instanceof NodeSelection ? selection.from + 1 : selection.from;
   return blanks.find((pos) => pos >= from) ?? blanks[0] ?? null;

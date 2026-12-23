@@ -35,6 +35,8 @@ export type Converter = {
   // What each counter has reached, by depth, and the depths of lists ("7|0") that have started again as they say they do.
   counters: Map<string, number[]>;
   restarted: Set<string>;
+  // Set while the layout inside an agreement slot is read: the place each of its fields becomes. No other field may stand there.
+  layout?: ReadonlyMap<string, string>;
   tables: number;
   repeats: number;
   // The text or table row being read, for the report.
