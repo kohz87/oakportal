@@ -1,8 +1,10 @@
 import type { ConvertedOakDoc } from "../../../src/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
+import { COMPARISON_VERSION } from "../../../src/lib/templates/oak-doc/to-tiptap/comparison-version";
 import type { PrintCase, PrintResult } from "../../../src/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 import { compareLines } from "./compare-lines";
 import { linePlaces } from "./line-places";
 import { printSamples, type PrintedSample } from "./print-samples";
+import { listSections } from "../../../src/lib/templates/sections/list-sections";
 import { readPdfLines } from "./read-pdf-lines";
 
 // Prints the Word template and the converted one from the same made-up answers and compares where each line stands and how it looks. Counts, lengths and fixed words only, never the text.
@@ -22,5 +24,8 @@ export async function comparePrint(bytes: Uint8Array, converted: ConvertedOakDoc
   } catch {
     return { problem: "NOT_READ" };
   }
-  return { cases };
+  // What prints only on a condition and did so in no case was not looked at.
+  const seen = new Set(printed.flatMap(({ sections }) => sections));
+  const unprinted = listSections(converted.doc).filter(({ attrs }) => (attrs.use !== "required" || attrs.rule !== null) && !seen.has(attrs.id)).length;
+  return { cases, unprinted, comparison: COMPARISON_VERSION };
 }

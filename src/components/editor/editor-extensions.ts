@@ -5,6 +5,7 @@ import { TextAlign } from "@tiptap/extension-text-align";
 import { Color, TextStyle } from "@tiptap/extension-text-style";
 import { AgreementNode } from "./agreement-node";
 import { BlockLookAttribute } from "./block-look-attribute";
+import { CutTableUpkeep } from "./cut-table-upkeep";
 import { FieldLookMark } from "./field-look-mark";
 import { FieldTokenHighlight } from "./field-token-highlight";
 import { FieldNode } from "./field-node";
@@ -32,6 +33,7 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     TextStyle,
     TextLetter.configure({ follows }),
     BlockLookAttribute,
+    CutTableUpkeep,
     TabNode,
     ...(documentMode ? [KeptLayout, NumberMark] : [FieldLookMark]),
     ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, SectionUpkeep] : []),

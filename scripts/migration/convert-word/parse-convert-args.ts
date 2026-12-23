@@ -9,14 +9,15 @@ export const CONVERT_USAGE = [
   "Steps, one at a time:",
   "  (no step)    dry run: says where each template stands, and what converting would find; changes nothing",
   "    --compare-print  also prints each Word template and what converting makes of it from the same made-up answers: everything filled, nothing optional",
-  "                 filled, one person, three people. Says how many pages each has, the largest shift in mm, and how many lines differ: moved more than " + SHIFT_TOLERANCE_MM + " mm, on another page,",
+  "                 filled, one person, three people, and what prints only on a condition. Says how many pages each has, the largest shift in mm, and how many lines differ: moved more than " + SHIFT_TOLERANCE_MM + " mm, on another page,",
   "                 broken at another word, or in other letters. Takes some seconds a template, and needs LibreOffice and Chrome on this computer",
   "  --apply      makes an Oakportal version, turned off, of every Word template that has none of its current file",
   "    --compare-print  also compares the prints as above and keeps the result with the version. --switch holds every version without it",
-  "    --again    also makes a new one where an earlier converter made the version, or with --compare-print where no print was compared, and nobody has touched it",
+  "    --again    also makes a new one where another converter made the version, or with --compare-print where no print was compared or another comparison did it, and nobody has touched it",
   "  --switch     puts each version that --compare-print found the same and that misses nothing in its Word template's place, with its presets and automations",
   "    --approve <id>[,<id>]  also these versions, which a person has read and found right although the report holds them",
-  "  --remove     moves the Word templates that were replaced, and that nothing needs any more, to the recycle bin. They stay there until a person deletes them",
+  "  --remove     moves the Word templates that were replaced, and that nothing needs any more, to the recycle bin. They stay there until a person deletes them.",
+  "               Keeps one whose file is not the one the version was made from, or whose version was not found the same and has no --approve from its switch",
   "  --undo <report>  puts back every Word template that the --switch run with this --out file replaced, unless its version was changed since",
 ].join("\n");
 

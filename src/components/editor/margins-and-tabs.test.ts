@@ -2,6 +2,7 @@ import { Editor, type JSONContent } from "@tiptap/core";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildDocx } from "@/lib/docx/build-docx";
+import { paragraphLookSchema } from "@/lib/templates/block-look/block-look-schemas";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { OAK_TAB, TAB_HTML } from "@/lib/templates/tabs/tab-html";
@@ -25,8 +26,8 @@ const tabbed = { type: "doc", content: [{ type: "paragraph", content: [words("ZZ
 
 describe("page margins in the template editor", () => {
   it("are read as people type them, and nothing else", () => {
-    expect(["25.4", "25,4 mm", " 20mm ", "0", "19.126", "80"].map(readTypedMargin)).toEqual([25.4, 25.4, 20, 0, 19.13, 80]);
-    for (const wrong of ["", "wide", "-3", "1e1", "81", "2 5", "25.4 cm"]) expect(readTypedMargin(wrong), wrong).toBeNull();
+    expect(["25.4", "25,4 mm", " 20mm ", "0", "19.126", "80", "90", "100"].map(readTypedMargin)).toEqual([25.4, 25.4, 20, 0, 19.13, 80, 90, 100]);
+    for (const wrong of ["", "wide", "-3", "1e1", "100.1", "2 5", "25.4 cm"]) expect(readTypedMargin(wrong), wrong).toBeNull();
   });
 
   it("are set for the whole template in one step, which Undo takes back, and the workspace's leave nothing behind", () => {
@@ -39,6 +40,9 @@ describe("page margins in the template editor", () => {
     setPageMargins(editor, { ...own, top: 400 });
     expect(ownMarginsOf(editor.getJSON())).toBeNull();
     setPageMargins(editor, own);
+    // The workspace's own, which may be finer than a template's.
+    setPageMargins(editor, { top: 20.123, right: 25.4, bottom: 19.0476, left: 0.1 + 0.2 });
+    expect(ownMarginsOf(editor.getJSON())).toEqual({ top: 20.12, right: 25.4, bottom: 19.05, left: 0.3 });
     setPageMargins(editor, null);
     const { contentJson } = prepareTemplateWrite(editor.getJSON() as TiptapNode);
     expect(JSON.stringify(contentJson)).not.toContain("margins");
@@ -48,7 +52,11 @@ describe("page margins in the template editor", () => {
 describe("a tab in the text", () => {
   it("is read in stops as people type them, and nothing else", () => {
     expect(["", "144", "283.5, 144 pt; 144", " 72  36 "].map(readTypedStops)).toEqual([[], [144], [144, 283.5], [36, 72]]);
-    for (const wrong of ["wide", "-5", "144, x", "1e3", "12345"]) expect(readTypedStops(wrong), wrong).toBeNull();
+    const many = (count: number) => Array.from({ length: count }, (_one, index) => index + 1).join(" ");
+    expect([readTypedStops("1200"), readTypedStops(many(40))?.length]).toEqual([[1200], 40]);
+    for (const wrong of ["wide", "-5", "144, x", "1e3", "12345", "0", "0, 72", "1200.5", many(41)]) expect(readTypedStops(wrong), wrong).toBeNull();
+    // Whatever is read can be set.
+    for (const typed of ["1200", many(40), "0.05"]) expect(paragraphLookSchema.safeParse({ tabs: readTypedStops(typed) }).success, typed).toBe(true);
   });
 
   it("is the same in every editor, one piece to delete, and goes to the page and the Word file as a tab with its stops", async () => {

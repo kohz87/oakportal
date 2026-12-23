@@ -11,7 +11,7 @@ export const STROKE_CHANGES = ["missing", "extra", "longer", "shorter", "thicker
 // drawn: how many drawn lines are in one print only, or stand elsewhere, and strokes which kinds of them differ in which way. where: how many lines of each kind differ in which way. starts: at which kinds of line the text began to stand higher or
 // lower than before, how often, and by how much at most.
 const printCaseSchema = z.object({
-  answers: z.enum(["everything filled", "nothing optional filled", "one person", "three people"]),
+  answers: z.enum(["everything filled", "nothing optional filled", "one person", "three people", "conditional text"]),
   wordPages: z.int(),
   madePages: z.int(),
   lines: z.int(),
@@ -23,9 +23,10 @@ const printCaseSchema = z.object({
   starts: z.array(z.object({ kind: z.enum(LINE_PLACES), count: z.int(), mm: z.number() })),
 });
 
-// How the print of a converted template compares with that of its Word template, or why nobody knows. Counts, lengths and fixed words only.
+// How the print of a converted template compares with that of its Word template, or why nobody knows. Counts, lengths and fixed words only. unprinted: how many sections that depend on a condition printed in none of the cases.
+// comparison: which version of the comparison found it (comparison-version.ts); a result from before that was kept has none.
 export const printComparisonSchema = z.union([
-  z.object({ cases: z.array(printCaseSchema).min(1) }),
+  z.object({ cases: z.array(printCaseSchema).min(1), unprinted: z.int().optional(), comparison: z.int().optional() }),
   z.object({ problem: z.enum(["NO_LIBREOFFICE", "NO_CHROME", "NOT_PRINTED", "NOT_READ"]) }),
 ]);
 

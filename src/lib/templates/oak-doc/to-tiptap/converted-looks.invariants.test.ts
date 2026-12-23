@@ -98,8 +98,8 @@ describe("whatever mix of dates, capitals, spacing, lines, tables, resolutions a
       const { fill, data } = sampleFill(await prepareWordCopy(bytes), made.fields, { when: "", values: {}, officers: 3 });
       // Not only the words: every space and line is as it was before the editor had it.
       const main = (html: string) => html.slice(html.indexOf("<main>"), html.indexOf("</main>")).replace("<main>", "");
-      const before = main(sampleHtml(made, fill, data));
-      const html = sampleHtml({ ...made, doc }, fill, data);
+      const before = main(sampleHtml(made, fill, data).html);
+      const { html } = sampleHtml({ ...made, doc }, fill, data);
       expect(main(html)).toBe(before);
 
       const zip = await JSZip.loadAsync(await buildDocx({ title: "ZZ", pageSize: "A4", margins: DEFAULT_MARGINS, headerHtml: "", footerHtml: "", bodyHtml: readEditableHtml(html), follows: true }));

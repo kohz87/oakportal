@@ -17,7 +17,12 @@ const HEIGHTS = [1, 1.15, 1.25, 1.5, 1.75, 2, 2.5, 3];
 export function SpacingMenu({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    // A box that goes with the menu never hears that it was left, and what was typed in it would be lost.
+    const typing = document.activeElement;
+    if (typing instanceof HTMLInputElement && box.current?.contains(typing)) typing.blur();
+    setOpen(false);
+  }, []);
   useDismiss(box, open, close);
   const look = selectionLook(editor.state);
   const { line } = look;

@@ -68,6 +68,8 @@ export function groupSections(cx: Converter, blocks: readonly Block[], makeId: (
       for (const { node } of part.blocks) cx.formats.set(node, { ...cx.formats.get(node)!, isRoom: true });
       return part.blocks.map(({ node }) => node);
     }
+    // An empty line that prints on a condition or for each person is room too: a live document would take it for a section somebody emptied.
+    if (part.blocks.every(({ node }) => isSpareLine(cx, node))) for (const { node } of part.blocks) if (cx.formats.has(node)) cx.formats.set(node, { ...cx.formats.get(node)!, isRoom: true });
     const id = makeId();
     if (part.repeat) repeats[id] = part.repeat.tag;
     const setting = part.rule ? convertCondition(part.rule, part.repeat?.kind ?? null) : null;

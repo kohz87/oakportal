@@ -6,6 +6,7 @@ import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
 import { bandRoom } from "./band-room";
 import { chromePath } from "./chrome-path";
 import { embedPageFont } from "./embed-page-font";
+import { openPlainPage } from "./open-plain-page";
 import { htmlBand } from "./html-band";
 import { reportChromeMissing } from "./report-chrome-missing";
 import { setJustified } from "./set-justified";
@@ -35,17 +36,7 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     throw err;
   });
   try {
-    const page = await browser.newPage();
-    page.setDefaultTimeout(RENDER_TIMEOUT_MS);
-    page.setDefaultNavigationTimeout(RENDER_TIMEOUT_MS);
-    // Templates are plain documents: no scripts, and nothing may be fetched except inline data: URLs.
-    await page.setJavaScriptEnabled(false);
-    await page.setRequestInterception(true);
-    page.on("request", (request) => {
-      const url = request.url();
-      if (url.startsWith("data:") || url === "about:blank") void request.continue();
-      else void request.abort();
-    });
+    const page = await openPlainPage(browser, RENDER_TIMEOUT_MS);
     await page.setContent(embedPageFont(input.html), { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
     const bandMargins = input.oldBands ? null : input.margins;
     const font = pageFontOf(input.html);
@@ -58,7 +49,7 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
     const width = input.pageSize === "LETTER" ? 215.9 : 210;
     if (own && hasBands) {
       // As in Word, a letterhead that reaches further down than the margin moves the text; it never prints over it.
-      const spare = await browser.newPage();
+      const spare = await openPlainPage(browser, RENDER_TIMEOUT_MS);
       if (input.header) text.top = Math.max(own.top, await bandRoom(spare, [input.header, bandMargins, bandFont], width));
       if (input.footer) text.bottom = Math.max(own.bottom, await bandRoom(spare, [input.footer, bandMargins, bandFont], width));
     }

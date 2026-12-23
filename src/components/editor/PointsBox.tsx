@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 
 export interface PointsBoxProps {
   label: string;
@@ -10,7 +11,7 @@ export interface PointsBoxProps {
   onPick: (points: number | undefined) => void;
 }
 
-// A space in points, typed. Enter or leaving the box sets it, an empty box gives it back to the template, and anything that is no number of points changes nothing.
+// A space in points, typed. Enter or leaving the box sets it, Escape does not, an empty box gives it back to the template, and anything that is no number of points changes nothing.
 export function PointsBox({ label, value, onPick }: PointsBoxProps) {
   const [typed, setTyped] = useState<string | null>(null);
   const settle = () => {
@@ -34,6 +35,8 @@ export function PointsBox({ label, value, onPick }: PointsBoxProps) {
         onChange={(event) => setTyped(event.target.value)}
         onBlur={settle}
         onKeyDown={(event) => {
+          // At once, for the menu closes on this very key and takes what is typed then.
+          if (event.key === "Escape") flushSync(() => setTyped(null));
           if (event.key !== "Enter") return;
           event.preventDefault();
           settle();

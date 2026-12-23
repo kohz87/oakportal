@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { describe, expect, it } from "vitest";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
@@ -35,5 +37,19 @@ describe.runIf(existsSync(chromePath()))("page margins of a template's own, in t
     expect(own.text.right).toBeLessThanOrEqual(210 - 60 + 0.1);
     expect(own.text.right).toBeGreaterThan(210 - 60 - 15);
     expect(tall.text.top).toBeGreaterThan(Math.max(...tall.band.filter((one) => one.text === "LETTERHEAD").map((one) => one.y)));
+  }, 60_000);
+
+  it("measure the letterhead without running or fetching anything in it", async () => {
+    let asked = 0;
+    const server = createServer((_request, response) => void (asked++, response.end()));
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    try {
+      const at = "http://127.0.0.1:" + (server.address() as AddressInfo).port + "/zz.png";
+      const { text } = await printed(pageOf({ ...OWN, top: 5 }), '<p id="zz">LETTERHEAD</p><img src="' + at + '" alt=""><img src="x:" alt="" onerror="document.getElementById(\'zz\').style.height=\'500px\'">');
+      expect(asked).toBe(0);
+      expect(text.top).toBeLessThan(60);
+    } finally {
+      server.close();
+    }
   }, 60_000);
 });

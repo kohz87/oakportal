@@ -55,6 +55,9 @@ describe("comparing two prints", () => {
     for (const [other, ...how] of [[[], "missing"], [[lies(72, 500, 97)], "moved"], [[lies(72, 400, 90)], "shorter"], [[lies(72, 560, 90)], "longer"], [[{ ...lies(72, 500, 90), bottom: 93 }], "thicker"], [[{ left: 72, right: 72.5, top: 190, bottom: 500 }], "missing", "extra"]] as [PdfBox[], ...string[]][]) {
       expect(stray([lies(72, 500, 90)], other)).toMatchObject({ drawn: 1, strokes: how.map((one) => ({ how: one, count: 1 })) });
     }
+    // Fault 5: a frame of 1.5 pt that prints at 0.5 pt.
+    const thick = (size: number) => ({ left: 72, right: 500, top: 90, bottom: 90 + size });
+    for (const [one, other, drawn] of [[1.5, 0.5, 1], [0.5, 1.5, 1], [0.25, 1, 1], [1.5, 1, 0], [0.5, 0.75, 0]] as const) expect(stray([thick(one)], [thick(other)]).drawn, one + " and " + other).toBe(drawn);
     expect(stray([], [lies(72, 500, 90)])).toEqual({ drawn: 1, strokes: [{ kind: "line of a paragraph", how: "extra", count: 1 }] });
   });
 

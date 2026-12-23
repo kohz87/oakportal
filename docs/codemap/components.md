@@ -479,6 +479,10 @@ src/components/editor/node-field-look.ts — How a field of the editor prints, f
 src/components/editor/read-field-look.ts — How a copied field prints, from the attribute that carries it; null when it is not one of ours
 src/components/editor/read-typed-margin.ts — A typed page margin in millimetres to a hundredth ("25.4", "25,4 mm"), or null for anything that is none
 src/components/editor/read-typed-stops.ts — The tab stops somebody typed, in points ("144, 283.5"), from the left to the right and each once; an empty list for an empty box, null when anything in it is no place on the page
+src/components/editor/cut-table-upkeep.ts — Editor extension that keeps a pasted table cut in pieces apart from the one it was copied from
+src/components/editor/renew-pasted-cuts.ts — What is pasted, with numbers of their own for its tables that were cut in pieces
+src/components/editor/renew-pasted-cuts.test.ts — A copied table that was cut in pieces stays a table of its own, pasted or in a composed template
+src/components/editor/typed-boxes.test.tsx — In a real browser: tab stops, spaces and margins typed in a box are kept when the menu closes, dropped with Escape, and refused with a message
 src/components/editor/selected-fields.ts — The fields the selection touches, with their place and look
 src/components/editor/selected-paragraphs.ts — The paragraphs and headings the selection touches, with their place
 src/components/editor/selection-look.ts — The spacing, lines and tab stops the selected paragraphs share, for the Spacing menu

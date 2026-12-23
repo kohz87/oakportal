@@ -23,6 +23,8 @@ const section = (id: string, attrs: Partial<SectionAttrs>, ...content: TiptapNod
 const doc = (...content: TiptapNode[]): TiptapNode => ({ type: "doc", content });
 const FIRST = { use: "off", repeat: "contacts", rule: { field: "nominee", op: "equals", value: 'Yes <b> "x"' } } as const;
 const START = doc(section("a", FIRST, para(text("ZZ one "), { type: "oakRef", attrs: { sectionId: "a" } })), section("b", {}, para(text("ZZ two"))));
+// A setting nobody made is null in the editor and left out elsewhere: the same thing, whichever settings there are.
+const said = (value: unknown): unknown => JSON.parse(JSON.stringify(value, (_key, one: unknown) => (one === null ? undefined : one)));
 type PageEditor = { destroy(): void; getJSON(): object; commands: { focus(place: string): boolean }; view: { hasFocus(): boolean } };
 type Win = Record<"one" | "two", PageEditor | undefined> & { open_(id: string, content: object): void };
 type Box = "one" | "two";
@@ -71,7 +73,7 @@ describe.skipIf(!existsSync(chromePath()))("copying sections with the real clipb
     await press("v");
     const pasted = await json("two");
     expect(findTemplateDocProblem(pasted)).toBeNull();
-    expect(sections(pasted).map((one) => one.attrs)).toEqual(START.content!.map((one) => one.attrs));
+    expect(said(sections(pasted).map((one) => one.attrs))).toEqual(said(START.content!.map((one) => one.attrs)));
     expect(listRefs(pasted)).toEqual(["a"]);
   });
 
@@ -87,7 +89,7 @@ describe.skipIf(!existsSync(chromePath()))("copying sections with the real clipb
     expect(JSON.stringify(now).match(/ZZ one/g)).toHaveLength(2);
     expect(sections(now).slice(0, 2).map((one) => one.attrs?.id)).toEqual(["a", "b"]);
     await press("z");
-    expect(await json("one")).toEqual({ ...START, attrs: { page: null } });
+    expect(said(await json("one"))).toEqual(said({ ...START, attrs: {} }));
   });
 
   it("cut and pasted back, a template is as it was; what is typed goes into the section", async () => {
@@ -97,7 +99,7 @@ describe.skipIf(!existsSync(chromePath()))("copying sections with the real clipb
     await press("x");
     expect(JSON.stringify(await json("one"))).not.toContain("ZZ one");
     await press("v");
-    expect(sections(await json("one")).map((one) => one.attrs)).toEqual(START.content!.map((one) => one.attrs));
+    expect(said(sections(await json("one")).map((one) => one.attrs))).toEqual(said(START.content!.map((one) => one.attrs)));
     await focus("one", "end");
     await page.keyboard.type(" more");
     const typed = await json("one");

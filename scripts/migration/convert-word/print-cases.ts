@@ -1,17 +1,21 @@
+import { isItemFieldTag } from "../../../src/lib/templates/oak-doc/is-item-field-tag";
 import { fillOakDoc } from "../../../src/lib/templates/oak-doc/fill-oak-doc";
 import type { OakDocFill } from "../../../src/lib/templates/oak-doc/oak-doc-types";
 import type { ConvertedOakDoc } from "../../../src/lib/templates/oak-doc/to-tiptap/convert-oak-doc";
+import { convertedKey } from "../../../src/lib/templates/oak-doc/to-tiptap/converted-key";
 import { prepareWordCopy } from "../../../src/lib/templates/oak-doc/to-tiptap/prepare-word-copy";
 import type { PrintCase } from "../../../src/lib/templates/oak-doc/to-tiptap/print-comparison-schema";
 import { sampleFill, SAMPLE_RESOLUTIONS } from "../../../src/lib/templates/oak-doc/to-tiptap/sample-fill";
+import { coverConditions } from "./cover-conditions";
 
 // Resolutions without a subject, the second of them without wording.
 const SHORT_RESOLUTIONS = "## " + SAMPLE_RESOLUTIONS[0]!.heading + "\n" + SAMPLE_RESOLUTIONS[0]!.wording + "\n## " + SAMPLE_RESOLUTIONS[1]!.heading;
 
-// The answers both templates are printed with: everything filled with two people in every list and post; as little filled as a document that can be finalised may have; and, where the file repeats text for people, one of them and three.
+// The answers both templates are printed with: everything filled with two people in every list and post; as little filled as a document that can be finalised may have; and, where the file repeats text for people, one of them and three; then what prints only on a condition none of these met.
 // A field of the text itself that stays empty keeps a document from being finalised, on both roads. So only one that nothing printed asks for, such as one a condition tests, is left empty; and everything about a listed person but the name.
+// tested: what conditions are told on Oakportal's side instead of the value that prints.
 // source: the Word file to fill, a copy without its headers and footers.
-export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<{ source: Uint8Array; cases: { answers: PrintCase["answers"]; fill: OakDocFill; data: Record<string, unknown> }[] }> {
+export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<{ source: Uint8Array; cases: { answers: PrintCase["answers"]; fill: OakDocFill; data: Record<string, unknown>; tested?: Record<string, string> }[] }> {
   const copy = await prepareWordCopy(bytes);
   const fillWith = (people: number) => sampleFill(copy, converted.fields, { when: "", values: {}, officers: people, people });
   const full = fillWith(2);
@@ -32,12 +36,28 @@ export async function printCases(bytes: Uint8Array, converted: ConvertedOakDoc):
     blank = least();
   }
   const repeats = copy.tags.some((tag) => tag.startsWith("repeat."));
-  return {
-    source: copy.bytes,
-    cases: [
-      { answers: "everything filled", ...full },
-      ...(empty.length > 0 || repeats || copy.tags.includes("resolution.items") ? [{ answers: "nothing optional filled" as const, ...blank }] : []),
-      ...(repeats ? [{ answers: "one person" as const, ...fillWith(1) }, { answers: "three people" as const, ...fillWith(3) }] : []),
-    ],
-  };
+  const shown = [
+    { answers: "everything filled" as const, ...full },
+    ...(empty.length > 0 || repeats || copy.tags.includes("resolution.items") ? [{ answers: "nothing optional filled" as const, ...blank }] : []),
+    ...(repeats ? [{ answers: "one person" as const, ...fillWith(1) }, { answers: "three people" as const, ...fillWith(3) }] : []),
+  ];
+  const conditional = [];
+  for (const answers of coverConditions(copy.conditions, shown.map(({ fill }) => fill))) {
+    const about = (isPerson: boolean) => Object.fromEntries(Object.entries(answers).filter(([tag]) => isItemFieldTag(tag) === isPerson));
+    const [own, people] = [about(false), about(true)];
+    const make = (values: Record<string, string>) => {
+      const made = sampleFill(copy, converted.fields, { when: "", values, officers: 2, people: 2 });
+      for (const person of Object.values(made.fill.items).flat()) {
+        Object.assign(person.values, people);
+        for (const tag of Object.keys(people)) delete person.dates[tag];
+      }
+      return made;
+    };
+    // Text that stands on "is empty" while the field itself prints elsewhere: a document like that can't be finalised, so the field prints as filled and only the condition is told that it is empty.
+    const asked = (await fillOakDoc(copy.bytes, make(own).fill)).unresolvedTags.filter((tag) => own[tag] === "");
+    const made = make(Object.fromEntries(Object.entries(own).filter(([tag]) => !asked.includes(tag))));
+    for (const tag of asked) made.fill.conditionValues![tag] = "";
+    conditional.push({ answers: "conditional text" as const, ...made, tested: Object.fromEntries(asked.map((tag) => [convertedKey(tag), ""])) });
+  }
+  return { source: copy.bytes, cases: [...shown, ...conditional] };
 }

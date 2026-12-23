@@ -1159,6 +1159,7 @@ tests/scripts/regenerate-args.test.ts — Reads the regeneration script argument
 tests/scripts/build-nationality-report.test.ts — Tests for the nationality cleanup report and arguments
 tests/scripts/convert-word-any-file.invariants.test.ts — Any mix of margins, tabs, indents, lists and tables is held, or really prints as in Word
 tests/scripts/convert-word-compare-print.test.ts — What the print comparison sees: columns, drawn lines, bold, fonts, colours and pages
+tests/scripts/convert-word-conditions-print.test.ts — Text that prints only on a condition is printed and compared, an empty line on one stays, and what no case prints holds the version
 tests/scripts/convert-word-prints-equal.test.ts — Made-up Word files print the same in Oakportal, as PDF and as its own Word file, whoever fills them in
 tests/integration/list-sorting.test.ts — Integration test: company and contact lists sort without regard to capitals and by column, across pages
 tests/integration/deadline-list-sort.test.ts — Tests for deadline-list-sort
@@ -1274,6 +1275,7 @@ tests/helpers/word-sample.ts — Pieces of made-up Word files for the converter'
 tests/integration/convert-word-template.test.ts — Making an Oakportal version: turned off, report kept, Word template untouched, refusals, workspaces, sample PDF
 tests/integration/switch-template.test.ts — Use this one and going back, turning on and off, what stops it, races, permissions, open batches and runs, the Word file and the recycle bin
 tests/integration/convert-word-templates-script.test.ts — The script that moves Word templates, step by step: dry run, convert, switch, remove, what holds each, a failure halfway, permissions, arguments
+tests/integration/convert-word-templates-remove.test.ts — Which replaced Word templates may go to the recycle bin, and which print comparisons are believed
 tests/integration/convert-word-templates-safety.test.ts — The same script when things are not as it left them: what differs in print, changes made at that moment, approvals, the report file, undo, older converters, two runs at once
 tests/integration/bin-replaced-word-template.test.ts — A Word template whose Oakportal version took its place stays in the recycle bin through the nightly clean-up until a person deletes it
 tests/integration/agreement-letter-oakportal.test.ts — An engagement letter from an Oakportal template: same amounts as the Word letter, read again from its agreement, size limit, signing blocks, refusal without an agreement (skipped without Chrome)
@@ -1292,10 +1294,12 @@ scripts/migration/convert-word-templates.ts — Moves a workspace from its Word 
 scripts/migration/convert-word/compare-lines.ts — Compares two prints line by line: how far each letter moved, how it looks, what is drawn, and in which kind of thing each differing line is
 scripts/migration/convert-word/compare-print.ts — Prints the Word template and the converted one from the same made-up answers and compares where each line stands and how it looks
 scripts/migration/convert-word/conversion-note-codes.ts — The kinds of thing a conversion found, each once, as codes without wording
+scripts/migration/convert-word/conversion-problems.ts — What is kept with a version read against its Word template as it is now: why it does not show that the version may stand for it, for --switch and --remove
 scripts/migration/convert-word/convert-code-words.ts — What each code of the report says in plain words, and which codes a person may set aside with --approve
 scripts/migration/convert-word/convert-one-template.ts — Makes the Oakportal version of one Word template that has none; with --again also where an older converter made it and nobody touched it
 scripts/migration/convert-word/convert-report-text.ts — The summary at the end of a run: how many Word templates stand where, and how many have each code
 scripts/migration/convert-word/convert-report-types.ts — Types of the report: the steps, where a Word template stands, and the lines of the report file
+scripts/migration/convert-word/cover-conditions.ts — The fewest sets of answers that make every condition hold once that holds in none of the cases printed already
 scripts/migration/convert-word/font-family-of.ts — The font of the list a PDF's font name stands for ("BAAAAA+LiberationSans-Bold" is arial), under its own name or that of the free font with the same widths; the bare name for any other
 scripts/migration/convert-word/is-dark-colour.ts — Whether a colour of a PDF (#rrggbb) prints as black: Oakportal's text is a very dark grey, Word's is black
 scripts/migration/convert-word/is-named-by-draft.ts — Whether anybody's saved draft of the Generate wizard names a template
@@ -1310,14 +1314,16 @@ scripts/migration/convert-word/open-report-file.ts — Opens a new report file b
 scripts/migration/convert-word/pair-lines.ts — Pairs the lines with the same words in two prints, in order, as many as can be
 scripts/migration/convert-word/parse-convert-args.ts — Reads the script's command line, one step at a time, and holds its usage text
 scripts/migration/convert-word/pdf-letters.ts — The letters of a printed line as both programs can agree on them: ligatures apart, and one sign for every bullet
-scripts/migration/convert-word/print-cases.ts — The made-up answers both templates are printed with: everything filled, nothing optional filled, one person, three people
+scripts/migration/convert-word/print-cases.ts — The made-up answers both templates are printed with: everything filled, nothing optional filled, one person, three people, and what prints only on a condition none of these met
+scripts/migration/convert-word/print-problems.ts — Why a kept print comparison does not show that a version prints as in Word, as codes; another version of the comparison is not believed
 scripts/migration/convert-word/print-result-text.ts — How the two prints compare: one line for each set of answers, and under one that differs what kinds of line do, in which way, and where a shift began
 scripts/migration/convert-word/print-samples.ts — The Word template and the converted one as PDFs, once for each set of made-up answers
 scripts/migration/convert-word/read-pdf-lines.ts — The printed lines of a PDF with the place and look of every letter, and the lines drawn on its pages
 scripts/migration/convert-word/read-pdf-marks.ts — Every letter of one PDF page and everything drawn on it, in the order the file draws them
 scripts/migration/convert-word/read-switch-report.ts — What a --switch run's report was about to switch, last one first, for an undo; refuses any other file
 scripts/migration/convert-word/read-word-template-stage.ts — Where a Word template stands now (to convert, to switch, held or replaced), what holds it up, and the planned switch
-scripts/migration/convert-word/remove-word-template.ts — Moves a replaced Word template that nothing needs to the recycle bin, checked again under the locks
+scripts/migration/convert-word/remove-word-template.ts — Moves a replaced Word template to the recycle bin when its version is known to be equal or approved and nothing needs it, checked again under the locks
+scripts/migration/convert-word/replaced-problems.ts — Why a replaced Word template has to be kept: another file, no equal print, or an edit from before the switch, but for what a person approved
 scripts/migration/convert-word/report-entry-text.ts — One template of the report as printed: its ids, what became of it, and why
 scripts/migration/convert-word/require-known-approvals.ts — Refuses the run when an approved id is not the newest version of one of the Word templates
 scripts/migration/convert-word/require-same-stage.ts — Refuses when a template no longer stands where it stood when the decision was made

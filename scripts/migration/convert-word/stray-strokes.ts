@@ -5,7 +5,8 @@ import { strokeKind } from "./stroke-kind";
 
 // How far, in points, a drawn line may stand from its place in the Word print, as a line of text may (compare-lines.ts), and how much thicker it may be.
 const NEAR = (2 / 25.4) * 72;
-const THICKER = 1;
+// Half a point, and a hair for what two programs round.
+const THICKER = 0.51;
 
 // The lines and boxes drawn in one of two prints that have no like in the other. drawn: how many, page by page. strokes: which kinds of them differ in which way; one that is in both but not the same is told once.
 export function strayStrokes(word: PdfLines, made: PdfLines): Required<Pick<PrintCase, "drawn" | "strokes">> {

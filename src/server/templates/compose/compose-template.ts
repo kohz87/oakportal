@@ -61,7 +61,7 @@ export async function composeTemplate(ctx: Ctx, input: unknown): Promise<{ id: s
       const composed = buildComposedDoc(
         picks.map(({ templateId, piece, mode }) => {
           const { section, blocks } = listPieces(readLetter(rows.get(templateId)!.contentJson as TiptapNode))[piece]!;
-          return { source: templateId, attrs: section?.attrs ?? null, title: findPiece(sources, { templateId, piece })!.piece.title, blocks: pickedBlocks(blocks, mode, clauses.docs, shared.get(templateId)?.get(piece)) };
+          return { source: templateId, piece, attrs: section?.attrs ?? null, title: findPiece(sources, { templateId, piece })!.piece.title, blocks: pickedBlocks(blocks, mode, clauses.docs, shared.get(templateId)?.get(piece)) };
         }),
         newId,
       );

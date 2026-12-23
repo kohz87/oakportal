@@ -5,6 +5,7 @@ import { readWordTemplateFileState } from "../../../src/server/templates/read-wo
 import { comparePrint } from "./compare-print";
 import { conversionNoteCodes } from "./conversion-note-codes";
 import type { ConvertEntry } from "./convert-report-types";
+import { printProblems } from "./print-problems";
 import { versionProblems } from "./version-problems";
 
 // What converting this Word template would find, without making anything. With prints, also how the two prints compare.
@@ -14,5 +15,7 @@ export async function tryConversion(contentJson: unknown, prints = false): Promi
   let id = 0;
   const made = await convertOakDoc(file.bytes, () => "s" + ++id, bundledFonts());
   const found = { ...versionProblems({ notes: made.notes, words: await compareConvertedWords(file.bytes, made) }), notes: conversionNoteCodes(made.notes) };
-  return prints ? { ...found, print: await comparePrint(file.bytes, made) } : found;
+  if (!prints) return found;
+  const print = await comparePrint(file.bytes, made);
+  return { ...found, codes: [...found.codes, ...printProblems(print)], print };
 }

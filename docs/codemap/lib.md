@@ -726,6 +726,7 @@ src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOf
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates, in line with the text, or where it stood on older documents
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
+src/lib/pdf/open-plain-page.ts — An empty page for a plain document or letterhead: no scripts, and nothing fetched but data: URLs
 src/lib/pdf/embed-page-font.ts — Puts the bundled Gelasio files into a page for the printer
 src/lib/templates/empty-details/empty-details.test.ts — What an empty detail of a listed person prints, and what keeps a document from being finalised, in a template made from a Word file and in any other
 src/lib/templates/empty-details/hides-empty-details.ts — Whether a template says that a detail a listed person does not have prints nothing, as one made from a Word file does
@@ -752,12 +753,14 @@ src/lib/templates/block-look/look-css.ts — The CSS a look prints with, propert
 src/lib/templates/block-look/look-style.ts — The name of the CSS property that carries a look
 src/lib/templates/block-look/points-schema.ts — A length in points within limits, in the steps Word stores (a twentieth of a point)
 src/lib/templates/block-look/read-look-marker.ts — The look a marker (write-look-marker.ts) means, or null for anything that is not exactly one
+src/lib/templates/block-look/renew-cuts.ts — Gives tables that were cut in pieces numbers of their own, so that two of them are never joined
 src/lib/templates/block-look/rewrite-look-styles.ts — Cleaned HTML with the CSS of each look beside its marker again
 src/lib/templates/block-look/round-points.ts — A length in points in the steps Word stores, a twentieth of a point
 src/lib/templates/block-look/settle-cut-tables.test.ts — Which piece of a cut table has the frame
 src/lib/templates/block-look/settle-cut-tables.ts — Joins the pieces of a table that was cut at rows that come and go: the frame goes to the first and last piece that print
 src/lib/templates/block-look/settle-meetings.test.ts — What two paragraphs do to each other where they meet: one style, older files, the same lines, the end of a list
 src/lib/templates/block-look/settle-meetings.ts — The space and lines between two paragraphs that meet when a document prints, as Word sets them
+src/lib/templates/block-look/tab-stop-limits.ts — Where a tab stop can stand and how many a paragraph can have
 src/lib/templates/block-look/split-look-style.ts — A style attribute taken apart: the look its marker means, and the rest without the CSS that was made from it
 src/lib/templates/block-look/write-look-marker.ts — A look in the one line that a printed page carries of it (look-style.ts): "paragraph before=6 under=single_0.5_1"
 src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
@@ -1973,6 +1976,7 @@ src/lib/templates/switch/links-to-move.invariants.test.ts — Property tests: th
 ## src/lib/templates/oak-doc/to-tiptap (Word template to Oakportal template)
 src/lib/templates/oak-doc/to-tiptap/add-note.ts — Writes one line of the report, at the place being read
 src/lib/templates/oak-doc/to-tiptap/compare-converted-words.ts — Fills the Word template and the converted one with the same made-up answers, once for each way its conditions can go, and compares the words they print, in order
+src/lib/templates/oak-doc/to-tiptap/comparison-version.ts — The version of the print comparison, raised when it would find something else; a result of another one is not believed
 src/lib/templates/oak-doc/to-tiptap/condition-cases.ts — The sets of answers that make each condition go every way: everything answered, everything blank, and for each field a condition tests, a blank, "No" and each value it is compared with
 src/lib/templates/oak-doc/to-tiptap/conversion-report-schema.ts — Shapes of the conversion report and of the details kept on a converted template's first version
 src/lib/templates/oak-doc/to-tiptap/convert-condition.ts — A Word condition as a section's setting

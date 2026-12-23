@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CELL_ALIGNS, LINE_KINDS, LINE_SIZES, LINE_STYLES, LIST_BRACKETS, LIST_MARKS, LIST_NUMBERS, PAGE_HOLDS, type BlockLook, type CellLook, type ListForm, type ListLook, type ListMark, type ParagraphLook, type TableLook, type TabLook } from "./block-look-types";
 import { pointsSchema } from "./points-schema";
 import { roundPoints } from "./round-points";
+import { MOST_STOPS, STOP_LIMITS } from "./tab-stop-limits";
 
 // What a look may hold when it is saved: lengths within limits, in the steps Word stores (a twentieth of a point), and lines of the lists. Nothing else passes, so no CSS
 // of a browser's ever reaches a page.
@@ -21,7 +22,7 @@ export const paragraphLookSchema: z.ZodType<ParagraphLook> = z.strictObject({
   first: pointsSchema(-300, 300).optional(),
   over: paragraphLine.optional(),
   under: paragraphLine.optional(),
-  tabs: z.array(pointsSchema(0.05, 1200)).min(1).max(40).refine((stops) => stops.every((stop, index) => index === 0 || stop > stops[index - 1]!)).optional(),
+  tabs: z.array(pointsSchema(STOP_LIMITS.least, STOP_LIMITS.most)).min(1).max(MOST_STOPS).refine((stops) => stops.every((stop, index) => index === 0 || stop > stops[index - 1]!)).optional(),
   room: z.literal(true).optional(),
   pages: z.array(z.enum(PAGE_HOLDS)).min(1).max(3).refine((names) => new Set(names).size === names.length).optional(),
   meets: z
