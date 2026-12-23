@@ -1,0 +1,17 @@
+import { isRecord } from "@/lib/db/is-record";
+import type { TiptapMark } from "@/lib/templates/tiptap-types";
+import { isLetterMark } from "./is-letter-mark";
+import { pageLetterSchema } from "./page-letter";
+
+const PROBLEM = "The document has a font or size Oakportal does not have. Choose it again.";
+
+// Why the fonts and sizes of editor JSON cannot be saved, or null. Marks from before there was a list name no font, and are left as they are, as is
+// anything that has not the shape of the editor: other checks see to that.
+export function findLetterProblem(node: unknown): string | null {
+  if (!isRecord(node)) return null;
+  const { type, attrs, marks, content } = node;
+  if (type === "doc" && isRecord(attrs) && attrs.page != null && !pageLetterSchema.safeParse(attrs.page).success) return PROBLEM;
+  const isBad = (mark: unknown) => isRecord(mark) && isRecord(mark.attrs) && "fontFamily" in mark.attrs && !isLetterMark(mark as TiptapMark);
+  if (Array.isArray(marks) && marks.some(isBad)) return PROBLEM;
+  return Array.isArray(content) && content.some((child) => findLetterProblem(child) !== null) ? PROBLEM : null;
+}

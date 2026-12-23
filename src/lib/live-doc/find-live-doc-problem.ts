@@ -1,5 +1,6 @@
 import { listSections } from "@/lib/templates/sections/list-sections";
 import type { FieldAttrs, SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { isFontKey } from "@/lib/templates/letter/is-font-key";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { listFieldNodes } from "./list-field-nodes";
 import type { LiveDocument } from "./live-document";
@@ -31,9 +32,10 @@ export function findLiveDocProblem(live: LiveDocument): string | null {
   const patterns = nodes.filter(({ attrs }) => state.sections[attrs.id]!.pattern !== null);
   const removed = Object.values(state.removedPeople).flat().flatMap((person) => Object.values(person.parked));
   const texts = [doc, ...nodes.filter(({ attrs }) => !state.sections[attrs.id]!.on && !patterns.some((one) => one.attrs.id === attrs.id)), ...removed];
+  // A size of another kind may have been pasted before there was a list. It never printed, so it is no reason to refuse the document.
   const stack: TiptapNode[] = [...texts, ...patterns];
   for (let node = stack.pop(); node; node = stack.pop()) {
-    if (!LIVE_NODE_TYPES.has(node.type) || node.marks?.some((mark) => !LIVE_MARK_TYPES.has(mark.type))) return "The document holds something the editor does not know." + RELOAD;
+    if (!LIVE_NODE_TYPES.has(node.type) || node.marks?.some((mark) => !LIVE_MARK_TYPES.has(mark.type) || !isFontKey(mark.attrs?.fontFamily ?? "arial"))) return "The document holds something the editor does not know." + RELOAD;
     stack.push(...(node.content ?? []));
   }
   const unknown = (node: TiptapNode) => !readLiveField(state, node.attrs as FieldAttrs);

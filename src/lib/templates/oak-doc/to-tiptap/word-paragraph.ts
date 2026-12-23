@@ -4,9 +4,12 @@ import { elementText } from "@/lib/templates/oak-doc/element-text";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { addNote } from "./add-note";
 import type { Block, Converter, Scope } from "./convert-types";
+import { joinLooks } from "./join-looks";
+import { FONT_LOOK, SIZE_LOOK } from "./letter-look";
 import { isWordOn } from "./is-word-on";
 import { listRefOf } from "./list-ref-of";
 import { noteWordPart } from "./note-word-part";
+import { paragraphSpacing } from "./paragraph-spacing";
 import { placeOf } from "./place-of";
 import { wordInline } from "./word-inline";
 
@@ -21,8 +24,13 @@ export function wordParagraph(cx: Converter, paragraph: Element, scope: Scope): 
   const style = cx.styles.get(childNamed(properties, "w:pStyle")?.attribs["w:val"] ?? "");
   const outline = childNamed(properties, "w:outlineLvl")?.attribs["w:val"];
   const heading = outline && Number(outline) < 9 ? Math.min(3, Number(outline) + 1) : (style?.heading ?? null);
-  // A heading's own look is the house style's; other styles give the text their bold, italic and so on.
-  const inline = wordInline(cx, paragraph.children, scope, heading ? new Set([...(style?.marks ?? [])].filter((mark) => mark === "caps")) : (style?.marks ?? new Set()));
+  // The font and size of a paragraph that names no style are those of the file's ordinary one.
+  const isLook = (mark: string) => mark.startsWith(FONT_LOOK) || mark.startsWith(SIZE_LOOK);
+  const plain = cx.styles.get(cx.defaults?.plain ?? "");
+  const under = joinLooks(cx.defaults?.look ?? new Set(), new Set([...(style ? [] : (plain?.marks ?? []))].filter(isLook)));
+  if (text !== "") (scope.inCell ? cx.cellSpacings : cx.spacings).push(paragraphSpacing(cx, properties, style ?? plain, scope.inCell));
+  // A heading's own look, but for its font and size, is the house style's; other styles give the text their bold, italic and so on.
+  const inline = wordInline(cx, paragraph.children, scope, joinLooks(under, new Set([...(style?.marks ?? [])].filter((mark) => !heading || mark === "caps" || isLook(mark)))));
   const { nodes } = inline;
   let list = text === "" && heading ? null : listRefOf(cx, properties, style, heading !== null);
   const first = nodes[0];

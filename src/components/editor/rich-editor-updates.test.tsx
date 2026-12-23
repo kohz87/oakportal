@@ -1,4 +1,5 @@
-import type { ReactElement } from "react";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { Editor, type JSONContent } from "@tiptap/core";
 import { describe, expect, it, vi } from "vitest";
 import { buildEditorExtensions } from "./editor-extensions";
@@ -20,7 +21,7 @@ describe("RichEditor reports only changes the person made", () => {
 
   it("stays quiet when a first focus adds an empty line after a table, and reports the next typed text with that line", () => {
     const onChange = vi.fn<(json: JSONContent) => void>();
-    RichEditor({ initialJson: { type: "doc", content: [table] }, onChange, partials: [] }) as ReactElement;
+    renderToStaticMarkup(createElement(RichEditor, { initialJson: { type: "doc", content: [table] }, onChange, partials: [] }));
     const { onUpdate } = caught.options as { onUpdate: NonNullable<ConstructorParameters<typeof Editor>[0]>["onUpdate"] };
     const editor = new Editor({ element: null, extensions: buildEditorExtensions(), content: { type: "doc", content: [table] }, onUpdate });
     // An editor without a page has no plugins yet; the one that adds the last line is among them.

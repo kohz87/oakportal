@@ -29,6 +29,10 @@ import { replacePerson } from "@/lib/live-doc/people/replace-person";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { toggleSection } from "@/lib/live-doc/toggle-section";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import { letterRule } from "@/lib/templates/letter/letter-rule";
+import { letterVars } from "@/lib/templates/letter/letter-vars";
+import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import type { Party } from "@/lib/templates/party/party-types";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
@@ -78,8 +82,8 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
 
   // Made once: a new list of extensions at each render would set the whole editor up again at each letter.
   const [options] = useState(() => ({
-    extensions: buildEditorExtensions({ live: { made, onField: setPopAt } }),
-    content: { ...opened.doc, attrs: { live: opened.state } },
+    extensions: buildEditorExtensions({ live: { made, onField: setPopAt }, follows: letterRule(opened.doc, opened) === "now" }),
+    content: { ...opened.doc, attrs: { ...opened.doc.attrs, live: opened.state } },
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
   }));
   const editor = useEditor({
@@ -91,6 +95,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
   const doc = editor?.state.doc ?? null;
   const live = useMemo(() => (doc ? readLiveEditor(doc) : opened), [doc, opened]);
   const { state } = live;
+  const page = pageLetterOf(live.doc);
   const shown = useMemo(() => {
     const sections = chosenSections(live).map((node) => node.attrs);
     return { sections, questions: liveQuestions(live), blanks: findBlanks(live).length, deadRefs: countDeadRefs(live) };
@@ -234,9 +239,9 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
         }
       >
         <div className="tpl-editor">
-          <EditorToolbar editor={editor} documentMode />
+          <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />
           <BlankStepper blanks={shown.blanks} deadRefs={shown.deadRefs} onNext={nextBlank} />
-          <div className="tpl-paper live-paper">
+          <div className="tpl-paper live-paper" style={letterVars(page)}>
             <EditorContent editor={editor} />
           </div>
         </div>

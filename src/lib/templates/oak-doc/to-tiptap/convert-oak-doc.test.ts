@@ -28,7 +28,7 @@ describe("text, lists and tables", () => {
       { "word/styles.xml": styles },
     );
     expect(doc.content).toEqual([
-      { type: "heading", attrs: { level: 2, textAlign: "center" }, content: [{ type: "text", text: "Notice" }] },
+      { type: "heading", attrs: { level: 2, textAlign: "center" }, content: [{ type: "text", text: "Notice", marks: [{ type: "textStyle", attrs: { fontFamily: null, fontSize: "10pt" } }] }] },
       {
         type: "paragraph",
         attrs: { textAlign: "justify" },

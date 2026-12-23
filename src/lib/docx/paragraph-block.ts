@@ -13,7 +13,10 @@ export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el
   const content = last && isTag(last) && last.name === "br" ? nodes.slice(0, -1) : nodes;
   const item = ctx.item && !ctx.item.used ? ctx.item : null;
   if (item) item.used = true;
+  // The mark at the end of the paragraph: Word takes the look of a bullet or number from it, and the height of an empty line.
+  const { font, size } = { ...ctx.style, ...read?.run };
   return new Paragraph({
+    run: ctx.follows && (font || size) ? { font, size } : undefined,
     children: inlineRuns(content, { ...ctx.style, ...read?.run }, ctx),
     heading: opts.heading,
     alignment: read?.align ?? ctx.align ?? undefined,

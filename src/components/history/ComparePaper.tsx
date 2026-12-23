@@ -1,17 +1,21 @@
 import { cx } from "@/components/ui/cx";
+import { letterVars } from "@/lib/templates/letter/letter-vars";
+import type { PageLetter } from "@/lib/templates/letter/page-letter";
 import type { DiffRow } from "@/lib/diff/diff-types";
 
 export interface ComparePaperProps {
   rows: readonly DiffRow[];
+  /** The font and spacing of the newer version; without it, the default. */
+  letter?: PageLetter | null;
 }
 
 const NO_WORDS = { rule: "Line across the page", picture: "Picture" } as const;
 
 // The document with its changes marked in place: removed words struck through, added ones highlighted. A block without words (a picture,
 // a line, a blank line) is named when it was added or removed, so no change goes unseen.
-export function ComparePaper({ rows }: ComparePaperProps) {
+export function ComparePaper({ rows, letter = null }: ComparePaperProps) {
   return (
-    <div className="tpl-paper hist-paper">
+    <div className="tpl-paper hist-paper" style={letterVars(letter)}>
       {rows.map((row, index) => {
         const block = row.after ?? row.before;
         if (!block) return null;

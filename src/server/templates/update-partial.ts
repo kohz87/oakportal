@@ -7,6 +7,7 @@ import type { WriteResult } from "@/lib/proposals/write-result";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
 import { lockPartial } from "./lock-partial";
@@ -42,8 +43,9 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
           );
         }
       }
-      const doc = data.contentJson ?? ([draft?.contentJson, existing.contentJson] as unknown[]).find(isTiptapNode) ?? EMPTY_TEMPLATE_DOC;
-      const prepared = prepareTemplateWrite(doc);
+      const kept = ([draft?.contentJson, existing.contentJson] as unknown[]).find(isTiptapNode);
+      const doc = data.contentJson ?? (kept ? readLetter(kept) : EMPTY_TEMPLATE_DOC);
+      const prepared = prepareTemplateWrite(doc, undefined, kept);
       // Nothing is written yet, so a refusal leaves the version, the wording and the saved draft as they were.
       if (isBlankHtml(prepared.content)) {
         throw new ValidationError("This partial is empty. Add wording, or discard the draft to keep the published version.");

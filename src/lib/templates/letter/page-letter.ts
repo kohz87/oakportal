@@ -1,0 +1,17 @@
+import { z } from "zod";
+import { FONT_KEYS } from "./document-fonts";
+import { isLetterSize } from "./is-letter-size";
+
+// How the text of a whole template is set, kept on the top node of its editor JSON (attrs.page) and copied to the documents made from it.
+// lineHeight is a multiple of the size, afterPt the space under each paragraph.
+export const pageLetterSchema = z.strictObject({
+  font: z.enum(FONT_KEYS),
+  sizePt: z.number().refine(isLetterSize),
+  lineHeight: z.number().min(0.8).max(3),
+  afterPt: z.number().min(0).max(36),
+});
+
+export type PageLetter = z.infer<typeof pageLetterSchema>;
+
+// What a template without one has.
+export const DEFAULT_LETTER: PageLetter = { font: "georgia", sizePt: 11, lineHeight: 1.5, afterPt: 8 };

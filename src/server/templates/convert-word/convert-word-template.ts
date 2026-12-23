@@ -6,6 +6,7 @@ import { toInputJson } from "@/lib/db/to-input-json";
 import { toInputJsonObject } from "@/lib/db/to-input-json-object";
 import { ValidationError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
+import { bundledFonts } from "@/lib/pdf-fonts/bundled-fonts";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { compareConvertedWords } from "@/lib/templates/oak-doc/to-tiptap/compare-converted-words";
@@ -33,7 +34,7 @@ export async function convertWordTemplate(ctx: Ctx, templateId: unknown): Promis
   if (!isOakDocTemplate(source.contentJson)) throw new ValidationError("Only a Word template can be made into an Oakportal version.");
   const file = await readWordTemplateFileState(source.contentJson);
   if (file.state !== "ready") throw new ValidationError(file.state === "missing" ? WORD_TEMPLATE_REFUSAL : WORD_TEMPLATE_MISMATCH);
-  const converted = await convertOakDoc(file.bytes, newId);
+  const converted = await convertOakDoc(file.bytes, newId, bundledFonts());
   const input = parseOrThrow(templateInputSchema, {
     name: convertedTemplateName(source.name),
     description: source.description,

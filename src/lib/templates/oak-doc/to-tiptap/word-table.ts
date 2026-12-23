@@ -43,7 +43,10 @@ export function wordTable(cx: Converter, table: Element, scope: Scope): Block[] 
       } else if (noteWordPart(cx, child)) walk(child.children, inner);
     }
   };
+  const around = cx.tableStyle;
+  cx.tableStyle = childNamed(childNamed(table, "w:tblPr"), "w:tblStyle")?.attribs["w:val"] ?? "";
   walk(table.children, scope);
+  cx.tableStyle = around;
   cx.place = title.replace(/, row $/, "");
   const lines = childNamed(childNamed(table, "w:tblPr"), "w:tblBorders")?.children.filter(isTag);
   if (lines && lines.length > 0 && !lines.some((line) => line.attribs["w:val"] !== "nil" && isWordOn(line))) addNote(cx, "changed", "table-lines", "This table had no lines. Oakportal prints lines around every cell.");

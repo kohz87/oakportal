@@ -4,6 +4,8 @@ import { listPrintedIds } from "@/lib/live-doc/list-printed-ids";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { TypedIds } from "@/lib/live-doc/mask-typed-ids";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
+import { letterRule } from "@/lib/templates/letter/letter-rule";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { findGoneIdOwners } from "../id-numbers/find-gone-id-owners";
 import { findIdTargets } from "../id-numbers/find-id-targets";
 import { loadFullIdNumbers } from "../id-numbers/load-full-id-numbers";
@@ -20,7 +22,7 @@ export async function printLiveHtml(ctx: Ctx, live: LiveDocument, secrets: Set<s
   const keys = all.filter((key) => !isTypedIdKey(key));
   const typed = all.filter(isTypedIdKey).map((key) => [key, Object.hasOwn(typedIds, key) ? typedIds[key]! : null] as const);
   for (const [, number] of typed) if (number) secrets.add(number);
-  const page = (numbers: Iterable<readonly [string, string | null]> = []) => wrapDocumentHtml(renderLiveHtml(live, new Map([...typed, ...numbers])), "gelasio");
+  const page = (numbers: Iterable<readonly [string, string | null]> = []) => wrapDocumentHtml(renderLiveHtml(live, new Map([...typed, ...numbers])), pageLetterOf(live.doc) ?? "gelasio", letterRule(live.doc, live));
   if (keys.length === 0 || !(await mayPrintFullIds(ctx))) return { html: page(), idAudit: null };
   const [targets, gone] = await Promise.all([findIdTargets(ctx, keys), findGoneIdOwners(ctx, keys)]);
   const full = loadFullIdNumbers(targets);

@@ -8,4 +8,4 @@ export const TEMPLATE_NODE_TYPES: ReadonlySet<string> = new Set([
   OAK_SECTION, OAK_REF, OAK_SIGNATURE,
 ]);
 
-export const TEMPLATE_MARK_TYPES: ReadonlySet<string> = new Set(["bold", "italic", "underline", "strike", "code", "link"]);
+export const TEMPLATE_MARK_TYPES: ReadonlySet<string> = new Set(["bold", "italic", "underline", "strike", "code", "link", "textStyle"]);

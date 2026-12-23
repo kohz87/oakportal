@@ -2,6 +2,8 @@ import type { Element } from "domhandler";
 import type { OakDocCondition } from "@/lib/templates/oak-doc/oak-doc-types";
 import type { SectionRepeat } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import type { WordDefaults } from "./read-word-defaults";
+import type { WordSpacing } from "./word-spacing";
 import type { ConversionNote, ConvertedField } from "./conversion-report-schema";
 
 // The list of people (or resolutions) some blocks are repeated for. id tells two lists with the same tag apart.
@@ -16,7 +18,7 @@ export type ListRef = { list: string | null; ordered: boolean; level: number; nu
 // One converted block and what it depends on.
 export type Block = Pick<Scope, "rule" | "repeat"> & { node: TiptapNode; list: ListRef | null; breakBefore: boolean; breakAfter: boolean; place: string };
 
-export type WordStyle = { heading: number | null; marks: ReadonlySet<string>; numbering: { list: string; level: number } | null };
+export type WordStyle = { heading: number | null; marks: ReadonlySet<string>; numbering: { list: string; level: number } | null; spacing: WordSpacing };
 // counter: what the numbers are counted by; lists of one definition go on from each other, unless a list says to start again (restart).
 export type WordNumberLevel = { format: string; text: string; start: number; counter: string; restart: boolean };
 
@@ -24,6 +26,13 @@ export type WordNumberLevel = { format: string; text: string; start: number; cou
 export type Converter = {
   definitions: ReadonlyMap<string, OakDocCondition>;
   styles: ReadonlyMap<string, WordStyle>;
+  // What text has before any style; null for a file without styles.
+  defaults: WordDefaults | null;
+  // The spacing of each paragraph with words in it, outside tables and in them; null: the file says nothing about it.
+  spacings: (WordSpacing | null)[];
+  cellSpacings: (WordSpacing | null)[];
+  // The style of the table being read, which can set the spacing of its text.
+  tableStyle: string;
   numbering: ReadonlyMap<string, readonly WordNumberLevel[]>;
   links: ReadonlyMap<string, string>;
   notes: ConversionNote[];
