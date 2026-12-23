@@ -6,6 +6,10 @@ import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { personIdFields } from "@/lib/templates/company-answers/person-id-fields";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
+import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
+import { hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
+import { assertPersonRulesDecided } from "@/lib/templates/repeats/assert-person-rules-decided";
+import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
@@ -34,7 +38,7 @@ import { markItemFailed } from "./mark-item-failed";
 import { failureMessage } from "./failure-message";
 import { readPageMargins, DEFAULT_PAGE_MARGINS } from "./read-page-margins";
 import { renderWordBatchItem } from "./render-word-batch-item";
-import { missingPersonFields } from "./repeats/missing-person-fields";
+import { emptyPersonFields } from "./repeats/empty-person-fields";
 import { peopleToPrint } from "./repeats/people-to-print";
 import { printedPersonIds } from "./repeats/printed-person-ids";
 import { batchItemRefSchema } from "./schemas";
@@ -46,6 +50,8 @@ import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent
 export interface RenderItemResult {
   status: "GENERATED" | "FAILED";
   missing: string[];
+  // The details of people that are empty and print nothing: told, and in nobody's way.
+  blank: string[];
   // Why it failed; for one that was made, what still stops it from being finalised beside the missing fields.
   message: string;
 }
@@ -67,9 +73,10 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const parts = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials });
     const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
-      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
-      return { status: "GENERATED", missing, message: "" };
+      const empty = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document, specs, answers, claim: options.claim }, secrets);
+      return { status: "GENERATED", ...empty, message: "" };
     }
+    if (hidesEmptyDetails(template.contentJson)) assertPersonRulesDecided(template.sections.map(({ attrs }) => attrs), (section) => people[repeatListTag(section) ?? ""] ?? []);
     for (const number of Object.values(answers.typedIds)) secrets.add(number);
     const letterhead = await loadLetterhead(ctx);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
@@ -99,9 +106,10 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
         // The sections as decided, so the printed copy cannot decide again on full ID numbers.
         ticks: { person: Object.fromEntries(decisions.map((one) => [one.id, one.on])) },
       });
-      return { html, data, idAudit: loaded.idAudit, missing: [...findMissingPlaceholders(printed, data), ...missingPersonFields(template.contentJson, decisions, data, partials)] };
+      const empty = emptyPersonFields(template.contentJson, decisions, data, partials);
+      return { html, data, idAudit: loaded.idAudit, missing: [...findMissingPlaceholders(printed, data), ...empty.missing], blank: empty.blank };
     };
-    const { html, data, idAudit, missing } = made ? { ...(await printLiveHtml(ctx, made.live, secrets, made.typedIds)), data: made.data, missing: blankKeys(made.live) } : await older();
+    const { html, data, idAudit, missing, blank } = made ? { ...(await printLiveHtml(ctx, made.live, secrets, made.typedIds)), data: made.data, missing: blankKeys(made.live), blank: leftBlankKeys(made.live) } : await older();
     if (isBlankHtml(html)) {
       throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
@@ -128,6 +136,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       pdfFileId: file.id,
       signAnchors: anchors,
       missing,
+      blank,
       contentJson: made ? made.live.doc : template.contentJson,
       liveState: made?.live.state ?? null,
       typedIds: made?.typedIds,
@@ -138,11 +147,11 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       await discardReplacedDocx(ctx, file.id);
       throw err;
     });
-    return { status: "GENERATED", missing, message: deadRefsText(findDeadRefs(html)) };
+    return { status: "GENERATED", missing, blank, message: deadRefsText(findDeadRefs(html)) };
   } catch (err) {
     const safe = secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
     await markItemFailed(ctx, batchId, itemId, safe, options.claim);
-    return { status: "FAILED", missing: [], message: failureMessage(safe) };
+    return { status: "FAILED", missing: [], blank: [], message: failureMessage(safe) };
   }
 }
 

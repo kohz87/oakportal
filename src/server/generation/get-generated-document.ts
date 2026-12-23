@@ -47,7 +47,7 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       status: doc.status,
       revision: doc.revision,
       wordFile,
-      // Fields of a Word document that Oakportal has no record of, printed blank.
+      // Details of people that are empty and print nothing.
       leftBlank: blankTags,
       hasPdf: pdfFileId !== null || (!fromWordTemplate && !isBlankHtml(doc.content)),
       signedPdf: pdfFileId !== null && pdfFileId === signed?.signedFileId,

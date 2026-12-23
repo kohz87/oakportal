@@ -2093,7 +2093,6 @@ src/app/(staff)/documents/generate/_lib/page-templates.test.ts — Tests for pag
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
 src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line under "This batch": templates until a company is picked, then documents
 src/app/(staff)/documents/generate/_lib/clear-wizard-sessions.ts — Forgets every kept batch on sign-out and workspace switch
-src/app/(staff)/documents/generate/_lib/field-label.ts — Re-exports fieldLabel from src/lib/labels for the generated document page
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
@@ -2162,6 +2161,9 @@ src/app/(staff)/documents/generate/_lib/differs-from-record.ts — Whether text 
 src/app/(staff)/documents/generate/_lib/document-record-keys.ts — The record fields and company lists one document prints
 src/app/(staff)/documents/generate/_lib/join-answers.ts — Two sets of company answers as one
 src/app/(staff)/documents/generate/_lib/missing-key-label.ts — What a field with no data is called after generating; a hidden contact detail is only "a contact detail"
+src/app/(staff)/documents/generate/_lib/left-blank-text.ts — The names of the details left blank in a document, in words
+src/app/(staff)/documents/generate/_lib/made-message.ts — What the line of a document that was made says: what has to be filled, what is left blank, what else there is to know
+src/app/(staff)/documents/generate/_lib/made-message.test.ts — What is told of a made document, and how its details are named
 src/app/(staff)/documents/generate/_lib/person-blanks.ts — The printed details that the people picked for one company lack, by name
 src/app/(staff)/documents/generate/_lib/printed-record-keys.ts — The record fields a template prints somewhere, whatever sections are on
 src/app/(staff)/documents/generate/_lib/record-changes.ts — The record values changed by hand as they are sent, and what is wrong with the others
@@ -2244,7 +2246,8 @@ src/app/(staff)/documents/generated/[id]/edit/page.test.tsx — Tests which edit
 src/app/(staff)/documents/generated/[id]/edit/page.tsx — Edit page for a draft: the live editor beside its questions and sections, the Word editor for a Word document, the text editor for an older one
 
 ## src/app/(staff)/documents/generated/[id]/edit/_components
-src/app/(staff)/documents/generated/[id]/edit/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, and how the text works
+src/app/(staff)/documents/generated/[id]/edit/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and how the text works
+src/app/(staff)/documents/generated/[id]/edit/_components/BlankStepper.test.tsx — What is left blank is told beside the blanks and counts as none
 src/app/(staff)/documents/generated/[id]/edit/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
 src/app/(staff)/documents/generated/[id]/edit/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/generated/[id]/edit/_components/LiveEditor.tsx — The screen of a draft whose fields and sections still work: ticks and questions at the left, the document at the right

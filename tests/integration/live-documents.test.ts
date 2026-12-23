@@ -209,7 +209,7 @@ describe("live documents (integration)", () => {
     await save(t.ctx, t.documentId, revision, mine);
     await db.documentGenerationBatch.update({ where: { id: t.ref.batchId }, data: { masterFieldValues: { "meeting.date": "2027-03-04", has_nominee: "No" } } });
     await db.companyOfficer.update({ where: { id: t.tan.id }, data: { name: "ZZ Tan Married" } });
-    expect(await refreshLetterValues(t.ctx, t.documentId)).toEqual({ people: "", left: [], joined: [], missing: ["nominee.name", "nominee.idNumber"], message: "" });
+    expect(await refreshLetterValues(t.ctx, t.documentId)).toEqual({ people: "", left: [], joined: [], missing: ["nominee.name", "nominee.idNumber"], blank: [], message: "" });
     const { content } = await row(t.documentId);
     for (const words of ["on 4 Mar 2027.", "My own words", "Director ZZ Tan Married", "Nominee "]) expect(content).toContain(words);
     expect((await open(t.ctx, t.documentId)).live.state.fields.has_nominee!.value).toBe("Maybe");

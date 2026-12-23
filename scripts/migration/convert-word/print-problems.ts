@@ -6,5 +6,5 @@ import type { PrintResult } from "../../../src/lib/templates/oak-doc/to-tiptap/p
 export function printProblems(print: PrintResult | undefined): string[] {
   if (!print || !("cases" in print)) return ["PRINT_NOT_COMPARED"];
   if (print.comparison !== COMPARISON_VERSION) return ["COMPARED_BY_OTHER_VERSION"];
-  return [...(isSamePrint(print) ? [] : ["PRINT_DIFFERS"]), ...((print.unprinted ?? 0) > 0 ? ["CONDITION_NOT_PRINTED"] : [])];
+  return [...(isSamePrint(print) ? [] : ["PRINT_DIFFERS"]), ...((print.unprinted ?? 0) > 0 ? ["CONDITION_NOT_PRINTED"] : []), ...(print.oneRefused ? ["ONE_REFUSED"] : [])];
 }

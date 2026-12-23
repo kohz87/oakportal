@@ -21,5 +21,5 @@ export function printResultText(print: PrintResult): string[] {
       ...(one.strokes ?? []).map(({ kind, how, count }) => "  " + count + " drawn: " + kind + ", " + how),
       ...one.starts.map(({ kind, count, mm }) => "  shift starts at: " + kind + ", " + countNoun(count, "time") + ", up to " + mm + " mm"),
     ]),
-  ]), ...(unprinted > 0 ? ["Print: " + countNoun(unprinted, "conditional part") + " printed in none of these cases"] : [])];
+  ]), ...(unprinted > 0 ? ["Print: " + countNoun(unprinted, "conditional part") + " printed in none of these cases"] : []), ...(print.oneRefused ? ["Print: only one of the two refuses a person whose details are not known"] : [])];
 }

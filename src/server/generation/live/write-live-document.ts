@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { toInputJson } from "@/lib/db/to-input-json";
 import { ConflictError } from "@/lib/errors";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
+import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import { liveChangeSummary } from "@/lib/live-doc/live-change-summary";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { stampLiveLetter } from "@/lib/live-doc/stamp-live-letter";
@@ -49,7 +50,7 @@ export async function writeLiveDocument(
       });
       if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
       await keepTypedIds(tx, doc.id, typedIds);
-      await refreshMissingPlaceholders(tx, doc.id, blankKeys(after));
+      await refreshMissingPlaceholders(tx, doc.id, blankKeys(after), { blank: leftBlankKeys(after) });
       if (idAudit) {
         const item = await tx.documentGenerationBatchItem.findFirst({ where: { generatedDocumentId: doc.id }, orderBy: { createdAt: "desc" }, select: { batchId: true } });
         await writeIdNumberAudit(tx, ctx, { batchId: item?.batchId ?? doc.id, ...idAudit, regenerated: true });

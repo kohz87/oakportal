@@ -45,6 +45,7 @@ export async function generateAgentDocument(
     status: "DRAFT" as const,
     rendered: rendered.status,
     missing: rendered.missing,
+    leftBlank: rendered.blank,
     message: rendered.message,
   };
 }

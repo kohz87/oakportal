@@ -72,7 +72,7 @@ export async function saveWordDocumentContent(
         },
       });
       if (result.count !== 1) throw new ConflictError(CHANGED);
-      if (unfilled) await refreshMissingPlaceholders(tx, documentId, unfilled.missing, unfilled.placeholderText);
+      if (unfilled) await refreshMissingPlaceholders(tx, documentId, unfilled.missing, { placeholderText: unfilled.placeholderText });
       await keepDocumentVersion(tx, ctx, { documentId, reason: "saved" });
       await writeAudit(tx, ctx, {
         action: "DOCUMENT_CONTENT_EDITED",

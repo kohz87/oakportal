@@ -2,4 +2,5 @@
 // (scripts/migration/convert-word/print-problems.ts). Also when what prints a document changes in a way that moves lines.
 // 1: every result from before the version was kept with it.
 // 2: what prints only on a condition is printed too, and lines more than half a point thicker or thinner differ.
-export const COMPARISON_VERSION = 2;
+// 3: details of people are left out as well as empty, a document only one of the two refuses is told, and underlined spaces are never dropped.
+export const COMPARISON_VERSION = 3;

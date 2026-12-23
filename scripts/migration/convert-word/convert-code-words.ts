@@ -1,7 +1,7 @@
 // The codes a person may set aside for one version with --approve: they ask for a person's judgment, and somebody has looked. Every other code is a
 // fact that has to change first.
 export const APPROVABLE_CODES: ReadonlySet<string> = new Set([
-  "MISSING_PARTS", "WORDS_DIFFER", "WORDS_NOT_COMPARED", "CONDITIONS_NOT_ALL_TRIED", "PRINTS_DIFFERENTLY", "PRINT_NOT_COMPARED", "PRINT_DIFFERS", "CONDITION_NOT_PRINTED", "CHANGED_SINCE_CONVERTED", "WENT_BACK_TO_WORD", "WORD_TEMPLATE_CHANGED",
+  "MISSING_PARTS", "WORDS_DIFFER", "WORDS_NOT_COMPARED", "CONDITIONS_NOT_ALL_TRIED", "PRINTS_DIFFERENTLY", "PRINT_NOT_COMPARED", "PRINT_DIFFERS", "CONDITION_NOT_PRINTED", "ONE_REFUSED", "CHANGED_SINCE_CONVERTED", "WENT_BACK_TO_WORD", "WORD_TEMPLATE_CHANGED",
 ]);
 
 // What each code of a template says, in plain words.
@@ -14,6 +14,7 @@ export const CODE_WORDS: Readonly<Record<string, string>> = {
   PRINT_NOT_COMPARED: "The two prints were not compared when the version was made, so nobody knows whether lines stand where they do in Word. --apply --again --compare-print makes one that is.",
   PRINT_DIFFERS: "Printed side by side, lines do not stand or look as they do in Word.",
   CONDITION_NOT_PRINTED: "Something that prints only on a condition was printed in none of the cases that were compared, so nobody knows whether it stands as in Word.",
+  ONE_REFUSED: "When a detail of a person is not known, a condition that asks for it makes only one of the two refuse the document.",
   COMPARED_BY_OTHER_VERSION: "Another version of the comparison compared the two prints, so its result cannot be relied on. --apply --again --compare-print makes one that is compared now.",
   WORD_FILE_REPLACED: "The Word template has another file now than the one the version in its place was made from. Go back to the Word template, and make a new version of it.",
   CHANGED_SINCE_CONVERTED: "Somebody changed the version after it was made and before it was in use, so its report is out of date.",

@@ -11,7 +11,7 @@ import { findMissingPlaceholders } from "./find-missing-placeholders";
 import { loadTemplateData } from "./load-template-data";
 import { loadBatchItemContext } from "./load-batch-item-context";
 import { batchItemRefSchema } from "./schemas";
-import { missingPersonFields } from "./repeats/missing-person-fields";
+import { emptyPersonFields } from "./repeats/empty-person-fields";
 import { loadItemParts } from "./sections/load-item-parts";
 import { withMasterValues } from "./with-master-values";
 import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
@@ -27,7 +27,7 @@ export async function validateBatchItem(ctx: Ctx, input: unknown) {
   // A chosen person who is gone counts as no answer here: rendering, which comes next, says so on the item.
   const { answers, typed, printed, people, decisions, yearEnd } = await loadItemParts(ctx, { configuration: item.configuration, since: item.createdAt, companyId: document.companyId, documentId: document.id, master, template, templates, partials, skipGone: true });
   const data = withMasterValues(typed, { ...withRecordChanges(await loadTemplateData(ctx, document.companyId, yearEnd), answers.record.values), ...people });
-  const missing = [...findMissingPlaceholders(printed, data), ...missingPersonFields(template.contentJson, decisions, data, partials)];
+  const missing = [...findMissingPlaceholders(printed, data), ...emptyPersonFields(template.contentJson, decisions, data, partials).missing];
   const status = missing.length > 0 ? "NEEDS_INPUT" : "READY";
   // Never overwrite GENERATING: a render holding a fresh claim owns the item until it finishes.
   const staleBefore = new Date(Date.now() - CLAIM_TIMEOUT_MS);

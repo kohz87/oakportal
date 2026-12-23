@@ -11,8 +11,9 @@ import { readPdfLines } from "./read-pdf-lines";
 // A program that is missing or fails is said in a code and stops nothing.
 export async function comparePrint(bytes: Uint8Array, converted: ConvertedOakDoc): Promise<PrintResult> {
   let printed: PrintedSample[];
+  let oneRefused: boolean;
   try {
-    printed = await printSamples(bytes, converted);
+    ({ printed, oneRefused } = await printSamples(bytes, converted));
   } catch (err) {
     // Its message could quote the template, so it is not passed on.
     return { problem: err instanceof Error && err.message.startsWith("Chrome was not found") ? "NO_CHROME" : "NOT_PRINTED" };
@@ -27,5 +28,5 @@ export async function comparePrint(bytes: Uint8Array, converted: ConvertedOakDoc
   // What prints only on a condition and did so in no case was not looked at.
   const seen = new Set(printed.flatMap(({ sections }) => sections));
   const unprinted = listSections(converted.doc).filter(({ attrs }) => (attrs.use !== "required" || attrs.rule !== null) && !seen.has(attrs.id)).length;
-  return { cases, unprinted, comparison: COMPARISON_VERSION };
+  return { cases, unprinted, oneRefused, comparison: COMPARISON_VERSION };
 }

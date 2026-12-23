@@ -83,6 +83,7 @@ tests/integration/generated-document-filing.test.ts — generated documents file
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
 tests/integration/live-people-browser.test.ts — The people cards and signature blocks of a live document in a real Chrome
 tests/integration/live-people.test.ts — People of a live document through the server: adding, leaving, masks, signature places, letters
+tests/integration/left-blank-details.test.ts — What documents of a converted template tell of the empty details of people, when made, edited and restored, and when a condition on one refuses them
 tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows and who may Retry them
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images

@@ -10,6 +10,7 @@ import { isListFieldTag } from "@/lib/templates/oak-doc/is-list-field-tag";
 import { readTitleOptions } from "@/lib/templates/oak-doc/read-title-options";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
+import { PERSON_FIELDS } from "@/lib/templates/repeats/person-fields";
 import { fieldKeySchema } from "@/lib/templates/sections/oak-node-schemas";
 import { REPEAT_ITEM_NAMES } from "@/lib/templates/sections/repeat-item-names";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
@@ -50,6 +51,7 @@ export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals
     else if (tag.startsWith("system.") && key === tag) addNote(cx, "changed", "asked-now", label + " filled itself in Word. It is a question now.", tag);
     else if (tag.startsWith("agreement.")) addNote(cx, "changed", "agreement-field", label + " comes from the agreement. In a document made without one it is a question.", tag);
   }
+  if (list && !place && !key.startsWith("item.") && !PERSON_FIELDS[scope.repeat!.kind].some((field) => field.key === key)) addNote(cx, "missing", "person-field-unknown", label + " is no detail Oakportal has of a person, so it stays blank and has to be filled.", tag);
   const detail = /^selected(?:Contact|Director|Shareholder)\.(.+)$/.exec(key)?.[1] ?? null;
   if (detail !== null && !(PERSON_DETAIL_NAMES as readonly string[]).includes(detail)) addNote(cx, "changed", "asked-now", label + " is not filled by picking the person. It is a question of its own now.", tag);
   const letterCase = inCapitals ? "upper" : options.textCase;

@@ -728,10 +728,11 @@ src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (
 src/lib/pdf/html-to-pdf.ts — Millimetres
 src/lib/pdf/open-plain-page.ts — An empty page for a plain document or letterhead: no scripts, and nothing fetched but data: URLs
 src/lib/pdf/embed-page-font.ts — Puts the bundled Gelasio files into a page for the printer
-src/lib/templates/empty-details/empty-details.test.ts — What an empty detail of a listed person prints, and what keeps a document from being finalised, in a template made from a Word file and in any other
+src/lib/templates/empty-details/empty-details.test.ts — What an empty detail of a listed person prints, what keeps a document from being finalised and what is only told, in a template made from a Word file and in any other
 src/lib/templates/empty-details/hides-empty-details.ts — Whether a template says that a detail a listed person does not have prints nothing, as one made from a Word file does
-src/lib/templates/empty-details/is-empty-inside.ts — Whether the printed inside of a paragraph shows nothing
-src/lib/templates/empty-details/may-be-empty.ts — Whether a field about an entry of a list may be empty where empty details print nothing: any detail but the name, and one of the two parts of a resolution
+src/lib/templates/empty-details/is-empty-inside.ts — Whether the printed inside of a paragraph shows nothing; underlined spaces are a line to sign on
+src/lib/templates/empty-details/is-told-when-empty.ts — Whether an empty detail of a listed person that prints nothing is told as left blank
+src/lib/templates/empty-details/may-be-empty.ts — Whether a field about an entry of a list may be empty where empty details print nothing: any detail Oakportal knows but the name, a question about each person, and one of the two parts of a resolution
 src/lib/templates/text-align-of.ts — A block's text alignment, or null
 src/lib/templates/block-style.ts — Inline style of a printed block: alignment, indent under a number, page break
 src/lib/templates/first-printed-block.ts — The block that opens a section on paper and carries its page break
@@ -898,6 +899,7 @@ src/lib/templates/oak-doc/resolution-run.ts — One run of the resolutions in th
 src/lib/templates/oak-doc/resolution-text-run.ts — A run holding some text.
 src/lib/templates/oak-doc/resolve-conditions.ts — Resolves the condition blocks below the root: a block whose condition holds is replaced by its content, any other is removed. Returns the fields conditions test that have no value.
 src/lib/templates/oak-doc/resolve-repeaters.ts — Repeats each repeating section (a block control tagged "repeat.directors" and so on) once per item, filling the item's fields and resolving the conditions that test them. A section with no items is removed. Sections whose tag has no entry in `items` are left
+src/lib/templates/oak-doc/undecided-condition-error.ts — A document that can't be made because a condition asks for something Oakportal has no data for
 src/lib/templates/oak-doc/resolve-scalar-fields.ts — Fills every field control below the root that has a value, and returns the tags that ended up without one: controls with no value are left as they were (the placeholder stays visible), and a value that is blank counts as missing too. Condition blocks, repeating
 src/lib/templates/oak-doc/scan-oak-doc-file.ts — One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file, or is too large to read safely.
 src/lib/templates/oak-doc/sdt-property-val.ts — The w:val of one property of a content control ("tag", "alias", "id"), or "" when it has none.
@@ -1622,7 +1624,9 @@ src/lib/live-doc/document-version-label.ts — What made a document version, in 
 src/lib/live-doc/document-version-summary.ts — What a restore puts back that has no column: page size and the fields then missing or blank
 src/lib/live-doc/live-state.invariants.test.ts — Property tests: valid states parse and store back the same; what is refused
 src/lib/live-doc/apply-live-rules.ts — Decides the sections again after a value changed and says which moved; a person's tick stays
-src/lib/live-doc/blank-keys.ts — The names of the fields still blank in the text, each once, for the notes on the generation record: "officers.address" for a listed person's
+src/lib/live-doc/blank-keys.ts — The names of the fields still blank in the text, each once, for the notes on the generation record
+src/lib/live-doc/left-blank-keys.ts — The names of the details of people that are empty and print nothing: told, and in nobody's way
+src/lib/live-doc/live-field-key.ts — The name of a live field in the notes on the generation record
 src/lib/live-doc/check-live-json.ts — The text and values of a live document as sent or stored, checked
 src/lib/live-doc/field-input-value.ts — A printed value as its box takes it: "1 Dec 2026" as "2026-12-01", "2:30 pm" as "14:30", "Yes" as "yes", "S$2,400.00" as "2,400.00"
 src/lib/live-doc/field-source.ts — Where the value of a template field comes from when a document is made: the records Oakportal reads itself, an engagement letter's agreement, else the batch
@@ -2243,6 +2247,8 @@ src/lib/templates/repeats/person-questions-in-doc.ts — What these sections ask
 src/lib/templates/repeats/person-rule-text.ts — A rule per person in words: "companies only", or "only when Role is Managing director"
 src/lib/templates/repeats/person-rule.ts — The rule that says for whom a repeated section prints ("if this director is a company"), or null
 src/lib/templates/repeats/person-rule-holds.ts — Whether a repeated section prints for one person
+src/lib/templates/repeats/assert-person-rules-decided.ts — Refuses a document in which a rule per person asks for a detail that is not known of one of them
+src/lib/templates/repeats/assert-person-rules-decided.test.ts — Which rules per person refuse a document, and which are decided
 src/lib/templates/repeats/post-label.ts — A post in words: "Managing director", "CEO"
 src/lib/templates/repeats/preview-people.ts — The lists the preview of a template prints: the sample company's directors and shareholders, its primary contact in every list of contacts, and one resolution that shows its two fields, so that no repeated section is missing from the preview
 src/lib/templates/repeats/printed-person-fields.ts — Every field about a person that this document prints, with the person: once for each copy its rules per person let through

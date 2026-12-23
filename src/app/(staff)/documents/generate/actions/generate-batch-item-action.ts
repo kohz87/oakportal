@@ -12,14 +12,14 @@ export interface GenerateItemInput {
 }
 
 // Validates and renders one batch item. A render failure comes back as status FAILED, not as an error. What is missing
-// is told without the details of a contact this person may not see.
+// or left blank is told without the details of a contact this person may not see.
 export async function generateBatchItemAction(
   input: GenerateItemInput,
-): Promise<ActionResult<{ status: string; message: string; missing: string[] }>> {
+): Promise<ActionResult<{ status: string; message: string; missing: string[]; blank: string[] }>> {
   try {
     const ctx = await requireCtx();
     const result = await generateBatchItem(ctx, input);
-    return { ok: true, status: result.status, message: result.message, missing: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.missing }) };
+    return { ok: true, status: result.status, message: result.message, missing: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.missing }), blank: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.blank }) };
   } catch (err) {
     return mapActionError(err);
   }

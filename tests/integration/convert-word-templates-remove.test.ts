@@ -99,6 +99,19 @@ describe("which Word templates the script moves to the recycle bin, and which co
     expect(await isBinned(word.id)).toBe(true);
   });
 
+  // Fault 4 of the review of round 4.
+  it("believes an approval only for the version of the Word template it was given for", async () => {
+    const user = await person("remove-approved-then");
+    const { word, madeId } = await converted(user);
+    await edit(word.id);
+    expect(await told(user, "switch", { approved: [madeId] })).toEqual([["SWITCHED", "WORD_TEMPLATE_CHANGED"]]);
+    await edit(word.id);
+    expect(await told(user, "remove")).toEqual([["REPLACED", "WORD_TEMPLATE_CHANGED"]]);
+    expect(await isBinned(word.id)).toBe(false);
+    await db.documentTemplate.update({ where: { id: word.id }, data: { version: { decrement: 1 } } });
+    expect(await told(user, "remove")).toEqual([["REMOVED"]]);
+  });
+
   // Fault 4.
   it.each([["an earlier", COMPARISON_VERSION - 1], ["a later", COMPARISON_VERSION + 1], ["a nameless", undefined]])("does not believe a result of %s comparison, whoever approves it, and makes it again only with a print", async (_what, comparison) => {
     const user = await person("remove-compared");
