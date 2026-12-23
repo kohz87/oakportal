@@ -13,6 +13,7 @@ import type { Party } from "@/lib/templates/party/party-types";
 import { recordFieldType } from "@/lib/templates/record-fields/record-field-type";
 import { LiveDesk } from "../../_live/_components/LiveDesk";
 import type { DeskAsks } from "../../_live/_lib/desk-types";
+import { openQuestions } from "../../_live/_lib/open-questions";
 import { typedValue } from "../../_live/_lib/typed-value";
 import { useLiveDesk } from "../../_live/_lib/use-live-desk";
 import { answerHome } from "../_lib/answer-home";
@@ -149,6 +150,7 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
         section={section}
         party={{ key, corporate: party?.corporate ?? false }}
         answers={state.personAnswers[companyId]?.[section.section]?.[key] ?? NOBODY}
+        open={openQuestions(desk.live, { list, key })}
         problems={problems}
         onAnswer={(field, value) => {
           change((now) => ({ ...now, personAnswers: setPersonAnswer(now.personAnswers, { companyId, section: section.section, personKey: key, fieldKey: field }, value) }));
@@ -161,7 +163,7 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
       />
     );
   };
-  const besideSection = (id: string): ReactNode => {
+  const underSection = (id: string): ReactNode => {
     if (state.companyIds.length < 2) return null;
     const own = state.sectionTicks.companies[companyId]?.[templateId]?.[id] !== undefined;
     const on = desk.live.state.sections[id]?.on ?? false;
@@ -192,7 +194,7 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
       under={under}
       underList={underList}
       underPerson={underPerson}
-      besideSection={besideSection}
+      underSection={underSection}
       onNextDocument={onNextDocument}
       instead={
         one.word ? (

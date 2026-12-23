@@ -1,5 +1,6 @@
 import "./load-test-env";
 import { existsSync } from "node:fs";
+import JSZip from "jszip";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
@@ -7,12 +8,20 @@ import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { chromePath } from "@/lib/pdf/chrome-path";
+import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
+import { renderDocumentDocx } from "@/server/generation/render-document-docx";
 import { updateTemplate } from "@/server/templates/update-template";
 import { openGenerateScreen, type GenerateScreen } from "../helpers/open-generate-screen";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeGenerateFixture } from "./helpers/make-generate-fixture";
 
-vi.mock("@/lib/pdf/html-to-pdf", () => ({ htmlToPdf: async () => new TextEncoder().encode("%PDF-1.4 ZZ UX TEST") }));
+const printed = vi.hoisted(() => [] as unknown[]);
+vi.mock("@/lib/pdf/html-to-pdf", () => ({
+  htmlToPdf: async (input: unknown) => {
+    printed.push(input);
+    return new TextEncoder().encode("%PDF-1.4 ZZ UX TEST");
+  },
+}));
 vi.mock("@/lib/pdf/convert-docx-to-pdf", () => ({ convertDocxToPdf: async () => ({ kind: "unavailable" }) }));
 
 // Generate documents in a real Chrome with the real server functions behind it: skipped when Chrome is not installed. No server and no network.
@@ -161,7 +170,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     const has = async () => expect(await paper()).toContain("who has agreed to act ZZ MY OWN WORDS");
     await fill("effective.date", "2027-03-01");
     await has();
-    await page.locator(".sec-tick ::-p-text(Open a bank account)").click();
+    await page.locator(".live-sections ::-p-text(Open a bank account)").click();
     await quiet();
     await has();
     expect(await paper()).toContain("That an account be opened with");
@@ -237,6 +246,27 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await fill("effective.date", "2027-02-01");
     await company(t.companies[1]!.id);
     expect(words(await paper())).toBe(words(unopened));
+    expect(failures).toEqual([]);
+  }, 60_000);
+
+  it("what is missing is named as the question is, and the colours of the page are in nothing that is made: not the draft, its PDF, its Word file nor the kept batch", async () => {
+    await start([t.consent]);
+    expect(await page.$$(".tpl-paper .oak-field-blank")).not.toEqual([]);
+    expect(await page.$$(".tpl-paper .oak-field-filled")).not.toEqual([]);
+    await fill("meeting.date", "2027-01-15");
+    await quiet();
+    const kept = await page.evaluate(() => JSON.stringify(sessionStorage));
+    printed.length = 0;
+    await create("Create draft");
+    expect(await said()).toMatch(/Missing: [^.]*New director/);
+    expect(await said()).not.toMatch(/New name/);
+    const draft = (await made())[0]!;
+    await readGeneratedPdf(ctx, { documentId: draft.id });
+    const word = await JSZip.loadAsync(await renderDocumentDocx(ctx, draft));
+    const xml = await Promise.all(Object.values(word.files).filter((one) => one.name.endsWith(".xml")).map((one) => one.async("string")));
+    expect(printed.length).toBeGreaterThan(0);
+    expect(xml.join("")).toContain("agree to act as a director");
+    for (const one of [kept, JSON.stringify(draft), JSON.stringify(printed), xml.join("")]) expect(one).not.toMatch(/oak-field-(blank|filled)|mark-(open|filled)|FED7AA|DCFCE7|C2410C/i);
     expect(failures).toEqual([]);
   }, 60_000);
 

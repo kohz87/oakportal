@@ -831,7 +831,7 @@ tests/integration/signature-boxes.invariants.test.ts — From template to box th
 tests/integration/generation-repeats.test.ts — Sections for each person through generation: everyone or the picked ones, ID numbers read only for who is printed, answers about each person, contact lists
 tests/integration/live-documents-join.test.ts — Live documents under the rules of the others: typed ID numbers, people who left, the document's year, refused writes, automation values
 tests/integration/live-documents.test.ts — Making, saving, finalising and picking in live documents; clashes; ID numbers; letters refreshed
-tests/integration/live-editor-browser.test.ts — The live document screen in a real Chrome: answers, picks, rules, ticks, popover, blanks, paste, undo, a refused save, 60 pages
+tests/integration/live-editor-browser.test.ts — The live document screen in a real Chrome: answers, picks, rules, switches, popover, blanks and their colours, the page on a phone, paste, undo, a refused save, 60 pages
 
 ## tests/integration/helpers
 tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups

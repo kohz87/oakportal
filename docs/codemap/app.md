@@ -2055,7 +2055,6 @@ src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx — Prefil
 src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Request missing items button per company with empty fields
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 1: pick companies, beside the templates
-src/app/(staff)/documents/generate/_components/SectionTickRow.tsx — One section with its tick and why it is on or off
 src/app/(staff)/documents/generate/_components/PersonQuestion.tsx — One person picked from the company's people, found in contacts, or typed
 src/app/(staff)/documents/generate/_components/FeeQuestion.tsx — One fee picked from the company's services, or another amount typed
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's floating bar: Back and why Next is off, saved note, Discard, Save & Exit, primary button
@@ -2071,7 +2070,8 @@ src/app/(staff)/documents/generate/_lib/page-templates.ts — One page of the wi
 src/app/(staff)/documents/generate/_lib/page-templates.test.ts — Tests for pageTemplates
 src/app/(staff)/documents/generate/_components/BatchResultCard.test.tsx — Tests the list of drafts while they are made and after
 src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The drafts of the batch while they are made and after, each with its own status. One that failed can be tried again; the others carry on
-src/app/(staff)/documents/generate/_components/DocumentSwitch.tsx — Which document of the batch is on the screen: a list of companies and a button for each document with the number of its blanks
+src/app/(staff)/documents/generate/_components/DocumentSwitch.tsx — Which document of the batch is on the screen: a list of companies and a button for each document, with the number of its blanks or a check mark
+src/app/(staff)/documents/generate/_components/DocumentSwitch.test.tsx — Tests that each document and company says how many blanks it has, or that it is complete, in words too
 src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 2: every document of the batch before it is made, one at a time in the live editor, with a switch between them. The documents of a company are read when it is first shown
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
@@ -2079,9 +2079,9 @@ src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of o
 src/app/(staff)/documents/generate/_components/SetupMoreQuestions.tsx — The questions with no place of their own in the text, because the answer decides what is printed or is written out as whole paragraphs. The page follows as soon as it is read again
 src/app/(staff)/documents/generate/_components/SetupNotice.tsx — Something about the documents that changed without the person's doing, or stands in the way, with the one thing to do about it
 src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happened to these documents that nobody on this page did, above them: somebody who was chosen is gone, a template was saved in Setup, wording that does not fit its text any more, and what stands in the way with no box to say it under
-src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one listed person is asked, under their tick. A blank answer is told only once something was typed there, so ticking someone does not turn their empty boxes red
+src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one listed person is asked, under their switch. A blank answer is told as wrong only once something was typed there
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
-src/app/(staff)/documents/generate/_components/SharedLine.tsx — The line under a box that several documents share: which ones follow, and the way to answer for this document alone and back
+src/app/(staff)/documents/generate/_components/SharedLine.tsx — The one quiet line under a box or switch that several documents or companies share, and the way to answer for this document alone and back
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
@@ -2089,7 +2089,10 @@ src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line under "
 src/app/(staff)/documents/generate/_lib/clear-wizard-sessions.ts — Forgets every kept batch on sign-out and workspace switch
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
-src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
+src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — What is missing per company across its drafts, each field once, by the question's own words
+src/app/(staff)/documents/generate/_lib/company-blanks.ts — The blanks of all documents of a company together; null while a document that may have some was not read
+src/app/(staff)/documents/generate/_lib/company-blanks.test.ts — Tests that a company is complete only when every document of it is
+src/app/(staff)/documents/generate/_lib/missing-field.ts — A field a made draft has no value for: its key and the words the question has
 src/app/(staff)/documents/generate/_lib/item-status-view.ts — pill label and tone per status
 src/app/(staff)/documents/generate/_lib/master-field-keys.ts — keys the batch must fill in
 src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the batch and renders items in order
@@ -3837,33 +3840,36 @@ src/app/(staff)/documents/generated/[id]/history/actions/restore-document-versio
 
 ## src/app/(staff)/documents/_live/_components
 src/app/(staff)/documents/_live/_components/BlankStepper.test.tsx — What is left blank is told beside the blanks and counts as none
-src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and how the text works
+src/app/(staff)/documents/_live/_components/BlankStepper.tsx — The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and what the colours mean
 src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when a field in the text is clicked: its value, where it came from, and the two ways to change it: everywhere it stands, or only here as the person's own words
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
 src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the formatting bar at the left, its sections, people and questions at the right
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing
-src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards "Directors who sign": a tick for each person a repeated section prints for
+src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards "Directors who sign": a switch for each person a repeated section prints for
 src/app/(staff)/documents/_live/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
+src/app/(staff)/documents/_live/_components/LiveSections.tsx — The sections of a live document, each with a switch
 src/app/(staff)/documents/_live/_components/SamePerson.tsx — Asks whether another name for a listed person is a corrected spelling or somebody else
-src/app/(staff)/documents/_live/_components/SectionTicks.tsx — The sections of a live document with their ticks
 
 ## src/app/(staff)/documents/_live/_lib
 src/app/(staff)/documents/_live/_lib/chosen-field.ts — The field to change when a place of the text is clicked, also inside a signature block
+src/app/(staff)/documents/_live/_lib/answer-mark.ts — How a question stands: to fill in (orange), filled in (green), or without an answer that leaves no blank
 src/app/(staff)/documents/_live/_lib/count-field-places.ts — How many times the text shows this field, of the same person when it is a listed person's
 src/app/(staff)/documents/_live/_lib/desk-types.ts — How a page asks the server about one person or fee that is picked: for a made document, or for one that is not made yet. Neither saves anything
 src/app/(staff)/documents/_live/_lib/focus-first.ts — Puts the keyboard in the first box of a panel without moving the page
+src/app/(staff)/documents/_live/_lib/keep-box-clear.ts — Moves the box somebody enters out from under the page on top (on a phone) and the bar at the foot
 src/app/(staff)/documents/_live/_lib/live-answer-now.test.ts — Tests which listed fee or typed amount the document's amount shows as
 src/app/(staff)/documents/_live/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has
 src/app/(staff)/documents/_live/_lib/live-people-lists.test.ts — Tests the rows, order, notes and titles of the people cards
 src/app/(staff)/documents/_live/_lib/live-people-lists.ts — The lists of people a live document prints, each with whoever is in it and whoever could be
-src/app/(staff)/documents/_live/_lib/live-section-reason.ts — Why this document has a section or not, in a line under its tick
+src/app/(staff)/documents/_live/_lib/live-section-reason.ts — What decides a section, in a line under its switch: that it is required, or its rule
 src/app/(staff)/documents/_live/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
+src/app/(staff)/documents/_live/_lib/open-questions.ts — The questions the page counts a blank for, so that boxes, page and counts always say the same
 src/app/(staff)/documents/_live/_lib/record-value.ts — What the records say for a value somebody changed, to go back to: as the document was made with it, else as the page read it (record). Null when it is not known, and for a field that still has it
 src/app/(staff)/documents/_live/_lib/scroll-to-place.ts — Brings a place of the page into view when it is out of sight, moving as little as it can: the page itself where it scrolls in a small window of its own (on a phone), else the screen
 src/app/(staff)/documents/_live/_lib/set-live-values.ts — The document's values with these changed, by this person, now. person is set when they are the details of one listed person
 src/app/(staff)/documents/_live/_lib/tickable-sections.test.ts — Tests that a document with only required sections lists none
-src/app/(staff)/documents/_live/_lib/tickable-sections.ts — The sections a document lists with a tick
+src/app/(staff)/documents/_live/_lib/tickable-sections.ts — The sections a document lists with a switch
 src/app/(staff)/documents/_live/_lib/typed-details.test.ts — Tests that a masked ID number keeps its owner, and goes with the person it belonged to
 src/app/(staff)/documents/_live/_lib/typed-details.ts — The other details of a typed person, keeping whose a masked ID number is while nobody touched it
 src/app/(staff)/documents/_live/_lib/typed-value.ts — A value somebody typed in the document itself

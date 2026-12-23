@@ -20,6 +20,8 @@ export interface CreateBatchOptions {
   draftId: string | null;
   templateName: (id: string) => string;
   companyName: (id: string) => string;
+  /** The words a template asks a field with. */
+  questionLabel: (templateId: string, key: string) => string;
   /** The page goes to the document something is wrong with. */
   onShow: (at: DocumentAt) => void;
   /** The batch exists now, and its saved draft is gone. */
@@ -28,7 +30,7 @@ export interface CreateBatchOptions {
 
 // Create: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one. Every document somebody opened is
 // sent as its page shows it; the server makes each again from the same answers and takes the page only as an edit of that.
-export function useCreateBatch({ latest, documents, at, draftId, templateName, companyName, onShow, onStarted }: CreateBatchOptions) {
+export function useCreateBatch({ latest, documents, at, draftId, templateName, companyName, questionLabel, onShow, onStarted }: CreateBatchOptions) {
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "checking" | "running" | "finished">("open");
@@ -38,6 +40,12 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
   const shownOf = ({ companyId, templateId }: DocumentAt): string | undefined => {
     const one = documents.opened()[companyId]?.documents.find((known) => known.templateId === templateId);
     return one && !one.word ? JSON.stringify(one.live) : undefined;
+  };
+
+  // The words of the page, which a document nobody opened has from its template.
+  const labelOf = ({ companyId, templateId }: DocumentAt, key: string): string => {
+    const fields = documents.opened()[companyId]?.documents.find((known) => known.templateId === templateId)?.live.state.fields ?? {};
+    return Object.hasOwn(fields, key) ? fields[key]!.label : questionLabel(templateId, key);
   };
 
   // What has to be looked at first, in words, or null when the batch may start.
@@ -76,7 +84,7 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
     }
     const { templateIds, companyIds, masterValues, companyAnswers, personAnswers, people, own, sectionTicks, versions } = latest();
     const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draftId: draftId ?? undefined };
-    const outcome = await runGenerationBatch(input, shownOf, (next, id) => {
+    const outcome = await runGenerationBatch(input, { shownOf, labelOf }, (next, id) => {
       setRows(next);
       setBatchId(id);
       setPhase("running");
@@ -98,7 +106,7 @@ export function useCreateBatch({ latest, documents, at, draftId, templateName, c
     const problem = documents.opened()[row.companyId] ? await documents.read(row.companyId) : null;
     if (problem) return put({ status: "FAILED", message: problem });
     const shown = shownOf(row);
-    put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }));
+    put(await runBatchItem({ batchId, itemId: row.itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf(row, key)));
   };
 
   return { rows, batchId, phase, error, create, retry };

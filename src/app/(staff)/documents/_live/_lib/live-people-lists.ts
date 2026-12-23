@@ -15,7 +15,7 @@ export type LivePeopleList = { list: string; title: string; subtitle: string; ro
 const TITLES = { directors: "Directors", shareholders: "Shareholders", officers: "Officers", contacts: "", resolutions: "Resolutions" } as const;
 
 // The lists of people the repeated sections of a document print, each with whoever is in it and whoever could be. offered holds whom the
-// company lists today. The rows keep their order while people are ticked: the company's own first, then the others by name. A person with two
+// company lists today. The rows keep their order while people are switched on and off: the company's own first, then the others by name. A person with two
 // shareholdings is one row. The signers and representatives of an agreement are changed on the agreement, so their lists are not here.
 export function livePeopleLists(state: LiveState, offered: Readonly<Record<string, readonly Party[]>>): LivePeopleList[] {
   return Object.keys(state.people).flatMap((list) => {

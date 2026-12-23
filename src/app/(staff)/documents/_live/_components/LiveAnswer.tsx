@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { fieldInputValue } from "@/lib/live-doc/field-input-value";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { printFieldValue } from "@/lib/live-doc/print-field-value";
@@ -10,6 +10,7 @@ import type { Party } from "@/lib/templates/party/party-types";
 import { FeeQuestion } from "../../generate/_components/FeeQuestion";
 import { FieldInput } from "../../generate/_components/FieldInput";
 import { PersonQuestion } from "../../generate/_components/PersonQuestion";
+import type { AnswerMark } from "../_lib/answer-mark";
 import type { DeskAsks } from "../_lib/desk-types";
 import { liveAnswerNow } from "../_lib/live-answer-now";
 import type { LiveValues } from "../_lib/set-live-values";
@@ -26,13 +27,15 @@ export interface LiveAnswerProps {
   question: CompanyQuestion | null;
   /** Unique on the page. */
   name: string;
-  hint?: string;
+  hint?: ReactNode;
+  /** How this question and those it brings along stand, by key, beside the page. */
+  markOf?: (key: string) => AnswerMark;
   /** The changed values as they print: the answer, and the other details a person brings. */
   onChange: (values: LiveValues) => void;
 }
 
 // The box of one question in a live document, from its type. What is typed stays in the box as typed while the document shows it printed.
-export function LiveAnswer({ asks, state, spec, question, name, hint, onChange }: LiveAnswerProps) {
+export function LiveAnswer({ asks, state, spec, question, name, hint, markOf, onChange }: LiveAnswerProps) {
   const value = state.fields[spec.key]!.value;
   // What was put in here, and the value it gave. Once the document says something else (an undo, the other box of this field) that shows.
   const [draft, setDraft] = useState<{ text?: string; answer?: CompanyAnswer; value: string } | null>(null);
@@ -47,7 +50,7 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, onChange }
       setDraft({ text, value: printed });
       if (printed !== value) onChange({ [spec.key]: typedValue(printed) });
     };
-    return <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} problem={asks.problems?.[spec.key]} hint={hint} onChange={type} />;
+    return <FieldInput spec={spec} name={name} value={mine?.text ?? fieldInputValue(value, spec.type)} problem={asks.problems?.[spec.key]} hint={hint} mark={markOf?.(spec.key)} onChange={type} />;
   }
 
   const answerWith = async (answer: CompanyAnswer, party?: Party) => {
@@ -78,9 +81,9 @@ export function LiveAnswer({ asks, state, spec, question, name, hint, onChange }
   return (
     <div className="live-answer">
       {question.type === "person" ? (
-        <PersonQuestion question={question} source={from} answer={answer} details={Object.fromEntries(question.details.map(({ key }) => [key, state.fields[key]?.value ?? ""]))} contacts={{ ...asks.contacts, ...found }} name={name} problems={problems} onAnswer={(next, party) => void answerWith(next, party)} />
+        <PersonQuestion question={question} source={from} answer={answer} details={Object.fromEntries(question.details.map(({ key }) => [key, state.fields[key]?.value ?? ""]))} contacts={{ ...asks.contacts, ...found }} name={name} problems={problems} markOf={markOf} onAnswer={(next, party) => void answerWith(next, party)} />
       ) : (
-        <FeeQuestion question={question} source={from} answer={answer} name={name} problem={problems[question.key]} onAnswer={(next) => void answerWith(next)} />
+        <FeeQuestion question={question} source={from} answer={answer} name={name} problem={problems[question.key]} mark={markOf?.(question.key)} onAnswer={(next) => void answerWith(next)} />
       )}
       {hint ? <span className="foot-note">{hint}</span> : null}
       {error ? (

@@ -12,13 +12,13 @@ export interface SharedLineProps {
   onOwn: (own: boolean) => void;
 }
 
-// The line under a box that several documents share: which ones follow, and the way to answer for this document alone and back.
+// The one quiet line under a box or a switch that several documents or companies share: which ones follow, and the way to answer for this document alone and back.
 export function SharedLine({ others, companies = 1, own, label, onOwn }: SharedLineProps) {
   if (!own && others.length === 0 && companies < 2) return null;
-  const where = [others.length > 0 ? "Also in " + joinNames(others.length > 3 ? [...others.slice(0, 2), others.length - 2 + " more"] : [...others]) : "", companies > 1 ? "for all " + companies + " companies" : ""].filter(Boolean).join(", ");
+  const where = [companies > 1 ? "For all " + companies + " companies" : "", others.length > 0 ? (companies > 1 ? "also in " : "Also in ") + joinNames(others.length > 3 ? [...others.slice(0, 2), others.length - 2 + " more"] : [...others]) : ""].filter(Boolean).join(", ");
   return (
-    <p className="foot-note live-links">
-      <span>{own ? "Only in this document" : where[0]!.toUpperCase() + where.slice(1)}</span>
+    <p className="foot-note live-links live-shared">
+      <span title={own ? undefined : where}>{own ? "Only in this document" : where}</span>
       <button type="button" className="live-link" aria-label={(own ? "Same as the others: " : "Only here: ") + label} onClick={() => onOwn(!own)}>
         {own ? "Same as the others" : "Only here"}
       </button>

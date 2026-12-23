@@ -14,7 +14,7 @@ import { nodeFieldLook } from "./node-field-look";
 import { numberDecorations } from "./number-decorations";
 import { textBlockKey } from "./text-block-key";
 
-// What the editor of a live document draws over the text: each field's value or, on amber, its name; the lines of each signature block; the numbers; what each reference points
+// What the editor of a live document draws over the text: each field's value on green or, on orange, its name; the lines of each signature block; the numbers; what each reference points
 // to; where a section starts a new page; and a line beside each paragraph that is no longer as it was made (made holds how those read).
 export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null): DecorationSet {
   const state = doc.attrs.live as LiveState | null;
@@ -38,7 +38,9 @@ export function liveDecorations(doc: ProseNode, made: ReadonlySet<string> | null
       const blank = !field?.value.trim() && !field?.mayBeBlank;
       const label = field?.label ?? String(node.attrs.key);
       const next = parent?.maybeChild(index + 1)?.text ?? "";
-      add({ class: blank ? "oak-field oak-field-blank" : "oak-field", title: label }, { fieldText: blank ? label : printFieldLook(field!.value, nodeFieldLook(node.marks), next) });
+      // A detail that is empty and prints nothing is neither to fill in nor filled in.
+      const mark = blank ? " oak-field-blank" : field!.value.trim() ? " oak-field-filled" : "";
+      add({ class: "oak-field" + mark, title: label }, { fieldText: blank ? label : printFieldLook(field!.value, nodeFieldLook(node.marks), next) });
     } else if (type === OAK_REF) {
       const id = String(node.attrs.sectionId);
       const target = targets.get(id);

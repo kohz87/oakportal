@@ -10,6 +10,7 @@ import { generatedBatchHref } from "@/lib/links/generated-batch-href";
 import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
+import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { batchCountText } from "../_lib/batch-count-text";
 import { chooseTemplates } from "../_lib/choose-templates";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
@@ -96,6 +97,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     draftId,
     templateName,
     companyName,
+    questionLabel: (templateId, key) => templates.find((template) => template.id === templateId)?.fieldSpecs.find((spec) => spec.key === key)?.label ?? ruleFieldLabel(key),
     onShow: setWanted,
     onStarted: () => {
       // The saved draft is removed once the batch has started.

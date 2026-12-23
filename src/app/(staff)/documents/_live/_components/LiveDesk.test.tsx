@@ -23,13 +23,38 @@ describe("the questions beside a live document", () => {
     return html.slice(html.indexOf('aria-label="Questions of this document">'));
   };
 
-  it("speaks of sections only when there are sections to tick", () => {
+  it("speaks of sections only when there are sections to switch", () => {
     expect(side([line("At {{venue}}")])).toContain("Change an answer and the document follows.");
-    expect(side([{ type: "oakSection", attrs: newSectionAttrs("a", "ZZ", "on"), content: [line("At {{venue}}")] }])).toContain("Only what the ticked sections need.");
+    expect(side([{ type: "oakSection", attrs: newSectionAttrs("a", "ZZ", "on"), content: [line("At {{venue}}")] }])).toContain("Only what the sections that are on need.");
+  });
+
+  it("a section is a switch with nothing under it but what decides it; a required one is on and cannot be changed", () => {
+    const html = side([
+      { type: "oakSection", attrs: { ...newSectionAttrs("a", "ZZ First", "on"), use: "required" }, content: [line("ZZ")] },
+      { type: "oakSection", attrs: newSectionAttrs("b", "ZZ Second", "on"), content: [line("ZZ")] },
+      { type: "oakSection", attrs: { ...newSectionAttrs("c", "ZZ Third", "off"), rule: { field: "nominee", op: "equals", value: "Yes" } }, content: [line("ZZ")] },
+    ]);
+    expect(html.match(/role="switch"/g)).toHaveLength(3);
+    expect(html).toMatch(/<input[^>]*disabled=""[^>]*checked=""[^>]*>.*?ZZ First.*?Required.*?ZZ Second/);
+    expect(html.match(/disabled=""/g)).toHaveLength(1);
+    expect(html).not.toMatch(/Template default|[Uu]ntick|ticked/);
+  });
+
+  it("a question says how it stands in words, beside its mark: to fill in, filled in, or only not answered", () => {
+    const html = side([
+      line("At {{venue}} on {{day}}."),
+      { type: "oakSection", attrs: { ...newSectionAttrs("c", "ZZ Third", "off"), rule: { field: "nominee", op: "equals", value: "Yes" } }, content: [line("ZZ")] },
+    ], { day: "1 Jan 2027" });
+    const box = (key: string) => new RegExp('data-live-key="' + key + '".*?(?=data-live-key|$)').exec(html)![0];
+    expect(box("venue")).toMatch(/class="field mark-open".*class="live-open">No answer yet</);
+    expect(box("day")).toMatch(/class="field mark-filled"/);
+    expect(box("day")).not.toContain("No answer yet");
+    expect(box("nominee")).toMatch(/class="field mark-quiet".*No answer yet/);
+    expect(box("nominee")).not.toContain("live-open");
   });
 
   // The stylesheet gives the document the full width when this side is empty (:empty), so nothing at all may be drawn.
-  it("is truly empty when there is nothing to tick or to ask", () => {
+  it("is truly empty when there is nothing to switch or to ask", () => {
     expect(side([line("ZZ")])).toMatch(/^aria-label="Questions of this document"><\/div>/);
   });
 

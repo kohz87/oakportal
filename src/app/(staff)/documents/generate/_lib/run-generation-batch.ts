@@ -7,9 +7,12 @@ const LOST_CONTACT = "Oakportal could not be reached. Check your connection, the
 
 export type BatchRunOutcome = { ok: true; batchId: string } | { ok: false; error: string };
 
-// Starts the batch, then makes the drafts one at a time so each row shows its own progress. shownOf: a document as its page showed it; undefined for one nobody
-// opened, which is made from the same answers.
-export async function runGenerationBatch(input: StartBatchInput, shownOf: (at: DocumentAt) => string | undefined, onUpdate: (rows: RunRow[], batchId: string) => void): Promise<BatchRunOutcome> {
+// What the page knows of its documents. shownOf: a document as its page showed it; undefined for one nobody opened, which is made from the same answers. labelOf: the
+// words a document asks a field with.
+export type BatchPage = { shownOf: (at: DocumentAt) => string | undefined; labelOf: (at: DocumentAt, key: string) => string };
+
+// Starts the batch, then makes the drafts one at a time so each row shows its own progress.
+export async function runGenerationBatch(input: StartBatchInput, { shownOf, labelOf }: BatchPage, onUpdate: (rows: RunRow[], batchId: string) => void): Promise<BatchRunOutcome> {
   const started = await startGenerationBatchAction(input).catch(() => null);
   if (!started) return { ok: false, error: LOST_CONTACT };
   if (!started.ok) return { ok: false, error: started.error };
@@ -23,7 +26,7 @@ export async function runGenerationBatch(input: StartBatchInput, shownOf: (at: D
   for (const { itemId, companyId, templateId } of started.items) {
     put(itemId, { status: "GENERATING" });
     const shown = shownOf({ companyId, templateId });
-    put(itemId, await runBatchItem({ batchId, itemId, ...(shown === undefined ? {} : { shown }) }));
+    put(itemId, await runBatchItem({ batchId, itemId, ...(shown === undefined ? {} : { shown }) }, (key) => labelOf({ companyId, templateId }, key)));
   }
   return { ok: true, batchId };
 }

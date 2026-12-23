@@ -10,6 +10,11 @@ const row = { itemId: "i", documentId: "d", templateId: "t", title: "ZZ Letter",
 const card = (more: Partial<Parameters<typeof BatchResultCard>[0]>) => renderToStaticMarkup(<BatchResultCard rows={[row]} slow={false} finished={false} onRetry={() => undefined} {...more} />);
 
 describe("BatchResultCard", () => {
+  it("a draft that waits for its turn says Waiting, not Draft", () => {
+    const html = card({ rows: [row, { ...row, itemId: "j", status: "NOT_STARTED" }] });
+    expect(html).toContain(">Waiting<");
+    expect(html).not.toContain(">Draft<");
+  });
   it("says nothing extra before the time limit", () => expect(card({})).not.toContain("taking longer than usual"));
   it("past the time limit, says so and links to Generated documents", () => {
     const html = card({ slow: true });

@@ -20,7 +20,7 @@ export function RequestMissingPanel({ rows }: { rows: RunRow[] }) {
           <div key={group.companyId} className="li">
             <span className="a">
               <b>{group.companyName}</b>
-              <span>{group.keys.length + (group.keys.length === 1 ? " field has" : " fields have") + " no data"}</span>
+              <span>{group.missing.length + (group.missing.length === 1 ? " field has" : " fields have") + " no data"}</span>
             </span>
             {sent.includes(group.companyId) ? (
               <Pill tone="green">Request sent</Pill>
@@ -37,7 +37,7 @@ export function RequestMissingPanel({ rows }: { rows: RunRow[] }) {
           key={open.companyId}
           companyId={open.companyId}
           companyName={open.companyName}
-          keys={open.keys}
+          missing={open.missing}
           onCancel={() => setOpenId(null)}
           onSent={() => {
             setSent((previous) => (previous.includes(open.companyId) ? previous : [...previous, open.companyId]));

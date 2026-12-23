@@ -14,12 +14,12 @@ export interface BlankStepperProps {
   onNext: () => void;
 }
 
-// The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and how the text works.
+// The line above the text: how many blanks are left and a way to walk through them, what is left blank and prints nothing, and what the colours mean.
 export function BlankStepper({ blanks, leftBlank, deadRefs, more = false, typed = true, onNext }: BlankStepperProps) {
   return (
     <div className="live-strip">
       <span role="status">
-        <Pill tone={blanks > 0 ? "amber" : "green"}>{blanks > 0 ? countNoun(blanks, "blank") : "No blanks"}</Pill>
+        <Pill tone={blanks > 0 ? "orange" : "green"}>{blanks > 0 ? countNoun(blanks, "blank") : "No blanks"}</Pill>
       </span>
       {blanks > 0 || more ? (
         <Button size="sm" onClick={onNext}>
@@ -28,7 +28,7 @@ export function BlankStepper({ blanks, leftBlank, deadRefs, more = false, typed 
       ) : null}
       {leftBlank ? <span>{"Left blank: " + leftBlank}</span> : null}
       {deadRefs > 0 ? <span className="live-warn">{countNoun(deadRefs, "reference") + " to a section that is off"}</span> : null}
-      {typed ? <span className="live-strip-end">Type anywhere on the page. Violet line: your wording.</span> : null}
+      <span className="live-strip-end">{"Orange: to fill in. Green: filled in." + (typed ? " Violet line: your wording." : "")}</span>
     </div>
   );
 }

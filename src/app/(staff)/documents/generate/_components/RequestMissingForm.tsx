@@ -7,20 +7,19 @@ import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormError } from "../../../_shared/FormError";
 import { createDocumentRequestAction } from "../../../companies/[id]/actions/create-document-request-action";
-import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
-import { missingKeyLabel } from "../_lib/missing-key-label";
+import type { MissingField } from "../_lib/missing-field";
 import { loadRequestContactsAction } from "../actions/load-request-contacts-action";
 
 export interface RequestMissingFormProps {
   companyId: string;
   companyName: string;
-  keys: string[];
+  missing: MissingField[];
   onSent: () => void;
   onCancel: () => void;
 }
 
 // The company's document request, prefilled with what the drafts are missing. It is the same request the company page sends.
-export function RequestMissingForm({ companyId, companyName, keys, onSent, onCancel }: RequestMissingFormProps) {
+export function RequestMissingForm({ companyId, companyName, missing, onSent, onCancel }: RequestMissingFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(createDocumentRequestAction, null);
   const [contacts, setContacts] = useState<RequestContact[] | null>(null);
   useEffect(() => {
@@ -53,11 +52,11 @@ export function RequestMissingForm({ companyId, companyName, keys, onSent, onCan
       </fieldset>
       <fieldset className="fs">
         <legend>What you need</legend>
-        {keys.map((key) => (
+        {missing.map(({ key, label }) => (
           <label className="tgl" key={key}>
-            <input type="checkbox" name="item" value={"Details for: " + missingKeyLabel(key, ruleFieldLabel)} defaultChecked />
+            <input type="checkbox" name="item" value={"Details for: " + label} defaultChecked />
             <span>
-              <b>{missingKeyLabel(key, ruleFieldLabel)}</b>
+              <b>{label}</b>
             </span>
           </label>
         ))}

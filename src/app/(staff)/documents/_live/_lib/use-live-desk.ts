@@ -48,7 +48,7 @@ export interface LiveDeskOptions {
 }
 
 // The editor of a live document, whoever made the page round it: its text, its values, and every way to change them. Each change is one step of the text
-// editor, so Undo takes back a value or a tick like any typing. It stores nothing.
+// editor, so Undo takes back a value or a switch like any typing. It stores nothing.
 export function useLiveDesk({ live: opened, made, read, userId, reader, held, settle, onChange }: LiveDeskOptions) {
   const { toast } = useToast();
   const [popAt, setPopAt] = useState<number | null>(null);
@@ -104,7 +104,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
     toast(movedSectionsText(moved), { key: "live-document", action: { label: "Undo", onClick: undo } });
     return true;
   };
-  const tick = (id: string, on: boolean) => {
+  const switchSection = (id: string, on: boolean) => {
     if (!editor) return;
     const now = readLiveEditor(editor.state.doc);
     const next = toggleSection(now, id, on, "person");
@@ -123,7 +123,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
       setPicking(key);
       const result = await reader.person(list, key).catch(() => null);
       setPicking(null);
-      if (!result?.ok) return toast(result?.error ?? "Oakportal could not be reached. Check your connection and tick again.", { key: "live-document" });
+      if (!result?.ok) return toast(result?.error ?? "Oakportal could not be reached. Check your connection and try again.", { key: "live-document" });
       adding = result.people.map((person) => ({ ...person, parked: {} }));
       // The page may be gone, or more may have been typed meanwhile.
       if (editor.isDestroyed) return;
@@ -176,7 +176,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
   useEffect(() => {
     showLatest.current = showRead;
   });
-  return { editor, doc, live, popAt, setPopAt, picking, change, tick, setPerson, showLatest, markPlace, placeAt, placeOf, goTo, nextBlank };
+  return { editor, doc, live, popAt, setPopAt, picking, change, switchSection, setPerson, showLatest, markPlace, placeAt, placeOf, goTo, nextBlank };
 }
 
 export type LiveDeskState = ReturnType<typeof useLiveDesk>;

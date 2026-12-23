@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { answerMark } from "../../_live/_lib/answer-mark";
 import type { DocumentAt } from "../_lib/document-at";
 import { ownAnswers } from "../_lib/own-answers";
 import { setOwnAnswer } from "../_lib/set-own-answer";
@@ -16,6 +17,9 @@ export interface SetupMoreQuestionsProps {
   under: (key: string) => ReactNode;
 }
 
+// None of them is a blank on the page.
+const NONE: ReadonlySet<string> = new Set();
+
 // The questions with no place of their own in the text, because the answer decides what is printed or is written out as whole paragraphs. The page follows as
 // soon as it is read again.
 export function SetupMoreQuestions({ specs, at, state, change, problems, under }: SetupMoreQuestionsProps) {
@@ -25,12 +29,16 @@ export function SetupMoreQuestions({ specs, at, state, change, problems, under }
   return (
     <Card title="What it says" subtitle="These answers decide what the text holds.">
       <div className="live-questions">
-        {specs.map((spec) => (
-          <div key={spec.key} className="live-box">
-            <FieldInput spec={spec} name={"more-" + spec.key} value={own[spec.key] ?? state.masterValues[spec.key] ?? ""} problem={problems[spec.key]} onChange={(value) => answer(spec.key, value)} />
-            {under(spec.key)}
-          </div>
-        ))}
+        {specs.map((spec) => {
+          const value = own[spec.key] ?? state.masterValues[spec.key] ?? "";
+          const mark = answerMark(NONE, spec.key, value);
+          return (
+            <div key={spec.key} className="live-box">
+              <FieldInput spec={spec} name={"more-" + spec.key} value={value} problem={problems[spec.key]} mark={mark} hint={mark === "quiet" ? "No answer yet" : undefined} onChange={(next) => answer(spec.key, next)} />
+              {under(spec.key)}
+            </div>
+          );
+        })}
       </div>
     </Card>
   );

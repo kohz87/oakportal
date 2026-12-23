@@ -5,6 +5,7 @@ import { liveFieldSpecs } from "@/lib/live-doc/live-field-specs";
 import type { LiveQuestion } from "@/lib/live-doc/live-questions";
 import { liveSourceText } from "@/lib/live-doc/live-source-text";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
+import { answerMark } from "../_lib/answer-mark";
 import type { DeskAsks } from "../_lib/desk-types";
 import { recordValue } from "../_lib/record-value";
 import type { LiveValues } from "../_lib/set-live-values";
@@ -19,12 +20,14 @@ export interface LiveQuestionsProps {
   record: Readonly<Record<string, string>>;
   /** What else stands under a box. */
   under?: (key: string) => ReactNode;
+  /** The questions the page shows a blank for. */
+  open: ReadonlySet<string>;
   onChange: (values: LiveValues) => void;
 }
 
 // The boxes of these questions, each with where its answer came from and where it is used. The other details of a person
 // (an address, an ID number) belong to that person's question, so they have no box of their own here.
-export function LiveQuestions({ asks, live, questions, made, record, under, onChange }: LiveQuestionsProps) {
+export function LiveQuestions({ asks, live, questions, made, record, under, open, onChange }: LiveQuestionsProps) {
   const { state } = live;
   const specs = liveFieldSpecs(state);
   const { questions: picked } = splitCompanyQuestions(specs);
@@ -33,12 +36,23 @@ export function LiveQuestions({ asks, live, questions, made, record, under, onCh
     .filter((one) => !details.has(one.key))
     .map(({ key, places, decides }) => {
       const field = state.fields[key]!;
-      const from = field.value === "" ? "No answer yet" : asks.sourceText?.(key, field) ?? liveSourceText({ source: field.source, note: field.sourceNote, name: field.byId ? (asks.names[field.byId] ?? null) : null });
-      const hint = [from, places > 1 ? "used in " + countNoun(places, "place") : "", decides ? "decides a section" : ""].filter(Boolean).join(" · ");
+      const question = picked.find((one) => one.key === key) ?? null;
+      const markOf = (one: string) => answerMark(open, one, state.fields[one]?.value ?? "");
+      const lacks = question?.type === "person" ? question.details.filter((detail) => open.has(detail.key)).map((detail) => state.fields[detail.key]?.label ?? detail.label) : [];
+      const blank = field.value.trim() === "" ? "No answer yet" : lacks.length > 0 ? "No answer yet: " + lacks.join(", ") : "";
+      const from = field.value.trim() === "" ? "" : asks.sourceText?.(key, field) ?? liveSourceText({ source: field.source, note: field.sourceNote, name: field.byId ? (asks.names[field.byId] ?? null) : null });
+      const more = [from, places > 1 ? "used in " + countNoun(places, "place") : "", decides ? "decides a section" : ""].filter(Boolean).join(" · ");
+      const hint = (
+        <>
+          {blank ? <span className={markOf(key) === "open" || lacks.length > 0 ? "live-open" : undefined}>{blank}</span> : null}
+          {blank && more ? " · " : ""}
+          {more}
+        </>
+      );
       const back = recordValue(live, key, made, record);
       return (
         <div key={key} className="live-box" data-live-key={key}>
-          <LiveAnswer asks={asks} state={state} spec={specs.find((spec) => spec.key === key)!} question={picked.find((question) => question.key === key) ?? null} name={"live-" + key} hint={hint} onChange={onChange} />
+          <LiveAnswer asks={asks} state={state} spec={specs.find((spec) => spec.key === key)!} question={question} name={"live-" + key} hint={hint} markOf={markOf} onChange={onChange} />
           {back && back.value !== field.value ? (
             <p className="foot-note live-links">
               <button type="button" className="live-link" onClick={() => onChange({ [key]: back })}>

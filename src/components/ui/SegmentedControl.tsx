@@ -4,8 +4,8 @@ export interface SegmentedItem {
   value: string;
   label: string;
   count?: number;
-  /** What the number counts, for a screen reader ("3 blanks"). */
-  countLabel?: string;
+  /** What is still to do behind a button, or that it is complete: a number or a check mark in its colour, and in words for a screen reader. */
+  mark?: { tone: "orange" | "green"; text: string; label: string };
 }
 
 export interface SegmentedControlProps {
@@ -39,10 +39,16 @@ export function SegmentedControl({ items, value, onChange, label, compact, third
             {item.count !== undefined ? (
               <>
                 {" "}
-                <span className="n" aria-hidden={item.countLabel ? true : undefined}>
-                  {item.count}
+                <span className="n">{item.count}</span>
+              </>
+            ) : null}
+            {item.mark ? (
+              <>
+                {" "}
+                <span className={"n n-" + item.mark.tone} aria-hidden="true">
+                  {item.mark.text}
                 </span>
-                {item.countLabel ? <span className="sr-only">{item.countLabel}</span> : null}
+                <span className="sr-only">{item.mark.label}</span>
               </>
             ) : null}
           </button>

@@ -15,7 +15,7 @@ export function LiveDetails({ blanks, children }: LiveDetailsProps) {
         <summary>
           <span className="stack">
             <h2>Record details</h2>
-            <span className="foot-note">{blanks > 0 ? blanks + " without a value" : "Filled in for you"}</span>
+            <span className={blanks > 0 ? "foot-note live-open" : "foot-note"}>{blanks > 0 ? blanks + " without a value" : "Filled in for you"}</span>
           </span>
         </summary>
         <div className="live-questions">{children}</div>

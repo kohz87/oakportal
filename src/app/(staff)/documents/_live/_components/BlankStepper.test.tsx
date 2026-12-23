@@ -10,4 +10,8 @@ describe("the line above the text of a made document", () => {
     expect(show(2, "Director address")).toMatch(/2 blanks.*Next blank.*Left blank: Director address/);
     expect(show(0, "")).not.toContain("Left blank");
   });
+
+  it("says in one line what the colours and the violet line mean", () => {
+    expect(show(1, "")).toContain("Orange: to fill in. Green: filled in. Violet line: your wording.");
+  });
 });

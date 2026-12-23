@@ -27,6 +27,8 @@ import { chosenField } from "../_lib/chosen-field";
 import { countFieldPlaces } from "../_lib/count-field-places";
 import type { DeskAsks } from "../_lib/desk-types";
 import { focusFirst } from "../_lib/focus-first";
+import { keepBoxClear } from "../_lib/keep-box-clear";
+import { openQuestions } from "../_lib/open-questions";
 import { scrollToPlace } from "../_lib/scroll-to-place";
 import { tickableSections } from "../_lib/tickable-sections";
 import type { LiveDeskState } from "../_lib/use-live-desk";
@@ -35,7 +37,7 @@ import { FieldPopover } from "./FieldPopover";
 import { LiveDetails } from "./LiveDetails";
 import { LivePeople } from "./LivePeople";
 import { LiveQuestions } from "./LiveQuestions";
-import { SectionTicks } from "./SectionTicks";
+import { LiveSections } from "./LiveSections";
 
 export interface LiveDeskProps {
   desk: LiveDeskState;
@@ -45,11 +47,11 @@ export interface LiveDeskProps {
   lists: Readonly<Record<string, readonly Party[]>>;
   /** What the records say, by field, beside what the document was made with. */
   record?: Readonly<Record<string, string>>;
-  /** What the page adds under a question, under a list of people, under a listed person and beside a section. */
+  /** What the page adds under a question, under a list of people, under a listed person and under a section. */
   under?: (key: string) => ReactNode;
   underList?: (list: string) => ReactNode;
   underPerson?: (list: string, key: string) => ReactNode;
-  besideSection?: (id: string) => ReactNode;
+  underSection?: (id: string) => ReactNode;
   /** More cards beside the document. */
   extra?: ReactNode;
   /** Shown in place of the page, for a document that has none here. */
@@ -62,15 +64,17 @@ const NOTHING = {};
 
 // The screen of a live document: its page with the formatting bar at the left, its sections, people and questions at the right. On a phone the page stands
 // on top in a small window that follows the box somebody is in. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, underList, underPerson, besideSection, extra, instead, onNextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, underList, underPerson, underSection, extra, instead, onNextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
   const popBox = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
   const page = pageLetterOf(live.doc);
   const shown = useMemo(
-    () => ({ sections: chosenSections(live).map((node) => node.attrs), ...liveQuestions(live), blanks: findBlanks(live).length, leftBlank: leftBlankText(leftBlankKeys(live)), deadRefs: countDeadRefs(live) }),
+    () => ({ sections: chosenSections(live).map((node) => node.attrs), ...liveQuestions(live), blanks: findBlanks(live).length, open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), deadRefs: countDeadRefs(live) }),
     [live],
   );
 
@@ -117,27 +121,39 @@ export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, und
   // The box being typed in stays marked in the text while the text is made anew round it.
   useEffect(() => {
     const panel = side.current;
+    // Not while a mouse button is down: what is pressed would move away under it, and the click would be lost.
+    const clear = (box: Element) => {
+      const show = () => void (document.activeElement === box && keepBoxClear(box, sheet.current));
+      if (pressed.current) window.addEventListener("pointerup", () => setTimeout(show), { once: true });
+      else show();
+    };
+    const press = (event: PointerEvent) => void (pressed.current = event.type === "pointerdown");
     const place = (event: FocusEvent) => {
       const key = event.type === "focusin" ? boxKey(event.target) : boxKey(event.relatedTarget);
       desk.markPlace(key);
-      // The browser brings only the caret of a box of several lines into sight, not the box.
-      if (event.type === "focusin" && event.target instanceof HTMLTextAreaElement) event.target.scrollIntoView({ block: "nearest" });
+      if (event.type === "focusin") clear(event.target as Element);
       if (event.type === "focusin" && key) scrollToPlace(desk.placeOf(key), true);
     };
+    window.addEventListener("pointerdown", press, true);
+    window.addEventListener("pointerup", press, true);
+    window.addEventListener("pointercancel", press, true);
     panel?.addEventListener("focusin", place);
     panel?.addEventListener("focusout", place);
     return () => {
+      window.removeEventListener("pointerdown", press, true);
+      window.removeEventListener("pointerup", press, true);
+      window.removeEventListener("pointercancel", press, true);
       panel?.removeEventListener("focusin", place);
       panel?.removeEventListener("focusout", place);
     };
   });
 
-  const questions = { asks, live, made, record, under, onChange: (values: Parameters<typeof change>[0]) => void change(values) };
+  const questions = { asks, live, made, record, under, open: shown.open, onChange: (values: Parameters<typeof change>[0]) => void change(values) };
   const missing = shown.details.filter(({ key }) => state.fields[key]!.value.trim() === "").length;
   const places = popAttrs ? countFieldPlaces(live, popAttrs) : 0;
   return (
     <div className="live-two">
-      <div className="live-page">
+      <div className="live-page" ref={sheet}>
         {instead ? null : <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />}
         <BlankStepper blanks={shown.blanks} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
         {instead}
@@ -148,11 +164,11 @@ export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, und
         </div>
       </div>
       <div className="live-side" ref={side} role="region" aria-label="Questions of this document" onKeyDown={onKey}>
-        <SectionTicks sections={shown.sections} state={state} onTick={desk.tick} beside={besideSection} />
+        <LiveSections sections={shown.sections} state={state} onSwitch={desk.switchSection} under={underSection} />
         <LivePeople state={state} offered={lists} busy={desk.picking} onPerson={(...picked) => void desk.setPerson(...picked)} asked={underPerson} under={underList} />
         {extra}
         {shown.questions.length > 0 ? (
-          <Card title="Questions" subtitle={tickableSections(shown.sections).length > 0 ? "Only what the ticked sections need." : "Change an answer and the document follows."}>
+          <Card title="Questions" subtitle={tickableSections(shown.sections).length > 0 ? "Only what the sections that are on need." : "Change an answer and the document follows."}>
             <div className="live-questions">
               <LiveQuestions {...questions} questions={shown.questions} />
             </div>

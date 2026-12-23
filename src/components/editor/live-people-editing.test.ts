@@ -67,11 +67,11 @@ describe("people in the editor of a live document", () => {
     expect(nodeFields(doc, pos)).toEqual([{ key: "role", person }]);
     const id = doc.resolve(pos).node(1).attrs.id as string;
     const lines = () => liveSignatureLines(now(editor).state, id, { role: "{{director.role}}", fields: ["signature", "name"] });
-    expect(lines().map((one) => [one.text, one.blank])).toEqual([["\n\n" + "_".repeat(30), false], ["ZZ b", false], [expect.any(String), true]]);
+    expect(lines().map((one) => [one.text, one.mark])).toEqual([["\n\n" + "_".repeat(30), null], ["ZZ b", "filled"], [expect.any(String), "blank"]]);
     editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(doc, pos)));
     const live = now(editor);
     put(editor, { ...live, state: setField(live.state, { key: "role", person }, { value: "Chair", source: "person", sourceNote: null, idKey: null, at: "2026-12-23T05:00:00.000Z", byId: null }) });
     expect(nextBlankPos(editor.state)).toBeNull();
-    expect(lines()[2]).toEqual({ text: "Chair", blank: false });
+    expect(lines()[2]).toEqual({ text: "Chair", mark: "filled" });
   });
 });

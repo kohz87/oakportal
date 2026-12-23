@@ -219,7 +219,7 @@ src/components/ui/PageHead.tsx — Page header: Back, title, subtitle, actions; 
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
-src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line)
+src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line), each with an optional count or check mark
 src/components/ui/SegmentedControl.test.tsx — Test: the thirds, grid and compact classes, and the plain pill without them
 src/components/ui/SelectInput.tsx — Select element from options
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
@@ -301,6 +301,7 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 
 ## src/styles
 src/styles/auth.css — Sign-in and public page styles
+src/styles/answer-marks.test.ts — Tests the contrast of the orange and green marks of the live editor, light, dark and on the white page
 src/styles/back-link-centred.test.ts — tests that Back is centred on centred pages
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus; the overview card grid (.ov-grid); the edit page grid and field rows.

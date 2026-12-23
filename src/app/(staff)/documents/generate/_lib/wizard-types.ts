@@ -1,5 +1,6 @@
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
+import type { MissingField } from "./missing-field";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { NO_SECTION_TICKS, type BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
 import type { FieldUse } from "@/lib/templates/sections/fields-by-section";
@@ -103,6 +104,6 @@ export interface RunRow {
   status: RunStatus;
   message: string;
   // Placeholder keys the data did not fill (known once the draft is rendered).
-  missing: string[];
+  missing: MissingField[];
 }
 
