@@ -26,7 +26,7 @@ export function ChargeRow({ position, values, errors }: PartyRowProps) {
         {error("amountSecured", [name("amountSecuredCents")])}
       </Field>
       <Field label="Registered on">
-        <DateInput name={name("registrationDate")} defaultValue={values?.[name("registrationDate")]} />
+        <DateInput name={name("registrationDate")} todayShortcut={false} defaultValue={values?.[name("registrationDate")]} />
         {error("registrationDate")}
       </Field>
       <Field label="Description">

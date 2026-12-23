@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseDateInput } from "@/lib/time/parse-date-input";
 import { readDateInput } from "./date-input-read";
 
@@ -29,5 +29,11 @@ describe("readDateInput", () => {
   it("gives null for text that is not a real date, and never reads month first", () => {
     const unreadable = ["", "banana", "banana 26", "01/13/2026", "01/13/26", "30 Feb 26", "31/4/26", "1 Dec", "1 Dec 2", "1/12/226", "5 26", "2026-12-"];
     for (const text of unreadable) expect(readDateInput(text, 2026)).toBeNull();
+  });
+  it("reads today, or t for short, as Singapore's today, and no other word", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-22T16:30:00Z") }); // 00:30 on the 23rd in Singapore
+    for (const text of ["today", "TODAY", " t ", "T"]) expect(readDateInput(text), text).toBe("2026-12-23");
+    for (const text of ["to", "tod", "todays", "tt", "tomorrow"]) expect(readDateInput(text), text).toBeNull();
+    vi.useRealTimers();
   });
 });

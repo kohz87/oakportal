@@ -28,7 +28,7 @@ export function RulesDefaultField({ rules, inputType, multiline = false, choices
   return (
     <Field label="Default answer">
       {kind === "date" ? (
-        <DateInput name="rule:defaultValue" defaultValue={value} />
+        <DateInput name="rule:defaultValue" todayShortcut={false} defaultValue={value} />
       ) : multiline ? (
         <TextArea name="rule:defaultValue" defaultValue={value} rows={3} />
       ) : (

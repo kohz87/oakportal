@@ -100,7 +100,7 @@ export function PublicFormFieldRow({ field, value, uploads = [], answers, today,
                     {labelText}
                   </span>
                 ) : (
-                  <label htmlFor={id} className="field pub-label">
+                  <label id={id + "-label"} htmlFor={id} className="field pub-label">
                     {labelText}
                   </label>
                 )

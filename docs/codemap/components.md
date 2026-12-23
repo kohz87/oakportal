@@ -633,7 +633,11 @@ src/components/ui/Pager.test.tsx — Tests the pager range text, the cut-off plu
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
 src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel, form by form (set by changes, cleared only by that form's successful save)
 src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages, wire, leave and sync rules
-src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026 and short years, posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar
+src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026, day-first 01/12/2026, short years and "today", posts YYYY-MM-DD; a click anywhere in the box or on the calendar button opens the calendar, Today fills in today
+src/components/ui/DateInput.today.test.tsx — Tests the Today button: same result as the calendar's Today, typed today, its name, and the boxes without it
+src/components/ui/DateInputToday.tsx — The Today button inside the date box, named with its field, in a frame that hides it when the box is narrow
+src/components/ui/date-input-offers-today.ts — Whether the date box shows its Today button (allowed, editable, and empty or on another day)
+src/components/ui/date-input-offers-today.test.ts — Tests for dateInputOffersToday
 src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
 src/components/ui/date-input-message.ts — What is wrong with the text typed in a date box, read by the full rule (not a date, before min, after max)
 src/components/ui/date-input-text.ts — A YYYY-MM-DD day as the text the date box shows
@@ -653,7 +657,7 @@ src/components/ui/DateCalendar.tsx — The calendar panel (month header, day gri
 src/components/ui/DateInput.calendar.test.tsx — Tests that the date box itself opens the calendar, the native control is gone, and the calendar panel's markup and limits
 src/components/ui/inside-open-calendar.ts — Whether a press landed inside an open date calendar (so a popover holding the date box stays open)
 src/components/ui/inside-open-calendar.test.ts — Tests for insideOpenCalendar
-src/components/ui/announce-date-pick.ts — Tells the form a calendar pick is an edit (input and change events from the hidden field or the box's wrapper)
+src/components/ui/announce-date-pick.ts — Tells the form a calendar pick is an edit (input and change events from the hidden field or the box's wrapper, and one React's onChange on a parent hears)
 src/components/ui/announce-date-pick.test.ts — Tests for announceDatePick
 src/components/ui/calendar-focus-left.ts — Whether focus has left the calendar and its date box (checked a tick after a blur)
 src/components/ui/calendar-focus-left.test.ts — Tests for calendarFocusLeft
@@ -681,7 +685,9 @@ src/components/ui/calendar-years.ts — The years the calendar's year list holds
 src/components/ui/calendar-years.test.ts — Tests for calendarYears
 src/components/ui/clamp-day.ts — Keeps a YYYY-MM-DD day inside min and max
 src/components/ui/clamp-day.test.ts — Tests for clampDay
-src/components/ui/date-input-read.ts — The full reading rule of a typed date: the shared rule plus two-digit years (1/12/26, 28sep25), day first
+src/components/ui/date-input-read.ts — The full reading rule of a typed date: the shared rule plus two-digit years (1/12/26, 28sep25), day first, and "today" or "t"
+src/components/ui/is-today-word.ts — True for "today" or "t" typed in a date box
+src/components/ui/is-stored-today-word.ts — True while a date box still holds the word "today" it was given, which is posted as it was stored
 src/components/ui/date-input-read.test.ts — Tests for readDateInput
 src/components/ui/move-calendar-day.ts — Where focus goes in the calendar for an arrow, Home, End, PageUp or PageDown key
 src/components/ui/move-calendar-day.test.ts — Tests for moveCalendarDay

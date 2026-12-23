@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { DateInput } from "./DateInput";
+import { FieldLabelProvider } from "./FieldLabelProvider";
 
 export interface DateRangeFieldsProps {
   fromName: string;
@@ -18,22 +19,27 @@ export interface DateRangeFieldsProps {
 export function DateRangeFields({ fromName, toName, fromLabel, toLabel, defaultFrom = "", defaultTo = "" }: DateRangeFieldsProps) {
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
+  const id = useId();
   const message = dateRangeMessage(from, to);
   return (
     <>
       <label className="date-range-field">
-        <span>{fromLabel}</span>
-        <DateInput name={fromName} value={from} onChange={(event) => setFrom(event.target.value)} />
+        <span id={id + "-from"}>{fromLabel}</span>
+        <FieldLabelProvider id={id + "-from"}>
+          <DateInput name={fromName} value={from} onChange={(event) => setFrom(event.target.value)} />
+        </FieldLabelProvider>
       </label>
       <label className="date-range-field">
-        <span>{toLabel}</span>
-        <DateInput
-          name={toName}
-          value={to}
-          aria-invalid={message ? true : undefined}
-          invalidMessage={message}
-          onChange={(event) => setTo(event.target.value)}
-        />
+        <span id={id + "-to"}>{toLabel}</span>
+        <FieldLabelProvider id={id + "-to"}>
+          <DateInput
+            name={toName}
+            value={to}
+            aria-invalid={message ? true : undefined}
+            invalidMessage={message}
+            onChange={(event) => setTo(event.target.value)}
+          />
+        </FieldLabelProvider>
       </label>
       {message ? (
         <p className="form-error" role="alert">

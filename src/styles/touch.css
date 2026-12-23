@@ -8,7 +8,7 @@
   .pk-link{position:relative}
   .pk-link::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;min-width:44px;transform:translateY(-50%)}
   /* Buttons, chips, segmented tabs and section tabs, icon buttons, menu and list entries grow to 44px. */
-  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.cal-day,.cal-step,.cal-today,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.value-menu,.co-fact-link,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.esg-docs,.coa-head,.tpill,.pk-crumb,.info-tip-btn,.esg-x{min-width:44px;min-height:44px}
+  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.date-input-today,.cal-day,.cal-step,.cal-today,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.value-menu,.co-fact-link,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.esg-docs,.coa-head,.tpill,.pk-crumb,.info-tip-btn,.esg-x{min-width:44px;min-height:44px}
   summary,select,.input,.filter,.filter input{min-height:44px}
   /* The question panel's width choices. */
   .frm-width-opt{min-height:44px}
@@ -38,6 +38,8 @@
   /* Controls placed inside a box that has to grow with them. */
   .date-input>.input{padding-right:48px}
   .date-input-btn{top:0;right:0}
+  .date-input.has-today>.input{padding-right:clamp(48px,(100% - var(--today-from))*999,100px)}
+  .date-input-side>.date-input-today{top:0;right:44px}
   .modal>.modal-x{top:8px;right:8px}
   .modal>.modal-x~h2:first-of-type{padding-right:44px}
   /* Drop-down menus open under a button that is now 44px high. */

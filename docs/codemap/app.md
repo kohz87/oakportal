@@ -3834,7 +3834,7 @@ src/app/(staff)/documents/forms/actions/replace-option-preset-action.ts — Serv
 
 ## src/app/(staff)/documents/forms/[id]/_components/settings
 src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.test.tsx — Test: ClosingSettingsCard
-src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.tsx — Settings card: accepting responses and the close date and time (Singapore time)
+src/app/(staff)/documents/forms/[id]/_components/settings/ClosingSettingsCard.tsx — Settings card: accepting responses and the close date and time (Singapore time); says a time that has passed before saving, and asks
 src/app/(staff)/documents/forms/[id]/_components/settings/CompletionSettingsCard.test.tsx — Test: CompletionSettingsCard
 src/app/(staff)/documents/forms/[id]/_components/settings/CompletionSettingsCard.tsx — Settings card: thank-you page title, message and submit button wording
 src/app/(staff)/documents/forms/[id]/_components/settings/DraftSettingsCard.test.tsx — Test: DraftSettingsCard

@@ -38,7 +38,7 @@ export function RulesDateBound({ side, rules, dateFields }: RulesDateBoundProps)
       </Field>
       {mode === "fixed" ? (
         <Field label="Date">
-          <DateInput name={"rule:" + side + "Date"} defaultValue={fixedDay && fixedDay !== "today" ? fixedDay : ""} />
+          <DateInput name={"rule:" + side + "Date"} todayShortcut={false} defaultValue={fixedDay && fixedDay !== "today" ? fixedDay : ""} />
         </Field>
       ) : null}
       <Field label={title + ": counted from another date"}>

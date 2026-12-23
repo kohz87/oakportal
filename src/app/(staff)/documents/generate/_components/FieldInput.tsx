@@ -7,6 +7,7 @@ import { SelectInput } from "@/components/ui/SelectInput";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextInput } from "@/components/ui/TextInput";
 import { TimeInput } from "@/components/ui/TimeInput";
+import { asksPastOrFutureDay } from "@/lib/time/asks-past-or-future-day";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { YES_NO_CHOICES } from "@/lib/templates/fields/yes-no-choices";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
@@ -44,7 +45,7 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, maxL
 
   const control =
     spec.type === "date" ? (
-      <DateInput name={name} value={value} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.value)} />
+      <DateInput name={name} value={value} todayShortcut={!asksPastOrFutureDay(spec.label, spec.key)} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.value)} />
     ) : spec.type === "time" ? (
       <TimeInput name={name} value={value} aria-invalid={invalid} aria-describedby={describedBy} onChange={(event) => onChange(event.target.value)} />
     ) : spec.type === "currency" ? (

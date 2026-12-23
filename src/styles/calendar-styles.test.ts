@@ -74,6 +74,23 @@ describe("calendar styles", () => {
   });
 });
 
+describe("the Today button in the date box", () => {
+  const controls = readFileSync(join(__dirname, "controls.css"), "utf8");
+  const touch = readFileSync(join(__dirname, "touch.css"), "utf8");
+  const px = (sheet: string, pattern: RegExp) => Number(pattern.exec(sheet)?.[1]);
+  it("shows the button and makes room for it at the same box width, for short and long dates", () => {
+    expect(px(controls, /\.date-input\{--today-from:(\d+)px/)).toBe(px(controls, /@container\(width>(\d+)px\)\{\.date-input-side/));
+    expect(px(controls, /\.long-date\{--today-from:(\d+)px/)).toBe(px(controls, /@container\(width<=(\d+)px\)\{\.long-date/));
+  });
+  it("keeps what is typed clear of the button (53px wide), with a mouse and on touch", () => {
+    for (const sheet of [controls, touch]) {
+      const room = px(sheet, /has-today>\.input\{padding-right:clamp\([^{}]*?\*999,(\d+)px\)/);
+      const right = px(sheet, /\.date-input-side>\.date-input-today\{[^}]*right:(\d+)px/);
+      expect(room).toBeGreaterThanOrEqual(right + 53);
+    }
+  });
+});
+
 describe("calendar and company page sizing", () => {
   const read = (name: string) => readFileSync(join(__dirname, name), "utf8");
   it("makes the picker's day cells square 38px buttons that outrank the deadline calendar's tall .cal-day", () => {
