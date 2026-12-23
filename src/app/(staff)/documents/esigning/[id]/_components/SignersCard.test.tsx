@@ -97,6 +97,12 @@ describe("SignersCard", () => {
     expect(render({ recipients: [opened] }, "SHARE_LINK")).not.toContain("Link ready");
   });
 
+  it("a signer no email is recorded for is not called Notified, and Send again stays the first thing to do", () => {
+    const html = render({ events: [{ action: "SENT", recipientId: "r1", mail: null, mailDue: true }] });
+    expect(html).toContain('title="Link ready"');
+    expect(html).not.toContain("copy first");
+  });
+
   it("never says Link ready on a declined envelope: a waiting shared-link signer has not signed", () => {
     const html = render({ status: "DECLINED" }, "SHARE_LINK");
     expect(html).toContain("Not signed");
@@ -138,25 +144,15 @@ describe("SignersCard", () => {
     }
   });
 
-  it("lets a long name, and the line saying what holds a signer up, wrap", () => {
-    expect(readFileSync("src/styles/esigning-envelope.css", "utf8")).toContain('.esg-signers table.t.cols-fixed td[data-col="name"] { white-space: normal; }');
+  // How it looks at each width is tests/envelope-signers-browser.test.ts.
+  it("lets a long name, an email and the two times wrap", () => {
+    expect(readFileSync("src/styles/esigning-envelope.css", "utf8")).toContain('td:is([data-col="name"], [data-col="email"], [data-col="viewed"], [data-col="signed"]) { white-space: normal; }');
   });
 
-  it("tightens the cells and lets the two times break below 1440px, so a smaller desktop fits its columns", () => {
-    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
-    const block = css.match(/@media \(min-width:768px\) and \(max-width:1439\.98px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
-    expect(block).toContain(".esg-signers table.t th, .esg-signers table.t td { padding-inline: 8px; }");
-    expect(block).toMatch(/data-col="viewed"\], [^{]*data-col="signed"\] \{ white-space: normal; \}/);
-    // The phone's cards come later in the file, so their zero padding still wins on a low screen.
-    expect(css.indexOf("padding-inline: 8px")).toBeLessThan(css.indexOf(".esg-signers table.t td { padding-inline: 0; }"));
-    expect(render()).toMatch(/<th [^>]*style="[^"]*:9rem[^"]*"[^>]*data-col="name"/);
-  });
-
-  it("makes room under the table while a row's menu is open, so a table that scrolls does not cut the menu off", () => {
-    const css = readFileSync("src/styles/esigning-envelope.css", "utf8");
-    expect(css).toMatch(
-      /@media \(min-width:768px\) and \(min-height:561px\),\(min-width:901px\) \{\s*\.esg-signers \.t-scroll\[data-over\]:has\(td\.act \[aria-expanded="true"\]\) \{ padding-bottom: 220px; \}\s*\}/,
-    );
+  it("is never forced wider than the narrowest card a desktop leaves it", () => {
+    render();
+    const { columns, extraPx } = box.props as ScrollBoxProps;
+    expect(fitTable({ width: 600, columns, extraPx, showAll: false, measured: 600 })).toMatchObject({ stretch: false, over: false });
   });
 
   it("never hides a column, so there is no Showing all columns line and no Fit to width button", () => {

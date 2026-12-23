@@ -1,13 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import type { FieldSpec, FieldType } from "@/lib/templates/fields/field-spec";
-import type { OakDocPersonField, OakDocPersonFieldType } from "@/lib/templates/oak-doc/person-field-types";
+import type { OakDocPersonField } from "@/lib/templates/oak-doc/person-field-types";
 import type { Party } from "@/lib/templates/party/party-types";
 import { personFieldsAsked } from "../_lib/person-fields-asked";
-import { FieldInput } from "./FieldInput";
-
-const FIELD_TYPE: Record<OakDocPersonFieldType, FieldType> = { text: "text", number: "number", currency: "currency", date: "date" };
+import { PersonAnswerBoxes } from "./PersonAnswerBoxes";
 
 export interface PickedPersonRowProps {
   party: Party;
@@ -21,8 +18,7 @@ export interface PickedPersonRowProps {
 }
 
 // One picked person: name and posts, the questions each is asked, and Remove.
-export function PickedPersonRow({ party, fields, answers, idPrefix, problems = {}, onAnswer, onRemove }: PickedPersonRowProps) {
-  const asked = personFieldsAsked(fields, party);
+export function PickedPersonRow({ party, fields, answers, idPrefix, problems, onAnswer, onRemove }: PickedPersonRowProps) {
   return (
     <article className="picked-person">
       <header className="picked-person-head">
@@ -34,13 +30,7 @@ export function PickedPersonRow({ party, fields, answers, idPrefix, problems = {
           Remove
         </Button>
       </header>
-      {asked.map((field) => {
-        const spec: FieldSpec = { key: field.key, label: field.label, type: FIELD_TYPE[field.type], choices: [], source: "stored" };
-        const label = field.label + (field.required ? "" : " (optional)");
-        return (
-          <FieldInput key={field.key} spec={{ ...spec, label }} problem={problems[field.key]} name={idPrefix + field.key} value={answers[field.key] ?? ""} onChange={(value) => onAnswer(field.key, value)} />
-        );
-      })}
+      <PersonAnswerBoxes fields={personFieldsAsked(fields, party)} answers={answers} idPrefix={idPrefix} problems={problems} onAnswer={onAnswer} />
     </article>
   );
 }

@@ -68,7 +68,7 @@ export async function restoreDocumentVersion(ctx: Ctx, input: { documentId: stri
           liveState: live ? toInputJson(live.state) : Prisma.DbNull,
           docxFileId: old.docxFileId,
           pdfFileId: printed?.id ?? (pdfThere ? old.pdfFileId : null),
-          signAnchors: printed ? storedSignAnchors(printed.id, printed.signAnchors) : pdfThere ? storedSignAnchors(old.pdfFileId, summary.signAnchors ?? []) : Prisma.DbNull,
+          signAnchors: printed ? storedSignAnchors(printed.id, printed.signAnchors, page ? { letterhead: printed.letterhead, ids: page.ids } : undefined) : pdfThere ? storedSignAnchors(old.pdfFileId, summary.signAnchors ?? []) : Prisma.DbNull,
           pageSize: summary.pageSize,
           // An older version that did not keep its values gets none: nothing may act on the values of another text.
           placeholderData: summary.placeholderData ? toInputJson(summary.placeholderData) : Prisma.DbNull,

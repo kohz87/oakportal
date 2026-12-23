@@ -46,6 +46,10 @@ import { mailProblemIds } from "./_lib/mail-problem-ids";
 import { notEmailedIds } from "./_lib/not-emailed-ids";
 import { shownDeliveryMethod } from "./_lib/shown-delivery-method";
 import { timeRemainingText } from "./_lib/time-remaining-text";
+import { unrecordedMailIds } from "./_lib/unrecorded-mail-ids";
+
+// An email is recorded seconds after its envelope is marked sent; until then its absence says nothing.
+const MAIL_ON_ITS_WAY_MS = 60_000;
 
 export const metadata: Metadata = { title: "Envelope · Oakportal" };
 
@@ -88,6 +92,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   // Mail problems come from the recorded trail, so they survive a reload; only signers still waiting can act on them.
   const problems = mailProblemIds(envelope.events);
   const notEmailed = notEmailedIds(envelope.events);
+  const unrecorded = unrecordedMailIds(envelope.events, new Date(Date.now() - MAIL_ON_ITS_WAY_MS));
   const waitingNames = (ids: Set<string>, candidates = signers) =>
     live
       ? candidates.filter((signer) => ids.has(signer.id) && (signer.status === "NOTIFIED" || signer.status === "VIEWED")).map((signer) => signer.name)
@@ -154,6 +159,8 @@ export default async function Page({ params, searchParams }: PageProps) {
         maybeSentNames={waitingNames(problems.maybeSent)}
         // A signer who has opened the link has it, however it reached them.
         notEmailedNames={waitingNames(notEmailed, signers.filter((signer) => !signer.viewedAt))}
+        unrecordedNames={waitingNames(unrecorded, signers.filter((signer) => !signer.viewedAt))}
+        canSendAgain={canUpdate && sendsBy === "EMAIL"}
       />
       <SignersCard envelope={envelope} sendsBy={sendsBy} canUpdate={canUpdate} />
       <CopyRecipientsCard rows={copyRows(envelope)} copiesOff={envelope.copyCcOnCompletion === false} />
@@ -165,6 +172,8 @@ export default async function Page({ params, searchParams }: PageProps) {
             back={query.back ? backHref : undefined}
             downloadFailure={downloadFailureText(query.download)}
           />
+        </div>
+        <aside className="side-col">
           {live ? (
             <ScheduleCard
               envelopeId={envelope.id}
@@ -182,8 +191,6 @@ export default async function Page({ params, searchParams }: PageProps) {
           ) : null}
           <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} clientsFolder={filings.length > 0 ? await loadClientsFolderName(ctx) : undefined} />
           {completed ? <DistributionCard envelope={envelope} /> : null}
-        </div>
-        <aside className="side-col">
           <AuditTrailCard envelope={envelope} staffNames={staffNames} staffEmails={staffEmails} />
         </aside>
       </div>

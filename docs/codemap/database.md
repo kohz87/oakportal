@@ -32,6 +32,7 @@ prisma/seed-data/crm/companies-data.ts — Made-up company, officer and sharehol
 prisma/seed-data/crm/companies.ts — Upserts the seed companies with their registered address
 prisma/seed-data/crm/contact-detail-upsert.ts — Upserts one contact detail (email or phone) for a seed contact
 prisma/seed-data/crm/contact-upsert.ts — Upserts one seed contact, encrypting and hashing any ID number
+prisma/seed-data/crm/id-number-fields.ts — A made-up ID number as a contact or an officer stores it, encrypted and hashed
 prisma/seed-data/crm/contacts-data.ts — Made-up people and corporate contacts for seeding
 prisma/seed-data/crm/contacts.ts — Seeds contacts, their email and phone details and company links
 prisma/seed-data/crm/officers.ts — Seeds company officers linked to seed contacts

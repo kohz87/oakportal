@@ -2,12 +2,12 @@ import type { BatchSectionTicks } from "@/lib/templates/sections/batch-section-t
 import type { WizardTemplate } from "./wizard-types";
 
 // The ticks that still mean something: for a chosen company, a chosen template, and a section it still has that is not required. The server
-// refuses any other, so they are dropped when a draft is opened and before the batch is sent.
+// refuses any other, so they are dropped when a draft is opened and before the batch is sent. A template whose sections are not known here keeps its ticks.
 export function validSectionTicks(ticks: BatchSectionTicks, templates: readonly Pick<WizardTemplate, "id" | "sections">[], companyIds: readonly string[]): BatchSectionTicks {
   const clean = (list: BatchSectionTicks["batch"]): BatchSectionTicks["batch"] =>
     Object.fromEntries(
-      templates.flatMap(({ id, sections = [] }) => {
-        const kept = Object.entries(Object.hasOwn(list, id) ? (list[id] ?? {}) : {}).filter(([sectionId]) => sections.some(({ attrs }) => attrs.id === sectionId && attrs.use !== "required"));
+      templates.flatMap(({ id, sections }) => {
+        const kept = Object.entries(Object.hasOwn(list, id) ? (list[id] ?? {}) : {}).filter(([sectionId]) => !sections || sections.some(({ attrs }) => attrs.id === sectionId && attrs.use !== "required"));
         return kept.length > 0 ? [[id, Object.fromEntries(kept)]] : [];
       }),
     );

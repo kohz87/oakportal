@@ -1,0 +1,24 @@
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+
+export interface SetupNoticeProps {
+  children: ReactNode;
+  action: string;
+  onAction: () => void;
+  /** Urgent ones are read out at once. */
+  alert?: boolean;
+}
+
+// Something about the documents that changed without the person's doing, or stands in the way, with the one thing to do about it.
+export function SetupNotice({ children, action, onAction, alert }: SetupNoticeProps) {
+  return (
+    <div className="li boxed billing-banner" role={alert ? "alert" : "status"}>
+      <span className="a">
+        <span>{children}</span>
+      </span>
+      <Button size="sm" onClick={onAction}>
+        {action}
+      </Button>
+    </div>
+  );
+}

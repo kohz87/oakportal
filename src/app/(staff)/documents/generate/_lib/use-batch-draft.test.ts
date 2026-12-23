@@ -13,7 +13,7 @@ vi.mock("@/components/ui", () => ({ useToast: () => ({ toast }) }));
 vi.mock("../actions/save-wizard-draft-action", () => ({ saveWizardDraftAction: save }));
 
 const batch: WizardState = { ...INITIAL_WIZARD_STATE, step: 2, templateIds: ["ZZ-TPL-1"], companyIds: ["ZZ-CO-1"] };
-const changed: WizardState = { ...batch, step: 3 };
+const changed: WizardState = { ...batch, step: 1 };
 
 describe("useBatchDraft", () => {
   let onSaved: (id: string) => void;
@@ -69,7 +69,7 @@ describe("useBatchDraft", () => {
     save.mockResolvedValue({ ok: true, id: "ZZ-DRAFT-1" });
     const ok = await useBatchDraftFresh({ draftId: "ZZ-DRAFT-1" }).save(changed);
     expect(ok).toBe(true);
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ state: expect.objectContaining({ step: 3 }) }));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ state: expect.objectContaining({ step: 1 }) }));
     expect(useBatchDraftFresh({ draftId: "ZZ-DRAFT-1", state: changed }).note).toMatch(/^Draft saved/);
   });
 
@@ -98,9 +98,9 @@ describe("useBatchDraft", () => {
   it("keeps a saved batch saved when the page fills in the default people, but not after a change of the person's", () => {
     const filled = { people: { "ZZ-CO-1": { director: ["ZZ-P-1"] } } };
     const resumed = { draftId: "ZZ-DRAFT-1", resumed: batch };
-    useBatchDraftFresh(resumed).absorb(filled);
+    useBatchDraftFresh(resumed).absorb(batch, { ...batch, ...filled });
     expect(useBatchDraftFresh({ ...resumed, state: { ...batch, ...filled } }).note).toBe("Draft saved");
-    useBatchDraftFresh({ ...resumed, state: changed }).absorb(filled);
+    useBatchDraftFresh({ ...resumed, state: changed }).absorb(changed, { ...changed, ...filled });
     expect(useBatchDraftFresh({ ...resumed, state: { ...changed, ...filled } }).note).toBe("Changes not saved yet");
   });
 

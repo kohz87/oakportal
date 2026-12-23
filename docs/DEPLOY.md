@@ -68,6 +68,8 @@ Run these from the install's app folder after new commits land:
 5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`
 6. Restart the staff and public servers.
 
+The order matters for `20261224000000_signature_ids`: apply it before the new version starts, because the new code reads its columns. It adds two nullable columns and one unique index over an empty column, and changes no rows, so the lock is short, and the version still running keeps working, also for people who are signing at that moment. Signatures made before the restart have no signature ID, and none is added later.
+
 Setup › About shows the version this install was built from and, from GitHub's release tags, whether a newer one is out. It only tells you: it never pulls, builds or restarts anything. `UPDATE_CHECK_ENABLED=false` switches the check off; `UPDATE_CHECK_REPO` points it at another repository (see docs/INSTALL.md).
 
 ## Releasing a version

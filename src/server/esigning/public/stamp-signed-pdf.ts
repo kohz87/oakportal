@@ -3,7 +3,9 @@ import { fitTextBox } from "@/lib/esigning-fields/fit-text-box";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { createPdfFontSet, type FontReport } from "@/lib/pdf-fonts";
 import { directionMark } from "./direction-mark";
+import { drawSignatureId } from "./draw-signature-id";
 import { mapViewToPage } from "./map-view-to-page";
+import { readPageMarks } from "./read-page-marks";
 import { sanitizePdfText } from "./sanitize-pdf-text";
 import { stampCertificateId } from "./stamp-certificate-id";
 
@@ -17,12 +19,13 @@ interface PlacementBox {
 
 export type StampPlacement =
   | (PlacementBox & { kind: "text"; text: string })
-  | (PlacementBox & { kind: "image"; png: Uint8Array });
+  | (PlacementBox & { kind: "image"; png: Uint8Array; signatureId?: string | null });
 
 // Writes every signed value onto the original PDF. Field fractions are measured on the page as the wizard shows it
 // (top-left origin, after the page rotation and CropBox), so each box is mapped back into the page's own space and the
 // drawing is turned with the page so it reads upright.
 // Text outside Latin-1 uses the bundled Noto fonts; characters no font covers are added to report.unsupported.
+// A signature with an ID gets it printed under it, inside the same box and clear of what the page prints there.
 // With a certificateId, every page also gets the certificate ID line, before the file is saved (and so before it is hashed).
 export async function stampSignedPdf(original: Uint8Array, placements: StampPlacement[], report?: FontReport, certificateId?: string): Promise<Uint8Array> {
   const pdf = await PDFDocument.load(original);
@@ -42,6 +45,7 @@ export async function stampSignedPdf(original: Uint8Array, placements: StampPlac
       logUnexpectedError("esigning page content wrap", error);
     }
   }
+  const marks = await readPageMarks(original, placements.flatMap((p) => (p.kind === "image" && p.signatureId ? [p.pageNumber] : [])));
   for (const p of placements) {
     const page = pages[p.pageNumber - 1];
     if (!page) throw new Error("A field sits on a page that does not exist.");
@@ -53,10 +57,13 @@ export async function stampSignedPdf(original: Uint8Array, placements: StampPlac
     const top = p.yPercent * view.viewHeight;
     if (p.kind === "image") {
       const img = await pdf.embedPng(p.png);
-      const scale = Math.min(boxW / img.width, boxH / img.height);
+      const box = { left, top, width: boxW, height: boxH };
+      const onPage = (marks.get(p.pageNumber) ?? []).map((one) => ({ left: one.left * view.viewWidth, top: one.top * view.viewHeight, width: one.width * view.viewWidth, height: one.height * view.viewHeight }));
+      const room = p.signatureId ? drawSignatureId(page, fonts, view, box, p.signatureId, onPage) : box;
+      const scale = Math.min(room.width / img.width, room.height / img.height);
       const w = img.width * scale;
       const h = img.height * scale;
-      const at = view.toPage(left + (boxW - w) / 2, top + (boxH + h) / 2);
+      const at = view.toPage(left + (boxW - w) / 2, top + (room.height + h) / 2);
       page.drawImage(img, { x: at.x, y: at.y, width: w, height: h, rotate: turn });
       continue;
     }

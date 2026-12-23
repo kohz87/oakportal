@@ -3,6 +3,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
+import type { DocumentSeal } from "@/lib/seal/document-seal";
 import { holdStepClaim, type StepClaim } from "@/server/automations/run/hold-step-claim";
 import { writeIdNumberAudit } from "./id-numbers/write-id-number-audit";
 import { keepDocumentVersion } from "./versions/keep-document-version";
@@ -22,6 +23,8 @@ export interface RenderedWordItemWrite {
   missing: string[];
   // Section fields Oakportal holds no record of, printed blank. Not missing: they never block finalising.
   blank: string[];
+  // Of the file and all it was filled with, kept with the batch item for when it is sent for signing (seal-draft.ts).
+  seal: DocumentSeal;
   contentJson: unknown;
   // The ID numbers printed in full in this document, when any (field names and how many, never the values).
   idAudit?: { fields: string[]; count: number } | null;
@@ -54,7 +57,7 @@ export async function writeRenderedWordItem(ctx: Ctx, input: RenderedWordItemWri
       where: { id: input.itemId, batchId: input.batchId },
       data: {
         status: "GENERATED",
-        validationDiagnostics: { missing: input.missing, blank: input.blank },
+        validationDiagnostics: { missing: input.missing, blank: input.blank, seal: input.seal },
         lastError: Prisma.DbNull,
         generationClaimedAt: null,
       },

@@ -8,6 +8,7 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { firstParam } from "@/lib/url/first-param";
 import { isCertificateId } from "@/server/esigning/public/certificate-id";
+import { isSignatureId } from "@/server/esigning/public/is-signature-id";
 import { resolveCertificateById } from "@/server/esigning/public/resolve-certificate-by-id";
 import { certificateCtx } from "@/server/esigning/public/public-ctx-for-certificate";
 import { loadCertificateView } from "@/server/esigning/public/load-certificate-view";
@@ -19,9 +20,11 @@ import { CertificateCheckMenu } from "./_components/CertificateCheckMenu";
 import { CertificateCheckUpload } from "./_components/CertificateCheckUpload";
 import { CheckResultNotice } from "./_components/CheckResultNotice";
 
+const SUBTITLE = "Enter the certificate ID printed near the top of the certificate, or the ID under a signature";
+
 export const metadata: Metadata = { title: "Check a signing certificate · Oakportal" };
 
-// Public certificate check. Shows the certificate for an ID, and can check an uploaded PDF against its signed copies.
+// Public certificate check. Shows the certificate for its ID or for the ID of one of its signatures, and can check an uploaded PDF against its signed copies.
 export default async function VerifyPage(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ check?: string | string[] }>;
@@ -30,17 +33,18 @@ export default async function VerifyPage(props: {
   const search = await props.searchParams;
   const id = decodeURIComponent(rawId).toUpperCase();
   const check = firstParam(search.check) ?? null;
-  if (isCertificateId(id) && !(await allowVerifyView(clientIp(await headers()), id))) {
+  const known = isCertificateId(id) || isSignatureId(id);
+  if (known && !(await allowVerifyView(clientIp(await headers()), id))) {
     return (
       <>
-        <AuthCard wide title="Check a signing certificate" subtitle="Enter the certificate ID printed near the top of the certificate">
+        <AuthCard wide title="Check a signing certificate" subtitle={SUBTITLE}>
           <AuthNotice tone="bad" title="Too many requests" text="Try again later." />
         </AuthCard>
         <PublicFooter />
       </>
     );
   }
-  const link = isCertificateId(id) ? await resolveCertificateById(id) : null;
+  const link = known ? await resolveCertificateById(id) : null;
   const view = link
     ? await loadCertificateView(certificateCtx(link.workspaceId, link.envelopeId)).catch((err: unknown) => {
         if (err instanceof NotFoundError) return null;
@@ -51,21 +55,21 @@ export default async function VerifyPage(props: {
   const firm = link && view ? await getWorkspaceFirm(link.workspaceId) : null;
   return (
     <>
-      <AuthCard wide title="Check a signing certificate" subtitle="Enter the certificate ID printed near the top of the certificate">
+      <AuthCard wide title="Check a signing certificate" subtitle={SUBTITLE}>
         <CertificateLookupForm defaultId={id === "UNKNOWN" ? "" : id} />
         {view ? (
           <>
-            <AuthNotice tone="ok" title="This certificate is genuine" text={firm?.name.trim() ? "Issued by " + firm.name.trim() + " through Oakportal" : "Issued through Oakportal"} />
+            <AuthNotice tone="ok" title={isSignatureId(id) ? "This signature is genuine" : "This certificate is genuine"} text={firm?.name.trim() ? "Issued by " + firm.name.trim() + " through Oakportal" : "Issued through Oakportal"} />
             <CertificateSummary view={view} />
             <CertificateDownloadButton>
               <CertificateCheckMenu>
-                <CertificateCheckUpload certificateId={id} />
+                <CertificateCheckUpload certificateId={view.certificateId} />
               </CertificateCheckMenu>
             </CertificateDownloadButton>
             <CheckResultNotice check={check} />
           </>
         ) : (
-          <AuthNotice tone="bad" title="No certificate found" text="Check the ID on the certificate and try again." />
+          <AuthNotice tone="bad" title="No certificate found" text="Check the ID on the certificate or under the signature and try again." />
         )}
       </AuthCard>
       <PublicFooter firmName={firm?.name} />

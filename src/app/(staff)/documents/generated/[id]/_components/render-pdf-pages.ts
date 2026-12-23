@@ -1,6 +1,6 @@
 // Lays out one placeholder per page of a PDF inside host and draws a page only while it is near the screen, so a long
 // document never holds more than a few canvases. pdf.js is loaded here, in the browser, only when a preview opens.
-// Aborting the signal stops drawing, frees every canvas and the document, and empties host.
+// onDrawn: a page is on the screen. Aborting the signal stops drawing, frees every canvas and the document, and empties host.
 const MAX_CANVAS_PIXELS = 4_000_000;
 const NEAR = "900px 0px";
 
@@ -9,6 +9,7 @@ export async function renderPdfPages(
   host: HTMLElement,
   signal: AbortSignal,
   onError?: () => void,
+  onDrawn?: () => void,
 ): Promise<number> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
@@ -86,6 +87,7 @@ export async function renderPdfPages(
       await job.promise;
       if (signal.aborted || gens[index] !== gen) return;
       wrappers[index]?.appendChild(canvas);
+      onDrawn?.();
       page.cleanup();
     } catch {
       // A render cancelled because its page scrolled away is normal; anything else is a real failure.

@@ -2,25 +2,32 @@ import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
 import { state } from "../lib/state.mjs";
 
-// 6. Generate a document from a template, edit its content and finalise it.
+// 6. Generate a document, save it as a draft, edit the draft and finalise it.
 export async function f06GenerateDocument(page) {
   check(state.companyId, "company from step 1");
   await go(page, "/documents/generate");
   await page.getByPlaceholder("Search templates by name").fill("resolution");
   await page.getByRole("button", { name: "Add" }).first().click();
-  await page.getByRole("button", { name: "Next: shared setup" }).click();
   await page.getByPlaceholder("Search by name or UEN").fill(state.stamp);
   await page.locator('main input[type="checkbox"]:visible').first().check();
-  await page.getByRole("button", { name: "Next: configure" }).click();
-  // The company's record is shown first; a value opens for these documents only and goes back, with the focus following.
-  const record = page.locator("#company-record");
-  await record.getByRole("button", { name: /^Change .+ for / }).first().click({ timeout: 30000 });
-  check(await record.locator(".rec-change :is(input,textarea):focus").count(), "the opened box has the focus");
-  check((await record.getByText("Changed for these documents").count()) === 0, "opening a box changes nothing");
-  await record.getByRole("button", { name: /^Use the record's / }).first().click();
-  check((await record.locator(".rec-change").count()) === 0, "the record's value is back");
-  await page.getByRole("button", { name: "Next: review" }).click();
-  await page.getByRole("button", { name: /Generate 1 draft/ }).click();
+  await page.getByRole("button", { name: "Next: fill in and edit" }).click();
+  // The page as it will be, beside its questions: a value of the record changes in both, and goes back.
+  const paper = page.locator(".tpl-paper .ProseMirror");
+  await paper.waitFor({ timeout: 30000 });
+  const record = page.locator(".live-details");
+  if (!(await record.getAttribute("open").catch(() => null))) await record.locator("summary").click();
+  const box = record.locator("[data-live-key] :is(input,textarea):visible").first();
+  const before = await box.inputValue();
+  await box.fill("E2E another value");
+  check((await paper.innerText()).includes("E2E another value"), "the page follows the box");
+  await record.getByRole("button", { name: /Use the record’s/ }).first().click();
+  check((await box.inputValue()) === before, "the record's value is back");
+  // Wording typed here is in the draft that is made.
+  await paper.click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" E2E own wording.");
+  check(await page.getByRole("button", { name: "Next: signing" }).count(), "Send for signing is offered beside Save as drafts");
+  await page.getByRole("button", { name: "Save as drafts" }).click();
   await page.getByText("1 generated").waitFor({ timeout: 30000 });
   await go(page, "/documents/generated?q=" + encodeURIComponent(state.stamp));
   const link = page.locator('main a[href^="/documents/generated/c"]').first();
@@ -28,6 +35,7 @@ export async function f06GenerateDocument(page) {
   check(state.generatedPath, "the generated draft in the list");
   await go(page, state.generatedPath + "/edit");
   const editor = page.locator('[contenteditable="true"]').first();
+  check((await editor.innerText()).includes("E2E own wording."), "the draft is what was on the screen");
   await editor.click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" E2E edit line: reviewed by staff.");

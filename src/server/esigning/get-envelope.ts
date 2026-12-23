@@ -32,7 +32,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     scoped.esigningEnvelopeDocument.findMany({
       where: { envelopeId: envelope.id },
       select: {
-        id: true, fileName: true, pageCount: true, sortOrder: true, visibility: true, sourceKind: true, fileSize: true, originalHash: true,
+        id: true, fileName: true, pageCount: true, sortOrder: true, visibility: true, sourceKind: true, fileSize: true, originalHash: true, toRead: true,
         vaultDocumentId: true, generatedDocumentId: true, storedFileId: true, sharePointItemId: true,
       },
       orderBy: { sortOrder: "asc" },
@@ -42,7 +42,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       select: {
         id: true, name: true, email: true, address: true, contactId: true, officerId: true, role: true, type: true, signingOrder: true, signingGroup: true,
         status: true, requiresAccessCode: true, accessCodeAttempts: true, accessMode: true, colorTag: true, accessTokenEncrypted: true, sessionVersion: true,
-        viewedAt: true, signedAt: true, declinedAt: true, declineReason: true, lastReminderAt: true,
+        viewedAt: true, signedAt: true, signatureId: true, declinedAt: true, declineReason: true, lastReminderAt: true,
       },
       orderBy: { createdAt: "asc" },
     }),

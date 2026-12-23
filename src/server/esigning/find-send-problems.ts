@@ -22,7 +22,8 @@ export interface SendSnapshot {
   title?: string;
   companyName?: string | null;
   // problem: why a document cannot be sent as it stands (checkGeneratedSources), when it was changed since it was added.
-  documents: { id: string; fileName: string; problem?: string | null }[];
+  // toRead: it goes along to be read, so it needs no signature.
+  documents: { id: string; fileName: string; problem?: string | null; toRead?: boolean | null }[];
   recipients: {
     id: string;
     name: string;
@@ -58,11 +59,11 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
   if (signers.length === 0) {
     problems.push({ code: "NO_SIGNERS", message: "Add at least one signer." });
   }
-  // Who signs what follows from the fields: a document needs one signature from a signer, a signer needs one somewhere.
+  // Who signs what follows from the fields: a document needs one signature from a signer (unless it goes along to be read), a signer needs one somewhere.
   const signerIds = new Set(signers.map((signer) => signer.id));
   const signatures = snapshot.fields.filter((field) => field.type === "SIGNATURE" && signerIds.has(field.recipientId));
   for (const document of snapshot.documents) {
-    if (!signatures.some((field) => field.documentId === document.id)) {
+    if (!document.toRead && !signatures.some((field) => field.documentId === document.id)) {
       problems.push({
         code: "DOCUMENT_WITHOUT_SIGNER",
         message: document.fileName + " needs a signature field.",

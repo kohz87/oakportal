@@ -3,7 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { signedSourceProblem } from "./signed-source-problem";
 
-export type EnvelopeSource = { id: string; fileName: string; originalHash: string; generatedDocumentId: string | null; problem: string | null };
+export type EnvelopeSource = { id: string; fileName: string; originalHash: string; generatedDocumentId: string | null; problem: string | null; toRead: boolean | null };
 
 // An envelope's documents in order, each with why it cannot be sent as it stands (problem). Only a document made in Oakportal can have one:
 // uploads and SharePoint files are the envelope's own copies. The send passes its own transaction, so the check and the send are made
@@ -12,7 +12,7 @@ export async function checkGeneratedSources(ctx: Ctx, envelopeId: string, client
   const db = client ?? getScopedDb(ctx);
   const rows = await db.esigningEnvelopeDocument.findMany({
     where: { envelopeId },
-    select: { id: true, fileName: true, originalHash: true, generatedDocumentId: true },
+    select: { id: true, fileName: true, originalHash: true, generatedDocumentId: true, toRead: true },
     orderBy: { sortOrder: "asc" },
   });
   const ids = rows.flatMap((row) => (row.generatedDocumentId ? [row.generatedDocumentId] : []));

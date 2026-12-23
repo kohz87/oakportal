@@ -7,8 +7,9 @@ import type { PlanTemplate } from "../plan-batch-items";
 import { loadBatchTemplates, type BatchTemplate } from "./load-batch-templates";
 
 // The active templates a person picked, with the text of the version their page was showing: someone may have saved the template since. A
-// version that was not kept is refused, because the ticks and answers were given for text that is gone. plans carry the version used.
-export async function loadPickedTemplates(ctx: Ctx, templateIds: readonly string[], seen: Readonly<Record<string, number>>): Promise<{ plans: PlanTemplate[]; templates: BatchTemplate[]; partials: PartialMap }> {
+// version that was not kept is refused, because the ticks and answers were given for text that is gone. plans carry the version used, versions the one each
+// template has now.
+export async function loadPickedTemplates(ctx: Ctx, templateIds: readonly string[], seen: Readonly<Record<string, number>>): Promise<{ plans: PlanTemplate[]; templates: BatchTemplate[]; partials: PartialMap; versions: Record<string, number> }> {
   const active = await loadActiveTemplates(ctx, templateIds);
   const { templates, partials } = await loadBatchTemplates(ctx, active.map(({ id, version }) => ({ id, version: seen[id] ?? version })));
   const plans = active.flatMap((plan) => {
@@ -20,5 +21,5 @@ export async function loadPickedTemplates(ctx: Ctx, templateIds: readonly string
     }
     return [{ ...plan, version: used.version }];
   });
-  return { plans, templates, partials };
+  return { plans, templates, partials, versions: Object.fromEntries(active.map(({ id, version }) => [id, version])) };
 }

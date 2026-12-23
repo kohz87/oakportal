@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { checkLiveJson } from "@/lib/live-doc/check-live-json";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { chromePath } from "@/lib/pdf/chrome-path";
+import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
@@ -33,6 +34,8 @@ const DATA = { company: { name: "ZZ Kopi Lane Pte. Ltd.", uen: "ZZ0000001A" }, "
 const LIVE = makeLiveExample(TEMPLATE, DATA, { specs: SPECS });
 const SOURCE: CompanySource = { companyId: "zz", companyName: "ZZ Kopi Lane Pte. Ltd.", contactsHidden: true, fees: null, people: [{ key: "officer:zz1", name: "ZZ Siti Rahman", headings: ["directors"], corporate: false, detail: "" }] };
 const PICKS = { "officer:zz1": { "new.director": { value: "ZZ Siti Rahman", source: "company", sourceNote: null, idKey: null } } };
+// The names and colours of the marks for editing.
+const MARKS = /oak-field|mark-(open|filled)|#?(FED7AA|DCFCE7|C2410C)|rgb\((254, 215, 170|220, 252, 231)/i;
 type Win = { saves: { revision: number; json: string }[]; refuse?: string; went: string[]; asked: unknown[]; hold: Promise<void> | null; letGo(): void };
 
 describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chrome", () => {
@@ -113,7 +116,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
 
   it("a section switched off and on keeps the words typed in it, and its number follows", async () => {
     const tick = async () => {
-      await page.locator(".sec-tick ::-p-text(Bank account)").click();
+      await page.locator(".live-sections ::-p-text(Bank account)").click();
       await settle();
     };
     await page.evaluate(() => {
@@ -267,15 +270,92 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     expect(await paper()).toContain("fees USD 1,000.00.");
   });
 
-  it("a small screen shows the document first, with its own names on the switch", async () => {
-    await page.setViewport({ width: 420, height: 900 });
-    const shown = () => page.$eval(".tpl-side", (el) => (el as HTMLElement).offsetParent !== null);
-    expect(await said(".tpl-view")).toMatch(/Questions\s+Document/);
-    expect(await shown()).toBe(false);
-    await page.locator(".tpl-view ::-p-text(Questions)").click();
+  it("the page is at the left and its questions at the right, in sight while the page scrolls; on a phone the page stands on top in a small window", async () => {
+    const at = (selector: string) => page.$eval(selector, (el) => (({ left, top, right, bottom, height }) => ({ left, top, right, bottom, height }))(el.getBoundingClientRect()));
+    expect((await at(".live-page")).right).toBeLessThan((await at(".live-side")).left);
+    await page.evaluate(() => scrollTo(0, 120));
     await settle();
-    expect(await shown()).toBe(true);
+    expect((await at(".live-side")).top).toBeGreaterThanOrEqual(0);
+    await page.setViewport({ width: 390, height: 844 });
+    await settle();
+    expect((await at(".live-pane")).height).toBeLessThanOrEqual(844 * 0.44 + 1);
+    await page.$eval(box("bank.name"), (el) => el.scrollIntoView({ block: "center" }));
+    await page.focus(box("bank.name"));
+    await new Promise((done) => setTimeout(done, 700));
+    const [pane, place, field] = [await at(".live-pane"), await at(".oak-field-on"), await at(box("bank.name"))];
+    expect(place.top).toBeGreaterThanOrEqual(pane.top);
+    expect(place.bottom).toBeLessThanOrEqual(pane.bottom);
+    expect(field.top).toBeGreaterThanOrEqual(pane.bottom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.setViewport({ width: 1440, height: 1000 });
+  });
+
+  it("on a phone the page stays in view down to the last box, and neither it nor the bar at the foot hides the box one is in", async () => {
+    await page.setViewport({ width: 390, height: 700 });
+    const long = makeLiveExample({ type: "doc", content: Array.from({ length: 14 }, (_, i) => line("ZZ " + i + " {{zz.q" + i + "}}.")) }, {}, {});
+    await show({ live: long, made: long, source: null });
+    for (const at of [13, 0, 7]) {
+      await page.focus(box("zz.q" + at));
+      await new Promise((done) => setTimeout(done, 700));
+      const seen = await page.evaluate((name) => {
+        const rect = (one: Element) => one.getBoundingClientRect();
+        const [paper, input, bar, place] = [rect(document.querySelector(".live-pane")!), rect(document.querySelector(name)!), rect(document.querySelector(".tpl-save-row.stuck")!), rect(document.querySelector(".oak-field-on")!)];
+        return { page: paper.top >= 0 && paper.height >= 150, place: place.top >= paper.top && place.bottom <= paper.bottom, box: input.top >= paper.bottom && input.bottom <= bar.top };
+      }, box("zz.q" + at));
+      expect(seen, "question " + at).toEqual({ page: true, place: true, box: true });
+    }
+    // A box half under the bar comes out from under it when it is tapped.
+    await page.evaluate((name) => {
+      const input = document.querySelector<HTMLElement>(name)!;
+      (document.activeElement as HTMLElement).blur();
+      scrollBy(0, input.getBoundingClientRect().top + 12 - document.querySelector(".tpl-save-row.stuck")!.getBoundingClientRect().top);
+    }, box("zz.q5"));
+    const { x, top } = await page.$eval(box("zz.q5"), (el) => ({ x: el.getBoundingClientRect().left + 40, top: el.getBoundingClientRect().top }));
+    await page.mouse.click(x, top + 5);
+    await new Promise((done) => setTimeout(done, 400));
+    expect(await page.evaluate((name) => document.activeElement === document.querySelector(name) && document.activeElement!.getBoundingClientRect().bottom <= document.querySelector(".tpl-save-row.stuck")!.getBoundingClientRect().top, box("zz.q5"))).toBe(true);
+    await page.setViewport({ width: 1440, height: 1000 });
+  });
+
+  it("a blank is orange with a dashed line and its name, a value green; both are gone in what is saved and when the page is printed", async () => {
+    const look = (selector: string) => page.$eval(".tpl-paper " + selector, (el) => (({ backgroundColor, borderBottomStyle }) => [backgroundColor, borderBottomStyle])(getComputedStyle(el)));
+    expect(await said(".tpl-paper .oak-field-blank")).toBe("New director");
+    expect(await look(".oak-field-blank")).toEqual(["rgb(254, 215, 170)", "dashed"]);
+    expect(await look(".oak-field-filled")).toEqual(["rgb(220, 252, 231)", "none"]);
+    expect(await page.$$eval(".live-side .mark-open", (all) => all.map((one) => one.firstElementChild!.textContent))).toEqual(["New director", "Bank"]);
+    await fillBox(box("bank.name"), "ZZ Bank");
+    expect(await page.$$(".live-side .mark-open")).toHaveLength(1);
+    await page.emulateMediaType("print");
+    expect(await look(".oak-field-blank")).toEqual(["rgba(0, 0, 0, 0)", "none"]);
+    expect(await look(".oak-field-filled")).toEqual(["rgba(0, 0, 0, 0)", "none"]);
+    await page.emulateMediaType("screen");
+    const saved = await save();
+    expect(JSON.stringify(saved) + renderLiveHtml(saved)).not.toMatch(MARKS);
+  });
+
+  it("the keyboard goes from a box to its place in the text, opens it there, and goes back to the box", async () => {
+    await page.focus(box("bank.name"));
+    await settle();
+    expect(await page.$$(".oak-field-on")).toHaveLength(1);
+    await page.keyboard.press("Escape");
+    await settle();
+    expect(await page.evaluate(() => document.activeElement?.className)).toContain("ProseMirror");
+    expect(await said(".tpl-paper .ProseMirror-selectednode")).toBe("Bank");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".live-pop");
+    await button("Go to its box");
+    await settle();
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("name"))).toBe("live-bank.name");
+  });
+
+  it("a record value that was typed over offers the record's own again", async () => {
+    await page.click(".live-details summary");
+    await fillBox(box("company.name"), "ZZ New Name Ltd.");
+    expect((await paper()).match(/ZZ New Name Ltd\./g)).toHaveLength(2);
+    await page.locator(".live-side ::-p-text(Use the record)").click();
+    await settle();
+    expect((await paper()).match(/ZZ Kopi Lane Pte\. Ltd\./g)).toHaveLength(2);
+    expect((await save()).state.fields["company.name"]).toMatchObject({ source: "company" });
   });
 
   it("typing in a 60-page document keeps up", async () => {

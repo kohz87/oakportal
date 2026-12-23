@@ -19,25 +19,23 @@ import { idKeysInFill } from "./id-keys-in-fill";
 // Nothing is decrypted. A number that only a section left out would print is not counted. A document that cannot be read here is left out; its render records it, or fails.
 export async function listBatchIdNumbers(
   ctx: Ctx,
-  documents: readonly { template: BatchTemplate; decisions: readonly SectionDecision[]; companyId: string; picks: Readonly<Record<string, readonly string[]>> | null }[],
+  documents: readonly { template: BatchTemplate; decisions: readonly SectionDecision[]; companyId: string; picks: Readonly<Record<string, readonly string[]>> | null; answers: Readonly<Record<string, StoredCompanyAnswer>> }[],
   partials: PartialMap,
-  asked: { questions: readonly CompanyQuestion[]; answers: Readonly<Record<string, Readonly<Record<string, StoredCompanyAnswer>>>> } = { questions: [], answers: {} },
+  questions: readonly CompanyQuestion[],
 ): Promise<{ fields: string[]; count: number }> {
   const fields = new Set<string>();
   const keys = new Set<string>();
   // Each template's Word file is read once, however many companies the batch has.
   const scans = new Map<string, string[]>();
-  const supplied = personIdFields(asked.questions);
-  // Each company's own answers are read once, however many templates the batch has.
+  const supplied = personIdFields(questions);
+  // The same answers are read once, however many templates the batch has.
   const resolved = new Map<string, ResolvedAnswers["idKeys"]>();
   for (const document of documents) {
     const { template, decisions } = document;
     try {
-      if (!resolved.has(document.companyId)) {
-        const answers = asked.answers[document.companyId] ?? {};
-        resolved.set(document.companyId, (await resolveCompanyAnswers(ctx, { companyId: document.companyId, answers, questions: asked.questions, since: new Date() })).idKeys);
-      }
-      const answered = resolved.get(document.companyId) ?? {};
+      const id = JSON.stringify([document.companyId, document.answers]);
+      const answered = resolved.get(id) ?? (await resolveCompanyAnswers(ctx, { companyId: document.companyId, answers: document.answers, questions, since: new Date() })).idKeys;
+      resolved.set(id, answered);
       if (isOakDocTemplate(template.contentJson)) {
         let tags = scans.get(template.id);
         if (!tags) {

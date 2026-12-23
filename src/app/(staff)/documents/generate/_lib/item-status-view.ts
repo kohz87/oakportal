@@ -16,7 +16,7 @@ export function itemStatusView(status: RunStatus): ItemStatusView {
     case "FAILED":
       return { label: "Failed", tone: "red" };
     default:
-      return { label: "Draft", tone: "grey" };
+      return { label: "Waiting", tone: "grey" };
   }
 }
 

@@ -8,6 +8,7 @@ import { currentCompanyAnswer } from "@/lib/templates/company-answers/current-co
 import { peopleForQuestion } from "@/lib/templates/company-answers/people-for-question";
 import { personOptionLabels } from "@/lib/templates/company-answers/person-option-labels";
 import type { Party } from "@/lib/templates/party/party-types";
+import type { AnswerMark } from "../../_live/_lib/answer-mark";
 import { personDetailsText } from "../_lib/person-details-text";
 import { FieldInput } from "./FieldInput";
 import { PartyContactSearch } from "./PartyContactSearch";
@@ -26,12 +27,14 @@ export interface PersonQuestionProps {
   name: string;
   /** What is wrong with a typed detail, by its key. */
   problems: Readonly<Record<string, string>>;
+  /** How the question and each of its details stand, by key, beside a document that is being edited. */
+  markOf?: (key: string) => AnswerMark;
   onAnswer: (answer: CompanyAnswer, found?: Party) => void;
 }
 
 // One person, picked from the company's current people under their headings, or Someone else: found in contacts or typed. A picked person
 // fills their other details too; a typed one is asked for them.
-export function PersonQuestion({ question, source, answer, details, contacts, name, problems, onAnswer }: PersonQuestionProps) {
+export function PersonQuestion({ question, source, answer, details, contacts, name, problems, markOf, onAnswer }: PersonQuestionProps) {
   const groups = peopleForQuestion(question, source.people);
   const labels = personOptionLabels(groups.flatMap((group) => group.people));
   const current = currentCompanyAnswer(question, source, answer, contacts);
@@ -47,12 +50,15 @@ export function PersonQuestion({ question, source, answer, details, contacts, na
     { value: OTHER, label: "Someone else" },
   ];
   // Kept with the pick: a listed person counts only while they are on the list.
+  const mark = markOf?.(question.key);
+  // Somebody is picked, and a detail the document needs of them is not known.
+  const lacks = picked !== null && question.details.some(({ key }) => markOf?.(key) === "open");
   const pick = (key: string): CompanyAnswer => ({ person: key, origin: labels.has(key) ? "listed" : "other" });
   const type = (text: string, details = typed?.details) => onAnswer({ text, ...(details ? { details } : {}) });
   return (
     <div className="company-question">
       {groups.length > 0 || found ? (
-        <Field label={question.label}>
+        <Field label={question.label} className={mark && "mark-" + (lacks ? "open" : mark)}>
           <SelectInput
             name={name}
             value={picked ?? (open ? OTHER : "")}
@@ -67,7 +73,7 @@ export function PersonQuestion({ question, source, answer, details, contacts, na
       {picked && question.details.length > 0 ? <p className="foot-note">{personDetailsText(question, details)}</p> : null}
       {open ? (
         <div className="company-question-other">
-          <Field label={groups.length > 0 ? "Type a name" : question.label}>
+          <Field label={groups.length > 0 ? "Type a name" : question.label} className={mark && "mark-" + mark}>
             <TextInput name={name + "-typed"} value={typed?.text ?? ""} maxLength={500} placeholder="Name as it should print" onChange={(event) => type(event.target.value)} />
           </Field>
           {source.contactsHidden ? null : (
@@ -88,6 +94,7 @@ export function PersonQuestion({ question, source, answer, details, contacts, na
                   name={name + "-" + detail.key}
                   value={typed.details?.[detail.key] ?? ""}
                   problem={problems[detail.key]}
+                  mark={markOf?.(detail.key)}
                   placeholder="Can stay blank for now"
                   onChange={(value) => type(typed.text, { ...typed.details, [detail.key]: value })}
                 />

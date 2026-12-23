@@ -31,6 +31,14 @@ describe("findSendProblems", () => {
     expect(sendProblemsMessage(problems)).toBe("Consent letter.pdf is a draft again.");
   });
 
+  it("lets a document that goes along to be read go without a signature, but not an envelope where a signer has none", () => {
+    const letter = { id: "d2", fileName: "Cover letter.pdf" };
+    const both = (toRead: boolean | null) => snapshot({ documents: [{ id: "d1", fileName: "Consent letter.pdf" }, { ...letter, toRead }] });
+    expect(findSendProblems(both(true))).toEqual([]);
+    for (const older of [null, false]) expect(findSendProblems(both(older)).map((p) => p.envelopeDocumentId)).toEqual(["d2"]);
+    expect(findSendProblems(snapshot({ documents: [{ ...letter, toRead: true }], fields: [] })).length).toBeGreaterThan(0);
+  });
+
   it("flags a document with no signature field", () => {
     const problems = findSendProblems(snapshot({ fields: [] }));
     expect(problems.map((p) => p.code)).toContain("DOCUMENT_WITHOUT_SIGNER");

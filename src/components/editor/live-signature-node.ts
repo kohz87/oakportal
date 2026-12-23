@@ -2,7 +2,7 @@ import type { Decoration } from "@tiptap/pm/view";
 import { SignatureNode } from "./signature-node";
 
 // What live-decorations.ts tells a signature block to show, line by line.
-export type SignatureShown = { signLines: readonly { text: string; blank: boolean }[] };
+export type SignatureShown = { signLines: readonly { text: string; mark: "blank" | "filled" | null }[] };
 
 // The signature block of a made document: drawn as it prints, with its person's name and what they sign as, which follow the values.
 export const LiveSignatureNode = SignatureNode.extend({
@@ -20,10 +20,10 @@ export const LiveSignatureNode = SignatureNode.extend({
         if (JSON.stringify(lines) === shown) return;
         shown = JSON.stringify(lines);
         dom.replaceChildren(
-          ...lines.map(({ text, blank }) => {
+          ...lines.map(({ text, mark }) => {
             const line = document.createElement("span");
             line.textContent = text;
-            if (blank) line.className = "oak-field-blank";
+            if (mark) line.className = "oak-field-" + mark;
             return line;
           }),
         );

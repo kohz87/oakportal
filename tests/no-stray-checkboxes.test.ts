@@ -24,15 +24,12 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/documents/forms/[id]/_components/settings/ResponseColumnsCard.tsx": 1,
   // The questions that name a response: a list pick.
   "src/app/(staff)/documents/forms/[id]/_components/settings/RespondentSettingsCard.tsx": 1,
-  // The sections of a document: several picks from a list.
-  "src/app/(staff)/documents/generate/_components/SectionTickRow.tsx": 1,
   "src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx": 2,
   "src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx": 1,
   "src/app/(staff)/documents/generate/_components/PartySourceList.tsx": 1,
   "src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx": 1,
   "src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx": 1,
   "src/app/(staff)/documents/vault/_components/financial/FinancialReviewForm.tsx": 1,
-  "src/app/(staff)/documents/generated/[id]/edit/_components/LivePeople.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx": 1,
   "src/app/(staff)/documents/generated/_components/GeneratedTable.tsx": 1,
   "src/app/(staff)/contacts/_components/ContactContactFields.tsx": 1,

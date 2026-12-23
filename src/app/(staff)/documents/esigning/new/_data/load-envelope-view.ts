@@ -25,6 +25,7 @@ export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<En
       sourceId: document.sourceId,
       visibility: document.visibility,
       companyId: companies.get(document.id) ?? null,
+      toRead: document.toRead === true,
     })),
     recipients: view.recipients.map((recipient) => ({
       id: recipient.id,

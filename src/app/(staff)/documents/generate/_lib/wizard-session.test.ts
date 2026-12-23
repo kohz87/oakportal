@@ -10,14 +10,14 @@ const state = { step: 3, templateIds: ["t1"], companyIds: ["c1"], category: "All
 describe("readWizardSession", () => {
   it("brings back the choices and the draft they belong to", () => {
     const result = readWizardSession(JSON.stringify({ state, draftId: "d1" }), templates, companies);
-    expect(result?.state.step).toBe(3);
+    expect(result?.state.step).toBe(2);
     expect(result?.state.companyIds).toEqual(["c1"]);
     expect(result?.draftId).toBe("d1");
   });
   it("drops what no longer exists", () => {
     const result = readWizardSession(JSON.stringify({ state: { ...state, companyIds: ["gone"] }, draftId: null }), templates, companies);
     expect(result?.state.companyIds).toEqual([]);
-    expect(result?.state.step).toBe(2);
+    expect(result?.state.step).toBe(1);
   });
   it("keeps nothing for empty, broken, template-less or already started input", () => {
     expect(readWizardSession(null, templates, companies)).toBeNull();

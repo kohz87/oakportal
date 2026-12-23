@@ -136,6 +136,17 @@ tests/integration/mailbox-sync-skip.test.ts — a message whose own values canno
 tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is changed, Read email is switched off (also while a page is being fetched) or its saved places are reset
 tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
+tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
+tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
+tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
+tests/integration/send-for-signing-changes-browser.test.ts — Send for signing in a real Chrome when something changes on the way, or an answer of the server is lost: what goes out is what this person had on the screen last (docs/INVARIANTS.md)
+tests/integration/send-for-signing-changes.test.ts — What goes out for signing is what this person had on the screen last (docs/INVARIANTS.md): somebody else changes something between making and sending, or an answer is lost
+tests/integration/send-for-signing-seal.test.ts — The server's side of the seal: it sends only what the page's seal names, and an envelope that went out keeps its files and its status
+tests/integration/send-for-signing-seal-browser.test.ts — The page's side of the seal in a real Chrome: what was not on the screen is said before it goes, and every stop has a way on
+tests/integration/send-for-signing-unseen.test.ts — What the page does not show stops a company too: hidden contact details, the letterhead, an ID number behind the same mask; the envelope's title follows its documents
+tests/integration/send-actions.invariants.test.ts — Every stop has a way on that can succeed, and each one, pressed in a real Chrome, changes the page
+tests/integration/send-for-signing-stops.test.ts — Every stop the server can give, brought about for real, and got past with an action the page offers
+tests/integration/send-for-signing-orders.invariants.test.ts — Property test: two tabs, changes by others at any moment and lost answers; what went out is what the page that sent it showed last
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
@@ -162,6 +173,10 @@ tests/integration/helpers/delta-handler.ts — fake Graph handler for message de
 tests/integration/helpers/mail-item.ts — a made-up delta mail item (optional subject and sent time)
 tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
+tests/integration/helpers/make-generate-fixture.ts — A workspace with two companies (three directors, a registered address each), three Oakportal templates that share questions, a list of people and a section to tick, and a Word one: what Generate documents needs
+tests/integration/helpers/shown-values.ts — What the page of a document that is not made yet shows for these fields: null for a blank, and for one it does not have
+tests/integration/helpers/signing-batch-driver.ts — Sends a batch as the page does it, for the person ctx() names: make reads each document and makes the drafts from what the page shows, input is what Send gives for one company
+tests/integration/helpers/signing-screen-driver.ts — The hands and eyes of a test on Generate documents: now() names the page, the screen and the person of this moment
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
@@ -277,6 +292,7 @@ tests/integration/forms-public-logo.test.ts — Integration: the public logo rou
 tests/integration/forms-public-frame.test.ts — Integration: the closed and thank-you states carry the form's logo and footer choice
 tests/integration/forms-imported-rules.test.ts — Integration: imported show or hide rules on submit, draft, page, publish and builder
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
+tests/integration/whole-seed.test.ts — prisma/seed.ts runs to its end on an empty database of its own, twice, with no blank in a document
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
 tests/integration/intake-bizfile-new-company.test.ts — Integration tests for reading a BizFile as a new company: proposal, approval, existing UEN, clashes (mocked AI)
@@ -310,6 +326,8 @@ tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking,
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
+tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/envelope-signers-browser.test.ts — The signers and copies of an envelope in Chrome from 390 to 1440 px: nothing wider than its box, no words over each other, no menu cut off
 tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
 tests/no-raw-codes-in-ui.test.ts — Fails when an ALL_CAPS code is written as visible text in a component
@@ -782,12 +800,15 @@ scripts/e2e/lib/add-linked-contact.mjs — E2E: makes a contact and links it as 
 scripts/e2e/lib/build-envelope.mjs — walks the New envelope wizard to the review step with one signer
 scripts/e2e/lib/check-mail-mode.mjs — refuses to run unless MAIL_MODE is outbox
 scripts/e2e/lib/check.mjs — throws a readable error when an expectation is not met
+scripts/e2e/lib/check-nothing-wider.mjs — E2E step: at 1000, 1100, 1200 and 1440 px no box on the page scrolls sideways and nothing runs over its card
 scripts/e2e/lib/click-until.mjs — repeats a click until the expected element shows
 scripts/e2e/lib/config.mjs — base URLs, Chrome path, output folder and the per-run stamp and name
 scripts/e2e/lib/dialog.mjs — returns the open dialog locator
 scripts/e2e/lib/go.mjs — opens a staff path and waits for the page to settle
+scripts/e2e/lib/make-signing-template.mjs — makes a template in Setup, with a signature block for each director when asked
 scripts/e2e/lib/make-invoice-pdf.mjs — builds a made-up one-page invoice PDF
 scripts/e2e/lib/open-dialog.mjs — presses a button until its dialog opens
+scripts/e2e/lib/pdf-text.mjs — the words of a PDF the signed-in person may open
 scripts/e2e/lib/read-outbox-link.mjs — finds the signing link in the newest outbox mail for an address
 scripts/e2e/lib/results.mjs — the list of flow outcomes
 scripts/e2e/lib/run-flow.mjs — runs one flow and records pass or fail with a screenshot
@@ -795,11 +816,12 @@ scripts/e2e/lib/shot.mjs — saves a full-page screenshot to tests/output/e2e
 scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session with a typed name
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
 scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
+scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, sent, signed, certificate and signature ID
 tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
 tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back
 scripts/e2e/lib/signing-origin.mjs — picks the public surface if it answers, else the staff process
 scripts/e2e/lib/state.mjs — ids and names that earlier flows pass to later ones
-scripts/e2e/run.mjs — signs in and runs the staff flows in order (flow 12 only with E2E_OAKCLOUD_BACKUP, or alone with E2E_ONLY=12), then reports pass/fail
+scripts/e2e/run.mjs — signs in and runs the staff flows in order (flow 12 only with E2E_OAKCLOUD_BACKUP), or only those E2E_ONLY names (E2E_ONLY=01,06,07,20), then reports pass/fail
 
 ## tests/integration
 tests/integration/acra-paging.test.ts — ACRA records paging, sorting and search, and a company's ACRA record by UEN, on the database
@@ -827,7 +849,7 @@ tests/integration/signature-boxes.invariants.test.ts — From template to box th
 tests/integration/generation-repeats.test.ts — Sections for each person through generation: everyone or the picked ones, ID numbers read only for who is printed, answers about each person, contact lists
 tests/integration/live-documents-join.test.ts — Live documents under the rules of the others: typed ID numbers, people who left, the document's year, refused writes, automation values
 tests/integration/live-documents.test.ts — Making, saving, finalising and picking in live documents; clashes; ID numbers; letters refreshed
-tests/integration/live-editor-browser.test.ts — The live document screen in a real Chrome: answers, picks, rules, ticks, popover, blanks, paste, undo, a refused save, 60 pages
+tests/integration/live-editor-browser.test.ts — The live document screen in a real Chrome: answers, picks, rules, switches, popover, blanks and their colours, the page on a phone, paste, undo, a refused save, 60 pages
 
 ## tests/integration/helpers
 tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups
@@ -1134,6 +1156,8 @@ tests/integration/validation-gaps.test.ts — Integration test: Create task, Add
 scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number needs a reason to reveal, then hides on Hide now
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
+tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
+tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
 ## template files restore
 scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and partials from the source.

@@ -4,10 +4,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Prisma, type OfficerRole, type PermissionAction } from "@/generated/prisma/client";
 import { encryptText } from "@/lib/crypto/encrypt-text";
 import { db } from "@/lib/db/client";
+import { HIDDEN_CONTACT_VALUE } from "@/lib/live-doc/hidden-contact-value";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { loadOakDocFill } from "@/server/generation/load-oak-doc-fill";
-import { loadConfigureDetails } from "@/server/generation/sources/load-configure-details";
-import { loadCompanySources } from "@/server/generation/sources/load-company-sources";
+import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
@@ -74,7 +74,8 @@ async function setup(label: string) {
       contentJson: { type: "doc", content: LINES.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) },
     },
   });
-  return { ws, full, plain, company, officer, service, template };
+  const open = (ctx: typeof full, companyId: string, more: object = {}, templateId = template.id) => openSetupDocuments(ctx, { templateIds: [templateId], companyId, open: [templateId], ...more });
+  return { ws, full, plain, company, officer, service, template, open };
 }
 
 describe("what a company offers", () => {
@@ -95,7 +96,7 @@ describe("what a company offers", () => {
     await t.service(kopi.id, "ZZ Payroll", 0, { line: { tieredPricing: { mode: "GRADUATED", tiers: [] } } });
     await t.service(orchid.id, "ZZ Orchid service", 44400);
 
-    const [source, second] = await loadCompanySources(t.full, { templateIds: [t.template.id], companyIds: [kopi.id, orchid.id] });
+    const [source, second] = [(await t.open(t.full, kopi.id)).source, (await t.open(t.full, orchid.id)).source];
     expect(source!.people.map((person) => [person.name, person.detail])).toEqual([["ZZ Nominee", ""], ["ZZ Tan", expect.stringContaining("ZZ Road")], ["ZZ Tan", expect.stringContaining("ZZ Road")]]);
     expect(new Set(source!.people.map((person) => person.key)).size).toBe(3);
     expect(source!.people.every((person) => person.headings.join() === "directors")).toBe(true);
@@ -109,38 +110,43 @@ describe("what a company offers", () => {
     const company = await t.company("ZZ UX TEST Kopi");
     await t.officer(company.id, "ZZ Tan");
     await t.service(company.id, "Nominee director service", 240000);
-    expect(await loadCompanySources(stranger.full, { templateIds: [stranger.template.id], companyIds: [company.id] })).toEqual([]);
-    const [source] = await loadCompanySources(t.plain, { templateIds: [t.template.id], companyIds: [company.id] });
+    await expect(stranger.open(stranger.full, company.id)).rejects.toThrow();
+    const { source } = await t.open(t.plain, company.id);
     expect(source!.fees).toBeNull();
     expect(JSON.stringify(source)).not.toMatch(/2,?400|Nominee director service/);
   });
 });
 
-describe("what Configure tells before anything is made", () => {
+describe("what the page tells before anything is made", () => {
   it("names what the record lacks and the picked person's details, masked, and the same blanks as the document then has", async () => {
     const t = await setup("answers-details");
     const kopi = await t.company("ZZ UX TEST Kopi");
     const tan = await t.officer(kopi.id, "ZZ Tan", { number: KOPI_ID });
     const answers = { [kopi.id]: { "nominee.name": { person: "officer:" + tan.id }, "nominee.fee": { text: "1500" } } };
-    const input = { templateIds: [t.template.id], companyIds: [kopi.id], companyAnswers: answers, documents: [{ companyId: kopi.id, keys: ["company.name", "company.directorsFees", "bank", "zz.unknown"] }] };
-    const found = (await loadConfigureDetails(t.full, input))[kopi.id]!;
-    expect(found.missing).toEqual(["company.directorsFees"]);
-    expect(found.people).toEqual({ "nominee.idNumber": expect.stringMatching(/•.*567D$/), "nominee.address": "" });
+    const more = { companyAnswers: answers, masterValues: { bank: "ZZ" } };
+    const found = await t.open(t.full, kopi.id, more);
+    const { fields } = found.documents[0]!.live.state;
+    expect([fields["company.directorsFees"]!.value, fields["nominee.idNumber"]!.value, fields["nominee.address"]!.value]).toEqual(["", expect.stringMatching(/•.*567D$/), ""]);
     expect(JSON.stringify(found)).not.toContain(KOPI_ID);
     const started = await startGenerationBatch(t.full, { templateIds: [t.template.id], companyIds: [kopi.id], masterValues: { bank: "ZZ" }, companyAnswers: answers });
     const made = await generateBatchItem(t.full, { batchId: started.batchId, itemId: started.items[0]!.itemId });
     expect([...made.missing].sort()).toEqual(["company.directorsFees", "nominee.address"]);
-    expect((await loadConfigureDetails(t.plain, input))[kopi.id]!.people).toEqual({});
+    expect(Object.keys(fields).filter((key) => fields[key]!.value === "").sort()).toEqual([...made.missing].sort());
+    // Without the permission nothing is told about them, not even which is blank.
+    const plain = (await t.open(t.plain, kopi.id, { companyAnswers: { [kopi.id]: { "nominee.name": answers[kopi.id]!["nominee.name"] } } })).documents[0]!.live.state.fields;
+    expect([plain["nominee.idNumber"]!.value, plain["nominee.address"]!.value]).toEqual([HIDDEN_CONTACT_VALUE, HIDDEN_CONTACT_VALUE]);
   });
 
   it("another workspace's company, template or person gives nothing", async () => {
     const [t, stranger] = [await setup("details-own"), await setup("details-stranger")];
     const [kopi, own] = [await t.company("ZZ UX TEST Kopi"), await stranger.company("ZZ UX TEST Own")];
     const tan = await t.officer(kopi.id, "ZZ Tan", { number: KOPI_ID });
-    const ask = (templateId: string, companyId: string, companyAnswers = {}) => loadConfigureDetails(stranger.full, { templateIds: [templateId], companyIds: [companyId], companyAnswers, documents: [{ companyId: kopi.id, keys: ["company.uen", "company.directorsFees"] }] });
-    await expect(ask(stranger.template.id, kopi.id)).rejects.toThrow("no longer available");
-    expect(await ask(stranger.template.id, own.id)).toEqual({ [own.id]: { missing: [], people: {}, record: [] } });
-    await expect(ask(stranger.template.id, own.id, { [own.id]: { "nominee.name": { person: "officer:" + tan.id } } })).rejects.toThrow();
+    await expect(stranger.open(stranger.full, kopi.id)).rejects.toThrow("no longer available");
+    await expect(stranger.open(stranger.full, own.id, {}, t.template.id)).rejects.toThrow();
+    const { documents, problems, source } = await stranger.open(stranger.full, own.id, { companyAnswers: { [own.id]: { "nominee.name": { person: "officer:" + tan.id } } } });
+    expect([documents[0]!.live.state.fields["nominee.name"]!.value, source!.people]).toEqual(["", []]);
+    expect(problems).toMatchObject([{ key: "nominee.name", gone: true }]);
+    expect(JSON.stringify([documents, problems])).not.toMatch(/ZZ Tan|567D/);
   });
 });
 
@@ -321,7 +327,7 @@ describe("a batch with each company's own answers", () => {
       const post = await t.officer(kopi.id, "ZZ Same");
       await db.companyOfficer.update({ where: { id: post.id }, data: { contactId: contact.id } });
     }
-    const people = async (ctx: typeof t.full) => (await loadCompanySources(ctx, { templateIds: [t.template.id], companyIds: [kopi.id] }))[0]!.people;
+    const people = async (ctx: typeof t.full) => (await t.open(ctx, kopi.id)).source!.people;
     expect(await people(t.plain)).toHaveLength(2);
     expect(JSON.stringify(await people(t.plain))).not.toMatch(/example\.com|ZZ Quay/);
     expect(JSON.stringify(await people(t.full))).toMatch(/example\.com|ZZ Quay/);

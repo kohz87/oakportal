@@ -7,14 +7,13 @@ import { encryptText } from "@/lib/crypto/encrypt-text";
 import { db } from "@/lib/db/client";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import { sectionPlan } from "@/app/(staff)/documents/generate/_lib/section-plan";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { listNeededKeys } from "@/server/generation/list-needed-keys";
-import { loadWizardRuleValues } from "@/server/generation/sections/load-wizard-rule-values";
+import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { createTemplate } from "@/server/templates/create-template";
 import { updateTemplate } from "@/server/templates/update-template";
@@ -124,10 +123,10 @@ describe("sections in a batch", () => {
       ]);
     });
     // The page shows what the server then does.
-    const wizard = (await listGenerationSources(t.ctx)).templates.filter(({ id }) => id === t.template.id);
-    const loaded = await loadWizardRuleValues(t.ctx, { ...input, masterValues: {} });
-    const shown = sectionPlan({ templates: wizard, companyIds: input.companyIds, ticks, shared: input.masterValues, loaded: loaded.values });
-    for (const one of shown) expect(one.decisions.map(({ id, on, by }) => ({ id, on, by }))).toEqual(stored.get(one.companyId));
+    for (const companyId of input.companyIds.slice(0, 6)) {
+      const { live } = (await openSetupDocuments(t.ctx, { templateIds: input.templateIds, companyId, open: input.templateIds, masterValues: input.masterValues, sections: { batch: ticks.batch, companies: own[companyId] ? { [companyId]: own[companyId] } : {} } })).documents[0]!;
+      expect(live.state.sectionOrder.map((id) => ({ id, on: live.state.sections[id]!.on, by: live.state.sections[id]!.by }))).toEqual(stored.get(companyId));
+    }
   });
 
   it("asks for the fields inside a standard clause, and a field of two sections when either is on", async () => {
@@ -199,7 +198,8 @@ describe("sections in a batch", () => {
 
   it("another workspace's company or template gives nothing about its records", async () => {
     const [t, stranger] = [await setup("sections-own", 1), await setup("sections-stranger", 1)];
-    await expect(loadWizardRuleValues(stranger.ctx, { templateIds: [stranger.template.id], companyIds: [t.companies[0]!.id] })).rejects.toThrow("no longer available");
-    expect(await loadWizardRuleValues(stranger.ctx, { templateIds: [t.template.id], companyIds: [stranger.companies[0]!.id] })).toEqual({ values: {}, hidden: {} });
+    const ask = (templateId: string, companyId: string) => openSetupDocuments(stranger.ctx, { templateIds: [templateId], companyId, open: [templateId] });
+    await expect(ask(stranger.template.id, t.companies[0]!.id)).rejects.toThrow("no longer available");
+    await expect(ask(t.template.id, stranger.companies[0]!.id)).rejects.toThrow();
   });
 });

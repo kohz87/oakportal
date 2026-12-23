@@ -1,136 +1,14 @@
 /* Step 3 (Place fields) of the new envelope wizard: document tabs, the document card's view row, and the keyboard disclosure. Colours are tokens only. */
-.esg-doc-panel {
-  padding: 0;
-  gap: 0;
-  /* The top corners match the tabs', so a tab at the corner does not poke past the card. */
-  border-radius: 10px 10px 22px 22px;
-}
-.esg-doc-body {
-  /* Fills the card when the right column is the taller one, so no bare band shows under the page. */
-  flex: 1;
-  background: var(--card);
-  padding: 16px 22px 20px;
+.esg-doc-col {
   display: flex;
   flex-direction: column;
+}
+.card.esg-doc-body {
+  /* As tall as the right column when that is the taller one. */
+  flex: 1;
+  padding: 16px 22px 20px;
   gap: 14px;
-  border-radius: 0 0 22px 22px;
 }
-.esg-doc-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  background: var(--soft);
-  border-radius: 10px 10px 0 0;
-}
-.esg-doc-tab {
-  flex: 1 1 130px;
-  max-width: 240px;
-  min-width: 0;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 12px;
-  margin: 0;
-  border: 0;
-  border-radius: 10px 10px 0 0;
-  border-right: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
-.esg-doc-tab:hover {
-  color: var(--ink);
-  background: var(--card);
-}
-.esg-doc-tab:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
-}
-.esg-doc-tab.on {
-  background: var(--card);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: inset 0 3px 0 var(--ink);
-  border-bottom-color: transparent;
-}
-/* The name is one line, next to the warning icon, cut with an ellipsis; the whole name is in the tab's title and accessible name. */
-.esg-doc-tab-label {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.esg-doc-tab-num {
-  flex: none;
-}
-.esg-doc-tab-warn {
-  flex: none;
-  display: inline-flex;
-  color: var(--amber);
-}
-.esg-doc-tab-tip {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 5;
-  /* It lies over the tab below (or the page): clicks go through to them. */
-  pointer-events: none;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid var(--hair);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-  font-size: 12px;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-.esg-doc-tab-tip span {
-  display: block;
-}
-.esg-doc-tab:hover .esg-doc-tab-tip,
-.esg-doc-tab:focus-visible .esg-doc-tab-tip {
-  display: block;
-}
-
-/* A touch screen has no hover or keyboard focus: the selected tab says why it carries the warning. */
-@media (hover: none) {
-  .esg-doc-tab .esg-doc-tab-tip {
-    display: none;
-  }
-  .esg-doc-tab.on {
-    flex-wrap: wrap;
-  }
-  /* The name keeps its own width (not the whole line), so the number stays next to it; the room left is for the icon and the number. */
-  .esg-doc-tab.on .esg-doc-tab-label {
-    flex: 0 1 auto;
-    max-width: calc(100% - 60px);
-  }
-  .esg-doc-tab.on .esg-doc-tab-tip {
-    display: block;
-    position: static;
-    flex-basis: 100%;
-    max-width: none;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--amber);
-  }
-  /* The name is already on the tab and in the card beside the page. */
-  .esg-doc-tab.on .esg-doc-tab-tip span:first-child {
-    display: none;
-  }
-}
-
 .esg-view-card {
   display: flex;
   flex-direction: column;
@@ -170,11 +48,8 @@
 }
 
 @media (max-width: 600px) {
-  .esg-doc-body {
+  .card.esg-doc-body {
     padding: 12px;
-  }
-  .esg-doc-tab {
-    flex: 1 1 140px;
   }
 }
 /* Below two columns (960px) the side cards take full lines of the step, and the view card goes above the page. */

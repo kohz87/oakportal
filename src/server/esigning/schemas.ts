@@ -52,6 +52,8 @@ export const addEnvelopeDocumentSchema = z.object({
   envelopeId: id,
   source: z.discriminatedUnion("kind", [vaultSource, generatedSource, uploadSource, sharePointSource]),
   visibility: z.enum(["EVERYONE", "SIGNERS_ONLY"]).default("EVERYONE"),
+  // It goes along to be read: no signature is asked on it.
+  toRead: z.boolean().default(false),
 });
 
 export const removeEnvelopeDocumentSchema = z.object({ envelopeId: id, envelopeDocumentId: id });

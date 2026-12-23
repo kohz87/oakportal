@@ -114,7 +114,8 @@ describe("generating from an Oakcloud Word template", () => {
     const download = await readGeneratedDocx(ctx, { documentId });
     expect(Buffer.from(download.bytes).equals(Buffer.from(stored.bytes))).toBe(true);
     const item = await db.documentGenerationBatchItem.findFirstOrThrow({ where: { id: itemId } });
-    expect(item.validationDiagnostics).toEqual({ missing: ["selectedDirector.name"], blank: [] });
+    // With the seal of what it was filled with, for when it is sent for signing.
+    expect(item.validationDiagnostics).toEqual({ missing: ["selectedDirector.name"], blank: [], seal: expect.objectContaining({ words: expect.anything(), "value company.name": expect.anything() }) });
   });
 
   it("keeps the PDF too when LibreOffice makes one", async () => {

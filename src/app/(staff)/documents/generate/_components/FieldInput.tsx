@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { DateInput } from "@/components/ui/DateInput";
 import { Field } from "@/components/ui/Field";
 import { SelectInput } from "@/components/ui/SelectInput";
@@ -11,6 +11,7 @@ import { asksPastOrFutureDay } from "@/lib/time/asks-past-or-future-day";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { YES_NO_CHOICES } from "@/lib/templates/fields/yes-no-choices";
 import { formatFieldValue } from "@/lib/templates/fields/format-field-value";
+import type { AnswerMark } from "../../_live/_lib/answer-mark";
 
 export interface FieldInputProps {
   spec: FieldSpec;
@@ -21,7 +22,9 @@ export interface FieldInputProps {
   /** Shown in an empty text box. */
   placeholder?: string;
   /** A quiet line under the control ("Only for ZZ Kopi Lane"). */
-  hint?: string;
+  hint?: ReactNode;
+  /** Marks the box as still to fill in or filled in, beside a document that is being edited. */
+  mark?: AnswerMark;
   /** The most characters a text box takes, when it is not the usual 500 (5,000 for a long text). */
   maxLength?: number;
   onChange: (value: string) => void;
@@ -29,7 +32,7 @@ export interface FieldInputProps {
 
 // One value's control, from its type: a date box, a time box, a number or amount box, a long text box, a dropdown for a
 // choice and for yes or no, or a plain text box. An amount is grouped when it leaves the box and shows "S$" before it.
-export function FieldInput({ spec, name, value, problem, placeholder, hint, maxLength, onChange }: FieldInputProps) {
+export function FieldInput({ spec, name, value, problem, placeholder, hint, mark, maxLength, onChange }: FieldInputProps) {
   const errorId = useId();
   const invalid = problem ? true : undefined;
   const describedBy = problem ? errorId : undefined;
@@ -89,7 +92,7 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, maxL
     );
 
   return (
-    <Field label={spec.label}>
+    <Field label={spec.label} className={mark && "mark-" + mark}>
       {control}
       {hint ? <span className="foot-note">{hint}</span> : null}
       {error}

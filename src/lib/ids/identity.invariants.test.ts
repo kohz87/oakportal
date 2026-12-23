@@ -9,6 +9,8 @@ import { looksLikeEmail } from "@/lib/validation/looks-like-email";
 import { normalizeEmail } from "@/server/auth/normalize-email";
 import { failedPasswordRules } from "@/server/auth/password-rules";
 import { generateCertificateId } from "@/server/esigning/generate-certificate-id";
+import { generateSignatureId } from "@/server/esigning/generate-signature-id";
+import { isSignatureId } from "@/server/esigning/public/is-signature-id";
 import { hashSigningToken } from "@/server/esigning/hash-signing-token";
 import { generateRequestToken } from "@/server/requests/generate-request-token";
 import { newId } from "./new-id";
@@ -53,6 +55,21 @@ describe("tokens and public codes", () => {
         expect(/^OAK-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(generateCertificateId())).toBe(true);
       }),
       { numRuns: 1000 },
+    );
+  });
+
+  it("the ID of a signature is SIG- and two groups of four of the same characters, one of its own each time, and never reads as a certificate's", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 2, max: 60 }), (signers) => {
+        const ids = Array.from({ length: signers }, () => generateSignatureId());
+        expect(new Set(ids).size).toBe(signers);
+        for (const id of ids) {
+          expect(id).toMatch(/^SIG-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+          expect(isSignatureId(id)).toBe(true);
+        }
+        expect(isSignatureId(generateCertificateId())).toBe(false);
+      }),
+      { numRuns: 200 },
     );
   });
 

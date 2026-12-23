@@ -10,9 +10,14 @@ import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
 import { DAY_MS } from "@/lib/time/ms-constants";
 
-const state = vi.hoisted(() => ({ fails: false, sent: [] as { to: string; subject: string; text: string }[] }));
+const state = vi.hoisted(() => ({ fails: false, ends: false, ended: 0, sent: [] as { to: string; subject: string; text: string }[] }));
 vi.mock("@/lib/mail/send-mail", () => ({
   sendMail: async (_ctx: unknown, msg: { to: string[]; subject: string; text: string }) => {
+    // The server ends here: whoever waits for this send never hears of it.
+    if (state.ends) {
+      state.ended += 1;
+      return new Promise<never>(() => undefined);
+    }
     if (state.fails) throw new Error("smtp down");
     state.sent.push({ to: msg.to[0]!, subject: msg.subject, text: msg.text });
     return { id: "m", mode: "smtp" };
@@ -20,12 +25,15 @@ vi.mock("@/lib/mail/send-mail", () => ({
 }));
 vi.mock("@/lib/mail/resolve-mail-transport", () => ({ resolveMailTransport: async () => ({ kind: "smtp" }) }));
 
+import { unrecordedMailIds } from "@/app/(staff)/documents/esigning/[id]/_lib/unrecorded-mail-ids";
 import { activateRecipient } from "@/server/esigning/activate-recipient";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
+import { getEnvelope } from "@/server/esigning/get-envelope";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { previewReminders } from "@/server/esigning/preview-reminders";
 import { remindSigners } from "@/server/esigning/remind-signers";
+import { resendToRecipient } from "@/server/esigning/resend-to-recipient";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
@@ -69,7 +77,7 @@ afterAll(async () => {
 });
 
 // A sent envelope with staff's own subject and message. With two signers, Mei signs first and Ahmad is queued behind her.
-async function sentEnvelope(options: { two?: boolean; deliveryMethod?: "EMAIL" | "SHARE_LINK"; inviteFails?: boolean } = {}) {
+async function sentEnvelope(options: { two?: boolean; deliveryMethod?: "EMAIL" | "SHARE_LINK"; inviteFails?: boolean; ends?: boolean } = {}) {
   const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Share transfer 2026", companyId: staff.company.id });
   const doc = await addEnvelopeDocument(staff.ctx, {
     envelopeId,
@@ -104,8 +112,12 @@ async function sentEnvelope(options: { two?: boolean; deliveryMethod?: "EMAIL" |
     saveToSharePoint: false,
   } as Parameters<typeof setEnvelopeDelivery>[1]);
   state.fails = options.inviteFails ?? false;
-  await sendEnvelope(staff.ctx, { envelopeId });
+  state.ends = options.ends ?? false;
+  const sending = sendEnvelope(staff.ctx, { envelopeId });
+  if (options.ends) await vi.waitFor(() => expect(state.ended).toBe(1), { timeout: 10_000 });
+  else await sending;
   state.fails = false;
+  state.ends = false;
   state.sent.length = 0;
   const ids = people.map((person) => set.recipients.find((r) => r.name === person.name)!.id);
   return { envelopeId, meiId: ids[0]!, ahmadId: ids[1] ?? "" };
@@ -122,6 +134,29 @@ const reminderAudit = (envelopeId: string) =>
   db.auditLog.findFirstOrThrow({ where: { resourceId: envelopeId, action: "ESIGNING_REMINDERS_SENT" } });
 const makeDue = (envelopeId: string) =>
   db.esigningEnvelopeRecipient.updateMany({ where: { envelopeId }, data: { updatedAt: new Date(Date.now() - 2 * DAY_MS), lastReminderAt: null } });
+
+describe("a server that ends between marking the envelope sent and emailing", () => {
+  const trail = async (envelopeId: string) => (await getEnvelope(staff.ctx, { envelopeId })).events;
+
+  it("leaves a trail that names the signer, and Send again brings them the invitation and clears it", async () => {
+    const { envelopeId, meiId } = await sentEnvelope({ ends: true });
+    expect([...unrecordedMailIds(await trail(envelopeId))]).toEqual([meiId]);
+    expect(await resendToRecipient(staff.ctx, { envelopeId, recipientId: meiId })).toMatchObject({ emailed: true, invitation: true });
+    expect(ownInvitationTo(MEI)).toBe(true);
+    expect([...unrecordedMailIds(await trail(envelopeId))]).toEqual([]);
+  });
+
+  it("an email that went, failed or was in doubt is recorded, for the first signer and the next", async () => {
+    const { envelopeId, meiId, ahmadId } = await sentEnvelope({ two: true });
+    expect([...unrecordedMailIds(await trail(envelopeId))]).toEqual([]);
+    await db.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { status: "SIGNED" } });
+    const due = await getScopedDb(staff.ctx).$transaction((tx) => activateNextSigners(tx, staff.workspaceId, envelopeId, "SEQUENTIAL"));
+    expect([...unrecordedMailIds(await trail(envelopeId))]).toEqual([ahmadId]);
+    await notifyActivatedSigners(staff.workspaceId, envelopeId, due);
+    expect([...unrecordedMailIds(await trail(envelopeId))]).toEqual([]);
+    expect([...unrecordedMailIds(await trail((await sentEnvelope({ inviteFails: true })).envelopeId))]).toEqual([]);
+  });
+});
 
 describe("the header reminder", () => {
   it("sends the invitation, and records it as one, when the invitation failed", async () => {

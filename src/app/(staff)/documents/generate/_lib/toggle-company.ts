@@ -1,16 +1,19 @@
 import { toggleId } from "./toggle-id";
 import type { WizardState } from "./wizard-types";
 
-type Kept = Pick<WizardState, "companyIds" | "companyAnswers" | "sectionTicks">;
-
-// Ticks or unticks a company. An unticked company takes its own people, fees and section ticks with it, so nothing picked for it can come back or reach
+// Ticks or unticks a company. An unticked company takes its own answers, people, ticks and documents with it, so nothing kept for it can come back or reach
 // another company.
-export function toggleCompany(state: Kept, companyId: string): Kept {
+export function toggleCompany(state: WizardState, companyId: string): WizardState {
   const companyIds = toggleId(state.companyIds, companyId);
-  const { batch, companies } = state.sectionTicks;
+  const chosen = <T,>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([id]) => companyIds.includes(id)));
   return {
+    ...state,
     companyIds,
-    companyAnswers: Object.fromEntries(Object.entries(state.companyAnswers).filter(([id]) => companyIds.includes(id))),
-    sectionTicks: { batch, companies: Object.fromEntries(Object.entries(companies).filter(([id]) => companyIds.includes(id))) },
+    companyAnswers: chosen(state.companyAnswers),
+    people: chosen(state.people),
+    personAnswers: chosen(state.personAnswers),
+    own: chosen(state.own),
+    wording: chosen(state.wording),
+    sectionTicks: { batch: state.sectionTicks.batch, companies: chosen(state.sectionTicks.companies) },
   };
 }

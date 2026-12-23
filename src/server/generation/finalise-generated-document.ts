@@ -2,16 +2,12 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
-import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
-import { PDF_UNAVAILABLE_NOTE } from "@/lib/templates/word-template-notes";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardOrphanVaultDocument } from "@/server/vault/discard-orphan-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
 import { planGeneratedDocumentFiling } from "@/server/sharepoint/filing/plan-generated-document-filing";
-import { assertNoDeadRefs } from "./assert-no-dead-refs";
-import { assertNoMissingPlaceholders } from "./assert-no-missing-placeholders";
-import { assertIdsInFull } from "./live/assert-ids-in-full";
+import { assertCanFinalise } from "./assert-can-finalise";
 import { loadLiveDocument } from "./load-live-document";
 import { lockFinalisedDocument } from "./lock-finalised-document";
 import { documentRefSchema } from "./schemas";
@@ -20,6 +16,8 @@ import { assertPersonWrite } from "@/server/vault/assert-person-write";
 export interface FinaliseOptions {
   /** False when the document is finalised only to be sent for signing: its signed copy is filed at completion, so the unsigned PDF is not queued. Default true. */
   queueSharePointFiling?: boolean;
+  /** The document somebody looked at, by its revision and name (a new name makes no revision): another one is refused. */
+  seen?: { revision: number; title: string };
 }
 
 // Locks the document and files a copy of its PDF in the company's vault (source GENERATED), and queues its filing in SharePoint when that is on
@@ -31,14 +29,9 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
   const userId = ctx.userId;
   if (!userId) throw new PermissionError("Sign in to finalise a document.");
   const doc = await loadLiveDocument(ctx, documentId);
-  if (doc.status !== "DRAFT") throw new ConflictError("Only a draft can be finalised.");
-  if (!doc.pdfFileId) {
-    throw new ConflictError(isOakDocTemplate(doc.contentJson) ? PDF_UNAVAILABLE_NOTE + ". Finalising needs a PDF." : "Generate the PDF before finalising.");
-  }
-  await assertNoMissingPlaceholders(ctx, doc);
-  assertNoDeadRefs(doc);
-  await assertIdsInFull(ctx, doc);
-  const { bytes } = await readStoredFile(ctx, doc.pdfFileId);
+  if (options.seen && (doc.revision !== options.seen.revision || doc.title !== options.seen.title)) throw new ConflictError(doc.title + " was changed just now. Read it again before it is finalised.");
+  const { pdfFileId } = await assertCanFinalise(ctx, doc);
+  const { bytes } = await readStoredFile(ctx, pdfFileId);
   const vault = await uploadVaultDocument(ctx, {
     file: { name: sanitizeFileName(doc.title) + ".pdf", type: "application/pdf", bytes },
     companyId: doc.companyId,
@@ -48,7 +41,7 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
   const now = new Date();
   const filing = options.queueSharePointFiling === false ? null : await planGeneratedDocumentFiling(
     ctx,
-    { id: doc.id, revision: doc.revision, companyId: doc.companyId, title: doc.title, pdfFileId: doc.pdfFileId, routeSnapshot: doc.sharePointRelativeFolderPathSnapshot, templateId: doc.templateId, templateVersion: doc.templateVersion },
+    { id: doc.id, revision: doc.revision, companyId: doc.companyId, title: doc.title, pdfFileId, routeSnapshot: doc.sharePointRelativeFolderPathSnapshot, templateId: doc.templateId, templateVersion: doc.templateVersion },
     bytes,
     now,
   );

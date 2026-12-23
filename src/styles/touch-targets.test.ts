@@ -72,7 +72,7 @@ const controlClasses = [
   ".btn", ".chip", ".seg button", ".seg a", ".ssn a", ".tabs a", ".tabs button", ".sn", ".pn-btn",
   ".iconbtn", ".me", ".dk", ".modal-x", ".date-input-btn", ".date-input-today", ".cal-day", ".cal-step", ".cal-today", ".pw-toggle", ".search-clear", ".toast-x",
   ".toast-act", ".t th a.th-sort", ".pop a", ".pop button", ".value-menu", ".co-fact-link", ".pal-item", ".cell-link", ".title-btn",
-  ".ftool", ".mx-cell", ".s-sug button", ".search", ".coa-head", ".fs-top .btn", ".fs-nav .btn", ".esg-view-row .btn", ".esg-fields-step .acts .btn", ".btn.esg-auto-place", ".esg-doc-tab",
+  ".ftool", ".mx-cell", ".s-sug button", ".search", ".coa-head", ".fs-top .btn", ".fs-nav .btn", ".esg-view-row .btn", ".esg-fields-step .acts .btn", ".btn.esg-auto-place", ".doc-tab",
   ".fld-bar .btn", ".btn.esg-copy-btn", ".btn.sm.esg-copy-btn", ".esg-sig", "a.esg-layer-item", ".info-tip-btn", ".esg-x", ".info-tip>.btn.info-tip-btn",
 ];
 

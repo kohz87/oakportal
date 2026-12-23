@@ -5,20 +5,14 @@ import { ConflictError, ValidationError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import { checkLiveJson } from "@/lib/live-doc/check-live-json";
 import { dropOtherYearFees } from "@/lib/live-doc/drop-other-year-fees";
-import { findLiveChangeProblem } from "@/lib/live-doc/find-live-change-problem";
-import { maskTypedIds } from "@/lib/live-doc/mask-typed-ids";
-import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
-import { stampLiveChanges } from "@/lib/live-doc/stamp-live-changes";
-import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { documentRefSchema } from "../schemas";
-import { assertLiveIdOwners } from "./assert-live-id-owners";
-import { loadNewPeople } from "./load-new-people";
+import { MAX_LIVE_JSON } from "./accept-shown-live";
+import { checkEditedLive } from "./check-edited-live";
 import { loadTypedIds } from "./load-typed-ids";
 import { openLiveDraft } from "./open-live-draft";
 import { writeLiveDocument } from "./write-live-document";
 
-const MAX_JSON = 4_000_000;
 const inputSchema = documentRefSchema.extend({ revision: z.number().int().min(0), contentJson: z.unknown(), liveState: z.unknown() });
 
 // Saves what a person changed in a live draft: its text, values and sections. The JSON sent is checked against the stored document, the page
@@ -28,19 +22,13 @@ export async function saveLiveDocument(ctx: Ctx, input: unknown): Promise<{ revi
   const sent = parseOrThrow(inputSchema, input);
   const { doc, live: before } = await openLiveDraft(ctx, sent.documentId);
   if (doc.revision !== sent.revision) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
-  if (JSON.stringify([sent.contentJson, sent.liveState]).length > MAX_JSON) throw new ValidationError("This document is too long to save.");
+  if (JSON.stringify([sent.contentJson, sent.liveState]).length > MAX_LIVE_JSON) throw new ValidationError("This document is too long to save.");
   const checked = checkLiveJson(sent);
-  const problem = findLiveChangeProblem(before, checked, await loadNewPeople(ctx, { before, after: checked, companyId: doc.companyId }));
-  if (problem) throw new ValidationError(problem);
-  const known = await loadTypedIds(getScopedDb(ctx), doc.id);
-  await assertLiveIdOwners(ctx, { before, after: checked, companyId: doc.companyId, typedIds: known });
   // The editor blanks these itself; a page that did not must not print one year's fees under another.
   const fees = checked.state.fields["company.directorsFees"];
   if (fees?.value && fees.value === before.state.fields["company.directorsFees"]?.value && dropOtherYearFees(before, checked) !== checked) {
     throw new ValidationError("The directors' fees here are for another financial year. Type the fees for this year, or leave them blank.");
   }
-  if (isBlankHtml(renderLiveHtml(checked))) throw new ValidationError("The document cannot be empty.");
-  const { live: masked, typedIds } = maskTypedIds(checked, known, newId);
-  const after = stampLiveChanges(before, masked, { at: new Date().toISOString(), byId: ctx.userId });
+  const { live: after, typedIds } = await checkEditedLive(ctx, { before, checked, companyId: doc.companyId, known: await loadTypedIds(getScopedDb(ctx), doc.id), newId });
   return writeLiveDocument(ctx, { doc, before, after, typedIds, reason: "saved" });
 }

@@ -6,6 +6,7 @@ import { timeKeyProblem } from "@/lib/time/time-key-problem";
 import { companyAnswersSchema } from "@/lib/templates/company-answers/company-answers-schema";
 import { batchSectionTicksSchema, NO_SECTION_TICKS } from "@/lib/templates/sections/batch-section-ticks-schema";
 import { personAnswersSchema } from "./person-answers/person-answers-schema";
+import { ownAnswersSchema } from "./setup/own-answers-schema";
 
 const id = z.string().trim().min(1).max(64);
 const statusFilter = z.enum(["all", "DRAFT", "FINALIZED", "ARCHIVED"]);
@@ -41,9 +42,16 @@ export const startGenerationBatchSchema = z.object({
   templateVersions: z.record(id, z.number().int().min(1).max(2_147_483_647)).default({}),
   // Who each company's people sections and single pickers list, by company then section tag. Absent for agents and engagement letters.
   people: z.record(z.string().max(64), z.record(z.string().max(120), z.array(z.string().max(80)).max(200))).optional(),
+  // The answers a person gave for one document only, by company then template.
+  own: ownAnswersSchema.default({}),
+  // True from the Generate documents page: a company nobody opened there gets the defaults its page would have shown.
+  fillDefaults: z.boolean().default(false),
 });
 
 export const batchItemRefSchema = z.object({ batchId: id, itemId: id });
+
+// shown: the document as text (its JSON), as its page showed it, when somebody opened it there. Without it the item is made from the answers alone.
+export const generateBatchItemSchema = batchItemRefSchema.extend({ shown: z.string().optional() });
 
 export const documentRefSchema = z.object({ documentId: id });
 

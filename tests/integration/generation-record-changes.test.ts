@@ -7,18 +7,15 @@ import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
-import { loadConfigureDetails } from "@/server/generation/sources/load-configure-details";
+import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
-import { loadWizardRuleValues } from "@/server/generation/sections/load-wizard-rule-values";
 import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import { ruleValuesInput } from "@/app/(staff)/documents/generate/_lib/rule-values-input";
-import { recordRows } from "@/app/(staff)/documents/generate/_lib/record-rows";
-import { sectionPlan } from "@/app/(staff)/documents/generate/_lib/section-plan";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeRecordFixture } from "./helpers/make-record-fixture";
 import { printedRecordValues } from "./helpers/printed-record-values";
+import { shownValues } from "./helpers/shown-values";
 
 // The PDF itself is not under test here; the document's text is.
 vi.mock("@/lib/pdf/html-to-pdf", () => ({ htmlToPdf: async () => new TextEncoder().encode("%PDF-1.4 ZZ UX TEST") }));
@@ -46,9 +43,10 @@ const setup = async (label: string) => {
     };
     return { started, run };
   };
+  const open = async (template: { id: string }, companyId: string, own: object) => (await openSetupDocuments(t.full, { templateIds: [template.id], companyId, open: [template.id], companyAnswers: { [companyId]: own } })).documents[0]!;
   const kopi = await t.company("ZZ UX TEST Kopi", { incorporationDate: new Date("2018-01-05T00:00:00Z"), financialYearEndDay: 31, financialYearEndMonth: 12 });
   await t.address(kopi.id);
-  return { ...t, kopi, make };
+  return { ...t, kopi, make, open };
 };
 beforeAll(() => {
   process.env.ENCRYPTION_KEY ??= "cd".repeat(32);
@@ -119,16 +117,12 @@ describe("a record value changed for these documents", () => {
     const contentJson = { type: "doc", content: [line("Company {{company.name}}."), section("audit", "Audited by {{company.auditorName}}.", rule("ZZ New")), section("other", "Old auditor.", rule("ZZ Old"))] };
     const template = await db.documentTemplate.update({ where: { id: (await t.oakportal(["company.name"])).id }, data: { contentJson } });
     await db.companyAuditor.create({ data: { workspaceId: t.ws.id, companyId: t.kopi.id, name: "ZZ Old" } });
-    const wizard = (await listGenerationSources(t.full)).templates.filter(({ id }) => id === template.id);
     for (const [answers, on, says] of [[{}, "other", "Old auditor."], [{ "company.auditorName": { text: "ZZ New" } }, "audit", "Audited by ZZ New."], [{ "company.auditorName": { text: "ZZ Other" } }, null, "Company ZZ"]] as const) {
       const companyAnswers: CompanyAnswers = { [t.kopi.id]: { ...answers } };
-      const input = ruleValuesInput({ templates: wizard, companyIds: [t.kopi.id], specs: [], questions: [], shared: {}, answers: companyAnswers });
-      const plan = sectionPlan({ templates: wizard, companyIds: [t.kopi.id], ticks: { batch: {}, companies: {} }, shared: {}, loaded: (await loadWizardRuleValues(t.full, input!)).values });
-      expect(plan[0]!.decisions.filter((one) => one.on).map(({ id }) => id)).toEqual(on === null ? [] : [on]);
-      // The card has a row for the auditor for as long as it is changed. "ZZ Other" below prints it nowhere.
-      const read = (await loadConfigureDetails(t.full, { templateIds: [template.id], companyIds: [t.kopi.id], documents: [{ companyId: t.kopi.id, templateId: template.id, keys: plan[0]!.printed }] }))[t.kopi.id]!;
-      const row = recordRows(read.record, companyAnswers[t.kopi.id], { read: true, sent: companyAnswers[t.kopi.id] }).find(({ key }) => key === "company.auditorName");
-      expect(row && [row.changed, row.unused]).toEqual("company.auditorName" in answers ? (on === null ? [null, "section"] : ["ZZ New", null]) : undefined);
+      const { live, record } = await t.open(template, t.kopi.id, companyAnswers[t.kopi.id]!);
+      expect(["audit", "other"].filter((id) => live.state.sections[id]!.on)).toEqual(on === null ? [] : [on]);
+      // The page keeps the record's own value beside a changed one, to go back to.
+      expect(record["company.auditorName"] ?? "ZZ Old").toBe("ZZ Old");
       const { started, run } = await t.make(template, [t.kopi.id], companyAnswers);
       await run();
       const { content } = await db.generatedDocument.findUniqueOrThrow({ where: { id: started.items[0]!.documentId } });
@@ -138,17 +132,18 @@ describe("a record value changed for these documents", () => {
     }
   });
 
-  it("prints in the capitals and the date pattern of a Word field, exactly as the card says", async () => {
+  it("prints in the capitals and the date pattern of a Word field, and the page shows the words as they were typed", async () => {
     const t = await setup("change-styles");
     const keys = ["company.name", "company.auditorName", "company.incorporationDate", "company.lastAgmDate", "company.registeredAddress"];
     const word = await t.word([{ tag: keys[0]!, title: "Name · UPPERCASE" }, { tag: keys[1]!, title: "Auditor · Title Case" }, { tag: keys[2]!, datePattern: "dd/MM/yyyy" }, { tag: keys[3]!, title: "AGM · do MMMM yyyy · UPPERCASE" }, { tag: keys[4]!, title: "Address · UPPERCASE" }]);
     const own = { "company.name": { text: "ZZ Orchid & Co" }, "company.auditorName": { text: "ZZ AUDIT LLP" }, "company.incorporationDate": { text: "2020-02-29" }, "company.lastAgmDate": { text: "2025-06-30" }, "company.registeredAddress": { text: "2 zz Quay\nSingapore 018956" } };
-    const { record } = (await loadConfigureDetails(t.full, { templateIds: [word.id], companyIds: [t.kopi.id], documents: [{ companyId: t.kopi.id, templateId: word.id, keys: [] }] }))[t.kopi.id]!;
+    const { live } = await t.open(word, t.kopi.id, own);
     const { started, run } = await t.make(word, [t.kopi.id], { [t.kopi.id]: own });
     await run();
     const printed = await printedRecordValues(t.full, started.items[0]!.documentId, keys);
     expect(printed).toEqual({ "company.name": "ZZ ORCHID & CO", "company.auditorName": "Zz Audit Llp", "company.incorporationDate": "29/02/2020", "company.lastAgmDate": "30TH JUNE 2025", "company.registeredAddress": "2 ZZ QUAY\nSINGAPORE 018956" });
-    expect(Object.fromEntries(recordRows(record, own, { read: true, sent: own }).map(({ key, changed }) => [key, changed]))).toEqual(printed);
+    // Its own look is the Word file's: the box beside it holds the value itself.
+    expect(shownValues(live, keys)).toEqual({ "company.name": "ZZ Orchid & Co", "company.auditorName": "ZZ AUDIT LLP", "company.incorporationDate": "29 Feb 2020", "company.lastAgmDate": "30 Jun 2025", "company.registeredAddress": "2 zz Quay\nSingapore 018956" });
   });
 
   it("leaves a trace that names the company and the fields, never a value, and none when nothing was changed", async () => {
@@ -167,7 +162,7 @@ describe("a record value changed for these documents", () => {
     const t = await setup("change-replaced");
     const word = await t.word(["company.name"]);
     const companyAnswers = { [t.kopi.id]: { "company.name": { text: "ZZ New" }, "company.auditorName": { text: "ZZ Gone" } } };
-    await expect(loadWizardRuleValues(t.full, { templateIds: [word.id], companyIds: [t.kopi.id], masterValues: {}, companyAnswers })).resolves.toBeTruthy();
+    expect(shownValues((await t.open(word, t.kopi.id, companyAnswers[t.kopi.id]!)).live, ["company.name"])).toEqual({ "company.name": "ZZ New" });
     await expect(t.make(word, [t.kopi.id], companyAnswers)).rejects.toThrow("can't be changed");
   });
 

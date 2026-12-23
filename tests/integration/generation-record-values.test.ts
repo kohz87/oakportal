@@ -3,18 +3,21 @@ import "./load-test-env";
 import fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
+import { HIDDEN_CONTACT_VALUE } from "@/lib/live-doc/hidden-contact-value";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { FIELD_DATE_PATTERNS } from "@/lib/templates/field-look/date-patterns";
 import { FIELD_CASES } from "@/lib/templates/field-look/field-look-types";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
-import { loadTemplateData } from "@/server/generation/load-template-data";
 import { loadCompanySummaries } from "@/server/generation/sources/load-company-summaries";
-import { loadConfigureDetails } from "@/server/generation/sources/load-configure-details";
+import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { countQueries } from "./helpers/count-queries";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeRecordFixture } from "./helpers/make-record-fixture";
 import { printedRecordValues } from "./helpers/printed-record-values";
+import { shownValues } from "./helpers/shown-values";
 
 // The PDF itself is not under test here; the document's text is.
 vi.mock("@/lib/pdf/html-to-pdf", () => ({ htmlToPdf: async () => new TextEncoder().encode("%PDF-1.4 ZZ UX TEST") }));
@@ -26,7 +29,8 @@ const workspaces: string[] = [];
 const setup = async (label: string) => {
   const t = await makeRecordFixture(label);
   workspaces.push(t.ws.id);
-  return t;
+  const open = async (template: { id: string }, companyId: string, ctx = t.full) => (await openSetupDocuments(ctx, { templateIds: [template.id], companyId, open: [template.id] })).documents[0]!;
+  return { ...t, open };
 };
 beforeAll(() => {
   process.env.ENCRYPTION_KEY ??= "cd".repeat(32);
@@ -54,7 +58,7 @@ const record = fc.record({
   address: maybe(fc.record({ block: maybe(fc.constant("10")), level: maybe(fc.constant("05")), unit: maybe(fc.constant("12")), buildingName: maybe(text), streetName: text })),
 });
 
-describe("what the card shows is what the documents print", () => {
+describe("what the page shows is what the documents print", () => {
   it("for every field of the list, in an Oakportal and a Word template", async () => {
     const t = await setup("record-values");
     await fc.assert(
@@ -64,16 +68,21 @@ describe("what the card shows is what the documents print", () => {
         const company = await t.company(rest.name, { ...rest, ...(entityType ? { entityType } : {}), financialYearEndDay: year?.[0], financialYearEndMonth: year?.[1], primarySsicDescription: primary, secondarySsicDescription: secondary });
         if (address) await t.address(company.id, { ...address, fullAddress: address.streetName + "\nSingapore 048616" });
         if (auditor) await db.companyAuditor.create({ data: { workspaceId: t.ws.id, companyId: company.id, name: auditor } });
-        const documents = [{ companyId: company.id, templateId: oak.id, keys: KEYS }, { companyId: company.id, templateId: word.id, keys: [] }];
         for (const [index, template] of [oak, word].entries()) {
           const keys = index === 0 ? KEYS : COMPANY_KEYS;
-          const details = (await loadConfigureDetails(t.full, { templateIds: [template.id], companyIds: [company.id], documents: [documents[index]] }))[company.id]!;
+          const { live } = await t.open(template, company.id);
           const started = await startGenerationBatch(t.full, { templateIds: [template.id], companyIds: [company.id], masterValues: {} });
           const made = await generateBatchItem(t.full, { batchId: started.batchId, itemId: started.items[0]!.itemId });
           expect(made.message).toBe("");
           const printed = await printedRecordValues(t.full, started.items[0]!.documentId, keys);
-          expect(Object.fromEntries(details.record.map(({ key, value }) => [key, value]))).toEqual(printed);
-          expect([...details.missing].sort()).toEqual([...made.missing].sort());
+          const shown = shownValues(live, keys);
+          // The page of an Oakportal template is what is printed, looks and all. A Word file keeps its looks to itself: there the same boxes are blank.
+          if (index === 0) {
+            const { contentJson, liveState } = await db.generatedDocument.findUniqueOrThrow({ where: { id: started.items[0]!.documentId } });
+            expect(renderLiveHtml(live)).toBe(renderLiveHtml({ doc: contentJson, state: liveState } as unknown as LiveDocument));
+          }
+          expect(keys.filter((key) => shown[key] === null)).toEqual(keys.filter((key) => printed[key] === null));
+          expect(keys.filter((key) => shown[key] === null)).toEqual(expect.arrayContaining(made.missing));
           expect(Object.values(printed).filter(Boolean).length).toBeGreaterThan(1);
         }
       }),
@@ -81,57 +90,11 @@ describe("what the card shows is what the documents print", () => {
     );
   }, 60_000);
 
-  it("shows a Word field in the capitals and the date pattern it prints in, with the record's own text beside it", async () => {
+  it("shows the value itself of a Word field that prints in capitals or a date pattern of its own", async () => {
     const t = await setup("record-styles");
     const company = await t.company("ZZ Kopi", { incorporationDate: new Date("2018-01-05T00:00:00Z") });
     const word = await t.word([{ tag: "company.name", title: "Name · UPPERCASE" }, { tag: "company.incorporationDate", datePattern: "dd/MM/yyyy" }]);
-    const found = (await loadConfigureDetails(t.full, { templateIds: [word.id], companyIds: [company.id], documents: [{ companyId: company.id, templateId: word.id, keys: [] }] }))[company.id]!;
-    expect(found.record).toEqual([
-      { key: "company.name", value: "ZZ KOPI", plain: "ZZ Kopi", styles: [{ textCase: "upper", dateFormat: null }] },
-      { key: "company.incorporationDate", value: "05/01/2018", plain: "5 Jan 2018", styles: [{ textCase: null, dateFormat: "dd/MM/yyyy" }] },
-    ]);
-  });
-
-  it("counts a blank Word field as missing exactly when the document does: a condition of its own block may leave it out, one elsewhere may not", async () => {
-    const t = await setup("record-conditions");
-    const company = await t.company("ZZ Kopi", { entityType: "PRIVATE_LIMITED" });
-    const auditor = { tag: "company.auditorName" };
-    const has = { field: "company.auditorName", operator: "truthy" };
-    const cases = [
-      [[{ ...auditor, when: has }], []],
-      [[{ ...auditor, when: has }, auditor], ["company.auditorName"]],
-      [[{ tag: "company.name", when: has }, auditor], ["company.auditorName"]],
-      [[{ ...auditor, when: { field: "company.entityType", operator: "equals", value: "PRIVATE_LIMITED" } }], ["company.auditorName"]],
-      [[{ ...auditor, when: { field: "company.entityType", operator: "equals", value: "SOLE_PROPRIETORSHIP" } }], []],
-    ] as const;
-    for (const [fields, missing] of cases) {
-      const word = await t.word(fields);
-      const found = (await loadConfigureDetails(t.full, { templateIds: [word.id], companyIds: [company.id], documents: [{ companyId: company.id, templateId: word.id, keys: [] }] }))[company.id]!;
-      const started = await startGenerationBatch(t.full, { templateIds: [word.id], companyIds: [company.id], masterValues: {} });
-      const made = await generateBatchItem(t.full, { batchId: started.batchId, itemId: started.items[0]!.itemId });
-      expect([made.message, made.missing]).toEqual(["", missing]);
-      expect(found.missing).toEqual(missing);
-      expect(found.record.find(({ key }) => key === "company.auditorName")).toEqual({ key: "company.auditorName", value: null, ...(missing.length === 0 ? { leftOut: true } : {}) });
-    }
-  });
-
-  it("says that a date is on record when only a Word template cannot print it, and what it is", async () => {
-    const t = await setup("record-gap");
-    const company = await t.company("ZZ Kopi", { lastAgmDate: new Date("2025-06-30T00:00:00Z") });
-    const word = await t.word(["company.lastAgmDate"]);
-    const found = (await loadConfigureDetails(t.full, { templateIds: [word.id], companyIds: [company.id], documents: [{ companyId: company.id, templateId: word.id, keys: [] }] }))[company.id]!;
-    expect(found.record).toEqual([{ key: "company.lastAgmDate", value: null, plain: "30 Jun 2025", wordGap: true }]);
-  });
-
-  it("names the people of a list from the record, without a detail of theirs", async () => {
-    const t = await setup("record-lists");
-    const company = await t.company("ZZ UX TEST Kopi");
-    await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: company.id, role: "DIRECTOR", name: "ZZ Tan", address: "9 ZZ Secret Road", idNumberPrefix: "S", idNumberLast4: "567D" } });
-    await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: company.id, role: "DIRECTOR", name: "ZZ Former", isCurrent: false } });
-    const oak = await t.oakportal(["company.name"]);
-    const found = (await loadConfigureDetails(t.full, { templateIds: [oak.id], companyIds: [company.id], documents: [{ companyId: company.id, templateId: oak.id, keys: ["officers"] }] }))[company.id]!;
-    expect(found.record).toEqual([{ key: "officers", value: null, names: ["ZZ Tan"] }]);
-    expect(JSON.stringify(found)).not.toMatch(/567D|Secret/);
+    expect(shownValues((await t.open(word, company.id)).live, ["company.name", "company.incorporationDate"])).toEqual({ "company.name": "ZZ Kopi", "company.incorporationDate": "5 Jan 2018" });
   });
 });
 
@@ -142,11 +105,9 @@ describe("who sees what", () => {
     const contact = await db.contact.create({ data: { workspaceId: t.ws.id, contactType: "INDIVIDUAL", fullName: "ZZ Hidden Person" } });
     await db.companyContact.create({ data: { workspaceId: t.ws.id, companyId: company.id, contactId: contact.id, relationship: "Primary", isPrimary: true } });
     const oak = await t.oakportal(["contact.name", "contact.email"]);
-    const ask = async (ctx: typeof t.full) => (await loadConfigureDetails(ctx, { templateIds: [oak.id], companyIds: [company.id], documents: [{ companyId: company.id, templateId: oak.id, keys: ["contact.name", "contact.email"] }] }))[company.id]!;
-    expect((await ask(t.full)).record).toEqual([{ key: "contact.name", value: "ZZ Hidden Person" }, { key: "contact.email", value: null }]);
-    const hidden = await ask(t.plain);
-    expect(hidden.record).toEqual([{ key: "contact.name", value: null, hidden: true }, { key: "contact.email", value: null, hidden: true }]);
-    expect(hidden.missing).toEqual([]);
+    const shown = async (ctx: typeof t.full) => shownValues((await t.open(oak, company.id, ctx)).live, ["contact.name", "contact.email"]);
+    expect(await shown(t.full)).toEqual({ "contact.name": "ZZ Hidden Person", "contact.email": null });
+    expect(await shown(t.plain)).toEqual({ "contact.name": HIDDEN_CONTACT_VALUE, "contact.email": HIDDEN_CONTACT_VALUE });
   });
 
   it("gives another workspace no summary, and refuses somebody who may not read companies", async () => {
@@ -164,23 +125,11 @@ describe("who sees what", () => {
 });
 
 describe("a batch of 25 companies", () => {
-  it("asks the database no more than the record check did before, but for a small constant", async () => {
+  it("asks the database as often for all their summaries as for one", async () => {
     const t = await setup("record-queries");
-    const companies = await Promise.all(Array.from({ length: 25 }, (_, index) => t.company("ZZ UX TEST " + index)));
-    const [oak, word] = [await t.oakportal(COMPANY_KEYS), await t.word(COMPANY_KEYS)];
-    const companyIds = companies.map(({ id }) => id);
-    const documents = companyIds.flatMap((companyId) => [oak, word].map(({ id }) => ({ companyId, templateId: id, keys: COMPANY_KEYS })));
-    // Before, each company's record was read once in full.
-    const before = await countQueries(async () => {
-      for (const id of companyIds) await loadTemplateData(t.full, id);
-    });
-    const ask = (templates: { id: string }[]) => countQueries(() => loadConfigureDetails(t.full, { templateIds: templates.map(({ id }) => id), companyIds, documents: documents.filter((one) => templates.some(({ id }) => id === one.templateId)) }));
-    const [one, both] = [await ask([oak]), await ask([oak, word])];
-    expect(before.queries).toBeGreaterThan(25);
-    expect(Object.keys(both.result)).toHaveLength(25);
-    expect(one.queries).toBeLessThanOrEqual(before.queries + 25);
-    // A Word template adds the address in parts, the activities and the auditor.
-    expect(both.queries).toBeLessThanOrEqual(before.queries * 1.5 + 25);
+    const companyIds = (await Promise.all(Array.from({ length: 25 }, (_, index) => t.company("ZZ UX TEST " + index)))).map(({ id }) => id);
+    // The first question of a test may ask who is asking.
+    await loadCompanySummaries(t.full, { companyIds });
     const [few, many] = [await countQueries(() => loadCompanySummaries(t.full, { companyIds: companyIds.slice(0, 1) })), await countQueries(() => loadCompanySummaries(t.full, { companyIds }))];
     expect(many.queries).toBe(few.queries);
   }, 60_000);

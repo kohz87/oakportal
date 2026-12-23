@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
-export type PillTone = "green" | "blue" | "amber" | "red" | "grey" | "violet";
+export type PillTone = "green" | "blue" | "amber" | "orange" | "red" | "grey" | "violet";
 
 export interface PillProps {
   tone: PillTone;

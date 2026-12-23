@@ -27,6 +27,7 @@ export interface CertificateInput {
     accessLabel: string;
     // Said under the access line when a saved picture was applied.
     signatureNote?: string | null;
+    signatureId?: string | null;
     viewedAt: Date | null;
     consentedAt: Date | null;
     signedAt: Date | null;

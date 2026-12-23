@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { toInputJson } from "@/lib/db/to-input-json";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -23,7 +24,7 @@ export async function saveWizardDraft(ctx: Ctx, input: unknown) {
   return db.$transaction(async (tx) => {
     const existing = data.id ? await tx.generationWizardDraft.findFirst({ where: { id: data.id, userId }, select: { id: true } }) : null;
     if (data.id && !existing) throw new NotFoundError("Draft not found.");
-    const fields = { title, step: data.state.step, state: data.state };
+    const fields = { title, step: data.state.step, state: toInputJson(data.state) };
     const row = existing
       ? await tx.generationWizardDraft.update({ where: { id: existing.id }, data: fields })
       : await tx.generationWizardDraft.create({ data: { ...fields, workspaceId: ctx.workspaceId, userId } });

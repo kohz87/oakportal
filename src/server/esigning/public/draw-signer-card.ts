@@ -31,6 +31,8 @@ export function drawSignerCard(c: Cursor, signer: CertificateInput["signers"][nu
       ? { x: 8, width: 480, text: "Receives a copy. Does not sign." }
       : { x: 8, width: 480, text: "Access: " + signer.accessLabel },
   ]);
+  // A signature made before there were IDs has none, and the card says nothing of it.
+  if (signer.signatureId) identity.push([{ x: 8, width: 480, text: "Signature ID: " + signer.signatureId }]);
   if (signer.signatureNote) identity.push([{ x: 8, width: 480, text: signer.signatureNote }]);
 
   const table: RowCell[][] = [];

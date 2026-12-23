@@ -9,7 +9,7 @@ export async function activateRecipient(
   tx: ScopedTx,
   ctx: Ctx,
   envelopeId: string,
-  recipient: { id: string; status?: string },
+  recipient: { id: string; status?: string; email?: string | null },
   // Set when a reminder or resend makes the link, so the trail can tell it from the invitation if that mail fails.
   mail?: "reminder" | "resend",
 ): Promise<string> {
@@ -25,7 +25,9 @@ export async function activateRecipient(
   });
   // { shared: true }: staff pass the link on themselves, so the certificate must not say it was sent.
   const envelope = await tx.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { deliveryMethod: true } });
-  const metadata = { ...(mail ? { mail } : {}), ...(envelope?.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}) };
+  // { mailDue: true }: the invitation goes out after the commit, and its outcome is an event of its own. Without that event no email is recorded.
+  const mailDue = !mail && envelope?.deliveryMethod === "EMAIL" && Boolean(recipient.email);
+  const metadata = { ...(mail ? { mail } : {}), ...(envelope?.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}), ...(mailDue ? { mailDue } : {}) };
   await writeEnvelopeEvent(tx, ctx, { envelopeId, action: "SENT", recipientId: recipient.id, metadata: Object.keys(metadata).length > 0 ? metadata : undefined });
   return minted.token;
 }

@@ -16,6 +16,7 @@ const SENT_ENVELOPE = {
   status: "SENT",
   certificateId: "CERT-1",
   documents: [DOC],
+  recipients: [],
   artifacts: [],
   currentArtifactVersion: null,
   pdfGenerationStatus: null,
@@ -47,7 +48,7 @@ const certificateArtifact = { id: "c1", kind: "CERTIFICATE", documentId: null, v
 const combinedArtifact = { ...SIGNED_ARTIFACT, id: "a2", kind: "DOCUMENT_WITH_CERTIFICATE" };
 
 describe("DocumentsCard", () => {
-  it("lists the originals with pages and size while the envelope is out", () => {
+  it("has the original with pages and size while the envelope is out", () => {
     const html = renderToStaticMarkup(<DocumentsCard envelope={SENT_ENVELOPE} canRetry={false} />);
     expect(html).toContain("Lease.pdf");
     expect(html).toContain("3 pages");
@@ -55,15 +56,16 @@ describe("DocumentsCard", () => {
     expect(html).not.toContain("Download all");
   });
 
-  it("holds the combined file for each document, with no certificate row, once completed", () => {
+  it("has the combined file for each document, and the certificate last, chosen and green, once completed", () => {
     const html = renderToStaticMarkup(
       <DocumentsCard envelope={{ ...COMPLETED_ENVELOPE, artifacts: [combinedArtifact, certificateArtifact] } as unknown as EnvelopeView} canRetry={false} />,
     );
     expect(html).toContain("Files ready");
-    // The stored page count is the original's: the combined file is longer, so it is not given as the file's own.
-    expect(html).toContain("3 pages plus the certificate");
-    expect(html.match(/aria-label="Preview /g)?.length).toBe(1);
-    expect(html).not.toContain("Certificate CERT-1.pdf");
+    expect([...html.matchAll(/role="tab" [^>]*aria-label="([^"]*)"/g)].map((tab) => tab[1])).toEqual(["Lease (signed).pdf, Signed", "Certificate, Completed"]);
+    expect(html).toMatch(/class="doc-tab on is-done" aria-selected="true"[^>]*aria-label="Certificate, Completed"/);
+    // One document at a time, with its own Download.
+    expect(html).toContain('aria-label="Download Certificate CERT-1.pdf"');
+    expect(html).not.toContain('aria-label="Download Lease');
     expect(html).toContain("Download all");
   });
 

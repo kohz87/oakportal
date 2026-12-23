@@ -32,21 +32,21 @@ const controls = (envelopeId: string | null, names: string[] = NAMES) =>
 describe("the wizard's documents", () => {
   it("gives each tab the whole document name, for the CSS to cut with an ellipsis", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
-    for (const name of NAMES) expect(html).toContain('aria-label="' + name + '"');
-    for (const name of NAMES) expect(html).toContain('<span class="esg-doc-tab-label">' + name + "</span>");
+    for (const name of NAMES) expect(html).toContain('aria-label="' + name + ', No signature field yet"');
+    for (const name of NAMES) expect(html).toContain('<span class="doc-tab-label">' + name + "</span>");
     expect(html).not.toContain("…");
     expect(html).toContain('<b class="esg-view-name">' + NAMES[0] + "</b>");
   });
 
   it("numbers two documents with the same name for screen readers", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1", ["Lease.pdf", "Lease.pdf"])} />);
-    expect(html).toContain('aria-label="Lease.pdf (1)"');
-    expect(html).toContain('aria-label="Lease.pdf (2)"');
+    expect(html).toContain('aria-label="Lease.pdf (1), No signature field yet"');
+    expect(html).toContain('aria-label="Lease.pdf (2), No signature field yet"');
   });
 
   it("warns on every tab while no signature field is placed", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1")} />);
-    expect(html.match(/No signature field yet/g)).toHaveLength(2);
+    expect(html.match(/is-todo">No signature field yet/g)).toHaveLength(2);
     expect(html).toContain('role="tabpanel" aria-labelledby="doc-tab-d0"');
   });
 

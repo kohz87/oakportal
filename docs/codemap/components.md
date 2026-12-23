@@ -68,6 +68,9 @@ src/components/editor/set-letter.ts — Gives the selected words, or what is typ
 src/components/editor/set-page-letter.ts — Sets the font and spacing of the whole template, as one step for Undo
 src/components/editor/settle-pasted-letter.ts — Pasted HTML with only the fonts and sizes Oakportal has, put on the words themselves
 src/components/editor/text-letter.ts — Editor extension: keeps the font and size of words, and cleans those of pasted text
+src/components/editor/field-place.ts — Where the text first shows this question, or null when it does not
+src/components/editor/live-editor-json.ts — A live document as the editor would hand it back untouched. The editor fills in what a stored text leaves out, so two documents are compared only in this form
+src/components/editor/live-place.ts — Give a transaction this with a field's key, or null, to mark the places of the box somebody is in
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
@@ -216,8 +219,20 @@ src/components/ui/PageHead.tsx — Page header: Back, title, subtitle, actions; 
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
-src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line)
+src/components/ui/SegmentedControl.tsx — Segmented button group (compact: left-packed pill on phones; thirds: three tabs to a line on phones; grid: two equal cells to a line), each with an optional count
 src/components/ui/SegmentedControl.test.tsx — Test: the thirds, grid and compact classes, and the plain pill without them
+src/components/ui/DocumentTabs.tsx — The documents of a batch or an envelope as tabs joined to the panel below; shared by Generate documents and Place fields
+src/components/ui/DocumentTabs.test.tsx — Tests the chosen tab, names, notes, marks, equal names and what +N says
+src/components/ui/DocumentTabsMore.tsx — "+3" at the end of the tabs: the documents that did not fit, in a list with how each stands
+src/components/ui/DocumentTabMark.tsx — The mark before a document's name: how much is still to do, or a check mark
+src/components/ui/document-tab-types.ts — A document of the tabs: its name, state, note and number
+src/components/ui/fit-document-tabs.ts — Which documents are tabs in a strip of a given width, and which are behind +N
+src/components/ui/fit-document-tabs.invariants.test.ts — Property tests: what is shown fits, the chosen one is shown, no document is lost
+src/components/ui/number-equal-names.ts — The whole names of documents, equal ones numbered
+src/components/ui/number-equal-names.test.ts — Tests that names stay whole and equal ones are numbered
+src/components/ui/tab-key-target.ts — The tab an arrow, Home or End key moves to
+src/components/ui/tab-key-target.test.ts — Tests the tab keys
+src/components/ui/use-element-width.ts — How wide an element is, kept up to date
 src/components/ui/SelectInput.tsx — Select element from options
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
@@ -298,6 +313,7 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 
 ## src/styles
 src/styles/auth.css — Sign-in and public page styles
+src/styles/answer-marks.test.ts — Tests the contrast of the orange and green marks of the live editor, light, dark and on the white page
 src/styles/back-link-centred.test.ts — tests that Back is centred on centred pages
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus; the overview card grid (.ov-grid); the edit page grid and field rows.
@@ -313,6 +329,8 @@ src/styles/forms-choice-row.test.ts — tests of the NF7 and NF11 style rules
 src/styles/data.css — Tables (whole-row link, cards with a Sort by row on phones only, real tables from 768px with sideways scroll only when nothing can be hidden, tight wrapped tables before any column is hidden, one-line stepper on tablets, compact two-column cells at 640px and below (names in no-wrap columns wrap to 3 lines), table empty state), lists (boxed rows), stats, bars, empty states, company mark; the tinted chosen card, striped rows with clearer hovered and ticked rows, and the column grip; a card's last child, last list row and last table row add no space under its padding, and the title's line box is trimmed
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/document-fonts.css — The fonts documents are set in, from the same files the PDF is printed with
+src/styles/document-tabs.css — The document tabs: separate shapes, the chosen one joined to its panel, one low line for many
+src/styles/document-tabs.test.ts — Tests that a name is cut and an equal name's number is not, and the greatest width
 src/styles/forms.css — forms screens styles (list cards, builder, builder canvas widths, drop-off, progress, public FAQ, drawn signature, repeating sections on the public form, builder and response pages)
 src/styles/forms-info.css — Public form content: question hints and tooltips, info blocks, headings that start a card, FAQ tools, the resume link. Tokens only.
 src/styles/forms-info.test.ts — Tests: forms-info.css

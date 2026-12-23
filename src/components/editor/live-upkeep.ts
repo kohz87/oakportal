@@ -10,6 +10,7 @@ import { flattenPastedSections } from "./flatten-pasted-sections";
 import { keepLiveSections } from "./keep-live-sections";
 import { keepSignatureIds } from "./keep-signature-ids";
 import { liveDecorations } from "./live-decorations";
+import { livePlace } from "./live-place";
 import { madeTextKeys } from "./made-text-keys";
 import { FIELD_DATA } from "./read-field-attrs";
 import { settlePastedFields } from "./settle-pasted-fields";
@@ -50,6 +51,7 @@ export const LiveUpkeep = Extension.create<LiveUpkeepOptions>({
     return [
       new Plugin({ appendTransaction: keepLiveSections }),
       new Plugin({ appendTransaction: keepSignatureIds }),
+      livePlace(),
       new Plugin<DecorationSet>({
         key: KEY,
         state: {

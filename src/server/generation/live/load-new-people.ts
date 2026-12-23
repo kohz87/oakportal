@@ -21,7 +21,7 @@ export async function loadNewPeople(ctx: Ctx, input: { before: LiveDocument; aft
     const keys = [...new Set(added.map((one) => personRecordKey(one.key)))];
     if (keys.length === 0) continue;
     if (!companyId) throw new ValidationError("This document has no company, so nobody can be added to it.");
-    fresh[list] = await loadLivePeople(ctx, { companyId, state: before.state, list, keys });
+    fresh[list] = await loadLivePeople(ctx, { companyId, patterns: sections, detailsNeeded: before.state.emptyDetails !== undefined, keys });
   }
   return fresh;
 }

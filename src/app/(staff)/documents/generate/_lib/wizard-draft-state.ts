@@ -1,3 +1,4 @@
+import { draftStep } from "@/server/generation/drafts/draft-step";
 import { NO_SECTION_TICKS } from "@/lib/templates/sections/batch-section-ticks-schema";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import { normaliseFieldValue } from "@/lib/templates/fields/normalise-field-value";
@@ -5,19 +6,24 @@ import { validSectionTicks } from "./valid-section-ticks";
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-type SavedState = Pick<WizardState, "step" | "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts">>;
+type SavedState = { step: number; steps?: 2 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "versions" | "sendKey" | "signing">>;
 
 // The wizard state to start from when a saved draft is resumed. Templates that no longer exist or are Word templates without their Word file, and companies that no longer exist, are dropped,
 // and the step falls back so the person never lands on a step they cannot use.
 export function wizardStateFromDraft(saved: SavedState, templates: readonly WizardTemplate[], companies: readonly WizardCompany[]): WizardState {
   const templateIds = saved.templateIds.filter((id) => templates.some((template) => template.id === id && !template.wordFileMissing && !template.wordNeeds?.length));
   const companyIds = saved.companyIds.filter((id) => companies.some((company) => company.id === id));
-  const maxStep = templateIds.length === 0 ? 1 : companyIds.length === 0 ? 2 : 4;
+  const ready = templateIds.length > 0 && companyIds.length > 0;
+  const versions = Object.fromEntries(Object.entries(saved.versions ?? {}).filter(([id]) => templateIds.includes(id)));
+  // The ticks of a template read at an older version than this page has are for that one's sections.
+  const known = templates.filter((template) => templateIds.includes(template.id)).map((template) => (versions[template.id] === undefined || versions[template.id] === template.version ? template : { ...template, sections: undefined }));
+  const byDocument = <T,>(all: Record<string, Record<string, T>> | undefined): Record<string, Record<string, T>> =>
+    Object.fromEntries(Object.entries(all ?? {}).filter(([id]) => companyIds.includes(id)).map(([id, list]) => [id, Object.fromEntries(Object.entries(list).filter(([templateId]) => templateIds.includes(templateId)))]));
   // A value saved as typed text ("15 Mar 2027", "S$1,000") becomes what its control holds.
   const specs = new Map(mergeFieldSpecs(templates.filter((template) => templateIds.includes(template.id)).map((template) => template.fieldSpecs)).map((spec) => [spec.key, spec]));
   return {
     ...INITIAL_WIZARD_STATE,
-    step: Math.min(saved.step, maxStep),
+    step: ready ? draftStep(saved) : 1,
     templateIds,
     companyIds,
     category: saved.category,
@@ -30,8 +36,13 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
     ),
     people: Object.fromEntries(Object.entries(saved.people ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
     companyAnswers: Object.fromEntries(Object.entries(saved.companyAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
-    sectionTicks: validSectionTicks(saved.sectionTicks ?? NO_SECTION_TICKS, templates.filter((template) => templateIds.includes(template.id)), companyIds),
+    sectionTicks: validSectionTicks(saved.sectionTicks ?? NO_SECTION_TICKS, known, companyIds),
     pickedContacts: saved.pickedContacts ?? {},
+    own: byDocument(saved.own),
+    wording: byDocument(saved.wording),
+    versions,
+    ...(saved.sendKey === undefined ? {} : { sendKey: saved.sendKey }),
+    ...(saved.signing === undefined ? {} : { signing: saved.signing }),
     personAnswers: Object.fromEntries(Object.entries(saved.personAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
   };
 }

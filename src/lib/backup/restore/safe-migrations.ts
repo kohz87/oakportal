@@ -42,6 +42,8 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261222230000_proposal_source_index",
   // New tables (versions and directors' fees) and nullable columns: older backups have none, so restoring them leaves those empty.
   "20261223000000_document_sections",
+  // A nullable column on envelope recipients (the ID of a signature) and one on envelope documents (goes along to read): older backups have neither, so restoring them leaves both empty, as for envelopes signed before it.
+  "20261224000000_signature_ids",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

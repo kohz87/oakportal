@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
 
 const pdf = vi.hoisted(() => ({ headers: [] as string[] }));
@@ -25,7 +25,11 @@ vi.mock("./load-page-size", () => ({ loadPageSize: async () => "A4" }));
 import { printDocumentPdf } from "./print-document-pdf";
 
 describe("printDocumentPdf", () => {
-  beforeEach(() => void (pdf.headers.length = 0));
+  beforeEach(() => {
+    vi.stubEnv("ENCRYPTION_KEY", "cd".repeat(32));
+    pdf.headers.length = 0;
+  });
+  afterEach(() => void vi.unstubAllEnvs());
   const print = async (pageSize: "A4" | null) => {
     await printDocumentPdf({} as Ctx, { templateId: null, pageSize, useLetterhead: true }, "<p>ZZ</p>");
     return pdf.headers;
