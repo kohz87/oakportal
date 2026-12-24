@@ -30,7 +30,7 @@ describe("AskScoreMessages", () => {
   });
 
   it("says that Score waits for a person, without dots, and links to Score", () => {
-    const html = renderToStaticMarkup(<AskScoreMessages turns={[turn("q2", "Who owes us money?", null, { waiting: true })]} scoreUrl="https://score.example.com" now={NOW} watchOver={false} />);
+    const html = renderToStaticMarkup(<AskScoreMessages turns={[turn("q2", "Who owes us money?", null, { held: "waiting" })]} scoreUrl="https://score.example.com" now={NOW} watchOver={false} />);
     expect(html).toContain("<span>Waiting for a person in Score</span>");
     expect(html).not.toContain("ask-dots");
     expect(html).toContain('href="https://score.example.com"');

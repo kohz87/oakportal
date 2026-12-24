@@ -32,10 +32,14 @@ describe("askScoreStatus", () => {
 
   it("says that Score waits for a person, with no dots, until the window stops reloading", () => {
     const waiting = { kind: "waiting", text: "Waiting for a person in Score", animated: false };
-    expect(askScoreStatus([turn(1, { waiting: true })], 0, NOW, false)).toEqual(waiting);
-    expect(askScoreStatus([turn(20, { waiting: true })], 0, NOW, false)).toEqual(waiting);
-    expect(askScoreStatus([turn(1, { waiting: true })], 0, NOW, true).kind).toBe("stale");
-    expect(askScoreStatus([turn(0.2, { waiting: true, delivery: "sending" })], 0, NOW, false).kind).toBe("sending");
+    expect(askScoreStatus([turn(1, { held: "waiting" })], 0, NOW, false)).toEqual(waiting);
+    expect(askScoreStatus([turn(20, { held: "waiting" })], 0, NOW, false)).toEqual(waiting);
+    expect(askScoreStatus([turn(1, { held: "waiting" })], 0, NOW, true).kind).toBe("stale");
+    expect(askScoreStatus([turn(0.2, { held: "waiting", delivery: "sending" })], 0, NOW, false).kind).toBe("sending");
+  });
+
+  it("says queued when Score itself says so, also behind a question that is no longer recent", () => {
+    expect(askScoreStatus([turn(20), turn(1, { held: "queued" })], 1, NOW, false).kind).toBe("queued");
   });
 
   it("says queued only for a QUEUED question while an older one is still open", () => {
