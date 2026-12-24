@@ -21,6 +21,8 @@ export interface CompanyHeadProps {
   companyId: string;
   view: CompanyView;
   tab: CompanyTab;
+  /** The page's search as text: another tab, page or filter does not wait for Score. */
+  search?: string;
   /** Unassigned plus every workspace member; empty when the person may not change the owner. */
   ownerOptions: readonly SelectOption[];
   /** SharePoint is switched on; while off, the folder fact does not open the folder. */
@@ -31,7 +33,7 @@ export interface CompanyHeadProps {
 
 // The card at the top of the client page: crumb, avatar, title with the UEN, Edit and New task with a "…" menu for the other
 // actions, then one row of five facts (stage, ACRA entity status, owner, risk, SharePoint folder), then the tabs.
-export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn = false, canUpdate }: CompanyHeadProps) {
+export function CompanyHead({ companyId, view, tab, search, ownerOptions, sharePointOn = false, canUpdate }: CompanyHeadProps) {
   const c = view.company;
   const uen = c.uen.trim();
   const title = uen ? c.name + " (UEN: " + uen + ")" : c.name;
@@ -90,7 +92,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn =
           <SharePointFact companyId={companyId} folder={view.sharePointFolder} sharePointOn={sharePointOn} />
         </CompanyFact>
       </CompanyFacts>
-      <ScoreWorkingSlot resource="companies" resourceId={companyId} />
+      <ScoreWorkingSlot resource="companies" resourceId={companyId} view={search} />
       <CompanyTabs companyId={companyId} value={tab} />
     </section>
   );

@@ -3,7 +3,7 @@ import { CompanyMark, Icon, Pill } from "@/components/ui";
 import { StartHereScoreBox } from "@/components/score/home/StartHereScoreBox";
 import type { HomeItem } from "@/server/home/home-item";
 import type { StartHereScore } from "@/server/home/load-start-here-score";
-import { HomeScoreTag } from "./HomeScoreTag";
+import { HomeItemScoreTag } from "./HomeItemScoreTag";
 import { splitHeroTitle } from "./split-hero-title";
 
 export interface StartHereCardProps {
@@ -34,7 +34,7 @@ export function StartHereCard({ item, score, connected }: StartHereCardProps) {
         <div className="home-hero-pills">
           <Pill tone={item.tone}>{item.pill ?? "Start here"}</Pill>
           <span className="home-hero-meta">{item.context}</span>
-          {item.scoreDrafted && connected ? <HomeScoreTag /> : null}
+          <HomeItemScoreTag item={item} connected={connected} />
         </div>
         <div className="home-hero-name">
           {item.companyId ? (

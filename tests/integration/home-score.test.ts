@@ -84,8 +84,38 @@ describe("Start here Score states", () => {
     await addLink();
     const home = await states();
     expect(home.startHereScore?.state).toBe("working");
-    expect(home.startHere?.scoreDrafted).toBe(true);
+    // The tag follows the job: Score is asked about it when the tag is drawn (HomeJobScoreTag).
+    expect(home.startHere).toMatchObject({ scoreDrafted: false, scoreJob: { kind: "DECLINED_ENVELOPE", resourceId: envelopeId } });
     expect(home.scoreJobs.length).toBe(1);
+  });
+
+  it("keeps a job older than 24 hours for the strip, which asks Score whether it still waits", async () => {
+    await db.scoreJobLink.create({
+      data: { workspaceId, kind: "DECLINED_ENVELOPE", resource: "esigning", resourceId: envelopeId, status: "SENT", jobId: "job_old", createdById: userId, createdAt: new Date(Date.now() - 3 * 86_400_000) },
+    });
+    expect((await states()).scoreJobs.map((job) => job.jobId)).toEqual(["job_old"]);
+  });
+
+  it("asks about the last job of more than 24 hours ago before it offers Score again, and brings no draft with it", async () => {
+    const old = (days: number, jobId: string, over: object = {}) =>
+      db.scoreJobLink.create({
+        data: { workspaceId, kind: "DECLINED_ENVELOPE", resource: "esigning", resourceId: envelopeId, status: "SENT", jobId, createdById: userId, createdAt: new Date(Date.now() - days * 86_400_000), ...over },
+      });
+    await old(5, "job_older");
+    await old(3, "job_last");
+    await old(2, "job_other_record", { resourceId: "another" });
+    // Another agent's proposal for the same company, made since.
+    await db.proposal.create({ data: { workspaceId, source: "SCORE", sourceKind: "AGENT", sourceName: "Score", resource: "tasks", title: "ZZ UX TEST unrelated", companyId, changes: { title: "x" } } });
+    expect((await states()).startHereScore).toMatchObject({ state: "working", job: { jobId: "job_last" }, afterJob: "offer", draft: null });
+  });
+
+  it("offers Score at once when the last job is younger and was answered, also with an old one behind it", async () => {
+    await db.scoreJobLink.create({
+      data: { workspaceId, kind: "DECLINED_ENVELOPE", resource: "esigning", resourceId: envelopeId, status: "SENT", jobId: "job_old", createdById: userId, createdAt: new Date(Date.now() - 3 * 86_400_000) },
+    });
+    await addLink();
+    await addDraft("REJECTED");
+    expect((await states()).startHereScore?.state).toBe("offer");
   });
 
   it("shows the draft once an agent proposal is pending for the company, and tags the For approval row", async () => {

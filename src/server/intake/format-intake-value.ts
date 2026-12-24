@@ -1,5 +1,6 @@
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format-date";
+import { realDay } from "@/lib/time/real-day";
 import { formatListEntry } from "./format-list-entry";
 import { formatAddress } from "./format-address";
 import { formatAgentWriteValue } from "./format-agent-write-value";
@@ -15,7 +16,8 @@ export function formatIntakeValue(value: unknown): string {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "number") return String(value);
   if (typeof value === "string") {
-    if (ISO_DAY.test(value)) return formatDate(new Date(value + "T00:00:00Z"));
+    const day = ISO_DAY.test(value) ? realDay(value) : null;
+    if (day) return formatDate(day);
     if (ENUM_LIKE.test(value)) return humanizeEnum(value);
     return value;
   }

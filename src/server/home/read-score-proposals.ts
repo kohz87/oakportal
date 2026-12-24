@@ -3,7 +3,7 @@ import type { ScoreProposalFact } from "./score-work-types";
 
 const LIMIT = 300;
 const select = {
-  id: true, status: true, createdAt: true, companyId: true, resourceId: true, resource: true,
+  id: true, status: true, createdAt: true, companyId: true, contactId: true, resourceId: true, resource: true,
   title: true, sourceName: true, changes: true,
 } as const;
 

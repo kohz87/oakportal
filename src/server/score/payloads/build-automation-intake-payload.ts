@@ -5,7 +5,7 @@ import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { TriggerPayload } from "@/lib/score/build-trigger-body";
-import { fallbackIntakeTitle } from "@/server/intake/fallback-intake-title";
+import { proposalHeading } from "@/server/intake/agent-proposal/proposal-heading";
 import { summarizeChanges } from "@/server/intake/summarize-changes";
 import { appLink } from "../app-link";
 
@@ -22,7 +22,7 @@ export async function buildAutomationIntakePayload(ctx: Ctx, proposalId: string)
   if (!row) throw new NotFoundError("Intake item not found.");
   const fieldCount = await scoped.proposalField.count({ where: { proposalId } });
   const company = row.companyId ? await scoped.company.findFirst({ where: { id: row.companyId }, select: { name: true } }) : null;
-  const title = maskIdText(row.title ?? fallbackIntakeTitle(row.resource));
+  const title = proposalHeading(row);
   const summary = fieldCount === 0 ? maskIdJson(summarizeChanges(row.changes)) : [];
   return {
     ref: company?.name ?? title,

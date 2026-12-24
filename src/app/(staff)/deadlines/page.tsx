@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           </>
         }
       />
-      <ScoreWorkingSlot resource="deadlines" />
+      <ScoreWorkingSlot resource="deadlines" view={deadlineHref(search)} />
       <DeadlineStatRow stats={stats} search={search} />
       <div className="tools">
         <div className="tools-l">

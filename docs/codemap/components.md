@@ -416,15 +416,15 @@ src/styles/toolbar.css — Toolbar and company picker styles
 src/styles/relationships.css — Styles for the collapsible Relationships card
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
-src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
-src/components/score/ScoreWorkingStrip.tsx — "Score is working on" strip of recent jobs on a record page (the home strip uses ScoreJobsList)
+src/components/score/ScoreWorkingSlot.tsx — The "With Score" strip of a record page behind Suspense, so the page never waits for Score
+src/components/score/ScoreWorkingStrip.tsx — "With Score" strip of a record page: the jobs that have not ended and where each is up to (the home strip uses ScoreJobsList)
 src/components/score/home/HomeApproveButton.tsx — Approve and send button for Score's draft on the Start here card.
 src/components/score/home/HomeHandButton.tsx — Let Score prepare it button on the Start here card.
 src/components/score/home/HomeManualButton.tsx — Do it myself button that remembers the choice per person and item.
 src/components/score/home/ScoreDraftBox.tsx — Start here box for Score's draft: summary, approve, edit, do it myself.
 src/components/score/home/ScoreOfferBox.tsx — Start here box offering Let Score prepare it or Do it myself.
 src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link (the strip under it says once when Score is off).
-src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
+src/components/score/home/ScoreWorkingBox.tsx — Start here box while the item is with Score, with where it is up to and Do it myself instead.
 src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
 src/components/score/home/plain-box-label.ts — Action label for the plain box by item source and the deadline's next step
 src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source and the deadline's next step
@@ -772,3 +772,7 @@ src/components/history/history-types.ts — HistoryVersion, HistoryView and Rest
 src/components/history/read-history-view.ts — Reads the history page's state from its address; anything unusable falls back to the newest change
 src/components/history/read-history-view.test.ts — Tests for it
 src/components/history/versions-per-page.ts — Versions on one page of the list (20)
+src/components/score/ScoreWorkingJobs.tsx — Reads a record's jobs, asks Score how they stand and shows the strip
+src/components/score/score-work-views.test.tsx — Tests for the words of each state on the strips, the card and Earlier questions
+src/components/score/home/ScoreWorkingBoxJob.tsx — Asks how the Start here item's job stands; once ended, the offer or the plain steps
+src/components/score/home/ScoreWorkingBoxJob.test.tsx — Tests for the card while the job is open, silent, old or ended

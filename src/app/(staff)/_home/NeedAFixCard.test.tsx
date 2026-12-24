@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NeedAFixCard } from "./NeedAFixCard";
+
+vi.mock("./HomeJobScoreTag", () => ({ HomeJobScoreTag: () => null }));
 
 const section = { count: 0, items: [] } as never;
 

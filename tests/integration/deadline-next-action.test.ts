@@ -126,7 +126,7 @@ describe("overdue deadlines say the next step, not 'file it'", () => {
     const section = await allFour();
     const states: string[] = [];
     for (const item of section.items) {
-      states.push((await loadStartHereScore(ctx, item, true, undefined)).state);
+      states.push((await loadStartHereScore(ctx, item, true, undefined, new Date())).state);
     }
     expect(states).toEqual(["manual", "manual", "manual", "offer"]);
   });

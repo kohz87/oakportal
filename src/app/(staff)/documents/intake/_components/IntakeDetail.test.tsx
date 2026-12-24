@@ -45,6 +45,8 @@ function item(kind: IntakeItemView["kind"]): IntakeItemView {
       field("newCompany.entityType", "Entity type", "PRIVATE_LIMITED"),
     ],
     summary: [],
+    about: null,
+    lines: [],
     canApprove: true,
   };
 }
@@ -89,5 +91,25 @@ describe("IntakeDetail for a field an automation filled in", () => {
     const html = renderToStaticMarkup(<IntakeDetail item={{ ...base, fields }} />);
     expect(html).toContain("Filled in by the automation");
     expect(html).toContain("1 of 1 changes accepted");
+  });
+});
+
+describe("IntakeDetail for an agent's proposal", () => {
+  const line = (label: string, text: string, href: string | null = null) => ({ label, parts: [{ text, href }] });
+  const agent = (over: Partial<IntakeItemView>): IntakeItemView => ({ ...item("AGENT"), title: "New task: Hold the FY2025 AGM", resource: "tasks", sourceName: "Score", fields: [], ...over });
+
+  it("shows its rows with links to the records, and text exactly as it was written", () => {
+    const lines = [line("Company", "ZZ UX TEST Pte. Ltd.", "/companies/c1"), line("Priority", "Medium"), line("Description", "<b>Now</b> [x](javascript:alert(1))")];
+    const html = renderToStaticMarkup(<IntakeDetail item={agent({ lines, about: { text: "ZZ UX TEST Pte. Ltd.", href: "/companies/c1" }, summary: [{ label: "Op", value: "createTask" }] })} />);
+    expect(html).toContain('<a href="/companies/c1">ZZ UX TEST Pte. Ltd.</a>');
+    expect(html).toContain("&lt;b&gt;Now&lt;/b&gt; [x](javascript:alert(1))");
+    expect(html).not.toContain('href="javascript');
+    expect(html).not.toContain("createTask");
+  });
+  it("shows what the field rows do not say under them", () => {
+    const html = renderToStaticMarkup(<IntakeDetail item={agent({ fields: item("AGENT").fields, lines: [line("Why they match", "Same email")] })} />);
+    expect(html).toContain("About this proposal");
+    expect(html).toContain("Same email");
+    expect(html).toContain("Company name");
   });
 });

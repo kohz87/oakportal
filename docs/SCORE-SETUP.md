@@ -138,6 +138,22 @@ What this changes: only a call to a listed origin may reach a private address (1
 
 The "Open Score" link in Ask Score uses the connection's address. When that is the server's own address (127.0.0.1 or localhost), the link would open nowhere on a staff computer, so it is left out; set `SCORE_PUBLIC_URL` (for example `https://<lan-ip>:8741`) to the address staff can reach, and the link points there.
 
+### How Oakportal knows where a job is up to (24 Dec 2026)
+
+There is nothing to set up. When a page shows work that is with Score, Oakportal asks Score how it stands and shows the answer:
+
+| Score says | Oakportal shows |
+|---|---|
+| `queued` | Waiting its turn |
+| `working` | Working on it |
+| `waiting` | Waiting for a person in Score |
+| `ended` | nothing on Home and on the record; "Finished" in Earlier questions |
+| nothing, 404 or anything else | Sent to Score, with the time; after 24 hours no longer on Home and the record |
+
+The question is `GET <origin of the trigger address>/hooks/<triggerId>/work/<jobId or queueId>`, signed with that trigger's own secret in the headers webhook-id (new each time), webhook-timestamp (unix seconds) and webhook-signature (`v1,` and the base64 HMAC-SHA256 over `<webhook-id>.<timestamp>.GET /hooks/<triggerId>/work/<id>`). The answer is 200 with `{"state":"queued"}`, `working`, `waiting` or `ended`.
+
+A Score that is not updated yet answers 404: then Oakportal says only "Sent to Score" with the time. A trigger that is switched off is not asked. Oakportal waits at most 2 seconds, asks about the same job at most every 30 seconds, only about the jobs a page shows, at most 10 at a time, and stores nothing. Score allows 60 of these questions a minute for each trigger, apart from the 60 calls that start work. A question that already has its answer is not asked about.
+
 ## 3. Limits to know
 
 - Score: 60 calls a minute per trigger, 10 open jobs and 100 started a day per trigger; a busy team queues the call (202). Oakportal's webhook-id is derived from kind, record, person and the minute (an automation step: from its effectKey, with no clock), so a double click is one call.

@@ -14,7 +14,7 @@ src/app/(staff)/_home/deadline-row-text.ts — the two lines of a deadline card 
 src/app/(staff)/_home/deadline-card-rows.test.tsx — Tests that the Home cards render a deadline row filing first
 src/app/(staff)/_home/deadline-row-text.test.ts — Tests the filing-first lines of Home deadline rows and the Need a fix row
 src/app/(staff)/_home/HomeScoreOffStrip.tsx — Score is not connected strip with a link to Setup
-src/app/(staff)/_home/HomeScoreStrip.tsx — Score is working on strip: the Score mark, a link to the audit log, the recent jobs (ScoreJobsList) and an Ask Score button
+src/app/(staff)/_home/HomeScoreStrip.tsx — "With Score" strip: the Score mark, a link to the audit log, the recent jobs (ScoreJobsList) and an Ask Score button
 src/app/(staff)/_home/HomeScoreTag.tsx — small Score tag for rows with an open Score job or a pending draft
 src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
 src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billing link
@@ -831,3 +831,8 @@ src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an "(ar
 src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial
 src/app/(staff)/setup/rules/_lib/choose-rule-code.bugs.test.ts — Property tests that a chosen rule code never takes a preset or used code (fixed bug)
+src/app/(staff)/_home/HomeScoreStripJobs.tsx — Asks Score how the jobs stand, then shows the strip
+src/app/(staff)/_home/HomeItemScoreTag.tsx — The Score tag of a row: at once for a draft, for a job once Score was asked
+src/app/(staff)/_home/HomeJobScoreTag.tsx — The tag of a row with a Score job, gone once the job has ended
+src/app/(staff)/_home/HomeItemScoreTag.test.tsx — Tests for the tag of drafts, open and ended jobs
+src/app/(staff)/_home/HomeScoreStripSlot.tsx — The "With Score" strip behind Suspense, so Home never waits for Score

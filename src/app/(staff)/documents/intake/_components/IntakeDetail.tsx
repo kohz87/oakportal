@@ -11,6 +11,7 @@ import { intakeTargetLabel } from "../_lib/intake-target-label";
 import { IntakeAgentActions } from "./IntakeAgentActions";
 import { IntakeFieldRow } from "./IntakeFieldRow";
 import { IntakeLinkRecord } from "./IntakeLinkRecord";
+import { IntakeProposalLines } from "./IntakeProposalLines";
 import { IntakeProposalActions } from "./IntakeProposalActions";
 
 export interface IntakeDetailProps {
@@ -65,7 +66,7 @@ export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: In
       <ScoreWorkingSlot resource="intake" resourceId={item.id} />
       <span className="s">
         {item.sourceName}
-        {item.companyName ? " · " + item.companyName : ""} · {formatDateTime(item.createdAt)}
+        {item.about ? " · " + item.about.text : item.companyName ? " · " + item.companyName : ""} · {formatDateTime(item.createdAt)}
       </span>
       {item.flags.length > 0 ? (
         <div className="intake-flags">
@@ -84,6 +85,7 @@ export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: In
               <IntakeFieldRow key={field.id} field={field} open={open} fromBizfile={fromBizfile} canEdit={canCreateCompany} />
             ))}
           </div>
+          <IntakeProposalLines lines={item.lines} title="About this proposal" />
           {open ? (
             <div className="tools">
               <IntakeProposalActions
@@ -103,14 +105,7 @@ export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: In
         </>
       ) : (
         <>
-          <div className="list">
-            {item.summary.map((line) => (
-              <div key={line.label} className="intake-field">
-                <b className="intake-field-label">{line.label}</b>
-                <span className="intake-incoming">{line.value}</span>
-              </div>
-            ))}
-          </div>
+          <IntakeProposalLines lines={item.kind === "AGENT" ? item.lines : item.summary.map((line) => ({ label: line.label, parts: [{ text: line.value, href: null }] }))} />
           {open ? (
             <div className="tools">
               <IntakeAgentActions key={item.id} proposalId={item.id} canApprove={item.canApprove} />

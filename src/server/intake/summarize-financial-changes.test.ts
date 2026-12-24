@@ -23,6 +23,20 @@ describe("summarizeChanges for financial proposals", () => {
     expect(text.some((entry) => entry.startsWith("Patch="))).toBe(false);
   });
 
+  it("says that a correction with an empty list takes every line item away, and says nothing of lines it leaves out", () => {
+    const of = (patch: object) => summarizeChanges({ op: "financialUpdate", patch }).slice(1);
+    expect(of({ lines: [] })).toEqual([{ label: "Line items", value: "All removed" }]);
+    expect(of({ vendorName: "ZZ UX TEST" })).toEqual([{ label: "Vendor", value: "ZZ UX TEST" }]);
+  });
+
+  it("puts a currency to an amount only when the correction gives one", () => {
+    const of = (patch: object) => summarizeChanges({ op: "financialUpdate", patch }).map((line) => line.value);
+    expect(of({ total: "1,234.50" })).toContain("1,234.50");
+    expect(of({ total: "-1,234.50", currency: null })).toContain("-1,234.50");
+    expect(of({ total: "1,234.50", currency: "USD" })).toContain("USD 1,234.50");
+    expect(of({ lines: [{ description: "Hire", quantity: "2", unitPrice: "5.00", amount: "10.00" }] })).toContain("Hire: 2 x 5.00 = 10.00");
+  });
+
   it("shows what an approval covers and its findings, and says the acknowledgement does not carry over", () => {
     const lines = summarizeChanges({
       op: "financialApprove",

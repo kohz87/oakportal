@@ -4,11 +4,12 @@ import type { ChangeLine } from "./summarize-changes";
 import type { ShownFinancialReading } from "./shown-financial-reading";
 
 // The reading one field per line, so the approver sees the vendor, the dates, the totals and every line item.
+// An amount has a currency only when the reading gives one: a correction of the total alone does not say it, so the number stands plain.
 export function shownReadingLines(reading: ShownFinancialReading): ChangeLine[] {
-  const currency = reading.currency || "SGD";
   const money = (value: string | null | undefined) => {
     if (value === null || value === undefined) return formatIntakeValue(null);
-    return /^-?\d{1,15}$/.test(value) ? formatMoneyCents(Number(value), currency) : value;
+    if (!/^-?\d{1,15}$/.test(value)) return value;
+    return reading.currency ? formatMoneyCents(Number(value), reading.currency) : formatMoneyCents(Number(value)).replace("S$", "");
   };
   const fields: [string, string | null | undefined, boolean][] = [
     ["Document type", reading.kind ? reading.kind.charAt(0) + reading.kind.slice(1).toLowerCase() : reading.kind, false],

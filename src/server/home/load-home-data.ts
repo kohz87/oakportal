@@ -23,7 +23,7 @@ export interface HomeData {
   needFixTotal: number;
   forApproval: SectionResult;
   dueThisWeek: DueThisWeek;
-  // Score's recent jobs for the "Score is working on" strip.
+  // Score's recent jobs for the "With Score" strip, before Score is asked how they stand.
   scoreJobs: ScoreJobView[];
 }
 
@@ -46,10 +46,10 @@ export async function loadHomeData(ctx: Ctx, now: Date, companyId?: string): Pro
   ];
   const [work, scoreJobs] = await Promise.all([
     scoreConnected ? loadScoreWork(ctx, shown, now) : Promise.resolve(new Map()),
-    scoreConnected ? loadScoreJobsSoft(ctx, now) : Promise.resolve([]),
+    scoreConnected ? loadScoreJobsSoft(ctx) : Promise.resolve([]),
   ]);
   const startHere = picked ? (tagScoreItems([picked], work)[0] ?? picked) : null;
-  const startHereScore = startHere ? await loadStartHereScore(ctx, startHere, scoreConnected, work.get(startHere.id)) : null;
+  const startHereScore = startHere ? await loadStartHereScore(ctx, startHere, scoreConnected, work.get(startHere.id), now) : null;
   return {
     scoreConnected,
     startHere,

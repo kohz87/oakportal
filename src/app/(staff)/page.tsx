@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { readCompanyScope } from "./_shared/read-company-scope";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeParts } from "@/lib/time/singapore-parts";
@@ -15,7 +16,7 @@ import { DueThisWeekCard } from "./_home/DueThisWeekCard";
 import { ForApprovalCard } from "./_home/ForApprovalCard";
 import { HomeGreeting } from "./_home/HomeGreeting";
 import { HomeScoreOffStrip } from "./_home/HomeScoreOffStrip";
-import { HomeScoreStrip } from "./_home/HomeScoreStrip";
+import { HomeScoreStripSlot } from "./_home/HomeScoreStripSlot";
 import { NeedAFixCard } from "./_home/NeedAFixCard";
 import { StartHereCard } from "./_home/StartHereCard";
 
@@ -24,12 +25,14 @@ export const metadata: Metadata = { title: "Home · Oakportal" };
 export default async function StaffHomePage() {
   const ctx = await requireCtx();
   const now = new Date();
-  const home = await loadHomeData(ctx, now, await readCompanyScope(ctx));
+  const companyId = await readCompanyScope(ctx);
+  const home = await loadHomeData(ctx, now, companyId);
   const connected = home.scoreConnected;
   const notices = await loadSystemNotices(ctx).catch(() => []);
   const firstSteps = home.startHere === null ? await loadFirstSteps(ctx) : null;
+  // The chosen company is the key: with the same key, React would keep the old company on the screen until Score has answered.
   return (
-    <>
+    <Fragment key={companyId ?? "all"}>
       <HomeGreeting
         greeting={greetingForHour(singaporeParts(now).hour)}
         name={givenNameOf(ctx.actorName)}
@@ -48,7 +51,7 @@ export default async function StaffHomePage() {
         <ForApprovalCard section={home.forApproval} connected={connected} />
         <DueThisWeekCard week={home.dueThisWeek} connected={connected} />
       </div>
-      {connected ? <HomeScoreStrip jobs={home.scoreJobs} /> : <HomeScoreOffStrip />}
-    </>
+      {connected ? <HomeScoreStripSlot jobs={home.scoreJobs} /> : <HomeScoreOffStrip />}
+    </Fragment>
   );
 }

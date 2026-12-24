@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 182 invariants. PROPERTY-TESTED 87; TESTED or BY EXAMPLE 4; COUNTEREXAMPLE, OPEN 1; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 33; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 187 invariants. PROPERTY-TESTED 88; TESTED or BY EXAMPLE 4; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 36; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -108,6 +108,8 @@ Counts: 182 invariants. PROPERTY-TESTED 87; TESTED or BY EXAMPLE 4; COUNTEREXAMP
 | 80 | Every value of every database enum reads as non-empty words with no underscore and no edge spaces, through humanizeEnum and codeLabel | src/lib/labels/humanize-enum.ts, code-label.ts | PROVEN (exhaustive) | src/lib/labels/labels.invariants.test.ts |
 | 81 | Counts use the singular only for exactly one, and start with the count | src/lib/labels/count-noun.ts | PROPERTY-TESTED | src/lib/labels/labels.invariants.test.ts |
 | 82 | A full ID number is decrypted only by the reveal, intake, stored-form-answer and document-generation code | src/server/generation/id-numbers/load-full-id-numbers.ts | PROVEN (static check) | tests/decrypt-importers.test.ts |
+| 187 | Every key of what an agent proposes is shown in the intake inbox, or is in the written list of keys said another way (keys-said-another-way.ts); a listed key whose value is not really said there is shown | src/server/intake/agent-proposal/describe-proposal.ts | PROPERTY-TESTED | src/server/intake/agent-proposal/describe-proposal.invariants.test.ts |
+| 188 | A slow Score of one workspace does not hold up another workspace. Input: 10 or more questions about work with Score of workspace A hang; the 10 places are for the whole process, so workspace B waits for one, at most its own 2 seconds. If none comes free, B's jobs read "Sent to Score", and those older than 24 hours are missing from that view. Nothing of A is shown to B | src/server/score/call-slots.ts | COUNTEREXAMPLE, OPEN: a known limit, left while there is one workspace. The fix is 10 places for each workspace | none: found by running it in review 2 of the Score work (24 Dec 2026) |
 | | **Automations** | | | |
 | 83 | No two workers hold a live claim on one step, whatever order they claim, crash, record, lose a lease or retry; an effect checked by its key before it is written is made once. A review already written is not asked for again | src/server/automations/run/*, actions/ai-review/stored-review-is-final.ts | PROPERTY-TESTED | src/server/automations/run/step-state.invariants.test.ts (the pure transitions with a fake effect store); tests/integration/automation-recovery.test.ts (worker lost after the review was written) |
 | 84 | One event per occurrence, one run per event and automation, one step run per run and position: the database holds those unique keys | prisma/schema/automation.prisma | PROVEN (database) | tests/integration/database-constraints.invariants.test.ts |

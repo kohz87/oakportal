@@ -24,7 +24,7 @@ export async function loadScoreWork(ctx: Ctx, items: readonly HomeItem[], now: D
         where: { kind: { not: "ASK_SCORE" }, createdAt: { gte: since } },
         orderBy: { createdAt: "desc" },
         take: 200,
-        select: { kind: true, resource: true, resourceId: true, createdAt: true },
+        select: { id: true, jobId: true, queueId: true, kind: true, resource: true, resourceId: true, createdAt: true },
       }),
       canReadIntake ? readProposals(scoped, since) : Promise.resolve([]),
     ]);

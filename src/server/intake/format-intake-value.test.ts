@@ -24,6 +24,8 @@ describe("formatIntakeValue", () => {
 
   it("shows an ISO day as a Singapore date", () => {
     expect(formatIntakeValue("2015-03-02")).toBe("2 Mar 2015");
+    // A day that does not exist is shown as it was given, never as another day.
+    expect(formatIntakeValue("2026-02-31")).toBe("2026-02-31");
   });
 
   it("reads enum names as words", () => {
