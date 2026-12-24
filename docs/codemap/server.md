@@ -1603,7 +1603,9 @@ src/server/intake/intake-kind-plural.ts — The filter chip text for one source
 src/server/intake/intake-kind-tone.ts — The colour of the source pill (mockup: Form blue, BizFile violet, Document and Email grey, Agent amber)
 src/server/intake/intake-kind.test.ts — Tests for source kind helpers
 src/server/intake/intake-kind.ts — Proposals written before the intake inbox have no sourceKind
-src/server/intake/list-intake-items.ts — Pending items with source counts
+src/server/intake/list-intake-items.ts — A page of pending items as a person reads it, with source counts
+src/server/intake/list-intake-items-for-agents.ts — The same page for the tool list_intake_items: stored titles and the old fields only
+src/server/intake/read-intake-page.ts — Reads a page of pending items as stored, with the count per source
 src/server/intake/load-pending-proposal.ts — The proposal with its fields, when it is still waiting for a decision
 src/server/intake/merge-apply-result.ts — Stores apply result beside changes
 src/server/intake/parse-intake-kind-param.ts — Reads the ?source= search parameter
@@ -1863,9 +1865,12 @@ src/server/home/to-coverage-item.ts — coverage issue row to a Home item
 src/server/home/load-home-sources.ts — loads the shared Home sources once per page load
 src/server/home/build-start-here.ts — picks the Start here item from the shared sources
 src/server/home/describe-draft.ts — Start here draft: title, short summary and whether this person can approve it as a whole
-src/server/home/load-score-jobs-soft.ts — recent Score jobs for the Home strip; empty for agents and on a failed read
+src/server/home/describe-draft.test.ts — Tests that all rows show when the draft can be approved on Home
+src/server/home/load-score-jobs-soft.ts — the Score jobs the Home strip chooses from; empty for agents and on a failed read
 src/server/home/load-score-work.ts — two batched reads of open Score jobs and pending agent drafts for the Home rows
 src/server/home/load-start-here-score.ts — Start here Score state (offer, working, draft or manual) from real data; no offer for a deadline whose next step is not filing
+src/server/home/find-older-score-job.ts — The last job Score was given for a record, when it is older than 24 hours
+src/server/home/is-past-job-hours.ts — Whether a job is too old to count as open without a word from Score
 src/server/home/match-score-work.test.ts — unit test for matching a row to its Score job and draft
 src/server/home/match-score-work.ts — matches one Home row to its open Score job and pending agent draft
 src/server/home/read-manual-choice.ts — whether this person chose Do it myself for a Home item
@@ -1878,7 +1883,7 @@ src/server/home/set-manual-choice.ts — remembers Do it myself for this person 
 src/server/home/start-here-state.test.ts — unit test for the Start here state choice
 src/server/home/start-here-state.ts — pure choice of the Start here box: manual, draft, working or offer
 src/server/home/strip-id-prefix.ts — the record id inside a Home row id
-src/server/home/tag-score-items.ts — marks Home rows that have an open Score job or pending draft
+src/server/home/tag-score-items.ts — marks Home rows with a pending draft, and gives the others their open Score job
 src/server/home/changes-carry-id.ts — Whether a proposal's changes name a record: one of its own ids (id
 src/server/home/read-score-proposals.test.ts — Tests for readProposals
 src/server/home/read-score-proposals.ts — Agent proposals for Home matching, newest first
@@ -3636,3 +3641,42 @@ src/server/generation/signing/send-rights.ts — What somebody must be allowed t
 src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts
 src/server/generation/signing/signing-batch-id.ts — The id of the batch one page sends for signing
 src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes for signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
+src/server/intake/format-new-company-value.ts — The year end and paid-up capital of a proposed company as text
+src/server/score/load-score-work-states.ts — How each shown job stands in Score now; never throws, stores nothing
+src/server/score/load-score-work-states.test.ts — Tests: right trigger and secret, answered questions not asked, failures say nothing
+src/server/score/score-work-memory.ts — What Score answered lately in this process: ended for good, the rest for 30 seconds, bounded
+src/server/score/score-work-memory.test.ts — Tests for the 30 seconds, ended jobs, shared calls and the bound
+src/server/score/prepare-work-asks.ts — How one job after another stands in Score, all within the same 2 seconds
+src/server/score/prepare-work-asks.test.ts — Tests for two pages that ask about one job while all places are taken
+src/server/score/load-open-score-jobs.ts — The jobs a strip shows: asks in rounds, drops ended ones, at most 10
+src/server/score/load-open-score-jobs.test.ts — Tests for the rounds, the 24 hours, the time limit and an older waiting job
+src/server/score/call-slots.ts — At most 10 questions to Score at a time, over all pages
+src/server/score/call-slots.test.ts — Tests for waiting for a place and giving up in time
+src/server/score/read-work-triggers.ts — The triggers that are switched on, by kind, read once for each page
+src/server/score/null-after.ts — An answer, or null when it is late
+src/server/intake/agent-proposal/proposal-line.ts — The view type: a label and its parts, each text or a name with a link
+src/server/intake/agent-proposal/ref-kind.ts — The kinds of record a proposal names by id, and the word for each
+src/server/intake/agent-proposal/proposal-keys.ts — The label and form of every known key of a proposal's changes
+src/server/intake/agent-proposal/keys-said-another-way.ts — The written list of keys without a row, and where each is said instead
+src/server/intake/agent-proposal/proposal-op.ts — What a proposal does, by the name its service gave it
+src/server/intake/agent-proposal/key-words.ts — A key or code name as words
+src/server/intake/agent-proposal/is-blank-value.ts — Whether a value says nothing
+src/server/intake/agent-proposal/plain-days.ts — Days written 2026-12-31 in the app's own texts, as 31 Dec 2026
+src/server/intake/agent-proposal/proposal-heading.ts — The heading of an intake item in plain words
+src/server/intake/agent-proposal/is-said-another-way.ts — Checks that a listed key really is told elsewhere
+src/server/intake/agent-proposal/value-text.ts — One plain value as a person reads it
+src/server/intake/agent-proposal/key-look.ts — The label and form of one key, known or not
+src/server/intake/agent-proposal/value-lines.ts — The rows of one value, groups and lists included
+src/server/intake/agent-proposal/describe-proposal.ts — A proposal's heading and rows, before names are read
+src/server/intake/agent-proposal/said-patch-keys.ts — Which keys of a financial correction the reading's rows give in full
+src/server/intake/agent-proposal/proposal-about-ref.ts — Whom a proposal is about
+src/server/intake/agent-proposal/about-company-name.ts — The company's name when a proposal is about one the person may see
+src/server/intake/agent-proposal/ref-readers.ts — How the name behind each kind of id is read, with its permission and link
+src/server/intake/agent-proposal/load-ref-parts.ts — Reads the names behind ids: one query a kind, with the person's rights
+src/server/intake/agent-proposal/load-proposal-view.ts — One proposal as a person reads it, names included
+src/server/intake/agent-proposal/load-proposal-abouts.ts — Whom each proposal of a page is about
+src/server/intake/agent-proposal/show-agent-fields.ts — Field rows of a proposal as shown: plain days and the owner's name
+src/server/intake/agent-proposal/describe-proposal.test.ts — Tests for tasks, emails, merges, unknown keys and masking
+src/server/intake/agent-proposal/describe-proposal.invariants.test.ts — Property tests: nothing in a proposal is hidden
+src/server/intake/agent-proposal/proposal-tools-known.test.ts — Every proposal tool is in the written list
+src/server/intake/format-new-company-value.test.ts — Tests for the year end and paid-up capital as text

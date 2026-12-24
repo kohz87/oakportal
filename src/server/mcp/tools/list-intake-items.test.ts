@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { listIntakeItemsTool } from "./list-intake-items";
 
 const asked = vi.hoisted(() => ({ input: undefined as unknown }));
-vi.mock("@/server/intake/list-intake-items", () => ({
-  listIntakeItems: async (_ctx: unknown, input: unknown) => {
+vi.mock("@/server/intake/list-intake-items-for-agents", () => ({
+  listIntakeItemsForAgents: async (_ctx: unknown, input: unknown) => {
     asked.input = input;
     return { items: [], total: 4000, page: 1, capped: false };
   },

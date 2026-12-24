@@ -1,18 +1,19 @@
-import { requireCtx } from "@/lib/auth/require-ctx";
-import { listScoreJobs } from "@/server/score/list-score-jobs";
-import { ScoreWorkingStrip } from "./ScoreWorkingStrip";
+import { Suspense } from "react";
+import { ScoreWorkingJobs } from "./ScoreWorkingJobs";
 
 export interface ScoreWorkingSlotProps {
   resource: "companies" | "deadlines" | "esigning" | "intake" | "tasks";
   resourceId?: string;
+  /** What else of the page can change while the record stays: its filters, tab or page, as text. */
+  view?: string;
 }
 
-// The "Score is working on" strip for a record page. A failed read shows nothing rather than breaking the page.
-export async function ScoreWorkingSlot({ resource, resourceId }: ScoreWorkingSlotProps) {
-  const ctx = await requireCtx();
-  try {
-    return <ScoreWorkingStrip jobs={await listScoreJobs(ctx, { resource, resourceId })} />;
-  } catch {
-    return null;
-  }
+// The "With Score" strip for a record page. It asks Score how its jobs stand, so it comes in by itself: the page never waits for it.
+// Its key is the record and the view of it: with the same key, React would keep the old screen until Score has answered.
+export function ScoreWorkingSlot({ resource, resourceId, view }: ScoreWorkingSlotProps) {
+  return (
+    <Suspense key={[resource, resourceId, view].join(":")} fallback={null}>
+      <ScoreWorkingJobs resource={resource} resourceId={resourceId} />
+    </Suspense>
+  );
 }

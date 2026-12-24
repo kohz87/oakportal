@@ -9,7 +9,8 @@ import { assertScorePerson } from "./assert-score-person";
 import { readableJobResources } from "./readable-job-resources";
 import { listScoreJobsSchema } from "./schemas";
 
-// The latest Score jobs for a record (the "Score is working on" strip), newest first. Questions asked from Ask Score
+// The latest Score jobs for a record or for all of them, newest first, at most 50: more than a "With Score" strip shows, because the
+// ended ones are only known once Score is asked (loadOpenScoreJobs). Questions asked from Ask Score
 // are shown only to the person who asked them (with openOnly, only those still unanswered and not cleared). With no resource given, only jobs on records the person may read are returned.
 export async function listScoreJobs(ctx: Ctx, input: unknown = {}): Promise<ScoreJobView[]> {
   const data = parseOrThrow(listScoreJobsSchema, input);
@@ -22,17 +23,17 @@ export async function listScoreJobs(ctx: Ctx, input: unknown = {}): Promise<Scor
       OR: [{ kind: { not: "ASK_SCORE" } }, { createdById: userId, ...(data.openOnly ? { answer: null, hiddenAt: null } : {}) }],
     },
     orderBy: { createdAt: "desc" },
-    take: data.resource ? 10 : 50,
+    take: 50,
     select: {
       id: true, kind: true, resource: true, resourceId: true, status: true, jobId: true, queueId: true,
-      question: true, createdAt: true, pageContext: true,
+      question: true, createdAt: true, pageContext: true, answeredAt: true,
     },
   });
   const readable = data.resource ? null : await readableJobResources(ctx, rows.map((row) => row.resource));
-  // A question that never reached Score is not something Score is working on.
+  // A question that never reached Score is not with Score.
   const now = new Date();
   const sent = rows.filter((row) => !(row.kind === "ASK_SCORE" && askScoreRowNotSent({ answer: null, pageContext: row.pageContext, createdAt: row.createdAt }, now)));
-  const visible = (readable ? sent.filter((row) => readable.has(row.resource)) : sent).slice(0, 10);
+  const visible = readable ? sent.filter((row) => readable.has(row.resource)) : sent;
   return visible.map((row) => ({
     id: row.id,
     resource: row.resource,
@@ -41,6 +42,7 @@ export async function listScoreJobs(ctx: Ctx, input: unknown = {}): Promise<Scor
     queueId: row.queueId,
     question: row.question,
     createdAt: row.createdAt,
+    answered: row.answeredAt !== null,
     kind: row.kind as ScoreTriggerKindName,
     status: row.status === "QUEUED" ? "QUEUED" : "SENT",
   }));

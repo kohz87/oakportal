@@ -7,6 +7,8 @@ vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: str
 import { HomeDayGroups } from "./HomeDayGroups";
 import { NeedAFixCard } from "./NeedAFixCard";
 
+vi.mock("./HomeJobScoreTag", () => ({ HomeJobScoreTag: () => null }));
+
 // A deadline row as the Home loaders give it: company first in the title.
 const item = (source: HomeSource): HomeItem => ({
   id: "d1",

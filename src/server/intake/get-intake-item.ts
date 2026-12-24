@@ -6,7 +6,11 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { loadCompanyNames } from "./company-names";
-import { fallbackIntakeTitle } from "./fallback-intake-title";
+import { aboutCompanyName } from "./agent-proposal/about-company-name";
+import { loadProposalView } from "./agent-proposal/load-proposal-view";
+import { proposalHeading } from "./agent-proposal/proposal-heading";
+import type { ProposalLine, ProposalLinePart } from "./agent-proposal/proposal-line";
+import { showAgentFields } from "./agent-proposal/show-agent-fields";
 import { intakeLinkNeeds } from "./intake-link-needs";
 import { intakeKindOf, type IntakeKind } from "./intake-kind";
 import { refreshCurrentValues } from "./refresh-current-values";
@@ -47,6 +51,10 @@ export interface IntakeItemView {
   flags: string[];
   fields: IntakeFieldView[];
   summary: ChangeLine[];
+  // An agent's proposal in plain words: whom it is about, and a row for each thing its field rows do not say. Null and empty for the
+  // other sources. The summary above stays as it was for the text sent to Score.
+  about: ProposalLinePart | null;
+  lines: ProposalLine[];
   canApprove: boolean;
 }
 
@@ -78,25 +86,30 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
   ]);
   const fields = await refreshCurrentValues(ctx, row, loaded);
   const needs = intakeLinkNeeds(fields);
+  const kind = intakeKindOf(row);
+  const view = kind === "AGENT" ? await loadProposalView(ctx, row, fields) : null;
+  const shown = await showRecipientFields(ctx, row.companyId, fields);
   const written = new Set(readAutoApplyMarks(row.changes).written);
   return {
     id: row.id,
-    kind: intakeKindOf(row),
-    title: maskIdText(row.title ?? fallbackIntakeTitle(row.resource)),
+    kind,
+    title: view?.heading ?? proposalHeading(row),
     sourceName: maskIdText(row.sourceName),
     // An item an automation made already names it in its source.
     linkedByAutomation: row.source === "AUTOMATION" ? null : readLinkedAutomationName(row.changes),
     resource: row.resource,
     status: row.status,
     createdAt: row.createdAt,
-    companyName: row.companyId ? (names.get(row.companyId) ?? null) : null,
+    companyName: view ? aboutCompanyName(view.about) : row.companyId ? (names.get(row.companyId) ?? null) : null,
     contactName: contact?.fullName ?? null,
     needsCompany: needs.company,
     needsContact: needs.contact,
     note: row.note === null ? null : maskIdJson(row.note),
     flags: maskIdJson(readIntakeFlags(row.changes)),
-    fields: maskIdJson(await showRecipientFields(ctx, row.companyId, fields)).map((field) => ({ ...field, filledByAutomation: written.has(field.id) })),
+    fields: maskIdJson(view ? await showAgentFields(ctx, shown) : shown).map((field) => ({ ...field, filledByAutomation: written.has(field.id) })),
     summary: fields.length === 0 ? maskIdJson(summarizeChanges(row.changes)) : [],
+    about: view?.about ?? null,
+    lines: view?.lines ?? [],
     canApprove: fields.length === 0 && resolveResourceApplier(row.resource) !== null,
   };
 }

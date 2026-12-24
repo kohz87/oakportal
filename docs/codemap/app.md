@@ -563,6 +563,7 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/_lib/ai-review-date-text.te
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_lib/ai-review-date-text.ts — A stored review date as day-first Singapore time
 src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score connection and address, the New menu entries, builds AppShell
 src/app/(staff)/page.tsx — Home: greeting, the Start here card and the three cards (need a fix, for approval, due this week) with the Score strip
+src/app/(staff)/page.test.tsx — Test that Home starts anew for another chosen company
 
 ## src/app/(staff)/_score/actions
 src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question: saves it and returns at once; the call to Score runs after the reply
@@ -669,6 +670,7 @@ src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relat
 
 ## src/app/(staff)/companies/[id]
 src/app/(staff)/companies/[id]/page.tsx — Client page; reads `?more=1` for the Profile and Billing extras and `?show=` for the Tasks tab; the head's Back returns where the person came from; stage and owner are menus only with companies:update.
+src/app/(staff)/companies/[id]/page.test.tsx — Test that each tab, page and filter of a client is told apart for the Score strip
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab: call log card, latest envelope and audit rows; one empty wording. The envelope's Back returns here
@@ -3926,3 +3928,8 @@ src/app/(staff)/setup/templates/[id]/convert/compare/page.tsx — The Word templ
 src/app/(staff)/setup/templates/[id]/convert/page.test.tsx — Tests of the convert page: offer, refusals, and a difference in the words shown first
 src/app/(staff)/setup/templates/[id]/convert/page.tsx — For a Word template: make an Oakportal version of it
 src/app/(staff)/setup/templates/[id]/convert/word-pdf/route.ts — The Word template filled with the sample company, as a PDF to look at beside its Oakportal version
+src/app/(staff)/documents/intake/_components/IntakeProposalLines.tsx — Read-only rows of an agent's proposal, with links to the records
+src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a row: what and about whom, no count of no fields
+src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states
+src/app/(staff)/score/questions/_components/QuestionHistoryAsked.tsx — Asks Score how the unanswered questions of the page stand, then shows the list
+src/app/(staff)/score/questions/_components/QuestionHistorySlot.tsx — The list at once, then with states; starts anew for each search and page

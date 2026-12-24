@@ -474,6 +474,8 @@ src/lib/time/format-constants.ts — Time zone, month names and shared date form
 src/lib/time/format-date-time.ts — Formats a date and time like "25 Nov 2026, 11:24"
 src/lib/time/format-date-time-sgt.ts — A date and time in Singapore time with the zone named: "15 Dec 2026, 14:00 SGT"
 src/lib/time/format-date.ts — Formats a date like "25 Nov 2026"
+src/lib/time/real-day.ts — A day text as a date, or null when the calendar has no such day
+src/lib/time/real-day.test.ts — Tests for days that do not exist
 src/lib/time/format-money-cents.ts — Formats integer cents as money, e.g. S$1,200.00
 src/lib/time/format-relative-date-time.ts — List and audit date and time, always absolute: "25 Nov 2026, 11:24"
 src/lib/time/format-relative-date.ts — List date, always absolute: "25 Nov 2026"
@@ -1060,11 +1062,11 @@ src/lib/score/score-action-state.ts — The state type returned by Score server 
 src/lib/score/score-failure-code.ts — Maps a failed response to Score's error code.
 src/lib/score/score-failure-message.ts — The sentence shown for each Score failure code.
 src/lib/score/ask-score-history.ts — Row and page types for the Earlier questions page and exports, with the page size (25) and export cap (5000)
-src/lib/score/ask-score-history-status.ts — The plain status word (answered, queued, waiting) shared by the page and the CSV
+src/lib/score/ask-score-history-status.ts — The plain status word (answered, sent, not sent, or what Score says) shared by the page and the CSV
 src/lib/score/ask-score-turn.ts — One Ask Score question with its answer (the window's view type)
 src/lib/score/score-job-view.ts — The job view type for the working strip.
 src/lib/score/send-trigger.test.ts — Mocked-fetch tests for signing, refusals and timeouts.
-src/lib/score/send-trigger.ts — Signed POST to a Score trigger with timeout and no redirects.
+src/lib/score/send-trigger.ts — The POST to a Score trigger: address and size checks, then signedScoreCall.
 src/lib/score/sign-webhook.test.ts — Signature test against a computed vector.
 src/lib/score/sign-webhook.ts — Standard Webhooks v1 signature over id, timestamp and body.
 src/lib/score/trigger-kinds.ts — The seven Score trigger kinds, the six work kinds that share one trigger, and their labels.
@@ -2315,3 +2317,10 @@ src/lib/templates/signatures/new-signature-id.ts — An id for a signature block
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
 src/lib/templates/signatures/signature-place-schema.ts — The place of the line to sign on that a Word template gave a signature block, and the room above and below it
 src/lib/templates/signatures/signature-purpose-labels.ts — Whose signature a block of an engagement letter is for, in words
+src/lib/score/signed-score-call.ts — The one signed call to Score: vetted address, no redirects, capped answer, failures as results
+src/lib/score/signed-score-call.test.ts — Tests that nothing is sent once the time is over, the address lookup included
+src/lib/score/ask-work-state.ts — Asks Score how one job stands (signed GET, 2 seconds in all); null for anything but a plain answer
+src/lib/score/ask-work-state.test.ts — Tests: the signature against a value worked out by hand, timeouts, 404, wrong JSON, other words, paths
+src/lib/score/score-work-path.ts — The path that answers for one job of a trigger, or null for an unfit address or id
+src/lib/score/score-work-state.ts — The four states Score can say, and what is needed to ask about a job
+src/lib/score/score-work-text.ts — The words for where a job is up to; without a state, that it was sent and when

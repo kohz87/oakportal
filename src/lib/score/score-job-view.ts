@@ -1,6 +1,7 @@
+import type { ScoreWorkState } from "./score-work-state";
 import type { ScoreTriggerKindName } from "./trigger-kinds";
 
-// One job link for the "Score is working on" strip and the Ask Score history.
+// One job link for the "With Score" strips (Home and record pages).
 export interface ScoreJobView {
   id: string;
   kind: ScoreTriggerKindName;
@@ -11,4 +12,8 @@ export interface ScoreJobView {
   queueId: string | null;
   question: string | null;
   createdAt: Date;
+  /** An Ask Score question that has its answer. */
+  answered: boolean;
+  /** How it stands in Score, once asked; null or missing when Score did not say. */
+  state?: ScoreWorkState | null;
 }

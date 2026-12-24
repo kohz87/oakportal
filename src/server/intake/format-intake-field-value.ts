@@ -1,5 +1,6 @@
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatIntakeValue } from "./format-intake-value";
+import { formatNewCompanyValue } from "./format-new-company-value";
 import { isAgentWriteField } from "./is-agent-write-field";
 
 // Agent fields that hold free text, names, UENs or codes and must show as typed ("ACME" must not become "Acme").
@@ -11,5 +12,5 @@ const HUMANISED_KEYS = new Set(["newCompany.entityType", "newCompany.status"]);
 export function formatIntakeFieldValue(fieldKey: string, value: unknown): string {
   const asTyped = !HUMANISED_KEYS.has(fieldKey) && AS_TYPED_PREFIXES.some((prefix) => fieldKey.startsWith(prefix));
   if (isAgentWriteField(fieldKey) && !asTyped && typeof value === "string" && /^[A-Z]+(_[A-Z]+)*$/.test(value)) return humanizeEnum(value);
-  return formatIntakeValue(value);
+  return formatNewCompanyValue(fieldKey, value) ?? formatIntakeValue(value);
 }

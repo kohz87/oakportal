@@ -1,3 +1,4 @@
+import { countNoun } from "@/lib/labels/count-noun";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import { EmptyState, Pager, Pill } from "@/components/ui";
@@ -45,8 +46,7 @@ export function IntakeList({ items, selectedId, source, page, pageSize, total }:
             </span>
             <b>{item.title}</b>
             <span className="s">
-              {item.companyName ? shortCompanyName(item.companyName) + " · " : ""}
-              {item.fieldCount} {item.fieldCount === 1 ? "field" : "fields"}
+              {[item.companyName ? shortCompanyName(item.companyName) : item.about, item.fieldCount > 0 ? countNoun(item.fieldCount, "field") : null].filter(Boolean).join(" · ")}
             </span>
           </Link>
         );

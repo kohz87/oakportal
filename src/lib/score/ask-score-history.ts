@@ -8,6 +8,9 @@ export interface AskScoreHistoryRow {
   status: "SENT" | "QUEUED";
   /** True when the question never reached Score (the send failed). */
   notSent: boolean;
+  /** The ids Score gave the question, so the page can ask how it stands. Not read for the downloads. */
+  jobId?: string | null;
+  queueId?: string | null;
   createdAt: Date;
 }
 

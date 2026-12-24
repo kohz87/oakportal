@@ -36,7 +36,7 @@ export default async function Page(props: {
   const sharePointOn = loaded.view.sharePointFolder ? (await loadSharePointConnector(loaded.ctx)) !== null : false;
   return (
     <>
-      <CompanyHead companyId={id} view={loaded.view} tab={tab} ownerOptions={ownerOptions} sharePointOn={sharePointOn} canUpdate={canUpdate} />
+      <CompanyHead companyId={id} view={loaded.view} tab={tab} search={JSON.stringify(search)} ownerOptions={ownerOptions} sharePointOn={sharePointOn} canUpdate={canUpdate} />
       <TabBody tab={tab} companyId={id} view={loaded.view} ctx={loaded.ctx} show={parseTaskShow(firstParam(search.show))} showMore={firstParam(search.more) === "1"} canEdit={canUpdate} page={readPage(search.page)} sort={readSort(search, ["feeDescription", "periodLabel", "statusLabel", "amountLabel"])} />
     </>
   );

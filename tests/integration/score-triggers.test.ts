@@ -286,6 +286,15 @@ describe("Score triggers", () => {
     expect(jobs.map((job) => job.jobId)).toContain("job_d");
   });
 
+  it("gives a record's strip more jobs than it shows, so an older open one is not cut before Score is asked", async () => {
+    const resourceId = "c_many_jobs";
+    await db.scoreJobLink.createMany({
+      data: Array.from({ length: 14 }, (_, index) => ({ workspaceId, kind: "HAND_COMPANY" as const, resource: "companies", resourceId, status: "SENT" as const, jobId: "job_many_" + index, createdById: ctx.userId! })),
+    });
+    expect(await listScoreJobs(ctx, { resource: "companies", resourceId })).toHaveLength(14);
+    await db.scoreJobLink.deleteMany({ where: { workspaceId, resourceId } });
+  });
+
   it("leaves your answered and cleared questions out of the Home strip (openOnly) but keeps open ones and work", async () => {
     const mine = (question: string, extra: object) =>
       db.scoreJobLink.create({

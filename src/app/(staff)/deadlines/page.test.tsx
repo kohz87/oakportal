@@ -8,7 +8,7 @@ vi.mock("../_shared/load-company-choices", () => ({ loadCompanyChoices: async ()
 vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => [] }));
 vi.mock("../_shared/read-company-scope", () => ({ readCompanyScope: async () => undefined }));
 vi.mock("@/components/score/HandToScoreSlot", () => ({ HandToScoreSlot: () => null }));
-vi.mock("@/components/score/ScoreWorkingSlot", () => ({ ScoreWorkingSlot: () => null }));
+vi.mock("@/components/score/ScoreWorkingSlot", () => ({ ScoreWorkingSlot: ({ view }: { view?: string }) => <i data-strip={view} /> }));
 vi.mock("./_components/DeadlineViewBody", () => ({ DeadlineViewBody: () => null }));
 vi.mock("./_components/DeadlineViewSwitch", () => ({ DeadlineViewSwitch: () => null }));
 vi.mock("./_components/DeadlineFilterForm", () => ({ DeadlineFilterForm: () => null }));
@@ -22,5 +22,11 @@ describe("Deadlines page filter chips", () => {
     expect(html).not.toContain("Clear status filter");
     expect(html).toContain("Remove filter: Pending filing");
     expect(html).toContain("Remove filter: Status: Open");
+  });
+  it("gives the strip another view for each filter, page and opened deadline, so none of them waits for Score", async () => {
+    const strip = async (search: Record<string, string>) => renderToStaticMarkup(await Page({ searchParams: Promise.resolve(search) })).match(/data-strip="([^"]*)"/)?.[1];
+    const views = [await strip({ view: "table" }), await strip({ view: "table", status: "OPEN" }), await strip({ view: "table", page: "2" }), await strip({ view: "table", deadline: "d1" })];
+    expect(views.every(Boolean)).toBe(true);
+    expect(new Set(views).size).toBe(4);
   });
 });

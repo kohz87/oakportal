@@ -6,7 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { ASSISTANT_HREF } from "@/components/shell/profile-menu-links";
 import { ASK_SCORE_EXPORT_LIMIT, ASK_SCORE_HISTORY_PAGE_SIZE } from "@/lib/score/ask-score-history";
 import { listAskScoreHistory } from "@/server/score/list-ask-score-history";
-import { QuestionHistoryItem } from "./_components/QuestionHistoryItem";
+import { QuestionHistorySlot } from "./_components/QuestionHistorySlot";
 import { readQuestionSearch } from "./_lib/read-question-search";
 
 // The two downloads. A search narrows them, and the label says so.
@@ -70,11 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         {result.rows.length === 0 ? (
           <EmptyState title={empty.title} description={empty.hint} action={<EmptyClear empty={empty} href="/score/questions" />} />
         ) : (
-          <ul className="qh-list">
-            {result.rows.map((row) => (
-              <QuestionHistoryItem key={row.id} row={row} />
-            ))}
-          </ul>
+          <QuestionHistorySlot rows={result.rows} q={q} page={result.page} />
         )}
         <Pager page={result.page} pageSize={ASK_SCORE_HISTORY_PAGE_SIZE} total={result.total} baseHref={"/score/questions" + query} noun={["question", "questions"]} label="Question pages" />
       </Card>

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/components/score/ScoreWorkingSlot", () => ({ ScoreWorkingSlot: () => null }));
+vi.mock("@/components/score/ScoreWorkingSlot", () => ({ ScoreWorkingSlot: ({ view }: { view?: string }) => <i data-strip={view} /> }));
 vi.mock("./CompanyTabs", () => ({ CompanyTabs: () => null }));
 vi.mock("./CompanyNewTask", () => ({ CompanyNewTask: () => <span>New task</span> }));
 vi.mock("./CompanyMoreMenu", () => ({ CompanyMoreMenu: () => <span>More menu</span> }));
@@ -21,6 +21,7 @@ interface Options {
   folder?: { folderName: string; folderWebUrl: string } | null;
   canUpdate?: boolean;
   sharePointOn?: boolean;
+  search?: string;
 }
 
 // The company as the head reads it (made-up data).
@@ -41,7 +42,7 @@ const render = (o: Options = {}) => {
     verification: { acra: o.acra ?? null, bizfile: null, checked: { acra: true, bizfile: true } },
     sharePointFolder: o.folder ?? null,
   } as unknown as CompanyView;
-  return renderToStaticMarkup(<CompanyHead companyId="c1" view={view} tab="overview" ownerOptions={[]} sharePointOn={o.sharePointOn} canUpdate={o.canUpdate ?? true} />);
+  return renderToStaticMarkup(<CompanyHead companyId="c1" view={view} tab="overview" search={o.search} ownerOptions={[]} sharePointOn={o.sharePointOn} canUpdate={o.canUpdate ?? true} />);
 };
 
 describe("CompanyHead", () => {
@@ -105,5 +106,8 @@ describe("CompanyHead", () => {
     const withRight = render({ canUpdate: true });
     expect(withRight).toContain('data-stage-can="true"');
     expect(withRight).toContain('data-owner-can="true"');
+  });
+  it("hands the page's search to the strip, so another tab does not wait for Score", () => {
+    expect(render({ search: "tab=billing" })).toContain('data-strip="tab=billing"');
   });
 });

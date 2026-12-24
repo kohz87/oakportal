@@ -18,6 +18,10 @@
 .intake-value > span:first-child { font-size: 12px; color: var(--muted); }
 .intake-value .is-struck { text-decoration: line-through; }
 .intake-incoming { color: var(--oakDeep); }
+.intake-line { align-items: start; grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr); }
+@media (max-width: 600px) { .intake-line { grid-template-columns: minmax(0, 1fr); } }
+.intake-line-value { min-width: 0; font-size: 13.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.intake-lines-title { font-size: 13.5px; color: var(--muted); }
 .intake-decide { justify-content: flex-end; flex-wrap: wrap; }
 .intake-actions { gap: 6px; }
 .intake-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

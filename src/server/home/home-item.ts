@@ -1,4 +1,5 @@
 import type { DeadlineNextAction } from "@/lib/deadlines/deadline-next-action";
+import type { ScoreLinkFact } from "./score-work-types";
 
 // One row on a Home card. Every row has a title, a context line, a link and a tone.
 export type HomeTone = "red" | "amber" | "blue" | "green" | "grey" | "violet";
@@ -35,6 +36,8 @@ export interface HomeItem {
   pill: string | null;
   // True when Score drafted the row. The Score tag shows only while Score is connected.
   scoreDrafted: boolean;
+  // Set when Score was given the row and nothing came back yet: the tag shows until Score says this job has ended.
+  scoreJob?: ScoreLinkFact;
   // True on an attention envelope a signer declined (an expired one cannot be handed to Score).
   declined?: boolean;
   // True on the one row that stands for several Form C deadlines (shown on a dark grey mark).

@@ -18,7 +18,7 @@ export async function listAskScoreHistory(ctx: Ctx, input: { q: string; page: nu
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: (page - 1) * ASK_SCORE_HISTORY_PAGE_SIZE,
     take: ASK_SCORE_HISTORY_PAGE_SIZE,
-    select: { id: true, question: true, answer: true, answeredAt: true, createdAt: true, status: true, pageContext: true },
+    select: { id: true, question: true, answer: true, answeredAt: true, createdAt: true, status: true, pageContext: true, jobId: true, queueId: true },
   });
   return { rows: rows.map(({ pageContext, ...row }) => ({ ...row, question: row.question ?? "", notSent: askScoreRowNotSent({ ...row, pageContext }, new Date()) })), total, page, pageCount };
 }

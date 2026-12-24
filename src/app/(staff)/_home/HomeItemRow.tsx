@@ -1,6 +1,6 @@
 import { ButtonLink, CompanyMark, Icon } from "@/components/ui";
 import type { HomeItem } from "@/server/home/home-item";
-import { HomeScoreTag } from "./HomeScoreTag";
+import { HomeItemScoreTag } from "./HomeItemScoreTag";
 
 export interface HomeItemRowProps {
   item: HomeItem;
@@ -25,7 +25,7 @@ export function HomeItemRow({ item, connected, actionLabel = "Open", title, cont
       <div className="tx">
         <b title={title ?? item.title}>{title ?? item.title}</b>
         <span title={context ?? item.context}>
-          {item.scoreDrafted && connected ? <HomeScoreTag /> : null}
+          <HomeItemScoreTag item={item} connected={connected} />
           <span className="home-row-context">{context ?? item.context}</span>
         </span>
       </div>

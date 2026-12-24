@@ -5,24 +5,29 @@ import { HomeAskScoreButton } from "./HomeAskScoreButton";
 
 export interface HomeScoreStripProps {
   jobs: readonly ScoreJobView[];
+  // True while Score is being asked how the jobs stand.
+  checking?: boolean;
 }
 
-// "Score is working on": Score's recent jobs, or a quiet line when it has none. Shown while Score is connected.
-export function HomeScoreStrip({ jobs }: HomeScoreStripProps) {
+// "With Score": the recent jobs that have not ended, or a quiet line when there are none. Shown while Score is connected.
+export function HomeScoreStrip({ jobs, checking = false }: HomeScoreStripProps) {
+  const open = jobs.filter((job) => job.state !== "ended");
   return (
-    <section className="card home-score-strip" aria-label="Score is working on">
+    <section className="card home-score-strip" aria-label="With Score">
       <div className="home-score-head">
         <span className="smk home-strip-mark">S</span>
         <div>
-          <b>Score is working on</b>
-          {jobs.length === 0 ? (
+          <b>With Score</b>
+          {checking ? (
+            <span>Checking with Score…</span>
+          ) : open.length === 0 ? (
             <span>Nothing right now. Ask about anything on this page with Ctrl J.</span>
           ) : (
             <Link href="/setup/audit">Recent work in the audit log →</Link>
           )}
         </div>
       </div>
-      {jobs.length > 0 ? <ScoreJobsList jobs={jobs} /> : null}
+      {open.length > 0 ? <ScoreJobsList jobs={open} /> : null}
       <HomeAskScoreButton />
     </section>
   );

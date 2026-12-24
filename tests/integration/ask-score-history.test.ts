@@ -197,7 +197,7 @@ describe("downloads", () => {
     expect(lines.pop()).toBe("");
     expect(lines[0]).toBe('"Asked","Question","Answered","Answer","Status"');
     // Newest first: unanswered, then the @ question, then the quoted one with a formula answer.
-    expect(lines[1]).toBe('"1 Nov 2026, 10:03","Not answered yet","","","Waiting for Score"');
+    expect(lines[1]).toBe('"1 Nov 2026, 10:03","Not answered yet","","","Sent to Score"');
     expect(lines[2]!.startsWith('"1 Nov 2026, 10:02","\'@sum question"')).toBe(true);
     expect(body).toContain('"He said ""hello"", then left"');
     expect(body).toContain('"\'=HYPERLINK(""http://example.test"")\nSecond line, with comma"');

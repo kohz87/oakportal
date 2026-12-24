@@ -5,13 +5,14 @@ import { ScoreMarkdown } from "@/components/shell/ask-score/ScoreMarkdown";
 import type { AskScoreHistoryRow } from "@/lib/score/ask-score-history";
 import { askScoreHistoryStatus } from "@/lib/score/ask-score-history-status";
 import { ASK_SCORE_STATUS_LABELS } from "@/lib/score/ask-score-status-labels";
+import type { ScoreWorkState } from "@/lib/score/score-work-state";
 import { formatDateTime } from "@/lib/time/format-date-time";
 
-const TONES = { answered: "green", queued: "amber", waiting: "blue", "not sent": "red" } as const;
+const TONES = { answered: "green", sent: "blue", "not sent": "red", queued: "amber", working: "blue", waiting: "amber", ended: "grey" } as const;
 
 // One question with Score's answer under it, drawn as Markdown like in the window. Client side because ScoreMarkdown is.
-export function QuestionHistoryItem({ row }: { row: AskScoreHistoryRow }) {
-  const status = askScoreHistoryStatus(row);
+export function QuestionHistoryItem({ row, state = null }: { row: AskScoreHistoryRow; state?: ScoreWorkState | null }) {
+  const status = askScoreHistoryStatus(row, state);
   return (
     <li className="qh-item">
       <div className="qh-meta">

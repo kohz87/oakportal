@@ -15,7 +15,9 @@ export function summarizeFinancialChanges(changes: unknown): ChangeLine[] | null
   if (record.op === "financialUpdate") {
     const patch = asRecord(record.patch);
     const shown = patch ? shownReadingLines(patchToShownReading(patch)) : [];
-    return [{ label: "Proposed change", value: "Save these details (fields not listed stay as they are)" }, ...shown];
+    // An empty list of lines takes every line item away (applyFinancialPatch), so it is said.
+    const cleared: ChangeLine[] = Array.isArray(patch?.lines) && patch.lines.length === 0 ? [{ label: "Line items", value: "All removed" }] : [];
+    return [{ label: "Proposed change", value: "Save these details (fields not listed stay as they are)" }, ...shown, ...cleared];
   }
   if (record.op === "financialApprove") {
     const snapshot = asRecord(record.snapshot);

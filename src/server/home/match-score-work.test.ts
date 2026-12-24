@@ -19,11 +19,11 @@ const ITEM: HomeItem = {
 
 const T0 = new Date("2026-11-25T09:00:00Z");
 const T1 = new Date("2026-11-25T10:00:00Z");
-const LINK: ScoreLinkFact = { kind: "PIPELINE_STEP", resource: "tasks", resourceId: "t1", createdAt: T0 };
+const LINK: ScoreLinkFact = { id: "l1", jobId: "job_1", queueId: null, kind: "PIPELINE_STEP", resource: "tasks", resourceId: "t1", createdAt: T0 };
 
 function proposal(over: Partial<ScoreProposalFact>): ScoreProposalFact {
   return {
-    id: "p1", status: "PENDING", createdAt: T1, companyId: "c1", resourceId: null, resource: "communication",
+    id: "p1", status: "PENDING", createdAt: T1, companyId: "c1", contactId: null, resourceId: null, resource: "communication",
     title: "Reminder", sourceName: "Score", changes: {}, ...over,
   };
 }

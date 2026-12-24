@@ -19,5 +19,5 @@ export function matchScoreWork(
   const related = proposals.filter((proposal) => relatesToProposal(item, target, latest, proposal));
   const draft = related.find((proposal) => proposal.status === "PENDING") ?? null;
   const openJob = latest !== null && !related.some((proposal) => proposal.createdAt >= latest.createdAt);
-  return { openJob, draft };
+  return { openJob, draft, ...(openJob && latest ? { job: latest } : {}) };
 }
