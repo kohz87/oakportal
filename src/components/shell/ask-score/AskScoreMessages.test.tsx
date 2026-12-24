@@ -29,6 +29,13 @@ describe("AskScoreMessages", () => {
     expect(html).not.toContain("Answered by Score");
   });
 
+  it("says that Score waits for a person, without dots, and links to Score", () => {
+    const html = renderToStaticMarkup(<AskScoreMessages turns={[turn("q2", "Who owes us money?", null, { waiting: true })]} scoreUrl="https://score.example.com" now={NOW} watchOver={false} />);
+    expect(html).toContain("<span>Waiting for a person in Score</span>");
+    expect(html).not.toContain("ask-dots");
+    expect(html).toContain('href="https://score.example.com"');
+  });
+
   it("keeps one polite live region per question, hides the visible status line from screen readers, and never repeats it", () => {
     const open = renderToStaticMarkup(<AskScoreMessages turns={[turn("q2", "Who owes us money?", null)]} scoreUrl={null} now={NOW} watchOver={false} />);
     expect(open).toContain('<span class="sr-only" role="status" aria-live="polite">Thinking</span>');

@@ -13,6 +13,8 @@ export interface AskScoreTurn {
   /** Why the send failed, in plain words, when it did. */
   failureReason: string | null;
   createdAt: Date;
+  /** Score said that the job waits for a person there. */
+  waiting?: boolean;
 }
 
 // What the window's load returns: the turns, and the server's clock when they were read. The window does all its age maths
