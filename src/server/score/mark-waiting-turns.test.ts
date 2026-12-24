@@ -26,10 +26,10 @@ beforeEach(() => {
 });
 
 describe("markWaitingTurns", () => {
-  it("marks only the questions that wait for a person, and keeps the order", async () => {
-    world.states = { a: "working", b: "waiting", c: null };
-    const marked = await markWaitingTurns(ctx, [turn("a"), turn("b"), turn("c")]);
-    expect(marked).toEqual([turn("a"), turn("b", { waiting: true }), turn("c")]);
+  it("marks only the questions in line or waiting for a person, and keeps the order", async () => {
+    world.states = { a: "working", b: "waiting", c: null, d: "queued", e: "ended" };
+    const marked = await markWaitingTurns(ctx, ["a", "b", "c", "d", "e"].map((id) => turn(id)));
+    expect(marked).toEqual([turn("a"), turn("b", { held: "waiting" }), turn("c"), turn("d", { held: "queued" }), turn("e")]);
   });
 
   it("asks about no question that is answered, on its way or not sent, and reads nothing when none is open", async () => {

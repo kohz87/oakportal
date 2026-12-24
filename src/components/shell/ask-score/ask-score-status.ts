@@ -7,7 +7,7 @@ export type AskScoreStatus =
   | { kind: "stale" | "waiting"; text: string; animated: false }
   | { kind: "failed"; text: string; animated: false; reason: string | null };
 
-type StatusTurn = Pick<AskScoreTurn, "answer" | "status" | "createdAt" | "delivery" | "sendingAt" | "failureReason" | "waiting">;
+type StatusTurn = Pick<AskScoreTurn, "answer" | "status" | "createdAt" | "delivery" | "sendingAt" | "failureReason" | "held">;
 
 // The status line under the unanswered question turns[index] (turns are oldest first), at server time "now". Past the stale
 // age there are no dots: a moving indicator on a question that may never be answered would be a lie. "Queued" shows only
@@ -23,8 +23,9 @@ export function askScoreStatus(turns: readonly StatusTurn[], index: number, now:
   // How the send went comes first: a question that never reached Score has nothing to wait for, and one still on its way says so.
   if (askScoreSendFailed(turn, now)) return { kind: "failed", text: "Couldn't send this question to Score.", animated: false, reason: turn.failureReason };
   if (turn.delivery === "sending") return { kind: "sending", text: "Sending", animated: true };
-  if (turn.waiting && !watchOver) return { kind: "waiting", text: "Waiting for a person in Score", animated: false };
+  if (turn.held === "waiting" && !watchOver) return { kind: "waiting", text: "Waiting for a person in Score", animated: false };
   if (watchOver || !recent(turn)) return { kind: "stale", text: "Still open in Score", animated: false };
+  if (turn.held === "queued") return { kind: "queued", text: "Queued behind an earlier question in Score", animated: true };
   const olderOpen = turns.slice(0, index).some((other) => !other.answer && recent(other));
   return turn.status === "QUEUED" && olderOpen
     ? { kind: "queued", text: "Queued behind an earlier question in Score", animated: true }
