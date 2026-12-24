@@ -30,6 +30,14 @@ describe("askScoreStatus", () => {
     expect(askScoreStatus([turn(1)], 0, NOW, false)).toEqual({ kind: "thinking", text: "Thinking", animated: true });
   });
 
+  it("says that Score waits for a person, with no dots, until the window stops reloading", () => {
+    const waiting = { kind: "waiting", text: "Waiting for a person in Score", animated: false };
+    expect(askScoreStatus([turn(1, { waiting: true })], 0, NOW, false)).toEqual(waiting);
+    expect(askScoreStatus([turn(20, { waiting: true })], 0, NOW, false)).toEqual(waiting);
+    expect(askScoreStatus([turn(1, { waiting: true })], 0, NOW, true).kind).toBe("stale");
+    expect(askScoreStatus([turn(0.2, { waiting: true, delivery: "sending" })], 0, NOW, false).kind).toBe("sending");
+  });
+
   it("says queued only for a QUEUED question while an older one is still open", () => {
     const turns = [turn(5), turn(1, { status: "QUEUED" })];
     expect(askScoreStatus(turns, 1, NOW, false).kind).toBe("queued");

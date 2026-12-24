@@ -32,7 +32,7 @@ export function AskScorePendingNote({ status, scoreUrl, onRetry }: AskScorePendi
             Retry
           </Button>
         ) : null}
-        {status.kind === "stale" && scoreUrl ? (
+        {(status.kind === "stale" || status.kind === "waiting") && scoreUrl ? (
           <ButtonLink href={scoreUrl} variant="ghost" size="sm">
             Open Score
           </ButtonLink>

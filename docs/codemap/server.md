@@ -3644,6 +3644,8 @@ src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a 
 src/server/intake/format-new-company-value.ts — The year end and paid-up capital of a proposed company as text
 src/server/score/load-score-work-states.ts — How each shown job stands in Score now; never throws, stores nothing
 src/server/score/load-score-work-states.test.ts — Tests: right trigger and secret, answered questions not asked, failures say nothing
+src/server/score/mark-waiting-turns.ts — Marks open Ask Score questions that wait for a person in Score
+src/server/score/mark-waiting-turns.test.ts — Tests: only waiting questions marked, nothing read when none is open
 src/server/score/score-work-memory.ts — What Score answered lately in this process: ended for good, the rest for 30 seconds, bounded
 src/server/score/score-work-memory.test.ts — Tests for the 30 seconds, ended jobs, shared calls and the bound
 src/server/score/prepare-work-asks.ts — How one job after another stands in Score, all within the same 2 seconds
