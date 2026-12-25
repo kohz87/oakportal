@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
 import { autoPlaceAction } from "../actions/auto-place-action";
+import { placeWaitingFieldsAction } from "../actions/place-waiting-fields-action";
 import { saveFieldsAction } from "../actions/save-fields-action";
 import type { SendProblem } from "../actions/send-problem";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
@@ -23,6 +24,8 @@ export function useStepFields(store: WizardStore) {
   // Signature blocks of the documents that have no signature box yet, as of the last save or check.
   const [blocks, setBlocks] = useState<WizardSignatureBlock[]>([]);
   const [checked, setChecked] = useState(false);
+  // Said when the step opens: that the fields were placed by guess, or how they were just now.
+  const [placesNote, setPlacesNote] = useState<string | null>(store.state.placesSuggested ? "These places are suggested. Check each one before you send." : null);
   const history = useFieldHistory();
   // Auto-place answers with the whole list, which replaces the one on screen, so no edit is taken while it runs.
   const placing = useRef(false);
@@ -104,15 +107,16 @@ export function useStepFields(store: WizardStore) {
     if (store.latest.current.envelopeId) void persistFields(store.latest.current.envelopeId, fields);
   }
 
-  // Returns the line that says what was placed, or null when nothing ran (the error is shown instead).
-  async function autoPlace(): Promise<string | null> {
+  // Returns the line that says what was placed, or null when nothing ran (the error is shown instead). waiting: the once for an envelope that had no signers when it was made ready
+  // elsewhere, right after step 2 was saved, so there is nothing on screen to save first.
+  async function autoPlace(waiting = false): Promise<string | null> {
     const envelopeId = store.state.envelopeId;
     if (!envelopeId || placing.current) return null;
     placing.current = true;
     store.setBusy("auto");
     // The answer replaces the list, so what is on screen is saved first (a field still being saved would otherwise be lost).
-    const saved = await persistFields(envelopeId, store.latest.current.fields);
-    const result = saved ? await autoPlaceAction({ envelopeId }).catch(() => null) : null;
+    const saved = waiting || (await persistFields(envelopeId, store.latest.current.fields));
+    const result = saved ? await (waiting ? placeWaitingFieldsAction({ envelopeId }) : autoPlaceAction({ envelopeId })).catch(() => null) : null;
     placing.current = false;
     store.setBusy(null);
     if (!saved) return null;
@@ -126,6 +130,7 @@ export function useStepFields(store: WizardStore) {
     showFields(fields);
     store.markSaved({ fields });
     void validateNow(envelopeId);
+    if (waiting) setPlacesNote(result.notice);
     return result.notice;
   }
 
@@ -146,6 +151,8 @@ export function useStepFields(store: WizardStore) {
     canRedo: history.canRedo,
     resetHistory: history.reset,
     persistFields,
-    autoPlace,
+    autoPlace: () => autoPlace(),
+    placeWaiting: () => autoPlace(true),
+    placesNote,
   };
 }

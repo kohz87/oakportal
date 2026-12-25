@@ -27,15 +27,13 @@ export interface FillStepProps {
   userId: string | null;
   /** The drafts are being started: what is on the screen now is what they get, so nothing can be typed. */
   busy: boolean;
-  /** Set when "Next: signing" led to this document's first blank; another number each time. */
-  lead?: number | null;
 }
 
 const PANEL = "fill-panel";
 
-// Step 2: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a
+// Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a
 // company are read when it is first shown.
-export function FillStep({ at, onAt, state, latest, change, documents, templateName, companyName, userId, busy, lead = null }: FillStepProps) {
+export function FillStep({ at, onAt, state, latest, change, documents, templateName, companyName, userId, busy }: FillStepProps) {
   const company = documents.companies[at.companyId];
   const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
   const next = nextWithBlanks(state, documents.companies, at);
@@ -85,8 +83,7 @@ export function FillStep({ at, onAt, state, latest, change, documents, templateN
               nameOf={templateName}
               userId={userId}
               onNextDocument={next ? () => show(next, true) : null}
-              startAtBlank={lead !== null || (byBlank.current?.companyId === at.companyId && byBlank.current.templateId === at.templateId)}
-              lead={lead}
+              startAtBlank={byBlank.current?.companyId === at.companyId && byBlank.current.templateId === at.templateId}
             />
           ) : documents.error ? null : company && !documents.stale && documents.loading === null ? (
             <Card title={templateName(at.templateId)} className="doc-panel">

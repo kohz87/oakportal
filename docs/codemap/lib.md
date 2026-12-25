@@ -209,7 +209,6 @@ src/lib/esigning-fields/fit-text-box.ts — Pure layout of text in a field box: 
 src/lib/esigning-fields/fit-text-box.test.ts — Tests the text box layout.
 src/lib/esigning-fields/sort-signer-fields.ts — The order a signer reads fields in: page, top to bottom, left to right.
 src/lib/esigning/documents-changed-message.ts — What a page is told that shows an envelope's documents as they were before
-src/lib/esigning/word-to-decide.ts — What is said of a document of a Word file nobody has decided about
 src/lib/http-status-of.test.ts — Tests for httpStatusOf
 src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 

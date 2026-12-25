@@ -9,6 +9,7 @@ import { currentProblems } from "../_lib/current-problems";
 import { ESIGNING_LIST_HREF } from "../_lib/esigning-list-href";
 import { guardAction } from "../_lib/guard-action";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
+import { sourceLabel } from "../_lib/source-label";
 import { titleSaver } from "../_lib/title-saver";
 import { unsavedParts } from "../_lib/unsaved-parts";
 import { wizardResumeHref } from "../_lib/wizard-resume-href";
@@ -130,6 +131,16 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   const documents = useStepDocuments(store, { resumeWith });
   const exit = useSaveAndExit(store, { backHref, companyPicked: state.companyId !== initial.companyId, saved, persistFields: fields.persistFields, push: (href) => router.push(href) });
 
+  // The steps that show what is checked. Step 2 names signature blocks nobody signs, which only a document made here has.
+  const shows = (step: WizardStepNumber) => step === 3 || step === 5 || (step === 2 && latest.current.documents.some((one) => one.sourceLabel === sourceLabel("GENERATED")));
+  // A draft that opens at one has it checked at once; goTo does so for every later one.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    if (shows(initial.step) && initial.envelopeId) void fields.validateNow(initial.envelopeId);
+  });
+
   // Shows a step without saving. keepError leaves the message of a save that just failed on screen.
   function goTo(step: WizardStepNumber, keepError = false) {
     if (!keepError) setError(null);
@@ -138,7 +149,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     update({ step });
     window.scrollTo(0, 0);
     const envelopeId = latest.current.envelopeId;
-    if ((step === 3 || step === 5) && envelopeId) void fields.validateNow(envelopeId);
+    if (shows(step) && envelopeId) void fields.validateNow(envelopeId);
   }
 
   // The one way to move between steps (stepper, Next and Back): the draft is saved first. Forward goes to any step whose earlier
@@ -170,7 +181,13 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
       throw error;
     });
     setBusy(null);
-    if (outcome.ok) return goTo(target);
+    if (outcome.ok) {
+      const placesNow = forward && state.step === 2 && state.placesWaiting === true && state.signers.length > 0;
+      if (placesNow) update({ placesWaiting: false });
+      goTo(target);
+      if (placesNow) await fields.placeWaiting();
+      return;
+    }
     store.failSave();
     if (outcome.message !== null) setError(outcome.message);
     if (!forward) return goTo(target, true);
@@ -259,6 +276,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     canUndo: fields.canUndo,
     canRedo: fields.canRedo,
     autoPlace: guarded(fields.autoPlace, null),
+    placesNote: fields.placesNote,
     send: guarded(afterTitle(delivery.send), undefined),
   };
 }

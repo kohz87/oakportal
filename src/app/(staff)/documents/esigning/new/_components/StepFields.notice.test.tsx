@@ -46,6 +46,20 @@ describe("the auto-place line on step 3", () => {
     renderToStaticMarkup(<StepFields ctl={ctl} />);
     return seen.tools as FieldToolsCardProps;
   };
+  it("says how the fields came to their places before the step was opened, until something else is said", async () => {
+    const NOTE = "These places are suggested. Check each one before you send.";
+    const noted = { ...(ctl as object), placesNote: NOTE } as never;
+    const show = () => {
+      seen.next = 0;
+      renderToStaticMarkup(<StepFields ctl={noted} />);
+      return seen.tools as FieldToolsCardProps;
+    };
+    expect(show().notice).toBe(NOTE);
+    show().onAutoPlace();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(show().notice).toBe(LINE);
+  });
+
   it("passes the AI connector facts from the pickers to the Place fields card", () => {
     const withPickers = { ...(ctl as object), pickers: { aiOn: false, aiNeedsDefault: true, canSetUpConnectors: true } } as never;
     seen.next = 0;

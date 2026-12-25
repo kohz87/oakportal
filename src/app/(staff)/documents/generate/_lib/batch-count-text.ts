@@ -1,8 +1,7 @@
-// The line beside Next: how many documents the batch will make once a company is picked, and what is missing until then.
-export function batchCountText(templates: number, companies: number): string {
-  if (templates === 0) return "Nothing chosen yet";
-  const chosen = templates + (templates === 1 ? " template" : " templates");
-  if (companies === 0) return chosen + " chosen · pick a company next";
-  const documents = templates * companies;
-  return documents + (documents === 1 ? " document" : " documents");
+import { countNoun } from "@/lib/labels/count-noun";
+
+// The line beside Next on the two steps that pick: how much is picked, and how many documents that makes. Empty while nothing is, which the button says itself.
+export function batchCountText(step: 1 | 2, templates: number, companies: number): string {
+  if (step === 1) return templates === 0 ? "" : countNoun(templates, "document") + " selected";
+  return companies === 0 ? "" : countNoun(companies, "company", "companies") + " selected, " + countNoun(templates * companies, "document") + " to make";
 }

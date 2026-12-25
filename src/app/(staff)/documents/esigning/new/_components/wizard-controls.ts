@@ -77,5 +77,7 @@ export interface WizardControls {
   canUndo: boolean;
   canRedo: boolean;
   autoPlace: () => Promise<string | null>;
+  /** Said when step 3 opens: that its fields were placed by guess, or how they were just now. */
+  placesNote: string | null;
   send: () => Promise<void>;
 }

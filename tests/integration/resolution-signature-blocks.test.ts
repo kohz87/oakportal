@@ -39,12 +39,11 @@ describe.skipIf(!existsSync(chromePath()))("who signs the resolution of a new in
     return db.generatedDocument.findUniqueOrThrow({ where: { id: item.documentId! } });
   }
 
-  it("is each director in a block of their own; the old one with typed lines goes along to read, and says how many lines stay empty", async () => {
+  it("is each director in a block of their own; the old one with typed lines is signed too, where nobody can say, so somebody places it", async () => {
     const [now, old] = [await made("ZZ UX TEST Resolution", DIRECTORS_RESOLUTION_DOC), await made("ZZ UX TEST Old resolution", TYPED_LINES_RESOLUTION_DOC)];
-    const documents = [now, old].map((doc) => ({ id: doc.id, name: doc.title, marks: readDocumentAnchors(doc), html: doc.content }));
+    const documents = [now, old].map((doc) => ({ id: doc.id, marks: readDocumentAnchors(doc), html: doc.content }));
     const plan = await planSigners(staff.ctx, { companyId: staff.company.id, documents });
-    expect(plan.problems).toEqual([]);
-    expect(plan.signers.map((signer) => [signer.name, signer.documentIds])).toEqual([["ZZ Ann Tan", [now.id]], ["ZZ Ben Lim", [now.id]]]);
-    expect(plan.documents.map(({ id, toRead, typedLines }) => [id, toRead, typedLines])).toEqual([[now.id, false, 0], [old.id, true, 3]]);
+    expect(plan.signers.map(({ name, inBlock }) => [name, inBlock])).toEqual([["ZZ Ann Tan", true], ["ZZ Ben Lim", true]]);
+    expect(plan.documents.map(({ id, toRead, toPlace }) => [id, toRead, toPlace])).toEqual([[now.id, false, false], [old.id, false, true]]);
   }, 60_000);
 });

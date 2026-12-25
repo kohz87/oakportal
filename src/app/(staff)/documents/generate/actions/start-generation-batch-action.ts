@@ -31,7 +31,7 @@ export interface StartBatchInput {
   fillDefaults?: boolean;
   /** The saved draft this batch came from; it is removed once the batch has started. */
   draftId?: string;
-  /** Set when the drafts go for signing: the same key never starts a second batch. */
+  /** Names the batch for somebody who may make envelopes of it: the same key never starts a second one. */
   sendKey?: string;
 }
 

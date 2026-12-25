@@ -27,10 +27,11 @@ export async function suggestSignatureFields(ctx: Ctx, input: unknown): Promise<
   const blocks = await placeBlocksFirst(ctx, envelope);
   const allDocuments = await scoped.esigningEnvelopeDocument.findMany({
     where: { envelopeId: envelope.id },
-    select: { id: true, fileName: true },
+    select: { id: true, fileName: true, toRead: true },
     orderBy: { sortOrder: "asc" },
   });
-  const documents = allDocuments.filter((document) => !blocks.documentIds.has(document.id));
+  // One that only goes along to be read is signed by nobody: no box is put on it, and its text is not sent.
+  const documents = allDocuments.filter((document) => !blocks.documentIds.has(document.id) && document.toRead !== true);
   const signers = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null },
     select: { id: true, name: true, role: true },
@@ -43,8 +44,8 @@ export async function suggestSignatureFields(ctx: Ctx, input: unknown): Promise<
       .filter((line) => line !== null)
       .join(" "),
   });
-  // Every document has signature blocks of its own.
-  if (allDocuments.length > 0 && documents.length === 0) return answer(null);
+  // Every document that is signed has signature blocks of its own. When all only go along to be read there is nothing to place, which is said below.
+  if (blocks.documentIds.size > 0 && documents.length === 0) return answer(null);
   const signatures = await scoped.esigningDocumentFieldDefinition.findMany({
     where: { envelopeId: envelope.id, type: "SIGNATURE" },
     select: { documentId: true, recipientId: true },

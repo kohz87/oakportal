@@ -93,4 +93,8 @@ export interface WizardState {
   tool: FieldKind | null;
   activeSignerId: string | null;
   selectedFieldKey: string | null;
+  /** It was made ready elsewhere without a box: its fields are placed once, when the person goes on from step 2 with signers. */
+  placesWaiting?: boolean;
+  /** Some fields stand where they were guessed when it was made ready elsewhere. */
+  placesSuggested?: boolean;
 }

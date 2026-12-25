@@ -15,6 +15,8 @@ const unitPositive = z.number().gt(0).max(1);
 
 export const SIGNING_ORDERS = ["PARALLEL", "SEQUENTIAL", "GROUPS"] as const;
 export const GROUP_LETTERS = ["A", "B", "C", "D"] as const;
+// Signers and copies together, on one envelope.
+export const MAX_RECIPIENTS = 50;
 export const RECIPIENT_TYPES = ["SIGNER", "CC"] as const;
 export const DELIVERY_METHODS = ["SHARE_LINK", "EMAIL"] as const;
 export const FIELD_TYPES = ["SIGNATURE", "INITIALS", "DATE_SIGNED", "NAME", "TEXT", "CHECKBOX", "COMPANY", "TITLE"] as const;
@@ -76,7 +78,7 @@ const recipientInput = z.object({
 export const setEnvelopeRecipientsSchema = z.object({
   envelopeId: id,
   signingOrder: z.enum(SIGNING_ORDERS),
-  recipients: z.array(recipientInput).max(50),
+  recipients: z.array(recipientInput).max(MAX_RECIPIENTS),
 });
 
 const fieldInput = z

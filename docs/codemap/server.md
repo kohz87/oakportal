@@ -624,6 +624,8 @@ src/server/esigning/parse-placement-reply.ts — Reads the AI's placement reply,
 src/server/esigning/placement-notice.test.ts — Tests the auto-place result lines
 src/server/esigning/placement-notice.ts — The line shown after Auto-place signature block, including when a default AI connector is needed
 src/server/esigning/placement-types.ts — Types of the AI signature placement
+src/server/esigning/place-waiting-fields.ts — Places the boxes of a draft that waited for its signers, once and never over a person's, as "Auto-place signature block" does it
+src/server/esigning/read-place-notes.ts — What a draft made ready elsewhere notes of its places to sign
 src/server/esigning/read-page-lines.test.ts — Tests reading PDF text with positions
 src/server/esigning/read-page-lines.ts — The text lines of a PDF's last pages with positions, as the page is seen
 src/server/esigning/record-mail-problem.ts — Records on the envelope trail a mail that failed, may have been sent, or stayed in the outbox, giving back the reminder hour when asked
@@ -734,7 +736,7 @@ src/server/esigning/signing-access.test.ts — Tests that reader
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
-src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: the documents' own signature blocks first; for the others AI placement when an AI connector is in use, else the standard placement
+src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: the documents' own signature blocks first; for the others that are signed AI placement when an AI connector is in use, else the standard placement
 src/server/esigning/sync-signer-documents.ts — rewrites who signs which document from the fields placed
 src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft and says which recipient links it cleared
 src/server/esigning/update-signer-contact.ts — saves a signer's name and email to the contact: the company's email, else Main; audited
@@ -2568,8 +2570,6 @@ tests/integration/contacts-communication-phase2.test.ts — Integration tests: m
 tests/integration/esigning-completed-files.test.ts — Tests the zip, the downloaded names matching the listed names (also in the list's popup), combined files and access
 tests/integration/esigning-recipient-links.test.ts — Tests who gets a link from Copy all links, the audit row and refusals, and that consent clears a failed-mail notice
 tests/integration/esigning-schedule.test.ts — Tests expiry and reminder changes, refusals, the next reminder (also after an unsent one) and the race with the expiry job
-tests/integration/send-for-signing-browser.test.ts — Tests: Send for signing in Chrome
-tests/integration/send-for-signing.test.ts — Tests: a batch sent for signing
 tests/integration/signature-ids.test.ts — Tests: the ID of a signature
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
@@ -3633,7 +3633,7 @@ src/server/generation/repeats/people-to-print.ts — The people as they are prin
 src/server/generation/repeats/printed-person-ids.ts — The ID-number fields the repeated sections of this document print, and whose each is: only the people a section really prints, so nobody else's number is read
 
 ## src/server/generation/drafts
-src/server/generation/drafts/draft-step.ts — The step a saved draft was left at. One saved before 23 December 2026 counts four: its first two are now the first, its last two the second
+src/server/generation/drafts/draft-step.ts — The step a saved draft was left at, of the three there are now; older drafts count four, or two with sending as a third
 src/server/generation/drafts/kept-wording-schema.ts — The documents of a saved batch somebody wrote in, by company then template: each checked as any stored live document is
 
 ## src/server/generation/setup
@@ -3651,44 +3651,44 @@ src/server/generation/setup/settle-answers.ts — One company's part of a batch'
 src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
-src/server/generation/signing/assert-nothing-blank.ts — A document goes for signing only when every field in its text is filled in, whatever the page said
+src/server/generation/signing/assert-nothing-blank.ts — A document goes into an envelope only when every field in its text is filled in, whatever the page said
 src/server/generation/signing/assert-file-opens.ts — Opens the stored PDF of a document; all of a company's are opened before the first is finalised
-src/server/generation/signing/assert-own-batch.ts — A batch is sent for signing only by the person who started it
+src/server/generation/signing/assert-room-for-signers.ts — Refuses more people than one envelope holds, those who always get a copy included, before anything is finalised
+src/server/generation/signing/finalise-drafts.ts — Finalises one company's drafts as they were checked; a stop names those already finalised and what to do next
+src/server/generation/signing/assert-own-batch.ts — The envelopes of a batch are made only by the person who started it
 src/server/generation/signing/fill-batch-envelope.ts — Puts the documents of a batch in its draft envelope, in their order and under the names that were checked
 src/server/generation/signing/remake-batch-draft.ts — An empty draft in the place of one of a batch that is in the recycle bin, or whose file is lost, to be made from the same answers
-src/server/generation/signing/require-send-rights.ts — Refuses somebody who could not finish sending a batch for signing, before anything of it is done
-src/server/generation/signing/send-failure.ts — What the page has to know about a company that did not go out: the draft envelope it left, and why it stopped
-src/server/generation/signing/send-stop.ts — Why a company was not sent, for the page to offer the way on: the reason, the words, and the documents it is about
+src/server/generation/signing/require-send-rights.ts — Refuses somebody who could not make the envelopes of a batch, before anything of it is done
 src/server/generation/signing/seal/seal-part.ts — One part of a seal: its label and a keyed mark of its value
 src/server/generation/signing/seal/seal-about.ts — The seal of what a document has beside its text: its name, the version of its template, the letterhead
 src/server/generation/signing/seal/seal-live-text.ts — The seal of a live document's text: its words with their standard clauses, every value and everybody listed
 src/server/generation/signing/seal/seal-word-text.ts — The seal of a Word file before it is filled: the file and everything it is filled with
-src/server/generation/signing/seal/seal-signers.ts — The seal of who signs, in their order, with the email of their record
+src/server/generation/signing/seal/seal-signers.ts — The seal of who signs, in their order
 src/server/generation/signing/seal/seal-draft.ts — The seal of a made document as it is stored
-src/server/generation/signing/seal/seal-company.ts — The seal of what is about to go out for one company, made anew from what is stored
+src/server/generation/signing/seal/seal-company.ts — The seal of what is about to go into one company's envelope, made anew from what is stored
+src/server/generation/signing/seal/changed-since-made.ts — What somebody else changed in a document of which the page has no seal
 src/server/generation/signing/seal/letterhead-mark.ts — Stands for the letterhead a page is printed with: its text, images and margins, or none
 src/server/generation/signing/seal/id-number-marks.ts — Stands for the ID number behind each record key: a keyed mark, never the number or its hash
-src/server/generation/signing/assert-signer-emails.ts — Every signer needs an email of their own before anything is finalised or made for them
-src/server/generation/signing/batch-files-seen.ts — The fingerprint of the PDF of each document as it was when it was checked, by its id in the envelope
 src/server/generation/signing/batch-envelope-id.ts — The id of the envelope that takes one company's documents of a batch
-src/server/generation/signing/envelope-left-by-batch.ts — Notes how the batch leaves the envelope it makes, and tells whether somebody worked in it since
+src/server/generation/signing/envelope-left-by-batch.ts — Notes how the batch leaves the envelope it makes and whether it is complete, and tells whether somebody worked in it since
 src/server/generation/signing/envelope-state.ts — Names everything staff can set on a draft envelope, to see later whether somebody changed it
 src/server/generation/signing/find-batch-envelope.ts — The envelope of one company of a batch, when there is one this person may open
 src/server/generation/signing/load-batch-company.ts — One company's documents of a batch this person started, in the order of the batch
 src/server/generation/signing/load-sign-people.ts — The people the signature blocks of a company's documents name, one group for each person, with the email and the address e-signing itself would fill in for them (its own signer sources, and what this person may see)
-src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Send for signing"
-src/server/generation/signing/not-emailed-signers.ts — The signers of an envelope that is out who have had no email as far as its trail tells
+src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Create envelope in e-signing"
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
-src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks), and how many typed lines nobody will sign
+src/server/generation/signing/plan-signers.ts — Who signs a company's documents, read from the signature blocks they print or from who was picked, and which are only read or still need places
 src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
-src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
-src/server/generation/signing/shown-signers.ts — Who signs, as the browser gets them: what the page shows of each and nothing else
-src/server/generation/signing/send-batch-company.ts — Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and places the documents themselves name, and goes out
-src/server/generation/signing/send-batch-schema.ts — One company's documents of a batch, handed to e-signing
-src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to hand the drafts of a batch to e-signing and send them
+src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to make a batch and its envelopes in e-signing
 src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts
-src/server/generation/signing/signing-batch-id.ts — The id of the batch one page sends for signing
-src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes for signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
+src/server/generation/signing/signing-batch-id.ts — The id of the batch one page makes envelopes of
+src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes on to e-signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
+src/server/generation/drafts/draft-step.test.ts — Property test: a draft of any age opens at a step there is, in the old order
+src/server/generation/signing/envelope-failure.ts — What the page has to know about a company whose envelope was not made: the draft envelope it left, and why it stopped
+src/server/generation/signing/envelope-stop.ts — Why a company's envelope was not made, for the page to offer the way on: the reason, the words, and the documents it is about
+src/server/generation/signing/list-picked-people.ts — The people picked for the lists and questions of one document, who sign it when it has no signature block; companies are left out
+src/server/generation/signing/make-batch-envelope.ts — Makes the draft envelope of one company's documents of a batch with e-signing's own functions, once what the page showed is still so. It never sends
+src/server/generation/signing/read-setup-seal.ts — The seal of one company's documents as the page shows them now, and of who signs them
 src/server/intake/format-new-company-value.ts — The year end and paid-up capital of a proposed company as text
 src/server/score/load-score-work-states.ts — How each shown job stands in Score now; never throws, stores nothing
 src/server/score/load-score-work-states.test.ts — Tests: right trigger and secret, answered questions not asked, failures say nothing

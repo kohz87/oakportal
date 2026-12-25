@@ -1,4 +1,4 @@
-// What somebody must be allowed to do to make a batch and send it for signing: the one list the offer (maySendForSigning) and every server function of it (requireSendRights) go
+// What somebody must be allowed to do to make a batch and its envelopes in e-signing: the one list the offer (maySendForSigning) and every server function of it (requireSendRights) go
 // by. The vault, because finalising files a copy there.
 export const SEND_RIGHTS = [
   ["esigning", "read"],

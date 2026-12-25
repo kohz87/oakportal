@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { placeWaitingFieldsAction } from "../actions/place-waiting-fields-action";
 import { renameDraftAction } from "../actions/rename-draft-action";
 import { saveDeliveryAction } from "../actions/save-delivery-action";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
@@ -36,6 +37,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("../actions/add-sharepoint-documents-action", () => ({ addSharePointDocumentsAction: vi.fn() }));
 vi.mock("../actions/add-document-action", () => ({ addDocumentAction: vi.fn() }));
 vi.mock("../actions/auto-place-action", () => ({ autoPlaceAction: vi.fn() }));
+vi.mock("../actions/place-waiting-fields-action", () => ({ placeWaitingFieldsAction: vi.fn() }));
 vi.mock("../actions/rename-draft-action", () => ({ renameDraftAction: vi.fn(async () => ({ ok: true })) }));
 vi.mock("../actions/remove-document-action", () => ({ removeDocumentAction: vi.fn() }));
 vi.mock("../actions/save-delivery-action", () => ({ saveDeliveryAction: vi.fn() }));
@@ -90,6 +92,66 @@ describe("the stepper", () => {
     const render = wizard({ step: 1, fields: [{ key: "1", ...placed }] });
     await render().stepTo(3);
     expect(render().state.step).toBe(3);
+  });
+
+  // It opened there with nothing checked: a signature block without a signer, or a missing email, was not said.
+  it("has a draft that opens at Place fields or at the check looked over at once, and one that opens before them not", () => {
+    for (const [step, times] of [[1, 0], [2, 0], [3, 1], [4, 0], [5, 1]] as const) {
+      hooks.slots.length = 0;
+      vi.mocked(validateEnvelopeAction).mockClear();
+      const render = wizard({ step, fields: [{ key: "1", ...placed }] });
+      render();
+      render();
+      expect([step, vi.mocked(validateEnvelopeAction).mock.calls.length]).toEqual([step, times]);
+    }
+  });
+
+  // The step names a signature block nobody signs, which only a document made here can have.
+  it("has a draft with a generated document looked over on Signers too", () => {
+    const made = { envelopeDocumentId: "d1", name: "ZZ Resolution", pageCount: 1, hash: "zz", sourceLabel: "Generated", sourceId: null, visibility: "EVERYONE" as const, companyId: null };
+    wizard({ step: 2, documents: [made] })();
+    expect(validateEnvelopeAction).toHaveBeenCalledTimes(1);
+  });
+
+  describe("an envelope made elsewhere without a box, because nobody was known to sign it", () => {
+    const NOTICE = "Placed 1 field; check it before sending.";
+    const waiting = (extra: Partial<WizardState> = {}) => wizard({ step: 2, fields: [], placesWaiting: true, ...extra });
+    beforeEach(() => vi.mocked(placeWaitingFieldsAction).mockReset().mockResolvedValue({ ok: true, fields: [{ key: "f1", ...placed, signerId: "rec-1" }], notice: NOTICE }));
+
+    it("gets its boxes when Signers is left, once, and Place fields says so", async () => {
+      const render = waiting({ signers: [{ ...signer, id: "new-1" }] });
+      await render().stepTo(3);
+      expect(saveSignersStep).toHaveBeenCalledTimes(1);
+      expect(placeWaitingFieldsAction).toHaveBeenCalledWith({ envelopeId: "e1" });
+      expect([render().state.step, render().state.fields.map(({ signerId }) => signerId), render().placesNote]).toEqual([3, ["rec-1"], NOTICE]);
+      await render().stepTo(2);
+      await render().stepTo(3);
+      expect(placeWaitingFieldsAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps waiting while nobody signs, on the way back, and when the signers are refused", async () => {
+      const nobody = waiting({ signers: [] });
+      await nobody().stepTo(3);
+      hooks.slots.length = 0;
+      await waiting()().stepTo(1);
+      hooks.slots.length = 0;
+      vi.mocked(saveSignersStep).mockResolvedValueOnce({ ok: false, error: "Signers refused." });
+      const refused = waiting({ signers: [{ ...signer, id: "new-1" }] });
+      await refused().stepTo(3);
+      expect(placeWaitingFieldsAction).not.toHaveBeenCalled();
+      expect(refused().state.placesWaiting).toBe(true);
+    });
+
+    it("is left alone when nothing waits", async () => {
+      await wizard({ step: 2, fields: [{ key: "1", ...placed }] })().stepTo(3);
+      expect(placeWaitingFieldsAction).not.toHaveBeenCalled();
+    });
+  });
+
+  it("says that places put by guess elsewhere want a look", () => {
+    expect(wizard({ step: 3, fields: [{ key: "1", ...placed }], placesSuggested: true })().placesNote).toBe("These places are suggested. Check each one before you send.");
+    hooks.slots.length = 0;
+    expect(wizard({ step: 3, fields: [{ key: "1", ...placed }] })().placesNote).toBeNull();
   });
 
   it("reaches every step the stepper offers", async () => {

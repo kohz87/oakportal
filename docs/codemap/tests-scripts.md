@@ -145,14 +145,6 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
-tests/integration/send-for-signing-changes-browser.test.ts — Send for signing in a real Chrome when something changes on the way, or an answer of the server is lost: what goes out is what this person had on the screen last (docs/INVARIANTS.md)
-tests/integration/send-for-signing-changes.test.ts — What goes out for signing is what this person had on the screen last (docs/INVARIANTS.md): somebody else changes something between making and sending, or an answer is lost
-tests/integration/send-for-signing-seal.test.ts — The server's side of the seal: it sends only what the page's seal names, and an envelope that went out keeps its files and its status
-tests/integration/send-for-signing-seal-browser.test.ts — The page's side of the seal in a real Chrome: what was not on the screen is said before it goes, and every stop has a way on
-tests/integration/send-for-signing-unseen.test.ts — What the page does not show stops a company too: hidden contact details, the letterhead, an ID number behind the same mask; the envelope's title follows its documents
-tests/integration/send-actions.invariants.test.ts — Every stop has a way on that can succeed, and each one, pressed in a real Chrome, changes the page
-tests/integration/send-for-signing-stops.test.ts — Every stop the server can give, brought about for real, and got past with an action the page offers
-tests/integration/send-for-signing-orders.invariants.test.ts — Property test: two tabs, changes by others at any moment and lost answers; what went out is what the page that sent it showed last
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
@@ -181,8 +173,20 @@ tests/integration/helpers/mailbox-address.ts — the shared mailbox address of t
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 tests/integration/helpers/make-generate-fixture.ts — A workspace with two companies (three directors, a registered address each), three Oakportal templates that share questions, a list of people and a section to tick, and a Word one: what Generate documents needs
 tests/integration/helpers/shown-values.ts — What the page of a document that is not made yet shows for these fields: null for a blank, and for one it does not have
-tests/integration/helpers/signing-batch-driver.ts — Sends a batch as the page does it, for the person ctx() names: make reads each document and makes the drafts from what the page shows, input is what Send gives for one company
+tests/integration/helpers/signing-batch-driver.ts — Makes a batch and its envelopes as the page does it, for the person ctx() names
 tests/integration/helpers/signing-screen-driver.ts — The hands and eyes of a test on Generate documents: now() names the page, the screen and the person of this moment
+tests/integration/batch-envelope-browser.test.ts — Generate, then Create envelope, in a real Chrome: one company, several, blanks, a second tab, a failure, the rights, a phone and the keyboard
+tests/integration/batch-envelope-changes-browser.test.ts — The same in Chrome when something changes on the way or an answer is lost: what an envelope holds is what this person had on the screen last
+tests/integration/batch-envelope-changes.test.ts — A draft or an envelope changed by somebody else, a Word document beside others, and all finalised or none
+tests/integration/batch-envelope-halfway.test.ts — A stop while the documents are finalised or put in: what is said, and that pressing again goes on
+tests/integration/batch-envelope-not-shown.test.ts — What somebody else changed in a document nobody had on the screen is said first
+tests/integration/batch-envelope-orders.invariants.test.ts — Property test through the database: two tabs, changes by others and lost answers in random order; the envelope holds what the page that made it showed
+tests/integration/batch-envelope-seal.test.ts — An envelope holds what was sealed: renamed and rewritten drafts, files, rights, and the very file it was made with
+tests/integration/batch-envelope-stops.test.ts — Each reason a company's envelope is not made, brought about for real, with a way on that succeeds
+tests/integration/batch-envelope-unseen.test.ts — What the page does not show and still stops an envelope: a contact's detail, the letterhead, an ID number behind its mask
+tests/integration/place-waiting-fields.test.ts — The boxes of an envelope made without signers are placed once somebody signs, once, with the rights, never over a person's
+tests/integration/batch-envelope.test.ts — One draft envelope for each company with its documents, signers and boxes: made once, never sent, finished after half a press
+tests/integration/envelope-actions.invariants.test.ts — Property test of the ways on from a stop, and each of them pressed in Chrome
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
@@ -340,6 +344,7 @@ tests/global-setup.ts — Vitest global setup: after the run, deletes test works
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
+tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome
 tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome
 tests/long-words-on-screen-browser.test.ts — Long company names in Billing and the publishing card, measured in Chrome at three widths
 tests/officers-in-office-rule.test.ts — Static check: no reader filters officers on the stored isCurrent flag by itself
@@ -834,7 +839,7 @@ scripts/e2e/lib/shot.mjs — saves a full-page screenshot to tests/output/e2e
 scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session with a typed name
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
 scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
-scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, sent, signed, certificate and signature ID
+scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, its envelope in e-signing, sent, signed, certificate and signature ID
 tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
 tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back
 scripts/e2e/lib/signing-origin.mjs — picks the public surface if it answers, else the staff process

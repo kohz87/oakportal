@@ -53,18 +53,20 @@ select.grp-sel{height:32px;width:auto;padding:0 28px 0 12px;font-size:13px;borde
 .fpage{position:relative;min-height:560px;cursor:crosshair;user-select:none;touch-action:none}
 @media(max-width:560px){.li.draft-row{flex-wrap:wrap}.li.draft-row>.acts{flex:1 1 100%}}
 .gen-main{display:flex;flex-direction:column;gap:20px}
-/* generate documents, step 1: the templates beside the companies; step 2: the companies and the documents above the live editor */
-.gen-one{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}.gen-one>*{min-width:0}
-@media(max-width:1100px){.gen-one{grid-template-columns:minmax(0,1fr) 340px}}
-@media(max-width:959.98px){.gen-one{grid-template-columns:minmax(0,1fr)}}
+/* generate documents, steps 1 and 2: the list to pick from beside what is picked; step 3: the companies and the documents above the live editor */
+.pick-step{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px}.pick-step>*{min-width:0}.pick-step>.gen-main>.card:last-child{flex:1}
+@media(max-width:1100px){.pick-step{grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:959.98px){.pick-step{grid-template-columns:minmax(0,1fr)}}
+.pick-row{padding-block:8px}.pick-line{display:flex;align-items:baseline;gap:8px;min-width:0}.li .a .pick-line>b{color:var(--ink);flex:0 1 auto;min-width:0;display:flex}.li .pick-line .clip{font-size:inherit;color:inherit}.pick-line>.pick-kind{flex:0 0 auto;font-size:12.5px;color:var(--muted)}.li .a>.pick-note{color:var(--orange)}
+@media(max-width:600px){.pick-line{flex-wrap:wrap;row-gap:0}.li .pick-line .clip,.made-company .li .clip{white-space:normal;overflow-wrap:anywhere}}
+.selected-list>.li{padding-block:6px}.selected-list>.li>.a{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}ol.list{margin:0;padding:0;list-style:none}
+.made-company{display:flex;flex-direction:column;gap:4px}.made-company+.made-company{margin-top:16px}
 .fill-step{display:flex;flex-direction:column;gap:18px;min-width:0}.fill-step[inert]{opacity:.6}
 .doc-switch{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-width:0}.doc-switch>*{min-width:0;max-width:100%}.doc-pick{position:relative;display:flex}.doc-pick>select.input{width:auto;max-width:100%;min-width:220px}
 .doc-pick:is(.doc-pick-open,.doc-pick-done)>select{padding-left:32px}.doc-pick:is(.doc-pick-open,.doc-pick-done)::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--green);pointer-events:none}.doc-pick.doc-pick-open::before{background:var(--orange)}.doc-pick.doc-pick-open>select{box-shadow:inset 0 0 0 1.5px var(--orange)}
 @media(max-width:859.98px){.doc-switch>.doc-pick{flex:1 1 220px}.doc-pick>select.input{flex:1 1 auto;min-width:0}}
-@media(max-width:600px){.gen-nav.is-info .floatbar-hint{display:none}.gen-nav.is-info .floatbar-start{flex:0 0 auto}.gen-nav.is-info .floatbar-end{flex:1 1 auto}}
-/* generate documents: chosen companies, people, field types */
-.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;max-height:132px;overflow-y:auto;padding:2px}.chip-row .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start}
-.li.wiz-pick{justify-content:flex-start}.li.wiz-pick:hover{background:var(--soft)}.li.wiz-pick.on b{font-weight:700}.li.wiz-pick:has(input:disabled){cursor:default;opacity:.55}
+/* generate documents: people, field types */
+.li.wiz-pick{justify-content:flex-start}.li.wiz-pick:hover{background:var(--soft)}
 .people-block{display:flex;flex-direction:column;gap:12px;padding:14px 0;border-bottom:1px solid var(--hair)}.people-block:last-of-type{border-bottom:0}.people-heading{margin:0;font-size:14.5px;overflow-wrap:anywhere}
 .company-question{display:flex;flex-direction:column;gap:10px}.company-question+.company-question{margin-top:8px}.company-question-other{display:flex;flex-direction:column;gap:12px;padding-left:14px;border-left:2px solid var(--hair)}.field-type-people{border:0;margin:0;padding:0;grid-column:2}.field-type-people legend{padding:0;margin-bottom:6px}
 .party-picker,.party-source-list,.party-contact-search{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0}.party-picker>.seg{align-self:flex-start}
@@ -72,14 +74,4 @@ select.grp-sel{height:32px;width:auto;padding:0 28px 0 12px;font-size:13px;borde
 .picked-person{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:var(--soft)}.picked-person-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.picked-person-head>div{min-width:0;overflow-wrap:anywhere}
 .field-types-form{display:flex;flex-direction:column;gap:0}.field-type-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:8px 14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--hair)}.field-type-row>.field:nth-of-type(2){grid-column:2}.field-type-name{margin:0;font-weight:600;font-size:14px;align-self:center;overflow-wrap:anywhere}.field-types-actions{display:flex;justify-content:flex-end;padding-top:14px}
 @media(max-width:600px){.party-picker>.seg{align-self:stretch}.field-type-row{grid-template-columns:minmax(0,1fr)}.field-type-row>.field:nth-of-type(2),.field-type-people{grid-column:1}.field-types-actions .btn{width:100%;justify-content:center}}
-/* Step 1 of the wizard: beside the list the picked companies' details are in view; below it a link goes there. */
-.wiz-pick-more{display:none;padding:0 12px 12px;font-size:13.5px;text-decoration:underline}#company-summary{scroll-margin-top:calc(var(--top-h,0px) + 16px)}
-@media(max-width:959.98px),(max-height:560px){.wiz-pick-more{display:block}}
-.sign-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}.sign-step>*{min-width:0}.sign-step>.gen-main>.card:last-child{flex:1 0 auto}
-.li.sign-person{align-items:flex-start;flex-wrap:wrap}.li.sign-person>.a{flex:1 1 180px}.li.sign-person>.field{flex:1 1 230px;min-width:0;margin:0}.sign-more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px}.sign-more>.foot-note{flex:1 1 220px;margin:0}
-.li.sent-row{flex-wrap:wrap}.li.sent-row>.a{flex:1 1 240px}.li.sent-row>.acts{flex:0 0 auto;align-items:center;margin:0}.li.sent-row>.sent-look{flex:1 0 100%;min-width:0;margin-top:8px}.sent-look-name{margin:0;font-size:15px;overflow-wrap:anywhere}.stack.sent-look,.sent-look>.stack{gap:12px}.sent-look>.btn{align-self:flex-start}
-@media(max-width:959.98px){.sign-step{grid-template-columns:minmax(0,1fr)}}
-/* On a phone the four buttons of a step are two rows: the way on has the second to itself. Discard draft is on the first step. */
-@media(max-width:600px){.gen-nav.has-second .floatbar-start,.gen-nav.has-second .floatbar-end{display:contents}.gen-nav.has-second .floatbar-hint{order:-1;flex:1 0 100%}.gen-nav.has-second .btn{flex:1 1 auto;justify-content:center}.gen-nav.has-second .btn.p{flex:1 1 100%}.gen-nav.has-second .btn.d{display:none}}
-/* Step 3 on a phone: how many envelopes go out stands at the top, not in the bar, and the first signer's email is in sight above it. */
-.sign-sub-phone{display:none}@media(max-width:600px){.sign-sub-wide,.sign-step .card:has(.sign-person) .card-h .s{display:none}.sign-sub-phone{display:inline}.sign-step .card:has(.sign-person){gap:4px}.fill-step:has(>.sign-step){gap:12px}.li.sign-person{gap:8px;padding-top:8px}}
+.li.sent-row{flex-wrap:wrap}.li.sent-row>.a{flex:1 1 240px}.li.sent-row>.acts{flex:0 1 auto;align-items:center;margin:0}

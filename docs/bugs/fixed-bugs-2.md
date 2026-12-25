@@ -303,7 +303,7 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | Declining an envelope that was just voided was recorded and mailed | tests/integration/esigning-decline-voided.test.ts |
 | A company could be deleted while signers held links to its envelopes | tests/integration/archive-company-stops-work.test.ts |
 | A vault file in the recycle bin could be sent for signing | tests/integration/esigning-source-changes.test.ts |
-| A document nobody signed came back named "(signed)", and nothing said its typed signature lines stay empty | signed-copy-name.test.ts, sharepoint-names.test.ts, count-typed-lines.test.ts, SignStep.test.tsx, tests/integration/esigning-source-changes.test.ts, resolution-signature-blocks.test.ts |
+| A document nobody signed came back named "(signed)", and nothing said its typed signature lines stay empty | signed-copy-name.test.ts, sharepoint-names.test.ts, count-typed-lines.test.ts, tests/integration/esigning-source-changes.test.ts, resolution-signature-blocks.test.ts |
 | A signer was not told when what earlier signers filled in could not be read, and could sign without it | page.test.tsx, SigningSurface.test.tsx (public signing page) |
 | A draft of a deleted company could still be sent, and signers got live links | find-send-problems.test.ts, tests/integration/esigning-deleted-company.test.ts |
 | A document that came back from reading and was then signed was filed as "(sent for reading)" | signed-copy-name.test.ts, tests/integration/sharepoint-filing.test.ts |
@@ -357,3 +357,20 @@ Each test was seen to fail with its fix taken out.
 | An answer was in no export column or PDF when an information block or hidden question took its question's key | response-questions.test.ts, export-columns.test.ts, ResponseAnswersCard.test.tsx |
 | The respondent's own PDF could carry staff notes and removed hidden answers | forms-answer-wording.test.ts |
 | "This question was edited after this answer" stood beside a blank answer | build-pdf-items.test.ts, ResponseAnswersCard.test.tsx |
+
+## Steps of Generate documents, 25 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| "Auto-place signature block" put boxes on a document that only goes along to be read, and sent its text to the AI connector | tests/integration/esigning-ai-placement.test.ts |
+| A draft envelope that opened at "Place fields" or at the check said nothing of a signature block without a signer until another step was opened | use-wizard-controls-steps.test.tsx |
+| Where the two cards of the intake inbox do not fit beside each other, a link to one item opened at the top of the list, with the item far below; on a phone, and with a menu beside them up to 1,000 px | tests/intake-asked-browser.test.ts |
+| Somebody who may not send got a changed record into a draft without it being shown first | tests/integration/generate-browser.test.ts |
+| "Auto-place signature block" answered with an empty line when every document only goes along to be read | tests/integration/esigning-ai-placement.test.ts |
+| Found in review, before release: a stop while documents were finalised did not say which were | batch-envelope-halfway.test.ts |
+| The same: more than 50 people were refused only after the documents were finalised, with no way on | batch-envelope-stops.test.ts |
+| The same: a colleague's change in a document nobody had opened went in unsaid | batch-envelope-not-shown.test.ts |
+| The same: the boxes of a letter without a signature block were never placed once signers were added | place-waiting-fields.test.ts |
+| The same: an envelope left half made by a stopped server was called changed, and ready, with a document missing | batch-envelope-halfway.test.ts |
+| The same: a voided, declined or sent envelope was called ready | batch-envelope-seal.test.ts, BatchResultCard.test.tsx |
+| The same: long names could not be read on a phone | batch-envelope-browser.test.ts |
