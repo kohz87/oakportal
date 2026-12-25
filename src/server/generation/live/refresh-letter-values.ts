@@ -26,6 +26,8 @@ import { deadRefsText } from "@/lib/templates/numbering/dead-refs-text";
 import { findDeadRefs } from "@/lib/templates/numbering/find-dead-refs";
 import { assertDraftDocument } from "../assert-draft-document";
 import { letterFieldValues } from "../agreement/letter-field-values";
+import { readItemAgreement } from "../agreement/read-item-agreement";
+import { withChosenAgreement } from "../agreement/with-chosen-agreement";
 import { loadLiveDocument } from "../load-live-document";
 import { mayPrintFullIds } from "../id-numbers/may-print-full-ids";
 import { loadPrintData } from "../load-print-data";
@@ -74,7 +76,7 @@ export async function refreshLetterValues(ctx: Ctx, documentId: string, { addJoi
     return { doc: live.doc, state };
   };
   // The answers first: they decide the sections, and these say which question holds the financial year of the fees.
-  const master = (batch.masterFieldValues ?? {}) as Record<string, string>;
+  const master = await withChosenAgreement(ctx, (batch.masterFieldValues ?? {}) as Record<string, string>, readItemAgreement(item.configuration));
   const answered = applyLiveRules(read(before, { ...formatFieldValues(master, specs).values, ...letterFieldValues(ctx, master), ...answers.values, ...answers.typedIds }, false)).live;
   const loaded = await loadPrintData(ctx, companyId, { idFields: [], idKeys: {}, mayPrint: false, secrets: new Set(), documentYearEnd: liveYearEnd(answered) });
   const { people: listed } = makeLivePeople(loaded.data, loaded.peopleIdKeys);

@@ -1,0 +1,35 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { collectTextBlocks } from "@/lib/templates/collect-text-blocks";
+import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import type { ResolutionClause } from "@/lib/templates/resolutions/resolution-clause";
+import { readWordClause } from "./read-word-clause";
+
+// The standard clauses the resolutions of a document are made from, by id, as they are now. One that is gone, has no text or cannot be read is here too, with what is wrong: it
+// never prints as nothing.
+export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[]): Promise<Map<string, ResolutionClause>> {
+  const wanted = [...new Set(ids)];
+  if (wanted.length === 0) return new Map();
+  const rows = await getScopedDb(ctx).templatePartial.findMany({ where: { id: { in: wanted } }, select: { id: true, name: true, displayName: true, content: true, contentJson: true, placeholders: true, deletedAt: true } });
+  const clauses = await Promise.all(
+    wanted.map(async (id): Promise<ResolutionClause> => {
+      const row = rows.find((one) => one.id === id);
+      if (!row) return { id, name: "A standard clause", doc: null, placeholders: [], problem: "Its standard clause is not in this workspace." };
+      const name = row.displayName ?? row.name;
+      const broken = (problem: string): ResolutionClause => ({ id, name, doc: null, placeholders: [], problem });
+      if (row.deletedAt) return broken("Its standard clause “" + name + "” was deleted.");
+      if (isOakDocTemplate(row.contentJson)) {
+        const word = await readWordClause(row.contentJson, row.placeholders);
+        return typeof word === "string" ? broken("Its standard clause “" + name + "” cannot be used. " + word) : { id, name, ...word };
+      }
+      const { contentJson: doc } = row;
+      if (!isTiptapNode(doc) || !collectTextBlocks(doc).some((text) => text.trim() !== "")) {
+        return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Write it again in Setup › Partials."));
+      }
+      return { id, name, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
+    }),
+  );
+  return new Map(clauses.map((clause) => [clause.id, clause]));
+}

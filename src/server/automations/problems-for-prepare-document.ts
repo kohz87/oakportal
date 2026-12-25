@@ -14,7 +14,7 @@ export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTr
   const parsed = prepareDocumentConfigSchema.safeParse(config ?? {});
   if (!parsed.success) return ["Choose a template for the document step."];
   const problems: string[] = [];
-  const needs = await readTemplateNeeds(ctx, parsed.data.templateIds, options);
+  const needs = await readTemplateNeeds(ctx, parsed.data.templateIds, Object.keys(parsed.data.values), options);
   for (const template of needs) {
     if (!template.found) problems.push("A template in the document step is not available. Choose another.");
     else if (template.asksPeople) {

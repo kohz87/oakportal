@@ -7,6 +7,7 @@ import { ValidationError } from "@/lib/errors";
 import { findTemplatesAskingPeople } from "./person-answers/find-templates-asking-people";
 import { checkAgentAnswers } from "./check-agent-answers";
 import { generateBatchItem } from "./generate-batch-item";
+import { keysToGive } from "./keys-to-give";
 import { listNeededKeys } from "./list-needed-keys";
 import { startGenerationBatch } from "./start-generation-batch";
 import { startGenerationBatchSchema } from "./schemas";
@@ -26,7 +27,9 @@ export async function generateAgentDocument(
   if (!template) throw new NotFoundError("This template is not available.");
   // The batch schema sets the length limits and trims the keys, so the same rules apply to agent answers.
   const masterValues = parseOrThrow(startGenerationBatchSchema.shape.masterValues, input.answers);
-  checkAgentAnswers((await listNeededKeys(ctx, [template.id])).get(template.id) ?? [], masterValues);
+  const needed = (await listNeededKeys(ctx, [template.id])).get(template.id);
+  const given = Object.keys(masterValues).filter((key) => masterValues[key]!.trim() !== "");
+  checkAgentAnswers(needed ? keysToGive(needed, given) : [], masterValues);
   if ((await findTemplatesAskingPeople(ctx, [input.templateId])).size > 0) {
     throw new ValidationError("This template asks for answers about each person, which an agent cannot give. Use Generate documents to make it.");
   }

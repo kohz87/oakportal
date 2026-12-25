@@ -7,6 +7,7 @@ import { formatFieldValues } from "@/lib/templates/fields/format-field-values";
 import type { PartialMap } from "@/lib/templates/render-types";
 import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
 import { fieldsInUse } from "@/lib/templates/sections/fields-in-use";
+import { readItemAgreement } from "../agreement/read-item-agreement";
 import { letterFieldValues } from "../agreement/letter-field-values";
 import { itemPeople } from "../person-answers/item-people";
 import { itemPersonAnswers } from "../person-answers/item-person-answers";
@@ -57,6 +58,7 @@ export async function loadItemParts(
   const people = await loadRepeatPeople(ctx, {
     companyId,
     documentId: input.documentId,
+    agreementId: readItemAgreement(configuration),
     since: input.since,
     sections: template.sections,
     on: new Set(decisions.filter((one) => one.on).map((one) => one.id)),

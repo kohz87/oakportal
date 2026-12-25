@@ -3,15 +3,16 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import type { OakDocAgreement } from "@/lib/templates/oak-doc/oak-doc-agreement-types";
 import { loadAgreementRow } from "@/server/agreements/load-agreement-row";
+import { findAgreementId, type AgreementOf } from "./find-agreement-id";
 import { agreementFeeText } from "./agreement-fee-text";
 import { wordPartialScopeError } from "./word-partial-scope-error";
 import { agreementServiceHtml } from "./agreement-service-html";
 
-// The agreement an engagement letter (a generated document) was drafted for: the companies it covers, and each service with its
+// The agreement a document is made for, as an engagement letter or by choice (findAgreementId): the companies it covers, and each service with its
 // scope-of-work wording and fees, in the order drafted. A company is known by its company id. Undefined when the document has no agreement.
-export async function loadOakDocAgreement(ctx: Ctx, documentId: string): Promise<OakDocAgreement | undefined> {
-  const link = await getScopedDb(ctx).serviceAgreement.findFirst({ where: { generatedDocumentId: documentId }, select: { id: true } });
-  const row = link ? await loadAgreementRow(ctx, link.id) : null;
+export async function loadOakDocAgreement(ctx: Ctx, of: AgreementOf): Promise<OakDocAgreement | undefined> {
+  const id = await findAgreementId(ctx, of);
+  const row = id ? await loadAgreementRow(ctx, id) : null;
   if (!row) return undefined;
   // A scope of work kept as a Word partial cannot be written into the letter yet: refuse it (the agreement's saved copy of the wording is
   // checked when its HTML is made; the catalogue partial is checked here, for a stub saved from it) rather than print its placeholder text.

@@ -20,7 +20,10 @@ import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { marginVars } from "@/lib/templates/margins/margin-vars";
+import type { Paper } from "@/lib/templates/margins/paper";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
+import { isItemSection } from "@/lib/templates/resolutions/is-item-section";
+import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import type { Party } from "@/lib/templates/party/party-types";
 import { leftBlankText } from "../../generate/_lib/left-blank-text";
 import { chosenField } from "../_lib/chosen-field";
@@ -43,8 +46,12 @@ export interface LiveDeskProps {
   desk: LiveDeskState;
   asks: DeskAsks;
   made: LiveDocument | null;
+  /** The page it prints on. */
+  paper: Paper;
   /** Whom the company lists today for each of the document's lists of people. */
   lists: Readonly<Record<string, readonly Party[]>>;
+  /** The ids of the resolutions, when the page has a card of its own for them: it switches them and takes in their text. */
+  ownResolutions?: readonly string[] | null;
   /** What the records say, by field, beside what the document was made with. */
   record?: Readonly<Record<string, string>>;
   /** What the page adds under a question, under a list of people, under a listed person and under a section. */
@@ -64,7 +71,7 @@ const NOTHING = {};
 
 // The screen of a live document: its page with the formatting bar at the left, its sections, people and questions at the right. On a phone the page stands
 // on top in a small window that follows the box somebody is in. Escape goes from a box to its place in the text, and a field in the text to its box.
-export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, underList, underPerson, underSection, extra, instead, onNextDocument = null }: LiveDeskProps) {
+export function LiveDesk({ desk, asks, made, paper, lists, ownResolutions = null, record = NOTHING, under, underList, underPerson, underSection, extra, instead, onNextDocument = null }: LiveDeskProps) {
   const { toast } = useToast();
   const { editor, doc, live, popAt, setPopAt, change } = desk;
   const { state } = live;
@@ -74,8 +81,8 @@ export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, und
   const pressed = useRef(false);
   const page = pageLetterOf(live.doc);
   const shown = useMemo(
-    () => ({ sections: chosenSections(live).map((node) => node.attrs), ...liveQuestions(live), blanks: findBlanks(live).length, open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), deadRefs: countDeadRefs(live) }),
-    [live],
+    () => ({ sections: chosenSections(live).flatMap(({ attrs }) => (ownResolutions && isItemSection(attrs, ownResolutions) ? [] : [attrs])), ...liveQuestions(live), blanks: findBlanks(live).length, open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), deadRefs: countDeadRefs(live) }),
+    [live, ownResolutions],
   );
 
   const popField = popAt === null ? null : doc?.nodeAt(popAt);
@@ -149,27 +156,28 @@ export function LiveDesk({ desk, asks, made, lists, record = NOTHING, under, und
   });
 
   const questions = { asks, live, made, record, under, open: shown.open, onChange: (values: Parameters<typeof change>[0]) => void change(values) };
+  const asked = ownResolutions ? shown.questions.filter(({ key }) => key !== RESOLUTIONS_TEXT_KEY) : shown.questions;
   const missing = shown.details.filter(({ key }) => state.fields[key]!.value.trim() === "").length;
   const places = popAttrs ? countFieldPlaces(live, popAttrs) : 0;
   return (
-    <div className="live-two">
+    <div className="live-two" data-paper={paper.pageSize}>
       <div className="live-page" ref={sheet}>
         {instead ?? <EditorToolbar editor={editor} documentMode page={page ?? DEFAULT_LETTER} />}
         <BlankStepper blanks={shown.blanks} leftBlank={shown.leftBlank} deadRefs={shown.deadRefs} more={onNextDocument !== null} typed={instead === undefined} onNext={nextBlank} />
         <div className="live-pane" data-page-pane hidden={instead !== undefined}>
-          <div className="tpl-paper live-paper" style={{ ...letterVars(page), ...marginVars(ownMarginsOf(live.doc)) }}>
+          <div className="tpl-paper live-paper" style={{ ...letterVars(page), ...marginVars(ownMarginsOf(live.doc) ?? paper.margins) }}>
             <EditorContent editor={editor} />
           </div>
         </div>
       </div>
       <div className="live-side" ref={side} role="region" aria-label="Questions of this document" onKeyDown={onKey}>
         <LiveSections sections={shown.sections} state={state} onSwitch={desk.switchSection} under={underSection} />
-        <LivePeople state={state} offered={lists} busy={desk.picking} onPerson={(...picked) => void desk.setPerson(...picked)} asked={underPerson} under={underList} />
+        <LivePeople state={state} ownResolutions={ownResolutions !== null} offered={lists} busy={desk.picking} onPerson={(...picked) => void desk.setPerson(...picked)} asked={underPerson} under={underList} />
         {extra}
-        {shown.questions.length > 0 ? (
+        {asked.length > 0 ? (
           <Card title="Questions" subtitle={tickableSections(shown.sections).length > 0 ? "Only what the sections that are on need." : "Change an answer and the document follows."}>
             <div className="live-questions">
-              <LiveQuestions {...questions} questions={shown.questions} />
+              <LiveQuestions {...questions} questions={asked} />
             </div>
           </Card>
         ) : null}

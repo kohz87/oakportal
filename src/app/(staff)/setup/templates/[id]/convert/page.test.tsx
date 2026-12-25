@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
 import Page from "./page";
 
 const state = vi.hoisted(() => ({ word: true, create: true, file: "ready", made: [] as object[], conversion: null as object | null, active: false }));
@@ -51,6 +52,13 @@ describe("the page that makes an Oakportal version", () => {
     expect(await show()).toContain("Go back to the Word template");
     state.create = false;
     expect(await show()).not.toContain("Go back to the Word template");
+  });
+
+  it("says when an older converter made it, and where to make a new one", async () => {
+    Object.assign(state, { word: false, active: true, conversion: { ...report({}), converter: 2, sourceTemplateId: "zz-word" } });
+    expect(await show()).toMatch(/Dates print whole.*href="\/setup\/templates\/zz-word\/convert"/);
+    state.conversion = { ...report({}), converter: CONVERTER_VERSION, sourceTemplateId: "zz-word" };
+    expect(await show()).not.toContain("zz-word");
   });
 
   it("puts a difference in the words first, then what was left out, then what changed", async () => {

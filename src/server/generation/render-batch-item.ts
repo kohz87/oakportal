@@ -25,7 +25,7 @@ import { assertDraftDocument } from "./assert-draft-document";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { assertNotLiveText } from "./live/assert-not-live-text";
 import { acceptShownLive } from "./live/accept-shown-live";
-import { makeLiveItem } from "./live/make-live-item";
+import { makeLiveItem, type RefusedLive } from "./live/make-live-item";
 import { printLiveHtml } from "./live/print-live-html";
 import { claimBatchItem } from "./claim-batch-item";
 import { findMissingPlaceholders } from "./find-missing-placeholders";
@@ -43,6 +43,7 @@ import { emptyPersonFields } from "./repeats/empty-person-fields";
 import { peopleToPrint } from "./repeats/people-to-print";
 import { printedPersonIds } from "./repeats/printed-person-ids";
 import { generateBatchItemSchema } from "./schemas";
+import { hasTemplateText } from "./sections/has-template-text";
 import { loadItemParts } from "./sections/load-item-parts";
 import { withMasterValues } from "./with-master-values";
 import { letterheadMark } from "./signing/seal/letterhead-mark";
@@ -84,9 +85,10 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
     const agreement = await loadLetterAgreement(ctx, { contentJson: template.contentJson, documentId: document.id });
-    const fromAnswers = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId, agreement });
+    const result = await makeLiveItem(ctx, { template, partials, parts, configuration: item.configuration, companyId: document.companyId, agreement });
+    const fromAnswers = "refused" in result ? null : result;
     // The page somebody wrote in, when they did: made is then what they saw.
-    if (shown && !fromAnswers) throw new ValidationError("This template has no text that can be edited here. Reload the page.");
+    if (shown && !fromAnswers) throw new ValidationError(template.name + " " + (result as RefusedLive).refused);
     const made = fromAnswers && shown ? await acceptShownLive(ctx, { made: fromAnswers, shown, companyId: document.companyId }) : fromAnswers;
     // A template with only stored HTML has no text to make a live document from; its draft is made the older way.
     const older = async () => {
@@ -116,7 +118,8 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     };
     const { html, data, idAudit, ids, missing, blank } = made ? { ...(await printLiveHtml(ctx, made.live, secrets, made.typedIds)), data: made.data, missing: blankKeys(made.live), blank: leftBlankKeys(made.live) } : await older();
     if (isBlankHtml(html)) {
-      throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
+      // Said of a template without text only: one with every section off is blank too.
+      throw new ValidationError(hasTemplateText(template) ? "Nothing in " + template.name + " prints for this company, so the document would be blank. Look at its sections and answers." : "This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
     }
     const { bytes, anchors } = await htmlToSignablePdf({
       html,

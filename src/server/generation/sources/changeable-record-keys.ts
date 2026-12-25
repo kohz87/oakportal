@@ -15,5 +15,8 @@ export async function changeableRecordKeys(templates: readonly Pick<BatchTemplat
       return [id, new Set(printed.filter((key) => recordFieldType(key) !== null))] as const;
     }),
   );
-  return new Map(found);
+  // The documents of one template may have other resolutions, and so other fields.
+  const all = new Map<string, Set<string>>();
+  for (const [id, keys] of found) all.set(id, new Set([...(all.get(id) ?? []), ...keys]));
+  return all;
 }

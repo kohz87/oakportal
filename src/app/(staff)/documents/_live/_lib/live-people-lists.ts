@@ -10,7 +10,7 @@ import { OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 
 export type LivePeopleRow = { key: string; name: string; note: string; on: boolean };
-export type LivePeopleList = { list: string; title: string; subtitle: string; rows: LivePeopleRow[]; contacts: boolean };
+export type LivePeopleList = { list: string; repeat: string; title: string; subtitle: string; rows: LivePeopleRow[]; contacts: boolean };
 
 const TITLES = { directors: "Directors", shareholders: "Shareholders", officers: "Officers", contacts: "", resolutions: "Resolutions" } as const;
 
@@ -36,6 +36,6 @@ export function livePeopleLists(state: LiveState, offered: Readonly<Record<strin
     });
     const title = (TITLES[repeat] || sectionLabel(patterns[0]!.attrs.title)) + (signs ? " who sign" : "");
     const who = repeat === "resolutions" ? "The resolutions typed for this document." : repeat === "contacts" ? "The people this document names here." : "The current " + repeat + " on the company record.";
-    return [{ list, title, subtitle: who + (signs ? " Each one gets a signature block." : " It prints once for " + REPEAT_LABELS[repeat] + "."), rows, contacts: repeat === "contacts" }];
+    return [{ list, repeat, title, subtitle: who + (signs ? " Each one gets a signature block." : " It prints once for " + REPEAT_LABELS[repeat] + "."), rows, contacts: repeat === "contacts" }];
   });
 }

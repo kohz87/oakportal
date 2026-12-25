@@ -144,6 +144,9 @@ tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touc
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
+tests/integration/setup-resolutions.test.ts — Tests: the resolutions of a document before it is made, and those a template starts with
+tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
+tests/integration/generate-resolutions-browser.test.ts — Tests: the Resolutions card in Chrome
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
 
 ## tests/integration/helpers
@@ -172,6 +175,7 @@ tests/integration/helpers/mail-item.ts — a made-up delta mail item (optional s
 tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 tests/integration/helpers/make-generate-fixture.ts — A workspace with two companies (three directors, a registered address each), three Oakportal templates that share questions, a list of people and a section to tick, and a Word one: what Generate documents needs
+tests/integration/helpers/make-resolution-fixture.ts — A resolution template with a preset of two standard clauses, as Oakcloud's are once converted
 tests/integration/helpers/shown-values.ts — What the page of a document that is not made yet shows for these fields: null for a blank, and for one it does not have
 tests/integration/helpers/signing-batch-driver.ts — Makes a batch and its envelopes as the page does it, for the person ctx() names
 tests/integration/helpers/signing-screen-driver.ts — The hands and eyes of a test on Generate documents: now() names the page, the screen and the person of this moment
@@ -1199,6 +1203,8 @@ scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
 tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
 tests/helpers/open-template-screen.ts — Opens the template editor, or a partial's, on a page made from a string
+tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
+tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
 ## template files restore

@@ -15,7 +15,7 @@ const from = fc.record({ clause: fc.constantFrom("one hundred", "nine thousand")
 const read = ({ clause, address, answer, number = "1" }: From, at: string): DrawnDocument => {
   const live = { doc: { type: "doc", content: [{ type: "text", text: clause }] }, state: { fields: { address: { value: address, at }, answer: { value: answer, at } } } } as unknown as LiveDocument;
   const mark = (label: string, value: string) => ({ label, mark: value });
-  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], lost: false } };
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false } };
 };
 
 describe("what is made is what the person had on the screen last", () => {
@@ -38,6 +38,21 @@ describe("what is made is what the person had on the screen last", () => {
         expect(what).toEqual(others);
         expect(view).toBe(others.length > 0 ? "moved" : before.answer === now.answer ? "seen" : "own");
         expect(documentView(undefined, read(now, "2026-12-23T02:00:00Z")).view).toBe("new");
+      }),
+    );
+  });
+
+  it("another list of resolutions, or another agreement, is this person's own doing, and does not hide what somebody else changed", () => {
+    fc.assert(
+      fc.property(from, from, fc.boolean(), (before, now, agreement) => {
+        const part = (label: string) => ({ label, mark: label });
+        const with_ = (drawn: DrawnDocument, stamp: string, more: object, id: string): DrawnDocument => ({ stamp, one: { ...drawn.one, read: { ...drawn.one.read, ...more }, ...(agreement ? { agreementId: id } : { resolutions: { subject: "", items: [{ id, kind: "CUSTOM", heading: id, body: id }], problems: {}, takesSubject: true, leftOut: [] } }) } });
+        const a = with_(read(before, "2026-12-23T01:00:00Z"), "1", agreement ? { agreement: part("one") } : { "clause one": part("one") }, "one");
+        const b = with_(read(now, "2026-12-23T02:00:00Z"), "2", agreement ? { agreement: part("two") } : { "clause two": part("two"), "record more": part("ZZ more") }, "two");
+        const others = [...(before.clause !== now.clause ? ["the standard wording"] : []), ...(before.address !== now.address ? ["Address"] : [])];
+        const { view, what } = documentView(a, b);
+        expect(what).toEqual(others);
+        expect(view).toBe(others.length > 0 ? "moved" : before.answer === now.answer ? "seen" : "own");
       }),
     );
   });

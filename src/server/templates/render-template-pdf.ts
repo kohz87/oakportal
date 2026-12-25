@@ -24,6 +24,7 @@ import { letterheadPrint } from "./letterhead-print";
 import { loadPartialMap } from "./load-partial-map";
 import { loadPreviewSnapshot } from "./load-preview-snapshot";
 import { marginsOf } from "./margins-of";
+import { previewResolutions } from "./preview-resolutions";
 
 export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
@@ -34,8 +35,9 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
   const template = await getTemplate(ctx, templateId);
   // A Word template is filled from its Word file, not rendered from editor content, so it has no PDF preview here (the page hides the button too).
   if (isOakDocTemplate(template.contentJson)) throw new ValidationError(WORD_TEMPLATE_PREVIEW_REFUSAL);
-  const doc: TiptapNode = isTiptapNode(template.contentJson) ? template.contentJson : EMPTY_TEMPLATE_DOC;
-  const partialKeys = templatePartialKeys(doc);
+  const own: TiptapNode = isTiptapNode(template.contentJson) ? template.contentJson : EMPTY_TEMPLATE_DOC;
+  const { doc, partials: clauses, ticks: person } = await previewResolutions(ctx, own, template.resolutionPreset, ticks);
+  const partialKeys = [doc, ...clauses.values()].flatMap(templatePartialKeys);
   const [partials, snapshot, letterhead] = await Promise.all([
     loadPartialMap(ctx, partialKeys),
     loadPreviewSnapshot(ctx),
@@ -49,8 +51,8 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     contentJson: doc,
     contentHtml: template.content,
     data,
-    partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
-    ticks: { person: ticks },
+    partials: [...partials, ...clauses].map(([name, contentJson]) => ({ name, contentJson })),
+    ticks: { person },
     agreement: SAMPLE_AGREEMENT,
     namesBlanks: true,
   });

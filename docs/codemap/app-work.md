@@ -40,6 +40,7 @@ src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
 src/app/(staff)/_shared/FormError.tsx — The line under a form: the first field message, else the form-level message
 src/app/(staff)/_shared/action-result.ts — What every staff form action returns
+src/app/(staff)/_shared/actions/list-clause-choices-action.ts — Server action: the standard clauses for "Add item" of a list of resolutions
 src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip uses: it clears the top-bar company choice (op_company) and then goes to the given page
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText

@@ -25,7 +25,7 @@ export function templateChanges(before: DocumentTemplateVersion, after: Document
     ...changeOf("Details a person does not have", ...([before, after].map((one) => (hidesEmptyDetails(one.contentJson) ? "Print nothing" : "Are marked")) as [string, string])),
     ...letterChanges(pageLetterOf(before.contentJson), pageLetterOf(after.contentJson)),
     ...changeOf("SharePoint folder", before.sharePointRelativeFolderPath, after.sharePointRelativeFolderPath),
-    ...(isDeepStrictEqual(before.resolutionPreset, after.resolutionPreset) ? [] : [{ label: "Resolutions filled in beforehand", before: before.resolutionPreset ? "Set" : null, after: after.resolutionPreset ? (before.resolutionPreset ? "Changed" : "Set") : null }]),
+    ...(isDeepStrictEqual(before.resolutionPreset, after.resolutionPreset) ? [] : [{ label: "Resolutions in this template", before: before.resolutionPreset ? "Set" : null, after: after.resolutionPreset ? (before.resolutionPreset ? "Changed" : "Set") : null }]),
     ...wordFileChanges(before.contentJson, after.contentJson),
     ...sectionChanges(before.contentJson, after.contentJson),
     ...questionChanges(before.placeholders, after.placeholders),

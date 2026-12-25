@@ -27,6 +27,8 @@ export async function loadRepeatPeople(
   input: {
     companyId: string;
     documentId: string;
+    // The agreement chosen for it, while the document does not exist yet.
+    agreementId?: string | null;
     // When the people were picked.
     since: Date;
     sections: readonly SectionNode[];
@@ -58,6 +60,6 @@ export async function loadRepeatPeople(
   }
   return {
     ...Object.fromEntries(Object.entries(filled.items).map(([tag, list]) => [tag, toRepeatRows(list)])),
-    ...(await loadAgreementPeople(ctx, { companyId, documentId: input.documentId, repeats: input.sections.map(({ attrs }) => attrs.repeat) })),
+    ...(await loadAgreementPeople(ctx, { companyId, documentId: input.documentId, chosen: input.agreementId, repeats: input.sections.map(({ attrs }) => attrs.repeat) })),
   };
 }

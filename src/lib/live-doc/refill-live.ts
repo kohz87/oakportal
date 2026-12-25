@@ -1,4 +1,5 @@
 import { fixedLiveParts } from "./fixed-live-parts";
+import { followResolutions } from "./follow-resolutions";
 import { isPageOnlyValue } from "./is-page-only-value";
 import type { LiveDocument } from "./live-document";
 import type { LivePerson } from "./live-state-schema";
@@ -9,12 +10,14 @@ import { sameJson } from "./same-json";
 import { toggleSection } from "./toggle-section";
 
 // The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are
-// off, is mine; its people, sections and values are fresh. What was typed over a listed person or over a value no batch may change stays too.
+// off, is mine; its people, sections and values are fresh, and so is which resolutions it has. What was typed over a listed person or over a value no batch may change stays too.
 // Null when the two were not made from the same text: the template or its people's rows changed meanwhile, and the page says so.
 export function refillLive(fresh: LiveDocument, mine: LiveDocument): LiveDocument | null {
   let live = mine;
   const by = { at: new Date(0).toISOString(), byId: null };
   for (const [list, people] of Object.entries(fresh.state.people)) if (repeatedSections(live.state, list).length > 0) live = setListedPeople(live, list, people, by);
+  // The lists first: a resolution that is new comes with a copy for each of these people.
+  live = followResolutions(live, fresh);
   const chosen = fresh.state.sectionOrder.filter((id) => copyOwner(fresh.state, id) === null).map((id) => ({ id, now: fresh.state.sections[id]! }));
   // Those that come on first, so that switching off never meets a text with only one section left when another is coming.
   for (const { id, now } of chosen.sort((a, b) => Number(b.now.on) - Number(a.now.on))) if (now.by !== "required") live = toggleSection(live, id, now.on, now.by);

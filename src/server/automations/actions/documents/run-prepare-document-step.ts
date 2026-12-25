@@ -40,7 +40,7 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
       await flagStepNeedsCompany(ctx, claim);
       throw new ValidationError(NEEDS_COMPANY_TEXT);
     }
-    const needs = await readTemplateNeeds(ctx, config.templateIds);
+    const needs = await readTemplateNeeds(ctx, config.templateIds, Object.keys(config.values));
     if (needs.some((template) => !template.found)) throw new ValidationError("A template in this step is not available any more. Choose another in the step.");
     const asking = needs.find((template) => template.asksPeople);
     if (asking) throw new ValidationError("The template " + asking.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");

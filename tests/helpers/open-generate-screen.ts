@@ -18,6 +18,7 @@ import { readSetupSeal } from "@/server/generation/signing/read-setup-seal";
 import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
 import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { listClauseChoices } from "@/server/templates/list-clause-choices";
 import { showScreenCode } from "./show-screen-code";
 
 const PAGE_CODE = `
@@ -72,6 +73,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   const screen: Pick<GenerateScreen, "fail" | "lose" | "stop"> = { fail: null, lose: null, stop: null };
   const answers: Record<string, (input: never) => Promise<object>> = {
     "open-setup-documents-action": async (input) => ({ opened: await openSetupDocuments(ctx(), input) }),
+    "list-clause-choices-action": async () => ({ clauses: await listClauseChoices(ctx()) }),
     "pick-setup-answer-action": async (input) => ({ values: await pickSetupAnswer(ctx(), input) }),
     "pick-setup-people-action": async (input) => ({ people: await pickSetupPeople(ctx(), input) }),
     "load-company-summaries-action": async (input) => ({ values: await loadCompanySummaries(ctx(), input) }),

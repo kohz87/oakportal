@@ -13,6 +13,7 @@ import { findWordTemplateStates } from "@/server/templates/find-word-template-st
 import { getTemplate } from "@/server/templates/get-template";
 import { findTemplateSwitch } from "@/server/templates/switch/find-template-switch";
 import { TemplateSwitchButton } from "../../_components/TemplateSwitchButton";
+import { OlderConversionNote } from "../_components/OlderConversionNote";
 import { ConversionReport } from "./_components/ConversionReport";
 import { ConvertStart } from "./_components/ConvertStart";
 
@@ -58,6 +59,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           </>
         }
       />
+      <OlderConversionNote conversion={conversion} />
       <ConversionReport report={conversion.report} />
     </>
   );

@@ -6,6 +6,8 @@ import { defaultPicks } from "@/lib/templates/party/default-picks";
 import { legacyAnswersToPicks } from "@/lib/templates/party/legacy-answers-to-picks";
 import { loadPersonQuestions } from "../person-answers/load-person-questions";
 import { offeredTo } from "@/lib/templates/party/offered-to";
+import type { PartialMap } from "@/lib/templates/render-types";
+import type { BatchTemplate } from "../sections/load-batch-templates";
 import type { PersonQuestionSection } from "../person-answers/person-question-types";
 import { loadCompanySources } from "../sources/load-company-sources";
 
@@ -15,11 +17,11 @@ export type FilledSetup = SetupAnswers & { sources: CompanySource[]; lists: Pers
 // The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its
 // service, and everyone in a list that starts with everyone. An answer that is there, even "nothing on purpose", is kept. Answers saved by name, before
 // people had keys, move to their keys. sources and lists are what each company offers, read once for this and for the page.
-export async function fillSetupDefaults(ctx: Ctx, input: { answers: SetupAnswers; templateIds: readonly string[]; companies: readonly { id: string; name: string }[]; questions: readonly CompanyQuestion[] }): Promise<FilledSetup> {
+export async function fillSetupDefaults(ctx: Ctx, input: { answers: SetupAnswers; templates: readonly Pick<BatchTemplate, "id" | "contentJson" | "placeholders">[]; partials: PartialMap; companies: readonly { id: string; name: string }[]; questions: readonly CompanyQuestion[] }): Promise<FilledSetup> {
   const { answers, companies, questions } = input;
   const [sources, lists] = await Promise.all([
     loadCompanySources(ctx, { companies, questions }),
-    loadPersonQuestions(ctx, { templateIds: input.templateIds, companyIds: companies.map(({ id }) => id) }),
+    loadPersonQuestions(ctx, { templateIds: input.templates.map(({ id }) => id), templates: input.templates, partials: input.partials, companyIds: companies.map(({ id }) => id) }),
   ]);
   let { people, personAnswers } = answers;
   for (const { section: tag, rule, companies: offering } of lists) {

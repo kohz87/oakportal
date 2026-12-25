@@ -72,10 +72,10 @@ export function FieldInput({ spec, name, value, problem, placeholder, hint, mark
     ) : spec.type === "textarea" ? (
       <TextArea
         name={name}
-        rows={spec.key === "resolution.items" ? 8 : 4}
+        rows={4}
         value={value}
         maxLength={maxLength ?? 5000}
-        placeholder={spec.key === "resolution.items" ? "Subject of the resolutions (optional)\n## FIRST RESOLUTION HEADING\nRESOLVED that ...\n## SECOND RESOLUTION HEADING\nRESOLVED that ..." : placeholder}
+        placeholder={placeholder}
         aria-invalid={invalid} aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
       />

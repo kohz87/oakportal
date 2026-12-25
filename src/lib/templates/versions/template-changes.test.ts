@@ -19,7 +19,7 @@ describe("templateChanges", () => {
 
   it("shows details in words, not codes", () => {
     expect(changes({}, { name: "ZZ Letter", category: "LETTER", pageSize: "LETTER", description: "", resolutionPreset: { sections: [] } })).toEqual([
-      ["Name", "ZZ Notice", "ZZ Letter"], ["Category", "Notice", "Letter"], ["Page size", "A4", "Letter"], ["Resolutions filled in beforehand", null, "Set"],
+      ["Name", "ZZ Notice", "ZZ Letter"], ["Category", "Notice", "Letter"], ["Page size", "A4", "Letter"], ["Resolutions in this template", null, "Set"],
     ]);
   });
 
