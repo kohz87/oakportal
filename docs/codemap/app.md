@@ -3083,6 +3083,7 @@ src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save template sits 
 
 ## src/app/(staff)/setup/templates/[id]/_components
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor, and the bar at its foot: Save, and which version it makes
+src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsCard.tsx — The Details card of the template editor: folds to one line, opens on a refused field
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms and lets their saves wait for each other; moves on with the page's own saves only, never with a refresh
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.tsx — Test: a refresh does not move the version, the page's own save does
 src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
@@ -3113,6 +3114,7 @@ src/app/(staff)/setup/templates/[id]/_components/PageLetterFields.tsx — The fo
 src/app/(staff)/setup/templates/[id]/_components/PageMarginFields.tsx — "Page margins" in the template editor: the workspace's, or four of the template's own
 
 ## src/app/(staff)/setup/templates/[id]/_lib
+src/app/(staff)/setup/templates/[id]/_lib/use-remembered-fold.ts — Whether a card is folded, remembered in this browser; something that needs attention opens it
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
 src/app/(staff)/setup/templates/[id]/_lib/rule-answers.ts — The fixed answers of a field, or null when anything can be typed
 src/app/(staff)/setup/templates/[id]/_lib/start-rule.ts — The rule a field starts with when it is chosen

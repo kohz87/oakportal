@@ -1,7 +1,6 @@
 "use client";
 
 import { Field, SelectInput } from "@/components/ui";
-import { describeMargins } from "@/lib/templates/margins/describe-margins";
 import { MARGIN_SIDES } from "@/lib/templates/margins/margin-sides";
 import type { PageMargins } from "@/lib/templates/template-page-css";
 import { MarginBox } from "./MarginBox";
@@ -20,6 +19,8 @@ const LABELS = { top: "Top (mm)", right: "Right (mm)", bottom: "Bottom (mm)", le
 // The page margins of the template: the workspace's, or its own, one box for each side. The letterhead stays where the workspace has it; only the text moves.
 export function PageMarginFields({ value, workspace, onChange }: PageMarginFieldsProps) {
   const { top, right, bottom, left } = workspace;
+  const sizes = [top, right, bottom, left];
+  const short = sizes.every((mm) => mm === top) ? top : sizes.join(", ");
   return (
     <>
       <Field label="Page margins">
@@ -27,7 +28,7 @@ export function PageMarginFields({ value, workspace, onChange }: PageMarginField
           form={NO_FORM}
           value={value ? "own" : "workspace"}
           onChange={(event) => onChange(event.target.value === "own" ? { top, right, bottom, left } : null)}
-          options={[{ value: "workspace", label: "Workspace: " + describeMargins(workspace) }, { value: "own", label: "Set for this template" }]}
+          options={[{ value: "workspace", label: "Workspace (" + short + " mm)" }, { value: "own", label: "Set for this template" }]}
         />
       </Field>
       {value ? (

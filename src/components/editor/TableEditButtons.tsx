@@ -7,8 +7,7 @@ import { ToolbarButton } from "./ToolbarButton";
 export function TableEditButtons({ editor }: { editor: Editor }) {
   if (!editor.isActive("table")) return null;
   return (
-    <>
-      <span className="tpl-sep" aria-hidden="true" />
+    <span className="tpl-group">
       <ToolbarButton label="Add a row below" name="Row below" onClick={() => editor.chain().focus().addRowAfter().run()}>
         Row below
       </ToolbarButton>
@@ -24,6 +23,6 @@ export function TableEditButtons({ editor }: { editor: Editor }) {
       <ToolbarButton label="Delete this table" onClick={() => editor.chain().focus().deleteTable().run()}>
         Delete table
       </ToolbarButton>
-    </>
+    </span>
   );
 }

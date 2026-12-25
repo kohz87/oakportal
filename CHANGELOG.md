@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Template editor: a field stands in the text as it will print, in its own font, size and weight on the soft green of Generate documents, no longer in violet typewriter letters. A date shows how it prints: "Resolution date (25)", "(December)", "(2026)". Partials and previews look the same, and on a screen from about 1375 px lines break where they will in the document. The Details card folds to one line and stays as you leave it. The toolbar keeps what belongs together on one row.
 - E-signing: what is signed is what was shown. A later signer sees the words, ticks and dates earlier signers entered, in place, on their own documents. While others sign at the same time, one line says they may still fill in boxes. Letters that can't be printed are named before signing. Signing with one press leads to the ordinary page when others filled in words or ticks (the date of signing alone does not count).
 - E-signing: when you correct a signer's email, the new person is asked to agree, and nothing sent from the old link counts any more. A decline does nothing on an envelope that was voided.
 - A document corrected while in a draft envelope shows as signed once everyone has signed it. Editing a document after signing no longer stops its signed files; an envelope that was stuck recovers on the next try.

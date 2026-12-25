@@ -3,8 +3,7 @@
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useContext, useState } from "react";
 import type { Editor, JSONContent } from "@tiptap/react";
-import { Button, Field, SelectInput, TextInput, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
-import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { Button, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { setPageMargins } from "@/components/editor/set-page-margins";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
@@ -15,11 +14,11 @@ import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
 import { RichEditor } from "@/components/editor/RichEditor";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import type { PartialOption } from "@/components/editor/PartialMenu";
-import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_OPTIONS } from "../../../_lib/template-options";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { PageLetterFields } from "./PageLetterFields";
 import { PageMarginFields } from "./PageMarginFields";
 import { SectionList } from "./SectionList";
+import { DETAIL_KEYS, TemplateDetailsCard } from "./TemplateDetailsCard";
 import { saveStatusText } from "../_lib/save-status-text";
 import { saveTemplateAction } from "../actions/save-template-action";
 import { TemplateVersionContext } from "./template-version-context";
@@ -38,14 +37,19 @@ export interface TemplateEditorProps {
   specs: readonly FieldSpec[];
   /** The page margins it prints with while it has none of its own. */
   workspaceMargins: PageMargins;
+  /** Just made and still empty. */
+  isNew: boolean;
+  /** Who is signed in. */
+  userId: string | null;
 }
 
 const INITIAL: TemplateActionState = {};
 
 // The template form: details, the sections and the document editor. The bar at the foot says which version saving makes. The document is posted as JSON in a hidden field.
-export function TemplateEditor({ template, partials, specs, workspaceMargins }: TemplateEditorProps) {
+export function TemplateEditor({ template, partials, specs, workspaceMargins, isNew, userId }: TemplateEditorProps) {
   const [json, setJson] = useState<JSONContent | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [pageSize, setPageSize] = useState(template.pageSize);
   // The document editor is not a form field: its text is compared with what the last successful save sent, so typing
   // while a save is on its way still counts as unsaved.
   const [savedText, setSavedText] = useState("");
@@ -65,7 +69,7 @@ export function TemplateEditor({ template, partials, specs, workspaceMargins }: 
   const text = json ? JSON.stringify(json) : "";
   const fieldsChanged = useDirtyForm(formProps.ref);
   const dirty = fieldsChanged || text !== savedText;
-  const errors = state.fieldErrors ?? {};
+  const letter = pageLetterOf(json ?? template.contentJson) ?? DEFAULT_LETTER;
   const status = saveStatusText({ pending, dirty, version: token.version, savedAt: state.savedAt, note: state.note });
   return (
     <>
@@ -73,40 +77,16 @@ export function TemplateEditor({ template, partials, specs, workspaceMargins }: 
         <UnsavedChangesGuard dirty={dirty} />
         <input type="hidden" name="id" value={template.id} />
         <input type="hidden" name="contentJson" value={text} />
-        <section className="card">
-          <div className="card-h">
-            <div className="stack">
-              <h2>Details</h2>
-              <span className="s">Shown in the template list and in generated documents</span>
-            </div>
-          </div>
-          <div className="tpl-form-grid">
-            <Field label="Name">
-              <TextInput name="name" defaultValue={state.values?.name ?? template.name} required maxLength={200} aria-invalid={errors.name ? true : undefined} />
-              <FieldMessages name="name" messages={errors.name} />
-            </Field>
-            <Field label="Category">
-              <SelectInput name="category" defaultValue={state.values?.category ?? template.category} options={TEMPLATE_CATEGORY_OPTIONS} />
-              <FieldMessages name="category" messages={errors.category} />
-            </Field>
-            <Field label="Page size">
-              <SelectInput name="pageSize" defaultValue={state.values?.pageSize ?? template.pageSize} options={PAGE_SIZE_OPTIONS} />
-              <FieldMessages name="pageSize" messages={errors.pageSize} />
-            </Field>
-            <PageLetterFields value={pageLetterOf(json ?? template.contentJson) ?? DEFAULT_LETTER} onChange={(letter) => editor && setPageLetter(editor, letter)} />
-            <PageMarginFields value={ownMarginsOf(json ?? template.contentJson)} workspace={workspaceMargins} onChange={(margins) => editor && setPageMargins(editor, margins)} />
-            <Field label="Description">
-              <TextInput name="description" defaultValue={state.values?.description ?? template.description ?? ""} maxLength={1000} />
-              <FieldMessages name="description" messages={errors.description} />
-            </Field>
-          </div>
-        </section>
+        <TemplateDetailsCard template={template} state={state} isNew={isNew} userId={userId} letter={letter} onPageSize={setPageSize}>
+          <PageLetterFields value={letter} onChange={(next) => editor && setPageLetter(editor, next)} />
+          <PageMarginFields value={ownMarginsOf(json ?? template.contentJson)} workspace={workspaceMargins} onChange={(margins) => editor && setPageMargins(editor, margins)} />
+        </TemplateDetailsCard>
       </form>
       {/* Outside the form: its boxes are part of the document, so a save must not send or reset them. */}
-      <RichEditor initialJson={template.contentJson} onChange={setJson} onReady={setEditor} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} partials={partials} />} />
+      <RichEditor initialJson={template.contentJson} onChange={setJson} onReady={setEditor} paper={{ pageSize, margins: workspaceMargins }} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} partials={partials} />} />
       <div className="tpl-save-row stuck">
         {/* Beside Save, so a refusal is in view wherever the page is scrolled. */}
-        <FormError state={state} shownKeys={["name", "category", "pageSize", "description"]} />
+        <FormError state={state} shownKeys={DETAIL_KEYS} />
         <span className="tpl-status" role="status">
           {status}
         </span>

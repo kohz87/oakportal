@@ -131,7 +131,7 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
             <p key={index} role="alert" className="notice">{message}</p>
           ))}
           <RichEditor key={resets} initialJson={partial.contentJson} onChange={setJson} partials={partials} compact toolbarEnd={<PartialDetailsMenu value={details} onChange={setDetails} />} />
-          <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
+          <p className="foot-note">Fields in green are filled in when a document is made.</p>
         </form>
       </section>
       <div className="side-col">

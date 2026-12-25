@@ -78,66 +78,71 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, sec
     );
   }
   return (
-    <div className="tpl-toolbar" role="toolbar" aria-label="Formatting">
+    <div className="tpl-toolbar tpl-toolbar-groups" role="toolbar" aria-label="Formatting">
       {documentMode ? <EditorHistoryButtons editor={editor} /> : null}
-      <select
-        className="input"
-        aria-label="Paragraph style"
-        value={headingValue(editor)}
-        onChange={(event) => setHeading(editor, event.target.value as HeadingValue)}
-      >
-        {HEADING_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <LetterControls editor={editor} page={page} />
-      <span className="tpl-sep" aria-hidden="true" />
-      <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
-        <b>B</b>
-      </ToolbarButton>
-      <ToolbarButton label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
-        <i>I</i>
-      </ToolbarButton>
-      <ToolbarButton label="Underline" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}>
-        <u>U</u>
-      </ToolbarButton>
-      <span className="tpl-sep" aria-hidden="true" />
-      <ToolbarButton label="Bulleted list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-        • List
-      </ToolbarButton>
-      <ToolbarButton label="Numbered list" name="1. List, numbered" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-        1. List
-      </ToolbarButton>
-      <span className="tpl-sep" aria-hidden="true" />
-      <ToolbarButton label="Align left" active={editor.isActive({ textAlign: "left" })} onClick={() => editor.chain().focus().setTextAlign("left").run()}>
-        Left
-      </ToolbarButton>
-      <ToolbarButton label="Align centre" active={editor.isActive({ textAlign: "center" })} onClick={() => editor.chain().focus().setTextAlign("center").run()}>
-        Centre
-      </ToolbarButton>
-      <ToolbarButton label="Align right" active={editor.isActive({ textAlign: "right" })} onClick={() => editor.chain().focus().setTextAlign("right").run()}>
-        Right
-      </ToolbarButton>
-      <ToolbarButton label="Justify" active={editor.isActive({ textAlign: "justify" })} onClick={() => editor.chain().focus().setTextAlign("justify").run()}>
-        Justify
-      </ToolbarButton>
-      <span className="tpl-sep" aria-hidden="true" />
-      <ToolbarButton label="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
-        Table
-      </ToolbarButton>
-      <ToolbarButton label="Horizontal line" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
-        Line
-      </ToolbarButton>
+      <span className="tpl-group">
+        <select
+          className="input"
+          aria-label="Paragraph style"
+          value={headingValue(editor)}
+          onChange={(event) => setHeading(editor, event.target.value as HeadingValue)}
+        >
+          {HEADING_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <LetterControls editor={editor} page={page} />
+      </span>
+      <span className="tpl-group">
+        <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
+          <b>B</b>
+        </ToolbarButton>
+        <ToolbarButton label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
+          <i>I</i>
+        </ToolbarButton>
+        <ToolbarButton label="Underline" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}>
+          <u>U</u>
+        </ToolbarButton>
+      </span>
+      <span className="tpl-group">
+        <ToolbarButton label="Bulleted list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+          • List
+        </ToolbarButton>
+        <ToolbarButton label="Numbered list" name="1. List, numbered" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+          1. List
+        </ToolbarButton>
+      </span>
+      <span className="tpl-group">
+        <ToolbarButton label="Align left" active={editor.isActive({ textAlign: "left" })} onClick={() => editor.chain().focus().setTextAlign("left").run()}>
+          Left
+        </ToolbarButton>
+        <ToolbarButton label="Align centre" active={editor.isActive({ textAlign: "center" })} onClick={() => editor.chain().focus().setTextAlign("center").run()}>
+          Centre
+        </ToolbarButton>
+        <ToolbarButton label="Align right" active={editor.isActive({ textAlign: "right" })} onClick={() => editor.chain().focus().setTextAlign("right").run()}>
+          Right
+        </ToolbarButton>
+        <ToolbarButton label="Justify" active={editor.isActive({ textAlign: "justify" })} onClick={() => editor.chain().focus().setTextAlign("justify").run()}>
+          Justify
+        </ToolbarButton>
+      </span>
+      <span className="tpl-group">
+        <ToolbarButton label="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
+          Table
+        </ToolbarButton>
+        <ToolbarButton label="Horizontal line" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+          Line
+        </ToolbarButton>
+      </span>
       {documentMode ? <TableEditButtons editor={editor} /> : null}
       {documentMode ? null : (
-        <>
-          <span className="tpl-sep" aria-hidden="true" />
+        <span className="tpl-group">
           <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} repeat={sections ? selectedPiece(editor.state)?.attrs?.repeat : null} />
           <PartialMenu partials={partials} onPick={insertPartial} />
           {sections ? <SectionMenu editor={editor} /> : null}
-        </>
+        </span>
       )}
     </div>
   );

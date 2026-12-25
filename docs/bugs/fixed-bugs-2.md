@@ -357,3 +357,14 @@ Each test was seen to fail with its fix taken out.
 | An answer was in no export column or PDF when an information block or hidden question took its question's key | response-questions.test.ts, export-columns.test.ts, ResponseAnswersCard.test.tsx |
 | The respondent's own PDF could carry staff notes and removed hidden answers | forms-answer-wording.test.ts |
 | "This question was edited after this answer" stood beside a blank answer | build-pdf-items.test.ts, ResponseAnswersCard.test.tsx |
+
+The look of the template editor, 25 Dec 2026. Each test was seen to fail with its fix taken out.
+
+| Bug | Pinned by |
+|---|---|
+| The three parts of one date (day, month, year) all read "Resolution date" in a template and its preview | field-placeholder.test.ts, name-missing-fields.test.ts, tests/template-editor-browser.test.ts, tests/integration/template-sections.test.ts |
+| Lines of the template editor broke elsewhere than in the made document: the ground of a field took room, spaces at the end of a line pushed words down, the workspace's margins and the Letter width were not used, and at 1440 px the Sections column made the paper narrower than A4 | tests/template-editor-browser.test.ts |
+| The green of a field, or the edge of the one the cursor is in, covered the letter beside it ("S$" before a price, a comma after a date) | tests/template-editor-browser.test.ts |
+| When the toolbar took a second row, its dividing lines stood alone at the end of a row and alignment buttons were split over two | tests/template-editor-browser.test.ts |
+| The workspace's page margins were cut off in their box in the template editor | tests/template-editor-browser.test.ts |
+| Two looks of a date that differ in a leading zero read the same in a template | field-placeholder.test.ts, field-token-highlight.test.ts |

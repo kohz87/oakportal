@@ -52,6 +52,7 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string, ticks: Sec
     partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
     ticks: { person: ticks },
     agreement: SAMPLE_AGREEMENT,
+    namesBlanks: true,
   });
   const bytes = await htmlToPdf({ html: nameMissingFields(html), pageSize: template.pageSize, margins, header: chrome?.header, footer: chrome?.footer });
   return { bytes, fileName: sanitizeFileName(template.name) + ".pdf" };

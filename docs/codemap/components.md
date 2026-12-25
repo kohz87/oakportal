@@ -491,8 +491,8 @@ src/components/shell/ask-score/ask-score-available.ts — Whether the Ask Score 
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
 src/components/public/dead-link-title.test.tsx — Checks all public dead-link screens show the same text
-src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
-src/components/editor/token-decorations.ts — The chips over a template's {{codes}}: a field's plain name, its code in the tooltip and while the cursor touches it
+src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} under its plain name while editing
+src/components/editor/token-decorations.ts — How a template's {{codes}} are drawn: a field's plain name on green, its code in the tooltip and while the cursor touches it, a mark when it prints for each person
 src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
 src/components/editor/look-editing.test.ts — Setting how paragraphs and fields look in the editor
 src/components/editor/margins-and-tabs.test.ts — Page margins and tabs in the editor: typing, Undo, the page and the Word file
