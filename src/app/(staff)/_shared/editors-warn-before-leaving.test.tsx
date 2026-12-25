@@ -116,7 +116,7 @@ describe("an editor with unsaved work warns before Back drops it", () => {
   const afterPublish = () => ({ ...saved(), seen: { version: 2, draftSavedAt: null } });
   const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
-  const template = () => TemplateEditor({ template: { id: "t1", name: "ZZ UX TEST", description: null, category: "LETTER", pageSize: "A4", contentJson: null }, partials: [], specs: [], workspaceMargins: { top: 25, right: 20, bottom: 25, left: 20 } });
+  const template = () => TemplateEditor({ template: { id: "t1", name: "ZZ UX TEST", description: null, category: "LETTER", pageSize: "A4", contentJson: null }, partials: [], specs: [], workspaceMargins: { top: 25, right: 20, bottom: 25, left: 20 }, isNew: false, userId: null });
 
   it("the template editor, until a save works", async () => {
     expect(dirty(draw(template))).toBe(false);

@@ -4,6 +4,7 @@ import { ValidationError, NotFoundError, PermissionError } from "@/lib/errors";
 import { createPartial } from "@/server/templates/create-partial";
 import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { createTemplate } from "@/server/templates/create-template";
+import { partialPreviewHtml } from "@/server/templates/partial-preview-html";
 import { getTemplate } from "@/server/templates/get-template";
 import { renderTemplatePdf } from "@/server/templates/render-template-pdf";
 import { saveTemplateFieldTypes } from "@/server/templates/save-template-field-types";
@@ -73,6 +74,18 @@ describe("sections in templates (integration)", () => {
     await expect(renderTemplatePdf(other.ctx, value.id, { b: true })).rejects.toBeInstanceOf(NotFoundError);
     const blind = await makeVaultUser("template-sections-blind", []);
     await expect(renderTemplatePdf(blind.ctx, value.id)).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  it("a blank reads in the PDF preview and in a partial's as in the editor: its name on green, with how its date prints", async () => {
+    const user = await makeVaultUser("template-sections-blanks", GRANTS);
+    const dates = ["d", "MMMM", "yyyy"].map((date) => ({ type: "text", text: "{{resolutionDate}}", marks: [{ type: "fieldLook", attrs: { date, letterCase: null, paragraphs: false } }] }));
+    const content = { type: "doc", content: [{ type: "paragraph", content: dates }] };
+    const { value } = await createTemplate(user.ctx, { ...BASE, contentJson: content });
+    await renderTemplatePdf(user.ctx, value.id);
+    for (const html of [printed.html, await partialPreviewHtml(user.ctx, content)]) {
+      expect([...html!.matchAll(/<span style="background:#DCFCE7[^>]*>([^<]*)</g)].map((one) => one[1])).toEqual(["Resolution date (25)", "Resolution date (December)", "Resolution date (2026)"]);
+      expect(html).not.toMatch(/\{\{|class="tpl-missing"/);
+    }
   });
 
   it("the ticks the preview starts with are the sections it prints, for the sample company", async () => {

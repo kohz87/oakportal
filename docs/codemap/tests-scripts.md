@@ -342,6 +342,7 @@ tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking,
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
+tests/template-editor-browser.test.ts — The template editor in Chrome: how fields look, the same line breaks as the made page, the toolbar's rows, and the Details card
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/intake-asked-browser.test.ts — An intake link shows its item at once at every width, above the list where the two do not fit beside each other, in Chrome
@@ -1197,6 +1198,7 @@ scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number need
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
 scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
 tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made from a string, with the real server functions behind its actions, for the person ctx() names: no server and no network
+tests/helpers/open-template-screen.ts — Opens the template editor, or a partial's, on a page made from a string
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
 ## template files restore

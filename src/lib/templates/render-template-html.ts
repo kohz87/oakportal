@@ -41,6 +41,8 @@ export type RenderTemplateInput = {
   ticks?: Pick<DecideInput, "person" | "batch">;
   // The agreement an engagement letter prints.
   agreement?: OakDocAgreement;
+  // A preview: fields without a value show their plain name in the look they print in.
+  namesBlanks?: boolean;
   // Accepted for the generation pipeline. The letterhead is printed in the running header and footer by
   // htmlToPdf, so it is not drawn in the body here.
   letterhead?: unknown;
@@ -51,7 +53,7 @@ export function renderTemplateHtml(input: RenderTemplateInput): string {
   const doc: TiptapNode = isTiptapNode(input.contentJson) ? input.contentJson : EMPTY_TEMPLATE_DOC;
   const data = "today" in input.data ? input.data : { ...input.data, today: formatDate(new Date()) };
   const partials = partialMap(input.partials);
-  const fromJson = renderTemplateBody(doc, data, partials, "preview", input.ticks, input.agreement);
+  const fromJson = renderTemplateBody(doc, data, partials, "preview", input.ticks, input.agreement, input.namesBlanks);
   const stored = input.contentHtml ?? "";
   // The stored HTML of a sectioned template holds every section, so it never stands in when all of them are off.
   const useStored = listSections(doc).length === 0 && isBlankHtml(fromJson) && !isBlankHtml(stored);

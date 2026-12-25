@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { FIELD_GROUND } from "@/lib/templates/field-look/field-ground";
 
 const css = (name: string) => readFileSync(join(process.cwd(), "src/styles", name + ".css"), "utf8");
 const light = (hex: string) => {
@@ -21,9 +22,19 @@ describe("the orange and green marks of the live editor", () => {
 
   it("read well on the page, which is white in both themes", () => {
     const page = css("templates");
-    const blank = /\.oak-field-blank\{background:(#\w{6});color:(#\w{6});border-bottom:2px dashed (#\w{6})\}/.exec(page)!;
+    const blank = /\.oak-field-blank\{--ground:(#\w{6});color:(#\w{6});border-bottom:2px dashed (#\w{6})\}/.exec(page)!;
     expect(contrast(blank[1]!, blank[2]!)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(blank[3]!, "#FFFFFF")).toBeGreaterThanOrEqual(3);
-    expect(contrast(/\.oak-field-filled\{background:(#\w{6})\}/.exec(page)![1]!, "#18181B")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(/\.oak-field-filled\{--ground:(#\w{6})\}/.exec(page)![1]!, "#18181B")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("are the same in a template, whose codes read well too, and in its previews", () => {
+    const page = css("templates");
+    const [, ground, ink] = /\.tpl-token\{background:(#\w{6});color:(#\w{6});/.exec(page)!;
+    expect(contrast(ground!, ink!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(/\.tpl-token-each\{border-bottom:1\.5px dotted (#\w{6})\}/.exec(page)![1]!, "#DCFCE7")).toBeGreaterThanOrEqual(3);
+    // No second ground for a field, and no typewriter letters.
+    expect(page).not.toMatch(/\.tpl-token[^{]*\{[^}]*(?:font-family|violet)/);
+    expect(FIELD_GROUND).toContain("background:" + /\.oak-field-filled\{--ground:(#\w{6})\}/.exec(page)![1]!);
   });
 });

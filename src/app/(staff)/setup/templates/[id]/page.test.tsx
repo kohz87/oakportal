@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
+vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person", userId: "zz-user" }) }));
+const stored = vi.hoisted((): { version: number; contentJson: unknown } => ({ version: 1, contentJson: { type: "doc", content: [] } }));
 vi.mock("@/server/templates/get-template", () => ({
   getTemplate: async () => ({
     id: "t1",
@@ -11,7 +12,7 @@ vi.mock("@/server/templates/get-template", () => ({
     category: "LETTER",
     pageSize: "A4",
     isActive: true,
-    contentJson: { type: "doc", content: [] },
+    ...stored,
   }),
 }));
 const conversion = vi.hoisted(() => ({ made: false }));
@@ -46,6 +47,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+const fold = vi.hoisted(() => ({ key: "" }));
+vi.mock("./_lib/use-remembered-fold", () => ({ useRememberedFold: (key: string, starts: string) => [((fold.key = key), starts === "open"), () => undefined] }));
+
 describe("template edit page", () => {
   // Every <button> element in the markup: its opening tag and its text.
   function buttons(html: string) {
@@ -71,6 +75,21 @@ describe("template edit page", () => {
     conversion.made = true;
     expect(await show()).toContain('href="/setup/templates/t1/convert"');
     conversion.made = false;
+  });
+
+  it("opens with Details open only for a template just made and still empty", async () => {
+    const isOpen = async () => /class="tpl-fold-btn" aria-expanded="(true|false)"/.exec(renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) })))![1];
+    expect(await isOpen()).toBe("true");
+    Object.assign(stored, { version: 2 });
+    expect(await isOpen()).toBe("false");
+    Object.assign(stored, { version: 1, contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ" }] }] } });
+    expect(await isOpen()).toBe("false");
+    Object.assign(stored, { contentJson: { type: "doc", content: [] } });
+  });
+
+  it("remembers the fold of Details for the person who is signed in", async () => {
+    renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    expect(fold.key).toBe("oakportal.template-details.zz-user");
   });
 
   it("gives the form the id the button submits", async () => {

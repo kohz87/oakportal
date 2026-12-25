@@ -374,3 +374,16 @@ Each test was seen to fail with its fix taken out.
 | The same: an envelope left half made by a stopped server was called changed, and ready, with a document missing | batch-envelope-halfway.test.ts |
 | The same: a voided, declined or sent envelope was called ready | batch-envelope-seal.test.ts, BatchResultCard.test.tsx |
 | The same: long names could not be read on a phone | batch-envelope-browser.test.ts |
+
+## The look of the template editor, 25 Dec 2026
+
+Each test was seen to fail with its fix taken out.
+
+| Bug | Pinned by |
+|---|---|
+| The three parts of one date (day, month, year) all read "Resolution date" in a template and its preview | field-placeholder.test.ts, name-missing-fields.test.ts, tests/template-editor-browser.test.ts, tests/integration/template-sections.test.ts |
+| Lines of the template editor broke elsewhere than in the made document: the ground of a field took room, spaces at the end of a line pushed words down, the workspace's margins and the Letter width were not used, and at 1440 px the Sections column made the paper narrower than A4 | tests/template-editor-browser.test.ts |
+| The green of a field, or the edge of the one the cursor is in, covered the letter beside it ("S$" before a price, a comma after a date) | tests/template-editor-browser.test.ts |
+| When the toolbar took a second row, its dividing lines stood alone at the end of a row and alignment buttons were split over two | tests/template-editor-browser.test.ts |
+| The workspace's page margins were cut off in their box in the template editor | tests/template-editor-browser.test.ts |
+| Two looks of a date that differ in a leading zero read the same in a template | field-placeholder.test.ts, field-token-highlight.test.ts |

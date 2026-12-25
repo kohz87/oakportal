@@ -1,7 +1,7 @@
 import { Node } from "@tiptap/core";
 import { OAK_SIGNATURE, SIGNATURE_FIELDS, type SignatureAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { fieldPlaceholder } from "@/lib/templates/field-look/field-placeholder";
 import { FIELD_TOKEN } from "@/lib/templates/placeholder-token";
-import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { signatureLines } from "@/lib/templates/signatures/signature-lines";
 import { SIGNATURE_PURPOSE_LABELS } from "@/lib/templates/signatures/signature-purpose-labels";
 import { readSignatureAttrs } from "./read-signature-attrs";
@@ -22,8 +22,8 @@ export const SignatureNode = Node.create({
   },
   renderHTML({ node }) {
     const { role, fields, purpose, place } = node.attrs as SignatureAttrs;
-    const says = role.replace(FIELD_TOKEN, (_token, key: string) => ruleFieldLabel(key));
-    const lines = signatureLines({ fields, place }, "", says).map(({ text, fill }) => ["span", {}, text + fill]);
+    const says = role.replace(FIELD_TOKEN, (_token, key: string) => fieldPlaceholder(key, null));
+    const lines = signatureLines({ fields, place }, "", says).map(({ field, text, fill }) => ["span", field === "role" && says !== role ? { class: "oak-field-filled" } : {}, text + fill]);
     return ["div", { [DATA]: JSON.stringify({ role, fields, purpose, ...(place ? { place } : {}) }), class: "tpl-sign" }, ...(purpose ? [["span", { class: "tpl-sign-for" }, SIGNATURE_PURPOSE_LABELS[purpose]]] : []), ...lines];
   },
 });

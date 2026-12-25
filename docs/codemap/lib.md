@@ -804,7 +804,7 @@ src/lib/templates/date-text.ts — "25 Nov 2026" in Singapore time, or null when
 src/lib/templates/empty-template-doc.ts — The document a new template starts with: one empty paragraph
 src/lib/templates/escape-html.ts — Escapes text for HTML content and attribute values
 src/lib/templates/name-missing-fields.ts — A preview with each gap under its plain name instead of its code
-src/lib/templates/name-missing-fields.test.ts — Tests that only gaps are renamed
+src/lib/templates/name-missing-fields.test.ts — Tests that only gaps are renamed, and that a preview tells the looks of one date apart
 src/lib/templates/drop-doubled-stop.test.ts — Tests for dropDoubledStop
 src/lib/templates/drop-doubled-stop.ts — Drops a value's closing full stop when the sentence's own full stop follows, so no ".." prints
 src/lib/templates/fill-tokens-doubled-stop.test.ts — Tests: HTML fill prints one full stop
@@ -1551,11 +1551,15 @@ src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
 src/lib/templates/field-look/date-patterns.ts — The ways of printing a date a person picks from, as the patterns format-pattern-date.ts reads; a field can have any other pattern of the same parts too (is-field-date-pattern.ts)
+src/lib/templates/field-look/field-ground.ts — The green ground of a field in a preview, as an inline style
+src/lib/templates/field-look/field-placeholder.ts — What stands for a field in a template or preview: its plain name, and an example of the date look it prints in
+src/lib/templates/field-look/field-placeholder.test.ts — Tests that two looks that print differently are shown differently
 src/lib/templates/field-look/field-look-of.ts — How a field with these marks prints, or null: as it is typed or recorded
 src/lib/templates/field-look/field-look-schema.ts — What the mark of a field may hold when it is saved: a date pattern, keys of the list and nothing else
 src/lib/templates/field-look/field-look-types.ts — The mark on the {{key}} text of a template, or on a live field, that says how the field prints its value
 src/lib/templates/field-look/is-field-date-pattern.test.ts — Which date patterns a field can have
 src/lib/templates/field-look/is-field-date-pattern.ts — Whether a stored value is a date pattern a field can print: only parts of a day, month, year or weekday with plain signs between them, and at least one part
+src/lib/templates/field-look/leading-zero-words.ts — What the tooltip of a date field adds when it prints a leading zero
 src/lib/templates/field-look/print-field-look.test.ts — How a field prints dates and capitals
 src/lib/templates/field-look/print-field-look.ts — A value as its field prints it: in the date pattern and the letters the field asks for, by the code that fills a Word template
 src/lib/templates/field-look/split-paragraphs.ts — The printed inside of a paragraph that is one field whose blank lines start new paragraphs: closed and opened again at each, looking the same

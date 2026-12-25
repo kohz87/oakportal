@@ -1,7 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { NotFoundError } from "@/lib/errors";
 import { buildSnapshotData } from "@/lib/templates/build-snapshot-data";
-import { nameMissingFields } from "@/lib/templates/name-missing-fields";
 import { renderTemplateBody } from "@/lib/templates/render-template-body";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -18,5 +17,5 @@ export async function partialPreviewHtml(ctx: Ctx, doc: TiptapNode): Promise<str
   if (!snapshot) return null;
   const partials = await loadPartialMap(ctx, templatePartialKeys(doc));
   const data = buildSnapshotData({ ...snapshot, today: new Date() });
-  return nameMissingFields(renderTemplateBody(doc, data, partials, "preview"));
+  return renderTemplateBody(doc, data, partials, "preview", {}, undefined, true);
 }

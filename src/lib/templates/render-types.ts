@@ -34,6 +34,8 @@ export type RenderContext = {
   follows?: boolean;
   // The agreement an engagement letter is made for, which its services, fees and companies come from. Left out for every other document.
   agreement?: OakDocAgreement;
+  // A preview: a field without a value stands under its plain name, looking as it prints, not under its code (name-missing-fields.ts).
+  namesBlanks?: boolean;
 };
 
 // The printed text of a live field; null when it has no value, and its name is shown in the marker instead.

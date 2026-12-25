@@ -1,22 +1,60 @@
 import type { EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { FIELD_TOKEN } from "@/lib/templates/placeholder-token";
-import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
+import { fieldPlaceholder } from "@/lib/templates/field-look/field-placeholder";
+import { leadingZeroWords } from "@/lib/templates/field-look/leading-zero-words";
+import { EACH_CLOSE_LINE, EACH_OPEN_LINE, FIELD_TOKEN } from "@/lib/templates/placeholder-token";
+import { PERSON_FIELDS } from "@/lib/templates/repeats/person-fields";
+import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
+import { OAK_SECTION, type SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
+import { nodeFieldLook } from "./node-field-look";
 
 const TOKEN = /\{\{[^{}]*\}\}/g;
+// Drawn around the label, whose place in the line it keeps, with the code inside it in no size.
+const CODE = { nodeName: "span", class: "tpl-token-code" };
 
-// The chips over the {{codes}} of a template: a field under its plain name, with the code in its tooltip. focused: the cursor is in the text, so the field it touches shows its code to be changed or deleted letter by letter.
+type Each = { alias: string; words: string } | null;
+
+// What stands over the {{codes}} of a template: a field under its plain name, on the green ground and in the letters it prints in, with its code in the tooltip; one that prints
+// once for each person has a dotted line under it. A repeat or a partial is no field and keeps its code, on grey. A selected field has an edge. focused: the cursor is in the text, so
+// the field it touches shows its code to be changed or deleted letter by letter.
 export function tokenDecorations({ doc, selection }: Pick<EditorState, "doc" | "selection">, focused: boolean): DecorationSet {
   const found: Decoration[] = [];
-  doc.descendants((node, pos) => {
+  // Whom the text is repeated for at this place: by its section, or between {{#each}} and {{/each}}.
+  let section: Each = null;
+  let block: Each = null;
+  doc.descendants((node, pos, parent) => {
+    if (parent === doc) {
+      const isSection = node.type.name === OAK_SECTION;
+      const repeat = isSection ? (node.attrs as SectionAttrs).repeat : null;
+      section = repeat && { alias: PERSON_FIELDS[repeat][0]!.key.split(".")[0]!, words: REPEAT_LABELS[repeat] };
+      if (isSection) block = null;
+    }
+    if (node.isTextblock) {
+      const line = node.textContent.trim();
+      const open = EACH_OPEN_LINE.exec(line);
+      if (open) block = { alias: open[2]!, words: "each " + open[2] };
+      else if (EACH_CLOSE_LINE.test(line)) block = null;
+    }
     if (!node.isText || !node.text) return;
     for (const match of node.text.matchAll(TOKEN)) {
       const from = pos + match.index;
       const to = from + match[0].length;
       const [field] = match[0].matchAll(FIELD_TOKEN);
+      if (!field) {
+        found.push(Decoration.inline(from, to, { class: "tpl-token" }));
+        continue;
+      }
+      const each = [block, section].find((one) => one?.alias === field[1]!.split(".")[0]);
       const touched = focused && selection.empty && selection.from >= from && selection.from <= to;
-      const named = field && !touched ? { class: "tpl-token tpl-token-named", "data-label": ruleFieldLabel(field[1]!), title: match[0] } : { class: "tpl-token" };
-      found.push(Decoration.inline(from, to, named));
+      const selected = touched || (!selection.empty && selection.from < to && selection.to > from);
+      const look = "oak-field oak-field-filled" + (each ? " tpl-token-each" : "") + (selected ? " oak-field-on" : "");
+      const prints = nodeFieldLook(node.marks);
+      if (touched) found.push(Decoration.inline(from, to, { class: look }));
+      else
+        found.push(
+          Decoration.inline(from, to, CODE),
+          Decoration.inline(from, to, { nodeName: "span", class: look + " tpl-token-named", "data-label": fieldPlaceholder(field[1]!, prints), title: match[0] + leadingZeroWords(prints) + (each ? ", for " + each.words : "") }),
+        );
     }
   });
   return DecorationSet.create(doc, found);

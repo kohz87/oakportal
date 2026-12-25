@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 212 invariants. PROPERTY-TESTED 95; TESTED or BY EXAMPLE 7; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 51; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 213 invariants. PROPERTY-TESTED 95; TESTED or BY EXAMPLE 7; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 52; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -242,6 +242,7 @@ Counts: 212 invariants. PROPERTY-TESTED 95; TESTED or BY EXAMPLE 7; COUNTEREXAMP
 | 210 | A document that only goes along to be read is signed by nobody: "Auto-place signature block" puts no box on it and sends none of its text to the AI. Counterexample found: it was read, sent and boxed like the others | src/server/esigning/suggest-signature-fields.ts | COUNTEREXAMPLE, FIXED; by example, with the AI and with the standard placement | tests/integration/esigning-ai-placement.test.ts, batch-envelope-changes.test.ts |
 | 211 | A saved draft of any age opens at a step there is, and one that was further then is not before another now | src/server/generation/drafts/draft-step.ts | PROPERTY-TESTED | src/server/generation/drafts/draft-step.test.ts |
 | 212 | An envelope made without signers gets its boxes once, when somebody signs it: never a second time, never when a person has placed one, and only by somebody who may change envelopes | src/server/esigning/place-waiting-fields.ts | BY EXAMPLE, also twice at the same moment | tests/integration/place-waiting-fields.test.ts, src/app/(staff)/documents/esigning/new/_components/use-wizard-controls-steps.test.tsx |
+| 213 | In the template editor every paragraph outside tables, lists and quotes breaks its lines as on the made page whose values are as long as the fields' names, for any text, font, size, line height, page size and side margins (kerning beside a field, under a pixel, left aside), when the page has room for the paper beside the sections: 1124 px for A4 and 1146 px for Letter, so on a screen from about 1375 px. With less room the paper is narrower than print and lines may break elsewhere. Counterexamples found: the ground of a field took room, spaces at a line's end pushed words down, the workspace's margins and the Letter width were not used, and at 1440 px the Sections column took room from the paper | src/components/editor/token-decorations.ts, src/components/editor/RichEditor.tsx, src/styles/templates.css | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | tests/template-editor-browser.test.ts |
 
 Held by example tests only (not proof):
 

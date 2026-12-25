@@ -8,6 +8,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { WORD_TEMPLATE_EDIT_REFUSAL, WORD_TEMPLATE_LABEL, WORD_TEMPLATE_OFF } from "@/lib/templates/word-template-notes";
+import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -122,6 +123,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           partials={partials.map((partial) => ({ name: partial.name, label: partial.displayName ?? partial.name }))}
           specs={fieldSpecs}
           workspaceMargins={await workspaceMargins(ctx)}
+          isNew={template.version === 1 && isTiptapNode(template.contentJson) && (template.contentJson.content ?? []).every(isBlankBlock)}
+          userId={ctx.userId}
         />
         <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} asksYear={asksYear} />
         </>
