@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { DraftAnswers } from "@/server/esigning/public/load-draft-answers";
 import { isFieldDone } from "../_lib/is-field-done";
+import { nameUnprintable } from "../_lib/name-unprintable";
 import { nextNeededField } from "../_lib/next-needed-field";
 import { pictureKind } from "../_lib/picture-kind";
 import { primaryAction } from "../_lib/primary-action";
 import { progressNoun } from "../_lib/progress-noun";
 import { signingProgress } from "../_lib/signing-progress";
-import type { FieldGuide, FieldProblemNote, OtherMark, PageSize, SignDocument, SignField, SignatureKind } from "../_lib/signing-model";
+import type { FieldGuide, FieldProblemNote, OtherMark, OthersNote, PageSize, SignDocument, SignField, SignatureKind } from "../_lib/signing-model";
 import { DeclineDialog } from "./DeclineDialog";
 import { FinishLaterDialog } from "./FinishLaterDialog";
 import { RemovePictureDialog } from "./RemovePictureDialog";
@@ -37,6 +38,11 @@ type OpenDialog =
 // the pictures go as signature and initials.
 const NOT_IN_FORM = new Set(["DATE_SIGNED"]);
 
+const OTHERS_NOTE_TEXT: Record<OthersNote, string> = {
+  filling: "Others are signing too and may still fill in boxes on these documents.",
+  unread: "We couldn't show what others filled in. Refresh the page before you sign.",
+};
+
 // The signing page's working surface: the header, the problems, the documents, and the one form the answers post from. The form
 // is always rendered, so every answer reaches the post whichever document is showing. Dialogs sit beside the form, not inside it.
 export function SigningSurface({
@@ -47,6 +53,7 @@ export function SigningSurface({
   initialsSuggestion,
   documents,
   marks,
+  othersNote = null,
   problems,
   focusFieldId,
   frozen,
@@ -62,6 +69,7 @@ export function SigningSurface({
   initialsSuggestion: string;
   documents: SignDocument[];
   marks: OtherMark[];
+  othersNote?: OthersNote | null;
   problems: FieldProblemNote[];
   focusFieldId: string | null;
   frozen: boolean;
@@ -156,10 +164,12 @@ export function SigningSurface({
       };
 
   // A note on a signature or initials box goes once that box is filled, however it was filled (a restored copy too).
-  const shownNotes = notes.filter((note) => {
-    const field = allFields.find((item) => item.id === note.fieldId);
-    return !field || pictureKind(field.type) === null || !isFieldDone(field, answers);
-  });
+  const shownNotes = notes
+    .filter((note) => {
+      const field = allFields.find((item) => item.id === note.fieldId);
+      return !field || pictureKind(field.type) === null || !isFieldDone(field, answers);
+    })
+    .map((note) => (note.at ? { ...note, message: nameUnprintable(note.message, answers.fields[note.fieldId] ?? "", note.at) } : note));
 
   // Any change to an answer drops the problem note on it, so a fixed answer stops being listed.
   function changeField(id: string, value: string) {
@@ -239,6 +249,7 @@ export function SigningSurface({
           if (field) goTo(field);
         }}
       />
+      {othersNote ? <p className="foot-note">{OTHERS_NOTE_TEXT[othersNote]}</p> : null}
       <SigningDocuments
         documents={documents}
         marks={marks}
@@ -307,7 +318,7 @@ export function SigningSurface({
           value={answers.fields[dialog.field.id] ?? ""}
           prefill={dialog.field.type === "NAME" ? signerName : ""}
           box={dialog.box}
-          problem={notes.find((note) => note.fieldId === dialog.field.id)?.message ?? ""}
+          problem={shownNotes.find((note) => note.fieldId === dialog.field.id)?.message ?? ""}
           onSave={(value) => {
             changeField(dialog.field.id, value);
             setDialog(null);

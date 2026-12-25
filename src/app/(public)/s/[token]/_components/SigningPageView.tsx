@@ -7,6 +7,7 @@ import { consentText } from "@/server/esigning/public/consent-text";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { PreviewFreeze } from "@/components/public/PreviewFreeze";
 import type { LinkContext } from "../_lib/load-link-context";
+import type { OthersNote } from "../_lib/signing-model";
 import type { SigningNoticeCode } from "../_lib/signing-notice";
 import { sessionLapsed } from "../_lib/session-lapsed";
 import { needsCodeForFiles } from "../_lib/needs-code-for-files";
@@ -36,6 +37,8 @@ export interface SigningPageViewProps {
   senderName?: string | null;
   /** What other signers have already put on this signer's documents. */
   others?: OtherSignatureRow[];
+  /** What to say of others on these documents: somebody may still fill in boxes, or what they filled in could not be read. */
+  othersNote?: OthersNote | null;
   /** The signer's saved progress, on the signing screen only; null when it could not be read. */
   draft?: DraftAnswers | null;
   /** The finish screen of a signer who has signed; not given otherwise. */
@@ -47,7 +50,7 @@ export interface SigningPageViewProps {
 }
 
 // Chooses the one panel the signer needs right now.
-export function SigningPageView({ token, link, notice, problems = [], preview, next, senderName = null, others = [], draft, finish = null, saved, auto = null }: SigningPageViewProps) {
+export function SigningPageView({ token, link, notice, problems = [], preview, next, senderName = null, others = [], othersNote = null, draft, finish = null, saved, auto = null }: SigningPageViewProps) {
   const { session } = link;
   const panels = auto ? (
     <AutoSignPanel token={token} {...auto} />
@@ -65,6 +68,7 @@ export function SigningPageView({ token, link, notice, problems = [], preview, n
           problems={problems}
           senderName={senderName ?? next?.senderName}
           others={others}
+          othersNote={othersNote}
           draft={draft}
           saved={saved}
         />

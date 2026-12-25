@@ -21,6 +21,7 @@ import { SIGNING_GRANTS } from "./helpers/signing-constants";
 import { postSigningForm } from "./helpers/post-signing-form";
 import { tokenFromLink } from "./helpers/token-from-link";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // A small real PNG with visible ink, so the signature passes the blank check.
 const PNG_DATA_URL =
@@ -46,7 +47,7 @@ afterAll(async () => {
 type Extra = { type: "TEXT" | "NAME" | "CHECKBOX"; label: string; page: number; x: number; y: number; width: number; height: number };
 
 // `only` replaces the usual answer fields with the ones given; the signature stays.
-async function setUp(label: string, only?: Extra[]) {
+async function setUp(label: string, only?: Extra[], signer = "Mei Ling Tan") {
   const staff = await makeVaultUser(label, SIGNING_GRANTS);
   staffs.push(staff);
   const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Share transfer", companyId: staff.company.id });
@@ -59,7 +60,7 @@ async function setUp(label: string, only?: Extra[]) {
   const { recipients } = await setEnvelopeRecipients(staff.ctx, {
     envelopeId,
     signingOrder: "SEQUENTIAL",
-    recipients: [{ name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode: false, documentIds: [doc] }],
+    recipients: [{ name: signer, email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode: false, documentIds: [doc] }],
   });
   const recipientId = recipients[0]!.id;
   const at = { envelopeDocumentId: doc, recipientId };
@@ -91,7 +92,7 @@ async function setUp(label: string, only?: Extra[]) {
   const link = await resolveSigningToken(token);
   if (!link) throw new Error("The link did not resolve");
   const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId);
-  await recordConsent(ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ip, userAgent, now: new Date() });
+  await recordConsent(ctx, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId: link.envelopeId, ip, userAgent, now: new Date() });
   const defs = await db.esigningDocumentFieldDefinition.findMany({ where: { envelopeId } });
   const byLabel = (label: string) => defs.find((d) => d.label === label)?.id ?? "";
   const unlabelled = defs.find((d) => d.type === "TEXT" && d.label === null)?.id ?? "";
@@ -210,6 +211,24 @@ describe("signing answers that do not fit, and required boxes", () => {
     const s = await setUp("Narrow name box", [{ type: "NAME", label: "Full name", page: 1, x: 0.1, y: 0.3, width: 0.08, height: 0.05 }]);
     const res = await sign(s, { ["field-" + s.byLabel("Full name")]: "Balasubramaniam" });
     expect(new URL(res.headers.get("location")!, "https://sign.kopi.example").searchParams.get("msg")).toBe("signed");
+    expect(await statusOf(s)).toBe("SIGNED");
+  });
+
+  it("refuses an answer that would print as question marks, says where the letters stand, and signs once they are changed", async () => {
+    const s = await setUp("Letters no font prints");
+    const typed = "Director ส ว";
+    const res = await sign(s, { ["field-" + s.job]: typed, ["field-" + s.agree]: "on" });
+    const location = new URL(res.headers.get("location")!, "https://sign.kopi.example");
+    expect(location.searchParams.getAll("f")).toEqual([s.job + ".print.9-11"]);
+    expect(decodeURIComponent(location.href)).not.toMatch(/[สว]|Director/);
+    expect(await statusOf(s)).not.toBe("SIGNED");
+    await sign(s, { ["field-" + s.job]: "Director", ["field-" + s.agree]: "on" });
+    expect(await statusOf(s)).toBe("SIGNED");
+  });
+
+  it("never traps a signer whose name staff wrote in letters no font prints", async () => {
+    const s = await setUp("Name staff wrote", [{ type: "NAME", label: "Full name", page: 1, x: 0.1, y: 0.3, width: 0.5, height: 0.05 }], "สมชาย");
+    await sign(s, { ["field-" + s.byLabel("Full name")]: "สมชาย" });
     expect(await statusOf(s)).toBe("SIGNED");
   });
 });

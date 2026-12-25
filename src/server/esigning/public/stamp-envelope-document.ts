@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Ctx } from "@/lib/ctx/types";
 import { readStoredFile } from "@/lib/storage/read-file";
 import type { CompletionBundle } from "./load-completion-bundle";
+import { printedFieldText } from "./printed-field-text";
 import { readSourceDocument } from "./read-source-document";
 import type { FontReport } from "@/lib/pdf-fonts";
 import { stampSignedPdf, type StampPlacement } from "./stamp-signed-pdf";
@@ -43,7 +44,7 @@ export async function stampEnvelopeDocument(
       placements.push({ ...box, kind: "image", png, signatureId });
       continue;
     }
-    const text = def.type === "CHECKBOX" ? (value.value === "on" ? "X" : "") : (value.value ?? "");
+    const text = printedFieldText(def.type, value.value);
     if (text === "") continue;
     placements.push({ ...box, kind: "text", text });
   }

@@ -41,6 +41,7 @@ import { postSigningForm } from "./helpers/post-signing-form";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // A small RGBA PNG (the colour type the signing page sends), solid grey, built in memory. Its shade changes the bytes.
 function pngDataUrl(width: number, height: number, shade = 180): string {
@@ -102,7 +103,7 @@ async function setUp(label: string, options: { secondSigner?: boolean; requiresA
   if (options.consent !== false) {
     for (const recipientId of [t.recipientId, second.id]) {
       await recordConsent(publicSigningCtx(t.staff.workspaceId, "Signer", recipientId), {
-        recipientId,
+        recipientId, sessionVersion: await sessionVersionOf(recipientId),
         envelopeId: t.envelopeId,
         accessVerified: false,
         ip: IP,
@@ -257,7 +258,7 @@ describe("saved progress on the signing page", () => {
     const ctxB = publicSigningCtx(declined.t.staff.workspaceId, SECOND, declined.second.id);
     await declineToSign(ctxB, {
       envelopeId: declined.t.envelopeId,
-      recipientId: declined.second.id,
+      recipientId: declined.second.id, sessionVersion: await sessionVersionOf(declined.second.id),
       reason: "Made-up reason",
       accessVerified: true,
       ip: IP,

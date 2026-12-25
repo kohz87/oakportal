@@ -29,6 +29,7 @@ import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_GRANTS, SIGNING_ORIGIN } from "./helpers/signing-constants";
 import { tokenFromLink } from "./helpers/token-from-link";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // Other signers' pictures on a signing page: only after the code and consent, only on documents this signer may see, and only as
 // a PNG from the picture route. Made-up people and addresses only. No failure message carries a link or a token.
@@ -77,7 +78,7 @@ const pngUrl = (rgba: Uint8Array) => "data:image/png;base64," + Buffer.from(enco
 
 // A signer consents, then signs their signature box (the way the page does, through the same services).
 async function consentAndSign(ws: string, envelopeId: string, recipientId: string, accessVerified: boolean) {
-  await recordConsent(publicSigningCtx(ws, "Signer", recipientId), { recipientId, envelopeId, accessVerified, ip, userAgent, now: new Date() });
+  await recordConsent(publicSigningCtx(ws, "Signer", recipientId), { recipientId, sessionVersion: await sessionVersionOf(recipientId), envelopeId, accessVerified, ip, userAgent, now: new Date() });
   await submitSignature(publicSigningCtx(ws, "Signer", recipientId), {
     envelopeId,
     recipientId,
@@ -130,7 +131,7 @@ describe("other signers' signatures on the signing page", () => {
     const t = await sentSigningEnvelope("other-sigs-empty", { requiresAccessCode: false, secondSigner: true });
     workspaces.push(t.staff.workspaceId);
     await recordConsent(publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId), {
-      recipientId: t.recipientId,
+      recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId),
       envelopeId: t.envelopeId,
       accessVerified: false,
       ip,
@@ -152,7 +153,7 @@ describe("other signers' signatures on the signing page", () => {
     await db.esigningEnvelopeRecipient.update({ where: { id: ravi.id }, data: { name: "Ravi Kumar" } });
     await consentAndSign(t.staff.workspaceId, t.envelopeId, ravi.id, false);
     await recordConsent(publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId), {
-      recipientId: t.recipientId,
+      recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId),
       envelopeId: t.envelopeId,
       accessVerified: false,
       ip,
@@ -162,7 +163,8 @@ describe("other signers' signatures on the signing page", () => {
 
     const ctx = publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId);
     const rows = await loadOtherSignatures(ctx, { recipientId: t.recipientId, accessVerified: true, now: new Date() });
-    expect(rows.map((row) => row.signerName)).toEqual(["Ravi Kumar"]);
+    // One picture; the date Ravi signed on stands there as words.
+    expect(rows.filter((row) => row.kind !== "text").map((row) => row.signerName)).toEqual(["Ravi Kumar"]);
 
     const field = await signatureFieldOf(ravi.id);
     const res = await getPicture(t.token, field.id);
@@ -183,7 +185,7 @@ describe("other signers' signatures on the signing page", () => {
     expect(before.status).toBe(404);
 
     await recordConsent(publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId), {
-      recipientId: t.recipientId,
+      recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId),
       envelopeId: t.envelopeId,
       accessVerified: false,
       ip,
@@ -205,7 +207,7 @@ describe("other signers' signatures on the signing page", () => {
 
     // Mei consents after passing the code, so the only thing left to vary is the cookie.
     await recordConsent(publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId), {
-      recipientId: t.recipientId,
+      recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId),
       envelopeId: t.envelopeId,
       accessVerified: true,
       ip,
@@ -259,7 +261,7 @@ describe("other signers' signatures on the signing page", () => {
     const raviId = recipients[1]!.id;
     const token = tokenFromLink(sent.links.find((link) => link.recipientId === meiId)!.url);
     await consentAndSign(staff.workspaceId, envelopeId, raviId, false);
-    await recordConsent(publicSigningCtx(staff.workspaceId, "Mei Ling Tan", meiId), { recipientId: meiId, envelopeId, accessVerified: false, ip, userAgent, now: new Date() });
+    await recordConsent(publicSigningCtx(staff.workspaceId, "Mei Ling Tan", meiId), { recipientId: meiId, sessionVersion: await sessionVersionOf(meiId), envelopeId, accessVerified: false, ip, userAgent, now: new Date() });
 
     const rows = await loadOtherSignatures(publicSigningCtx(staff.workspaceId, "Mei Ling Tan", meiId), { recipientId: meiId, accessVerified: true, now: new Date() });
     expect(rows).toEqual([]);
@@ -301,7 +303,7 @@ describe("other signers' signatures on the signing page", () => {
     const consented = await sentSigningEnvelope("other-sigs-session", { requiresAccessCode: true });
     workspaces.push(consented.staff.workspaceId);
     await recordConsent(publicSigningCtx(consented.staff.workspaceId, "Mei Ling Tan", consented.recipientId), {
-      recipientId: consented.recipientId,
+      recipientId: consented.recipientId, sessionVersion: await sessionVersionOf(consented.recipientId),
       envelopeId: consented.envelopeId,
       accessVerified: true,
       ip,

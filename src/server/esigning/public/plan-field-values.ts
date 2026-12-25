@@ -12,11 +12,13 @@ export interface PlannedWrite {
   image: "signature" | "initials" | null;
 }
 
-export type FieldProblemWhy = "required" | "long" | "tick" | "signature" | "initials" | "fit";
+export type FieldProblemWhy = "required" | "long" | "tick" | "signature" | "initials" | "fit" | "print";
 
 export interface FieldProblem {
   fieldId: string;
   why: FieldProblemWhy;
+  /** For "print": where the characters that can't be printed stand in the trimmed answer (NFC), counted in characters. Never the characters. */
+  at?: number[];
 }
 
 export type FieldPlan =

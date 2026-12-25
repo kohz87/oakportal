@@ -79,13 +79,13 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     signature: signatureBytes !== null,
     initials: initialsBytes !== null,
   });
-  const unfit = await findUnfitAnswers(sctx, session.documents, input.inputs);
+  const unfit = await findUnfitAnswers(sctx, session.documents, input.inputs, session.recipient.name);
   if (!plan.ok || unfit.length > 0) {
     // Listed in the order the signer reads the fields. Nothing is stored or recorded for a refused attempt.
     const order = session.documents.flatMap((d) => sortSignerFields(d.fields)).map((f) => f.id);
     const problems = [...(plan.ok ? [] : plan.problems), ...unfit].sort((x, y) => order.indexOf(x.fieldId) - order.indexOf(y.fieldId));
     const fieldErrors = plan.ok ? {} : { ...plan.fieldErrors };
-    for (const problem of unfit) fieldErrors[problem.fieldId] = ["This answer does not fit its box."];
+    for (const problem of unfit) fieldErrors[problem.fieldId] = [problem.why === "print" ? "This answer has characters that can't be printed." : "This answer does not fit its box."];
     throw new FieldProblemsError(problems, fieldErrors);
   }
   // The server decides whether a saved picture was used, by comparing it with the staff signer's own.
@@ -105,6 +105,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
   const outcome = await signEnvelope(sctx, {
     envelopeId: input.envelopeId,
     recipientId: input.recipientId,
+    sessionVersion: session.recipient.sessionVersion,
     writes: plan.writes,
     signatureFileId,
     initialsFileId,

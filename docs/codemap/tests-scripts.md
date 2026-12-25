@@ -117,6 +117,12 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
 tests/integration/esigning-other-signatures.test.ts — Other signers' signatures and the sender name on the signing page: who may see them and when, and the session-ended redirect
+tests/integration/resolution-signature-blocks.test.ts — Who signs the seeded resolution, and the old one with typed lines, in the real print
+tests/integration/esigning-source-changes.test.ts — A document or vault file changed, unlocked or deleted before or after signing, and the names of the files that come back
+tests/integration/esigning-decline-voided.test.ts — Declining, voiding and correcting an email at the same moment: whichever comes second changes nothing
+tests/integration/esigning-other-answers.test.ts — What earlier signers typed, ticked and dated on a later signer's page, and the line about others still filling in
+tests/integration/esigning-deleted-company.test.ts — A draft of a deleted company is not sent, also when the two happen at the same moment
+tests/integration/esigning-auto-sign-reads-first.test.ts — One-press signing leads to the ordinary page when others filled in words or ticks (the date of signing alone does not count)
 tests/integration/esigning-per-box.test.ts — Each signature and initials box must be applied on its own: finish refusals, saved progress per box and older saved progress
 tests/integration/esigning-seed-sign.test.ts — The demo seed's signing step applies every signature box
 tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
@@ -327,6 +333,7 @@ tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, conn
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
 tests/envelope-signers-browser.test.ts — The signers and copies of an envelope in Chrome from 390 to 1440 px: nothing wider than its box, no words over each other, no menu cut off
 tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
@@ -1242,6 +1249,9 @@ tests/integration/forms-review-state.test.ts — Integration tests for review st
 tests/integration/forms-signature.test.ts — Integration: a drawn signature on the public form (PNG stored whole, typed name, refusals)
 tests/integration/forms-staff-notice.test.ts — Integration tests for the staff email on submit (mail mocked, never to the respondent)
 tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
+tests/integration/helpers/wait-for-lock.ts — Waits until another connection waits for a lock the test holds
+tests/integration/helpers/sent-field-envelope.ts — A sent envelope with any documents, signers and boxes, and the ways to act as each signer
+tests/integration/helpers/session-version-of.ts — The version of a signer's page as it stands now, for consent and decline calls
 tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
 tests/integration/helpers/mail-leaves.ts — Test double: writes mail to the outbox but reports it as sent by smtp
 tests/integration/helpers/make-response-fixture.ts — A workspace with one staff member (all forms permissions unless given), a made-up published form with a name, a company, an email question
@@ -1377,6 +1387,7 @@ tests/helpers/texts-of-pdf.ts — What stands where in a PDF by pdf.js's own lis
 tests/helpers/without-installed-fonts.ts — Runs something as on a server that has none of the document fonts installed
 tests/helpers/word-lost-looks.ts — Made-up Word files with looks Oakportal has not, each with the note that has to hold it
 tests/helpers/word-print-bodies.ts — Made-up Word files that must print in Oakportal as they do in Word
+tests/helpers/typed-lines-resolution-doc.ts — The seeded resolution as it was before signature blocks, with typed lines
 tests/helpers/word-print-shapes.ts — More made-up Word files that must print as in Word: numbers, rows over pages, lines through text, colours
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/date-pick-heard-browser.test.ts — In Chrome: a calendar pick reaches a parent's React onChange, and the form closing card warns and asks

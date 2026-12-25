@@ -23,6 +23,7 @@ import { makeRole } from "./helpers/make-role";
 import { makeSharePointConnector, SHAREPOINT_VALUES } from "./helpers/make-sharepoint-connector";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { personCtx } from "./helpers/person-ctx";
+import { sentFieldEnvelope } from "./helpers/sent-field-envelope";
 
 const GRANTS: Parameters<typeof makeVaultUser>[1] = [
   ["esigning", "CREATE"], ["esigning", "READ"], ["esigning", "UPDATE"], ["esigning", "APPROVE"], ["companies", "READ"], ["companies", "UPDATE"],
@@ -111,6 +112,33 @@ describe("queueing when an envelope completes", () => {
     await db.connector.create({ data: { workspaceId: broken.staff.workspaceId, type: "SHAREPOINT", name: "Microsoft 365", provider: "microsoft-graph", isDefault: true, status: "ENABLED", configEncrypted: encryptText("{not json") } });
     await completeEnvelope(broken.staff, { withCompany: false });
     expect(await rowsOf(broken.staff.workspaceId)).toHaveLength(0);
+  });
+});
+
+describe("a document that went along for reading", () => {
+  const filed = async (label: string, documents: { name: string; toRead?: boolean }[]) => {
+    const { staff, system } = await setup(label);
+    const { drive } = installFakeDrive();
+    const t = await sentFieldEnvelope(staff, { order: "PARALLEL", documents, signers: [{ name: "ZZ Ravi" }], fields: documents.flatMap((one, doc) => (one.toRead ? [] : [{ signer: 0, doc, type: "SIGNATURE" as const }])) });
+    await t.consent(0);
+    await t.sign(0);
+    expect(await runSharePointFilings(system)).toEqual({ filed: documents.length, failed: 0 });
+    const audits = await db.auditLog.findMany({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_SHAREPOINT_FILED" } });
+    return { names: drive.children(drive.folderAt("Ad hoc signing/" + YEAR)!.id).map((item) => item.name).sort(), summaries: audits.map((one) => one.summary).sort() };
+  };
+
+  it("is filed as sent for reading, beside the signed one, and the trail does not call it signed", async () => {
+    const { names, summaries } = await filed("sp-reading", [{ name: "ZZ Deed.pdf" }, { name: "ZZ Fee table.pdf", toRead: true }]);
+    expect(names).toEqual(["ZZ Deed (signed).pdf", "ZZ Fee table (sent for reading).pdf"]);
+    expect(summaries).toEqual([
+      "Filed the signed copy of ZZ Deed in SharePoint as ZZ Deed (signed).pdf",
+      "Filed ZZ Fee table (sent for reading) in SharePoint as ZZ Fee table (sent for reading).pdf",
+    ].sort());
+  });
+
+  it("is filed as signed when it comes back and is signed, and as read once when it is read again", async () => {
+    const { names } = await filed("sp-reading-back", [{ name: "ZZ Resolution (sent for reading).pdf" }, { name: "ZZ Table (sent for reading).pdf", toRead: true }]);
+    expect(names).toEqual(["ZZ Resolution (signed).pdf", "ZZ Table (sent for reading).pdf"]);
   });
 });
 

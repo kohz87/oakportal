@@ -30,6 +30,7 @@ import { makeVaultUser } from "./helpers/make-vault-user";
 import { SIGNING_GRANTS } from "./helpers/signing-constants";
 import { tokenFromLink } from "./helpers/token-from-link";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // Only the switches the tests need. Passthrough by default; a test turns one on.
 const state = vi.hoisted(() => ({ forceLarge: false, failCombine: false, holdAfter: false, held: [] as (() => Promise<void>)[] }));
@@ -138,7 +139,7 @@ async function completeEnvelope(options: { twice?: boolean; signer?: { name: str
   if (!link) throw new Error("The signing link did not resolve");
   const signing = publicSigningCtx(link.workspaceId, signer.name, link.recipientId);
   const now = new Date();
-  await recordConsent(signing, { recipientId: link.recipientId, envelopeId, ip: "203.0.113.7", userAgent: "vitest", now });
+  await recordConsent(signing, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId, ip: "203.0.113.7", userAgent: "vitest", now });
   const done = await submitSignature(signing, {
     envelopeId,
     recipientId: link.recipientId,

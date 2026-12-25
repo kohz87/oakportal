@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DOCUMENT_CHANGED, findSendProblems, type SendSnapshot } from "./find-send-problems";
+import { COMPANY_DELETED, DOCUMENT_CHANGED, findSendProblems, type SendSnapshot } from "./find-send-problems";
 import { sendProblemsMessage } from "./send-problems-message";
 
 function snapshot(overrides: Partial<SendSnapshot> = {}): SendSnapshot {
@@ -29,6 +29,13 @@ describe("findSendProblems", () => {
     const problems = findSendProblems(snapshot({ documents: [{ id: "d1", fileName: "Consent letter.pdf", problem: "Consent letter.pdf is a draft again." }] }));
     expect(problems).toEqual([{ code: DOCUMENT_CHANGED, message: "Consent letter.pdf is a draft again.", envelopeDocumentId: "d1" }]);
     expect(sendProblemsMessage(problems)).toBe("Consent letter.pdf is a draft again.");
+  });
+
+  it("says outright that the company is deleted", () => {
+    const problems = findSendProblems(snapshot({ companyDeleted: true }));
+    expect(problems.map((p) => p.code)).toEqual([COMPANY_DELETED]);
+    expect(sendProblemsMessage(problems)).toBe("The company of this envelope has been deleted. Restore the company, or choose another one, before sending.");
+    expect(findSendProblems(snapshot({ companyDeleted: false }))).toEqual([]);
   });
 
   it("lets a document that goes along to be read go without a signature, but not an envelope where a signer has none", () => {

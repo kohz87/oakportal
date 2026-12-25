@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
+import { LIVE_STATUSES } from "../live-statuses";
 import { recordMailOutcome } from "../record-mail-outcome";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -8,6 +9,7 @@ import { ConflictError, ValidationError } from "@/lib/errors";
 import { discardDraftFiles } from "./discard-draft-files";
 import { notifySenderOfDecline } from "./notify-sender-of-decline";
 import { takeDrafts } from "./take-drafts";
+import { takeSigningLock } from "./take-signing-lock";
 import { loadSigningSession } from "./load-signing-session";
 import { signerCtx } from "./signer-ctx";
 import { writeSigningEvent } from "./write-signing-event";
@@ -17,7 +19,7 @@ import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 // Whether that mail went is recorded on the envelope, so the signer's page and staff never claim more than happened.
 export async function declineToSign(
   ctx: Ctx,
-  input: { envelopeId: string; recipientId: string; reason: string; accessVerified: boolean; ip: string | null; userAgent: string | null; now: Date },
+  input: { envelopeId: string; recipientId: string; sessionVersion: number; reason: string; accessVerified: boolean; ip: string | null; userAgent: string | null; now: Date },
 ): Promise<void> {
   const db = getScopedDb(ctx);
   const reason = input.reason.trim();
@@ -34,15 +36,22 @@ export async function declineToSign(
   }
   const sctx = signerCtx(ctx, session.recipient.name);
   const draftFileIds = await db.$transaction(async (tx) => {
+    await takeSigningLock(tx, input.envelopeId);
+    // The envelope first: voided or completed in the meantime, nothing is declined, written or mailed.
+    const closed = await tx.esigningEnvelope.updateMany({
+      where: { id: input.envelopeId, workspaceId: ctx.workspaceId, status: { in: LIVE_STATUSES } },
+      data: { status: "DECLINED" },
+    });
+    if (closed.count !== 1) throw new ConflictError("This document can no longer be declined here.");
     const updated = await tx.esigningEnvelopeRecipient.updateMany({
-      where: { id: input.recipientId, workspaceId: ctx.workspaceId, status: { notIn: ["SIGNED", "DECLINED"] } },
+      where: {
+        id: input.recipientId, workspaceId: ctx.workspaceId, status: { notIn: ["SIGNED", "DECLINED"] },
+        // The email may have been corrected since the page was read: the link then belongs to somebody else.
+        sessionVersion: input.sessionVersion,
+      },
       data: { status: "DECLINED", declinedAt: input.now, declineReason: reason },
     });
     if (updated.count !== 1) throw new ConflictError("This document is already closed for this signer.");
-    await tx.esigningEnvelope.updateMany({
-      where: { id: input.envelopeId, workspaceId: ctx.workspaceId, status: { in: ["SENT", "IN_PROGRESS"] } },
-      data: { status: "DECLINED" },
-    });
     await writeSigningEvent(tx, sctx, {
       envelopeId: input.envelopeId,
       recipientId: input.recipientId,

@@ -4,6 +4,10 @@ import { findEmailProblems } from "./find-email-problems";
 // The problem of a document that is no longer the one that was added.
 export const DOCUMENT_CHANGED = "DOCUMENT_CHANGED";
 
+// The problem of a draft whose company is in the recycle bin, and what is said about it.
+export const COMPANY_DELETED = "COMPANY_DELETED";
+export const COMPANY_DELETED_MESSAGE = "The company of this envelope has been deleted. Restore the company, or choose another one, before sending.";
+
 export interface SendProblem {
   code: string;
   message: string;
@@ -21,6 +25,7 @@ export interface SendSnapshot {
   // The printed title and company name: read by the warnings before sending, not by the blocking rules.
   title?: string;
   companyName?: string | null;
+  companyDeleted?: boolean;
   // problem: why a document cannot be sent as it stands (checkGeneratedSources), when it was changed since it was added.
   // toRead: it goes along to be read, so it needs no signature.
   documents: { id: string; fileName: string; problem?: string | null; toRead?: boolean | null }[];
@@ -43,6 +48,7 @@ export function findSendProblems(snapshot: SendSnapshot, now: Date = new Date())
   if (snapshot.status !== "DRAFT") {
     problems.push({ code: "NOT_DRAFT", message: "Only a draft can be sent." });
   }
+  if (snapshot.companyDeleted) problems.push({ code: COMPANY_DELETED, message: COMPANY_DELETED_MESSAGE });
   if (!snapshot.expiryDays && snapshot.expiresAt && snapshot.expiresAt.getTime() <= now.getTime()) {
     problems.push({
       code: "EXPIRY_PASSED",

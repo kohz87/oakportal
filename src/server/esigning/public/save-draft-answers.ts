@@ -14,6 +14,7 @@ import { loadDraftPictureFiles } from "./load-draft-picture-files";
 import { loadSigningSession } from "./load-signing-session";
 import { readDraftPicture, type DraftImage, type DraftPicture } from "./read-draft-picture";
 import { signerCtx } from "./signer-ctx";
+import { takeSigningLock } from "./take-signing-lock";
 
 export interface SaveDraftInput {
   envelopeId: string;
@@ -78,7 +79,7 @@ export async function saveDraftAnswers(ctx: Ctx, input: SaveDraftInput): Promise
       early[kind] = current && current.sha256 === picture.sha256 ? current.id : await storePicture(kind, picture.bytes);
     }
     const outcome = await getScopedDb(ctx).$transaction(async (tx: ScopedTx): Promise<TxOutcome> => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.envelopeId}))`;
+      await takeSigningLock(tx, input.envelopeId);
       const [envelope] = await tx.$queryRaw<{ id: string; title: string; status: string; expiresAt: Date | null }[]>`
         SELECT id, title, status, "expiresAt" FROM "EsigningEnvelope"
         WHERE id = ${input.envelopeId} AND "workspaceId" = ${ctx.workspaceId} FOR NO KEY UPDATE`;

@@ -18,6 +18,7 @@ import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -98,7 +99,7 @@ describe("loadSignerDocumentFile access rules", () => {
       // Before consent the signer is on the consent screen and sees nothing.
       expect(await meiFile(docA)).toBeNull();
 
-      await recordConsent(meiCtx, { recipientId: mei!.id, envelopeId, ip, userAgent, now });
+      await recordConsent(meiCtx, { recipientId: mei!.id, sessionVersion: await sessionVersionOf(mei!.id), envelopeId, ip, userAgent, now });
       // Without the one-time code in this browser, nothing is served.
       expect(await meiFile(docA, false)).toBeNull();
       // Assigned documents are served with the bytes whose hash was taken at send.
@@ -126,7 +127,7 @@ describe("loadSignerDocumentFile access rules", () => {
       expect(await meiFile(docA)).not.toBeNull();
 
       // Ravi's turn: he sees only the documents assigned to him.
-      await recordConsent(raviCtx, { recipientId: ravi!.id, envelopeId, ip, userAgent, now });
+      await recordConsent(raviCtx, { recipientId: ravi!.id, sessionVersion: await sessionVersionOf(ravi!.id), envelopeId, ip, userAgent, now });
       expect((await raviFile(docA))?.name).toBe("Retainer agreement.pdf");
       expect(await raviFile(docB)).toBeNull();
 

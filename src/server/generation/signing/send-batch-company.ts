@@ -91,7 +91,7 @@ export async function sendBatchCompany(ctx: Ctx, input: unknown): Promise<SentCo
     assertNothingBlank(documents);
     // Read from the files that were made, not from what the page says.
     const wordIds = documents.filter((one) => isOakDocTemplate(one.contentJson)).map(({ id }) => id);
-    const plan = await planSigners(ctx, { companyId: args.companyId, documents: documents.map((one) => ({ id: one.id, name: one.title, marks: readDocumentAnchors(one), word: wordIds.includes(one.id) })) });
+    const plan = await planSigners(ctx, { companyId: args.companyId, documents: documents.map((one) => ({ id: one.id, name: one.title, marks: readDocumentAnchors(one), html: one.content, word: wordIds.includes(one.id) })) });
     const emailOf = new Map(args.signers.map(({ key, email }) => [key, email]));
     const checked = plan.signers.map((signer) => ({ ...signer, email: emailOf.get(signer.key) ?? "" }));
     if (args.send) {

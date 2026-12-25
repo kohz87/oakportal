@@ -34,6 +34,7 @@ import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // Signer-side behaviour: the initials pad, the decline mail outcome, the void after a signature, what the finished page
 // may promise, and the completion mail with no public address. Made-up people and addresses only. No test prints a
@@ -320,49 +321,50 @@ describe("the issued PDF", () => {
   });
 });
 
+// The first signer declines; gives what their page then says.
+async function declineFirst(t: Awaited<ReturnType<typeof sentEnvelope>>) {
+  const signer = { envelopeId: t.envelopeId, recipientId: t.signers[0]!.id, accessVerified: true };
+  const ctx = publicSigningCtx(t.ws, "Signer", signer.recipientId);
+  await declineToSign(ctx, { ...signer, sessionVersion: await sessionVersionOf(signer.recipientId), reason: "The price is wrong", ip: null, userAgent: null, now: new Date() });
+  return loadSignerNextSteps(ctx, signer);
+}
+
 describe("decline and the mail to the sender", () => {
   it("records a sent decline notice when the mail left by SMTP", async () => {
     const t = await sentEnvelope();
-    const [mei] = t.signers;
     mail.send.mockResolvedValueOnce({ id: "smtp-1", mode: "smtp" });
-    await declineToSign(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, reason: "The price is wrong", accessVerified: true, ip: null, userAgent: null, now: new Date() });
+    const steps = await declineFirst(t);
     const sent = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: "EMAIL_SENT" } });
     expect(sent.length).toBe(1);
     expect(sent[0]!.recipientId).toBeNull();
     expect(eventMailOutcome(sent[0]!.metadata).mail).toBe("decline");
-    const steps = await loadSignerNextSteps(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, accessVerified: true });
     expect(steps.senderToldOfDecline).toBe(true);
   });
 
   it("records a decline notice kept in the outbox as not emailed, because email is not set up", async () => {
     const t = await sentEnvelope();
-    const [mei] = t.signers;
-    await declineToSign(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, reason: "The price is wrong", accessVerified: true, ip: null, userAgent: null, now: new Date() });
+    const steps = await declineFirst(t);
     const failed = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: "EMAIL_FAILED" } });
     expect(failed.length).toBe(1);
     expect(eventMailOutcome(failed[0]!.metadata)).toEqual({ mail: "decline", maybeSent: false, notEmailed: true });
-    const steps = await loadSignerNextSteps(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, accessVerified: true });
     expect(steps.senderToldOfDecline).toBe(false);
   });
 
   it("still declines when the mail throws, and records the failure", async () => {
     const t = await sentEnvelope();
-    const [mei] = t.signers;
     mail.send.mockRejectedValueOnce(new Error("Mail server refused the message"));
-    await declineToSign(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, reason: "The price is wrong", accessVerified: true, ip: null, userAgent: null, now: new Date() });
+    await declineFirst(t);
     expect((await db.esigningEnvelope.findFirstOrThrow({ where: { id: t.envelopeId } })).status).toBe("DECLINED");
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId: t.envelopeId, action: "EMAIL_FAILED" } })).toBe(1);
   });
 
   it("records a mail that may have been sent as sent, with maybeSent", async () => {
     const t = await sentEnvelope();
-    const [mei] = t.signers;
     mail.send.mockRejectedValueOnce(new AppError("The mail may have gone out", "MAIL_GRAPH_MAYBE_SENT", 502));
-    await declineToSign(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, reason: "The price is wrong", accessVerified: true, ip: null, userAgent: null, now: new Date() });
+    const steps = await declineFirst(t);
     const sent = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId: t.envelopeId, action: "EMAIL_SENT" } });
     expect(sent.length).toBe(1);
     expect(eventMailOutcome(sent[0]!.metadata)).toEqual({ mail: "decline", maybeSent: true });
-    const steps = await loadSignerNextSteps(publicSigningCtx(t.ws, "Signer", mei!.id), { envelopeId: t.envelopeId, recipientId: mei!.id, accessVerified: true });
     expect(steps.senderToldOfDecline).toBe(false);
   });
 });

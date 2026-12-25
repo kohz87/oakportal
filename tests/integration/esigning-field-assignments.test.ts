@@ -21,6 +21,7 @@ import { makeVaultUser } from "./helpers/make-vault-user";
 import { tokenFromLink } from "./helpers/token-from-link";
 import { SIGNING_GRANTS } from "./helpers/signing-constants";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const mocks = vi.hoisted(() => ({ ctx: null as unknown }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => mocks.ctx }));
@@ -257,7 +258,7 @@ describe("signers and their fields", () => {
       const link = (await resolveSigningToken(tokenFromLink(sent.links.find((row) => row.recipientId === recipientId)!.url)))!;
       const signer = publicSigningCtx(link.workspaceId, name, link.recipientId);
       const at = { ip: "192.0.2.1", userAgent: "test", now: new Date() };
-      await recordConsent(signer, { recipientId: link.recipientId, envelopeId: link.envelopeId, ...at });
+      await recordConsent(signer, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId: link.envelopeId, ...at });
       outcome = await submitSignature(signer, {
         envelopeId: link.envelopeId, recipientId: link.recipientId, signatureDataUrl: PNG_DATA_URL, inputs: await appliedBoxes(link.recipientId), accessVerified: false, ...at,
       });

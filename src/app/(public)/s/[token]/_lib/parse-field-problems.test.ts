@@ -27,4 +27,10 @@ describe("parseFieldProblems", () => {
   it("keeps one entry per field id", () => {
     expect(parseFieldProblems(["abc.long", "abc.tick"])).toEqual([{ fieldId: "abc", why: "long" }]);
   });
+
+  it("reads the places of letters that can't be printed, and nothing else after a reason", () => {
+    expect(parseFieldProblems("abc.print.3-5-12")).toEqual([{ fieldId: "abc", why: "print", at: [3, 5, 12] }]);
+    expect(parseFieldProblems("abc.print")).toEqual([{ fieldId: "abc", why: "print" }]);
+    expect(parseFieldProblems(["abc.print.x", "abc.print.1-", "abc.print.1.2", "abc.tick.1", "abc.print.1234"])).toEqual([]);
+  });
 });

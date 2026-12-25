@@ -10,6 +10,7 @@ import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { discardDraftFiles } from "./public/discard-draft-files";
 import { takeDrafts } from "./public/take-drafts";
+import { takeSigningLock } from "./public/take-signing-lock";
 import { voidEnvelopeSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
@@ -24,6 +25,7 @@ export async function voidEnvelope(ctx: Ctx, input: unknown): Promise<{ ok: true
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can be voided.");
   const scoped = getScopedDb(ctx);
   const draftFileIds = await scoped.$transaction(async (tx) => {
+    await takeSigningLock(tx, envelope.id);
     const claimed = await tx.esigningEnvelope.updateMany({
       where: { id: envelope.id, status: { in: LIVE_STATUSES } },
       data: { status: "VOIDED", voidedAt: new Date(), voidReason: data.reason },

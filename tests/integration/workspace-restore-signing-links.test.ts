@@ -24,6 +24,7 @@ import { personCtx } from "./helpers/person-ctx";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { holdFixtureLock } from "../helpers/with-fixture-lock";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 holdFixtureLock();
 
 // A restore must never open a signing link again on an envelope closed since the backup. Made-up data; no link or token is
@@ -63,7 +64,7 @@ async function agreedEnvelope(label: string) {
   await makeMembership(admin.id, t.staff.workspaceId, role.id);
   const adminCtx = personCtx(admin.id, t.staff.workspaceId, role.id);
   const ctx = publicSigningCtx(t.staff.workspaceId, "Signer", t.recipientId);
-  await recordConsent(ctx, { envelopeId: t.envelopeId, recipientId: t.recipientId, accessVerified: true, ip: null, userAgent: null, now: new Date() });
+  await recordConsent(ctx, { envelopeId: t.envelopeId, recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId), accessVerified: true, ip: null, userAgent: null, now: new Date() });
   const signer = { envelopeId: t.envelopeId, recipientId: t.recipientId, accessVerified: true, ip: null, userAgent: null };
   return { ...t, ctx, signer, adminCtx };
 }
@@ -102,7 +103,7 @@ describe("a restore and signing links", () => {
 
   it("leaves a declining signer's link showing the decline and closes the other signer's", async () => {
     const t = await agreedEnvelope("restore-declined");
-    await restoreBackupTakenBefore(t, () => declineToSign(t.ctx, { ...t.signer, reason: "The price is wrong", now: new Date() }));
+    await restoreBackupTakenBefore(t, async () => declineToSign(t.ctx, { ...t.signer, sessionVersion: await sessionVersionOf(t.recipientId), reason: "The price is wrong", now: new Date() }));
     const session = await loadSigningSession(t.ctx, { recipientId: t.recipientId, accessVerified: true, now: new Date() });
     expect(session.state).toBe("declined-by-you");
     expect(await linkResolves(t.otherToken!)).toBe(false);

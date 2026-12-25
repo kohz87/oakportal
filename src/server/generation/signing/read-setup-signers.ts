@@ -50,7 +50,8 @@ export async function readSetupSigners(ctx: Ctx, input: unknown): Promise<SetupS
       }
       const live = checkLiveJson({ contentJson: json?.doc, liveState: json?.state });
       seals[id] = { ...about, ...sealLiveText(live, { typedIds: {}, ids, hides }) };
-      return { id, name, marks: linkSignMarks(renderLiveHtml(live)).marks.map(({ mark }) => mark) };
+      const html = renderLiveHtml(live);
+      return { id, name, html, marks: linkSignMarks(html).marks.map(({ mark }) => mark) };
     }),
   });
   return { ...plan, seal: { documents: seals, signers: sealSigners(signers) }, signers: shownSigners(signers) };

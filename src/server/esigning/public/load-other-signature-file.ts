@@ -10,7 +10,7 @@ export async function loadOtherSignatureFile(
 ): Promise<Uint8Array | null> {
   const rows = await loadOtherSignatures(ctx, input);
   const row = rows.find((item) => item.fieldId === input.fieldId);
-  if (!row) return null;
+  if (!row || row.kind === "text") return null;
   const { file, bytes } = await readStoredFile(ctx, row.imageFileId);
   return file.mimeType === "image/png" ? bytes : null;
 }
