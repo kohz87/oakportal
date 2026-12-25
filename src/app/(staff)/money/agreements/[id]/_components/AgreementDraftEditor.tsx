@@ -57,7 +57,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
               </div>
               {item.fees.map((fee, feeIndex) => (
                 <div key={fee.id} className="grid min-200">
-                  <Field label={fee.description + " (" + (view_?.feeLines[feeIndex]?.companyName ?? "") + ") in S$"}>
+                  <Field label={fee.description + " (" + (view_?.feeLines[feeIndex]?.companyName ?? "") + ") in " + fee.currency}>
                     <TextInput
                       inputMode="decimal"
                       value={fee.amountText}

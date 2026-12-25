@@ -16,7 +16,7 @@ vi.mock("../actions/link-response-record-action", () => ({
     return h.ok ? { ok: true, changed: true, intakeLinked: false } : { ok: false, error: "No" };
   },
 }));
-vi.mock("../actions/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
+vi.mock("@/app/(staff)/_shared/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
 vi.mock("@/app/(staff)/_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: async () => [] }));
 vi.mock("@/components/ui/useToast", () => ({ useToast: () => ({ toast: () => {} }) }));
 

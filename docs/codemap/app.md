@@ -846,6 +846,7 @@ src/app/(staff)/companies/[id]/actions/create-agreement-action.ts — Create agr
 src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — create and send a request
 src/app/(staff)/companies/[id]/actions/create-fee-line-action.ts — server action: add a fee line via createFeeLine.
 src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
+src/app/(staff)/companies/[id]/actions/remove-officer-end-action.ts — Remove end date action for an officer
 src/app/(staff)/companies/[id]/actions/update-share-capital-action.ts — Server action: saves paid-up capital and issued shares through updateCompany (only paidUpCapital is sent)
 src/app/(staff)/companies/[id]/actions/save-director-fees-action.ts — Server action: adds or changes one year's directors' fees
 src/app/(staff)/companies/[id]/actions/remove-director-fees-action.ts — Server action: removes one year's directors' fees
@@ -903,7 +904,7 @@ src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: peopl
 src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
 src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card; says when no screening has run yet
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
-src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select (edit page and add page) with the required radios when it changes, and a reason box when it is cleared
+src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select (edit page and add page) with the required radios when it changes, a reason box when it is cleared, and a hint on a new company while it is blank
 src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select with a confirm line saying what will stop or resume
 src/app/(staff)/companies/_components/RelationshipsSection.tsx — Collapsible section with a count, open from the start when it has 3 items or fewer
 src/app/(staff)/companies/_components/SharedAddressItem.tsx — Collapsible address row with linked company bullets
@@ -999,6 +1000,7 @@ src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.test.ts — Test
 src/app/(staff)/companies/bizfile/actions/review-for-existing-company-action.ts — Offers a BizFile read for a new company to the existing company with the same UEN, then opens the intake item
 
 ## src/app/(staff)/companies/new
+src/app/(staff)/companies/new/page.test.tsx — Tests that a new company starts with no year end and the hint about its deadlines
 src/app/(staff)/companies/new/page.tsx — Add company page, with optional officers, shareholders and charges
 
 ## src/app/(staff)/contacts
@@ -2201,7 +2203,7 @@ src/app/(staff)/documents/generated/page.tsx — Generated documents list: searc
 src/app/(staff)/documents/generated/page.test.tsx — Tests generated documents paging and sorting from the address
 
 ## src/app/(staff)/documents/generated/[id]
-src/app/(staff)/documents/generated/[id]/page.tsx — One main action per status (Edit, Send for e-signing, Unarchive); Unlock to edit; Rename, Archive and Delete in the "…" menu; comments behind `?comments=1`
+src/app/(staff)/documents/generated/[id]/page.tsx — One main action per status (Edit, Send for e-signing, Download signed PDF once signed, Unarchive); Unlock to edit; Rename, Archive, Delete and sending again in the "…" menu; comments behind `?comments=1`
 src/app/(staff)/documents/generated/[id]/page.test.tsx — Tests the main action of each status and that Send for e-signing returns here
 
 ## src/app/(staff)/documents/generated/[id]/_components
@@ -2230,7 +2232,7 @@ src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.test.tsx —
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditor.tsx — In-app Word editor for a Word draft: loads the Word file, saves it back, warns before leaving unsaved edits
 src/app/(staff)/documents/generated/[id]/_components/WordDocumentEditorLoader.tsx — Loads the Word editor only in the browser and only when a Word document is opened
 src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF pages at least 600px wide, scrolling sideways on a phone
-src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — Header "…" menu: rename, archive, delete, finalised note, vault copy link
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — Header "…" menu: rename, send a signed document again, archive, delete, finalised note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
 src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on, SharePoint (filed, waiting, closed or needs a person)
@@ -2312,7 +2314,7 @@ src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected i
 src/app/(staff)/documents/intake/_components/IntakeDetail.test.tsx — Tests for a BizFile new company: Create company, no Now column, edit buttons, permission reason; and a field an automation filled in
 src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value; a new company shows only what was read, with Edit
 src/app/(staff)/documents/intake/_components/IntakeFieldEdit.tsx — Edit control that corrects one detail of a new company read from a BizFile before it is created
-src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — the item card's "…" with Link to a record, which opens a dialog of company and contact pickers
+src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — the item card's "…" with Link to a record: a dialog that searches companies and contacts and links by id
 src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first, with the pager
 src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Reject all and Apply accepted changes for one intake item; for a BizFile new company Discard and Create company, then opens the company
 src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
@@ -3320,16 +3322,12 @@ src/app/(staff)/_home/FirstStepsCard.tsx — Start here card with set-up steps f
 src/app/(staff)/setup/backup/import/_components/report/SkipReasons.tsx — "Why skipped" fold on the import page.
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/resolve-ai-warning-action.ts — Clears a response's AI warning for the signed-in person
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/reveal-response-id-numbers-action.ts — Server action: reveal the ID numbers kept in one response (audited, needs a reason)
-src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/search-link-contacts-action.test.ts — Tests the contact search action
-src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/search-link-contacts-action.ts — server action for contact search
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/delete-attachment-action.ts — Deletes one file from a response, with a reason
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/delete-response-action.ts — Deletes one response with a reason, then goes back to the form's responses
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/link-response-record-action.test.ts — Tests the link action
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/link-response-record-action.ts — server action to link or unlink
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/set-response-review-action.ts — The result of a review change: the state now and the state before it (the Undo target), or a failure
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/RevealResponseIdsButton.tsx — Reveal button and card for ID numbers kept in a response; asks for a reason, hides after 30 seconds
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/contact-search-view.test.ts — Tests what the contact search shows
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/contact-search-view.ts — what the contact search shows for the typed text
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/link-toasts.test.ts — Tests the messages after linking
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/link-toasts.ts — messages after a link is saved or removed
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/AnswerCopyButton.tsx — A small copy button for one answer, copying exactly the text shown

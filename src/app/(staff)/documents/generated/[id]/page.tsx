@@ -26,7 +26,7 @@ import { noPdfText } from "./_lib/no-pdf-text";
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
 
 // One generated document: preview, comments, edit, finalise and unlock, download, send for e-signing and delete. Each status has one main
-// button: Edit for a draft, Send for e-signing once finalised, Unarchive once archived.
+// button: Edit for a draft, Send for e-signing once finalised, Download signed PDF once signed (sending again is in the "…" menu), Unarchive once archived.
 export default async function Page(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -52,6 +52,8 @@ export default async function Page(props: {
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
   const isArchived = doc.status === "ARCHIVED";
+  const isSigned = isFinal && doc.signedPdf;
+  const sendHref = "/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id);
   const outForSigning = envelopes?.find((envelope) => envelope.status === "SENT" || envelope.status === "IN_PROGRESS") ?? null;
   const finalizedNote = doc.finalizedAt
     ? "Finalised " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
@@ -73,12 +75,12 @@ export default async function Page(props: {
               </ButtonLink>
             ) : null}
             {isDraft ? <FinaliseForm documentId={doc.id} primary={false} /> : null}
-            {isFinal ? (
-              <ButtonLink
-                href={"/documents/esigning/new?generated=" + doc.id + "&back=" + encodeURIComponent("/documents/generated/" + doc.id)}
-                variant="primary"
-                icon="pen"
-              >
+            {isSigned ? (
+              <a className={buttonClasses({ variant: "primary" })} href={"/documents/generated/" + doc.id + "/file"} download>
+                Download signed PDF
+              </a>
+            ) : isFinal ? (
+              <ButtonLink href={sendHref} variant="primary" icon="pen">
                 Send for e-signing
               </ButtonLink>
             ) : null}
@@ -89,7 +91,7 @@ export default async function Page(props: {
               </Button>
             ) : null}
             {isArchived ? <ArchiveToggleForm documentId={doc.id} archived primary /> : null}
-            {doc.hasPdf ? (
+            {doc.hasPdf && !isSigned ? (
               <a className={buttonClasses({})} href={"/documents/generated/" + doc.id + "/file"} download>
                 Download PDF
               </a>
@@ -103,6 +105,7 @@ export default async function Page(props: {
               title={doc.title}
               archived={isArchived}
               finalizedNote={finalizedNote}
+              sendAgainHref={isSigned ? sendHref : null}
               vaultDocumentId={doc.vaultDocumentId}
               canDelete={canDelete}
               deleteBlocker={deleteBlocker}

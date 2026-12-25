@@ -233,7 +233,8 @@ src/components/ui/number-equal-names.test.ts — Tests that names stay whole and
 src/components/ui/tab-key-target.ts — The tab an arrow, Home or End key moves to
 src/components/ui/tab-key-target.test.ts — Tests the tab keys
 src/components/ui/use-element-width.ts — How wide an element is, kept up to date
-src/components/ui/SelectInput.tsx — Select element from options
+src/components/ui/move-default-option.ts — Marks the option of a value as the select's own default, so the form's reset after a save shows it
+src/components/ui/SelectInput.tsx — Select element from options; after a save it shows the saved choice
 src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
 src/components/ui/StatusPill.tsx — Pill coloured by status

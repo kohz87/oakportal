@@ -43,6 +43,8 @@ export interface IntakeItemView {
   resource: string;
   status: "PENDING" | "APPROVED" | "REJECTED" | "APPLIED" | "PARTIAL";
   createdAt: Date;
+  companyId: string | null;
+  contactId: string | null;
   companyName: string | null;
   contactName: string | null;
   needsCompany: boolean;
@@ -100,6 +102,8 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
     resource: row.resource,
     status: row.status,
     createdAt: row.createdAt,
+    companyId: row.companyId,
+    contactId: row.contactId,
     companyName: view ? aboutCompanyName(view.about) : row.companyId ? (names.get(row.companyId) ?? null) : null,
     contactName: contact?.fullName ?? null,
     needsCompany: needs.company,

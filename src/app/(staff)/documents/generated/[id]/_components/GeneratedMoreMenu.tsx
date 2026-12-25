@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { Button, MoreMenu } from "@/components/ui";
+import { Button, ButtonLink, MoreMenu } from "@/components/ui";
 import { ArchiveToggleForm } from "./ArchiveToggleForm";
 import { DeleteDocumentDialog } from "./DeleteDocumentDialog";
 import { RenameDialog } from "./RenameDialog";
@@ -14,15 +14,17 @@ export interface GeneratedMoreMenuProps {
   archived: boolean;
   /** "Finalised 2 days ago by ZZ UX TEST Reviewer", or null while it is a draft. */
   finalizedNote: string | null;
+  /** Where a signed document is sent for signing again; null for one that is not signed (its page has the button). */
+  sendAgainHref: string | null;
   vaultDocumentId: string | null;
   canDelete: boolean;
   /** Why it cannot be deleted yet; the dialog says so. */
   deleteBlocker: DeleteBlocker | null;
 }
 
-// The "…" menu in the header: rename and delete (each opens a dialog), archive or unarchive, the finalised note and the vault copy.
+// The "…" menu in the header: rename and delete (each opens a dialog), sending a signed document again, archive or unarchive, the finalised note and the vault copy.
 // Opening the menu changes nothing; the name is only saved from the dialog's Save button.
-export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, vaultDocumentId, canDelete, deleteBlocker }: GeneratedMoreMenuProps) {
+export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, sendAgainHref, vaultDocumentId, canDelete, deleteBlocker }: GeneratedMoreMenuProps) {
   const [renaming, setRenaming] = useState(false);
   const closeRename = useCallback(() => setRenaming(false), []);
   const [deleting, setDeleting] = useState(false);
@@ -41,6 +43,7 @@ export function GeneratedMoreMenu({ documentId, title, archived, finalizedNote, 
             >
               Rename
             </Button>
+            {sendAgainHref ? <ButtonLink href={sendAgainHref} icon="pen">Send again for signing</ButtonLink> : null}
             {/* An archived document has Unarchive as its main button, outside the menu. */}
             {archived ? null : <ArchiveToggleForm documentId={documentId} archived={false} />}
             {canDelete ? (

@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 
 // The current officers of a company, one group per person, so someone with several posts is listed once. Each group holds the officer
 // record ids, in the usual officer order: the first is the post the person is added with.
@@ -13,7 +14,7 @@ export async function listOfficerGroups(ctx: Ctx, companyId: string): Promise<st
   const company = await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { id: true } });
   if (!company) throw new NotFoundError("Company not found.");
   const officers = await db.companyOfficer.findMany({
-    where: { companyId, isCurrent: true },
+    where: { companyId, ...inOfficeWhere() },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     select: { id: true, name: true, role: true, contactId: true, idNumberHash: true },
   });

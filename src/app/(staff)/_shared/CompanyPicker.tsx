@@ -156,6 +156,8 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
         // A long name is cut in a narrow column; hovering shows all of it.
         title={text || undefined}
         onClick={() => setOpen(true)}
+        // Without this the mouse button coming up drops the selection, and what is typed lands behind the old name.
+        onMouseUp={selectOnFocus && !typed ? (event) => event.preventDefault() : undefined}
         onFocus={selectOnFocus ? (event) => event.target.select() : undefined}
         onChange={(event) => {
           setText(event.target.value);

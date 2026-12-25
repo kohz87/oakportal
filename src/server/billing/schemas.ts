@@ -4,6 +4,7 @@ import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { BILLING_BULK_LIMIT } from "./billing-limits";
 import { BILLING_STATUS_TABS, POSTPAID_TRIGGERS } from "./billing-constants";
 import { dayKeyOf } from "@/lib/validation/day-key-of";
+import { newCadenceRule } from "./new-cadence-rule";
 import { timingRules } from "./timing-rules";
 
 const dayKey = dayKeyOf("date");
@@ -11,6 +12,8 @@ const amountText = z.string().trim().regex(/^\d{1,16}(\.\d{1,2})?$/, "Enter an a
 const quantityText = z.string().trim().regex(/^\d{1,12}(\.\d{1,2})?$/, "Enter a quantity such as 12 or 12.50");
 const id = z.string().min(1).max(64);
 const reason = z.string().trim().min(3, "Give a reason of at least 3 characters").max(1000);
+const currencyCode = z.string().trim().toUpperCase().length(3);
+const orderNumber = z.number().int().min(0).max(9999);
 const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
 
 const frequency = z.enum(["MONTHLY", "QUARTERLY", "SEMI_ANNUALLY", "ANNUALLY", "ONE_TIME", "CUSTOM"]);
@@ -30,25 +33,28 @@ const tieredPricing = z
   .nullable()
   .optional();
 
+// What an edit leaves out keeps its stored value (keepUntouchedFeeFields), so no default here: a default would write over it.
+const keptWhenLeftOut = { currency: currencyCode.optional(), displayOrder: orderNumber.optional() };
+
 const feeTemplateFields = z.object({
   description: z.string().trim().min(1, "Describe the fee").max(500),
   defaultAmount: amountText.nullable().optional(),
-  currency: z.string().trim().toUpperCase().length(3).default("SGD"),
+  currency: currencyCode.default("SGD"),
   billingFrequency: frequency,
   customFrequencyLabel: optionalText(100),
   billingTiming: timing,
   postpaidTrigger: trigger.nullable().optional(),
   tieredPricing,
-  displayOrder: z.number().int().min(0).max(9999).default(0),
+  displayOrder: orderNumber.default(0),
 });
 
-export const createFeeTemplateSchema = feeTemplateFields.extend({ variantId: id }).superRefine(timingRules);
-export const updateFeeTemplateSchema = feeTemplateFields.extend({ id }).superRefine(timingRules);
+export const createFeeTemplateSchema = feeTemplateFields.extend({ variantId: id }).superRefine(timingRules).superRefine(newCadenceRule);
+export const updateFeeTemplateSchema = feeTemplateFields.extend({ id, ...keptWhenLeftOut }).superRefine(timingRules);
 
 const feeLineFields = z.object({
   description: z.string().trim().min(1, "Describe the fee").max(500),
   amount: amountText,
-  currency: z.string().trim().toUpperCase().length(3).default("SGD"),
+  currency: currencyCode.default("SGD"),
   billingFrequency: frequency,
   customFrequencyLabel: optionalText(100),
   billingStartDate: dayKey.nullable().optional(),
@@ -56,11 +62,11 @@ const feeLineFields = z.object({
   postpaidTrigger: trigger.nullable().optional(),
   tieredPricing,
   isIncluded: z.boolean().default(false),
-  displayOrder: z.number().int().min(0).max(9999).default(0),
+  displayOrder: orderNumber.default(0),
 });
 
-export const createFeeLineSchema = feeLineFields.extend({ clientServiceId: id }).superRefine(timingRules);
-export const updateFeeLineSchema = feeLineFields.extend({ id }).superRefine(timingRules);
+export const createFeeLineSchema = feeLineFields.extend({ clientServiceId: id }).superRefine(timingRules).superRefine(newCadenceRule);
+export const updateFeeLineSchema = feeLineFields.extend({ id, ...keptWhenLeftOut }).superRefine(timingRules);
 export const removeFeeLineSchema = z.object({ id, reason });
 
 export const markBilledSchema = z.object({

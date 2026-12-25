@@ -44,7 +44,7 @@ vi.mock("./_components/ResolveAiWarningButton", () => ({ ResolveAiWarningButton:
 vi.mock("./_components/RevealResponseIdsButton", () => ({ RevealResponseIdsButton: () => null }));
 vi.mock("@/components/ui/useToast", () => ({ useToast: () => ({ toast: () => {} }) }));
 vi.mock("./actions/link-response-record-action", () => ({ linkResponseRecordAction: async () => ({ ok: true }) }));
-vi.mock("./actions/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
+vi.mock("@/app/(staff)/_shared/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
 vi.mock("@/app/(staff)/_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: async () => [] }));
 vi.mock("@/server/companies/list-company-options", () => ({ listCompanyOptions: async () => [{ value: "c2", label: "ZZ UX TEST Listed Company" }] }));
 vi.mock("./_components/ResponseRecordCard", async (actual) => {

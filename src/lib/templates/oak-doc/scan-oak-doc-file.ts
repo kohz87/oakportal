@@ -10,6 +10,7 @@ import { pruneDeletedFields } from "./prune-deleted-fields";
 import { readConditionDefinitions } from "./read-condition-definitions";
 import { readDocxParts } from "./read-docx-parts";
 import { readZipPart } from "./read-zip-part";
+import { refuseEmbeddedPages } from "./refuse-embedded-pages";
 import { sdtPropertyVal } from "./sdt-property-val";
 import { unsupportedLabel } from "./unsupported-label";
 
@@ -29,10 +30,11 @@ export type OakDocFileScan = {
 };
 
 // One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file,
-// or is too large to read safely.
+// is too large to read safely, or has another page embedded in it.
 export async function scanOakDocFile(bytes: Uint8Array): Promise<OakDocFileScan> {
   const zip = await openDocxZip(bytes);
   if (!zip.file("word/document.xml")) throw new Error("Not a Word file.");
+  await refuseEmbeddedPages(zip);
   const tags = new Set<string>();
   const slots = new Map<string, OakDocPersonFieldSlot>();
   const controls: FieldControl[] = [];

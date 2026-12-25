@@ -11,6 +11,7 @@ import { asJson } from "./agreement-values";
 import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
+import { loadFeesForAudit } from "./load-fees-for-audit";
 import { prepareDraftItems } from "./prepare-draft-items";
 import { assertNotOutForSigning } from "@/server/generation/assert-not-out-for-signing";
 import { lockGeneratedDocument } from "@/server/generation/versions/lock-generated-document";
@@ -56,6 +57,7 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
         termMonths: data.termMonths,
       },
     });
+    const feesBefore = await loadFeesForAudit(tx, agreement.id);
     const entityMap = await writeAgreementEntities(tx, ctx, agreement.id, entities);
     await writeAgreementItems(tx, ctx, agreement.id, prepared.items, entityMap, prepared.snapshots);
     await tx.documentGenerationBatch.update({
@@ -68,7 +70,8 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
       resource: "billing",
       resourceId: agreement.id,
       summary: "Updated the service agreement draft",
-      after: { items: prepared.items.length, companies: entities.length, letterUnlocked: filingsClosed !== null, sharePointFilingsClosed: filingsClosed ?? 0 } as Prisma.InputJsonValue,
+      before: { fees: feesBefore },
+      after: { fees: await loadFeesForAudit(tx, agreement.id), items: prepared.items.length, companies: entities.length, letterUnlocked: filingsClosed !== null, sharePointFilingsClosed: filingsClosed ?? 0 } as Prisma.InputJsonValue,
     });
   });
   return { agreementId: agreement.id };

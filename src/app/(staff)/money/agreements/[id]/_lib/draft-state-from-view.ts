@@ -22,6 +22,8 @@ export function draftStateFromView(view: AgreementView): DraftState {
           companyId: fee.companyId,
           description: fee.description,
           amountText: (fee.amountCents / 100).toFixed(2),
+          currency: fee.currency,
+          displayOrder: fee.displayOrder,
           billingFrequency: fee.billingFrequency,
           customFrequencyLabel: fee.customFrequencyLabel,
           billingStartDate: fee.billingStartDate,

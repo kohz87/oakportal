@@ -264,6 +264,7 @@ src/server/agreements/list-company-agreements.ts — List company agreements (se
 src/server/agreements/load-agreement-envelope.ts — The agreement letter's newest envelope, with each signer's status, link presence and the mail trail
 src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
 src/server/agreements/load-agreement.ts — Load agreement (service agreements), with whether a draft's letter has been signed
+src/server/agreements/load-fees-for-audit.ts — The fees of an agreement as its history keeps them
 src/server/agreements/load-variant-choices.ts — Load variant choices (service agreements).
 src/server/agreements/load-variant-snapshot.ts — Load variant snapshot (service agreements).
 src/server/agreements/on-envelope-completed.ts — On envelope completed (service agreements).
@@ -311,6 +312,7 @@ src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
 src/server/billing/billing-constants.ts — Billing constants (billing).
 src/server/billing/billing-types.ts — Billing types (billing).
 src/server/billing/cents-to-amount-text.ts — Cents to amount text (billing).
+src/server/billing/fee-audit-values.ts — What the history of a fee keeps: amount, currency, cadence, custom label and timing
 src/server/billing/coverage/apply-coverage.ts — Apply coverage (billing coverage).
 src/server/billing/coverage/compute-coverage-issues.test.ts — coverage rule tests
 src/server/billing/coverage/compute-coverage-issues.ts — Compute coverage issues (billing coverage).
@@ -342,8 +344,13 @@ src/server/billing/fee-templates/update-fee-template.ts — changes a default fe
 src/server/billing/field-errors.ts — Field errors (billing).
 src/server/billing/generate/cancel-orphan-occurrences.ts — cancels open rows of removed lines or ended services
 src/server/billing/generate/earliest-filing-per-year.ts — Earliest completed filing per year of assessment for a postpaid fee line.
+src/server/billing/generate/ended-service-filings-from.ts — The first filing day billed for a service that has ended: the day before the workspace's first billing run with this rule, kept in the audit log
+src/server/billing/generate/billed-filing-key.ts — One filing as billing counts it: company, trigger and year of assessment
+src/server/billing/generate/claim-filing.ts — Whether a service may bill a filing: nobody has, or it has itself
+src/server/billing/generate/load-billed-filings.ts — Which services already have a live bill for which filing
+src/server/billing/generate/lock-postpaid-billing.ts — Queues the billing runs and Review again of one workspace
 src/server/billing/generate/generate-billing-occurrences.ts — idempotent generation, repricing and cancellation (audited)
-src/server/billing/generate/generate-postpaid-occurrences.ts — postpaid rows from completed filings
+src/server/billing/generate/generate-postpaid-occurrences.ts — postpaid rows from completed filings, also for an ended service's filing up to its end date
 src/server/billing/generate/generate-prepaid-occurrences.ts — prepaid rows for the window
 src/server/billing/generate/load-filings-by-rule.ts — completed filings by rule code, with year of assessment
 src/server/billing/generate/load-prepaid-fee-lines.ts — active prepaid lines for generation
@@ -368,6 +375,8 @@ src/server/billing/generate/has-current-generation-keys.ts — True when a row h
 src/server/billing/generate/plan-duplicate-resolution.ts — Keeps the current-key row of a clean repeated set and cancels the rest, or skips the set with a reason
 src/server/billing/generate/plan-duplicate-resolution.test.ts — Tests for the key check, grouping and resolution plan
 src/server/billing/json-input.ts — Json input (billing).
+src/server/billing/keep-untouched-fee-fields.ts — What a fee edit leaves out (currency, order, custom label, tiers) is kept as stored
+src/server/billing/new-cadence-rule.ts — Custom cadence is only for a fee that already has it
 src/server/billing/list/build-occurrence-where.ts — where clause for the list
 src/server/billing/list/list-billing-occurrences.ts — list with tab counts, search and company filter
 src/server/billing/list/list-company-billing.ts — one company's occurrences for its tab

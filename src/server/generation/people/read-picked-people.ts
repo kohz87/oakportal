@@ -6,6 +6,7 @@ import type { OakDocItem } from "@/lib/templates/oak-doc/oak-doc-types";
 import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
 import { partyRecordKeys } from "@/lib/templates/party/party-record-keys";
 import type { PartyRule } from "@/lib/templates/party/party-types";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { loadContactDetails } from "@/server/generation/load-contact-details";
 import { contactPerson } from "@/server/generation/contact-person";
 import { officerPerson } from "@/server/generation/officer-person";
@@ -32,7 +33,7 @@ export async function readPickedPeople(ctx: Ctx, input: { companyId: string; key
   const groups = new Map(groupPartyRows(rows).flatMap((group) => [...partyRecordKeys(group.rows), group.key].map((key) => [key, group.rows] as const)));
   const sectionItems = ns === "director" || ns === "shareholder" ? buildOakDocItems((await loadCompanySnapshot(ctx, input.companyId)).company)["repeat." + ns + "s"] ?? [] : [];
   const [officers, holders] = await Promise.all([
-    db.companyOfficer.findMany({ where: { companyId: input.companyId, isCurrent: true }, select: OFFICER_SELECT }),
+    db.companyOfficer.findMany({ where: { companyId: input.companyId, ...inOfficeWhere() }, select: OFFICER_SELECT }),
     db.companyShareholder.findMany({ where: { companyId: input.companyId, isCurrent: true }, select: HOLDER_SELECT }),
   ]);
   const pickedContactIds = input.keys.flatMap((key) => (key.startsWith("contact:") ? [key.slice("contact:".length)] : []));

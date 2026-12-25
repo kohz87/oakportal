@@ -20,6 +20,8 @@ import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
 import { terminateAgreement } from "@/server/agreements/terminate-agreement";
 import { updateAgreementDraft } from "@/server/agreements/update-agreement-draft";
+import { buildDraftPayload } from "@/app/(staff)/money/agreements/_lib/build-draft-payload";
+import { draftStateFromView } from "@/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
 import { makeServiceCatalog } from "./helpers/make-service-catalog";
@@ -119,6 +121,29 @@ const agent = (ctx: Awaited<ReturnType<typeof setup>>["ctx"]) => ({ ...ctx, acto
 
 const activationAudit = (workspaceId: string, agreementId: string) =>
   db.auditLog.findFirstOrThrow({ where: { workspaceId, action: "SERVICE_AGREEMENT_ACTIVATED", resourceId: agreementId } });
+
+describe("editing a fee of an agreement draft", () => {
+  it("changes the amount alone: its currency, custom cadence, place and tiers stay, and the history has the currency and cadence", async () => {
+    const { ws, ctx, draft } = await setup("agr-fee-edit");
+    try {
+      const tieredPricing = { mode: "VOLUME", unitLabel: "page", tiers: ["1", "2", "3", "4", "5", null].map((upTo) => ({ upTo, flatAmount: "2", unitAmount: "1.50" })) };
+      const item = await db.serviceAgreementItem.findFirstOrThrow({ where: { agreementId: draft.agreementId } });
+      const kept = { currency: "USD", billingFrequency: "CUSTOM" as const, customFrequencyLabel: "Every 2 years", displayOrder: 700, billingTiming: "POSTPAID" as const, postpaidTrigger: "SG_FORM_C_FILED", tieredPricing };
+      await db.serviceAgreementFeeLine.updateMany({ where: { itemId: item.id }, data: kept });
+      const view = await loadAgreement(ctx, draft.agreementId);
+      const state = draftStateFromView(view);
+      state.items[0]!.fees[0]!.amountText = "2,300.00";
+      const built = buildDraftPayload(view, state);
+      await updateAgreementDraft(ctx, { agreementId: draft.agreementId, ...("payload" in built ? built.payload : {}) });
+      expect(await db.serviceAgreementFeeLine.findFirstOrThrow({ where: { itemId: item.id } })).toMatchObject({ ...kept, amountCents: BigInt(230000) });
+      const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: ws.id, action: "SERVICE_AGREEMENT_UPDATED" } });
+      expect(audit.before).toEqual({ fees: ["Annual secretarial fee: USD 2200.00, CUSTOM (Every 2 years), POSTPAID"] });
+      expect(audit.after).toMatchObject({ fees: ["Annual secretarial fee: USD 2300.00, CUSTOM (Every 2 years), POSTPAID"] });
+    } finally {
+      await deleteTestWorkspace(db, ws.id);
+    }
+  });
+});
 
 describe("agreement fixes", () => {
   it("records a retry by hand after signing as signed", async () => {

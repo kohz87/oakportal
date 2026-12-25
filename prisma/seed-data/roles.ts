@@ -79,7 +79,7 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
   },
   {
     name: "Manager",
-    description: "Manage assigned companies and operational workflows",
+    description: "Manage all companies and operational workflows in this workspace",
     isSystem: true,
     grants: PERMISSION_RESOURCES.filter((r) => !ADMIN_ONLY.includes(r)).map((r): Grant => [
       r,
@@ -92,7 +92,7 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
   },
   {
     name: "Staff",
-    description: "Read and work on assigned companies",
+    description: "Read and work on all companies in this workspace",
     isSystem: true,
     grants: [
       ...STAFF_WORK_RESOURCES.map((r): Grant => [r, WORK_ACTIONS]),

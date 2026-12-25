@@ -65,8 +65,6 @@ export async function applyCompanyOfficer(ctx: Ctx, proposal: ProposalForApply, 
       });
     }
     if (endDate !== undefined) {
-      const currentOfficerCount = await tx.companyOfficer.count({ where: { companyId, isCurrent: true } });
-      await tx.company.update({ where: { id: companyId }, data: { currentOfficerCount } });
       await writeAudit(tx, ctx, {
         action: "COMPANY_OFFICER_ENDED",
         resource: "companies",

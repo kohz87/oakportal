@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 187 invariants. PROPERTY-TESTED 88; TESTED or BY EXAMPLE 4; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 36; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 192 invariants. PROPERTY-TESTED 92; TESTED or BY EXAMPLE 5; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 36; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -226,6 +226,11 @@ Counts: 187 invariants. PROPERTY-TESTED 88; TESTED or BY EXAMPLE 4; COUNTEREXAMP
 | 195 | No envelope is out for signing for a deleted company: of a delete and a send, also at one moment, the second is refused. Counterexample found: a draft of a deleted company was sent and gave a live link | src/server/esigning/assert-company-not-deleted.ts, src/server/companies/soft-delete-company.ts | COUNTEREXAMPLE, FIXED; by example | tests/integration/esigning-deleted-company.test.ts |
 | 196 | Nobody signs with one press over words or ticks of an earlier signer they were not shown (the date of signing alone does not count) | src/server/esigning/public/others-filled-words.ts, apply-saved-signature.ts | COUNTEREXAMPLE, FIXED; by example | tests/integration/esigning-auto-sign-reads-first.test.ts |
 | 197 | A signed document is never named "(sent for reading)", however often its file went along for reading before | src/server/esigning/plain-document-title.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/server/esigning/signed-copy-name.test.ts, tests/integration/sharepoint-filing.test.ts |
+| 189 | Who is an officer of a company is decided by the two dates and today in Singapore, the same in every list, document, signer picker and agent answer: in office from the appointment day, no longer on the cessation day | src/lib/companies/is-in-office.ts, src/server/companies/in-office-where.ts | PROPERTY-TESTED (and a static check that no reader uses the stored flag alone) | tests/integration/officers-in-office.test.ts, src/lib/companies/is-in-office.test.ts, tests/officers-in-office-rule.test.ts |
+| 190 | Saving a fee changes only what was touched: currency, custom label, order and tiers stay | src/server/billing/keep-untouched-fee-fields.ts, src/app/(staff)/money/agreements/_lib/build-draft-payload.ts | TESTED | tests/integration/fee-edit-keeps-the-rest.test.ts |
+| 191 | A filing earns an ended service's fee exactly when it was made from the workspace's cut-off day to the end date | src/server/billing/generate/generate-postpaid-occurrences.ts | PROPERTY-TESTED | tests/integration/billing-ended-service.test.ts |
+| 192 | LibreOffice never gets a Word file with a page embedded in it, nor a relationship that leads out of the file, except a web link | src/lib/pdf/safe-word-copy.ts, src/lib/templates/oak-doc/holds-embedded-page.ts | PROPERTY-TESTED | src/lib/pdf/safe-word-copy.test.ts, src/lib/templates/oak-doc/holds-embedded-page.test.ts |
+| 193 | One filing (company, trigger, year of assessment) has at most one live bill, in any order of ending, pausing, resuming, archiving, filing, "billing not required" and nights, for services with one fee line on that trigger; and none is missing while an active service covers it | src/server/billing/generate/claim-filing.ts, load-billed-filings.ts | PROPERTY-TESTED (on the test database) | tests/integration/billing-ended-service.test.ts |
 
 Held by example tests only (not proof):
 

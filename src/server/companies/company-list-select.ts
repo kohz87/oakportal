@@ -6,7 +6,6 @@ export const COMPANY_LIST_SELECT = {
   name: true,
   uen: true,
   entityType: true,
-  currentOfficerCount: true,
   currentShareholderCount: true,
   stage: true,
   riskRating: true,

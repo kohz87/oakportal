@@ -14,7 +14,7 @@ import { getCompany } from "@/server/companies/get-company";
 import { addContactDetail } from "@/server/contacts/add-contact-detail";
 import { applyContactPurposes } from "@/server/contacts/apply-contact-purposes";
 import { searchPartyContacts } from "@/server/generation/people/search-party-contacts";
-import { listLinkOptions } from "@/server/intake/list-link-options";
+import { searchLinkContacts } from "@/server/forms/responses/search-link-contacts";
 import { listPrimaryRequestContacts } from "@/server/intake/appliers/list-primary-request-contacts";
 import { listRequestContacts } from "@/server/requests/list-request-contacts";
 import { paletteContactEmails } from "@/server/shell/palette-contact-emails";
@@ -119,10 +119,9 @@ describe("a general email or phone comes before one tied to another company", ()
 });
 
 describe("each other lookup of a contact's email takes the company's own, else a general one", () => {
-  it("in the palette, intake link options and party search", async () => {
+  it("in the palette, the contact search for links and party search", async () => {
     expect((await paletteContactEmails(staff.ctx, [contactId])).get(contactId)).toBe(MAIN);
-    const options = await listLinkOptions(staff.ctx, { q: "ZZ UX TEST Lim Wei" });
-    expect(options.contacts.find((row) => row.id === contactId)?.detail).toBe(MAIN);
+    expect((await searchLinkContacts(staff.ctx, { query: "ZZ UX TEST Lim Wei" })).find((row) => row.id === contactId)?.email).toBe(MAIN);
     const parties = await searchPartyContacts(staff.ctx, { search: "ZZ UX TEST Lim Wei" });
     expect(parties.find((row) => row.key === "contact:" + contactId)?.detail).toBe(MAIN);
   });
@@ -187,10 +186,10 @@ describe("a contact whose only email and phone are kept for a company still show
     expect(await loadPreviewContact(staff.ctx, solo)).toMatchObject({ email: EMAIL, phone: PHONE });
   });
 
-  it("in the palette, intake link options and party search, labelled", async () => {
+  it("in the palette, the contact search for links and party search, labelled", async () => {
     const shown = EMAIL + " · ZZ UX TEST Harbour";
     expect((await paletteContactEmails(staff.ctx, [solo])).get(solo)).toBe(shown);
-    expect((await listLinkOptions(staff.ctx, { q: NAME })).contacts.find((row) => row.id === solo)?.detail).toBe(shown);
+    expect((await searchLinkContacts(staff.ctx, { query: NAME })).find((row) => row.id === solo)?.email).toBe(shown);
     expect((await searchPartyContacts(staff.ctx, { search: NAME })).find((row) => row.key === "contact:" + solo)?.detail).toBe(shown);
   });
 

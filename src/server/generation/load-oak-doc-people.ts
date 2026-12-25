@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { OakDocPeople } from "@/lib/templates/oak-doc/oak-doc-types";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { contactPerson } from "./contact-person";
 import { loadContactDetails } from "./load-contact-details";
 import { OFFICER_SELECT } from "./officer-select";
@@ -20,7 +21,7 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string; doc
       orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
       select: { contactId: true, relationship: true },
     }),
-    db.companyOfficer.findMany({ where: { companyId: input.companyId, isCurrent: true }, orderBy: { name: "asc" }, select: OFFICER_SELECT }),
+    db.companyOfficer.findMany({ where: { companyId: input.companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: OFFICER_SELECT }),
     db.serviceAgreement.findFirst({ where: { generatedDocumentId: input.documentId }, select: { authorizedRepresentativeSnapshots: true, signerContactIds: true } }),
   ]);
   const contacts = linkRows.length ? await db.contact.findMany({ where: { id: { in: linkRows.map((link) => link.contactId) }, deletedAt: null }, select: CONTACT_SELECT }) : [];

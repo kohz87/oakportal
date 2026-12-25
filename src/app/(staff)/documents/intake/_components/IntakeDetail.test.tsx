@@ -33,6 +33,8 @@ function item(kind: IntakeItemView["kind"]): IntakeItemView {
     resource: "companies",
     status: "PENDING",
     createdAt: new Date("2026-12-18T00:00:00Z"),
+    companyId: null,
+    contactId: null,
     companyName: null,
     contactName: null,
     needsCompany: false,

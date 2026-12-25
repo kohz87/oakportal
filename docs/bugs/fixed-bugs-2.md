@@ -309,3 +309,23 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | A document that came back from reading and was then signed was filed as "(sent for reading)" | signed-copy-name.test.ts, tests/integration/sharepoint-filing.test.ts |
 | The audit trail called a document sent for reading a signed copy | tests/integration/sharepoint-filing.test.ts |
 | One press with the saved signature signed over words, ticks and dates of others that were never shown | page.test.tsx, tests/integration/esigning-auto-sign-reads-first.test.ts, esigning-other-answers.test.ts |
+| A director recorded with a future start signed and printed from today; one with a future end was dropped at once (JOURNEYS-1) | is-in-office.test.ts, officers-in-office-rule.test.ts, tests/integration/officers-in-office.test.ts |
+| "End appointment" could not correct a wrong future end date | tests/integration/officers-in-office.test.ts, officer-term-text.test.ts |
+| An intake item could be linked only to one of the first records of a list, and by name, so to the wrong one of two with the same name (JOURNEYS-3) | tests/integration/intake-link-search.test.ts, tests/intake-link-browser.test.ts |
+| Typing in a company picker that already had a company went behind the old name | tests/intake-link-browser.test.ts |
+| After a save a select showed the choice from before, and a second save sent that back (JOURNEYS-6) | tests/select-after-save-browser.test.ts |
+| A new company started with 31 December as its year end, so deadlines were made for a date nobody chose (JOURNEYS-12) | companies/new/page.test.tsx |
+| Editing a fee, a default fee or an agreement fee changed its currency to SGD and lost its custom label, order or tiers; the history did not say so (MONEY-6, MAINTAIN-1, MAINTAIN-2) | tests/integration/fee-edit-keeps-the-rest.test.ts, read-fee-line-form.test.ts, agreements-fixes.test.ts |
+| A filing made up to a service's end date earned no fee once the service was ended, also when the end date was still ahead (MONEY-8) | tests/integration/billing-ended-service.test.ts |
+| A web page embedded in a Word file put pictures from the server's disk or network into the PDF (SECURITY-1) | safe-word-copy.test.ts, generated-document-word-edit.test.ts, word-template-generation.test.ts |
+| LibreOffice was given the server's whole environment | convert-docx-to-pdf.test.ts |
+| The Roles page said Manager and Staff work on "assigned companies"; they see all (SECURITY-3) | role-description.test.ts |
+| A signed document still offered "Send for e-signing" as its main button (LOOKS-1) | documents/generated/[id]/page.test.tsx, GeneratedMoreMenu.test.tsx |
+| Long company names in Billing were cut with no "…"; the publishing card broke its links letter by letter (LOOKS-9, LOOKS-10) | tests/long-words-on-screen-browser.test.ts |
+| A filing billed by one service was billed again by a former service once the first was ended or paused (found in review) | tests/integration/billing-ended-service.test.ts |
+| "Review again" could bring back a bill beside another service's bill for the same filing | tests/integration/billing-ended-service.test.ts |
+| A small Word file could keep the server busy for hours: the new encoding check, and the older check of how deep a file is nested | word-check-speed.test.ts |
+| A Word file with its own data in GB2312 or Shift_JIS, or with an "encoding" attribute further on, was refused | holds-embedded-page.test.ts |
+| An OpenDocument text dressed as a Word file reached LibreOffice unchecked | safe-word-copy.test.ts, convert-docx-to-pdf.test.ts |
+| An officer's end date still to come could be changed but not taken back | tests/officer-end-date-browser.test.ts, tests/integration/officers-in-office.test.ts |
+| Link to a record said "No contact matches." to a person who may not read contacts | tests/intake-link-browser.test.ts, documents/intake/page.test.tsx |

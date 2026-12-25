@@ -304,6 +304,10 @@ tests/integration/intake-extraction.test.ts — Integration tests, mocked AI pro
 tests/integration/intake-bizfile-new-company.test.ts — Integration tests for reading a BizFile as a new company: proposal, approval, existing UEN, clashes (mocked AI)
 tests/integration/intake-bizfile-new-company-review.test.ts — Integration tests for correcting a BizFile new company before creating it, the agent duplicate guard and the saved-reading offer
 tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, a draft edit closing it, and the audit wording for a cancelled draft.
+tests/integration/billing-ended-service.test.ts — The filing fee of an ended service, and one bill for one filing: ended, paused, archived, two ended services, two runs at once, and properties over any dates and any order of events
+tests/integration/fee-edit-keeps-the-rest.test.ts — Editing a fee, default fee or agreement fee keeps currency, custom label, order and tiers, and audits currency and cadence
+tests/integration/intake-link-search.test.ts — An intake item is linked by id among records of the same name, past the first list
+tests/integration/officers-in-office.test.ts — Every reader of officers on the days around an appointment and a cessation, and the database filter equals isInOffice
 tests/integration/billing-engine.test.ts — engine integration tests (9)
 tests/integration/billing-seed.test.ts — seed integration test
 tests/integration/forms-public-fixes.test.ts — Tests for forms public fixes (this area).
@@ -334,6 +338,11 @@ tests/global-setup.ts — Vitest global setup: after the run, deletes test works
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
 tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
+tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome
+tests/long-words-on-screen-browser.test.ts — Long company names in Billing and the publishing card, measured in Chrome at three widths
+tests/officers-in-office-rule.test.ts — Static check: no reader filters officers on the stored isCurrent flag by itself
+tests/select-after-save-browser.test.ts — A select shows the saved choice after saving twice, in Chrome, for every way a staff form saves
+tests/officer-end-date-browser.test.ts — Remove end date on the Officers card, in Chrome
 tests/envelope-signers-browser.test.ts — The signers and copies of an envelope in Chrome from 390 to 1440 px: nothing wider than its box, no words over each other, no menu cut off
 tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
@@ -1107,6 +1116,7 @@ tests/helpers/template-doc-arbitraries.ts — Random template blocks (fields, pa
 tests/helpers/make-section-node.ts — makeSectionNode(id, body): one section node as the editor writes it
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns
+tests/helpers/hand-made-word-file.ts — A small Word file with any body, relationships and parts, for files nobody would make in Word
 tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test
 tests/helpers/stub-react-hooks.ts — stubReactHooks: stand-ins for React state hooks, to call a client component as a function in tests
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
@@ -1125,6 +1135,7 @@ tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, sta
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/helpers/make-live-example.ts — A live document made from a template in a test, with the sections its rules, defaults and these ticks give
 tests/helpers/open-live-screen.ts — Puts the live document screen on a page in a real Chrome, with its two actions stood in for
+tests/helpers/posted-by-form.ts — What a drawn form posts
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
@@ -1382,6 +1393,7 @@ tests/helpers/load-print-before-fonts.ts — Builds the printing code as it was 
 tests/helpers/print-own-word-file.ts — The Word file Oakportal makes of the printable page of a converted template, printed by LibreOffice
 tests/helpers/printable-word.ts — A made-up Word file that is whole enough for LibreOffice to print
 tests/helpers/read-pdf-fonts.ts — How many pages a PDF has, and the names of the fonts inside it
+tests/helpers/rich-word-file.ts — A Word file made by LibreOffice with header, footer, footnote, link, pictures, chart and an embedded font
 tests/helpers/same-print.ts — What a print comparison says of two prints that are the same, or differ as given
 tests/helpers/texts-of-pdf.ts — What stands where in a PDF by pdf.js's own list of texts, a second opinion beside the print comparison
 tests/helpers/without-installed-fonts.ts — Runs something as on a server that has none of the document fonts installed

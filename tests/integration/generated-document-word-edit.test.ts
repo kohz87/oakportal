@@ -15,6 +15,7 @@ import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
 import { saveWordDocumentContent } from "@/server/generation/save-word-document-content";
 import { readEditorDocx } from "@/server/generation/read-editor-docx";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { handMadeWordFile } from "../helpers/hand-made-word-file";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -121,6 +122,17 @@ describe("editing a Word document in the app", () => {
     await expect(saveWordDocumentContent(t.ctx, { documentId: finalised.id, revision: finalised.revision, bytes: wordBytes("x") })).rejects.toThrow();
     const unchanged = await db.generatedDocument.findUniqueOrThrow({ where: { id: doc.id } });
     expect(unchanged.revision).toBe(doc.revision);
+  });
+
+  it("refuses a Word file with a page embedded in it before anything is converted or stored", async () => {
+    const t = await tenant("wd-edit-embedded");
+    const doc = await oakDocDraft(t);
+    const files = await db.storedFile.count({ where: { workspaceId: t.ws.id } });
+    const bytes = await handMadeWordFile({ body: '<w:altChunk r:id="x1"/>', parts: { "word/a.html": "<html></html>" } });
+    await expect(saveWordDocumentContent(t.ctx, { documentId: doc.id, revision: doc.revision, bytes })).rejects.toThrow("web page or another file embedded in it");
+    expect(convertDocxToPdf).not.toHaveBeenCalled();
+    expect(await db.storedFile.count({ where: { workspaceId: t.ws.id } })).toBe(files);
+    expect((await db.generatedDocument.findUniqueOrThrow({ where: { id: doc.id } })).revision).toBe(doc.revision);
   });
 
   it("clears the PDF when it cannot be made, so the old PDF is not served", async () => {

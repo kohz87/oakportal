@@ -34,7 +34,7 @@ describe("PublishReadinessCard", () => {
     expect(blocked).toContain("Needs attention");
     expect(blocked).toContain("t-amber");
     expect(renderToStaticMarkup(<PublishReadinessCard status="DRAFT" readiness={none} />)).toContain(">Ready<");
-    expect(renderToStaticMarkup(<PublishReadinessCard status="PUBLISHED" readiness={none} />)).toContain(">Published<");
+    expect(renderToStaticMarkup(<PublishReadinessCard status="PUBLISHED" readiness={none} />)).toMatch(/t-green[^>]*>(<[^>]*>)*Published</);
   });
 
   it("gives the card its title and the publishing help", () => {

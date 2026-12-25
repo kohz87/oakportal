@@ -2,22 +2,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ asked: undefined as undefined | { focusId?: string } }));
+const state = vi.hoisted(() => ({ asked: undefined as undefined | { focusId?: string }, rights: [] as string[], items: 0, detail: {} as Record<string, unknown> }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => false }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, resource: string, action: string) => state.rights.includes(resource + ":" + action) }));
 vi.mock("../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => null }));
 vi.mock("@/server/intake/get-intake-item", () => ({ getIntakeItem: async () => null }));
-vi.mock("@/server/intake/list-link-options", () => ({ listLinkOptions: async () => ({}) }));
 vi.mock("@/server/vault/load-vault-status-counts", () => ({ loadVaultStatusCounts: async () => null }));
 vi.mock("@/server/intake/list-intake-items", () => ({
   listIntakeItems: async (_ctx: unknown, input: { focusId?: string }) => {
     state.asked = input;
     // The real schema needs at least one character in focusId.
     if (input.focusId !== undefined && input.focusId.length < 1) throw new Error("focusId too short");
-    return { counts: { ALL: 0 }, items: [], total: 0, page: 1, capped: false };
+    return { counts: { ALL: state.items }, items: [], total: 0, page: 1, capped: false };
   },
 }));
-vi.mock("./_components/IntakeDetail", () => ({ IntakeDetail: () => null }));
+vi.mock("./_components/IntakeDetail", () => ({
+  IntakeDetail: (props: Record<string, unknown>) => {
+    state.detail = props;
+    return null;
+  },
+}));
 vi.mock("./_components/IntakeList", () => ({ IntakeList: () => null }));
 vi.mock("./_components/IntakeSourceChips", () => ({ IntakeSourceChips: () => null }));
 vi.mock("../vault/_components/VaultRequestButton", () => ({ VaultRequestButton: () => null }));
@@ -28,5 +32,14 @@ describe("intake inbox page", () => {
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ item: "" }) }));
     expect(html).toContain("All caught up");
     expect(state.asked?.focusId).toBeUndefined();
+  });
+
+  it("offers the contact search only to a person who may read contacts", async () => {
+    state.items = 1;
+    for (const rights of [[], ["contacts:read"]]) {
+      state.rights = rights;
+      renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+      expect(state.detail.canSearchContacts).toBe(rights.length === 1);
+    }
   });
 });
