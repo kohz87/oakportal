@@ -34,6 +34,7 @@ src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited
 src/app/(staff)/_shared/ConfirmActionButton.test.tsx — Checks the button shows no dialog until used and no longer keeps the More menu open
 src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason), then runs a server action and can show a done toast
 src/app/(staff)/_shared/ConfirmMenu.tsx — A menu (dots or words) whose Remove and Unlink items confirm outside the menu
+src/app/(staff)/_shared/ContactSearchPicker.tsx — Contact picker that searches the server as you type, for linking a response or an intake item; gives the contact's id
 src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input, marked with the key they came from
 src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
@@ -77,8 +78,12 @@ src/app/(staff)/_shared/CompanyPicker.tsx — Shared type-ahead company picker f
 src/app/(staff)/_shared/load-company-choices.ts — Initial company picker options (the chosen company plus the first 20), null without permission
 src/app/(staff)/_shared/load-company-names.ts — Id-to-name map for the companies a page already lists
 src/app/(staff)/_shared/search-company-options-action.ts — Server action for the company picker's type-ahead search
+src/app/(staff)/_shared/search-link-contacts-action.test.ts — Tests for searchLinkContactsAction
+src/app/(staff)/_shared/search-link-contacts-action.ts — Contact search action for the contact picker
 src/app/(staff)/_shared/company-picker-key-action.test.ts — Tests for it
 src/app/(staff)/_shared/company-picker-key-action.ts — What the picker does with a key (Enter only picks while open)
+src/app/(staff)/_shared/contact-search-view.test.ts — Tests what the contact picker shows while it searches, with hits and with none
+src/app/(staff)/_shared/contact-search-view.ts — What the contact picker shows for a search and its answer
 src/app/(staff)/_shared/search-company-options-action.test.ts — Tests for it
 src/app/(staff)/_shared/load-company-names.test.ts — Tests for chunked company-name loading
 src/app/(staff)/_shared/reveal-scroll-top.test.ts — Tests for revealScrollTop
@@ -141,11 +146,13 @@ src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineTiers.tsx — quanti
 src/app/(staff)/companies/[id]/_components/fee-lines/RemoveFeeLineDialog.tsx — Remove button and dialog for one fee line.
 src/app/(staff)/companies/[id]/_components/fee-lines/RemoveFeeLineForm.tsx — removal form with a required reason.
 src/app/(staff)/companies/[id]/_components/fee-lines/describe-fee-amount.ts — amount text for a fee line
+src/app/(staff)/companies/[id]/_components/fee-lines/fee-frequency-options.ts — the choices of How often for a fee; Custom only for a fee that has it
 src/app/(staff)/companies/[id]/_components/fee-lines/fee-line-options.ts — select options for cadence, timing, trigger and tier mode.
 src/app/(staff)/companies/[id]/_components/fee-lines/fee-line-types.ts — FeeLineListRow type (list row plus isIncluded).
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.test.ts — tests for the form reader.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.ts — reads fee line form fields from FormData into service input.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-tiers.ts — tier reader, 5 to 20 rows
+src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-tiers.ts — reads the tier boxes of a fee form; shared by fee lines and default fees
 src/app/(staff)/companies/[id]/_components/fee-lines/BillingDispositionControl.tsx — Shows the disposition and the right button for one service
 src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredDialog.tsx — Button and dialog for Billing not required
 src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredForm.tsx — Reason form for Billing not required
@@ -471,7 +478,6 @@ src/app/(staff)/setup/catalog/_lib/read-display-order.test.ts — Tests for read
 src/app/(staff)/setup/catalog/_lib/read-display-order.ts — Display order from a form field
 src/app/(staff)/setup/catalog/_lib/read-parameter-fields.test.ts — Tests for readParameterFields
 src/app/(staff)/setup/catalog/_lib/read-parameter-fields.ts — The raw values of the parameter fields in an attach form, keyed by parameter key
-src/app/(staff)/setup/catalog/_lib/read-tiered-from-form.ts — tier rows from the form
 src/app/(staff)/setup/catalog/_lib/typed-parameter-value.test.ts — Tests for typedParameterValue
 src/app/(staff)/setup/catalog/_lib/typed-parameter-value.ts — One parameter default as a typed value
 

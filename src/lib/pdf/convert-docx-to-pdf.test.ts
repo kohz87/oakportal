@@ -17,7 +17,7 @@ afterEach(async () => {
   await Promise.all(made.splice(0).map((folder) => rm(folder, { recursive: true, force: true })));
   if (original === undefined) delete process.env.OAK_SOFFICE;
   else process.env.OAK_SOFFICE = original;
-  delete process.env.FAKE_SOFFICE_PIDFILE;
+  delete process.env.ZZ_SECRET_FOR_TESTS;
 });
 
 // A stand-in for soffice: a script run with the same arguments.
@@ -50,13 +50,25 @@ describe("convertDocxToPdf with a stand-in", () => {
     expect(result.kind === "pdf" ? new TextDecoder().decode(result.bytes) : "").toBe("%PDF-fake");
   });
 
-  it("passes the profile as a file URL and runs headless", async () => {
+  it("passes the profile as a file URL, runs headless and has the file read as Word", async () => {
     const log = join(await tempFolder("fake-log-"), "args.txt");
     process.env.OAK_SOFFICE = await fakeSoffice('echo "$@" > ' + log + '; while [ "$1" != "--outdir" ]; do shift; done; printf x > "$2/document.pdf"');
     await convertDocxToPdf(await sample());
     const args = await readFile(log, "utf8");
     expect(args).toMatch(/--headless/);
+    expect(args).toContain("--infilter=MS Word 2007 XML");
     expect(args).toMatch(/-env:UserInstallation=file:\/\/\/\S+\/profile/);
+  });
+
+  it("gives LibreOffice only the environment values it needs", async () => {
+    const log = join(await tempFolder("fake-log-"), "env.txt");
+    process.env.ZZ_SECRET_FOR_TESTS = "made-up";
+    process.env.OAK_SOFFICE = await fakeSoffice("env | cut -d= -f1 > " + log + '; while [ "$1" != "--outdir" ]; do shift; done; printf x > "$2/document.pdf"');
+    await convertDocxToPdf(await sample());
+    const names = (await readFile(log, "utf8")).trim().split("\n");
+    expect(names).toEqual(expect.arrayContaining(["PATH", "HOME"]));
+    // PWD, OLDPWD, SHLVL and _ come from the shell the stand-in runs in.
+    expect(names.filter((name) => !/^(PATH|HOME|LANG|LANGUAGE|LC_\w+|TZ|TMPDIR|LD_LIBRARY_PATH|FONTCONFIG_\w+|XDG_DATA_DIRS|SAL_\w+|PWD|OLDPWD|SHLVL|_)$/.test(name))).toEqual([]);
   });
 
   it("fails, and is not 'unavailable', when LibreOffice runs and cannot convert", async () => {
@@ -71,8 +83,7 @@ describe("convertDocxToPdf with a stand-in", () => {
 
   it("kills the whole process group when a run takes too long", async () => {
     const pidFile = join(await tempFolder("fake-pid-"), "pid");
-    process.env.FAKE_SOFFICE_PIDFILE = pidFile;
-    process.env.OAK_SOFFICE = await fakeSoffice('sleep 60 &\necho $! > "$FAKE_SOFFICE_PIDFILE"\nwait');
+    process.env.OAK_SOFFICE = await fakeSoffice('sleep 60 &\necho $! > "' + pidFile + '"\nwait');
     await expect(convertDocxToPdf(await sample(), { timeoutMs: 600 })).rejects.toThrow("took too long");
     const pid = Number((await readFile(pidFile, "utf8")).trim());
     expect(pid).toBeGreaterThan(1);

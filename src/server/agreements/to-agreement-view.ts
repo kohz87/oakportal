@@ -12,6 +12,7 @@ export type AgreementFeeView = {
   description: string;
   amountCents: number;
   currency: string;
+  displayOrder: number;
   billingFrequency: string;
   customFrequencyLabel: string | null;
   billingStartDate: string;
@@ -103,6 +104,7 @@ export function toAgreementView(row: AgreementRow): AgreementView {
         description: fee.description,
         amountCents: Number(fee.amountCents),
         currency: fee.currency,
+        displayOrder: fee.displayOrder,
         billingFrequency: fee.billingFrequency,
         customFrequencyLabel: fee.customFrequencyLabel,
         billingStartDate: fee.billingStartDate ? storedDayKey(fee.billingStartDate) : storedDayKey(item.startDate),

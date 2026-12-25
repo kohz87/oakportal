@@ -89,9 +89,13 @@ src/lib/companies/calculate-fye-from-accounts-due.ts — Financial year end work
 src/lib/companies/calculate-fye-from-accounts-due.test.ts — Tests for calculateFyeFromAccountsDue
 src/lib/companies/first-fye-day.test.ts — Tests for the first year end rule
 src/lib/companies/first-fye-day.ts — The first financial year end day: the earliest stored period starting on the incorporation date, else the year end rule (shared by the overview and the edit page)
+src/lib/companies/is-in-office.test.ts — Tests isInOffice by example and over any dates
+src/lib/companies/is-in-office.ts — Whether an officer is in office on a day, from the appointment and cessation dates: the one rule every reader uses
 src/lib/companies/unknown-former-name-day.ts — The day that stands for "date not recorded" on a former-name row kept without a date
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
 src/lib/companies/map-acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type (shared by the ACRA page and the new-company proposal)
+src/lib/companies/officer-term-text.test.ts — Tests for officerTermText
+src/lib/companies/officer-term-text.ts — The dates of an appointment in words: "Starts 28 Feb 2027", "5 Jan 2020 · Leaves 31 Mar 2027"
 src/lib/companies/percent-to-hundredths.ts — A percentage as whole hundredths, so shareholding totals add up exactly
 src/lib/companies/shareholding-total-message.test.ts — Test for the shareholding total message and the hundredths helper
 src/lib/companies/shareholding-total-message.ts — The message for a holding that would take a company past 100 % shareholding
@@ -358,6 +362,8 @@ src/lib/permissions/load-role-permissions.ts — Loads role grants once per ctx
 src/lib/permissions/permission-key.ts — "resource:ACTION" key
 src/lib/permissions/require-permission.ts — Throws PermissionError when not allowed
 src/lib/permissions/resources.ts — Permission resource list
+src/lib/permissions/role-description.test.ts — Tests for roleDescription and that no seeded role speaks of assigned companies
+src/lib/permissions/role-description.ts — What a role says about itself; the first, untrue text of Manager and Staff is shown corrected
 src/lib/permissions/to-permission-action.ts — Normalises action names
 
 ## src/lib/seal
@@ -868,6 +874,7 @@ src/lib/templates/oak-doc/child-named.ts — The first direct child element with
 src/lib/templates/oak-doc/clean-word-tables.ts — Makes the filled part valid Word: a table with no rows is removed, then every table cell gets the paragraph Word requires. (Filling can empty a cell by removing a condition block, or empty a table by removing every row.) Returns how many things it fixed.
 src/lib/templates/oak-doc/compose-resolutions.ts — Replaces the numbered-resolutions slot (the block control tagged "resolution.items") with the resolutions typed in the wizard, as Oakcloud does: an optional bold subject, then each resolution as a bold "1.<tab>HEADING" line followed by its paragraphs. The
 src/lib/templates/oak-doc/condition-tag.ts — The prefix of the tag on a condition block; the rest is the id of its definition in the file's custom properties.
+src/lib/templates/oak-doc/decode-xml-part.ts — The text of an XML part as LibreOffice will read it, in the encoding it declares; one the server cannot decode is refused
 src/lib/templates/oak-doc/decode-xml-text.ts — Plain text from raw XML text: the five named entities and numeric references.
 src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable partials, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
 src/lib/templates/oak-doc/detach-node.ts — Takes a node out of its parent.
@@ -907,7 +914,12 @@ src/lib/templates/oak-doc/read-docx-parts.ts — The names of the Word parts tha
 src/lib/templates/oak-doc/read-oak-doc-asked-tags.ts — Fields only a person can answer, one per generation: "custom.<key>" fields, and the fields of a chosen director, shareholder or contact or a resolution that Oakportal holds no record of. The Generate wizard asks for them like a plain template's own placeholders. Fields the
 src/lib/templates/oak-doc/read-oak-doc-metadata.ts — The Word file record of an Oakcloud Word template (contentJson.oakDoc), or null when it does not carry a usable one.
 src/lib/templates/oak-doc/read-title-options.ts — How a field prints, from its Word title: "Full address · UPPERCASE" or "Resolution date · dd/MM/yyyy". Everything after the first separator is an option: a case, or a date pattern.
-src/lib/templates/oak-doc/read-zip-part.ts — The text of one part of a Word file, or undefined when it has none. The inflated size is counted as it streams and the read stops at 20 MB, whatever size the zip declared.
+src/lib/templates/oak-doc/read-zip-bytes.ts — The bytes of one part of a Word file; the inflated size is counted as it streams and the read stops at 20 MB
+src/lib/templates/oak-doc/read-zip-part.ts — The text of one part of a Word file, or undefined when it has none (at most 20 MB)
+src/lib/templates/oak-doc/refuse-embedded-pages.ts — Refuses a Word file with a web page or another file embedded in its text (altChunk), in any part
+src/lib/templates/oak-doc/holds-embedded-page.ts — Whether one XML part of a Word file has another page embedded in its text, or names one
+src/lib/templates/oak-doc/holds-embedded-page.test.ts — Tests holdsEmbeddedPage and decodeXmlPart in Chinese, Japanese and other encodings
+src/lib/templates/oak-doc/word-check-speed.test.ts — The check of a Word file, on 20 MB parts made to be slow, with a time limit
 src/lib/templates/oak-doc/reseed-copy.ts — Gives a copied paragraph and content control fresh ids so Word does not see duplicates. `nextId` hands out control ids, `nextHex` Word's paragraph ids.
 src/lib/templates/oak-doc/resolution-paragraph.ts — One paragraph of the resolutions in the slot's paragraph formatting. A heading keeps with the next paragraph and has a tab stop at half an inch, and drops the slot's indent, so its text lines up after "1.<tab>".
 src/lib/templates/oak-doc/resolution-paragraphs.ts — Custom resolution text as paragraphs of lines: a blank line starts a new paragraph, a single newline a line break.
@@ -918,7 +930,7 @@ src/lib/templates/oak-doc/resolve-conditions.ts — Resolves the condition block
 src/lib/templates/oak-doc/resolve-repeaters.ts — Repeats each repeating section (a block control tagged "repeat.directors" and so on) once per item, filling the item's fields and resolving the conditions that test them. A section with no items is removed. Sections whose tag has no entry in `items` are left
 src/lib/templates/oak-doc/undecided-condition-error.ts — A document that can't be made because a condition asks for something Oakportal has no data for
 src/lib/templates/oak-doc/resolve-scalar-fields.ts — Fills every field control below the root that has a value, and returns the tags that ended up without one: controls with no value are left as they were (the placeholder stays visible), and a value that is blank counts as missing too. Condition blocks, repeating
-src/lib/templates/oak-doc/scan-oak-doc-file.ts — One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file, or is too large to read safely.
+src/lib/templates/oak-doc/scan-oak-doc-file.ts — One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file, is too large to read safely, or has another page embedded in it.
 src/lib/templates/oak-doc/sdt-property-val.ts — The w:val of one property of a content control ("tag", "alias", "id"), or "" when it has none.
 src/lib/templates/oak-doc/serialise-word-xml.ts — Writes a parsed Word XML part back out, with its original declaration.
 src/lib/templates/oak-doc/set-text-value.ts — Replaces the text of one w:t element. Leading or trailing spaces are kept with xml:space="preserve".
@@ -1310,10 +1322,10 @@ src/lib/pdf/limit-soffice-runs.test.ts — Tests for limitSofficeRuns
 src/lib/pdf/limit-soffice-runs.ts — Runs one LibreOffice job when a place is free: at most two at once, the rest wait their turn in order. A job that fails still frees its place.
 src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
 src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.
-src/lib/pdf/run-soffice.ts — Runs LibreOffice (or a stand-in) as the leader of its own process group, so a run that hangs can be stopped with everything it started. Resolves "missing" when the command does not exist, "timeout" after the time limit (the whole group is killed), else
+src/lib/pdf/run-soffice.ts — Runs LibreOffice (or a stand-in) as the leader of its own process group, so a run that hangs can be stopped with everything it started. Resolves "missing" when the command does not exist, "timeout" after the time limit (the whole group is killed), else LibreOffice gets only the environment values it needs.
+src/lib/pdf/safe-word-copy.test.ts — Tests for safeWordCopy, with the real LibreOffice too: an embedded page is refused, and a file with pictures, chart, footnote and embedded font prints the same
+src/lib/pdf/safe-word-copy.ts — The copy of a Word file LibreOffice gets: refused with a page embedded in it, packed again, with only the relationships isSafeRelationship lets through
 src/lib/pdf/set-long-words.ts — Runs break-long-words on a printable page, on lines of the width it prints with
-src/lib/pdf/strip-external-links.test.ts — Tests for stripExternalLinks
-src/lib/pdf/strip-external-links.ts — A copy of the Word file with its outside links to pictures, embedded objects, templates and frames removed (web links stay), so LibreOffice never goes to the network while it makes the PDF. Returns the bytes unchanged when there is nothing to remove.
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
 src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)
 src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed
@@ -1449,6 +1461,7 @@ src/lib/templates/oak-doc/person-fields-by-section.ts — The questions of each 
 src/lib/templates/oak-doc/person-keys.ts — A stable key for each person in a list: their name in lower case, with "#2", "#3" for a repeated name. The questions and the document build the list the same way, so the key finds the same person.
 src/lib/templates/oak-doc/person-section-label.ts — A section of people in plain words: "repeat.directors" is "Directors", "repeat.contacts.corporate-secretary-to-be-appointed" is "Corporate secretary to be appointed", "repeat.officers.secretary" is "Secretary".
 src/lib/templates/oak-doc/read-person-field-definitions.ts — The per-person questions a template's stored field list defines (Oakcloud's "personField" entries): label, kind of answer, whether it is required and what it must add up to. Keyed "<section tag>|<key>". A damaged entry is ignored.
+src/lib/templates/oak-doc/read-relationships.ts — The relationships in one .rels part of a Word file, however they are written
 src/lib/templates/oak-doc/render-entity-appendix.ts — The companies list of an engagement letter. A slot that holds a line with the name and UEN fields is repeated for each company, keeping its own numbering and formatting; an empty slot gets "1. Name (UEN: x)" lines.
 src/lib/templates/oak-doc/render-fee-prototype.ts — A fee layout the template owns: the fee slot holds one company group with one service row inside (and optionally a charge row inside that).
 src/lib/templates/oak-doc/render-service-sections.ts — The services of an engagement letter as Word paragraphs, set in the slot's own formatting (the slot's first paragraph and run are the model).
@@ -2180,6 +2193,7 @@ src/lib/live-doc/people/set-listed-people.test.ts — Property test and test of 
 
 ## src/lib/pdf
 src/lib/pdf/html-to-signable-pdf.ts — Prints a document to PDF and says where each line of its signature blocks stands in it
+src/lib/pdf/is-safe-relationship.ts — Whether a relationship of a Word file may stay in the copy LibreOffice gets: web links and the inside parts Word makes
 src/lib/pdf/link-sign-marks.ts — Wraps each marked line of a signature block in a link to a made-up address, so that Chrome writes its place into the PDF
 src/lib/pdf/read-sign-anchors.ts — Reads the box of each marked line from the links Chrome wrote (link-sign-marks.ts), and returns the PDF without them
 src/lib/pdf/sign-anchor-schema.ts — Where a line of a signature block stands in a PDF: its page, from 1, and its box as shares of that page, from the top left corner, as signature boxes are stored

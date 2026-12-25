@@ -37,6 +37,9 @@ A value that is changed from a short list (the client stage and the relationship
 ## Lists and rows
 
 - ListRow (src/components/ui/ListRow.tsx) mirrors li(): bold ink title, muted subtitle, right slot; with href the whole row is the link. boxed adds the .li.boxed look (padding 12px 14px, radius 14px, no bottom hairline, 8px gap between rows), the class form of the mockup's .li[style*="background"] and .li[style*="border:"] rules. Give a boxed row its own background or border through a module class (the mockup sets them inline). Rows that still carry the mockup's inline-style selectors keep working, but new code uses boxed.
+- A plain list in a card is `<ul className="list">` with `.li` rows: no indent, icons keep their size, a link about a row stands under its text inside `.a`.
+- A select shows the saved choice after a save by itself (SelectInput); do not give it a `key` for that.
+- To pick a contact on a page use ContactSearchPicker, a company CompanyPicker (both in `_shared`): they search the server and give an id.
 - CompanyMark (src/components/ui/CompanyMark.tsx) mirrors .cmk: a solid-colour tile with white initials, 28px; inside .irow (the dashboard rows, HomeItemRow) it is 36px with radius 11px. The colour is stable per id.
 
 ## Responses list (forms)

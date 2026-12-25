@@ -32,6 +32,7 @@ export function CompanyFormFyeField({ values, errors, editing, options, original
     <>
     <Field label="Financial year end">
       <SelectInput name="fye" options={allOptions} value={fye} onChange={(event) => setFye(event.target.value)} />
+      {!editing && fye === "" ? <span className="foot-note">Year-end deadlines wait until this is set.</span> : null}
       {changed ? (
         <fieldset className="fye-change">
           <legend>Why is the year end changing?</legend>

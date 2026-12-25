@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Directors and other officers follow their dates: somebody who starts later is shown as "Starts 28 Feb 2027" and is not in documents or signer lists before that day; somebody who leaves later stays until then ("Leaves 31 Mar 2027"), and that end date can be taken back.
+- Intake: "Link to a record" searches all your companies and contacts, and links the very one you pick.
+- After a save, a list box shows what you saved. Before, it jumped back until you reloaded the page.
+- A new company starts with no year end chosen; its year-end deadlines wait until you set one.
+- Editing a fee, a default fee or an agreement fee keeps its currency, custom label, order and tiers. The currency stands beside the amount, and the history shows currency and how often.
+- A filing made up to a service's end date is billed, also when the service has ended meanwhile. This starts with filings of the day before the first night on this version; older filings of ended services are not billed. One filing is billed by one service only, also when services are ended, paused or archived.
+- A Word file with a web page or another file embedded in it is refused, with what to do. A Word file made to be slow to read no longer holds up the server. LibreOffice no longer sees the server's settings.
+- The Roles page says what is true: Manager and Staff work on all companies in the workspace.
+- A signed document's main button is "Download signed PDF"; "Send again for signing" is in its "…" menu. Long company names in Billing end with "…", and the "Ready to publish?" card is readable again.
 - Intake inbox: what an agent proposes reads in plain words. The list says what it is and about whom ("New task: Hold the FY2025 AGM", the company below), and the detail has plain rows: Priority: Medium, days as everywhere else, records by name with a link. A record that is gone or that you may not open says so, and Home does not name an agent's company to you either. Everything in a proposal is shown, also why two contacts match and a new company's year end, paid-up capital and owner, which read "Not on file" or as a code before. Home's draft card and For approval use the same words, and the card shows everything when you can approve there.
 - Work handed to Score shows where it really is: waiting its turn, being worked on, or waiting for a person in Score. The card at the top of Home does not offer Score again while an older job still waits for a person there. Finished work leaves Home, with its Score tag, and the record, and says "Finished" in Earlier questions. When Score does not say (an older Score), it reads "Sent to Score" with the time, not "Started" for ever. The strips are now called "With Score".
 - Filling in a document: a click on a person's appointment date in the page opens a date box with "Today", and the button of an empty field says "Fill it in".

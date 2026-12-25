@@ -1,113 +1,84 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type KeyboardEvent } from "react";
-import { Dialog, Icon, MoreMenu } from "@/components/ui";
-import type { LinkOption } from "@/server/intake/list-link-options";
+import { useState } from "react";
+import { CompanyPicker, type CompanyPickerChoice } from "@/app/(staff)/_shared/CompanyPicker";
+import { ContactSearchPicker, type ContactPick } from "@/app/(staff)/_shared/ContactSearchPicker";
+import { Button, Dialog, Field, MoreMenu } from "@/components/ui";
 import { linkRecordAction } from "../actions/link-record-action";
 
 export interface IntakeLinkRecordProps {
   proposalId: string;
-  companyName: string | null;
-  contactName: string | null;
-  companies: LinkOption[];
-  contacts: LinkOption[];
-  disabled: boolean;
+  company: ContactPick | null;
+  contact: ContactPick | null;
+  /** The first companies by name; typing finds the rest. Null when the person may not read companies. */
+  companies: readonly CompanyPickerChoice[] | null;
+  /** Whether the person may read contacts; without that there is no contact search, as it would find nobody. */
+  canSearchContacts: boolean;
 }
 
-// The item card's "…" menu: Link to a record opens a dialog that links the item to a company and a contact by name, using the
-// datalist pattern of the e-signing company picker.
-// A blank box clears that link; a name that is not in the list is refused.
-export function IntakeLinkRecord({ proposalId, companyName, contactName, companies, contacts, disabled }: IntakeLinkRecordProps) {
+// The item card's "…" menu: Link to a record opens a dialog that links the item to a company and a contact, with the searching pickers the other pages
+// use. The records go to the server by their ids, never by name: two people can have one name.
+export function IntakeLinkRecord({ proposalId, company, contact, companies, canSearchContacts }: IntakeLinkRecordProps) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-
-  function commit(kind: "company" | "contact", value: string) {
-    const options = kind === "company" ? companies : contacts;
-    const current = kind === "company" ? companyName : contactName;
-    const typed = value.trim().toLowerCase();
-    if (typed === (current ?? "").toLowerCase()) return;
-    const match = typed ? options.find((option) => option.name.toLowerCase() === typed) : undefined;
-    if (typed && !match) {
-      setError("Pick a " + kind + " from the list.");
-      return;
-    }
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [companyId, setCompanyId] = useState(company?.id ?? "");
+  const [picked, setPicked] = useState<ContactPick | null>(null);
+  const start = () => {
+    setCompanyId(company?.id ?? "");
+    setPicked(null);
     setError(null);
-    startTransition(async () => {
-      const id = match?.id ?? null;
-      const result = kind === "company"
-        ? await linkRecordAction(proposalId, { companyId: id })
-        : await linkRecordAction(proposalId, { contactId: id });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-    });
+    setOpen(true);
+  };
+
+  async function save(link: { companyId?: string | null; contactId?: string | null }) {
+    setPending(true);
+    setError(null);
+    const result = await linkRecordAction(proposalId, link);
+    setPending(false);
+    if (!result.ok) return setError(result.error);
+    setOpen(false);
+    router.refresh();
   }
 
-  function onKey(kind: "company" | "contact", event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    commit(kind, event.currentTarget.value);
-  }
-
+  const link = {
+    ...(companyId === (company?.id ?? "") ? {} : { companyId: companyId || null }),
+    ...(picked === null || picked.id === contact?.id ? {} : { contactId: picked.id }),
+  };
+  // The linked company is always an option, so the box can show its name.
+  const options = company && !companies?.some((option) => option.value === company.id) ? [{ value: company.id, label: company.name }, ...(companies ?? [])] : (companies ?? []);
   return (
     <>
       <MoreMenu label="More actions for this item">
         {(closeMenu) => (
-          <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Link to a record</button>
+          <button type="button" onClick={() => { closeMenu(); start(); }}>Link to a record</button>
         )}
       </MoreMenu>
-      <Dialog open={open} onClose={() => setOpen(false)} label="Link to a record">
+      <Dialog open={open} onClose={() => setOpen(false)} label="Link to a record" keepWhenTyped>
         <h2>Link to a record</h2>
-        <span className="stack">
-      <label className="field cofield">
-        Company
-        <span className="filter">
-          <Icon name="search" size={16} />
-          <input
-            key={"company-" + (companyName ?? "none")}
-            list={"intake-link-companies-" + proposalId}
-            aria-label="Link to company"
-            placeholder="Search companies"
-            disabled={disabled || pending}
-            defaultValue={companyName ?? ""}
-            onBlur={(event) => commit("company", event.currentTarget.value)}
-            onKeyDown={(event) => onKey("company", event)}
-          />
-        </span>
-        <datalist id={"intake-link-companies-" + proposalId}>
-          {companies.map((option) => (
-            <option key={option.id} value={option.name} label={option.detail ?? undefined} />
-          ))}
-        </datalist>
-      </label>
-      <label className="field cofield">
-        Contact
-        <span className="filter">
-          <Icon name="search" size={16} />
-          <input
-            key={"contact-" + (contactName ?? "none")}
-            list={"intake-link-contacts-" + proposalId}
-            aria-label="Link to contact"
-            placeholder="Search contacts"
-            disabled={disabled || pending}
-            defaultValue={contactName ?? ""}
-            onBlur={(event) => commit("contact", event.currentTarget.value)}
-            onKeyDown={(event) => onKey("contact", event)}
-          />
-        </span>
-        <datalist id={"intake-link-contacts-" + proposalId}>
-          {contacts.map((option) => (
-            <option key={option.id} value={option.name} label={option.detail ?? undefined} />
-          ))}
-        </datalist>
-      </label>
-      {error ? <span role="alert" className="foot-note">{error}</span> : null}
-        </span>
+        {companies ? (
+          <Field label="Company">
+            <CompanyPicker name="companyId" selectOnFocus emptyLabel="No company" placeholder="Search companies" options={options} defaultValue={company?.id ?? ""} onChange={setCompanyId} />
+          </Field>
+        ) : null}
+        {contact ? <p className="mut">{"Linked contact: " + contact.name}</p> : null}
+        {canSearchContacts ? <ContactSearchPicker chosen={picked} onChoose={setPicked} /> : null}
+        {error ? <p className="form-error" role="alert">{error}</p> : null}
+        <div className="acts">
+          {contact ? (
+            <Button type="button" variant="ghost" disabled={pending} onClick={() => save({ contactId: null })}>
+              Remove contact link
+            </Button>
+          ) : null}
+          <Button type="button" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button type="button" variant="primary" disabled={pending || Object.keys(link).length === 0} onClick={() => save(link)}>
+            Link
+          </Button>
+        </div>
       </Dialog>
     </>
   );

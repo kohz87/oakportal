@@ -1,7 +1,8 @@
 import { Card, DataTable, type DataColumn, type SelectOption } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { AddOfficerButton } from "./AddOfficerButton";
-import { dateText } from "@/lib/labels/date-text";
+import { officerTermText } from "@/lib/companies/officer-term-text";
+import { sgToday } from "@/lib/deadlines/sg-today";
 import { EndOfficerButton } from "./EndOfficerButton";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 
@@ -10,7 +11,8 @@ type OfficerRow = {
   name: string;
   role: string;
   appointed: string;
-  isCurrent: boolean;
+  canEnd: boolean;
+  leavesLater: boolean;
 };
 
 export interface OfficersCardProps {
@@ -19,14 +21,16 @@ export interface OfficersCardProps {
   contactOptions: SelectOption[];
 }
 
-// The officer register. Current officers can be ended; ended ones stay listed.
+// The officer register, with a day of starting or leaving that is still to come. Those in office or still to start can be ended; ended ones stay listed.
 export function OfficersCard({ companyId, view, contactOptions }: OfficersCardProps) {
+  const today = sgToday();
   const rows: OfficerRow[] = view.officers.map((officer) => ({
     id: officer.id,
     name: officer.name,
     role: humanizeEnum(officer.role),
-    appointed: dateText(officer.appointmentDate) + (officer.isCurrent ? "" : " · ended " + dateText(officer.cessationDate)),
-    isCurrent: officer.isCurrent,
+    appointed: officerTermText(officer, today),
+    canEnd: officer.isCurrent || (officer.appointmentDate !== null && new Date(officer.appointmentDate) > today),
+    leavesLater: officer.cessationDate !== null && new Date(officer.cessationDate) > today,
   }));
   const columns: DataColumn<OfficerRow>[] = [
     { key: "name", label: "Name", render: (row) => <b>{row.name}</b> },
@@ -42,7 +46,7 @@ export function OfficersCard({ companyId, view, contactOptions }: OfficersCardPr
         columns={columns}
         rows={rows}
         rowKey={(row) => row.id}
-        rowActions={(row) => (row.isCurrent ? <EndOfficerButton companyId={companyId} officerId={row.id} name={row.name} /> : null)}
+        rowActions={(row) => (row.canEnd ? <EndOfficerButton companyId={companyId} officerId={row.id} name={row.name} leavesLater={row.leavesLater} /> : null)}
         emptyText="No officers recorded"
       />
     </Card>

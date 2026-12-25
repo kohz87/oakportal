@@ -1,7 +1,7 @@
 "use client";
 
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Button, DateInput, Field } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { endOfficerAction } from "../actions/end-officer-action";
@@ -15,9 +15,11 @@ export interface EndOfficerFormProps {
   officerId: string;
   name: string;
   onDone: () => void;
+  /** Another way out, at the left of the buttons: Remove end date. */
+  children?: ReactNode;
 }
 
-export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOfficerFormProps) {
+export function EndOfficerForm({ companyId, officerId, name, onDone, children }: EndOfficerFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(endOfficerAction, null);
   useEffect(() => {
     if (state?.ok) onDone();
@@ -34,6 +36,7 @@ export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOffice
       </Field>
       <FormMessage message={formErrorText(state, ["cessationDate"])} />
       <div className="acts end dlg-foot">
+        {children}
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={blocked}>
           End appointment

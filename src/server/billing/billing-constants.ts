@@ -28,6 +28,8 @@ export const BILLING_FREQUENCY_LABELS: Record<BillingFrequency, string> = {
   CUSTOM: "Custom",
 };
 
+export const CUSTOM_PREPAID_MESSAGE = "Choose a fixed cadence for prepaid fees";
+
 // Months between two billing periods for each fixed cadence.
 export const CADENCE_MONTHS: Partial<Record<BillingFrequency, number>> = {
   MONTHLY: 1,

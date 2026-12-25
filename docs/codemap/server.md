@@ -182,11 +182,13 @@ src/server/companies/company-stage-counts.ts — Service: counts companies per s
 src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decimal to string)
 src/server/companies/create-company.ts — Service: creates a company with optional address, paid-up capital, officers, shareholders and charges in one transaction (rejects a duplicate UEN or a non-member owner)
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
+src/server/companies/remove-officer-end.ts — Service: takes back an officer's end date that is still to come
 src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, and the email and phone to use at this company) only with contacts:read, else a count
 src/server/companies/get-first-financial-year.ts — Service: the year of a company's first financial year end (stored period, else derived)
 src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
+src/server/companies/in-office-where.ts — The database filter for officers in office on a day (today by default); the same rule as isInOffice
 src/server/companies/link-officer-contact.ts — Links an officer with no contact to one, inside the caller's transaction, audited for both
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
@@ -1620,7 +1622,6 @@ src/server/intake/summarize-changes.ts — Read-only lines for agent proposals
 src/server/intake/assert-item-linked.ts — refuses to apply fields to a company or contact the item is not linked to.
 src/server/intake/intake-link-needs.ts — which records (company, contact) the non-rejected fields of an item would write to.
 src/server/intake/link-proposal-record.ts — links a pending intake item to a company or contact and recomputes its current values; a link a person changes is no longer marked as an automation's
-src/server/intake/list-link-options.ts — lists companies and contacts an intake item can be linked to.
 src/server/intake/refuse-apply.ts — says why a claimed item cannot be applied: an error, `"REJECT_ALL"`, or null.
 
 ## E-signing fixes (batch B)
@@ -2897,7 +2898,7 @@ src/server/companies/company-sort-value.ts — What a company list row sorts on 
 src/server/companies/to-company-list-row.ts — One company list row from the stored company, owner name and address
 src/server/contacts/contact-sort-keys.ts — The contacts list columns that sort it, and the schema for the sort input
 src/server/contacts/contact-sort-value.ts — What a contact sorts on under a column key
-src/server/companies/load-company-list-lookups.ts — Owner names and registered-office addresses for some companies of a list
+src/server/companies/load-company-list-lookups.ts — Owner names, registered-office addresses and officers in office for some companies of a list, as the function that makes their list rows
 src/server/companies/whole-number-saying.test.ts — Checks paid-up capital and issued shares ask for each other by name, , the UEN message describes the format, and the paid-up amount says what an amount looks like
 src/server/companies/whole-number-saying.ts — A whole number (cents, a share count) read as a BigInt, with its own messages when left blank or not a number
 src/server/contacts/contact-list-select.ts — The contact fields a list row needs (never the encrypted ID number)

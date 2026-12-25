@@ -10,7 +10,8 @@ import { auditJson } from "./audit-json";
 import { toPlain } from "./to-plain";
 import { withoutIdSecrets } from "./without-id-secrets";
 
-// Ends an officer's appointment on a cessation date and refreshes the company's current officer count.
+// Ends an officer's appointment on a cessation date. With a date in the future they stay in office until that day (isInOffice reads the date), and it can be
+// recorded again with another date.
 export async function endOfficer(ctx: Ctx, input: unknown) {
   const { companyId, officerId, cessationDate } = parseOrThrow(endOfficerSchema, input);
   await requirePermission(ctx, "companies", "update");
@@ -27,8 +28,6 @@ export async function endOfficer(ctx: Ctx, input: unknown) {
       where: { id: officerId },
       data: { cessationDate, isCurrent: false },
     });
-    const currentOfficerCount = await tx.companyOfficer.count({ where: { companyId, isCurrent: true } });
-    await tx.company.update({ where: { id: companyId }, data: { currentOfficerCount } });
     await writeAudit(tx, ctx, {
       action: "COMPANY_OFFICER_ENDED",
       resource: "companies",

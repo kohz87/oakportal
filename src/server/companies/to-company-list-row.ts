@@ -1,13 +1,13 @@
 import type { CompanyListFound } from "./company-list-select";
 
 // One company list row: counts, FYE, owner and address looked up for it, capital in cents as plain numbers.
-export function toCompanyListRow(row: CompanyListFound, ownerName: string | null, address: string | null) {
+export function toCompanyListRow(row: CompanyListFound, ownerName: string | null, address: string | null, officerCount: number) {
   return {
     id: row.id,
     name: row.name,
     uen: row.uen,
     entityType: row.entityType,
-    officerCount: row.currentOfficerCount,
+    officerCount,
     shareholderCount: row.currentShareholderCount,
     stage: row.stage,
     riskRating: row.riskRating,

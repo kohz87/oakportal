@@ -8,6 +8,7 @@ import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
 import { NOT_REQUIRED_REASON } from "../generate/cancellation-reasons";
+import { lockPostpaidBilling } from "../generate/lock-postpaid-billing";
 import { reopenPostpaidOccurrences } from "../generate/reopen-postpaid-occurrences";
 import { assertPersonCtx } from "../assert-person-ctx";
 import { setBillingDispositionSchema } from "../schemas";
@@ -19,6 +20,7 @@ export async function setBillingDisposition(ctx: Ctx, input: unknown): Promise<v
   await requirePermission(ctx, "billing", "update");
   const data = parseOrThrow(setBillingDispositionSchema, input);
   await getScopedDb(ctx).$transaction(async (tx) => {
+    await lockPostpaidBilling(tx, ctx.workspaceId);
     const service = await tx.clientService.findFirst({
       where: { id: data.clientServiceId, deletedAt: null },
       select: { id: true, serviceName: true, billingDisposition: true, billingNotRequiredReason: true },

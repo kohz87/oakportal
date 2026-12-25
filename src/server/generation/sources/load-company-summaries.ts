@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { financialYearEndText } from "@/lib/templates/financial-year-end-text";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { startGenerationBatchSchema } from "../schemas";
 
 const inputSchema = z.object({ companyIds: startGenerationBatchSchema.shape.companyIds });
@@ -22,7 +23,7 @@ export async function loadCompanySummaries(ctx: Ctx, input: unknown): Promise<Re
   const [companies, addresses, officers, holders] = await Promise.all([
     db.company.findMany({ where: { id: { in: companyIds }, deletedAt: null }, select: { id: true, uen: true, financialYearEndDay: true, financialYearEndMonth: true } }),
     db.companyAddress.findMany({ where: { ...current, addressType: "REGISTERED_OFFICE" }, select: { companyId: true, fullAddress: true } }),
-    db.companyOfficer.findMany({ where: current, orderBy: { name: "asc" }, select: { companyId: true, name: true, role: true } }),
+    db.companyOfficer.findMany({ where: { companyId: { in: companyIds }, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: { companyId: true, name: true, role: true } }),
     db.companyShareholder.findMany({ where: current, orderBy: { name: "asc" }, select: { companyId: true, name: true } }),
   ]);
   return Object.fromEntries(

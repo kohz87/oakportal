@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { contactDetailForCompany } from "@/lib/contacts/contact-detail-for-company";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 
 export type ResolvedSigner = { officerId: string; contactId: string | null; name: string; role: string; email: string | null };
 
@@ -24,7 +25,7 @@ export async function resolveRepresentatives(
   const wanted = [...new Set([...representativeOfficerIds, ...signerOfficerIds])];
   const scoped = getScopedDb(ctx);
   const officers = await scoped.companyOfficer.findMany({
-    where: { id: { in: wanted }, companyId: primaryCompanyId, isCurrent: true },
+    where: { id: { in: wanted }, companyId: primaryCompanyId, ...inOfficeWhere() },
     select: { id: true, name: true, role: true, contactId: true },
   });
   if (officers.length !== wanted.length) {

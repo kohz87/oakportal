@@ -78,6 +78,23 @@ describe("generated document page", () => {
     }
   });
 
+  it("makes Download signed PDF the one main button of a signed document, with sending again in the menu", async () => {
+    state.doc.signedPdf = true;
+    const html = await render();
+    expect(html.match(/class="btn p"[^>]*>(?:<[^>]*>)*[^<]*/g)).toEqual(['class="btn p" href="/documents/generated/g1/file" download="">Download signed PDF']);
+    expect(html).not.toContain("Send for e-signing");
+    expect(html).not.toContain(">Download PDF<");
+    expect(state.menu.sendAgainHref).toBe("/documents/esigning/new?generated=g1&back=%2Fdocuments%2Fgenerated%2Fg1");
+  });
+
+  it("keeps the plain download and gives the menu nothing to send again while a document is not signed, or archived", async () => {
+    expect(await render()).toContain(">Download PDF<");
+    expect(state.menu.sendAgainHref).toBeNull();
+    Object.assign(state.doc, { status: "ARCHIVED", signedPdf: true });
+    expect(await render()).toContain(">Download PDF<");
+    expect(state.menu.sendAgainHref).toBeNull();
+  });
+
   it("offers Unlock to edit, not Edit, on a finalised document", async () => {
     const html = await render();
     expect(html).toContain("UNLOCK BUTTON");

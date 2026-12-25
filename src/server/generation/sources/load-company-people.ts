@@ -1,6 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { sgToday } from "@/lib/deadlines/sg-today";
 import { NotFoundError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -8,6 +7,7 @@ import type { CompanyPerson, PersonHeading } from "@/lib/templates/company-answe
 import { maskedId } from "@/lib/templates/masked-id";
 import type { OakDocPerson } from "@/lib/templates/oak-doc/oak-doc-types";
 import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { contactPerson } from "../contact-person";
 import { loadContactDetails } from "../load-contact-details";
 import { officerPerson } from "../officer-person";
@@ -34,7 +34,7 @@ export async function loadCompanyPeople(ctx: Ctx, companyId: string): Promise<Co
   const contactsHidden = !(await hasPermission(ctx, "contacts", "read"));
   const [officers, holders, links] = await Promise.all([
     db.companyOfficer.findMany({
-      where: { companyId, isCurrent: true, OR: [{ cessationDate: null }, { cessationDate: { gt: sgToday() } }] },
+      where: { companyId, ...inOfficeWhere() },
       orderBy: [{ name: "asc" }, { id: "asc" }],
       select: { ...OFFICER_SELECT, idNumberHash: true },
     }),

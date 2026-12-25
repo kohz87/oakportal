@@ -218,6 +218,8 @@ export const endOfficerSchema = z.object({
   cessationDate: dateInput,
 });
 
+export const removeOfficerEndSchema = endOfficerSchema.omit({ cessationDate: true });
+
 export const shareholderFields = z.object({
   name: textSchema,
   shareholderType: z.enum(CONTACT_TYPES).optional(),

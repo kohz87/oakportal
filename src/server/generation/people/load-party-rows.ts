@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { PartyRow } from "@/lib/templates/party/party-types";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 
 // The current officers and shareholders of a company, one row each, with the ID-number hash they are grouped by. Server only: rows
 // are never returned by an action (use loadCompanyParties for the browser).
@@ -12,7 +13,7 @@ export async function loadPartyRows(ctx: Ctx, companyId: string): Promise<{ comp
   const company = await db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } });
   if (!company) throw new NotFoundError("Company not found.");
   const [officers, holders] = await Promise.all([
-    db.companyOfficer.findMany({ where: { companyId, isCurrent: true }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, role: true, idNumberHash: true } }),
+    db.companyOfficer.findMany({ where: { companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, role: true, idNumberHash: true } }),
     db.companyShareholder.findMany({ where: { companyId, isCurrent: true }, orderBy: { name: "asc" }, select: { id: true, contactId: true, name: true, shareholderType: true, idNumberHash: true } }),
   ]);
   const contactIds = [...officers, ...holders].flatMap((row) => (row.contactId ? [row.contactId] : []));

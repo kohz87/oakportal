@@ -1,13 +1,16 @@
 import { z } from "zod";
+import { isInOffice } from "@/lib/companies/is-in-office";
 import { compareOfficerRole } from "@/lib/contacts/compare-officer-role";
 import { groupSamePerson } from "@/lib/contacts/group-same-person";
 import { isCompanyOfficer } from "@/lib/contacts/is-company-officer";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { sgToday } from "@/lib/deadlines/sg-today";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { linkOfficerContact } from "@/server/companies/link-officer-contact";
 import { findContactByEmail } from "@/server/contacts/find-contact-by-email";
 import { createContactSchema } from "@/server/contacts/schemas";
@@ -57,9 +60,9 @@ export async function saveSignerContact(ctx: Ctx, input: unknown): Promise<Signe
       if (!found) throw new NotFoundError("Officer not found.");
       const company = await tx.company.findFirst({ where: { id: found.companyId, deletedAt: null }, select: { name: true } });
       if (!company) throw new NotFoundError("Company not found.");
-      if (!found.isCurrent) throw new ConflictError(found.name + " is no longer an officer of this company.");
+      if (!isInOffice(found, sgToday())) throw new ConflictError(found.name + " is not an officer of this company today.");
       const current = await tx.companyOfficer.findMany({
-        where: { companyId: found.companyId, isCurrent: true },
+        where: { companyId: found.companyId, ...inOfficeWhere() },
         orderBy: [{ name: "asc" }, { id: "asc" }],
         select: { id: true, companyId: true, name: true, role: true, contactId: true, idNumberHash: true },
       });

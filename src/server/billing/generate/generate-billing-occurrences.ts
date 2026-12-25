@@ -9,6 +9,7 @@ import { assertPersonCtx } from "../assert-person-ctx";
 import { GENERATION_TRANSACTION_OPTIONS } from "../billing-limits";
 import { cancelOrphanOccurrences } from "./cancel-orphan-occurrences";
 import { cancelUnmatchedOccurrences } from "./cancel-unmatched-occurrences";
+import { lockPostpaidBilling } from "./lock-postpaid-billing";
 import { reopenPostpaidOccurrences } from "./reopen-postpaid-occurrences";
 import { generatePostpaidOccurrences } from "./generate-postpaid-occurrences";
 import { generatePrepaidOccurrences } from "./generate-prepaid-occurrences";
@@ -30,8 +31,9 @@ export async function generateBillingOccurrences(ctx: Ctx, input: unknown): Prom
   const window = parseOrThrow(generateBillingSchema, input);
   if (window.from > window.to) throw new ValidationError("The window starts after it ends.");
   return getScopedDb(ctx).$transaction(async (tx) => {
+    await lockPostpaidBilling(tx, ctx.workspaceId);
     const prepaid = await generatePrepaidOccurrences(tx, ctx.workspaceId, window);
-    const created = prepaid.created + (await generatePostpaidOccurrences(tx, ctx.workspaceId, window));
+    const created = prepaid.created + (await generatePostpaidOccurrences(tx, ctx, window));
     const reopenedPostpaid = await reopenPostpaidOccurrences(tx);
     const realigned = reopenedPostpaid + (await realignMatchedOccurrenceDates(tx, prepaid.expected));
     const replaced = await cancelUnmatchedOccurrences(tx, prepaid.expected, window);

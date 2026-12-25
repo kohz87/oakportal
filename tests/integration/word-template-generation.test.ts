@@ -17,6 +17,7 @@ import { updateDocumentContent } from "@/server/generation/update-document-conte
 import { listTemplates } from "@/server/templates/list-templates";
 import { readWordTemplateDownload } from "@/server/templates/read-word-template-download";
 import { replaceWordTemplateFile } from "@/server/templates/replace-word-template-file";
+import { handMadeWordFile } from "../helpers/hand-made-word-file";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -281,6 +282,15 @@ describe("replacing and downloading a template's Word file", () => {
     const bomb = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
     await expect(replaceWordTemplateFile(ctx, { templateId: template.id, fileName: "bomb.docx", bytes: bomb })).rejects.toThrow("too large or too complex");
     expect((await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } })).contentJson).toEqual(before.contentJson);
+    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(0);
+  });
+
+  it("refuses a file with a page embedded in it, with what to do, and keeps the old file", async () => {
+    const { ctx, ws, user } = await workspace("wr-embedded");
+    const template = await wordTemplate(ws.id, user.id, "Letter", await wordFile(["company.name"]), ["company.name"], ws.id + "/templates/oakdoc/embedded.docx");
+    const bytes = await handMadeWordFile({ body: '<w:altChunk r:id="x1"/>', parts: { "word/a.html": "<html></html>" } });
+    await expect(replaceWordTemplateFile(ctx, { templateId: template.id, fileName: "embedded.docx", bytes })).rejects.toThrow("Open it in Word, save it there, and use the saved file.");
+    expect((await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } })).contentJson).toEqual(template.contentJson);
     expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(0);
   });
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ResponseRecordCard, type LinkView } from "./ResponseRecordCard";
 
 vi.mock("../actions/link-response-record-action", () => ({ linkResponseRecordAction: async () => ({ ok: true, changed: true, intakeLinked: false }) }));
-vi.mock("../actions/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
+vi.mock("@/app/(staff)/_shared/search-link-contacts-action", () => ({ searchLinkContactsAction: async () => ({ ok: true, rows: [] }) }));
 vi.mock("@/app/(staff)/_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: async () => [] }));
 
 vi.mock("@/components/ui/useToast", () => ({ useToast: () => ({ toast: () => {} }) }));

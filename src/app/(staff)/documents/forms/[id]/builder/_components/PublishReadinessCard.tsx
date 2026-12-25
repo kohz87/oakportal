@@ -7,7 +7,7 @@ export interface PublishReadinessCardProps {
   status: FormStatus;
 }
 
-// What stops the form from publishing (blockers) and what is worth a look (warnings), with a link to each question.
+// What stops the form from publishing (blockers) and what is worth a look (warnings), each with the link to its question under it.
 export function PublishReadinessCard({ readiness, status }: PublishReadinessCardProps) {
   const blockers = readiness.blockers.length > 0;
   const items = [
@@ -20,7 +20,7 @@ export function PublishReadinessCard({ readiness, status }: PublishReadinessCard
       actions={<InfoTip label="About the publishing checks">Blockers stop publishing. Warnings are worth a look.</InfoTip>}
     >
       <p>
-        {blockers ? <Pill tone="amber">Needs attention</Pill> : status === "PUBLISHED" ? <Pill tone="blue">Published</Pill> : <Pill tone="green">Ready</Pill>}
+        {blockers ? <Pill tone="amber">Needs attention</Pill> : status === "PUBLISHED" ? <Pill tone="green">Published</Pill> : <Pill tone="green">Ready</Pill>}
       </p>
       {items.length === 0 ? (
         <p className="foot-note">Nothing to fix.</p>
@@ -32,8 +32,8 @@ export function PublishReadinessCard({ readiness, status }: PublishReadinessCard
               <span className="a">
                 <span className="sr-only">{blocker ? "Blocker: " : "Warning: "}</span>
                 {item.message}
+                {item.fieldId ? <a href={"#field-" + item.fieldId}>Go to question</a> : null}
               </span>
-              {item.fieldId ? <a href={"#field-" + item.fieldId}>Go to question</a> : null}
             </li>
           ))}
         </ul>
