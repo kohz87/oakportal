@@ -10,7 +10,7 @@ import { signAsClient } from "../lib/sign-as-client.mjs";
 import { signingOrigin } from "../lib/signing-origin.mjs";
 import { state } from "../lib/state.mjs";
 
-// 20. The whole way of a batch: choose the company and two documents, answer a date with "Today", change the wording, send for signing, sign as the customer, and find the
+// 20. The whole way of a batch: choose two documents and the company, answer a date with "Today", change the wording, generate, create the envelope, send it in e-signing, sign as the customer, and find the
 // certificate and the signature's ID on the envelope, in the PDF and on the check page. It makes two templates of its own and turns them off at the end.
 export async function f20SetupToSigned(page) {
   check(state.companyId, "company from step 1");
@@ -24,10 +24,12 @@ export async function f20SetupToSigned(page) {
     await go(page, "/documents/generate");
     for (const name of [paper, letter]) {
       await page.getByPlaceholder("Search templates by name").fill(name);
-      await page.getByRole("button", { name: "Add" }).first().click();
+      await page.getByRole("button", { name: "Add " + name, exact: true }).click();
     }
+    check((await page.locator(".selected-list li").allInnerTexts()).map((one) => one.split("\n")[0].trim()).join() === [paper, letter].join(), "both are under Selected, in order");
+    await page.getByRole("button", { name: "Next: companies" }).click();
     await page.getByPlaceholder("Search by name or UEN").fill(state.stamp);
-    await page.locator('main input[type="checkbox"]:visible').first().check();
+    await page.getByRole("button", { name: /^Add / }).first().click();
     await page.getByRole("button", { name: "Next: fill in and edit" }).click();
     const text = page.locator(".tpl-paper .ProseMirror");
     await text.waitFor({ timeout: 30000 });
@@ -40,18 +42,26 @@ export async function f20SetupToSigned(page) {
     await page.keyboard.type(" E2E own wording.");
     check((await text.innerText()).includes("E2E own wording."), "the wording is on the page");
 
-    await page.getByRole("button", { name: "Next: signing" }).click();
+    // The letter was never on the screen: that is said before, and after.
+    await page.getByText("2 documents, 1 not opened yet.").filter({ visible: true }).first().waitFor();
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
+    await page.getByText("2 generated").waitFor({ timeout: 60000 });
+    await page.getByRole("button", { name: "Create envelope in e-signing" }).click();
+    // One company: straight to its envelope, at the signers, because the director has no email yet.
+    await page.waitForURL(/\/documents\/esigning\/new\?envelope=.*check=1/, { timeout: 60000 });
     const signerEmail = "e2e.director." + state.stamp + "@example.test";
-    const box = page.getByLabel("Email of " + state.officerName);
-    await box.waitFor({ timeout: 30000 });
-    await box.fill(signerEmail);
-    await page.getByText("1 envelope goes to 1 person").filter({ visible: true }).first().waitFor();
-    await page.getByRole("button", { name: "Send 1 envelope" }).click();
-    // The letter was never on the screen: that is asked about once.
-    await page.getByRole("dialog").getByText("1 document hasn’t been opened. Send it all the same?").waitFor();
-    await page.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).click();
-    // One company: straight to its envelope.
-    await page.waitForURL(/\/documents\/esigning\/e[a-z0-9]+$/, { timeout: 60000 });
+    await clickUntil(page.getByRole("button", { name: "Edit " + state.officerName }), page.getByLabel("Email", { exact: true }));
+    await page.getByLabel("Email", { exact: true }).fill(signerEmail);
+    await page.getByLabel("Email", { exact: true }).press("Enter");
+    await page.getByText(signerEmail).first().waitFor({ timeout: 20000 });
+    // The box is on the signature block already.
+    await page.getByRole("button", { name: "Next: place fields" }).click();
+    await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), page.getByRole("tab", { name: "Email the signers" }));
+    await page.locator("select").filter({ hasText: "Signing link only" }).selectOption({ label: "Signing link only" });
+    const send = page.getByRole("button", { name: /^Send to 1 signer/ });
+    await clickUntil(page.getByRole("button", { name: /^Next: review/ }), send);
+    await send.click();
+    await page.waitForURL(/\/documents\/esigning\/e[a-z0-9]+(\?.*)?$/, { timeout: 60000 });
     const envelope = new URL(page.url()).pathname;
     await page.getByRole("tab", { name: new RegExp("^" + paper + ".*, 0 of 1 signed$") }).waitFor({ timeout: 30000 });
     await page.getByRole("tab", { name: new RegExp("^" + letter + ".*, To read$") }).waitFor();

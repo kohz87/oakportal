@@ -6,14 +6,13 @@ import { validSectionTicks } from "./valid-section-ticks";
 import type { WizardCompany, WizardState, WizardTemplate } from "./wizard-types";
 import { INITIAL_WIZARD_STATE } from "./wizard-types";
 
-type SavedState = { step: number; steps?: 2 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "versions" | "sendKey" | "signing">>;
+type SavedState = { step: number; steps?: 2 | 3 } & Pick<WizardState, "templateIds" | "companyIds" | "category" | "query" | "masterValues"> & Partial<Pick<WizardState, "personAnswers" | "companyAnswers" | "sectionTicks" | "people" | "pickedContacts" | "own" | "wording" | "versions" | "sendKey">>;
 
 // The wizard state to start from when a saved draft is resumed. Templates that no longer exist or are Word templates without their Word file, and companies that no longer exist, are dropped,
 // and the step falls back so the person never lands on a step they cannot use.
 export function wizardStateFromDraft(saved: SavedState, templates: readonly WizardTemplate[], companies: readonly WizardCompany[]): WizardState {
   const templateIds = saved.templateIds.filter((id) => templates.some((template) => template.id === id && !template.wordFileMissing && !template.wordNeeds?.length));
   const companyIds = saved.companyIds.filter((id) => companies.some((company) => company.id === id));
-  const ready = templateIds.length > 0 && companyIds.length > 0;
   const versions = Object.fromEntries(Object.entries(saved.versions ?? {}).filter(([id]) => templateIds.includes(id)));
   // The ticks of a template read at an older version than this page has are for that one's sections.
   const known = templates.filter((template) => templateIds.includes(template.id)).map((template) => (versions[template.id] === undefined || versions[template.id] === template.version ? template : { ...template, sections: undefined }));
@@ -23,7 +22,7 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
   const specs = new Map(mergeFieldSpecs(templates.filter((template) => templateIds.includes(template.id)).map((template) => template.fieldSpecs)).map((spec) => [spec.key, spec]));
   return {
     ...INITIAL_WIZARD_STATE,
-    step: ready ? draftStep(saved) : 1,
+    step: templateIds.length === 0 ? 1 : companyIds.length === 0 ? (Math.min(2, draftStep(saved)) as 1 | 2) : draftStep(saved),
     templateIds,
     companyIds,
     category: saved.category,
@@ -42,7 +41,6 @@ export function wizardStateFromDraft(saved: SavedState, templates: readonly Wiza
     wording: byDocument(saved.wording),
     versions,
     ...(saved.sendKey === undefined ? {} : { sendKey: saved.sendKey }),
-    ...(saved.signing === undefined ? {} : { signing: saved.signing }),
     personAnswers: Object.fromEntries(Object.entries(saved.personAnswers ?? {}).filter(([companyId]) => companyIds.includes(companyId))),
   };
 }

@@ -1,7 +1,6 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -37,14 +36,12 @@ interface Activated {
 }
 
 // Sends a draft, unless its documents are no longer those the page showed (seen): checks it, gives the first group (or everyone, in parallel) a link, and moves it to Sent.
-// lastLook: a check of the caller's, made with everything locked; when it throws, nothing is sent.
 // Each link is a fresh token, stored as a hash plus an encrypted copy. Email goes out after the commit.
 // Returns the links for staff to copy. emailFailed lists signers whose email could not be sent (their link still works); emailMaybeSent those whose email may have gone out (check Sent Items).
 // emailOff names the signers whose email only reached the local outbox, because email is not set up here: nothing went to them.
 export async function sendEnvelope(
   ctx: Ctx,
   input: unknown,
-  options: { lastLook?: (tx: ScopedTx) => Promise<void> } = {},
 ): Promise<{ links: { recipientId: string; name: string; url: string }[]; emailFailed: string[]; emailMaybeSent: string[]; emailOff?: string[] }> {
   const data = parseOrThrow(sendEnvelopeSchema, input);
   personUserId(ctx, "send envelopes");
@@ -77,7 +74,6 @@ export async function sendEnvelope(
     const policy = await tx.esigningEnvelope.findFirst({ where: { id: envelope.id }, select: { companyId: true, expiryDays: true, expiresAt: true } });
     if (policy?.companyId) await assertCompanyNotDeleted(tx, ctx.workspaceId, policy.companyId);
     if (data.seen) assertDocumentsSeen(sources, data.seen);
-    await options.lastLook?.(tx);
     const listed = (rows: typeof sources) => rows.map((row) => row.id + row.originalHash).sort().join();
     if (listed(sources) !== listed(snapshot.documents)) throw new ConflictError("The documents of this envelope were changed while it was being sent. Check them and send it again.");
     const changed = sources.find((source) => source.problem);

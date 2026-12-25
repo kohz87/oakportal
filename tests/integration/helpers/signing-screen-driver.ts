@@ -28,16 +28,10 @@ export function signingScreenDriver(now: () => Now) {
   const buttons = () => now().page.$$eval("button", (all) => all.map((one) => one.getAttribute("aria-label") ?? one.textContent ?? ""));
   // Where the page sent the person.
   const went = () => now().page.evaluate(() => (window as unknown as { went: string[] }).went);
-  const type = async (name: string, text: string) => {
-    await now().page.click(`input[aria-label="Email of ${name}"]`, { count: 3 });
-    await now().page.keyboard.press("Backspace");
-    await now().page.keyboard.type(text);
-    await wait();
-  };
-  // Choices as step 1 leaves them, kept by a saved draft, so that each test starts where it matters.
+  // Choices as step 2 leaves them, kept by a saved draft, so that each test starts where it matters.
   const start = async (templates: { id: string }[], companies: { id: string }[], { canSend = true, masterValues = {} }: { canSend?: boolean; masterValues?: Record<string, string> } = {}) => {
     const { ctx, screen, page } = now();
-    const state = { step: 1, steps: 2 as const, templateIds: templates.map(({ id }) => id), companyIds: companies.map(({ id }) => id), category: "All", query: "", masterValues, personAnswers: {}, companyAnswers: {}, sectionTicks: { batch: {}, companies: {} }, people: {}, own: {}, wording: {}, versions: {}, pickedContacts: {} };
+    const state = { step: 2 as const, steps: 3 as const, templateIds: templates.map(({ id }) => id), companyIds: companies.map(({ id }) => id), category: "All", query: "", masterValues, personAnswers: {}, companyAnswers: {}, sectionTicks: { batch: {}, companies: {} }, people: {}, own: {}, wording: {}, versions: {}, pickedContacts: {} };
     const draft = await db.generationWizardDraft.create({ data: { workspaceId: ctx.workspaceId, userId: ctx.userId!, title: "ZZ UX TEST", state } as never });
     await screen.open({ canSend, resume: { id: draft.id, state } });
     await button("Next: fill in and edit");
@@ -50,5 +44,5 @@ export function signingScreenDriver(now: () => Now) {
     await wait(500);
   };
   const envelopes = () => db.esigningEnvelope.findMany({ where: { workspaceId: now().ctx.workspaceId }, include: { recipients: true, documents: true }, orderBy: { createdAt: "asc" } });
-  return { wait, quiet, said, has, button, buttons, went, type, start, look, envelopes };
+  return { wait, quiet, said, has, button, buttons, went, start, look, envelopes };
 }

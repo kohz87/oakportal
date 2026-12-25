@@ -58,3 +58,27 @@ describe("the Signers step's permission flags", () => {
     }
   });
 });
+
+describe("what the Signers step says of the places to sign", () => {
+  const html = (state: object, pickers: object = {}, blocks: object[] = []) =>
+    renderToStaticMarkup(<StepSigners ctl={{ state: { ...initialWizardState(null, null), ...state }, blocks, pickers: { alwaysCc: [], me: null, ...pickers }, update: () => undefined, setPending: () => undefined, setFields: () => undefined } as unknown as WizardControls} />);
+  const documents = [{ envelopeDocumentId: "d1", name: "ZZ Resolution" }];
+  const signers = [{ id: "s1", name: "ZZ UX TEST Mei Ling", role: "Signer", email: "", group: "A", contactId: null, officerId: null }];
+
+  it("names the signature block nobody signs, and its document", () => {
+    expect(html({ documents, signers }, {}, [{ key: "k", documentId: "d1", who: "Witness", page: 2, lines: [] }])).toContain("Nobody signs here yet: Witness (ZZ Resolution, page 2). Add who does, then choose them for it on Place fields.");
+    expect(html({ documents, signers })).not.toContain("Nobody signs here yet");
+  });
+
+  // On a phone the bar with Next stands over the foot of the card.
+  it("says both above the signers, where they are read before Next is pressed", () => {
+    const page = html({ documents, signers, placesWaiting: true }, { aiOn: true }, [{ key: "k", documentId: "d1", who: "Witness", page: 2, lines: [] }]);
+    for (const line of ["Nobody signs here yet", "Next suggests where"]) expect(page.indexOf(line)).toBeLessThan(page.indexOf("Everyone at once"));
+  });
+
+  it("says before it happens that Next places the fields, and what goes to the AI connector", () => {
+    expect(html({ documents, signers, placesWaiting: true }, { aiOn: true })).toContain("Next suggests where each person signs. Uses your AI connector: sends page text and signer names.");
+    expect(html({ documents, signers, placesWaiting: true })).toContain("Next suggests where each person signs. No AI connector is set up, so the standard placement is used.");
+    expect(html({ documents, signers }, { aiOn: true })).not.toContain("Next suggests");
+  });
+});

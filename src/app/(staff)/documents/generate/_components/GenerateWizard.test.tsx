@@ -6,11 +6,11 @@ import { GenerateWizard } from "./GenerateWizard";
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("@/components/ui", async (original) => ({ ...(await original<object>()), useToast: () => ({ toast: vi.fn() }), UnsavedChangesGuard: () => null }));
-for (const name of ["open-setup-documents", "pick-setup-answer", "pick-setup-people", "generate-batch-item", "start-generation-batch", "save-wizard-draft", "delete-wizard-draft", "load-request-contacts", "search-party-contacts", "load-company-summaries", "read-setup-signers", "send-batch-company"]) vi.doMock("../actions/" + name + "-action", () => ({}));
+for (const name of ["open-setup-documents", "pick-setup-answer", "pick-setup-people", "generate-batch-item", "start-generation-batch", "save-wizard-draft", "delete-wizard-draft", "load-request-contacts", "search-party-contacts", "load-company-summaries", "read-setup-seal", "make-batch-envelope", "remake-batch-draft"]) vi.doMock("../actions/" + name + "-action", () => ({}));
 
 const companies = Array.from({ length: 25 }, (_, index) => ({ id: "c" + index, name: "ZZ UX TEST Co " + index, uen: "u" + index }));
 const templates: WizardTemplate[] = Array.from({ length: 5 }, (_, index) => ({ id: "t" + index, name: "ZZ UX TEST t" + index, category: "LETTER", placeholderKeys: [], fieldSpecs: [], wordTemplate: false, wordFileMissing: false }));
-const page = (more: { step?: number; steps?: 2; of?: [number, number]; resume?: boolean; canSend?: boolean } = {}) => {
+const page = (more: { step?: number; steps?: 2 | 3; of?: [number, number]; resume?: boolean; canSend?: boolean } = {}) => {
   const [templateCount, companyCount] = more.of ?? [1, 1];
   const state = { step: more.step ?? 1, steps: more.steps, templateIds: templates.slice(0, templateCount).map(({ id }) => id), companyIds: companies.slice(0, companyCount).map(({ id }) => id), category: "All", query: "", masterValues: {}, personAnswers: {}, people: {}, pickedContacts: {} };
   return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} sessionScope="u:w" canSend={more.canSend} resume={more.resume === false ? undefined : { id: "d1", state }} />);
@@ -19,8 +19,8 @@ const page = (more: { step?: number; steps?: 2; of?: [number, number]; resume?: 
 describe("GenerateWizard", () => {
   it("has its steps, and one floating bar at the foot with Save & Exit", () => {
     const html = page();
-    expect([html.includes("Company and documents"), html.includes("Fill in and edit"), html.includes("Shared setup")]).toEqual([true, true, false]);
-    expect(html.match(/class="floatbar gen-nav( is-info)?"/g)).toHaveLength(1);
+    expect([...html.matchAll(/<button[^>]*class="step[^"]*"[^>]*>.*?<\/button>/g)].map(([one]) => one.replace(/<[^>]+>/g, ""))).toEqual(["1Documents", "2Companies", "3Fill in and edit"]);
+    expect(html.match(/class="floatbar gen-nav"/g)).toHaveLength(1);
     expect(html).toContain("Save &amp; Exit");
   });
 
@@ -29,40 +29,36 @@ describe("GenerateWizard", () => {
     expect(page({ resume: false })).not.toContain("Discard draft");
   });
 
-  it("shows templates, companies and the picked company's record together on step 1", () => {
-    const html = page();
-    for (const text of ["Search templates by name", "Search by name or UEN", "Filled in for you when the documents are made"]) expect(html).toContain(text);
-    expect(page({ of: [1, 0] })).not.toContain("Filled in for you");
+  it("shows the templates on step 1, and the companies with the picked one's record on step 2", () => {
+    const [first, second] = [page(), page({ step: 2, steps: 3 })];
+    expect([first.includes("Search templates by name"), first.includes("Search by name or UEN")]).toEqual([true, false]);
+    for (const text of ["Search by name or UEN", "Filled in for you when the documents are made"]) expect(second).toContain(text);
+    expect(second).not.toContain("Search templates by name");
+    expect([first.includes('aria-label="Next: companies"'), second.includes('aria-label="Next: fill in and edit"')]).toEqual([true, true]);
   });
 
-  it("offers Send for signing beside Save as drafts to somebody who may send, and Save as drafts alone to anybody else", () => {
-    const may = page({ step: 2, steps: 2, of: [2, 3], canSend: true });
-    for (const text of ['aria-label="Next: signing"', 'aria-label="Save as drafts"', "Send for signing", "6 documents. Nothing is made before you save or send."]) expect(may).toContain(text);
-    const not = page({ step: 2, steps: 2, of: [2, 3] });
-    expect(not).toContain('class="btn p" aria-label="Save as drafts"');
-    expect(not).not.toMatch(/signing/i);
+  it("ends with Generate, with what somebody should know before, and no step for signing", () => {
+    for (const canSend of [true, false]) {
+      const html = page({ step: 3, steps: 3, of: [2, 3], canSend });
+      expect(html).toContain('class="btn p" aria-label="Generate"');
+      expect(html).toContain("6 documents, 6 not opened yet.");
+      expect(html).not.toMatch(/signing/i);
+    }
   });
 
-  // The emails that were typed are not kept, and the documents have to be read again first.
-  it("opens a draft left at Send for signing at the documents", () => {
-    const html = page({ step: 3, steps: 2, canSend: true });
-    expect(html).toContain("Reading the records and writing the documents…");
-    expect(html).toContain('aria-label="Next: signing"');
-  });
-
-  // Saved before there were two steps: 1 and 2 are now one, 3 and 4 the other.
-  it.each([[1, false], [2, false], [3, true], [4, true]])("opens an older draft of step %i where its work is now", (step, filling) => {
-    expect(page({ step }).includes('aria-label="Save as drafts"')).toBe(filling);
+  // Four steps until 23 December 2026, then two (both choices on the first) with sending as a third.
+  it.each([[1, undefined, "Search templates"], [2, undefined, "Search by name"], [3, undefined, "Reading the records"], [4, undefined, "Reading the records"], [1, 2, "Search by name"], [2, 2, "Reading the records"], [3, 2, "Reading the records"]] as const)("opens a draft left at step %i of %s where its work is now", (step, steps, text) => {
+    expect(page({ step, steps })).toContain(text);
   });
 
   it("holds the next step back when there are more companies than one batch holds", () => {
     expect(page({ step: 4, of: [5, 25] })).toContain("Remove 5.");
-    expect(page({ step: 4, of: [4, 25] })).toContain("100 documents.");
+    expect(page({ step: 4, of: [4, 25] })).toContain("100 documents");
   });
 
-  it("has the page's Back on step 1 only; step 2 has the bar's own and no second one", () => {
+  it("has the page's Back on step 1 only; the others have the bar's own and no second one", () => {
     expect(page()).toContain("back-link");
-    const second = page({ step: 2, steps: 2 });
+    const second = page({ step: 2, steps: 3 });
     expect([second.includes("back-link"), second.includes(">Back</button>")]).toEqual([false, true]);
   });
 });

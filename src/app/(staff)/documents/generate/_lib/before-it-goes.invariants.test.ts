@@ -5,9 +5,7 @@ import type { DocumentSeal } from "@/lib/seal/document-seal";
 import { sealDifferences } from "@/lib/seal/seal-differences";
 import { documentView, type DrawnDocument } from "./document-view";
 import { movedMessage } from "./moved-message";
-import type { SignPlan } from "./use-sign-plans";
-import { unopenedText } from "./unopened-text";
-import { withWordTicks } from "./with-word-ticks";
+import { beforeGenerateText } from "./before-generate-text";
 
 const PARTS = ["name", "words", "value a", "value b"];
 const seal = fc.record(Object.fromEntries(PARTS.map((part) => [part, fc.option(fc.record({ label: fc.constant("Label of " + part), mark: fc.constantFrom("1", "2", null) }), { nil: undefined })]))).map((parts) => Object.fromEntries(Object.entries(parts).filter(([, one]) => one)) as DocumentSeal);
@@ -20,7 +18,7 @@ const read = ({ clause, address, answer, number = "1" }: From, at: string): Draw
   return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], lost: false } };
 };
 
-describe("what goes out for signing is what the person had on the screen last", () => {
+describe("what is made is what the person had on the screen last", () => {
   it("two seals differ in exactly the parts that are not the same, and one without a mark is the same as another without only", () => {
     fc.assert(
       fc.property(seal, seal, (a, b) => {
@@ -51,28 +49,20 @@ describe("what goes out for signing is what the person had on the screen last", 
     // Another ID number behind the same mask looks the same, and is not.
     const number = read({ clause: "one hundred", address: "ZZ 1", answer: "a", number: "2" }, "2026-12-23T01:00:00Z");
     expect(documentView(one, number)).toEqual({ view: "moved", what: ["an ID number"] });
-    expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something changed just now, and ZZ Letter for ZZ Co with it. Look at it again before you send.");
-    expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and UEN changed just now, and ZZ Letter with it. Look at it again before you send.");
+    expect(movedMessage([], "ZZ Letter for ZZ Co")).toBe("Something changed just now, and ZZ Letter for ZZ Co with it. Look at it again before you generate.");
+    expect(movedMessage(["the standard wording", "UEN"], "ZZ Letter")).toBe("The standard wording and UEN changed just now, and ZZ Letter with it. Look at it again before you generate.");
   });
 
-  it("asks about the documents that go unseen, in words that hold for them", () => {
-    expect(unopenedText(["new", "new", "new"])).toBe("3 documents haven’t been opened. Send them all the same?");
-    expect(unopenedText(["new"])).toBe("1 document hasn’t been opened. Send it all the same?");
-    expect(unopenedText(["own", "new"])).toBe("2 documents haven’t been opened as they are now. Send them all the same?");
-  });
-
-  it("a Word document is never both unticked and on its way: each is either to read or something to settle", () => {
-    const ids = ["a", "b", "c", "d"];
+  it("says every blank and every document nobody opened before they are made, and nothing where there is none", () => {
     fc.assert(
-      fc.property(fc.subarray(ids), fc.subarray(ids), (word, ticks) => {
-        const plan: SignPlan = { signers: [], documents: ids.map((id) => ({ id, name: "ZZ " + id, toRead: id === "d" && !word.includes("d") })), problems: ["ZZ other"], word, seal: { documents: {}, signers: {} } };
-        const { documents, problems } = withWordTicks(plan, ticks);
-        for (const { id, name, toRead } of documents) {
-          expect(toRead).toBe(word.includes(id) ? ticks.includes(id) : id === "d");
-          expect(problems.some((one) => one.startsWith(name + " is from a Word file"))).toBe(word.includes(id) && !ticks.includes(id));
-        }
-        expect(problems.at(-1)).toBe("ZZ other");
+      fc.property(fc.integer({ min: 1, max: 100 }), fc.nat(50), fc.nat(100), (documents, blanks, unopened) => {
+        const text = beforeGenerateText({ documents, blanks, unopened });
+        expect(text.startsWith(documents + (documents === 1 ? " document" : " documents"))).toBe(true);
+        expect(text.includes("still blank")).toBe(blanks > 0);
+        expect(text.includes(blanks + " orange field")).toBe(blanks > 0);
+        expect(text.includes(", " + unopened + " not opened yet")).toBe(unopened > 0);
       }),
     );
+    expect(beforeGenerateText({ documents: 1, blanks: 1, unopened: 0 })).toBe("1 document, 1 orange field still blank.");
   });
 });

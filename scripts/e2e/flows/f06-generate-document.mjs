@@ -2,14 +2,15 @@ import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
 import { state } from "../lib/state.mjs";
 
-// 6. Generate a document, save it as a draft, edit the draft and finalise it.
+// 6. Generate a document as a draft, edit the draft and finalise it.
 export async function f06GenerateDocument(page) {
   check(state.companyId, "company from step 1");
   await go(page, "/documents/generate");
   await page.getByPlaceholder("Search templates by name").fill("resolution");
-  await page.getByRole("button", { name: "Add" }).first().click();
+  await page.getByRole("button", { name: /^Add / }).first().click();
+  await page.getByRole("button", { name: "Next: companies" }).click();
   await page.getByPlaceholder("Search by name or UEN").fill(state.stamp);
-  await page.locator('main input[type="checkbox"]:visible').first().check();
+  await page.getByRole("button", { name: /^Add / }).first().click();
   await page.getByRole("button", { name: "Next: fill in and edit" }).click();
   // The page as it will be, beside its questions: a value of the record changes in both, and goes back.
   const paper = page.locator(".tpl-paper .ProseMirror");
@@ -27,9 +28,9 @@ export async function f06GenerateDocument(page) {
   await paper.locator("p").first().click({ position: { x: 2, y: 5 } });
   await page.keyboard.press("End");
   await page.keyboard.type(" E2E own wording.");
-  check(await page.getByRole("button", { name: "Next: signing" }).count(), "Send for signing is offered beside Save as drafts");
-  await page.getByRole("button", { name: "Save as drafts" }).click();
+  await page.getByRole("button", { name: "Generate", exact: true }).click();
   await page.getByText("1 generated").waitFor({ timeout: 30000 });
+  check(await page.getByRole("button", { name: "Create envelope in e-signing" }).count(), "the way on to e-signing is offered");
   await go(page, "/documents/generated?q=" + encodeURIComponent(state.stamp));
   const link = page.locator('main a[href^="/documents/generated/c"]').first();
   state.generatedPath = await link.getAttribute("href");

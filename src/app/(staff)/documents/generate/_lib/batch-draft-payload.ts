@@ -4,5 +4,5 @@ import type { WizardState } from "./wizard-types";
 // for companies (companyQuery) is not kept.
 export function batchDraftPayload(state: WizardState) {
   const { companyQuery: _search, ...kept } = state;
-  return { ...kept, steps: 2 as const };
+  return { ...kept, steps: 3 as const };
 }

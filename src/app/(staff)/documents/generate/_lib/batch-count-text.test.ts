@@ -2,15 +2,13 @@ import { describe, expect, it } from "vitest";
 import { batchCountText } from "./batch-count-text";
 
 describe("batchCountText", () => {
-  it("says nothing is chosen before a template is added", () => {
-    expect(batchCountText(0, 0)).toBe("Nothing chosen yet");
+  it("says nothing while nothing is picked: the button says what to do", () => {
+    expect([batchCountText(1, 0, 2), batchCountText(2, 3, 0)]).toEqual(["", ""]);
   });
-  it("counts the templates, not 0 documents, while no company is picked", () => {
-    expect(batchCountText(1, 0)).toBe("1 template chosen · pick a company next");
-    expect(batchCountText(3, 0)).toBe("3 templates chosen · pick a company next");
-  });
-  it("counts templates times companies once both are chosen", () => {
-    expect(batchCountText(1, 1)).toBe("1 document");
-    expect(batchCountText(2, 3)).toBe("6 documents");
+  it("counts the documents on the first step, and what they make for the companies on the second", () => {
+    expect(batchCountText(1, 1, 0)).toBe("1 document selected");
+    expect(batchCountText(1, 3, 2)).toBe("3 documents selected");
+    expect(batchCountText(2, 1, 1)).toBe("1 company selected, 1 document to make");
+    expect(batchCountText(2, 2, 3)).toBe("3 companies selected, 6 documents to make");
   });
 });

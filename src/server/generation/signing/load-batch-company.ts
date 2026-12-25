@@ -4,32 +4,35 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { countNoun } from "@/lib/labels/count-noun";
 import { pickedDetailKeys } from "../sources/picked-detail-keys";
-import { SendStop } from "./send-stop";
+import { EnvelopeStop } from "./envelope-stop";
 
 // One company's documents of a batch, in the order of the batch. All of them must be there and made (expected: the ones the page knows): an envelope
-// never goes out with one missing. madeRevision: the revision it had when it was made from what the page showed.
+// is never made with one missing. madeRevision: the revision it had when it was made from what the page showed.
+// changedByOther: whoever changed it last since it was made is somebody else.
 // picked: the details in it of the people picked for a question.
 export async function loadBatchCompany(ctx: Ctx, batchId: string, companyId: string, expected: readonly string[]) {
   const db = getScopedDb(ctx);
   const items = await db.documentGenerationBatchItem.findMany({ where: { batchId, generatedDocument: { companyId } }, select: { status: true, generatedDocumentId: true, configuration: true, validationDiagnostics: true }, orderBy: [{ displayOrder: "asc" }, { id: "asc" }] });
   const purged = expected.filter((id) => !items.some((item) => item.generatedDocumentId === id));
-  if (purged.length > 0) throw new SendStop("purged", countNoun(purged.length, "document") + " of this company was deleted for good, or made anew in another tab, so nothing was sent.", purged);
+  if (purged.length > 0) throw new EnvelopeStop("purged", countNoun(purged.length, "document") + " of this company was deleted for good, or made anew in another tab, so no envelope was made.", purged);
   if (items.length === 0) throw new NotFoundError("These drafts were not found.");
   const ids = items.map((item) => item.generatedDocumentId);
   const [rows, versions, company] = await Promise.all([
-    db.generatedDocument.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, title: true, status: true, revision: true, templateVersion: true, pdfFileId: true, signAnchors: true, content: true, contentJson: true, liveState: true } }),
-    db.generatedDocumentVersion.findMany({ where: { documentId: { in: ids }, reason: "made" }, select: { documentId: true, revision: true } }),
+    db.generatedDocument.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, templateId: true, title: true, status: true, revision: true, templateVersion: true, pdfFileId: true, signAnchors: true, content: true, contentJson: true, liveState: true } }),
+    db.generatedDocumentVersion.findMany({ where: { documentId: { in: ids }, reason: { not: "finalised" } }, select: { documentId: true, revision: true, reason: true, savedById: true }, orderBy: { number: "desc" } }),
     db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } }),
   ]);
   if (!company) throw new NotFoundError("This company was not found.");
   const gone = ids.filter((id) => !rows.some((row) => row.id === id));
-  if (gone.length > 0) throw new SendStop("gone", countNoun(gone.length, "document") + " of this company was deleted, so nothing was sent. It is in the recycle bin.", gone);
+  if (gone.length > 0) throw new EnvelopeStop("gone", countNoun(gone.length, "document") + " of this company was deleted, so no envelope was made. It is in the recycle bin.", gone);
   const documents = items.map((item) => {
     const typedIds = isRecord(item.configuration) && isRecord(item.configuration.typedIds) ? (item.configuration.typedIds as Record<string, string>) : {};
-    return { ...rows.find((row) => row.id === item.generatedDocumentId)!, typedIds, picked: pickedDetailKeys(item.configuration), diagnostics: item.validationDiagnostics, made: item.status === "GENERATED", madeRevision: versions.find((one) => one.documentId === item.generatedDocumentId)?.revision ?? null };
+    const own = versions.filter((one) => one.documentId === item.generatedDocumentId);
+    const changedByOther = own.length > 0 && own[0]!.reason !== "made" && own[0]!.savedById !== ctx.userId;
+    return { ...rows.find((row) => row.id === item.generatedDocumentId)!, configuration: item.configuration, typedIds, picked: pickedDetailKeys(item.configuration), diagnostics: item.validationDiagnostics, made: item.status === "GENERATED", changedByOther, madeRevision: own.find(({ reason }) => reason === "made")?.revision ?? null };
   });
   const unmade = documents.filter(({ made }) => !made);
-  if (unmade.length > 0) throw new SendStop("unfinished", "Not every document of this company could be made, so nothing was sent.", unmade.map(({ id }) => id));
+  if (unmade.length > 0) throw new EnvelopeStop("unfinished", "Not every document of this company could be made, so no envelope was made.", unmade.map(({ id }) => id));
   return { companyName: company.name, documents };
 }
 

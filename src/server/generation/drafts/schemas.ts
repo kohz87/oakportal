@@ -7,9 +7,9 @@ import { personAnswersSchema } from "../person-answers/person-answers-schema";
 
 // What the Generate wizard keeps: the chosen templates and companies, the shared values and where the person was.
 export const wizardStateSchema = z.object({
-  // Of two steps (steps: 2), or of the four there were before (draftStep).
+  // Of three steps (steps: 3), or of the two or four there were before (draftStep).
   step: z.number().int().min(1).max(4),
-  steps: z.literal(2).optional(),
+  steps: z.union([z.literal(2), z.literal(3)]).optional(),
   templateIds: z.array(z.string().min(1).max(60)).max(200),
   companyIds: z.array(z.string().min(1).max(60)).max(500),
   category: z.string().max(100),
@@ -27,9 +27,8 @@ export const wizardStateSchema = z.object({
   own: ownAnswersSchema.default({}),
   wording: keptWordingSchema.default({}),
   versions: z.record(z.string().max(64), z.number().int().min(1).max(2_147_483_647)).default({}),
-  // Names this batch when it goes for signing, so that a copy of its page cannot send it a second time; and what was chosen for that. No email address is kept.
+  // Names this batch, so that a copy of its page cannot make its documents and envelopes a second time.
   sendKey: z.string().max(80).optional(),
-  signing: z.object({ message: z.string().max(2000), inTurn: z.boolean(), remindEvery: z.number().int().min(1).max(60).nullable() }).optional(),
   pickedContacts: z
     .record(z.string().max(80), z.object({ key: z.string().max(80), name: z.string().max(300), roles: z.array(z.string().max(80)).max(20), sources: z.array(z.enum(["officers", "shareholders", "contacts"])).max(3), corporate: z.boolean() }))
     .default({}),

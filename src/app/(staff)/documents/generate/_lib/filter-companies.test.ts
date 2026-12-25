@@ -10,22 +10,14 @@ const COMPANIES: WizardCompany[] = [
 
 describe("filterCompanies", () => {
   it("matches by name, without case", () => {
-    expect(filterCompanies(COMPANIES, "gamma", [], false).map((c) => c.id)).toEqual(["c3"]);
+    expect(filterCompanies(COMPANIES, "gamma").map((c) => c.id)).toEqual(["c3"]);
   });
 
   it("matches by UEN", () => {
-    expect(filterCompanies(COMPANIES, " 201900002b ", [], false).map((c) => c.id)).toEqual(["c2"]);
+    expect(filterCompanies(COMPANIES, " 201900002b ").map((c) => c.id)).toEqual(["c2"]);
   });
 
   it("matches all for a blank search", () => {
-    expect(filterCompanies(COMPANIES, "   ", [], false).map((c) => c.id)).toEqual(["c1", "c2", "c3"]);
-  });
-
-  it("shows only the selected companies when asked", () => {
-    expect(filterCompanies(COMPANIES, "", ["c1", "c3"], true).map((c) => c.id)).toEqual(["c1", "c3"]);
-  });
-
-  it("applies the search within the selected companies", () => {
-    expect(filterCompanies(COMPANIES, "beta", ["c1", "c3"], true)).toEqual([]);
+    expect(filterCompanies(COMPANIES, "   ").map((c) => c.id)).toEqual(["c1", "c2", "c3"]);
   });
 });
