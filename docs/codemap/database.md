@@ -177,6 +177,7 @@ prisma/seed-data/forms/ux/ux-form-types.ts — Types and constants for the made-
 prisma/seed-data/esigning/seed-esigning.ts — Four made-up envelopes (draft, sent, completed, voided) built through the real e-signing services
 prisma/seed-data/esigning/make-envelope.ts — Builds one envelope: draft, generated document, sequential signers, signature fields, optional send
 prisma/seed-data/esigning/sign-as-recipient.ts — Signs as one signer through the public signing services (token, consent, signature)
+prisma/seed-data/esigning/find-directors.ts — The seeded directors of a company as signers, tied to their officer and contact records
 prisma/seed-data/esigning/find-finalised-document.ts — Finds a finalised generated document for a company and template
 prisma/seed-data/esigning/signature-data-url.ts — A small made-up signature image as a PNG data URL
 prisma/seed-data/billing/billing-seed-data.ts — sample fees, skipped service, dates, waiver reason

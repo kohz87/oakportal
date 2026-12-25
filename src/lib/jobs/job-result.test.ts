@@ -16,6 +16,8 @@ vi.mock("@/server/sharepoint/filing/run-sharepoint-filings", () => ({ runSharePo
 vi.mock("@/server/client-services/reconcile-workspace-deadlines", () => ({ reconcileWorkspaceDeadlines: work({ services: 1, created: 0, redated: 0, cancelled: 0, rulesAttached: 0, linked: 0, failures: [], warnings: [] }) }));
 vi.mock("@/server/requests/due-reminder-requests", () => ({ listDueReminderRequests: work([{ id: "r1" }]) }));
 vi.mock("@/server/requests/send-request-reminder", () => ({ sendRequestReminder: work({ sent: 1 }) }));
+// Reached by the imports only: nothing here may use the real client, so any use of it fails the test.
+vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => ({ esigningEnvelope: { findMany: async () => [] } }) }));
 vi.mock("@/server/esigning/public/sweep-draft-files", () => ({ sweepDraftFiles: async () => undefined }));
 vi.mock("@/lib/ctx/system-ctx", () => ({

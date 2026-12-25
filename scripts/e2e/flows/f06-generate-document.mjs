@@ -23,8 +23,9 @@ export async function f06GenerateDocument(page) {
   await record.getByRole("button", { name: /Use the record’s/ }).first().click();
   check((await box.inputValue()) === before, "the record's value is back");
   // Wording typed here is in the draft that is made.
-  await paper.click();
-  await page.keyboard.press("Control+End");
+  // In the first paragraph, clicked at its left edge and not on a field: a resolution ends in signature blocks, where nothing can be typed.
+  await paper.locator("p").first().click({ position: { x: 2, y: 5 } });
+  await page.keyboard.press("End");
   await page.keyboard.type(" E2E own wording.");
   check(await page.getByRole("button", { name: "Next: signing" }).count(), "Send for signing is offered beside Save as drafts");
   await page.getByRole("button", { name: "Save as drafts" }).click();
@@ -36,8 +37,8 @@ export async function f06GenerateDocument(page) {
   await go(page, state.generatedPath + "/edit");
   const editor = page.locator('[contenteditable="true"]').first();
   check((await editor.innerText()).includes("E2E own wording."), "the draft is what was on the screen");
-  await editor.click();
-  await page.keyboard.press("Control+End");
+  await editor.locator("p").first().click({ position: { x: 2, y: 5 } });
+  await page.keyboard.press("End");
   await page.keyboard.type(" E2E edit line: reviewed by staff.");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByText(/^Saved as version \d+\.$/).waitFor({ timeout: 20000 });

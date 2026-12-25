@@ -308,7 +308,7 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | A draft of a deleted company could still be sent, and signers got live links | find-send-problems.test.ts, tests/integration/esigning-deleted-company.test.ts |
 | A document that came back from reading and was then signed was filed as "(sent for reading)" | signed-copy-name.test.ts, tests/integration/sharepoint-filing.test.ts |
 | The audit trail called a document sent for reading a signed copy | tests/integration/sharepoint-filing.test.ts |
-| One press with the saved signature signed over words, ticks and dates of others that were never shown | page.test.tsx, tests/integration/esigning-auto-sign-reads-first.test.ts, esigning-other-answers.test.ts |
+| One press with the saved signature signed over words and ticks of others that were never shown | page.test.tsx, tests/integration/esigning-auto-sign-reads-first.test.ts, esigning-other-answers.test.ts |
 | A director recorded with a future start signed and printed from today; one with a future end was dropped at once (JOURNEYS-1) | is-in-office.test.ts, officers-in-office-rule.test.ts, tests/integration/officers-in-office.test.ts |
 | "End appointment" could not correct a wrong future end date | tests/integration/officers-in-office.test.ts, officer-term-text.test.ts |
 | An intake item could be linked only to one of the first records of a list, and by name, so to the wrong one of two with the same name (JOURNEYS-3) | tests/integration/intake-link-search.test.ts, tests/intake-link-browser.test.ts |
