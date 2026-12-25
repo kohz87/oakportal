@@ -11,6 +11,7 @@
 - Intake: "Link to a record" searches all your companies and contacts, and links the very one you pick.
 - After a save, a list box shows what you saved. Before, it jumped back until you reloaded the page.
 - A new company starts with no year end chosen; its year-end deadlines wait until you set one.
+- Activating an agreement says that a service the company already has keeps its own fees.
 - Editing a fee, a default fee or an agreement fee keeps its currency, custom label, order and tiers. The currency stands beside the amount, and the history shows currency and how often.
 - A filing made up to a service's end date is billed, also when the service has ended meanwhile. This starts with filings of the day before the first night on this version; older filings of ended services are not billed. One filing is billed by one service only, also when services are ended, paused or archived.
 - A Word file with a web page or another file embedded in it is refused, with what to do. A Word file made to be slow to read no longer holds up the server. LibreOffice no longer sees the server's settings.

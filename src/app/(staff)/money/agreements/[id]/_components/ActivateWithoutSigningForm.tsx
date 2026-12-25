@@ -35,7 +35,7 @@ export function ActivateWithoutSigningForm({ agreementId }: { agreementId: strin
       >
         <p>
           This version of the letter has not been signed. Activating now starts the services with their fee lines and deadlines, and their fees start billing. A
-          letter that has been generated is finalised, and filed to SharePoint when filing is on.
+          service the company already has keeps its own fees instead of those in the letter; change them on the company&apos;s Billing tab. A letter that has been generated is finalised, and filed to SharePoint when filing is on.
         </p>
         <form {...formProps} className="money-form-sm">
           <FormSummary state={state} shownKeys={["reason"]} />
