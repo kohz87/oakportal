@@ -2,16 +2,24 @@ import type { PurgeStep } from "../../../../scripts/migration/repair/lib/purge-t
 
 export type BackupRow = Record<string, unknown>;
 
-// A backup file read into memory and checked: its manifest, the rows of every model and the bytes of every stored file.
+// One file inside a backup: the entry that holds its bytes, its size and its SHA-256.
+export interface PackedFile {
+  entry: string;
+  sizeBytes: number;
+  sha256: string;
+}
+
+// A backup that was read and checked: the rows of every model, and which files it holds. The bytes of the files stay in the backup.
 export interface RestoreArchive {
   schemaMigration: string | null;
   createdAt: string;
   rows: Record<string, BackupRow[]>;
-  files: Map<string, Uint8Array>;
+  // Stored files by id.
+  files: Map<string, PackedFile>;
   fileCount: number;
   // Word template files by storage key. They have no stored-file row; they are put back where their records point.
-  templateFiles?: Map<string, Uint8Array>;
-  // Ids of stored files the backup lists as missing on disk: their rows come back, their files stay missing.
+  templateFiles: Map<string, PackedFile>;
+  // Ids of stored files the backup lists as left out (missing or damaged on disk when it was made): only their rows come back.
   missingFileIds: Set<string>;
   // Models this version has that the backup's manifest does not list (they did not exist when it was made).
   absentModels: string[];

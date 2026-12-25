@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { deriveKeyEncryptionKey } from "@/lib/backup/lock/derive-key-encryption-key";
-import { sealLockedBackup } from "@/lib/backup/lock/seal-locked-backup";
-import { gzipBytes } from "@/lib/backup/gzip-bytes";
+import { sealLockedBackup } from "../helpers/old-backup/seal-locked-backup";
+import { gzipBytes } from "../helpers/old-backup/gzip-bytes";
 
 // Runs the offline tool as a person would: a separate process, no database, no ENCRYPTION_KEY, password on stdin.
 const TIMEOUT = 90_000;

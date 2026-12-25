@@ -143,6 +143,39 @@ Notes on the import:
 - Open Setup > Connectors and confirm the mail and AI settings you need. For Microsoft 365 (email through a shared mailbox, SharePoint, calendar, sign-in) follow docs/MICROSOFT-365-SETUP.md; every Microsoft 365 feature starts switched off.
 - Open Setup > Backup and make a first backup.
 
+## If the server is lost
+
+You need three copies, kept on another machine. The first two are worth making every day; without the third, part of the data cannot be read.
+
+- **The database**, as a dump. **The storage folder** (`STORAGE_PATH`): uploads, signed copies, generated files and the backups made on the backup page. Make the dump first and copy the folder after it: a file added in between does no harm, but a file the dump names and the copy lacks is lost.
+
+  ```bash
+  pg_dump -Fc -h <host> -p <port> -U oakportal -f oakportal.dump oakportal
+  rsync -a <STORAGE_PATH>/ <other machine>:oakportal-storage/
+  ```
+
+- **The `ENCRYPTION_KEY`**, once, in a password manager. Keep it apart from the other two: whoever has all three can read everything.
+
+A backup made on the backup page is not enough by itself. It lies in the storage folder of the same server, and it can only be restored into an install that already has its workspace. It is there to undo a mistake.
+
+To get back to a running install:
+
+1. Do steps 1 to 3 above on the new machine: the packages, the .env and `npx prisma generate`. Use the same version of Oakportal as before, or a newer one. Put the **old** `ENCRYPTION_KEY` in the .env. `SESSION_SECRET` may be new (everyone signs in again). Set `SCHEDULER_ENABLED=false` for now, so no job sends reminders before you have looked.
+2. Do step 4: the role and an **empty** database. Do not start Oakportal and do not run steps 5 and 6 on it yet.
+3. Put the dump back. It must end without an error:
+
+   ```bash
+   pg_restore --no-owner --exit-on-error -h <host> -p <port> -U oakportal -d oakportal oakportal.dump
+   ```
+
+4. Copy the storage folder to the new `STORAGE_PATH`. The user that runs Oakportal must be able to read and write it.
+5. Run `npx prisma migrate deploy`. With the same version it says there is nothing to apply; with a newer one it brings the database up to date.
+6. Do steps 7 to 9: build and start both processes. Skip step 6: the people and their passwords are in the dump.
+7. Check it. Sign in with your usual password, open a client document and download it (the storage folder is right), and open Setup > Connectors and test one (the key is right). Backups that were being made when the dump was taken show as failed; that is normal.
+8. Set `SCHEDULER_ENABLED=true`, restart the staff process, and make a new backup under Setup > Backup. Point the public address at the new machine. Whatever was done after the dump was made is gone: reminders may go out a second time, and a client who signed after it has to sign again.
+
+If the `ENCRYPTION_KEY` is lost, Oakportal still runs with a new one, but these cannot be read again: connector passwords and keys, stored ID numbers, the links already sent to clients (they still open, but cannot be shown or sent again), and the backup password's key (remove the backup password and set it again; locked backups still open with their password).
+
 ## Troubleshooting
 
 - `Environment validation failed`: a required value is missing or malformed (SESSION_SECRET, ENCRYPTION_KEY, DATABASE_URL, APP_URL). The message names the variable.

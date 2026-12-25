@@ -76,6 +76,6 @@ describe("esigningRemindersJob", () => {
     await db.esigningEnvelopeRecipient.updateMany({ where: { envelopeId }, data: { updatedAt: new Date(Date.now() - 2 * DAY_MS) } });
     mocks.failFor = "mei.ling@kopi.example";
     const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-    expect(await esigningRemindersJob({ runId: "test", log })).toBe("Sent 1 e-signing reminders, 1 failed, across 1 workspaces");
+    expect(await esigningRemindersJob({ runId: "test", log })).toBe("Finished with problems: Sent 1 e-signing reminders, 1 failed, across 1 workspaces");
   });
 });

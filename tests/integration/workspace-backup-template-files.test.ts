@@ -1,6 +1,6 @@
 import "./load-test-env";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -44,7 +44,7 @@ afterAll(async () => {
 });
 
 describe("workspace backup and restore carry Word template files", () => {
-  it("backs up the files templates and partials point at, and puts back only the ones that are gone", async () => {
+  it("backs up the files templates and partials point at, and puts back the ones that are gone or changed", async () => {
     const base = await createTestWorkspace(db, "tplbackup");
     workspaceId = base.workspaceId;
     const user = await makeUser({ name: "Mei Ling Tan" });
@@ -77,7 +77,7 @@ describe("workspace backup and restore carry Word template files", () => {
 
     expect(Buffer.from(await provider.get(goneKey)).toString()).toBe("gone");
     expect(Buffer.from(await provider.get(pinKey)).toString()).toBe("pin");
-    expect(Buffer.from(await provider.get(keptKey)).toString()).toBe("edited since");
+    expect(Buffer.from(await provider.get(keptKey)).toString()).toBe("kept");
     expect(await provider.exists(noFileKey)).toBe(false);
   }, 120_000);
 
@@ -102,5 +102,15 @@ describe("workspace backup and restore carry Word template files", () => {
     await restoreWorkspaceBackup(ctx, { backupId: backup.id, confirm: "RESTORE" });
     expect(Buffer.from(await provider.get(keyFor("bgd-ok", "a"))).toString()).toBe("generated one");
     expect(await provider.exists(keyFor("bgd-ok", "x"))).toBe(false);
+  }, 120_000);
+
+  it("fails, and does not call a Word file missing, when the disk refuses to read it", async () => {
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    const role = await makeRole(workspaceId, FULL as unknown as [string, "READ"][]);
+    const key = workspaceId + "/templates/oakdoc/assets/unreadable.docx";
+    await db.documentTemplate.create({ data: { workspaceId, name: "Unreadable", content: "", createdById: user.id, contentJson: { oakDoc: { storageKey: key, sha256: sha("x"), fileSize: 1 }, oakDocPartials: [] } } });
+    // A folder in its place gives a read error that is neither "not there" nor a wrong checksum.
+    await mkdir(join(storageDir, key), { recursive: true });
+    expect((await createWorkspaceBackup(personCtx(user.id, workspaceId, role.id), {})).status).toBe("FAILED");
   }, 120_000);
 });

@@ -1703,16 +1703,14 @@ src/server/backups/backup-error-message.ts — user-safe backup failure message
 src/server/backups/backup-row-filter.ts — rows left out of a model export: backup archives and saved signing progress
 src/server/backups/backup-select.ts — backup columns the screens read
 src/server/backups/backup-system-grants.ts — grants for the scheduled backup job
-src/server/backups/build-workspace-archive.ts — builds the workspace tar archive
-src/server/backups/collect-backup-payload.ts — collects backup rows and files (no saved signing progress), redacted with redactBackupRows before encoding
 src/server/backups/count-model-rows.ts — counts a model's rows
 src/server/backups/create-workspace-backup.ts — creates a workspace backup
 src/server/backups/default-backup-name.ts — default backup name
 src/server/backups/delete-workspace-backup.ts — deletes a backup and its file
-src/server/backups/download-workspace-backup.ts — writes a BACKUP_DOWNLOADED audit entry before returning bytes
+src/server/backups/download-workspace-backup.ts — returns the file as a stream, after its BACKUP_DOWNLOADED audit entry
 src/server/backups/fail-workspace-backup.ts — marks a backup failed
 src/server/backups/find-workspace-backup.ts — finds one live backup in the workspace
-src/server/backups/finish-workspace-backup.ts — marks a backup completed
+src/server/backups/finish-workspace-backup.ts — records the stored file and marks the backup completed, together
 src/server/backups/get-backup-schedule.ts — reads the backup schedule
 src/server/backups/list-workspace-backups.ts — lists live backups
 src/server/backups/model-delegate.ts — looks up a model delegate on a scoped client
@@ -1722,7 +1720,18 @@ src/server/backups/read-model-rows.ts — reads a model's rows
 src/server/backups/read-schema-migration.ts — newest applied migration name
 src/server/backups/remove-backup-bytes.ts — removes a backup file's bytes
 src/server/backups/restore-preview-types.ts — restore preview types
-src/server/backups/run-due-backup-schedule.ts — runs a due schedule
+src/server/backups/run-due-backup-schedule.ts — runs a due schedule; a failed one is tried again an hour later
+src/server/backups/backup-download.ts — opens a backup for download as a stream, with its audit entry
+src/server/backups/backup-storage-key.ts — name and storage key of a backup file, from its row
+src/server/backups/open-backup-file.ts — opens a backup's stored file, checked, with plain messages when it is missing or damaged
+src/server/backups/read-backup-for-restore.ts — reads and checks an opened backup, or refuses it
+src/server/backups/restore-open-backup.ts — the restore itself, on an opened backup under the import lock
+src/server/backups/unusable-file-reason.ts — missing or damaged; any other error is thrown again
+src/server/backups/write-backup-file.ts — streams a backup into storage by its own path, without the upload limit
+src/server/backups/write-model-rows.ts — streams every model's rows into the archive
+src/server/backups/write-stored-files.ts — streams every stored file into the archive; lists missing and damaged ones
+src/server/backups/write-template-files.ts — the same for template and generated Word files
+src/server/backups/write-workspace-archive.ts — rows, files, then the manifest
 src/server/backups/save-backup-schedule.ts — saves the backup schedule
 src/server/backups/schemas.ts — zod schemas for backup input
 src/server/backups/redact-backup-rows.ts — blanks outbox message bodies and attachment lists and encrypted link-token copies in backup rows
@@ -2272,7 +2281,6 @@ src/server/vault/financial/upload-financial-schema.ts — Upload options from th
 
 ## src/server/backups/lock
 src/server/backups/lock/assert-current-password.ts — requires the current password to change or remove
-src/server/backups/lock/assert-file-password.ts — checks a typed password for one locked file
 src/server/backups/lock/change-backup-lock.ts — changes the password (needs the current one)
 src/server/backups/lock/confirm-locked-download.ts — password check before a locked download, audited
 src/server/backups/lock/get-backup-lock-status.ts — lock status for the screen (backup:read)
@@ -2280,10 +2288,10 @@ src/server/backups/lock/lock-schemas.ts — zod schemas for set, change, remove,
 src/server/backups/lock/open-backup-for-restore.ts — plain bytes for restore preview; a locked file only after the password
 src/server/backups/lock/read-stored-mime-type.ts — a stored file's mime type from its metadata row
 src/server/backups/lock/remove-backup-lock.ts — removes the lock (needs the current password)
-src/server/backups/lock/seal-backup-bytes.ts — seals a finished backup when locked; no person needed
 src/server/backups/lock/set-backup-lock.ts — sets the first password (backup:update, writer check)
-src/server/backups/lock/open-locked-file-for-restore.ts — opens a locked file for restore after the password is accepted (new)
 src/server/backups/lock/take-password-check.ts — rate limit (5 a minute, 20 an hour) per person and per backup (new)
+src/server/backups/lock/open-backup-seal.ts — the seal for a new backup when a password is set
+src/server/backups/lock/open-file-key.ts — checks a typed password against a locked file and returns its key
 
 ## src/server/generation
 src/server/generation/find-unfilled-placeholders.test.ts — unit tests for finding unfilled placeholders
@@ -2598,6 +2606,9 @@ src/server/home/build-system-notices.ts — Builds the mail and scheduler notice
 src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update); the mail notice follows the workspace's real mail transport (Microsoft 365 sending counts as on)
 src/server/home/build-job-notices.test.ts — Tests for the job notices
 src/server/home/build-job-notices.ts — Builds the failed/late job notices
+src/server/home/build-backup-notices.ts — Builds the one backup notice: none scheduled, no good backup, or the last one is old
+src/server/home/build-backup-notices.test.ts — Tests for the backup notice
+src/server/home/load-backup-notices.ts — Loads the backup notice for people who may manage backups
 src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
 src/server/home/need-a-fix-shared-sources.ts — Start here kinds that Need a fix also covers
 src/server/home/need-fix-total.ts — the Need a fix headline total: the More count plus the Start here item when it is a fix
@@ -2682,12 +2693,10 @@ src/server/vault/vault-file-sort-name.ts — the file name the vault list shows 
 src/server/vault/vault-file-sort-name.test.ts — Test: the name sort key is built from masked names and ties hold
 src/server/vault/vault-file-kind.ts — what the vault viewer and Split treat a file as, from its stored file type (shared by the button and the split action)
 src/server/vault/vault-file-kind.test.ts — tests for vaultFileKind
-src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
 src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
 src/server/backups/restore-workspace-backup.ts — The restore service.
 src/server/backups/missing-files-warning.ts — Warning text
 src/server/backups/read-last-restore.ts — Last restore audit entry
-src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the cap
 src/server/generation/discard-replaced-docx.ts — Deletes a stored Word file or PDF after commit, unless a kept version names it
 src/server/generation/write-rendered-word-item.ts — Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
 src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
@@ -2765,7 +2774,6 @@ src/server/backups/classify-backup-migration.ts — Classifies a backup's migrat
 src/server/backups/describe-backup-migration.ts — Preview line for the backup's migration
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
 src/server/backups/refuse-backup-migration.ts — Refuses newer or unknown migrations with a message
-src/server/backups/check-backup-restorable.ts — File-only refusals before the safety backup
 src/server/esigning/public/notify-completion.test.ts — Tests that one bad address doesn't drop the rest, attaching or linking by size, the missing sender and that each outcome is recorded once
 src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
 src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.
@@ -2881,8 +2889,6 @@ src/server/migration-import/template-files/run-template-files-restore.ts — Run
 src/server/migration-import/template-files/start-template-files-restore.ts — Admin-only start of the template files restore.
 
 ## template files in backups
-src/server/backups/collect-template-files.ts — Reads the Word template files that templates and partials point at, for a backup.
-src/server/backups/packed-template-file.ts — Type of one template file carried in a workspace backup.
 
 ## template files follow-ups
 src/server/backups/missing-template-files-warning.ts — Warning when template files were left out of a backup.

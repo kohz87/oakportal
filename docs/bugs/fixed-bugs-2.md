@@ -289,3 +289,22 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | Next on the Communication tables jumped to the top of the page | communication/page.test.tsx |
 | Vault search, vault history and response history stopped at a limit without saying so | VaultSearchView.test.tsx, load-vault-history.test.ts, forms-review-state.test.ts |
 | Rates sorted by Source differed between the All and Latest views | rate-sort-value.test.ts |
+
+## Deep review, 25 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A backup over 50 MB failed with the limit for uploads, and was built in memory as a whole | tests/integration/backup-reliability.test.ts, tar-archive.test.ts, backup-units.test.ts |
+| A scheduled backup that failed left its job green ("Ran 1 of 1") and was not tried again before the next turn | backup-reliability.test.ts |
+| Nobody was told that no backup was scheduled, or that the last good one was old | build-backup-notices.test.ts, backup-reliability.test.ts, backup-view.test.ts |
+| One damaged file made every backup fail | backup-reliability.test.ts |
+| A Word template file the disk refused to read was called missing, and the backup looked good | workspace-backup-template-files.test.ts |
+| A backup that had left files out showed as a green "Completed" | backup-view.test.ts |
+| After a crash a workspace stayed read-only until somebody restored or imported, and a cut-off backup stayed "In progress" for ever | backup-reliability.test.ts |
+| A job whose work failed in every workspace showed as succeeded | job-result.test.ts, judge-job-status.test.ts |
+| With a damaged file, the last backup that still had it whole was removed after the number to keep, and Home said nothing | tests/integration/backup-review.test.ts, split-surplus-backups.test.ts, build-backup-notices.test.ts |
+| A restore kept a damaged file and counted it as put back | backup-review.test.ts, workspace-backup-template-files.test.ts |
+| A backup with more records than a restore opens showed as good without a word | backup-view.test.ts, backup-review.test.ts |
+| A backup cut off by a restore stayed "In progress" until the server restarted | backup-review.test.ts |
+| A disk that filled up while files were put back gave "Something went wrong" | backup-review.test.ts |
+| A backup whose checksum could not be read left its whole file on disk | backup-review.test.ts |

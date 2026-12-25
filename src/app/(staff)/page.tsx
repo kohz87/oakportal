@@ -7,6 +7,7 @@ import { greetingForHour } from "@/server/home/greeting-for-hour";
 import { homeSubtitle } from "@/server/home/home-subtitle";
 import { needFixCategories } from "@/server/home/need-fix-categories";
 import { loadFirstSteps } from "@/server/home/load-first-steps";
+import { loadBackupNotices } from "@/server/home/load-backup-notices";
 import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { loadHomeData } from "@/server/home/load-home-data";
 import { SystemNoticeStrip } from "./_shared/SystemNoticeStrip";
@@ -28,7 +29,7 @@ export default async function StaffHomePage() {
   const companyId = await readCompanyScope(ctx);
   const home = await loadHomeData(ctx, now, companyId);
   const connected = home.scoreConnected;
-  const notices = await loadSystemNotices(ctx).catch(() => []);
+  const notices = (await Promise.all([loadBackupNotices(ctx).catch(() => []), loadSystemNotices(ctx).catch(() => [])])).flat();
   const firstSteps = home.startHere === null ? await loadFirstSteps(ctx) : null;
   // The chosen company is the key: with the same key, React would keep the old company on the screen until Score has answered.
   return (

@@ -4,9 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { gzipBytes } from "@/lib/backup/gzip-bytes";
+import { gzipBytes } from "../helpers/old-backup/gzip-bytes";
+import { buildTarArchive } from "../helpers/old-backup/build-tar-archive";
+import type { TarStreamEntry } from "@/lib/backup/tar/tar-types";
 import { isLockedBackup } from "@/lib/backup/lock/is-locked-backup";
-import { openLockedBackupWithPassword } from "@/lib/backup/lock/open-locked-backup-with-password";
+import { bytesFrom } from "../helpers/old-backup/bytes-from";
+import { openLockedBytes } from "../helpers/old-backup/open-locked-bytes";
+import { sealBackupBytes } from "../helpers/old-backup/seal-backup-bytes";
+import { withFileHandle } from "../helpers/old-backup/with-file-handle";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/ctx/types";
@@ -22,16 +27,15 @@ import { changeBackupLock } from "@/server/backups/lock/change-backup-lock";
 import { confirmLockedDownload } from "@/server/backups/lock/confirm-locked-download";
 import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
 import { removeBackupLock } from "@/server/backups/lock/remove-backup-lock";
-import { sealBackupBytes } from "@/server/backups/lock/seal-backup-bytes";
 import { setBackupLock } from "@/server/backups/lock/set-backup-lock";
 import { randomBytes } from "node:crypto";
 import { commitBackupLock } from "@/lib/backup/lock/commit-backup-lock";
 import { createLockMaterial } from "@/lib/backup/lock/create-lock-material";
 import { LOCKED_BACKUP_MIME_TYPE, SCRYPT_DEFAULT } from "@/lib/backup/lock/lock-constants";
 import { readBackupLock } from "@/lib/backup/lock/read-backup-lock";
-import { sealLockedBackup } from "@/lib/backup/lock/seal-locked-backup";
+import { sealLockedBackup } from "../helpers/old-backup/seal-locked-backup";
 import { wrapKeyEncryptionKey } from "@/lib/backup/lock/wrap-key-encryption-key";
-import { assertFilePassword, PASSWORD_REFUSED } from "@/server/backups/lock/assert-file-password";
+import { openFileKey, PASSWORD_REFUSED } from "@/server/backups/lock/open-file-key";
 import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
 import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -51,7 +55,13 @@ const FULL = [
 const PASSWORD = "Kopi Lane 2026 backups";
 const NEW_PASSWORD = "Harbourline 2027 backups";
 const WRONG = "a password nobody set";
-const GZ = gzipBytes(new TextEncoder().encode("tar bytes for Mei Ling Tan's records"));
+const GZ = gzipBytes(buildTarArchive([{ name: "note.txt", bytes: new TextEncoder().encode("Mei Ling Tan") }]));
+
+async function namesAndText(entries: AsyncIterable<TarStreamEntry>): Promise<{ name: string; text: string }[]> {
+  const out: { name: string; text: string }[] = [];
+  for await (const entry of entries) out.push({ name: entry.name, text: Buffer.from(await bytesFrom(entry.body)).toString() });
+  return out;
+}
 
 let db: PrismaClient;
 let storageDir: string;
@@ -73,6 +83,13 @@ async function storeLockedBackup(bytes: Uint8Array): Promise<string> {
     select: { id: true },
   });
   return row.id;
+}
+
+// A download whose bytes nobody reads: its file is closed again.
+async function downloaded(input: { backupId: string; password: string }) {
+  const result = await confirmLockedDownload(ctx, input);
+  if (result.locked) result.file.stream.destroy();
+  return result;
 }
 
 let releaseMutex: () => Promise<void>;
@@ -143,14 +160,14 @@ describe("backup password lock", () => {
     const sealedBackup = await sealBackupBytes(GZ);
     expect(sealedBackup.locked).toBe(true);
     expect(isLockedBackup(sealedBackup.bytes)).toBe(true);
-    expect(Buffer.from(await openLockedBackupWithPassword(sealedBackup.bytes, PASSWORD))).toEqual(Buffer.from(GZ));
-    await expect(openLockedBackupWithPassword(sealedBackup.bytes, WRONG)).rejects.toThrow();
+    expect(Buffer.from(await openLockedBytes(sealedBackup.bytes, PASSWORD))).toEqual(Buffer.from(GZ));
+    await expect(openLockedBytes(sealedBackup.bytes, WRONG)).rejects.toThrow();
   }, TIMEOUT);
 
   it("download: a locked backup needs its password typed again", async () => {
     const backupId = await storeLockedBackup((await sealBackupBytes(GZ)).bytes);
     await expect(confirmLockedDownload(ctx, { backupId, password: WRONG })).rejects.toThrow(ValidationError);
-    expect(await confirmLockedDownload(ctx, { backupId, password: PASSWORD })).toMatchObject({ locked: true });
+    expect(await downloaded({ backupId, password: PASSWORD })).toMatchObject({ locked: true });
     const audit = await db.auditLog.count({ where: { workspaceId: ws.workspaceId, action: "BACKUP_LOCKED_DOWNLOAD" } });
     expect(audit).toBe(1);
   }, TIMEOUT);
@@ -161,7 +178,9 @@ describe("backup password lock", () => {
     await expect(openBackupForRestore(ctx, { backupId, password: WRONG })).rejects.toThrow(ValidationError);
     const opened = await openBackupForRestore(ctx, { backupId, password: PASSWORD });
     expect(opened.locked).toBe(true);
-    expect(Buffer.from(opened.bytes)).toEqual(Buffer.from(GZ));
+    const [entry] = await namesAndText(opened.entries());
+    expect(entry).toEqual({ name: "note.txt", text: "Mei Ling Tan" });
+    await opened.close();
   }, TIMEOUT);
 
   it("a scheduled backup is sealed, the GET download is refused, and the form path needs the password", async () => {
@@ -173,9 +192,9 @@ describe("backup password lock", () => {
     expect(stored?.name.endsWith(".oakbackup")).toBe(true);
     await expect(downloadWorkspaceBackup(ctx, { backupId: row.id })).rejects.toThrow(/locked/);
     await expect(confirmLockedDownload(ctx, { backupId: row.id, password: WRONG })).rejects.toThrow(ValidationError);
-    expect(await confirmLockedDownload(ctx, { backupId: row.id, password: PASSWORD })).toMatchObject({ locked: true });
+    expect(await downloaded({ backupId: row.id, password: PASSWORD })).toMatchObject({ locked: true });
     const confirmed = await confirmLockedDownload(ctx, { backupId: row.id, password: PASSWORD });
-    expect(confirmed.locked && isLockedBackup(confirmed.file.bytes)).toBe(true);
+    expect(confirmed.locked && isLockedBackup(await bytesFrom(confirmed.file.stream))).toBe(true);
     await expect(previewWorkspaceRestore(ctx, { backupId: row.id })).rejects.toThrow(ValidationError);
     const preview = await previewWorkspaceRestore(ctx, { backupId: row.id, password: PASSWORD });
     expect(preview.backupId).toBe(row.id);
@@ -194,11 +213,11 @@ describe("backup password lock", () => {
     expect(status.locked).toBe(true);
     const audit = await db.auditLog.count({ where: { workspaceId: ws.workspaceId, action: "BACKUP_LOCK_CHANGED" } });
     expect(audit).toBe(1);
-    expect(await confirmLockedDownload(ctx, { backupId: oldFile, password: PASSWORD })).toMatchObject({ locked: true });
+    expect(await downloaded({ backupId: oldFile, password: PASSWORD })).toMatchObject({ locked: true });
     await expect(confirmLockedDownload(ctx, { backupId: oldFile, password: NEW_PASSWORD })).rejects.toThrow(ValidationError);
     const fresh = await sealBackupBytes(GZ);
-    expect(Buffer.from(await openLockedBackupWithPassword(fresh.bytes, NEW_PASSWORD))).toEqual(Buffer.from(GZ));
-    await expect(openLockedBackupWithPassword(fresh.bytes, PASSWORD)).rejects.toThrow();
+    expect(Buffer.from(await openLockedBytes(fresh.bytes, NEW_PASSWORD))).toEqual(Buffer.from(GZ));
+    await expect(openLockedBytes(fresh.bytes, PASSWORD)).rejects.toThrow();
   }, TIMEOUT);
 
   it("remove: needs the current password; new backups are plain; earlier locked files still open", async () => {
@@ -212,7 +231,7 @@ describe("backup password lock", () => {
     expect(Buffer.from(plain.bytes)).toEqual(Buffer.from(GZ));
     const audit = await db.auditLog.count({ where: { workspaceId: ws.workspaceId, action: "BACKUP_LOCK_REMOVED" } });
     expect(audit).toBe(1);
-    expect(await confirmLockedDownload(ctx, { backupId: oldFile, password: NEW_PASSWORD })).toMatchObject({ locked: true });
+    expect(await downloaded({ backupId: oldFile, password: NEW_PASSWORD })).toMatchObject({ locked: true });
   }, TIMEOUT);
 });
 
@@ -233,8 +252,8 @@ describe("backup password lock: limits, key settings and concurrent changes", ()
     const record = await readBackupLock();
     // Sealed with an unrelated key but the current lock's salt: only the verifier can say yes, no decryption happens.
     const bytes = sealLockedBackup(GZ, randomBytes(32), record!.lockSalt, SCRYPT_DEFAULT);
-    expect(await assertFilePassword(bytes, PASSWORD)).toBeNull();
-    await expect(assertFilePassword(bytes, WRONG)).rejects.toThrow(PASSWORD_REFUSED);
+    expect(await withFileHandle(bytes, (handle) => openFileKey(handle, PASSWORD))).toHaveLength(32);
+    await expect(withFileHandle(bytes, (handle) => openFileKey(handle, WRONG))).rejects.toThrow(PASSWORD_REFUSED);
   }, TIMEOUT);
 
   it("stores the scrypt settings with the lock and seals with them; refuses to seal without them", async () => {

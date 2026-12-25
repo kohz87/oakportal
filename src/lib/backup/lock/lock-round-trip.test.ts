@@ -3,10 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { deriveKeyEncryptionKey } from "./derive-key-encryption-key";
 import { hashBackupPassword } from "./hash-backup-password";
 import { isLockedBackup } from "./is-locked-backup";
-import { openLockedBackup } from "./open-locked-backup";
-import { openLockedBackupWithPassword } from "./open-locked-backup-with-password";
+import { bytesFrom } from "../../../../tests/helpers/old-backup/bytes-from";
+import { openLockedBytes } from "../../../../tests/helpers/old-backup/open-locked-bytes";
+import { sealLockedBackup } from "../../../../tests/helpers/old-backup/seal-locked-backup";
+import { withFileHandle } from "../../../../tests/helpers/old-backup/with-file-handle";
+import { openLockedStream } from "./open-locked-stream";
 import { parseLockHeader } from "./parse-lock-header";
-import { sealLockedBackup } from "./seal-locked-backup";
 import { verifyBackupPassword } from "./verify-backup-password";
 import { unwrapKeyEncryptionKey } from "./unwrap-key-encryption-key";
 import { wrapKeyEncryptionKey } from "./wrap-key-encryption-key";
@@ -24,6 +26,8 @@ async function sealed(password = PASSWORD) {
   return { kek, bytes: sealLockedBackup(PLAIN, kek, lockSalt, FAST) };
 }
 
+const openWithKey = (bytes: Uint8Array, kek: Buffer) => withFileHandle(bytes, (handle) => bytesFrom(openLockedStream(handle, kek)));
+
 function flip(bytes: Uint8Array, index: number): Uint8Array {
   const copy = new Uint8Array(bytes);
   copy[index] ^= 0x01;
@@ -38,13 +42,13 @@ describe("locked backup file", () => {
   it("round trip: the password alone opens what was sealed", async () => {
     const { kek, bytes } = await sealed();
     expect(isLockedBackup(bytes)).toBe(true);
-    expect(Buffer.from(await openLockedBackupWithPassword(bytes, PASSWORD))).toEqual(Buffer.from(PLAIN));
-    expect(Buffer.from(openLockedBackup(bytes, kek))).toEqual(Buffer.from(PLAIN));
+    expect(Buffer.from(await openLockedBytes(bytes, PASSWORD))).toEqual(Buffer.from(PLAIN));
+    expect(Buffer.from(await openWithKey(bytes, kek))).toEqual(Buffer.from(PLAIN));
   });
 
   it("a wrong password is refused", async () => {
     const { bytes } = await sealed();
-    await expect(openLockedBackupWithPassword(bytes, "not the password at all")).rejects.toThrow(BackupLockError);
+    await expect(openLockedBytes(bytes, "not the password at all")).rejects.toThrow(BackupLockError);
   });
 
   it("every fresh seal has its own salts and nonce", async () => {
@@ -58,18 +62,18 @@ describe("locked backup file", () => {
 
   it("a changed ciphertext byte fails the GCM tag", async () => {
     const { kek, bytes } = await sealed();
-    expect(() => openLockedBackup(flip(bytes, bytes.length - 1), kek)).toThrow(BackupLockError);
+    await expect(openWithKey(flip(bytes, bytes.length - 1), kek)).rejects.toThrow(BackupLockError);
   });
 
   it("a changed tag byte fails", async () => {
     const { kek, bytes } = await sealed();
-    expect(() => openLockedBackup(flip(bytes, HEADER_BYTES), kek)).toThrow(BackupLockError);
+    await expect(openWithKey(flip(bytes, HEADER_BYTES), kek)).rejects.toThrow(BackupLockError);
   });
 
   it("a changed header byte fails, because the header is the additional data", async () => {
     const { kek, bytes } = await sealed();
-    expect(() => openLockedBackup(flip(bytes, HEADER_BYTES - 1), kek)).toThrow(BackupLockError);
-    expect(() => openLockedBackup(flip(bytes, 30), kek)).toThrow(BackupLockError);
+    await expect(openWithKey(flip(bytes, HEADER_BYTES - 1), kek)).rejects.toThrow(BackupLockError);
+    await expect(openWithKey(flip(bytes, 30), kek)).rejects.toThrow(BackupLockError);
   });
 
   it("out-of-range scrypt settings are refused before any key is derived", async () => {
@@ -77,7 +81,7 @@ describe("locked backup file", () => {
     const bad = new Uint8Array(bytes);
     bad[10] = 40;
     expect(() => parseLockHeader(bad)).toThrow(BackupLockError);
-    await expect(openLockedBackupWithPassword(bad, PASSWORD)).rejects.toThrow(BackupLockError);
+    await expect(openLockedBytes(bad, PASSWORD)).rejects.toThrow(BackupLockError);
   });
 
   it("an ordinary gzip file is not a locked backup", () => {

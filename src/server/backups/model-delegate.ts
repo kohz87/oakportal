@@ -1,6 +1,6 @@
 // The Prisma delegate for a model, looked up by name on a scoped client. Only the two read calls a backup needs.
 export interface ModelDelegate {
-  findMany(args: { where?: Record<string, unknown> }): Promise<unknown[]>;
+  findMany(args: { where?: Record<string, unknown>; orderBy?: { id: "asc" }; take?: number }): Promise<Record<string, unknown>[]>;
   count(args: { where?: Record<string, unknown> }): Promise<number>;
 }
 

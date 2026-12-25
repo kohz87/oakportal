@@ -2,6 +2,7 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { listDueReminderRequests } from "@/server/requests/due-reminder-requests";
 import { sendRequestReminder } from "@/server/requests/send-request-reminder";
+import { jobResult } from "../job-result";
 import type { JobContext } from "../types";
 
 const REMINDER_GRANTS = ["vault:read", "vault:update"]; // requests use the vault resource
@@ -39,5 +40,5 @@ export async function documentRequestRemindersJob(jobCtx: JobContext): Promise<s
     }
   }
   jobCtx.log.info("document request reminders done", { sent, failed, workspaces: workspaceIds.length });
-  return "Sent " + sent + " reminder emails, " + failed + " failed, across " + workspaceIds.length + " workspaces";
+  return jobResult("Sent " + sent + " reminder emails, " + failed + " failed, across " + workspaceIds.length + " workspaces", sent, failed);
 }

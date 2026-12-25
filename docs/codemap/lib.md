@@ -382,6 +382,11 @@ src/lib/storage/is-missing-file-error.ts — True when a stored file is not on d
 src/lib/storage/local-disk-provider.test.ts — Tests for local disk provider
 src/lib/storage/local-disk-provider.ts — Stores files under STORAGE_PATH
 src/lib/storage/read-file.ts — Reads stored file with checksum check
+src/lib/storage/hash-chunks.ts — SHA-256 and size of a stream
+src/lib/storage/open-checked-file.ts — Opens a stored file and checks its checksum without holding it in memory
+src/lib/storage/part-key.ts — Key of the unfinished file beside its final key
+src/lib/storage/read-handle.ts — Reads an open file in chunks
+src/lib/storage/stored-file-damaged-error.ts — The error for bytes that do not match their checksum
 src/lib/storage/sanitize-file-name.ts — Safe file names
 src/lib/storage/store-file-schema.ts — Zod schema, 50 MB limit
 src/lib/storage/store-file.ts — Stores bytes and StoredFile row
@@ -995,29 +1000,39 @@ src/lib/backup/backup-file-name.ts — File name for a downloaded backup, in UTC
 src/lib/backup/backup-format.ts — Fixed names and types of a workspace backup file
 src/lib/backup/backup-models.ts — Models that a backup leaves out (earlier backups and the ACRA mirror and its sync state)
 src/lib/backup/backup-units.test.ts — Backup units tests
+src/lib/backup/archive-writer.ts — Types of the streaming archive writer: add entries, finish, abort
+src/lib/backup/assert-backup-fits.ts — Refuses a backup file above 2 GB, with what to do instead
+src/lib/backup/backup-run-lock.ts — Name of the advisory lock a running backup holds
+src/lib/backup/fail-interrupted-backups.ts — Marks backups whose server is gone as failed and removes their half files (raw read across workspaces)
+src/lib/backup/gunzip-stream.ts — Unpacks gzip data as a stream; broken data reads as a damaged backup
+src/lib/backup/open-archive-writer.ts — Streams a tar through gzip (and the lock) into a file, one entry at a time
+src/lib/backup/open-archive-writer.test.ts — Property tests: what is written, plain or locked, reads back; a changed byte is refused
+src/lib/backup/recover-after-crash.ts — At staff start: clears restore markers under the import lock, then closes cut-off backups
 src/lib/backup/build-manifest.ts — The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
 src/lib/backup/data-entry-name.ts — The archive entry that holds one model's rows, one JSON object per line
 src/lib/backup/encode-json-bytes.ts — A value as pretty JSON bytes (UTF-8)
 src/lib/backup/encode-ndjson.ts — One JSON object per line, UTF-8
 src/lib/backup/file-entry-name.ts — The archive entry that holds one stored file's bytes
+src/lib/backup/first-names.ts — The first few file names for a sentence
+src/lib/backup/left-out-count.ts — How many files a finished backup left out, from its manifest
 src/lib/backup/format-bytes.ts — Sizes as the backup screen shows them: "512 B", "3.4 KB", "226 MB", "1.2 GB"
-src/lib/backup/gunzip-bytes.ts — Throws when the bytes are not gzip data; callers report that as a damaged backup
-src/lib/backup/gzip-bytes.ts — Gzip bytes
 src/lib/backup/json-replacer.ts — JSON has no BigInt form, so a BigInt is written as its decimal text
 src/lib/backup/manifest-schema.ts — What a backup file says about itself
-src/lib/backup/read-backup-manifest.ts — Opens a backup file (gzip of a tar archive) and returns its manifest
+src/lib/backup/read-backup-manifest.ts — Finds and reads the manifest among a backup's entries
 src/lib/backup/schedule/backup-schedule-types.ts — Types for a backup schedule: daily or weekly, with a Singapore time of day
 src/lib/backup/schedule/backup-schedule.test.ts — Tests for the schedule to cron conversion and the next run time
 src/lib/backup/schedule/cron-to-schedule.ts — The reverse of scheduleToCron for the two patterns this screen writes; anything else is null
 src/lib/backup/schedule/next-backup-run.ts — The first run time strictly after after, at the given Singapore wall-clock time
 src/lib/backup/schedule/parse-time-of-day.ts — "HH:MM" in 24-hour time, or null when the text is not a time of day
 src/lib/backup/schedule/schedule-to-cron.ts — Daily runs every day; weekly runs on Sundays
+src/lib/backup/schedule/split-surplus-backups.ts — Which backups a schedule removes; the newest one with every file stays
+src/lib/backup/schedule/split-surplus-backups.test.ts — Property test for it
 src/lib/backup/tar/block-padding.ts — Zero bytes needed after a file's data to reach the next 512-byte block
-src/lib/backup/tar/build-tar-archive.ts — A ustar archive: each entry is a header block, its bytes padded to 512, then two zero blocks at the end
 src/lib/backup/tar/build-tar-header.ts — A ustar header block for one regular file
 src/lib/backup/tar/concat-bytes.ts — Joins byte arrays end to end in one new array
+src/lib/backup/tar/create-byte-reader.ts — Reads exact numbers of bytes from a stream of chunks
+src/lib/backup/tar/read-tar-stream.ts — Reads the regular files of a ustar archive as a stream, in order
 src/lib/backup/tar/parse-tar-octal.ts — Reads an octal tar field
-src/lib/backup/tar/read-tar-entries.ts — Reads the regular files of a ustar archive, in order
 src/lib/backup/tar/read-tar-name.ts — The entry name: text up to the first NUL in the 100-byte name field
 src/lib/backup/tar/tar-archive.test.ts — Tar archive tests
 src/lib/backup/tar/tar-checksum.ts — The header checksum: the sum of every header byte, with the checksum field itself counted as spaces
@@ -1111,11 +1126,11 @@ src/lib/backup/lock/lock-constants.ts — magic, versions, header layout, scrypt
 src/lib/backup/lock/lock-errors.ts — BackupLockError
 src/lib/backup/lock/lock-header-schema.ts — zod bounds for header fields; LockHeader type
 src/lib/backup/lock/lock-round-trip.test.ts — round trip, wrong password, tamper, header bounds, verifier, KEK wrap
-src/lib/backup/lock/open-locked-backup-with-password.ts — opens a file with the password alone (used offline)
-src/lib/backup/lock/open-locked-backup.ts — decrypts with the KEK; wrong key or tamper throws
+src/lib/backup/lock/create-lock-seal.ts — seals a stream with AES-256-GCM: header, then ciphertext, then the tag put in its place
+src/lib/backup/lock/open-locked-stream.ts — opens a locked file as a stream; a wrong key or a change throws at the end
+src/lib/backup/lock/read-lock-start.ts — reads the first bytes of a file, enough for the lock header
 src/lib/backup/lock/parse-lock-header.ts — reads and checks the header before any key derivation
 src/lib/backup/lock/read-backup-lock.ts — reads the lock from BackupSettings (raw client, sanctioned here)
-src/lib/backup/lock/seal-locked-backup.ts — encrypts gzip bytes into a locked file
 src/lib/backup/lock/unwrap-key-encryption-key.ts — opens the sealed KEK for scheduled sealing
 src/lib/backup/lock/verify-backup-password.ts — checks a typed password against the verifier
 src/lib/backup/lock/wrap-key-encryption-key.ts — KEK sealed with encryptText
@@ -1225,17 +1240,21 @@ src/lib/backup/restore/detach-cycle-columns.ts — Nulls circular links before i
 src/lib/backup/restore/ensure-restorer-membership.ts — Keeps the restoring person's membership.
 src/lib/backup/restore/execute-restore.ts — Orchestrates staging, transaction, file removal and rollback cleanup.
 src/lib/backup/restore/insert-model-rows.ts — Batched insert through `jsonb_populate_recordset`.
-src/lib/backup/restore/parse-json-bytes.ts — JSON from bytes, or null.
-src/lib/backup/restore/parse-ndjson-rows.ts — NDJSON bytes to row objects.
+src/lib/backup/restore/parse-ndjson-rows.ts — NDJSON stream to row objects.
+src/lib/backup/restore/check-restore-archive.ts — Refuses a backup whose workspace, counts or files do not match its manifest.
+src/lib/backup/restore/place-restore-files.ts — Second pass: streams the files missing on disk into storage before the transaction.
+src/lib/backup/restore/plan-restore-files.ts — Which packed files go where, and which are already on disk.
+src/lib/backup/restore/read-archive-contents.ts — First pass over a backup: rows in memory, files only hashed.
+src/lib/backup/restore/read-json-body.ts — JSON from a streamed entry, or null.
 src/lib/backup/restore/plan-restore-steps.ts — Reuses the purge plan, filtered to the replaced models, plus insert order, cycle columns and user references.
-src/lib/backup/restore/read-restore-archive.ts — Opens and fully checks a backup (workspace, counts, checksums).
 src/lib/backup/restore/redacted-hash-columns.ts — Lookup-hash column paired with each redacted link copy.
 src/lib/backup/restore/remove-stored-files.ts — Removes stored files by key.
+src/lib/backup/restore/replace-damaged-files.ts — After the database change: swaps the backup's files in for damaged ones, and says which.
+src/lib/backup/restore/undo-placed-files.ts — Takes away what a failed restore wrote.
 src/lib/backup/restore/resolve-missing-users.ts — Handles backup rows that name deleted accounts.
 src/lib/backup/restore/restore-model-sets.ts — Which models are replaced and which are kept (Role, AuditLog).
 src/lib/backup/restore/restore-types.ts — Types for the archive, plan, report and run.
 src/lib/backup/restore/run-restore-transaction.ts — The single transaction: clear, insert, fix links, audit.
-src/lib/backup/restore/stage-restore-files.ts — Writes the backup's missing files before the transaction.
 src/lib/backup/restore/clear-restore-marker.ts — Clears the marker
 src/lib/backup/restore/clear-stale-restore-markers.ts — Clears markers left by crashed restores
 src/lib/backup/restore/credentials/capture-live-credentials.ts — Reads live link and secret state
@@ -1254,10 +1273,10 @@ src/lib/backup/restore/credentials/iso-of.ts — Date to ISO text
 src/lib/backup/restore/credentials/prepare-kept-credential-rows.ts — Added-back tokens revoked, tool switches off, Score disconnected
 src/lib/backup/restore/credentials/set-column.ts — Sets a row column and reports a change
 src/lib/backup/restore/parse-ndjson-rows.test.ts — Tests for NDJSON and tar views
-src/lib/backup/restore/restore-max-bytes.ts — RESTORE_MAX_BYTES (default 2 GB)
+src/lib/backup/restore/record-limit-warning.ts — Warning on a backup with more records than a restore opens
+src/lib/backup/restore/restore-max-bytes.ts — RESTORE_MAX_BYTES: how much record text a restore may read into memory (default 256 MB)
 src/lib/backup/restore/restore-too-large-message.ts — The refusal text for oversize backups
 src/lib/backup/restore/set-restore-marker.ts — Sets the marker
-src/lib/backup/restore/unpack-backup.ts — Gunzip with cap and read tar entries
 src/lib/db/assert-workspace-writable.ts — Refuses writes while a restore runs
 src/lib/db/is-restore-writer.ts — True inside a restore's own work for that workspace
 src/lib/db/restore-marker-constants.ts — Marker max age and the refusal message
@@ -1304,7 +1323,10 @@ src/lib/jobs/scheduler-status.ts — Reports whether SCHEDULER_ENABLED is on
 src/lib/jobs/cron-interval-ms.ts — Turns a simple cron expression into its interval in milliseconds
 src/lib/jobs/job-label.ts — Plain-English names for the core jobs
 src/lib/jobs/judge-job-status.test.ts — Tests for the cron interval and job status judge
-src/lib/jobs/judge-job-status.ts — Decides whether a job is ok, late, failed or waiting
+src/lib/jobs/judge-job-status.ts — Decides whether a job is ok, finished with problems, late, failed or waiting
+src/lib/jobs/job-result.ts — How a job that carries on past failures ends: fails, finishes with problems, or succeeds
+src/lib/jobs/job-result.test.ts — Tests jobResult and every workspace-loop job with all or one workspace failing
+src/lib/jobs/workspace-job-result.ts — jobResult that names how many workspaces failed
 src/lib/jobs/list-job-status.ts — Lists registered jobs with their last JobRun and health
 src/lib/pdf/limit-soffice-runs.test.ts — Tests for limitSofficeRuns
 src/lib/pdf/limit-soffice-runs.ts — Runs one LibreOffice job when a place is free: at most two at once, the rest wait their turn in order. A job that fails still frees its place.
@@ -1388,7 +1410,6 @@ src/lib/validation/future-date-message.ts — Warns when a date that belongs in 
 
 ## template files in backups
 src/lib/backup/template-file-entry-name.ts — Archive entry name for one template file.
-src/lib/backup/restore/stage-template-files.ts — Puts a backup's template files back before the restore, never replacing one.
 
 ## template files follow-ups
 src/lib/storage/local-disk-provider-put-new.test.ts — putNew creates once and cleans up a failed write.

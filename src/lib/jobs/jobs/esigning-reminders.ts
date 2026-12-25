@@ -2,6 +2,7 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { getScopedDb } from "@/lib/db/scoped";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { sendDueSigningReminders } from "@/server/esigning/public/send-due-signing-reminders";
+import { jobResult } from "../job-result";
 import type { JobContext } from "../types";
 
 // Sends signing reminders that are due on open envelopes. Idempotent: each reminder is recorded as an event.
@@ -33,5 +34,5 @@ export async function esigningRemindersJob(jobCtx: JobContext): Promise<string> 
       jobCtx.log.warn("e-signing reminders failed for workspace", { workspaceId, error: err instanceof Error ? err.message : String(err) });
     }
   }
-  return "Sent " + sent + " e-signing reminders, " + failed + " failed, across " + workspaceIds.length + " workspaces";
+  return jobResult("Sent " + sent + " e-signing reminders, " + failed + " failed, across " + workspaceIds.length + " workspaces", sent, failed);
 }

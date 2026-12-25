@@ -321,6 +321,8 @@ tests/integration/mcp-settings.test.ts — MCP and token integration tests
 tests/integration/recycle-bin.test.ts — bin list, restore and guarded purge
 tests/integration/recycle-bin-details.test.ts — who deleted each bin record and the generated-document detail line
 tests/integration/workspace-backups.test.ts — workspace backups; prune test uses scheduled backups
+tests/integration/backup-reliability.test.ts — over 50 MB, damaged files, disk errors, failed schedules and their notice, clean-up after a crash
+tests/integration/backup-review.test.ts — the last whole backup is kept, damaged files are replaced on restore, full disk, record limit, cut-off and unreadable backups
 tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
@@ -1056,6 +1058,7 @@ tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outc
 tests/migration/existing-workspace-import-guard.test.ts — Also covers the already-a-member case
 
 ## tests/lint
+tests/lint/invariants-table.test.ts — docs/INVARIANTS.md counts its rows right and numbers each once
 tests/lint/codemap-jobs.test.ts — Tests: codemap job lines
 tests/lint/violation.ts — Violation (a line and a message) and LintRule (path and text in, violations out) types
 tests/lint/list-source-files.ts — listSourceFiles(): repo-relative files under a folder that pass a filter, in stable order
@@ -1116,6 +1119,20 @@ tests/helpers/fake-graph/read-fake-body.ts — reads a request body for the reco
 tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a RecordedRequest
 tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
+tests/helpers/old-backup/build-backup-in-memory.ts — makes a backup the way the versions before 25 Dec 2026 did, to prove such files still restore
+tests/helpers/old-backup/build-tar-archive.ts — a ustar archive in memory
+tests/helpers/old-backup/bytes-from.ts — all bytes of a stream
+tests/helpers/old-backup/entries-of.ts — packed bytes as archive entries
+tests/helpers/old-backup/gunzip-bytes.ts — unpacks gzip bytes
+tests/helpers/old-backup/gzip-bytes.ts — gzip bytes
+tests/helpers/old-backup/open-locked-bytes.ts — opens a locked file held in memory
+tests/helpers/old-backup/pieces-of.ts — cuts bytes into chunks
+tests/helpers/old-backup/read-restore-archive.ts — reads and checks a backup held in memory
+tests/helpers/old-backup/read-tar-entries.ts — files of a ustar archive in memory
+tests/helpers/old-backup/seal-backup-bytes.ts — locks backup bytes with the password that is set
+tests/helpers/old-backup/seal-locked-backup.ts — the old in-memory seal of a locked file
+tests/helpers/old-backup/tar-entry.ts — type of an archive entry in memory
+tests/helpers/old-backup/with-file-handle.ts — runs a function on bytes put in a temporary file
 tests/helpers/make-live-example.ts — A live document made from a template in a test, with the sections its rules, defaults and these ticks give
 tests/helpers/open-live-screen.ts — Puts the live document screen on a page in a real Chrome, with its two actions stood in for
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
