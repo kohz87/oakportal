@@ -7,10 +7,11 @@ import { asJsonRecord } from "@/lib/forms/read-json/as-json-record";
 import { readRespondentSettings } from "@/lib/forms/settings/read-respondent-settings";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { ValidatedAnswers } from "./answer-types";
+import { loadFormQuestions } from "./asked/load-form-questions";
+import { responseQuestions } from "./asked/response-questions";
 import { collectMappedAnswers } from "./collect-mapped-answers";
 import { loadFormOrThrow } from "./load-form-or-throw";
 import { pickRespondent } from "./pick-respondent";
-import { resolvePresetOptions } from "./resolve-preset-options";
 import { respondentNameFromAnswers } from "./respondent-name-from-answers";
 import { SAVED_DRAFTS_ONLY } from "./saved-drafts-only";
 
@@ -20,6 +21,7 @@ interface NameRow {
   id: string;
   respondentName: string | null;
   answers: unknown;
+  askedQuestions?: unknown;
   lastSavedAt?: Date;
 }
 
@@ -33,14 +35,13 @@ export async function refillRespondentNames(ctx: Ctx, formId: string): Promise<n
   const form = await loadFormOrThrow(ctx, formId);
   const { nameFieldKeys: keys, renamingFrom } = readRespondentSettings(asJsonRecord(form.settings));
   const scoped = getScopedDb(ctx);
-  // The same fields a response is submitted against: a question linked to a shared list reads its labels from the list.
-  const fields = await resolvePresetOptions(ctx, await scoped.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } }));
+  const today = await loadFormQuestions(ctx, form.id);
   const select = { id: true, respondentName: true, answers: true } as const;
   const afterCursor = (cursor: string | null) => (cursor === null ? {} : { id: { gt: cursor } });
   const targets = [
     {
       find: (cursor: string | null): Promise<NameRow[]> =>
-        scoped.formSubmission.findMany({ where: { formId: form.id, ...afterCursor(cursor) }, orderBy: { id: "asc" }, take: BATCH_SIZE, select }),
+        scoped.formSubmission.findMany({ where: { formId: form.id, ...afterCursor(cursor) }, orderBy: { id: "asc" }, take: BATCH_SIZE, select: { ...select, askedQuestions: true } }),
       // updateMany, so a row that has gone since it was read is passed over instead of failing the batch.
       write: (row: NameRow, name: string | null) => scoped.formSubmission.updateMany({ where: { id: row.id }, data: { respondentName: name } }),
     },
@@ -65,6 +66,8 @@ export async function refillRespondentNames(ctx: Ctx, formId: string): Promise<n
       cursor = rows[rows.length - 1]!.id;
       const writes = rows.flatMap((row) => {
         const answers = asJsonRecord(row.answers) as ValidatedAnswers;
+        // A picked choice in a name reads as it did when the response was sent.
+        const { fields } = responseQuestions({ today, asked: row.askedQuestions, answers });
         const { name } = pickRespondent(collectMappedAnswers(fields, answers).clearByTarget, null, respondentNameFromAnswers(fields, answers, keys));
         if (name === row.respondentName) return [];
         // An earlier choice's name counts in both ways of joining it, so one stored with dots between a person's names is still taken back.

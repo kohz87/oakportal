@@ -16,7 +16,9 @@ export async function signAsRecipient(staffCtx: Ctx, envelopeId: string, recipie
   if (!resolved || resolved.recipientId !== recipientId) throw new Error("Seed bug: the signing token for " + name + " did not resolve");
   const ctx = publicSigningCtx(resolved.workspaceId, name, recipientId);
   const now = new Date();
-  await recordConsent(ctx, { recipientId, envelopeId, ip: "203.0.113.20", userAgent: "Seed browser", now });
+  const signer = await getScopedDb(ctx).esigningEnvelopeRecipient.findFirst({ where: { id: recipientId }, select: { sessionVersion: true } });
+  if (!signer) throw new Error("Seed bug: the signer " + name + " is gone");
+  await recordConsent(ctx, { recipientId, envelopeId, sessionVersion: signer.sessionVersion, ip: "203.0.113.20", userAgent: "Seed browser", now });
   // Each signature and initials box is applied on its own, as on the page.
   const boxes = await getScopedDb(ctx).esigningDocumentFieldDefinition.findMany({
     where: { recipientId, type: { in: ["SIGNATURE", "INITIALS"] } },

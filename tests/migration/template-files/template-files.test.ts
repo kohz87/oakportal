@@ -160,7 +160,7 @@ describe("copyTemplateAsset safety rules", () => {
   });
 
   it("does not overwrite a file that appears after the check, and treats a dangling link as present", async () => {
-    const racing = { id: "racing", exists: async () => false, get: async () => bytes(""), put: async () => undefined, remove: async () => undefined, putNew: async () => false };
+    const racing = { id: "racing", exists: async () => false, get: async () => bytes(""), put: async () => undefined, remove: async () => undefined, openRead: async () => { throw new Error("not used"); }, startFile: async () => { throw new Error("not used"); }, putNew: async () => false };
     expect(await copyTemplateAsset({ asset: asset("a", "one"), workspaceId: WS, files: backupWith({ [keyOf("a")]: "one" }), provider: racing, dryRun: false })).toBe("present");
     const link = join(root, WS, "templates", "oakdoc", "assets", "dangling.docx");
     await mkdir(join(root, WS, "templates", "oakdoc", "assets"), { recursive: true });

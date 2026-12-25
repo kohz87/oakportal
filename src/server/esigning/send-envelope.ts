@@ -13,6 +13,7 @@ import { findSendProblems } from "./find-send-problems";
 import { firstActiveSignerIds } from "./first-active-signers";
 import { checkGeneratedSources } from "./check-generated-sources";
 import { assertDocumentsSeen } from "./assert-documents-seen";
+import { assertCompanyNotDeleted } from "./assert-company-not-deleted";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
 import { loadSendSnapshot } from "./load-send-snapshot";
@@ -73,6 +74,8 @@ export async function sendEnvelope(
     if (claimed.count !== 1) throw new ConflictError("This envelope was already sent.");
     // The documents are read again now that they are locked: the ones checked above, and each still the PDF that was added.
     const sources = await checkGeneratedSources(ctx, envelope.id, tx);
+    const policy = await tx.esigningEnvelope.findFirst({ where: { id: envelope.id }, select: { companyId: true, expiryDays: true, expiresAt: true } });
+    if (policy?.companyId) await assertCompanyNotDeleted(tx, ctx.workspaceId, policy.companyId);
     if (data.seen) assertDocumentsSeen(sources, data.seen);
     await options.lastLook?.(tx);
     const listed = (rows: typeof sources) => rows.map((row) => row.id + row.originalHash).sort().join();
@@ -81,7 +84,6 @@ export async function sendEnvelope(
     if (changed?.problem) throw new ConflictError(changed.problem);
     // A number of days counts from this moment; a fixed date from an older draft is kept, and refused once it has passed.
     const now = new Date();
-    const policy = await tx.esigningEnvelope.findFirst({ where: { id: envelope.id }, select: { expiryDays: true, expiresAt: true } });
     const cutoff = policy?.expiryDays ? expiresAtFromDays(policy.expiryDays, now) : (policy?.expiresAt ?? null);
     if (cutoff && cutoff.getTime() <= now.getTime()) throw new ValidationError("The expiry date of this draft has passed. Choose a new expiry in the wizard before sending.");
     if (policy?.expiryDays) await tx.esigningEnvelope.update({ where: { id: envelope.id }, data: { expiresAt: cutoff } });

@@ -26,7 +26,7 @@ describe("acraSyncJob", () => {
 
     const detail = await acraSyncJob(jobCtx);
 
-    expect(detail).toBe("ACRA sync: 1 synced, 1 skipped, 1 failed, 0 waiting for a first Sync now, of 3 workspaces");
+    expect(detail).toBe("Finished with problems: ACRA sync: 1 synced, 1 skipped, 1 failed, 0 waiting for a first Sync now, of 3 workspaces");
     const ctxs = mocks.sync.mock.calls.map((call) => call[0] as { workspaceId: string; actor: string; userId: unknown; actorName: string });
     expect(ctxs.map((c) => [c.workspaceId, c.actor, c.userId, c.actorName])).toEqual([
       ["ws-a", "system", null, "ACRA sync"],
@@ -41,7 +41,7 @@ describe("acraSyncJob", () => {
       .mockRejectedValueOnce(new Error("database went away"))
       .mockResolvedValueOnce({ synced: true, skipped: false, entityCount: 3, dataAsOf: "x", companiesUpdated: 0 });
 
-    expect(await acraSyncJob(jobCtx)).toBe("ACRA sync: 1 synced, 0 skipped, 1 failed, 0 waiting for a first Sync now, of 2 workspaces");
+    expect(await acraSyncJob(jobCtx)).toBe("Finished with problems: ACRA sync: 1 synced, 0 skipped, 1 failed, 0 waiting for a first Sync now, of 2 workspaces");
     expect(mocks.sync).toHaveBeenCalledTimes(2);
     expect(log.error).toHaveBeenCalledWith("ACRA sync failed for a workspace", { workspaceId: "ws-a" });
   });

@@ -6,7 +6,7 @@ import { writeSigningEvent } from "./write-signing-event";
 // Records that the signer agreed to the electronic-signature consent, with the time, IP and browser.
 export async function recordConsent(
   ctx: Ctx,
-  input: { recipientId: string; envelopeId: string; accessVerified?: boolean; ip: string | null; userAgent: string | null; now: Date; portal?: { userId: string } | null },
+  input: { recipientId: string; envelopeId: string; sessionVersion: number; accessVerified?: boolean; ip: string | null; userAgent: string | null; now: Date; portal?: { userId: string } | null },
 ): Promise<void> {
   const db = getScopedDb(ctx);
   // Holding only the link is not enough where a code is required: consent is the signer's own act, so the code comes first.
@@ -14,7 +14,8 @@ export async function recordConsent(
   if (recipient?.requiresAccessCode && !input.accessVerified) throw new ConflictError("Enter the code we sent you first.");
   await db.$transaction(async (tx) => {
     const done = await tx.esigningEnvelopeRecipient.updateMany({
-      where: { id: input.recipientId, workspaceId: ctx.workspaceId, consentedAt: null, status: { notIn: ["SIGNED", "DECLINED"] } },
+      // A page read before the email was corrected belongs to somebody else: its version no longer matches.
+      where: { id: input.recipientId, workspaceId: ctx.workspaceId, sessionVersion: input.sessionVersion, consentedAt: null, status: { notIn: ["SIGNED", "DECLINED"] } },
       data: {
         consentedAt: input.now,
         consentIp: input.ip,

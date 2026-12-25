@@ -127,6 +127,23 @@ describe("SigningSurface", () => {
     expect(html).not.toContain('name="initials"');
   });
 
+  it("names the letters that can't be printed from the answer in this browser, in the list", () => {
+    state.answers = { fields: { company: "Kopi ส" }, signature: "", initials: "" };
+    const html = renderToStaticMarkup(<SigningSurface {...base} problems={[{ fieldId: "company", message: '"Company" has characters that can\'t be printed. Use other letters.', at: [5] }]} />);
+    expect(html).toContain("Use other letters for: ส");
+  });
+
+  it("says in one line that others may still fill in boxes, and only then", () => {
+    const line = "Others are signing too and may still fill in boxes on these documents.";
+    expect(renderToStaticMarkup(<SigningSurface {...base} othersNote="filling" />).split(line)).toHaveLength(2);
+    expect(renderToStaticMarkup(<SigningSurface {...base} />)).not.toContain(line);
+  });
+
+  it("asks to refresh when what others filled in could not be read", () => {
+    expect(renderToStaticMarkup(<SigningSurface {...base} othersNote="unread" />)).toContain("We couldn&#x27;t show what others filled in. Refresh the page before you sign.");
+    expect(renderToStaticMarkup(<SigningSurface {...base} />)).not.toContain("Refresh the page before you sign.");
+  });
+
   it("stops the post with no signature, and does not save or allow leaving", () => {
     state.online = true;
     state.remember.mockClear();

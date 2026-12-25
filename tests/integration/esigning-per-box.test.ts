@@ -19,6 +19,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { postSigningForm } from "./helpers/post-signing-form";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // A small RGBA PNG built in memory, as the signing page sends it. Its shade changes the bytes. (Same builder as esigning-finish.)
 function pngDataUrl(width: number, height: number, shade = 180): string {
@@ -80,7 +81,7 @@ async function setup(label: string) {
   const t = await sentSigningEnvelope(label, { requiresAccessCode: false });
   workspaces.push(t.staff.workspaceId);
   const ctx = publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId);
-  await recordConsent(ctx, { recipientId: t.recipientId, envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
+  await recordConsent(ctx, { recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId), envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
   const auto = await db.esigningDocumentFieldDefinition.findFirstOrThrow({ where: { recipientId: t.recipientId, type: "SIGNATURE" } });
   const copy = (type: "SIGNATURE" | "INITIALS", step: number) =>
     db.esigningDocumentFieldDefinition.create({

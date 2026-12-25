@@ -57,7 +57,7 @@ export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, a
   const hasRules = field.type === "SHORT_TEXT" || field.type === "LONG_TEXT" || field.type === "FILE_UPLOAD" || field.type === "DROPDOWN";
   if (hasRules) tabs.push({ value: "rules", label: "Rules" });
   // A new key once the saved question changes, so the form starts again from what was saved.
-  const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.linkedPresetId, field.optionDrafts, field.choiceSettings, field.condition, field.conditionRaw, field.conditionUnsupported, field.ruleSummary, field.setup, field.inputType, field.rules]);
+  const formKey = JSON.stringify([field.id, field.version, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.linkedPresetId, field.optionDrafts, field.choiceSettings, field.condition, field.conditionRaw, field.conditionUnsupported, field.ruleSummary, field.setup, field.inputType, field.rules]);
   return (
     <Drawer open={open} onClose={onClose} label={"Edit " + (field.label ?? "question")}>
       <DrawerHead title={field.label ?? "Question"} />

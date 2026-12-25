@@ -1,7 +1,9 @@
-import { DOCUMENT_CHANGED, type SendProblem } from "./find-send-problems";
+import { COMPANY_DELETED, DOCUMENT_CHANGED, type SendProblem } from "./find-send-problems";
 
-// The main line of a refused send. Screens, approvals and agents show only this line, so a lapsed expiry date and a
-// document that changed since it was added are said outright.
+const SAID_OUTRIGHT = ["EXPIRY_PASSED", COMPANY_DELETED, DOCUMENT_CHANGED];
+
+// The main line of a refused send. Screens, approvals and agents show only this line, so a lapsed expiry date, a deleted
+// company and a document that changed since it was added are said outright.
 export function sendProblemsMessage(problems: readonly SendProblem[]): string {
-  return problems.find((problem) => problem.code === "EXPIRY_PASSED" || problem.code === DOCUMENT_CHANGED)?.message ?? "This envelope is not ready to send.";
+  return problems.find((problem) => SAID_OUTRIGHT.includes(problem.code))?.message ?? "This envelope is not ready to send.";
 }

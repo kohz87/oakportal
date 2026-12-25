@@ -12,6 +12,7 @@ import { toEditableField } from "@/app/(staff)/documents/forms/[id]/builder/_lib
 import { loadFormPreview } from "@/app/(staff)/preview/_lib/load-form-preview";
 import { createForm } from "@/server/forms/create-form";
 import { removeFormField } from "@/server/forms/remove-form-field";
+import { questionVersion } from "@/server/forms/question-version";
 import { saveFormField } from "@/server/forms/save-form-field";
 import { setFieldOptionPreset } from "@/server/forms/set-field-option-preset";
 import { setFormStatus } from "@/server/forms/set-form-status";
@@ -140,9 +141,9 @@ describe("a rule on a choice question keeps the choice's stored value", () => {
 });
 
 describe("a rule picked from the choice list is accepted however the choice was stored", () => {
-  const panelPost = (made: { formId: string; id: (key: string) => string }, answer: string) => {
+  const panelPost = async (made: { formId: string; id: (key: string) => string }, answer: string) => {
     const data = new FormData();
-    for (const [name, value] of [["formId", made.formId], ["fieldId", made.id("reason")], ["label", "Reason"], ["isRequired", "on"], ["conditionJson", JSON.stringify({ fieldKey: "declare", equals: answer })]]) data.set(name, value);
+    for (const [name, value] of [["formId", made.formId], ["fieldId", made.id("reason")], ["label", "Reason"], ["isRequired", "on"], ["seenVersion", questionVersion(await stored(made.id("reason")))], ["conditionJson", JSON.stringify({ fieldKey: "declare", equals: answer })]]) data.set(name, value);
     return saveFormFieldAction({ ok: true, formId: made.formId } as never, data);
   };
 

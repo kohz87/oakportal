@@ -22,6 +22,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makePngBytes } from "./helpers/make-png-bytes";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // The certificate page's two POST and GET routes: the PDF hash check and the signed download. Each refuses a bad
 // certificate id, a bad or tampered link, and answers the same way whatever the cause.
@@ -91,7 +92,7 @@ async function completedEnvelope() {
   const link = (await resolveSigningToken(tokenFrom(sent.links[0]!.url)))!;
   const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId);
   const now = new Date();
-  await recordConsent(ctx, { recipientId: link.recipientId, envelopeId, accessVerified: false, ip, userAgent, now });
+  await recordConsent(ctx, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId, accessVerified: false, ip, userAgent, now });
   await submitSignature(ctx, {
     envelopeId,
     recipientId: link.recipientId,

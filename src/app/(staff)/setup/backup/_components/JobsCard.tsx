@@ -6,6 +6,7 @@ import { formatDateTime } from "@/lib/time/format";
 const HEALTH: Record<JobStatusRow["health"], { tone: PillTone; text: string }> = {
   ok: { tone: "green", text: "On time" },
   waiting: { tone: "grey", text: "Waiting for first run" },
+  problems: { tone: "amber", text: "Finished with problems" },
   late: { tone: "amber", text: "Has not run lately" },
   failed: { tone: "red", text: "Last run failed" },
 };

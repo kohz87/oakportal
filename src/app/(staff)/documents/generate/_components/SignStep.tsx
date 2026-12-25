@@ -2,6 +2,7 @@
 
 import { Button, Card, Pill, SelectInput, TogglePill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { DocumentView } from "../_lib/document-view";
 import { signerEmailProblems } from "../_lib/signer-email-problems";
 import type { useSignPlans } from "../_lib/use-sign-plans";
@@ -84,11 +85,12 @@ export function SignStep({ companies, companyId, onCompany, plans, about, choice
             <SignersToCheck plan={plan} inTurn={choices.inTurn} onEmail={(key, email) => plans.setEmail(companyId, key, email)} />
             <Card title="Documents">
               <div className="list">
-                {plan.documents.map(({ id, name, toRead }) => (
+                {plan.documents.map(({ id, name, toRead, typedLines = 0 }) => (
                   <div key={id} className="li sent-row">
                     <span className="a">
                       <b>{name}</b>
                       {about(id) ? <span>{"Goes out as " + about(id)!.title}</span> : null}
+                      {toRead && typedLines > 0 ? <span>{"Nobody signs this one, but it has " + countNoun(typedLines, "signature line")}</span> : null}
                       {plan.word.includes(id) ? (
                         <TogglePill
                           label="Only to read"

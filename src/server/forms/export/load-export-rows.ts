@@ -9,6 +9,7 @@ import type { ResponseFilter } from "@/server/forms/responses/response-filter";
 import { responseWhereSql } from "@/server/forms/responses/response-where-sql";
 import { toSubmissionRow } from "@/server/forms/responses/to-submission-row";
 import { loadIntakeProposalRefs } from "@/server/forms/load-intake-proposal-refs";
+import { responseQuestions } from "@/server/forms/asked/response-questions";
 import { exportFieldTemplates } from "./export-field-templates";
 import { loadExportDrafts } from "./load-export-drafts";
 import { maskedAnswerRecord } from "./masked-answer-record";
@@ -46,7 +47,7 @@ export async function loadExportRows(
       ? []
       : await db.formSubmission.findMany({
           where: { id: { in: ids } },
-          select: { id: true, respondentName: true, respondentEmail: true, answers: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
+          select: { id: true, respondentName: true, respondentEmail: true, answers: true, askedQuestions: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
         });
   const byId = new Map(rows.map((row) => [row.id, row]));
   const intake = await loadIntakeProposalRefs(ctx, ids);
@@ -58,13 +59,14 @@ export async function loadExportRows(
     const row = byId.get(id);
     if (!row) continue;
     const files = attachments.get(id) ?? [];
-    const answers = maskedAnswerRecord(row.answers, fields);
+    const questions = responseQuestions({ today: fields, asked: row.askedQuestions, answers: row.answers, fileKeys: files.map((file) => file.fieldKey) });
+    const answers = maskedAnswerRecord(row.answers, [...questions.fields, ...questions.removed]);
     const names = nameOwnerFiles(files, { fieldTemplates, form, submissionId: id, submittedAt: row.submittedAt, answers });
     const shaped = toSubmissionRow({
       row: { id, answers: row.answers, metadata: row.metadata, hasUnresolvedAiWarning: row.hasUnresolvedAiWarning },
       sentToIntake: intake.has(id),
       columns: [],
-      fields,
+      questions,
       attachments: files.map((file) => ({ uploadId: file.uploadId, fileId: file.fileId, name: names.get(file.uploadId) ?? file.name })),
     });
     submissions.push({
@@ -76,6 +78,7 @@ export async function loadExportRows(
       tags: shaped.tags,
       attachmentNames: shaped.attachments.map((file) => file.name),
       answers,
+      questions,
       uploadNames: uploadNameMap(files, names),
     });
   }

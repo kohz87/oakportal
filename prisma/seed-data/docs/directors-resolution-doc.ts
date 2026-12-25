@@ -1,6 +1,7 @@
+import { newSectionAttrs } from "../../../src/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "../../../src/lib/templates/tiptap-types";
 
-// Made-up written resolution of the directors, with repeat blocks over the officers.
+// Made-up written resolution of the directors, with a list of the officers and a signature block for each director.
 export const DIRECTORS_RESOLUTION_DOC: TiptapNode = {
   type: "doc",
   content: [
@@ -17,8 +18,9 @@ export const DIRECTORS_RESOLUTION_DOC: TiptapNode = {
     {type:"paragraph",content:[{type:"text",text:"{{officer.name}}, {{officer.role}} (appointed {{officer.appointmentDate}}, ID {{officer.idNumber}})"}]},
     {type:"paragraph",content:[{type:"text",text:"{{/each}}"}]},
     {type:"heading",attrs:{level:3},content:[{type:"text",text:"Signed"}]},
-    {type:"paragraph",content:[{type:"text",text:"{{#each officers as officer}}"}]},
-    {type:"paragraph",content:[{type:"text",text:"______________________________  {{officer.name}}"}]},
-    {type:"paragraph",content:[{type:"text",text:"{{/each}}"}]},
+    // Real signature blocks, one for each director, so e-signing knows who signs where.
+    {type:"oakSection",attrs:{...newSectionAttrs("sign","Signatures","on"),repeat:"directors"},content:[
+      {type:"oakSignature",attrs:{role:"Director",fields:["signature","name","date"]}},
+    ]},
   ],
 };

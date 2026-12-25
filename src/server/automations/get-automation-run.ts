@@ -8,6 +8,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { ACTION_LABEL } from "./automation-labels";
 import type { AutomationActionName } from "./automation-kinds";
+import { loadFormSubmissionFacts } from "./facts/load-form-submission-facts";
 import { runOutcome, type RunOutcome } from "./run-outcome";
 import { runFactsView } from "./run-facts-view";
 import { ruleResults } from "./rule-results";
@@ -80,7 +81,12 @@ export async function getAutomationRun(ctx: Ctx, input: unknown): Promise<RunDet
   if (!automation || !event) throw new NotFoundError("This run no longer exists.");
   const form = event.formId ? await scoped.form.findFirst({ where: { id: event.formId }, select: { title: true } }) : null;
   const fields = event.formId ? await scoped.formField.findMany({ where: { formId: event.formId }, select: { key: true, label: true } }) : [];
-  const questionLabels = Object.fromEntries(fields.map((field) => [field.key, field.label ?? field.key]));
+  // A run for a response names its questions as that response was asked them.
+  const asked = event.trigger === "FORM_SUBMITTED" ? await loadFormSubmissionFacts(ctx, event.subjectId) : null;
+  const questionLabels = {
+    ...Object.fromEntries(fields.map((field) => [field.key, field.label ?? field.key])),
+    ...Object.fromEntries(Object.entries(asked?.labels ?? {}).map(([key, label]) => [key.slice("answer.".length), label])),
+  };
   const stepIds = steps.map((step) => step.id);
   const audit = await scoped.auditLog.findMany({
     where: { resource: "automations", resourceId: { in: [run.id, event.id, ...stepIds] } },

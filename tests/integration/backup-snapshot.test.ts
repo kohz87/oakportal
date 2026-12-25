@@ -13,14 +13,14 @@ vi.mock("@/server/backups/read-model-rows", async (orig) => {
   const real = await orig<typeof import("@/server/backups/read-model-rows")>();
   return {
     ...real,
-    readModelRows: (async (scoped: never, model: string) => {
+    readModelRows: (async (scoped, model, afterId) => {
       // Runs after the first model was read, so after the snapshot started.
       if (model === "Proposal" && hook.run) {
         const fn = hook.run;
         hook.run = null;
         await fn();
       }
-      return real.readModelRows(scoped, model);
+      return real.readModelRows(scoped, model, afterId);
     }) as typeof real.readModelRows,
   };
 });
@@ -33,9 +33,9 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-describe("collectBackupPayload", () => {
+describe("a backup", () => {
   it("is one snapshot", async () => {
-    const { collectBackupPayload } = await import("@/server/backups/collect-backup-payload");
+    const { buildBackupInMemory } = await import("../helpers/old-backup/build-backup-in-memory");
     const ws = await createTestWorkspace(db, "snap");
     const ctx = makeSystemCtx(ws.workspaceId, "Mei Ling Tan", BACKUP_SYSTEM_GRANTS);
     try {
@@ -44,8 +44,8 @@ describe("collectBackupPayload", () => {
           data: { workspaceId: ws.workspaceId, type: "AI", name: "Late", provider: "openrouter", configEncrypted: "v1:x" },
         });
       };
-      const payload = await collectBackupPayload(ctx);
-      expect(payload.models.Connector).toBe(0);
+      const { manifest } = await buildBackupInMemory(ctx);
+      expect(manifest.models.Connector).toBe(0);
     } finally {
       await db.connector.deleteMany({ where: { workspaceId: ws.workspaceId } });
       await db.workspace.delete({ where: { id: ws.workspaceId } }).catch(() => undefined);

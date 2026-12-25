@@ -8,6 +8,7 @@ vi.mock("../actions/remove-field-rule-action", () => ({ removeFieldRuleAction: v
 
 const base: EditableField = {
   id: "f1",
+  version: "v1",
   key: "dormant_details",
   label: "Dormant details",
   type: "SHORT_TEXT",

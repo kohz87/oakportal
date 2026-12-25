@@ -67,4 +67,10 @@ describe("FieldEditDrawer after a save", () => {
     expect(findAll(tree, (element) => element.type === Drawer && element.props.hideClose === true)).toHaveLength(0);
     expect(findAll(tree, (element) => element.type === "button" && element.props.onClick === onClose)).toHaveLength(0);
   });
+
+  it("starts the form again on the new version after a save, so a second save in the same panel is not refused", () => {
+    const formOf = (version: string) => findAll(FieldEditDrawer({ ...base, field: { ...question, version } as EditableField }), (element) => element.type === FieldEditForm)[0] as unknown as { key: string; props: { field: EditableField } };
+    expect(formOf("v2").key).not.toBe(formOf("v1").key);
+    expect(formOf("v2").props.field.version).toBe("v2");
+  });
 });

@@ -10,7 +10,7 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError } from "@/lib/errors";
 import { PERMISSION_RESOURCES } from "@/lib/permissions/resources";
-import { collectBackupPayload } from "@/server/backups/collect-backup-payload";
+import { buildBackupInMemory } from "../helpers/old-backup/build-backup-in-memory";
 import { createWorkspaceBackup } from "@/server/backups/create-workspace-backup";
 import { downloadWorkspaceBackup } from "@/server/backups/download-workspace-backup";
 import { listWorkspaceBackups } from "@/server/backups/list-workspace-backups";
@@ -92,7 +92,7 @@ describe("backups", () => {
   it("writes BACKUP_DOWNLOADED to the audit log when a backup is downloaded", async () => {
     const { workspaceId, ctx } = await backupPerson("p56b-download");
     const row = await createWorkspaceBackup(ctx, {});
-    await downloadWorkspaceBackup(ctx, { backupId: row.id });
+    (await downloadWorkspaceBackup(ctx, { backupId: row.id })).stream.destroy();
     const entries = await db.auditLog.findMany({ where: { workspaceId, action: "BACKUP_DOWNLOADED" } });
     expect(entries).toHaveLength(1);
     expect(entries[0]?.resourceId).toBe(row.id);
@@ -109,7 +109,7 @@ describe("backups", () => {
         htmlBody: "<a href='https://portal.example/s/SECRET-LINK-TOKEN'>Sign</a>",
       },
     });
-    const payload = await collectBackupPayload(ctx);
+    const payload = await buildBackupInMemory(ctx);
     const entry = payload.dataEntries.find((e) => e.name === dataEntryName("OutboxEmail"));
     const text = Buffer.from(entry!.bytes).toString("utf8");
     expect(text).toContain("Sign your documents");

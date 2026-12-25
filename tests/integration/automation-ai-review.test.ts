@@ -20,7 +20,8 @@ describe("AI review step retry", () => {
   it("calls the AI again after a failed review and not after a completed one", async () => {
     const fx = await makeResponseFixture("au-ai-retry");
     workspaceId = fx.workspaceId;
-    const response = await fx.addResponse();
+    // Plain text, as an import may hold it, to questions that are no longer on the form.
+    const response = await fx.addResponse({ answers: { name: "Mei Ling Tan", passport_number: "K1234567", q7: "K7654321" } });
     const ctx = makeSystemCtx(workspaceId, "ZZ UX TEST automation", []);
     const input = {
       ctx,
@@ -43,6 +44,10 @@ describe("AI review step retry", () => {
     await runAiReviewStep(input);
     expect(await stored()).toBe("completed");
     expect(ai.complete).toHaveBeenCalledTimes(2);
+    // An answer known only by its key is not sent: nobody can tell what it holds.
+    const sent = JSON.stringify(ai.complete.mock.calls.map((call) => call[1]));
+    expect(sent).toContain("Your name");
+    expect(sent).not.toMatch(/K1234567|K7654321|q7/);
 
     await runAiReviewStep(input);
     expect(ai.complete).toHaveBeenCalledTimes(2);

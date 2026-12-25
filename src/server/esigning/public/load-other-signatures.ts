@@ -1,10 +1,13 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
+import { FINAL_VALUE_WHERE } from "./draft-value-where";
 import { loadSigningSession } from "./load-signing-session";
+import { printedFieldText } from "./printed-field-text";
+import { sanitizePdfText } from "./sanitize-pdf-text";
 
-// One signature or initials box another signer has already filled, as the page for this signer may show it.
-export interface OtherSignatureRow {
+// One box another signer has filled and signed, as the page for this signer may show it: a picture, or the words as the signed PDF prints them.
+export type OtherSignatureRow = {
   fieldId: string;
   documentId: string;
   pageNumber: number;
@@ -12,13 +15,15 @@ export interface OtherSignatureRow {
   yPercent: number;
   widthPercent: number;
   heightPercent: number;
-  kind: "signature" | "initials";
   signerName: string;
-  imageFileId: string; // server only: never pass to a client component
-}
+} & (
+  | { kind: "signature" | "initials"; imageFileId: string } // the file id is server only: never pass it to a client component
+  | { kind: "text"; text: string }
+);
 
-// Other signers' signatures and initials on the documents this signer may see. Nothing is given before the access code is passed,
-// and nothing unless the page is in the sign state. Only signed values of other people who are still on the envelope are listed.
+// Other signers' signatures, initials, words, ticks and dates on the documents this signer may see. Nothing is given before the access code is passed,
+// and nothing unless the page is in the sign state. Only the final values of other people who have signed and are still on the envelope are listed, and
+// never the name of a box.
 export async function loadOtherSignatures(
   ctx: Ctx,
   input: { recipientId: string; accessVerified: boolean; now: Date },
@@ -39,14 +44,11 @@ export async function loadOtherSignatures(
   const values = await scoped.esigningDocumentFieldValue.findMany({
     where: {
       recipientId: { not: input.recipientId },
-      signedAt: { not: null },
-      signatureFileId: { not: null },
       fieldDefinition: {
         envelopeId: session.envelope.id,
         documentId: { in: documentIds },
-        type: { in: ["SIGNATURE", "INITIALS"] },
       },
-      recipient: { envelopeId: session.envelope.id, type: "SIGNER", status: "SIGNED", removedAt: null },
+      recipient: { ...FINAL_VALUE_WHERE.recipient, envelopeId: session.envelope.id, type: "SIGNER", removedAt: null },
     },
     orderBy: [{ signedAt: "asc" }, { id: "asc" }],
   });
@@ -60,23 +62,22 @@ export async function loadOtherSignatures(
   });
   const definitionById = new Map(definitions.map((definition) => [definition.id, definition] as const));
   const nameById = new Map(signers.map((signer) => [signer.id, signer.name] as const));
-  return values.flatMap((value) => {
+  return values.flatMap((value): OtherSignatureRow[] => {
     const definition = definitionById.get(value.fieldDefinitionId);
     const signerName = nameById.get(value.recipientId);
-    if (!definition || signerName === undefined || definition.recipientId !== value.recipientId || !value.signatureFileId) return [];
-    return [
-      {
-        fieldId: definition.id,
-        documentId: definition.documentId,
-        pageNumber: definition.pageNumber,
-        xPercent: definition.xPercent,
-        yPercent: definition.yPercent,
-        widthPercent: definition.widthPercent,
-        heightPercent: definition.heightPercent,
-        kind: definition.type === "INITIALS" ? "initials" : "signature",
-        signerName,
-        imageFileId: value.signatureFileId,
-      },
-    ];
+    if (!definition || signerName === undefined || definition.recipientId !== value.recipientId) return [];
+    const box = {
+      fieldId: definition.id,
+      documentId: definition.documentId,
+      pageNumber: definition.pageNumber,
+      xPercent: definition.xPercent,
+      yPercent: definition.yPercent,
+      widthPercent: definition.widthPercent,
+      heightPercent: definition.heightPercent,
+      signerName,
+    };
+    if (value.signatureFileId) return [{ ...box, kind: definition.type === "INITIALS" ? "initials" : "signature", imageFileId: value.signatureFileId }];
+    const text = sanitizePdfText(printedFieldText(definition.type, value.value));
+    return text.trim() === "" ? [] : [{ ...box, kind: "text", text }];
   });
 }

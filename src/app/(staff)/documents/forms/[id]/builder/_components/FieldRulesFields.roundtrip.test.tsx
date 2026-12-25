@@ -30,7 +30,7 @@ function posted(html: string): FormData {
   return form;
 }
 
-const base: EditableField = { id: "q", key: "q", label: "Q", type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
+const base: EditableField = { id: "q", version: "v1", key: "q", label: "Q", type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
 const dateFields = [{ key: "start", label: "Start" }];
 
 const CASES: [string, Partial<EditableField>, Record<string, unknown>][] = [

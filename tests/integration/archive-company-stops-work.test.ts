@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
-import { PermissionError } from "@/lib/errors";
+import { ConflictError, PermissionError } from "@/lib/errors";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { softDeleteCompany } from "@/server/companies/soft-delete-company";
 import { createDocumentRequest } from "@/server/requests/create-document-request";
@@ -98,5 +98,32 @@ describe("reminders and Home skip an archived company", () => {
     expect((await listDueReminderRequests(system, new Date())).map((r) => r.id)).not.toContain(s.requestId);
     expect((await loadOverdueRequestItems(system, clock)).items.length).toBe(0);
     await deleteTestWorkspace(db, s.staff.workspaceId);
+  });
+
+  it("is refused while envelopes of the company are out for signing, names them, and changes nothing", async () => {
+    const t = await setUp("zz-archive-envelopes");
+    const base = { workspaceId: t.staff.workspaceId, companyId: t.staff.company.id, createdById: t.staff.userId };
+    const make = (title: string, status: "SENT" | "IN_PROGRESS" | "DRAFT" | "COMPLETED", over = {}) =>
+      db.esigningEnvelope.create({ data: { ...base, title, status, certificateId: "ZZ-" + title + uniqueSuffix(), ...over } });
+    const open = [await make("ZZ UX TEST Lease", "SENT"), await make("ZZ UX TEST Deed", "IN_PROGRESS")];
+    await make("ZZ UX TEST Draft", "DRAFT");
+    await make("ZZ UX TEST Done", "COMPLETED");
+    await make("ZZ UX TEST Lapsed", "SENT", { expiresAt: new Date("2026-01-01T00:00:00Z") });
+    await make("ZZ UX TEST Binned", "SENT", { deletedAt: new Date() });
+    // This person may not read e-signing, so they are told how many and not which.
+    const blind = softDeleteCompany(t.staff.ctx, { companyId: t.staff.company.id });
+    await expect(blind).rejects.toThrow(ConflictError);
+    await expect(blind).rejects.toThrow("This company has 2 envelopes out for signing. Ask somebody who works with e-signing to void them, or wait until all have signed.");
+    const reader = await makeRole(t.staff.workspaceId, [...FULL, ["esigning", "READ"]]);
+    const user = await makeUser({ name: "ZZ UX TEST Reader" });
+    await makeMembership(user.id, t.staff.workspaceId, reader.id);
+    const ctx = personCtx(user.id, t.staff.workspaceId, reader.id);
+    await expect(softDeleteCompany(ctx, { companyId: t.staff.company.id })).rejects.toThrow("This company has 2 envelopes out for signing: ZZ UX TEST Lease, ZZ UX TEST Deed. Void them, or wait until all have signed.");
+    expect((await db.company.findUniqueOrThrow({ where: { id: t.staff.company.id } })).deletedAt).toBeNull();
+    expect(await db.clientService.count({ where: { companyId: t.staff.company.id, status: "ACTIVE" } })).toBe(1);
+
+    await db.esigningEnvelope.updateMany({ where: { id: { in: open.map((one) => one.id) } }, data: { status: "VOIDED" } });
+    await softDeleteCompany(ctx, { companyId: t.staff.company.id });
+    expect((await db.company.findUniqueOrThrow({ where: { id: t.staff.company.id } })).deletedAt).not.toBeNull();
   });
 });

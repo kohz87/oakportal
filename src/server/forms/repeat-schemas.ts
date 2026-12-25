@@ -9,6 +9,8 @@ export const addRepeatSectionSchema = z.object({ formId: z.string().trim().min(1
 export const saveRepeatSectionSchema = z.object({
   formId: z.string().trim().min(1).max(64),
   fieldId: z.string().trim().min(1).max(64),
+  // As in saveFormFieldSchema.
+  seenVersion: z.string().max(64).optional(),
   title: z.string().trim().min(1, "Give the section a title.").max(200, "Keep the title under 200 characters."),
   addLabel: text(80),
   itemLabel: text(80),

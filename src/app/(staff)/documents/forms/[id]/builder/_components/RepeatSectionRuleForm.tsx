@@ -24,6 +24,7 @@ export function RepeatSectionRuleForm({ formId, field, earlierFields, action = s
     <form {...formProps} className="stack">
       <input type="hidden" name="formId" value={formId} />
       <input type="hidden" name="fieldId" value={field.id} />
+      <input type="hidden" name="seenVersion" value={field.version} />
       <input type="hidden" name="label" value={field.label ?? ""} />
       <FormError state={state} />
       <FieldConditionsEditor formId={formId} field={field} earlierFields={earlierFields} subject="section" />

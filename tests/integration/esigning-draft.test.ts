@@ -30,7 +30,7 @@ import { fixRecipientEmail } from "@/server/esigning/fix-recipient-email";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { countModelRows } from "@/server/backups/count-model-rows";
-import { collectBackupPayload } from "@/server/backups/collect-backup-payload";
+import { buildBackupInMemory } from "../helpers/old-backup/build-backup-in-memory";
 import { esigningExpiryJob } from "@/lib/jobs/jobs/esigning-expiry";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hashAccessToken } from "@/server/esigning/public/hash-access-token";
@@ -41,6 +41,7 @@ import { postSigningForm } from "./helpers/post-signing-form";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // A small RGBA PNG (the colour type the signing page sends), solid grey, built in memory. Its shade changes the bytes.
 function pngDataUrl(width: number, height: number, shade = 180): string {
@@ -102,7 +103,7 @@ async function setUp(label: string, options: { secondSigner?: boolean; requiresA
   if (options.consent !== false) {
     for (const recipientId of [t.recipientId, second.id]) {
       await recordConsent(publicSigningCtx(t.staff.workspaceId, "Signer", recipientId), {
-        recipientId,
+        recipientId, sessionVersion: await sessionVersionOf(recipientId),
         envelopeId: t.envelopeId,
         accessVerified: false,
         ip: IP,
@@ -257,7 +258,7 @@ describe("saved progress on the signing page", () => {
     const ctxB = publicSigningCtx(declined.t.staff.workspaceId, SECOND, declined.second.id);
     await declineToSign(ctxB, {
       envelopeId: declined.t.envelopeId,
-      recipientId: declined.second.id,
+      recipientId: declined.second.id, sessionVersion: await sessionVersionOf(declined.second.id),
       reason: "Made-up reason",
       accessVerified: true,
       ip: IP,
@@ -302,11 +303,11 @@ describe("saved progress on the signing page", () => {
     const copy = await copyEnvelopeAsDraft(t.staff.ctx, { envelopeId: t.envelopeId });
     expect(await db.esigningDocumentFieldValue.count({ where: { recipient: { envelopeId: copy.envelopeId } } })).toBe(0);
 
-    const payload = await collectBackupPayload(t.staff.ctx);
-    expect(payload.models.EsigningDocumentFieldValue).toBe(0);
+    const payload = await buildBackupInMemory(t.staff.ctx);
+    expect(payload.manifest.models.EsigningDocumentFieldValue).toBe(0);
     expect(await countModelRows(getScopedDb(t.staff.ctx), "EsigningDocumentFieldValue")).toBe(0);
-    expect(payload.files.map((file) => file.id)).not.toContain(draftFile.id);
-    expect(payload.models.StoredFile).toBe(await countModelRows(getScopedDb(t.staff.ctx), "StoredFile"));
+    expect(payload.manifest.files.map((file) => file.id)).not.toContain(draftFile.id);
+    expect(payload.manifest.models.StoredFile).toBe(await countModelRows(getScopedDb(t.staff.ctx), "StoredFile"));
     for (const entry of payload.dataEntries) expect(Buffer.from(entry.bytes).toString("utf8")).not.toContain(draftFile.id);
 
     await db.esigningEnvelope.update({ where: { id: t.envelopeId }, data: { status: "SENT" } });
@@ -487,8 +488,8 @@ describe("saved progress on the signing page", () => {
     await esigningExpiryJob({ log: { warn: () => {}, info: () => {}, error: () => {} } } as unknown as Parameters<typeof esigningExpiryJob>[0]);
     await voidEnvelope(t.staff.ctx, { envelopeId: t.envelopeId, reason: "Wrong client" });
     for (const file of own) expect((await readStoredFile(t.staff.ctx, file.id)).bytes.byteLength, file.name).toBeGreaterThan(0);
-    const payload = await collectBackupPayload(t.staff.ctx);
-    expect(payload.files.map((file) => file.id)).toEqual(expect.arrayContaining(own.map((file) => file.id)));
+    const payload = await buildBackupInMemory(t.staff.ctx);
+    expect(payload.manifest.files.map((file) => file.id)).toEqual(expect.arrayContaining(own.map((file) => file.id)));
     // The expiry job walks every workspace in the test database, so this one gets longer.
   }, 120_000);
 

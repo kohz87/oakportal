@@ -1,6 +1,7 @@
 "use server";
 
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { ConflictError } from "@/lib/errors";
 import { readRulesPatch } from "../_lib/read-rules-patch";
 import { saveFormField } from "@/server/forms/save-form-field";
 import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
@@ -21,9 +22,11 @@ export async function saveFormFieldAction(_previous: FormActionState, formData: 
     const presetId = readText(formData, "presetId");
     const mappingChanged = formData.has("mapTo") && mapTo !== readText(formData, "originalMapTo");
     const presetChanged = formData.has("presetId") && presetId !== readText(formData, "originalPresetId");
-    await saveFormField(ctx, {
+    const saved = await saveFormField(ctx, {
       formId,
       fieldId: readText(formData, "fieldId"),
+      // Always sent, so a post without it is refused like any other version that is not the current one.
+      seenVersion: readText(formData, "seenVersion"),
       // A box the panel did not show (the text of an information block) is not sent, so that content is left as stored.
       ...(formData.has("label") ? { label: readText(formData, "label") } : {}),
       isRequired: formData.get("isRequired") === "on",
@@ -41,10 +44,11 @@ export async function saveFormFieldAction(_previous: FormActionState, formData: 
       ...(presetChanged ? { presetId: presetId || null } : {}),
       ...readRulesPatch(formData),
     });
-    return { ok: true, formId };
-  } catch (err) {
-    return mapActionError(err);
-  } finally {
     revalidateForms(formId);
+    return { ok: true, formId, ...(saved.note ? { note: saved.note } : {}) };
+  } catch (err) {
+    // A question changed by someone else is not drawn again here: that would swap what was typed for their version.
+    if (!(err instanceof ConflictError)) revalidateForms(formId);
+    return mapActionError(err);
   }
 }

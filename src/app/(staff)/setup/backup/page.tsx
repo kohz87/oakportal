@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { ButtonLink, Card, DeferredControl, EmptyState, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { splitSurplusBackups } from "@/lib/backup/schedule/split-surplus-backups";
 import { PermissionError } from "@/lib/errors";
 import { loadJobStatuses } from "@/server/home/load-job-statuses";
+import { loadBackupNotices } from "@/server/home/load-backup-notices";
 import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { SystemNoticeStrip } from "../../_shared/SystemNoticeStrip";
 import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
@@ -15,6 +17,7 @@ import { BackupLockCard } from "./_components/lock/BackupLockCard";
 import { BackupsTable } from "./_components/BackupsTable";
 import { ScheduleForm } from "./_components/ScheduleForm";
 import { backupRows } from "./_lib/backup-rows";
+import { lastGoodText } from "./_lib/last-good-text";
 import { nextRunText } from "./_lib/next-run-text";
 import { scheduleFormValues } from "./_lib/schedule-form-values";
 
@@ -36,8 +39,8 @@ export default async function Page() {
     if (err instanceof PermissionError) return <EmptyState title="You cannot view backups." />;
     throw err;
   }
-  const rows = backupRows(backups);
-  const notices = await loadSystemNotices(ctx).catch(() => []);
+  const rows = backupRows(backups, schedule?.isEnabled ? splitSurplusBackups(backups, schedule.maxBackups).keptWholeId : null);
+  const notices = (await Promise.all([loadBackupNotices(ctx, { onBackupPage: true }).catch(() => []), loadSystemNotices(ctx).catch(() => [])])).flat();
   const jobRows = await loadJobStatuses(ctx).catch(() => []);
   return (
     <>
@@ -60,7 +63,7 @@ export default async function Page() {
         <BackupLockCard status={lock} />
         <Card
           title="Scheduled backups"
-          subtitle={nextRunText(schedule?.isEnabled ?? false, schedule?.nextRunAt ?? null)}
+          subtitle={lastGoodText(backups) + " " + nextRunText(schedule?.isEnabled ?? false, schedule?.nextRunAt ?? null)}
           actions={schedule?.isEnabled ? undefined : <Pill tone="amber">No scheduled backups</Pill>}
         >
           <ScheduleForm initial={scheduleFormValues(schedule)} />

@@ -9,6 +9,8 @@ export function fieldProblemText(why: FieldProblemWhy, entry: { name: string; wh
       return name + " on " + place + " is too long. Use up to 500 characters.";
     case "fit":
       return name + " does not fit its box on " + place + ". Shorten it, or ask the sender for a bigger box.";
+    case "print":
+      return name + " on " + place + " has characters that can't be printed. Use other letters.";
     case "required":
       return "Fill in " + name + " on " + place + ".";
     case "tick":

@@ -89,9 +89,13 @@ src/lib/companies/calculate-fye-from-accounts-due.ts — Financial year end work
 src/lib/companies/calculate-fye-from-accounts-due.test.ts — Tests for calculateFyeFromAccountsDue
 src/lib/companies/first-fye-day.test.ts — Tests for the first year end rule
 src/lib/companies/first-fye-day.ts — The first financial year end day: the earliest stored period starting on the incorporation date, else the year end rule (shared by the overview and the edit page)
+src/lib/companies/is-in-office.test.ts — Tests isInOffice by example and over any dates
+src/lib/companies/is-in-office.ts — Whether an officer is in office on a day, from the appointment and cessation dates: the one rule every reader uses
 src/lib/companies/unknown-former-name-day.ts — The day that stands for "date not recorded" on a former-name row kept without a date
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
 src/lib/companies/map-acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type (shared by the ACRA page and the new-company proposal)
+src/lib/companies/officer-term-text.test.ts — Tests for officerTermText
+src/lib/companies/officer-term-text.ts — The dates of an appointment in words: "Starts 28 Feb 2027", "5 Jan 2020 · Leaves 31 Mar 2027"
 src/lib/companies/percent-to-hundredths.ts — A percentage as whole hundredths, so shareholding totals add up exactly
 src/lib/companies/shareholding-total-message.test.ts — Test for the shareholding total message and the hundredths helper
 src/lib/companies/shareholding-total-message.ts — The message for a holding that would take a company past 100 % shareholding
@@ -217,6 +221,8 @@ src/lib/http/read-capped-form.ts — capped multipart reader
 src/lib/ids/chunk-ids.test.ts — Tests for chunkIds
 src/lib/ids/chunk-ids.ts — Cuts a list of ids into groups of at most 10,000 for database "in" lists
 src/lib/ids/new-id.ts — cuid-style id generator
+src/lib/ids/time-of-id.test.ts — Tests (property): timeOfId
+src/lib/ids/time-of-id.ts — timeOfId: when an id was made, or null; a hint only, because an id from a browser can be made up
 
 ## src/lib/jobs
 src/lib/jobs/child-logger.ts — Logger for a job run that adds the run's base fields
@@ -358,6 +364,8 @@ src/lib/permissions/load-role-permissions.ts — Loads role grants once per ctx
 src/lib/permissions/permission-key.ts — "resource:ACTION" key
 src/lib/permissions/require-permission.ts — Throws PermissionError when not allowed
 src/lib/permissions/resources.ts — Permission resource list
+src/lib/permissions/role-description.test.ts — Tests for roleDescription and that no seeded role speaks of assigned companies
+src/lib/permissions/role-description.ts — What a role says about itself; the first, untrue text of Manager and Staff is shown corrected
 src/lib/permissions/to-permission-action.ts — Normalises action names
 
 ## src/lib/seal
@@ -382,6 +390,11 @@ src/lib/storage/is-missing-file-error.ts — True when a stored file is not on d
 src/lib/storage/local-disk-provider.test.ts — Tests for local disk provider
 src/lib/storage/local-disk-provider.ts — Stores files under STORAGE_PATH
 src/lib/storage/read-file.ts — Reads stored file with checksum check
+src/lib/storage/hash-chunks.ts — SHA-256 and size of a stream
+src/lib/storage/open-checked-file.ts — Opens a stored file and checks its checksum without holding it in memory
+src/lib/storage/part-key.ts — Key of the unfinished file beside its final key
+src/lib/storage/read-handle.ts — Reads an open file in chunks
+src/lib/storage/stored-file-damaged-error.ts — The error for bytes that do not match their checksum
 src/lib/storage/sanitize-file-name.ts — Safe file names
 src/lib/storage/store-file-schema.ts — Zod schema, 50 MB limit
 src/lib/storage/store-file.ts — Stores bytes and StoredFile row
@@ -868,6 +881,7 @@ src/lib/templates/oak-doc/child-named.ts — The first direct child element with
 src/lib/templates/oak-doc/clean-word-tables.ts — Makes the filled part valid Word: a table with no rows is removed, then every table cell gets the paragraph Word requires. (Filling can empty a cell by removing a condition block, or empty a table by removing every row.) Returns how many things it fixed.
 src/lib/templates/oak-doc/compose-resolutions.ts — Replaces the numbered-resolutions slot (the block control tagged "resolution.items") with the resolutions typed in the wizard, as Oakcloud does: an optional bold subject, then each resolution as a bold "1.<tab>HEADING" line followed by its paragraphs. The
 src/lib/templates/oak-doc/condition-tag.ts — The prefix of the tag on a condition block; the rest is the id of its definition in the file's custom properties.
+src/lib/templates/oak-doc/decode-xml-part.ts — The text of an XML part as LibreOffice will read it, in the encoding it declares; one the server cannot decode is refused
 src/lib/templates/oak-doc/decode-xml-text.ts — Plain text from raw XML text: the five named entities and numeric references.
 src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable partials, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
 src/lib/templates/oak-doc/detach-node.ts — Takes a node out of its parent.
@@ -907,7 +921,12 @@ src/lib/templates/oak-doc/read-docx-parts.ts — The names of the Word parts tha
 src/lib/templates/oak-doc/read-oak-doc-asked-tags.ts — Fields only a person can answer, one per generation: "custom.<key>" fields, and the fields of a chosen director, shareholder or contact or a resolution that Oakportal holds no record of. The Generate wizard asks for them like a plain template's own placeholders. Fields the
 src/lib/templates/oak-doc/read-oak-doc-metadata.ts — The Word file record of an Oakcloud Word template (contentJson.oakDoc), or null when it does not carry a usable one.
 src/lib/templates/oak-doc/read-title-options.ts — How a field prints, from its Word title: "Full address · UPPERCASE" or "Resolution date · dd/MM/yyyy". Everything after the first separator is an option: a case, or a date pattern.
-src/lib/templates/oak-doc/read-zip-part.ts — The text of one part of a Word file, or undefined when it has none. The inflated size is counted as it streams and the read stops at 20 MB, whatever size the zip declared.
+src/lib/templates/oak-doc/read-zip-bytes.ts — The bytes of one part of a Word file; the inflated size is counted as it streams and the read stops at 20 MB
+src/lib/templates/oak-doc/read-zip-part.ts — The text of one part of a Word file, or undefined when it has none (at most 20 MB)
+src/lib/templates/oak-doc/refuse-embedded-pages.ts — Refuses a Word file with a web page or another file embedded in its text (altChunk), in any part
+src/lib/templates/oak-doc/holds-embedded-page.ts — Whether one XML part of a Word file has another page embedded in its text, or names one
+src/lib/templates/oak-doc/holds-embedded-page.test.ts — Tests holdsEmbeddedPage and decodeXmlPart in Chinese, Japanese and other encodings
+src/lib/templates/oak-doc/word-check-speed.test.ts — The check of a Word file, on 20 MB parts made to be slow, with a time limit
 src/lib/templates/oak-doc/reseed-copy.ts — Gives a copied paragraph and content control fresh ids so Word does not see duplicates. `nextId` hands out control ids, `nextHex` Word's paragraph ids.
 src/lib/templates/oak-doc/resolution-paragraph.ts — One paragraph of the resolutions in the slot's paragraph formatting. A heading keeps with the next paragraph and has a tab stop at half an inch, and drops the slot's indent, so its text lines up after "1.<tab>".
 src/lib/templates/oak-doc/resolution-paragraphs.ts — Custom resolution text as paragraphs of lines: a blank line starts a new paragraph, a single newline a line break.
@@ -918,7 +937,7 @@ src/lib/templates/oak-doc/resolve-conditions.ts — Resolves the condition block
 src/lib/templates/oak-doc/resolve-repeaters.ts — Repeats each repeating section (a block control tagged "repeat.directors" and so on) once per item, filling the item's fields and resolving the conditions that test them. A section with no items is removed. Sections whose tag has no entry in `items` are left
 src/lib/templates/oak-doc/undecided-condition-error.ts — A document that can't be made because a condition asks for something Oakportal has no data for
 src/lib/templates/oak-doc/resolve-scalar-fields.ts — Fills every field control below the root that has a value, and returns the tags that ended up without one: controls with no value are left as they were (the placeholder stays visible), and a value that is blank counts as missing too. Condition blocks, repeating
-src/lib/templates/oak-doc/scan-oak-doc-file.ts — One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file, or is too large to read safely.
+src/lib/templates/oak-doc/scan-oak-doc-file.ts — One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file, is too large to read safely, or has another page embedded in it.
 src/lib/templates/oak-doc/sdt-property-val.ts — The w:val of one property of a content control ("tag", "alias", "id"), or "" when it has none.
 src/lib/templates/oak-doc/serialise-word-xml.ts — Writes a parsed Word XML part back out, with its original declaration.
 src/lib/templates/oak-doc/set-text-value.ts — Replaces the text of one w:t element. Leading or trailing spaces are kept with xml:space="preserve".
@@ -995,29 +1014,39 @@ src/lib/backup/backup-file-name.ts — File name for a downloaded backup, in UTC
 src/lib/backup/backup-format.ts — Fixed names and types of a workspace backup file
 src/lib/backup/backup-models.ts — Models that a backup leaves out (earlier backups and the ACRA mirror and its sync state)
 src/lib/backup/backup-units.test.ts — Backup units tests
+src/lib/backup/archive-writer.ts — Types of the streaming archive writer: add entries, finish, abort
+src/lib/backup/assert-backup-fits.ts — Refuses a backup file above 2 GB, with what to do instead
+src/lib/backup/backup-run-lock.ts — Name of the advisory lock a running backup holds
+src/lib/backup/fail-interrupted-backups.ts — Marks backups whose server is gone as failed and removes their half files (raw read across workspaces)
+src/lib/backup/gunzip-stream.ts — Unpacks gzip data as a stream; broken data reads as a damaged backup
+src/lib/backup/open-archive-writer.ts — Streams a tar through gzip (and the lock) into a file, one entry at a time
+src/lib/backup/open-archive-writer.test.ts — Property tests: what is written, plain or locked, reads back; a changed byte is refused
+src/lib/backup/recover-after-crash.ts — At staff start: clears restore markers under the import lock, then closes cut-off backups
 src/lib/backup/build-manifest.ts — The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
 src/lib/backup/data-entry-name.ts — The archive entry that holds one model's rows, one JSON object per line
 src/lib/backup/encode-json-bytes.ts — A value as pretty JSON bytes (UTF-8)
 src/lib/backup/encode-ndjson.ts — One JSON object per line, UTF-8
 src/lib/backup/file-entry-name.ts — The archive entry that holds one stored file's bytes
+src/lib/backup/first-names.ts — The first few file names for a sentence
+src/lib/backup/left-out-count.ts — How many files a finished backup left out, from its manifest
 src/lib/backup/format-bytes.ts — Sizes as the backup screen shows them: "512 B", "3.4 KB", "226 MB", "1.2 GB"
-src/lib/backup/gunzip-bytes.ts — Throws when the bytes are not gzip data; callers report that as a damaged backup
-src/lib/backup/gzip-bytes.ts — Gzip bytes
 src/lib/backup/json-replacer.ts — JSON has no BigInt form, so a BigInt is written as its decimal text
 src/lib/backup/manifest-schema.ts — What a backup file says about itself
-src/lib/backup/read-backup-manifest.ts — Opens a backup file (gzip of a tar archive) and returns its manifest
+src/lib/backup/read-backup-manifest.ts — Finds and reads the manifest among a backup's entries
 src/lib/backup/schedule/backup-schedule-types.ts — Types for a backup schedule: daily or weekly, with a Singapore time of day
 src/lib/backup/schedule/backup-schedule.test.ts — Tests for the schedule to cron conversion and the next run time
 src/lib/backup/schedule/cron-to-schedule.ts — The reverse of scheduleToCron for the two patterns this screen writes; anything else is null
 src/lib/backup/schedule/next-backup-run.ts — The first run time strictly after after, at the given Singapore wall-clock time
 src/lib/backup/schedule/parse-time-of-day.ts — "HH:MM" in 24-hour time, or null when the text is not a time of day
 src/lib/backup/schedule/schedule-to-cron.ts — Daily runs every day; weekly runs on Sundays
+src/lib/backup/schedule/split-surplus-backups.ts — Which backups a schedule removes; the newest one with every file stays
+src/lib/backup/schedule/split-surplus-backups.test.ts — Property test for it
 src/lib/backup/tar/block-padding.ts — Zero bytes needed after a file's data to reach the next 512-byte block
-src/lib/backup/tar/build-tar-archive.ts — A ustar archive: each entry is a header block, its bytes padded to 512, then two zero blocks at the end
 src/lib/backup/tar/build-tar-header.ts — A ustar header block for one regular file
 src/lib/backup/tar/concat-bytes.ts — Joins byte arrays end to end in one new array
+src/lib/backup/tar/create-byte-reader.ts — Reads exact numbers of bytes from a stream of chunks
+src/lib/backup/tar/read-tar-stream.ts — Reads the regular files of a ustar archive as a stream, in order
 src/lib/backup/tar/parse-tar-octal.ts — Reads an octal tar field
-src/lib/backup/tar/read-tar-entries.ts — Reads the regular files of a ustar archive, in order
 src/lib/backup/tar/read-tar-name.ts — The entry name: text up to the first NUL in the 100-byte name field
 src/lib/backup/tar/tar-archive.test.ts — Tar archive tests
 src/lib/backup/tar/tar-checksum.ts — The header checksum: the sum of every header byte, with the checksum field itself counted as spaces
@@ -1111,11 +1140,11 @@ src/lib/backup/lock/lock-constants.ts — magic, versions, header layout, scrypt
 src/lib/backup/lock/lock-errors.ts — BackupLockError
 src/lib/backup/lock/lock-header-schema.ts — zod bounds for header fields; LockHeader type
 src/lib/backup/lock/lock-round-trip.test.ts — round trip, wrong password, tamper, header bounds, verifier, KEK wrap
-src/lib/backup/lock/open-locked-backup-with-password.ts — opens a file with the password alone (used offline)
-src/lib/backup/lock/open-locked-backup.ts — decrypts with the KEK; wrong key or tamper throws
+src/lib/backup/lock/create-lock-seal.ts — seals a stream with AES-256-GCM: header, then ciphertext, then the tag put in its place
+src/lib/backup/lock/open-locked-stream.ts — opens a locked file as a stream; a wrong key or a change throws at the end
+src/lib/backup/lock/read-lock-start.ts — reads the first bytes of a file, enough for the lock header
 src/lib/backup/lock/parse-lock-header.ts — reads and checks the header before any key derivation
 src/lib/backup/lock/read-backup-lock.ts — reads the lock from BackupSettings (raw client, sanctioned here)
-src/lib/backup/lock/seal-locked-backup.ts — encrypts gzip bytes into a locked file
 src/lib/backup/lock/unwrap-key-encryption-key.ts — opens the sealed KEK for scheduled sealing
 src/lib/backup/lock/verify-backup-password.ts — checks a typed password against the verifier
 src/lib/backup/lock/wrap-key-encryption-key.ts — KEK sealed with encryptText
@@ -1225,17 +1254,21 @@ src/lib/backup/restore/detach-cycle-columns.ts — Nulls circular links before i
 src/lib/backup/restore/ensure-restorer-membership.ts — Keeps the restoring person's membership.
 src/lib/backup/restore/execute-restore.ts — Orchestrates staging, transaction, file removal and rollback cleanup.
 src/lib/backup/restore/insert-model-rows.ts — Batched insert through `jsonb_populate_recordset`.
-src/lib/backup/restore/parse-json-bytes.ts — JSON from bytes, or null.
-src/lib/backup/restore/parse-ndjson-rows.ts — NDJSON bytes to row objects.
+src/lib/backup/restore/parse-ndjson-rows.ts — NDJSON stream to row objects.
+src/lib/backup/restore/check-restore-archive.ts — Refuses a backup whose workspace, counts or files do not match its manifest.
+src/lib/backup/restore/place-restore-files.ts — Second pass: streams the files missing on disk into storage before the transaction.
+src/lib/backup/restore/plan-restore-files.ts — Which packed files go where, and which are already on disk.
+src/lib/backup/restore/read-archive-contents.ts — First pass over a backup: rows in memory, files only hashed.
+src/lib/backup/restore/read-json-body.ts — JSON from a streamed entry, or null.
 src/lib/backup/restore/plan-restore-steps.ts — Reuses the purge plan, filtered to the replaced models, plus insert order, cycle columns and user references.
-src/lib/backup/restore/read-restore-archive.ts — Opens and fully checks a backup (workspace, counts, checksums).
 src/lib/backup/restore/redacted-hash-columns.ts — Lookup-hash column paired with each redacted link copy.
 src/lib/backup/restore/remove-stored-files.ts — Removes stored files by key.
+src/lib/backup/restore/replace-damaged-files.ts — After the database change: swaps the backup's files in for damaged ones, and says which.
+src/lib/backup/restore/undo-placed-files.ts — Takes away what a failed restore wrote.
 src/lib/backup/restore/resolve-missing-users.ts — Handles backup rows that name deleted accounts.
 src/lib/backup/restore/restore-model-sets.ts — Which models are replaced and which are kept (Role, AuditLog).
 src/lib/backup/restore/restore-types.ts — Types for the archive, plan, report and run.
 src/lib/backup/restore/run-restore-transaction.ts — The single transaction: clear, insert, fix links, audit.
-src/lib/backup/restore/stage-restore-files.ts — Writes the backup's missing files before the transaction.
 src/lib/backup/restore/clear-restore-marker.ts — Clears the marker
 src/lib/backup/restore/clear-stale-restore-markers.ts — Clears markers left by crashed restores
 src/lib/backup/restore/credentials/capture-live-credentials.ts — Reads live link and secret state
@@ -1254,10 +1287,10 @@ src/lib/backup/restore/credentials/iso-of.ts — Date to ISO text
 src/lib/backup/restore/credentials/prepare-kept-credential-rows.ts — Added-back tokens revoked, tool switches off, Score disconnected
 src/lib/backup/restore/credentials/set-column.ts — Sets a row column and reports a change
 src/lib/backup/restore/parse-ndjson-rows.test.ts — Tests for NDJSON and tar views
-src/lib/backup/restore/restore-max-bytes.ts — RESTORE_MAX_BYTES (default 2 GB)
+src/lib/backup/restore/record-limit-warning.ts — Warning on a backup with more records than a restore opens
+src/lib/backup/restore/restore-max-bytes.ts — RESTORE_MAX_BYTES: how much record text a restore may read into memory (default 256 MB)
 src/lib/backup/restore/restore-too-large-message.ts — The refusal text for oversize backups
 src/lib/backup/restore/set-restore-marker.ts — Sets the marker
-src/lib/backup/restore/unpack-backup.ts — Gunzip with cap and read tar entries
 src/lib/db/assert-workspace-writable.ts — Refuses writes while a restore runs
 src/lib/db/is-restore-writer.ts — True inside a restore's own work for that workspace
 src/lib/db/restore-marker-constants.ts — Marker max age and the refusal message
@@ -1304,16 +1337,19 @@ src/lib/jobs/scheduler-status.ts — Reports whether SCHEDULER_ENABLED is on
 src/lib/jobs/cron-interval-ms.ts — Turns a simple cron expression into its interval in milliseconds
 src/lib/jobs/job-label.ts — Plain-English names for the core jobs
 src/lib/jobs/judge-job-status.test.ts — Tests for the cron interval and job status judge
-src/lib/jobs/judge-job-status.ts — Decides whether a job is ok, late, failed or waiting
+src/lib/jobs/judge-job-status.ts — Decides whether a job is ok, finished with problems, late, failed or waiting
+src/lib/jobs/job-result.ts — How a job that carries on past failures ends: fails, finishes with problems, or succeeds
+src/lib/jobs/job-result.test.ts — Tests jobResult and every workspace-loop job with all or one workspace failing
+src/lib/jobs/workspace-job-result.ts — jobResult that names how many workspaces failed
 src/lib/jobs/list-job-status.ts — Lists registered jobs with their last JobRun and health
 src/lib/pdf/limit-soffice-runs.test.ts — Tests for limitSofficeRuns
 src/lib/pdf/limit-soffice-runs.ts — Runs one LibreOffice job when a place is free: at most two at once, the rest wait their turn in order. A job that fails still frees its place.
 src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
 src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.
-src/lib/pdf/run-soffice.ts — Runs LibreOffice (or a stand-in) as the leader of its own process group, so a run that hangs can be stopped with everything it started. Resolves "missing" when the command does not exist, "timeout" after the time limit (the whole group is killed), else
+src/lib/pdf/run-soffice.ts — Runs LibreOffice (or a stand-in) as the leader of its own process group, so a run that hangs can be stopped with everything it started. Resolves "missing" when the command does not exist, "timeout" after the time limit (the whole group is killed), else LibreOffice gets only the environment values it needs.
+src/lib/pdf/safe-word-copy.test.ts — Tests for safeWordCopy, with the real LibreOffice too: an embedded page is refused, and a file with pictures, chart, footnote and embedded font prints the same
+src/lib/pdf/safe-word-copy.ts — The copy of a Word file LibreOffice gets: refused with a page embedded in it, packed again, with only the relationships isSafeRelationship lets through
 src/lib/pdf/set-long-words.ts — Runs break-long-words on a printable page, on lines of the width it prints with
-src/lib/pdf/strip-external-links.test.ts — Tests for stripExternalLinks
-src/lib/pdf/strip-external-links.ts — A copy of the Word file with its outside links to pictures, embedded objects, templates and frames removed (web links stay), so LibreOffice never goes to the network while it makes the PDF. Returns the bytes unchanged when there is nothing to remove.
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
 src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)
 src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed
@@ -1388,7 +1424,6 @@ src/lib/validation/future-date-message.ts — Warns when a date that belongs in 
 
 ## template files in backups
 src/lib/backup/template-file-entry-name.ts — Archive entry name for one template file.
-src/lib/backup/restore/stage-template-files.ts — Puts a backup's template files back before the restore, never replacing one.
 
 ## template files follow-ups
 src/lib/storage/local-disk-provider-put-new.test.ts — putNew creates once and cleans up a failed write.
@@ -1449,6 +1484,7 @@ src/lib/templates/oak-doc/person-fields-by-section.ts — The questions of each 
 src/lib/templates/oak-doc/person-keys.ts — A stable key for each person in a list: their name in lower case, with "#2", "#3" for a repeated name. The questions and the document build the list the same way, so the key finds the same person.
 src/lib/templates/oak-doc/person-section-label.ts — A section of people in plain words: "repeat.directors" is "Directors", "repeat.contacts.corporate-secretary-to-be-appointed" is "Corporate secretary to be appointed", "repeat.officers.secretary" is "Secretary".
 src/lib/templates/oak-doc/read-person-field-definitions.ts — The per-person questions a template's stored field list defines (Oakcloud's "personField" entries): label, kind of answer, whether it is required and what it must add up to. Keyed "<section tag>|<key>". A damaged entry is ignored.
+src/lib/templates/oak-doc/read-relationships.ts — The relationships in one .rels part of a Word file, however they are written
 src/lib/templates/oak-doc/render-entity-appendix.ts — The companies list of an engagement letter. A slot that holds a line with the name and UEN fields is repeated for each company, keeping its own numbering and formatting; an empty slot gets "1. Name (UEN: x)" lines.
 src/lib/templates/oak-doc/render-fee-prototype.ts — A fee layout the template owns: the fee slot holds one company group with one service row inside (and optionally a charge row inside that).
 src/lib/templates/oak-doc/render-service-sections.ts — The services of an engagement letter as Word paragraphs, set in the slot's own formatting (the slot's first paragraph and run are the model).
@@ -2180,6 +2216,7 @@ src/lib/live-doc/people/set-listed-people.test.ts — Property test and test of 
 
 ## src/lib/pdf
 src/lib/pdf/html-to-signable-pdf.ts — Prints a document to PDF and says where each line of its signature blocks stands in it
+src/lib/pdf/is-safe-relationship.ts — Whether a relationship of a Word file may stay in the copy LibreOffice gets: web links and the inside parts Word makes
 src/lib/pdf/link-sign-marks.ts — Wraps each marked line of a signature block in a link to a made-up address, so that Chrome writes its place into the PDF
 src/lib/pdf/read-sign-anchors.ts — Reads the box of each marked line from the links Chrome wrote (link-sign-marks.ts), and returns the PDF without them
 src/lib/pdf/sign-anchor-schema.ts — Where a line of a signature block stands in a PDF: its page, from 1, and its box as shares of that page, from the top left corner, as signature boxes are stored
@@ -2313,6 +2350,8 @@ src/lib/templates/signatures/signature-lines.test.ts — Property test: the edit
 src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
 src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
+src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
+src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
 src/lib/templates/signatures/signature-place-schema.ts — The place of the line to sign on that a Word template gave a signature block, and the room above and below it

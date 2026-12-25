@@ -182,11 +182,13 @@ src/server/companies/company-stage-counts.ts — Service: counts companies per s
 src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decimal to string)
 src/server/companies/create-company.ts — Service: creates a company with optional address, paid-up capital, officers, shareholders and charges in one transaction (rejects a duplicate UEN or a non-member owner)
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
+src/server/companies/remove-officer-end.ts — Service: takes back an officer's end date that is still to come
 src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, and the email and phone to use at this company) only with contacts:read, else a count
 src/server/companies/get-first-financial-year.ts — Service: the year of a company's first financial year end (stored period, else derived)
 src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
+src/server/companies/in-office-where.ts — The database filter for officers in office on a day (today by default); the same rule as isInOffice
 src/server/companies/link-officer-contact.ts — Links an officer with no contact to one, inside the caller's transaction, audited for both
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
@@ -200,7 +202,8 @@ src/server/companies/restore-company.ts — Service: restores a soft-deleted com
 src/server/companies/schemas.ts — Zod schemas and enum lists for all company services
 src/server/companies/set-company-address.ts — Service: sets a company address of a given type
 src/server/companies/set-company-stage.ts — Service: moves a company to a new stage
-src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
+src/server/companies/soft-delete-company.ts — Service: soft-deletes a company; refused while an envelope of it is out for signing
+src/server/companies/assert-no-envelopes-out.ts — Refuses to delete a company with envelopes out for signing, and names them
 src/server/companies/to-plain.ts — Makes a row safe to return (BigInt and Decimal become strings)
 src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction (and a changed first financial year as a confirmed period); clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry; an optional guard runs first in the write's transaction
 src/server/companies/without-id-secrets.ts — Removes ID number ciphertext and hash from a row
@@ -276,6 +279,34 @@ src/server/contacts/merge-contacts-guard-rows.ts — conditional touch of the co
 src/server/contacts/merge-contacts-id-guard.ts — refuses agent merges that would move an ID number (new)
 src/server/contacts/merge-contacts-version.ts — hash of contact rows, emails, phones and company links (new)
 src/server/forms/assert-id-field-stays-encrypted.ts — Refuses a change that would stop an ID number question counting as one (mapping, type, key or label), so answers stay encrypted
+src/server/forms/asked/apply-asked-question.ts — A stored question as a FormField row, so every reader of questions works on it: wording and choices as asked, layout and mapping from today's question; ID numbers in the wording masked
+src/server/forms/asked/asked-question.ts — The shape of one question as stored with a response (FormSubmission.askedQuestions)
+src/server/forms/asked/build-asked-questions.ts — The questions of a form as stored with a new response: label, type, choices and section markers, in order; leaves out questions a rule hid and nobody answered
+src/server/forms/asked/count-reworded-answers.ts — How many responses answered a question under another wording than its new one, and how many have no wording stored
+src/server/forms/asked/describe-rewording.ts — What a save changes in the wording of a question or its choices, for the audit entry and the builder's note; null when it reads the same; ID numbers masked
+src/server/forms/asked/kept-choices.ts — The choices stored with a response: all of a short list, only those picked of a long one, with the number left out
+src/server/forms/asked/leftover-question.ts — A question made from the key of an answer whose question is gone and has no wording stored; its type is read from the answer
+src/server/forms/asked/load-edited-questions.ts — For a response with no stored wording: the questions the audit log says were reworded later, and whether others may have been
+src/server/forms/asked/load-form-questions.ts — The questions of a form today, in order, with the choices of their linked lists filled in
+src/server/forms/asked/maybe-reworded-while-answering.ts — Whether an answered question was changed after the person's draft was started or their page was opened, for the soft note on a new response
+src/server/forms/asked/questions-touched-since.ts — The questions of a form changed after a moment, by themselves or through their linked list
+src/server/forms/asked/read-asked-questions.ts — Reads the wording stored with a response; null when there is none; never throws on odd data
+src/server/forms/asked/removed-questions-title.ts — The words "Questions no longer on the form"
+src/server/forms/asked/response-questions.test.ts — Tests (example and property): the wording, choices and order asked are kept, and every answer belongs to one question whatever happened to the form
+src/server/forms/asked/response-questions.ts — responseQuestions: the one reader of what a response was asked, for the page, PDF, list, export, mail and automations; questions no longer on the form apart
+src/server/forms/asked/rewording-note.test.ts — Tests: rewordingNote, describeRewording
+src/server/forms/asked/rewording-note.ts — The builder's note after an answered question was reworded: how many answers keep the old wording
+src/server/forms/asked/same-wording.ts — True when two question texts read the same apart from spaces and capitals
+src/server/forms/asked/strings-under-key.ts — The text values under one key of a stored JSON object
+src/server/forms/asked/wording-notes.ts — The two notes on a response: this question was edited after its answer, and some may have been
+src/server/forms/asked/wording-rule-keys.ts — The rule settings that belong to a question's wording and are stored with a response
+src/server/forms/export/export-columns.test.ts — Tests (example and property): an answer under another wording gets its own column, and every answer is in exactly one
+src/server/forms/question-changed-error.ts — The error for a question somebody else changed since the panel was opened
+src/server/forms/question-version.test.ts — Tests: questionVersion, requireQuestionUnchanged
+src/server/forms/question-version.ts — A fingerprint of everything the builder edits on a question; moving a question does not change it
+src/server/forms/require-question-unchanged.ts — Refuses a save when the question is not the one the panel was opened with
+src/server/forms/update-unchanged-question.ts — Writes a question only when nobody saved it since it was read, so of two saves at once the second is refused
+tests/integration/forms-answer-wording.test.ts — Integration test: a response keeps the wording it answered everywhere, removed questions, notes on older responses, and two people editing one question
 src/server/forms/rules/assert-no-new-blank-answers.test.ts — Test: assertNoNewBlankAnswers
 src/server/forms/rules/assert-no-new-blank-answers.ts — Refuses a rule with a blank answer unless the stored rule already had it
 src/server/forms/rules/list-blank-condition-answers.ts — Lists the leaves of a show or hide rule that compare against an empty answer
@@ -304,11 +335,14 @@ src/server/generation/find-missing-placeholders.test.ts — tests for find missi
 src/server/generation/find-missing-placeholders.ts — Keys with no text in the data, resolved the way the renderer resolves them. A blank value counts as missing
 src/server/generation/find-pdf-file-id.ts — The stored PDF to show: signed copy, its own PDF, then the vault copy (never for a draft)
 src/server/generation/find-signed-at.ts — When a document was signed, as the person may see it: needs e-signing read and ignores dates before the last unlock
-src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
+src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none when an older text was signed
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names, comments and whether it is a Word file
 src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
 src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
+src/server/generation/load-pdf-hashes.ts — The fingerprint of the PDF each generated document has now
+src/server/generation/load-current-signings.ts — The newest completed envelope that signed the text each document has now; the one rule for "signed"
+src/server/generation/load-current-signings.invariants.test.ts — Tests which signing counts, for any order of joining, unlocking and signing
 src/server/generation/list-generated-documents.ts — One page of generated documents, last changed first or sorted by a column; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its company ID and signed date
 src/server/generation/generated-sort-keys.ts — The generated documents columns that sort the list
 src/server/generation/sort-generated-ids.ts — The ids of one page of generated documents in a column's order
@@ -617,7 +651,8 @@ src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose c
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
 src/server/esigning/find-send-problems.test.ts — tests the send problems, including the signature rules and a lapsed expiry date
 src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (each document needs a signature, each signer needs one somewhere, an access code needs an email, the expiry has not lapsed), and the snapshot they and the warnings read
-src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands
+src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands, a vault file in the recycle bin included
+src/server/esigning/find-file-by-hash.ts — The stored PDF with a given fingerprint
 src/server/esigning/hold-draft-envelope.ts — Locks an envelope that must still be a draft, before its documents change
 src/server/esigning/lock-envelope-sources.ts — Locks an envelope's generated documents in id order, before the envelope
 src/server/esigning/signed-source-problem.ts — Why a generated document no longer matches the PDF added to an envelope, in words
@@ -627,7 +662,7 @@ src/server/esigning/find-send-warnings.ts — Warnings before sending: names, ti
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
 src/server/esigning/first-active-signers.ts — E-signing: first active signers
 src/server/esigning/fix-email-and-resend.ts — Corrects a signer's email then delivers the link; says whether the old link still works
-src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code and saved progress, and bumps the session version.
+src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code, the consent and saved progress, and bumps the session version, all read again under the signing lock.
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
@@ -743,7 +778,7 @@ src/server/esigning/public/claim-completion-run.ts — claims PENDING, FAILED or
 src/server/esigning/public/code-request-rate.ts — E-signing: code request rate
 src/server/esigning/public/consent-text.ts — The consent the signer agrees to before signing
 src/server/esigning/public/consent-text.test.ts — Tests the one-document and several-documents wording
-src/server/esigning/public/decline-to-sign.ts — decline needs the access code to have been passed; clears saved progress and records whether the notice to the sender went, and why not.
+src/server/esigning/public/decline-to-sign.ts — decline under the signing lock, only on an open envelope; needs the access code to have been passed; clears saved progress and records whether the notice to the sender went, and why not.
 src/server/esigning/public/direction-mark.ts — The invisible mark that gives a line its text's direction, for certificate and stamped rows.
 src/server/esigning/public/decode-signature-png.test.ts — Tests for decode signature png
 src/server/esigning/public/decode-signature-png.ts — E-signing: decode signature png
@@ -776,7 +811,8 @@ src/server/esigning/public/vault-copies-with-certificate.test.ts — Tests that 
 src/server/esigning/public/finish-envelope-completion.ts — Stamps, issues the certificate (with the verification address) and each copy with the certificate at the end, files the combined copies in the vault (not the certificate alone) under the next version, queues the SharePoint filings in the same transaction, and marks the run done before mailing (now or deferred), tolerating mail errors
 src/server/esigning/public/fit-line.ts — Shortens certificate text to one line ending in "…"
 src/server/esigning/public/field-problems-error.ts — A refused sign attempt: which fields are wrong and why.
-src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not fit in their boxes, checked at signing.
+src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not print, or not fit in their boxes, checked at signing with the stamp's own fonts.
+src/server/esigning/public/find-unfit-answers.test.ts — Tests which letters are refused at signing: exactly those the stamp would print as "?"
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/handoff-mac.ts — The HMAC of a hand-off link
@@ -786,7 +822,10 @@ src/server/esigning/public/is-my-turn.test.ts — Tests for is my turn
 src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
 src/server/esigning/public/load-certificate-view.ts — certificate only for COMPLETED envelopes with an artifact version.
 src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, final values only, read through the system ctx of the envelope's workspace
-src/server/esigning/public/load-other-signatures.ts — Other signers' signed boxes on this signer's documents, only after the access code.
+src/server/esigning/public/load-other-signatures.ts — What other signers have signed on this signer's documents: pictures, words, ticks and dates, only after the access code and consent.
+src/server/esigning/public/printed-field-text.ts — The words the signed PDF prints for one box, also shown to later signers
+src/server/esigning/public/others-still-filling.ts — Whether somebody who signs at the same time still has boxes to fill in on this signer's documents
+src/server/esigning/public/others-filled-words.ts — Whether somebody who has signed filled in words, a tick or a date on these documents: yes or no only
 src/server/esigning/public/load-other-signature-file.ts — The PNG of one of those boxes, or null.
 src/server/esigning/public/load-signer-sender-name.ts — Who sent the envelope, as the signing page may name them.
 src/server/esigning/public/load-saved-specimen.ts — The saved signature and initials, normalised, with their hashes
@@ -804,6 +843,7 @@ src/server/esigning/public/read-draft-picture.ts — Checks a draft signature or
 src/server/esigning/public/load-draft-picture-files.ts — The signer's current draft pictures and their files
 src/server/esigning/public/load-draft-answers.ts — A signer's own saved draft, for the signing page to restore
 src/server/esigning/public/take-drafts.ts — Deletes draft value rows of a signer or an envelope inside a transaction
+src/server/esigning/public/take-signing-lock.ts — The signing lock of one envelope, for signing, saving, declining, voiding and an email correction
 src/server/esigning/public/discard-draft-files.ts — Removes draft picture files that no value row uses, after commit
 src/server/esigning/public/discard-draft-files.test.ts — Tests that one failed file removal is logged and does not stop the rest
 src/server/esigning/public/sweep-draft-files.ts — Removes old orphan draft picture files left by a crash
@@ -830,7 +870,7 @@ src/server/esigning/public/plan-field-values.ts — one write per field, or each
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
 src/server/esigning/public/read-signed-download.ts — E-signing: the file behind a signed download link, under the name the envelope page lists it by
-src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document (uploads and SharePoint copies are stored files)
+src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document; of a vault or generated document the file that was added, by its fingerprint
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser; marks consent given through the staff hand-off
 src/server/esigning/public/request-access-code.ts — Mails a fresh one-time code in the e-signing mail frame; refuses new codes while locked; a signer who has signed may ask again while the envelope is open or completed.
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
@@ -959,7 +999,7 @@ src/server/forms/draft-lifetime-days.ts — How many days a saved draft lasts
 src/server/forms/export/build-xlsx.test.ts — Tests for build-xlsx
 src/server/forms/export/build-xlsx.ts — A .xlsx file (an Office Open XML zip) with the given sheets, written by hand so no spreadsheet package is needed
 src/server/forms/export/draft-export-row.ts — One row of the Drafts sheet: saved time, respondent, email, attachment count and names, the question cells, then the locale the
-src/server/forms/export/export-columns.ts — The question columns of an export, in form order: answerable questions only, labels unique ("(2)", "(3)"), the key when a question has no label
+src/server/forms/export/export-columns.ts — The question columns of an export: today's questions in form order, beside each one a column per other wording it was answered under, then the questions no longer on the form; labels unique ("(2)", "(3)")
 src/server/forms/export/export-details-rows.ts — The rows of the Export details sheet: who exported, when, the scope and the filters used
 src/server/forms/export/export-field-templates.ts — The file-name templates of a form's upload questions, by question key
 src/server/forms/export/export-file-name.test.ts — Tests for export-file-name
@@ -1025,7 +1065,7 @@ src/server/forms/get-contact-form-link-url.ts — The personal link of a contact
 src/server/forms/get-draft-resume-url.ts — The resume link of a draft, rebuilt from its encrypted token so staff can copy it again
 src/server/forms/get-draft.ts — One saved draft with the form's questions and how far it got
 src/server/forms/get-form.ts — One form with its questions in position order
-src/server/forms/get-submission.ts — One response with the form's questions; the ID number hash is left out
+src/server/forms/get-submission.ts — One response with its questions as it was asked them, those no longer on the form apart, and what is known of later edits; the ID number hash is left out
 src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a list with something in it (a list of blank entries has nothing)
 src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
 src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list
@@ -1620,7 +1660,6 @@ src/server/intake/summarize-changes.ts — Read-only lines for agent proposals
 src/server/intake/assert-item-linked.ts — refuses to apply fields to a company or contact the item is not linked to.
 src/server/intake/intake-link-needs.ts — which records (company, contact) the non-rejected fields of an item would write to.
 src/server/intake/link-proposal-record.ts — links a pending intake item to a company or contact and recomputes its current values; a link a person changes is no longer marked as an automation's
-src/server/intake/list-link-options.ts — lists companies and contacts an intake item can be linked to.
 src/server/intake/refuse-apply.ts — says why a claimed item cannot be applied: an error, `"REJECT_ALL"`, or null.
 
 ## E-signing fixes (batch B)
@@ -1703,16 +1742,14 @@ src/server/backups/backup-error-message.ts — user-safe backup failure message
 src/server/backups/backup-row-filter.ts — rows left out of a model export: backup archives and saved signing progress
 src/server/backups/backup-select.ts — backup columns the screens read
 src/server/backups/backup-system-grants.ts — grants for the scheduled backup job
-src/server/backups/build-workspace-archive.ts — builds the workspace tar archive
-src/server/backups/collect-backup-payload.ts — collects backup rows and files (no saved signing progress), redacted with redactBackupRows before encoding
 src/server/backups/count-model-rows.ts — counts a model's rows
 src/server/backups/create-workspace-backup.ts — creates a workspace backup
 src/server/backups/default-backup-name.ts — default backup name
 src/server/backups/delete-workspace-backup.ts — deletes a backup and its file
-src/server/backups/download-workspace-backup.ts — writes a BACKUP_DOWNLOADED audit entry before returning bytes
+src/server/backups/download-workspace-backup.ts — returns the file as a stream, after its BACKUP_DOWNLOADED audit entry
 src/server/backups/fail-workspace-backup.ts — marks a backup failed
 src/server/backups/find-workspace-backup.ts — finds one live backup in the workspace
-src/server/backups/finish-workspace-backup.ts — marks a backup completed
+src/server/backups/finish-workspace-backup.ts — records the stored file and marks the backup completed, together
 src/server/backups/get-backup-schedule.ts — reads the backup schedule
 src/server/backups/list-workspace-backups.ts — lists live backups
 src/server/backups/model-delegate.ts — looks up a model delegate on a scoped client
@@ -1722,7 +1759,18 @@ src/server/backups/read-model-rows.ts — reads a model's rows
 src/server/backups/read-schema-migration.ts — newest applied migration name
 src/server/backups/remove-backup-bytes.ts — removes a backup file's bytes
 src/server/backups/restore-preview-types.ts — restore preview types
-src/server/backups/run-due-backup-schedule.ts — runs a due schedule
+src/server/backups/run-due-backup-schedule.ts — runs a due schedule; a failed one is tried again an hour later
+src/server/backups/backup-download.ts — opens a backup for download as a stream, with its audit entry
+src/server/backups/backup-storage-key.ts — name and storage key of a backup file, from its row
+src/server/backups/open-backup-file.ts — opens a backup's stored file, checked, with plain messages when it is missing or damaged
+src/server/backups/read-backup-for-restore.ts — reads and checks an opened backup, or refuses it
+src/server/backups/restore-open-backup.ts — the restore itself, on an opened backup under the import lock
+src/server/backups/unusable-file-reason.ts — missing or damaged; any other error is thrown again
+src/server/backups/write-backup-file.ts — streams a backup into storage by its own path, without the upload limit
+src/server/backups/write-model-rows.ts — streams every model's rows into the archive
+src/server/backups/write-stored-files.ts — streams every stored file into the archive; lists missing and damaged ones
+src/server/backups/write-template-files.ts — the same for template and generated Word files
+src/server/backups/write-workspace-archive.ts — rows, files, then the manifest
 src/server/backups/save-backup-schedule.ts — saves the backup schedule
 src/server/backups/schemas.ts — zod schemas for backup input
 src/server/backups/redact-backup-rows.ts — blanks outbox message bodies and attachment lists and encrypted link-token copies in backup rows
@@ -2272,7 +2320,6 @@ src/server/vault/financial/upload-financial-schema.ts — Upload options from th
 
 ## src/server/backups/lock
 src/server/backups/lock/assert-current-password.ts — requires the current password to change or remove
-src/server/backups/lock/assert-file-password.ts — checks a typed password for one locked file
 src/server/backups/lock/change-backup-lock.ts — changes the password (needs the current one)
 src/server/backups/lock/confirm-locked-download.ts — password check before a locked download, audited
 src/server/backups/lock/get-backup-lock-status.ts — lock status for the screen (backup:read)
@@ -2280,10 +2327,10 @@ src/server/backups/lock/lock-schemas.ts — zod schemas for set, change, remove,
 src/server/backups/lock/open-backup-for-restore.ts — plain bytes for restore preview; a locked file only after the password
 src/server/backups/lock/read-stored-mime-type.ts — a stored file's mime type from its metadata row
 src/server/backups/lock/remove-backup-lock.ts — removes the lock (needs the current password)
-src/server/backups/lock/seal-backup-bytes.ts — seals a finished backup when locked; no person needed
 src/server/backups/lock/set-backup-lock.ts — sets the first password (backup:update, writer check)
-src/server/backups/lock/open-locked-file-for-restore.ts — opens a locked file for restore after the password is accepted (new)
 src/server/backups/lock/take-password-check.ts — rate limit (5 a minute, 20 an hour) per person and per backup (new)
+src/server/backups/lock/open-backup-seal.ts — the seal for a new backup when a password is set
+src/server/backups/lock/open-file-key.ts — checks a typed password against a locked file and returns its key
 
 ## src/server/generation
 src/server/generation/find-unfilled-placeholders.test.ts — unit tests for finding unfilled placeholders
@@ -2598,6 +2645,9 @@ src/server/home/build-system-notices.ts — Builds the mail and scheduler notice
 src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update); the mail notice follows the workspace's real mail transport (Microsoft 365 sending counts as on)
 src/server/home/build-job-notices.test.ts — Tests for the job notices
 src/server/home/build-job-notices.ts — Builds the failed/late job notices
+src/server/home/build-backup-notices.ts — Builds the one backup notice: none scheduled, no good backup, or the last one is old
+src/server/home/build-backup-notices.test.ts — Tests for the backup notice
+src/server/home/load-backup-notices.ts — Loads the backup notice for people who may manage backups
 src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
 src/server/home/need-a-fix-shared-sources.ts — Start here kinds that Need a fix also covers
 src/server/home/need-fix-total.ts — the Need a fix headline total: the More count plus the Start here item when it is a fix
@@ -2682,12 +2732,10 @@ src/server/vault/vault-file-sort-name.ts — the file name the vault list shows 
 src/server/vault/vault-file-sort-name.test.ts — Test: the name sort key is built from masked names and ties hold
 src/server/vault/vault-file-kind.ts — what the vault viewer and Split treat a file as, from its stored file type (shared by the button and the split action)
 src/server/vault/vault-file-kind.test.ts — tests for vaultFileKind
-src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
 src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
 src/server/backups/restore-workspace-backup.ts — The restore service.
 src/server/backups/missing-files-warning.ts — Warning text
 src/server/backups/read-last-restore.ts — Last restore audit entry
-src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the cap
 src/server/generation/discard-replaced-docx.ts — Deletes a stored Word file or PDF after commit, unless a kept version names it
 src/server/generation/write-rendered-word-item.ts — Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
 src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
@@ -2765,7 +2813,6 @@ src/server/backups/classify-backup-migration.ts — Classifies a backup's migrat
 src/server/backups/describe-backup-migration.ts — Preview line for the backup's migration
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
 src/server/backups/refuse-backup-migration.ts — Refuses newer or unknown migrations with a message
-src/server/backups/check-backup-restorable.ts — File-only refusals before the safety backup
 src/server/esigning/public/notify-completion.test.ts — Tests that one bad address doesn't drop the rest, attaching or linking by size, the missing sender and that each outcome is recorded once
 src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
 src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.
@@ -2881,8 +2928,6 @@ src/server/migration-import/template-files/run-template-files-restore.ts — Run
 src/server/migration-import/template-files/start-template-files-restore.ts — Admin-only start of the template files restore.
 
 ## template files in backups
-src/server/backups/collect-template-files.ts — Reads the Word template files that templates and partials point at, for a backup.
-src/server/backups/packed-template-file.ts — Type of one template file carried in a workspace backup.
 
 ## template files follow-ups
 src/server/backups/missing-template-files-warning.ts — Warning when template files were left out of a backup.
@@ -2897,7 +2942,7 @@ src/server/companies/company-sort-value.ts — What a company list row sorts on 
 src/server/companies/to-company-list-row.ts — One company list row from the stored company, owner name and address
 src/server/contacts/contact-sort-keys.ts — The contacts list columns that sort it, and the schema for the sort input
 src/server/contacts/contact-sort-value.ts — What a contact sorts on under a column key
-src/server/companies/load-company-list-lookups.ts — Owner names and registered-office addresses for some companies of a list
+src/server/companies/load-company-list-lookups.ts — Owner names, registered-office addresses and officers in office for some companies of a list, as the function that makes their list rows
 src/server/companies/whole-number-saying.test.ts — Checks paid-up capital and issued shares ask for each other by name, , the UEN message describes the format, and the paid-up amount says what an amount looks like
 src/server/companies/whole-number-saying.ts — A whole number (cents, a share count) read as a BigInt, with its own messages when left blank or not a number
 src/server/contacts/contact-list-select.ts — The contact fields a list row needs (never the encrypted ID number)
@@ -3074,7 +3119,10 @@ src/server/esigning/build-signing-link-mail.ts — Builds the invitation, "your 
 src/server/esigning/public/is-shared-link.ts — Whether a "sent" event records a link staff share themselves
 src/server/esigning/email-has-reached.ts — Whether an email with the link is known to have reached a signer's current address, from their events
 src/server/esigning/email-has-reached.test.ts — Tests which events count as an email that reached the signer
-src/server/esigning/signed-copy-name.ts — The file name of a signed copy
+src/server/esigning/signed-copy-name.ts — The file name of a completed envelope's document: "(signed)", or "(sent for reading)" when nobody signed on it
+src/server/esigning/plain-document-title.ts — A document's title from its file name, without ".pdf" and an old "(sent for reading)" mark
+src/server/esigning/assert-company-not-deleted.ts — Stops a send for a deleted company and holds the company's row until the send is saved
+src/server/esigning/signed-copy-name.test.ts — Tests "(signed)" and "(sent for reading)"
 src/server/esigning/certificate-file-name.ts — The file name of the certificate of completion
 src/server/esigning/mail/sender-label.ts — How a mail names who sent it, from the sender and firm names that are known
 src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm names, blank or unreadable
@@ -3631,7 +3679,7 @@ src/server/generation/signing/load-sign-people.ts — The people the signature b
 src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Send for signing"
 src/server/generation/signing/not-emailed-signers.ts — The signers of an envelope that is out who have had no email as far as its trail tells
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
-src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks)
+src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks), and how many typed lines nobody will sign
 src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
 src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
 src/server/generation/signing/shown-signers.ts — Who signs, as the browser gets them: what the page shows of each and nothing else

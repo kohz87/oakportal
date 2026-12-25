@@ -4,6 +4,7 @@ import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-id
 import { ACRA_SYNC_GRANTS } from "@/server/acra/sync/acra-sync-config";
 import { hasCompletedAcraSync } from "@/server/acra/sync/has-completed-acra-sync";
 import { syncAcraWorkspace } from "@/server/acra/sync/sync-acra-workspace";
+import { jobResult } from "../job-result";
 import type { JobContext } from "../types";
 
 // Daily: re-imports the ACRA mirror of every active workspace that has synced before, when the data.gov.sg collection has changed. The
@@ -36,6 +37,5 @@ export async function acraSyncJob(jobCtx?: JobContext): Promise<string> {
   jobCtx?.log.info("ACRA sync checked", { workspaces: workspaceIds.length, synced, skipped, failed, waiting });
   const detail =
     "ACRA sync: " + synced + " synced, " + skipped + " skipped, " + failed + " failed, " + waiting + " waiting for a first Sync now, of " + workspaceIds.length + " workspaces";
-  if (failed > 0 && failed === workspaceIds.length - waiting) throw new Error(detail);
-  return detail;
+  return jobResult(detail, synced + skipped, failed);
 }

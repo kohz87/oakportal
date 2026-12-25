@@ -17,7 +17,10 @@ import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { sentFieldEnvelope } from "./helpers/sent-field-envelope";
+import { loadOtherSignatures } from "@/server/esigning/public/load-other-signatures";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -69,7 +72,7 @@ describe("e-signing public privacy", () => {
   it("refuses consent until the access code was passed, and records nothing", async () => {
     const t = await build("esign-consent-code", true);
     try {
-      const input = { recipientId: t.link.recipientId, envelopeId: t.envelopeId, ip: "203.0.113.7", userAgent: "vitest", now: new Date() };
+      const input = { recipientId: t.link.recipientId, sessionVersion: await sessionVersionOf(t.link.recipientId), envelopeId: t.envelopeId, ip: "203.0.113.7", userAgent: "vitest", now: new Date() };
       await expect(recordConsent(t.ctx, { ...input, accessVerified: false })).rejects.toBeInstanceOf(ConflictError);
       const row = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: t.link.recipientId } });
       expect(row.consentedAt).toBeNull();
@@ -84,7 +87,7 @@ describe("e-signing public privacy", () => {
   it("keeps the names of signers-only documents off the public certificate page", async () => {
     const t = await build("esign-cert-names", false);
     try {
-      await recordConsent(t.ctx, { recipientId: t.link.recipientId, envelopeId: t.envelopeId, ip: null, userAgent: null, now: new Date(), accessVerified: true });
+      await recordConsent(t.ctx, { recipientId: t.link.recipientId, sessionVersion: await sessionVersionOf(t.link.recipientId), envelopeId: t.envelopeId, ip: null, userAgent: null, now: new Date(), accessVerified: true });
       const done = await submitSignature(t.ctx, {
         envelopeId: t.envelopeId, recipientId: t.link.recipientId, signatureDataUrl: PNG_DATA_URL, inputs: await appliedBoxes(t.link.recipientId),
         accessVerified: true, ip: null, userAgent: null, now: new Date(),
@@ -98,6 +101,34 @@ describe("e-signing public privacy", () => {
       expect(view.documents.every((d) => d.signedSha256 !== null)).toBe(true);
     } finally {
       await deleteTestWorkspace(db, t.staff.workspaceId);
+    }
+  });
+
+  it("shows a signer with a code nothing others typed before the code is passed, and never what stands on a document that is not theirs", async () => {
+    const staff = await makeVaultUser("esign-privacy-answers", GRANTS);
+    try {
+      const t = await sentFieldEnvelope(staff, {
+        order: "PARALLEL",
+        documents: [{ name: "ZZ Shared.pdf" }, { name: "ZZ Ravi only.pdf" }],
+        signers: [{ name: "ZZ Ravi" }, { name: "ZZ Mei", code: true }, { name: "ZZ Outsider" }],
+        fields: [
+          { signer: 0, doc: 0, type: "SIGNATURE" },
+          { signer: 0, doc: 0, type: "TEXT", label: "Fee" },
+          { signer: 0, doc: 1, type: "SIGNATURE" },
+          { signer: 0, doc: 1, type: "TEXT", label: "Private" },
+          { signer: 1, doc: 0, type: "SIGNATURE" },
+          { signer: 2, doc: 1, type: "SIGNATURE" },
+        ],
+      });
+      for (const signer of [0, 1, 2]) await t.consent(signer);
+      await t.sign(0, { Fee: "S$5,000", Private: "ZZ private words" });
+      const seen = async (signer: number, accessVerified: boolean) =>
+        (await loadOtherSignatures(t.ctxOf(signer), { recipientId: t.signerIds[signer]!, accessVerified, now: new Date() })).flatMap((row) => (row.kind === "text" ? row.text : []));
+      expect(await seen(1, false)).toEqual([]);
+      expect(await seen(1, true)).toEqual(["S$5,000"]);
+      expect(await seen(2, true)).toEqual(["ZZ private words"]);
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
     }
   });
 });

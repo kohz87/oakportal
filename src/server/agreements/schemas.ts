@@ -29,7 +29,7 @@ export const agreementFeeLineSchema = z.object({
     }),
   // Explicitly included at no charge: a zero amount is then intended.
   isIncluded: z.boolean().default(false),
-  displayOrder: z.number().int().min(0).max(500).default(0),
+  displayOrder: z.number().int().min(0).max(9999).default(0),
 });
 
 export const agreementItemSchema = z.object({

@@ -6,6 +6,8 @@ import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { automationEventKey } from "@/server/automations/events/automation-event-key";
 import { emitAutomationEvent } from "@/server/automations/events/emit-automation-event";
+import { buildAskedQuestions } from "./asked/build-asked-questions";
+import { maybeRewordedWhileAnswering } from "./asked/maybe-reworded-while-answering";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
 import { buildSubmissionFlags } from "./build-submission-flags";
 import { collectMappedAnswers } from "./collect-mapped-answers";
@@ -44,7 +46,7 @@ export interface SubmitFormAnswersResult {
   duplicate?: boolean;
 }
 
-// The one path for a finished response. Validates the answers, stores the submission (ID numbers encrypted), attaches
+// The one path for a finished response. Validates the answers, stores the submission with the wording of its questions (ID numbers encrypted), attaches
 // the files answered (a draft's files move from the draft), deletes the draft, marks a personal link used, and creates
 // the intake proposal for mapped answers. Nothing changes on a company or contact until a person accepts a field in intake.
 export async function submitFormAnswers(
@@ -110,6 +112,8 @@ export async function submitFormAnswers(
   // Checked here again, before the transaction: the browser's own result is never trusted. Hidden questions have no value left.
   const nameCheckResults = await recheckNameChecks(ctx, values, nameCheckFieldKeys(form.fields));
   const metadata = withNameCheckResults(idNumberMatch ? { idNumberMatch } : {}, nameCheckResults);
+  const maybeReworded = await maybeRewordedWhileAnswering(ctx, { questions: form.fields, answers, draftStartedAt: draft?.createdAt ?? null, submitToken: data.submitToken ?? null });
+  const askedQuestions = { ...buildAskedQuestions(form.fields, answers), ...(maybeReworded ? { maybeReworded } : {}) };
   try {
     return await storeSubmission();
   } catch (err) {
@@ -131,6 +135,7 @@ export async function submitFormAnswers(
           respondentName: respondent.name,
           respondentEmail: respondent.email,
           answers: toInputJson(answers),
+          askedQuestions: toInputJson(askedQuestions),
           ...(Object.keys(metadata).length > 0 ? { metadata: toInputJson(metadata) } : {}),
           submittedAt: new Date(),
         },

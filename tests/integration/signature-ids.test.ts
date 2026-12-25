@@ -15,6 +15,7 @@ import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { appliedBoxes } from "./helpers/applied-boxes";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 vi.mock("@/server/esigning/generate-signature-id", async (original) => {
   const real = await original<typeof import("@/server/esigning/generate-signature-id")>();
@@ -35,7 +36,7 @@ async function sign(token: string) {
   const link = (await resolveSigningToken(token))!;
   const ctx = publicSigningCtx(link.workspaceId, "ZZ UX TEST", link.recipientId);
   const who = { envelopeId: link.envelopeId, recipientId: link.recipientId, ip: "203.0.113.7", userAgent: "vitest", now: new Date() };
-  await recordConsent(ctx, who);
+  await recordConsent(ctx, { ...who, sessionVersion: await sessionVersionOf(link.recipientId) });
   await submitSignature(ctx, { ...who, signatureDataUrl: PNG, inputs: await appliedBoxes(link.recipientId), accessVerified: false });
   return link.recipientId;
 }

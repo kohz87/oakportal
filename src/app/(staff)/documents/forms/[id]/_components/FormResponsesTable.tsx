@@ -99,6 +99,8 @@ export function FormResponsesTable({
       key: "a:" + column.key,
       label: column.label,
       render: (row) => row.cells[column.key] || <span className="mut">—</span>,
+      // An answer given under another wording than the column's says which.
+      sub: (row) => (row.askedAs[column.key] ? "Asked: " + row.askedAs[column.key] : null),
     }));
     return [...fixed, ...answers];
   }, [answerColumns]);

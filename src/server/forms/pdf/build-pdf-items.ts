@@ -7,6 +7,10 @@ import { sanitizeFormHtml } from "@/server/forms/public/sanitize-form-html";
 import { viewHiddenKeys } from "@/server/forms/rules/view-hidden-keys";
 import { buildRepeatEntries } from "@/server/forms/repeat/build-repeat-entries";
 import { readRepeatSections } from "@/server/forms/repeat/read-repeat-sections";
+import type { EditedQuestions } from "@/server/forms/asked/load-edited-questions";
+import { REMOVED_QUESTIONS_TITLE } from "@/server/forms/asked/removed-questions-title";
+import { MAYBE_EDITED_NOTE, QUESTION_EDITED_NOTE } from "@/server/forms/asked/wording-notes";
+import { isBlankAnswer } from "@/server/forms/is-blank-answer";
 import { answerCellText } from "@/server/forms/responses/answer-cell-text";
 import { headingsWithNothingUnder } from "./headings-with-nothing-under";
 import { renderPdfInfoBlock } from "./render-pdf-info-block";
@@ -14,7 +18,7 @@ import type { PdfField, PdfInfoBlock, PdfRepeat, ResponsePdfItem } from "./pdf-t
 
 // The items of a response PDF, in form order. Skipped: hidden questions, HTML and page breaks (a repeat start and its end make one repeat item),
 // questions their rules hide, paragraph blocks that are not marked to show in the PDF, repeating sections with no entries, and headings whose
-// questions below all print nothing. An unanswered question stays, as a dash. Files that belong to no shown question are listed last under
+// questions below all print nothing. Questions taken off the form since come last, under a heading of their own. An unanswered question stays, as a dash. Files that belong to no shown question are listed last under
 // Attachments.
 export function buildPdfItems(input: {
   fields: readonly FormField[];
@@ -22,8 +26,13 @@ export function buildPdfItems(input: {
   uploadNames: ReadonlyMap<string, string>;
   /** Every file of the response, by download name, with the question it was uploaded to (null when none). */
   files: readonly { fieldKey: string | null; name: string }[];
+  /** The questions that are no longer on the form (see responseQuestions). */
+  removed?: readonly FormField[];
+  /** For a response with no stored wording: what is known about later edits. */
+  edited?: EditedQuestions;
 }): ResponsePdfItem[] {
-  const { fields, answers } = input;
+  const { fields, answers, removed = [], edited } = input;
+  const noteOf = (key: string) => (edited?.edited.has(key) && !isBlankAnswer(answers[key]) ? { note: QUESTION_EDITED_NOTE } : {});
   const filesByField = new Map<string, string[]>();
   for (const file of input.files) {
     if (file.fieldKey === null) continue;
@@ -61,6 +70,7 @@ export function buildPdfItems(input: {
               breakBefore: false,
               signatureSrc: row.signatureSrc,
               files: [],
+              ...noteOf(row.key),
             })),
         })).filter((entry) => entry.fields.length > 0),
       };
@@ -117,6 +127,7 @@ export function buildPdfItems(input: {
       breakBefore: breakOf(field),
       signatureSrc: signature?.dataUrl ?? null,
       files: filesByField.get(field.key) ?? [],
+      ...noteOf(field.key),
     };
     if (field.type === "FILE_UPLOAD") shown.add(field.key);
     items.push({ kind: "field", field: pdfField });
@@ -127,9 +138,13 @@ export function buildPdfItems(input: {
   const kept = items.filter((item) => !dropped.has(item));
   // Every file not listed under a question of its own (no question, a question inside a repeating section, or one a rule hides) goes under one
   // Attachments heading, so no file of the response is missing from the PDF.
-  const others = input.files.filter((file) => file.fieldKey === null || !shown.has(file.fieldKey)).map((file) => file.name);
+  const goneKeys = new Set(removed.map((field) => field.key));
+  const others = input.files.filter((file) => file.fieldKey === null || !(shown.has(file.fieldKey) || goneKeys.has(file.fieldKey))).map((file) => file.name);
   if (others.length > 0) {
     kept.push({ kind: "field", field: { label: "Attachments", text: "", width: 100, breakBefore: false, signatureSrc: null, files: others } });
   }
+  const gone = removed.length === 0 ? [] : buildPdfItems({ fields: removed, answers, uploadNames: input.uploadNames, files: input.files.filter((file) => file.fieldKey !== null && goneKeys.has(file.fieldKey)) });
+  if (gone.length > 0) kept.push({ kind: "info", block: { kind: "heading", level: 2, title: REMOVED_QUESTIONS_TITLE, html: "", faq: [], width: 100, breakBefore: true } }, ...gone);
+  if (edited?.maybeEdited) kept.unshift({ kind: "info", block: { kind: "text", level: 3, title: "", html: `<div class="note">${MAYBE_EDITED_NOTE}</div>`, faq: [], width: 100, breakBefore: true } });
   return kept;
 }

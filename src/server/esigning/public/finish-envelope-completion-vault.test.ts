@@ -18,6 +18,8 @@ vi.mock("./load-completion-bundle", () => ({
       { id: "zzDocB", fileName: "ZZ UX TEST B.pdf", originalHash: "h", sourceKind: "UPLOAD" },
     ],
     recipients: [],
+    fieldDefinitions: [],
+    values: [],
     events: [],
   }),
 }));

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { backupRows } from "./backup-rows";
+import { formatDateTime } from "@/lib/time/format";
 import { formatChange } from "./format-change";
 import { humanModelName } from "./human-model-name";
 import { recordCount } from "./record-count";
 import { scheduleFormValues } from "./schedule-form-values";
+import { lastGoodText } from "./last-good-text";
 import { nextRunText } from "./next-run-text";
 
 const when = new Date("2026-11-25T16:00:00Z");
@@ -15,7 +17,7 @@ describe("backup screen view helpers", () => {
         id: "b1",
         name: "Kopi Lane before filing",
         status: "COMPLETED",
-        totalSizeBytes: BigInt(226 * 1024 * 1024),
+        databaseSizeBytes: BigInt(0), totalSizeBytes: BigInt(226 * 1024 * 1024),
         filesCount: 3,
         manifestJson: { models: { Company: 2, Contact: 5 } },
         errorMessage: null,
@@ -25,9 +27,38 @@ describe("backup screen view helpers", () => {
     expect(row).toMatchObject({ statusLabel: "Completed", statusTone: "green", sizeText: "226 MB", records: 7, files: 3, completed: true });
   });
 
+  it("shows a finished backup that left files out in amber, also one made before damaged files were named", () => {
+    const row = { id: "b3", name: null, status: "COMPLETED", databaseSizeBytes: BigInt(0), totalSizeBytes: BigInt(9), filesCount: 3, errorMessage: "x", createdAt: when };
+    const label = (manifestJson: object) => backupRows([{ ...row, manifestJson }])[0];
+    expect(label({ models: {}, missingFiles: [{ storedFileId: "f", key: "k" }] })).toMatchObject({ statusLabel: "Completed, 1 file missing", statusTone: "amber", completed: true });
+    expect(label({ models: {}, missingFiles: [{}, {}], missingTemplateFiles: [{}] })).toMatchObject({ statusLabel: "Completed, 3 files missing", statusTone: "amber" });
+    expect(label({ models: {}, missingFiles: [] })).toMatchObject({ statusLabel: "Completed", statusTone: "green" });
+  });
+
+  it("warns on a finished backup with more records than a restore opens, whenever it was made", () => {
+    const row = { id: "b", name: null, status: "COMPLETED", totalSizeBytes: BigInt(9), filesCount: 0, errorMessage: "1 file was missing.", createdAt: when, manifestJson: null };
+    const message = (databaseSizeBytes: number, status = "COMPLETED") => backupRows([{ ...row, status, databaseSizeBytes: BigInt(databaseSizeBytes) }])[0].errorMessage;
+    const limit = 256 * 1024 * 1024;
+    expect(message(limit)).toBe("1 file was missing.");
+    expect(message(limit + 1)).toContain("1 file was missing. The records in this backup are larger than the restore limit of 256 MB, so it cannot be restored yet.");
+    expect(message(limit + 1, "FAILED")).toBe("1 file was missing.");
+  });
+
+  it("says why a backup beyond the number to keep is still there", () => {
+    const row = { name: null, status: "COMPLETED", databaseSizeBytes: BigInt(0), totalSizeBytes: BigInt(9), filesCount: 3, errorMessage: null, createdAt: when, manifestJson: null };
+    const rows = backupRows([{ ...row, id: "new" }, { ...row, id: "whole" }], "whole");
+    expect(rows.map((r) => r.keptText)).toEqual([null, "Kept beyond the number to keep: it is the last backup with every file."]);
+  });
+
+  it("names the last good backup, past failed ones", () => {
+    const failed = { status: "FAILED", createdAt: new Date("2026-11-26T16:00:00Z") };
+    expect(lastGoodText([failed, { status: "COMPLETED", createdAt: when }])).toBe("Last good backup: " + formatDateTime(when) + ".");
+    expect(lastGoodText([failed])).toBe("Last good backup: none yet.");
+  });
+
   it("shows a failed backup with its message and no download", () => {
     const [row] = backupRows([
-      { id: "b2", name: null, status: "FAILED", totalSizeBytes: BigInt(0), filesCount: 0, manifestJson: null, errorMessage: "Disk full", createdAt: when },
+      { id: "b2", name: null, status: "FAILED", databaseSizeBytes: BigInt(0), totalSizeBytes: BigInt(0), filesCount: 0, manifestJson: null, errorMessage: "Disk full", createdAt: when },
     ]);
     expect(row).toMatchObject({ name: "Backup", statusLabel: "Failed", statusTone: "red", errorMessage: "Disk full", completed: false });
   });

@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { listTemplates } from "@/server/templates/list-templates";
 import { defaultEngagementTemplateId } from "./default-engagement-template-id";
 import { isEngagementLetterTemplate } from "./is-engagement-letter-template";
@@ -33,7 +34,7 @@ export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: strin
       take: 300,
     }),
     scoped.companyOfficer.findMany({
-      where: { companyId: primaryCompanyId, isCurrent: true },
+      where: { companyId: primaryCompanyId, ...inOfficeWhere() },
       select: { id: true, name: true, role: true },
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),

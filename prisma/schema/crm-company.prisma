@@ -33,6 +33,7 @@ model Company {
   issuedCapitalCurrency            String?       @default("SGD")
   issuedCapitalCents               BigInt?
   hasCharges                       Boolean       @default(false)
+  // No longer kept or read: who is in office depends on the day, so it is counted when shown (inOfficeWhere).
   currentOfficerCount              Int           @default(0)
   currentShareholderCount          Int           @default(0)
   activeChargeCount                Int           @default(0)

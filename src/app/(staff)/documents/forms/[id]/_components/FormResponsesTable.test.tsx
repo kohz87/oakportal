@@ -22,6 +22,7 @@ const ROW = {
   tags: [],
   attachments: [],
   cells: { name: "Mei" },
+  askedAs: {},
   submittedText: "Today",
 } as unknown as SubmissionTableRow;
 const FILTER: ResponseFilter = { status: "all", q: "", tags: [], notTags: [], from: null, to: null };
@@ -53,5 +54,14 @@ describe("FormResponsesTable", () => {
   it("names the filter that emptied the list", () => {
     const html = renderToStaticMarkup(<FormResponsesTable formId="f" rows={[]} filter={{ ...FILTER, status: "reviewed" }} total={0} allCount={124} />);
     expect(html).toContain("No responses match the status “Reviewed”");
+  });
+});
+
+describe("FormResponsesTable answers given under another wording", () => {
+  it("says beside the answer what was asked, and says nothing for the others", () => {
+    const reworded = { ...ROW, id: "r2", askedAs: { name: "Name of your nominee" } } as SubmissionTableRow;
+    const html = renderToStaticMarkup(<FormResponsesTable formId="f" rows={[ROW, reworded]} filter={FILTER} answerColumns={COLUMNS} columnOrder={["name"]} />);
+    expect(headers(html)).toContain("Your name");
+    expect(html.replace(/<[^>]*>/g, "|").match(/Asked: [^|]*/g)).toEqual(["Asked: Name of your nominee"]);
   });
 });

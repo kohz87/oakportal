@@ -16,6 +16,7 @@ export async function saveRepeatSectionAction(_previous: FormActionState, formDa
     await saveRepeatSection(ctx, {
       formId,
       fieldId: readText(formData, "fieldId"),
+      seenVersion: readText(formData, "seenVersion"),
       title: readText(formData, "title"),
       addLabel: readText(formData, "addLabel"),
       itemLabel: readText(formData, "itemLabel"),

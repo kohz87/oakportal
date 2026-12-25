@@ -38,6 +38,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { keepFieldsOff } from "./helpers/keep-fields-off";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -99,7 +100,7 @@ async function signWithLink(url: string, name: string, now: Date) {
   const link = await resolveSigningToken(tokenFrom(url));
   if (!link) throw new Error("The link did not resolve");
   const ctx = publicSigningCtx(link.workspaceId, name, link.recipientId);
-  await recordConsent(ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ip, userAgent, now });
+  await recordConsent(ctx, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId: link.envelopeId, ip, userAgent, now });
   return submitSignature(ctx, {
     envelopeId: link.envelopeId,
     recipientId: link.recipientId,
@@ -294,7 +295,7 @@ describe("e-signing flow, from send to certificate check", () => {
       const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId);
       await declineToSign(ctx, {
         envelopeId,
-        recipientId: link.recipientId,
+        recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId),
         reason: "The price is wrong",
         accessVerified: false,
         ip,
@@ -415,7 +416,7 @@ describe("e-signing flow, from send to certificate check", () => {
       const link = (await resolveSigningToken(token))!;
       const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", meiId);
       // Consent now needs the code too; this test is about the later steps, so it records consent as if the code had been passed.
-      await recordConsent(ctx, { recipientId: meiId, envelopeId, accessVerified: true, ip, userAgent, now: new Date() });
+      await recordConsent(ctx, { recipientId: meiId, sessionVersion: await sessionVersionOf(meiId), envelopeId, accessVerified: true, ip, userAgent, now: new Date() });
 
       const text = await db.esigningDocumentFieldDefinition.findFirstOrThrow({ where: { recipientId: meiId, type: "TEXT" } });
       const post = (form: Record<string, string>, cookie = "") => {
@@ -428,7 +429,7 @@ describe("e-signing flow, from send to certificate check", () => {
 
       // The code has not been passed yet: no decline, no signing.
       await expect(
-        declineToSign(ctx, { envelopeId, recipientId: meiId, reason: "Not mine", accessVerified: false, ip, userAgent, now: new Date() }),
+        declineToSign(ctx, { envelopeId, recipientId: meiId, sessionVersion: await sessionVersionOf(meiId), reason: "Not mine", accessVerified: false, ip, userAgent, now: new Date() }),
       ).rejects.toBeInstanceOf(ConflictError);
       const boxes = await appliedBoxes(meiId, "field-");
       const early = await post({ ...boxes, signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });

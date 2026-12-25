@@ -4,7 +4,6 @@ import { VaultRequestButton } from "../vault/_components/VaultRequestButton";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { getIntakeItem } from "@/server/intake/get-intake-item";
-import { listLinkOptions } from "@/server/intake/list-link-options";
 import { listIntakeItems } from "@/server/intake/list-intake-items";
 import { parseIntakeKindParam } from "@/server/intake/parse-intake-kind-param";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -32,11 +31,10 @@ export default async function Page({ searchParams }: IntakePageProps) {
   const list = await listIntakeItems(ctx, { kind: source, limit: PAGE_SIZE, page: params.page === undefined ? undefined : readPage(params.page), focusId: params.item || undefined });
   const selectedId = params.item ?? list.items[0]?.id ?? null;
   const detail = selectedId ? await getIntakeItem(ctx, { proposalId: selectedId }) : null;
-  const needsLink = detail?.status === "PENDING" && (detail.needsCompany || detail.needsContact);
-  const linkOptions = needsLink ? await listLinkOptions(ctx, {}) : undefined;
-  // The data request button needs the company picker list; a role that may not read companies simply does not see it.
+  // The data request button and Link to a record start from the first companies by name; a role that may not read companies simply does not see them.
   const companies = await loadCompanyChoices(ctx);
   const canCreateCompany = await hasPermission(ctx, "companies", "create");
+  const canSearchContacts = await hasPermission(ctx, "contacts", "read");
   // Vault files pending review live in the vault; a person who may not read it sees no link.
   const vaultReview = (await hasPermission(ctx, "vault", "read")) ? (await loadVaultStatusCounts(ctx).catch(() => null))?.review ?? 0 : 0;
   return (
@@ -52,7 +50,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
       />
       <VaultReviewLink count={vaultReview} />
       {list.capped ? <p className="foot-note">More items are waiting than can be counted here; the newest {list.counts.ALL.toLocaleString("en-SG")} are listed.</p> : null}
-      {list.counts.ALL === 0 ? (
+      {list.counts.ALL === 0 && detail === null ? (
         <section className="card">
           <EmptyState
             title="All caught up"
@@ -64,7 +62,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
           <IntakeSourceChips counts={list.counts} active={source} />
           <div className="row">
             <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} page={list.page} pageSize={PAGE_SIZE} total={list.total} />
-            <IntakeDetail item={detail} linkOptions={linkOptions} canCreateCompany={canCreateCompany} />
+            <IntakeDetail item={detail} companies={companies} canSearchContacts={canSearchContacts} canCreateCompany={canCreateCompany} />
           </div>
         </>
       )}

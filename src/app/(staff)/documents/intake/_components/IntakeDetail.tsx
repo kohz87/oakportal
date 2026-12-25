@@ -2,7 +2,7 @@ import { Icon, Pill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { formatDateTime } from "@/lib/time/format-date-time";
-import type { LinkOptions } from "@/server/intake/list-link-options";
+import type { CompanyChoice } from "@/server/companies/list-company-options";
 import { intakeKindLabel } from "@/server/intake/intake-kind-label";
 import { intakeKindTone } from "@/server/intake/intake-kind-tone";
 import type { IntakeItemView } from "@/server/intake/get-intake-item";
@@ -16,14 +16,16 @@ import { IntakeProposalActions } from "./IntakeProposalActions";
 
 export interface IntakeDetailProps {
   item: IntakeItemView | null;
-  // Records the item can be linked to; given when a change needs a company or a contact.
-  linkOptions?: LinkOptions;
+  // The first companies by name, for Link to a record; null when the person may not read companies.
+  companies?: CompanyChoice[] | null;
+  // Whether the person may read contacts, for Link to a record.
+  canSearchContacts?: boolean;
   // Whether the person may create companies; "Create company" is refused with a reason when they may not.
   canCreateCompany?: boolean;
 }
 
 // The selected item: where it came from, what it would change, and the decision for each change.
-export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: IntakeDetailProps) {
+export function IntakeDetail({ item, companies = null, canSearchContacts = false, canCreateCompany = false }: IntakeDetailProps) {
   if (!item) {
     return (
       <section className="card grow">
@@ -49,15 +51,14 @@ export function IntakeDetail({ item, linkOptions, canCreateCompany = false }: In
         <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind, item.sourceName)}</Pill>
         {item.linkedByAutomation ? <Pill tone={intakeKindTone("AUTOMATION")}>{intakeKindLabel("AUTOMATION", item.linkedByAutomation)}</Pill> : null}
         <Pill tone="grey">{intakeTargetLabel(item)}</Pill>
-        {open && (item.needsCompany || item.needsContact) ? (
+        {open && (item.needsCompany || item.needsContact) && (companies || canSearchContacts) ? (
           <IntakeLinkRecord
-            key={item.id + (item.companyName ?? "") + (item.contactName ?? "")}
+            key={item.id + (item.companyId ?? "") + (item.contactId ?? "")}
             proposalId={item.id}
-            companyName={item.companyName}
-            contactName={item.contactName}
-            companies={linkOptions?.companies ?? []}
-            contacts={linkOptions?.contacts ?? []}
-            disabled={false}
+            company={item.companyId ? { id: item.companyId, name: item.companyName ?? "" } : null}
+            contact={item.contactId ? { id: item.contactId, name: item.contactName ?? "" } : null}
+            companies={companies}
+            canSearchContacts={canSearchContacts}
           />
         ) : null}
       </span>

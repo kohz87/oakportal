@@ -289,3 +289,71 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | Next on the Communication tables jumped to the top of the page | communication/page.test.tsx |
 | Vault search, vault history and response history stopped at a limit without saying so | VaultSearchView.test.tsx, load-vault-history.test.ts, forms-review-state.test.ts |
 | Rates sorted by Source differed between the All and Latest views | rate-sort-value.test.ts |
+
+## Deep review, 25 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A later signer did not see what earlier signers had typed, ticked and dated | tests/integration/esigning-other-answers.test.ts, esigning-public-privacy.test.ts |
+| After a corrected email the new person was never asked to agree, and the certificate showed the other person's consent | tests/integration/esigning-fix-resend.test.ts |
+| A signer who had just signed still got the corrected email; a late consent or refusal from the old link landed on the new person | tests/integration/esigning-fix-resend.test.ts, esigning-decline-voided.test.ts |
+| Thai, Korean or an emoji typed by a signer printed as "?" in the signed PDF | find-unfit-answers.test.ts, name-unprintable.test.ts, tests/integration/esigning-field-answers.test.ts |
+| A document corrected while in a draft envelope never showed as signed | load-signed-dates.test.ts, tests/integration/esigning-source-changes.test.ts |
+| A document edited after everyone signed stopped its signed files for good | tests/integration/esigning-source-changes.test.ts |
+| Declining an envelope that was just voided was recorded and mailed | tests/integration/esigning-decline-voided.test.ts |
+| A company could be deleted while signers held links to its envelopes | tests/integration/archive-company-stops-work.test.ts |
+| A vault file in the recycle bin could be sent for signing | tests/integration/esigning-source-changes.test.ts |
+| A document nobody signed came back named "(signed)", and nothing said its typed signature lines stay empty | signed-copy-name.test.ts, sharepoint-names.test.ts, count-typed-lines.test.ts, SignStep.test.tsx, tests/integration/esigning-source-changes.test.ts, resolution-signature-blocks.test.ts |
+| A signer was not told when what earlier signers filled in could not be read, and could sign without it | page.test.tsx, SigningSurface.test.tsx (public signing page) |
+| A draft of a deleted company could still be sent, and signers got live links | find-send-problems.test.ts, tests/integration/esigning-deleted-company.test.ts |
+| A document that came back from reading and was then signed was filed as "(sent for reading)" | signed-copy-name.test.ts, tests/integration/sharepoint-filing.test.ts |
+| The audit trail called a document sent for reading a signed copy | tests/integration/sharepoint-filing.test.ts |
+| One press with the saved signature signed over words and ticks of others that were never shown | page.test.tsx, tests/integration/esigning-auto-sign-reads-first.test.ts, esigning-other-answers.test.ts |
+| A director recorded with a future start signed and printed from today; one with a future end was dropped at once (JOURNEYS-1) | is-in-office.test.ts, officers-in-office-rule.test.ts, tests/integration/officers-in-office.test.ts |
+| "End appointment" could not correct a wrong future end date | tests/integration/officers-in-office.test.ts, officer-term-text.test.ts |
+| An intake item could be linked only to one of the first records of a list, and by name, so to the wrong one of two with the same name (JOURNEYS-3) | tests/integration/intake-link-search.test.ts, tests/intake-link-browser.test.ts |
+| Typing in a company picker that already had a company went behind the old name | tests/intake-link-browser.test.ts |
+| After a save a select showed the choice from before, and a second save sent that back (JOURNEYS-6) | tests/select-after-save-browser.test.ts |
+| A new company started with 31 December as its year end, so deadlines were made for a date nobody chose (JOURNEYS-12) | companies/new/page.test.tsx |
+| Editing a fee, a default fee or an agreement fee changed its currency to SGD and lost its custom label, order or tiers; the history did not say so (MONEY-6, MAINTAIN-1, MAINTAIN-2) | tests/integration/fee-edit-keeps-the-rest.test.ts, read-fee-line-form.test.ts, agreements-fixes.test.ts |
+| A filing made up to a service's end date earned no fee once the service was ended, also when the end date was still ahead (MONEY-8) | tests/integration/billing-ended-service.test.ts |
+| A web page embedded in a Word file put pictures from the server's disk or network into the PDF (SECURITY-1) | safe-word-copy.test.ts, generated-document-word-edit.test.ts, word-template-generation.test.ts |
+| LibreOffice was given the server's whole environment | convert-docx-to-pdf.test.ts |
+| The Roles page said Manager and Staff work on "assigned companies"; they see all (SECURITY-3) | role-description.test.ts |
+| A signed document still offered "Send for e-signing" as its main button (LOOKS-1) | documents/generated/[id]/page.test.tsx, GeneratedMoreMenu.test.tsx |
+| Long company names in Billing were cut with no "…"; the publishing card broke its links letter by letter (LOOKS-9, LOOKS-10) | tests/long-words-on-screen-browser.test.ts |
+| A filing billed by one service was billed again by a former service once the first was ended or paused (found in review) | tests/integration/billing-ended-service.test.ts |
+| "Review again" could bring back a bill beside another service's bill for the same filing | tests/integration/billing-ended-service.test.ts |
+| A small Word file could keep the server busy for hours: the new encoding check, and the older check of how deep a file is nested | word-check-speed.test.ts |
+| A Word file with its own data in GB2312 or Shift_JIS, or with an "encoding" attribute further on, was refused | holds-embedded-page.test.ts |
+| An OpenDocument text dressed as a Word file reached LibreOffice unchecked | safe-word-copy.test.ts, convert-docx-to-pdf.test.ts |
+| An officer's end date still to come could be changed but not taken back | tests/officer-end-date-browser.test.ts, tests/integration/officers-in-office.test.ts |
+| Link to a record said "No contact matches." to a person who may not read contacts | tests/intake-link-browser.test.ts, documents/intake/page.test.tsx |
+| A backup over 50 MB failed with the limit for uploads, and was built in memory as a whole | tests/integration/backup-reliability.test.ts, tar-archive.test.ts, backup-units.test.ts |
+| A scheduled backup that failed left its job green ("Ran 1 of 1") and was not tried again before the next turn | backup-reliability.test.ts |
+| Nobody was told that no backup was scheduled, or that the last good one was old | build-backup-notices.test.ts, backup-reliability.test.ts, backup-view.test.ts |
+| One damaged file made every backup fail | backup-reliability.test.ts |
+| A Word template file the disk refused to read was called missing, and the backup looked good | workspace-backup-template-files.test.ts |
+| A backup that had left files out showed as a green "Completed" | backup-view.test.ts |
+| After a crash a workspace stayed read-only until somebody restored or imported, and a cut-off backup stayed "In progress" for ever | backup-reliability.test.ts |
+| A job whose work failed in every workspace showed as succeeded | job-result.test.ts, judge-job-status.test.ts |
+| With a damaged file, the last backup that still had it whole was removed after the number to keep, and Home said nothing | tests/integration/backup-review.test.ts, split-surplus-backups.test.ts, build-backup-notices.test.ts |
+| A restore kept a damaged file and counted it as put back | backup-review.test.ts, workspace-backup-template-files.test.ts |
+| A backup with more records than a restore opens showed as good without a word | backup-view.test.ts, backup-review.test.ts |
+| A backup cut off by a restore stayed "In progress" until the server restarted | backup-review.test.ts |
+| A disk that filled up while files were put back gave "Something went wrong" | backup-review.test.ts |
+| A backup whose checksum could not be read left its whole file on disk | backup-review.test.ts |
+Each test was seen to fail with its fix taken out.
+
+| Bug | Pinned by |
+|---|---|
+| Rewording a question or a choice put the new words over answers already given (DOCUMENTS-4) | response-questions.test.ts, forms-answer-wording.test.ts |
+| The answers to a removed question were not shown on the page, in the PDF or in the export (DOCUMENTS-5) | response-questions.test.ts, export-columns.test.ts, build-pdf-items.test.ts, ResponseAnswersCard.test.tsx, forms-answer-wording.test.ts |
+| Of two people editing one question, the second undid the first without a word (DOCUMENTS-10) | forms-answer-wording.test.ts, question-version.test.ts, save-form-field-action.test.ts |
+| "Send to intake" on a response sent nothing and opened the whole inbox (LOOKS-2) | responses/[rid]/page.test.tsx |
+| A link to an intake item showed "All caught up" when nothing else was waiting | intake/page.test.tsx |
+| Plain text under an ID number key went to the AI unmasked once its question was removed | response-questions.test.ts, automation-ai-review.test.ts |
+| A draft or open page sent after a rewording was stored under words the person may not have seen, without a note | forms-answer-wording.test.ts |
+| An answer was in no export column or PDF when an information block or hidden question took its question's key | response-questions.test.ts, export-columns.test.ts, ResponseAnswersCard.test.tsx |
+| The respondent's own PDF could carry staff notes and removed hidden answers | forms-answer-wording.test.ts |
+| "This question was edited after this answer" stood beside a blank answer | build-pdf-items.test.ts, ResponseAnswersCard.test.tsx |

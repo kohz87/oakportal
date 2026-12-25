@@ -1,10 +1,11 @@
 import type { JobStatus } from "@/generated/prisma/client";
+import { PROBLEMS_PREFIX } from "./job-result";
 
-export type JobHealth = "ok" | "late" | "failed" | "waiting";
+export type JobHealth = "ok" | "problems" | "late" | "failed" | "waiting";
 
 export interface JobStatusInput {
   intervalMs: number;
-  last: { status: JobStatus; startedAt: Date } | null;
+  last: { status: JobStatus; startedAt: Date; detail?: string | null } | null;
   // When any job first ran in this system; tells a new install from a stopped scheduler.
   firstRunAt: Date | null;
   now: Date;
@@ -20,5 +21,6 @@ export function judgeJobStatus(input: JobStatusInput): JobHealth {
     return input.now.getTime() - input.firstRunAt.getTime() > allowed ? "late" : "waiting";
   }
   if (input.last.status === "FAILED") return "failed";
-  return input.now.getTime() - input.last.startedAt.getTime() > allowed ? "late" : "ok";
+  if (input.now.getTime() - input.last.startedAt.getTime() > allowed) return "late";
+  return input.last.detail?.startsWith(PROBLEMS_PREFIX) ? "problems" : "ok";
 }

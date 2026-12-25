@@ -120,7 +120,7 @@ prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general mee
 prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
 prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})
 prisma/seed-data/docs/count-document-rows.ts — Count the document rows (templates, generated documents, vault, requests) in one workspace, for the seed summary
-prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with repeat blocks over the officers
+prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with a list of the officers and a signature block for each director
 prisma/seed-data/docs/engagement-letter-doc.ts — Made-up engagement letter. Uses the catalogue placeholders, a typed fee ("engagement.fee") and two partials
 prisma/seed-data/docs/extra-document-data.ts — Each entry becomes a page
 prisma/seed-data/docs/partial-names.ts — Reference names of the seeded partials ({{> name}})
@@ -177,6 +177,7 @@ prisma/seed-data/forms/ux/ux-form-types.ts — Types and constants for the made-
 prisma/seed-data/esigning/seed-esigning.ts — Four made-up envelopes (draft, sent, completed, voided) built through the real e-signing services
 prisma/seed-data/esigning/make-envelope.ts — Builds one envelope: draft, generated document, sequential signers, signature fields, optional send
 prisma/seed-data/esigning/sign-as-recipient.ts — Signs as one signer through the public signing services (token, consent, signature)
+prisma/seed-data/esigning/find-directors.ts — The seeded directors of a company as signers, tied to their officer and contact records
 prisma/seed-data/esigning/find-finalised-document.ts — Finds a finalised generated document for a company and template
 prisma/seed-data/esigning/signature-data-url.ts — A small made-up signature image as a PNG data URL
 prisma/seed-data/billing/billing-seed-data.ts — sample fees, skipped service, dates, waiver reason

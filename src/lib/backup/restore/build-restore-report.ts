@@ -14,7 +14,7 @@ export function buildRestoreReport(
   const notices = ["Roles, permissions, memberships and the audit history were kept as they are.", ...credentialNotices(credentials)];
   const missing = run.archive.missingFileIds.size;
   if (missing > 0) {
-    notices.push(missing + " stored files were already missing on disk when the backup was made; their records are restored and the files stay missing.");
+    notices.push(missing + " stored files were already missing or damaged on disk when the backup was made; their records are restored, the backup has no copy of the files.");
   }
   if (run.upgrade) notices.push(...run.upgrade.notices);
   const cleared = models.filter((entry) => run.archive.absentModels.includes(entry.model) && entry.removed > 0);

@@ -21,7 +21,8 @@ export default async function Page() {
     incorporationDate: "",
     primarySsicCode: "",
     primarySsicDescription: "",
-    fye: "12-31",
+    // Nobody has said it yet: a year end that was only filled in would build deadlines from it.
+    fye: "",
     ownerUserId: ctx.userId ?? "",
     ...BLANK_EXTRA_DEFAULTS,
   };

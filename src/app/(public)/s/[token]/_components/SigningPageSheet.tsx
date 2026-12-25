@@ -10,7 +10,7 @@ import { PageCanvas } from "./PageCanvas";
 import { useNearScreen } from "./use-near-screen";
 import { useShownSize } from "./use-shown-size";
 
-// One page of a document: the picture (when the document is loaded and the page is near), then other people's pictures, then
+// One page of a document: the picture (when the document is loaded and the page is near), then what other people have put on it, then
 // the signer's field buttons. The boxes are always here, so a jump has something to land on before any canvas is drawn.
 export function SigningPageSheet({
   src,
@@ -62,7 +62,7 @@ export function SigningPageSheet({
     <div ref={ref} className="sgn-page" style={{ aspectRatio }} data-page={pageNumber} data-current={holdsCurrent ? "true" : undefined}>
       {ready ? <PageCanvas src={src} pageNumber={pageNumber} near={near} /> : null}
       {marks.map((mark) => (
-        <OtherSignature key={mark.key} mark={mark} />
+        <OtherSignature key={mark.key} mark={mark} size={size} />
       ))}
       {fields.map((field) => (
         <Fragment key={field.id}>

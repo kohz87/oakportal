@@ -51,7 +51,9 @@ export async function finishEnvelopeCompletion(
     const filingCopies: SignedCopyForFiling[] = [];
     for (const doc of bundle.documents) {
       const { bytes } = await stampEnvelopeDocument(ctx, bundle, doc.id, fontReport);
-      const name = signedCopyName(doc.fileName);
+      const boxes = new Set(bundle.fieldDefinitions.filter((field) => field.documentId === doc.id).map((field) => field.id));
+      const isSigned = bundle.values.some((value) => value.signatureFileId !== null && boxes.has(value.fieldDefinitionId));
+      const name = signedCopyName(doc.fileName, isSigned);
       const issued = await storeIssuedArtifact(ctx, {
         envelopeId,
         documentId: doc.id,
@@ -64,7 +66,7 @@ export async function finishEnvelopeCompletion(
       fingerprints.push({ documentId: doc.id, signedSha256: issued.sha256 });
       signed.push({ documentId: doc.id, name, storedFileId: issued.storedFileId, originalFileName: doc.fileName });
       mailDocs.push({ documentId: doc.id, name, signed: { artifactId: issued.artifact.id, storedFileId: issued.storedFileId, size: bytes.byteLength }, combined: null });
-      filingCopies.push({ documentId: doc.id, fileName: doc.fileName, sha256: issued.sha256, size: bytes.byteLength, fromGenerated: doc.sourceKind === "GENERATED" });
+      filingCopies.push({ documentId: doc.id, fileName: doc.fileName, sha256: issued.sha256, size: bytes.byteLength, fromGenerated: doc.sourceKind === "GENERATED", isSigned });
     }
     // APP_PUBLIC_URL only: the certificate is never reissued, so the staff address (APP_URL) must not be printed on it.
     const publicAddress = process.env.APP_PUBLIC_URL?.trim().replace(/\/+$/, "");

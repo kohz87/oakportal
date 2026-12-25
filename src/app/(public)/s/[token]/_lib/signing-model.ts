@@ -29,7 +29,8 @@ export interface SigningAnswers {
   initials: string;
 }
 
-export interface OtherMark {
+/** What another signer has put in one box: a picture, or the words as they print. */
+export type OtherMark = {
   key: string;
   documentId: string;
   page: number;
@@ -37,10 +38,8 @@ export interface OtherMark {
   y: number;
   width: number;
   height: number;
-  kind: "signature" | "initials";
   signerName: string;
-  imageUrl: string;
-}
+} & ({ kind: "signature" | "initials"; imageUrl: string } | { kind: "text"; text: string });
 
 export interface PageSize {
   width: number;
@@ -50,6 +49,8 @@ export interface PageSize {
 export interface FieldProblemNote {
   fieldId: string;
   message: string;
+  /** Where the letters that can't be printed stand in this answer. */
+  at?: number[];
 }
 
 export type SignatureKind = "signature" | "initials";
@@ -64,3 +65,6 @@ export interface FieldGuide {
   noun: "signed" | "done";
   onNext(): void;
 }
+
+/** What the page says of others on the documents: they may still fill in boxes, or what they filled in could not be read. */
+export type OthersNote = "filling" | "unread";

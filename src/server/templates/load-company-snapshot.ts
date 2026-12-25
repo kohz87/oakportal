@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import type { CompanySnapshot, ContactSnapshot } from "@/lib/templates/build-template-data-types";
+import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { loadCompanyDetails } from "./load-company-details";
 import { loadPreviewContact } from "./load-preview-contact";
 
@@ -42,7 +43,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       select: { fullAddress: true },
     }),
     db.companyOfficer.findMany({
-      where: { companyId: company.id, isCurrent: true },
+      where: { companyId: company.id, ...inOfficeWhere() },
       orderBy: { name: "asc" },
       select: {
         id: true,

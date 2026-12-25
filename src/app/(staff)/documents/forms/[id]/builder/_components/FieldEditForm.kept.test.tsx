@@ -47,4 +47,15 @@ describe("saving a question", () => {
     expect(preventDefault).toHaveBeenCalledOnce();
     expect(formAction).not.toHaveBeenCalled();
   });
+
+  it("posts the version it was opened with, and shows what the save says about earlier answers", () => {
+    const parts = (extra: object) => {
+      const form = FieldEditForm({ ...props, field: { ...field, version: "v1" }, ...extra } as FieldEditFormProps) as { props: { children: unknown[] } };
+      return form.props.children.filter((child): child is { type: string; props: Record<string, unknown> } => typeof child === "object" && child !== null && "props" in child);
+    };
+    expect(parts({}).find((child) => child.props.name === "seenVersion")?.props.value).toBe("v1");
+    const note = "2 answers were given under the old wording. They keep it.";
+    expect(parts({ state: { ok: true, note } }).find((child) => child.props.role === "status")?.props.children).toBe(note);
+    expect(parts({ state: { ok: true } }).some((child) => child.props.role === "status")).toBe(false);
+  });
 });

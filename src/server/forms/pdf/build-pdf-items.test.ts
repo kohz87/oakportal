@@ -119,3 +119,30 @@ describe("buildPdfItems", () => {
     expect(repeat?.kind === "repeat" ? repeat.repeat.entries[0]?.fields[1] : null).toMatchObject({ text: "", signatureSrc: png, width: 50 });
   });
 });
+
+describe("buildPdfItems wording kept with the response", () => {
+  const labels = (items: ReturnType<typeof buildPdfItems>) => items.map((item) => (item.kind === "field" ? item.field.label : item.kind === "info" ? item.block.title || item.block.html : "repeat"));
+  const base = { answers: { a: "one", gone: ["u1"], old: "two" }, uploadNames: new Map<string, string>() };
+
+  it("prints questions no longer on the form last, under their own heading, each file once", () => {
+    const files = [{ fieldKey: "gone", name: "passport.pdf" }, { fieldKey: null, name: "loose.pdf" }];
+    const items = buildPdfItems({ ...base, fields: [field({ key: "a", label: "A" })], removed: [field({ key: "old", label: "Old" }), field({ key: "gone", label: "Gone", type: "FILE_UPLOAD" })], files });
+    expect(labels(items)).toEqual(["A", "Attachments", "Questions no longer on the form", "Old", "Gone"]);
+    expect(items.flatMap((item) => (item.kind === "field" ? item.field.files : []))).toEqual(["loose.pdf", "passport.pdf"]);
+  });
+
+  it("notes the question known to be edited, and says once at the top when nobody can tell", () => {
+    const fields = [field({ key: "a", label: "A" }), field({ key: "old", label: "Old" })];
+    const known = buildPdfItems({ ...base, fields, files: [], edited: { edited: new Set(["old"]), maybeEdited: false } });
+    expect(known.map((item) => (item.kind === "field" ? (item.field.note ?? null) : "info"))).toEqual([null, "This question was edited after this answer."]);
+    const maybe = labels(buildPdfItems({ ...base, fields, files: [], edited: { edited: new Set(), maybeEdited: true } }));
+    expect(maybe[0]).toContain("Some questions may have been edited after they were answered.");
+    expect(maybe.slice(1)).toEqual(["A", "Old"]);
+  });
+
+  it("puts no note beside a question nobody answered", () => {
+    const items = buildPdfItems({ ...base, answers: { b: "" }, fields: [field({ key: "a" }), field({ key: "b" })], files: [], edited: { edited: new Set(["a", "b"]), maybeEdited: false } });
+    expect(items).toHaveLength(2);
+    expect(JSON.stringify(items)).not.toContain("was edited");
+  });
+});

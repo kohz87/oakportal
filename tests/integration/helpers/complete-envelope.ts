@@ -12,6 +12,7 @@ import { makePdfBytes } from "./make-pdf-bytes";
 import { tokenFromLink } from "./token-from-link";
 import type { makeVaultUser } from "./make-vault-user";
 import { appliedBoxes } from "./applied-boxes";
+import { sessionVersionOf } from "./session-version-of";
 
 const PNG_DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAUCAYAAADRA14pAAAAKklEQVR4nO3PAQ0AAAzCMPyb/nVA2mQClgAMuJEMGzbcnWHDhrszDFDlAd9M8hwFonkOAAAAAElFTkSuQmCC";
@@ -46,7 +47,7 @@ export async function completeEnvelope(staff: Awaited<ReturnType<typeof makeVaul
   if (!link) throw new Error("The signing link did not resolve");
   const signer = publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId);
   const now = new Date();
-  await recordConsent(signer, { recipientId: link.recipientId, envelopeId, ip: "203.0.113.7", userAgent: "vitest", now });
+  await recordConsent(signer, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId, ip: "203.0.113.7", userAgent: "vitest", now });
   const done = await submitSignature(signer, {
     envelopeId,
     recipientId: link.recipientId,

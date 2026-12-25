@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { getStorageProvider } from "./get-storage-provider";
+import { StoredFileDamagedError } from "./stored-file-damaged-error";
 
 // Reads a stored file for the active workspace only. Checks the checksum before returning the bytes.
 export async function readStoredFile(ctx: Ctx, fileId: string) {
@@ -14,6 +15,6 @@ export async function readStoredFile(ctx: Ctx, fileId: string) {
   }
   const bytes = await provider.get(file.storageKey);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
-  if (sha256 !== file.sha256) throw new Error("Stored file failed its checksum.");
+  if (sha256 !== file.sha256) throw new StoredFileDamagedError();
   return { file, bytes };
 }

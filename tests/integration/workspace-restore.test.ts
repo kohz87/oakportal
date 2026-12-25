@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { gzipBytes } from "@/lib/backup/gzip-bytes";
+import { gzipBytes } from "../helpers/old-backup/gzip-bytes";
 import { LOCKED_BACKUP_MIME_TYPE } from "@/lib/backup/lock/lock-constants";
 import { BACKUP_MIME_TYPE } from "@/lib/backup/backup-format";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -13,8 +13,7 @@ import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { storeFile } from "@/lib/storage/store-file";
-import { buildWorkspaceArchive } from "@/server/backups/build-workspace-archive";
-import { collectBackupPayload } from "@/server/backups/collect-backup-payload";
+import { buildBackupInMemory } from "../helpers/old-backup/build-backup-in-memory";
 import { createWorkspaceBackup } from "@/server/backups/create-workspace-backup";
 import { readSchemaMigration } from "@/server/backups/read-schema-migration";
 import { restoreWorkspaceBackup } from "@/server/backups/restore-workspace-backup";
@@ -87,7 +86,7 @@ async function seed(label: string): Promise<Fixture> {
 
 // Every exported model's rows as sorted lines, leaving out the audit log (a restore adds its own entry, by design).
 async function snapshot(ctx: Ctx): Promise<Record<string, string[]>> {
-  const payload = await collectBackupPayload(ctx);
+  const payload = await buildBackupInMemory(ctx);
   const out: Record<string, string[]> = {};
   for (const entry of payload.dataEntries) {
     const model = entry.name.replace(/^data\//, "").replace(/\.ndjson$/, "");
@@ -196,7 +195,7 @@ describe("restoring a workspace backup", () => {
 
   it("refuses a backup from a different schema migration and changes nothing", async () => {
     const fx = await seed("restore-schema");
-    const built = await buildWorkspaceArchive(fx.ctx, { createdAt: new Date(), schemaMigration: "20200101000000_old_schema" });
+    const built = await buildBackupInMemory(fx.ctx, { createdAt: new Date(), schemaMigration: "20200101000000_old_schema" });
     const id = await storeFakeBackup(fx.ctx, gzipBytes(built.archive), BACKUP_MIME_TYPE, "Old schema backup");
     await db.company.update({ where: { id: fx.companyId }, data: { name: "Changed Name Pte Ltd" } });
     const before = await snapshot(fx.ctx);
@@ -205,7 +204,7 @@ describe("restoring a workspace backup", () => {
     expect(await db.workspaceBackup.count({ where: { workspaceId: fx.workspaceId, name: { startsWith: "Before restore" } } })).toBe(0);
     // The same archive with the current migration is accepted, so it was the migration that was refused.
     const current = await readSchemaMigration(fx.ctx);
-    const ok = await buildWorkspaceArchive(fx.ctx, { createdAt: new Date(), schemaMigration: current });
+    const ok = await buildBackupInMemory(fx.ctx, { createdAt: new Date(), schemaMigration: current });
     const okId = await storeFakeBackup(fx.ctx, gzipBytes(ok.archive), BACKUP_MIME_TYPE, "Current schema backup");
     await restoreWorkspaceBackup(fx.ctx, { backupId: okId, confirm: "RESTORE" });
     expect((await db.company.findUniqueOrThrow({ where: { id: fx.companyId } })).name).toBe("Changed Name Pte Ltd");
@@ -215,7 +214,7 @@ describe("restoring a workspace backup", () => {
     const fx = await seed("restore-foreign-a");
     const other = await seed("restore-foreign-b");
     const current = await readSchemaMigration(fx.ctx);
-    const built = await buildWorkspaceArchive(other.ctx, { createdAt: new Date(), schemaMigration: current });
+    const built = await buildBackupInMemory(other.ctx, { createdAt: new Date(), schemaMigration: current });
     const id = await storeFakeBackup(fx.ctx, gzipBytes(built.archive), BACKUP_MIME_TYPE, "Someone else's backup");
     await expect(restoreWorkspaceBackup(fx.ctx, { backupId: id, confirm: "RESTORE" })).rejects.toThrow(/another workspace/);
   }, TIMEOUT);

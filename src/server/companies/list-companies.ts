@@ -15,7 +15,7 @@ import { toCompanyListRow } from "./to-company-list-row";
 // Lists companies (live only unless includeDeleted) with per-stage counts for the same search and owner filters.
 // The order is by name without regard to capitals unless input.sort names a column; the sort covers the whole list, then the page is cut from it.
 // Ordering by name loads only ids and names of the whole list; a column sort loads the (small, plain) list fields of every match and the
-// owner and address lookups only when that column needs them. Other fields and lookups are loaded for the page alone.
+// owner, address and officer lookups only when that column needs them. Other fields and lookups are loaded for the page alone.
 export async function listCompanies(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(listCompaniesSchema, input);
   await requirePermission(ctx, "companies", "read");
@@ -36,15 +36,13 @@ export async function listCompanies(ctx: Ctx, input: unknown) {
     total = names.length;
   } else {
     const everyone = await scoped.company.findMany({ where, orderBy: [{ id: "asc" }], select: COMPANY_LIST_SELECT });
-    const wide = args.sort?.key === "ownerName" || args.sort?.key === "address";
-    const lookups = wide ? await loadCompanyListLookups(ctx, everyone) : null;
-    const all = everyone.map((row) => toCompanyListRow(row, lookups && row.ownerUserId ? (lookups.owners.get(row.ownerUserId) ?? null) : null, lookups?.addressOf.get(row.id) ?? null));
+    const wide = args.sort !== undefined && ["ownerName", "address", "officerCount"].includes(args.sort.key);
+    const all = everyone.map(wide ? await loadCompanyListLookups(ctx, everyone) : (row) => toCompanyListRow(row, null, null, 0));
     const ordered = sortRows(sortRows(all, { key: "name", dir: "asc" }, companySortValue), args.sort, companySortValue);
     const ids = paginateRows(ordered, page, limit).map((row) => row.id);
     pageFound = ids.flatMap((id) => everyone.filter((row) => row.id === id));
     total = all.length;
   }
-  const lookups = await loadCompanyListLookups(ctx, pageFound);
-  const rows = pageFound.map((row) => toCompanyListRow(row, row.ownerUserId ? (lookups.owners.get(row.ownerUserId) ?? null) : null, lookups.addressOf.get(row.id) ?? null));
+  const rows = pageFound.map(await loadCompanyListLookups(ctx, pageFound));
   return { rows, total, stageCounts: await stageCountsPromise };
 }

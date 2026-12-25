@@ -2,6 +2,7 @@ import type { FormField } from "@/generated/prisma/client";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
 import { choiceEditorLabel } from "@/server/forms/choice-editor-label";
 import { classifyFieldOptions } from "@/server/forms/classify-field-options";
+import { questionVersion } from "@/server/forms/question-version";
 import { readOptionsColumn } from "@/server/forms/read-options-column";
 import { isIdNumberField } from "@/server/forms/is-id-number-field";
 import { hasUnsupportedCondition } from "@/server/forms/has-unsupported-condition";
@@ -32,6 +33,7 @@ export function toEditableField(field: FormField, questions: readonly FormField[
   const repeat = toRepeatEditable(field, questions);
   return {
     id: field.id,
+    version: questionVersion(field),
     key: field.key,
     label: field.label,
     type: field.type,

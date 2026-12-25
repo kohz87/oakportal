@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { PDFDocument } from "pdf-lib";
 import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
-import { PermissionError } from "@/lib/errors";
+import { ConflictError, PermissionError } from "@/lib/errors";
 
 // The outcome of fixing a signer's email and resending. The mail transport and the sender are faked: "ok" sends, "maybe" throws the
 // may-have-been-sent error, "fail" throws a plain error. The transport is "outbox" when the local outbox would take the mail.
@@ -33,6 +33,10 @@ import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { deliverSignerLink } from "@/server/esigning/deliver-signer-link";
 import { fixEmailAndResend } from "@/server/esigning/fix-email-and-resend";
+import { fixRecipientEmail } from "@/server/esigning/fix-recipient-email";
+import { loadSigningSession } from "@/server/esigning/public/load-signing-session";
+import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
+import { recordConsent } from "@/server/esigning/public/record-consent";
 import { getRecipientLink } from "@/server/esigning/get-recipient-link";
 import { notifyActivatedSigners } from "@/server/esigning/public/notify-activated-signers";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
@@ -42,6 +46,7 @@ import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients
 import { signerLinkOutcomeText } from "@/app/(staff)/documents/esigning/[id]/_lib/signer-link-outcome-text";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { waitForLock } from "./helpers/wait-for-lock";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"], ["esigning", "READ"], ["esigning", "UPDATE"], ["esigning", "APPROVE"],
@@ -333,5 +338,39 @@ describe("fixing a signer's email and resending their link", () => {
     state.attempts = 0;
     await expect(deliverSignerLink(reader.ctx, { envelopeId, recipientId: meiId })).rejects.toBeInstanceOf(PermissionError);
     expect(state.attempts).toBe(0);
+  });
+
+  it("asks the new person to agree: the consent and the opening of the one before are cleared, and the trail keeps them", async () => {
+    const { envelopeId, meiId } = await sentEnvelope("EMAIL");
+    const { sessionVersion } = await signerRow(meiId);
+    const wrong = { recipientId: meiId, envelopeId, sessionVersion, ip: "203.0.113.66", userAgent: "ZZ wrong device", now: new Date() };
+    await recordConsent(publicSigningCtx(staff.workspaceId, MEI, meiId), wrong);
+    await fixRecipientEmail(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_NEW_EMAIL });
+    expect(await signerRow(meiId)).toMatchObject({ email: MEI_NEW_EMAIL, consentedAt: null, consentIp: null, consentUserAgent: null, viewedAt: null });
+    const session = await loadSigningSession(publicSigningCtx(staff.workspaceId, MEI, meiId), { recipientId: meiId, accessVerified: true, now: new Date() });
+    expect(session.state).toBe("consent");
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "CONSENTED", ipAddress: "203.0.113.66" } })).toBe(1);
+  });
+
+  it("changes nothing for a signer who signed while the correction waited for the signing lock", async () => {
+    const { envelopeId, meiId } = await sentEnvelope("SHARE_LINK");
+    let fixing: Promise<unknown> = Promise.resolve();
+    await db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${envelopeId}))`;
+      fixing = fixRecipientEmail(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_NEW_EMAIL }).then(() => "changed", (err: unknown) => err);
+      await waitForLock(tx);
+      await tx.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { status: "SIGNED", signedAt: new Date() } });
+    });
+    expect(await fixing).toBeInstanceOf(ConflictError);
+    expect((await signerRow(meiId)).email).toBe(MEI_EMAIL);
+  });
+
+  it("does not record the consent of somebody whose link was replaced a moment before", async () => {
+    const { envelopeId, meiId } = await sentEnvelope("SHARE_LINK");
+    const { sessionVersion } = await signerRow(meiId);
+    await fixRecipientEmail(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_NEW_EMAIL });
+    const late = recordConsent(publicSigningCtx(staff.workspaceId, MEI, meiId), { recipientId: meiId, envelopeId, sessionVersion, ip: null, userAgent: null, now: new Date() });
+    await expect(late).rejects.toBeInstanceOf(ConflictError);
+    expect((await signerRow(meiId)).consentedAt).toBeNull();
   });
 });

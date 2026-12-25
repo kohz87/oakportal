@@ -55,6 +55,9 @@ describe.skipIf(!existsSync(chromePath()))("the whole seed", () => {
     expect(first.status).toBe(0);
     // One notice is left a draft on purpose.
     expect(await counted()).toEqual({ documents: "9", finalised: "8", blank: "0", envelopes: "4" });
+    // The resolution is signed by the company's own directors, each in the signature block of their own.
+    const boxes = await query('SELECT o.name, f.type, f."anchorKey" IS NOT NULL AS "onBlock" FROM "EsigningDocumentFieldDefinition" f JOIN "EsigningEnvelopeRecipient" r ON r.id = f."recipientId" JOIN "EsigningEnvelope" e ON e.id = f."envelopeId" JOIN "CompanyOfficer" o ON o.id = r."officerId" AND o."companyId" = e."companyId" WHERE e.title LIKE \'Directors%\' AND f.type = \'SIGNATURE\' ORDER BY o.name', own.href);
+    expect(boxes).toEqual([{ name: "Ahmad Rahman", type: "SIGNATURE", onBlock: true }, { name: "Joyce Lee", type: "SIGNATURE", onBlock: true }]);
     expect(run("node_modules/tsx/dist/cli.mjs", "prisma/seed.ts").status).toBe(0);
     expect(await counted()).toEqual({ documents: "9", finalised: "8", blank: "0", envelopes: "4" });
   }, 300_000);

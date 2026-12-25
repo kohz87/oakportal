@@ -6,15 +6,16 @@ import { GeneratedMoreMenu } from "./GeneratedMoreMenu";
 // The menu is shut until clicked, so it is drawn open here.
 vi.mock("@/components/ui", () => ({
   Button: ({ children }: { children: ReactNode }) => <button>{children}</button>,
+  ButtonLink: ({ children, href }: { children: ReactNode; href: string }) => <a href={href}>{children}</a>,
   MoreMenu: ({ children }: { children: (close: () => void) => ReactNode }) => children(() => undefined),
 }));
 vi.mock("./ArchiveToggleForm", () => ({ ArchiveToggleForm: () => <button>Archive</button> }));
 vi.mock("./RenameDialog", () => ({ RenameDialog: () => null }));
 vi.mock("./DeleteDocumentDialog", () => ({ DeleteDocumentDialog: () => null }));
 
-const render = (archived: boolean, canDelete: boolean) =>
+const render = (archived: boolean, canDelete: boolean, sendAgainHref: string | null = null) =>
   renderToStaticMarkup(
-    <GeneratedMoreMenu documentId="d1" title="ZZ UX TEST Letter" archived={archived} finalizedNote={null} vaultDocumentId={null} canDelete={canDelete} deleteBlocker={null} />,
+    <GeneratedMoreMenu documentId="d1" title="ZZ UX TEST Letter" archived={archived} finalizedNote={null} sendAgainHref={sendAgainHref} vaultDocumentId={null} canDelete={canDelete} deleteBlocker={null} />,
   );
 
 describe("GeneratedMoreMenu", () => {
@@ -29,5 +30,10 @@ describe("GeneratedMoreMenu", () => {
     expect(html).toContain(">Delete<");
     expect(html).not.toContain(">Archive<");
     expect(render(false, true)).toContain(">Archive<");
+  });
+
+  it("offers to send a signed document again, and says nothing of it for others", () => {
+    expect(render(false, true, "/documents/esigning/new?generated=d1")).toContain('<a href="/documents/esigning/new?generated=d1">Send again for signing</a>');
+    expect(render(false, true)).not.toContain("Send again");
   });
 });

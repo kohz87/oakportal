@@ -4,7 +4,7 @@ import { readFieldValidation } from "@/lib/forms/validation/read-field-validatio
 import type { EditableField } from "../_lib/editable-field";
 import { FieldRulesFields } from "./FieldRulesFields";
 
-const base = { id: "q1", key: "visit", label: "Visit date", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
+const base = { id: "q1", version: "v1", key: "visit", label: "Visit date", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
 
 describe("FieldRulesFields", () => {
   it("shows the date groups for a date question with the stored rules as hidden originals", () => {

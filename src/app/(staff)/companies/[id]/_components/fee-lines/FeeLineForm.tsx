@@ -10,7 +10,8 @@ import type { ActionState } from "../../../../_shared/action-result";
 import { FormError } from "../../../../_shared/FormError";
 import { createFeeLineAction } from "../../actions/create-fee-line-action";
 import { updateFeeLineAction } from "../../actions/update-fee-line-action";
-import { FEE_FREQUENCY_OPTIONS, FEE_TIMING_OPTIONS, FEE_TRIGGER_OPTIONS } from "./fee-line-options";
+import { feeFrequencyOptions } from "./fee-frequency-options";
+import { FEE_TIMING_OPTIONS, FEE_TRIGGER_OPTIONS } from "./fee-line-options";
 import type { FeeLineListRow } from "./fee-line-types";
 import { FeeLineTiers } from "./FeeLineTiers";
 
@@ -39,18 +40,18 @@ export function FeeLineForm({ companyId, clientServiceId, line, onDone }: FeeLin
     <form {...formProps} className="svc-form">
       <input type="hidden" name="companyId" value={companyId} />
       {line ? <input type="hidden" name="id" value={line.id} /> : <input type="hidden" name="clientServiceId" value={clientServiceId} />}
-      <input type="hidden" name="displayOrder" value={line?.displayOrder ?? 0} />
+      {line?.tieredPricing && !tiers ? <input type="hidden" name="tiersUnread" value="on" /> : null}
       <Field label="Description">
         <TextInput name="description" required maxLength={500} defaultValue={line?.description ?? ""} aria-invalid={errors.description ? true : undefined} />
         <FieldMessages name="description" messages={errors.description} />
       </Field>
       <div className="svc-two">
-        <Field label="Amount (SGD)">
+        <Field label={"Amount (" + (line?.currency ?? "SGD") + ")"}>
           <TextInput name="amount" inputMode="decimal" required placeholder="220.00, or 0 when included" defaultValue={line?.amount ?? ""} aria-invalid={errors.amount ? true : undefined} />
           <FieldMessages name="amount" messages={errors.amount} />
         </Field>
         <Field label="Cadence">
-          <SelectInput name="billingFrequency" options={FEE_FREQUENCY_OPTIONS} defaultValue={line?.billingFrequency ?? "ANNUALLY"} />
+          <SelectInput name="billingFrequency" options={feeFrequencyOptions(line)} defaultValue={line?.billingFrequency ?? "ANNUALLY"} />
           <FieldMessages name="billingFrequency" messages={errors.billingFrequency} />
         </Field>
       </div>

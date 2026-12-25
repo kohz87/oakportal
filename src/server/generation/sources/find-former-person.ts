@@ -20,7 +20,7 @@ export async function findFormerPerson(ctx: Ctx, input: { companyId: string; key
   const [today, then] = [sgToday(), sgToday(since)];
   const endedSince = (date: Date | null, recorded: Date) => (date !== null && date > then) || recorded >= since;
   const left =
-    officers.some((row) => (!row.isCurrent || (row.cessationDate !== null && row.cessationDate <= today)) && endedSince(row.cessationDate, row.updatedAt)) ||
+    officers.some((row) => (row.cessationDate === null ? !row.isCurrent : row.cessationDate <= today) && endedSince(row.cessationDate, row.updatedAt)) ||
     holders.some((row) => !row.isCurrent && endedSince(row.transferDate, row.updatedAt)) ||
     links.some((row) => row.deletedAt !== null && row.deletedAt >= since);
   const own = officers[0]?.name ?? holders[0]?.name;

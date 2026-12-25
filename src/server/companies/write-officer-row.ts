@@ -10,7 +10,7 @@ import { withoutIdSecrets } from "./without-id-secrets";
 
 export type OfficerRowInput = z.output<typeof addOfficerSchema>;
 
-// Writes one officer inside a transaction the caller opened: the row, the company's officer count and the audit entry.
+// Writes one officer inside a transaction the caller opened: the row and the audit entry.
 // The caller has checked the permission, the linked contact and that the company is live. A plain ID number is
 // encrypted and hashed; only last4 is kept readable.
 export async function writeOfficerRow(tx: ScopedTx, ctx: Ctx, input: OfficerRowInput) {
@@ -18,8 +18,6 @@ export async function writeOfficerRow(tx: ScopedTx, ctx: Ctx, input: OfficerRowI
   const row = await tx.companyOfficer.create({
     data: { ...fields, workspaceId: ctx.workspaceId, ...idNumberFields(idNumber) },
   });
-  const currentOfficerCount = await tx.companyOfficer.count({ where: { companyId: fields.companyId, isCurrent: true } });
-  await tx.company.update({ where: { id: fields.companyId }, data: { currentOfficerCount } });
   await writeAudit(tx, ctx, {
     action: "COMPANY_OFFICER_ADDED",
     resource: "companies",

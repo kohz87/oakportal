@@ -62,6 +62,7 @@ model StoredFile {
 
   @@unique([workspaceId, id])
   @@index([workspaceId])
+  @@index([workspaceId, sha256])
 }
 
 model OutboxEmail {

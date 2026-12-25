@@ -1,5 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { isInOffice } from "@/lib/companies/is-in-office";
 import { getScopedDb } from "@/lib/db/scoped";
+import { sgToday } from "@/lib/deadlines/sg-today";
 import { NotFoundError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -24,7 +26,7 @@ export async function getCompany(ctx: Ctx, input: unknown) {
 
   const [officers, shareholders, shareCapital, addresses, formerNames, charges, auditor, links, sharePointFolder, notes] =
     await Promise.all([
-      db.companyOfficer.findMany({ where: { companyId }, orderBy: [{ isCurrent: "desc" }, { name: "asc" }] }),
+      db.companyOfficer.findMany({ where: { companyId }, orderBy: { name: "asc" } }),
       db.companyShareholder.findMany({ where: { companyId }, orderBy: [{ isCurrent: "desc" }, { name: "asc" }] }),
       db.shareCapital.findMany({ where: { companyId }, orderBy: { effectiveDate: "desc" } }),
       db.companyAddress.findMany({ where: { companyId }, orderBy: [{ isCurrent: "desc" }, { createdAt: "desc" }] }),
@@ -66,9 +68,13 @@ export async function getCompany(ctx: Ctx, input: unknown) {
   };
   const labelOf = await loadCompanyLabel(ctx, ordered.map((detail) => detail.companyId));
 
+  // isCurrent as it is today, by the dates (isInOffice), for every page and tool that reads this.
+  const today = sgToday();
+  const register = officers.map((officer) => ({ ...withoutIdSecrets(officer), isCurrent: isInOffice(officer, today) })).sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent));
+
   return toPlain({
-    company: { ...company, ownerName: company.ownerUserId ? (owners.get(company.ownerUserId) ?? null) : null },
-    officers: officers.map(withoutIdSecrets),
+    company: { ...company, currentOfficerCount: register.filter((officer) => officer.isCurrent).length, ownerName: company.ownerUserId ? (owners.get(company.ownerUserId) ?? null) : null },
+    officers: register,
     shareholders: shareholders.map(withoutIdSecrets),
     shareCapital,
     addresses,

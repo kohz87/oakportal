@@ -1,4 +1,5 @@
 import type { ResponseFilter, ResponseStatusFilter } from "@/server/forms/responses/response-filter";
+import { countNoun } from "@/lib/labels/count-noun";
 import { formatDateTime } from "@/lib/time/format-date-time";
 
 export interface ExportDetailsInput {
@@ -14,6 +15,8 @@ export interface ExportDetailsInput {
   limit: number;
   drafts: number;
   includeDrafts: boolean;
+  /** Responses with no stored wording on a form that was changed after they were sent. */
+  wordingUnknown: number;
 }
 
 const STATUS_WORDS: Record<ResponseStatusFilter, string> = {
@@ -53,6 +56,9 @@ export function exportDetailsRows(input: ExportDetailsInput): string[][] {
     ["Responses exported", input.matched > input.responses ? input.responses + " of " + input.matched : String(input.responses)],
     ...(input.matched > input.responses
       ? [["Note", "An export holds at most " + input.limit + " responses, newest first. Choose a date range to export the rest."]]
+      : []),
+    ...(input.wordingUnknown > 0
+      ? [["Question wording", countNoun(input.wordingUnknown, "response") + " may stand under newer wording than was answered: questions may have been edited after these answers."]]
       : []),
     ["Drafts exported", input.includeDrafts ? String(input.drafts) : "Not included"],
   ];

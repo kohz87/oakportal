@@ -16,6 +16,7 @@ import { givenCompanyName } from "@/server/forms/given-company-name";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listCompanyOptions } from "@/server/companies/list-company-options";
 import { findConnectorInUse } from "@/server/connectors/find-connector-in-use";
+import { intakeHref } from "../../../../intake/_lib/intake-href";
 import { responseCompanyLabel } from "../../../_lib/response-company-label";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
 import { readAiReview } from "@/server/forms/read-ai-review";
@@ -52,7 +53,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const { submission, form, fields, links, reviewState, tags, proposal, files, idNumbersMasked } = view;
+  const { submission, form, fields, removedFields, edited, links, reviewState, tags, proposal, files, idNumbersMasked } = view;
   // ID numbers kept as imported are shown masked; the same permission as a contact's ID number reveals them (audited).
   const canReveal = idNumbersMasked && ctx.actor === "person" && (await hasPermission(ctx, "contacts", "update"));
   const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
@@ -75,7 +76,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
     (await hasPermission(ctx, "automations", "approve")) &&
     (await hasPermission(ctx, "automations", "read")) &&
     (await findAiReviewAutomation(ctx, id)) !== null;
-  const [picksCompany, picksContact] = await Promise.all([hasPermission(ctx, "companies", "read"), hasPermission(ctx, "contacts", "read")]);
+  const [picksCompany, picksContact, seesIntake] = await Promise.all([hasPermission(ctx, "companies", "read"), hasPermission(ctx, "contacts", "read"), hasPermission(ctx, "intake", "read")]);
   const companyOptions = canUpdate && picksCompany ? await listCompanyOptions(ctx, { includeIds: links.company.id ? [links.company.id] : [] }) : [];
   const hidden = (noun: string) => "Linked (you can't view this " + noun + ")";
   return (
@@ -95,14 +96,14 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
               <Icon name="docs" size={16} />
               Download PDF
             </a>
-            <ButtonLink href="/documents/intake" variant="primary" icon="inbox">Send to intake</ButtonLink>
+            {proposal && seesIntake ? <ButtonLink href={intakeHref(null, proposal.id)} variant="primary" icon="inbox">Open in intake</ButtonLink> : null}
             {canDelete ? <ResponseDeleteButton formId={id} submissionId={rid} /> : null}
           </>
         }
       />
       <div className="row">
         <div className="grow esg-col">
-          <ResponseAnswersCard fields={fields} answers={answers} nameChecks={readNameCheckResults(submission.metadata)} />
+          <ResponseAnswersCard fields={fields} removed={removedFields} edited={edited} answers={answers} nameChecks={readNameCheckResults(submission.metadata)} />
         </div>
         <div className="side-col">
           <ResponseReviewCard
@@ -131,7 +132,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
             formId={id}
             submissionId={rid}
             files={files}
-            labelOf={(fieldKey) => fields.find((field) => field.key === fieldKey)?.label ?? null}
+            labelOf={(fieldKey) => [...removedFields, ...fields].find((field) => field.key === fieldKey)?.label ?? null}
             canDelete={canDelete}
           />
           {canReveal ? <RevealResponseIdsButton formId={id} submissionId={rid} /> : null}

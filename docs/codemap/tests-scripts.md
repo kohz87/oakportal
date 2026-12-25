@@ -117,6 +117,12 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
 tests/integration/esigning-other-signatures.test.ts — Other signers' signatures and the sender name on the signing page: who may see them and when, and the session-ended redirect
+tests/integration/resolution-signature-blocks.test.ts — Who signs the seeded resolution, and the old one with typed lines, in the real print
+tests/integration/esigning-source-changes.test.ts — A document or vault file changed, unlocked or deleted before or after signing, and the names of the files that come back
+tests/integration/esigning-decline-voided.test.ts — Declining, voiding and correcting an email at the same moment: whichever comes second changes nothing
+tests/integration/esigning-other-answers.test.ts — What earlier signers typed, ticked and dated on a later signer's page, and the line about others still filling in
+tests/integration/esigning-deleted-company.test.ts — A draft of a deleted company is not sent, also when the two happen at the same moment
+tests/integration/esigning-auto-sign-reads-first.test.ts — One-press signing leads to the ordinary page when others filled in words or ticks (the date of signing alone does not count)
 tests/integration/esigning-per-box.test.ts — Each signature and initials box must be applied on its own: finish refusals, saved progress per box and older saved progress
 tests/integration/esigning-seed-sign.test.ts — The demo seed's signing step applies every signature box
 tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
@@ -298,6 +304,10 @@ tests/integration/intake-extraction.test.ts — Integration tests, mocked AI pro
 tests/integration/intake-bizfile-new-company.test.ts — Integration tests for reading a BizFile as a new company: proposal, approval, existing UEN, clashes (mocked AI)
 tests/integration/intake-bizfile-new-company-review.test.ts — Integration tests for correcting a BizFile new company before creating it, the agent duplicate guard and the saved-reading offer
 tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, a draft edit closing it, and the audit wording for a cancelled draft.
+tests/integration/billing-ended-service.test.ts — The filing fee of an ended service, and one bill for one filing: ended, paused, archived, two ended services, two runs at once, and properties over any dates and any order of events
+tests/integration/fee-edit-keeps-the-rest.test.ts — Editing a fee, default fee or agreement fee keeps currency, custom label, order and tiers, and audits currency and cadence
+tests/integration/intake-link-search.test.ts — An intake item is linked by id among records of the same name, past the first list
+tests/integration/officers-in-office.test.ts — Every reader of officers on the days around an appointment and a cessation, and the database filter equals isInOffice
 tests/integration/billing-engine.test.ts — engine integration tests (9)
 tests/integration/billing-seed.test.ts — seed integration test
 tests/integration/forms-public-fixes.test.ts — Tests for forms public fixes (this area).
@@ -321,12 +331,20 @@ tests/integration/mcp-settings.test.ts — MCP and token integration tests
 tests/integration/recycle-bin.test.ts — bin list, restore and guarded purge
 tests/integration/recycle-bin-details.test.ts — who deleted each bin record and the generated-document detail line
 tests/integration/workspace-backups.test.ts — workspace backups; prune test uses scheduled backups
+tests/integration/backup-reliability.test.ts — over 50 MB, damaged files, disk errors, failed schedules and their notice, clean-up after a crash
+tests/integration/backup-review.test.ts — the last whole backup is kept, damaged files are replaced on restore, full disk, record limit, cut-off and unreadable backups
 tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
 tests/date-boxes-without-today.test.ts — Lists the date boxes with no Today button; fails when one is added or dropped
 tests/document-tabs-browser.test.ts — The document tabs in Chrome: 1 to 30 documents from 390 to 1920 px, by mouse, finger and keyboard
+tests/signing-other-answers-browser.test.ts — What an earlier signer filled in stands inside its box, in Chrome
+tests/intake-link-browser.test.ts — Links an intake item to a company and contact found by search, by id, in Chrome
+tests/long-words-on-screen-browser.test.ts — Long company names in Billing and the publishing card, measured in Chrome at three widths
+tests/officers-in-office-rule.test.ts — Static check: no reader filters officers on the stored isCurrent flag by itself
+tests/select-after-save-browser.test.ts — A select shows the saved choice after saving twice, in Chrome, for every way a staff form saves
+tests/officer-end-date-browser.test.ts — Remove end date on the Officers card, in Chrome
 tests/envelope-signers-browser.test.ts — The signers and copies of an envelope in Chrome from 390 to 1440 px: nothing wider than its box, no words over each other, no menu cut off
 tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
 tests/no-stray-checkboxes.test.ts — Fails when a new checkbox appears: on/off settings use TogglePill
@@ -1056,6 +1074,7 @@ tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outc
 tests/migration/existing-workspace-import-guard.test.ts — Also covers the already-a-member case
 
 ## tests/lint
+tests/lint/invariants-table.test.ts — docs/INVARIANTS.md counts its rows right and numbers each once
 tests/lint/codemap-jobs.test.ts — Tests: codemap job lines
 tests/lint/violation.ts — Violation (a line and a message) and LintRule (path and text in, violations out) types
 tests/lint/list-source-files.ts — listSourceFiles(): repo-relative files under a folder that pass a filter, in stable order
@@ -1100,6 +1119,7 @@ tests/helpers/template-doc-arbitraries.ts — Random template blocks (fields, pa
 tests/helpers/make-section-node.ts — makeSectionNode(id, body): one section node as the editor writes it
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/find-elements.ts — finds elements in the tree a component returns
+tests/helpers/hand-made-word-file.ts — A small Word file with any body, relationships and parts, for files nobody would make in Word
 tests/helpers/mock-react-hooks.ts — state, refs and effects for calling a component as a function in a test
 tests/helpers/stub-react-hooks.ts — stubReactHooks: stand-ins for React state hooks, to call a client component as a function in tests
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
@@ -1116,8 +1136,23 @@ tests/helpers/fake-graph/read-fake-body.ts — reads a request body for the reco
 tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a RecordedRequest
 tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
+tests/helpers/old-backup/build-backup-in-memory.ts — makes a backup the way the versions before 25 Dec 2026 did, to prove such files still restore
+tests/helpers/old-backup/build-tar-archive.ts — a ustar archive in memory
+tests/helpers/old-backup/bytes-from.ts — all bytes of a stream
+tests/helpers/old-backup/entries-of.ts — packed bytes as archive entries
+tests/helpers/old-backup/gunzip-bytes.ts — unpacks gzip bytes
+tests/helpers/old-backup/gzip-bytes.ts — gzip bytes
+tests/helpers/old-backup/open-locked-bytes.ts — opens a locked file held in memory
+tests/helpers/old-backup/pieces-of.ts — cuts bytes into chunks
+tests/helpers/old-backup/read-restore-archive.ts — reads and checks a backup held in memory
+tests/helpers/old-backup/read-tar-entries.ts — files of a ustar archive in memory
+tests/helpers/old-backup/seal-backup-bytes.ts — locks backup bytes with the password that is set
+tests/helpers/old-backup/seal-locked-backup.ts — the old in-memory seal of a locked file
+tests/helpers/old-backup/tar-entry.ts — type of an archive entry in memory
+tests/helpers/old-backup/with-file-handle.ts — runs a function on bytes put in a temporary file
 tests/helpers/make-live-example.ts — A live document made from a template in a test, with the sections its rules, defaults and these ticks give
 tests/helpers/open-live-screen.ts — Puts the live document screen on a page in a real Chrome, with its two actions stood in for
+tests/helpers/posted-by-form.ts — What a drawn form posts
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
@@ -1242,6 +1277,9 @@ tests/integration/forms-review-state.test.ts — Integration tests for review st
 tests/integration/forms-signature.test.ts — Integration: a drawn signature on the public form (PNG stored whole, typed name, refusals)
 tests/integration/forms-staff-notice.test.ts — Integration tests for the staff email on submit (mail mocked, never to the respondent)
 tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
+tests/integration/helpers/wait-for-lock.ts — Waits until another connection waits for a lock the test holds
+tests/integration/helpers/sent-field-envelope.ts — A sent envelope with any documents, signers and boxes, and the ways to act as each signer
+tests/integration/helpers/session-version-of.ts — The version of a signer's page as it stands now, for consent and decline calls
 tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
 tests/integration/helpers/mail-leaves.ts — Test double: writes mail to the outbox but reports it as sent by smtp
 tests/integration/helpers/make-response-fixture.ts — A workspace with one staff member (all forms permissions unless given), a made-up published form with a name, a company, an email question
@@ -1372,11 +1410,13 @@ tests/helpers/load-print-before-fonts.ts — Builds the printing code as it was 
 tests/helpers/print-own-word-file.ts — The Word file Oakportal makes of the printable page of a converted template, printed by LibreOffice
 tests/helpers/printable-word.ts — A made-up Word file that is whole enough for LibreOffice to print
 tests/helpers/read-pdf-fonts.ts — How many pages a PDF has, and the names of the fonts inside it
+tests/helpers/rich-word-file.ts — A Word file made by LibreOffice with header, footer, footnote, link, pictures, chart and an embedded font
 tests/helpers/same-print.ts — What a print comparison says of two prints that are the same, or differ as given
 tests/helpers/texts-of-pdf.ts — What stands where in a PDF by pdf.js's own list of texts, a second opinion beside the print comparison
 tests/helpers/without-installed-fonts.ts — Runs something as on a server that has none of the document fonts installed
 tests/helpers/word-lost-looks.ts — Made-up Word files with looks Oakportal has not, each with the note that has to hold it
 tests/helpers/word-print-bodies.ts — Made-up Word files that must print in Oakportal as they do in Word
+tests/helpers/typed-lines-resolution-doc.ts — The seeded resolution as it was before signature blocks, with typed lines
 tests/helpers/word-print-shapes.ts — More made-up Word files that must print as in Word: numbers, rows over pages, lines through text, colours
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/date-pick-heard-browser.test.ts — In Chrome: a calendar pick reaches a parent's React onChange, and the form closing card warns and asks

@@ -10,6 +10,7 @@ import { ConflictError, ValidationError } from "@/lib/errors";
 import { convertDocxToPdf } from "@/lib/pdf/convert-docx-to-pdf";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { openDocxZip } from "@/lib/templates/oak-doc/open-docx-zip";
+import { refuseEmbeddedPages } from "@/lib/templates/oak-doc/refuse-embedded-pages";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { storeFile } from "@/lib/storage/store-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -51,6 +52,7 @@ export async function saveWordDocumentContent(
   // openDocxZip refuses a file that is not a zip; a zip without the main part is not a Word document either.
   const zip = await openDocxZip(bytes);
   if (!zip.file("word/document.xml")) throw new ValidationError("That is not a Word document.");
+  await refuseEmbeddedPages(zip);
   const unfilled = await rescanWordMissing(ctx, doc, bytes);
   const pdf = await convertDocxToPdf(bytes);
   const pdfBytes = pdf.kind === "pdf" ? pdf.bytes : null;

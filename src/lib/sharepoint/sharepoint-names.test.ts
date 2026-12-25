@@ -100,4 +100,11 @@ describe("signedFileName", () => {
     expect(signedFileName("Share transfer")).toBe("Share transfer (signed).pdf");
     expect(suffixedFileName(signedFileName("x".repeat(400)), 12).length).toBeLessThanOrEqual(255);
   });
+
+  it("says that a document nobody signed was sent for reading, and keeps saying so when the title is cut", () => {
+    expect(signedFileName("Fee table (sent for reading)")).toBe("Fee table (sent for reading).pdf");
+    const long = signedFileName("x".repeat(400) + " (sent for reading)");
+    expect(long.endsWith("x (sent for reading).pdf")).toBe(true);
+    expect(suffixedFileName(long, 12).length).toBeLessThanOrEqual(255);
+  });
 });

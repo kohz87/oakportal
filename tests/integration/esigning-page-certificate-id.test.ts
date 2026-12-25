@@ -24,6 +24,7 @@ import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "CREATE"],
@@ -90,7 +91,7 @@ async function signWithLink(url: string, name: string, now: Date) {
   const link = await resolveSigningToken(tokenFrom(url));
   if (!link) throw new Error("The link did not resolve");
   const ctx = publicSigningCtx(link.workspaceId, name, link.recipientId);
-  await recordConsent(ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ip, userAgent, now });
+  await recordConsent(ctx, { recipientId: link.recipientId, sessionVersion: await sessionVersionOf(link.recipientId), envelopeId: link.envelopeId, ip, userAgent, now });
   return submitSignature(ctx, {
     envelopeId: link.envelopeId,
     recipientId: link.recipientId,
