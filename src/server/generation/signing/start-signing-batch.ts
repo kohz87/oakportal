@@ -11,7 +11,7 @@ import { signingBatchId } from "./signing-batch-id";
 const sendKeySchema = z.string().regex(/^[A-Za-z0-9-]{8,80}$/, "Reload the page and try again.");
 const MAX_TURNS = 20;
 
-// Starts the drafts of a batch that goes for signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh, a copy of the tab or a press
+// Starts the drafts of a batch whose envelopes can be made next (makeBatchEnvelope), the same way as any batch, but one page's (sendKey) only once: a second press, a refresh, a copy of the tab or a press
 // after a lost answer gets the documents of the first, and so never a second envelope. With other answers than the first was started with, it starts anew only while
 // nothing of the first was made.
 export async function startSigningBatch(ctx: Ctx, input: unknown, sendKey: string) {
@@ -33,5 +33,5 @@ export async function startSigningBatch(ctx: Ctx, input: unknown, sendKey: strin
     if (there.items) return { batchId, items: there.items };
     if (!there.setAside && !(await setAsideBatch(ctx, batchId))) break;
   }
-  throw new ConflictError("These documents were already made for signing, by an earlier press or in another tab. Look in E-signing and Generated documents before you send them again.");
+  throw new ConflictError("These documents were already made, by an earlier press or in another tab. Look in Generated documents and E-signing before you make them again.");
 }

@@ -1,6 +1,10 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { readItemResolutions } from "@/lib/templates/resolutions/read-item-resolutions";
+import { readItemAgreement } from "./agreement/read-item-agreement";
+import { withChosenAgreement } from "./agreement/with-chosen-agreement";
+import { documentTemplate } from "./resolutions/document-template";
 import { readOwnValues } from "./read-own-values";
 import { loadBatchTemplates } from "./sections/load-batch-templates";
 
@@ -14,17 +18,27 @@ export async function loadBatchItemContext(ctx: Ctx, batchId: string, itemId: st
     db.documentGenerationBatch.findFirst({ where: { id: batchId, deletedAt: null } }),
     db.documentTemplate.findFirst({ where: { id: item.templateId, deletedAt: null }, select: { id: true } }),
     db.generatedDocument.findFirst({ where: { id: item.generatedDocumentId, deletedAt: null } }),
-    db.documentGenerationBatchItem.findMany({ where: { batchId }, orderBy: { displayOrder: "asc" }, select: { templateId: true, templateVersion: true } }),
+    db.documentGenerationBatchItem.findMany({ where: { batchId }, orderBy: { displayOrder: "asc" }, select: { templateId: true, templateVersion: true, generatedDocumentId: true, configuration: true } }),
   ]);
   if (!batch) throw new NotFoundError("Batch not found.");
   if (!live || !document) throw new NotFoundError("This document is no longer available.");
   if (!document.companyId) throw new ValidationError("This document has no company to take its data from.");
   const refs = new Map(siblings.map((row) => [row.templateId, { id: row.templateId, version: row.templateVersion }]));
   const { templates, partials } = await loadBatchTemplates(ctx, [...refs.values()]);
-  const template = templates.find((row) => row.id === item.templateId);
-  if (!template) throw new NotFoundError("This document is no longer available.");
-  // The shared values, with those a person typed for this document only.
-  const master = { ...((batch.masterFieldValues ?? {}) as Record<string, string>), ...readOwnValues(item.configuration) };
-  return { master, item, template, templates, partials, document: { ...document, companyId: document.companyId } };
+  if (!templates.some((row) => row.id === item.templateId)) throw new NotFoundError("This document is no longer available.");
+  const shared = (batch.masterFieldValues ?? {}) as Record<string, string>;
+  // Each document of the company has a template of its own, with its resolutions in it, and all of them say what kind of value a question holds.
+  const mates = await db.generatedDocument.findMany({ where: { id: { in: siblings.map((row) => row.generatedDocumentId) }, companyId: document.companyId }, select: { id: true } });
+  const sources = await Promise.all(siblings.flatMap((row) => {
+    const template = templates.find((one) => one.id === row.templateId);
+    if (!template || !(row.generatedDocumentId === document.id || mates.some((mate) => mate.id === row.generatedDocumentId))) return [];
+    const own = readItemResolutions(row.configuration) ?? undefined;
+    // Only what this document itself prints can stop it.
+    const tell = row.generatedDocumentId === document.id ? undefined : () => undefined;
+    return [documentTemplate(ctx, { template, own, master: { ...shared, ...readOwnValues(row.configuration) }, preset: null, partials }, tell).then((made) => ({ id: row.generatedDocumentId, ...made }))];
+  }));
+  const mine = sources.find((one) => one.id === document.id)!;
+  // master: the shared values, with those a person typed for this document only and those of the agreement chosen for it.
+  return { master: await withChosenAgreement(ctx, mine.master, readItemAgreement(item.configuration)), item, template: mine.template, templates: sources.map((one) => one.template), partials: new Map(sources.flatMap((one) => [...one.partials])), document: { ...document, companyId: document.companyId } };
 }
 

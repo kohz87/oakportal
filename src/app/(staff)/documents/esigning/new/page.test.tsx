@@ -11,7 +11,10 @@ vi.mock("../../../_shared/read-company-scope", () => ({ readCompanyScope: async 
 vi.mock("./_lib/find-prefill", () => ({ findPrefill: () => null }));
 vi.mock("./_lib/prefill-blocked-reason", () => ({ prefillBlockedReason: () => null }));
 vi.mock("./_data/load-envelope-view", () => ({ loadEnvelopeView: async () => ({ status: "DRAFT" }) }));
-vi.mock("./_lib/to-wizard-state", () => ({ toWizardState: () => ({}) }));
+vi.mock("./_lib/to-wizard-state", () => ({ toWizardState: () => ({ step: 4 }) }));
+vi.mock("./_data/load-open-places", () => ({ loadOpenPlaces: async () => ({ unsignedBlocks: false, guessed: true }) }));
+vi.mock("./_data/load-place-notes", () => ({ loadPlaceNotes: async () => ({ placesWaiting: true, placesSuggested: false }) }));
+vi.mock("./_lib/check-step", () => ({ checkStep: (_state: unknown, open: { guessed: boolean }) => (open.guessed ? 3 : 5) }));
 vi.mock("./_components/NewEnvelopeWizard", () => ({ NewEnvelopeWizard: () => null }));
 
 import Page from "./page";
@@ -45,5 +48,14 @@ describe("New envelope page", () => {
     const el = await Page({ searchParams: Promise.resolve(query) });
     scope.companyId = undefined;
     expect(el.props.initial.companyId).toBe(expected);
+  });
+
+  it("opens a draft where it was left, and one made ready elsewhere (?check=1) at the step that needs somebody", async () => {
+    const step = async (query: Record<string, string>) => (await Page({ searchParams: Promise.resolve(query) })).props.initial.step;
+    expect([await step({ envelope: "e1" }), await step({ envelope: "e1", check: "1" })]).toEqual([4, 3]);
+  });
+
+  it("tells a resumed draft what is noted of its places, also without ?check=1", async () => {
+    for (const query of [{ envelope: "e1" }, { envelope: "e1", check: "1" }]) expect((await Page({ searchParams: Promise.resolve(query) })).props.initial).toMatchObject({ placesWaiting: true, placesSuggested: false });
   });
 });

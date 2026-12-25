@@ -19,6 +19,6 @@ export const listTemplatesTool = defineMcpTool({
     const offered = rows.filter((row) => row.isActive && !row.wordFileMissing && row.wordNeeds.length === 0 && !row.wordNeedsAgreement && !asking.has(row.id));
     // The same keys generate_document accepts.
     const needed = await listNeededKeys(ctx, offered.map((row) => row.id));
-    return offered.map((row) => toAgentTemplate(row, needed.get(row.id) ?? []));
+    return offered.map((row) => toAgentTemplate(row, needed.get(row.id) ?? { keys: [], withText: null }));
   },
 });

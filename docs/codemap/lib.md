@@ -209,7 +209,6 @@ src/lib/esigning-fields/fit-text-box.ts — Pure layout of text in a field box: 
 src/lib/esigning-fields/fit-text-box.test.ts — Tests the text box layout.
 src/lib/esigning-fields/sort-signer-fields.ts — The order a signer reads fields in: page, top to bottom, left to right.
 src/lib/esigning/documents-changed-message.ts — What a page is told that shows an envelope's documents as they were before
-src/lib/esigning/word-to-decide.ts — What is said of a document of a Word file nobody has decided about
 src/lib/http-status-of.test.ts — Tests for httpStatusOf
 src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 
@@ -805,7 +804,7 @@ src/lib/templates/date-text.ts — "25 Nov 2026" in Singapore time, or null when
 src/lib/templates/empty-template-doc.ts — The document a new template starts with: one empty paragraph
 src/lib/templates/escape-html.ts — Escapes text for HTML content and attribute values
 src/lib/templates/name-missing-fields.ts — A preview with each gap under its plain name instead of its code
-src/lib/templates/name-missing-fields.test.ts — Tests that only gaps are renamed
+src/lib/templates/name-missing-fields.test.ts — Tests that only gaps are renamed, and that a preview tells the looks of one date apart
 src/lib/templates/drop-doubled-stop.test.ts — Tests for dropDoubledStop
 src/lib/templates/drop-doubled-stop.ts — Drops a value's closing full stop when the sentence's own full stop follows, so no ".." prints
 src/lib/templates/fill-tokens-doubled-stop.test.ts — Tests: HTML fill prints one full stop
@@ -1552,11 +1551,15 @@ src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
 src/lib/templates/field-look/date-patterns.ts — The ways of printing a date a person picks from, as the patterns format-pattern-date.ts reads; a field can have any other pattern of the same parts too (is-field-date-pattern.ts)
+src/lib/templates/field-look/field-ground.ts — The green ground of a field in a preview, as an inline style
+src/lib/templates/field-look/field-placeholder.ts — What stands for a field in a template or preview: its plain name, and an example of the date look it prints in
+src/lib/templates/field-look/field-placeholder.test.ts — Tests that two looks that print differently are shown differently
 src/lib/templates/field-look/field-look-of.ts — How a field with these marks prints, or null: as it is typed or recorded
 src/lib/templates/field-look/field-look-schema.ts — What the mark of a field may hold when it is saved: a date pattern, keys of the list and nothing else
 src/lib/templates/field-look/field-look-types.ts — The mark on the {{key}} text of a template, or on a live field, that says how the field prints its value
 src/lib/templates/field-look/is-field-date-pattern.test.ts — Which date patterns a field can have
 src/lib/templates/field-look/is-field-date-pattern.ts — Whether a stored value is a date pattern a field can print: only parts of a day, month, year or weekday with plain signs between them, and at least one part
+src/lib/templates/field-look/leading-zero-words.ts — What the tooltip of a date field adds when it prints a leading zero
 src/lib/templates/field-look/print-field-look.test.ts — How a field prints dates and capitals
 src/lib/templates/field-look/print-field-look.ts — A value as its field prints it: in the date pattern and the letters the field asks for, by the code that fills a Word template
 src/lib/templates/field-look/split-paragraphs.ts — The printed inside of a paragraph that is one field whose blank lines start new paragraphs: closed and opened again at each, looking the same
@@ -1565,7 +1568,7 @@ src/lib/templates/render-image.ts — A picture in a made document
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
 src/lib/labels/field-label.test.ts — Tests for fieldLabel
-src/lib/labels/field-label.ts — Placeholder key to plain label text ("custom.agm_time" is "AGM time")
+src/lib/labels/field-label.ts — Placeholder key to plain label text ("custom.agm_time" is "AGM time"); a word twice in a row is said once
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
 
 ## SharePoint (Phase 9.3)
@@ -1692,6 +1695,15 @@ src/lib/live-doc/sign-keys.invariants.test.ts — Property tests that a signatur
 src/lib/live-doc/find-live-change-problem.ts — Why a changed document cannot have come from the stored one, or null
 src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not belong together, or null
 src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
+src/lib/live-doc/follow-resolutions.ts — A document somebody wrote in, with the resolutions its answers give it now: moved, new and taken out ones, each with its own words
+src/lib/live-doc/resolution-parts.ts — The parts of a document that move as one when its resolutions change
+src/lib/live-doc/typed-resolution-copies.ts — The typed or blank resolutions that stand in a document where its template keeps its place for them
+src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote or changed in typed resolutions, their headings and wordings too, for the sections the list makes of them
+src/lib/templates/resolutions/switched-by-place.ts — Resolutions of an older draft whose place or subject was switched off stay off, each by itself
+src/lib/live-doc/blank-resolution.ts — What somebody wrote in the blank resolution, as an item of the list
+src/lib/live-doc/take-blank-resolution.ts — A document with its blank resolution as another reading has it: to clear it or have it back
+src/lib/live-doc/write-out-fields.ts — Text of a live document with some of its fields as plain words
+src/lib/live-doc/follow-resolutions.invariants.test.ts — Property tests: own words stay with their resolution whatever happens to the list
 src/lib/live-doc/list-field-nodes.ts — Every live field under a node, in the order they are read
 src/lib/live-doc/list-printed-ids.ts — The ID numbers the text prints: whose each one is, and the field's name as the audit gives it ("officer.idNumber")
 src/lib/live-doc/live-change-summary.ts — What an edit changed, for the audit and History: counts, field keys and section ids, never a value, a name or the wording
@@ -2115,6 +2127,8 @@ src/lib/templates/oak-doc/to-tiptap/agreement-letter.test.ts — Tests convertin
 src/lib/templates/oak-doc/to-tiptap/compare-converted-words.test.ts — Tests that lost capitals and changed date forms count as other words
 src/lib/templates/oak-doc/to-tiptap/converted-looks.invariants.test.ts — Any looks of a Word file stay the same through saving, printing and reading back
 src/lib/templates/oak-doc/to-tiptap/converter-version.ts — The converter's version number: reports of an older one can no longer be relied on
+src/lib/templates/oak-doc/to-tiptap/conversion-check.ts — What a person has done with a converted template, from its versions: nothing, saved its text, or said that it is corrected
+src/lib/templates/oak-doc/to-tiptap/conversion-check.invariants.test.ts — Property test: a version put back is again what it was then, and a closed one stays closed after any other change
 src/lib/templates/oak-doc/to-tiptap/date-pattern-code.ts — A date pattern of a Word file as a code for the report: its day, month and year parts and signs, with an x for every other letter, so that no wording gets in
 src/lib/templates/oak-doc/to-tiptap/drawn-line.ts — A line of a Word file as one of ours, null for none
 src/lib/templates/oak-doc/to-tiptap/drop-signing-space.ts — Takes away the blank lines right before a signature block, which has its own room to sign
@@ -2237,6 +2251,28 @@ src/lib/templates/tabs/tab-page-css.ts — The rule that draws the line under an
 src/lib/templates/tabs/tab-step.ts — Without a stop of its own a tab goes to the next of these, in points: half an inch, as in Word
 src/lib/templates/resolutions/subject-line-key.ts — The field that prints the subject line typed above the first resolution
 src/lib/templates/resolutions/subject-line-of.ts — The subject line above the first resolution in the text typed for the resolutions, or undefined when there is none
+src/lib/templates/resolutions/resolution-list-schema.ts — The list of resolutions of one document: each from a standard clause or in own words, on or off, and the subject line
+src/lib/templates/resolutions/resolution-clause.ts — Type: a standard clause as a resolution uses it, or what is wrong with it
+src/lib/templates/resolutions/clause-choice.ts — Type: a standard clause as "Add item" offers it
+src/lib/templates/resolutions/read-resolution-preset.ts — The resolutions a template starts with, from how they are stored (Oakcloud's form too)
+src/lib/templates/resolutions/resolutions-from-text.ts — The resolutions of an older "## HEADING" text, as items in own words
+src/lib/templates/resolutions/resolutions-text-key.ts — The key under which the text of the resolutions is given
+src/lib/templates/resolutions/literal-text.ts — Typed text in which nothing is read as a field
+src/lib/templates/resolutions/resolutions-to-text.ts — The resolutions as the "## HEADING" text a Word template takes them in
+src/lib/templates/resolutions/start-resolutions.ts — The resolutions a document starts with: its own, else the older text, else its template's
+src/lib/templates/resolutions/start-resolutions.invariants.test.ts — Property tests: every word typed for the resolutions is in them, and a stored one is never missing in silence
+src/lib/templates/resolutions/number-copies.ts — Numbers each further resolution from a clause that is in the list already, so that it has questions of its own
+src/lib/templates/resolutions/copy-key.ts — The key a question has in a further copy of a clause
+src/lib/templates/resolutions/copy-clause.ts — A standard clause as a further copy uses it, with questions of its own
+src/lib/templates/resolutions/put-resolution-text.ts — Text of a template with one of its fields written out
+src/lib/templates/resolutions/resolution-text-blocks.ts — Own wording of a resolution as paragraphs that look like the template's
+src/lib/templates/resolutions/resolution-sections.ts — One resolution as sections of its document
+src/lib/templates/resolutions/compose-resolutions.ts — A template with the resolutions of one document written into the place it has for them
+src/lib/templates/resolutions/is-resolution-section.ts — Whether a section of a document was made from its list of resolutions
+src/lib/templates/resolutions/is-item-section.ts — Whether a section is switched by the list of resolutions, so that it needs no switch of its own
+src/lib/templates/resolutions/has-resolution-slot.ts — Whether a template has a section that repeats for resolutions
+src/lib/templates/resolutions/takes-subject.ts — Whether a template has a line for the subject of its resolutions
+src/lib/templates/resolutions/read-item-resolutions.ts — The resolutions a batch item was started with
 src/lib/templates/margins/describe-margins.ts — Page margins in words, for the history and the settings: "25.4 mm top, 20 mm right, 25.4 mm bottom, 20 mm left"
 src/lib/templates/margins/margin-sides.ts — The sides of a page in the order CSS and the history name them
 src/lib/templates/margins/margin-vars.ts — The margins of its own as the values the paper on screen reads (templates.css), so its lines are as long as in print
@@ -2246,6 +2282,7 @@ src/lib/templates/margins/own-margins-of.ts — The page margins a template or l
 src/lib/templates/margins/own-margins.test.ts — Any page margins stay the same from the template to its page, live document, History and Word file
 src/lib/templates/margins/page-attrs.ts — The top-node attributes of a text made from a template or live document: the font and spacing of the whole text and the page margins it has of its own
 src/lib/templates/margins/page-margins-schema.ts — The page margins a template can have of its own, in millimetres to a hundredth
+src/lib/templates/margins/paper.ts — Type: the page a document prints on, its size and margins
 
 ## src/lib/templates/agreement
 src/lib/templates/agreement/agreement-block-html.ts — What one agreement block prints for an agreement, for the editors, by the renderer that prints the letter
@@ -2261,6 +2298,7 @@ src/lib/templates/agreement/fill-layout.ts — A copy of a piece of layout with 
 src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout of an agreement block cannot be printed, or null
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
+src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
 src/lib/templates/agreement/is-layout-node.ts — True for a piece of layout that holds only what a table or a list of lines can
 src/lib/templates/agreement/layout-text.ts — The words under a node of an agreement block's layout
 src/lib/templates/agreement/layout-words.ts — The fixed words of an agreement block's layout, in order, and the block with one of them changed

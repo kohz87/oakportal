@@ -51,4 +51,16 @@ describe("intake inbox page", () => {
     expect(html).toContain("THE ITEM");
     expect(html).not.toContain("All caught up");
   });
+
+  // What the class does is seen in Chrome: tests/intake-asked-browser.test.ts.
+  it("marks the row of cards when a link names the item, and not otherwise", async () => {
+    state.items = 60;
+    state.item = { id: "zzproposal1" };
+    const asked = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ item: "zzproposal1" }) }));
+    const plain = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+    state.items = 0;
+    state.item = null;
+    expect(asked).toContain('class="row intake-asked"');
+    expect(plain).not.toContain("intake-asked");
+  });
 });

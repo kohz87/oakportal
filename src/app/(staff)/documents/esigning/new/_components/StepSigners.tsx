@@ -5,6 +5,8 @@ import { Card, ConfirmDialog } from "@/components/ui";
 import { countNoun } from "@/lib/labels/count-noun";
 import type { SignerInput } from "../_lib/add-signer";
 import type { SignerEditContext } from "../_lib/signer-edit-context";
+import { autoPlaceAbout } from "../_lib/auto-place-about";
+import { blocksNobodySigns } from "../_lib/blocks-nobody-signs";
 import { findSameSigner } from "../_lib/find-same-signer";
 import { moveSigner } from "../_lib/move-signer";
 import { removeSigner } from "../_lib/remove-signer";
@@ -93,8 +95,16 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
     },
   });
   const count = removing ? fieldCount(removing.id) : 0;
+  const unsigned = blocksNobodySigns(ctl.blocks ?? [], state.documents, state.signers);
   const signersCard = (
     <Card id="wizard-signers" className="card-chosen" title="Signers" subtitle={state.signers.length + " added"}>
+      {/* First, because on a phone the bar with Next covers what is further down. */}
+      {unsigned.length > 0 ? (
+        <p className="foot-note esg-amber" role="status">
+          Nobody signs here yet: {unsigned.join("; ")}. Add who does, then choose them for it on Place fields.
+        </p>
+      ) : null}
+      {state.placesWaiting ? <p className="foot-note">Next suggests where each person signs. {autoPlaceAbout({ aiOn: ctl.pickers.aiOn === true, aiNeedsDefault: ctl.pickers.aiNeedsDefault, canSetUpConnectors: ctl.pickers.canSetUpConnectors })}.</p> : null}
       <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
       <SelfSignerButton
         me={ctl.pickers.me ?? null}

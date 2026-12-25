@@ -60,7 +60,8 @@ export default async function Page({ searchParams }: IntakePageProps) {
       ) : (
         <>
           <IntakeSourceChips counts={list.counts} active={source} />
-          <div className="row">
+          {/* A link to one item leads to the item: under each other, on a phone, it stands above the list. */}
+          <div className={params.item ? "row intake-asked" : "row"}>
             <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} page={list.page} pageSize={PAGE_SIZE} total={list.total} />
             <IntakeDetail item={detail} companies={companies} canSearchContacts={canSearchContacts} canCreateCompany={canCreateCompany} />
           </div>

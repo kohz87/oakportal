@@ -30,6 +30,7 @@ export function renderTemplateBody(
   mode: RenderMode,
   ticks: Pick<DecideInput, "person" | "batch"> = {},
   agreement?: OakDocAgreement,
+  namesBlanks = false,
 ): string {
   const doc = readLetter(stored);
   const isNow = letterRule(doc) === "now";
@@ -48,6 +49,7 @@ export function renderTemplateBody(
     fields: new Map(),
     signatures: new Map(),
     ...(agreement && !source ? { agreement } : {}),
+    namesBlanks,
   };
   const print = (blocks: readonly ExpandedBlock[], numbered: RenderContext) =>
     blocks.map(({ node, scope: own, follows = isNow }) => {

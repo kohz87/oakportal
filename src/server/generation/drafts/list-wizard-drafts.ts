@@ -10,7 +10,7 @@ import { wizardStateSchema } from "./schemas";
 export interface WizardDraftSummary {
   id: string;
   title: string;
-  /** Of the two steps the page has now. */
+  /** Of the three steps the page has now. */
   step: number;
   templateCount: number;
   companyCount: number;

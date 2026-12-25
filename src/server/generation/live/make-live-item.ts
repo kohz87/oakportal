@@ -29,14 +29,20 @@ import { withMasterValues } from "../with-master-values";
 // gave, without the values changed for this batch.
 export type MadeLive = { live: LiveDocument; whole: LiveDocument; record: TemplateData; data: TemplateData; typedIds: TypedIds };
 
-// The live document of one batch item, with the masked data it was made from and the full ID numbers typed for it. Null when the template has no editor text to make one from
-// (only stored HTML), or its text is damaged: such a draft is made the older way. wordValues: the company fields as a Word template prints them.
+// refused: why there is no live document, as the end of a sentence that starts with the template's name.
+export type RefusedLive = { refused: string };
+
+const OLDER = "keeps its text in an older form, so it cannot be filled in here. Open it in Setup › Templates, check its text and save it once.";
+
+// The live document of one batch item, with the masked data it was made from and the full ID numbers typed for it; or why the template gives none (only stored HTML,
+// nothing in it that is on, text that is damaged): such a draft is made the older way. wordValues: the company fields as a Word template prints them.
 export async function makeLiveItem(
   ctx: Ctx,
   input: { template: BatchTemplate; partials: PartialMap; parts: ItemParts; configuration: unknown; companyId: string; agreement?: OakDocAgreement; wordValues?: Readonly<Record<string, string>> },
-): Promise<MadeLive | null> {
+): Promise<MadeLive | RefusedLive> {
   const { template, parts } = input;
-  if (!isTiptapNode(template.contentJson)) return null;
+  const empty = { refused: "has no text yet, so its document would be blank. Add text to the template in Setup." };
+  if (!isTiptapNode(template.contentJson)) return isBlankHtml(template.content) ? empty : { refused: OLDER };
   const loaded = await loadPrintData(ctx, input.companyId, { idFields: [], idKeys: {}, documentYearEnd: parts.yearEnd, mayPrint: false, secrets: new Set() });
   const record = withRecordChanges(loaded.data, input.wordValues ?? {});
   const data = withMasterValues(parts.typed, withRecordChanges(record, parts.answers.record.values));
@@ -60,8 +66,10 @@ export async function makeLiveItem(
     byId: ctx.userId,
   });
   const { live, typedIds } = maskTypedIds(whole, {}, newId);
-  const onlyStoredHtml = live.state.sectionOrder.length === 0 && isBlankHtml(renderLiveHtml(live)) && !isBlankHtml(template.content);
-  const nothingOn = !live.doc.content?.length;
-  if (onlyStoredHtml || nothingOn || !sectionedDocSchema.safeParse(live.doc).success || !liveStateSchema.safeParse(live.state).success || findLiveDocProblem(live)) return null;
+  if (live.state.sectionOrder.length === 0 && isBlankHtml(renderLiveHtml(live)) && !isBlankHtml(template.content)) return { refused: OLDER };
+  if (!live.doc.content?.length) return { refused: "has every section switched off for this company, so its document would be blank. Look at the answers that decide its sections, or switch one on in Setup › Templates." };
+  if (!sectionedDocSchema.safeParse(live.doc).success || !liveStateSchema.safeParse(live.state).success) return { refused: "holds something in its text that Oakportal cannot read. Open it in Setup › Templates and save it again, or restore an earlier version from its history." };
+  const problem = findLiveDocProblem(live);
+  if (problem) return { refused: "cannot be filled in. " + problem.replace(" Reload the page and try again.", "") };
   return { live, whole, record, data: livePlaceholderData(data, live.state), typedIds };
 }

@@ -37,7 +37,9 @@ import type { WizardControls } from "./wizard-controls";
 export function StepFields({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
   const [full, setFull] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Until something else is said: how the fields came to their places before the step was opened. Undefined while nothing was.
+  const [said, setNotice] = useState<string | null | undefined>(undefined);
+  const notice = said === undefined ? (ctl.placesNote ?? null) : said;
   const rootRef = useRef<HTMLDivElement>(null);
   const deleteSelected = useDeleteField(ctl);
   const [zoom, dispatchZoom] = useReducer(zoomReducer, ZOOM_FIT);

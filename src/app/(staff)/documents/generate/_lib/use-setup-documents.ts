@@ -79,7 +79,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const read = useCallback(
     async (id: string): Promise<string | null> => {
       const ticket = ++tickets.current;
-      const input = setupInput(latest(), id, keysNow());
+      const sent = keysNow();
+      const input = setupInput(latest(), id, sent);
       const stamp = JSON.stringify(input);
       setLoading(id);
       const result = await openSetupDocumentsAction(input).catch(() => null);
@@ -105,7 +106,9 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       picks.current[id] = [...(picks.current[id] ?? []), ...next.flatMap((one) => pickedValues(one.made.state, questions, after, { companyId: id, templateId: one.templateId }))].slice(-400);
       // A company nobody spoke of again keeps what was told about it until it is read for another reason.
       setOpened((all) => ({ ...all, [id]: { ...rest, problems: [...(was?.problems.filter((one) => one.gone) ?? []), ...problems].filter((one, i, list) => list.findIndex((other) => other.message === one.message) === i), stamp: "", documents: next } }));
-      setOpened((all) => ({ ...all, [id]: { ...all[id]!, stamp: stampOf(after, id) } }));
+      // An answer the page holds to a question it only learns of now, from a clause, was not sent: it is left out here, so that the documents are read again with it.
+      const told = keysNow().filter((key) => sent.includes(key) || !before.masterValues[key]);
+      setOpened((all) => ({ ...all, [id]: { ...all[id]!, stamp: JSON.stringify(setupInput(after, id, told)) } }));
       if (screen.current?.at.companyId === id) {
         const shown = next.find((one) => one.templateId === screen.current!.at.templateId);
         if (shown) screen.current.show(shown.live);
@@ -137,6 +140,10 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     },
     [opened, setOpened, change],
   );
+  // Another text for a document, before it is read again.
+  const rewrite = useCallback((at: DocumentAt, next: (now: OpenedDocument) => OpenedDocument) => {
+    setOpened((all) => ({ ...all, [at.companyId]: { ...all[at.companyId]!, documents: all[at.companyId]!.documents.map((one) => (one.templateId === at.templateId ? next(one) : one)) } }));
+  }, [setOpened]);
   const picked = useCallback((id: string, pick: PickedAnswer) => {
     picks.current[id] = [...(picks.current[id] ?? []), pick];
   }, []);
@@ -166,8 +173,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   const isCurrent = useCallback((id: string) => opened()[id]?.stamp === stampOf(latest(), id), [opened, latest, stampOf]);
   return useMemo(
-    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
-    [companies, opened, loading, refused, failed, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
+    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, rewrite, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
+    [companies, opened, loading, refused, failed, stale, read, edit, rewrite, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
   );
 }
 

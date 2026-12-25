@@ -6,4 +6,4 @@ import type { OpenedSetup, SetupDocument } from "@/server/generation/setup/open-
 export type OpenedDocument = SetupDocument & { made: LiveDocument; lost: boolean };
 
 // A company whose documents were read. stamp: the answers they were made from (setupInput as text).
-export type OpenedCompany = Pick<OpenedSetup, "specs" | "source" | "lists" | "versions" | "problems"> & { stamp: string; documents: OpenedDocument[] };
+export type OpenedCompany = Pick<OpenedSetup, "specs" | "source" | "lists" | "versions" | "problems" | "agreements"> & { stamp: string; documents: OpenedDocument[] };

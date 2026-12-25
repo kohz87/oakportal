@@ -45,7 +45,8 @@ export async function readWordTemplateStage(ctx: Ctx, wordTemplateId: string): P
     // Taking the Word template's place makes a version too, and changes nothing of the text.
     const switches = await getScopedDb(ctx).documentTemplateVersion.count({ where: { templateId: id, reason: "switched_on" } });
     if ((await getTemplate(ctx, id)).version > 1 + switches) codes.push("CHANGED_SINCE_CONVERTED");
-    if (!live.some((one) => one.id === id && one.isActive)) {
+    // With the Word template off, another version that is on is what the switch would replace: that is left for a person too.
+    if (!live.some((one) => one.isActive && (one.id === id || !word.isActive))) {
       planned = await planTemplateSwitch(ctx, id);
       // The plan's stamp stands for the two templates it read. They must be the ones looked at here.
       const same = planned.plan.kind === "use" && planned.off?.id === word.id && planned.off.version === word.version && readOakDocMetadata(planned.off.contentJson)?.sha256 === readOakDocMetadata(word.contentJson)?.sha256;

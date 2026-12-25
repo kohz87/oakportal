@@ -6,13 +6,16 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { getConversion } from "@/server/templates/convert-word/get-conversion";
+import { readOlderConversion } from "@/server/templates/convert-word/read-older-conversion";
 import { listConversions } from "@/server/templates/convert-word/list-conversions";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { getTemplate } from "@/server/templates/get-template";
 import { findTemplateSwitch } from "@/server/templates/switch/find-template-switch";
 import { TemplateSwitchButton } from "../../_components/TemplateSwitchButton";
+import { OlderConversionNote } from "../_components/OlderConversionNote";
 import { ConversionReport } from "./_components/ConversionReport";
 import { ConvertStart } from "./_components/ConvertStart";
 
@@ -41,6 +44,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const conversion = await getConversion(ctx, template.id);
   if (!conversion) notFound();
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
+  const older = await readOlderConversion(ctx, template.id, conversion);
   return (
     <>
       <PageHead
@@ -58,6 +62,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           </>
         }
       />
+      {older ? <OlderConversionNote way={older.way} /> : null}
+      {!older && conversion.converter < CONVERTER_VERSION ? <p className="sub">Made with an earlier reading of Word files, so this report may not name every difference. Look at both side by side before you rely on it.</p> : null}
       <ConversionReport report={conversion.report} />
     </>
   );

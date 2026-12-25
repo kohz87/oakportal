@@ -2052,36 +2052,60 @@ src/app/(staff)/documents/forms/_lib/review-status-tone.ts — Pill tone for a r
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
 
 ## src/app/(staff)/documents/generate
-src/app/(staff)/documents/generate/page.tsx — reads `?template=` to preselect a template and `?companyId=` to start with that company ticked (ignored when it is not found)
-src/app/(staff)/documents/generate/page.test.ts — Tests: a batch from a saved draft keeps its page when starting it deletes the draft
+src/app/(staff)/documents/generate/page.tsx — reads `?template=`, `?companyId=` (ignored when it is not found; without it the top bar's company starts picked) and `?draft=`
+src/app/(staff)/documents/generate/page.test.ts — Tests: a batch from a saved draft keeps its page when starting it deletes the draft; the company of the link or of the top bar
 
 ## src/app/(staff)/documents/generate/_components
-src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — The batch in two steps, and a third to send it for signing, with its floating bar, Save & Exit, Discard and re-saving of a resumed draft; takes `initialTemplateId`
+src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — The batch in three steps (documents, companies, fill in and edit), then its result with the envelopes, with its floating bar, Save & Exit, Discard and re-saving of a resumed draft
 src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx — Prefilled document request form (uses createDocumentRequestAction)
 src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Request missing items button per company with empty fields
-src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
-src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 1: pick companies, beside the templates
+src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — One line per document of a company with its status, a way to fill in a blank, and "Not opened yet"
+src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — Step 2: pick companies, with the picked ones and what their records fill in beside the list
 src/app/(staff)/documents/generate/_components/PersonQuestion.tsx — One person picked from the company's people, found in contacts, or typed
 src/app/(staff)/documents/generate/_components/FeeQuestion.tsx — One fee picked from the company's services, or another amount typed
-src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's floating bar: Back and why Next is off, saved note, Discard, Save & Exit, a second button (Save as drafts) and the primary one
+src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's floating bar: Back and why Next is off or what it will do, saved note, Discard, Save & Exit and the primary button
+src/app/(staff)/documents/generate/_components/PickRow.tsx — One line of a list to pick from: the name, what it is in small grey, what needs attention if anything does, and Add or Added
+src/app/(staff)/documents/generate/_components/SelectedCard.tsx — "Selected": what was picked in a step, in order, with how many and a button to take each out; keeps the keyboard in the list
+src/app/(staff)/documents/generate/_components/EnvelopeLine.tsx — Under a company's documents: its envelope with the way there, or why there is none with the ways on
+src/app/(staff)/documents/generate/_lib/before-generate-text.ts — The line beside Generate: how many documents, orange fields still blank and documents not opened yet
+src/app/(staff)/documents/generate/_lib/changed-message.ts — What is not as the page showed it when an envelope is made, by document, and in who signs
+src/app/(staff)/documents/generate/_lib/changed-message.test.ts — Tests that each changed document and who signs are named
+src/app/(staff)/documents/generate/_lib/envelope-actions.ts — The ways on from a company whose envelope was not made: at least one that can succeed for each reason
+src/app/(staff)/documents/generate/_lib/envelope-href.ts — The way to an envelope a batch made: e-signing's wizard, at the first step that needs somebody (?check=1)
+src/app/(staff)/documents/generate/_lib/opening-state.ts — The batch a page starts with from its link and the top bar's company, at the first step that needs something
+src/app/(staff)/documents/generate/_lib/opening-state.test.ts — Tests the step a page opens at for each kind of link
+src/app/(staff)/documents/generate/_lib/read-page-seals.ts — The seals of all the page shows, read before the documents are made; none for what nobody opened or what has a blank
+src/app/(staff)/documents/generate/_lib/use-batch-envelopes.ts — "Create envelope in e-signing": one draft envelope for each company, one after another, and how each went
+src/app/(staff)/documents/generate/actions/make-batch-envelope-action.ts — Makes the draft envelope of one company's documents of a batch; a failure says what envelope it left and why it stopped
+src/app/(staff)/documents/generate/actions/read-setup-seal-action.ts — The seal of one company's documents as the page shows them
+src/app/(staff)/documents/esigning/new/_lib/check-step.ts — The step an envelope that was made ready elsewhere opens at: the first that needs somebody, else the check before it is sent
+src/app/(staff)/documents/esigning/new/_lib/check-step.test.ts — Tests the step for missing signers, emails, boxes, blocks nobody signs and guessed boxes
+src/app/(staff)/documents/esigning/new/_data/load-open-places.ts — What somebody has to look at in the places to sign of a draft: a block nobody signs, a signature whose place was guessed
+src/app/(staff)/documents/esigning/new/_data/load-place-notes.ts — What a draft made ready elsewhere says of its places to sign: still waiting for signers, or put by guess
+src/app/(staff)/documents/esigning/new/_lib/blocks-nobody-signs.ts — The signature blocks without a signer, each with its document and page, for step 2
+src/app/(staff)/documents/esigning/new/_lib/blocks-nobody-signs.test.ts — Tests the words, and that a person who was added since is left out
+src/app/(staff)/documents/esigning/new/_lib/auto-place-about.ts — How the signature fields are placed and what goes to the AI connector, said before it happens
+src/app/(staff)/documents/esigning/new/actions/place-waiting-fields-action.ts — Places the fields of an envelope that waited for its signers, once, and returns the fields and the result line
 src/app/(staff)/documents/generate/_components/WizardNav.test.tsx — Tests the batch bar: order, reasons, short labels, saved note
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.tsx — Discard draft button of the batch bar; asks before deleting; an already gone draft counts as discarded
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.test.tsx — Tests for DiscardBatchDraftButton
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.test.tsx — Test: deleting a draft tells the wizard
-src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets, 20 templates a page, with the chosen ones as chips and under Selected
-src/app/(staff)/documents/generate/_components/WizardTemplateStep.test.tsx — Tests template paging and that a pick on another page stays in view
+src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — Step 1: pick templates and presets, 20 templates a page in one line each, with the chosen ones beside the list
+src/app/(staff)/documents/generate/_components/WizardTemplateStep.test.tsx — Tests template paging, the one line of a template and the chosen ones beside the list
 src/app/(staff)/documents/generate/_components/CompanySummaryCard.tsx — The picked companies' main details from their records, one open or several folded
 src/app/(staff)/documents/generate/_components/CompanySummaryFacts.tsx — One company's main details, a line each, with "Not on record" for what is lacking
-src/app/(staff)/documents/generate/_lib/page-templates.ts — One page of the wizard's templates after category, search and the Selected view
+src/app/(staff)/documents/generate/_lib/page-templates.ts — One page of the wizard's templates after category and search
 src/app/(staff)/documents/generate/_lib/page-templates.test.ts — Tests for pageTemplates
-src/app/(staff)/documents/generate/_components/BatchResultCard.test.tsx — Tests the list of drafts while they are made and after
-src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The drafts of the batch while they are made and after, each with its own status. One that failed can be tried again; the others carry on. The way to them is in its head
+src/app/(staff)/documents/generate/_components/BatchResultCard.test.tsx — Tests the list of documents while they are made and after, and its one main button
+src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The documents of the batch by company while they are made and after; one that failed can be tried again. Its head has the way on: their envelopes in e-signing
 src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, with the number of blanks of each or a check mark
 src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says how many blanks it has, or that it is complete, and that one company has no list
-src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 2: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a company are read when it is first shown
+src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a company are read when it is first shown
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
 src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless it is given for this one alone
+src/app/(staff)/documents/generate/_components/SetupResolutionsCard.tsx — The Resolutions card of a document that is not made yet, with Undo and "Use these for all the companies"
+src/app/(staff)/documents/generate/_components/SetupAgreementCard.tsx — Which of the company's service agreements a document is for, or a link to start one
 src/app/(staff)/documents/generate/_components/SetupMoreQuestions.tsx — The questions with no place of their own in the text, because the answer decides what is printed or is written out as whole paragraphs. The page follows as soon as it is read again
 src/app/(staff)/documents/generate/_components/SetupNotice.tsx — Something about the documents that changed without the person's doing, or stands in the way, with the one thing to do about it
 src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happened to these documents that nobody on this page did, above them: somebody who was chosen is gone, a template was saved in Setup, wording that does not fit its text any more, and what stands in the way with no box to say it under
@@ -2089,11 +2113,10 @@ src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one 
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
 src/app/(staff)/documents/generate/_components/SharedLine.tsx — The one quiet line under a box or switch that several documents or companies share, and the way to answer for this document alone and back
 src/app/(staff)/documents/generate/_components/SharedLine.test.tsx — Tests that one or two other documents are named and more are counted
-src/app/(staff)/documents/generate/_components/ChangedDrafts.tsx — The documents of one company that are not as the person saw them, as they are now, with the word to send them so
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
-src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line under "This batch": templates until a company is picked, then documents
+src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line beside Next on the two steps that pick: how much is picked, and how many documents that makes
 src/app/(staff)/documents/generate/_lib/clear-wizard-sessions.ts — Forgets every kept batch on sign-out and workspace switch
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
@@ -2164,6 +2187,8 @@ src/app/(staff)/documents/generate/_lib/read-template-again.ts — The batch wit
 src/app/(staff)/documents/generate/_lib/run-batch-item.ts — Makes one draft of a started batch and says how it went. shown: the document as its page showed it, when somebody opened it there
 src/app/(staff)/documents/generate/_lib/set-own-answer.ts — Gives one document an answer of its own, or with undefined takes it away, so the document follows the others again. No empty lists are left behind
 src/app/(staff)/documents/generate/_lib/set-own-people.ts — "Only here" and "Same as the others" of a list of people: this document gets a list of its own, starting from the one it has, or follows the others again
+src/app/(staff)/documents/generate/_lib/set-own-document.ts — The batch's answers with all of one document's own answers changed at once
+src/app/(staff)/documents/generate/_lib/set-resolutions.ts — The batch's answers with another list of resolutions for one document
 src/app/(staff)/documents/generate/_lib/set-own.ts — "Only here" and "Same as the others" of one question: gives the document an answer of its own, starting from the one it has, or takes it away again. shown: the value as the document has it, for a record value nobody changed yet
 src/app/(staff)/documents/generate/_lib/setup-blockers.ts — All that keeps the batch from being made, in words and each once, over the companies whose documents were read. With several companies a line about one of them names it. The server checks everything again
 src/app/(staff)/documents/generate/_lib/setup-input.ts — The company and the templates, at the versions the page shows them
@@ -2172,22 +2197,18 @@ src/app/(staff)/documents/generate/_lib/setup-types.ts — One document as the p
 src/app/(staff)/documents/generate/_lib/spread-change.invariants.test.ts — Tests: a change in one document
 src/app/(staff)/documents/generate/_lib/spread-change.ts — Writes what somebody changed in one document, by box, on the page or with Undo, into the answers of the batch, from which every document is made
 src/app/(staff)/documents/generate/_lib/tab-copy.ts — What the browser tab keeps of a batch: no ID numbers, no answers about people, nothing typed for one company, and no document with a number shaped like an ID in its text
-src/app/(staff)/documents/generate/_lib/use-create-batch.ts — Create: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one
+src/app/(staff)/documents/generate/_lib/use-create-batch.ts — Generate: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one
 src/app/(staff)/documents/generate/_lib/use-latest.ts — State whose newest value can be read at any moment (latest), also between two renders: an answer typed while a reply of the server comes in must not be lost
 src/app/(staff)/documents/generate/_lib/use-setup-documents.ts — The documents of a batch before they are made
 src/app/(staff)/documents/generate/_lib/use-setup-reader.ts — How the page of a document that is not made yet asks the server about one person or fee. A pick is remembered with the values it gave, so that Undo goes back to the person and not only to their name
 src/app/(staff)/documents/generate/_lib/without-key.ts — A record without one of its entries
 src/app/(staff)/documents/generate/_lib/wording-only.ts — A document somebody wrote in, as it is kept with the batch: its text, and only the values typed on its page
-src/app/(staff)/documents/generate/_lib/before-it-goes.invariants.test.ts — Tests: what changed is named, a draft goes only as it was shown, and a Word document is to read or something to settle
+src/app/(staff)/documents/generate/_lib/before-it-goes.invariants.test.ts — Tests: what changed is named, a document is made only as it was shown, and blanks and unopened ones are said
 src/app/(staff)/documents/generate/_lib/moved-message.ts — Why a document has to be looked at again: what somebody else changed and which document shows it, in one sentence
 src/app/(staff)/documents/generate/_lib/document-at-key.ts — The name one document of a batch has in a list of them
 src/app/(staff)/documents/generate/_lib/document-view.ts — What the person at the page has seen of a document: nothing yet, all of it, an older one only they changed, or one somebody else changed since
 src/app/(staff)/documents/generate/_lib/few-names.ts — The first three of a list in words, and how many more there are
-src/app/(staff)/documents/generate/_lib/unopened-text.ts — What is asked before documents go that were not on the screen as they are now
-src/app/(staff)/documents/generate/_lib/send-actions.ts — The ways on from a company that did not go out, for each reason it stopped: at least one that can succeed, and leaving it out
 src/app/(staff)/documents/generate/_lib/setup-input.invariants.test.ts — Tests: answers given back unchanged are the same answers
-src/app/(staff)/documents/generate/_lib/sent-message.test.ts — Tests: sentMessage
-src/app/(staff)/documents/generate/_lib/with-word-ticks.ts — Who signs, with what the person said of the documents of a Word file: only to read, or, without that, something to settle in e-signing
 
 ## src/app/(staff)/documents/generate/actions
 src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
@@ -3083,6 +3104,7 @@ src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save template sits 
 
 ## src/app/(staff)/setup/templates/[id]/_components
 src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor, and the bar at its foot: Save, and which version it makes
+src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsCard.tsx — The Details card of the template editor: folds to one line, opens on a refused field
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms and lets their saves wait for each other; moves on with the page's own saves only, never with a refresh
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.tsx — Test: a refresh does not move the version, the page's own save does
 src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
@@ -3103,6 +3125,10 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test:
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
+src/app/(staff)/setup/templates/[id]/_components/TemplateResolutionsCard.tsx — "Resolutions in this template": what each new document starts with, saved as a version
+src/app/(staff)/setup/templates/[id]/_components/OlderConversionNote.tsx — Says that a template was converted before the look of dates and names was carried over from Word, and what can be done now
+src/app/(staff)/setup/templates/[id]/_components/CloseOlderConversion.tsx — "It is corrected": closes that note for a template corrected by hand
+src/app/(staff)/setup/templates/[id]/actions/close-older-conversion-action.ts — Server action behind "It is corrected"
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
@@ -3113,6 +3139,7 @@ src/app/(staff)/setup/templates/[id]/_components/PageLetterFields.tsx — The fo
 src/app/(staff)/setup/templates/[id]/_components/PageMarginFields.tsx — "Page margins" in the template editor: the workspace's, or four of the template's own
 
 ## src/app/(staff)/setup/templates/[id]/_lib
+src/app/(staff)/setup/templates/[id]/_lib/use-remembered-fold.ts — Whether a card is folded, remembered in this browser; something that needs attention opens it
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
 src/app/(staff)/setup/templates/[id]/_lib/rule-answers.ts — The fixed answers of a field, or null when anything can be typed
 src/app/(staff)/setup/templates/[id]/_lib/start-rule.ts — The rule a field starts with when it is chosen
@@ -3131,6 +3158,7 @@ src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server 
 src/app/(staff)/setup/templates/[id]/actions/get-clause-wording-action.ts — Server action: the wording of a standard clause, for Make my own copy
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
+src/app/(staff)/setup/templates/[id]/actions/save-template-resolutions-action.ts — Server action: save the resolutions a template starts with
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)
@@ -3139,6 +3167,7 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
+src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History, Turn on or off) and on its page (Duplicate, and turning on or off by the name of what it does); opens the copy through a link, so unsaved work is asked about first
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.test.tsx — Tests its items, opening the copy and the refusal message
@@ -3355,22 +3384,14 @@ src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the cont
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
 src/app/(staff)/documents/generate/_components/FieldInput.test.tsx — Tests for FieldInput: the control drawn for each type, and its problem message inside the field and linked to it
 src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, textarea, dropdown (a choice, yes or no) or text
-src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the floating bar and the review step: an unticked box is not missing, and too many companies hold Generate back
+src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the steps, the bar, old drafts at their new step, and too many companies
 src/app/(staff)/documents/generate/_components/PartyContactSearch.tsx — Search any contact (at least 2 characters) and tick them for a people list
 src/app/(staff)/documents/generate/_components/PartyPicker.tsx — Choose the source of a people list (officers, shareholders, any contact), then the people
 src/app/(staff)/documents/generate/_components/PartySourceList.tsx — Tick boxes for the officers or shareholders offered, with search and pages past 20
 src/app/(staff)/documents/generate/_components/PeopleCard.test.tsx — Tests for the People card: nobody by default, one row per person, company-only question, status pill, where problems show, labels
 src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People card: per list and company a picker, and the questions for each picked person
 src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
-src/app/(staff)/documents/generate/_components/SelectedCompanyChips.tsx — The chosen companies as removable chips
-src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies card: 20 a page, chips, the company limit
-src/app/(staff)/documents/generate/_components/SendResultCard.tsx — How each company's envelope went, with the way to e-signing in its head; documents that changed are shown before they go
-src/app/(staff)/documents/generate/_components/SendRowActions.tsx — The ways on from a company whose envelope did not go out: buttons and links for what sendActions names
-src/app/(staff)/documents/generate/_components/UnopenedDialog.tsx — Asks once before documents go that were not on the screen as they are now: "Look first" or "Send"
-src/app/(staff)/documents/generate/_components/SignMessageCard.tsx — The message and the settings for every envelope of the batch
-src/app/(staff)/documents/generate/_components/SignStep.tsx — Step 3: who signs one company's documents, with their emails to check, "Only to read" for a Word document, and the message that goes with the link
-src/app/(staff)/documents/generate/_components/SignStep.test.tsx — Tests the note on a document nobody signs that has typed signature lines
-src/app/(staff)/documents/generate/_components/SignersToCheck.tsx — The people the documents name to sign, what they are and which documents, each with the email from their record in a box to check
+src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies step: 20 a page, one line each, the picked ones beside, the limit
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
 src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
@@ -3642,8 +3663,6 @@ src/app/(staff)/money/billing/_lib/can-reopen.ts — Whether a billing line of t
 ## generate wizard: answers about each person
 src/app/(staff)/documents/generate/_lib/set-person-answer.ts — The answers with one person's answer to one question set (a blank answer removes it), leaving the rest as they were.
 src/app/(staff)/documents/generate/actions/search-party-contacts-action.ts — Server action: search contacts for a people list
-src/app/(staff)/documents/generate/actions/read-setup-signers-action.ts — Who would sign one company's documents as the page shows them, with the emails from the records
-src/app/(staff)/documents/generate/actions/send-batch-company-action.ts — Hands one company's documents to e-signing and sends them
 src/app/(staff)/documents/generate/actions/remake-batch-draft-action.ts — Starts a draft of a batch anew, in the place of one that was deleted or lost its file
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
 src/app/(staff)/documents/generate/_lib/needs-person-row.ts — Whether a picked person needs a row under the list, or their tick says it all
@@ -3654,7 +3673,7 @@ src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wro
 src/app/(staff)/documents/generate/_lib/company-limit.test.ts — Tests for companyLimit
 src/app/(staff)/documents/generate/_lib/company-limit.ts — How many companies one batch may hold for the chosen templates
 src/app/(staff)/documents/generate/_lib/filter-companies.test.ts — Tests for filterCompanies
-src/app/(staff)/documents/generate/_lib/filter-companies.ts — The companies a search (name or UEN) and the Selected view show
+src/app/(staff)/documents/generate/_lib/filter-companies.ts — The companies a search (name or UEN) shows
 src/app/(staff)/documents/generate/_lib/toggle-pick.test.ts — Tests for togglePick
 src/app/(staff)/documents/generate/_lib/toggle-pick.ts — Adds or removes one pick; a single picker replaces its pick
 src/app/(staff)/documents/generate/_lib/company-limit-problem.test.ts — Tests for company-limit-problem
@@ -3666,19 +3685,9 @@ src/app/(staff)/documents/generate/_lib/filter-parties.ts — The people matchin
 src/app/(staff)/documents/generate/_lib/master-payload.test.ts — Tests for master-payload
 src/app/(staff)/documents/generate/_lib/master-payload.ts — The shared values as sent: those asked for, an unanswered one blank
 src/app/(staff)/documents/generate/_lib/rule-before-and-after-save.invariants.test.ts — Property test: a section rule decides the same before and after its template is saved, and an unanswered question leaves the default
-src/app/(staff)/documents/generate/_lib/first-not-ready.test.ts — Tests: firstNotReady
-src/app/(staff)/documents/generate/_lib/first-not-ready.ts — The first document of the batch that cannot go for signing: it could not be read or made (made: false), or it has a blank
 src/app/(staff)/documents/generate/_lib/new-send-key.ts — A name for one batch that nobody can guess
 src/app/(staff)/documents/generate/_lib/same-shown.test.ts — Tests: sameShown
 src/app/(staff)/documents/generate/_lib/same-shown.ts — Whether two readings of a document show the same: its words, values, sections and people
-src/app/(staff)/documents/generate/_lib/send-summary.invariants.test.ts — Tests: what Send would do
-src/app/(staff)/documents/generate/_lib/send-summary.ts — What pressing Send would do, over all the companies, in one line: how many envelopes go to how many people, and how many are left in e-signing
-src/app/(staff)/documents/generate/_lib/sent-message.ts — What there is to know about an envelope that was handed to e-signing
-src/app/(staff)/documents/generate/_lib/signer-email-problems.ts — What is wrong with the email of each signer of one company, by signer; nothing for those that are right
-src/app/(staff)/documents/generate/_lib/signing-choices.ts — What is chosen for signing until somebody changes it: as a new envelope in e-signing starts
-src/app/(staff)/documents/generate/_lib/use-send-batch.ts — Send for signing: makes the drafts as "Save as drafts" does, and hands them to e-signing one company after another; what changed waits until it was looked at
-src/app/(staff)/documents/generate/_lib/use-sign-plans.ts — Who signs each company's documents, read once for each text of them
-src/app/(staff)/documents/generate/_lib/use-sign-step.ts — Everything step 3 knows and does: who signs, what was chosen, what Send would do, and sending it
 
 ## src/app/(staff)/setup/about
 src/app/(staff)/setup/about/page.tsx — Setup › About page: the running version and the update check

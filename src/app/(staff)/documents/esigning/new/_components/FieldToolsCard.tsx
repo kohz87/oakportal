@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button, Card, Icon } from "@/components/ui";
-import { AI_MAKE_DEFAULT_HINT, AI_NEEDS_DEFAULT_CLAUSE } from "@/lib/ai/ai-needs-default-text";
+import { autoPlaceAbout } from "../_lib/auto-place-about";
 import { FIELD_PRESETS } from "../_lib/field-presets";
 import { signerFieldSummary } from "../_lib/signer-field-summary";
 import { countNoun } from "@/lib/labels/count-noun";
@@ -56,12 +56,7 @@ export function FieldToolsCard(props: FieldToolsCardProps) {
       </Button>
       {resultShown ? null : (
         <p id="esg-auto-place-about" className="foot-note">
-          {aiOn
-            ? "Uses your AI connector: sends page text and signer names"
-            : aiNeedsDefault
-              ? AI_NEEDS_DEFAULT_CLAUSE + ", so the standard placement is used. " +
-                (canSetUpConnectors ? AI_MAKE_DEFAULT_HINT.slice(0, -1) : "Ask an administrator to choose the default")
-              : "No AI connector is set up, so the standard placement is used"}
+          {autoPlaceAbout({ aiOn, aiNeedsDefault, canSetUpConnectors })}
         </p>
       )}
       {notice ? <p className="foot-note">{notice}</p> : null}

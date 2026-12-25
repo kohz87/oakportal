@@ -18,6 +18,8 @@ export interface WizardSessionOptions {
   /** True once the documents are being made or were made: the kept batch is dropped, so a reload cannot run it again. */
   started: boolean;
   state: WizardState;
+  /** The batch as the page opened, before anybody chose something: it is not worth keeping. */
+  blank?: WizardState;
   /** The batch with the last words typed, asked when the page is left. */
   newest?: () => WizardState;
   draftId: string | null;
@@ -29,7 +31,7 @@ export interface WizardSessionOptions {
 // Keeps a batch that is not saved in this browser tab (not on the server) so a refresh or a trip to another page brings it back. What it leaves out for
 // privacy is said by tabCopy; that stays in saved drafts only. It is read after the page has loaded, so the first paint matches the server's. A
 // browser with no storage keeps nothing. True when a refresh now would lose something.
-export function useWizardSession({ scope, restore, resumeId, isUnsaved, started, state, newest, draftId, templates, companies, onRestore }: WizardSessionOptions): boolean {
+export function useWizardSession({ scope, restore, resumeId, isUnsaved, started, state, blank = INITIAL_WIZARD_STATE, newest, draftId, templates, companies, onRestore }: WizardSessionOptions): boolean {
   const [ready, setReady] = useState(false);
   const [lost, setLost] = useState(false);
   const key = wizardSessionKey(scope);
@@ -54,7 +56,7 @@ export function useWizardSession({ scope, restore, resumeId, isUnsaved, started,
     shown.current = state;
     write.current = (batch) => {
       try {
-        const empty = JSON.stringify(batch) === JSON.stringify(INITIAL_WIZARD_STATE);
+        const empty = JSON.stringify(batch) === JSON.stringify(blank);
         const copy = tabCopy(batch);
         const kept = !started && !empty && (draftId === null || unsaved.current(batch));
         // A copy of a saved draft with something left out is not kept: saving it later would erase that from the draft.
@@ -64,7 +66,7 @@ export function useWizardSession({ scope, restore, resumeId, isUnsaved, started,
           return;
         }
         setLost(!copy.whole);
-        window.sessionStorage.setItem(key, JSON.stringify({ state: { ...copy.state, steps: 2 }, draftId }));
+        window.sessionStorage.setItem(key, JSON.stringify({ state: { ...copy.state, steps: 3 }, draftId }));
       } catch {
         // Storage is full or blocked: the batch is not kept, so leaving asks first.
         setLost(Object.keys(batch.wording).length > 0);
@@ -74,7 +76,7 @@ export function useWizardSession({ scope, restore, resumeId, isUnsaved, started,
     // The copy may hold whole documents, so it is not written at each letter; leaving the page writes it at once.
     const timer = setTimeout(() => write.current(state), 250);
     return () => clearTimeout(timer);
-  }, [ready, started, state, newest, isUnsaved, draftId, key]);
+  }, [ready, started, state, blank, newest, isUnsaved, draftId, key]);
   useEffect(() => {
     if (!ready) return;
     const now = () => write.current(last.current?.() ?? shown.current);

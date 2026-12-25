@@ -10,7 +10,7 @@ import { sealAbout } from "./seal-about";
 import { sealLiveText } from "./seal-live-text";
 import { sealPart } from "./seal-part";
 
-// The seal of a made document as it stands in the database, beside the seal its page made of the same text before (readSetupSigners). What this person may not see is hidden here as it
+// The seal of a made document as it stands in the database, beside the seal its page made of the same text before (readSetupSeal). What this person may not see is hidden here as it
 // was on their page, so that the server alone says which parts have no mark. Neither such a part nor the filling of a Word file says what was written since: from the next revision
 // on, a document with either has one more part.
 export function sealDraft(one: BatchDocument, mayReadContacts: boolean): DocumentSeal {

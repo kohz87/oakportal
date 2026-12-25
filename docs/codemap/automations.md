@@ -456,7 +456,7 @@ tests/integration/automation-hand-to-score-company.test.ts — Integration test:
 tests/integration/automation-score-retry.test.ts — Integration test: a late Retry of a Score hand-over asks first.
 tests/integration/automation-id-answers.test.ts — Integration test: an ID number in a list row reaches no draft or task title.
 tests/integration/helpers/set-score-trigger.ts — Sets up a made-up Score trigger for a test workspace.
-tests/integration/helpers/make-signing-batch-fixture.ts — What sending a batch for signing needs, all made up: the companies of makeGenerateFixture with an email for each director, somebody who may send (sender), and templates that ask nothing, some signed and one only to read
+tests/integration/helpers/make-signing-batch-fixture.ts — What the envelopes of a batch need, all made up: the companies of makeGenerateFixture with an email for each director, somebody who may make envelopes (sender), and templates that ask nothing, some signed and one only to read
 scripts/e2e/lib/assert-no-real-score-call.ts — Refuses an e2e job pass that could reach a real Score.
 scripts/e2e/lib/fake-score-address.ts — Where the made-up Score of flow 19 listens.
 scripts/e2e/lib/run-job-with-fake-score.ts — Runs the automations job once against a made-up Score on this machine.

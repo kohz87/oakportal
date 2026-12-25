@@ -8,7 +8,7 @@ import type { RenderItemResult } from "./render-batch-item";
 import { generateBatchItemSchema } from "./schemas";
 
 // Makes one draft of a batch for its page. Pressed again because the answer was lost, it says what was made then and makes nothing a second time: somebody may have
-// written in the draft since, and its seal tells that when it is sent (sendBatchCompany).
+// written in the draft since, and its seal tells that when its envelope is made (makeBatchEnvelope).
 export async function makeDraftOnce(ctx: Ctx, input: unknown): Promise<RenderItemResult> {
   const { batchId, itemId } = parseOrThrow(generateBatchItemSchema, input);
   await requirePermission(ctx, "generation", "update");

@@ -21,6 +21,7 @@ import { StepsCard } from "./StepsCard";
 import { TestOnRecentEvent } from "./TestOnRecentEvent";
 import { TriggerCard } from "./TriggerCard";
 import { WhatThisWillDo } from "./WhatThisWillDo";
+import type { TemplateChoice } from "./PrepareDocumentStepFields";
 
 export interface AutomationBuilderProps {
   automationId: string;
@@ -37,7 +38,7 @@ export interface AutomationBuilderProps {
   forms: { id: string; title: string }[];
   questions: { key: string; label: string }[];
   // What the document and task steps can choose from.
-  templates?: { id: string; name: string; keys: string[] }[];
+  templates?: TemplateChoice[];
   pipelines?: { id: string; name: string }[];
   problems: string[];
   responses: RecentResponse[];

@@ -6,11 +6,13 @@ import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { buildDocx } from "@/lib/templates/oak-doc/build-test-docx";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
+import { closeOlderConversion } from "@/server/templates/convert-word/close-older-conversion";
 import { composeTemplate } from "@/server/templates/compose/compose-template";
 import { convertWordTemplate } from "@/server/templates/convert-word/convert-word-template";
 import { duplicateTemplate } from "@/server/templates/duplicate-template";
 import { replaceWordTemplateFile } from "@/server/templates/replace-word-template-file";
 import { saveTemplateFieldTypes } from "@/server/templates/save-template-field-types";
+import { saveTemplateResolutions } from "@/server/templates/save-template-resolutions";
 import { planTemplateSwitch } from "@/server/templates/switch/plan-template-switch";
 import { switchTemplate } from "@/server/templates/switch/switch-template";
 import { updatePartial } from "@/server/templates/update-partial";
@@ -42,6 +44,16 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
       const templateId = await newTemplate(user);
       await saveTemplateFieldTypes(user.ctx, { templateId, fields: [{ key: "custom.venue", valueType: "date", options: [] }] });
       return templateId;
+    },
+  },
+  "src/server/templates/save-template-resolutions.ts": {
+    kind: "template", reason: "resolutions",
+    run: async (user) => {
+      const attrs = { ...newSectionAttrs("a", "ZZ resolutions", "on"), repeat: "resolutions" };
+      const contentJson = { type: "doc", content: [{ type: "oakSection", attrs, content: docOf("{{resolution.items}}").content }] };
+      const { id, version } = (await createTemplate(user.ctx, { ...template(""), contentJson })).value;
+      await saveTemplateResolutions(user.ctx, { templateId: id, seenVersion: version, list: { subject: "", items: [{ id: "zz1", kind: "CUSTOM", heading: "ZZ Accounts", body: "That the accounts be approved." }] } });
+      return id;
     },
   },
   "src/server/templates/compose/share-sections.ts": {
@@ -79,6 +91,17 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
     run: async (user) => {
       const { id } = await convertWordTemplate(user.ctx, await wordTemplate(user, "zz-switch.docx"));
       await switchTemplate(user.ctx, { templateId: id, stamp: (await planTemplateSwitch(user.ctx, id)).plan.stamp });
+      return id;
+    },
+  },
+  "src/server/templates/convert-word/close-older-conversion.ts": {
+    kind: "template", reason: "conversion_checked",
+    run: async (user) => {
+      const { id } = await convertWordTemplate(user.ctx, await wordTemplate(user, "zz-older.docx"));
+      const row = await db.documentTemplateVersion.findFirstOrThrow({ where: { templateId: id } });
+      await db.documentTemplateVersion.update({ where: { id: row.id }, data: { details: { ...(row.details as object), converter: 2 } } });
+      const { version } = (await updateTemplate(user.ctx, id, template("Corrected"))).value;
+      await closeOlderConversion(user.ctx, { templateId: id, seenVersion: version });
       return id;
     },
   },

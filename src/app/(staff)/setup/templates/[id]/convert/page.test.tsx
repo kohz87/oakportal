@@ -1,14 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ word: true, create: true, file: "ready", made: [] as object[], conversion: null as object | null, active: false }));
+const state = vi.hoisted(() => ({ word: true, create: true, file: "ready", made: [] as object[], conversion: null as object | null, older: null as object | null, active: false }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => state.create }));
 vi.mock("@/server/templates/get-template", () => ({ getTemplate: async () => ({ id: "t1", name: "ZZ letter", isActive: state.active, contentJson: state.word ? { oakDoc: {} } : { type: "doc" } }) }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map([["t1", { fileState: state.file }]]) }));
 vi.mock("@/server/templates/convert-word/list-conversions", () => ({ listConversions: async () => state.made }));
 vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => state.conversion }));
+vi.mock("@/server/templates/convert-word/read-older-conversion", () => ({ readOlderConversion: async () => state.older }));
 vi.mock("@/server/templates/switch/find-template-switch", () => ({ findTemplateSwitch: async () => ({ kind: state.active ? "back" : "use" }) }));
 vi.mock("../../_components/TemplateSwitchDialog", () => ({ TemplateSwitchDialog: () => null }));
 vi.mock("./actions/convert-word-template-action", () => ({ convertWordTemplateAction: vi.fn() }));
@@ -24,7 +26,7 @@ vi.mock("next/navigation", () => ({
 describe("the page that makes an Oakportal version", () => {
   const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
   const report = (words: object, notes: object[] = []) => ({ sourceName: "ZZ Word letter", report: { fields: [{ tag: "a", key: "company.name", list: null, count: 1 }], sections: 0, notes, words: { ran: true, problem: null, cases: 3, same: true, differences: [], ...words } } });
-  beforeEach(() => Object.assign(state, { word: true, create: true, file: "ready", made: [], conversion: null, active: false }));
+  beforeEach(() => Object.assign(state, { word: true, create: true, file: "ready", made: [], conversion: null, older: null, active: false }));
 
   it("offers it on a Word template and lists the ones already made", async () => {
     expect(await show()).toContain("Make it");
@@ -51,6 +53,18 @@ describe("the page that makes an Oakportal version", () => {
     expect(await show()).toContain("Go back to the Word template");
     state.create = false;
     expect(await show()).not.toContain("Go back to the Word template");
+  });
+
+  it("says when an older converter made it, and where to make a new one; of a later one only that the report may miss something", async () => {
+    Object.assign(state, { word: false, active: true, conversion: { ...report({}), converter: 2 }, older: { way: { kind: "word", id: "zz-word" }, edited: true } });
+    expect(await show()).toMatch(/Dates print whole.*href="\/setup\/templates\/zz-word\/convert"/);
+    expect(await show()).not.toContain("may not name every difference");
+    state.older = null;
+    for (const [converter, says] of [[2, true], [3, true], [CONVERTER_VERSION - 1, true], [CONVERTER_VERSION, false]] as const) {
+      state.conversion = { ...report({}), converter };
+      const html = await show();
+      expect([html.includes("Dates print whole"), html.includes("may not name every difference")]).toEqual([false, says]);
+    }
   });
 
   it("puts a difference in the words first, then what was left out, then what changed", async () => {

@@ -9,6 +9,7 @@ import type { TemplateSwitchPlan } from "@/lib/templates/switch/template-switch-
 import { listAgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { findReplacedWordTemplates } from "@/server/recycle-bin/find-replaced-word-templates";
 import { restoreTemplate } from "@/server/recycle-bin/restore-template";
 import { archiveTemplate } from "@/server/templates/archive-template";
 import { convertWordTemplate } from "@/server/templates/convert-word/convert-word-template";
@@ -162,17 +163,54 @@ describe("switching a template on and off", () => {
     expect(await db.documentTemplateVersion.count({ where: { templateId: made.id, reason: "switched_on" } })).toBe(1);
   });
 
-  it("lets one version stand in at a time, and an agreement's letter takes its Word template's place too", async () => {
-    const user = await person("switch-rival");
+  it("replaces the version that is on by a newer one of the same Word template in one press, and either goes back to the Word template", async () => {
+    const user = await person("switch-replace");
+    const { word, made } = await pair(user);
+    await savePreset(user.ctx, { name: "ZZ pack", templateIds: [word.id] });
+    await savePreset(user.ctx, { name: "ZZ early", templateIds: [made.id] });
+    const used = await automation(user, word.id);
+    const before = await links(user);
+    await press(user, made.id);
+    const second = await convertWordTemplate(user.ctx, word.id);
+    const { plan, result } = await press(user, second.id);
+    expect(plan).toMatchObject({ kind: "replace", name: second.name, otherName: made.name, stops: [] });
+    expect([[...plan.presets].sort(), plan.automations.map((one) => one.name)]).toEqual([["ZZ early", "ZZ pack"], [used.name]]);
+    expect(plan.report).not.toBeNull();
+    expect(result).toEqual({ kind: "replace", version: 2 });
+    expect([await active(word.id), await active(made.id), await active(second.id)]).toEqual([false, false, true]);
+    const now = await links(user);
+    expect([now.presets.map((one) => one.templateId), now.steps.map((one) => (one.config as { templateIds: string[] }).templateIds)]).toEqual([[second.id, second.id], [[second.id]]]);
+    expect((await db.documentTemplateVersion.findFirstOrThrow({ where: { templateId: second.id, version: 2 } })).details).toMatchObject({ wordTemplateId: word.id });
+    const said = await db.auditLog.findFirstOrThrow({ where: { workspaceId: user.workspaceId, action: "TEMPLATE_VERSION_REPLACED" } });
+    expect(said).toMatchObject({ resourceId: second.id, before: { on: made.id }, after: { on: second.id, automationIds: [used.id], wordTemplateId: word.id } });
+    // The version it replaced is no Word template: the nightly clean-up of the bin keeps the Word template only.
+    expect([...(await findReplacedWordTemplates(user.ctx))]).toEqual([word.id]);
+
+    // The other way round it is the same press, and what was never the Word template's does not go to it.
+    expect((await press(user, made.id)).plan.kind).toBe("replace");
+    await press(user, second.id);
+    expect((await press(user, word.id)).plan).toMatchObject({ kind: "back", otherName: second.name, presets: ["ZZ pack"] });
+    const after = await links(user);
+    expect(after.steps.map((one) => one.config)).toEqual(before.steps.map((one) => one.config));
+    expect(after.presets.map((one) => one.templateId).sort()).toEqual([word.id, second.id].sort());
+    expect([await active(word.id), await active(made.id), await active(second.id)]).toEqual([true, false, false]);
+  });
+
+  it.each(["in the recycle bin", "deleted for good"])("replaces the older version also when the Word template is %s, so that never two are on", async (where) => {
+    const user = await person("switch-replace-gone");
     const { word, made } = await pair(user);
     const second = await convertWordTemplate(user.ctx, word.id);
     await press(user, made.id);
-    const { plan } = await planTemplateSwitch(user.ctx, second.id);
-    expect(plan.stops[0]).toContain("already stands in");
-    await expect(switchTemplate(user.ctx, { templateId: second.id, stamp: plan.stamp })).rejects.toThrow("already stands in");
-    await press(user, word.id);
-    expect((await press(user, second.id)).plan.stops).toEqual([]);
+    if (where === "deleted for good") await db.documentTemplate.delete({ where: { id: word.id } });
+    else await archiveTemplate(user.ctx, word.id);
+    const { stamp } = (await planTemplateSwitch(user.ctx, second.id)).plan;
+    const both = await Promise.allSettled([1, 2].map(() => switchTemplate(user.ctx, { templateId: second.id, stamp })));
+    expect(both.map((one) => one.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect([await active(made.id), await active(second.id)]).toEqual([false, true]);
+  });
 
+  it("lets an agreement's letter take its Word template's place too", async () => {
+    const user = await person("switch-rival");
     const letter = await wordTemplate(user, letterFile, "CONTRACT");
     const madeLetter = await convertWordTemplate(user.ctx, letter.id);
     const offered = async () => (await listAgreementFormOptions(user.ctx, user.company.id)).templates.map((one) => one.id).filter((id) => id === letter.id || id === madeLetter.id);

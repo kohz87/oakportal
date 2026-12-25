@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ToastContext, type ToastAction, type ToastApi, type ToastOptions } from "./ToastContext";
 import { TOAST_ACTION_MS, TOAST_MS } from "./toast-hold";
 import { createToastTimers } from "./toast-timers";
+import { useToastLift } from "./use-toast-lift";
 
 interface ToastItem {
   id: number;
@@ -52,12 +53,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => current.stopAll();
   }, [getClock]);
 
+  const wrap = useRef<HTMLDivElement>(null);
+  useToastLift(wrap, items.length > 0);
+
   const api = useMemo<ToastApi>(() => ({ toast }), [toast]);
 
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="toast-wrap" id="toasts">
+      <div className="toast-wrap" id="toasts" ref={wrap}>
         {items.map((item) => {
           const held = (id: number) => ({ onMouseEnter: () => hold(id, "enter"), onFocus: () => hold(id, "enter"), onMouseLeave: () => hold(id, "leave"), onBlur: () => hold(id, "leave") });
           return (

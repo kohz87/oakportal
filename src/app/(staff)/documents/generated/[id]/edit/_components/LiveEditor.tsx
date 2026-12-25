@@ -6,6 +6,7 @@ import { readLiveEditor } from "@/components/editor/read-live-editor";
 import { UnsavedChangesGuard, useToast } from "@/components/ui";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { CompanySource } from "@/lib/templates/company-answers/company-answer-types";
+import type { Paper } from "@/lib/templates/margins/paper";
 import type { Party } from "@/lib/templates/party/party-types";
 import { LiveDesk } from "../../../../_live/_components/LiveDesk";
 import type { DeskAsks } from "../../../../_live/_lib/desk-types";
@@ -23,6 +24,8 @@ export interface LiveEditorProps {
   live: LiveDocument;
   /** The document as it was made, to mark what was rewritten; null when that is not known. */
   made: LiveDocument | null;
+  /** The page it prints on. */
+  paper: Paper;
   source: CompanySource | null;
   /** Whom the company lists today for each of the document's lists of people. */
   lists?: Readonly<Record<string, readonly Party[]>>;
@@ -32,7 +35,7 @@ export interface LiveEditorProps {
 }
 
 // The screen of a draft whose fields and sections still work: the document at the left, its questions at the right (LiveDesk), and Save. Nothing is stored before Save.
-export function LiveEditor({ documentId, revision, number, live: opened, made, source, lists = {}, names, userId }: LiveEditorProps) {
+export function LiveEditor({ documentId, revision, number, live: opened, made, paper, source, lists = {}, names, userId }: LiveEditorProps) {
   const { toast } = useToast();
   const [saved, setSaved] = useState<{ doc: ProseNode | null; revision: number; number: number }>({ doc: null, revision, number });
   const [saving, setSaving] = useState(false);
@@ -101,7 +104,7 @@ export function LiveEditor({ documentId, revision, number, live: opened, made, s
   return (
     <div className="tpl-editor">
       <UnsavedChangesGuard dirty={dirty} saveFirst={saveFirst} />
-      <LiveDesk desk={desk} asks={asks} made={made} lists={lists} />
+      <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} />
       <EditorSaveBar
         error={
           error ? (

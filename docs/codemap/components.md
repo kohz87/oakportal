@@ -33,6 +33,8 @@ src/components/editor/made-text-keys.ts — How every line of the document read 
 src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
 src/components/editor/node-fields.ts — The fields a piece of a live document shows: its own, or those in what a signature block signs as
 src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections that came on are put in their place, those that went off are taken out, and the values follow
+src/components/editor/put-live-document.invariants.test.ts — Property test: a document read again stands on the page as it was read, whatever became of its resolutions
+src/components/editor/date-look.invariants.test.ts — Property test: a date shows as it prints in every look
 src/components/editor/put-node-after.ts — Puts a block after the one the cursor is in, at the nearest level that may hold it
 src/components/editor/read-field-attrs.ts — The field a pasted or printed element stands for, or null
 src/components/editor/read-live-editor.ts — The editor's document as it is stored: the text, and beside it the values the editor keeps on its top node
@@ -244,6 +246,7 @@ src/components/ui/Tabs.tsx — Tab bar
 src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
 src/components/ui/Toast.tsx — ToastProvider and toast display; an action toast stays about 8 seconds, is held while its button is hovered or focused, and has a close button
+src/components/ui/use-toast-lift.ts — Hook: lifts the messages above the floating bar or the save bar of a page when they would lie over it
 src/components/ui/toast-hold.ts — Toast timings and the hold step: an action toast is held while its button is hovered or focused, up to 30 seconds
 src/components/ui/toast-hold.test.ts — Tests for toastHoldStep
 src/components/ui/toast-timers.ts — The toast clock: when each toast goes and how a hover holds it (testable with fake timers)
@@ -491,8 +494,8 @@ src/components/shell/ask-score/ask-score-available.ts — Whether the Ask Score 
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
 src/components/public/dead-link-title.test.tsx — Checks all public dead-link screens show the same text
-src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
-src/components/editor/token-decorations.ts — The chips over a template's {{codes}}: a field's plain name, its code in the tooltip and while the cursor touches it
+src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} under its plain name while editing
+src/components/editor/token-decorations.ts — How a template's {{codes}} are drawn: a field's plain name on green, its code in the tooltip and while the cursor touches it, a mark when it prints for each person
 src/components/editor/field-token-highlight.test.ts — Tests when a field shows its name and when its code
 src/components/editor/look-editing.test.ts — Setting how paragraphs and fields look in the editor
 src/components/editor/margins-and-tabs.test.ts — Page margins and tabs in the editor: typing, Undo, the page and the Word file
@@ -600,6 +603,11 @@ src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
 src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move
 src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
 src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
+src/components/resolutions/ResolutionItems.tsx — The list of resolutions of a document or a template: subject line, items, Add item
+src/components/resolutions/ResolutionRow.tsx — One resolution of the list: its switch, and a menu to move, edit or remove it
+src/components/resolutions/AddResolution.tsx — "Add item": a resolution from a standard clause or in own words
+src/components/resolutions/ClausePicker.tsx — The standard clauses, searched, those for resolutions first
+src/components/resolutions/ResolutionWordingForm.tsx — Heading and wording of a resolution
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules

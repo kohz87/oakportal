@@ -258,6 +258,22 @@ describe("AI signature placement (step 3 Auto-place signature block)", () => {
     expect(result.notice).toContain("no readable text");
   });
 
+  // It was sent and got boxes like any other, though nobody signs it.
+  it("a document that only goes along to be read is not sent and gets no box, from the AI or from the standard placement", { timeout: 120_000 }, async () => {
+    mocks.complete.mockReset();
+    for (const answer of [reply(goodFields), { text: "I cannot do that", model: "example/model-b" }]) {
+      mocks.complete.mockResolvedValue(answer);
+      const envelopeId = await draft();
+      const toRead = await addEnvelopeDocument(ctx, { envelopeId, toRead: true, source: { kind: "UPLOAD", file: { name: "ZZ UX TEST read.pdf", bytes: await makePdfBytes(["ZZ UX TEST only to read"]) } } });
+      expect((await suggestSignatureFields(ctx, { envelopeId })).count).toBe(4);
+      expect(JSON.stringify(mocks.complete.mock.calls)).not.toContain("only to read");
+      const rows = await db.esigningEnvelopeDocument.findMany({ where: { envelopeId } });
+      expect(toRead).toBeTruthy();
+      const signed = rows.filter((row) => row.toRead !== true).map(({ id }) => id);
+      expect(new Set((await fieldsOf(envelopeId)).map(({ documentId }) => documentId))).toEqual(new Set(signed));
+    }
+  });
+
   it("every pair already signed: nothing is added and nothing is sent", { timeout: 120_000 }, async () => {
     mocks.complete.mockReset();
     const envelopeId = await draft();
@@ -341,6 +357,14 @@ describe("AI signature placement (step 3 Auto-place signature block)", () => {
     expect(result).toEqual({ count: 0, notice: "Add a document and a signer first. Nothing was added." });
     expect(mocks.complete).not.toHaveBeenCalled();
     expect(await db.auditLog.findMany({ where: { resourceId: envelopeId, action: "ESIGNING_FIELDS_AUTO_PLACED" } })).toHaveLength(0);
+  });
+
+  it("with documents only to read: says so in words, sends nothing", { timeout: 120_000 }, async () => {
+    mocks.complete.mockReset();
+    const envelopeId = await draft();
+    await db.esigningEnvelopeDocument.updateMany({ where: { envelopeId }, data: { toRead: true } });
+    expect(await suggestSignatureFields(ctx, { envelopeId })).toEqual({ count: 0, notice: "Add a document and a signer first. Nothing was added." });
+    expect(mocks.complete).not.toHaveBeenCalled();
   });
 
   it("the standard placement alone never calls the provider", { timeout: 120_000 }, async () => {

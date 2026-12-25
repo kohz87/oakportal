@@ -14,9 +14,12 @@ import { planBatchItems, type PlanCompany, type PlannedItem } from "../plan-batc
 import type { startGenerationBatchSchema } from "../schemas";
 import { checkSectionTicks } from "../sections/check-section-ticks";
 import { keepAskedAnswers } from "../sections/keep-asked-answers";
+import { pickAgreement, type AgreementPick } from "../agreement/pick-agreement";
+import { withChosenAgreement } from "../agreement/with-chosen-agreement";
+import { documentTemplate, type DocumentTemplate } from "../resolutions/document-template";
 import type { BatchTemplate } from "../sections/load-batch-templates";
 import { loadPickedTemplates } from "../sections/load-picked-templates";
-import { loadRuleValues } from "../sections/load-rule-values";
+import { loadRuleValues, type RuleValues } from "../sections/load-rule-values";
 import { batchQuestions } from "../sources/batch-questions";
 import { changeableRecordKeys } from "../sources/changeable-record-keys";
 import { resolveCompanyAnswers } from "../sources/resolve-company-answers";
@@ -33,11 +36,15 @@ export type BatchArgs = Omit<z.output<typeof startGenerationBatchSchema>, "peopl
 // keeps, from which it is made now or again later.
 export type PreparedDocument = PlannedItem & {
   source: BatchTemplate;
+  // Its resolutions, or null when its template has no place for any; what each clause of them says, and what is wrong with one, by its id. raw: the template's text without them.
+  resolutions: Pick<DocumentTemplate, "list" | "leftOut" | "clauses" | "problems"> & { raw: unknown };
   decisions: SectionDecision[];
   master: Record<string, string>;
   answers: Record<string, StoredCompanyAnswer>;
   picks: Record<string, string[]> | null;
   configuration: Record<string, unknown>;
+  // The agreement it is made for; null when its template prints none.
+  agreement: AgreementPick | null;
 };
 
 export type PreparedBatch = {
@@ -61,13 +68,25 @@ type Answers = Record<string, StoredCompanyAnswer>;
 export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem): Promise<PreparedBatch> {
   const templateIds = [...new Set(args.templateIds)];
   const companyIds = [...new Set(args.companyIds)];
-  const { plans, templates, partials, versions } = await loadPickedTemplates(ctx, templateIds, args.templateVersions);
+  const { plans, templates: picked, partials: clauses, versions } = await loadPickedTemplates(ctx, templateIds, args.templateVersions);
   const companies = await loadGenerationCompanies(ctx, companyIds);
   if (companies.length === 0) throw new ValidationError("Choose at least one company.");
-  checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates });
+  const ownOf = (companyId: string, templateId: string): OwnDocumentAnswers | undefined => args.own[companyId]?.[templateId];
+  // Each document has a template of its own from here on: with its resolutions in it.
+  const sources = new Map<string, DocumentTemplate>();
+  for (const { id } of companies) for (const template of picked) {
+    const mine = ownOf(id, template.id);
+    sources.set(id + "|" + template.id, await documentTemplate(ctx, { template, own: mine?.resolutions, master: { ...args.masterValues, ...mine?.masterValues }, preset: template.resolutionPreset, partials: clauses, ticks: { ...args.sections.batch[template.id], ...args.sections.companies[id]?.[template.id] } }, tell));
+  }
+  const templatesRaw = new Map(picked.map((template) => [template.id, template.contentJson]));
+  const templatesOf = (companyId: string) => picked.flatMap((template) => sources.get(companyId + "|" + template.id)?.template ?? []);
+  // Those of one template that read alike count once.
+  const templates = [...new Map(companies.flatMap(({ id }) => templatesOf(id)).map((template) => [template.id + JSON.stringify(template.sections.map(({ attrs }) => attrs.id)), template])).values()];
+  checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates: [...picked, ...templates] });
+  const partials: PartialMap = new Map([...sources.values()].flatMap((one) => [...one.partials]));
   const { specs, questions } = batchQuestions(templates);
   const given = { companyAnswers: args.companyAnswers, people: args.people ?? {}, personAnswers: args.personAnswers };
-  const filled = args.fillDefaults ? await fillSetupDefaults(ctx, { answers: given, templateIds, companies, questions }) : null;
+  const filled = args.fillDefaults ? await fillSetupDefaults(ctx, { answers: given, templates, partials, companies, questions }) : null;
   const people = filled?.people ?? args.people;
   const personAnswers = filled?.personAnswers ?? args.personAnswers;
   const own = Object.entries(args.own).flatMap(([companyId, list]) => Object.entries(list).map(([templateId, answers]) => ({ companyId, templateId, answers })));
@@ -90,28 +109,36 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
   const checked = new Map<string, Answers>();
   for (const [companyId, answers] of Object.entries(companyAnswers)) checked.set(companyId, await check(companyId, answers));
   const resolved = await Promise.all(companyIds.map((id) => resolve(id, checked.get(id) ?? {})));
-  const ruleValues = await loadRuleValues(ctx, { templates, specs, master: args.masterValues, companies: resolved });
+  const ruleValues: RuleValues = {};
+  for (const company of resolved) Object.assign(ruleValues, await loadRuleValues(ctx, { templates: templatesOf(company.id), specs, master: args.masterValues, companies: [company] }));
 
   const plan: { document: Omit<PreparedDocument, "configuration">; asked: string[]; mine?: OwnDocumentAnswers }[] = [];
   for (const planned of planBatchItems(plans, companies, new Date())) {
-    const source = templates.find((one) => one.id === planned.template.id);
-    if (!source) continue;
     const { id: companyId } = planned.company;
+    const from = sources.get(companyId + "|" + planned.template.id);
+    if (!from) continue;
+    const { template: source, list, leftOut, clauses: read, problems } = from;
     const mine = own.find((one) => one.companyId === companyId && one.templateId === source.id)?.answers;
     const shared = checked.get(companyId) ?? {};
+    // An engagement letter that is started from its agreement is not linked to it yet, so only the page's documents are asked for one here.
+    const agreement = args.fillDefaults ? await pickAgreement(ctx, { template: { name: planned.template.name, contentJson: source.contentJson }, companyId, companyName: planned.company.name, wanted: mine?.agreementId }) : null;
+    const master = await withChosenAgreement(ctx, from.master, agreement?.chosen ?? null);
     let values = ruleValues[companyId]?.[source.id] ?? {};
     let answers = shared;
-    const master = { ...args.masterValues, ...mine?.masterValues };
-    if (mine) {
+    if (mine || agreement?.chosen) {
       // An answer given here stands in for the shared one, "nothing on purpose" too.
-      const instead = mine.companyAnswers ?? {};
+      const instead = mine?.companyAnswers ?? {};
       answers = { ...Object.fromEntries(Object.entries(shared).filter(([key]) => !Object.hasOwn(instead, key))), ...(await check(companyId, instead, source.id)) };
       values = (await loadRuleValues(ctx, { templates: [source], specs, master, companies: [await resolve(companyId, answers)] }))[companyId]?.[source.id] ?? {};
     }
     const { batch, companies: ticked } = args.sections;
-    const decisions = decideSections(source.sections, { person: ticked[companyId]?.[source.id], batch: batch[source.id], values });
+    const decisions = decideSections(source.sections, { person: { ...ticked[companyId]?.[source.id], ...Object.fromEntries(from.off.map((id) => [id, false])) }, batch: batch[source.id], values });
     const ownPicks = mine?.people && (await checkSetupPicks(ctx, { companyId, companyIds, picks: mine.people, templateId: source.id }, tell));
-    const document = { ...planned, source, decisions, master, answers, picks: people || ownPicks ? { ...picks[companyId], ...ownPicks } : null };
+    if (agreement?.problem) {
+      if (!tell) throw new ValidationError(agreement.problem);
+      tell({ templateId: source.id, message: agreement.problem });
+    }
+    const document = { ...planned, agreement, source, resolutions: { list, leftOut, clauses: read, problems, raw: templatesRaw.get(source.id) }, decisions, master, answers, picks: people || ownPicks ? { ...picks[companyId], ...ownPicks } : null };
     plan.push({ document, asked: fieldsInUse(source.uses, decisions).asked, mine });
   }
   // A value must suit the type its template sets or stores (a date must be a date). A type only guessed from the name never refuses, and
@@ -141,6 +168,9 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
         // Which sections this document has and why, so making it later, or again, gives the same ones.
         ...(decisions.length > 0 ? { sections: decisions.map(({ id, on, by }) => ({ id, on, by })) } : {}),
         ...(document.picks ? { people: document.picks } : {}),
+        ...(document.agreement?.chosen ? { agreementId: document.agreement.chosen } : {}),
+        // What its resolutions are, so making it later, or again, gives the same ones.
+        ...(document.resolutions.list ? { resolutions: document.resolutions.list } : {}),
         // The shared values typed for this document only.
         ...(mine?.masterValues ? { ownValues: mine.masterValues } : {}),
       },

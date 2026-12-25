@@ -352,7 +352,9 @@ src/server/generation/load-active-templates.ts — The chosen templates in the o
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, generated document and every template of the batch as it was when the batch started. The document must have a company
 src/server/generation/batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
 src/server/generation/needed-template-keys.ts — The keys an agent or automation gives for a template, standard clauses included, less company fields and sections only a person can switch on
-src/server/generation/list-needed-keys.ts — Those keys for several templates, by id
+src/server/generation/list-needed-keys.ts — Those keys for several templates, by id, also as they are once the text of the resolutions is given
+src/server/generation/keys-to-give.ts — The keys to give for a template, by whether the text of its resolutions is given
+src/server/generation/load-document-paper.ts — The page size and margins a made document prints on
 src/server/generation/load-contact-details.ts — Each contact's e-mail and phone, by contact id: general first, else one kept for a company.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-left-blank.ts — The details of people a document prints nothing for, from its generation record; those of a contact by name only for somebody who may read contacts
@@ -503,6 +505,7 @@ src/server/templates/prepare-template-write.ts — What a save stores next to th
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
+src/server/templates/preview-resolutions.ts — A template for its preview, with the resolutions it starts with
 src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
 src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
@@ -624,6 +627,8 @@ src/server/esigning/parse-placement-reply.ts — Reads the AI's placement reply,
 src/server/esigning/placement-notice.test.ts — Tests the auto-place result lines
 src/server/esigning/placement-notice.ts — The line shown after Auto-place signature block, including when a default AI connector is needed
 src/server/esigning/placement-types.ts — Types of the AI signature placement
+src/server/esigning/place-waiting-fields.ts — Places the boxes of a draft that waited for its signers, once and never over a person's, as "Auto-place signature block" does it
+src/server/esigning/read-place-notes.ts — What a draft made ready elsewhere notes of its places to sign
 src/server/esigning/read-page-lines.test.ts — Tests reading PDF text with positions
 src/server/esigning/read-page-lines.ts — The text lines of a PDF's last pages with positions, as the page is seen
 src/server/esigning/record-mail-problem.ts — Records on the envelope trail a mail that failed, may have been sent, or stayed in the outbox, giving back the reminder hour when asked
@@ -734,7 +739,7 @@ src/server/esigning/signing-access.test.ts — Tests that reader
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
 src/server/esigning/source-id-for.test.ts — Tests for source id for
 src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
-src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: the documents' own signature blocks first; for the others AI placement when an AI connector is in use, else the standard placement
+src/server/esigning/suggest-signature-fields.ts — A person's Auto-place signature block: the documents' own signature blocks first; for the others that are signed AI placement when an AI connector is in use, else the standard placement
 src/server/esigning/sync-signer-documents.ts — rewrites who signs which document from the fields placed
 src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft and says which recipient links it cleared
 src/server/esigning/update-signer-contact.ts — saves a signer's name and email to the contact: the company's email, else Main; audited
@@ -2568,8 +2573,6 @@ tests/integration/contacts-communication-phase2.test.ts — Integration tests: m
 tests/integration/esigning-completed-files.test.ts — Tests the zip, the downloaded names matching the listed names (also in the list's popup), combined files and access
 tests/integration/esigning-recipient-links.test.ts — Tests who gets a link from Copy all links, the audit row and refusals, and that consent clears a failed-mail notice
 tests/integration/esigning-schedule.test.ts — Tests expiry and reminder changes, refusals, the next reminder (also after an unsent one) and the race with the expiry job
-tests/integration/send-for-signing-browser.test.ts — Tests: Send for signing in Chrome
-tests/integration/send-for-signing.test.ts — Tests: a batch sent for signing
 tests/integration/signature-ids.test.ts — Tests: the ID of a signature
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
@@ -3004,6 +3007,11 @@ src/server/generation/edited-document-html.ts — The page of a document whose t
 src/server/generation/agreement/letter-field-values.ts — The fields of an engagement letter nobody is asked for: who makes it, and its agreement's dates and term
 src/server/generation/agreement/load-agreement-people.ts — The signers and authorised representatives of a letter's agreement, in the order chosen there
 src/server/generation/agreement/load-letter-agreement.ts — The agreement an Oakportal template prints; refuses a document without one
+src/server/generation/agreement/pick-agreement.ts — Which of the company's agreements a document is for: the chosen one, else the only one, else why there is none
+src/server/generation/agreement/with-chosen-agreement.ts — The typed values of a document with the dates and term of its agreement
+src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
+src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
+src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 
@@ -3015,6 +3023,8 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
+src/server/templates/save-template-resolutions.ts — Saves the resolutions a template starts with: permission, audit entry, new version
+src/server/templates/list-clause-choices.ts — The standard clauses a resolution can be made from, those for resolutions first
 src/server/templates/prints-directors-fees.ts — Whether a template prints directors' fees, so it may name its year question
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
 src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
@@ -3578,19 +3588,22 @@ src/server/templates/convert-word/converted-template-name.ts — "Board letter (
 src/server/templates/convert-word/get-conversion.ts — Where a converted template came from and its report, kept with its first version; null for a template that was not converted
 src/server/templates/convert-word/find-conversion-report.ts — The report of the conversion a template's text came from, also through copies of it
 src/server/templates/convert-word/list-conversions.ts — The live Oakportal templates made from a Word template, newest first
+src/server/templates/convert-word/find-older-conversions.ts — The live templates a converter below 3 made, for the list filter and the note, without those closed after a correction by hand
+src/server/templates/convert-word/read-older-conversion.ts — What the note about an older conversion says: the newer version, the Word template, the recycle bin or by hand; nothing for people who may not convert
+src/server/templates/convert-word/close-older-conversion.ts — Closes the note about an older conversion after a correction by hand, as a version of the template
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
 src/server/templates/letter-schemas.test.ts — Tests that templates and clauses are saved with fonts of the list only, and that the history tells a font change
 src/server/templates/workspace-margins.ts — The page margins this workspace's templates print with when they have none of their own: the letterhead's, or Oakportal's when no letterhead is on
 
 ## src/server/templates/switch
-src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, back, on or off, and the two templates that change places
+src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, replace, back, on or off, and the two templates that change places
 src/server/templates/switch/find-stand-in.ts — The Oakportal version that is on in the place of a Word template that is off, or null
 src/server/templates/switch/read-switch-record.ts — What was noted the last time a template took its Word template's place
 src/server/templates/switch/list-template-users.ts — The preset rows and automation document steps that name some templates
 src/server/templates/switch/count-open-runs.ts — How many automation runs under way still have a document to make from a template
 src/server/templates/switch/plan-template-switch.ts — Works out what a switch would change and what stops it, for the dialog and again under the locks; its stamp stands for all that was shown
-src/server/templates/switch/switch-template.ts — Turns a template on or off, or lets an Oakportal version and its Word template change places, in one transaction
+src/server/templates/switch/switch-template.ts — Turns a template on or off, or lets an Oakportal version change places with its Word template or with the older version of it that is on, in one transaction
 src/server/templates/switch/lock-template-users.ts — Locks automations with a document step, presets, then the templates, always in that order
 src/server/templates/switch/move-template-links.ts — Points preset rows and automation steps at another template, in place
 src/server/templates/switch/step-template-id.ts — The template a document step's stored settings name, or null
@@ -3633,13 +3646,18 @@ src/server/generation/repeats/people-to-print.ts — The people as they are prin
 src/server/generation/repeats/printed-person-ids.ts — The ID-number fields the repeated sections of this document print, and whose each is: only the people a section really prints, so nobody else's number is read
 
 ## src/server/generation/drafts
-src/server/generation/drafts/draft-step.ts — The step a saved draft was left at. One saved before 23 December 2026 counts four: its first two are now the first, its last two the second
+src/server/generation/drafts/draft-step.ts — The step a saved draft was left at, of the three there are now; older drafts count four, or two with sending as a third
 src/server/generation/drafts/kept-wording-schema.ts — The documents of a saved batch somebody wrote in, by company then template: each checked as any stored live document is
 
 ## src/server/generation/setup
 src/server/generation/setup/check-setup-answers.ts — One company's answers, checked (checkCompanyAnswers)
 src/server/generation/setup/check-setup-picks.ts — One company's picked people, by list, checked (checkPicks). With tell each person is checked by themselves: one who left the company is told and left out, and the others stay
 src/server/generation/setup/fill-setup-defaults.ts — The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its service, and everyone in a list that starts with everyone
+src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions it has
+src/server/generation/resolutions/compose-batch-template.ts — Puts a list of resolutions into a template and says which of them cannot be printed
+src/server/generation/resolutions/load-resolution-clauses.ts — The standard clauses of a list of resolutions, or what is wrong with each
+src/server/generation/resolutions/read-word-clause.ts — A standard clause that is a Word file from Oakcloud, as text of a template
+src/server/generation/sections/has-template-text.ts — Whether a stored version of a template has any text
 src/server/generation/setup/load-setup-templates.ts — The batch a pick on the page is made in: its company and its templates at the versions the page shows
 src/server/generation/setup/open-setup-documents.ts — One document of the batch before it is made
 src/server/generation/setup/own-answers-schema.ts — The answers that hold for one document only ("Only here"), by company then template: they stand in for the batch's shared values, that company's own answers and its lists of people. Everything not named here follows the batch
@@ -3651,44 +3669,45 @@ src/server/generation/setup/settle-answers.ts — One company's part of a batch'
 src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
-src/server/generation/signing/assert-nothing-blank.ts — A document goes for signing only when every field in its text is filled in, whatever the page said
+src/server/generation/signing/assert-nothing-blank.ts — A document goes into an envelope only when every field in its text is filled in, whatever the page said
+src/server/generation/signing/assert-agreements-stand.ts — Stops an envelope whose document prints an agreement that was cancelled since it was made
 src/server/generation/signing/assert-file-opens.ts — Opens the stored PDF of a document; all of a company's are opened before the first is finalised
-src/server/generation/signing/assert-own-batch.ts — A batch is sent for signing only by the person who started it
+src/server/generation/signing/assert-room-for-signers.ts — Refuses more people than one envelope holds, those who always get a copy included, before anything is finalised
+src/server/generation/signing/finalise-drafts.ts — Finalises one company's drafts as they were checked; a stop names those already finalised and what to do next
+src/server/generation/signing/assert-own-batch.ts — The envelopes of a batch are made only by the person who started it
 src/server/generation/signing/fill-batch-envelope.ts — Puts the documents of a batch in its draft envelope, in their order and under the names that were checked
 src/server/generation/signing/remake-batch-draft.ts — An empty draft in the place of one of a batch that is in the recycle bin, or whose file is lost, to be made from the same answers
-src/server/generation/signing/require-send-rights.ts — Refuses somebody who could not finish sending a batch for signing, before anything of it is done
-src/server/generation/signing/send-failure.ts — What the page has to know about a company that did not go out: the draft envelope it left, and why it stopped
-src/server/generation/signing/send-stop.ts — Why a company was not sent, for the page to offer the way on: the reason, the words, and the documents it is about
+src/server/generation/signing/require-send-rights.ts — Refuses somebody who could not make the envelopes of a batch, before anything of it is done
 src/server/generation/signing/seal/seal-part.ts — One part of a seal: its label and a keyed mark of its value
 src/server/generation/signing/seal/seal-about.ts — The seal of what a document has beside its text: its name, the version of its template, the letterhead
 src/server/generation/signing/seal/seal-live-text.ts — The seal of a live document's text: its words with their standard clauses, every value and everybody listed
 src/server/generation/signing/seal/seal-word-text.ts — The seal of a Word file before it is filled: the file and everything it is filled with
-src/server/generation/signing/seal/seal-signers.ts — The seal of who signs, in their order, with the email of their record
+src/server/generation/signing/seal/seal-signers.ts — The seal of who signs, in their order
 src/server/generation/signing/seal/seal-draft.ts — The seal of a made document as it is stored
-src/server/generation/signing/seal/seal-company.ts — The seal of what is about to go out for one company, made anew from what is stored
+src/server/generation/signing/seal/seal-company.ts — The seal of what is about to go into one company's envelope, made anew from what is stored
+src/server/generation/signing/seal/changed-since-made.ts — What somebody else changed in a document of which the page has no seal
 src/server/generation/signing/seal/letterhead-mark.ts — Stands for the letterhead a page is printed with: its text, images and margins, or none
 src/server/generation/signing/seal/id-number-marks.ts — Stands for the ID number behind each record key: a keyed mark, never the number or its hash
-src/server/generation/signing/assert-signer-emails.ts — Every signer needs an email of their own before anything is finalised or made for them
-src/server/generation/signing/batch-files-seen.ts — The fingerprint of the PDF of each document as it was when it was checked, by its id in the envelope
 src/server/generation/signing/batch-envelope-id.ts — The id of the envelope that takes one company's documents of a batch
-src/server/generation/signing/envelope-left-by-batch.ts — Notes how the batch leaves the envelope it makes, and tells whether somebody worked in it since
+src/server/generation/signing/envelope-left-by-batch.ts — Notes how the batch leaves the envelope it makes and whether it is complete, and tells whether somebody worked in it since
 src/server/generation/signing/envelope-state.ts — Names everything staff can set on a draft envelope, to see later whether somebody changed it
 src/server/generation/signing/find-batch-envelope.ts — The envelope of one company of a batch, when there is one this person may open
 src/server/generation/signing/load-batch-company.ts — One company's documents of a batch this person started, in the order of the batch
 src/server/generation/signing/load-sign-people.ts — The people the signature blocks of a company's documents name, one group for each person, with the email and the address e-signing itself would fill in for them (its own signer sources, and what this person may see)
-src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Send for signing"
-src/server/generation/signing/not-emailed-signers.ts — The signers of an envelope that is out who have had no email as far as its trail tells
+src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Create envelope in e-signing"
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
-src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks), and how many typed lines nobody will sign
+src/server/generation/signing/plan-signers.ts — Who signs a company's documents, read from the signature blocks they print or from who was picked, and which are only read or still need places
 src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
-src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
-src/server/generation/signing/shown-signers.ts — Who signs, as the browser gets them: what the page shows of each and nothing else
-src/server/generation/signing/send-batch-company.ts — Hands one company's documents of a batch to e-signing, with its own functions: each document is finalised, and one envelope takes them all, with the signers and places the documents themselves name, and goes out
-src/server/generation/signing/send-batch-schema.ts — One company's documents of a batch, handed to e-signing
-src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to hand the drafts of a batch to e-signing and send them
+src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to make a batch and its envelopes in e-signing
 src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts
-src/server/generation/signing/signing-batch-id.ts — The id of the batch one page sends for signing
-src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes for signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
+src/server/generation/signing/signing-batch-id.ts — The id of the batch one page makes envelopes of
+src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes on to e-signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
+src/server/generation/drafts/draft-step.test.ts — Property test: a draft of any age opens at a step there is, in the old order
+src/server/generation/signing/envelope-failure.ts — What the page has to know about a company whose envelope was not made: the draft envelope it left, and why it stopped
+src/server/generation/signing/envelope-stop.ts — Why a company's envelope was not made, for the page to offer the way on: the reason, the words, and the documents it is about
+src/server/generation/signing/list-picked-people.ts — The people picked for the lists and questions of one document, who sign it when it has no signature block; companies are left out
+src/server/generation/signing/make-batch-envelope.ts — Makes the draft envelope of one company's documents of a batch with e-signing's own functions, once what the page showed is still so. It never sends
+src/server/generation/signing/read-setup-seal.ts — The seal of one company's documents as the page shows them now, and of who signs them
 src/server/intake/format-new-company-value.ts — The year end and paid-up capital of a proposed company as text
 src/server/score/load-score-work-states.ts — How each shown job stands in Score now; never throws, stores nothing
 src/server/score/load-score-work-states.test.ts — Tests: right trigger and secret, answered questions not asked, failures say nothing

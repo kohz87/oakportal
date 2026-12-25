@@ -5,6 +5,8 @@
 .intake-row-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .intake-row .s { font-size: 13px; color: var(--muted); }
 .intake-detail { gap: 12px; }
+/* A link to one item: where the two cards do not fit beside each other, at whatever width, the second (the item) comes first. */
+.row.intake-asked { flex-wrap: wrap-reverse; }
 .intake-detail .list { gap: 8px; }
 .intake-detail .intake-row-top { justify-content: flex-start; gap: 6px; }
 .intake-detail .intake-row-top .colsel { margin-left: auto; }

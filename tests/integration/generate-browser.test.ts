@@ -115,21 +115,19 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
   const start = async (templates: { id: string }[], companies: { id: string }[] = [t.companies[0]!]) => {
     await screen.open();
     for (const { id } of templates) await tick(id, "template");
+    await button("Next: companies");
     for (const { id } of companies) await tick(id, "company");
     await next();
   };
+  // Its button in the list, or the one that takes it out of "Selected".
   const tick = async (id: string, kind: "template" | "company") => {
     const name = kind === "template" ? (await db.documentTemplate.findUniqueOrThrow({ where: { id } })).name : (await db.company.findUniqueOrThrow({ where: { id } })).name;
-    await page.evaluate((text, isTemplate) => {
-      if (!isTemplate) return document.querySelector<HTMLElement>(`input[aria-label="Choose ${text}"]`)!.click();
-      const row = [...document.querySelectorAll<HTMLElement>(".gen-one .li")].find((one) => one.querySelector("b")?.textContent === text)!;
-      row.querySelector("button")!.click();
-    }, name, kind === "template");
+    await page.evaluate((text) => ["Add ", "Added "].flatMap((word) => document.querySelector<HTMLElement>(`button[aria-label="${word + text}"]`) ?? [])[0]!.click(), name);
     await wait();
   };
   const create = async () => {
-    await button("Save as drafts");
-    await page.waitForFunction(() => document.body.innerText.includes("Drafts created"), { timeout: 60_000 });
+    await button("Generate");
+    await page.waitForFunction(() => document.body.innerText.includes("Documents generated"), { timeout: 60_000 });
   };
   const made = () => db.generatedDocument.findMany({ where: { workspaceId: t.ws.id }, orderBy: { createdAt: "asc" } });
   const text = (one: { contentJson: unknown; liveState: unknown }) => renderLiveHtml({ doc: one.contentJson, state: one.liveState } as unknown as LiveDocument).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -206,15 +204,17 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(await paper()).not.toContain("Signed by ZZ Lim Wei");
     // Taking the document out asks first; Cancel keeps all.
     await button("Back");
+    await button("Back");
     await tick(t.resolution.id, "template");
     expect(await said()).toContain("What you wrote or formatted yourself in these documents is lost: ZZ UX TEST Directors’ resolution for ZZ UX TEST Kopi Lane Pte. Ltd.");
     await button("Cancel");
+    await button("Next: companies");
     await next();
     await has();
     expect(failures).toEqual([]);
   }, 90_000);
 
-  it("Save as drafts makes what is on the screen: the opened ones as edited, and those nobody opened from the same answers", async () => {
+  it("Generate makes what is on the screen: the opened ones as edited, and those nobody opened from the same answers", async () => {
     await start([t.resolution, t.consent], t.companies);
     await page.select(box("new.name"), (await page.$$eval(box("new.name") + " option", (all) => (all as HTMLOptionElement[]).find((one) => one.textContent!.includes("ZZ Tan Siti"))!.value)));
     await wait(300);
@@ -305,10 +305,13 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it("a record changed just before Save as drafts does not slip in unseen: the page is read again, and the draft is what it then shows", async () => {
+  it("a record changed just before Generate does not slip in unseen: the page is read again, and the draft is what it then shows", async () => {
     await start([t.letter]);
     await write("Please sign the enclosed papers", " ZZ MINE");
     await db.company.update({ where: { id: t.companies[0]!.id }, data: { name: "ZZ UX TEST Renamed Pte. Ltd." } });
+    await button("Generate");
+    await page.waitForFunction(() => document.body.innerText.includes("Look at it again before you generate."), { timeout: 30_000 });
+    expect([await made(), await paper()]).toEqual([[], expect.stringMatching(/ZZ UX TEST Renamed Pte. Ltd.*ZZ MINE/)]);
     await create();
     expect(text((await made())[0]!)).toMatch(/ZZ UX TEST Renamed Pte. Ltd.*Please sign the enclosed papers ZZ MINE/);
   }, 60_000);
@@ -323,7 +326,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect((await made())[0]!.docxFileId).toBeTruthy();
   }, 60_000);
 
-  it.each([[3, "its answers are on the page"], [1, "it opens at the choices"]])("a draft saved at step %i of the old four still opens: %s", async (step) => {
+  it.each([[3, "its answers are on the page"], [2, "it opens at the companies"], [1, "it opens at the documents"]])("a draft saved at step %i of the old four still opens: %s", async (step) => {
     const officer = await db.companyOfficer.findFirstOrThrow({ where: { companyId: t.companies[0]!.id, name: "ZZ Tan Siti" } });
     // As it was stored before 23 December 2026: four steps, nothing for one document alone.
     const state = {
@@ -333,7 +336,8 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     };
     const draft = await db.generationWizardDraft.create({ data: { workspaceId: t.ws.id, userId: ctx.userId!, title: "ZZ UX TEST Old draft", step, state } });
     await screen.resume(draft.id);
-    if (step === 1) await next();
+    if (step === 1) await button("Next: companies");
+    if (step < 3) await next();
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
     expect(await paper()).toMatch(/ZZ Changed Pte. Ltd..*Dated 15 Jan 2027.*That ZZ Tan Siti.*an account be opened/);
@@ -372,7 +376,9 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
       return out;
     });
     expect(covered).toEqual([]);
-    await button("Back");
-    expect(await wide()).toBe(0);
+    for (const step of ["companies", "documents"]) {
+      await button("Back");
+      expect([step, await wide()]).toEqual([step, 0]);
+    }
   }, 60_000);
 });
