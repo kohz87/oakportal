@@ -3,7 +3,7 @@ import { toSubmissionRow } from "./to-submission-row";
 
 // The AI review column of the responses list reads the review stored on the response, so it stays after the automation is archived.
 const shaped = (metadata: unknown, hasUnresolvedAiWarning = false) =>
-  toSubmissionRow({ row: { id: "zzrow", answers: {}, metadata, hasUnresolvedAiWarning }, sentToIntake: false, columns: [], fields: [], attachments: [] }).aiReview;
+  toSubmissionRow({ row: { id: "zzrow", answers: {}, metadata, hasUnresolvedAiWarning }, sentToIntake: false, columns: [], questions: { fields: [], removed: [] }, attachments: [] }).aiReview;
 
 const review = (extra: Record<string, unknown>) => ({ aiReview: { status: "completed", severity: "low", runKey: "zz", ...extra } });
 

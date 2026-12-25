@@ -2,11 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ asked: undefined as undefined | { focusId?: string } }));
+const state = vi.hoisted(() => ({ asked: undefined as undefined | { focusId?: string }, item: null as unknown }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => false }));
 vi.mock("../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => null }));
-vi.mock("@/server/intake/get-intake-item", () => ({ getIntakeItem: async () => null }));
+vi.mock("@/server/intake/get-intake-item", () => ({ getIntakeItem: async () => state.item }));
 vi.mock("@/server/intake/list-link-options", () => ({ listLinkOptions: async () => ({}) }));
 vi.mock("@/server/vault/load-vault-status-counts", () => ({ loadVaultStatusCounts: async () => null }));
 vi.mock("@/server/intake/list-intake-items", () => ({
@@ -17,7 +17,7 @@ vi.mock("@/server/intake/list-intake-items", () => ({
     return { counts: { ALL: 0 }, items: [], total: 0, page: 1, capped: false };
   },
 }));
-vi.mock("./_components/IntakeDetail", () => ({ IntakeDetail: () => null }));
+vi.mock("./_components/IntakeDetail", () => ({ IntakeDetail: () => "THE ITEM" }));
 vi.mock("./_components/IntakeList", () => ({ IntakeList: () => null }));
 vi.mock("./_components/IntakeSourceChips", () => ({ IntakeSourceChips: () => null }));
 vi.mock("../vault/_components/VaultRequestButton", () => ({ VaultRequestButton: () => null }));
@@ -28,5 +28,13 @@ describe("intake inbox page", () => {
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ item: "" }) }));
     expect(html).toContain("All caught up");
     expect(state.asked?.focusId).toBeUndefined();
+  });
+
+  it("shows the item a link names also when nothing is waiting, as for a response already reviewed", async () => {
+    state.item = { id: "zzproposal1" };
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({ item: "zzproposal1" }) }));
+    state.item = null;
+    expect(html).toContain("THE ITEM");
+    expect(html).not.toContain("All caught up");
   });
 });

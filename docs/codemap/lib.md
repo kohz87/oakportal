@@ -217,6 +217,8 @@ src/lib/http/read-capped-form.ts — capped multipart reader
 src/lib/ids/chunk-ids.test.ts — Tests for chunkIds
 src/lib/ids/chunk-ids.ts — Cuts a list of ids into groups of at most 10,000 for database "in" lists
 src/lib/ids/new-id.ts — cuid-style id generator
+src/lib/ids/time-of-id.test.ts — Tests (property): timeOfId
+src/lib/ids/time-of-id.ts — timeOfId: when an id was made, or null; a hint only, because an id from a browser can be made up
 
 ## src/lib/jobs
 src/lib/jobs/child-logger.ts — Logger for a job run that adds the run's base fields

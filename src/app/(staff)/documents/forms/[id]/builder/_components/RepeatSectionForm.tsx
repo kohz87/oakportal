@@ -14,6 +14,8 @@ import type { FormActionState } from "../../../_lib/form-action-state";
 export interface RepeatSectionFormProps {
   formId: string;
   fieldId: string;
+  /** The marker as the page opened with it (see EditableField.version). */
+  version: string;
   title: string;
   settings: RepeatSettings;
   members: { key: string; label: string }[];
@@ -25,7 +27,7 @@ export interface RepeatSectionFormProps {
 
 // The start marker's settings in the builder drawer: title, labels, fewest and most entries, and the running total.
 // One Save. Blank most-entries or total boxes mean no limit or no total. Plain words only, no key names on screen.
-export function RepeatSectionForm({ formId, fieldId, title, settings, members, storedTotalKey = null, action = saveRepeatSectionAction }: RepeatSectionFormProps) {
+export function RepeatSectionForm({ formId, fieldId, version, title, settings, members, storedTotalKey = null, action = saveRepeatSectionAction }: RepeatSectionFormProps) {
   const { state, blocked, formProps } = useKeptForm<FormActionState>(action, null);
   const total = settings.total;
   const errors = state && !state.ok ? state.fieldErrors : {};
@@ -35,6 +37,7 @@ export function RepeatSectionForm({ formId, fieldId, title, settings, members, s
     <form {...formProps} className="stack repeat-section-form">
       <input type="hidden" name="formId" value={formId} />
       <input type="hidden" name="fieldId" value={fieldId} />
+      <input type="hidden" name="seenVersion" value={version} />
       <FormError state={state} />
       <Field label="Title">
         <TextInput name="title" defaultValue={title} maxLength={200} required />

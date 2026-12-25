@@ -1,3 +1,4 @@
+import type { ResponseQuestions } from "@/server/forms/asked/response-questions";
 import type { ResponseFilter } from "@/server/forms/responses/response-filter";
 
 // What an export asks for: the scope, the list's filter words, the selected ids (for "selected"), and whether drafts go in.
@@ -20,6 +21,8 @@ export interface ExportSubmission {
   tags: string[];
   attachmentNames: string[];
   answers: Record<string, unknown>;
+  /** The questions as this response was asked them. */
+  questions: ResponseQuestions;
   /** Download names by upload id and by file id, so an answer holding either one reads as the name. */
   uploadNames: Map<string, string>;
 }

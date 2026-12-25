@@ -1,6 +1,8 @@
 import { complete } from "@/lib/ai/complete";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { loadFormQuestions } from "@/server/forms/asked/load-form-questions";
+import { responseQuestions } from "@/server/forms/asked/response-questions";
 import { toAnswerFields } from "@/server/forms/to-answer-fields";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import type { AutomationActionInput, AutomationActionOutput } from "../action-adapter";
@@ -27,13 +29,15 @@ export async function runAiReviewStep(input: AutomationActionInput): Promise<Aut
   const scoped = getScopedDb(input.ctx);
   const row = await scoped.formSubmission.findFirst({
     where: { id: submissionId, deletedAt: null },
-    select: { id: true, formId: true, answers: true, metadata: true, respondentName: true, respondentEmail: true, submittedAt: true },
+    select: { id: true, formId: true, answers: true, askedQuestions: true, metadata: true, respondentName: true, respondentEmail: true, submittedAt: true },
   });
   if (!row) throw new NotFoundError("The response no longer exists.");
   if (storedReviewIsFinal(row.metadata, input.effectKey)) return { outputKind: "aiReview", outputRef: submissionId };
 
   const form = await scoped.form.findFirst({ where: { id: row.formId }, select: { title: true, description: true } });
-  const storedFields = await scoped.formField.findMany({ where: { formId: row.formId }, orderBy: { position: "asc" } });
+  const asked = responseQuestions({ today: await loadFormQuestions(input.ctx, row.formId), asked: row.askedQuestions, answers: row.answers });
+  // A question known only by its answer key tells the reviewer nothing and may hide what the answer is, so it is not sent.
+  const storedFields = [...asked.fields, ...asked.removed.filter((field) => !asked.leftovers.has(field.key))];
   // Two queries: the scoped client refuses a relation select from FormUpload to its file.
   const uploads = await scoped.formUpload.findMany({ where: { submissionId }, select: { fileId: true } });
   const files = await scoped.storedFile.findMany({ where: { id: { in: uploads.map((upload) => upload.fileId) } }, select: { name: true } });

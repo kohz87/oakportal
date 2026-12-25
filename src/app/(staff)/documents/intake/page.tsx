@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
       />
       <VaultReviewLink count={vaultReview} />
       {list.capped ? <p className="foot-note">More items are waiting than can be counted here; the newest {list.counts.ALL.toLocaleString("en-SG")} are listed.</p> : null}
-      {list.counts.ALL === 0 ? (
+      {list.counts.ALL === 0 && detail === null ? (
         <section className="card">
           <EmptyState
             title="All caught up"

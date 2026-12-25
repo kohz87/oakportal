@@ -44,6 +44,8 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261223000000_document_sections",
   // A nullable column on envelope recipients (the ID of a signature) and one on envelope documents (goes along to read): older backups have neither, so restoring them leaves both empty, as for envelopes signed before it.
   "20261224000000_signature_ids",
+  // A nullable column on FormSubmission (the questions as they were asked): older backups have none, so restoring them leaves it empty and those responses show the form's current wording.
+  "20261225100000_form_answer_wording",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

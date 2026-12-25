@@ -15,7 +15,7 @@ const settings = { minItems: 3, maxItems: 2, addLabel: "Add row", itemLabel: nul
 
 describe("RepeatSectionForm after a refused save", () => {
   it("shows each message beside its own box", () => {
-    const html = renderToStaticMarkup(<RepeatSectionForm formId="f" fieldId="dirs" title="Directors" settings={settings} members={[]} storedTotalKey="gone" />);
+    const html = renderToStaticMarkup(<RepeatSectionForm formId="f" fieldId="dirs" version="v1" title="Directors" settings={settings} members={[]} storedTotalKey="gone" />);
     expect(html).toContain("The most cannot be less than the fewest.");
     expect(html).toContain("Enter a number above 0, or leave it blank.");
     expect(html.indexOf('name="maxItems"')).toBeLessThan(html.indexOf('data-field-error="maxItems"'));
@@ -23,7 +23,7 @@ describe("RepeatSectionForm after a refused save", () => {
   });
 
   it("keeps the saved total question as a choice when it is not one of the section's questions", () => {
-    const html = renderToStaticMarkup(<RepeatSectionForm formId="f" fieldId="dirs" title="Directors" settings={settings} members={[]} storedTotalKey="gone" />);
+    const html = renderToStaticMarkup(<RepeatSectionForm formId="f" fieldId="dirs" version="v1" title="Directors" settings={settings} members={[]} storedTotalKey="gone" />);
     expect(html).toContain('value="gone"');
     expect(html).toContain("no longer in this section");
   });

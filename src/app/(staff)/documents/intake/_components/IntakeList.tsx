@@ -24,7 +24,7 @@ export function IntakeList({ items, selectedId, source, page, pageSize, total }:
   if (items.length === 0) {
     return (
       <section className="card flush intake-list">
-        <EmptyState title="Nothing from this source" />
+        <EmptyState title={source === null ? "Nothing is waiting" : "Nothing from this source"} />
       </section>
     );
   }

@@ -5,7 +5,7 @@ import { BuilderFieldRow } from "./BuilderFieldRow";
 
 vi.mock("./FieldEditDrawer", () => ({ FieldEditDrawer: () => null }));
 
-const base: EditableField = { id: "f1", key: "dormant_details", label: "Dormant details", type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
+const base: EditableField = { id: "f1", version: "v1", key: "dormant_details", label: "Dormant details", type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
 
 describe("BuilderFieldRow", () => {
   it("marks a question whose rule cannot be checked", () => {

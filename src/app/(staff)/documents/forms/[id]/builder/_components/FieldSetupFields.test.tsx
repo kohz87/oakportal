@@ -33,6 +33,7 @@ const setup: FieldSetup = {
 
 const field: EditableField = {
   id: "f1",
+  version: "v1",
   key: "zz_name",
   label: "ZZ UX TEST name",
   type: "SHORT_TEXT",

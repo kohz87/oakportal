@@ -110,6 +110,9 @@ model FormSubmission {
   respondentName         String?
   respondentEmail        String?
   answers                Json
+  // The questions as they were asked when the response was sent (wording, type, choices, order). Null for a response from before 25 Dec 2026.
+  // Read only through responseQuestions.
+  askedQuestions         Json?
   metadata               Json?
   aiReviewStatus         String?
   hasUnresolvedAiWarning Boolean              @default(false)

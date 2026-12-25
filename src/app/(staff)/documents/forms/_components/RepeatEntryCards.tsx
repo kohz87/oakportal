@@ -18,6 +18,11 @@ export function RepeatEntryCards({ data }: { data: RepeatEntries }) {
                   {/* eslint-disable-next-line @next/next/no-img-element -- a stored data URL, nothing to optimise */}
                   <img src={row.signatureSrc} alt={"Signature: " + row.label} loading="lazy" />
                 </figure>
+              ) : row.note ? (
+                <>
+                  {row.value}
+                  <span className="foot-note">{" " + row.note}</span>
+                </>
               ) : (
                 row.value
               );

@@ -21,7 +21,7 @@ import { reorderFormFieldsAction } from "../actions/reorder-form-fields-action";
 
 describe("BuilderCanvas", () => {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-const question = (n: number, label: string): EditableField => ({ id: "f" + n, key: "q" + n, label, type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null });
+const question = (n: number, label: string): EditableField => ({ id: "f" + n, version: "v1", key: "q" + n, label, type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null });
 const six = [question(1, "Company name"), question(2, "Email address"), question(3, "Phone"), question(4, "Dormant details"), question(5, "Notes"), question(6, "Contact email")];
 
 // Calls the canvas afresh (state kept between calls, as React keeps it) and returns the tree it draws.

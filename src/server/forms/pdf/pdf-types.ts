@@ -10,6 +10,8 @@ export interface PdfField {
   signatureSrc: string | null;
   /** Download names of the files of this question. */
   files: string[];
+  /** A small line under the answer (the question was edited since). */
+  note?: string;
 }
 
 export interface PdfInfoBlock {

@@ -10,12 +10,13 @@ vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: mocks.requireCtx }));
 vi.mock("@/server/forms/save-form-field", () => ({ saveFormField: mocks.saveFormField }));
 vi.mock("@/app/(staff)/documents/forms/_lib/revalidate-forms", () => ({ revalidateForms: mocks.revalidateForms }));
 
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { saveFormFieldAction } from "./save-form-field-action";
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.requireCtx.mockResolvedValue({ userId: "u1", workspaceId: "ws1" });
-  mocks.saveFormField.mockResolvedValue(undefined);
+  mocks.saveFormField.mockResolvedValue({ note: null });
 });
 
 // The question panel's fields for an existing question, as the browser posts them.
@@ -80,5 +81,29 @@ describe("saveFormFieldAction layout", () => {
   it("an unticked new row is off only when the panel marked its layout as posted", async () => {
     await saveFormFieldAction(null, post({ layoutWidth: "33", layoutPosted: "1" }));
     expect(sent()).toMatchObject({ layoutWidth: 33, layoutBreakBefore: false });
+  });
+});
+
+describe("saveFormFieldAction when two people edit one question", () => {
+  it("sends the version the panel was opened with, and an empty one when the post has none", async () => {
+    await saveFormFieldAction(null, post({ seenVersion: "v1" }));
+    expect(sent()).toMatchObject({ seenVersion: "v1" });
+    vi.clearAllMocks();
+    await saveFormFieldAction(null, post({}));
+    expect(sent()).toMatchObject({ seenVersion: "" });
+  });
+
+  it("does not draw the page again after a refusal for someone else's change, so what was typed stays", async () => {
+    mocks.saveFormField.mockRejectedValue(new ConflictError("This question was changed by someone else. Reload the page and edit again."));
+    expect(await saveFormFieldAction(null, post({ seenVersion: "v1" }))).toMatchObject({ ok: false, error: expect.stringContaining("changed by someone else") });
+    expect(mocks.revalidateForms).not.toHaveBeenCalled();
+    mocks.saveFormField.mockRejectedValue(new ValidationError("No"));
+    await saveFormFieldAction(null, post({ seenVersion: "v1" }));
+    expect(mocks.revalidateForms).toHaveBeenCalledOnce();
+  });
+
+  it("hands on what the save says about answers under the old wording", async () => {
+    mocks.saveFormField.mockResolvedValue({ note: "2 answers were given under the old wording. They keep it." });
+    expect(await saveFormFieldAction(null, post({}))).toMatchObject({ ok: true, note: "2 answers were given under the old wording. They keep it." });
   });
 });

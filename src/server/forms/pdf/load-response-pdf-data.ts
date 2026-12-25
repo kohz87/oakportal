@@ -31,14 +31,17 @@ export interface ResponsePdfData {
   fileName: string;
 }
 
-// Everything the response PDF needs, from one response: masked answers, the form's questions and settings, the workspace name and logo, and
+// Everything the response PDF needs, from one response: masked answers, the questions as they were asked, the form's settings, the workspace name and logo, and
 // the download names of the files. Forms read is enough; the logo is read without workspace permission.
 export async function loadResponsePdfData(
   ctx: Ctx,
   input: { formId: string; submissionId: string; /** The respondent's own copy: the company is the one they typed, never the firm's record of it. */ audience?: "staff" | "respondent" },
 ): Promise<ResponsePdfData> {
   const detail = await getSubmission(ctx, input);
-  const { submission, fields } = detail;
+  const { submission, fields, leftovers } = detail;
+  // The notes about edited questions, and answers known only by their key, are for staff.
+  const forStaff = input.audience !== "respondent";
+  const removed = forStaff ? detail.removedFields : detail.removedFields.filter((field) => !leftovers.has(field.key));
   const form = await loadFormOrThrow(ctx, input.formId);
   const settings = readFormSettings(form.settings);
   const firm = await getWorkspaceFirm(ctx.workspaceId);
@@ -47,14 +50,14 @@ export async function loadResponsePdfData(
   const uploads = (await loadAttachmentRows(ctx, [submission.id])).get(submission.id) ?? [];
   const names = uploadDownloadNames({
     uploads: uploads.map((file) => ({ uploadId: file.uploadId, fieldKey: file.fieldKey, fileName: file.name, mimeType: file.mimeType })),
-    fieldTemplates: exportFieldTemplates(fields),
+    fieldTemplates: exportFieldTemplates([...fields, ...removed]),
     formTitle: form.title,
     formSlug: form.slug,
     submissionId: submission.id,
     submittedAt: submission.submittedAt,
     answers,
   });
-  const items = buildPdfItems({ fields, answers, uploadNames: uploadNameMap(uploads, names), files: uploads.map((file) => ({ fieldKey: file.fieldKey, name: names.get(file.uploadId) ?? maskIdText(file.name) })) });
+  const items = buildPdfItems({ fields, removed, ...(forStaff ? { edited: detail.edited } : {}), answers, uploadNames: uploadNameMap(uploads, names), files: uploads.map((file) => ({ fieldKey: file.fieldKey, name: names.get(file.uploadId) ?? maskIdText(file.name) })) });
   return {
     title: form.title,
     description: form.description,

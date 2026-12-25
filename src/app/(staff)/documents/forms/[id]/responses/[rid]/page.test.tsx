@@ -2,12 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ canUpdate: false, canEditForms: false, flagged: false, metadata: null as unknown, name: "Mei Ling Tan" as string | null, email: null as string | null, companyLinked: false, companyHidden: false }));
+const state = vi.hoisted(() => ({ canUpdate: false, canEditForms: false, flagged: false, metadata: null as unknown, name: "Mei Ling Tan" as string | null, email: null as string | null, companyLinked: false, companyHidden: false, proposal: null as null | { id: string; status: string; changes: null }, readsIntake: false }));
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
 vi.mock("@/lib/permissions/has-permission", () => ({
   hasPermission: async (_ctx: unknown, resource: string, action: string) =>
-    resource === "companies" || resource === "contacts" ? true : resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : resource === "forms" && action === "update" ? state.canEditForms : false,
+    resource === "companies" || resource === "contacts" ? true : resource === "connectors" ? action === "read" || (action === "update" && state.canUpdate) : resource === "forms" && action === "update" ? state.canEditForms : resource === "intake" && action === "read" ? state.readsIntake : false,
 }));
 vi.mock("@/server/connectors/find-connector-in-use", () => ({ findConnectorInUse: async () => ({ connector: null, needsDefault: false }) }));
 vi.mock("@/server/forms/get-submission", () => ({
@@ -15,6 +15,8 @@ vi.mock("@/server/forms/get-submission", () => ({
     submission: { id: "cabcdef0123456789", answers: {}, metadata: state.metadata, hasUnresolvedAiWarning: state.flagged, respondentName: state.name, submittedAt: new Date("2026-12-01T02:00:00Z"), respondentEmail: state.email },
     form: { title: "ZZ Test form" },
     fields: [],
+    removedFields: [],
+    edited: { edited: new Set(), maybeEdited: false },
     companyName: null,
     links: {
       company: { id: state.companyHidden ? null : state.companyLinked ? "c1" : null, name: state.companyLinked && !state.companyHidden ? "ZZ UX TEST Company" : null, linked: state.companyLinked },
@@ -22,7 +24,7 @@ vi.mock("@/server/forms/get-submission", () => ({
     },
     reviewState: { status: "new", at: null, byId: null },
     tags: [],
-    proposal: null,
+    proposal: state.proposal,
     files: [],
     idNumbersMasked: false,
   }),
@@ -73,6 +75,8 @@ beforeEach(() => {
   state.email = null;
   state.companyLinked = false;
   state.companyHidden = false;
+  state.proposal = null;
+  state.readsIntake = false;
 });
 
 const REVIEW = { aiReview: { status: "completed", reviewRequired: true, severity: "high", summary: "The date looks wrong.", tags: ["date"], sections: [], warningSignature: "s1" } };
@@ -160,5 +164,24 @@ describe("form response page Record card (NF13)", () => {
     expect(await render()).toContain("ZZ UX TEST Company");
     state.companyHidden = true;
     expect(await render()).toContain("Linked (you can&#x27;t view this company)");
+  });
+});
+
+describe("form response page intake button (LOOKS-2)", () => {
+  it("opens the response's own intake item", async () => {
+    state.proposal = { id: "zzproposal1", status: "PENDING", changes: null };
+    state.readsIntake = true;
+    const html = await render();
+    expect(html).toContain("Open in intake");
+    expect(html).toMatch(/href="\/documents\/intake\?[^"]*item=zzproposal1/);
+    expect(html).not.toContain("Send to intake");
+  });
+
+  it("is not there without an item, or for a person who may not open the intake", async () => {
+    state.readsIntake = true;
+    expect(await render()).not.toMatch(/intake"|Open in intake|Send to intake/);
+    state.readsIntake = false;
+    state.proposal = { id: "zzproposal1", status: "PENDING", changes: null };
+    expect(await render()).not.toContain("Open in intake");
   });
 });

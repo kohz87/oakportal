@@ -22,6 +22,8 @@ export interface RuleSourceField {
 // One question as the builder edits it: its options and condition already read out of their Json columns.
 export interface EditableField {
   id: string;
+  /** The question as it was when the page was made (questionVersion): every save sends it back. */
+  version: string;
   key: string;
   label: string | null;
   type: FormFieldType;

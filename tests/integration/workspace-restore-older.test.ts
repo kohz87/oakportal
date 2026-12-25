@@ -149,6 +149,26 @@ describe("restoring a backup from an earlier version", () => {
     expect(await db.savedConversation.count({ where: { workspaceId: fx.workspaceId } })).toBe(0);
   }, TIMEOUT);
 
+  it("carries the wording kept with a form response, and restores a backup made before it was kept", async () => {
+    const fx = await seed("older-wording");
+    const base = { workspaceId: fx.workspaceId };
+    const slug = "zz-restore-" + Date.now().toString(36);
+    const form = await db.form.create({ data: { ...base, title: "ZZ UX TEST form", slug, publicId: slug, settings: {} } });
+    const askedQuestions = { v: 1, questions: [{ key: "pep", type: "SHORT_TEXT", label: "Are you a PEP?" }] };
+    const kept = await db.formSubmission.create({ data: { ...base, formId: form.id, answers: { pep: "No" }, askedQuestions } });
+    const stored = () => db.formSubmission.findUniqueOrThrow({ where: { id: kept.id } });
+    const migration = (await readAppliedMigrations(fx.ctx)).map((entry) => (typeof entry === "string" ? entry : (entry as { name: string }).name)).sort().at(-1)!;
+
+    const now = await olderBackup(fx, "Now", { migration });
+    await db.formSubmission.update({ where: { id: kept.id }, data: { askedQuestions: { v: 1, questions: [] } } });
+    await restoreWorkspaceBackup(fx.ctx, { backupId: now, confirm: "RESTORE" });
+    expect((await stored()).askedQuestions).toEqual(askedQuestions);
+
+    const before = await olderBackup(fx, "Before", { migration: await earlierMigration(), dropKeys: { FormSubmission: ["askedQuestions"] } });
+    await restoreWorkspaceBackup(fx.ctx, { backupId: before, confirm: "RESTORE" });
+    expect(await stored()).toMatchObject({ answers: { pep: "No" }, askedQuestions: null });
+  }, TIMEOUT);
+
   it("refuses when a required column has no value in the backup, and changes nothing", async () => {
     const fx = await seed("older-required");
     const id = await olderBackup(fx, "No name", { migration: await earlierMigration(), dropKeys: { Company: ["name"] } });

@@ -2,7 +2,7 @@ import { escapeHtml } from "@/lib/templates/escape-html";
 import { pdfColSpan } from "./pdf-col-span";
 import type { PdfField } from "./pdf-types";
 
-// One question: its label, then the value in a box. A drawn signature is an image; files are their names; nothing answered is a dash.
+// One question: its label, then the value in a box. A drawn signature is an image; files are their names; nothing answered is a dash. A note stands in small print under it.
 export function renderPdfField(field: PdfField): string {
   const span = pdfColSpan(field.width);
   const placement = field.breakBefore ? "1 / span " + span : "span " + span;
@@ -16,5 +16,6 @@ export function renderPdfField(field: PdfField): string {
   } else {
     value = `<div class="value empty">—</div>`;
   }
-  return `<div class="field" style="grid-column: ${placement}"><div class="label">${escapeHtml(field.label)}</div>${value}</div>`;
+  const note = field.note ? `<div class="note">${escapeHtml(field.note)}</div>` : "";
+  return `<div class="field" style="grid-column: ${placement}"><div class="label">${escapeHtml(field.label)}</div>${value}${note}</div>`;
 }
