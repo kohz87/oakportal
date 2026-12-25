@@ -246,6 +246,7 @@ src/components/ui/Tabs.tsx — Tab bar
 src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
 src/components/ui/Toast.tsx — ToastProvider and toast display; an action toast stays about 8 seconds, is held while its button is hovered or focused, and has a close button
+src/components/ui/use-toast-lift.ts — Hook: lifts the messages above the floating bar or the save bar of a page when they would lie over it
 src/components/ui/toast-hold.ts — Toast timings and the hold step: an action toast is held while its button is hovered or focused, up to 30 seconds
 src/components/ui/toast-hold.test.ts — Tests for toastHoldStep
 src/components/ui/toast-timers.ts — The toast clock: when each toast goes and how a hover holds it (testable with fake timers)

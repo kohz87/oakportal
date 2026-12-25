@@ -1,13 +1,13 @@
 import "./load-test-env";
 import { existsSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { loadPlaceNotes } from "@/app/(staff)/documents/esigning/new/_data/load-place-notes";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
 import { PermissionError } from "@/lib/errors";
 import { chromePath } from "@/lib/pdf/chrome-path";
 import { autoPlaceSignatureFields } from "@/server/esigning/auto-place-signature-fields";
 import { placeWaitingFields } from "@/server/esigning/place-waiting-fields";
-import { readPlaceNotes } from "@/server/esigning/read-place-notes";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -45,7 +45,7 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of an envelope that waits 
   const sign = (envelopeId: string, ...names: string[]) =>
     setEnvelopeRecipients(ctx, { envelopeId, signingOrder: "PARALLEL", recipients: names.map((name) => ({ name, email: name.toLowerCase().replace(/ /g, ".") + "@example.com", role: "Signer", address: null, contactId: null, officerId: null, type: "SIGNER", group: null, order: null, requiresAccessCode: false, documentIds: [] })) });
   const boxes = (envelopeId: string) => db.esigningDocumentFieldDefinition.findMany({ where: { envelopeId, type: "SIGNATURE" }, orderBy: { id: "asc" } });
-  const notes = async (id: string) => readPlaceNotes((await db.esigningEnvelope.findUniqueOrThrow({ where: { id } })).metadata);
+  const notes = async (id: string) => loadPlaceNotes(ctx, id);
 
   it("are placed for each signer once somebody signs, and never a second time", async () => {
     const envelopeId = await letterAlone();
@@ -67,6 +67,24 @@ describe.skipIf(!existsSync(chromePath()))("the boxes of an envelope that waits 
     await db.esigningDocumentFieldDefinition.deleteMany({ where: { envelopeId } });
     expect(await placeWaitingFields(ctx, { envelopeId })).toBeNull();
     expect(await boxes(envelopeId)).toEqual([]);
+  }, 120_000);
+
+  it("are placed once as well in a draft from before the batch noted that it waits, and in none that was left half made or has boxes", async () => {
+    const envelopeId = await letterAlone();
+    const { metadata } = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } });
+    const { leftByBatch } = metadata as { leftByBatch: string };
+    const put = (note: Record<string, string | boolean>) => db.esigningEnvelope.update({ where: { id: envelopeId }, data: { metadata: note } });
+    await put({ leftByBatch, madeByBatch: false });
+    expect((await notes(envelopeId)).placesWaiting).toBe(false);
+    await put({ leftByBatch });
+    expect(await notes(envelopeId)).toEqual({ placesWaiting: true, placesSuggested: false });
+    await sign(envelopeId, "ZZ Ana");
+    const both = await Promise.all([placeWaitingFields(ctx, { envelopeId }), placeWaitingFields(ctx, { envelopeId })]);
+    expect(both.filter((one) => one !== null)).toHaveLength(1);
+    expect((await boxes(envelopeId)).length).toBe(1);
+    expect((await notes(envelopeId)).placesWaiting).toBe(false);
+    await put({ leftByBatch });
+    expect([(await notes(envelopeId)).placesWaiting, await placeWaitingFields(ctx, { envelopeId })]).toEqual([false, null]);
   }, 120_000);
 
   it("are left to the person who has placed one", async () => {

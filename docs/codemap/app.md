@@ -3126,7 +3126,9 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tes
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
 src/app/(staff)/setup/templates/[id]/_components/TemplateResolutionsCard.tsx — "Resolutions in this template": what each new document starts with, saved as a version
-src/app/(staff)/setup/templates/[id]/_components/OlderConversionNote.tsx — Says that a template was converted before dates, letters and spacing were carried over from Word, and what to do
+src/app/(staff)/setup/templates/[id]/_components/OlderConversionNote.tsx — Says that a template was converted before the look of dates and names was carried over from Word, and what can be done now
+src/app/(staff)/setup/templates/[id]/_components/CloseOlderConversion.tsx — "It is corrected": closes that note for a template corrected by hand
+src/app/(staff)/setup/templates/[id]/actions/close-older-conversion-action.ts — Server action behind "It is corrected"
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
@@ -3165,6 +3167,7 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
+src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.tsx — The "…" menu of a template, in its list row (Edit, Duplicate, History, Turn on or off) and on its page (Duplicate, and turning on or off by the name of what it does); opens the copy through a link, so unsaved work is asked about first
 src/app/(staff)/setup/templates/_components/TemplateMoreMenu.test.tsx — Tests its items, opening the copy and the refusal message

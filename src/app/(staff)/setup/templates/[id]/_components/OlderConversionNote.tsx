@@ -1,23 +1,41 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
-import type { ConversionDetails } from "@/lib/templates/oak-doc/to-tiptap/conversion-report-schema";
+import type { OlderConversionWay } from "@/server/templates/convert-word/read-older-conversion";
 
 export interface OlderConversionNoteProps {
-  conversion: Pick<ConversionDetails, "converter" | "sourceTemplateId">;
+  way: OlderConversionWay;
+  /** The button that closes the note, for a template that was corrected by hand. */
+  close?: ReactNode;
 }
 
-// Says that a template was made from its Word file before Oakportal read such files as well as it does now. A template in use is never made anew by itself, so somebody has to know.
-export function OlderConversionNote({ conversion: { converter, sourceTemplateId } }: OlderConversionNoteProps) {
-  if (!(converter < CONVERTER_VERSION)) return null;
+const HAND = "What was changed here by hand does not come along.";
+
+// Says that a template was made from its Word file before Oakportal carried over the look of dates and names, and what can be done now. A template in use is never made anew by itself, so somebody has to know.
+export function OlderConversionNote({ way, close }: OlderConversionNoteProps) {
   return (
     <div className="li boxed" role="status">
       <span className="a">
-        <b>Made from Word before Oakportal read Word files as well as it does now</b>
+        <b>Made from Word before Oakportal read dates and names as well as it does now</b>
         <span>
-          {converter < 3 ? "Dates print whole where the Word file asks for the day or the month alone, and names lose their capitals. " : "Some text may print differently from the Word file. "}
-          <Link href={"/setup/templates/" + sourceTemplateId + "/convert"}>Make a new version from the Word template</Link>, check it, and choose Use this one. What was changed here by hand does not come along.
+          Dates print whole where the Word file asks for the day or the month alone, and names lose their capitals.{" "}
+          {way.kind === "newer" ? (
+            <>
+              A newer version is already made: <Link href={"/setup/templates/" + way.id}>{way.name}</Link>. {way.isActive ? "It is the one in use." : "Check it, and choose Use this one there."} {HAND}
+            </>
+          ) : way.kind === "word" ? (
+            <>
+              <Link href={"/setup/templates/" + way.id + "/convert"}>Make a new version from the Word template</Link>, check it, and choose Use this one. {HAND}
+            </>
+          ) : way.kind === "bin" ? (
+            <>
+              The Word template is in the recycle bin. {way.mayRestore ? <><Link href="/setup/bin">Restore it from the recycle bin</Link>, then make a new version from it.</> : "Ask somebody who may restore templates to put it back, then make a new version from it."}
+            </>
+          ) : (
+            "The Word template is not there any more, so correct them here by hand."
+          )}
         </span>
       </span>
+      {close}
     </div>
   );
 }

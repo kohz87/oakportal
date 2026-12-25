@@ -139,6 +139,24 @@ describe("the resolutions of a document before it is made (integration)", () => 
     expect(documents[0]!.asks).toEqual([]);
   });
 
+  it("typed as text, in a draft where the place for them or their subject was switched off, stay off until somebody switches one on", async () => {
+    const t = await setup("res-text-off");
+    const slot = JSON.parse(JSON.stringify(t.template.contentJson).replace(/("id":"slot"[^}]*"use":)"required"/, '$1"on"')) as Prisma.InputJsonObject;
+    await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: slot } });
+    const more = { masterValues: { "resolution.date": "2026-12-25", "resolution.items": "ZZ Older subject\n## FIRST\nRESOLVED one.\n## SECOND\nRESOLVED two." } };
+    const ticks = { slot: false, subject: false };
+    for (const sections of [{ batch: { [t.template.id]: ticks }, companies: {} }, { batch: {}, companies: { [t.company.id]: { [t.template.id]: ticks } } }]) {
+      const { documents } = await t.open({ ...more, sections });
+      expect(page(documents[0]!.live)).toBe("Resolutions of Kopi Lane Holdings Pte. Ltd. Dated 25 Dec 2026");
+      const { items } = documents[0]!.resolutions!;
+      expect(items.map(({ heading, on }) => [heading, on])).toEqual([["FIRST", false], ["SECOND", false]]);
+      expect(text((await t.make({ ...more, sections }, documents[0]!.live)).stored.content)).not.toContain("RESOLVED");
+      const { on: _off, ...first } = items[0]!;
+      void _off;
+      expect(page((await t.open({ ...more, sections, ...t.own({ subject: "", items: [first as ResolutionItem, items[1]!] }) })).documents[0]!.live)).toContain("1. FIRST RESOLVED one. Dated");
+    }
+  });
+
   it("typed as text without a heading line are one resolution without a heading, and never the template's own", async () => {
     const t = await setup("res-plain-text");
     const more = { masterValues: { "resolution.date": "2026-12-25", "resolution.items": "RESOLVED to {{thank}} everybody.\n\nAnd more." } };

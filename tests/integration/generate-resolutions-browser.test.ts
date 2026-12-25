@@ -43,15 +43,16 @@ describe.skipIf(!existsSync(chromePath()))("the resolutions of a document, in Ch
 
   const start = async () => {
     await screen.open();
-    await page.evaluate((text) => [...document.querySelectorAll<HTMLElement>(".gen-one .li")].find((one) => one.querySelector("b")?.textContent === text)!.querySelector("button")!.click(), t.template.name);
-    await page.evaluate((text) => document.querySelector<HTMLElement>(`input[aria-label="Choose ${text}"]`)!.click(), t.company.name);
+    await page.click(`.pick-step button[aria-label="Add ${t.template.name}"]`);
+    await button("Next: companies");
+    await page.click(`.pick-step button[aria-label="Add ${t.company.name}"]`);
     await wait();
     await button("Next: fill in and edit");
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();
   };
 
-  const wait =(ms = 80) => new Promise((done) => setTimeout(done, ms));
+  const wait = (ms = 80) => new Promise((done) => setTimeout(done, ms));
   const quiet = async () => {
     let before = -1;
     while (before !== screen.asked.length) {
@@ -125,13 +126,32 @@ describe.skipIf(!existsSync(chromePath()))("the resolutions of a document, in Ch
     expect(await paper()).not.toContain("an account be opened");
 
     const shown = await paper();
-    await button("Save as drafts");
-    await page.waitForFunction(() => document.body.innerText.includes("Drafts created"), { timeout: 60_000 });
+    await button("Generate");
+    await page.waitForFunction(() => document.body.innerText.includes("Documents generated"), { timeout: 60_000 });
     const [made] = await db.generatedDocument.findMany({ where: { workspaceId: t.workspaceId } });
     const text = renderLiveHtml({ doc: made!.contentJson, state: made!.liveState } as unknown as LiveDocument).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     expect(text).toContain("as agreed, move to");
     expect(text).not.toContain("an account be opened");
     expect(shown).toContain("as agreed, move to");
+    expect(failures).toEqual([]);
+  }, 120_000);
+
+  it("show the answer to a clause's question that the draft holds, once it is resumed", async () => {
+    await start();
+    const box = '[data-live-key="custom.bankName"] :is(input:not([type=hidden]),textarea)';
+    await page.type(box, "ZZ Straits Bank");
+    await page.keyboard.press("Tab");
+    await quiet();
+    expect(await paper()).toContain("be opened with ZZ Straits Bank on");
+    await button("Save & Exit");
+    await page.waitForFunction(() => (window as unknown as { went: string[] }).went.length > 0);
+    const [draft] = await db.generationWizardDraft.findMany({ where: { workspaceId: t.workspaceId } });
+    await page.evaluate(() => sessionStorage.clear());
+    await screen.resume(draft!.id);
+    await page.waitForSelector(".tpl-paper .ProseMirror");
+    await quiet();
+    expect(await paper()).toContain("be opened with ZZ Straits Bank on");
+    expect(await page.$eval(box, (el) => (el as HTMLInputElement).value)).toBe("ZZ Straits Bank");
     expect(failures).toEqual([]);
   }, 120_000);
 

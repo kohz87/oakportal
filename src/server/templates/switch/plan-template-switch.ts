@@ -13,7 +13,6 @@ import { readPlaceholderKeys } from "@/server/generation/read-placeholder-keys";
 import { findConversionReport } from "../convert-word/find-conversion-report";
 import { requirePersonWriter } from "../require-person-writer";
 import { countOpenRuns } from "./count-open-runs";
-import { findStandIn } from "./find-stand-in";
 import { findTemplateSwitch } from "./find-template-switch";
 import { listTemplateUsers, type PresetUse, type StepUse } from "./list-template-users";
 import { readSwitchRecord } from "./read-switch-record";
@@ -27,6 +26,8 @@ export type PlannedSwitch = {
   presets: PresetUse[];
   steps: StepUse[];
   kept: SwitchRecord["kept"];
+  // The Word template whose place is taken; null when none is.
+  wordTemplateId: string | null;
 };
 
 // Works out what turning a template on or off would change, and what stops it. The dialog shows the plan, and the switch makes it again
@@ -36,9 +37,10 @@ export async function planTemplateSwitch(ctx: Ctx, templateId: string): Promise<
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "update");
   const found = await findTemplateSwitch(ctx, templateId);
-  const swaps = found.kind === "use" || found.kind === "back";
-  const on = found.kind === "use" ? found.made : found.kind === "back" ? found.word : found.kind === "on" ? found.template : null;
-  const off = found.kind === "use" ? found.word : found.kind === "back" ? found.made : found.kind === "off" ? found.template : null;
+  const swaps = found.kind === "use" || found.kind === "back" || found.kind === "replace";
+  const takes = found.kind === "use" || found.kind === "replace";
+  const on = takes ? found.made : found.kind === "back" ? found.word : found.kind === "on" ? found.template : null;
+  const off = found.kind === "replace" ? found.older : found.kind === "use" ? found.word : found.kind === "back" ? found.made : found.kind === "off" ? found.template : null;
   const users = await listTemplateUsers(ctx, [on, off].flatMap((one) => one?.id ?? []));
   let { presets, steps } = users;
   if (swaps && on && off) {
@@ -59,18 +61,14 @@ export async function planTemplateSwitch(ctx: Ctx, templateId: string): Promise<
   }
 
   const stops: string[] = [];
-  if (found.kind === "use") {
-    const rival = found.word.isActive ? null : await findStandIn(ctx, found.word.id);
-    if (rival) stops.push("“" + rival.name + "” already stands in for this Word template. Go back to the Word template there first.");
-    // A version made since holds them as blocks; only an old one still asks for them as fields.
-    if (readPlaceholderKeys(found.made.placeholders).some((key) => AGREEMENT_SLOTS.has(key))) {
-      stops.push("This version was made before Oakportal templates could print an agreement's services, fees and companies. Make a new Oakportal version of the Word template, and use that one.");
-    }
+  // A version made since holds them as blocks; only an old one still asks for them as fields.
+  if (takes && readPlaceholderKeys(found.made.placeholders).some((key) => AGREEMENT_SLOTS.has(key))) {
+    stops.push("This version was made before Oakportal templates could print an agreement's services, fees and companies. Make a new Oakportal version of the Word template, and use that one.");
   }
   const stuck = swaps ? automations.filter((one) => one.on && one.problems.length > 0).length : 0;
   if (stuck > 0) stops.push(countNoun(stuck, "automation") + (stuck === 1 ? " that is on does" : " that are on do") + " not fit this template. Pause " + (stuck === 1 ? "it" : "them") + " first, or change the questions in the template.");
 
-  const report = found.kind === "use" || found.kind === "on" ? await findConversionReport(ctx, on!.id) : null;
+  const report = takes || found.kind === "on" ? await findConversionReport(ctx, on!.id) : null;
   const shown = {
     kind: found.kind,
     name: (on ?? off)!.name,
@@ -84,12 +82,15 @@ export async function planTemplateSwitch(ctx: Ctx, templateId: string): Promise<
   const links = [presets.map((one) => one.id), steps.map((one) => [one.id, one.automation.revision])];
   const stamp = createHash("sha256").update(JSON.stringify([shown, state, links])).digest("hex");
   const already = <T extends { id: string; templateId: string }>(list: readonly T[]) => list.filter((one) => one.templateId === on?.id).map((one) => one.id);
+  // Links the older version had before it took the Word template's place are no more the Word template's now than they were then.
+  const before = found.kind === "replace" ? (await readSwitchRecord(ctx, found.older.id))?.kept : undefined;
   return {
     plan: { ...shown, runs: off ? await countOpenRuns(ctx, off.id) : 0, stamp },
     on,
     off,
     presets: swaps ? presets : [],
     steps: swaps ? steps : [],
-    kept: { presetItems: already(users.presets), steps: already(users.steps) },
+    kept: { presetItems: [...already(users.presets), ...(before?.presetItems ?? [])], steps: [...already(users.steps), ...(before?.steps ?? [])] },
+    wordTemplateId: found.kind === "use" ? found.word.id : found.kind === "replace" ? found.wordTemplateId : null,
   };
 }

@@ -21,8 +21,8 @@ const PUTS_RIGHT: Record<EnvelopeAction, readonly StopKind[]> = {
   open: ["blank", "unfinished"],
   take: ["changed"],
   anew: ["gone", "file"],
-  drafts: ["discarded", "crowded"],
-  restart: ["purged", "crowded"],
+  drafts: ["discarded", "crowded", "cancelled"],
+  restart: ["purged", "crowded", "cancelled"],
   // A lost answer or a fault of the moment is over by then.
   again: ["unknown"],
 };

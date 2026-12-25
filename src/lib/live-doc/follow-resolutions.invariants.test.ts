@@ -63,6 +63,7 @@ const typedCases = fc.record({
   const now = (list: ResolutionList) => makeResolutionCase({ list, ...at });
   return { count: items.length, old: (live: (one: LiveDocument) => LiveDocument) => (kept ? wordingOnly(live(old)) : live(old)), list: resolutionsFromText(text)!, now };
 });
+const withPeople = (live: LiveDocument, list: string, people: LiveDocument["state"]["people"][string]): LiveDocument => ({ ...live, state: { ...live.state, people: { ...live.state.people, [list]: people } } });
 const copies = (live: LiveDocument) => typedResolutionCopies(live).map(({ copy }) => copy.attrs.id);
 const words = (live: LiveDocument) => renderLiveHtml(live).replace(/^[\s\S]*<body[^>]*>/, "").replace(/<[^>]+>/g, " ").replaceAll("\u2060", "").replace(/\s+/g, " ").trim();
 
@@ -77,6 +78,31 @@ describe("a draft from before a document had a list of resolutions", () => {
       expect(words(now).replace(" own words", "")).toBe(plain);
       expect(words(now).includes("own words")).toBe(where !== "subject" || one.list.subject !== "");
     }), { numRuns: 300 });
+  });
+
+  it("reads as it did when somebody changed a heading or a wording in its small box, or wrote on the line of the wording", () => {
+    const typed = "## ZZ FIRST\nRESOLVED one.\n\nAnd two.\n## ZZ SECOND\nRESOLVED {{more}}.";
+    const at = { people: [0], solvent: "" };
+    const old = (wordingLine: string) => makeResolutionCase({ list: { subject: "", items: [] }, ...at }, typed, wordingLine);
+    // As the small box writes it: the value is a person's.
+    const box = (live: LiveDocument, nth: number, key: string, value: string): LiveDocument => {
+      const [list] = Object.keys(live.state.people).filter((one) => live.state.people[one]!.some(({ fields }) => fields.wording));
+      const people = live.state.people[list!]!.map((one, i) => (i === nth ? { ...one, fields: { ...one.fields, [key]: { ...one.fields[key]!, value, source: "person" as const } } } : one));
+      return withPeople(live, list!, people);
+    };
+    const beside = (live: LiveDocument, nth: number): LiveDocument => ({ ...live, doc: { ...live.doc, content: live.doc.content!.map((node) => (node.attrs?.id === copies(live)[nth] ? { ...node, content: node.content!.map((block, i) => (i === 1 ? { ...block, content: [...block.content!, { type: "text", text: " own words" }] } : block)) } : node)) } });
+    const change = fc.record({ nth: fc.nat(1), key: fc.constantFrom("heading", "wording"), value: fc.constantFrom("ZZ Changed", "ZZ One\nZZ line") });
+    fc.assert(fc.property(fc.array(change, { maxLength: 3 }), fc.option(fc.nat(1)), fc.constantFrom("{{resolution.wording}}", "That {{resolution.wording}}"), fc.boolean(), (changes, next, wordingLine, kept) => {
+      const changed = changes.reduce((live, { nth, key, value }) => box(live, nth, key, value), old(wordingLine));
+      const mine = next === null ? changed : beside(changed, next);
+      const now = refillLive(makeResolutionCase({ list: resolutionsFromText(typed)!, ...at }, undefined, wordingLine), kept ? wordingOnly(mine) : mine)!;
+      expect(now).not.toBeNull();
+      valid(now);
+      expect(words(now)).toBe(words(mine));
+    }), { numRuns: 300 });
+    // One that was emptied has the words it was typed with again: nothing prints empty.
+    const emptied = refillLive(makeResolutionCase({ list: resolutionsFromText(typed)!, ...at }), wordingOnly(box(old("{{resolution.wording}}"), 0, "wording", "")))!;
+    expect(words(emptied)).toContain("ZZ FIRST RESOLVED one. And two.");
   });
 
   it("is not joined, and so is told, when the resolution somebody wrote in is not in the list", () => {

@@ -164,6 +164,7 @@ The note is the tooltip and the accessible description (aria-describedby), not a
 ## Floating action bar, chosen card, collapsed person rows
 
 - A multi-step screen keeps its actions in `FloatingBar` (`@/components/ui`): Back on the left with why the next button is off right beside it, then the saved note, a red (danger) Discard, Save & Exit and one primary button. Below 600px it is two rows; give long button words a `.floatbar-long` and a `.floatbar-short` span and keep the full name in `aria-label`. The e-signing wizard and Document generation's batch use it; Document generation saves a resumed draft on each step and a new batch only on Save & Exit.
+- Messages (`toast`) stand above a `FloatingBar` or a sticky save bar (`tpl-save-row stuck`) when they would cover it (`useToastLift`); a page does nothing for that.
 - A card that holds what the person has chosen (documents in the envelope, signers) takes `className="card-chosen"`: an accent tint from the tokens (`--chosenBg`). Cards to choose from stay white.
 - A list of people with long details shows name and address closed, in a native `<details>` (`.esg-who`), so it opens by click, Enter or Space.
 

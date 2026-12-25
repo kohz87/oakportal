@@ -6,6 +6,7 @@ import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { buildDocx } from "@/lib/templates/oak-doc/build-test-docx";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
+import { closeOlderConversion } from "@/server/templates/convert-word/close-older-conversion";
 import { composeTemplate } from "@/server/templates/compose/compose-template";
 import { convertWordTemplate } from "@/server/templates/convert-word/convert-word-template";
 import { duplicateTemplate } from "@/server/templates/duplicate-template";
@@ -90,6 +91,17 @@ const RUNS: Record<string, { kind: Kind; reason: string; run: (user: User) => Pr
     run: async (user) => {
       const { id } = await convertWordTemplate(user.ctx, await wordTemplate(user, "zz-switch.docx"));
       await switchTemplate(user.ctx, { templateId: id, stamp: (await planTemplateSwitch(user.ctx, id)).plan.stamp });
+      return id;
+    },
+  },
+  "src/server/templates/convert-word/close-older-conversion.ts": {
+    kind: "template", reason: "conversion_checked",
+    run: async (user) => {
+      const { id } = await convertWordTemplate(user.ctx, await wordTemplate(user, "zz-older.docx"));
+      const row = await db.documentTemplateVersion.findFirstOrThrow({ where: { templateId: id } });
+      await db.documentTemplateVersion.update({ where: { id: row.id }, data: { details: { ...(row.details as object), converter: 2 } } });
+      const { version } = (await updateTemplate(user.ctx, id, template("Corrected"))).value;
+      await closeOlderConversion(user.ctx, { templateId: id, seenVersion: version });
       return id;
     },
   },

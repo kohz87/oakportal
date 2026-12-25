@@ -1205,6 +1205,7 @@ tests/helpers/open-generate-screen.ts — Puts Generate documents on a page made
 tests/helpers/open-template-screen.ts — Opens the template editor, or a partial's, on a page made from a string
 tests/helpers/resolution-live-cases.ts — Lists of resolutions in any order, on or off, and the documents they give, for property tests
 tests/live-paper-browser.test.ts — Property test in Chrome: the page on screen breaks its lines where the made document does
+tests/toast-above-bar-browser.test.ts — In Chrome: messages never cover the floating bar or the save bar of a page, whatever their number, length and window
 tests/helpers/show-screen-code.ts — Puts a screen, with the app's own styles, on a page made from a string: no server and no network
 
 ## template files restore
@@ -1352,6 +1353,7 @@ tests/lint/list-version-writers.ts — Every app file that writes a template or 
 tests/helpers/word-sample.ts — Pieces of made-up Word files for the converter's tests, in the shapes Oakcloud writes them
 tests/integration/convert-word-template.test.ts — Making an Oakportal version: turned off, report kept, Word template untouched, refusals, workspaces, sample PDF
 tests/integration/switch-template.test.ts — Use this one and going back, turning on and off, what stops it, races, permissions, open batches and runs, the Word file and the recycle bin
+tests/integration/older-conversions.test.ts — Older conversions: what can be done from each state of the Word template, who is told, which are listed, and closing after a correction by hand
 tests/integration/convert-word-templates-script.test.ts — The script that moves Word templates, step by step: dry run, convert, switch, remove, what holds each, a failure halfway, permissions, arguments
 tests/integration/convert-word-templates-remove.test.ts — Which replaced Word templates may go to the recycle bin, and which print comparisons are believed
 tests/integration/convert-word-templates-safety.test.ts — The same script when things are not as it left them: what differs in print, changes made at that moment, approvals, the report file, undo, older converters, two runs at once

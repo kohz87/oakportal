@@ -20,6 +20,7 @@ import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
 import { checkWordTemplateNeeds } from "@/server/templates/check-word-template-needs";
 import { getConversion } from "@/server/templates/convert-word/get-conversion";
+import { readOlderConversion } from "@/server/templates/convert-word/read-older-conversion";
 import { decidePreviewSections } from "@/server/templates/decide-preview-sections";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { listPartials } from "@/server/templates/list-partials";
@@ -29,6 +30,7 @@ import { findTemplateSwitch } from "@/server/templates/switch/find-template-swit
 import { workspaceMargins } from "@/server/templates/workspace-margins";
 import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { TemplateSwitchButton } from "../_components/TemplateSwitchButton";
+import { CloseOlderConversion } from "./_components/CloseOlderConversion";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
 import { OlderConversionNote } from "./_components/OlderConversionNote";
 import { PreviewWithSections } from "./_components/PreviewWithSections";
@@ -54,8 +56,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
   const canCreate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "create"));
   const switchKind = canUpdate ? (await findTemplateSwitch(ctx, template.id)).kind : undefined;
-  // Taking the Word template's place is what a version made from one is waiting for, so it is a button; the rest is in the menu.
-  const useThis = switchKind === "use" ? <TemplateSwitchButton templateId={template.id} kind="use" /> : null;
+  // Taking the place of the Word template, or of another version of it, is what a version made from one is waiting for, so it is a button; the rest is in the menu.
+  const useThis = switchKind === "use" || switchKind === "replace" ? <TemplateSwitchButton templateId={template.id} kind={switchKind} /> : null;
   const menu = canCreate || switchKind ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate={canCreate} switchKind={useThis ? undefined : switchKind} /> : null;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
   // The place for the resolutions is no question: they have a card of their own.
@@ -65,6 +67,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
   const decisions = sections.length > 0 ? await decidePreviewSections(ctx, sections) : [];
   const conversion = word ? null : await getConversion(ctx, template.id);
+  const older = conversion ? await readOlderConversion(ctx, template.id, conversion) : null;
   const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
     <TemplateVersionProvider version={template.version}>
@@ -119,7 +122,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         </>
       ) : (
         <>
-        {conversion ? <OlderConversionNote conversion={conversion} /> : null}
+        {older ? <OlderConversionNote way={older.way} close={older.edited && canUpdate ? <CloseOlderConversion templateId={template.id} /> : null} /> : null}
         <TemplateEditor
           template={{
             id: template.id,

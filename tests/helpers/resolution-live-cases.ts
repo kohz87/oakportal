@@ -15,7 +15,8 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 export type ResolutionCase = { list: ResolutionList; people: number[]; solvent: string };
 // The document of a case as the server makes it. typed: as it was made before a document had a list, from the text for its resolutions.
-export function makeResolutionCase({ list, people, solvent }: ResolutionCase, typed?: string): LiveDocument {
+// wordingLine: the line of the template that holds their wording.
+export function makeResolutionCase({ list, people, solvent }: ResolutionCase, typed?: string, wordingLine = "{{resolution.wording}}"): LiveDocument {
   const line = (text: string): TiptapNode => ({ type: "paragraph", content: [{ type: "text", text }] });
   const section = (id: string, attrs: Partial<SectionAttrs>, ...content: TiptapNode[]): TiptapNode => ({ type: "oakSection", attrs: { ...newSectionAttrs(id, "ZZ " + id, "required"), ...attrs }, content });
   const clause = (id: string, ...content: TiptapNode[]): [string, ResolutionClause] => [id, { id, name: "ZZ " + id, doc: { type: "doc", content }, placeholders: [] }];
@@ -25,7 +26,7 @@ export function makeResolutionCase({ list, people, solvent }: ResolutionCase, ty
   ]);
   const TEMPLATE: TiptapNode = {
     type: "doc",
-    content: [section("open", {}, line("Of {{company.name}}")), section("subject", { use: "off", rule: { field: "resolution.subjectLine", op: "truthy" } }, line("About {{resolution.subjectLine}}")), section("slot", { repeat: "resolutions", numbered: true, numberStop: true }, line("{{resolution.heading}}"), line("{{resolution.wording}}")), section("sign", { repeat: "directors" }, line("Signed {{director.name}}"))],
+    content: [section("open", {}, line("Of {{company.name}}")), section("subject", { use: "off", rule: { field: "resolution.subjectLine", op: "truthy" } }, line("About {{resolution.subjectLine}}")), section("slot", { repeat: "resolutions", numbered: true, numberStop: true }, line("{{resolution.heading}}"), line(wordingLine)), section("sign", { repeat: "directors" }, line("Signed {{director.name}}"))],
   };
   const { doc, partials, off } = typed === undefined ? composeResolutions(TEMPLATE, list, CLAUSES) : { doc: TEMPLATE, partials: new Map(), off: [] };
   const subject = typed === undefined ? undefined : subjectLineOf({ "resolution.items": typed });

@@ -108,6 +108,19 @@ describe.skipIf(!existsSync(chromePath()))("each stop on the way to an envelope 
       breaks: async () => void (await db.workspace.update({ where: { id: t.ws.id }, data: { esigningCcEmails: Array.from({ length: 48 }, (_, at) => "zz.copy" + at + "@example.com") } })),
       on: async () => goes(input(await make([t.papers], [t.companies[1]!], key()), 0, [t.companies[1]!])),
     },
+    // Made for an agreement that is cancelled before the envelope is.
+    cancelled: {
+      by: "restart",
+      make: paper,
+      breaks: async (made) => {
+        const company = t.companies[0]!;
+        const letter = await db.generatedDocument.create({ data: { workspaceId: t.ws.id, companyId: company.id, title: "ZZ UX TEST Letter", content: "", placeholderData: {}, createdById: ctx.userId!, status: "DRAFT" } });
+        const agreement = await db.serviceAgreement.create({ data: { workspaceId: t.ws.id, generatedDocumentId: letter.id, primaryCompanyId: company.id, authorizedRepresentativeSnapshots: [], signerContactIds: [], agreementDate: new Date("2026-11-25"), status: "CANCELLED" } });
+        const item = await db.documentGenerationBatchItem.findFirstOrThrow({ where: { generatedDocumentId: made.drafts[1]!.id } });
+        await db.documentGenerationBatchItem.update({ where: { id: item.id }, data: { configuration: { ...(item.configuration as object), agreementId: agreement.id } } });
+      },
+      on: async () => goes(input(await paper(), 0, t.companies)),
+    },
     // From Generated documents each of them can still be put in an envelope: none was finalised or lost.
     discarded: {
       by: "drafts",

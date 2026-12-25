@@ -18,6 +18,8 @@ export const TEMPLATE_VERSION_REASON_LABELS = {
   converted: "Converted from Word",
   // details: switchRecordSchema.
   switched_on: "Turned on in place of the Word template",
+  // Somebody corrected by hand what an older converter had not carried over, and closed the note about it.
+  conversion_checked: "Dates and capitals corrected by hand",
 } as const;
 
 export type TemplateVersionReason = keyof typeof TEMPLATE_VERSION_REASON_LABELS;

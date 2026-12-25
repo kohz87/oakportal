@@ -15,6 +15,7 @@ const ACTIONS: Record<StopKind, EnvelopeAction[]> = {
   purged: ["restart"],
   crowded: ["restart", "drafts"],
   discarded: ["drafts"],
+  cancelled: ["restart", "drafts"],
   unknown: ["again"],
 };
 

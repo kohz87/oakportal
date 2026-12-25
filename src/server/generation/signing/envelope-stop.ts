@@ -1,8 +1,8 @@
 import { AppError, ConflictError } from "@/lib/errors";
 
 // Why a company's envelope was not made, for the page to offer what helps (envelope-actions.ts). blank: a document still has a blank. gone: a draft is in the recycle bin.
-// purged: it is deleted for good. file: its stored PDF cannot be opened. unfinished: something else keeps it from being finalised. crowded: more people than one envelope holds. discarded: the envelope was thrown away in e-signing.
-export const ENVELOPE_STOP_REASONS = ["blank", "gone", "purged", "file", "unfinished", "crowded", "discarded"] as const;
+// purged: it is deleted for good. file: its stored PDF cannot be opened. unfinished: something else keeps it from being finalised. crowded: more people than one envelope holds. discarded: the envelope was thrown away in e-signing. cancelled: the agreement a document was made for is cancelled since.
+export const ENVELOPE_STOP_REASONS = ["blank", "gone", "purged", "file", "unfinished", "crowded", "discarded", "cancelled"] as const;
 export type EnvelopeStopReason = (typeof ENVELOPE_STOP_REASONS)[number];
 // documentIds: the documents it is about.
 export type EnvelopeStopped = { reason: EnvelopeStopReason; documentIds: string[] };

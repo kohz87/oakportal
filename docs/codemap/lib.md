@@ -1568,7 +1568,7 @@ src/lib/templates/render-image.ts — A picture in a made document
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
 src/lib/labels/field-label.test.ts — Tests for fieldLabel
-src/lib/labels/field-label.ts — Placeholder key to plain label text ("custom.agm_time" is "AGM time")
+src/lib/labels/field-label.ts — Placeholder key to plain label text ("custom.agm_time" is "AGM time"); a word twice in a row is said once
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
 
 ## SharePoint (Phase 9.3)
@@ -1698,7 +1698,8 @@ src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which question
 src/lib/live-doc/follow-resolutions.ts — A document somebody wrote in, with the resolutions its answers give it now: moved, new and taken out ones, each with its own words
 src/lib/live-doc/resolution-parts.ts — The parts of a document that move as one when its resolutions change
 src/lib/live-doc/typed-resolution-copies.ts — The typed or blank resolutions that stand in a document where its template keeps its place for them
-src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote in typed resolutions, for the sections the list makes of them
+src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote or changed in typed resolutions, their headings and wordings too, for the sections the list makes of them
+src/lib/templates/resolutions/switched-by-place.ts — Resolutions of an older draft whose place or subject was switched off stay off, each by itself
 src/lib/live-doc/blank-resolution.ts — What somebody wrote in the blank resolution, as an item of the list
 src/lib/live-doc/take-blank-resolution.ts — A document with its blank resolution as another reading has it: to clear it or have it back
 src/lib/live-doc/write-out-fields.ts — Text of a live document with some of its fields as plain words
@@ -2126,6 +2127,8 @@ src/lib/templates/oak-doc/to-tiptap/agreement-letter.test.ts — Tests convertin
 src/lib/templates/oak-doc/to-tiptap/compare-converted-words.test.ts — Tests that lost capitals and changed date forms count as other words
 src/lib/templates/oak-doc/to-tiptap/converted-looks.invariants.test.ts — Any looks of a Word file stay the same through saving, printing and reading back
 src/lib/templates/oak-doc/to-tiptap/converter-version.ts — The converter's version number: reports of an older one can no longer be relied on
+src/lib/templates/oak-doc/to-tiptap/conversion-check.ts — What a person has done with a converted template, from its versions: nothing, saved its text, or said that it is corrected
+src/lib/templates/oak-doc/to-tiptap/conversion-check.invariants.test.ts — Property test: a version put back is again what it was then, and a closed one stays closed after any other change
 src/lib/templates/oak-doc/to-tiptap/date-pattern-code.ts — A date pattern of a Word file as a code for the report: its day, month and year parts and signs, with an x for every other letter, so that no wording gets in
 src/lib/templates/oak-doc/to-tiptap/drawn-line.ts — A line of a Word file as one of ours, null for none
 src/lib/templates/oak-doc/to-tiptap/drop-signing-space.ts — Takes away the blank lines right before a signature block, which has its own room to sign

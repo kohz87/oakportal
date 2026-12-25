@@ -4,5 +4,7 @@ import { readPlaceNotes, type PlaceNotes } from "@/server/esigning/read-place-no
 
 // What a draft that was made ready elsewhere says of its places to sign, for the page that has loaded it.
 export async function loadPlaceNotes(ctx: Ctx, envelopeId: string): Promise<PlaceNotes> {
-  return readPlaceNotes((await getScopedDb(ctx).esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { metadata: true } }))?.metadata);
+  const db = getScopedDb(ctx);
+  const [envelope, boxes] = await Promise.all([db.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { metadata: true } }), db.esigningDocumentFieldDefinition.count({ where: { envelopeId } })]);
+  return readPlaceNotes(envelope?.metadata, boxes);
 }

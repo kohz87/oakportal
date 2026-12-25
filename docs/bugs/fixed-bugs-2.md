@@ -405,3 +405,14 @@ Each test was seen to fail with its fix taken out.
 | An optional part of a standard clause had no switch, and a draft with ticks of a removed resolution could not be made | LiveDesk.test.tsx, setup-resolutions.test.ts |
 | Lines on the page of Generate documents broke elsewhere than in print, for the workspace's margins and Letter | live-paper-browser.test.ts |
 | "Preview PDF" of a template left out the resolutions it starts with | setup-resolutions.test.ts |
+| After Resume, the answer to a question that comes from a resolution's clause looked blank although the draft held it | generate-resolutions-browser.test.ts |
+| An older draft with typed resolutions lost a heading or a wording somebody had changed in its small box, and showed resolutions again whose place was switched off | follow-resolutions.invariants.test.ts, setup-resolutions.test.ts |
+| The browser tests of Generate documents looked for a list button and step names from before the three steps | generate-resolutions-browser.test.ts |
+| Turning on a new version of a Word template left the older version on too: two of one name | switch-template.test.ts |
+| The note on an older conversion led to a page that is not there when the Word template was in the recycle bin or deleted, and to converting again when a newer version was made already | older-conversions.test.ts, page.test.tsx of the template |
+| Nothing listed the templates an older converter had made | page.test.tsx of the template list, older-conversions.test.ts |
+| The note on an older conversion also stood on templates that print right, was shown to people who may not convert, and stayed after a correction by hand | older-conversions.test.ts, conversion-check.invariants.test.ts, page.test.tsx of the conversion report |
+| On a phone, messages covered Save & Exit and Generate, and in the editors the save bar | tests/toast-above-bar-browser.test.ts |
+| An agreement cancelled after its document was made still went into an envelope | batch-envelope-stops.test.ts |
+| A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
+| A question was labelled "Agreement agreement date" | field-label.test.ts |

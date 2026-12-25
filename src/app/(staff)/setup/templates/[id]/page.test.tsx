@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import type { OlderConversion } from "@/server/templates/convert-word/read-older-conversion";
 import Page from "./page";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person", userId: "zz-user" }) }));
@@ -17,6 +18,9 @@ vi.mock("@/server/templates/get-template", () => ({
   }),
 }));
 const conversion = vi.hoisted(() => ({ made: false, converter: 9 }));
+const older = vi.hoisted((): { is: OlderConversion | null } => ({ is: null }));
+vi.mock("@/server/templates/convert-word/read-older-conversion", () => ({ readOlderConversion: async () => older.is }));
+vi.mock("./_components/CloseOlderConversion", () => ({ CloseOlderConversion: () => <i>It is corrected</i> }));
 vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => (conversion.made ? { converter: conversion.converter, sourceTemplateId: "zz-word" } : null) }));
 vi.mock("@/server/templates/list-partials", () => ({ listPartials: async () => [] }));
 vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
@@ -76,11 +80,42 @@ describe("template edit page", () => {
     expect(await show()).not.toContain("Conversion report");
     conversion.made = true;
     expect(await show()).toContain('href="/setup/templates/t1/convert"');
-    expect(await show()).not.toContain("Make a new version from the Word template");
-    // One made before the converter carried the look of a date prints it whole: it is said here, where it is opened.
-    conversion.converter = 2;
-    expect(await show()).toMatch(/Dates print whole.*href="\/setup\/templates\/zz-word\/convert"/);
-    Object.assign(conversion, { made: false, converter: 9 });
+    expect(await show()).not.toContain("Made from Word before");
+    conversion.made = false;
+  });
+
+  // One made before the converter carried the look of a date prints it whole: it is said here, where it is opened, with what is true now.
+  it.each<[OlderConversion["way"], string, string | null]>([
+    [{ kind: "word", id: "zz-word" }, "Make a new version from the Word template", "/setup/templates/zz-word/convert"],
+    [{ kind: "newer", id: "zz-new", name: "ZZ newer", isActive: false }, "Use this one there", "/setup/templates/zz-new"],
+    [{ kind: "newer", id: "zz-new", name: "ZZ newer", isActive: true }, "It is the one in use", "/setup/templates/zz-new"],
+    [{ kind: "bin", mayRestore: true }, "Restore it from the recycle bin", "/setup/bin"],
+    [{ kind: "bin", mayRestore: false }, "Ask somebody who may restore templates", null],
+    [{ kind: "gone" }, "correct them here by hand", null],
+  ])("says of an older conversion what can be done: %j", async (way, words, href) => {
+    conversion.made = true;
+    older.is = { way, edited: false };
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    const note = /<div class="li boxed" role="status">.*?<\/div>/.exec(html)![0];
+    expect(note).toContain("Dates print whole");
+    expect(note).toContain(words);
+    expect([...note.matchAll(/href="([^"]*)"/g)].map((one) => one[1])).toEqual(href ? [href] : []);
+    Object.assign(conversion, { made: false });
+    older.is = null;
+  });
+
+  it("lets somebody who may change templates close that note once the text was saved", async () => {
+    const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    conversion.made = true;
+    older.is = { way: { kind: "gone" }, edited: false };
+    expect(await show()).not.toContain("It is corrected");
+    older.is.edited = true;
+    expect(await show()).toContain("It is corrected");
+    grants.update = false;
+    expect(await show()).not.toContain("It is corrected");
+    Object.assign(grants, { create: true, update: true });
+    conversion.made = false;
+    older.is = null;
   });
 
   it("has no type to set for the place of the resolutions, which have a card of their own", async () => {

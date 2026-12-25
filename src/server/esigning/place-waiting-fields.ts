@@ -21,10 +21,10 @@ export async function placeWaitingFields(ctx: Ctx, input: unknown): Promise<{ co
   const signers = await db.esigningEnvelopeRecipient.count({ where: { envelopeId, type: "SIGNER", removedAt: null } });
   if (signers === 0) return null;
   const { metadata } = await db.esigningEnvelope.findFirstOrThrow({ where: { id: envelopeId }, select: { metadata: true } });
-  if (!readPlaceNotes(metadata).placesWaiting) return null;
+  if (!readPlaceNotes(metadata, await db.esigningDocumentFieldDefinition.count({ where: { envelopeId } })).placesWaiting) return null;
   const note = isRecord(metadata) ? (metadata as Record<string, string | boolean>) : {};
   // Taken before the work: of two at the same moment one does it.
-  const taken = await db.esigningEnvelope.updateMany({ where: { id: envelopeId, status: "DRAFT", metadata: { path: ["placesWaiting"], equals: true } }, data: { metadata: { ...note, placesWaiting: false } } });
+  const taken = await db.esigningEnvelope.updateMany({ where: { id: envelopeId, status: "DRAFT", metadata: { equals: metadata ?? {} } }, data: { metadata: { ...note, placesWaiting: false } } });
   // A box on no signature block is a person's.
   const byGuess = () => db.esigningDocumentFieldDefinition.count({ where: { envelopeId, anchorKey: null } });
   if (taken.count === 0 || (await byGuess()) > 0) return null;

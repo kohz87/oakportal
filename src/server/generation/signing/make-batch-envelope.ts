@@ -25,6 +25,7 @@ import { withSendGuard } from "@/server/esigning/with-send-guard";
 import { assertCanFinalise } from "../assert-can-finalise";
 import { loadLiveDocument } from "../load-live-document";
 import { readDocumentAnchors } from "../read-document-anchors";
+import { assertAgreementsStand } from "./assert-agreements-stand";
 import { assertFileOpens } from "./assert-file-opens";
 import { assertNothingBlank } from "./assert-nothing-blank";
 import { assertOwnBatch } from "./assert-own-batch";
@@ -89,6 +90,7 @@ export async function makeBatchEnvelope(ctx: Ctx, input: unknown): Promise<MadeE
 
     const { companyName, documents } = await loadBatchCompany(ctx, args.batchId, args.companyId, args.documentIds);
     assertNothingBlank(documents);
+    await assertAgreementsStand(ctx, documents);
     // Read from the files that were made, not from what the page says.
     const plan = await planSigners(ctx, {
       companyId: args.companyId,

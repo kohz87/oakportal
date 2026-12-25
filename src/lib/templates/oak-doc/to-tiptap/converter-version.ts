@@ -10,3 +10,6 @@
 // in the next line, a struck tab has its line, and a detail of a person Oakportal has not is left out.
 // 9: a detail Oakportal has not of a signer, a representative or a resolution stays and is missing; a line to sign on a template cannot hold is the usual block, and its room ends at a page break; what a scope of work leaves out is told.
 export const CONVERTER_VERSION = 9;
+
+// The first converter that carries the look of a date and the capitals of a name. What one before it made prints dates whole, so somebody has to know (OlderConversionNote).
+export const FIRST_EXACT_CONVERTER = 3;

@@ -6,6 +6,8 @@ export function switchWords({ kind, name, otherName }: Pick<TemplateSwitchPlan, 
   switch (kind) {
     case "use":
       return { title: "Use “" + name + "”?", text: "It takes the place of the Word template “" + otherName + "”, which is turned off, not deleted. You can go back to it at any time." + made, done: "Switched. The Word template is off and can be brought back.", moves: true };
+    case "replace":
+      return { title: "Use “" + name + "”?", text: "It takes the place of “" + otherName + "”, another version of the same Word template, which is turned off, not deleted." + made, done: "Switched. The other version is off.", moves: true };
     case "back":
       return { title: "Go back to “" + name + "”?", text: "The Word template is turned on again and “" + otherName + "” is turned off. Nothing in either of them changes." + made, done: "The Word template is in use again.", moves: true };
     case "on":

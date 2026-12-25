@@ -6,6 +6,8 @@ import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import { resolutionsToText } from "@/lib/templates/resolutions/resolutions-to-text";
 import { startResolutions } from "@/lib/templates/resolutions/start-resolutions";
+import { switchedByPlace } from "@/lib/templates/resolutions/switched-by-place";
+import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
 import type { BatchTemplate } from "../sections/load-batch-templates";
 import type { TellProblem } from "../setup/tell-problem";
 import { composeBatchTemplate, type ComposedTemplate } from "./compose-batch-template";
@@ -16,13 +18,15 @@ export type DocumentTemplate = ComposedTemplate & { leftOut: string[]; list: Res
 
 // The template of one document, which is its own once it has resolutions. own: the list made for this document; without one the text given for them counts (master), and then the
 // template's own list. A document that is started already gives own and no preset, so nothing that changed since comes into it.
-export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap }, tell?: TellProblem): Promise<DocumentTemplate> {
+// ticks: what somebody chose for the sections of the template itself; a draft from before the list may have its place for resolutions switched off.
+export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap; ticks?: SectionTicks }, tell?: TellProblem): Promise<DocumentTemplate> {
   const { template, own, preset, partials } = input;
   const master = { ...input.master };
   const word = isOakDocTemplate(template.contentJson);
   if (!(word ? template.uses.some((use) => use.key === RESOLUTIONS_TEXT_KEY) : hasResolutionSlot(template.contentJson))) return { template, partials, off: [], problems: {}, clauses: [], leftOut: [], list: null, master };
   const text = master[RESOLUTIONS_TEXT_KEY] ?? "";
-  const start = startResolutions({ own, text, preset });
+  const given = startResolutions({ own, text, preset });
+  const start = own ? given : switchedByPlace(given, template.sections, input.ticks ?? {});
   const clauses = word && !own ? start.items.filter((item) => item.kind === "PARTIAL") : [];
   const list = clauses.length > 0 ? { ...start, items: start.items.filter((item) => item.kind !== "PARTIAL") } : start;
   const made = await composeBatchTemplate(ctx, template, list, partials, tell);

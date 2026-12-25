@@ -3588,19 +3588,22 @@ src/server/templates/convert-word/converted-template-name.ts — "Board letter (
 src/server/templates/convert-word/get-conversion.ts — Where a converted template came from and its report, kept with its first version; null for a template that was not converted
 src/server/templates/convert-word/find-conversion-report.ts — The report of the conversion a template's text came from, also through copies of it
 src/server/templates/convert-word/list-conversions.ts — The live Oakportal templates made from a Word template, newest first
+src/server/templates/convert-word/find-older-conversions.ts — The live templates a converter below 3 made, for the list filter and the note, without those closed after a correction by hand
+src/server/templates/convert-word/read-older-conversion.ts — What the note about an older conversion says: the newer version, the Word template, the recycle bin or by hand; nothing for people who may not convert
+src/server/templates/convert-word/close-older-conversion.ts — Closes the note about an older conversion after a correction by hand, as a version of the template
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
 src/server/templates/letter-schemas.test.ts — Tests that templates and clauses are saved with fonts of the list only, and that the history tells a font change
 src/server/templates/workspace-margins.ts — The page margins this workspace's templates print with when they have none of their own: the letterhead's, or Oakportal's when no letterhead is on
 
 ## src/server/templates/switch
-src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, back, on or off, and the two templates that change places
+src/server/templates/switch/find-template-switch.ts — What turning a template on or off means now: use, replace, back, on or off, and the two templates that change places
 src/server/templates/switch/find-stand-in.ts — The Oakportal version that is on in the place of a Word template that is off, or null
 src/server/templates/switch/read-switch-record.ts — What was noted the last time a template took its Word template's place
 src/server/templates/switch/list-template-users.ts — The preset rows and automation document steps that name some templates
 src/server/templates/switch/count-open-runs.ts — How many automation runs under way still have a document to make from a template
 src/server/templates/switch/plan-template-switch.ts — Works out what a switch would change and what stops it, for the dialog and again under the locks; its stamp stands for all that was shown
-src/server/templates/switch/switch-template.ts — Turns a template on or off, or lets an Oakportal version and its Word template change places, in one transaction
+src/server/templates/switch/switch-template.ts — Turns a template on or off, or lets an Oakportal version change places with its Word template or with the older version of it that is on, in one transaction
 src/server/templates/switch/lock-template-users.ts — Locks automations with a document step, presets, then the templates, always in that order
 src/server/templates/switch/move-template-links.ts — Points preset rows and automation steps at another template, in place
 src/server/templates/switch/step-template-id.ts — The template a document step's stored settings name, or null
@@ -3667,6 +3670,7 @@ src/server/generation/setup/setup-list-problems.ts — What is still wrong with 
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
 src/server/generation/signing/assert-nothing-blank.ts — A document goes into an envelope only when every field in its text is filled in, whatever the page said
+src/server/generation/signing/assert-agreements-stand.ts — Stops an envelope whose document prints an agreement that was cancelled since it was made
 src/server/generation/signing/assert-file-opens.ts — Opens the stored PDF of a document; all of a company's are opened before the first is finalised
 src/server/generation/signing/assert-room-for-signers.ts — Refuses more people than one envelope holds, those who always get a copy included, before anything is finalised
 src/server/generation/signing/finalise-drafts.ts — Finalises one company's drafts as they were checked; a stop names those already finalised and what to do next

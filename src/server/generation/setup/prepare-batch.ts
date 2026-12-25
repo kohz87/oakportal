@@ -76,7 +76,7 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
   const sources = new Map<string, DocumentTemplate>();
   for (const { id } of companies) for (const template of picked) {
     const mine = ownOf(id, template.id);
-    sources.set(id + "|" + template.id, await documentTemplate(ctx, { template, own: mine?.resolutions, master: { ...args.masterValues, ...mine?.masterValues }, preset: template.resolutionPreset, partials: clauses }, tell));
+    sources.set(id + "|" + template.id, await documentTemplate(ctx, { template, own: mine?.resolutions, master: { ...args.masterValues, ...mine?.masterValues }, preset: template.resolutionPreset, partials: clauses, ticks: { ...args.sections.batch[template.id], ...args.sections.companies[id]?.[template.id] } }, tell));
   }
   const templatesRaw = new Map(picked.map((template) => [template.id, template.contentJson]));
   const templatesOf = (companyId: string) => picked.flatMap((template) => sources.get(companyId + "|" + template.id)?.template ?? []);
