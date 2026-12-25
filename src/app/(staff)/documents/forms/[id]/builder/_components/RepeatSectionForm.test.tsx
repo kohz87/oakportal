@@ -15,7 +15,7 @@ const settings = {
 describe("RepeatSectionForm", () => {
   it("fills the boxes from the settings", () => {
     const html = renderToStaticMarkup(
-      <RepeatSectionForm formId="f" fieldId="dirs" title="Directors" settings={settings} members={[{ key: "shares", label: "Shares" }]} />,
+      <RepeatSectionForm formId="f" fieldId="dirs" version="v1" title="Directors" settings={settings} members={[{ key: "shares", label: "Shares" }]} />,
     );
     expect(html).toContain('value="Add a director"');
     expect(html).toContain('value="Director"');
@@ -25,7 +25,7 @@ describe("RepeatSectionForm", () => {
 
   it("lists the questions in the total picker", () => {
     const html = renderToStaticMarkup(
-      <RepeatSectionForm formId="f" fieldId="dirs" title="Directors" settings={settings} members={[{ key: "shares", label: "Shares" }]} />,
+      <RepeatSectionForm formId="f" fieldId="dirs" version="v1" title="Directors" settings={settings} members={[{ key: "shares", label: "Shares" }]} />,
     );
     expect(html).toContain("No total");
     expect(html).toContain(">Shares<");
@@ -33,7 +33,7 @@ describe("RepeatSectionForm", () => {
 
   it("leaves the most-entries box blank for no limit", () => {
     const html = renderToStaticMarkup(
-      <RepeatSectionForm formId="f" fieldId="dirs" title="Directors" settings={settings} members={[]} />,
+      <RepeatSectionForm formId="f" fieldId="dirs" version="v1" title="Directors" settings={settings} members={[]} />,
     );
     expect(html).toContain('placeholder="No limit"');
     expect(html).not.toContain('name="maxItems" type="number" inputMode="numeric" min="1" max="50" value="');

@@ -16,6 +16,8 @@ export interface RepeatEntryRow {
   value: string;
   /** A stored drawn signature as a data URL (PNG or JPEG), for a staff page or PDF that draws it; null otherwise. */
   signatureSrc: string | null;
+  /** A small line under the answer, set by the page that shows it. */
+  note?: string;
 }
 
 export interface RepeatEntryCard {

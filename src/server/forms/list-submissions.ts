@@ -12,6 +12,8 @@ import { loadIntakeProposalRefs } from "./load-intake-proposal-refs";
 import { exportFieldTemplates } from "./export/export-field-templates";
 import { maskedAnswerRecord } from "./export/masked-answer-record";
 import { nameOwnerFiles } from "./export/name-owner-files";
+import { loadFormQuestions } from "./asked/load-form-questions";
+import { responseQuestions } from "./asked/response-questions";
 import { answerColumnsFor, type AnswerColumn } from "./responses/answer-columns";
 import { companyAnswerKey } from "./responses/company-answer-key";
 import { findMatchingIds } from "./responses/find-matching-ids";
@@ -45,6 +47,8 @@ export interface SubmissionRow {
   attachments: { uploadId: string; name: string; sizeBytes: number | null }[];
   /** Short answer texts by question key (ID numbers masked, files by name, a drawn signature as "Signed"). */
   cells: Record<string, string>;
+  /** The wording an answer was given under, by question key, where it is not today's (cut like the cells). */
+  askedAs: Record<string, string>;
 }
 
 export interface SubmissionPage {
@@ -59,13 +63,14 @@ export interface SubmissionPage {
 const CELL_LENGTH = 200;
 
 // One page of the responses to a form, newest first. Filtering, search and paging happen in the database, so every response can be reached.
-// Search reads names, email, company, the linked contact, tags and the reference, never the other answers. Cells hold only short answer texts, never raw answers.
+// Search reads names, email, company, the linked contact, tags and the reference, never the other answers. Cells hold only short answer texts, never raw answers;
+// an answer given under another wording than the column's carries that wording (askedAs).
 export async function listSubmissions(ctx: Ctx, input: unknown): Promise<SubmissionPage> {
   const data = parseOrThrow(listSubmissionsSchema, input);
   await requirePermission(ctx, "forms", "read");
   const form = await loadFormOrThrow(ctx, data.formId);
   const db = getScopedDb(ctx);
-  const fields = await db.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } });
+  const fields = await loadFormQuestions(ctx, form.id);
   const seesCompanies = await hasPermission(ctx, "companies", "read");
   const answerColumns = answerColumnsFor(fields, readFormSettings(form.settings).responseTable);
   const where = responseWhereSql({
@@ -86,7 +91,7 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
   if (found.ids.length === 0) return { rows: [], total: found.total, page: pageNumber, pageSize: data.pageSize, answerColumns };
   const loaded = await db.formSubmission.findMany({
     where: { id: { in: found.ids }, formId: form.id, deletedAt: null },
-    select: { id: true, respondentName: true, respondentEmail: true, companyId: true, contactId: true, answers: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
+    select: { id: true, respondentName: true, respondentEmail: true, companyId: true, contactId: true, answers: true, askedQuestions: true, submittedAt: true, metadata: true, hasUnresolvedAiWarning: true },
   });
   const byId = new Map(loaded.map((row) => [row.id, row]));
   const [intake, links, attachments] = await Promise.all([
@@ -97,21 +102,23 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
   const companies = seesCompanies ? await loadCompanyNames(ctx, [...links.values()].flatMap((link) => (link.companyId ? [link.companyId] : []))) : new Map<string, string>();
   const columns = answerColumns.flatMap((column) => {
     const field = fields.find((candidate) => candidate.key === column.key);
-    return field ? [{ key: column.key, field }] : [];
+    return field ? [field] : [];
   });
   const fieldTemplates = exportFieldTemplates(fields);
+  const cut = (texts: Record<string, string>) => Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, text.length > CELL_LENGTH ? text.slice(0, CELL_LENGTH) + "…" : text]));
   const rows: SubmissionRow[] = [];
   for (const id of found.ids) {
     const row = byId.get(id);
     if (!row) continue;
     const files = attachments.get(id) ?? [];
     const companyId = links.get(id)?.companyId ?? null;
+    const questions = responseQuestions({ today: fields, asked: row.askedQuestions, answers: row.answers, fileKeys: files.map((file) => file.fieldKey) });
     const names = nameOwnerFiles(files, { fieldTemplates, form, submissionId: id, submittedAt: row.submittedAt, answers: maskedAnswerRecord(row.answers, fields) });
     const parts = toSubmissionRow({
       row,
       sentToIntake: intake.has(id),
       columns,
-      fields,
+      questions,
       attachments: files.map((file) => ({ uploadId: file.uploadId, fileId: file.fileId, name: names.get(file.uploadId) ?? file.name, sizeBytes: Number(file.sizeBytes) })),
     });
     rows.push({
@@ -121,7 +128,7 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
       respondentEmail: row.respondentEmail,
       companyName: companyId ? (companies.get(companyId) ?? null) : null,
       companyHidden: companyId !== null && !seesCompanies,
-      givenCompanyName: companyId ? null : givenCompanyName(fields, row.answers),
+      givenCompanyName: companyId ? null : givenCompanyName(questions.fields, row.answers),
       submittedAt: row.submittedAt,
       status: parts.status,
       reviewStatus: parts.reviewStatus,
@@ -129,7 +136,8 @@ export async function listSubmissions(ctx: Ctx, input: unknown): Promise<Submiss
       aiReview: parts.aiReview,
       tags: parts.tags,
       attachments: parts.attachments,
-      cells: Object.fromEntries(Object.entries(parts.cells).map(([key, text]) => [key, text.length > CELL_LENGTH ? text.slice(0, CELL_LENGTH) + "…" : text])),
+      cells: cut(parts.cells),
+      askedAs: cut(parts.askedAs),
     });
   }
   return { rows, total: found.total, page: pageNumber, pageSize: data.pageSize, answerColumns };

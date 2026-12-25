@@ -8,16 +8,20 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
 import { readRepeatSections } from "./repeat/read-repeat-sections";
+import { requireQuestionUnchanged } from "./require-question-unchanged";
 import { saveRepeatSectionSchema } from "./repeat-schemas";
 import { toInputJson } from "./to-input-json";
+import { updateUnchangedQuestion } from "./update-unchanged-question";
 
 // Saves the settings of one repeating section (its start marker). Only the keys the section form owns change; every other key
 // in the marker's validation stays. A blank box removes its key, which then reads as the default.
+// A save on top of somebody else's change is refused.
 export async function saveRepeatSection(ctx: Ctx, input: unknown): Promise<void> {
   const data = parseOrThrow(saveRepeatSectionSchema, input);
   await requirePermission(ctx, "forms", "update");
   const form = await loadFormOrThrow(ctx, data.formId);
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  requireQuestionUnchanged(data.seenVersion, field);
   if (field.inputType !== "repeat_start") throw new ValidationError("That is not a repeating section.");
   if (data.maxItems !== null && data.maxItems < data.minItems) {
     throw new ValidationError("The most cannot be less than the fewest.", { maxItems: ["The most cannot be less than the fewest."] });
@@ -42,10 +46,7 @@ export async function saveRepeatSection(ctx: Ctx, input: unknown): Promise<void>
     repeatTotalTarget: totalKey === "" ? null : data.totalTarget,
   };
   await scoped.$transaction(async (tx) => {
-    await tx.formField.update({
-      where: { id: field.id },
-      data: { label: data.title, validation: toInputJson(mergeFieldValidation(field.validation, patch)) },
-    });
+    await updateUnchangedQuestion(tx, field, { label: data.title, validation: toInputJson(mergeFieldValidation(field.validation, patch)) });
     await writeAudit(tx, ctx, {
       action: "FORM_FIELD_UPDATED",
       resource: "forms",

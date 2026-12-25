@@ -110,6 +110,7 @@ export function FieldEditForm({ formId, field, earlierFields, allFields, hasAnsw
     <form ref={formRef} method="post" onSubmit={save} onInput={() => setMissing(null)} noValidate className="stack">
       <input type="hidden" name="formId" value={formId} />
       <input type="hidden" name="fieldId" value={field.id} />
+      <input type="hidden" name="seenVersion" value={field.version} />
       <input type="hidden" name="originalMapTo" value={field.mapTo ?? ""} />
       <input type="hidden" name="originalPresetId" value={field.linkedPresetId ?? ""} />
       {patchJson !== "" ? <input type="hidden" name="setupPatch" value={patchJson} /> : null}
@@ -145,6 +146,11 @@ export function FieldEditForm({ formId, field, earlierFields, allFields, hasAnsw
         </p>
       ) : null}
       <FormError state={state} />
+      {state?.ok && state.note ? (
+        <p className="foot-note" role="status">
+          {state.note}
+        </p>
+      ) : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Save question

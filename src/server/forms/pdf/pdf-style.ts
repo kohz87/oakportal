@@ -16,6 +16,7 @@ h3 { font-size: 12pt; }
 .value { border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 8px; min-height: 18px; white-space: pre-wrap; word-break: break-word; }
 .value.empty { color: #9ca3af; }
 .value img.signature { display: block; max-width: 260px; max-height: 72px; }
+.note { font-size: 8pt; color: #6b7280; margin-top: 2px; }
 .file-name { margin: 0 0 2px; word-break: break-word; }
 .info { page-break-inside: avoid; break-inside: avoid; }
 .info p { margin: 0 0 6px; }

@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadFormOrThrow } from "@/server/forms/load-form-or-throw";
 import { exportResponsesSchema } from "@/server/forms/responses/response-schemas";
+import { loadFormQuestions } from "@/server/forms/asked/load-form-questions";
 import { buildXlsx } from "./build-xlsx";
 import { draftExportRow } from "./draft-export-row";
 import { exportColumns } from "./export-columns";
@@ -28,21 +29,23 @@ export async function exportResponses(
   const data = parseOrThrow(exportResponsesSchema, input);
   if (data.scope === "selected" && data.ids.length === 0) throw new ValidationError("Choose at least one response to export.");
   const form = await loadFormOrThrow(ctx, data.formId);
-  const fields = await getScopedDb(ctx).formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } });
+  const fields = await loadFormQuestions(ctx, form.id);
   const filter = { status: data.status, q: data.q, tags: data.tags, notTags: data.notTags, from: data.from ?? null, to: data.to ?? null };
   const exported = await loadExportRows(ctx, { scope: data.scope, filter, ids: data.ids, includeDrafts: data.includeDrafts, ...(options.rowLimit !== undefined ? { rowLimit: options.rowLimit } : {}) }, form, fields);
-  const columns = exportColumns(fields);
-  const columnLabels = columns.map((column) => column.label);
+  const columns = exportColumns(fields, exported.submissions);
+  // A saved draft is not sent yet: it answers the form as it is now.
+  const draftColumns = exportColumns(fields);
+  const lastEdit = Math.max(0, ...fields.map((field) => field.updatedAt.getTime()));
   const sheets: XlsxSheet[] = [
     {
       name: "Responses",
-      header: ["Reference", "Status", "Submitted", "Respondent", "Email", "Tags", "Attachments", "Attachment names", ...columnLabels],
+      header: ["Reference", "Status", "Submitted", "Respondent", "Email", "Tags", "Attachments", "Attachment names", ...columns.map((column) => column.label)],
       rows: exported.submissions.map((submission) =>
         responseExportRow({
           row: submission,
           answers: submission.answers,
           columns,
-          fields,
+          questions: submission.questions,
           uploadNames: submission.uploadNames,
         }),
       ),
@@ -52,8 +55,8 @@ export async function exportResponses(
   if (data.includeDrafts) {
     sheets.push({
       name: "Drafts",
-      header: ["Draft saved", "Respondent", "Email", "Attachments", "Attachment names", ...columnLabels, "Locale"],
-      rows: exported.drafts.map((draft) => draftExportRow({ draft, answers: draft.answers, columns, fields, uploadNames: draft.uploadNames })),
+      header: ["Draft saved", "Respondent", "Email", "Attachments", "Attachment names", ...draftColumns.map((column) => column.label), "Locale"],
+      rows: exported.drafts.map((draft) => draftExportRow({ draft, answers: draft.answers, columns: draftColumns, fields, uploadNames: draft.uploadNames })),
       filter: true,
     });
   }
@@ -73,6 +76,7 @@ export async function exportResponses(
       limit: options.rowLimit ?? EXPORT_ROW_LIMIT,
       drafts: exported.drafts.length,
       includeDrafts: data.includeDrafts,
+      wordingUnknown: exported.submissions.filter((submission) => submission.questions.maybeReworded || (!submission.questions.wordingKept && submission.submittedAt.getTime() < lastEdit)).length,
     }),
     filter: false,
     widths: [24, 60],

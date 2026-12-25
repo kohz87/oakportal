@@ -8,6 +8,9 @@ import { readStoredList } from "@/lib/forms/options/read-stored-list";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { applyFieldKeyRename } from "./apply-field-key-rename";
+import { countRewordedAnswers } from "./asked/count-reworded-answers";
+import { describeRewording } from "./asked/describe-rewording";
+import { rewordingNote } from "./asked/rewording-note";
 import { assertIdFieldStaysEncrypted } from "./assert-id-field-stays-encrypted";
 import { assertChoicesMappable } from "./assert-choices-mappable";
 import { assertSetupAllowed } from "./assert-setup-allowed";
@@ -25,6 +28,7 @@ import { sameText } from "./same-text";
 import { sameStoredChoices } from "./same-stored-choices";
 import { mergeEditedOptions } from "./merge-edited-options";
 import { choiceSettingsPatch } from "./choice-settings-patch";
+import { requireQuestionUnchanged } from "./require-question-unchanged";
 import { resolvePresetOptions } from "./resolve-preset-options";
 import { mergeFieldValidation } from "@/lib/forms/validation/merge-field-validation";
 import { readFieldValidation } from "@/lib/forms/validation/read-field-validation";
@@ -35,6 +39,7 @@ import { setSummaryKey } from "./set-summary-key";
 import { toFieldOptionsJson } from "./to-field-options-json";
 import { toInputJson } from "./to-input-json";
 import { toJsonOrDbNull } from "./to-json-or-db-null";
+import { updateUnchangedQuestion } from "./update-unchanged-question";
 import type { MappingTarget } from "./mapping-targets";
 
 // Saves the whole question panel as one change: wording, hint, tooltip, behaviour, information block, answer key, type,
@@ -42,12 +47,14 @@ import type { MappingTarget } from "./mapping-targets";
 // checked before anything is written and the write is one transaction, so a refused save leaves the question as it was. A save
 // that changes nothing writes nothing and leaves no audit entry. A chosen option list is linked (the question keeps the link,
 // not a copy). The stored options are written only when the person changed the choices, mapping or list, and a choice left as
-// it was keeps its stored entry (value, wording, flags, rule and any key this panel does not own).
+// it was keeps its stored entry (value, wording, flags, rule and any key this panel does not own). A save on top of somebody else's change is
+// refused (seenVersion). note says how many answers were given under the old wording when the save rewords an answered question.
 export async function saveFormField(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(saveFormFieldSchema, input);
   await requirePermission(ctx, "forms", "update");
   const form = await loadFormOrThrow(ctx, data.formId);
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  requireQuestionUnchanged(data.seenVersion, field);
   const scoped = getScopedDb(ctx);
   const isPageBreak = field.type === "PAGE_BREAK";
   const current = readOptionsColumn(field.options);
@@ -168,15 +175,20 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
     ...(condition !== undefined && !isDeepStrictEqual(condition, field.condition ?? null) ? { condition: toJsonOrDbNull(condition) } : {}),
   };
   const settingsAfterSummary = setup.summaryKey === undefined ? null : setSummaryKey(form.settings, setup.newKey ?? field.key, setup.summaryKey);
-  if (Object.keys(columns).length === 0 && setup.newKey === undefined && settingsAfterSummary === null) return field;
+  if (Object.keys(columns).length === 0 && setup.newKey === undefined && settingsAfterSummary === null) return { ...field, note: null };
 
   const onlyRules = (rulesPlan.validation !== undefined || rulesPlan.inputType !== undefined) && Object.keys(columns).every((key) => key === "validation" || key === "inputType");
   const summary =
     setup.newKey !== undefined ? "Changed the answer key of a question on " + form.title
     : setup.newType !== undefined ? "Changed the type of a question on " + form.title
     : (replacesRule ? "Replaced the show or hide rule the editor could not change on a question on " : onlyRules ? "Changed the rules of a question on " : "Updated a question on ") + form.title;
-  return scoped.$transaction(async (tx) => {
-    const updated = await tx.formField.update({ where: { id: field.id }, data: columns });
+  // The choices as people read them, before and after: a linked question's are those of its list.
+  const [before, after] = optionsChanged
+    ? await resolvePresetOptions(ctx, [field, { ...field, options: { choices: stored } as typeof field.options, optionPresetId: links ? (data.presetId as string) : isLinked ? linkedNow : null }])
+    : [field, field];
+  const rewording = describeRewording(before!, { label, options: after!.options });
+  const saved = await scoped.$transaction(async (tx) => {
+    const updated = await updateUnchangedQuestion(tx, field, columns);
     if (setup.newKey !== undefined) await applyFieldKeyRename(tx, form, field, setup.newKey);
     if (setup.summaryKey !== undefined) {
       // Read again: a rename has just rewritten the settings.
@@ -184,7 +196,8 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
       const next = setSummaryKey(latest.settings, setup.newKey ?? field.key, setup.summaryKey);
       if (next !== null) await tx.form.update({ where: { id: form.id }, data: { settings: toInputJson(next) } });
     }
-    await writeAudit(tx, ctx, { action: "FORM_FIELD_UPDATED", resource: "forms", resourceId: form.id, summary });
+    await writeAudit(tx, ctx, { action: "FORM_FIELD_UPDATED", resource: "forms", resourceId: form.id, summary, ...(rewording ? { before: rewording.before, after: rewording.after } : {}) });
     return setup.newKey === undefined ? updated : { ...updated, key: setup.newKey };
   });
+  return { ...saved, note: rewording && setup.newKey === undefined ? rewordingNote(await countRewordedAnswers(ctx, form.id, rewording)) : null };
 }

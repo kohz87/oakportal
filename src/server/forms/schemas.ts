@@ -53,6 +53,8 @@ export const addFormFieldSchema = z.object({
 export const saveFormFieldSchema = z.object({
   formId: idField,
   fieldId: idField,
+  // The question as the panel opened with it (questionVersion). Left out only by a caller with no page.
+  seenVersion: z.string().max(64).optional(),
   // Empty only for a question that holds its content elsewhere (an information block, a page break, a hidden question);
   // the service checks that against the stored type.
   // Left out, the wording and the requirement stay as stored.

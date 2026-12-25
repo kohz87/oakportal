@@ -279,6 +279,34 @@ src/server/contacts/merge-contacts-guard-rows.ts — conditional touch of the co
 src/server/contacts/merge-contacts-id-guard.ts — refuses agent merges that would move an ID number (new)
 src/server/contacts/merge-contacts-version.ts — hash of contact rows, emails, phones and company links (new)
 src/server/forms/assert-id-field-stays-encrypted.ts — Refuses a change that would stop an ID number question counting as one (mapping, type, key or label), so answers stay encrypted
+src/server/forms/asked/apply-asked-question.ts — A stored question as a FormField row, so every reader of questions works on it: wording and choices as asked, layout and mapping from today's question; ID numbers in the wording masked
+src/server/forms/asked/asked-question.ts — The shape of one question as stored with a response (FormSubmission.askedQuestions)
+src/server/forms/asked/build-asked-questions.ts — The questions of a form as stored with a new response: label, type, choices and section markers, in order; leaves out questions a rule hid and nobody answered
+src/server/forms/asked/count-reworded-answers.ts — How many responses answered a question under another wording than its new one, and how many have no wording stored
+src/server/forms/asked/describe-rewording.ts — What a save changes in the wording of a question or its choices, for the audit entry and the builder's note; null when it reads the same; ID numbers masked
+src/server/forms/asked/kept-choices.ts — The choices stored with a response: all of a short list, only those picked of a long one, with the number left out
+src/server/forms/asked/leftover-question.ts — A question made from the key of an answer whose question is gone and has no wording stored; its type is read from the answer
+src/server/forms/asked/load-edited-questions.ts — For a response with no stored wording: the questions the audit log says were reworded later, and whether others may have been
+src/server/forms/asked/load-form-questions.ts — The questions of a form today, in order, with the choices of their linked lists filled in
+src/server/forms/asked/maybe-reworded-while-answering.ts — Whether an answered question was changed after the person's draft was started or their page was opened, for the soft note on a new response
+src/server/forms/asked/questions-touched-since.ts — The questions of a form changed after a moment, by themselves or through their linked list
+src/server/forms/asked/read-asked-questions.ts — Reads the wording stored with a response; null when there is none; never throws on odd data
+src/server/forms/asked/removed-questions-title.ts — The words "Questions no longer on the form"
+src/server/forms/asked/response-questions.test.ts — Tests (example and property): the wording, choices and order asked are kept, and every answer belongs to one question whatever happened to the form
+src/server/forms/asked/response-questions.ts — responseQuestions: the one reader of what a response was asked, for the page, PDF, list, export, mail and automations; questions no longer on the form apart
+src/server/forms/asked/rewording-note.test.ts — Tests: rewordingNote, describeRewording
+src/server/forms/asked/rewording-note.ts — The builder's note after an answered question was reworded: how many answers keep the old wording
+src/server/forms/asked/same-wording.ts — True when two question texts read the same apart from spaces and capitals
+src/server/forms/asked/strings-under-key.ts — The text values under one key of a stored JSON object
+src/server/forms/asked/wording-notes.ts — The two notes on a response: this question was edited after its answer, and some may have been
+src/server/forms/asked/wording-rule-keys.ts — The rule settings that belong to a question's wording and are stored with a response
+src/server/forms/export/export-columns.test.ts — Tests (example and property): an answer under another wording gets its own column, and every answer is in exactly one
+src/server/forms/question-changed-error.ts — The error for a question somebody else changed since the panel was opened
+src/server/forms/question-version.test.ts — Tests: questionVersion, requireQuestionUnchanged
+src/server/forms/question-version.ts — A fingerprint of everything the builder edits on a question; moving a question does not change it
+src/server/forms/require-question-unchanged.ts — Refuses a save when the question is not the one the panel was opened with
+src/server/forms/update-unchanged-question.ts — Writes a question only when nobody saved it since it was read, so of two saves at once the second is refused
+tests/integration/forms-answer-wording.test.ts — Integration test: a response keeps the wording it answered everywhere, removed questions, notes on older responses, and two people editing one question
 src/server/forms/rules/assert-no-new-blank-answers.test.ts — Test: assertNoNewBlankAnswers
 src/server/forms/rules/assert-no-new-blank-answers.ts — Refuses a rule with a blank answer unless the stored rule already had it
 src/server/forms/rules/list-blank-condition-answers.ts — Lists the leaves of a show or hide rule that compare against an empty answer
@@ -971,7 +999,7 @@ src/server/forms/draft-lifetime-days.ts — How many days a saved draft lasts
 src/server/forms/export/build-xlsx.test.ts — Tests for build-xlsx
 src/server/forms/export/build-xlsx.ts — A .xlsx file (an Office Open XML zip) with the given sheets, written by hand so no spreadsheet package is needed
 src/server/forms/export/draft-export-row.ts — One row of the Drafts sheet: saved time, respondent, email, attachment count and names, the question cells, then the locale the
-src/server/forms/export/export-columns.ts — The question columns of an export, in form order: answerable questions only, labels unique ("(2)", "(3)"), the key when a question has no label
+src/server/forms/export/export-columns.ts — The question columns of an export: today's questions in form order, beside each one a column per other wording it was answered under, then the questions no longer on the form; labels unique ("(2)", "(3)")
 src/server/forms/export/export-details-rows.ts — The rows of the Export details sheet: who exported, when, the scope and the filters used
 src/server/forms/export/export-field-templates.ts — The file-name templates of a form's upload questions, by question key
 src/server/forms/export/export-file-name.test.ts — Tests for export-file-name
@@ -1037,7 +1065,7 @@ src/server/forms/get-contact-form-link-url.ts — The personal link of a contact
 src/server/forms/get-draft-resume-url.ts — The resume link of a draft, rebuilt from its encrypted token so staff can copy it again
 src/server/forms/get-draft.ts — One saved draft with the form's questions and how far it got
 src/server/forms/get-form.ts — One form with its questions in position order
-src/server/forms/get-submission.ts — One response with the form's questions; the ID number hash is left out
+src/server/forms/get-submission.ts — One response with its questions as it was asked them, those no longer on the form apart, and what is known of later edits; the ID number hash is left out
 src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a list with something in it (a list of blank entries has nothing)
 src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
 src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list

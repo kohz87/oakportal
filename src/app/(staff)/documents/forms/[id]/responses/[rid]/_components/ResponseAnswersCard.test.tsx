@@ -141,3 +141,43 @@ describe("ResponseAnswersCard copy buttons", () => {
     expect(html).not.toContain("aria-label=\"Copy ");
   });
 });
+
+describe("ResponseAnswersCard wording kept with the response", () => {
+  const ask = (key: string, patch: object = {}) => ({ id: key, key, type: "SHORT_TEXT", label: "Question " + key, inputType: null, validation: null, options: null, condition: null, ...patch });
+  const list = (...fields: object[]) => fields as unknown as FormField[];
+  const NOTE = "This question was edited after this answer.";
+  const SOFT = "Some questions may have been edited after they were answered.";
+
+  it("shows answers to questions no longer on the form in a last card, and no card when there are none", () => {
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={list(ask("a"))} removed={list(ask("gone"))} answers={{ a: "x1", gone: "Mr X" }} />);
+    expect(html.indexOf("Questions no longer on the form")).toBeGreaterThan(html.indexOf("x1"));
+    expect(html.indexOf("Mr X")).toBeGreaterThan(html.indexOf("Questions no longer on the form"));
+    expect(renderToStaticMarkup(<ResponseAnswersCard fields={list(ask("a"))} answers={{ a: "x1" }} />)).not.toContain("no longer on the form");
+    expect(renderToStaticMarkup(<ResponseAnswersCard fields={[]} removed={list(ask("gone"))} answers={{ gone: "Mr X" }} />)).not.toContain("No answers were given");
+  });
+
+  it("notes only the question known to be edited, in a repeating section too", () => {
+    const fields = list(ask("a"), ask("b"), ask("s", { type: "PAGE_BREAK", inputType: "repeat_start" }), ask("c"), ask("e", { type: "PAGE_BREAK", inputType: "repeat_end" }));
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={fields} answers={{ a: "x1", b: "x2", c: ["y1", "y2"] }} edited={{ edited: new Set(["b", "c"]), maybeEdited: false }} />);
+    expect(html.split(NOTE).length - 1).toBe(3);
+    expect(html.indexOf(NOTE)).toBeGreaterThan(html.indexOf("x1"));
+    expect(html).not.toContain(SOFT);
+  });
+
+  it("says once, for the whole response, that wording may have changed when nobody can tell which", () => {
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={list(ask("a"), ask("b"))} answers={{ a: "x1", b: "x2" }} edited={{ edited: new Set(), maybeEdited: true }} />);
+    expect(html.split(SOFT).length - 1).toBe(1);
+    expect(html).not.toContain(NOTE);
+  });
+
+  it("never shows an answer under an information block that has its key", () => {
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={list(ask("a", { type: "PARAGRAPH", label: "Block" }))} removed={list(ask("a", { label: "Asked" }))} answers={{ a: "x1" }} />);
+    expect(html.replace(/<[^>]*>/g, "|").match(/x1/g)).toHaveLength(1);
+    expect(html).not.toContain("Block");
+  });
+
+  it("puts no note beside a blank answer", () => {
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={list(ask("a"), ask("b"))} answers={{ a: "", b: "x2" }} edited={{ edited: new Set(["a"]), maybeEdited: false }} />);
+    expect(html).not.toContain(NOTE);
+  });
+});

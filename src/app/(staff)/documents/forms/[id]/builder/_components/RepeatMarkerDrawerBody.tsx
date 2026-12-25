@@ -54,7 +54,7 @@ export function RepeatMarkerDrawerBody({ formId, field, earlierFields }: { formI
     return (
       <div className="stack frm-space" ref={root}>
         <div onInput={typedIn("settings")} onChange={typedIn("settings")}>
-          <RepeatSectionForm key={"settings:" + JSON.stringify([field.id, field.repeat, field.label])} formId={formId} fieldId={field.id} title={field.label ?? ""} settings={field.repeat.settings} members={field.repeat.members} storedTotalKey={field.repeat.settings.total?.fieldKey ?? null} action={telling("settings", "Repeating section saved", saveRepeatSectionAction)} />
+          <RepeatSectionForm key={"settings:" + JSON.stringify([field.id, field.repeat, field.label])} formId={formId} fieldId={field.id} version={field.version} title={field.label ?? ""} settings={field.repeat.settings} members={field.repeat.members} storedTotalKey={field.repeat.settings.total?.fieldKey ?? null} action={telling("settings", "Repeating section saved", saveRepeatSectionAction)} />
         </div>
         <SectionLabel>Show or hide this section</SectionLabel>
         <div onInput={typedIn("rule")} onChange={typedIn("rule")}>

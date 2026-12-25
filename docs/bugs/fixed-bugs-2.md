@@ -343,3 +343,17 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | A backup cut off by a restore stayed "In progress" until the server restarted | backup-review.test.ts |
 | A disk that filled up while files were put back gave "Something went wrong" | backup-review.test.ts |
 | A backup whose checksum could not be read left its whole file on disk | backup-review.test.ts |
+Each test was seen to fail with its fix taken out.
+
+| Bug | Pinned by |
+|---|---|
+| Rewording a question or a choice put the new words over answers already given (DOCUMENTS-4) | response-questions.test.ts, forms-answer-wording.test.ts |
+| The answers to a removed question were not shown on the page, in the PDF or in the export (DOCUMENTS-5) | response-questions.test.ts, export-columns.test.ts, build-pdf-items.test.ts, ResponseAnswersCard.test.tsx, forms-answer-wording.test.ts |
+| Of two people editing one question, the second undid the first without a word (DOCUMENTS-10) | forms-answer-wording.test.ts, question-version.test.ts, save-form-field-action.test.ts |
+| "Send to intake" on a response sent nothing and opened the whole inbox (LOOKS-2) | responses/[rid]/page.test.tsx |
+| A link to an intake item showed "All caught up" when nothing else was waiting | intake/page.test.tsx |
+| Plain text under an ID number key went to the AI unmasked once its question was removed | response-questions.test.ts, automation-ai-review.test.ts |
+| A draft or open page sent after a rewording was stored under words the person may not have seen, without a note | forms-answer-wording.test.ts |
+| An answer was in no export column or PDF when an information block or hidden question took its question's key | response-questions.test.ts, export-columns.test.ts, ResponseAnswersCard.test.tsx |
+| The respondent's own PDF could carry staff notes and removed hidden answers | forms-answer-wording.test.ts |
+| "This question was edited after this answer" stood beside a blank answer | build-pdf-items.test.ts, ResponseAnswersCard.test.tsx |

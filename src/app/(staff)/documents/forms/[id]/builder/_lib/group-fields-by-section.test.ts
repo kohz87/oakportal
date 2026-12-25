@@ -4,6 +4,7 @@ import { groupFieldsBySection } from "./group-fields-by-section";
 
 const field = (id: string, type: EditableField["type"], label: string): EditableField => ({
   id,
+  version: "v1",
   key: id,
   label,
   type,
