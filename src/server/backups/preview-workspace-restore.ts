@@ -21,13 +21,15 @@ export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise
   const data = parseOrThrow(restoreBackupSchema, input);
   await requirePermission(ctx, "backup", "read");
   // A locked file is opened only with the typed password; a plain one needs none.
-  const { bytes } = await openBackupForRestore(ctx, data);
   const row = await findWorkspaceBackup(ctx, data.backupId);
+  const backup = await openBackupForRestore(ctx, data);
   let manifest: BackupManifest;
   try {
-    manifest = readBackupManifest(bytes);
+    manifest = await readBackupManifest(backup.entries());
   } catch {
     throw new ValidationError("This backup file is damaged or is not an Oakportal workspace backup.");
+  } finally {
+    await backup.close();
   }
   if (manifest.workspaceId !== ctx.workspaceId) {
     throw new ValidationError("This backup belongs to another workspace.");

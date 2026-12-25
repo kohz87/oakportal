@@ -1,6 +1,7 @@
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { runSharePointFilings } from "@/server/sharepoint/filing/run-sharepoint-filings";
+import { jobResult } from "../job-result";
 import type { JobContext } from "../types";
 
 // Files the signed copies queued by completed envelopes, and the finalised documents, into SharePoint, every two minutes. Idempotent and safe to run twice at once: a filing is
@@ -15,8 +16,9 @@ export async function sharepointFilingJob(jobCtx: JobContext): Promise<string> {
       filed += result.filed;
       failed += result.failed;
     } catch (err) {
+      failed++;
       jobCtx.log.warn("SharePoint filing failed for workspace", { workspaceId, error: err instanceof Error ? err.name : "error" });
     }
   }
-  return "Filed " + filed + " files (signed copies and finalised documents), " + failed + " not filed, across " + workspaceIds.length + " workspaces";
+  return jobResult("Filed " + filed + " files (signed copies and finalised documents), " + failed + " not filed, across " + workspaceIds.length + " workspaces", filed, failed);
 }

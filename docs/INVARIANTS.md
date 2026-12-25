@@ -14,6 +14,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
 Counts: 192 invariants. PROPERTY-TESTED 92; TESTED or BY EXAMPLE 5; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 36; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 193 invariants. PROPERTY-TESTED 90; TESTED or BY EXAMPLE 5; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 39; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -231,6 +232,12 @@ Counts: 192 invariants. PROPERTY-TESTED 92; TESTED or BY EXAMPLE 5; COUNTEREXAMP
 | 191 | A filing earns an ended service's fee exactly when it was made from the workspace's cut-off day to the end date | src/server/billing/generate/generate-postpaid-occurrences.ts | PROPERTY-TESTED | tests/integration/billing-ended-service.test.ts |
 | 192 | LibreOffice never gets a Word file with a page embedded in it, nor a relationship that leads out of the file, except a web link | src/lib/pdf/safe-word-copy.ts, src/lib/templates/oak-doc/holds-embedded-page.ts | PROPERTY-TESTED | src/lib/pdf/safe-word-copy.test.ts, src/lib/templates/oak-doc/holds-embedded-page.test.ts |
 | 193 | One filing (company, trigger, year of assessment) has at most one live bill, in any order of ending, pausing, resuming, archiving, filing, "billing not required" and nights, for services with one fee line on that trigger; and none is missing while an active service covers it | src/server/billing/generate/claim-filing.ts, load-billed-filings.ts | PROPERTY-TESTED (on the test database) | tests/integration/billing-ended-service.test.ts |
+| 189 | A backup archive holds what was put in, byte for byte and in order, however the bytes arrive, plain or locked, and one byte changed in a locked file is refused | src/lib/backup/open-archive-writer.ts, src/lib/backup/tar/read-tar-stream.ts, src/lib/backup/lock/open-locked-stream.ts | PROPERTY-TESTED | src/lib/backup/open-archive-writer.test.ts, src/lib/backup/tar/tar-archive.test.ts |
+| 190 | A job that goes on past failures fails exactly when something failed and nothing worked, and says "Finished with problems" exactly when some failed and some worked. Counterexample found: a scheduled backup that failed read "Ran 1 of 1" | src/lib/jobs/job-result.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/lib/jobs/job-result.test.ts |
+| 191 | With a schedule on, the backup notice shows exactly when the last good backup is older than one turn and two hours; with none on, or no good backup, it always shows | src/server/home/build-backup-notices.ts | PROPERTY-TESTED | src/server/home/build-backup-notices.test.ts |
+| 192 | An unfinished backup is closed as failed only when no process is making it, and a restore marker is cleared only under the import lock | src/lib/backup/fail-interrupted-backups.ts, src/lib/backup/recover-after-crash.ts | by example | tests/integration/backup-reliability.test.ts |
+| 193 | A schedule never removes the newest backup that has every file, however few backups are to be kept. Counterexample found: with a damaged file, each new backup lacked it and the last whole one was removed | src/lib/backup/schedule/split-surplus-backups.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/lib/backup/schedule/split-surplus-backups.test.ts |
+| 194 | After a restore every file the backup holds is on disk with the backup's bytes, or the person is told which is not; a restore that fails leaves every file as it was. Counterexample found: a damaged file stayed and was counted as put back | src/lib/backup/restore/plan-restore-files.ts, replace-damaged-files.ts | COUNTEREXAMPLE, FIXED; by example | tests/integration/backup-review.test.ts |
 
 Held by example tests only (not proof):
 

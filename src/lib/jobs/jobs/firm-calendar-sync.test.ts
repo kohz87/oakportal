@@ -27,7 +27,7 @@ describe("firmCalendarSyncJob", () => {
   it("logs a failing workspace without any token and carries on with the others", async () => {
     mocks.ids.mockResolvedValue(["ws-a", "ws-b"]);
     mocks.sync.mockRejectedValueOnce(new GraphError(403)).mockResolvedValueOnce({ ...quiet, created: 1 });
-    expect(await firmCalendarSyncJob(jobCtx)).toBe("Firm calendar: 1 workspaces synced, 1 events changed, 1 failed");
+    expect(await firmCalendarSyncJob(jobCtx)).toBe("Finished with problems: Firm calendar: 1 workspaces synced, 1 events changed, 1 failed");
     expect(JSON.stringify(log.warn.mock.calls)).toContain("Microsoft Graph request failed.");
   });
 });

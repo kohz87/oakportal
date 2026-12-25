@@ -2,6 +2,7 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { purgeDeletedBefore } from "@/server/recycle-bin/purge-deleted-before";
 import type { JobContext } from "../types";
+import { workspaceJobResult } from "../workspace-job-result";
 import { DAY_MS } from "@/lib/time/ms-constants";
 
 export const BIN_RETENTION_DAYS = 30;
@@ -13,6 +14,7 @@ export async function binPurgeJob(jobCtx: JobContext): Promise<string> {
   const workspaceIds = await listActiveWorkspaceIds();
   let purged = 0;
   let skipped = 0;
+  let failed = 0;
   for (const workspaceId of workspaceIds) {
     const ctx = makeSystemCtx(workspaceId, "Recycle bin purge", ["bin:delete"]);
     try {
@@ -20,6 +22,7 @@ export async function binPurgeJob(jobCtx: JobContext): Promise<string> {
       purged += result.purged;
       skipped += result.skipped;
     } catch (err) {
+      failed++;
       jobCtx.log.warn("bin purge failed for workspace", {
         workspaceId,
         error: err instanceof Error ? err.message : String(err),
@@ -27,5 +30,5 @@ export async function binPurgeJob(jobCtx: JobContext): Promise<string> {
     }
   }
   jobCtx.log.info("bin purge done", { purged, skipped, workspaces: workspaceIds.length });
-  return "Purged " + purged + " records, " + skipped + " left in place, across " + workspaceIds.length + " workspaces";
+  return workspaceJobResult("Purged " + purged + " records, " + skipped + " left in place, across " + workspaceIds.length + " workspaces", workspaceIds.length - failed, failed);
 }

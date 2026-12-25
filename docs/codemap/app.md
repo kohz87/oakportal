@@ -2837,6 +2837,8 @@ src/app/(staff)/setup/backup/_lib/format-change.ts — signed change text
 src/app/(staff)/setup/backup/_lib/format-lock-date.ts — Singapore date text for the card
 src/app/(staff)/setup/backup/_lib/human-model-name.ts — readable model name
 src/app/(staff)/setup/backup/_lib/next-run-text.ts — next scheduled run line
+src/app/(staff)/setup/backup/_lib/backup-file-response.ts — sends a backup file as a stream
+src/app/(staff)/setup/backup/_lib/last-good-text.ts — "Last good backup: ..." line
 src/app/(staff)/setup/backup/_lib/record-count.ts — row total from a manifest
 src/app/(staff)/setup/backup/_lib/schedule-form-values.ts — schedule form starting values
 

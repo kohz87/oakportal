@@ -2,6 +2,7 @@ import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-id
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { reconcileBilling } from "@/server/billing/reconcile/reconcile-billing";
+import { jobResult } from "../job-result";
 import type { JobContext } from "../types";
 
 // Grants the billing reconcile needs as the system: it reads and writes billing rows only.
@@ -25,5 +26,5 @@ export async function billingReconcileJob(jobCtx: JobContext): Promise<string> {
     }
   }
   jobCtx.log.info("billing reconcile done", { workspaces: workspaceIds.length, created, failed });
-  return "Billing reconciled in " + workspaceIds.length + " workspaces: " + created + " occurrences added, " + failed + " failed";
+  return jobResult("Billing reconciled in " + workspaceIds.length + " workspaces: " + created + " occurrences added, " + failed + " failed", workspaceIds.length - failed, failed);
 }

@@ -15,6 +15,7 @@ const COLUMNS: readonly DataColumn<BackupDisplayRow>[] = [
       <span className="cell-stack">
         <b>{row.name}</b>
         {row.errorMessage ? <span className="s backup-err">{row.errorMessage}</span> : null}
+        {row.keptText ? <span className="s backup-err">{row.keptText}</span> : null}
       </span>
     ),
   },

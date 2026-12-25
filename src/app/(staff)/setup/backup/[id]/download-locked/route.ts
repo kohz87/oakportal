@@ -3,8 +3,7 @@ import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/log/logger";
 import { confirmLockedDownload } from "@/server/backups/lock/confirm-locked-download";
 import { downloadWorkspaceBackup } from "@/server/backups/download-workspace-backup";
-import type { LockedDownload } from "@/server/backups/lock/confirm-locked-download";
-import { contentDisposition } from "@/lib/http/content-disposition";
+import { backupFileResponse } from "../../_lib/backup-file-response";
 
 // Downloads a backup after the person types its password again. The password is posted in the body, never in the URL.
 export async function POST(request: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
@@ -18,14 +17,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     const form = await request.formData();
     const password = form.get("password");
     const confirmed = await confirmLockedDownload(ctx, { backupId: id, password: typeof password === "string" ? password : "" });
-    const file: LockedDownload = confirmed.locked ? confirmed.file : await downloadWorkspaceBackup(ctx, { backupId: id });
-    return new Response(file.bytes as unknown as BodyInit, {
-      headers: {
-        "Content-Type": file.mimeType,
-        "Content-Disposition": contentDisposition("attachment", file.fileName),
-        "Cache-Control": "no-store",
-      },
-    });
+    return backupFileResponse(confirmed.locked ? confirmed.file : await downloadWorkspaceBackup(ctx, { backupId: id }));
   } catch (err) {
     if (err instanceof AppError) {
       return new Response(err.message, { status: err.httpStatus, headers: { "Content-Type": "text/plain; charset=utf-8" } });

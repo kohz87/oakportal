@@ -234,7 +234,14 @@ These are fixed. Every module follows them. Change them only by a decision recor
   Seeded from prisma/seed-data/roles.ts.
 - Jobs: bin-purge ("27 4 * * *"; hard-deletes bin records deleted over 30 days ago, one workspace at a time under a system ctx with bin:delete) and workspace-backups ("*/15 * * * *"; runs due backup schedules under a system ctx with the backup grants).
   Generated documents the system retired itself (GeneratedDocument.discardedBySystem, for example a failed agreement draft) are clean-up, not user deletions, so the bin does not list them; the purge still removes them.
-- Backups are built in memory today. Streaming for large workspaces is deferred to deployment hardening.
+  A failed scheduled backup makes workspace-backups fail and is tried again an hour later, three times; then it waits for the schedule's next turn, which has its own four tries (run-due-backup-schedule.ts).
+- How a job that goes on past failures ends (src/lib/jobs/job-result.ts): nothing failed, it succeeds; everything it tried failed, it throws and shows red, also on Home; some failed, it succeeds with a detail that starts with "Finished with problems: ", which Setup > Backup shows in amber. A new job that loops over workspaces must end through jobResult or workspaceJobResult.
+- Backup notice (src/server/home/load-backup-notices.ts), on Home and on the backup page, for people with backup:update: at most one about the schedule (none, no good backup yet, or the last good one is more than two hours older than the schedule expects), and one when the last backup had to leave files out.
+- Backups are streamed: rows are read 500 at a time and files one at a time, through tar, gzip (zlib's own threads) and the lock into a ".part" file in storage, which gets its name when it is complete. Restore and download stream too.
+  The backup's StoredFile row (its id is the backup's id) is written by finishWorkspaceBackup, not by storeFile, so the 50 MB upload limit does not apply; the upload limit itself is unchanged. One backup file can be 2 GB at most, compressed (StoredFile.sizeBytes is a 32-bit number); above it the backup fails with a sentence.
+  manifest.json is the last entry of the archive (it was the first before 25 Dec 2026); readers must take the entries in any order.
+- A stored file that is missing, or whose bytes do not match its checksum, is left out, named in the warning and listed in the manifest (missingFiles, with reason), and the backup shows "Completed, N files missing" in amber. Any other read error (disk, rights) fails the backup: the file may be whole.
+- A running backup holds the advisory lock "backup:<id>" (backup-run-lock.ts) from before its row is written until it has ended. When a staff process starts (src/instrumentation.ts, whether or not the scheduler is on), recoverAfterCrash takes the install import lock and gives it back, which clears the marker of a cut-off restore, and then marks every unfinished backup whose lock is free as failed and removes its half file (failInterruptedBackups; workspace-backups does the same first in every run, for a backup that a restore cut off).
 - Audit export: capped at 5,000 rows (AUDIT_EXPORT_LIMIT); the service reports truncated, the page shows a note and the route sends X-Export-Truncated.
 - Connectors: MAS sync reads the default MAS_RATES connector and refuses when none is set up.
   AI settings carry an optional per-purpose model map (purposeModels, in the encrypted AI config): complete() uses the purpose's model, else the default.
@@ -256,7 +263,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 - Backup redaction: backups never carry a clear token or a link-copy. redactBackupRows (src/server/backups/redact-backup-rows.ts) blanks, per row before encoding, the OutboxEmail message bodies and attachment lists (file names may be private) and the AES-256-GCM link copies (ClientRequest, EsigningEnvelopeRecipient, FormDraft, ContactFormLink).
   SHA-256 hashes are kept because they are lookup keys.
   A backup download writes a BACKUP_DOWNLOADED audit entry before the bytes are returned.
-  Pruning only removes completed SCHEDULED backups.
+  Pruning only removes completed SCHEDULED backups, and never the newest backup that left no file out (split-surplus-backups.ts); the backup page says why that one is still there.
 - Passwords: verifyPassword (src/lib/auth/password/verify-password.ts) accepts bcrypt and Argon2 (argon2id or argon2i) hashes; an unknown format or damaged hash is simply "no".
   After a good Argon2 sign-in the caller re-hashes with bcrypt (cost 12, before the transaction opens) and upgradePasswordHash swaps it in only if the stored hash is still the one checked, with a PASSWORD_HASH_UPGRADED audit entry that never holds a password or hash.
   New passwords are always bcrypt.
@@ -279,17 +286,17 @@ These are fixed. Every module follows them. Change them only by a decision recor
 - Verifier: Argon2id at 64 MiB and 3 passes (lock-constants.ts), compared in constant time.
   A typed password is checked against the verifier for files made under the current lock.
   Files made before a change or removal are checked by trying to open them (the GCM tag only passes with their own password).
-- Sealing: createWorkspaceBackup seals the gzip through sealBackupBytes when a password is set, for manual and scheduled backups alike. With no password the file is a plain .tar.gz.
+- Sealing: createWorkspaceBackup seals the gzip as it is written (openBackupSeal) when a password is set, for manual and scheduled backups alike. With no password the file is a plain .tar.gz.
 - Download: the plain GET /setup/backup/[id]/download refuses a locked backup and points to the form on Setup > Backup.
   The form posts the password to POST /setup/backup/[id]/download-locked (the password is never in a URL), which checks it against that file, audits and returns the file.
   Restore preview of a locked backup needs the password too.
 - Restore over live data (restore-workspace-backup.ts):
-  - Requires: backup:update, the typed RESTORE, the password when the backup is locked, the same workspace and schema migration, and a size under RESTORE_MAX_BYTES.
+  - Requires: backup:update, the typed RESTORE, the password when the backup is locked, the same workspace and schema migration, and record rows under RESTORE_MAX_BYTES (default 256 MB of row text, which are held in memory; it does not count files, which are streamed). The backup list warns of a finished backup above it.
   - Order: takes the install import lock, sets Workspace.restoringSince (scoped writes are refused meanwhile), takes a safety backup, then replaces the workspace's rows in one transaction and writes BACKUP_RESTORED.
   - Never replaced: roles, memberships, role permissions, the audit history, sessions, other workspaces and passwords.
   - An older backup (an earlier migration this database applied) is restored only when every migration since is on the SAFE_TO_CROSS list (src/lib/backup/restore/safe-migrations.ts: schema-only, additive, no row changes, or its row change is repeated by replay-migration-row-fixes.ts); otherwise it is refused naming the first migration not on the list. EVERY FUTURE MIGRATION MUST BE ADDED TO THAT LIST if it is additive; one that updates, inserts or deletes rows of a backup model must not be added unless the restore repeats the change (replay-migration-row-fixes.ts). Insert columns are worked out at insert time from the rows after the credential carry-over (never before), so a restore never drops a revoked or cancelled value. File-only refusals (unknown record type, a required column with no value) happen before the safety backup, so a refusal changes nothing. The preview lists the record types the backup lacks that will be cleared, with current counts.
   - Credentials and client links keep their live revoked, cancelled or expired state; ones only in the backup come back revoked or voided.
-  - Stored files missing on disk at backup time are listed in the manifest and stay missing after a restore.
+  - Stored files missing or damaged on disk at backup time are listed in the manifest and stay as they are after a restore. A file on disk whose checksum is not the backup's is replaced by the backup's copy, and the report names it. It is written beside the old one before the database changes and swapped in after, so a restore that fails leaves the old one.
 - Old files keep the old password: changing or removing the password affects new backups only; earlier locked files open only with the password they were made with.
   The scrypt settings (logN, r, p) are stored per lock in BackupSettings (scryptLogN, scryptR, scryptP) and written into each file's header, so they can be changed later without breaking old files; the header bound uses the OpenSSL scrypt memory formula (scrypt-memory-bytes.ts), and sealing refuses when the stored settings are missing.
 - Password attempts are rate limited (take-password-check.ts): 5 a minute and 20 an hour, per person and per backup, for download, restore and the current-password check on change or remove.

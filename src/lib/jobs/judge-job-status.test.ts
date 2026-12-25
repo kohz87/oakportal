@@ -18,6 +18,11 @@ describe("judgeJobStatus", () => {
   it("is ok for a recent success", () => {
     expect(judgeJobStatus({ intervalMs: DAY, last: { status: "SUCCEEDED", startedAt: ago(5) }, firstRunAt: ago(99), now: NOW })).toBe("ok");
   });
+  it("has problems when the last run did only part of its work, and is late first", () => {
+    const last = { status: "SUCCEEDED" as const, detail: "Finished with problems: Read 1 of 2 mailboxes" };
+    expect(judgeJobStatus({ intervalMs: DAY, last: { ...last, startedAt: ago(5) }, firstRunAt: ago(99), now: NOW })).toBe("problems");
+    expect(judgeJobStatus({ intervalMs: DAY, last: { ...last, startedAt: ago(60) }, firstRunAt: ago(99), now: NOW })).toBe("late");
+  });
   it("is late after two missed turns", () => {
     expect(judgeJobStatus({ intervalMs: DAY, last: { status: "SUCCEEDED", startedAt: ago(60) }, firstRunAt: ago(99), now: NOW })).toBe("late");
   });

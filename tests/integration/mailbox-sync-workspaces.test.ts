@@ -98,7 +98,7 @@ describe("mailboxSyncJob", () => {
     mocks.ids = [ids.none, ids.b, ids.a];
     mocks.failFor = ids.b;
     installFakeGraph().on("GET", DELTA, ONE_MAIL());
-    expect(await mailboxSyncJob()).toBe("Read 1 of 3 mailboxes, 1 emails added");
+    expect(await mailboxSyncJob()).toBe("Finished with problems: Read 1 of 3 mailboxes, 1 emails added, 1 workspace failed");
     expect(await countIn(ids.a)).toBe(1);
     expect(await countIn(ids.b)).toBe(0);
     expect(await countIn(ids.none)).toBe(0);

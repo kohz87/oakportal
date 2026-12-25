@@ -9,6 +9,7 @@ import { sweepDraftFiles } from "@/server/esigning/public/sweep-draft-files";
 import { takeDrafts } from "@/server/esigning/public/take-drafts";
 import { writeSigningEvent } from "@/server/esigning/public/write-signing-event";
 import type { JobContext } from "../types";
+import { workspaceJobResult } from "../workspace-job-result";
 
 // Expires open envelopes past their expiry, and retries completion runs that failed, never started (PENDING) or hung
 // (PROCESSING for over 15 minutes), up to five attempts. One workspace failing is logged and does not stop the others.
@@ -18,6 +19,7 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
   const workspaceIds = await listActiveWorkspaceIds();
   let expired = 0;
   let retried = 0;
+  let failedWorkspaces = 0;
   for (const workspaceId of workspaceIds) {
     try {
       const ctx = makeSystemCtx(workspaceId, "E-signing expiry", []);
@@ -67,8 +69,9 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
         jobCtx.log.warn("e-signing draft file sweep failed", { workspaceId, error: err instanceof Error ? err.message : String(err) });
       }
     } catch (err) {
+      failedWorkspaces++;
       jobCtx.log.warn("e-signing expiry failed for workspace", { workspaceId, error: err instanceof Error ? err.message : String(err) });
     }
   }
-  return "Expired " + expired + " envelopes, completed " + retried + " retried completions across " + workspaceIds.length + " workspaces";
+  return workspaceJobResult("Expired " + expired + " envelopes, completed " + retried + " retried completions across " + workspaceIds.length + " workspaces", workspaceIds.length - failedWorkspaces, failedWorkspaces);
 }

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { backupModelNames } from "../backup-models";
 import { dataEntryName } from "../data-entry-name";
 import { encodeNdjson } from "../encode-ndjson";
-import { gzipBytes } from "../gzip-bytes";
+import { gzipBytes } from "../../../../tests/helpers/old-backup/gzip-bytes";
 import { MANIFEST_ENTRY } from "../backup-format";
-import { buildTarArchive } from "../tar/build-tar-archive";
-import { readRestoreArchive } from "./read-restore-archive";
+import { buildTarArchive } from "../../../../tests/helpers/old-backup/build-tar-archive";
+import { readRestoreArchive } from "../../../../tests/helpers/old-backup/read-restore-archive";
 import { REPLACED_MODELS, MERGE_MODELS } from "./restore-model-sets";
 
 const enc = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
@@ -34,13 +34,13 @@ describe("the ACRA mirror and backups", () => {
     }
   });
 
-  it("opens an older backup that lists the ACRA models, and skips their rows", () => {
+  it("opens an older backup that lists the ACRA models, and skips their rows", async () => {
     const entries = [
       { name: MANIFEST_ENTRY, bytes: enc(OLDER_WITH_ACRA), mtimeSeconds: 0 },
       { name: dataEntryName("AcraEntity"), bytes: encodeNdjson([row("AcraEntity", "a"), row("AcraEntity", "b")]), mtimeSeconds: 0 },
       { name: dataEntryName("AcraSyncState"), bytes: encodeNdjson([row("AcraSyncState", "main")]), mtimeSeconds: 0 },
     ];
-    const archive = readRestoreArchive(gzipBytes(buildTarArchive(entries)), "ws1");
+    const archive = await readRestoreArchive(gzipBytes(buildTarArchive(entries)), "ws1");
     expect(archive.rows.AcraEntity).toBeUndefined();
     expect(archive.rows.AcraSyncState).toBeUndefined();
     expect(archive.absentModels).not.toContain("AcraEntity");
@@ -48,13 +48,13 @@ describe("the ACRA mirror and backups", () => {
   });
 
   // Regression: the archive check let any excluded model through, which included a backup listing earlier backups.
-  it("refuses a backup that lists WorkspaceBackup", () => {
+  it("refuses a backup that lists WorkspaceBackup", async () => {
     const entries = [{ name: MANIFEST_ENTRY, bytes: enc({ ...OLDER_WITH_ACRA, models: { WorkspaceBackup: 1 } }), mtimeSeconds: 0 }];
-    expect(() => readRestoreArchive(gzipBytes(buildTarArchive(entries)), "ws1")).toThrow("does not know: WorkspaceBackup");
+    await expect(readRestoreArchive(gzipBytes(buildTarArchive(entries)), "ws1")).rejects.toThrow("does not know: WorkspaceBackup");
   });
 
-  it("still refuses a model this version does not know", () => {
+  it("still refuses a model this version does not know", async () => {
     const bytes = enc({ ...OLDER_WITH_ACRA, models: { ZzUnknownModel: 1 } });
-    expect(() => readRestoreArchive(gzipBytes(buildTarArchive([{ name: MANIFEST_ENTRY, bytes, mtimeSeconds: 0 }])), "ws1")).toThrow("does not know: ZzUnknownModel");
+    await expect(readRestoreArchive(gzipBytes(buildTarArchive([{ name: MANIFEST_ENTRY, bytes, mtimeSeconds: 0 }])), "ws1")).rejects.toThrow("does not know: ZzUnknownModel");
   });
 });

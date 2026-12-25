@@ -1,7 +1,8 @@
-import { mkdir, open, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, open, readFile, rename, rm, stat, writeFile, type FileHandle } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { assertSafeKey } from "./assert-safe-key";
-import type { StorageProvider } from "./types";
+import { partKey } from "./part-key";
+import type { NewStoredFile, StorageProvider } from "./types";
 
 // Stores files under a folder on this machine. Root is STORAGE_PATH (default ./storage).
 export class LocalDiskProvider implements StorageProvider {
@@ -42,6 +43,28 @@ export class LocalDiskProvider implements StorageProvider {
 
   async get(key: string): Promise<Uint8Array> {
     return readFile(this.pathFor(key));
+  }
+
+  async openRead(key: string): Promise<FileHandle> {
+    return open(this.pathFor(key), "r");
+  }
+
+  async startFile(key: string): Promise<NewStoredFile> {
+    const full = this.pathFor(key);
+    const path = this.pathFor(partKey(key));
+    await mkdir(dirname(full), { recursive: true });
+    return {
+      path,
+      commit: async () => {
+        // lstat, so a dangling link counts as something there. Keys carry a new id, so nobody else writes this one meanwhile.
+        const taken = await lstat(full).then(() => true, (err: NodeJS.ErrnoException) => (err.code === "ENOENT" ? false : Promise.reject(err)));
+        if (taken) await rm(path, { force: true });
+        else await rename(path, full);
+        return !taken;
+      },
+      replace: () => rename(path, full),
+      discard: () => rm(path, { force: true }),
+    };
   }
 
   async remove(key: string): Promise<void> {

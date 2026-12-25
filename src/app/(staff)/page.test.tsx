@@ -7,6 +7,7 @@ vi.mock("@/server/home/load-home-data", () => ({
   loadHomeData: async () => ({ scoreConnected: true, startHere: null, startHereScore: null, needAFix: { count: 0, items: [] }, needFixTotal: 0, forApproval: { count: 0, items: [] }, dueThisWeek: { count: 0, groups: [] }, scoreJobs: [] }),
 }));
 vi.mock("@/server/home/load-first-steps", () => ({ loadFirstSteps: async () => null }));
+vi.mock("@/server/home/load-backup-notices", () => ({ loadBackupNotices: async () => [] }));
 vi.mock("@/server/home/load-system-notices", () => ({ loadSystemNotices: async () => [] }));
 vi.mock("./_shared/SystemNoticeStrip", () => ({ SystemNoticeStrip: () => null }));
 vi.mock("./_home/FirstStepsCard", () => ({ FirstStepsCard: () => null }));

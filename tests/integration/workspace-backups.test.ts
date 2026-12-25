@@ -17,6 +17,8 @@ import { previewWorkspaceRestore } from "@/server/backups/preview-workspace-rest
 import { pruneWorkspaceBackups } from "@/server/backups/prune-workspace-backups";
 import { runDueBackupSchedule } from "@/server/backups/run-due-backup-schedule";
 import { saveBackupSchedule } from "@/server/backups/save-backup-schedule";
+import { bytesFrom } from "../helpers/old-backup/bytes-from";
+import { entriesOf } from "../helpers/old-backup/entries-of";
 import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
 import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -75,7 +77,7 @@ describe("workspace backups", () => {
     expect(row.storedFileId).toBeTruthy();
     expect(row.totalSizeBytes > BigInt(0)).toBe(true);
     const download = await downloadWorkspaceBackup(ctx, { backupId: row.id });
-    const manifest = readBackupManifest(download.bytes);
+    const manifest = await readBackupManifest(entriesOf(await bytesFrom(download.stream)));
     expect(manifest.workspaceId).toBe(ws.workspaceId);
     expect(manifest.models.Connector).toBe(1);
     expect(manifest.models.WorkspaceBackup).toBeUndefined();
