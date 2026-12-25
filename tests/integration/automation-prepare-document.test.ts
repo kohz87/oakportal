@@ -90,6 +90,36 @@ describe("prepare a document", () => {
     }
   });
 
+  it("a saved text for the resolutions still prints once the template has resolutions of its own, and they never stand in for it", async () => {
+    const fx = await setup("prep-resolutions");
+    const text = (value: string) => ({ type: "paragraph", content: [{ type: "text", text: value }] });
+    const template = await db.documentTemplate.create({
+      data: {
+        workspaceId: fx.workspaceId, name: "ZZ UX TEST Resolutions", content: "", createdById: fx.staff.userId, isActive: true, placeholders: [], category: "RESOLUTION",
+        contentJson: { type: "doc", content: [{ type: "oakSection", attrs: { ...newSectionAttrs("slot", "ZZ slot", "required"), repeat: "resolutions", numbered: true }, content: [text("{{resolution.heading}}"), text("{{resolution.wording}}")] }] },
+        resolutionPreset: { subject: "", sections: [{ id: "one", kind: "CUSTOM", heading: "ZZ STANDARD", body: "RESOLVED by {{custom.chair}}." }] },
+      },
+    });
+    const run = async (answers: Record<string, string>, values: Record<string, string>) => {
+      const response = await fx.addResponse({ answers, companyId: fx.staff.company.id });
+      const { adapterInput } = await prepareStep(fx, response.id, template.id);
+      const config = { templateIds: [template.id], values };
+      return { problems: await problemsForPrepareDocument(fx.staff.ctx, "FORM_SUBMITTED", config), made: runPrepareDocumentStep({ ...adapterInput, config }).then(async (out) => (await db.generatedDocument.findUniqueOrThrow({ where: { id: out.outputRef! } })).content) };
+    };
+    const saved = await run({ client_name: "## ZZ TYPED\nRESOLVED to say thanks." }, { "resolution.items": "answer:client_name" });
+    const content = await saved.made;
+    expect(saved.problems).toEqual([]);
+    expect(content).toContain("RESOLVED to say thanks.");
+    expect(content).not.toContain("ZZ STANDARD");
+    await expect((await run({}, { "resolution.items": "answer:client_name" })).made).rejects.toThrow("There is no answer yet for: resolution.items.");
+    // Without that text the step gives what the template's own ask.
+    const standard = await run({ client_name: "ZZ Chair" }, { "custom.chair": "answer:client_name" });
+    expect(await standard.made).toContain("RESOLVED by ZZ Chair.");
+    const none = await run({}, {});
+    expect(none.problems).toEqual(["Map these placeholders in the document step: custom.chair."]);
+    await expect(none.made).rejects.toThrow("custom.chair");
+  });
+
   it("after a crash that came after the batch was saved, the retry renders the same document, once", async () => {
     const fx = await setup("prep-retry");
     const template = await makeTemplate(fx.workspaceId, fx.staff.userId, "ZZ UX TEST Retry Letter");

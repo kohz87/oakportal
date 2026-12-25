@@ -12,6 +12,7 @@ import { documentDetailPairs } from "@/app/(staff)/documents/generated/[id]/_lib
 import { assertNoMissingPlaceholders } from "@/server/generation/assert-no-missing-placeholders";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
+import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { renderBatchItem } from "@/server/generation/render-batch-item";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { listTemplates } from "@/server/templates/list-templates";
@@ -97,6 +98,28 @@ describe("Word templates: resolutions, address, contacts and officers", () => {
     expect(result.status).toBe("GENERATED");
     expect(result.missing).toEqual(["resolution.items"]);
     expect(xml).toContain("Resolutions here");
+  });
+
+  it("opens a template that starts with standard clauses, which a Word file cannot take in, says which are left out, and prints wording of its own", async () => {
+    const t = await setup("wf-clauses", para(field("company.name")) + slot, ["company.name"], "RESOLUTION", {});
+    const clause = { id: "a", kind: "PARTIAL", heading: "ZZ BANK", partialId: "zz-clause" };
+    const own = { id: "b", kind: "CUSTOM", heading: "ZZ OWN", body: "RESOLVED so." };
+    const open = async (sections: object[]) => {
+      await db.documentTemplate.update({ where: { id: t.template.id }, data: { resolutionPreset: { subject: "", sections } } });
+      return openSetupDocuments(t.ctx, { templateIds: [t.template.id], companyId: t.company.id, masterValues: {}, open: [t.template.id] });
+    };
+    const { documents, problems } = await open([clause, own]);
+    expect(problems).toEqual([]);
+    expect(documents[0]!.resolutions).toMatchObject({ items: [own], leftOut: ["ZZ BANK"], problems: {} });
+    const { result, xml } = await generate(t);
+    expect(result.status).toBe("GENERATED");
+    expect(xml).toContain("ZZ OWN");
+    expect(xml).not.toContain("ZZ BANK");
+    // With clauses alone nothing is left to print, so the resolutions are still to be written.
+    const bare = await open([clause]);
+    expect(bare.problems).toEqual([]);
+    expect(bare.documents[0]!).toMatchObject({ resolutions: { items: [], leftOut: ["ZZ BANK"] } });
+    expect(bare.documents[0]!.live.state.fields["resolution.items"]).toMatchObject({ value: "" });
   });
 
   it("fills the address parts, the officers by role, and the contacts from the company record", async () => {

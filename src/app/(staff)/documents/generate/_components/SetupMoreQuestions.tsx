@@ -20,7 +20,7 @@ export interface SetupMoreQuestionsProps {
 // None of them is a blank on the page.
 const NONE: ReadonlySet<string> = new Set();
 
-// The questions with no place of their own in the text, because the answer decides what is printed or is written out as whole paragraphs. The page follows as
+// The questions with no place of their own in the text, because the answer decides what is printed. The page follows as
 // soon as it is read again.
 export function SetupMoreQuestions({ specs, at, state, change, problems, under }: SetupMoreQuestionsProps) {
   if (specs.length === 0) return null;

@@ -7,6 +7,7 @@ export const TEMPLATE_VERSION_REASON_LABELS = {
   created: "Created",
   saved: "Saved",
   field_types: "Question types changed",
+  resolutions: "Resolutions changed",
   word_file: "Word file replaced",
   published: "Published",
   restored: "Restored",

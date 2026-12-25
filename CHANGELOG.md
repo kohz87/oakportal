@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Resolutions: a resolution template opens with its standard resolutions in the text, with their wording and their questions. The Resolutions card lists them: switch one off, move it, remove it, or "Add item" from your standard clauses or in your own words; the same clause can be added twice with its own answers. The box for typing resolutions with "##" is gone; older drafts and automations that have such text still work. A clause that was deleted is named, and nothing prints empty.
+- Template editor: "Resolutions in this template" sets what each new document starts with, from standard clauses or in your own words. It is saved as a version of the template.
+- A template that prints a service agreement asks which agreement of the company it is for. The only one is chosen for you, and with none there is a link to start one. A template that cannot be used says the real reason, not always that it "has no text yet".
+- A date prints in the look of each of its places ("Dated this 25 day of December, 2026") also where the template was stored without all the parts of that look.
+- A template that was converted before dates, letters and spacing were carried over from Word says so in the template editor. Convert it again and its dates read "25 day of December, 2026".
+- Resolutions: words you write in the blank resolution, or wrote in an older draft, stay when you add, move or remove others. Text given by an automation or an agent replaces the template's own. A Word template names the standard clauses it cannot take in.
+- Generate documents and the document editor use the page's real margins and width, A4 or Letter, so lines break where they do in print. "Preview PDF" of a template shows the resolutions it starts with.
+- An agreement you choose for a document gives it its dates and term. One that was cancelled since is refused.
 - E-signing: what is signed is what was shown. A later signer sees the words, ticks and dates earlier signers entered, in place, on their own documents. While others sign at the same time, one line says they may still fill in boxes. Letters that can't be printed are named before signing. Signing with one press leads to the ordinary page when others filled in words or ticks (the date of signing alone does not count).
 - E-signing: when you correct a signer's email, the new person is asked to agree, and nothing sent from the old link counts any more. A decline does nothing on an envelope that was voided.
 - A document corrected while in a draft envelope shows as signed once everyone has signed it. Editing a document after signing no longer stops its signed files; an envelope that was stuck recovers on the next try.

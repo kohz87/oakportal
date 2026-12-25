@@ -13,7 +13,7 @@ export async function refreshLiveAgreement(ctx: Ctx, input: { live: LiveDocument
   let { live } = input;
   const { documentId, companyId, at, byId } = input;
   if (live.state.agreement) {
-    const agreement = await loadOakDocAgreement(ctx, documentId);
+    const agreement = await loadOakDocAgreement(ctx, { documentId });
     if (!agreement) throw new ConflictError("The agreement of this letter can't be found, so its values can't be read again.");
     live = { ...live, state: { ...live.state, agreement } };
   }

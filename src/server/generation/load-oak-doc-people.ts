@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { OakDocPeople } from "@/lib/templates/oak-doc/oak-doc-types";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
+import { findAgreementId, type AgreementOf } from "./agreement/find-agreement-id";
 import { contactPerson } from "./contact-person";
 import { loadContactDetails } from "./load-contact-details";
 import { OFFICER_SELECT } from "./officer-select";
@@ -13,8 +14,9 @@ const CONTACT_SELECT = { id: true, contactType: true, fullName: true, identifica
 // The people a Word template's lists print, from the company record: its contacts, its current officers, and (for an engagement
 // letter) the signers and authorised representatives chosen on the agreement. E-mail and phone are each person's primary ones; ID
 // numbers are masked, the full number is never read.
-export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string; documentId: string }): Promise<OakDocPeople> {
+export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string } & AgreementOf): Promise<OakDocPeople> {
   const db = getScopedDb(ctx);
+  const agreementId = await findAgreementId(ctx, input);
   const [linkRows, officers, agreement] = await Promise.all([
     db.companyContact.findMany({
       where: { companyId: input.companyId, deletedAt: null },
@@ -22,7 +24,7 @@ export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string; doc
       select: { contactId: true, relationship: true },
     }),
     db.companyOfficer.findMany({ where: { companyId: input.companyId, ...inOfficeWhere() }, orderBy: { name: "asc" }, select: OFFICER_SELECT }),
-    db.serviceAgreement.findFirst({ where: { generatedDocumentId: input.documentId }, select: { authorizedRepresentativeSnapshots: true, signerContactIds: true } }),
+    agreementId ? db.serviceAgreement.findFirst({ where: { id: agreementId }, select: { authorizedRepresentativeSnapshots: true, signerContactIds: true } }) : null,
   ]);
   const contacts = linkRows.length ? await db.contact.findMany({ where: { id: { in: linkRows.map((link) => link.contactId) }, deletedAt: null }, select: CONTACT_SELECT }) : [];
   const links = linkRows.flatMap((link) => {

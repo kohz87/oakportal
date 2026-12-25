@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui/Toast";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { DEFAULT_MARGINS } from "@/lib/templates/template-page-css";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { makeLiveExample } from "../../../../../../tests/helpers/make-live-example";
 import type { LiveDeskState } from "../_lib/use-live-desk";
@@ -12,12 +13,12 @@ vi.mock("../../generate/actions/search-party-contacts-action", () => ({ searchPa
 
 describe("the questions beside a live document", () => {
   const line = (text: string): TiptapNode => ({ type: "paragraph", content: [{ type: "text", text }] });
-  const side = (content: TiptapNode[], data: Record<string, unknown> = {}) => {
+  const side = (content: TiptapNode[], data: Record<string, unknown> = {}, items: string[] | null = null) => {
     const live = makeLiveExample({ type: "doc", content }, data);
     const desk = { editor: null, doc: null, live, popAt: null, picking: null } as unknown as LiveDeskState;
     const html = renderToStaticMarkup(
       <ToastProvider>
-        <LiveDesk desk={desk} made={live} lists={{}} asks={{ source: null, names: {}, reader: { answer: vi.fn(), person: vi.fn() } }} />
+        <LiveDesk desk={desk} made={live} paper={{ pageSize: "A4", margins: DEFAULT_MARGINS }} lists={{}} ownResolutions={items} asks={{ source: null, names: {}, reader: { answer: vi.fn(), person: vi.fn() } }} />
       </ToastProvider>,
     );
     return html.slice(html.indexOf('aria-label="Questions of this document">'));
@@ -51,6 +52,16 @@ describe("the questions beside a live document", () => {
     expect(box("day")).not.toContain("No answer yet");
     expect(box("nominee")).toMatch(/class="field mark-quiet".*No answer yet/);
     expect(box("nominee")).not.toContain("live-open");
+  });
+
+  it("leaves the switch of a resolution to its own card, and keeps that of an optional part of its clause", () => {
+    const part = (id: string, title: string, use: "on" | "off", rule: { field: string; op: "truthy" } | null = null): TiptapNode => ({ type: "oakSection", attrs: { ...newSectionAttrs(id, title, use), rule }, content: [line("ZZ")] });
+    const all = [part("res-item-1", "ZZ Resolution", "on"), part("res-item-1-1", "ZZ Optional", "off"), part("res-x", "ZZ By a rule", "off", { field: "nominee", op: "truthy" })];
+    const html = side(all, {}, ["item-1", "x"]);
+    expect(html).not.toContain("ZZ Resolution");
+    expect(html).toContain("ZZ Optional");
+    expect(html).toContain("ZZ By a rule");
+    expect(side(all)).toContain("ZZ Resolution");
   });
 
   // The stylesheet gives the document the full width when this side is empty (:empty), so nothing at all may be drawn.

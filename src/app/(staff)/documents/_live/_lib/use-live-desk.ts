@@ -139,7 +139,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
   // Shows the document as it was read again: no step for Undo, and nobody's change. Undo cannot cross other sections or people than it knows, so then it starts anew.
   const showRead = (next: LiveDocument) => {
     if (!editor) return;
-    const tr = putLiveDocument(editor.state, next).setMeta("addToHistory", false).setMeta("liveRead", true);
+    const tr = putLiveDocument(editor.state, next, true).setMeta("addToHistory", false).setMeta("liveRead", true);
     const same = textSectionIds(editor.state.doc.attrs.live as LiveState).join() === textSectionIds(next.state).join();
     if (same) return editor.view.dispatch(tr);
     editor.view.updateState(EditorState.create({ doc: tr.doc, selection: tr.selection, plugins: editor.state.plugins }));

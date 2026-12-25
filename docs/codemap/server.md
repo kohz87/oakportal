@@ -352,7 +352,9 @@ src/server/generation/load-active-templates.ts — The chosen templates in the o
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, generated document and every template of the batch as it was when the batch started. The document must have a company
 src/server/generation/batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
 src/server/generation/needed-template-keys.ts — The keys an agent or automation gives for a template, standard clauses included, less company fields and sections only a person can switch on
-src/server/generation/list-needed-keys.ts — Those keys for several templates, by id
+src/server/generation/list-needed-keys.ts — Those keys for several templates, by id, also as they are once the text of the resolutions is given
+src/server/generation/keys-to-give.ts — The keys to give for a template, by whether the text of its resolutions is given
+src/server/generation/load-document-paper.ts — The page size and margins a made document prints on
 src/server/generation/load-contact-details.ts — Each contact's e-mail and phone, by contact id: general first, else one kept for a company.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-left-blank.ts — The details of people a document prints nothing for, from its generation record; those of a contact by name only for somebody who may read contacts
@@ -503,6 +505,7 @@ src/server/templates/prepare-template-write.ts — What a save stores next to th
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
+src/server/templates/preview-resolutions.ts — A template for its preview, with the resolutions it starts with
 src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
 src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
@@ -3004,6 +3007,11 @@ src/server/generation/edited-document-html.ts — The page of a document whose t
 src/server/generation/agreement/letter-field-values.ts — The fields of an engagement letter nobody is asked for: who makes it, and its agreement's dates and term
 src/server/generation/agreement/load-agreement-people.ts — The signers and authorised representatives of a letter's agreement, in the order chosen there
 src/server/generation/agreement/load-letter-agreement.ts — The agreement an Oakportal template prints; refuses a document without one
+src/server/generation/agreement/pick-agreement.ts — Which of the company's agreements a document is for: the chosen one, else the only one, else why there is none
+src/server/generation/agreement/with-chosen-agreement.ts — The typed values of a document with the dates and term of its agreement
+src/server/generation/agreement/chosen-agreements.ts — The answers for each document with the agreement it is made for
+src/server/generation/agreement/find-agreement-id.ts — The agreement of a document: the chosen one, else the one its letter belongs to
+src/server/generation/agreement/read-item-agreement.ts — The agreement a batch item was started with
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
 
@@ -3015,6 +3023,8 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
+src/server/templates/save-template-resolutions.ts — Saves the resolutions a template starts with: permission, audit entry, new version
+src/server/templates/list-clause-choices.ts — The standard clauses a resolution can be made from, those for resolutions first
 src/server/templates/prints-directors-fees.ts — Whether a template prints directors' fees, so it may name its year question
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
 src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
@@ -3640,6 +3650,11 @@ src/server/generation/drafts/kept-wording-schema.ts — The documents of a saved
 src/server/generation/setup/check-setup-answers.ts — One company's answers, checked (checkCompanyAnswers)
 src/server/generation/setup/check-setup-picks.ts — One company's picked people, by list, checked (checkPicks). With tell each person is checked by themselves: one who left the company is told and left out, and the others stay
 src/server/generation/setup/fill-setup-defaults.ts — The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its service, and everyone in a list that starts with everyone
+src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions it has
+src/server/generation/resolutions/compose-batch-template.ts — Puts a list of resolutions into a template and says which of them cannot be printed
+src/server/generation/resolutions/load-resolution-clauses.ts — The standard clauses of a list of resolutions, or what is wrong with each
+src/server/generation/resolutions/read-word-clause.ts — A standard clause that is a Word file from Oakcloud, as text of a template
+src/server/generation/sections/has-template-text.ts — Whether a stored version of a template has any text
 src/server/generation/setup/load-setup-templates.ts — The batch a pick on the page is made in: its company and its templates at the versions the page shows
 src/server/generation/setup/open-setup-documents.ts — One document of the batch before it is made
 src/server/generation/setup/own-answers-schema.ts — The answers that hold for one document only ("Only here"), by company then template: they stand in for the batch's shared values, that company's own answers and its lists of people. Everything not named here follows the batch

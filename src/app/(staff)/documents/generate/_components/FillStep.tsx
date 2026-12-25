@@ -12,6 +12,7 @@ import { nextWithBlanks } from "../_lib/next-with-blanks";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
 import type { WizardState } from "../_lib/wizard-types";
 import { CompanySwitch } from "./CompanySwitch";
+import { SetupAgreementCard } from "./SetupAgreementCard";
 import { SetupDesk } from "./SetupDesk";
 import { SetupNotices } from "./SetupNotices";
 
@@ -78,6 +79,7 @@ export function FillStep({ at, onAt, state, latest, change, documents, templateN
               at={at}
               one={one}
               company={company}
+              companyName={companyName(at.companyId)}
               state={state}
               latest={latest}
               change={change}
@@ -89,14 +91,19 @@ export function FillStep({ at, onAt, state, latest, change, documents, templateN
               lead={lead}
             />
           ) : documents.error ? null : company && !documents.stale && documents.loading === null ? (
-            <Card title={templateName(at.templateId)} className="doc-panel">
-              <p>This document cannot be made yet.</p>
-              {company.problems.map(({ message }) => (
-                <p key={message} className="form-error" role="alert">
-                  {message}
-                </p>
-              ))}
-            </Card>
+            <>
+              <Card title={templateName(at.templateId)} className="doc-panel">
+                <p>This document cannot be made yet.</p>
+                {company.problems.filter((problem) => (problem.templateId ?? at.templateId) === at.templateId).map(({ message }) => (
+                  <p key={message} className="form-error" role="alert">
+                    {message}
+                  </p>
+                ))}
+              </Card>
+              <div className="live-side">
+                <SetupAgreementCard at={at} company={company} companyName={companyName(at.companyId)} change={change} documents={documents} />
+              </div>
+            </>
           ) : (
             <div className="card doc-panel">
               <p className="sub" role="status">

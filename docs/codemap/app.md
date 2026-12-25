@@ -2082,6 +2082,8 @@ src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 2: every do
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
 src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless it is given for this one alone
+src/app/(staff)/documents/generate/_components/SetupResolutionsCard.tsx — The Resolutions card of a document that is not made yet, with Undo and "Use these for all the companies"
+src/app/(staff)/documents/generate/_components/SetupAgreementCard.tsx — Which of the company's service agreements a document is for, or a link to start one
 src/app/(staff)/documents/generate/_components/SetupMoreQuestions.tsx — The questions with no place of their own in the text, because the answer decides what is printed or is written out as whole paragraphs. The page follows as soon as it is read again
 src/app/(staff)/documents/generate/_components/SetupNotice.tsx — Something about the documents that changed without the person's doing, or stands in the way, with the one thing to do about it
 src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happened to these documents that nobody on this page did, above them: somebody who was chosen is gone, a template was saved in Setup, wording that does not fit its text any more, and what stands in the way with no box to say it under
@@ -2164,6 +2166,8 @@ src/app/(staff)/documents/generate/_lib/read-template-again.ts — The batch wit
 src/app/(staff)/documents/generate/_lib/run-batch-item.ts — Makes one draft of a started batch and says how it went. shown: the document as its page showed it, when somebody opened it there
 src/app/(staff)/documents/generate/_lib/set-own-answer.ts — Gives one document an answer of its own, or with undefined takes it away, so the document follows the others again. No empty lists are left behind
 src/app/(staff)/documents/generate/_lib/set-own-people.ts — "Only here" and "Same as the others" of a list of people: this document gets a list of its own, starting from the one it has, or follows the others again
+src/app/(staff)/documents/generate/_lib/set-own-document.ts — The batch's answers with all of one document's own answers changed at once
+src/app/(staff)/documents/generate/_lib/set-resolutions.ts — The batch's answers with another list of resolutions for one document
 src/app/(staff)/documents/generate/_lib/set-own.ts — "Only here" and "Same as the others" of one question: gives the document an answer of its own, starting from the one it has, or takes it away again. shown: the value as the document has it, for a record value nobody changed yet
 src/app/(staff)/documents/generate/_lib/setup-blockers.ts — All that keeps the batch from being made, in words and each once, over the companies whose documents were read. With several companies a line about one of them names it. The server checks everything again
 src/app/(staff)/documents/generate/_lib/setup-input.ts — The company and the templates, at the versions the page shows them
@@ -3103,6 +3107,8 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test:
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
+src/app/(staff)/setup/templates/[id]/_components/TemplateResolutionsCard.tsx — "Resolutions in this template": what each new document starts with, saved as a version
+src/app/(staff)/setup/templates/[id]/_components/OlderConversionNote.tsx — Says that a template was converted before dates, letters and spacing were carried over from Word, and what to do
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
@@ -3131,6 +3137,7 @@ src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server 
 src/app/(staff)/setup/templates/[id]/actions/get-clause-wording-action.ts — Server action: the wording of a standard clause, for Make my own copy
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
+src/app/(staff)/setup/templates/[id]/actions/save-template-resolutions-action.ts — Server action: save the resolutions a template starts with
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)

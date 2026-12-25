@@ -6,7 +6,7 @@ import { listNeededKeys } from "@/server/generation/list-needed-keys";
 // What the step editors offer: the active templates (with the keys each needs, so the mapping table can list them) and the live pipelines
 // that have a published version. A list the viewer may not read is empty (read on templates, and on pipelines).
 export async function listStepChoices(ctx: Ctx): Promise<{
-  templates: { id: string; name: string; keys: string[] }[];
+  templates: { id: string; name: string; keys: string[]; withText: string[] | null }[];
   pipelines: { id: string; name: string }[];
 }> {
   const [canTemplates, canPipelines] = await Promise.all([hasPermission(ctx, "templates", "read"), hasPermission(ctx, "pipelines", "read")]);
@@ -25,7 +25,7 @@ export async function listStepChoices(ctx: Ctx): Promise<{
   });
   const needed = await listNeededKeys(ctx, templates.map((template) => template.id));
   return {
-    templates: templates.map((template) => ({ id: template.id, name: template.name, keys: needed.get(template.id) ?? [] })),
+    templates: templates.map((template) => ({ id: template.id, name: template.name, ...(needed.get(template.id) ?? { keys: [], withText: null }) })),
     pipelines,
   };
 }

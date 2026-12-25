@@ -33,6 +33,8 @@ src/components/editor/made-text-keys.ts — How every line of the document read 
 src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
 src/components/editor/node-fields.ts — The fields a piece of a live document shows: its own, or those in what a signature block signs as
 src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections that came on are put in their place, those that went off are taken out, and the values follow
+src/components/editor/put-live-document.invariants.test.ts — Property test: a document read again stands on the page as it was read, whatever became of its resolutions
+src/components/editor/date-look.invariants.test.ts — Property test: a date shows as it prints in every look
 src/components/editor/put-node-after.ts — Puts a block after the one the cursor is in, at the nearest level that may hold it
 src/components/editor/read-field-attrs.ts — The field a pasted or printed element stands for, or null
 src/components/editor/read-live-editor.ts — The editor's document as it is stored: the text, and beside it the values the editor keeps on its top node
@@ -600,6 +602,11 @@ src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
 src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move
 src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
 src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
+src/components/resolutions/ResolutionItems.tsx — The list of resolutions of a document or a template: subject line, items, Add item
+src/components/resolutions/ResolutionRow.tsx — One resolution of the list: its switch, and a menu to move, edit or remove it
+src/components/resolutions/AddResolution.tsx — "Add item": a resolution from a standard clause or in own words
+src/components/resolutions/ClausePicker.tsx — The standard clauses, searched, those for resolutions first
+src/components/resolutions/ResolutionWordingForm.tsx — Heading and wording of a resolution
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules

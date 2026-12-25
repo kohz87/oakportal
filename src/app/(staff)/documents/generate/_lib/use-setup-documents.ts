@@ -137,6 +137,10 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     },
     [opened, setOpened, change],
   );
+  // Another text for a document, before it is read again.
+  const rewrite = useCallback((at: DocumentAt, next: (now: OpenedDocument) => OpenedDocument) => {
+    setOpened((all) => ({ ...all, [at.companyId]: { ...all[at.companyId]!, documents: all[at.companyId]!.documents.map((one) => (one.templateId === at.templateId ? next(one) : one)) } }));
+  }, [setOpened]);
   const picked = useCallback((id: string, pick: PickedAnswer) => {
     picks.current[id] = [...(picks.current[id] ?? []), pick];
   }, []);
@@ -166,8 +170,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   const isCurrent = useCallback((id: string) => opened()[id]?.stamp === stampOf(latest(), id), [opened, latest, stampOf]);
   return useMemo(
-    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
-    [companies, opened, loading, refused, failed, stale, read, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
+    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, rewrite, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
+    [companies, opened, loading, refused, failed, stale, read, edit, rewrite, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
   );
 }
 

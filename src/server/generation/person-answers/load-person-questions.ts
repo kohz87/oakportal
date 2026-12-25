@@ -2,20 +2,22 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { personSectionLabel } from "@/lib/templates/oak-doc/person-section-label";
 import { offeredParties } from "@/lib/templates/party/offered-parties";
+import type { PartialMap } from "@/lib/templates/render-types";
 import { partyRule } from "@/lib/templates/party/party-rule";
 import { SINGLE_PICKER_LABELS } from "@/lib/templates/party/single-picker-labels";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { loadCompanyParties } from "../people/load-company-parties";
 import { MAX_BATCH_ITEMS } from "../schemas";
-import { loadTemplatePersonFields } from "./load-template-person-fields";
+import { loadTemplatePersonFields, type PeopleTemplate } from "./load-template-person-fields";
 import type { PersonQuestionSection } from "./person-question-types";
 
 // What the Generate wizard asks about people: every list and single picker in the chosen templates, its questions, and who can be
 // picked in each chosen company. A list with no one to offer (and no contact search) is left out for that company.
-export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readonly string[]; companyIds: readonly string[] }): Promise<PersonQuestionSection[]> {
+// templates: those of a batch as its documents have them, with their resolutions; else the templates as they are stored.
+export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readonly string[]; companyIds: readonly string[]; templates?: readonly PeopleTemplate[]; partials?: PartialMap }): Promise<PersonQuestionSection[]> {
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
-  const lists = await loadTemplatePersonFields(ctx, input.templateIds.slice(0, 20));
+  const lists = await loadTemplatePersonFields(ctx, [...new Set(input.templateIds)].slice(0, 20), input);
   const sections = new Map<string, PersonQuestionSection>();
   for (const list of lists) {
     for (const tag of [...list.pickTags, ...Object.keys(list.fields)]) {
@@ -23,7 +25,11 @@ export async function loadPersonQuestions(ctx: Ctx, input: { templateIds: readon
       if (!rule) continue;
       const section = sections.get(tag) ?? { section: tag, label: list.labels[tag] ?? SINGLE_PICKER_LABELS[tag] ?? personSectionLabel(tag), rule, fields: [], companies: [], usedBy: [] };
       for (const field of list.fields[tag] ?? []) if (!section.fields.some((known) => known.key === field.key)) section.fields.push(field);
-      if (!section.usedBy.some((use) => use.templateId === list.id)) section.usedBy.push({ templateId: list.id, sections: list.sectionsOf[tag] ?? null });
+      const used = list.sectionsOf[tag] ?? null;
+      const known = section.usedBy.findIndex((use) => use.templateId === list.id);
+      if (known < 0) section.usedBy.push({ templateId: list.id, sections: used });
+      // Another company's document of the same template has other resolutions, so its list may stand in other sections.
+      else if (used && section.usedBy[known]!.sections) section.usedBy[known] = { templateId: list.id, sections: [...new Set([...section.usedBy[known]!.sections!, ...used])] };
       sections.set(tag, section);
     }
   }

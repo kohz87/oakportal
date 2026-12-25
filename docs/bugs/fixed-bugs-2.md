@@ -357,3 +357,22 @@ Each test was seen to fail with its fix taken out.
 | An answer was in no export column or PDF when an information block or hidden question took its question's key | response-questions.test.ts, export-columns.test.ts, ResponseAnswersCard.test.tsx |
 | The respondent's own PDF could carry staff notes and removed hidden answers | forms-answer-wording.test.ts |
 | "This question was edited after this answer" stood beside a blank answer | build-pdf-items.test.ts, ResponseAnswersCard.test.tsx |
+
+## Resolutions, dates and agreements, 25 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A resolution template opened with an empty "Heading / Wording" although its standard resolutions were stored with it | setup-resolutions.test.ts, generate-resolutions-browser.test.ts |
+| A date whose look was stored without all its parts printed whole | date-look.invariants.test.ts |
+| "Has no text yet" was said for every reason a template gives no document, also for an agreement's template of many pages | setup-agreement.test.ts |
+| A document read again kept its sections in the old order on the page | put-live-document.invariants.test.ts, generate-resolutions-browser.test.ts |
+| "Dated this 25 Dec 2026 day of 25 Dec 2026": a template converted before dates and letters were carried over from Word stayed in use, and nothing said so | setup/templates/[id]/page.test.tsx, convert/page.test.tsx |
+| Resolutions typed without "##", and those an automation or an agent gave, gave way to the template's own | start-resolutions.invariants.test.ts, setup-resolutions.test.ts, automation-prepare-document.test.ts |
+| Words written in the blank resolution, or in the typed ones of an older draft, were lost when the list changed | follow-resolutions.invariants.test.ts, generate-resolutions-browser.test.ts |
+| A resolution that was on did not print where the place for resolutions was off by default | start-resolutions.invariants.test.ts |
+| A Word template that starts with standard clauses opened blocked by them, each to be taken out by hand | word-template-features.test.ts |
+| A stored resolution that could not be read was missing in silence | start-resolutions.invariants.test.ts |
+| The agreement somebody chose did not give its dates and term, and one cancelled since still printed | setup-agreement.test.ts |
+| An optional part of a standard clause had no switch, and a draft with ticks of a removed resolution could not be made | LiveDesk.test.tsx, setup-resolutions.test.ts |
+| Lines on the page of Generate documents broke elsewhere than in print, for the workspace's margins and Letter | live-paper-browser.test.ts |
+| "Preview PDF" of a template left out the resolutions it starts with | setup-resolutions.test.ts |

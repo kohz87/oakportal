@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import Page from "./page";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "person" }) }));
+const stored = vi.hoisted(() => ({ content: [] as object[], keys: [] as string[] }));
 vi.mock("@/server/templates/get-template", () => ({
   getTemplate: async () => ({
     id: "t1",
@@ -11,18 +13,19 @@ vi.mock("@/server/templates/get-template", () => ({
     category: "LETTER",
     pageSize: "A4",
     isActive: true,
-    contentJson: { type: "doc", content: [] },
+    contentJson: { type: "doc", content: stored.content },
   }),
 }));
-const conversion = vi.hoisted(() => ({ made: false }));
-vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => (conversion.made ? {} : null) }));
+const conversion = vi.hoisted(() => ({ made: false, converter: 9 }));
+vi.mock("@/server/templates/convert-word/get-conversion", () => ({ getConversion: async () => (conversion.made ? { converter: conversion.converter, sourceTemplateId: "zz-word" } : null) }));
 vi.mock("@/server/templates/list-partials", () => ({ listPartials: async () => [] }));
 vi.mock("@/server/templates/decide-preview-sections", () => ({ decidePreviewSections: async () => [] }));
 vi.mock("@/server/templates/find-word-template-states", () => ({ findWordTemplateStates: async () => new Map() }));
-vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => [] }));
+vi.mock("@/server/templates/load-template-field-specs", () => ({ loadTemplateFieldSpecs: async () => stored.keys.map((key) => ({ key })) }));
 vi.mock("@/server/templates/prints-directors-fees", () => ({ printsDirectorsFees: async () => false }));
 vi.mock("@/server/templates/workspace-margins", () => ({ workspaceMargins: async () => ({ top: 25, right: 20, bottom: 25, left: 20 }) }));
-vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: () => null }));
+vi.mock("./_components/FieldTypesCard", () => ({ FieldTypesCard: (props: { specs: { key: string }[] }) => <i>{"types:" + props.specs.map((one) => one.key).join(",")}</i> }));
+vi.mock("./_components/TemplateResolutionsCard", () => ({ TemplateResolutionsCard: () => null }));
 vi.mock("@/server/templates/check-word-template-needs", () => ({ checkWordTemplateNeeds: async () => [] }));
 vi.mock("./_components/WordTemplateCard", () => ({ WordTemplateCard: () => null }));
 const change = vi.hoisted(() => ({ kind: "off" }));
@@ -70,7 +73,20 @@ describe("template edit page", () => {
     expect(await show()).not.toContain("Conversion report");
     conversion.made = true;
     expect(await show()).toContain('href="/setup/templates/t1/convert"');
-    conversion.made = false;
+    expect(await show()).not.toContain("Make a new version from the Word template");
+    // One made before the converter carried the look of a date prints it whole: it is said here, where it is opened.
+    conversion.converter = 2;
+    expect(await show()).toMatch(/Dates print whole.*href="\/setup\/templates\/zz-word\/convert"/);
+    Object.assign(conversion, { made: false, converter: 9 });
+  });
+
+  it("has no type to set for the place of the resolutions, which have a card of their own", async () => {
+    const show = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "t1" }) }));
+    stored.keys = ["resolution.items", "custom.bank"];
+    expect(await show()).toContain("types:resolution.items,custom.bank<");
+    stored.content = [{ type: "oakSection", attrs: { ...newSectionAttrs("slot", "ZZ slot", "required"), repeat: "resolutions" }, content: [{ type: "paragraph" }] }];
+    expect(await show()).toContain("types:custom.bank<");
+    Object.assign(stored, { content: [], keys: [] });
   });
 
   it("gives the form the id the button submits", async () => {

@@ -1692,6 +1692,14 @@ src/lib/live-doc/sign-keys.invariants.test.ts — Property tests that a signatur
 src/lib/live-doc/find-live-change-problem.ts — Why a changed document cannot have come from the stored one, or null
 src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not belong together, or null
 src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
+src/lib/live-doc/follow-resolutions.ts — A document somebody wrote in, with the resolutions its answers give it now: moved, new and taken out ones, each with its own words
+src/lib/live-doc/resolution-parts.ts — The parts of a document that move as one when its resolutions change
+src/lib/live-doc/typed-resolution-copies.ts — The typed or blank resolutions that stand in a document where its template keeps its place for them
+src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote in typed resolutions, for the sections the list makes of them
+src/lib/live-doc/blank-resolution.ts — What somebody wrote in the blank resolution, as an item of the list
+src/lib/live-doc/take-blank-resolution.ts — A document with its blank resolution as another reading has it: to clear it or have it back
+src/lib/live-doc/write-out-fields.ts — Text of a live document with some of its fields as plain words
+src/lib/live-doc/follow-resolutions.invariants.test.ts — Property tests: own words stay with their resolution whatever happens to the list
 src/lib/live-doc/list-field-nodes.ts — Every live field under a node, in the order they are read
 src/lib/live-doc/list-printed-ids.ts — The ID numbers the text prints: whose each one is, and the field's name as the audit gives it ("officer.idNumber")
 src/lib/live-doc/live-change-summary.ts — What an edit changed, for the audit and History: counts, field keys and section ids, never a value, a name or the wording
@@ -2237,6 +2245,28 @@ src/lib/templates/tabs/tab-page-css.ts — The rule that draws the line under an
 src/lib/templates/tabs/tab-step.ts — Without a stop of its own a tab goes to the next of these, in points: half an inch, as in Word
 src/lib/templates/resolutions/subject-line-key.ts — The field that prints the subject line typed above the first resolution
 src/lib/templates/resolutions/subject-line-of.ts — The subject line above the first resolution in the text typed for the resolutions, or undefined when there is none
+src/lib/templates/resolutions/resolution-list-schema.ts — The list of resolutions of one document: each from a standard clause or in own words, on or off, and the subject line
+src/lib/templates/resolutions/resolution-clause.ts — Type: a standard clause as a resolution uses it, or what is wrong with it
+src/lib/templates/resolutions/clause-choice.ts — Type: a standard clause as "Add item" offers it
+src/lib/templates/resolutions/read-resolution-preset.ts — The resolutions a template starts with, from how they are stored (Oakcloud's form too)
+src/lib/templates/resolutions/resolutions-from-text.ts — The resolutions of an older "## HEADING" text, as items in own words
+src/lib/templates/resolutions/resolutions-text-key.ts — The key under which the text of the resolutions is given
+src/lib/templates/resolutions/literal-text.ts — Typed text in which nothing is read as a field
+src/lib/templates/resolutions/resolutions-to-text.ts — The resolutions as the "## HEADING" text a Word template takes them in
+src/lib/templates/resolutions/start-resolutions.ts — The resolutions a document starts with: its own, else the older text, else its template's
+src/lib/templates/resolutions/start-resolutions.invariants.test.ts — Property tests: every word typed for the resolutions is in them, and a stored one is never missing in silence
+src/lib/templates/resolutions/number-copies.ts — Numbers each further resolution from a clause that is in the list already, so that it has questions of its own
+src/lib/templates/resolutions/copy-key.ts — The key a question has in a further copy of a clause
+src/lib/templates/resolutions/copy-clause.ts — A standard clause as a further copy uses it, with questions of its own
+src/lib/templates/resolutions/put-resolution-text.ts — Text of a template with one of its fields written out
+src/lib/templates/resolutions/resolution-text-blocks.ts — Own wording of a resolution as paragraphs that look like the template's
+src/lib/templates/resolutions/resolution-sections.ts — One resolution as sections of its document
+src/lib/templates/resolutions/compose-resolutions.ts — A template with the resolutions of one document written into the place it has for them
+src/lib/templates/resolutions/is-resolution-section.ts — Whether a section of a document was made from its list of resolutions
+src/lib/templates/resolutions/is-item-section.ts — Whether a section is switched by the list of resolutions, so that it needs no switch of its own
+src/lib/templates/resolutions/has-resolution-slot.ts — Whether a template has a section that repeats for resolutions
+src/lib/templates/resolutions/takes-subject.ts — Whether a template has a line for the subject of its resolutions
+src/lib/templates/resolutions/read-item-resolutions.ts — The resolutions a batch item was started with
 src/lib/templates/margins/describe-margins.ts — Page margins in words, for the history and the settings: "25.4 mm top, 20 mm right, 25.4 mm bottom, 20 mm left"
 src/lib/templates/margins/margin-sides.ts — The sides of a page in the order CSS and the history name them
 src/lib/templates/margins/margin-vars.ts — The margins of its own as the values the paper on screen reads (templates.css), so its lines are as long as in print
@@ -2246,6 +2276,7 @@ src/lib/templates/margins/own-margins-of.ts — The page margins a template or l
 src/lib/templates/margins/own-margins.test.ts — Any page margins stay the same from the template to its page, live document, History and Word file
 src/lib/templates/margins/page-attrs.ts — The top-node attributes of a text made from a template or live document: the font and spacing of the whole text and the page margins it has of its own
 src/lib/templates/margins/page-margins-schema.ts — The page margins a template can have of its own, in millimetres to a hundredth
+src/lib/templates/margins/paper.ts — Type: the page a document prints on, its size and margins
 
 ## src/lib/templates/agreement
 src/lib/templates/agreement/agreement-block-html.ts — What one agreement block prints for an agreement, for the editors, by the renderer that prints the letter
@@ -2261,6 +2292,7 @@ src/lib/templates/agreement/fill-layout.ts — A copy of a piece of layout with 
 src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout of an agreement block cannot be printed, or null
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
+src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
 src/lib/templates/agreement/is-layout-node.ts — True for a piece of layout that holds only what a table or a list of lines can
 src/lib/templates/agreement/layout-text.ts — The words under a node of an agreement block's layout
 src/lib/templates/agreement/layout-words.ts — The fixed words of an agreement block's layout, in order, and the block with one of them changed

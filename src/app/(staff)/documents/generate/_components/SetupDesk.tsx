@@ -10,6 +10,7 @@ import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer";
 import { offeredTo } from "@/lib/templates/party/offered-to";
 import type { Party } from "@/lib/templates/party/party-types";
+import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import { recordFieldType } from "@/lib/templates/record-fields/record-field-type";
 import { LiveDesk } from "../../_live/_components/LiveDesk";
 import type { DeskAsks } from "../../_live/_lib/desk-types";
@@ -32,8 +33,10 @@ import { setupSourceText } from "../_lib/setup-source-text";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
 import { useSetupReader } from "../_lib/use-setup-reader";
 import type { WizardState } from "../_lib/wizard-types";
+import { SetupAgreementCard } from "./SetupAgreementCard";
 import { SetupMoreQuestions } from "./SetupMoreQuestions";
 import { SetupPersonAsks } from "./SetupPersonAsks";
+import { SetupResolutionsCard } from "./SetupResolutionsCard";
 import { SetupWordPeople } from "./SetupWordPeople";
 import { SharedLine } from "./SharedLine";
 
@@ -41,6 +44,7 @@ export interface SetupDeskProps {
   at: DocumentAt;
   one: OpenedDocument;
   company: OpenedCompany;
+  companyName: string;
   state: WizardState;
   latest: () => WizardState;
   change: (next: (now: WizardState) => WizardState) => WizardState;
@@ -60,7 +64,7 @@ const NOBODY: Readonly<Record<string, string>> = {};
 
 // The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless
 // it is given for this one alone.
-export function SetupDesk({ at, one, company, state, latest, change, documents, nameOf, userId, onNextDocument, startAtBlank, lead }: SetupDeskProps) {
+export function SetupDesk({ at, one, company, companyName, state, latest, change, documents, nameOf, userId, onNextDocument, startAtBlank, lead }: SetupDeskProps) {
   const { companyId, templateId } = at;
   const { specs, lists } = company;
   const { shared, questions } = useMemo(() => splitCompanyQuestions(specs), [specs]);
@@ -200,12 +204,16 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
   const onFound = (party: Party) => void change((now) => ({ ...now, pickedContacts: { ...now.pickedContacts, [party.key]: party } }));
   const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => ownAnswers(state.own, at).companyAnswers?.[key] ?? state.companyAnswers[companyId]?.[key], contacts: state.pickedContacts, onFound };
   const offered = useMemo(() => Object.fromEntries(lists.map((section) => [section.section.replaceAll("-", "_").replaceAll("+", "__"), section.companies.flatMap(offeredTo)])), [lists]);
+  const items = one.resolutions?.items;
+  const itemIds = useMemo(() => items?.map(({ id }) => id) ?? null, [items]);
   return (
     <LiveDesk
       desk={desk}
       asks={asks}
       made={one.word ? null : one.made}
+      paper={one.paper}
       lists={offered}
+      ownResolutions={itemIds}
       record={one.record}
       under={under}
       underList={underList}
@@ -221,8 +229,10 @@ export function SetupDesk({ at, one, company, state, latest, change, documents, 
       }
       extra={
         <>
+          <SetupAgreementCard at={at} company={company} companyName={companyName} change={change} documents={documents} />
+          <SetupResolutionsCard at={at} one={one} latest={latest} change={change} documents={documents} />
           {one.word ? <SetupWordPeople at={at} company={company} state={state} change={change} problems={problems} /> : null}
-          <SetupMoreQuestions specs={shared.filter((spec) => one.asks.includes(spec.key))} at={at} state={state} change={change} problems={problems} under={under} />
+          <SetupMoreQuestions specs={shared.filter((spec) => one.asks.includes(spec.key) && spec.key !== RESOLUTIONS_TEXT_KEY)} at={at} state={state} change={change} problems={problems} under={under} />
         </>
       }
     />

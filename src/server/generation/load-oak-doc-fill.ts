@@ -53,7 +53,7 @@ export async function loadOakDocFill(
   ]);
   let items = listed;
   // An engagement letter is made for an agreement: its services, fees and companies come from the agreement drafted for this document.
-  const agreement = input.tags.some(isAgreementTag) ? await loadOakDocAgreement(ctx, input.documentId) : undefined;
+  const agreement = input.tags.some(isAgreementTag) ? await loadOakDocAgreement(ctx, { documentId: input.documentId }) : undefined;
   if (agreement && input.tags.includes("repeat.agreementEntities")) items = { ...items, "repeat.agreementEntities": await agreementEntityItems(ctx, agreement) };
   if (input.personFields && Object.keys(input.personFields).length > 0) {
     const filled = fillPersonAnswers({ items, fields: input.personFields, answers: input.personAnswers, shared: master });

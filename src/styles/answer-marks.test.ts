@@ -21,9 +21,9 @@ describe("the orange and green marks of the live editor", () => {
 
   it("read well on the page, which is white in both themes", () => {
     const page = css("templates");
-    const blank = /\.oak-field-blank\{background:(#\w{6});color:(#\w{6});border-bottom:2px dashed (#\w{6})\}/.exec(page)!;
+    const blank = /\.oak-field-blank\{--ground:(#\w{6});color:(#\w{6});border-bottom:2px dashed (#\w{6})\}/.exec(page)!;
     expect(contrast(blank[1]!, blank[2]!)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(blank[3]!, "#FFFFFF")).toBeGreaterThanOrEqual(3);
-    expect(contrast(/\.oak-field-filled\{background:(#\w{6})\}/.exec(page)![1]!, "#18181B")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(/\.oak-field-filled\{--ground:(#\w{6})\}/.exec(page)![1]!, "#18181B")).toBeGreaterThanOrEqual(4.5);
   });
 });

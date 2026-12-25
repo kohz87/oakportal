@@ -140,7 +140,7 @@ describe("sections in a batch", () => {
     const [source] = (await listGenerationSources(t.ctx)).templates.filter(({ id }) => id === t.template.id);
     expect(source!.placeholderKeys).toContain("term_text");
     // Nobody but a person can switch "clause" on, so an agent is not asked for what only it uses.
-    expect((await listNeededKeys(t.ctx, [t.template.id])).get(t.template.id)).not.toContain("term_text");
+    expect((await listNeededKeys(t.ctx, [t.template.id])).get(t.template.id)!.keys).not.toContain("term_text");
   });
 
   it("checks no typed value that only an off section would use", async () => {

@@ -1,4 +1,5 @@
 import { Field, SelectInput } from "@/components/ui";
+import { keysToGive, type TemplateKeys } from "@/server/generation/keys-to-give";
 import { PlaceholderMappingTable, type AnswerChoice } from "./PlaceholderMappingTable";
 
 export interface PrepareDocumentSettings {
@@ -6,10 +7,9 @@ export interface PrepareDocumentSettings {
   values: Record<string, string>;
 }
 
-export interface TemplateChoice {
+export interface TemplateChoice extends TemplateKeys {
   id: string;
   name: string;
-  keys: string[];
 }
 
 export interface PrepareDocumentStepFieldsProps {
@@ -43,7 +43,8 @@ export function PrepareDocumentStepFields({ settings, templates, answerChoices, 
       </Field>
       {template ? (
         <PlaceholderMappingTable
-          keys={template.keys}
+          keys={keysToGive(template, Object.keys(settings.values))}
+          takesOwnText={template.withText !== null}
           values={settings.values}
           answerChoices={answerChoices}
           readOnly={readOnly}

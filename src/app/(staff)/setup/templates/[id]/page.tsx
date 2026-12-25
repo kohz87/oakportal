@@ -9,6 +9,10 @@ import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
 import { WORD_TEMPLATE_EDIT_REFUSAL, WORD_TEMPLATE_LABEL, WORD_TEMPLATE_OFF } from "@/lib/templates/word-template-notes";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { hasResolutionSlot } from "@/lib/templates/resolutions/has-resolution-slot";
+import { readResolutionPreset } from "@/lib/templates/resolutions/read-resolution-preset";
+import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
+import { takesSubject } from "@/lib/templates/resolutions/takes-subject";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
@@ -25,8 +29,10 @@ import { workspaceMargins } from "@/server/templates/workspace-margins";
 import { TemplateMoreMenu } from "../_components/TemplateMoreMenu";
 import { TemplateSwitchButton } from "../_components/TemplateSwitchButton";
 import { FieldTypesCard } from "./_components/FieldTypesCard";
+import { OlderConversionNote } from "./_components/OlderConversionNote";
 import { PreviewWithSections } from "./_components/PreviewWithSections";
 import { TemplateEditor } from "./_components/TemplateEditor";
+import { TemplateResolutionsCard } from "./_components/TemplateResolutionsCard";
 import { TemplateVersionProvider } from "./_components/TemplateVersionProvider";
 import { WordTemplateCard } from "./_components/WordTemplateCard";
 
@@ -51,11 +57,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const useThis = switchKind === "use" ? <TemplateSwitchButton templateId={template.id} kind="use" /> : null;
   const menu = canCreate || switchKind ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate={canCreate} switchKind={useThis ? undefined : switchKind} /> : null;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
+  // The place for the resolutions is no question: they have a card of their own.
+  const ownSpecs = hasResolutionSlot(template.contentJson) ? fieldSpecs.filter((spec) => spec.key !== RESOLUTIONS_TEXT_KEY) : fieldSpecs;
   const asksYear = !word && (await printsDirectorsFees(ctx, template));
   const history = <ButtonLink href={"/setup/templates/" + template.id + "/history"}>History</ButtonLink>;
   const sections = isTiptapNode(template.contentJson) ? listSections(template.contentJson).map((section) => section.attrs) : [];
   const decisions = sections.length > 0 ? await decidePreviewSections(ctx, sections) : [];
-  const converted = !word && (await getConversion(ctx, template.id)) !== null;
+  const conversion = word ? null : await getConversion(ctx, template.id);
   const previewHref = "/setup/templates/" + template.id + "/preview";
   return (
     <TemplateVersionProvider version={template.version}>
@@ -75,7 +83,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
             <>
               {history}
-              {converted ? <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Conversion report</ButtonLink> : null}
+              {conversion ? <ButtonLink href={"/setup/templates/" + template.id + "/convert"}>Conversion report</ButtonLink> : null}
               {sections.length > 0 ? (
                 <PreviewWithSections href={previewHref} sections={sections} decisions={decisions} />
               ) : (
@@ -110,6 +118,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         </>
       ) : (
         <>
+        {conversion ? <OlderConversionNote conversion={conversion} /> : null}
         <TemplateEditor
           template={{
             id: template.id,
@@ -123,7 +132,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           specs={fieldSpecs}
           workspaceMargins={await workspaceMargins(ctx)}
         />
-        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={fieldSpecs} canEdit={canUpdate} asksYear={asksYear} />
+        {hasResolutionSlot(template.contentJson) ? <TemplateResolutionsCard templateId={template.id} start={readResolutionPreset(template.resolutionPreset)} takesSubject={takesSubject(template.contentJson)} canEdit={canUpdate} /> : null}
+        <FieldTypesCard key={fieldSpecs.map((spec) => spec.key).join(",")} templateId={template.id} specs={ownSpecs} canEdit={canUpdate} asksYear={asksYear} />
         </>
       )}
     </TemplateVersionProvider>

@@ -3,6 +3,7 @@ import type { LiveDocument } from "./live-document";
 import { liveSectionNodes } from "./live-section-nodes";
 import type { LivePerson, LiveSection } from "./live-state-schema";
 import type { TypedIds } from "./mask-typed-ids";
+import { sameJson } from "./same-json";
 
 type Value = { value: string; source: string; idKey?: string | null };
 
@@ -34,6 +35,7 @@ export function alignLive(made: LiveDocument, shown: LiveDocument, typedIds: Typ
     if (was.on !== now.on) changed.push(titles.get(id) ?? "a section");
     return [id, was.on === now.on ? ({ ...now, by: was.by, pattern: was.pattern } as LiveSection) : now];
   });
+  if (!sameJson(made.state.agreement ?? null, shown.state.agreement ?? null)) changed.push("the service agreement");
   const { fields, ...rest } = made.state;
   return {
     live: {
