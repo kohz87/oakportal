@@ -16,7 +16,8 @@ export type SigningNoticeCode =
   | "failed"
   | "handoff"
   | "saved-applied"
-  | "saved-unreadable";
+  | "saved-unreadable"
+  | "read-first";
 
 // Maps a thrown error to a notice code. The page shows only the code, never the message or a stack.
 export function noticeForError(err: unknown): SigningNoticeCode {
@@ -45,4 +46,5 @@ export const SIGNING_NOTICE_TEXT: Record<SigningNoticeCode, string> = {
   handoff: "We could not open your signing page from that link. Go back to Oakportal to see where the envelope stands, and press Sign now again if it is offered.",
   "saved-applied": "Your saved signature is in place. Fill in what is left, then press Finish signing.",
   "saved-unreadable": "We couldn't read your saved signature. Please sign by hand.",
+  "read-first": "Others have filled in parts of these documents. Read them before you sign.",
 };

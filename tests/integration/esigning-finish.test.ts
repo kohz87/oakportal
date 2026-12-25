@@ -32,6 +32,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // A small RGBA PNG (the colour type the signing page sends), solid grey, built in memory. Its shade changes the bytes.
 function pngDataUrl(width: number, height: number, shade = 180): string {
@@ -98,7 +99,7 @@ async function signedEnvelope(label: string, options: { requiresAccessCode?: boo
   const ctxA = publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId);
   const ctxB = publicSigningCtx(t.staff.workspaceId, SECOND, second.id);
   for (const [ctx, recipientId] of [[ctxA, t.recipientId], [ctxB, second.id]] as const) {
-    await recordConsent(ctx, { recipientId, envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
+    await recordConsent(ctx, { recipientId, sessionVersion: await sessionVersionOf(recipientId), envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
   }
   const sign = async (ctx: typeof ctxA, recipientId: string, verified: boolean) =>
     submitSignature(ctx, { envelopeId: t.envelopeId, recipientId, signatureDataUrl: pngDataUrl(40, 20), inputs: await appliedBoxes(recipientId), accessVerified: verified, ip: IP, userAgent: "vitest", now: new Date() });
@@ -202,7 +203,7 @@ describe("the finish screen after signing", () => {
     const { t, second, ctxA } = await signedEnvelope("finish-declined", { onlyFirst: true });
     await declineToSign(publicSigningCtx(t.staff.workspaceId, SECOND, second.id), {
       envelopeId: t.envelopeId,
-      recipientId: second.id,
+      recipientId: second.id, sessionVersion: await sessionVersionOf(second.id),
       reason: "Made-up reason",
       accessVerified: true,
       ip: IP,
@@ -300,7 +301,7 @@ describe("the finish screen after signing", () => {
     const t = await sentSigningEnvelope("finish-cookie", { requiresAccessCode: true });
     workspaces.push(t.staff.workspaceId);
     const ctx = publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId);
-    await recordConsent(ctx, { recipientId: t.recipientId, envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
+    await recordConsent(ctx, { recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId), envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
     const row = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: t.recipientId } });
     const cookie = accessCookieName(t.recipientId) + "=" + makeAccessSessionValue(getEncryptionKey(), t.recipientId, row.sessionVersion, Date.now());
     const res = await postSigningForm(signPost, t.token, "/sign", { signature: pngDataUrl(40, 20), ...(await appliedBoxes(t.recipientId, "field-")) }, { cookie });
@@ -315,7 +316,7 @@ describe("the finish screen after signing", () => {
     const ctxA = publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId);
     const ctxB = publicSigningCtx(t.staff.workspaceId, SECOND, second.id);
     for (const [ctx, recipientId] of [[ctxA, t.recipientId], [ctxB, second.id]] as const) {
-      await recordConsent(ctx, { recipientId, envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
+      await recordConsent(ctx, { recipientId, sessionVersion: await sessionVersionOf(recipientId), envelopeId: t.envelopeId, accessVerified: true, ip: IP, userAgent: "vitest", now: new Date() });
     }
     const { id: fieldId } = await db.esigningDocumentFieldDefinition.create({
       data: {

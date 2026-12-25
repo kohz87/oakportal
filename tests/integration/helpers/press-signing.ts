@@ -1,9 +1,10 @@
 import { POST as autoSignPost } from "@/app/(public)/s/[token]/auto-sign/route";
 import { POST as consentPost } from "@/app/(public)/s/[token]/consent/route";
+import { POST as declinePost } from "@/app/(public)/s/[token]/decline/route";
 import { POST as signPost } from "@/app/(public)/s/[token]/sign/route";
 import { SIGN_NOW_ORIGIN } from "./sign-now-origin";
 
-const ROUTES = { "auto-sign": autoSignPost, consent: consentPost, sign: signPost };
+const ROUTES = { "auto-sign": autoSignPost, consent: consentPost, decline: declinePost, sign: signPost };
 
 // Presses one of the signing page's buttons: a plain form post with this browser's cookie.
 export function pressSigning(browser: { token: string; cookie: string }, path: keyof typeof ROUTES, form: Record<string, string> = {}) {

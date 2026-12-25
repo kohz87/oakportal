@@ -2,6 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { EsigningSharePointFiling } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { READING_MARK } from "@/server/esigning/plain-document-title";
 import { loadSharePointConnector } from "../load-sharepoint-connector";
 import { openSharePoint } from "../open-sharepoint";
 import { filingAuditTarget } from "./filing-audit-target";
@@ -46,7 +47,7 @@ export async function processClaimedFiling(ctx: Ctx, row: EsigningSharePointFili
       await writeAudit(tx, ctx, {
         action: "ESIGNING_SHAREPOINT_FILED",
         ...filingAuditTarget(row),
-        summary: (row.generatedDocumentId ? "Filed " : "Filed the signed copy of ") + row.documentTitleSnapshot + " in SharePoint as " + item.name,
+        summary: (row.generatedDocumentId || row.documentTitleSnapshot.endsWith(READING_MARK) ? "Filed " : "Filed the signed copy of ") + row.documentTitleSnapshot + " in SharePoint as " + item.name,
       });
       return true;
     });

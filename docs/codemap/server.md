@@ -200,7 +200,8 @@ src/server/companies/restore-company.ts — Service: restores a soft-deleted com
 src/server/companies/schemas.ts — Zod schemas and enum lists for all company services
 src/server/companies/set-company-address.ts — Service: sets a company address of a given type
 src/server/companies/set-company-stage.ts — Service: moves a company to a new stage
-src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
+src/server/companies/soft-delete-company.ts — Service: soft-deletes a company; refused while an envelope of it is out for signing
+src/server/companies/assert-no-envelopes-out.ts — Refuses to delete a company with envelopes out for signing, and names them
 src/server/companies/to-plain.ts — Makes a row safe to return (BigInt and Decimal become strings)
 src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction (and a changed first financial year as a confirmed period); clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry; an optional guard runs first in the write's transaction
 src/server/companies/without-id-secrets.ts — Removes ID number ciphertext and hash from a row
@@ -304,11 +305,14 @@ src/server/generation/find-missing-placeholders.test.ts — tests for find missi
 src/server/generation/find-missing-placeholders.ts — Keys with no text in the data, resolved the way the renderer resolves them. A blank value counts as missing
 src/server/generation/find-pdf-file-id.ts — The stored PDF to show: signed copy, its own PDF, then the vault copy (never for a draft)
 src/server/generation/find-signed-at.ts — When a document was signed, as the person may see it: needs e-signing read and ignores dates before the last unlock
-src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
+src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none when an older text was signed
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names, comments and whether it is a Word file
 src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
 src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
+src/server/generation/load-pdf-hashes.ts — The fingerprint of the PDF each generated document has now
+src/server/generation/load-current-signings.ts — The newest completed envelope that signed the text each document has now; the one rule for "signed"
+src/server/generation/load-current-signings.invariants.test.ts — Tests which signing counts, for any order of joining, unlocking and signing
 src/server/generation/list-generated-documents.ts — One page of generated documents, last changed first or sorted by a column; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its company ID and signed date
 src/server/generation/generated-sort-keys.ts — The generated documents columns that sort the list
 src/server/generation/sort-generated-ids.ts — The ids of one page of generated documents in a column's order
@@ -617,7 +621,8 @@ src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose c
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
 src/server/esigning/find-send-problems.test.ts — tests the send problems, including the signature rules and a lapsed expiry date
 src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (each document needs a signature, each signer needs one somewhere, an access code needs an email, the expiry has not lapsed), and the snapshot they and the warnings read
-src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands
+src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands, a vault file in the recycle bin included
+src/server/esigning/find-file-by-hash.ts — The stored PDF with a given fingerprint
 src/server/esigning/hold-draft-envelope.ts — Locks an envelope that must still be a draft, before its documents change
 src/server/esigning/lock-envelope-sources.ts — Locks an envelope's generated documents in id order, before the envelope
 src/server/esigning/signed-source-problem.ts — Why a generated document no longer matches the PDF added to an envelope, in words
@@ -627,7 +632,7 @@ src/server/esigning/find-send-warnings.ts — Warnings before sending: names, ti
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
 src/server/esigning/first-active-signers.ts — E-signing: first active signers
 src/server/esigning/fix-email-and-resend.ts — Corrects a signer's email then delivers the link; says whether the old link still works
-src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code and saved progress, and bumps the session version.
+src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code, the consent and saved progress, and bumps the session version, all read again under the signing lock.
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
@@ -743,7 +748,7 @@ src/server/esigning/public/claim-completion-run.ts — claims PENDING, FAILED or
 src/server/esigning/public/code-request-rate.ts — E-signing: code request rate
 src/server/esigning/public/consent-text.ts — The consent the signer agrees to before signing
 src/server/esigning/public/consent-text.test.ts — Tests the one-document and several-documents wording
-src/server/esigning/public/decline-to-sign.ts — decline needs the access code to have been passed; clears saved progress and records whether the notice to the sender went, and why not.
+src/server/esigning/public/decline-to-sign.ts — decline under the signing lock, only on an open envelope; needs the access code to have been passed; clears saved progress and records whether the notice to the sender went, and why not.
 src/server/esigning/public/direction-mark.ts — The invisible mark that gives a line its text's direction, for certificate and stamped rows.
 src/server/esigning/public/decode-signature-png.test.ts — Tests for decode signature png
 src/server/esigning/public/decode-signature-png.ts — E-signing: decode signature png
@@ -776,7 +781,8 @@ src/server/esigning/public/vault-copies-with-certificate.test.ts — Tests that 
 src/server/esigning/public/finish-envelope-completion.ts — Stamps, issues the certificate (with the verification address) and each copy with the certificate at the end, files the combined copies in the vault (not the certificate alone) under the next version, queues the SharePoint filings in the same transaction, and marks the run done before mailing (now or deferred), tolerating mail errors
 src/server/esigning/public/fit-line.ts — Shortens certificate text to one line ending in "…"
 src/server/esigning/public/field-problems-error.ts — A refused sign attempt: which fields are wrong and why.
-src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not fit in their boxes, checked at signing.
+src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not print, or not fit in their boxes, checked at signing with the stamp's own fonts.
+src/server/esigning/public/find-unfit-answers.test.ts — Tests which letters are refused at signing: exactly those the stamp would print as "?"
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/handoff-mac.ts — The HMAC of a hand-off link
@@ -786,7 +792,10 @@ src/server/esigning/public/is-my-turn.test.ts — Tests for is my turn
 src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
 src/server/esigning/public/load-certificate-view.ts — certificate only for COMPLETED envelopes with an artifact version.
 src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, final values only, read through the system ctx of the envelope's workspace
-src/server/esigning/public/load-other-signatures.ts — Other signers' signed boxes on this signer's documents, only after the access code.
+src/server/esigning/public/load-other-signatures.ts — What other signers have signed on this signer's documents: pictures, words, ticks and dates, only after the access code and consent.
+src/server/esigning/public/printed-field-text.ts — The words the signed PDF prints for one box, also shown to later signers
+src/server/esigning/public/others-still-filling.ts — Whether somebody who signs at the same time still has boxes to fill in on this signer's documents
+src/server/esigning/public/others-filled-words.ts — Whether somebody who has signed filled in words, a tick or a date on these documents: yes or no only
 src/server/esigning/public/load-other-signature-file.ts — The PNG of one of those boxes, or null.
 src/server/esigning/public/load-signer-sender-name.ts — Who sent the envelope, as the signing page may name them.
 src/server/esigning/public/load-saved-specimen.ts — The saved signature and initials, normalised, with their hashes
@@ -804,6 +813,7 @@ src/server/esigning/public/read-draft-picture.ts — Checks a draft signature or
 src/server/esigning/public/load-draft-picture-files.ts — The signer's current draft pictures and their files
 src/server/esigning/public/load-draft-answers.ts — A signer's own saved draft, for the signing page to restore
 src/server/esigning/public/take-drafts.ts — Deletes draft value rows of a signer or an envelope inside a transaction
+src/server/esigning/public/take-signing-lock.ts — The signing lock of one envelope, for signing, saving, declining, voiding and an email correction
 src/server/esigning/public/discard-draft-files.ts — Removes draft picture files that no value row uses, after commit
 src/server/esigning/public/discard-draft-files.test.ts — Tests that one failed file removal is logged and does not stop the rest
 src/server/esigning/public/sweep-draft-files.ts — Removes old orphan draft picture files left by a crash
@@ -830,7 +840,7 @@ src/server/esigning/public/plan-field-values.ts — one write per field, or each
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
 src/server/esigning/public/read-signed-download.ts — E-signing: the file behind a signed download link, under the name the envelope page lists it by
-src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document (uploads and SharePoint copies are stored files)
+src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document; of a vault or generated document the file that was added, by its fingerprint
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser; marks consent given through the staff hand-off
 src/server/esigning/public/request-access-code.ts — Mails a fresh one-time code in the e-signing mail frame; refuses new codes while locked; a signer who has signed may ask again while the envelope is open or completed.
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
@@ -3074,7 +3084,10 @@ src/server/esigning/build-signing-link-mail.ts — Builds the invitation, "your 
 src/server/esigning/public/is-shared-link.ts — Whether a "sent" event records a link staff share themselves
 src/server/esigning/email-has-reached.ts — Whether an email with the link is known to have reached a signer's current address, from their events
 src/server/esigning/email-has-reached.test.ts — Tests which events count as an email that reached the signer
-src/server/esigning/signed-copy-name.ts — The file name of a signed copy
+src/server/esigning/signed-copy-name.ts — The file name of a completed envelope's document: "(signed)", or "(sent for reading)" when nobody signed on it
+src/server/esigning/plain-document-title.ts — A document's title from its file name, without ".pdf" and an old "(sent for reading)" mark
+src/server/esigning/assert-company-not-deleted.ts — Stops a send for a deleted company and holds the company's row until the send is saved
+src/server/esigning/signed-copy-name.test.ts — Tests "(signed)" and "(sent for reading)"
 src/server/esigning/certificate-file-name.ts — The file name of the certificate of completion
 src/server/esigning/mail/sender-label.ts — How a mail names who sent it, from the sender and firm names that are known
 src/server/esigning/mail/load-mail-sender.test.ts — Tests the sender and firm names, blank or unreadable
@@ -3631,7 +3644,7 @@ src/server/generation/signing/load-sign-people.ts — The people the signature b
 src/server/generation/signing/may-send-for-signing.ts — Whether this person is offered "Send for signing"
 src/server/generation/signing/not-emailed-signers.ts — The signers of an envelope that is out who have had no email as far as its trail tells
 src/server/generation/signing/openable-emails.ts — The signers as a draft envelope takes them: an email that is not valid yet, or that an earlier signer already has, is left for e-signing to ask for
-src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks)
+src/server/generation/signing/plan-signers.ts — Who signs a company's documents and where, read from the signature blocks they print (marks), and how many typed lines nobody will sign
 src/server/generation/signing/read-started-batch.ts — A batch this person started before, beside what they ask for now
 src/server/generation/signing/read-setup-signers.ts — Who would sign the documents of one company as the page shows them now
 src/server/generation/signing/shown-signers.ts — Who signs, as the browser gets them: what the page shows of each and nothing else

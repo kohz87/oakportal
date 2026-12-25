@@ -22,7 +22,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       ...clientInfo(request),
       now: link.now,
     });
-    const notice = outcome.kind === "signed" ? "signed" : "saved-applied";
+    const notice = outcome.kind === "fill" ? "saved-applied" : outcome.kind;
     return redirectToLink(token, notice, refreshedAccessHeaders(token, link));
   } catch (err) {
     // A saved answer that is refused names its box, as the signing post does.

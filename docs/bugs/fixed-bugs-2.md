@@ -289,3 +289,23 @@ One guard did not bite: removing `url.search || url.hash` in `parseScoreOrigin` 
 | Next on the Communication tables jumped to the top of the page | communication/page.test.tsx |
 | Vault search, vault history and response history stopped at a limit without saying so | VaultSearchView.test.tsx, load-vault-history.test.ts, forms-review-state.test.ts |
 | Rates sorted by Source differed between the All and Latest views | rate-sort-value.test.ts |
+
+## Deep review, 25 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A later signer did not see what earlier signers had typed, ticked and dated | tests/integration/esigning-other-answers.test.ts, esigning-public-privacy.test.ts |
+| After a corrected email the new person was never asked to agree, and the certificate showed the other person's consent | tests/integration/esigning-fix-resend.test.ts |
+| A signer who had just signed still got the corrected email; a late consent or refusal from the old link landed on the new person | tests/integration/esigning-fix-resend.test.ts, esigning-decline-voided.test.ts |
+| Thai, Korean or an emoji typed by a signer printed as "?" in the signed PDF | find-unfit-answers.test.ts, name-unprintable.test.ts, tests/integration/esigning-field-answers.test.ts |
+| A document corrected while in a draft envelope never showed as signed | load-signed-dates.test.ts, tests/integration/esigning-source-changes.test.ts |
+| A document edited after everyone signed stopped its signed files for good | tests/integration/esigning-source-changes.test.ts |
+| Declining an envelope that was just voided was recorded and mailed | tests/integration/esigning-decline-voided.test.ts |
+| A company could be deleted while signers held links to its envelopes | tests/integration/archive-company-stops-work.test.ts |
+| A vault file in the recycle bin could be sent for signing | tests/integration/esigning-source-changes.test.ts |
+| A document nobody signed came back named "(signed)", and nothing said its typed signature lines stay empty | signed-copy-name.test.ts, sharepoint-names.test.ts, count-typed-lines.test.ts, SignStep.test.tsx, tests/integration/esigning-source-changes.test.ts, resolution-signature-blocks.test.ts |
+| A signer was not told when what earlier signers filled in could not be read, and could sign without it | page.test.tsx, SigningSurface.test.tsx (public signing page) |
+| A draft of a deleted company could still be sent, and signers got live links | find-send-problems.test.ts, tests/integration/esigning-deleted-company.test.ts |
+| A document that came back from reading and was then signed was filed as "(sent for reading)" | signed-copy-name.test.ts, tests/integration/sharepoint-filing.test.ts |
+| The audit trail called a document sent for reading a signed copy | tests/integration/sharepoint-filing.test.ts |
+| One press with the saved signature signed over words, ticks and dates of others that were never shown | page.test.tsx, tests/integration/esigning-auto-sign-reads-first.test.ts, esigning-other-answers.test.ts |

@@ -4,6 +4,7 @@ import { loadActiveMemberEmail } from "@/lib/workspace/load-active-member-email"
 import { loadDraftAnswers } from "./load-draft-answers";
 import { loadSavedSpecimen } from "./load-saved-specimen";
 import { loadSigningSession } from "./load-signing-session";
+import { othersFilledWords } from "./others-filled-words";
 import { planAutoSign } from "./plan-auto-sign";
 import { recordConsent } from "./record-consent";
 import { saveDraftAnswers } from "./save-draft-answers";
@@ -12,7 +13,7 @@ import type { SignNowMode } from "./sign-now-mode";
 
 // The one-press path: after the confirm screen, fills every signature and initials box of this signer with the saved pictures.
 // If nothing else is required the signer is signed now (through the normal submit). Otherwise the pictures are saved as a
-// draft for the signer to finish on the page. Only this recipient's rows are ever written, and only the mode "auto" is accepted.
+// draft for the signer to finish on the page. When others filled in words on the documents, nothing is done: the page shows them first. Only this recipient's rows are ever written, and only the mode "auto" is accepted.
 export async function applySavedSignature(
   ctx: Ctx,
   input: {
@@ -23,7 +24,7 @@ export async function applySavedSignature(
     userAgent: string | null;
     now: Date;
   },
-): Promise<{ kind: "signed" | "fill" }> {
+): Promise<{ kind: "signed" | "fill" | "read-first" }> {
   if (input.portal.mode !== "auto") throw new ConflictError("Sign by hand instead.");
   const session = await loadSigningSession(ctx, { recipientId: input.recipientId, accessVerified: true, now: input.now });
   if (session.state !== "consent" && session.state !== "sign") throw new ConflictError("This document is not ready to sign.");
@@ -37,10 +38,13 @@ export async function applySavedSignature(
   const hasInitials = specimen.initials !== null;
   // The saved pictures alone must have something to fill before consent is recorded.
   if (planAutoSign(session.documents, hasInitials).boxCount === 0) throw new ConflictError("There are no boxes to sign.");
+  // Somebody signed with words, a tick or a date after the confirm screen was opened: the page shows them first, and nothing is recorded.
+  if (await othersFilledWords(ctx, { envelopeId: input.envelopeId, recipientId: input.recipientId, documentIds: session.documents.map((doc) => doc.id) })) return { kind: "read-first" };
   if (session.state === "consent") {
     await recordConsent(ctx, {
       recipientId: input.recipientId,
       envelopeId: input.envelopeId,
+      sessionVersion: session.recipient.sessionVersion,
       accessVerified: true,
       ip: input.ip,
       userAgent: input.userAgent,

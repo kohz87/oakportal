@@ -16,6 +16,7 @@ import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_GRANTS, SIGNING_ORIGIN } from "./helpers/signing-constants";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const mail = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: (...args: unknown[]) => mail.send(...args) }));
@@ -57,7 +58,7 @@ async function sentBySomeoneElse(label: string) {
     envelopeId: t.envelopeId,
     user,
     steps: () => loadSignerNextSteps(ctx, ids),
-    decline: () => declineToSign(ctx, { ...ids, reason: "The price is wrong", ip: null, userAgent: null, now: new Date() }),
+    decline: async () => declineToSign(ctx, { ...ids, sessionVersion: await sessionVersionOf(t.recipientId), reason: "The price is wrong", ip: null, userAgent: null, now: new Date() }),
   };
 }
 

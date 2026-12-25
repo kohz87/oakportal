@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   const info = clientInfo(request);
   try {
-    await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, accessVerified: link.accessVerified, ...info, now: link.now, portal: link.portal });
+    await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, sessionVersion: link.session.recipient.sessionVersion, accessVerified: link.accessVerified, ...info, now: link.now, portal: link.portal });
     // No notice: the next screen says enough, and a banner would push the document down.
     return redirectToLink(token, undefined, link.portal ? refreshedAccessHeaders(token, link) : undefined);
   } catch (err) {

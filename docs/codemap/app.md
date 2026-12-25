@@ -385,13 +385,15 @@ src/app/(public)/s/[token]/_lib/allow-link-get.ts — per-token and per-IP rate 
 src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST limit for signing links.
 src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
 src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context, the code session and the staff hand-off session
-src/app/(public)/s/[token]/_lib/load-staff-signing.ts — What a hand-off session may use of the saved signature: the dialog pictures, and the confirm screen worked out against the saved progress
+src/app/(public)/s/[token]/_lib/load-staff-signing.ts — What a hand-off session may use of the saved signature: the dialog pictures, and the confirm screen worked out against the saved progress, or why it is not shown
 src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
 src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code and any wrong field ids and reasons
 src/app/(public)/s/[token]/_lib/redirect-to-link.test.ts — Tests that the address carries at most as many wrong fields as the page reads.
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
 src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice, including the Sign now ones
 src/app/(public)/s/[token]/_lib/field-problem-text.ts — Plain-words message for one field's problem, with its name and page.
+src/app/(public)/s/[token]/_lib/name-unprintable.ts — Adds the letters that can't be printed to their message, read from the answer in the browser
+src/app/(public)/s/[token]/_lib/name-unprintable.test.ts — Tests that the letters are found again and never go through the address
 src/app/(public)/s/[token]/_lib/field-problem-text.test.ts — Tests the messages for a signature or initials box still to fill.
 src/app/(public)/s/[token]/_lib/finished-text.ts — Title and sentence of a signer's finished page, promising only what is planned.
 src/app/(public)/s/[token]/_lib/finished-text.test.ts — Tests the finished page wording and the decline, header and download-link pages.
@@ -476,7 +478,7 @@ src/app/(public)/s/[token]/_lib/next-needed-field.ts — The next unfilled requi
 src/app/(public)/s/[token]/_lib/next-needed-field.test.ts — Tests for `next-needed-field`.
 src/app/(public)/s/[token]/_lib/place-field-bubble.ts — Places the guide beside the current box: right, left, above, below, else the first clear gap; never over another of the signer's boxes.
 src/app/(public)/s/[token]/_lib/place-field-bubble.test.ts — Tests for `place-field-bubble`.
-src/app/(public)/s/[token]/_lib/other-signature-marks.ts — Other signers' boxes as browser-safe data, with no stored file id.
+src/app/(public)/s/[token]/_lib/other-signature-marks.ts — Other signers' boxes, pictures and words, as browser-safe data, with no stored file id.
 src/app/(public)/s/[token]/_lib/other-signature-marks.test.ts — Tests for `other-signature-marks`.
 src/app/(public)/s/[token]/_lib/primary-action.ts — Start, Next field or Finish signing.
 src/app/(public)/s/[token]/_lib/primary-action.test.ts — Tests for `primary-action`.
@@ -3367,6 +3369,7 @@ src/app/(staff)/documents/generate/_components/SendRowActions.tsx — The ways o
 src/app/(staff)/documents/generate/_components/UnopenedDialog.tsx — Asks once before documents go that were not on the screen as they are now: "Look first" or "Send"
 src/app/(staff)/documents/generate/_components/SignMessageCard.tsx — The message and the settings for every envelope of the batch
 src/app/(staff)/documents/generate/_components/SignStep.tsx — Step 3: who signs one company's documents, with their emails to check, "Only to read" for a Word document, and the message that goes with the link
+src/app/(staff)/documents/generate/_components/SignStep.test.tsx — Tests the note on a document nobody signs that has typed signature lines
 src/app/(staff)/documents/generate/_components/SignersToCheck.tsx — The people the documents name to sign, what they are and which documents, each with the email from their record in a box to check
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items

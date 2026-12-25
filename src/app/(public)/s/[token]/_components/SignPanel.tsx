@@ -9,6 +9,7 @@ import { fieldProblemText } from "../_lib/field-problem-text";
 import { orderSignerFields } from "../_lib/order-signer-fields";
 import { otherSignatureMarks } from "../_lib/other-signature-marks";
 import { problemFocusId } from "../_lib/problem-focus-id";
+import type { OthersNote } from "../_lib/signing-model";
 import { suggestInitials } from "../_lib/suggest-initials";
 import { SigningSurface } from "./SigningSurface";
 
@@ -20,6 +21,8 @@ export interface SignPanelProps {
   problems?: FieldProblem[];
   senderName?: string | null;
   others?: OtherSignatureRow[];
+  /** What to say of others on these documents: somebody may still fill in boxes, or what they filled in could not be read. */
+  othersNote?: OthersNote | null;
   /** The signer's saved progress; null when it could not be read. Not given in a staff preview. */
   draft?: DraftAnswers | null;
   /** A staff signer's saved pictures. */
@@ -29,7 +32,7 @@ export interface SignPanelProps {
 // The signing screen: the working surface (header, documents, fields), with nothing above it that would push the document down.
 // The sender's message is not shown here; it goes out in the invitation email. This part runs on the server and hands the surface plain data only, so no stored file id reaches the browser. In a staff preview (previewEnvelopeId set)
 // the PDFs are read through the staff route, not the signing link, and nothing can be written.
-export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [], draft, saved }: SignPanelProps) {
+export function SignPanel({ token, session, previewEnvelopeId, problems = [], senderName = null, others = [], othersNote = null, draft, saved }: SignPanelProps) {
   const fileUrl = (documentId: string) =>
     previewEnvelopeId
       ? "/documents/esigning/" + encodeURIComponent(previewEnvelopeId) + "/documents/" + encodeURIComponent(documentId) + "/file"
@@ -38,7 +41,7 @@ export function SignPanel({ token, session, previewEnvelopeId, problems = [], se
   const names = new Map(orderSignerFields(session.documents).map((entry) => [entry.id, entry]));
   const notes = problems.flatMap((problem) => {
     const entry = names.get(problem.fieldId);
-    return entry ? [{ fieldId: problem.fieldId, message: fieldProblemText(problem.why, entry) }] : [];
+    return entry ? [{ fieldId: problem.fieldId, message: fieldProblemText(problem.why, entry), at: problem.at }] : [];
   });
   const company = session.envelope.companyName;
   // The company is what the envelope is about, not the sender's firm, so the two are worded apart.
@@ -52,6 +55,7 @@ export function SignPanel({ token, session, previewEnvelopeId, problems = [], se
       initialsSuggestion={suggestInitials(session.recipient.name)}
       documents={documents}
       marks={otherSignatureMarks(others, token)}
+      othersNote={othersNote}
       problems={notes}
       focusFieldId={problemFocusId(problems, new Set(names.keys()))}
       frozen={previewEnvelopeId !== undefined}

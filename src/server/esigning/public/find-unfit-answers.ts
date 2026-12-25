@@ -11,10 +11,13 @@ import { sanitizePdfText } from "./sanitize-pdf-text";
 
 const TEXT_TYPES = new Set(["NAME", "COMPANY", "TITLE", "TEXT"]);
 const MAX_TEXT = 500;
+// As many characters as one message names.
+const MAX_NAMED = 10;
 
-// Typed answers that the stamp could not fit in their boxes, measured with the same fonts and layout the stamp uses.
-// A box too small for one letter is never refused. Never blocks signing on our own failure: an error gives [].
-export async function findUnfitAnswers(ctx: Ctx, documents: SigningDocumentView[], inputs: Record<string, string>): Promise<FieldProblem[]> {
+// Typed answers that the stamp could not print, or not fit in their boxes, measured with the same fonts and layout the stamp uses. The signer's own name as
+// staff wrote it is never refused for its letters: they cannot change it. A box too small for one letter is never refused. Never blocks signing on our own
+// failure: an error gives [].
+export async function findUnfitAnswers(ctx: Ctx, documents: SigningDocumentView[], inputs: Record<string, string>, signerName: string): Promise<FieldProblem[]> {
   try {
     const candidates = documents.flatMap((doc) =>
       sortSignerFields(doc.fields)
@@ -27,12 +30,23 @@ export async function findUnfitAnswers(ctx: Ctx, documents: SigningDocumentView[
     const holding = documents.filter((doc) => candidates.some((c) => c.doc === doc));
     const boxes = await loadFieldBoxes(ctx, holding);
     const pdf = await PDFDocument.create();
-    const fonts = await createPdfFontSet(pdf);
+    const report = { unsupported: new Set<string>() };
+    const fonts = await createPdfFontSet(pdf, report);
     await fonts.prepare([...candidates.map((c) => sanitizePdfText(c.text)), "W"]);
     const measure = (text: string, size: number) => fonts.measure(text, size);
 
     const problems: FieldProblem[] = [];
+    const givenName = signerName.trim().normalize("NFC");
     for (const { field, text } of candidates) {
+      const answer = sanitizePdfText(text).normalize("NFC");
+      report.unsupported.clear();
+      measure(answer, 10);
+      if (report.unsupported.size > 0 && !(field.type === "NAME" && text.normalize("NFC") === givenName)) {
+        const characters = [...answer];
+        const at = [...report.unsupported].map((ch) => characters.indexOf(ch)).filter((position) => position >= 0);
+        problems.push({ fieldId: field.id, why: "print", at: at.sort((x, y) => x - y).slice(0, MAX_NAMED) });
+        continue;
+      }
       const box = boxes.get(field.id);
       if (!box) continue;
       const fits = fitTextBox({ text: sanitizePdfText(text), width: box.width, height: box.height, measure }).fits;

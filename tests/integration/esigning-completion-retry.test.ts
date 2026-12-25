@@ -14,6 +14,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
 import { appliedBoxes } from "./helpers/applied-boxes";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 const PNG_DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAUCAYAAADRA14pAAAAKklEQVR4nO3PAQ0AAAzCMPyb/nVA2mQClgAMuJEMGzbcnWHDhrszDFDlAd9M8hwFonkOAAAAAElFTkSuQmCC";
@@ -48,7 +49,7 @@ async function failedCompletion(label: string) {
   const signer = publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId);
   const now = new Date();
   const request = { envelopeId, recipientId: link.recipientId, ip: "203.0.113.7", userAgent: "vitest", now };
-  await recordConsent(signer, request);
+  await recordConsent(signer, { ...request, sessionVersion: await sessionVersionOf(link.recipientId) });
   await submitSignature(signer, { ...request, signatureDataUrl: PNG_DATA_URL, inputs: await appliedBoxes(link.recipientId), accessVerified: false });
   await db.esigningEnvelopeDocument.update({ where: { id: documentId }, data: { originalHash } });
   return { ...sent, ctx: sent.staff.ctx };

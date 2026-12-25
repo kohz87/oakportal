@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
+import { countTypedLines } from "@/lib/templates/signatures/count-typed-lines";
 import type { SignMark } from "@/lib/templates/signatures/sign-mark";
 import { matchSigners } from "@/server/esigning/anchors/match-signers";
 import { loadSignPeople } from "./load-sign-people";
@@ -9,14 +10,15 @@ export type PlannedSigner = { key: string; name: string; role: string; email: st
 export type SigningPlan = {
   signers: PlannedSigner[];
   // toRead: it has no place to sign, and goes along with those that have. Of a Word file (word) that is not known, so it is never marked here: a person says so.
-  documents: { id: string; name: string; toRead: boolean }[];
+  // typedLines: how many lines typed to sign on ("____") a document has that is only to read: nobody will sign them.
+  documents: { id: string; name: string; toRead: boolean; typedLines?: number }[];
   // What nobody can settle but by placing it in e-signing, in words.
   problems: string[];
 };
 
 // Who signs a company's documents and where, read from the signature blocks they print (marks). The same rules that put the boxes in the envelope
 // (matchSigners) say which signer each block is for, so a block no box would be put on is told here, before anything is sent.
-export async function planSigners(ctx: Ctx, input: { companyId: string; documents: readonly { id: string; name: string; marks: readonly SignMark[]; word?: boolean }[] }): Promise<SigningPlan> {
+export async function planSigners(ctx: Ctx, input: { companyId: string; documents: readonly { id: string; name: string; marks: readonly SignMark[]; html?: string; word?: boolean }[] }): Promise<SigningPlan> {
   const lines = input.documents.flatMap(({ id, name, marks }) => marks.map((mark) => ({ documentId: id, documentName: name, block: id + "|" + mark.key.slice(0, mark.key.lastIndexOf("|")), mark, key: mark.person ? personRecordKey(mark.person.key) : null })));
   const named = new Map(lines.flatMap(({ key, mark }) => (key === null ? [] : [[key, mark.person!.name] as const])));
   const groups = await loadSignPeople(ctx, input.companyId, [...named].map(([key, name]) => ({ key, name })));
@@ -43,7 +45,10 @@ export async function planSigners(ctx: Ctx, input: { companyId: string; document
   if (lines.length === 0) problems.add("No place to sign was found in these documents.");
   return {
     signers,
-    documents: input.documents.map(({ id, name, marks, word = false }) => ({ id, name, toRead: !word && lines.length > 0 && marks.length === 0 })),
+    documents: input.documents.map(({ id, name, marks, html = "", word = false }) => {
+      const toRead = !word && lines.length > 0 && marks.length === 0;
+      return { id, name, toRead, typedLines: toRead ? countTypedLines(html) : 0 };
+    }),
     problems: [...problems],
   };
 }

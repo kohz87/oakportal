@@ -120,7 +120,7 @@ prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general mee
 prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
 prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})
 prisma/seed-data/docs/count-document-rows.ts — Count the document rows (templates, generated documents, vault, requests) in one workspace, for the seed summary
-prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with repeat blocks over the officers
+prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with a list of the officers and a signature block for each director
 prisma/seed-data/docs/engagement-letter-doc.ts — Made-up engagement letter. Uses the catalogue placeholders, a typed fee ("engagement.fee") and two partials
 prisma/seed-data/docs/extra-document-data.ts — Each entry becomes a page
 prisma/seed-data/docs/partial-names.ts — Reference names of the seeded partials ({{> name}})

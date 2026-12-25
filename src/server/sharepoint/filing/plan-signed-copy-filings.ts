@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { AD_HOC_FOLDER_NAME, SIGNED_FOLDER_NAME } from "@/lib/sharepoint/sharepoint-constants";
 import { singaporeParts } from "@/lib/time/singapore-parts";
+import { plainDocumentTitle, READING_MARK } from "@/server/esigning/plain-document-title";
 import { loadSharePointConnector } from "../load-sharepoint-connector";
 import type { SignedCopyForFiling } from "./signed-copy-for-filing";
 
@@ -36,7 +37,7 @@ export async function planSignedCopyFilings(
       routingReason: mapped ? (copy.fromGenerated ? "NO_TEMPLATE_PATH" : "MANUAL_DOCUMENT") : "NO_COMPANY_MAPPING",
       configVersion: 1,
       companyNameSnapshot: companyName,
-      documentTitleSnapshot: copy.fileName.replace(/\.pdf$/i, ""),
+      documentTitleSnapshot: plainDocumentTitle(copy.fileName) + (copy.isSigned ? "" : READING_MARK),
       intendedCompanyDriveId: mapped?.driveId ?? null,
       intendedCompanyFolderId: mapped?.folderItemId ?? null,
       intendedRelativePath: (mapped ? SIGNED_FOLDER_NAME : AD_HOC_FOLDER_NAME) + "/" + year,

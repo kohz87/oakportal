@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { AGM_NOTICE_DOC } from "../../../../prisma/seed-data/docs/agm-notice-doc";
 import { CONFIDENTIALITY_PARTIAL_DOC } from "../../../../prisma/seed-data/docs/confidentiality-partial-doc";
-import { DIRECTORS_RESOLUTION_DOC } from "../../../../prisma/seed-data/docs/directors-resolution-doc";
 import { ENGAGEMENT_LETTER_DOC } from "../../../../prisma/seed-data/docs/engagement-letter-doc";
 import { SIGN_OFF_PARTIAL_DOC } from "../../../../prisma/seed-data/docs/sign-off-partial-doc";
+import { TYPED_LINES_RESOLUTION_DOC } from "../../../../tests/helpers/typed-lines-resolution-doc";
 import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
 import { EMPTY_TEMPLATE_DOC } from "../empty-template-doc";
 import { renderTemplateHtml } from "../render-template-html";
@@ -21,7 +21,7 @@ const PARTIALS = [
   { name: "confidentiality", contentJson: CONFIDENTIALITY_PARTIAL_DOC },
   { name: "sign-off", contentJson: SIGN_OFF_PARTIAL_DOC },
 ];
-const TEMPLATES = { AGM_NOTICE_DOC, CONFIDENTIALITY_PARTIAL_DOC, DIRECTORS_RESOLUTION_DOC, ENGAGEMENT_LETTER_DOC, SIGN_OFF_PARTIAL_DOC, EMPTY_TEMPLATE_DOC };
+const TEMPLATES = { AGM_NOTICE_DOC, CONFIDENTIALITY_PARTIAL_DOC, DIRECTORS_RESOLUTION_DOC: TYPED_LINES_RESOLUTION_DOC, ENGAGEMENT_LETTER_DOC, SIGN_OFF_PARTIAL_DOC, EMPTY_TEMPLATE_DOC };
 
 // New documents name the bundled font first (2C), set its figures level and keep the words before a signature block with it; nothing else on
 // the page may differ.

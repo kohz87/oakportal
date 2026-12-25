@@ -4,6 +4,7 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { findFileByHash } from "./find-file-by-hash";
 import { loadEnvelope } from "./load-envelope";
 import { envelopeDocumentRefSchema } from "./schemas";
 
@@ -34,7 +35,7 @@ export async function getEnvelopeDocumentFile(
     if (envelope.status === "DRAFT") {
       fileId = (await scoped.generatedDocument.findFirst({ where: { id: document.generatedDocumentId }, select: { pdfFileId: true } }))?.pdfFileId ?? null;
     } else {
-      fileId = (await scoped.storedFile.findFirst({ where: { sha256: document.originalHash }, select: { id: true } }))?.id ?? null;
+      fileId = await findFileByHash(ctx, document.originalHash);
       if (!fileId) throw new NotFoundError("The PDF this envelope was sent with is no longer stored.");
     }
   }

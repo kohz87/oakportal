@@ -19,6 +19,7 @@ import { makeUser } from "./helpers/make-user";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { personCtx } from "./helpers/person-ctx";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // The signing links staff copy by hand: only the signers still to sign, each use audited without the links themselves.
 const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
@@ -72,7 +73,7 @@ describe("a failed-mail notice after the signer used the link", () => {
     });
     const failed = async () => [...mailProblemIds((await getEnvelope(staff.ctx, { envelopeId })).events).failed];
     expect(await failed()).toEqual([recipientId]);
-    await recordConsent(staff.ctx, { recipientId, envelopeId, ip: null, userAgent: null, now: new Date() });
+    await recordConsent(staff.ctx, { recipientId, sessionVersion: await sessionVersionOf(recipientId), envelopeId, ip: null, userAgent: null, now: new Date() });
     expect(await failed()).toEqual([]);
   });
 });

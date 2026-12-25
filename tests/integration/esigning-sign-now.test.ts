@@ -30,6 +30,7 @@ import { pressSigning } from "./helpers/press-signing";
 import { selfSignEnvelope, type SelfSignTest } from "./helpers/self-sign-envelope";
 import { SIGN_NOW_ORIGIN } from "./helpers/sign-now-origin";
 import { tokenOf } from "./helpers/token-of";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // The sign-now hand-off from Oakportal: who may start it, what the public site accepts, and that nobody else's access rules
 // change. No assertion prints a link, token or cookie: they are checked as booleans, statuses and notice codes.
@@ -209,7 +210,7 @@ describe("what the public site accepts", () => {
     if (state === "voided") await voidEnvelope(t.staff.ctx, { envelopeId: t.envelopeId });
     if (state === "declined") {
       await declineToSign(publicSigningCtx(t.staff.workspaceId, "Signer", t.otherRecipientId), {
-        envelopeId: t.envelopeId, recipientId: t.otherRecipientId, reason: "ZZ UX TEST no", accessVerified: true, ip: null, userAgent: null, now: new Date(),
+        envelopeId: t.envelopeId, recipientId: t.otherRecipientId, sessionVersion: await sessionVersionOf(t.otherRecipientId), reason: "ZZ UX TEST no", accessVerified: true, ip: null, userAgent: null, now: new Date(),
       });
     }
     if (state === "expired") await db.esigningEnvelope.update({ where: { id: t.envelopeId }, data: { expiresAt: new Date(Date.now() - 1000) } });

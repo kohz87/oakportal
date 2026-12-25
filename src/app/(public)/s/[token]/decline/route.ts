@@ -26,6 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     await declineToSign(link.ctx, {
       envelopeId: link.envelopeId,
       recipientId: link.recipientId,
+      sessionVersion: link.session.recipient.sessionVersion,
       reason,
       accessVerified: link.accessVerified,
       ...clientInfo(request),

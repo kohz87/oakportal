@@ -12,6 +12,7 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { getSigningDocument } from "./helpers/get-signing-document";
 import { sentSigningEnvelope } from "./helpers/sent-signing-envelope";
 import { SIGNING_ORIGIN } from "./helpers/signing-constants";
+import { sessionVersionOf } from "./helpers/session-version-of";
 
 // GET /s/[token]/documents/[docId]/file: the signer's own document, shown inline only while it is their turn after
 // the one-time code (when the link uses one) and consent. Every other request answers 404 with no body.
@@ -34,7 +35,7 @@ afterAll(async () => {
 // Records the signer's consent the way the consent step does, with the code state given.
 async function consent(t: { staff: { workspaceId: string }; recipientId: string; envelopeId: string }, accessVerified: boolean) {
   await recordConsent(publicSigningCtx(t.staff.workspaceId, "Mei Ling Tan", t.recipientId), {
-    recipientId: t.recipientId,
+    recipientId: t.recipientId, sessionVersion: await sessionVersionOf(t.recipientId),
     envelopeId: t.envelopeId,
     accessVerified,
     ip,
