@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "TZ=Asia/Singapore next dev --turbopack -H ${BIND_HOST:-0.0.0.0} -p ${PORT:-3100}",
     "dev:public": "TZ=Asia/Singapore APP_SURFACE=public next dev --turbopack -H ${BIND_HOST:-0.0.0.0} -p ${PUBLIC_PORT:-3443}",
-    "build": "TZ=Asia/Singapore next build",
+    "build": "node scripts/clear-old-build-types.mjs && TZ=Asia/Singapore next build",
     "start": "TZ=Asia/Singapore node server.mjs",
     "start:public": "TZ=Asia/Singapore APP_SURFACE=public PORT=${PUBLIC_PORT:-3443} node server.mjs",
     "lint": "eslint --cache --cache-strategy content --cache-location tests/output/eslint-cache src",
