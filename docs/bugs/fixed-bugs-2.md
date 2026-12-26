@@ -557,3 +557,4 @@ Each test was seen to fail with its fix taken out.
 | A date to ask for could only be put in a section by typing {{...}} | tests/insert-date-browser.test.ts |
 | Nothing said that the name of a numbered section prints as its heading | heading-note.test.ts |
 | Opening a draft that had words of its own saved it again, so the window it was being typed in was told another had changed it | same-wording.test.ts, tests/integration/generate-again-browser.test.ts |
+| An install that was built before could not build an update that takes a page away: the older build of the public program still named it | tests/scripts/clear-old-build-types.test.ts |

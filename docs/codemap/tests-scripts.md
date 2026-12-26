@@ -6,6 +6,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 scripts/check-codemap.mjs — Checks that docs/CODEMAP.md and docs/codemap/ list every in-scope file once and no missing file
 scripts/check-lines.mjs — Fails if a file exceeds 450 lines of code
 scripts/check-one-function.mjs — Fails when a source file declares more than one top-level function or component
+scripts/clear-old-build-types.mjs — Before every build: takes away the type files of older builds, which can name pages that are gone
 scripts/check-reachable.mjs — Fails when a source file in src or scripts is reached from nothing that runs, or only from tests, unless the allowlist names it
 scripts/reachable-allowlist.json — The files and folders the reachability check lets stand, each with the reason
 scripts/check-screens.mjs — Playwright visit of every screen at 1440/768/390
@@ -860,6 +861,7 @@ scripts/e2e/lib/sign-as-client.mjs — signs a link in a fresh browser session w
 scripts/e2e/lib/sign-in.mjs — staff sign-in from CHECK_EMAIL and CHECK_PASSWORD
 scripts/e2e/lib/sign-form-question.mjs — signs a public form's signature question by typing a name in its dialog
 scripts/e2e/flows/f20-setup-to-signed.mjs — E2E: a batch from the first choice to the check page: "Today", own wording, its envelope in e-signing, sent, signed, certificate and signature ID
+tests/scripts/clear-old-build-types.test.ts — Tests that a build starts without the type files of older builds and touches nothing else
 tests/scripts/e2e-sign-form-question.test.ts — Tests that the browser flows' signing step matches the words on screen
 tests/integration/forms-id-reason.test.ts — Test: a refused ID number says why and is never shown back
 scripts/e2e/lib/signing-origin.mjs — picks the public surface if it answers, else the staff process
