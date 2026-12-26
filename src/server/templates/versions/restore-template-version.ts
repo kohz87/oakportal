@@ -3,9 +3,10 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { toInputJson } from "@/lib/db/to-input-json";
-import { NotFoundError, ValidationError } from "@/lib/errors";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { WORD_FILE_UNREAD } from "@/lib/templates/word-template-notes";
 import { lockTemplate } from "../lock-template";
 import { readWordTemplateFileState } from "../read-word-template-file-state";
 import { requirePersonWriter } from "../require-person-writer";
@@ -20,7 +21,9 @@ export async function restoreTemplateVersion(ctx: Ctx, input: { templateId: stri
   requirePersonWriter(ctx);
   await requirePermission(ctx, "templates", "update");
   const old = await getTemplateVersion(ctx, input.templateId, input.version);
-  if (isOakDocTemplate(old.contentJson) && (await readWordTemplateFileState(old.contentJson)).state !== "ready") {
+  const file = isOakDocTemplate(old.contentJson) ? (await readWordTemplateFileState(old.contentJson)).state : "ready";
+  if (file === "unread") throw new ConflictError(WORD_FILE_UNREAD);
+  if (file !== "ready") {
     throw new ValidationError("The Word file of version " + old.version + " can't be found any more, so this version can't be restored.");
   }
   return getScopedDb(ctx).$transaction(async (tx) => {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Button, ButtonLink, Card, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { formatRelativeDateTime } from "@/lib/time/format";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError, PermissionError } from "@/lib/errors";
+import { draftWorkflowHref } from "@/lib/links/draft-workflow-href";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
 import { getDocumentFiling } from "@/server/sharepoint/filing/get-document-filing";
 import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
@@ -25,6 +26,7 @@ import { noPdfText } from "./_lib/no-pdf-text";
 
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
 
+// A draft opens at the last step of Generate documents instead (DraftWorkflow); its comments (?comments=1) are here, and so is a draft for somebody who may only read.
 // One generated document: preview, comments, edit, finalise and unlock, download, send for e-signing and delete. Each status has one main
 // button: Edit for a draft, Send for e-signing once finalised, Download signed PDF once signed (sending again is in the "…" menu), Unarchive once archived.
 export default async function Page(props: {
@@ -42,6 +44,7 @@ export default async function Page(props: {
     throw err;
   }
   const { document: doc, comments } = view;
+  if (doc.status === "DRAFT" && !showComments && (await hasPermission(ctx, "generation", "update"))) redirect(draftWorkflowHref(id));
   const envelopes = await listDocumentEnvelopes(ctx, { documentId: id }).catch((err: unknown) => {
     if (err instanceof PermissionError) return null;
     throw err;
@@ -70,7 +73,7 @@ export default async function Page(props: {
           <>
             <StatusPill status={doc.status} />
             {isDraft ? (
-              <ButtonLink href={"/documents/generated/" + doc.id + "/edit"} variant="primary" icon="pen">
+              <ButtonLink href={draftWorkflowHref(doc.id)} variant="primary" icon="pen">
                 Edit
               </ButtonLink>
             ) : null}

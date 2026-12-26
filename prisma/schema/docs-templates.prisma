@@ -47,6 +47,8 @@ model TemplatePartial {
   content               String
   contentJson           Json?
   placeholders          Json                    @default("[]")
+  // What a template starts with when it takes the section (section-settings-schema.ts). Empty: as before there were settings.
+  settings              Json?
   // Groups partials in pickers: agreement scopes of work, resolutions, others.
   category              TemplatePartialCategory @default(OTHER)
   version               Int                     @default(1)

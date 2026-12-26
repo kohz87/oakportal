@@ -5,6 +5,7 @@ import { personItem } from "@/lib/templates/oak-doc/person-item";
 import type { OakDocItem } from "@/lib/templates/oak-doc/oak-doc-types";
 import { groupPartyRows } from "@/lib/templates/party/group-party-rows";
 import { partyRecordKeys } from "@/lib/templates/party/party-record-keys";
+import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
 import type { PartyRule } from "@/lib/templates/party/party-types";
 import { inOfficeWhere } from "@/server/companies/in-office-where";
 import { loadContactDetails } from "@/server/generation/load-contact-details";
@@ -23,7 +24,8 @@ const CONTACT_SELECT = { id: true, contactType: true, fullName: true, identifica
 // sections always have (one item per holding for a shareholder); the other lists print the officer, shareholder or contact record.
 // gone holds each key the company no longer lists: the caller says so or takes them out, and never drops them silently. since is when they were
 // picked: in a list that takes any contact, somebody who was an officer or shareholder then and has left is gone too, though they are still a
-// contact. The company is read once, however many people are asked for.
+// contact. Somebody added by hand (addedPick) is read in the way of the list where it knows them, else by whatever the company or the contacts hold about them.
+// The company is read once, however many people are asked for.
 export async function readPickedPeople(ctx: Ctx, input: { companyId: string; keys: readonly string[]; rule: PartyRule; since?: Date }): Promise<{ items: OakDocItem[]; gone: string[] }> {
   if (input.keys.length === 0) return { items: [], gone: [] };
   const db = getScopedDb(ctx);
@@ -36,7 +38,7 @@ export async function readPickedPeople(ctx: Ctx, input: { companyId: string; key
     db.companyOfficer.findMany({ where: { companyId: input.companyId, ...inOfficeWhere() }, select: OFFICER_SELECT }),
     db.companyShareholder.findMany({ where: { companyId: input.companyId, isCurrent: true }, select: HOLDER_SELECT }),
   ]);
-  const pickedContactIds = input.keys.flatMap((key) => (key.startsWith("contact:") ? [key.slice("contact:".length)] : []));
+  const pickedContactIds = input.keys.map(pickRecordKey).flatMap((key) => (key.startsWith("contact:") ? [key.slice("contact:".length)] : []));
   const contactIds = [...officers, ...holders].flatMap((row) => (row.contactId ? [row.contactId] : [])).concat(pickedContactIds);
   const details = await loadContactDetails(ctx, contactIds);
   const companies = contactIds.length
@@ -45,38 +47,41 @@ export async function readPickedPeople(ctx: Ctx, input: { companyId: string; key
   const corporate = new Map(companies.map((contact) => [contact.id, contact]));
   const items: OakDocItem[] = [];
   const gone: string[] = [];
-  for (const key of input.keys) {
+  for (const pick of input.keys) {
+    const key = pickRecordKey(pick);
+    const anybody = key !== pick && !input.rule.single;
     const group = groups.get(key) ?? [];
     if (ns === "director" || ns === "shareholder") {
       const records = new Set(partyRecordKeys(group));
       const found = sectionItems.filter((item) => item.recordKey !== undefined && records.has(item.recordKey));
-      if (found.length === 0) {
-        gone.push(key);
+      if (found.length === 0 && !anybody) {
+        gone.push(pick);
         continue;
       }
       // A person holding two director posts is listed once; each shareholding is its own line.
       // Whether a director is a company is on the linked contact, not on the officer's record.
       const isCorporate: Record<string, string> = ns === "director" ? { "director.isCorporate": group.some((row) => row.corporate) ? "Yes" : "" } : {};
       for (const item of ns === "director" ? found.slice(0, 1) : found) items.push({ ...item, values: { ...item.values, ...isCorporate }, key });
-      continue;
+      if (found.length > 0) continue;
     }
-    const officer = group
-      .filter((row) => row.source === "officers" && (input.rule.officerRoles.length === 0 || input.rule.officerRoles.includes(row.role)))
+    const posts = group.filter((row) => row.source === "officers");
+    const fits = posts.filter((row) => input.rule.officerRoles.length === 0 || input.rule.officerRoles.includes(row.role));
+    const officer = (fits.length === 0 && anybody ? posts : fits)
       .map((row) => officers.find((record) => record.id === row.id))
       .find((record) => record !== undefined);
     const holder = holders.find((record) => group.some((row) => row.source === "shareholders" && row.id === record.id));
-    if (officer && input.rule.sources.includes("officers")) {
+    if (officer && (anybody || input.rule.sources.includes("officers"))) {
       items.push({ ...personItem(ns, officerPerson(officer, details)), key });
       continue;
     }
-    if (holder && input.rule.sources.includes("shareholders")) {
+    if (holder && (anybody || input.rule.sources.includes("shareholders"))) {
       items.push({ ...personItem(ns, shareholderPerson(holder, details, corporate.get(holder.contactId ?? ""))), key });
       continue;
     }
-    const id = key.startsWith("contact:") && input.rule.sources.includes("contacts") ? key.slice("contact:".length) : null;
+    const id = key.startsWith("contact:") && (anybody || input.rule.sources.includes("contacts")) ? key.slice("contact:".length) : null;
     const contact = id === null ? null : await db.contact.findFirst({ where: { id, deletedAt: null }, select: CONTACT_SELECT });
     if (id === null || !contact || (input.since && (await findFormerPerson(ctx, { companyId: input.companyId, key, since: input.since })).left)) {
-      gone.push(key);
+      gone.push(pick);
       continue;
     }
     const link = await db.companyContact.findFirst({ where: { companyId: input.companyId, contactId: id, deletedAt: null }, select: { relationship: true } });

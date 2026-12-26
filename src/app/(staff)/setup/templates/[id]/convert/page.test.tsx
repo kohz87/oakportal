@@ -57,13 +57,13 @@ describe("the page that makes an Oakportal version", () => {
 
   it("says when an older converter made it, and where to make a new one; of a later one only that the report may miss something", async () => {
     Object.assign(state, { word: false, active: true, conversion: { ...report({}), converter: 2 }, older: { way: { kind: "word", id: "zz-word" }, edited: true } });
-    expect(await show()).toMatch(/Dates print whole.*href="\/setup\/templates\/zz-word\/convert"/);
+    expect(await show()).toMatch(/The space between paragraphs.*href="\/setup\/templates\/zz-word\/convert"/);
     expect(await show()).not.toContain("may not name every difference");
     state.older = null;
     for (const [converter, says] of [[2, true], [3, true], [CONVERTER_VERSION - 1, true], [CONVERTER_VERSION, false]] as const) {
       state.conversion = { ...report({}), converter };
       const html = await show();
-      expect([html.includes("Dates print whole"), html.includes("may not name every difference")]).toEqual([false, says]);
+      expect([html.includes("The space between paragraphs"), html.includes("may not name every difference")]).toEqual([false, says]);
     }
   });
 

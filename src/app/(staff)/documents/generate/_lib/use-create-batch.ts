@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { SeenDraft } from "@/server/generation/drafts/claim-wizard-draft";
 import { joinNames } from "@/lib/labels/join-names";
 import { remakeBatchDraftAction } from "../actions/remake-batch-draft-action";
 import type { StartBatchInput } from "../actions/start-generation-batch-action";
@@ -8,7 +9,9 @@ import { changedTemplates } from "./changed-templates";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
 import { masterPayload } from "./master-payload";
+import type { DraftClash } from "./draft-clash-result";
 import { movedMessage } from "./moved-message";
+import { newSendKey } from "./new-send-key";
 import { readPageSeals, type PageSeals } from "./read-page-seals";
 import { runBatchItem } from "./run-batch-item";
 import { runGenerationBatch } from "./run-generation-batch";
@@ -21,7 +24,8 @@ export interface CreateBatchOptions {
   documents: SetupDocuments;
   /** The document on the screen. */
   at: DocumentAt | null;
-  draftId: string | null;
+  /** The draft the batch is kept in, at its last save; null when there is none. */
+  draft: () => Promise<SeenDraft | null>;
   /** This person may make envelopes of the documents next. */
   canSend: boolean;
   templateName: (id: string) => string;
@@ -32,11 +36,13 @@ export interface CreateBatchOptions {
   onShow: (at: DocumentAt) => void;
   /** The batch exists now, and its saved draft is gone. */
   onStarted: () => void;
+  /** It could not be started: the draft goes on, unless another window was first with it (clash). */
+  onStopped: (clash?: DraftClash) => void;
 }
 
 // Generate: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one. Every document somebody opened is
 // sent as its page shows it; the server makes each again from the same answers and takes the page only as an edit of that.
-export function useCreateBatch({ latest, documents, at, draftId, canSend, templateName, companyName, questionLabel, onShow, onStarted }: CreateBatchOptions) {
+export function useCreateBatch({ latest, documents, at, draft, canSend, templateName, companyName, questionLabel, onShow, onStarted, onStopped }: CreateBatchOptions) {
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "checking" | "running" | "finished">("open");
@@ -91,13 +97,13 @@ export function useCreateBatch({ latest, documents, at, draftId, canSend, templa
     }
     setUnopened(all.filter((to) => documents.viewOf(to).view !== "seen").map(documentAtKey));
     if (!canSend) return null;
-    const read = await readPageSeals(state.companyIds, documents.opened());
+    const read = await readPageSeals(state, documents.opened());
     if (typeof read === "string") return read;
     setSeals(read);
     return null;
   };
 
-  // Makes the documents, as drafts. By the key of the batch (sendKey), which the server starts once, for who may make envelopes of them; there is no other way to press twice.
+  // Makes the documents, as drafts. By the key of the batch (sendKey), which the server starts once, from the draft at the version this page has.
   const create = async (): Promise<void> => {
     if (phase !== "open") return;
     setPhase("checking");
@@ -109,14 +115,16 @@ export function useCreateBatch({ latest, documents, at, draftId, canSend, templa
       return setPhase("open");
     }
     const { templateIds, companyIds, masterValues, companyAnswers, personAnswers, people, own, sectionTicks, versions, sendKey } = latest();
-    const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draftId: draftId ?? undefined, ...(canSend && sendKey ? { sendKey } : {}) };
+    const input: StartBatchInput = { templateIds, companyIds, masterValues: masterPayload(documents.keysNow(), masterValues), companyAnswers, personAnswers, people, own, sections: sectionTicks, templateVersions: versions, fillDefaults: true, draft: (await draft()) ?? undefined, sendKey: sendKey ?? newSendKey() };
     const outcome = await runGenerationBatch(input, { shownOf, labelOf }, (next, id) => {
       setRows(next);
       setBatchId(id);
       setPhase("running");
     });
     if (!outcome.ok) {
-      setError(outcome.error);
+      onStopped(outcome.clash);
+      // The page has a line of its own for a clash.
+      if (!outcome.clash) setError(outcome.error);
       return setPhase("open");
     }
     setPhase("finished");

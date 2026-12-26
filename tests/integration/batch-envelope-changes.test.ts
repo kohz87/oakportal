@@ -13,7 +13,7 @@ import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { renameGeneratedDocument } from "@/server/generation/rename-generated-document";
 import { maySendForSigning } from "@/server/generation/signing/may-send-for-signing";
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -152,7 +152,7 @@ describe.skipIf(!existsSync(chromePath()))("the envelope of a batch after someth
   }, 120_000);
 
   it("a batch whose start was lost is started again with other answers only while nothing of it was made", async () => {
-    const start = (sendKey: string, companies: { id: string }[]) => startSigningBatch(ctx, { templateIds: [t.papers.id], companyIds: companies.map(({ id }) => id), masterValues: {}, fillDefaults: true }, sendKey);
+    const start = (sendKey: string, companies: { id: string }[]) => startPageBatch(ctx, { templateIds: [t.papers.id], companyIds: companies.map(({ id }) => id), masterValues: {}, fillDefaults: true }, sendKey);
     const sendKey = key();
     const first = await start(sendKey, t.companies);
     // The same again gives the same documents.

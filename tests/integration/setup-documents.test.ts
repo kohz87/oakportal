@@ -176,7 +176,7 @@ describe("documents before they are made (integration)", () => {
     const { stored, result } = await make(t.plain, await start(t, answersOf(t), t.plain), t.resolution.id, live);
     expect(result).toMatchObject({ status: "GENERATED", missing: ["nominee.email"] });
     expect(stored.content).toContain("Write to zz.main@example.test.");
-    const pick = await pickSetupAnswer(t.plain, { ...input(t), open: undefined, key: "nominee.name", answer: { person: "officer:" + t.lim.id, origin: "listed" } }).catch((err: Error) => err.message);
+    const pick = await pickSetupAnswer(t.plain, { companyId: input(t).companyId, templateId: t.resolution.id, key: "nominee.name", answer: { person: "officer:" + t.lim.id, origin: "listed" } }).catch((err: Error) => err.message);
     expect(pick).toMatchObject({ "nominee.name": { value: "ZZ Lim" }, "nominee.email": { value: HIDDEN_CONTACT_VALUE } });
   });
 

@@ -7,6 +7,8 @@ export type TemplateActionState = {
   values?: Record<string, string>;
   id?: string;
   savedAt?: string;
+  // The automations that would stop by this publish; nothing was saved, and it is asked again with "sure".
+  losing?: string[];
   // Something to look at after a save that worked, such as references to a section that was deleted.
   note?: string;
   // "draft" when the save kept an unpublished draft instead of publishing.

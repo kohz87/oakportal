@@ -53,7 +53,7 @@ describe("a document's history page", () => {
     expect(await render()).toContain("only its words are compared");
     state.compared = { rows: null, changes: [], word: true, unreadable: [2] };
     const html = await render({ version: "2" });
-    expect(html).toContain("Missing or damaged: version 2.");
+    expect(html).toContain("Missing, damaged or out of reach just now: version 2.");
     expect(canRestore(html)).toBe(false);
   });
 

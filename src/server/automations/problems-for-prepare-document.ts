@@ -1,13 +1,17 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { checkAgentAnswers } from "@/server/generation/check-agent-answers";
+import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
+import { listTemplateProblems } from "@/server/generation/list-template-problems";
+import { findGoneTemplates } from "@/server/generation/find-gone-templates";
 import { isPersonOnlyAnswerKey } from "@/server/generation/is-person-only-answer-key";
 import type { AutomationTriggerName } from "./automation-kinds";
 import { parsePlaceholderSource } from "./actions/documents/parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./actions/documents/document-step-schemas";
 import { findUnmappedPlaceholders } from "./actions/documents/find-unmapped-placeholders";
+import { lostResolutionsProblem } from "./actions/documents/lost-resolutions-problem";
 import { readTemplateNeeds } from "./actions/documents/read-template-needs";
 
-// Why a "Prepare a document" step cannot be turned on yet, in plain words (none when it can). Refused: a template that asks about each person,
+// Why a "Prepare a document" step cannot be turned on yet, in plain words (none when it can). Refused: a template with a section that is missing, one that asks about each person,
 // a placeholder with no source, a source that cannot be read, a source from a form answer on another trigger, and an ID number a person must fill in.
 // evenOff: the template may be off, because it is about to be turned on.
 export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTriggerName, config: unknown, options: { evenOff?: boolean } = {}): Promise<string[]> {
@@ -16,11 +20,14 @@ export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTr
   const problems: string[] = [];
   const needs = await readTemplateNeeds(ctx, parsed.data.templateIds, Object.keys(parsed.data.values), options);
   for (const template of needs) {
-    if (!template.found) problems.push("A template in the document step is not available. Choose another.");
+    if (!template.found) problems.push(goneTemplatesText(await findGoneTemplates(ctx, [template.id])) + " Choose another template in the document step.");
     else if (template.asksPeople) {
       problems.push("The template " + template.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");
     }
   }
+  problems.push(...(await listTemplateProblems(ctx, needs.filter((template) => template.found).map((template) => template.id), Object.keys(parsed.data.values))));
+  const lost = lostResolutionsProblem(needs, parsed.data.values);
+  if (lost) problems.push(lost);
   const neededKeys = needs.flatMap((template) => template.keys);
   const unmapped = findUnmappedPlaceholders(neededKeys, Object.keys(parsed.data.values));
   if (unmapped.length > 0) problems.push("Map these placeholders in the document step: " + unmapped.join(", ") + ".");

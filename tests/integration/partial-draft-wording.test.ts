@@ -62,7 +62,7 @@ describe("partial saves that send no wording keep the wording that exists", () =
 describe("a blank partial cannot be published over live wording", () => {
   const noDoc = { name: "scope", displayName: "Scope of work", category: "AGREEMENT" };
   const empty = { type: "doc", content: [{ type: "paragraph" }] };
-  const refusal = "This partial is empty. Add wording, or discard the draft to keep the published version.";
+  const refusal = "This section is empty. Add wording, or discard the draft to keep the published version.";
 
   async function publishedPartial(label: string) {
     const user = await makeVaultUser(label, GRANTS);
@@ -97,7 +97,7 @@ describe("a blank partial cannot be published over live wording", () => {
 
 describe("a stale page cannot overwrite a colleague's partial", () => {
   const noDoc = { name: "scope", displayName: "Scope of work", category: "AGREEMENT" };
-  const changed = "This partial was changed by someone else. Reload it and edit again.";
+  const changed = "This section was changed by someone else. Reload it and edit again.";
 
   async function publishedPartial(label: string) {
     const user = await makeVaultUser(label, GRANTS);

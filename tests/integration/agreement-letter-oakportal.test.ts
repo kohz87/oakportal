@@ -9,13 +9,17 @@ import { chromePath } from "@/lib/pdf/chrome-path";
 import type { SignAnchors } from "@/lib/pdf/sign-anchor-schema";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { readStoredFile } from "@/lib/storage/read-file";
+import { renderTemplateHtml } from "@/lib/templates/render-template-html";
+import { sanitizeTemplateHtml } from "@/lib/templates/sanitize-template-html";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
+import { loadAgreement } from "@/server/agreements/load-agreement";
 import { listAgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
 import { updateAgreementDraft } from "@/server/agreements/update-agreement-draft";
 import { listUnassignedBlocks } from "@/server/esigning/anchors/list-unassigned-blocks";
+import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
 import { readStoredLive } from "@/server/generation/live/read-stored-live";
 import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { renderBatchItem } from "@/server/generation/render-batch-item";
@@ -207,6 +211,26 @@ describe.skipIf(!existsSync(chromePath()))("an engagement letter from an Oakport
     // Acceptance and statement of work for both, and a specimen for the one who is an authorised representative.
     expect([signatures("ZZ Ang"), signatures("ZZ Bala")]).toEqual([2, 3]);
     expect((await listUnassignedBlocks(staff.ctx, envelopeId)).map((block) => block.who)).toEqual(["The firm", "The firm"]);
+  }, 90_000);
+
+  it("says before signing that a scope of work from before holds a signature line nobody would be given", async () => {
+    const draft = await createAgreementDraft(staff.ctx, body(madeId));
+    const view = async () => (await loadAgreement(staff.ctx, draft.agreementId)).items.map((item) => item.hasSignLine);
+    expect(await view()).toEqual([false]);
+    // As an agreement copies it: the block prints, without its marks.
+    const signature = { type: "oakSignature", attrs: { role: "ZZ Director", fields: ["signature", "name", "date"] } };
+    const block = renderTemplateHtml({ contentJson: { type: "doc", content: [signature] }, data: {}, partials: [] });
+    await db.serviceAgreementItem.updateMany({ where: { agreementId: draft.agreementId }, data: { partialContentSnapshot: sanitizeTemplateHtml("<p>ZZ scope</p>" + block) } });
+    expect(await view()).toEqual([true]);
+    await generateEngagementLetter(staff.ctx, { agreementId: draft.agreementId });
+    const doc = await document(draft.generatedDocumentId);
+    expect(doc.content).toContain("ZZ Director");
+    const state = JSON.parse(JSON.stringify(doc.liveState)) as { fields: Record<string, { value: string; source: string }> };
+    state.fields["custom.letter_note"] = { ...state.fields["custom.letter_note"]!, value: "ZZ noted", source: "person" };
+    await saveLiveDocument(staff.ctx, { documentId: doc.id, revision: doc.revision, contentJson: doc.contentJson, liveState: state });
+    const { envelopeId } = await sendAgreementForSigning(staff.ctx, { agreementId: draft.agreementId });
+    const warnings = (await validateEnvelopeForSend(staff.ctx, { envelopeId })).warnings.filter((one) => one.includes("scope of work"));
+    expect(warnings).toEqual([expect.stringMatching(/line to sign or fill in inside the scope of work of Annual compliance, with no signature field\. Put one there/)]);
   }, 90_000);
 
   it("is refused without an agreement, in plain words", async () => {

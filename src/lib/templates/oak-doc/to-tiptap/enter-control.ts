@@ -11,6 +11,7 @@ import type { Converter, Scope } from "./convert-types";
 import { describeCondition } from "./describe-condition";
 import { repeatOfTag } from "./repeat-of-tag";
 import { sameCondition } from "./same-condition";
+import { WORD_SECTION_NOTE } from "./word-section-note";
 
 // Goes into a control that holds blocks, table rows or cells: what is inside, and what that depends on now. What cannot be carried is
 // written in the report and its text kept, so wording is never dropped in silence. Not for fields. sentence: the control is in a line of text.
@@ -61,7 +62,7 @@ export function enterControl(cx: Converter, sdt: Element, scope: Scope, sentence
     cx.entered.push({ tag, rule: null, repeat: cx.repeats, place: cx.place });
     return { ...inside, scope: { ...scope, repeat: { id: cx.repeats, kind: people.kind, tag, name, ...(people.posts ? { posts: people.posts } : {}) } } };
   }
-  if (tag.startsWith("oakdoc.partial:")) addNote(cx, "missing", "partial", "A reusable Word partial stood here. What the file shows of it is kept as text.", tag);
+  if (tag.startsWith("oakdoc.partial:")) addNote(cx, "missing", "partial", WORD_SECTION_NOTE, tag);
   else if (tag.startsWith("oakdoc.signature.")) addNote(cx, "missing", "signature-marker", "A signature position stood here. Place the signature when the document goes out for signing.", tag);
   else if (tag) addNote(cx, "missing", "control", "A control only Word uses stood here. Its text is kept, but nothing fills it in.", tag);
   else if (childNamed(properties, "w:docPartObj")) addNote(cx, "missing", "contents", "A part Word builds itself (such as a table of contents) is kept as plain text.");

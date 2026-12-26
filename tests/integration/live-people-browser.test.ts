@@ -70,7 +70,7 @@ describe.skipIf(!existsSync(chromePath()))("the people of a made document in Chr
     expect(await ticked()).toEqual([false, true, true, false]);
     await tick("ZZ Tan");
     expect(await paper()).toContain("I agree ZZ typed, ZZ Tan.");
-    await page.locator('::-p-aria([name="Save document"][role="button"])').click();
+    await page.locator('::-p-aria([name="Save"][role="button"])').click();
     await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
     const { doc, state } = JSON.parse(await page.evaluate(() => (window as unknown as { saves: { json: string }[] }).saves.at(-1)!.json));
     expect(findLiveChangeProblem(LIVE, checkLiveJson({ contentJson: doc, liveState: state }), { [LIST]: ONG })).toBeNull();

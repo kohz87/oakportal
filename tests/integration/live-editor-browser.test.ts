@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { checkLiveJson } from "@/lib/live-doc/check-live-json";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { chromePath } from "@/lib/pdf/chrome-path";
@@ -63,6 +63,8 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   };
   const box = (name: string) => `[name="live-${name}"]`;
   const fillBox = async (selector: string, text: string) => {
+    // In the middle of the window: one half under the bar at the foot comes out from under it on the first click.
+    await page.$eval(selector, (el) => el.scrollIntoView({ block: "center" }));
     await page.click(selector, { count: 3 });
     await page.keyboard.press("Backspace");
     await page.keyboard.type(text);
@@ -74,7 +76,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   };
   // Saves, and gives what was sent once the server's own check has accepted it.
   const save = async (): Promise<LiveDocument> => {
-    await button("Save document");
+    await button("Save");
     await page.waitForFunction(() => document.querySelector(".tpl-status")?.textContent?.startsWith("Saved as version"));
     const sent = await page.evaluate(() => (window as unknown as Win).saves.at(-1)!.json);
     const { doc, state } = JSON.parse(sent);
@@ -82,11 +84,11 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   };
 
   it("an answer typed at the left shows everywhere, a blank goes, and the save holds only the changed value", async () => {
-    expect(await said(".live-strip")).toContain("3 blanks");
+    expect(await said(".live-strip")).toContain("3 to fill in");
     expect(await said(".tpl-status")).toBe("Saved as version 1.");
     await fillBox(box("bank.name"), "ZZ Bank");
     expect(await paper()).toContain("be opened with ZZ Bank.");
-    expect(await said(".live-strip")).toContain("2 blanks");
+    expect(await said(".live-strip")).toContain("2 to fill in");
     expect(await said(".tpl-status")).toBe("Not saved yet.");
     const saved = await save();
     expect(saved.doc).toEqual(LIVE.doc);
@@ -107,7 +109,8 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await settle();
     expect(await paper()).toContain("is a nominee");
     expect(await said("body")).toContain("“Nominee director” is now on, by its rule.");
-    expect(await said("body")).toContain("By rule: Nominee director? is Yes");
+    expect(await said(".live-side")).toContain("By rule: Nominee director? is Yes");
+    expect(await page.$eval('.live-side input[role=switch][aria-label="Nominee director"]', (el) => (el as HTMLInputElement).checked)).toBe(true);
     await button("Undo");
     await settle();
     expect(await paper()).not.toContain("is a nominee");
@@ -116,7 +119,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
 
   it("a section switched off and on keeps the words typed in it, and its number follows", async () => {
     const tick = async () => {
-      await page.locator(".live-sections ::-p-text(Bank account)").click();
+      await page.click(`.live-side input[role=switch][aria-label="Bank account"]`);
       await settle();
     };
     await page.evaluate(() => {
@@ -174,10 +177,11 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await page.keyboard.type("ZZ Bank");
     await page.keyboard.press("Enter");
     await settle();
-    expect(await said(".live-strip")).toContain("No blanks");
+    expect(await said(".live-strip")).toContain("Nothing missing");
   });
 
   it("copied and pasted, a field this document has stays a field; one from another document arrives as words", async () => {
+    await page.$eval(".tpl-paper h2", (el) => el.scrollIntoView({ block: "center" }));
     await page.click(".tpl-paper h2");
     await keys("a");
     await keys("c", "copy");
@@ -196,9 +200,10 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
 
   it("Ctrl+Z takes back a whole typed answer, and typing over a chosen field makes it text", async () => {
     await fillBox(box("bank.name"), "ZZ Bank");
+    await page.$eval(".tpl-paper h2", (el) => el.scrollIntoView({ block: "center" }));
     await page.click(".tpl-paper h2");
     await keys("z");
-    expect(await said(".live-strip")).toContain("3 blanks");
+    expect(await said(".live-strip")).toContain("3 to fill in");
     expect(await said(".tpl-status")).toBe("Saved as version 1.");
     await field(1);
     await page.keyboard.press("Escape");
@@ -265,44 +270,52 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await show({ live, made: live, source: null });
     await fillBox(box("closing"), "31 Dec 2024");
     expect(await paper()).not.toContain("1,000.00");
-    expect(await said(".live-strip")).toContain("1 blank");
+    expect(await said(".live-strip")).toContain("1 to fill in");
     await fillBox(box("closing"), "31 Dec 2025");
     expect(await paper()).toContain("fees USD 1,000.00.");
   });
 
-  it("the page is at the left and its questions at the right, in sight while the page scrolls; on a phone the page stands on top in a small window", async () => {
+  it("the page is at the left and its questions at the right, in sight while all of them fit; longer ones go with the page, and a phone shows one of the two", async () => {
     const at = (selector: string) => page.$eval(selector, (el) => (({ left, top, right, bottom, height }) => ({ left, top, right, bottom, height }))(el.getBoundingClientRect()));
     expect((await at(".live-page")).right).toBeLessThan((await at(".live-side")).left);
-    await page.evaluate(() => scrollTo(0, 120));
+    await page.setViewport({ width: 1440, height: 1600 });
     await settle();
-    expect((await at(".live-side")).top).toBeGreaterThanOrEqual(0);
+    expect(await page.$(".live-side[data-fits]")).not.toBeNull();
+    // Less high than the questions: nothing of them may be cut off, so they scroll with the page.
+    await page.setViewport({ width: 1440, height: 420 });
+    await settle();
+    expect(await page.$(".live-side[data-fits]")).toBeNull();
     await page.setViewport({ width: 390, height: 844 });
     await settle();
-    expect((await at(".live-pane")).height).toBeLessThanOrEqual(844 * 0.44 + 1);
-    await page.$eval(box("bank.name"), (el) => el.scrollIntoView({ block: "center" }));
-    await page.focus(box("bank.name"));
-    await new Promise((done) => setTimeout(done, 700));
-    const [pane, place, field] = [await at(".live-pane"), await at(".oak-field-on"), await at(box("bank.name"))];
-    expect(place.top).toBeGreaterThanOrEqual(pane.top);
-    expect(place.bottom).toBeLessThanOrEqual(pane.bottom);
-    expect(field.top).toBeGreaterThanOrEqual(pane.bottom);
+    const heights = async () => [(await at(".live-page")).height > 0, (await at(".live-side")).height > 0];
+    expect(await heights()).toEqual([true, false]);
+    await page.locator(".live-view ::-p-text(People and sections)").click();
+    await settle();
+    expect(await heights()).toEqual([false, true]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await page.setViewport({ width: 1440, height: 1000 });
   });
 
-  it("on a phone the page stays in view down to the last box, and neither it nor the bar at the foot hides the box one is in", async () => {
-    await page.setViewport({ width: 390, height: 700 });
+  it.each([[1440, 700], [1920, 800], [390, 700]])("at %i wide the page scrolls once, nothing in it by itself, and no bar hides the box one is in", async (width, height) => {
+    // Also on a slow phone: there a page that scrolled for the hidden paper pushed the box under the bar.
+    if (width < 860) await page.emulateCPUThrottling(12);
+    onTestFinished(async () => {
+      await page.emulateCPUThrottling(null);
+      await page.setViewport({ width: 1440, height: 1000 });
+    });
+    await page.setViewport({ width, height });
     const long = makeLiveExample({ type: "doc", content: Array.from({ length: 14 }, (_, i) => line("ZZ " + i + " {{zz.q" + i + "}}.")) }, {}, {});
     await show({ live: long, made: long, source: null });
+    if (width < 860) await page.locator(".live-view ::-p-text(People and sections)").click();
+    expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("body *")].filter((one) => /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1).map((one) => one.className))).toEqual([]);
     for (const at of [13, 0, 7]) {
       await page.focus(box("zz.q" + at));
       await new Promise((done) => setTimeout(done, 700));
       const seen = await page.evaluate((name) => {
-        const rect = (one: Element) => one.getBoundingClientRect();
-        const [paper, input, bar, place] = [rect(document.querySelector(".live-pane")!), rect(document.querySelector(name)!), rect(document.querySelector(".tpl-save-row.stuck")!), rect(document.querySelector(".oak-field-on")!)];
-        return { page: paper.top >= 0 && paper.height >= 150, place: place.top >= paper.top && place.bottom <= paper.bottom, box: input.top >= paper.bottom && input.bottom <= bar.top };
+        const [input, bar] = [document.querySelector(name)!, document.querySelector(".tpl-save-row.stuck")!].map((one) => one.getBoundingClientRect());
+        return input!.top >= 0 && input!.bottom <= bar!.top;
       }, box("zz.q" + at));
-      expect(seen, "question " + at).toEqual({ page: true, place: true, box: true });
+      expect(seen, "question " + at).toBe(true);
     }
     // A box half under the bar comes out from under it when it is tapped.
     await page.evaluate((name) => {
@@ -314,7 +327,6 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
     await page.mouse.click(x, top + 5);
     await new Promise((done) => setTimeout(done, 400));
     expect(await page.evaluate((name) => document.activeElement === document.querySelector(name) && document.activeElement!.getBoundingClientRect().bottom <= document.querySelector(".tpl-save-row.stuck")!.getBoundingClientRect().top, box("zz.q5"))).toBe(true);
-    await page.setViewport({ width: 1440, height: 1000 });
   });
 
   it("a blank is orange with a dashed line and its name, a value green; both are gone in what is saved and when the page is printed", async () => {
@@ -349,6 +361,7 @@ describe.skipIf(!existsSync(chromePath()))("the screen of a made document in Chr
   });
 
   it("a record value that was typed over offers the record's own again", async () => {
+    await page.$eval(".live-details summary", (el) => el.scrollIntoView({ block: "center" }));
     await page.click(".live-details summary");
     await fillBox(box("company.name"), "ZZ New Name Ltd.");
     expect((await paper()).match(/ZZ New Name Ltd\./g)).toHaveLength(2);

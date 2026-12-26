@@ -10,5 +10,7 @@ describe("docs/INVARIANTS.md", () => {
     expect(Number(counts[1])).toBe(numbers.length);
     expect([...counts[2].matchAll(/ (\d+)[;.]/g)].reduce((sum, match) => sum + Number(match[1]), 0)).toBe(numbers.length);
     expect(numbers.filter((number, i) => numbers.indexOf(number) !== i)).toEqual([]);
+    // Without a gap: what two branches add gets its last numbers where they are joined.
+    expect(numbers.map(Number).sort((a, b) => a - b)).toEqual(numbers.map((_, i) => i + 1));
   });
 });

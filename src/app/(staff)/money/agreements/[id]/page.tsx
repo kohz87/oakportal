@@ -5,6 +5,9 @@ import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import type { Ctx } from "@/lib/ctx/types";
 import { NotFoundError, PermissionError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { listReturnedScopes } from "@/server/agreements/list-returned-scopes";
+import { listScopeProblems } from "@/server/agreements/list-scope-problems";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
 import { AgreementActivationCard } from "./_components/AgreementActivationCard";
@@ -13,6 +16,7 @@ import { AgreementItemsCard } from "./_components/AgreementItemsCard";
 import { AgreementLetterCard } from "./_components/AgreementLetterCard";
 import { AgreementSigningCard } from "./_components/AgreementSigningCard";
 import { AgreementSummaryCard } from "./_components/AgreementSummaryCard";
+import { ScopeProblemsCard } from "./_components/ScopeProblemsCard";
 
 export const metadata: Metadata = { title: "Service agreement · Oakportal" };
 
@@ -40,7 +44,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     }
     throw err;
   }
-  const envelope = await loadAgreementEnvelope(ctx, view.generatedDocumentId);
+  const [envelope, scopeProblems, returned, canUpdate, canOpen] = await Promise.all([
+    loadAgreementEnvelope(ctx, view.generatedDocumentId),
+    listScopeProblems(ctx, id),
+    listReturnedScopes(ctx, id),
+    hasPermission(ctx, "billing", "update"),
+    hasPermission(ctx, "partials", "read"),
+  ]);
   return (
     <>
       <PageHead
@@ -53,6 +63,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         <AgreementSummaryCard view={view} />
         <AgreementActivationCard view={view} />
       </div>
+      <ScopeProblemsCard agreementId={id} problems={scopeProblems} returned={returned} canChange={canUpdate && ctx.actor !== "agent"} status={view.status} canOpen={canOpen} />
       {view.status === "DRAFT" ? <AgreementDraftEditor view={view} /> : <AgreementItemsCard view={view} />}
       <div className="grid min-340">
         <AgreementLetterCard view={view} />

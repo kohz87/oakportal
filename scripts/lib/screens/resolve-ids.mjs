@@ -22,11 +22,13 @@ export async function resolveIds(page) {
     envelope: ["/documents/esigning", "/documents/esigning/"],
     form: ["/documents/forms", "/documents/forms/"],
     template: ["/setup/templates", "/documents/generate?template="],
-    partial: ["/setup/partials", "/setup/partials/"],
+    partial: ["/setup/sections", "/setup/sections/"],
   };
   for (const [kind, [url, prefix, opener]] of Object.entries(lists)) {
     resolvedIds[kind] = (await firstRecordId(page, url, prefix, opener)) || process.env["CHECK_" + kind.toUpperCase() + "_ID"] || "";
   }
+  // A draft of the list opens at the last step of Generate documents, so its id stands in another link.
+  resolvedIds.generated ||= await firstRecordId(page, "/documents/generated?status=DRAFT", "/documents/generate?document=");
   // The first agreement link on the first company's Services tab; none is seeded, so this is usually empty.
   resolvedIds.agreement = resolvedIds.company
     ? (await firstRecordId(page, "/companies/" + resolvedIds.company + "?tab=services", "/money/agreements/")) || process.env.CHECK_AGREEMENT_ID || ""

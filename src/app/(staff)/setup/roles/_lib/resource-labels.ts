@@ -25,7 +25,7 @@ export const RESOURCE_LABELS: Record<PermissionResource, string> = {
   rules: "Deadline rules",
   calendar: "Business calendar",
   templates: "Document templates",
-  partials: "Partials",
+  partials: "Sections",
   connectors: "Connectors",
   mcp: "MCP and agents",
   backup: "Backup",

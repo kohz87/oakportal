@@ -1,7 +1,6 @@
-/* Document templates and partials: the Word-style editor (sticky toolbar and the A4 page). */
+/* Document templates and sections: the Word-style editor (sticky toolbar and the A4 page). */
 .tpl-editor{display:flex;flex-direction:column;gap:18px;min-width:0}
 .tpl-toolbar{position:sticky;top:var(--top-h,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
-.tpl-toolbar-flat{position:static;padding:0;background:none;box-shadow:none;border-radius:0}
 .tpl-toolbar .tpl-sep{width:1px;align-self:stretch;background:var(--hair);margin:0 4px}
 /* What belongs together stays together on a row, with more room between two groups than in one. */
 .tpl-toolbar-groups{column-gap:18px}.tpl-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
@@ -45,18 +44,15 @@
 .tpl-page-text{min-height:880px}
 /* The template editor with sections: the list and the chosen section's settings at the left, the text at the right. The paper keeps the width it prints on, and the left column gives way down to 300px. */
 .tpl-two{display:grid;grid-template-columns:minmax(300px,400px) minmax(min(var(--doc-width,794px),100% - 330px),1fr);gap:30px;align-items:start}
-.tpl-two.tpl-even{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tpl-two:has(>.tpl-side:empty){grid-template-columns:minmax(0,1fr)}.tpl-two:has(>.tpl-side:empty)>:is(.tpl-view,.tpl-side){display:none}.tpl-two>.tpl-side:empty~.tpl-editor{display:flex}
 .tpl-side{display:flex;flex-direction:column;gap:22px;min-width:0}.tpl-side .seg{align-self:flex-start}
-.tpl-view{display:none}
-.tpl-sec-list{margin:0 -14px}
-.tpl-sec-pick{display:block;width:100%;text-align:left;border:0;background:none;border-radius:14px;padding:13px 14px;cursor:pointer;font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
-.tpl-sec-pick:hover{background:var(--soft)}.tpl-sec-pick.on{background:var(--chosenBg)}
-.tpl-sec-use{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
 .tpl-sec-names{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
-.tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 24px}
+.tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 calc(var(--dock-h) + 96px)}
 .tpl-paper .tpl-sec+.tpl-sec{margin-top:22px}
-.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 14px #F1F5FE}
+/* What is chosen or under the mouse, in the list and on the paper. One that is off is not on the paper, unless it is chosen; wording of the library stands in the place of its line, to read only. */
+.tpl-paper .tpl-sec-hot{background:#F4F4F6;box-shadow:0 0 0 10px #F4F4F6}.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 10px #F1F5FE}.tpl-paper .tpl-sec-out,.tpl-paper .tpl-link-line{display:none}
+.tpl-paper .tpl-sec-off::before{content:"Off. Shown only while it is chosen.";display:block;margin-bottom:4px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#5F5F66}
+.tpl-paper .tpl-linked{cursor:default}.tpl-paper .tpl-linked .oak-field{cursor:default}.tpl-paper .tpl-linked-gone{background:#fde68a;color:#7c2d12;border-radius:3px;padding:2px 6px}.tpl-paper .tpl-linked-gone p{margin:0}
+.tpl-paper-empty .ProseMirror{display:none}.tpl-paper .tpl-start{margin:0;font:15px/1.5 var(--font-geist),Geist,sans-serif;color:#5F5F66}
 .tpl-paper .tpl-ref{border-bottom:1px dashed #6D28D9;cursor:default}.tpl-paper .tpl-ref::after{content:attr(data-label)}
 .tpl-paper .tpl-ref-gone{background:#fde68a;color:#7c2d12;border:0;border-radius:3px;padding:0 2px}
 /* A signature block, line for line as it prints (signatures/signature-lines.ts). */
@@ -70,7 +66,7 @@
 /* Numbers of a numbered section, drawn beside the text from number-decorations.ts: the same steps as on paper (number-styles.ts). */
 .tpl-paper .ProseMirror .tpl-num{position:relative;margin-left:36pt}.tpl-paper .tpl-num::before{content:attr(data-number);position:absolute;right:100%;width:36pt;text-indent:0;text-align:left;white-space:nowrap}
 .tpl-paper .ProseMirror .tpl-clauses{list-style:none;padding-left:0}.tpl-paper .ProseMirror .tpl-clauses>li>:not(.tpl-num){margin-left:36pt}
-.tpl-paper .tpl-sec-page{border-top:1px dashed #bbb;padding-top:8px}.tpl-paper .tpl-sec-page::before{content:"New page";display:block;margin-bottom:8px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
+.tpl-paper .tpl-sec-page{border-top:1px dashed #bbb;padding-top:8px}.tpl-paper .tpl-sec-page:not(.tpl-sec-off)::before{content:"New page";display:block;margin-bottom:8px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
 .tpl-paper .ProseMirror [style*="break-before"]{border-top:1px dashed #bbb;padding-top:10px}
 /* The ground of a field reaches 2px beyond its words by a shadow, which takes no room: lines break where they do on paper. Only to the right: to the left it would paint over the letter before. */
 /* A made document with live fields: green values, orange blanks, a violet line beside the person's own wording, and the box of one field. */
@@ -81,49 +77,51 @@
 @keyframes oak-field-now{from{background:#86EFAC}}.tpl-paper .oak-field-now{animation:oak-field-now 1.8s}@media (prefers-reduced-motion:reduce){.tpl-paper .oak-field-now{animation-duration:1ms}}
 .live-paper .ProseMirror :is(p,h1,h2,h3).oak-own{position:relative}.live-paper .oak-own::after{content:"";position:absolute;left:-14px;top:1px;bottom:1px;width:3px;border-radius:2px;background:#A78BFA}.live-paper .tpl-num.oak-own::after{left:calc(-36pt - 14px)}
 .live-strip{width:100%;max-width:var(--doc-width,794px);min-height:38px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:13.5px;color:var(--muted)}.live-strip-end{margin-left:auto}.live-warn{color:var(--amber)}
-/* A live document on its screen: the page at the left, its questions at the right, which stay in sight and scroll by themselves. The paper keeps the width it prints on, and the questions give way down to 300px. On a phone the page is a small window on top. */
+/* A live document on its screen: the page at the left, its questions at the right, all one page that scrolls once. The questions stay in sight only while all of them fit (use-side-in-sight.ts). The paper keeps the width it prints on, and the questions give way down to 300px. On a phone one of the two shows, with a switch above them. */
 .live-two[data-paper=LETTER],.fill-desk:has([data-paper=LETTER]){--doc-width:8.5in}
 .live-two,.fill-desk{display:grid;grid-template-columns:minmax(min(var(--doc-width,794px),100% - 328px),1fr) minmax(300px,400px);gap:20px 28px;align-items:start}.live-two:has(>.live-side:empty),.fill-desk:has(.live-side:empty){grid-template-columns:minmax(0,1fr)}.live-two>.live-side:empty{display:none}
-.live-page{display:flex;flex-direction:column;gap:14px;min-width:0}.live-side{display:flex;flex-direction:column;gap:16px;min-width:0;position:sticky;top:calc(var(--top-h,0px) + 16px);max-height:calc(100vh - var(--top-h,0px) - 110px);overflow-y:auto;scrollbar-width:thin;padding:1px 3px 18px 1px;border-radius:22px}
+.live-page{display:flex;flex-direction:column;gap:14px;min-width:0}.live-side{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:calc(var(--top-h,0px) + 12px)}.live-side[data-fits]{position:sticky;top:calc(var(--top-h,0px) + 16px)}.live-view{display:none}.live-page:not(:has(.oak-own)) .live-own-note{display:none}
 .live-side>*{flex:0 0 auto}.live-box{display:flex;flex-direction:column;gap:6px;min-width:0}.live-links{display:flex;flex-wrap:wrap;gap:2px 10px}.live-link{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--blue);cursor:pointer;text-align:left;overflow-wrap:anywhere}.live-link:hover{text-decoration:underline}
 .live-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}.live-details>summary::-webkit-details-marker{display:none}.live-details>summary h2{margin:0}.live-details>summary::after{content:"Show";font-size:13.5px;font-weight:600;color:var(--blue)}.live-details[open]>summary::after{content:"Hide"}.live-details[open]>summary{margin-bottom:18px}
-/* A box reached by keyboard stops clear of the bar at the foot, and on a phone of the page on top. */
-.live-side,.live-page{--live-pane:34vh}.live-side :is(input,select,textarea,button,summary){scroll-margin-block:16px 96px}
+/* A box reached by keyboard stops clear of the bar on top and the bar at the foot. */
+.live-side :is(input,select,textarea,button,summary){scroll-margin-block:calc(var(--top-h,0px) + 16px) calc(var(--dock-h,0px) + var(--fab-h,0px) + 96px)}
 .live-switch{display:flex;flex-direction:column;border-bottom:1px solid var(--hair)}.live-switch:last-child{border-bottom:0}.live-switch>.live-links{margin:-6px 0 10px 46px}.live-switch>.field{margin:2px 0 14px 46px}
+/* Somebody added to a list by hand: what the document prints about them, under their switch, and the way to add another. */
+.person-details{display:flex;flex-direction:column;gap:12px;margin:2px 0 14px 46px}.add-person{padding-top:14px}.add-person-open{display:flex;flex-direction:column;gap:8px}.add-person-open>b{font-size:13.5px}.add-person .check-row{flex-wrap:wrap;row-gap:2px}.add-person .check-row>.sub{flex:1 0 100%;margin:0;padding-left:26px;overflow-wrap:anywhere}.add-person-open>.sub,.add-person-open>.acts{margin:0}
 /* A document that cannot be made yet, with what decides it beside it: two cards of one height. */
-.fill-panel>.doc-panel,.doc-panel+.live-side{align-self:stretch}.doc-panel+.live-side{padding:0}.doc-panel+.live-side>.card{flex:1 1 auto}
-/* A resolution in its list: its switch, and its menu at the end of the line. */
-.res-items{list-style:none;margin:0;padding:0}.res-items:empty{display:none}.res-row{display:flex;align-items:flex-start;gap:8px}.res-row>.tgl{flex:1 1 auto;min-width:0;border-bottom:0}.res-row>.colsel{flex:none;margin-top:6px}.res-items>.live-switch>.form-warn{margin:0 0 10px 46px}.tpl-sec-list.res-clauses{margin:0}
+.fill-panel>.doc-panel,.doc-panel+.live-side{align-self:stretch}.doc-panel+.live-side>.card{flex:1 1 auto}
 /* How a question stands, beside the page: a dot, the edge of its box and, in the line under it, the words. */
 .field:is(.mark-open,.mark-filled,.mark-quiet)>span[id]:first-child{display:block!important}.field:is(.mark-open,.mark-filled,.mark-quiet)>span[id]:first-child::before{content:"";display:inline-block;box-sizing:border-box;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--green)}
 .field.mark-open>span[id]:first-child::before{background:var(--orange)}.field.mark-quiet>span[id]:first-child::before{background:none;border:1.5px solid var(--faint)}
 .field.mark-open .input:not([aria-invalid=true]){box-shadow:inset 0 0 0 1.5px var(--orange)}.live-open,.foot-note.live-open{color:var(--orange);font-weight:600}
-.live-shared{flex-wrap:nowrap;font-size:12.5px}.live-shared>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.live-shared>.live-link{flex:0 0 auto}
 .tpl-paper .oak-field-on{outline:1.5px solid #4338CA;outline-offset:-1.5px}
 @media (max-width:1240px){.live-two,.fill-desk{grid-template-columns:minmax(min(var(--doc-width,794px),100% - 318px),1fr) minmax(300px,350px);gap:18px}}
-@media (max-width:859.98px){.live-two,.fill-desk{display:flex;flex-direction:column;align-items:stretch}.live-side{position:static;max-height:none;overflow:visible}.live-page{position:sticky;top:var(--top-h,0px);z-index:15;gap:8px;padding:8px 0 10px;background:var(--bg)}.live-page .tpl-toolbar{position:static}.live-pane{max-height:var(--live-pane);overflow-y:auto;border-radius:6px}.live-side :is(input,select,textarea,button,summary){scroll-margin-block:calc(var(--top-h,0px) + var(--live-pane) + 140px) calc(var(--dock-h,0px) + var(--fab-h,0px) + 96px)}}
+@media (max-width:859.98px){.live-two,.fill-desk{display:flex;flex-direction:column;align-items:stretch}.live-side[data-fits]{position:static}.live-page .tpl-toolbar{position:static}.live-view{display:block;order:-1}.live-two[data-view=paper]>.live-side,.live-two[data-view=side]>.live-page{display:none}}
+/* A made document at the last step: its tabs over its own editor, whose bar with Save and what follows stays at the foot. */
+.draft-desk{display:flex;flex-direction:column;min-width:0}.draft-desk>[id]{min-width:0}.draft-done{display:flex;flex-wrap:wrap;gap:10px}.doc-tabs+[role=tabpanel]>.card{border-top-left-radius:0}.fill-step>.sent-row.boxed{background:var(--card);box-shadow:var(--shadow)}.doc-tabs+[role=tabpanel] :is(.live-page,.tpl-editor)>.tpl-toolbar:first-child{border-top-left-radius:0}
 /* Generate documents: the tabs of the documents stand over the page and joined to its toolbar, with the questions beside both. */
 .fill-desk{row-gap:0;grid-template-rows:auto 1fr}.fill-panel,.fill-panel>.live-two{display:contents}.fill-desk>.doc-tabs,.fill-desk .live-page,.fill-panel>.card{grid-column:1}.fill-desk .live-side{grid-column:2;grid-row:1/span 2}.doc-tabs+.fill-panel :is(.tpl-toolbar,.live-page>.card:first-child,.doc-panel){border-top-left-radius:0}.fill-panel .tpl-toolbar{z-index:19}
-@media (max-width:859.98px){.fill-desk{gap:0}.fill-desk .live-side{margin-top:18px}.doc-tabs+.fill-panel .live-page{padding-top:0}}
-@media (max-width:600px){.live-side,.live-page{--live-pane:30vh}.live-strip{gap:4px 12px}.live-strip-end{font-size:12px}}
+@media (max-width:859.98px){.fill-desk{gap:0}.fill-desk .live-side{margin-top:18px}.doc-tabs+.fill-panel .live-page{padding-top:0}.fill-desk .live-view{margin-bottom:14px}.fill-desk .live-two[data-view=side] .live-side{margin-top:14px}}
+@media (max-width:600px){.live-strip{gap:4px 12px}.live-strip-end{font-size:12px}}
 .live-questions{display:flex;flex-direction:column;gap:22px}.live-answer{display:flex;flex-direction:column;gap:6px}
 .live-pop{position:absolute;z-index:45;width:360px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:22px;border-radius:18px;background:var(--card);box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35)}.live-pop>form,.live-pop>div{display:flex;flex-direction:column;gap:16px}.live-pop>div>h3,.live-pop>div>p{margin:0}.live-pop .btn{justify-content:center}.live-pop-from{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:600px){.live-pop{position:fixed;left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;max-height:80vh;overflow-y:auto}.live-strip-end{margin-left:0}}
-@media (max-width:1100px){.tpl-two{grid-template-columns:minmax(0,1fr);gap:18px}.tpl-view{display:block}.tpl-show-text>.tpl-side,.tpl-show-side>.tpl-editor{display:none}}
-@media (max-width:1100px){.tpl-two.tpl-even{grid-template-columns:minmax(0,1fr)}}
-/* New from sections on a wide screen: the new template stays in view beside a long list, and scrolls by itself when it is taller than the screen. */
-@media (min-width:1101px){.tpl-even>.tpl-editor{position:sticky;top:calc(var(--top-h,0px) + 16px)}.tpl-even>.tpl-editor>.card{max-height:calc(100vh - var(--top-h,0px) - 120px);box-sizing:border-box;overflow-y:auto}}
+@media (max-width:1100px){.tpl-two{grid-template-columns:minmax(0,1fr);gap:18px}}
 /* On a phone the toolbar is one row that scrolls sideways. Its menus open at the foot of the screen, over everything, because the row would cut them off. */
-@media (max-width:600px){.tpl-toolbar:not(.tpl-toolbar-flat){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tpl-toolbar:not(.tpl-toolbar-flat)>*{flex:0 0 auto}.tpl-toolbar:has([aria-expanded="true"]){z-index:60}.tpl-toolbar:not(.tpl-toolbar-flat) .tpl-pop-list{position:fixed;inset:auto 12px calc(var(--dock-h) + 12px);width:auto;max-width:none;max-height:60vh;overflow-y:auto}}
-/* New from sections: a picked section with its choice under its name, templates that cannot be used, and references that lose their section. */
-.li.tpl-picked{align-items:center;padding:16px 2px}.tpl-picked .seg{align-self:flex-start;margin:10px 0 4px}.li.tpl-picked .a .tpl-warn{color:var(--amber)}
-.tpl-greyed{opacity:.55}
-.tpl-lost{font-size:13.5px;overflow-wrap:anywhere}.tpl-lost ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
-.tpl-partial-card{align-self:flex-start}.tpl-toolbar-end{margin-left:auto;display:inline-flex}
-.tpl-partial .tpl-paper{max-width:none;min-height:0;padding:18px 20px}
-.tpl-partial .tpl-paper .ProseMirror{min-height:260px}
+@media (max-width:600px){.tpl-toolbar:not(.tpl-toolbar-wrap){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tpl-toolbar:not(.tpl-toolbar-wrap)>*{flex:0 0 auto}.tpl-toolbar:has(.tpl-pop-list){z-index:60}.tpl-toolbar .tpl-pop-list{position:fixed;inset:auto 12px calc(var(--dock-h) + 12px);width:auto;max-width:none;max-height:60vh;overflow-y:auto}}
+/* The page of a section of the library: its settings at the left follow the page, without a scroller of their own; its wording is on a short sheet. On a small screen both stand under each other. */
+.tpl-lib .tpl-side{gap:16px}.tpl-lib .tpl-paper{min-height:420px}.tpl-lib .tpl-paper .ProseMirror{min-height:280px}.tpl-lib .tpl-paper>.tpl-num{position:relative;margin:0 0 var(--doc-after,8pt) 36pt}
+@media (min-width:1101px){:is(.tpl-lib,.tpl-follow)>.tpl-side{position:sticky;top:min(calc(var(--top-h,0px) + 16px),calc(100vh - var(--side-h,0px) - 96px))}}
+.tpl-lib-card{display:flex;flex-direction:column;gap:16px}.tpl-lib-card>*{margin:0}.tpl-lib-links{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.tpl-lib-links a{font-weight:600}
+/* On a small screen where a section is used stands under its wording: a long list would push the wording off the screen. */
+@media (max-width:1100px){.tpl-lib>.tpl-side{display:contents}.tpl-lib-used{order:1}}
+/* The whole name of a section is seen: in its box, over its page and in the list. */
+textarea.input.tpl-lib-name{min-height:0;resize:none}.head:has(~.tpl-lib) h1{display:block;overflow:visible}.tpl-lib-list table.t td[data-l="Section"] :is(b,a.row-link){display:inline;overflow:visible}
+/* A phone shows a section of the library as its name with the rest on one line under it; the toolbar of its page, some rows high there, does not follow the page. */
+@media (max-width:640px){.tpl-lib-list table.t tbody tr:has(>[data-l]){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);padding:10px 2px}.tpl-lib-list table.t tbody td[data-l="Section"]{grid-column:1/-1}.tpl-lib-list table.t tbody td[data-l="Section"]::before{display:none}.tpl-toolbar.tpl-toolbar-wrap{position:static}.tpl-toolbar.tpl-toolbar-wrap:has(.tpl-pop-list){position:relative}}
+.tpl-toolbar-more{display:flex;flex-wrap:wrap;gap:6px 18px;flex:1 0 100%;padding-top:8px;border-top:1px solid var(--hair)}
 /* The {{codes}} of a template. A field looks as in a document being filled in (.oak-field-filled above): its plain name stands before its code, which stays in the text without size and comes back when the cursor touches it. The joiners (2060)
-   keep what stands against the field on its line, as they would a value. One that prints for each person has a dotted line; what is no field, a repeat or a partial, is grey. */
+   keep what stands against the field on its line, as they would a value. One that prints for each person has a dotted line; what is no field, a repeat or a section of the library, is grey. */
 .tpl-token{background:#EDEDF0;color:#52525B;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .tpl-token-code{font-size:0;line-height:0}.tpl-paper .tpl-token-named{cursor:text}.tpl-token-named::before{content:attr(data-label) "\2060"}.tpl-token-named::after{content:"\2060"}
 .tpl-paper .tpl-token-each{border-bottom:1.5px dotted #15803D}
@@ -133,11 +131,13 @@
 .word-editor{height:calc(100vh - 260px);min-height:480px;min-width:0;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
 .bulk-list.stacked li{flex-direction:column;justify-content:flex-start;gap:2px}
 @media (max-width:900px){.tpl-save-row.stuck{bottom:calc(var(--dock-h) + 8px)}}
+/* The bar of a library section stays one row on a phone: its words make room for the buttons. A refusal, which can be long, stands above them. */
+@media (max-width:600px){.tpl-lib-save>.tpl-status:not(.form-error){flex:1 1 0;min-width:0}}
 .tpl-status{font-size:13px;color:var(--muted)}
-/* The Details card folds to one line. The whole head opens it: its button stretches over it. */
-.tpl-fold{position:relative}.tpl-fold .s{overflow-wrap:anywhere}.tpl-fold-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.tpl-fold-btn::after{content:"";position:absolute;inset:-8px;border-radius:14px}
-.tpl-fold-btn:focus-visible{outline:0}.tpl-fold-btn:focus-visible::after{outline:2px solid var(--violet)}.tpl-fold-btn svg{transition:transform .15s}.tpl-fold-btn[aria-expanded=false] svg{transform:rotate(-90deg)}@media (prefers-reduced-motion:reduce){.tpl-fold-btn svg{transition:none}}.tpl-form-grid[hidden]{display:none}
 .tpl-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-form-grid{grid-template-columns:minmax(0,1fr)}}
 .tpl-form-grid>.field:last-child,.tpl-margins{grid-column:1/-1}.tpl-margins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-margins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpl-preview{padding:28px 32px;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
 @media (max-width:600px){.tpl-paper{padding:28px 18px;min-height:0}.tpl-paper .ProseMirror{min-height:520px}.tpl-page-text{min-height:520px}}
+/* What an older template turned into, and wording of the library that changed, before a publish. */
+.tpl-turned ul{margin:4px 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;overflow-wrap:anywhere}
+.tpl-changed{margin:12px 0 0;display:flex;flex-direction:column;gap:12px}.tpl-changed dt{font-weight:600;font-size:14px}.tpl-changed dd{margin:2px 0 0;color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}

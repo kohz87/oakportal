@@ -6,6 +6,7 @@ import { paragraphLookSchema } from "@/lib/templates/block-look/block-look-schem
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { OAK_TAB, TAB_HTML } from "@/lib/templates/tabs/tab-html";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { readEditableHtml } from "@/server/generation/read-editable-html";
 import { prepareTemplateWrite } from "@/server/templates/prepare-template-write";
@@ -61,8 +62,8 @@ describe("a tab in the text", () => {
 
   it("is the same in every editor, one piece to delete, and goes to the page and the Word file as a tab with its stops", async () => {
     for (const options of [{ sections: true }, {}, { live: { made: null, onField: () => undefined } }] as const) expect(open(tabbed, options).getJSON().content![0]!.content!.map((one) => one.type)).toEqual(["text", OAK_TAB, "text"]);
-    const editor = open(tabbed);
-    editor.commands.setTextSelection(3);
+    const editor = open({ type: "doc", content: [{ type: "oakSection", attrs: newSectionAttrs("a", "ZZ", "required"), content: (tabbed as { content: object[] }).content }] });
+    editor.commands.setTextSelection(4);
     setParagraphLook(editor, { tabs: [144] });
     const html = renderTemplateHtml({ contentJson: prepareTemplateWrite(editor.getJSON() as TiptapNode).contentJson, data: {}, partials: [] });
     expect(html).toContain("ZZ To" + TAB_HTML + "ZZ value");
@@ -73,9 +74,9 @@ describe("a tab in the text", () => {
     expect(xml).toMatch(/<w:tab w:val="left" w:pos="2880"\/>/);
     expect(xml).toContain("<w:tab/>");
 
-    const [first] = editor.state.doc.firstChild!.children;
-    editor.commands.setNodeSelection(1 + first!.nodeSize);
+    const [first] = editor.state.doc.firstChild!.firstChild!.children;
+    editor.commands.setNodeSelection(2 + first!.nodeSize);
     editor.commands.deleteSelection();
-    expect(editor.getText()).toBe("ZZ ToZZ value");
+    expect(editor.state.doc.textContent).toBe("ZZ ToZZ value");
   });
 });

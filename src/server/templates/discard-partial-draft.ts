@@ -5,7 +5,7 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { requirePersonWriter } from "./require-person-writer";
 
-// Drops the unpublished draft. The published partial is untouched.
+// Drops the unpublished draft. The published section is untouched.
 export async function discardPartialDraft(ctx: Ctx, partialId: string): Promise<void> {
   requirePersonWriter(ctx);
   await requirePermission(ctx, "partials", "update");
@@ -17,7 +17,7 @@ export async function discardPartialDraft(ctx: Ctx, partialId: string): Promise<
       action: "PARTIAL_DRAFT_DISCARDED",
       resource: "partials",
       resourceId: partialId,
-      summary: "Discarded the draft of partial " + draft.name,
+      summary: "Discarded the draft of section " + draft.name,
     });
   });
 }

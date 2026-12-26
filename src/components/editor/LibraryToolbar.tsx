@@ -1,0 +1,35 @@
+"use client";
+
+import type { Editor } from "@tiptap/react";
+import { insertSignature } from "./insert-signature";
+import { LetterControls } from "./LetterControls";
+import { linkNodes } from "./link-nodes";
+import { ListButtons } from "./ListButtons";
+import { PartialMenu, type PartialOption } from "./PartialMenu";
+import { ShortToolbar } from "./ShortToolbar";
+import { ToolbarButton } from "./ToolbarButton";
+
+// The toolbar of a section of the library. Under More: font, lists, a signature block, another section.
+export function LibraryToolbar({ editor, sections }: { editor: Editor | null; sections: readonly PartialOption[] }) {
+  if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
+  return (
+    <ShortToolbar editor={editor}>
+      <span className="tpl-group">
+        <LetterControls editor={editor} />
+      </span>
+      <ListButtons editor={editor} />
+      <span className="tpl-group">
+        <ToolbarButton
+          label="Signature block"
+          onClick={() => {
+            editor.view.dispatch(insertSignature(editor.state, ""));
+            editor.commands.focus();
+          }}
+        >
+          Signature block
+        </ToolbarButton>
+        <PartialMenu partials={sections} onPick={(one) => editor.chain().focus().insertContent(linkNodes(one)).run()} />
+      </span>
+    </ShortToolbar>
+  );
+}

@@ -1,15 +1,33 @@
+import type { GeneratedDocumentStatus } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
+import type { UnfinishedGeneration } from "./drafts/list-wizard-drafts";
 import { loadSignedDates } from "./load-signed-dates";
 import { generatedListWhere } from "./generated-list-where";
 import { listGeneratedDocumentsSchema } from "./schemas";
 import { sortGeneratedIds } from "./sort-generated-ids";
 
+/** A row of the list. step: set for a generation that has made nothing yet, the step it was left at. */
+export type ListedDocument = {
+  id: string;
+  title: string;
+  status: GeneratedDocumentStatus;
+  companyId: string | null;
+  companyName: string;
+  templateName: string;
+  createdByName: string;
+  finalizedAt: Date | null;
+  signedAt: Date | null;
+  updatedAt: Date;
+  step?: number;
+};
+
 // One page of the generated documents, last changed first unless a column sort is given (archived ones only when asked for; one batch's documents when a batch is given). Search matches the title, the company name or the template name.
-export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
+// Generations that have made nothing yet stand among them when they are given (listGenerationWork).
+export async function listGeneratedDocuments(ctx: Ctx, input: unknown, drafts: readonly UnfinishedGeneration[] = []): Promise<ListedDocument[]> {
   const filters = parseOrThrow(listGeneratedDocumentsSchema, input);
   await requirePermission(ctx, "generation", "read");
   const db = getScopedDb(ctx);
@@ -28,7 +46,7 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
     updatedAt: true,
   } as const;
   // A column sort puts the whole match in order first (only its sort fields are read), then the page's rows are read in that order.
-  const sortedIds = filters.sort ? await sortGeneratedIds(ctx, where, filters.sort, filters.page, filters.limit) : null;
+  const sortedIds = filters.sort || drafts.length > 0 ? await sortGeneratedIds(ctx, where, filters.sort, filters.page, filters.limit, drafts) : null;
   const rows = sortedIds
     ? await db.generatedDocument.findMany({ where: { id: { in: sortedIds } }, select }).then((found) => sortedIds.flatMap((id) => found.filter((row) => row.id === id)))
     : await db.generatedDocument.findMany({ where, orderBy: [{ updatedAt: "desc" }, { id: "asc" }], skip: (filters.page - 1) * filters.limit, take: filters.limit, select });
@@ -42,7 +60,7 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
   ]);
   const companyNames = new Map(companyRows.map((row) => [row.id, row.name]));
   const templateNames = new Map(templateRows.map((row) => [row.id, row.name]));
-  return rows.map((row) => ({
+  const listed = rows.map((row): ListedDocument => ({
     id: row.id,
     title: row.title,
     status: row.status,
@@ -54,5 +72,6 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
     signedAt: signedDates.get(row.id) ?? null,
     updatedAt: row.updatedAt,
   }));
+  return sortedIds && drafts.length > 0 ? sortedIds.flatMap((id) => listed.find((row) => row.id === id) ?? drafts.find((row) => row.id === id) ?? []) : listed;
 }
 

@@ -80,6 +80,24 @@ describe("plainAuditSummary", () => {
     }
   });
 
+  it("says section where older entries said partial or standard clause, and leaves names alone", () => {
+    const said: [string, string][] = [
+      ["Created partial Annual return", "Created section Annual return"],
+      ["Saved partial partial-2026-notice", "Saved section partial-2026-notice"],
+      ["Saved a draft of partial Annual return", "Saved a draft of section Annual return"],
+      ["Discarded the draft of partial Annual return", "Discarded the draft of section Annual return"],
+      ["Archived partial Annual return", "Archived section Annual return"],
+      ["Restored partial Annual return", "Restored section Annual return"],
+      ["Restored version 3 of partial Annual return", "Restored version 3 of section Annual return"],
+      ["Removed partial Annual return from the recycle bin for good", "Removed section Annual return from the recycle bin for good"],
+      ["Proposed moving partial Annual return to the recycle bin.", "Proposed moving section Annual return to the recycle bin."],
+      ["Made sections of template Board resolution standard clauses", "Saved sections of template Board resolution to the library"],
+      ["Created template Partial payment", "Created template Partial payment"],
+      ["Restored template Notice of partial release", "Restored template Notice of partial release"],
+    ];
+    for (const [stored, read] of said) expect(plainAuditSummary(stored)).toBe(read);
+  });
+
   it("leaves other text alone, including upper-case names", () => {
     expect(plainAuditSummary("Synced ACRA records for Kopi Lane Holdings")).toBe("Synced ACRA records for Kopi Lane Holdings");
   });

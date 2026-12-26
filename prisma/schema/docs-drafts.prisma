@@ -25,9 +25,12 @@ model TemplatePartialDraft {
   savedById   String
   name        String                  @db.VarChar(100)
   displayName String?                 @db.VarChar(200)
+  // header and settings are empty in a draft that does not change them: publishing it keeps the published ones. An empty text takes the heading away.
+  header      String?                 @db.VarChar(200)
   description String?
   category    TemplatePartialCategory @default(OTHER)
   contentJson Json
+  settings    Json?
   createdAt   DateTime                @default(now())
   updatedAt   DateTime                @updatedAt
   workspace   Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)

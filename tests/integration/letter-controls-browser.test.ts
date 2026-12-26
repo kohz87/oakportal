@@ -28,7 +28,13 @@ describe.skipIf(!existsSync(chromePath()))("the font and size controls in Chrome
     show = await openLiveScreen(page);
   }, 60_000);
   afterAll(() => browser?.close());
-  beforeEach(() => show({ live: LIVE, made: LIVE, source: null }));
+  // Font and size are under More.
+  const open = async () => {
+    await show({ live: LIVE, made: LIVE, source: null });
+    await page.locator(".tpl-toolbar ::-p-text(More)").click();
+    await page.waitForSelector('select[aria-label="Font"]');
+  };
+  beforeEach(open);
 
   const settle = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 40))));
   const FONT = 'select[aria-label="Font"]';
@@ -103,7 +109,7 @@ describe.skipIf(!existsSync(chromePath()))("the font and size controls in Chrome
     });
     await settle();
     expect(await lookOf("ZZ odd")).toEqual(["Liberation Serif", 11.5]);
-    await page.locator('::-p-aria([name="Save document"][role="button"])').click();
+    await page.locator('::-p-aria([name="Save"][role="button"])').click();
     await page.waitForFunction(() => (window as unknown as Win).saves.length > 0);
     const { doc, state } = JSON.parse(await page.evaluate(() => (window as unknown as Win).saves.at(-1)!.json));
     const saved = JSON.stringify(checkLiveJson({ contentJson: doc, liveState: state }, LIVE).doc);
@@ -163,16 +169,15 @@ describe.skipIf(!existsSync(chromePath()))("the font and size controls in Chrome
     expect([await focused(), await lookOf("ZZ last")]).toEqual(["the text", ["Liberation Serif", 20]]);
   });
 
-  it("on a phone the toolbar stays one row, and the size list opens inside the screen", async () => {
+  it("on a phone the size list opens inside the screen", async () => {
     await page.setViewport({ width: 390, height: 800 });
-    await show({ live: LIVE, made: LIVE, source: null });
+    await open();
     try {
       await page.evaluate(() => document.querySelector('button[aria-label="Font size, list"]')!.scrollIntoView({ inline: "center", block: "nearest" }));
       await page.click('button[aria-label="Font size, list"]');
       await settle();
       if (process.env.OAK_SHOT) await page.screenshot({ path: process.env.OAK_SHOT + "-phone.png" });
-      const [bar, list] = await page.evaluate(() => [".tpl-toolbar", ".tpl-size-list"].map((one) => { const { left, right, height } = document.querySelector(one)!.getBoundingClientRect(); return { left, right, height }; }));
-      expect(bar!.height).toBeLessThan(70);
+      const [, list] = await page.evaluate(() => [".tpl-toolbar", ".tpl-size-list"].map((one) => { const { left, right, height } = document.querySelector(one)!.getBoundingClientRect(); return { left, right, height }; }));
       expect(list!.left).toBeGreaterThanOrEqual(0);
       expect(list!.right).toBeLessThanOrEqual(390);
       expect(list!.height).toBeGreaterThan(80);

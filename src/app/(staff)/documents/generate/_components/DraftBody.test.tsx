@@ -1,0 +1,32 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { DraftBody } from "./DraftBody";
+
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("@/server/generation/live/load-live-editor", () => ({ loadLiveEditor: async () => ({ number: 7 }) }));
+vi.mock("../../generated/[id]/edit/_components/LiveEditor", () => ({ LiveEditor: ({ number, repaired }: { number: number; repaired: boolean }) => "LIVE EDITOR " + number + (repaired ? " MENDED" : "") }));
+vi.mock("../../generated/[id]/_components/DocumentEditor", () => ({ DocumentEditor: () => "HTML EDITOR" }));
+vi.mock("../../generated/[id]/_components/WordDocumentEditorLoader", () => ({ WordDocumentEditorLoader: () => "WORD EDITOR" }));
+
+const base = { id: "g1", title: "ZZ UX TEST Letter", revision: 3, html: "<p>ZZ UX TEST text</p>", isWord: false, companyId: "c1", live: null as object | null, repaired: false, stops: [] as string[] };
+const render = async (doc: Partial<typeof base>) => renderToStaticMarkup(await DraftBody({ ctx: { userId: "u" } as never, doc: { ...base, ...doc } as never }));
+
+describe("the editor of a made draft", () => {
+  it("is the one its text needs", async () => {
+    expect(await render({ live: {} })).toBe("LIVE EDITOR 7");
+    expect(await render({ live: {}, repaired: true })).toBe("LIVE EDITOR 7 MENDED");
+    expect(await render({})).toBe("HTML EDITOR");
+    expect(await render({ html: "<p></p>" })).toContain("Nothing to edit yet");
+  });
+
+  it("has what keeps the document from being finalised above it, once, whatever the editor", async () => {
+    const stops = ["“ZZ Foot” was missing when ZZ UX TEST Letter was made."];
+    for (const doc of [{ live: {}, stops }, { stops }, { isWord: true, html: "", stops }]) expect((await render(doc)).split("was missing when")).toHaveLength(2);
+  });
+
+  it("is the Word editor for a Word document, with a link to its Word file", async () => {
+    const html = await render({ isWord: true, html: "" });
+    expect(html).toContain('href="/documents/generated/g1/docx"');
+    expect(html).toContain("WORD EDITOR");
+  });
+});

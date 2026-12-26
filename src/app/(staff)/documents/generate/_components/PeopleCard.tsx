@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 import { FieldWarning } from "@/components/ui/FieldWarning";
 import { Pill } from "@/components/ui/Pill";
@@ -22,11 +23,13 @@ export interface PeopleCardProps {
   error: string | null;
   onToggle: (companyId: string, tag: string, party: Party, single: boolean) => void;
   onAnswer: (companyId: string, tag: string, personKey: string, field: string, value: string) => void;
+  /** What else stands under a list. */
+  under?: (section: PersonQuestionSection) => ReactNode;
 }
 
 // The People card: for each section and company, a picker for who is listed and the questions for each picked person. Nobody is listed
 // until picked, except where the template says everyone.
-export function PeopleCard({ sections, chosen, answers, problems, answerProblems = [], loading, error, onToggle, onAnswer }: PeopleCardProps) {
+export function PeopleCard({ sections, chosen, answers, problems, answerProblems = [], loading, error, onToggle, onAnswer, under }: PeopleCardProps) {
   if (!loading && !error && sections.length === 0) return null;
   const missing = problems.length > 0 || answerProblems.length > 0;
   // A typed answer that is wrong sits under its field. A blank one still needed, and a total that does not add up, go at the foot, so
@@ -79,6 +82,7 @@ export function PeopleCard({ sections, chosen, answers, problems, answerProblems
                   onRemove={() => onToggle(company.companyId, section.section, party, section.rule.single)}
                 />
               ))}
+              {under?.(section)}
               {problems
                 .filter((problem) => problem.companyId === company.companyId && problem.tag === section.section)
                 .map((problem) => (

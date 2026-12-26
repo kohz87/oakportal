@@ -1,12 +1,13 @@
 import "./load-test-env";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
+import { claimWizardDraft } from "@/server/generation/drafts/claim-wizard-draft";
 import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
-import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
 import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { discardPartialDraft } from "@/server/templates/discard-partial-draft";
@@ -56,6 +57,20 @@ describe("generate wizard drafts (integration)", () => {
     expect(await auditActions(user.workspaceId, "generation")).toEqual(["WIZARD_DRAFT_SAVED", "WIZARD_DRAFT_UPDATED", "WIZARD_DRAFT_DELETED"]);
   });
 
+  it("two windows on one draft: the one that is behind may not write over the other", async () => {
+    const user = await makeVaultUser("wizard-draft-windows", GRANTS);
+    const state = { step: 2, templateIds: ["zz"], companyIds: [user.company.id], category: "All", query: "", masterValues: {} };
+    const saved = await saveWizardDraft(user.ctx, { state });
+    const seenAt = (await getWizardDraft(user.ctx, saved.id)).savedAt;
+    await new Promise((done) => setTimeout(done, 5));
+    const first = await saveWizardDraft(user.ctx, { id: saved.id, seenAt, state: { ...state, masterValues: { note: "ZZ first window" } } });
+    await expect(saveWizardDraft(user.ctx, { id: saved.id, seenAt, state: { ...state, masterValues: { note: "ZZ second window" } } })).rejects.toThrow(/changed in another window/);
+    expect((await getWizardDraft(user.ctx, saved.id)).state.masterValues).toEqual({ note: "ZZ first window" });
+    // It goes on saving while somebody types: that is told once, and again with another step.
+    await saveWizardDraft(user.ctx, { id: saved.id, seenAt: first.updatedAt.toISOString(), state: { ...state, step: 3 } });
+    expect(await auditActions(user.workspaceId, "generation")).toEqual(["WIZARD_DRAFT_SAVED", "WIZARD_DRAFT_UPDATED"]);
+  });
+
   it("works out where the people of an older draft were found", async () => {
     const user = await makeVaultUser("wizard-draft-origins", GRANTS);
     const contact = async (fullName: string) => db.contact.create({ data: { workspaceId: user.workspaceId, contactType: "INDIVIDUAL", fullName } });
@@ -68,7 +83,7 @@ describe("generate wizard drafts (integration)", () => {
     expect(own).toEqual({ a: { person: "contact:" + left.id, origin: "listed" }, b: { person: "contact:" + found.id }, c: { person: "officer:" + post.id, origin: "listed" }, d: { text: "ZZ Typed" } });
   });
 
-  it("keeps drafts private to their owner and masks ID numbers in the list", async () => {
+  it("keeps drafts private to their owner and lists nothing that was typed in them", async () => {
     const owner = await makeVaultUser("wizard-draft-owner", GRANTS);
     const role = await makeRole(owner.workspaceId, GRANTS);
     const colleague = await makeUser({ name: "Arjun Nair" });
@@ -76,15 +91,15 @@ describe("generate wizard drafts (integration)", () => {
     const other = personCtx(colleague.id, owner.workspaceId, role.id);
     const state = { step: 3, templateIds: ["tpl-kept"], companyIds: [], category: "All", query: "", masterValues: { "signer.idNumber": "S1234567D", note: "Harbourline Logistics" } };
     const saved = await saveWizardDraft(owner.ctx, { state });
-    const listed = (await listWizardDrafts(owner.ctx)).drafts;
+    const listed = await listWizardDrafts(owner.ctx);
     expect(listed).toHaveLength(1);
-    const shown = listed[0]?.values.map((item) => item.value).join(" ") ?? "";
-    expect(shown).not.toContain("S1234567D");
-    expect(shown).toContain("Harbourline Logistics");
-    expect((await listWizardDrafts(other)).drafts).toEqual([]);
+    expect(listed[0]).toMatchObject({ id: saved.id, status: "DRAFT", step: 3 });
+    // Nothing that was typed is in the list, an ID number least of all.
+    expect(JSON.stringify(listed)).not.toMatch(/S1234567D|Harbourline Logistics/);
+    expect(await listWizardDrafts(other)).toEqual([]);
     await expect(getWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
     await expect(deleteWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
-    await expect(saveWizardDraft(other, { id: saved.id, state })).rejects.toBeInstanceOf(NotFoundError);
+    await expect(saveWizardDraft(other, { id: saved.id, state })).rejects.toMatchObject({ kind: "gone" });
     // The audit entry never carries the typed values.
     const audit = await db.auditLog.findMany({ where: { workspaceId: owner.workspaceId, resource: "generation" } });
     expect(JSON.stringify(audit)).not.toContain("S1234567D");
@@ -98,22 +113,11 @@ describe("generate wizard drafts (integration)", () => {
     await expect(saveWizardDraft(full.ctx, { state: { ...state, step: 9 } })).rejects.toBeInstanceOf(ValidationError);
     // A batch with no document in it is not worth saving, so no empty draft is made.
     await expect(saveWizardDraft(full.ctx, { state: { ...state, templateIds: [] } })).rejects.toThrow(/Add at least one template/);
-    expect((await listWizardDrafts(full.ctx)).drafts).toEqual([]);
+    expect(await listWizardDrafts(full.ctx)).toEqual([]);
     const saved = await saveWizardDraft(full.ctx, { state });
-    await deleteWizardDraft(full.ctx, saved.id, "generated");
+    await db.$transaction((tx) => claimWizardDraft(tx as unknown as ScopedTx, full.ctx, { id: saved.id, seenAt: saved.updatedAt.toISOString() }, "zz-batch"));
     expect(await auditActions(full.workspaceId, "generation")).toContain("WIZARD_DRAFT_COMPLETED");
-    expect((await listWizardDrafts(full.ctx)).drafts).toEqual([]);
-  });
-
-  it("says an older draft is left out only when there are more than the list holds", async () => {
-    const user = await makeVaultUser("wizard-draft-limit", GRANTS);
-    const state = { step: 1, templateIds: ["tpl-kept"], companyIds: [], category: "All", query: "", masterValues: {} };
-    for (let i = 0; i < WIZARD_DRAFT_LIST_LIMIT; i += 1) await saveWizardDraft(user.ctx, { state });
-    expect(await listWizardDrafts(user.ctx)).toMatchObject({ older: false });
-    await saveWizardDraft(user.ctx, { state });
-    const listed = await listWizardDrafts(user.ctx);
-    expect(listed.older).toBe(true);
-    expect(listed.drafts).toHaveLength(WIZARD_DRAFT_LIST_LIMIT);
+    expect(await listWizardDrafts(full.ctx)).toEqual([]);
   });
 });
 

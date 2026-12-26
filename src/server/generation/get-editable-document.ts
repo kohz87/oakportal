@@ -4,8 +4,9 @@ import { marginsInPage } from "@/lib/templates/margins/margins-in-page";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { documentLetterRule } from "./document-letter-rule";
 import { isWordDocument } from "./is-word-document";
-import { readStoredLive } from "./live/read-stored-live";
+import { readDraftLive } from "./live/read-draft-live";
 import { loadLiveDocument } from "./load-live-document";
+import { textStops } from "./text-stops";
 import { versionLetter } from "./versions/version-letter";
 import { readEditableHtml } from "./read-editable-html";
 import { documentRefSchema } from "./schemas";
@@ -15,6 +16,7 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
   const { documentId } = parseOrThrow(documentRefSchema, input);
   await requirePermission(ctx, "generation", "read");
   const doc = await loadLiveDocument(ctx, documentId);
+  const { live, repaired } = await readDraftLive(ctx, doc);
   return {
     id: doc.id,
     title: doc.title,
@@ -26,7 +28,11 @@ export async function getEditableDocument(ctx: Ctx, input: unknown) {
     templateName: doc.templateNameNote,
     templateVersion: doc.templateVersion,
     // Set for a document with live fields; the others are edited as HTML.
-    live: readStoredLive(doc),
+    live,
+    // Its text shows a mistake of an old template mended, which prints otherwise once it is saved.
+    repaired,
+    // What its text says that keeps a draft from being finalised, in words (what-stops-finalising.ts).
+    stops: doc.status === "DRAFT" ? await textStops(ctx, doc) : [],
     html: readEditableHtml(doc.content),
     follows: documentLetterRule(doc.content) === "now",
     letter: versionLetter({ content: doc.content, contentJson: null }),

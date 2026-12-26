@@ -20,6 +20,8 @@ export interface LockInput {
   vaultDocumentId: string;
   /** The PDF that is finalised. */
   pdf: Uint8Array;
+  /** What is open in it that this person was shown and meant so. */
+  open?: readonly string[];
   /** The SharePoint filing to queue for this revision (planned by the caller), if any. */
   filing?: Prisma.EsigningSharePointFilingCreateManyInput | null;
 }
@@ -54,8 +56,8 @@ export async function lockFinalisedDocument(ctx: Ctx, input: LockInput): Promise
       action: "DOCUMENT_FINALISED",
       resource: "generation",
       resourceId: input.documentId,
-      summary: "Finalised " + input.title + " and filed a copy in the vault" + (queued > 0 ? ", and queued it for SharePoint" : ""),
-      after: { vaultDocumentId: input.vaultDocumentId, ...(queued > 0 ? { sharePointFilingQueued: true } : {}) },
+      summary: "Finalised " + input.title + " and filed a copy in the vault" + (queued > 0 ? ", and queued it for SharePoint" : "") + (input.open?.length ? ". Not complete, and confirmed so: " + input.open.join(" ") : ""),
+      after: { vaultDocumentId: input.vaultDocumentId, ...(input.open?.length ? { finalisedAlthough: [...input.open] } : {}), ...(queued > 0 ? { sharePointFilingQueued: true } : {}) },
     });
   });
 }

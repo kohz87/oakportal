@@ -9,13 +9,15 @@ export interface BatchDraftNoteInput {
   key: string;
   saving: boolean;
   failed: boolean;
+  /** It is tried again by itself. */
+  retrying?: boolean;
   savedAt: Date | null;
 }
 
 // The quiet status beside the buttons: what the last save did, in plain words. Null when there is nothing to say yet.
-export function batchDraftNote({ draftId, savedKey, key, saving, failed, savedAt }: BatchDraftNoteInput): string | null {
+export function batchDraftNote({ draftId, savedKey, key, saving, failed, retrying = false, savedAt }: BatchDraftNoteInput): string | null {
   if (saving) return "Saving...";
-  if (failed) return "Not saved";
+  if (failed) return retrying ? "Not saved. Trying again by itself." : "Not saved";
   if (!draftId) return null;
   if (savedKey !== key) return "Changes not saved yet";
   return "Draft saved" + (savedAt ? " " + formatClockSgt(savedAt) : "");

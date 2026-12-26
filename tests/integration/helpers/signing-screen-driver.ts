@@ -33,7 +33,7 @@ export function signingScreenDriver(now: () => Now) {
     const { ctx, screen, page } = now();
     const state = { step: 2 as const, steps: 3 as const, templateIds: templates.map(({ id }) => id), companyIds: companies.map(({ id }) => id), category: "All", query: "", masterValues, personAnswers: {}, companyAnswers: {}, sectionTicks: { batch: {}, companies: {} }, people: {}, own: {}, wording: {}, versions: {}, pickedContacts: {} };
     const draft = await db.generationWizardDraft.create({ data: { workspaceId: ctx.workspaceId, userId: ctx.userId!, title: "ZZ UX TEST", state } as never });
-    await screen.open({ canSend, resume: { id: draft.id, state } });
+    await screen.open({ canSend, resume: { id: draft.id, savedAt: draft.updatedAt.toISOString(), state } });
     await button("Next: fill in and edit");
     await page.waitForSelector(".tpl-paper .ProseMirror");
     await quiet();

@@ -1,9 +1,14 @@
+import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
+import type { DocumentSections } from "@/lib/templates/sections/document-sections-schema";
 import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
 import { masterPayload } from "./master-payload";
 import type { WizardState } from "./wizard-types";
 
 // The company and the templates, at the versions the page shows them.
 export type SetupRef = { templateIds: string[]; templateVersions: Record<string, number>; companyId: string };
+
+// The one document a person or a fee is picked in, with its resolutions and the sections added to it, which ask and list people too.
+export type SetupDocumentRef = Pick<SetupRef, "templateVersions" | "companyId"> & { templateId: string; resolutions?: ResolutionList; sections?: DocumentSections };
 
 // All that the documents of one company are made from.
 export type SetupInput = SetupRef & Pick<WizardState, "masterValues" | "companyAnswers" | "personAnswers" | "people"> & { open: string[]; own: OwnAnswers; sections: WizardState["sectionTicks"] };

@@ -1,5 +1,11 @@
+import { addedPick } from "@/lib/templates/party/added-pick";
 import { offeredTo } from "@/lib/templates/party/offered-to";
+import type { Party } from "@/lib/templates/party/party-types";
+import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
+import { AddPerson } from "../../_live/_components/AddPerson";
 import type { DocumentAt } from "../_lib/document-at";
+import { documentAnswers } from "../_lib/document-answers";
+import { setOwnAnswer } from "../_lib/set-own-answer";
 import { setPersonAnswer } from "../_lib/set-person-answer";
 import type { OpenedCompany } from "../_lib/setup-types";
 import { togglePick } from "../_lib/toggle-pick";
@@ -14,28 +20,50 @@ export interface SetupWordPeopleProps {
   problems: Readonly<Record<string, string>>;
 }
 
-// The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked.
-export function SetupWordPeople({ at: { companyId, templateId }, company, state, change, problems }: SetupWordPeopleProps) {
+// The lists of people of a Word template, which has no page here to show them in: a picker for each, Add person for anybody the list does not offer, and what each picked
+// person is asked.
+export function SetupWordPeople({ at, company, state, change, problems }: SetupWordPeopleProps) {
+  const { companyId, templateId } = at;
   const sections = company.lists.filter((section) => section.usedBy.some((use) => use.templateId === templateId));
-  const keysOf = (now: WizardState, tag: string) => now.people[companyId]?.[tag] ?? [];
+  const { people, personAnswers } = documentAnswers(state, at);
   const chosen = (_company: string, tag: string) => {
-    const known = [...sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo)), ...Object.values(state.pickedContacts)];
-    return keysOf(state, tag).flatMap((key) => known.find((party) => party.key === key) ?? { key, name: "Someone from the contacts", roles: [], sources: [], corporate: false });
+    const known = [...sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo)), ...company.everyone, ...Object.values(state.pickedContacts)];
+    return (people[tag] ?? []).map(pickRecordKey).map((key) => known.find((party) => party.key === key) ?? { key, name: "Someone from the contacts", roles: [], sources: [], corporate: false });
   };
+  const toggle = (tag: string, party: Party, pick: string, single: boolean) =>
+    void change((now) => ({
+      ...now,
+      own: setOwnAnswer(now.own, at, "people", tag, togglePick(documentAnswers(now, at).people[tag] ?? [], pick, single)),
+      pickedContacts: party.sources.includes("contacts") ? { ...now.pickedContacts, [party.key]: party } : now.pickedContacts,
+    }));
   return (
     <PeopleCard
       sections={sections}
       chosen={chosen}
-      answers={state.personAnswers}
+      answers={{ [companyId]: personAnswers }}
       problems={Object.entries(problems).flatMap(([key, message]) => (sections.some(({ section }) => section === key) ? [{ companyId, tag: key, message }] : []))}
-      answerProblems={Object.entries(problems).flatMap(([at, message]) => {
-        const [section, personKey, key] = at.split("\n");
+      answerProblems={Object.entries(problems).flatMap(([about, message]) => {
+        const [section, personKey, key] = about.split("\n");
         return key === undefined ? [] : [{ companyId, section: section!, personKey: personKey!, key, message }];
       })}
       loading={false}
       error={null}
-      onToggle={(_company, tag, party, single) => void change((now) => ({ ...now, people: togglePick(now.people, { companyId, tag }, party.key, keysOf(now, tag), single), pickedContacts: party.sources.includes("contacts") ? { ...now.pickedContacts, [party.key]: party } : now.pickedContacts }))}
-      onAnswer={(_company, section, personKey, fieldKey, value) => void change((now) => ({ ...now, personAnswers: setPersonAnswer(now.personAnswers, { companyId, section, personKey, fieldKey }, value) }))}
+      onToggle={(_company, tag, party, single) => toggle(tag, party, party.key, single)}
+      onAnswer={(_company, section, personKey, fieldKey, value) => void change((now) => setPersonAnswer(now, at, { section, personKey, fieldKey }, value))}
+      under={({ section: tag, label, rule }) => {
+        if (rule.single) return null;
+        const offered = sections.filter(({ section }) => section === tag).flatMap((section) => section.companies.flatMap(offeredTo));
+        const chosenKeys = (people[tag] ?? []).map(pickRecordKey);
+        return (
+          <AddPerson
+            title={label}
+            name={"word-" + tag}
+            others={company.everyone.filter((party) => !offered.some((one) => one.key === party.key) && !chosenKeys.includes(party.key))}
+            chosenKeys={chosenKeys}
+            onAdd={(party) => toggle(tag, party, offered.some((one) => one.key === party.key) ? party.key : addedPick(party.key), false)}
+          />
+        );
+      }}
     />
   );
 }

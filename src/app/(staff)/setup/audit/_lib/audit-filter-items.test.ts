@@ -36,6 +36,11 @@ describe("auditFilterItems", () => {
     expect(items.map((item) => item.label)).toEqual(["Action: Signing link shown to staff"]);
   });
 
+  it("names the area and the actions of sections by the word people read", () => {
+    const items = auditFilterItems(auditFilterSchema.parse({ resource: "partials", action: "PARTIAL_CREATED" }));
+    expect(items.map((item) => item.label)).toEqual(["Area: Sections", "Action: Section created"]);
+  });
+
   it("drops only its own filter and the page from a chip's link", () => {
     const filter = auditFilterSchema.parse({
       actor: "Mei Ling",

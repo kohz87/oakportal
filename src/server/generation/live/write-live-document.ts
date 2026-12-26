@@ -62,7 +62,7 @@ export async function writeLiveDocument(
         resourceId: doc.id,
         summary: change.summary + " in " + doc.title,
         before: { revision: doc.revision },
-        after: { revision: doc.revision + 1, version: number, fields: change.fields, peopleFields: change.people, peopleAdded: change.added, peopleTakenOut: change.removed, sectionsOn: change.on, sectionsOff: change.off, text: change.text },
+        after: { revision: doc.revision + 1, version: number, fields: change.fields, peopleFields: change.people, peopleAdded: change.added, peopleTakenOut: change.removed, sectionsOn: change.on, sectionsOff: change.off, sectionsAdded: change.sectionsAdded, sectionsRemoved: change.sectionsRemoved, sectionsMoved: change.moved, text: change.text },
       });
       return { number, oldDocx: old.docxFileId };
     });

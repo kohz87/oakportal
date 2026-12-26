@@ -24,7 +24,7 @@ export function findLiveDocProblem(live: LiveDocument): string | null {
   const count = doc.content?.length ?? 0;
   if (inText.join() !== textSectionIds(state).join() || count === 0 || (state.sectionOrder.length > 0 && count !== inText.length)) return "The sections of the text are not the ones that are on." + RELOAD;
   const nodes = liveSectionNodes(live);
-  if (nodes.some(({ attrs }) => (attrs.use === "required") !== (state.sections[attrs.id]!.by === "required"))) return "A required section cannot be changed." + RELOAD;
+  if (nodes.some(({ attrs }) => (attrs.use === "required") !== (state.sections[attrs.id]!.by === "required"))) return "A section that is always on cannot be changed." + RELOAD;
   const apart = state.sectionOrder.some((id) => {
     const whole = state.sections[copyOwner(state, id)?.pattern.attrs.id ?? id]!;
     return whole.on !== state.sections[id]!.on || whole.by !== state.sections[id]!.by;

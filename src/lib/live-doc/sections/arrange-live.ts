@@ -1,0 +1,24 @@
+import { arrangeIds } from "@/lib/templates/sections/arrange-ids";
+import { listSections } from "@/lib/templates/sections/list-sections";
+import type { LiveDocument } from "../live-document";
+import { liveListName } from "../people/live-list-name";
+import { personCopyId } from "../people/person-copy-id";
+import { textSectionIds } from "../text-section-ids";
+import { baseSectionIds } from "./base-section-ids";
+
+// The document with its sections in another order; every word goes with its section. Repeated sections of one list that stand together are written out person by person, as they are when a
+// document is made (people/start-people.ts), so the page and the server come to the same order.
+export function arrangeLive({ doc, state }: LiveDocument, wanted: readonly string[]): LiveDocument {
+  const runs: { list: string | null; ids: string[] }[] = [];
+  for (const id of arrangeIds(baseSectionIds(state), wanted)) {
+    const pattern = state.sections[id]!.pattern;
+    const list = pattern && liveListName(pattern.attrs);
+    const last = runs.at(-1);
+    if (last && list !== null && last.list === list) last.ids.push(id);
+    else runs.push({ list, ids: [id] });
+  }
+  const copies = ({ list, ids }: (typeof runs)[number]) => (list === null ? [] : (state.people[list] ?? []).flatMap(({ key }) => ids.map((id) => personCopyId(id, key)))).filter((id) => Object.hasOwn(state.sections, id));
+  const next = { ...state, sectionOrder: runs.flatMap((run) => [...run.ids, ...copies(run)]) };
+  const nodes = new Map(listSections(doc).map((node) => [node.attrs.id, node]));
+  return { doc: state.sectionOrder.length === 0 ? doc : { ...doc, content: textSectionIds(next).flatMap((id) => nodes.get(id) ?? []) }, state: next };
+}

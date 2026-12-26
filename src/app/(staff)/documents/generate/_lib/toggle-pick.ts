@@ -1,14 +1,8 @@
-import type { PartyPicks } from "@/lib/templates/party/party-types";
+import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
 
-// Picks a person, or drops one already picked. A single picker replaces its pick. current is the list shown (it may be the default), so the first
-// change starts from what the user sees. Other companies and tags are left as they are.
-export function togglePick(
-  picks: PartyPicks,
-  at: { companyId: string; tag: string },
-  key: string,
-  current: readonly string[],
-  single: boolean,
-): PartyPicks {
-  const next = current.includes(key) ? current.filter((item) => item !== key) : single ? [key] : [...current, key];
-  return { ...picks, [at.companyId]: { ...(picks[at.companyId] ?? {}), [at.tag]: next } };
+// The picks of one list with a person put in, or taken out when they were there. A single picker replaces its pick. current is the list shown (it may be the default), so the
+// first change starts from what the user sees.
+export function togglePick(current: readonly string[], pick: string, single: boolean): string[] {
+  const others = current.filter((one) => pickRecordKey(one) !== pickRecordKey(pick));
+  return others.length < current.length ? others : single ? [pick] : [...current, pick];
 }

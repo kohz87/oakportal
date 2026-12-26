@@ -84,6 +84,8 @@ The full guide is [docs/INSTALL.md](docs/INSTALL.md). In short:
 
 ## Updating an install
 
+Back up the database and the storage folder first ([docs/INSTALL.md](docs/INSTALL.md), "If the server is lost").
+
 ```bash
 git pull --ff-only
 npm ci

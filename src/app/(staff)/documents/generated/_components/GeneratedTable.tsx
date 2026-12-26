@@ -1,10 +1,13 @@
 "use client";
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, type DataTableSort, StatusPill, useColumnVisibility } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { pruneSelection } from "@/lib/sort/prune-selection";
+import { DiscardBatchDraftButton } from "../../generate/_components/DiscardBatchDraftButton";
+import { listedRowHref } from "../_lib/listed-row-href";
 import { GeneratedBulkBar } from "./GeneratedBulkBar";
 import { GeneratedSelectAll } from "./GeneratedSelectAll";
 import { formatRelativeDate } from "@/lib/time/format";
@@ -18,13 +21,15 @@ export interface GeneratedRow {
   createdByName: string;
   signedAt: Date | null;
   updatedAt: Date;
+  /** Set for a generation that has made nothing yet: the step it was left at. */
+  step?: number;
 }
 
 // select is a placeholder column key for the tick boxes.
 type TableRow = GeneratedRow & { select?: string };
 
 const COLUMNS: DataColumn<TableRow>[] = [
-  { key: "title", label: "Document", width: "grow", render: (row) => <b>{row.title}</b> },
+  { key: "title", label: "Document", width: "grow", render: (row) => <b>{row.title}</b>, sub: (row) => (row.step === undefined ? null : "Not generated yet, step " + row.step + " of 3") },
   { key: "companyName", label: "Company", width: "nowrap", render: (row) => shortCompanyName(row.companyName) },
   { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
   { key: "createdByName", label: "Created by", width: "nowrap" },
@@ -57,7 +62,7 @@ export interface GeneratedTableProps {
   canSend?: boolean;
 }
 
-// The generated documents table (one page). Each row opens the document; the Columns button chooses which columns show. The tick boxes are always
+// The generated documents table (one page). A draft opens where it was left in Generate documents, any other row its document; the Columns button chooses which columns show. The tick boxes are always
 // there: ticking rows brings up the bulk action bar.
 export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, companyLabel, clearHref = "/documents/generated", canUpdate = false, canDelete = false, canSend = false }: GeneratedTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
@@ -67,15 +72,21 @@ export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, 
     filters: [...(companyLabel ? [companyLabel] : []), ...(statusFilter === "all" ? [] : ["Status: " + humanizeEnum(statusFilter)])],
     firstRun: { title: "No generated documents yet", hint: "Generate documents from a template to see them here." },
   });
+  // A generation that has made nothing yet is not a document to finalise, send or download: it has no tick box, and is thrown away by itself.
+  const made = useMemo(() => rows.filter((row) => row.step === undefined), [rows]);
+  const router = useRouter();
   // Ticks only count for rows on screen: after a filter or search, ticked documents no longer shown drop out of the selection.
   const [ticked, setTicked] = useState<string[]>([]);
-  const shownIds = useMemo(() => new Set(rows.map((row) => row.id)), [rows]);
+  const shownIds = useMemo(() => new Set(made.map((row) => row.id)), [made]);
   const selected = useMemo(() => pruneSelection(ticked, shownIds), [ticked, shownIds]);
   const clearSelection = useCallback(() => setTicked([]), []);
   const toggle = (id: string) => setTicked(selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]);
   const selectColumn: DataColumn<TableRow> = {
     ...SELECT_COLUMN,
-    render: (row) => <input type="checkbox" aria-label={"Select " + row.title} checked={selected.includes(row.id)} onChange={() => toggle(row.id)} />,
+    render: (row) =>
+      row.step !== undefined ? null : (
+        <input type="checkbox" aria-label={"Select " + row.title} checked={selected.includes(row.id)} onChange={() => toggle(row.id)} />
+      ),
   };
   return (
     <>
@@ -83,7 +94,7 @@ export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, 
         {toolbar}
         <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
       </div>
-      <GeneratedSelectAll ids={rows.map((row) => row.id)} selected={selected} onChange={setTicked} />
+      <GeneratedSelectAll ids={made.map((row) => row.id)} selected={selected} onChange={setTicked} />
       <DataTable
         tableId={TABLE_ID}
         columns={[selectColumn, ...COLUMNS]}
@@ -93,14 +104,15 @@ export function GeneratedTable({ rows, sort, toolbar, statusFilter, searchText, 
         rows={rows}
         sort={sort}
         rowKey={(row) => row.id}
-        rowHref={(row) => "/documents/generated/" + row.id}
+        rowHref={listedRowHref}
+        rowActions={made.length === rows.length ? undefined : (row) => (row.step === undefined ? null : <DiscardBatchDraftButton draftId={row.id} title={row.title} onDiscarded={() => router.refresh()} />)}
         emptyText={empty.title}
         emptyHint={empty.hint}
         emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
       {/* Always mounted, so a result or confirm dialog stays open while the rows it was about leave the list. */}
       <GeneratedBulkBar
-        rows={rows.filter((row) => selected.includes(row.id))}
+        rows={made.filter((row) => selected.includes(row.id))}
         canUpdate={canUpdate}
         canDelete={canDelete}
         canSend={canSend}

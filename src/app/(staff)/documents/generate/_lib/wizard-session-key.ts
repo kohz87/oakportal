@@ -1,7 +1,2 @@
-// Where one person's batch is kept in the browser: a key per person and workspace, so someone else signing in on the same
-// browser tab, or the same person in another workspace, never sees it. The scope is "userId:workspaceId", set by the server.
+// What this browser tab keeps of Generate documents, and only while it could not be saved: a batch is a draft on the server (use-batch-draft.ts). What a version before 26 December 2026 left under it is thrown away.
 export const WIZARD_SESSION_PREFIX = "oakportal.generate-wizard.";
-
-export function wizardSessionKey(scope: string): string {
-  return WIZARD_SESSION_PREFIX + scope;
-}

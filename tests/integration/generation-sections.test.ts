@@ -157,9 +157,9 @@ describe("sections in a batch", () => {
     const [first, second] = t.companies;
     const start = (ctx: Ctx, sections: object) => startGenerationBatch(ctx, { templateIds: [t.template.id], companyIds: [first!.id], masterValues: {}, sections } as Parameters<typeof startGenerationBatch>[1]);
     const batch = (ticks: object, id = t.template.id) => ({ batch: { [id]: ticks }, companies: {} });
-    await expect(start(t.ctx, batch({ open: false }))).rejects.toThrow("required");
-    await expect(start(t.ctx, batch({ nothing: true }))).rejects.toThrow("not in its template");
-    await expect(start(t.ctx, batch({ elsewhere: true }))).rejects.toThrow("not in its template");
+    await expect(start(t.ctx, batch({ open: false }))).rejects.toThrow("always on");
+    await expect(start(t.ctx, batch({ nothing: true }))).rejects.toThrow("does not have it any more");
+    await expect(start(t.ctx, batch({ elsewhere: true }))).rejects.toThrow("does not have it any more");
     await expect(start(t.ctx, batch({ elsewhere: true }, other.id))).rejects.toThrow("not in this batch");
     await expect(start(t.ctx, { batch: {}, companies: { [second!.id]: { [t.template.id]: { fees: false } } } })).rejects.toThrow("not in this batch");
     const agent: Ctx = { ...t.ctx, actor: "agent", channel: "mcp", agentAct: "generate_document" };
@@ -181,8 +181,8 @@ describe("sections in a batch", () => {
     expect([before.content.includes("Bank ZZ Bank."), before.content.includes("Newer"), before.content.includes("Fee "), before.templateVersion]).toEqual([true, false, false, t.template.version]);
     // Opened before the save, generated after it.
     expect((await make(t.ctx, { ...input, templateVersions: seen })).get(company.id)!.content).toContain("Bank ZZ Bank.");
-    // Without a version the newest text is used, whose sections are others.
-    await expect(startGenerationBatch(t.ctx, input)).rejects.toThrow("not in its template");
+    // Without a version the newest text is used, whose sections are others: one that was switched on is missed, by name.
+    await expect(startGenerationBatch(t.ctx, { ...input, sections: { batch: { [t.template.id]: { fees: true } }, companies: {} } })).rejects.toThrow("was switched on here");
     await expect(startGenerationBatch(t.ctx, { ...input, templateVersions: { [t.template.id]: 99 } })).rejects.toThrow("has changed");
   });
 

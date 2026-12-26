@@ -6,17 +6,19 @@ import { db } from "@/lib/db/client";
 import { chosenSections } from "@/lib/live-doc/chosen-sections";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
-import { isItemSection } from "@/lib/templates/resolutions/is-item-section";
 import type { ResolutionItem, ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { listNeededKeys } from "@/server/generation/list-needed-keys";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { restoreTemplateVersion } from "@/server/templates/versions/restore-template-version";
-import { listClauseChoices } from "@/server/templates/list-clause-choices";
+import { loadSectionWordings } from "@/server/templates/library/load-section-wordings";
+import { listLibrarySections } from "@/server/templates/library/list-library-sections";
 import { renderTemplatePdf } from "@/server/templates/render-template-pdf";
-import { saveTemplateResolutions } from "@/server/templates/save-template-resolutions";
+import { templateAsSections } from "@/server/templates/template-as-sections";
+import { updateTemplate } from "@/server/templates/update-template";
 import { runMcpTool } from "@/server/mcp/run-mcp-tool";
 import { generateDocumentTool } from "@/server/mcp/tools/generate-document";
 import { toAgentTemplate } from "@/server/mcp/output/to-agent-template";
@@ -87,23 +89,23 @@ describe("the resolutions of a document before it is made (integration)", () => 
     const t = await setup("res-gone");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { deletedAt: new Date() } });
     const { documents, problems } = await t.open();
-    expect(documents[0]!.resolutions!.problems).toEqual({ two: "Its standard clause “ZZ zz-office” was deleted." });
-    expect(problems.map((one) => one.message)).toEqual(["Resolution “CHANGE OF OFFICE” in ZZ UX TEST Resolutions cannot be printed. Its standard clause “ZZ zz-office” was deleted."]);
+    expect(documents[0]!.resolutions!.problems).toEqual({ two: "Its section “ZZ zz-office” is in the recycle bin. Restore it there, or take this resolution out." });
+    expect(problems.map((one) => one.message)).toEqual(["Resolution “CHANGE OF OFFICE” in ZZ UX TEST Resolutions cannot be printed. Its section “ZZ zz-office” is in the recycle bin. Restore it there, or take this resolution out."]);
     await expect(t.make({})).rejects.toThrow("cannot be printed");
     // Switched off or taken out, it stands in nobody's way.
     const items = t.preset.sections.map((item) => (item.id === "two" ? { ...item, on: false as const } : item));
     expect((await t.make({ ...t.own({ subject: "", items }) })).result.status).toBe("GENERATED");
     const missing = await t.open(t.own({ subject: "", items: [{ id: "x", kind: "PARTIAL", heading: "ZZ X", partialId: "no-such-clause" }] }));
-    expect(missing.documents[0]!.resolutions!.problems).toEqual({ x: "Its standard clause is not in this workspace." });
+    expect(missing.documents[0]!.resolutions!.problems).toEqual({ x: "Its section is not in the library any more." });
   });
 
   it("whose clause has only text from before the editor say so, and not that it has none", async () => {
     const t = await setup("res-older-text");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { contentJson: Prisma.DbNull, content: "<p>RESOLVED that the office move.</p>" } });
     const { documents } = await t.open();
-    expect(documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” holds only older text, which cannot be used here. Write it again in Setup › Partials.");
+    expect(documents[0]!.resolutions!.problems.two).toBe("Its section “ZZ zz-office” holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it.");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { content: "<p> </p>" } });
-    expect((await t.open()).documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” has no text yet.");
+    expect((await t.open()).documents[0]!.resolutions!.problems.two).toBe("Its section “ZZ zz-office” has no text yet.");
   });
 
   it("have an optional part of a clause switched by a tick of its own, which means nothing once the resolution is gone", async () => {
@@ -111,14 +113,15 @@ describe("the resolutions of a document before it is made (integration)", () => 
     const line = (words: string) => ({ type: "paragraph", content: [{ type: "text", text: words }] });
     await db.templatePartial.update({ where: { id: t.office.id }, data: { contentJson: { type: "doc", content: [line("RESOLVED to move."), { type: "oakSection", attrs: newSectionAttrs("extra", "ZZ Extra", "off"), content: [line("ZZ and to tell everybody.")] }] } } });
     const [extra] = chosenSections((await t.open()).documents[0]!.live).filter(({ attrs }) => attrs.title === "ZZ Extra");
-    expect(isItemSection(extra!.attrs, ["one", "two"])).toBe(false);
     const ticks = (id: string) => ({ sections: { batch: {}, companies: { [t.company.id]: { [t.template.id]: { [id]: true } } } } });
     expect(page((await t.open()).documents[0]!.live)).not.toContain("tell everybody");
     const { documents } = await t.open(ticks(extra!.attrs.id));
     expect(page(documents[0]!.live)).toContain("RESOLVED to move. ZZ and to tell everybody.");
     expect(text((await t.make(ticks(extra!.attrs.id), documents[0]!.live)).stored.content)).toContain("ZZ and to tell everybody.");
     expect(page((await t.open({ ...ticks(extra!.attrs.id), ...t.own({ subject: "", items: [t.preset.sections[0]!] }) })).documents[0]!.live)).not.toContain("tell everybody");
-    await expect(t.open(ticks("no-such-section"))).rejects.toThrow("not in its template any more");
+    // One that is no part of a resolution and not in the template stops the document, and the page can leave it out.
+    expect((await t.open(ticks("no-such-section"))).problems).toMatchObject([{ sectionId: "no-such-section", templateId: t.template.id }]);
+    await expect(t.make(ticks("no-such-section"))).rejects.toThrow("was switched on here");
   });
 
   it("that were all taken out do not come back from older typed text", async () => {
@@ -188,8 +191,15 @@ describe("the resolutions of a document before it is made (integration)", () => 
   });
 });
 
-describe("the resolutions a template starts with (integration)", () => {
-  it("are in its preview as in a new document, and one that cannot be printed says so there", async () => {
+describe("the resolutions a template starts with, as sections of its list (integration)", () => {
+  // Publishes what the page of the template shows, as somebody does who only presses Publish.
+  const publish = async (t: Awaited<ReturnType<typeof setup>>, change = (doc: TiptapNode) => doc) => {
+    const row = await db.documentTemplate.findUniqueOrThrow({ where: { id: t.template.id } });
+    const { doc } = await templateAsSections(t.ctx, row);
+    return (await updateTemplate(t.ctx, row.id, { name: row.name, category: row.category, pageSize: row.pageSize, contentJson: change(doc) }, row.version, { allSections: true })).value;
+  };
+
+  it("are in its preview as in a new document, and one whose section is gone says so there", async () => {
     const t = await setup("res-preview");
     const preview = async (ticks = {}) => {
       printed.html = "";
@@ -199,33 +209,61 @@ describe("the resolutions a template starts with (integration)", () => {
     // Each question stands there by its name until a document answers it.
     const names = (words: string) => words.replace(/1\. OPENING.*?RESOLVED that an account be opened with .*? on .*?\./, "1. OPENING").replace(/RESOLVED that the office move to .*?\./, "OFFICE");
     expect(names(await preview())).toMatch(/^Resolutions of .* ZZ Subject of the day 1\. OPENING 2\. CHANGE OF OFFICE OFFICE Dated /);
-    expect(await preview({ slot: false, subject: false })).not.toMatch(/RESOLVED|Subject of the day/);
+    expect(await preview({ resolution_one: false })).toMatch(/Subject of the day 1\. CHANGE OF OFFICE/);
     await db.templatePartial.update({ where: { id: t.office.id }, data: { deletedAt: new Date() } });
-    expect(await preview()).toContain("This resolution cannot be printed. Its standard clause “ZZ zz-office” was deleted.");
+    expect(await preview()).toContain("2. CHANGE OF OFFICE [missing section: zz-office]");
   });
 
-  it("are saved as its next version, opened in new documents, and come back with an earlier version", async () => {
-    const t = await setup("res-template");
-    const { version } = await saveTemplateResolutions(t.ctx, { templateId: t.template.id, seenVersion: t.template.version, list: { subject: "", items: [custom("a", "ZZ OWN", "RESOLVED so."), t.preset.sections[0]!] } });
-    expect(version).toBe(t.template.version + 1);
-    expect((await t.open()).documents[0]!.resolutions!.items.map((item) => item.heading)).toEqual(["ZZ OWN", "OPENING OF BANK ACCOUNT"]);
-    expect(await db.documentTemplateVersion.findFirstOrThrow({ where: { templateId: t.template.id, version } })).toMatchObject({ reason: "resolutions" });
-    expect(await db.auditLog.count({ where: { workspaceId: t.workspaceId, action: "TEMPLATE_RESOLUTIONS_UPDATED" } })).toBe(1);
-    // Somebody else's page is out of date now.
-    await expect(saveTemplateResolutions(t.ctx, { templateId: t.template.id, seenVersion: t.template.version, list: { subject: "", items: [] } })).rejects.toThrow();
-    const emptied = await saveTemplateResolutions(t.ctx, { templateId: t.template.id, seenVersion: version, list: { subject: "", items: [] } });
-    expect((await t.open()).documents[0]!.resolutions!.items).toEqual([]);
-    await restoreTemplateVersion(t.ctx, { templateId: t.template.id, version, seenVersion: emptied.version });
-    expect((await t.open()).documents[0]!.resolutions!.items.map((item) => item.heading)).toEqual(["ZZ OWN", "OPENING OF BANK ACCOUNT"]);
+  it("are looked at without anything being written, and published once they are its own sections: new documents print the same, and ask the same", async () => {
+    const t = await setup("res-turned");
+    const more = { masterValues: { "resolution.date": "2026-12-25", "custom.bankName": "ZZ Bank", "custom.newOffice": "1 ZZ Road" } };
+    const before = (await t.open(more)).documents[0]!;
+    const { doc } = await templateAsSections(t.ctx, t.template);
+    expect(doc.content!.map(({ attrs }) => [attrs!.title, attrs!.use, attrs!.numbered])).toEqual([["ZZ open", "required", false], ["ZZ Subject of the day", "required", false], ["OPENING OF BANK ACCOUNT", "on", true], ["CHANGE OF OFFICE", "on", true], ["ZZ dated", "required", false]]);
+    expect(await db.documentTemplate.findUniqueOrThrow({ where: { id: t.template.id } })).toEqual(t.template);
+    const made = await publish(t);
+    expect([made.version, made.resolutionPreset]).toEqual([t.template.version + 1, null]);
+    const after = (await t.open(more)).documents[0]!;
+    expect(page(after.live)).toBe(page(before.live));
+    expect(after.live.state.fieldOrder).toEqual(before.live.state.fieldOrder);
+    expect(text((await t.make(more, after.live)).stored.content)).toBe(page(before.live));
+    // Their wording still follows the library.
+    await db.templatePartial.update({ where: { id: t.office.id }, data: { contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "RESOLVED otherwise." }] }] } } });
+    expect(page((await t.open(more)).documents[0]!.live)).toContain("2. CHANGE OF OFFICE RESOLVED otherwise.");
   });
 
-  it("take only standard clauses of the workspace, from a person who may change templates", async () => {
+  it("come back as they were with an earlier version, and a save that says nothing about them leaves them", async () => {
+    const t = await setup("res-restored");
+    const named = (await updateTemplate(t.ctx, t.template.id, { name: "ZZ UX TEST renamed", category: "RESOLUTION", pageSize: "A4" }, t.template.version, { allSections: true })).value;
+    expect(named.resolutionPreset).toEqual(t.preset);
+    const made = await publish(t);
+    await restoreTemplateVersion(t.ctx, { templateId: t.template.id, version: named.version, seenVersion: made.version });
+    expect((await t.open()).documents[0]!.resolutions!.items.map((item) => item.heading)).toEqual(["OPENING OF BANK ACCOUNT", "CHANGE OF OFFICE"]);
+  });
+
+  it("in a new order and with one switched off, a document has them in that order, numbered over what prints", async () => {
+    const t = await setup("res-order");
+    await publish(t, (doc) => {
+      const [open, subject, bank, office, dated] = doc.content as [TiptapNode, TiptapNode, TiptapNode, TiptapNode, TiptapNode];
+      return { ...doc, content: [open, { ...subject, attrs: { ...subject.attrs, use: "off" } }, office, bank, dated] };
+    });
+    expect(page((await t.open()).documents[0]!.live)).toMatch(/^Resolutions of Kopi Lane Holdings Pte\. Ltd\. 1\. CHANGE OF OFFICE .* 2\. OPENING OF BANK ACCOUNT .* Dated 25 Dec 2026$/);
+  });
+});
+
+describe("what a list of sections can take from the library (integration)", () => {
+  it("is the wording of what is there, of the person's own workspace, and never a Word file", async () => {
     const [t, other] = [await setup("res-mine"), await setup("res-other")];
-    const save = (item: ResolutionItem, ctx = t.ctx) => saveTemplateResolutions(ctx, { templateId: t.template.id, seenVersion: t.template.version, list: { subject: "", items: [item] } });
-    await expect(save({ id: "a", kind: "PARTIAL", heading: "ZZ A", partialId: other.bank.id })).rejects.toThrow("not there any more");
-    await expect(save(custom("a", "ZZ A", " "))).rejects.toThrow("Write the wording");
-    await expect(save(custom("a", "ZZ A", "Text"), { ...t.ctx, actor: "agent" })).rejects.toThrow();
+    expect(Object.keys(await loadSectionWordings(t.ctx, ["zz-bank", "zz-bank"]))).toEqual(["zz-bank"]);
+    await db.templatePartial.update({ where: { id: other.bank.id }, data: { name: "zz-theirs" } });
+    for (const name of ["zz-theirs", "zz-nowhere"]) await expect(loadSectionWordings(t.ctx, ["zz-bank", name])).rejects.toThrow("not in the library any more");
+    await db.templatePartial.update({ where: { id: t.bank.id }, data: { contentJson: { oakDoc: { fileName: "zz.docx" } } } });
+    await expect(loadSectionWordings(t.ctx, ["zz-bank"])).rejects.toThrow("“ZZ zz-bank” is still a Word file");
+  });
+
+  it("is offered with its kind and first words, and one without words says so instead of going in", async () => {
+    const t = await setup("res-choices");
     await db.templatePartial.create({ data: { workspaceId: t.workspaceId, name: "a-letter", content: "", placeholders: [], category: "OTHER", createdById: t.userId } });
-    expect((await listClauseChoices(t.ctx)).map(({ name, heading, forResolutions }) => [name, heading, forResolutions])).toEqual([["ZZ zz-bank", "OPENING OF BANK ACCOUNT", true], ["ZZ zz-office", "CHANGE OF OFFICE", true], ["a-letter", "a-letter", false]]);
+    expect((await listLibrarySections(t.ctx)).map(({ label, kind, stop }) => [label, kind, stop])).toEqual([["a-letter", "ordinary", "empty"], ["ZZ zz-bank", "resolution", undefined], ["ZZ zz-office", "resolution", undefined]]);
   });
 });

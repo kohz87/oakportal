@@ -8,6 +8,7 @@ import { formatPatternDate } from "@/lib/templates/oak-doc/format-pattern-date";
 import { childNamed } from "@/lib/templates/oak-doc/child-named";
 import { isListFieldTag } from "@/lib/templates/oak-doc/is-list-field-tag";
 import { readTitleOptions } from "@/lib/templates/oak-doc/read-title-options";
+import { wordDatePattern } from "@/lib/templates/oak-doc/word-date-pattern";
 import { sdtPropertyVal } from "@/lib/templates/oak-doc/sdt-property-val";
 import { PLACEHOLDER_CATALOGUE } from "@/lib/templates/placeholder-catalogue";
 import { fieldKeySchema } from "@/lib/templates/sections/oak-node-schemas";
@@ -57,8 +58,9 @@ export function fieldToken(cx: Converter, sdt: Element, scope: Scope, inCapitals
 
   const options = readTitleOptions(sdtPropertyVal(sdt, "alias"));
   const pattern = childNamed(childNamed(childNamed(sdt, "w:sdtPr"), "w:date"), "w:dateFormat")?.attribs["w:val"] ?? options.dateFormat;
-  const date = isFieldDatePattern(pattern) && pattern !== PLAIN_DATE ? pattern : null;
-  if (pattern && pattern !== PLAIN_DATE && !date && formatPatternDate(SAMPLE_DATE, pattern) !== formatPatternDate(SAMPLE_DATE)) addNote(cx, "changed", "date-format", label + " printed like " + (formatPatternDate(SAMPLE_DATE, pattern) ?? "Word wrote it") + ". It now prints like " + formatPatternDate(SAMPLE_DATE) + ".", tag, datePatternCode(pattern));
+  const asked = pattern ? wordDatePattern(pattern) : null;
+  const date = isFieldDatePattern(asked) && asked !== PLAIN_DATE ? asked : null;
+  if (pattern && asked !== PLAIN_DATE && !date && formatPatternDate(SAMPLE_DATE, pattern) !== formatPatternDate(SAMPLE_DATE)) addNote(cx, "changed", "date-format", label + " printed like " + (formatPatternDate(SAMPLE_DATE, pattern) ?? "Word wrote it") + ". It now prints like " + formatPatternDate(SAMPLE_DATE) + ".", tag, datePatternCode(pattern));
   if (!list && !place) {
     if (isListFieldTag(tag)) addNote(cx, "missing", "person-outside-list", label + " is about one person of a list, but stands outside that list.", tag);
     else if (isCompanyDerivedKey(key) && !PLACEHOLDER_CATALOGUE.some((entry) => entry.key === key)) addNote(cx, "missing", "no-source", label + " is not in Oakportal's records, so it stays blank.", tag);

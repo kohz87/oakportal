@@ -97,5 +97,4 @@ export type SignatureField = (typeof SIGNATURE_FIELDS)[number];
 export type SectionRule = z.infer<typeof sectionRuleSchema>;
 export type SectionAttrs = z.infer<typeof sectionAttrsSchema>;
 export type FieldAttrs = z.infer<typeof fieldAttrsSchema>;
-export type RefAttrs = z.infer<typeof refAttrsSchema>;
 export type SignatureAttrs = z.infer<typeof signatureAttrsSchema>;

@@ -347,11 +347,11 @@ src/server/generation/list-generated-documents.ts — One page of generated docu
 src/server/generation/generated-sort-keys.ts — The generated documents columns that sort the list
 src/server/generation/sort-generated-ids.ts — The ids of one page of generated documents in a column's order
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
-src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with the keys each needs (standard clauses too), their version and sections, presets and companies
+src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with the keys each needs (its library sections too), their version and sections, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, generated document and every template of the batch as it was when the batch started. The document must have a company
 src/server/generation/batch-field-specs.ts — One field type per typed value, merged over the batch templates that ask for it
-src/server/generation/needed-template-keys.ts — The keys an agent or automation gives for a template, standard clauses included, less company fields and sections only a person can switch on
+src/server/generation/needed-template-keys.ts — The keys an agent or automation gives for a template, library sections included, less company fields and sections only a person can switch on
 src/server/generation/list-needed-keys.ts — Those keys for several templates, by id, also as they are once the text of the resolutions is given
 src/server/generation/keys-to-give.ts — The keys to give for a template, by whether the text of its resolutions is given
 src/server/generation/load-document-paper.ts — The page size and margins a made document prints on
@@ -365,7 +365,7 @@ src/server/generation/load-page-size.ts — The page size a document prints on: 
 src/server/generation/load-oak-doc-company-extras.ts — The company details Oakcloud templates print beyond the standard data: the registered address in parts, the main and second business activities, the auditor, and the first financial year end. Returns the printed values and the date behind the year end.
 src/server/generation/load-oak-doc-fill.ts — What one company's Word document is filled with: the same snapshot the other templates use (company record, primary contact, firm, current directors and shareholders), the batch's typed values for the template's custom fields, and who is generating it.
 src/server/generation/load-oak-doc-people.ts — The people a Word template's lists print, from the company record: its contacts, its current officers, and (for an engagement letter) the signers and authorised representatives chosen on the agreement. E-mail and phone are each person's primary ones; ID
-src/server/generation/load-partials.ts — Reusable partials in the workspace, handed to the template renderer for {{partial}} references
+src/server/generation/load-partials.ts — The library sections of the workspace, handed to the template renderer for {{> name}}, without the mistakes of an old conversion
 src/server/generation/load-template-data.ts — template data for one company, from the same snapshot and builder the preview uses
 src/server/generation/mark-item-failed.ts — Records a render failure on the item. Only the message is stored, never the stack
 src/server/generation/officer-person.ts — An officer as a person in a list: role in words, masked ID number, the linked contact's primary e-mail and phone.
@@ -389,6 +389,7 @@ src/server/generation/schemas.ts — Schemas of the generation services, includi
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
 src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template, each draft taking a copy of the template's SharePoint folder route. Nothing is rendered yet; a person or the generate_document act
+src/server/generation/start-page-batch.ts — Starts the batch of Generate documents once for its page (sendKey) and its saved draft, at the version the page shows: a second press, window or lost answer makes no second batch
 src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry; closes a waiting SharePoint filing
 src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics; a person or the generate_document act
 src/server/generation/with-master-values.test.ts — tests for with master values
@@ -454,60 +455,49 @@ src/server/ssic/restore-ssic-code.ts — Service: restores an archived SSIC code
 src/server/ssic/schemas.ts — Zod input schemas for the SSIC list services
 src/server/ssic/search-ssic-codes.ts — Service: searches active SSIC codes by code or description for the company picker
 src/server/ssic/update-ssic-code.ts — Service: changes an SSIC code or its description
-src/server/templates/archive-partial.ts — soft-deletes a partial with audit
+src/server/templates/archive-partial.ts — One section to the recycle bin, through moveToBin
 src/server/templates/archive-template.ts — soft-deletes a template with audit
-src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
-src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so partials and agreement slots show), else from the template's field list. Empty when it is ready.
+src/server/templates/check-word-template-file.ts — "ready", "missing", "mismatch" or "unread" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
+src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so sections and agreement slots show), else from the template's field list. Empty when it is ready.
 src/server/templates/count-templates.ts — counts all live templates (needs templates read)
-src/server/templates/create-partial.ts — creates a partial with a unique reference name
+src/server/templates/create-partial.ts — creates a section with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
 src/server/templates/duplicate-template.ts — Independent copy of a template at version 1, with new section ids; a Word template's file is copied to a stored file of its own
-src/server/templates/compose/compose-template.ts — New template from picked sections, own copies or standard clauses, in one transaction
-src/server/templates/compose/share-sections.ts — Makes sections standard clauses and lets their template use them, in the caller's transaction
-src/server/templates/compose/check-picks.ts — Refuses picks the screen would not offer; gives the ones that make a clause
-src/server/templates/compose/picked-blocks.ts — The blocks a pick has in the new template
-src/server/templates/compose/compose-input-schema.ts — What the screen sends
-src/server/templates/compose/compose-source.ts — One stored template as something to pick from
-src/server/templates/compose/list-compose-sources.ts — Every live template with its parts, for the screen
-src/server/templates/compose/load-clauses.ts — Live standard clauses: wording and label by reference name
-src/server/templates/compose/get-clause-wording.ts — A clause's published wording, for a template's own copy
-src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's standard clauses; every template save uses it
-src/server/templates/load-partial-keys.ts — Which partials each live partial names
+src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's library sections; every template save uses it
 src/server/templates/free-partial-name.ts — The next free reference name
 src/server/templates/copy-template-name.ts — "Copy of <name>", cut to 200 characters
 src/server/templates/copy-template-name.test.ts — Tests for it
 src/server/templates/ensure-unsupported-tags.ts — The control tags of a Word template that Oakportal cannot fill yet. They are kept in the template's Word-file record when the file is imported or replaced; a template imported before that is read from its file once and the answer saved. Without the file, the field
+src/server/templates/read-unsupported-tags.ts — The control tags of a Word template, and whether they are known for sure
 src/server/templates/find-word-template-states.ts — The Oakcloud Word templates among the given ones (or all live ones), by id. The database filters on the one key, so the editor JSON of ordinary templates is never loaded.
 src/server/templates/get-letterhead.ts — the workspace letterhead or null
-src/server/templates/get-partial.ts — one live partial or NotFound
+src/server/templates/get-partial.ts — one live section or NotFound
 src/server/templates/get-template.ts — One live template with its editor JSON, or NotFoundError
-src/server/templates/insert-partial.ts — partial insert, its first version and audit in the caller's transaction
+src/server/templates/insert-partial.ts — section insert, its first version and audit in the caller's transaction
 src/server/templates/insert-template.ts — Inserts a template, its first version and its audit entry in the caller's transaction
 src/server/templates/letterhead-image-uri.ts — letterhead image as a data URI
 src/server/templates/letterhead-print.ts — letterhead for the PDF renderer
-src/server/templates/list-partials.ts — lists live partials with search and category
 src/server/templates/list-presets.ts — presets with their template ids in order
 src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first, marking Oakcloud Word templates. The HTML body is not loaded
 src/server/templates/lock-template.ts — locks one template row until the transaction ends, so two saves cannot both pass the page check
-src/server/templates/prepare-template-write.clauses.test.ts — Tests that a clause's repeat takes no question from the template
+src/server/templates/prepare-template-write.clauses.test.ts — Tests that a section's repeat takes no question from the template
 src/server/templates/require-version-unchanged.ts — refuses a write when the version changed since the page loaded
 src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
 src/server/templates/load-company-details.ts — GST, activities, auditor, address in parts, first year end, share classes, directors' fees and the last year end, for templates
-src/server/templates/load-partial-map.ts — loads partials and the partials they reference
+src/server/templates/load-partial-map.ts — loads sections and the sections they reference
 src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone
 src/server/templates/load-preview-snapshot.ts — sample company, officers, shareholders and contact
 src/server/templates/decide-preview-sections.ts — Which sections the preview prints before anything is ticked, for the sample company
 src/server/templates/margins-of.ts — page margins from stored JSON or defaults
 src/server/templates/normalize-preset-name.ts — normalized preset name
-src/server/templates/partial-preview-html.ts — partial filled with the sample company
-src/server/templates/partial-usage.ts — counts templates printing each partial, also through another one
+src/server/templates/partial-preview-html.ts — section filled with the sample company
+src/server/templates/partial-usage.ts — Counts the templates that print each section, also through another one or as a standard resolution; on request also templates in the recycle bin
 src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
-src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
+src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file "unread": it could not be read just now, which says nothing about the file.
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
-src/server/templates/preview-resolutions.ts — A template for its preview, with the resolutions it starts with
 src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
-src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
+src/server/templates/require-person-writer.ts — Template and section changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
 src/server/templates/save-preset.ts — creates or updates a preset and its items
 src/server/templates/scan-failures.ts — When each Word template file (by storage key and checksum) last failed to be read or scanned, so a bad file is not rescanned on every list view.
@@ -516,8 +506,12 @@ src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JP
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — the same for someone who may read templates
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
-src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn; keeps the new version
+src/server/templates/update-partial.ts — saves a section (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty section; saves at the same moment wait their turn; keeps the new version
 src/server/templates/update-template.ts — saves a template and keeps the new version; refuses when the page is out of date; saves at the same moment wait their turn
+src/server/templates/library/load-section-wordings.ts — The wording of sections that are about to go into a template; refuses by name one that is gone, still a Word file, only old text, or a scope of work with a place to sign
+src/server/templates/template-as-sections.ts — A template as its page and preview show it: old resolutions and loose text as sections; writes nothing
+src/server/templates/require-template-words.ts — Refuses a text that would take words away, and sections that are on without their words, by name
+src/server/templates/automations-losing-resolutions.ts — The automations that are on and would stop when a template has no place for resolutions any more
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
 src/server/vault/assert-vault-company.ts — The company must exist and be live in the workspace (the caller's scope applies)
@@ -656,7 +650,7 @@ src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose c
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
 src/server/esigning/find-send-problems.test.ts — tests the send problems, including the signature rules and a lapsed expiry date
 src/server/esigning/find-send-problems.ts — The blocking rules a draft must pass before sending (each document needs a signature, each signer needs one somewhere, an access code needs an email, the expiry has not lapsed), and the snapshot they and the warnings read
-src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands, a vault file in the recycle bin included
+src/server/esigning/check-generated-sources.ts — An envelope's documents, each with why it cannot be sent as it stands, a vault file in the recycle bin and a letter with the wrong scope of work included
 src/server/esigning/find-file-by-hash.ts — The stored PDF with a given fingerprint
 src/server/esigning/hold-draft-envelope.ts — Locks an envelope that must still be a draft, before its documents change
 src/server/esigning/lock-envelope-sources.ts — Locks an envelope's generated documents in id order, before the envelope
@@ -959,6 +953,12 @@ src/server/generation/start-envelope-from-generated.ts — Draft envelope from t
 src/server/generation/zip-skip-text.ts — Why a document is left out of the zip, by code
 src/server/generation/read-own-values.ts — The shared values a person typed for one document only (configuration.ownValues): they stand in for the batch's. Empty for an item with none, and for damaged data
 src/server/generation/assert-can-finalise.ts — Everything a document needs before it is finalised; gives its PDF. Of several that go together all are asked first, so that none is finalised when another cannot be
+src/server/generation/assert-needs-confirmed.ts — Refuses to finalise a document with something open until the person said to go on, naming it
+src/server/generation/load-open-points.ts — What is still open in stored documents
+src/server/generation/what-stops-finalising.ts — The one list of what keeps a made document from being finalised whatever is filled in, each in words once
+src/server/generation/text-stops.ts — What the text of a made document says that nobody may send: a missing section, a scope of work that did not print
+src/server/generation/open-points-of.ts — What is still open in one stored document, live or not
+src/server/generation/not-complete-error.ts — The error of a document that is not complete, with what is open
 src/server/generation/make-draft-once.ts — Makes one draft of a batch for its page; asked again because the answer was lost, it says what was made then
 
 ## src/server/requests
@@ -1731,6 +1731,7 @@ src/server/audit-log/audit-sort-keys.ts — The audit tables' sortable column ke
 src/server/audit-log/audit-select.ts — audit columns for list and export
 src/server/audit-log/build-audit-csv.test.ts — CSV tests
 src/server/audit-log/build-audit-csv.ts — audit rows to CSV, no before or after values
+src/server/audit-log/code-where.ts — A search for "section" in the audit codes, also finding the stored "partial"
 src/server/audit-log/build-audit-where.test.ts — where-builder tests (Singapore day bounds)
 src/server/audit-log/build-audit-where.ts — audit filters to a Prisma where
 src/server/audit-log/count-audit-stats.ts — counts since a moment: all, MCP, client links
@@ -1971,20 +1972,22 @@ src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin
 src/server/recycle-bin/load-deleted-forms.ts — deleted forms for the bin
 src/server/recycle-bin/load-deleted-order.test.ts — Tests every loader of the bin orders by deletion time, then id
 src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin, with their detail line
-src/server/recycle-bin/load-deleted-partials.ts — deleted partials for the bin
+src/server/recycle-bin/load-deleted-partials.ts — deleted sections for the bin
 src/server/recycle-bin/load-deleted-templates.ts — deleted or archived templates for the bin
 src/server/recycle-bin/load-deleted-vault.ts — deleted vault documents for the bin
 src/server/recycle-bin/purge-deleted-before.ts — runs the four guarded purges for a cutoff
 src/server/recycle-bin/purge-document-templates.ts — hard-deletes old unused templates
 src/server/recycle-bin/purge-forms.ts — hard-deletes old forms with no submissions or uploads
 src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unreferenced generated documents, with their versions and all their files
-src/server/recycle-bin/purge-template-partials.ts — hard-deletes old unused partials
+src/server/recycle-bin/purge-template-partials.ts — Hard-deletes old unused sections; one that a template in the recycle bin or a started batch prints stays
 src/server/recycle-bin/restore-contact.ts — restores a deleted, non-merged contact
 src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bin
 src/server/recycle-bin/restore-form.ts — restores a deleted form, refusing a name another form has
 src/server/recycle-bin/restore-generated-document.ts — restores a deleted generated document
-src/server/recycle-bin/restore-partial.ts — restores an archived partial
-src/server/recycle-bin/restore-template.ts — restores an archived template, on or off as it was
+src/server/recycle-bin/restore-partial.ts — Restores a section with the sections it prints
+src/server/recycle-bin/restore-template.ts — Restores a template, on or off as it was, with the sections it prints
+src/server/recycle-bin/restore-printed-sections.ts — Brings back the sections that restored templates and sections print, and names what could not come back
+src/server/recycle-bin/started-batch-sections.ts — The sections that documents of started batches still have to print
 src/server/recycle-bin/schemas.ts — zod schemas for bin input
 src/server/recycle-bin/try-purge.ts — runs one purge; a foreign-key failure counts as skipped
 src/server/workspace-settings/detect-logo-type.ts — PNG or JPEG check from the bytes, 2 MB limit
@@ -2691,9 +2694,12 @@ src/server/generation/drafts/build-draft-title.ts — Makes a draft's title from
 src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by hand or after generating), audited
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
-src/server/generation/drafts/list-wizard-drafts.ts — Lists the person's own drafts with masked value previews
-src/server/generation/drafts/wizard-draft-limit.ts — How many wizard drafts the card lists
-src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, audited
+src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
+src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
+src/server/generation/drafts/has-older-wizard-drafts.ts — Whether the person has more saved drafts than the list shows
+src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, over nothing another window saved, audited
+src/server/generation/drafts/claim-wizard-draft.ts — Takes a saved draft for the batch made from it, at the version the page saw, once
+src/server/generation/drafts/draft-clash-error.ts — The error of a draft that another window changed, made or discarded first
 src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
 src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
 src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its own page size, margins and letterhead.
@@ -2701,11 +2707,11 @@ src/server/migration-import/run/find-earlier-importer.ts — Finds who ran the e
 src/server/migration-import/run/grant-admin-in-workspace.ts — Grants Admin of one created workspace and audits it
 src/server/migration-import/run/grant-failed-run-workspaces.ts — Grants for a run that ended with no report
 src/server/migration-import/run/record-created-workspace.ts — Writes created workspace ids on the import row
-src/server/templates/discard-partial-draft.ts — Discards a partial's draft, audited
-src/server/templates/get-partial-draft.ts — Reads a partial's draft
-src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a partial, audited; a save with no wording keeps the wording there; refuses when the page is out of date
-src/server/templates/lock-partial.ts — locks one partial row until the transaction ends, so two saves cannot both pass the page check
-src/server/templates/require-partial-unchanged.ts — refuses a partial save when the version or draft changed since the page loaded
+src/server/templates/discard-partial-draft.ts — Discards a section's draft, audited
+src/server/templates/get-partial-draft.ts — Reads a section's draft
+src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a section, audited; a save with no wording keeps the wording there; refuses when the page is out of date
+src/server/templates/lock-partial.ts — locks one section row until the transaction ends, so two saves cannot both pass the page check
+src/server/templates/require-partial-unchanged.ts — refuses a section save when the version or draft changed since the page loaded
 src/server/vault/financial/keep-stored-when-masked.test.ts — Tests for it
 src/server/vault/financial/restore-masked-id-numbers.test.ts — Tests for it
 src/server/vault/financial/restore-masked-id-numbers.ts — Swaps masked tokens in an edited value back to the stored originals, or refuses
@@ -2750,7 +2756,7 @@ src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6
 src/server/shell/palette-forms.ts — Forms whose title matches the typed text, for the search palette
 src/server/shell/palette-deadlines.ts — Open deadlines whose rule name matches the typed text, for the search palette
 src/server/shell/palette-generated-documents.ts — Generated documents whose title matches the typed text, for the search palette
-src/server/catalog/list-scope-partials.ts — Live partials plus archived ones still pinned by a variant
+src/server/catalog/list-scope-partials.ts — Live sections plus archived ones still pinned by a variant
 src/server/shell/palette-ranking.test.ts — New tests for `paletteCompanies` and `paletteContacts`: own-name ranking, cap of 6, permission, workspace scope, ID numbers never matched.
 src/server/shell/palette-vault-documents.ts — Vault documents whose file name matches the typed text (masked), for the search palette
 src/server/esigning/discard-envelope-draft.ts — Throws away a never-sent draft (soft delete, audited); a sent envelope is refused
@@ -2760,14 +2766,11 @@ src/server/esigning/effective-status-where.ts — Database filter for "effective
 src/server/esigning/lapsed-where.ts — Filter for live envelopes already past expiry.
 src/server/esigning/public/collapse-certificate-events.test.ts — Tests for the collapse.
 src/server/esigning/public/collapse-certificate-events.ts — Folds runs of consecutive "Corrected" certificate lines into one line with a count.
-src/server/templates/create-partial-from-name.ts — Creates a partial with a free `-2`, `-3` suffix.
+src/server/templates/create-partial-from-name.ts — Creates a section with a free `-2`, `-3` suffix.
 src/server/templates/partial-reference-name.test.ts — Tests for it.
 src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
-src/server/templates/scope-users-message.test.ts — Tests for it.
-src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus "and N more").
-src/server/templates/live-templates-using-partial.ts — Live templates that print a partial, also through another partial; in a transaction or outside one
-src/server/templates/template-users-message.ts — Refusal message when live templates still use a partial
-src/server/templates/partial-usage.test.ts — Tests for paging and partials inside partials
+src/server/templates/live-templates-using-partial.ts — Live templates that print a section, also through another section or as a standard resolution; in a transaction or outside one
+src/server/templates/partial-usage.test.ts — Tests for paging and sections inside sections
 src/server/templates/word-file-cache.ts — What the last check of each Word template file found, so lists need not read every file each time. Keyed by storage key and checksum (a replaced file has a new key). Entries expire after ten minutes, and a generation that finds the file wrong forgets its entry.
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
@@ -2915,15 +2918,17 @@ src/server/agreements/term-months.test.ts — Agreement term must be a positive 
 
 ## template files restore
 src/server/migration-import/template-files/template-file-types.ts — Types for a template file reference, its outcome and run counts.
-src/server/migration-import/template-files/collect-pin-assets.ts — Files behind pinned partial references, nested pins included.
-src/server/migration-import/template-files/collect-template-assets.ts — Every Word file a template or partial record points at.
+src/server/migration-import/template-files/collect-pin-assets.ts — Files behind pinned section references, nested pins included.
+src/server/migration-import/template-files/collect-template-assets.ts — Every Word file a template or section record points at.
+src/server/migration-import/template-files/collect-agreement-assets.ts — The Word files an agreement's copy of a scope of work names
+src/server/migration-import/template-files/collect-replaced-copy-assets.ts — The Word files of a copy other wording replaced, which only its audit entry names
 src/server/migration-import/template-files/is-template-asset-key.ts — True for a key inside the workspace template folders.
 src/server/migration-import/template-files/copy-template-asset.ts — Copies one template file to its recorded key if missing and matching.
 src/server/migration-import/template-files/copy-template-assets.ts — Copies a set of template files once each and counts the outcomes.
 src/server/migration-import/template-files/backup-workspaces-note.ts — The note line that keeps the backup's workspace ids (no names)
 src/server/migration-import/template-files/describe-template-file-counts.ts — One plain-English sentence for template file counts.
 src/server/migration-import/template-files/template-files-restore-result.ts — Result type of a template files restore.
-src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace, also those only an older version names.
+src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace, also those only an older version or an agreement names.
 src/server/migration-import/template-files/restore-template-files.ts — Opens the backup and restores template files for workspaces the person administers.
 src/server/migration-import/template-files/template-files-note.ts — Prefix of the template files line on the import card.
 src/server/migration-import/template-files/record-template-files-note.ts — Shows the restore outcome on the import card.
@@ -2997,7 +3002,6 @@ src/server/generation/read-imported-word-file.ts — The Word file an Oakcloud g
 src/server/migration-import/template-files/collect-generated-assets.ts — The Word file a generated document's record points at (metadata.oakDocGenerated, as Oakcloud wrote it), tied to the document so the file can only be restored into that document's own folder.
 src/server/migration-import/template-files/is-generated-asset-key.ts — A generated document's Word file may only live in that document's own folder in its own workspace ("<workspace>/generated-documents/<document id>/oakdoc/<name>.docx"), so a crafted record cannot write anywhere else.
 src/server/migration-import/template-files/is-plain-asset-key.ts — True when a storage key is a plain relative path: no absolute path, "..", backslash, NUL, percent-encoded character, empty or "." part.
-src/server/generation/agreement/word-partial-scope-error.ts — The one refusal for a service whose scope of work is a Word partial.
 src/server/generation/is-imported-word-document.ts — True for a document imported from Oakcloud as a Word file that has not been edited since.
 src/server/generation/asked-field-keys.ts — The keys a template asks a person for
 src/server/generation/load-oak-doc-items.ts — The people a Word template's sections and single pickers print, with picks applied
@@ -3020,11 +3024,9 @@ src/server/updates/check-updates-now.ts — Service: runs "Check now" for someon
 src/server/updates/get-update-status.ts — Service: the saved update answer for the About page, with whether this person may check now
 src/server/updates/update-permissions.test.ts — Tests: Check now needs the permission, the About status and the bell notice
 src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Property tests for the same-origin rule with and without Sec-Fetch-Site (fixed bug)
-src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
+src/server/templates/partial-reference-name.bugs.test.ts — Property tests for section reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
-src/server/templates/save-template-resolutions.ts — Saves the resolutions a template starts with: permission, audit entry, new version
-src/server/templates/list-clause-choices.ts — The standard clauses a resolution can be made from, those for resolutions first
 src/server/templates/prints-directors-fees.ts — Whether a template prints directors' fees, so it may name its year question
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
 src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
@@ -3366,7 +3368,7 @@ src/server/generation/id-numbers/find-gone-id-owners.ts — Which of these recor
 ## src/server/generation/live
 src/server/generation/live/assert-live-id-owners.ts — The browser says whose a masked ID number is, and the full one is printed from that
 src/server/generation/live/assert-not-live-text.ts — A draft with live text is never made again from its template: that would throw away what was written in it
-src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names
+src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names, and its added sections, signed
 src/server/generation/live/load-live-lists.ts — Whom the document's company lists today for each repeated list
 src/server/generation/live/load-live-people.ts — People of the company as a live list keeps them, read now, ID numbers masked
 src/server/generation/live/assert-ids-in-full.ts — Stops a page with dots for an ID number from being finalised
@@ -3379,6 +3381,9 @@ src/server/generation/live/pick-live-answer.ts — The values a picked person or
 src/server/generation/live/pick-live-people.ts — One person to add to a list of a live draft; saves nothing
 src/server/generation/live/print-live-html.ts — The printable page of a live document
 src/server/generation/live/read-stored-live.ts — The live text and values of a stored document or version, checked; null for one that is not live (an older document, a Word file)
+src/server/generation/live/read-draft-live.ts — The live text of a draft, without the mistakes of an old conversion, and whether it had any
+src/server/generation/live/unseen-repair-problem.ts — Why a draft whose repair changes what prints may not be finalised before somebody opened and saved it
+src/server/generation/live/repair-draft.ts — A made document and its library sections without the mistakes of an old conversion, when it is made and when it is opened
 src/server/generation/live/refresh-letter-values.ts — Reads the values of a live engagement letter again, from its agreement and the company's records, into the letter's own text
 src/server/generation/live/refresh-live-people.ts — A live document with everybody as the records have them now, and who has left
 src/server/generation/live/save-live-document.ts — Saves what a person changed in a live draft: its text, values and sections
@@ -3389,13 +3394,21 @@ src/server/generation/live/refresh-live-agreement.ts — A live letter with the 
 src/server/generation/live/accept-shown-live.ts — The document as its page showed it, taken only as an edit of the one made here from the same answers: whatever stands in the page without anybody having typed it must read as the server reads it now, or nothing is made and the person is told what moved
 src/server/generation/live/check-edited-live.ts — What a person made of a live document, as it may be stored: only a change the editor can make, people and ID numbers read from the records and never taken from the browser, a typed ID number masked, and who changed which value written here
 src/server/generation/live/picked-answer.ts — A person or fee picked for the question key
+src/server/generation/live/with-removed-people.ts — The made document with whoever was taken out on the page, so that what was written about them comes back with them
+
+## src/server/generation/live/sections
+src/server/generation/live/sections/pick-live-sections.ts — Sections made for a draft, from the library or in own words, and signed; refuses any final paper
+src/server/generation/live/sections/signed-section.ts — The server's mark on a section it made for one document
+src/server/generation/live/sections/read-signed-sections.ts — Those sent back with a save, refused when not this server's for this document
+src/server/generation/live/sections/sign-stored-sections.ts — The added sections of a stored draft, signed for its editor
 
 ## src/server/generation/sections
 src/server/generation/sections/load-batch-templates.ts — A batch's templates at the versions asked for, with where each uses its fields, and the standard clauses
 src/server/generation/sections/load-picked-templates.ts — The active templates a person picked, at the version their page showed; a version that is gone is refused
 src/server/generation/sections/template-field-uses.ts — Every value a template needs and the sections that use it
 src/server/generation/sections/load-rule-values.ts — What the section rules read, by company then template
-src/server/generation/sections/check-section-ticks.ts — Refuses ticks from an agent or automation and ones for a wrong company, template or section
+src/server/generation/sections/check-section-ticks.ts — Refuses switches from an agent or automation and wrong ones; tells of a section its template no longer has
+src/server/generation/sections/gone-section-names.ts — What sections a template no longer has were called, from its versions
 src/server/generation/sections/decide-item-sections.ts — Which sections one company's document has
 src/server/generation/sections/read-item-sections.ts — The sections kept on a batch item
 src/server/generation/sections/keep-asked-answers.ts — The person and fee answers a company's documents ask for
@@ -3435,8 +3448,10 @@ src/server/generation/people/search-party-contacts.ts — Contacts matching a se
 src/server/generation/people/shareholder-person.ts — A shareholder as a person in a list
 src/server/generation/people/stale-pick-error.ts — The refusal, by name, of a picked person the company no longer lists
 src/server/generation/people/read-picked-people.ts — The picked people as items, and the keys of those who are gone; the company is read once
+src/server/generation/people/load-company-people.ts — Everybody on a company's record, each once with their posts, for Add person
 src/server/generation/count-listed-generated-documents.ts — how many generated documents the list filters match
 src/server/generation/generated-list-where.ts — the where clause of the generated documents list
+src/server/generation/list-generation-work.ts — One page of the list of documents with the person's unfinished generations among them, and the counts
 src/server/sharepoint/browse-library-folders.ts — Service: one page of folders inside the clients folder (companies:update)
 src/server/sharepoint/create-library-folder.ts — Service: makes a named folder inside the clients folder, outside other companies' folders, and links it (companies:update, audited)
 src/server/sharepoint/holds-other-company-folder.ts — whether another company's linked folder sits inside a folder
@@ -3552,17 +3567,17 @@ src/server/forms/unique-option-value.ts — uniqueOptionValue(label, taken): a s
 
 ## src/server/templates/versions
 src/server/templates/versions/write-template-version.ts — Keeps a template's new version in the caller's transaction; the first time also the version replaced. Every write that raises a template's version calls it
-src/server/templates/versions/write-partial-version.ts — The same for a standard clause
-src/server/templates/versions/load-clause-versions.ts — The clauses a template uses, nested ones too, with their versions at that moment
+src/server/templates/versions/write-partial-version.ts — The same for a library section
+src/server/templates/versions/load-clause-versions.ts — The sections a template uses, nested ones too, with their versions at that moment
 src/server/templates/versions/list-template-versions.ts — A template's versions, newest first, with who saved each
-src/server/templates/versions/list-partial-versions.ts — A clause's versions, newest first, with who saved each
+src/server/templates/versions/list-partial-versions.ts — A section's versions, newest first, with who saved each
 src/server/templates/versions/get-template-version.ts — One version of a template or NotFound
-src/server/templates/versions/get-partial-version.ts — One version of a clause or NotFound
+src/server/templates/versions/get-partial-version.ts — One version of a section or NotFound
 src/server/templates/versions/is-version-number.ts — True for a number a version column can hold
-src/server/templates/versions/find-changed-clauses.ts — Which clauses changed or went since a template version was kept
-src/server/templates/versions/restore-template-version.ts — Writes an old version of a template as a new one; changes no clause; a Word file must still be there and match
-src/server/templates/versions/restore-partial-version.ts — Publishes an old version of a clause as a new one, keeping its reference name and any draft
-src/server/templates/versions/partial-restore-problem.ts — Why a clause version cannot be restored (blank, or a Word clause)
+src/server/templates/versions/find-changed-clauses.ts — Which sections changed or went since a template version was kept
+src/server/templates/versions/restore-template-version.ts — Writes an old version of a template as a new one; changes no section; a Word file must still be there and match
+src/server/templates/versions/restore-partial-version.ts — Publishes an old version of a section as a new one, keeping its reference name and any draft
+src/server/templates/versions/partial-restore-problem.ts — Why a section version cannot be restored (blank, or a Word file that is not here)
 
 ## src/server/generation/versions
 src/server/generation/versions/start-document-change.ts — First step of every write that changes a document's text: locks it, refuses one out for signing, keeps the text from before history began
@@ -3591,9 +3606,13 @@ src/server/templates/convert-word/list-conversions.ts — The live Oakportal tem
 src/server/templates/convert-word/find-older-conversions.ts — The live templates a converter below 3 made, for the list filter and the note, without those closed after a correction by hand
 src/server/templates/convert-word/read-older-conversion.ts — What the note about an older conversion says: the newer version, the Word template, the recycle bin or by hand; nothing for people who may not convert
 src/server/templates/convert-word/close-older-conversion.ts — Closes the note about an older conversion after a correction by hand, as a version of the template
+src/server/templates/convert-word/came-from-old-converter.ts — Whether a template's text was made by a converter that had the date mistake
+src/server/templates/convert-word/repair-converted.ts — Repairs a text that the old converter made and leaves every other as it is
+src/server/templates/convert-word/old-converter-sections.ts — The library sections whose words came out of a template an older converter made
+src/server/templates/convert-word/repair-sections.ts — Library sections without the mistakes of an old conversion
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
-src/server/templates/letter-schemas.test.ts — Tests that templates and clauses are saved with fonts of the list only, and that the history tells a font change
+src/server/templates/letter-schemas.test.ts — Tests that templates and sections are saved with fonts of the list only, and that the history tells a font change
 src/server/templates/workspace-margins.ts — The page margins this workspace's templates print with when they have none of their own: the letterhead's, or Oakportal's when no letterhead is on
 
 ## src/server/templates/switch
@@ -3623,6 +3642,7 @@ src/server/esigning/anchors/place-anchored-fields.ts — Puts a box on each line
 src/server/esigning/anchors/place-blocks-first.ts — The first step of Auto-place: boxes on the documents' own signature blocks
 src/server/esigning/anchors/box-select.ts — The columns of a box that openSignLines reads
 src/server/esigning/anchors/find-unsigned-block-warnings.ts — One warning for each document with a signature block nobody signs
+src/server/esigning/anchors/find-scope-line-warnings.ts — One warning for each letter with a line to sign inside a scope of work
 src/server/esigning/anchors/open-sign-lines.ts — The signature blocks of a document no box stands on yet
 src/server/esigning/anchors/open-sign-lines.test.ts — Tests which blocks count as without a box
 src/server/esigning/anchors/refresh-draft-envelopes.ts — A document that was unlocked, changed and finalised again is brought up to date in every envelope not sent yet: its fingerprint and pages, and the boxes on its signature blocks, which move with the text
@@ -3653,14 +3673,15 @@ src/server/generation/drafts/kept-wording-schema.ts — The documents of a saved
 src/server/generation/setup/check-setup-answers.ts — One company's answers, checked (checkCompanyAnswers)
 src/server/generation/setup/check-setup-picks.ts — One company's picked people, by list, checked (checkPicks). With tell each person is checked by themselves: one who left the company is told and left out, and the others stay
 src/server/generation/setup/fill-setup-defaults.ts — The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its service, and everyone in a list that starts with everyone
-src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions it has
+src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions and sections it has, in its own order
+src/server/generation/resolutions/refuse-lost-resolutions.ts — Stops, or tells of, the documents of a company whose template has no place for the resolutions given
+src/server/generation/missing-notice-problem.ts — Why a made document whose text says a section is missing may not go out
 src/server/generation/resolutions/compose-batch-template.ts — Puts a list of resolutions into a template and says which of them cannot be printed
 src/server/generation/resolutions/load-resolution-clauses.ts — The standard clauses of a list of resolutions, or what is wrong with each
 src/server/generation/resolutions/read-word-clause.ts — A standard clause that is a Word file from Oakcloud, as text of a template
 src/server/generation/sections/has-template-text.ts — Whether a stored version of a template has any text
-src/server/generation/setup/load-setup-templates.ts — The batch a pick on the page is made in: its company and its templates at the versions the page shows
 src/server/generation/setup/open-setup-documents.ts — One document of the batch before it is made
-src/server/generation/setup/own-answers-schema.ts — The answers that hold for one document only ("Only here"), by company then template: they stand in for the batch's shared values, that company's own answers and its lists of people. Everything not named here follows the batch
+src/server/generation/setup/own-answers-schema.ts — The answers of each document of a batch, by company then template: values, people, dates and resolutions
 src/server/generation/setup/pick-setup-answer.ts — The values one picked person or fee gives the documents of a batch that is not made yet (pickedAnswer). What a contact holds stays hidden from somebody who may not read contacts, as in the rest of the page
 src/server/generation/setup/pick-setup-people.ts — One person to add to a list of a document that is not made yet, as the document will keep them (loadLivePeople). Nothing is saved
 src/server/generation/setup/prepare-batch.ts — One document of a batch before it is made: its template as the page showed it, its sections, the values typed for it, and what its batch item keeps, from which it is made now or again later
@@ -3669,6 +3690,7 @@ src/server/generation/setup/settle-answers.ts — One company's part of a batch'
 src/server/generation/setup/setup-list-problems.ts — What is still wrong with the lists of people the documents of a batch really print: a list nobody was chosen for, and an answer about a listed person that is missing or no number. In plain words, with the company
 src/server/generation/setup/tell-problem.ts — Something that keeps documents from being made, in words
 src/server/generation/setup/word-questions-template.ts — The questions of a Word template as a page of its own: one line for each value it asks for or prints from the company, so that the same boxes, blanks and order serve a template whose text cannot be shown here
+src/server/generation/setup/load-setup-template.ts — The document a pick on the page is made in: its company and its template at the version the page shows
 src/server/generation/signing/assert-nothing-blank.ts — A document goes into an envelope only when every field in its text is filled in, whatever the page said
 src/server/generation/signing/assert-agreements-stand.ts — Stops an envelope whose document prints an agreement that was cancelled since it was made
 src/server/generation/signing/assert-file-opens.ts — Opens the stored PDF of a document; all of a company's are opened before the first is finalised
@@ -3701,13 +3723,15 @@ src/server/generation/signing/read-started-batch.ts — A batch this person star
 src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to make a batch and its envelopes in e-signing
 src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts
 src/server/generation/signing/signing-batch-id.ts — The id of the batch one page makes envelopes of
-src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes on to e-signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
 src/server/generation/drafts/draft-step.test.ts — Property test: a draft of any age opens at a step there is, in the old order
+src/server/generation/drafts/find-made-from-draft.ts — The first document made from a saved draft that is gone
+src/server/generation/drafts/one-or-count.ts — One name, or how many there are
 src/server/generation/signing/envelope-failure.ts — What the page has to know about a company whose envelope was not made: the draft envelope it left, and why it stopped
 src/server/generation/signing/envelope-stop.ts — Why a company's envelope was not made, for the page to offer the way on: the reason, the words, and the documents it is about
 src/server/generation/signing/list-picked-people.ts — The people picked for the lists and questions of one document, who sign it when it has no signature block; companies are left out
 src/server/generation/signing/make-batch-envelope.ts — Makes the draft envelope of one company's documents of a batch with e-signing's own functions, once what the page showed is still so. It never sends
 src/server/generation/signing/read-setup-seal.ts — The seal of one company's documents as the page shows them now, and of who signs them
+src/server/generation/workflow/load-draft-workflow.ts — A made document with those made with it, what each still needs, and the batch its envelope can be made of
 src/server/intake/format-new-company-value.ts — The year end and paid-up capital of a proposed company as text
 src/server/score/load-score-work-states.ts — How each shown job stands in Score now; never throws, stores nothing
 src/server/score/load-score-work-states.test.ts — Tests: right trigger and secret, answered questions not asked, failures say nothing
@@ -3749,3 +3773,55 @@ src/server/intake/agent-proposal/describe-proposal.test.ts — Tests for tasks, 
 src/server/intake/agent-proposal/describe-proposal.invariants.test.ts — Property tests: nothing in a proposal is hidden
 src/server/intake/agent-proposal/proposal-tools-known.test.ts — Every proposal tool is in the written list
 src/server/intake/format-new-company-value.test.ts — Tests for the year end and paid-up capital as text
+src/server/generation/agreement/load-scope-wordings.ts — The one loader of scope wording: the pinned text, else the pinned Word version read in memory, else the reason and what Setup has now
+src/server/generation/agreement/load-scope-docs.ts — The text behind the scopes of work an agreement keeps as HTML, for the parts of their dates
+src/server/generation/agreement/load-printed-scopes.ts — The words each service of an agreement prints as its scope of work, also when they come from a Word file
+src/server/generation/agreement/read-library-scope.ts — The wording of a scope of work in the library, also when it is a Word file, or why it cannot be read
+src/server/generation/agreement/scope-wording-error.ts — The stop for scopes that cannot be printed: names each service, the reason and what to do
+src/server/generation/agreement/scope-stand-in-html.ts — The marked blank for a scope that cannot print, in a letter that does not print it
+src/server/generation/agreement/letter-scope-problem.ts — Why a letter may not be finalised or sent: a notice, code or a blank for a scope of work, or other wording than its draft agreement has; the file of a Word letter is read too
+src/server/generation/agreement/word-letter-problem.ts — What stops a Word letter by its file: a notice in it, or a file that is missing or can't be read
+src/server/templates/word-section/read-converted-word.ts — Converts the Word file of a section and keeps the result by checksum
+src/server/templates/word-section/read-word-section.ts — A Word section as Oakportal would keep it, or why it cannot be converted; stores nothing
+src/server/templates/word-section/read-word-section-state.ts — The same for the page of one section; null when it is no Word file
+src/server/templates/word-section/read-version-wording.ts — The wording of a kept version, read from its file when it is a Word one, to compare it
+src/server/templates/word-section/word-section-placeholders.ts — The fields of a converted section, with what its record said about them
+src/server/templates/word-section/find-scope-section-ids.ts — Which sections are the scope of work of a service or an agreement
+src/server/templates/word-section/list-word-sections.ts — The live sections that are still Word files, by name
+src/server/templates/word-section/convert-word-section.ts — Convert: a new version in Oakportal's format, the Word one kept in history
+src/server/templates/word-section/convert-all-word-sections.ts — Converts every Word section, each by itself, and says how each went
+src/server/catalog/list-word-scopes.ts — The scopes of work the catalogue uses that are still Word files, with why one cannot be converted
+
+## src/server/generation/added
+src/server/generation/added/load-added-sections.ts — The sections added to a document before it is made, with the library's words read here
+src/server/generation/added/arrange-template.ts — A document's template with them, in the document's order
+
+## src/server/templates/clear
+src/server/templates/clear/assert-may-bin.ts — The permission for each kind that goes to the recycle bin
+src/server/templates/clear/assert-may-clear.ts — Only an owner, signed in, may clear: delete on templates, sections and the recycle bin
+src/server/templates/clear/assert-scope-available.ts — Locks the section a service takes as its scope and refuses one that is in the recycle bin
+src/server/templates/clear/bin-group-schema.ts — What the audit row of a move together holds, which is the group itself: ids and the moment
+src/server/templates/clear/clear-templates.ts — Remove all but…: moves exactly what was shown, worked out again under locks, or nothing
+src/server/templates/clear/load-agreement-scopes.ts — The sections service agreements need: their scopes of work, those a Word copy names, and those of a copy they may go back to
+src/server/templates/clear/load-agreement-uses.ts — The templates and sections that service agreements, letters and services hold on to, with why
+src/server/templates/clear/load-clear-facts.ts — Everything a clearing or a move is worked out from, in one read
+src/server/templates/clear/load-draft-templates.ts — The templates each saved draft of a batch names
+src/server/templates/clear/load-open-run-templates.ts — The template of each document an automation run still has to make
+src/server/templates/clear/lock-everything.ts — Holds automations, presets, templates and sections still for a move, always in one order
+src/server/templates/clear/may-clear.ts — Whether Remove all but… is offered
+src/server/templates/clear/move-to-bin.ts — Moves one or several templates and sections to the recycle bin together, or none
+src/server/templates/clear/read-bin-move.ts — What the question before a move says: what stops it and what points at them
+src/server/templates/clear/read-clear-facts.ts — The facts of a clearing for the page and the script
+src/server/templates/clear/schemas.ts — Input of a move, a clearing and an undo, and the word to type
+src/server/templates/clear/set-deleted-at.ts — Marks rows deleted or not without touching when they were last changed
+src/server/templates/clear/undo-bin-group.ts — Brings back what is still in the recycle bin of one move
+src/server/templates/clear/read-word-agreements.ts — The Word templates that print a service agreement, and those whose file cannot be read
+src/server/templates/clear/write-bin-group.ts — Marks the rows and writes the audit rows: one for each and one for the group
+
+## src/server/recycle-bin (groups)
+src/server/recycle-bin/list-bin-groups.ts — What went to the recycle bin together and is still there, newest first
+
+## src/server/generation (gone templates)
+src/server/generation/find-gone-templates.ts — Which of some templates cannot be used any more, with name and why
+src/server/generation/list-template-problems.ts — Why some templates cannot be made for lack of a section, for automations
+src/server/generation/sections/find-missing-sections.ts — The sections a document would lack, by name and why

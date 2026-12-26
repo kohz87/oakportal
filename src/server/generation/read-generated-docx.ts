@@ -1,3 +1,4 @@
+import { noneIfMissing } from "@/lib/storage/none-if-missing";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { NotFoundError } from "@/lib/errors";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
@@ -37,7 +38,7 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
   } else if (doc.docxFileId) {
     stored = await readStoredFile(ctx, doc.docxFileId).then(
       ({ file, bytes }) => ({ name: file.name, bytes }),
-      () => null,
+      noneIfMissing,
     );
   }
   let result = stored;

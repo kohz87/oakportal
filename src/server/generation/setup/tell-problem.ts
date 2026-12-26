@@ -2,7 +2,10 @@ import { PermissionError, ValidationError } from "@/lib/errors";
 
 // Something that keeps documents from being made, in words. key: the question it is about; templateId: the one document it is about, else it
 // is the company's or the batch's. gone: the person or fee chosen for key is not there any more, so the choice is taken back (person: which one of a list).
-export type SetupProblem = { message: string; key?: string; templateId?: string; gone?: true; person?: string };
+// sectionId: the section it is about, which can be left out of the document.
+// dropped: with gone, the sections whose switches mean nothing any more.
+// given: resolutions somebody gave this document stop it, and leaving them out is the way on.
+export type SetupProblem = { message: string; key?: string; templateId?: string; gone?: true; person?: string; given?: "resolutions"; sectionId?: string; dropped?: string[] };
 // Given to the readers below by the preview: what would stop a batch is told, and the document is shown with the rest.
 export type TellProblem = (problem: SetupProblem) => void;
 

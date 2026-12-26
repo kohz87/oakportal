@@ -1,0 +1,8 @@
+/* Templates and Sections on a phone, with tick boxes: the box stands before the name and the "…" after it, on one line; the rest is under the name. */
+@media (max-width:640px){.tick-list table.t tbody tr:has(>[data-l="Select"]){position:relative;padding:8px 0 10px 40px}.tick-list table.t tbody td{padding-inline:0 6px}.tick-list table.t tbody td[data-l="Select"]{position:absolute;top:0;left:0;z-index:2;width:36px;height:44px;padding:0;align-items:center;justify-content:center}
+.tick-list table.t tbody td:is([data-l="Select"],[data-l="Select"]+td)::before{display:none}.tick-list table.t tbody [data-l="Select"]+td{grid-column:1/-1;min-height:28px;margin-right:48px;justify-content:center}.tick-list table.t tbody [data-l="Select"]~td.act{position:absolute;top:4px;right:0;z-index:2;padding:0}
+.tpl-lib-list.tick-list table.t tbody tr:has(>[data-l="Select"]){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.05fr);padding:8px 0 10px 40px}}
+/* Setup › Templates › Remove all but… */
+.keep-row{cursor:pointer;gap:12px;padding-block:8px}.keep-row input{flex:0 0 auto}.keep-row:has(input:disabled){cursor:default}
+.li .a>.keep-note{display:flex;align-items:center;gap:6px}
+.clear-counts{width:100%;border-collapse:collapse}.clear-counts th,.clear-counts td{padding:6px 0;text-align:right}.clear-counts th{font-weight:500;color:var(--muted)}.clear-counts th[scope=row]{text-align:left;color:var(--ink)}.clear-counts td{font-size:18px;font-weight:600}

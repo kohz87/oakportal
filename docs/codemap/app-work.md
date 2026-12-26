@@ -40,7 +40,6 @@ src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
 src/app/(staff)/_shared/FormError.tsx — The line under a form: the first field message, else the form-level message
 src/app/(staff)/_shared/action-result.ts — What every staff form action returns
-src/app/(staff)/_shared/actions/list-clause-choices-action.ts — Server action: the standard clauses for "Add item" of a list of resolutions
 src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip uses: it clears the top-bar company choice (op_company) and then goes to the given page
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText
@@ -454,9 +453,9 @@ src/app/(staff)/setup/catalog/_components/FeeTemplateForm.tsx — add or change 
 src/app/(staff)/setup/catalog/_components/ParameterField.tsx — One parameter default input, shaped by the parameter type
 src/app/(staff)/setup/catalog/_components/VariantForm.tsx — Form to create or edit a service variant
 src/app/(staff)/setup/catalog/_components/VariantFormDialog.tsx — Variant form dialog; an Edit dialog also holds extras (rules, fee, archive)
-src/app/(staff)/setup/catalog/_components/VariantRow.tsx — Variant row with Edit wording (its scope partial, else the list) and Edit; rules, fee and archive sit inside Edit
+src/app/(staff)/setup/catalog/_components/VariantRow.tsx — Variant row with Edit wording (its scope of work section, else the list) and Edit; rules, fee and archive sit inside Edit
 src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog listing and managing the rules attached to a variant
-src/app/(staff)/setup/catalog/_components/VariantRow.test.tsx — Test: Edit wording opens the scope partial
+src/app/(staff)/setup/catalog/_components/VariantRow.test.tsx — Test: Edit wording opens the scope of work section
 
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel
@@ -831,12 +830,12 @@ src/app/(staff)/tasks/[id]/_lib/task-action-done-text.ts — Toast message shown
 src/app/(staff)/tasks/[id]/page.test.tsx — Tests the task page's Overdue pill and stage count wording
 src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove button with confirm dialog for a draft stage.
 src/app/(staff)/pipelines/page.test.tsx — Tests that the archived pipelines view is labelled and leads back from the top
-src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
+src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request section load
 src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field (undefined, null or id)
-src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an "(archived)" mark
+src/app/(staff)/setup/catalog/_lib/scope-label.ts — Section label with an "(archived)" mark
 src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
-src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial
+src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived section
 src/app/(staff)/setup/rules/_lib/choose-rule-code.bugs.test.ts — Property tests that a chosen rule code never takes a preset or used code (fixed bug)
 src/app/(staff)/_home/HomeScoreStripJobs.tsx — Asks Score how the jobs stand, then shows the strip
 src/app/(staff)/_home/HomeItemScoreTag.tsx — The Score tag of a row: at once for a draft, for a job once Score was asked

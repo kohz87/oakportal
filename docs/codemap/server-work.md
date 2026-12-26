@@ -617,3 +617,26 @@ src/server/firm-calendar/resolve-firm-calendar.ts — Finds the calendar by name
 src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: token, calendar, clear the old calendar when it changed (the new one is remembered only when that left no failure, and the result line then says it is not filled), wanted events, reconcile, audit entry in a finally
 src/server/firm-calendar/sync-firm-calendar.ts — Service for "Sync calendar now" and the job: checks permission, one run at a time per workspace, button only for the connector the job uses, plain errors
 src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key and hash
+
+## Scopes of work of agreements
+src/server/agreements/list-scope-problems.ts — The services of an agreement whose scope of work cannot print, with the reason, the wording Setup has now and whether it may be taken
+src/server/agreements/list-returned-scopes.ts — The services with wording from Setup whose agreed wording can be printed again
+src/server/agreements/find-taken-scopes.ts — The services that still have the wording they took, with the agreed copy the audit keeps
+src/server/agreements/taken-scopes-in.ts — Which services of one agreement may go back to the copy from before, worked out from its audit entries
+src/server/agreements/return-to-agreed-scope.ts — Puts the agreed copy back on a service once it can be printed again
+src/server/agreements/put-scope-copy.ts — Puts another copy of the scope of work on a service, with its audit entry; opens the final letter of a draft, touches none of an agreement in effect
+src/server/agreements/take-current-scope.ts — Puts the current wording on one service of an agreement because a person said so, when the agreed one cannot print: on a draft, or in effect when nothing of the agreed one is kept
+
+## src/server/templates/library
+src/server/templates/library/create-library-section.ts — Adds a section to the library from the "Add section" dialog
+src/server/templates/library/assert-may-be-scope.ts — Refuses a section with a signature block as a service's scope of work, and holds it until the save ends
+src/server/templates/library/assert-may-be-signed.ts — Refuses a signature block in the wording of a scope of work
+src/server/templates/library/kept-wording.ts — The wording a save without one keeps, or why there is none to keep
+src/server/templates/library/list-library-sections.ts — The live sections of the library by name, with their kind and what a template starts with
+src/server/templates/library/refresh-section-wordings.ts — The wording of now of the sections a template on screen follows; one that is gone is left out
+src/server/templates/library/list-section-users.ts — where each section is used: templates and services by count, and by name for somebody who may see them
+src/server/templates/library/save-section-to-library.ts — Puts a section of a template, as it is in the editor now, in the library
+src/server/templates/library/stored-settings-json.ts — The settings column of a section, from settings given or read back
+
+## src/server/agreements (letter names)
+src/server/agreements/is-agreement-letter-name.ts — Whether a name reads as that of an engagement letter

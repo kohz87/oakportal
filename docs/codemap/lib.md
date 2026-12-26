@@ -4,6 +4,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src
 src/instrumentation.ts — Next.js startup hook: validates the environment once per server start
+src/instrumentation-client.ts — Next.js browser startup: hears the browser's Back before the app does, and numbers the history where the browser does not
 
 ## src/lib/ai
 src/lib/ai/ai-connector-config-schema.ts — Zod schema for decrypted AI connector config
@@ -33,6 +34,8 @@ src/lib/audit/audit-actor-type.ts — Ctx actor to audit actor type
 src/lib/audit/audit-channel.ts — Ctx channel to audit channel
 src/lib/audit/audit-client.ts — Minimal client type writeAudit needs
 src/lib/audit/write-audit.ts — Writes an audit entry inside the caller transaction; tags the summary when an agent acted directly
+src/lib/audit/scope-changed.ts — The audit action of a service that took the current scope of work
+src/lib/audit/scope-returned.ts — The audit action of a service that went back to its agreed scope of work
 
 ## src/lib/auth
 src/lib/auth/clear-session-cookie.ts — Deletes session cookie
@@ -342,6 +345,7 @@ src/lib/links/generated-document-href.ts — generatedDocumentHref(): the page o
 src/lib/links/open-deadline-href.ts — openDeadlineHref(): the Deadlines page with one deadline's panel open
 src/lib/links/overdue-deadline-href.ts — overdueDeadlineHref(): the overdue list with one deadline's panel open
 src/lib/links/overdue-deadlines-href.ts — overdueDeadlinesHref(): the Deadlines page filtered to overdue
+src/lib/links/draft-workflow-href.ts — The address of the last step of Generate documents for a made draft
 
 ## src/lib/nav
 src/lib/nav/match-score.ts — Scores how well a route pattern matches a path
@@ -389,6 +393,7 @@ src/lib/storage/is-missing-file-error.ts — True when a stored file is not on d
 src/lib/storage/local-disk-provider.test.ts — Tests for local disk provider
 src/lib/storage/local-disk-provider.ts — Stores files under STORAGE_PATH
 src/lib/storage/read-file.ts — Reads stored file with checksum check
+src/lib/storage/none-if-missing.ts — Null for a stored file that is really gone or damaged; any other read error becomes "Try again in a moment"
 src/lib/storage/hash-chunks.ts — SHA-256 and size of a stream
 src/lib/storage/open-checked-file.ts — Opens a stored file and checks its checksum without holding it in memory
 src/lib/storage/part-key.ts — Key of the unfinished file beside its final key
@@ -590,6 +595,8 @@ src/lib/labels/stage-label.ts — Readable name for a company lifecycle stage
 src/lib/labels/stage-tone.test.ts — Tests for stage-tone
 src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
 src/lib/labels/dead-link-text.ts — One title and one sentence for every dead client link
+src/lib/labels/shown-code.test.ts — Tests for shownCode
+src/lib/labels/shown-code.ts — A stored code or name as a person reads it: PARTIAL reads SECTION
 src/lib/labels/plain-audit-summary.test.ts — Tests for it
 src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English, and rewrites old codes only in the fixed places services wrote them; an old "Copied the signing link" reads as shown to staff
 src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower case, acronyms kept)
@@ -808,12 +815,12 @@ src/lib/templates/name-missing-fields.test.ts — Tests that only gaps are renam
 src/lib/templates/drop-doubled-stop.test.ts — Tests for dropDoubledStop
 src/lib/templates/drop-doubled-stop.ts — Drops a value's closing full stop when the sentence's own full stop follows, so no ".." prints
 src/lib/templates/fill-tokens-doubled-stop.test.ts — Tests: HTML fill prints one full stop
-src/lib/templates/expand-blocks.ts — Expands partial references and repeat blocks into the blocks that will be rendered
-src/lib/templates/expand-partial.ts — The blocks of a partial, expanded in the current scope. A missing or self-referencing partial becomes a notice
+src/lib/templates/expand-blocks.ts — Expands section references and repeat blocks into the blocks that will be rendered
+src/lib/templates/expand-partial.ts — The blocks of a section, expanded in the current scope. A missing or self-referencing section becomes a notice
 src/lib/templates/expand-repeat.test.ts — tests for expand repeat
 src/lib/templates/expand-repeat.ts — The body of a repeat block, once per item of the list, with the item bound to the alias. An empty
 src/lib/templates/extract-placeholders.test.ts — tests for extract placeholders
-src/lib/templates/extract-placeholders.ts — Tokens in one piece of text, without repeats. Partial references come first
+src/lib/templates/extract-placeholders.ts — Tokens in one piece of text, without repeats. Section references come first
 src/lib/templates/fill-sanitised-html-tokens.test.ts — Tests for filling stored HTML: escaping, missing values, values never entering links or attributes
 src/lib/templates/fill-sanitised-html-tokens.ts — Fills {{field}} tokens in the text of already-sanitised stored template HTML (never inside tags), for templates with no editor JSON
 src/lib/templates/fill-tokens.ts — Escapes the text and fills in its field tokens. A missing value shows the token in a marker
@@ -841,20 +848,8 @@ src/lib/templates/numbering/dead-ref-text.ts — What stands in the text for a r
 src/lib/templates/numbering/find-dead-refs.ts — Finds those references in a document's printed HTML
 src/lib/templates/numbering/dead-refs-text.ts — Says how many references point to a missing section, for a made document and a refused finalise
 src/lib/templates/numbering/numbering.invariants.test.ts — Property tests: no gaps, references show their target's number, dead ones are found, a save keeps it all
-src/lib/templates/clause-line.ts — The line that prints a standard clause
-src/lib/templates/clauses-within.ts — The standard clauses a template prints, also those inside other clauses
-src/lib/templates/expand-clauses.ts — Blocks with the wording of the given clauses in place of the lines that name them
-src/lib/templates/compose/compose-types.ts — New from sections: a template's parts, and a pick
-src/lib/templates/compose/outline-pieces.ts — The parts a template offers, with their questions, references and why one cannot be used or shared (screen and server)
-src/lib/templates/compose/outline-pieces.test.ts — Tests for it, the preview text and lost references
-src/lib/templates/compose/piece-title.ts — What a part is called
-src/lib/templates/compose/piece-preview.ts — The start of a part's text, fields by name
-src/lib/templates/compose/find-piece.ts — The template and part a pick names
-src/lib/templates/compose/merge-questions.ts — The questions of the picks together, and the ones asked in different ways
-src/lib/templates/compose/find-lost-refs.ts — References whose section is not picked, in words
-src/lib/templates/compose/build-composed-doc.ts — The new template's document: new section ids, references repaired per source template
-src/lib/templates/compose/composed-from.ts — Where a composed template came from, kept in its first version's details
-src/lib/templates/compose/compose.invariants.test.ts — Property tests: ids and references, printing, sharing changes nothing, question clashes
+src/lib/templates/clause-line.ts — The line that prints a library section
+src/lib/templates/clauses-within.ts — The library sections a template prints, also those inside other sections
 src/lib/templates/is-masked-id.ts — True for a masked ID number as maskedId writes it
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
 src/lib/templates/is-oak-doc-template.test.ts — Tests for recognising Oakcloud Word templates
@@ -865,7 +860,7 @@ src/lib/templates/letterhead-band.ts — One band of the letterhead: the image, 
 src/lib/templates/letterhead-chrome.ts — The header and footer HTML the PDF renderer repeats on every page. Empty bands are ""
 src/lib/templates/lookup-path.ts — Resolves a token path against the scope. A first segment that names a repeat alias
 src/lib/templates/masked-id.ts — The ID number as shown in documents: the stored prefix, masked dots and the last four characters
-src/lib/templates/notice-block.ts — A paragraph that shows a notice instead of content, such as a missing partial
+src/lib/templates/notice-block.ts — A paragraph that shows a notice instead of content, such as a missing section
 src/lib/templates/oak-doc/agreement-term-text.ts — "1 year", "2 years", "18 months", as Oakcloud words an agreement's term. Blank when the months are not a whole number above zero.
 src/lib/templates/oak-doc/apply-field-case.ts — A value printed in the case a field asks for: "TAN WEI JIE" as title case is "Tan Wei Jie".
 src/lib/templates/oak-doc/build-oak-doc-address.ts — The company.address.* fields from the company's current registered address.
@@ -882,7 +877,7 @@ src/lib/templates/oak-doc/compose-resolutions.ts — Replaces the numbered-resol
 src/lib/templates/oak-doc/condition-tag.ts — The prefix of the tag on a condition block; the rest is the id of its definition in the file's custom properties.
 src/lib/templates/oak-doc/decode-xml-part.ts — The text of an XML part as LibreOffice will read it, in the encoding it declares; one the server cannot decode is refused
 src/lib/templates/oak-doc/decode-xml-text.ts — Plain text from raw XML text: the five named entities and numeric references.
-src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable partials, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
+src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable sections, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
 src/lib/templates/oak-doc/detach-node.ts — Takes a node out of its parent.
 src/lib/templates/oak-doc/element-text.ts — The text of a content control or run: every w:t below it, joined, as plain text.
 src/lib/templates/oak-doc/find-still-unfilled-tags.test.ts — Tests which edited fields still count as unfilled
@@ -944,14 +939,14 @@ src/lib/templates/oak-doc/singapore-iso-date.ts — "2026-12-01" from a date, us
 src/lib/templates/oak-doc/unsupported-label.ts — What a control tag needs that Oakportal cannot fill yet, in plain words, or null when it can be filled.
 src/lib/templates/oak-doc/unwrap-sdt.ts — Replaces a content control by what is inside it. Returns the nodes that took its place.
 src/lib/templates/oak-doc/word-element.ts — A new Word element with its children attached.
-src/lib/templates/oak-doc/word-template-needs-text.ts — "Needs: reusable partials and per-person answers": what a Word template needs before it can be used, for lists and refusals.
+src/lib/templates/oak-doc/word-template-needs-text.ts — "Needs: reusable sections and per-person answers": what a Word template needs before it can be used, for lists and refusals.
 src/lib/templates/oak-doc/write-control-value.ts — Writes a value into a field's content control, as Oakcloud does: the first text keeps its run formatting, line breaks become Word line breaks, other text in the control is cleared, and the value prints in the case and date pattern the field's title asks for.
 src/lib/templates/oak-doc/xml-round-trip.test.ts — Tests for Word XML round trip, text helpers, formatPatternDate, field options in the title, evaluateCondition
 src/lib/templates/officer-row.ts — One officer as a repeat-block item
-src/lib/templates/partial-map.ts — Partials by reference name, keeping only those whose stored JSON is a tiptap document
+src/lib/templates/partial-map.ts — Sections by reference name, keeping only those whose stored JSON is a tiptap document
 src/lib/templates/placeholder-catalogue.test.ts — tests that every catalogue key and repeat field resolves from the one builder
 src/lib/templates/placeholder-catalogue.ts — The placeholders a template author can insert. Keys match the data built by build-snapshot-data.ts
-src/lib/templates/placeholder-token.ts — Template syntax. Field tokens are {{company.name}}; partial references are {{> partial_key}};
+src/lib/templates/placeholder-token.ts — Template syntax. Field tokens are {{company.name}}; section references are {{> partial_key}};
 src/lib/templates/render-cell.ts — A table cell or header cell with its spans
 src/lib/templates/render-children.ts — The rendered children of a node, in order
 src/lib/templates/render-node.ts — Renders one node of the tiptap document. Covers the StarterKit nodes, lists, tables and
@@ -970,12 +965,14 @@ src/lib/templates/shareholder-row.ts — One shareholder as a repeat-block item.
 src/lib/templates/span-attr.ts — A colspan or rowspan attribute. Anything that is not a whole number from 2 to 99 is left out
 src/lib/templates/template-data-types.ts — Placeholder data for a template: nested objects ("company" with "name"), the repeat lists ("officers"), and
 src/lib/templates/template-field-refs.test.ts — tests for template field refs
-src/lib/templates/template-field-refs.ts — The field keys a person fills in: tokens that are not repeat-item fields ("officer.name") and not partials
+src/lib/templates/template-field-refs.ts — The field keys a person fills in: tokens that are not repeat-item fields ("officer.name") and not sections
 src/lib/templates/template-page-css.ts — Print styles for a template page. Page size and margins are set by the PDF renderer
-src/lib/templates/template-partial-keys.ts — The partial reference names used in a template document, without repeats
+src/lib/templates/template-partial-keys.ts — The section reference names used in a template document, without repeats
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
 src/lib/templates/word-template-notes.ts — The label, hint and refusal text for Oakcloud Word templates
+src/lib/templates/word-file-hint.ts — What a list says beside a template whose Word file is not ready
+src/lib/templates/word-file-problem.ts — Why a Word template can't be used now, by the state of its file
 src/lib/templates/word-template-option-label.ts — the text of one template in a pick list, without nested brackets
 src/lib/templates/word-template-option-label.test.ts — Test: the template pick-list label
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
@@ -1500,6 +1497,7 @@ src/lib/templates/oak-doc/is-list-field-tag.ts — True for a field about one en
 src/lib/templates/oak-doc/list-field-controls.ts — Every place a Word file prints a field: how, and the conditions it stands in
 src/lib/templates/oak-doc/print-control-value.ts — A value as a field of a Word file prints it, in its date pattern and case
 src/lib/templates/oak-doc/read-control-style.ts — The date pattern and case one field of a Word file asks for
+src/lib/templates/oak-doc/word-date-pattern.ts — A date pattern as Word reads it, whatever the capitals of its day and year
 src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.
 
 ## src/lib/version
@@ -1551,6 +1549,8 @@ src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
 src/lib/templates/field-look/date-patterns.ts — The ways of printing a date a person picks from, as the patterns format-pattern-date.ts reads; a field can have any other pattern of the same parts too (is-field-date-pattern.ts)
+src/lib/templates/field-look/asked-dates.ts — The dates a template can ask for, in Insert field
+src/lib/templates/field-look/asked-date-looks.ts — The looks offered for one, right after it
 src/lib/templates/field-look/field-ground.ts — The green ground of a field in a preview, as an inline style
 src/lib/templates/field-look/field-placeholder.ts — What stands for a field in a template or preview: its plain name, and an example of the date look it prints in
 src/lib/templates/field-look/field-placeholder.test.ts — Tests that two looks that print differently are shown differently
@@ -1618,28 +1618,33 @@ src/lib/templates/sections/find-node-problem.ts — Why editor JSON breaks the c
 src/lib/templates/sections/sectioned-doc-schema.ts — sectionedDocSchema (a whole document or template) and sectionNodeSchema (one parked section)
 src/lib/templates/sections/renew-section-ids.ts — A copy of a document with new section ids; references inside it follow, the rest is unchanged (server and browser)
 src/lib/templates/sections/renew-section-ids.invariants.test.ts — Property tests: new ids, references keep their section, nothing else changes
-src/lib/templates/sections/clause-versions-schema.ts — The clauseVersions column: which standard clauses were current
-src/lib/templates/sections/template-version-reason.ts — Why a template or clause version was stored, with the words History shows
+src/lib/templates/sections/clause-versions-schema.ts — The clauseVersions column: which library sections were current
+src/lib/templates/sections/template-version-reason.ts — Why a template or section version was stored, with the words History shows
 src/lib/templates/sections/sections-contract.invariants.test.ts — Property tests: valid documents parse and store back the same; what is refused
 src/lib/templates/sections/is-section-node.ts — True for a section of a checked document
 src/lib/templates/sections/list-sections.ts — The sections of a template, in order; none means one piece that always prints
 src/lib/templates/sections/list-pieces.ts — The top level of a document in parts: each section, and each run of text outside them
+src/lib/templates/sections/composed-from.ts — Reads which templates one was made from, kept in the history of templates made with the earlier New from sections
 src/lib/templates/sections/decide-sections.ts — Which sections a document has and why: required, the person's tick, the batch's tick, the rule, the default. Also names a rule's field that has no answer yet
 src/lib/templates/sections/section-rule-values.ts — The values the rules test, read as a {{field}} prints
 src/lib/templates/sections/record-code-choices.ts — The record fields stored as a code (entity type, status), with every code and its printed words
 src/lib/templates/sections/stored-rule-value.ts — A rule's value as the record stores it, whether written as the code or as it prints
 src/lib/templates/sections/record-codes.invariants.test.ts — Every such field and code: a rule compares the stored code; finds a field missing from the list
 src/lib/templates/sections/apply-sections.ts — The document with only the sections that are on; one without sections comes back as the same object
-src/lib/templates/sections/fields-by-section.ts — Every field of a template, inside its standard clauses too, with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
+src/lib/templates/sections/fields-by-section.ts — Every field of a template, inside its library sections too, with the sections that use it, whether text outside them does, and the sections it decides (stored in placeholders)
 src/lib/templates/sections/is-yes-no-rule.ts — Whether a Yes or a No, spelled as they print, answers a rule
 src/lib/templates/sections/fields-in-use.ts — The fields one document prints and asks for, given its sections
 src/lib/templates/sections/fields-in-use.invariants.test.ts — Properties: every blank is counted, and an off section's fields and ID numbers are not
 src/lib/templates/sections/certain-field-keys.ts — The fields that print whatever is ticked
-src/lib/templates/sections/list-printed-blocks.ts — The blocks a document can print, standard clauses put in, nothing filled in
+src/lib/templates/sections/list-printed-blocks.ts — The blocks a document can print, library sections put in, nothing filled in
 src/lib/templates/sections/printed-template-text.ts — The template text one document prints, searched for ID-number fields
 src/lib/templates/sections/batch-section-ticks-schema.ts — The section ticks of a batch: for all, and per company
 src/lib/templates/sections/split-by-headings.ts — "Turn headings into sections": the proposed sections, or null
 src/lib/templates/sections/trim-title.ts — A section name of one line and at most 200 characters
+src/lib/templates/sections/title-of-text.ts — A name for text that has none: "Date line", "Signatures", or its first whole words
+src/lib/templates/sections/title-of-text.test.ts — Tests for the names given to loose text
+src/lib/templates/sections/unwritten-sections.ts — The switched-on sections that would print without their words, however deep the gap is
+src/lib/templates/has-words.ts — Whether a text has anything in it that prints
 src/lib/templates/sections/new-section-attrs.ts — The settings a section starts with
 src/lib/templates/sections/new-section-id.ts — A new section id, in the browser or on the server
 src/lib/templates/sections/is-oak-inline.ts — True for a live field or a reference, the pieces inside a line
@@ -1649,11 +1654,21 @@ src/lib/templates/sections/find-unknown-node.ts — Why a sectioned template hol
 src/lib/templates/sections/find-open-repeat.ts — Why a repeat is not whole inside one section, naming the place, or null
 src/lib/templates/sections/is-rule-field.ts — True when a section's rule may test a field
 src/lib/templates/sections/find-template-doc-problem.ts — Why a template cannot be saved, or null; one without sections is not looked at
-src/lib/templates/sections/find-template-doc-problem.test.ts — Tests for what a save refuses, the note on dead references and the standard clause mark
+src/lib/templates/sections/find-template-doc-problem.test.ts — Tests for what a save refuses, the note on dead references and the library section mark
 src/lib/templates/sections/list-refs.ts — The section id of every reference under a node
 src/lib/templates/sections/dead-refs-note.ts — What a save says when references point to deleted sections, or null
-src/lib/templates/sections/section-clause.ts — The standard clause a section consists of, or null
+src/lib/templates/sections/section-clause.ts — The library section a section consists of, or null
 src/lib/templates/sections/section-label.ts — A section's name on screen, "Untitled section" when it has none
+src/lib/templates/sections/document-sections-schema.ts — The sections of one document where they are not simply its template's: order, and those added
+src/lib/templates/sections/is-added-section.ts — True for a section that was added to one document
+src/lib/templates/sections/new-added-id.ts — A new id for one
+src/lib/templates/sections/arrange-sections.ts — A template as one document has it: its order and the sections added
+src/lib/templates/sections/cut-at-signatures.ts — Where the signatures of a text without sections start
+src/lib/templates/sections/name-whole-text.ts — The parts of a text as sections, cut above its signatures when one was added there
+src/lib/templates/sections/signed-text-id.ts — The id of the part from the signatures on
+src/lib/templates/sections/arrange-ids.ts — Names in another order; new ones stay by their neighbours
+src/lib/templates/sections/name-loose-text.ts — Loose text between sections as sections that always print
+src/lib/templates/sections/read-item-arrangement.ts — The arrangement stored with a document of a batch
 src/lib/templates/sections/section-rule-text.ts — A rule in words: "Nominee director is Yes"; a stored code shows as it prints
 src/lib/templates/sections/rule-field-label.ts — A rule's field in words, for the editor and the history
 src/lib/templates/sections/describe-section-use.ts — How a section is used, in a line: "Off by default · on when Nominee director is Yes"
@@ -1695,15 +1710,10 @@ src/lib/live-doc/sign-keys.invariants.test.ts — Property tests that a signatur
 src/lib/live-doc/find-live-change-problem.ts — Why a changed document cannot have come from the stored one, or null
 src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not belong together, or null
 src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
-src/lib/live-doc/follow-resolutions.ts — A document somebody wrote in, with the resolutions its answers give it now: moved, new and taken out ones, each with its own words
-src/lib/live-doc/resolution-parts.ts — The parts of a document that move as one when its resolutions change
 src/lib/live-doc/typed-resolution-copies.ts — The typed or blank resolutions that stand in a document where its template keeps its place for them
 src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote or changed in typed resolutions, their headings and wordings too, for the sections the list makes of them
 src/lib/templates/resolutions/switched-by-place.ts — Resolutions of an older draft whose place or subject was switched off stay off, each by itself
-src/lib/live-doc/blank-resolution.ts — What somebody wrote in the blank resolution, as an item of the list
-src/lib/live-doc/take-blank-resolution.ts — A document with its blank resolution as another reading has it: to clear it or have it back
 src/lib/live-doc/write-out-fields.ts — Text of a live document with some of its fields as plain words
-src/lib/live-doc/follow-resolutions.invariants.test.ts — Property tests: own words stay with their resolution whatever happens to the list
 src/lib/live-doc/list-field-nodes.ts — Every live field under a node, in the order they are read
 src/lib/live-doc/list-printed-ids.ts — The ID numbers the text prints: whose each one is, and the field's name as the audit gives it ("officer.idNumber")
 src/lib/live-doc/live-change-summary.ts — What an edit changed, for the audit and History: counts, field keys and section ids, never a value, a name or the wording
@@ -1746,6 +1756,7 @@ src/lib/live-doc/is-emptied-line.ts — Whether the only paragraph of a section 
 src/lib/live-doc/stamp-live-letter.ts — A changed live document as it is stored: its fonts and sizes print by the rule of the document it was made from
 src/lib/live-doc/live-letter.test.ts — Tests that a live document takes its template's font, keeps it through a save, and refuses a font not on the list
 src/lib/live-doc/align-live.ts — The page a person made their documents from (shown), told in the terms of the document the server makes from the same answers (made): each value that reads the same is the server's own, with its source and owner, and only one that was typed may read otherwise
+src/lib/live-doc/align-live.test.ts — Tests that a record's value that starts with a space is the same value, and that a changed one is named
 src/lib/live-doc/has-own-wording.ts — Whether somebody changed more in a document than its answers: words, looks, a detail of a listed person, or a value no batch may change
 src/lib/live-doc/hidden-contact-value.ts — What stands in the preview of a document for a contact's detail that this person may not read. The made document has the detail itself
 src/lib/live-doc/hide-contact-fields.ts — A listed person as somebody who may not read contacts gets them: what is read from the contacts reads the same for everyone, blank or not
@@ -1756,6 +1767,41 @@ src/lib/live-doc/only-on-page-note.ts — The note on a value typed over a detai
 src/lib/live-doc/refill-live.invariants.test.ts — Tests: answers and a person's own wording
 src/lib/live-doc/refill-live.ts — The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are off, is mine; its people, sections and values are fresh
 src/lib/live-doc/shown-text.ts — What a document shows, as one text to compare or to take a fingerprint of: its words, values, sections and people
+src/lib/live-doc/wordless-resolutions.ts — The resolutions of a live document that print and say nothing but their name
+src/lib/live-doc/follow-sections.ts — A document somebody wrote in, with the sections its answers give it now: moved, new and taken out ones, each with its own words
+src/lib/live-doc/follow-sections.invariants.test.ts — Property tests: own words stay with their section whatever happens to the resolutions
+src/lib/live-doc/open-points.ts — What is still open in a live document: blanks, empty lists, somebody not chosen, resolutions without words, places of a question that is gone. The one answer for page, Finalise, envelope, automation and Score
+src/lib/live-doc/open-points.test.ts — Tests what counts as open in a document
+src/lib/live-doc/count-open-points.ts — How many things are open in a document
+src/lib/live-doc/open-points-text.ts — Names what is open in a document in one sentence
+src/lib/live-doc/own-section-words.ts — The words somebody wrote in an added section, for that section as the library has it now
+src/lib/live-doc/write-out-gone-fields.ts — Fields a document has no question for any more, as the words they said
+src/lib/live-doc/gap-text.ts — What stands in a text where a question is gone and nothing was answered
+src/lib/live-doc/list-gaps.ts — Those places in a document, which keep it from being complete
+
+## src/lib/live-doc/sections
+src/lib/live-doc/sections/live-section-rows.ts — The sections of a document as the rows of its list, numbered over what prints
+src/lib/live-doc/sections/section-rule-reason.ts — Why a rule has a section on or off, in a few words for its row
+src/lib/live-doc/sections/section-rule-reason.test.ts — Tests for those words: a long, an empty and a hidden answer, and sections no rule decided
+src/lib/live-doc/sections/section-groups.ts — Sections that move and switch as one: a resolution with its parts
+src/lib/live-doc/sections/row-of-section.ts — The row a section of the text belongs to
+src/lib/live-doc/sections/base-section-ids.ts — The sections of a document without the copies for each person
+src/lib/live-doc/sections/arrange-live.ts — A document with its sections in this order
+src/lib/live-doc/sections/move-live-section.ts — One row to another place
+src/lib/live-doc/sections/switch-live-section.ts — One row on or off, with its parts and their words
+src/lib/live-doc/sections/add-live-sections.ts — A document with sections the server made for it, what it already says kept
+src/lib/live-doc/sections/order-with-added.ts — The order with new sections at a place in the list; numbered ones where the document keeps its resolutions, never under the signatures
+src/lib/live-doc/sections/order-with-added.invariants.test.ts — Property tests: an added numbered section never goes under the signatures
+src/lib/live-doc/sections/remove-live-sections.ts — A document without these sections, and without a list of people only they were for
+src/lib/live-doc/sections/live-section-piece.ts — One section as a document of its own, to put back later
+src/lib/live-doc/sections/wrap-whole-text.ts — A text without sections as one that always prints, or as two when one was added above its signatures
+src/lib/live-doc/sections/join-sent-sections.ts — The stored document with the sections somebody added or took out, to compare an edited one with
+src/lib/live-doc/sections/keep-sent-parts.ts — What of an added section a saved document may say by itself
+src/lib/live-doc/sections/leads-to-resolutions.ts — Whether a section is a headline for resolutions by its own words
+src/lib/live-doc/sections/no-resolution-need.ts — The heading of resolutions with none on under it, in words
+src/lib/live-doc/sections/live-sections.invariants.test.ts — Property tests: any order, switches, adds, answers and people
+src/lib/live-doc/sections/one-section.invariants.test.ts — Property tests: one row switched, taken out and put back, and what the sections still need
+src/lib/live-doc/sections/opens-with-greeting.ts — Whether a section starts with a greeting ("Dear Sir")
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -1838,6 +1884,10 @@ src/lib/sharepoint/linked-folder-label.ts — a linked folder's path from the cl
 src/lib/sharepoint/new-folder-name-problem.test.ts — Tests newFolderNameProblem
 src/lib/sharepoint/new-folder-name-problem.ts — why SharePoint would not take a typed folder name, or null
 src/lib/templates/party/offered-to.ts — Whom one company offers for a list, each once: its officers first, then the shareholders who are not among them
+src/lib/templates/party/added-pick-mark.ts — The mark on a pick somebody made by hand
+src/lib/templates/party/added-pick.ts — The pick of somebody added to a list by hand, whatever the list is for
+src/lib/templates/party/pick-for.ts — The pick to keep for a person who stands in a list now
+src/lib/templates/party/pick-record-key.ts — The record a pick names, added by hand or not
 
 ## src/lib/forms
 src/lib/forms/id-number-kept-note.test.ts — Tests the note about a saved ID number
@@ -2043,7 +2093,7 @@ src/lib/templates/versions/section-changes.ts — Sections added, removed, renam
 src/lib/templates/versions/question-changes.ts — Questions added, removed or given another type
 src/lib/templates/versions/word-file-changes.ts — A replaced Word file, in words
 src/lib/templates/versions/template-changes.ts — Everything but the wording that differs between two template versions
-src/lib/templates/versions/partial-changes.ts — The same for a standard clause
+src/lib/templates/versions/partial-changes.ts — The same for a library section
 src/lib/templates/versions/template-changes.test.ts — Tests for templateChanges
 src/lib/templates/versions/letter-changes.ts — The change of the font and spacing of the whole text between two versions
 
@@ -2072,12 +2122,13 @@ src/lib/templates/oak-doc/to-tiptap/converted-placeholders.test.ts — Tests tha
 src/lib/templates/oak-doc/to-tiptap/converted-placeholders.ts — The new template's field definitions, with the type and choices each question had in the Word template
 src/lib/templates/oak-doc/to-tiptap/cut-text.ts — Text cut to a length with "…", never through a character
 src/lib/templates/oak-doc/to-tiptap/describe-condition.ts — A Word condition in words: "Directors' fees has a value"
+src/lib/templates/oak-doc/to-tiptap/word-section-note.ts — The words that stand where another Word section could not be read
 src/lib/templates/oak-doc/to-tiptap/enter-control.ts — Goes into a control that holds blocks, table rows or cells: what is inside, and what that depends on now
 src/lib/templates/oak-doc/to-tiptap/field-block.ts — A field control around whole paragraphs: Word prints the value in the first one and clears the rest, so it is one paragraph with the field in it, set as the first one is
 src/lib/templates/oak-doc/to-tiptap/field-token.ts — The {{key}} text a Word field becomes, written down with whatever about it needs a look; null when its name cannot be a key
 src/lib/templates/oak-doc/to-tiptap/group-sections.ts — The blocks as sections: a new one wherever the condition, the list or the page changes
 src/lib/templates/oak-doc/to-tiptap/is-slot-tag.ts — True for a control that stands for a whole list: the numbered resolutions, or an agreement's services, fees or companies
-src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a partial, a signature marker or no tag at all
+src/lib/templates/oak-doc/to-tiptap/is-structure-tag.ts — True for a Word control that is not a field: a condition, a repeating section, a library section, a signature marker or no tag at all
 src/lib/templates/oak-doc/to-tiptap/is-blanked-person-field.ts — Whether such a detail prints nothing in Word: only for directors, shareholders, contacts and officers
 src/lib/templates/oak-doc/to-tiptap/is-unknown-person-field.ts — Whether a field about a listed person is a detail Oakportal has not
 src/lib/templates/oak-doc/to-tiptap/is-word-on.ts — Whether a Word on/off property (w:b, w:caps, w:pageBreakBefore) is on: there, and not set to "0", "false" or "none"
@@ -2227,6 +2278,11 @@ src/lib/live-doc/people/update-person.ts — Brings one person's details up to t
 src/lib/live-doc/people/with-pattern-fields.ts — The person with every detail the repeated sections print, blank where the record has none
 src/lib/live-doc/people/set-listed-people.ts — The document with exactly these people in a list, in this order; whoever stays keeps what was written in their part
 src/lib/live-doc/people/set-listed-people.test.ts — Property test and test of that: order, details of now, and own wording
+src/lib/live-doc/people/empty-people-lists.ts — The lists of people a live document prints with nobody in them
+src/lib/live-doc/people/follow-parked-copies.ts — Whoever was taken out, with their copies of changed sections and the words written in them
+src/lib/live-doc/people/people-list-label.ts — What a list of people of a document is called
+src/lib/live-doc/people/same-added-person.ts — Whether somebody added to a list by hand is still found as they were
+src/lib/live-doc/people/with-pattern-fields.test.ts — Tests that a blank detail belongs to the record the others came from
 
 ## src/lib/pdf
 src/lib/pdf/html-to-signable-pdf.ts — Prints a document to PDF and says where each line of its signature blocks stands in it
@@ -2251,28 +2307,30 @@ src/lib/templates/tabs/tab-page-css.ts — The rule that draws the line under an
 src/lib/templates/tabs/tab-step.ts — Without a stop of its own a tab goes to the next of these, in points: half an inch, as in Word
 src/lib/templates/resolutions/subject-line-key.ts — The field that prints the subject line typed above the first resolution
 src/lib/templates/resolutions/subject-line-of.ts — The subject line above the first resolution in the text typed for the resolutions, or undefined when there is none
-src/lib/templates/resolutions/resolution-list-schema.ts — The list of resolutions of one document: each from a standard clause or in own words, on or off, and the subject line
-src/lib/templates/resolutions/resolution-clause.ts — Type: a standard clause as a resolution uses it, or what is wrong with it
-src/lib/templates/resolutions/clause-choice.ts — Type: a standard clause as "Add item" offers it
+src/lib/templates/resolutions/resolution-list-schema.ts — The list of resolutions of one document: each from a library section or in own words, on or off, and the subject line
+src/lib/templates/resolutions/resolution-clause.ts — Type: a library section as a resolution uses it, or what is wrong with it
 src/lib/templates/resolutions/read-resolution-preset.ts — The resolutions a template starts with, from how they are stored (Oakcloud's form too)
 src/lib/templates/resolutions/resolutions-from-text.ts — The resolutions of an older "## HEADING" text, as items in own words
 src/lib/templates/resolutions/resolutions-text-key.ts — The key under which the text of the resolutions is given
+src/lib/templates/resolutions/lost-resolutions.ts — The documents that were given resolutions and have no place for them
+src/lib/templates/resolutions/lost-resolutions.test.ts — Tests for which documents lose the resolutions given
+src/lib/templates/resolutions/no-resolution-place-text.ts — Why resolutions given for a template without a place stop it, and what to do
 src/lib/templates/resolutions/literal-text.ts — Typed text in which nothing is read as a field
 src/lib/templates/resolutions/resolutions-to-text.ts — The resolutions as the "## HEADING" text a Word template takes them in
 src/lib/templates/resolutions/start-resolutions.ts — The resolutions a document starts with: its own, else the older text, else its template's
 src/lib/templates/resolutions/start-resolutions.invariants.test.ts — Property tests: every word typed for the resolutions is in them, and a stored one is never missing in silence
-src/lib/templates/resolutions/number-copies.ts — Numbers each further resolution from a clause that is in the list already, so that it has questions of its own
-src/lib/templates/resolutions/copy-key.ts — The key a question has in a further copy of a clause
-src/lib/templates/resolutions/copy-clause.ts — A standard clause as a further copy uses it, with questions of its own
+src/lib/templates/resolutions/number-copies.ts — Numbers each further resolution from a section that is in the list already, so that it has questions of its own
+src/lib/templates/resolutions/copy-key.ts — The key a question has in a further copy of a section
+src/lib/templates/resolutions/copy-clause.ts — A library section as a further copy uses it, with questions of its own
 src/lib/templates/resolutions/put-resolution-text.ts — Text of a template with one of its fields written out
 src/lib/templates/resolutions/resolution-text-blocks.ts — Own wording of a resolution as paragraphs that look like the template's
 src/lib/templates/resolutions/resolution-sections.ts — One resolution as sections of its document
 src/lib/templates/resolutions/compose-resolutions.ts — A template with the resolutions of one document written into the place it has for them
 src/lib/templates/resolutions/is-resolution-section.ts — Whether a section of a document was made from its list of resolutions
-src/lib/templates/resolutions/is-item-section.ts — Whether a section is switched by the list of resolutions, so that it needs no switch of its own
 src/lib/templates/resolutions/has-resolution-slot.ts — Whether a template has a section that repeats for resolutions
 src/lib/templates/resolutions/takes-subject.ts — Whether a template has a line for the subject of its resolutions
 src/lib/templates/resolutions/read-item-resolutions.ts — The resolutions a batch item was started with
+src/lib/templates/resolutions/resolutions-under.ts — The section right above the place a template keeps for resolutions
 src/lib/templates/margins/describe-margins.ts — Page margins in words, for the history and the settings: "25.4 mm top, 20 mm right, 25.4 mm bottom, 20 mm left"
 src/lib/templates/margins/margin-sides.ts — The sides of a page in the order CSS and the history name them
 src/lib/templates/margins/margin-vars.ts — The margins of its own as the values the paper on screen reads (templates.css), so its lines are as long as in print
@@ -2299,6 +2357,10 @@ src/lib/templates/agreement/find-agreement-layout-problem.ts — Why the layout 
 src/lib/templates/agreement/find-fee-rows-problem.ts — Why these rows cannot be printed as a fee table, or null
 src/lib/templates/agreement/is-agreement-repeat.ts — True for a list that is chosen on the agreement: its signers and authorised representatives
 src/lib/templates/agreement/needs-agreement.ts — Whether a template prints anything of a service agreement
+src/lib/templates/agreement/scope-stand-in-start.ts — How the marked blank for a scope that cannot print starts
+src/lib/templates/agreement/prints-services.ts — Whether text prints the services of an agreement with their scope of work
+src/lib/templates/agreement/print-scope-looks.ts — Writes the parts of a date and capitals into the text of a scope of work
+src/lib/templates/agreement/print-scope-looks.test.ts — Tests which fields it writes in
 src/lib/templates/agreement/is-layout-node.ts — True for a piece of layout that holds only what a table or a list of lines can
 src/lib/templates/agreement/layout-text.ts — The words under a node of an agreement block's layout
 src/lib/templates/agreement/layout-words.ts — The fixed words of an agreement block's layout, in order, and the block with one of them changed
@@ -2359,7 +2421,7 @@ src/lib/templates/repeats/is-person-rule-field.ts — True when a rule per perso
 src/lib/templates/repeats/list-copies.ts — The parts a document prints, in order: a repeated section once for each person its rule keeps, neighbours of one list person by person
 src/lib/templates/repeats/officer-posts.test.ts — The posts a repeated list is for
 src/lib/templates/repeats/officer-posts.ts — The posts an officer of a company can hold (the OfficerRole of the records), as a list tag names them: "repeat.officers.secretary+ceo"
-src/lib/templates/repeats/person-field-uses.ts — The fields about its own person that a repeated section prints ("director.address", "item.shares"), standard clauses included
+src/lib/templates/repeats/person-field-uses.ts — The fields about its own person that a repeated section prints ("director.address", "item.shares"), library sections included
 src/lib/templates/repeats/person-fields.ts — What a repeated section can print about each entry of its list, by field, with labels (PERSON_FIELDS)
 src/lib/templates/repeats/person-lists.test.ts — Tests the fields about each person against what the server fills in, what a template asks about people, its preview, and a rule per person in words
 src/lib/templates/repeats/person-questions-in-doc.ts — What these sections ask about each person of their lists ({{item.shares}} in the text, or in the rule per person), by the list's tag
@@ -2388,12 +2450,25 @@ src/lib/templates/signatures/signature-lines.test.ts — Property test: the edit
 src/lib/templates/signatures/sign-mark.ts — What one line of a printed signature block is for
 src/lib/templates/signatures/sign-place.ts — Where a signature block stands: its section ("-" outside one), its person ("-" without one) and which block of theirs it is, counted from 1. A resolution is not a person, so a block in one is for nobody in particular
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
+src/lib/templates/signatures/signs-as.ts — What a new signature block says somebody signs as, by the list of its section
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
 src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
+src/lib/templates/signatures/holds-open-sign-line.ts — Whether printed text has a line to sign that no signature field finds by itself
+src/lib/templates/signatures/holds-sign-place.ts — Whether a block of a text is or holds a place to sign, typed lines too
+src/lib/templates/signatures/holds-open-sign-line.test.ts — Tests a typed line, a block kept as plain text, and what only looks like one
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
 src/lib/templates/signatures/signature-place-schema.ts — The place of the line to sign on that a Word template gave a signature block, and the room above and below it
 src/lib/templates/signatures/signature-purpose-labels.ts — Whose signature a block of an engagement letter is for, in words
+src/lib/templates/old-conversion/date-line-fields.ts — The fields of a line with where they stand in its text
+src/lib/templates/old-conversion/date-part-patterns.ts — The pattern each part of a date in words prints ("this X day of X, X")
+src/lib/templates/old-conversion/repair-date-parts.ts — Has each part of a date in words print its day, month or year instead of the whole date
+src/lib/templates/old-conversion/with-date-pattern.ts — A field with another date pattern
+src/lib/templates/old-conversion/repair-resolution-letters.ts — Gives resolutions of an old conversion the letters of their own page
+src/lib/templates/old-conversion/repair-old-conversion.ts — Reads a template or draft without the two mistakes of the first conversions from Word
+src/lib/templates/old-conversion/repair-old-live.ts — Repairs a whole draft of an old conversion: its text, parked sections, patterns and removed people
+src/lib/templates/old-conversion/repair-old-live.test.ts — Tests that parked sections and removed people are repaired with the text
+src/lib/templates/old-conversion/repair-old-conversion.invariants.test.ts — Property tests of the repair over the date forms, and that all else stays the same
 src/lib/score/signed-score-call.ts — The one signed call to Score: vetted address, no redirects, capped answer, failures as results
 src/lib/score/signed-score-call.test.ts — Tests that nothing is sent once the time is over, the address lookup included
 src/lib/score/ask-work-state.ts — Asks Score how one job stands (signed GET, 2 seconds in all); null for anything but a plain answer
@@ -2401,3 +2476,85 @@ src/lib/score/ask-work-state.test.ts — Tests: the signature against a value wo
 src/lib/score/score-work-path.ts — The path that answers for one job of a trigger, or null for an unfit address or id
 src/lib/score/score-work-state.ts — The four states Score can say, and what is needed to ask about a job
 src/lib/score/score-work-text.ts — The words for where a job is up to; without a state, that it was sent and when
+
+## Word sections
+src/lib/templates/word-section/find-word-notice.ts — Whether a text is, or holds, one of the notices Oakcloud keeps in place of a Word file
+src/lib/templates/word-section/word-notices.ts — The two notices, and a text as their letters alone
+src/lib/templates/word-section/word-file-has-notice.ts — Whether a Word file holds a notice, however Word split it, also in its headers, footers, tables and boxes
+src/lib/templates/word-section/word-file-has-notice.invariants.test.ts — Property tests: a notice split over any runs is found, ordinary text never is
+src/lib/templates/word-section/word-notice-html.ts — That notice, as Oakcloud writes it for a section
+src/lib/templates/word-section/read-word-pin.ts — Which Word file an agreement copy from Oakcloud points at: version, checksum and storage key
+src/lib/templates/word-section/scope-text-problem.ts — Why a scope text cannot be printed as it is (a notice, blank, a reference or a condition), or null
+src/lib/templates/word-section/word-note-reason.ts — What of a converted Word file would be lost in a section, in words, or null
+src/lib/templates/word-section/section-holds-text.ts — The sentence for a Word file that holds something a section has no place for
+src/lib/templates/word-section/settle-word-section.ts — A converted Word file as the wording of a section or a scope of work, or why it cannot be one
+src/lib/templates/word-section/may-take-scope.ts — Whether an agreement may take the wording Setup has now: a draft, or one in effect whose own is lost
+src/lib/templates/word-section/scope-age-text.ts — How much later the current wording is than the agreed one, with versions and dates
+src/lib/templates/word-section/scope-age-text.test.ts — Tests for that text
+
+## Section library
+src/lib/templates/clear/section-links.ts — Tells which of these sections a text prints, by id: named, inside another, a standard resolution, in stored HTML, or pinned in a Word template
+src/lib/templates/clear/section-names-in.ts — The names of the sections a text prints, from its editor text or the HTML that stands in for it
+src/lib/templates/clear/pinned-section-ids.ts — The sections a Word template has pinned, also inside another pin
+src/lib/templates/library/__snapshots__/library-output.test.ts.snap — what the sample library printed before sections had settings; never updated
+src/lib/templates/library/find-library-doc-problem.ts — Why the wording of a library section cannot be saved, or null
+src/lib/templates/library/heading-once.invariants.test.ts — Property test: the heading of a section prints exactly once by every way it is added
+src/lib/templates/library/holds-section-node.ts — True when the JSON holds a block that belongs to one template or document, so the library cannot keep it
+src/lib/templates/library/holds-wording.ts — Whether the stored editor text of a section has anything in it
+src/lib/templates/library/kind-of-category.ts — The kind of a section from its stored category; one Oakportal does not know is an ordinary section
+src/lib/templates/library/first-words.ts — How a wording begins, in a line, with fields by their names
+src/lib/templates/library/first-words.test.ts — Tests for how a wording begins
+src/lib/templates/library/library-link.ts — The reference name of the library section whose wording a section of a template follows, or null when it has words of its own
+src/lib/templates/library/expand-wording.ts — Blocks with the library's wording in the place of its lines
+src/lib/templates/library/own-copy-of.ts — A section's blocks with that wording as words of its own, for Make its own copy
+src/lib/templates/library/library-output.test.ts — Test: a library without settings prints byte for byte what it printed before there were any
+src/lib/templates/library/library-section-node.ts — a section of the library as the section block a template gets
+src/lib/templates/library/library-signature.invariants.test.ts — Property test: a signature block in a library section prints and is counted like one in the template
+src/lib/templates/library/library.invariants.test.ts — Property test: empty settings, the link back to the library, and which wording can be shared
+src/lib/templates/library/new-library-section.ts — What "Add section" keeps: the wording, and a numbered resolution's heading beside it
+src/lib/templates/library/new-section-doc.ts — the wording a new section starts with, from the lines typed
+src/lib/templates/library/new-section-values.ts — What was typed for a new section
+src/lib/templates/library/written-section.ts — A section that is only in one template or document, from what was typed
+src/lib/templates/library/old-section-text.ts — The words of a section kept only as HTML, for its page to open, or null
+src/lib/templates/library/read-section-settings.ts — The settings of a library section as they count, from what is stored (TemplatePartial.settings)
+src/lib/templates/library/scope-signature-problem.ts — Why wording with a signature block cannot be a scope of work, or null
+src/lib/templates/library/section-kind-options.ts — The kinds to choose from, by the category that is stored
+src/lib/templates/library/heading-note.ts — What the settings of a section say about its heading
+src/lib/templates/library/heading-note.test.ts — Tests that line, also after a renaming
+src/lib/templates/library/section-kinds.ts — The three kinds of a section and the stored category each is kept as
+src/lib/templates/library/section-settings-schema.ts — What a section of the library gives a template to start with
+src/lib/templates/library/section-settings-to-store.ts — What is stored of a section's settings
+src/lib/templates/library/section-share-problem.ts — Why the wording of a section of a template cannot go to the library, or null when it can
+src/lib/templates/library/section-start-label.ts — How a section starts in a template, in words
+src/lib/templates/library/split-heading.ts — The heading of a numbered section of a template apart from its wording, for the library
+src/lib/templates/library/section-add-stop.ts — Why a section of the library cannot go into a template as it is: a Word file, only old text, or a scope of work with a place to sign
+src/lib/templates/library/not-addable-text.ts — Which sections cannot be added yet, by name, and what to do about it
+src/lib/templates/library/not-addable-text.test.ts — Tests for why a section cannot be added and for its words
+
+## src/lib/templates/clear
+src/lib/templates/clear/bin-move-stops.ts — Why some templates and sections cannot go to the recycle bin, in words with links
+src/lib/templates/clear/clear-result.ts — What goes and stays when only some are kept; one function for page, server and script
+src/lib/templates/clear/clear-result.test.ts — Property test that nothing locked or still printed goes, and the words of what stops a move
+src/lib/templates/clear/clear-types.ts — Types of what a clearing is worked out from
+src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N more"
+src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
+src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
+src/lib/templates/gone/gone-templates-text.test.ts — Tests for it
+src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing, with the notice as it stands there
+src/lib/templates/gone/missing-section-keys.ts — The sections a text prints, however deep, that are not there
+src/lib/templates/gone/missing-sections-text.ts — Why a document cannot be made: which of its sections is missing, and what to do
+src/lib/templates/gone/missing-sections.test.ts — Tests for the words and finders of missing sections
+src/lib/templates/gone/restored-text.ts — What came back with a restored template or section, and what could not
+src/lib/templates/gone/undone-text.ts — What Restore all brought back, in words
+
+## src/lib/templates/own-sections (old templates as a list of sections)
+src/lib/templates/own-sections/turn-into-sections.ts — A template with everything it prints as sections: its old resolutions, then its loose text
+src/lib/templates/own-sections/preset-as-sections.ts — The resolutions a template was set to start with, as numbered sections in the place it had for them
+src/lib/templates/own-sections/wrap-loose-text.ts — Text outside the sections as sections that are always on
+src/lib/templates/own-sections/html-as-section.ts — Text stored only as HTML as one section, or null when a word or picture would be lost
+src/lib/templates/own-sections/html-to-block-nodes.ts — Stored HTML as blocks of the template editor
+src/lib/templates/own-sections/html-as-section.test.ts — Tests with random HTML that every word is kept or the text is refused
+src/lib/templates/own-sections/turn-notes.ts — What the page says about an older template: what became sections, is off, is missing or prints differently
+src/lib/templates/own-sections/turn-notes.test.ts — Tests for what is said about an older template, and that there is silence when nothing is to say
+src/lib/templates/own-sections/question-settings.ts — The types and labels of the questions that came with those resolutions
+src/lib/templates/own-sections/turn-into-sections.invariants.test.ts — Property test: any old resolutions and any text turned into sections print the same paper

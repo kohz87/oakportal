@@ -1,3 +1,4 @@
+import type { GoneTemplate } from "@/lib/templates/gone/gone-templates-text";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
 import type { MissingField } from "./missing-field";
@@ -18,8 +19,10 @@ export interface WizardTemplate {
   fieldSpecs: FieldSpec[];
   /** An Oakcloud Word template. */
   wordTemplate: boolean;
-  /** A Word template whose Word file has not been imported: it cannot be used to generate documents yet. */
+  /** A Word template whose Word file cannot be used now. */
   wordFileMissing: boolean;
+  /** What is wrong with that file: "unread" when the disk did not give it just now, so it is not lost. */
+  wordFileState?: string | null;
   /** What a Word template needs that Oakportal cannot fill yet ("reusable partials"); empty when it is ready. */
   wordNeeds?: string[];
   /** The version this page shows, which the batch is made from. Absent for a Word template: its file is always the newest. */
@@ -37,6 +40,8 @@ export interface WizardPreset {
   id: string;
   name: string;
   templateIds: string[];
+  /** Its templates that cannot be used any more. */
+  gone?: GoneTemplate[];
 }
 
 export interface WizardCompany {
@@ -63,7 +68,8 @@ export interface WizardState {
   sectionTicks: BatchSectionTicks;
   /** Who was picked for each list, by company then section tag. */
   people: PartyPicks;
-  /** The answers that hold for one document only, by company then template. */
+  /** The answers of each document, by company then template: whatever is answered on the page is kept here and nowhere else. The four lists above hold what the server fills in
+   * from the company's records for the documents that have no answer of their own. */
   own: OwnAnswers;
   /** The documents somebody wrote in, without the values the records and the answers give, by company then template. */
   wording: Record<string, Record<string, LiveDocument>>;

@@ -3,13 +3,11 @@ import { Suspense } from "react";
 import { ActiveFilterChips, Button, ButtonLink, InlineSearch, PageHead, Pager, withSort } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
-import { clampPage } from "@/lib/sort/clamp-page";
 import { readSort } from "@/lib/sort/read-sort";
 import { readPage } from "@/lib/url/read-page";
 import { GENERATED_SORT_KEYS } from "@/server/generation/generated-sort-keys";
-import { countListedGeneratedDocuments } from "@/server/generation/count-listed-generated-documents";
-import { countGeneratedDocuments } from "@/server/generation/count-generated-documents";
-import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
+import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
+import { listGenerationWork } from "@/server/generation/list-generation-work";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
 import { loadCompanyChoices } from "../../_shared/load-company-choices";
@@ -28,7 +26,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Generated documents with a status control and search; archived ones show only under Archived. Ticked rows get bulk actions (finalise,
+// Generated documents, and among the drafts the person's own generations that have made nothing yet, with a status control and search; archived ones show only under Archived. Ticked rows get bulk actions (finalise,
 // archive, delete, download, send for signing).
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -37,14 +35,10 @@ export default async function Page({ searchParams }: PageProps) {
   const ctx = await requireCtx();
   // A batch link names its own documents, so it wins over the company picked in the top bar.
   const companyId = filters.batchId ? undefined : await readCompanyScope(ctx);
-  // Count first, so a page past the end (or one whose last document was just deleted) reads the last page, never an empty table.
-  const [total, counts, companyChoices] = await Promise.all([
-    countListedGeneratedDocuments(ctx, { ...filters, companyId }),
-    countGeneratedDocuments(ctx, filters.batchId, companyId),
+  const [{ rows, total, page, counts, hasOlderDrafts }, companyChoices] = await Promise.all([
+    listGenerationWork(ctx, { ...filters, companyId, page: readPage(params.page), limit: PAGE_SIZE, sort }),
     companyId ? loadCompanyChoices(ctx, [companyId]) : null,
   ]);
-  const page = clampPage(readPage(params.page), total, PAGE_SIZE);
-  const rows = await listGeneratedDocuments(ctx, { ...filters, companyId, page, limit: PAGE_SIZE, sort });
   const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
   const [canUpdate, canDelete, canCreateEnvelope, canUpdateEnvelope] = await Promise.all([
     hasPermission(ctx, "generation", "update"),
@@ -94,6 +88,7 @@ export default async function Page({ searchParams }: PageProps) {
           }
         />
         <Pager page={page} pageSize={PAGE_SIZE} total={total} baseHref={withSort(generatedListHref(filters), sort)} noun={["document", "documents"]} label="Document pages" />
+        {hasOlderDrafts ? <p className="foot-note">{"Only your newest " + WIZARD_DRAFT_LIST_LIMIT + " unfinished drafts are in this list. Finish or discard one to see an older one."}</p> : null}
       </section>
     </>
   );

@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+### Templates, sections and drafts
+
+**Before you update:** back up the database and the storage folder first (docs/INSTALL.md, "If the server is lost"). There is one migration, `20261226000000_section_settings`. It only adds four empty columns and changes no row. The steps are in docs/DEPLOY.md, "Updating an install".
+
+- Partials, standard clauses and standard resolutions are now one thing: a **section**, a part of a document you can use in any template. Setup › Templates has two tabs, Templates and Sections. Old links and the history still work.
+- The page of a template is a list of its sections beside the paper. Switch one off and it leaves the paper; drag one to move it. A section is always on, or starts on or off.
+- Add section takes several from the library at once, or one you write yourself, also a signature block for each director, shareholder or officer. It replaces "New from sections".
+- Older templates open as such a list too. Nothing changes until you press Publish.
+- Publishing a section names the templates that get its new words. Documents already made never change.
+- Templates and sections can go to the recycle bin, several at once, with Undo. Owners can use "Remove all but…" in the "…" menu of Setup › Templates to keep a few and move the rest there for 30 days.
+- Generate documents always starts empty. What you left unfinished stands in the list of documents as a Draft; press it to go on.
+- Each document has its own people, dates, answers and sections. "Add person" takes anybody of the company or your contacts, and that person also signs.
+- The sections of a document are one list, under its people, in the order they print: switch one off, move it, add some from the library or write one yourself. It is the same in Generate documents and in a draft that is made, and changes that document alone. A section switched by its rule says which answer decided it. A finalised document never changes.
+- A saved draft still opens when one of its sections is gone from the template, and says so. Resolutions given for a template with no place for them can be put in the list with one press.
+- A draft open in two windows says so, and what could not be saved is kept and tried again.
+- A document is "Complete" only when nothing is missing, and Finalise names what is still open. No document is made without one of its sections.
+- Documents from converted Word templates print their dates and resolutions in the page's own font. For the Word file's spacing and lines too, choose "Make a new version from the Word template".
+- Scopes of work from Oakcloud print as they were agreed, and the agreement page shows the names of its services whole.
+- A Word letter that has a note about a Word file where a scope of work belongs can't be finalised, put in an envelope or sent. It says so, and what to do: make it again from its agreement.
+- When a Word file can't be read for a moment, Oakportal says "Try again in a moment" and no longer takes it for lost.
+- Somebody who may only read sections or templates sees them without boxes and buttons that can't be used.
+- The list of documents says so when it leaves out saved drafts older than your newest 200.
+- What you type in a section you added stays when that section changes in the library. When it is gone there, a notice names it, and "Keep my words" makes it a section of that document alone.
+- Numbered sections you add go where the template keeps its resolutions. What was written about a person comes back when you put them back, also after Generate.
+- Back and Forward in the browser, or a swipe back on a phone, ask before unsaved changes are lost. Log out asks too.
+- A numbered section you add never lands below the signatures, on the page, in the PDF or in Word. One you drag there yourself stays there.
+- A draft you come back to with Back and Forward shows its newest saved words. A window that is behind and has nothing typed in it loads the newer draft by itself; with something typed, it asks as before.
+- When a section in the library loses or gains a question, a saved draft keeps everything you typed. Answers to a question that is gone stay in the text as words, and a notice names them.
+- "Insert field" has dates to ask for: pick Resolution date, Meeting date or Letter date, then how it prints, such as "23 day of December, 2026".
+- The settings of a numbered section say that its name is printed as its heading.
+
+### Earlier changes
+
 - Generate documents has three steps: Documents, Companies, and Fill in and edit. What you picked stands beside the list under "Selected", in order, with × to take it out. Each template and company is one line. The company in the top bar starts picked.
 - "Send for signing" is no step of Generate documents any more. Press Generate, then "Create envelope in e-signing": it makes a draft envelope for each company with its documents, the people who sign and where, and opens it in e-signing at the first thing that needs you. This finalises the documents, which the page says before you press; nothing is sent from Generate documents. Pressing twice makes no second envelope. A signature block nobody signs is named at Signers. When nobody is known to sign, add the signers: Next then suggests where each one signs, and Place fields asks you to check the places. Before Generate, the bar says how many orange fields are still blank and how many documents you have not opened; a document with a blank goes into no envelope until it is filled in.
 - Drafts saved in Generate documents before open at the step where their work is now.
@@ -9,9 +42,8 @@
 - An envelope opened at "Place fields" or at the check says at once what is missing.
 - Messages no longer cover the buttons at the bottom of a page.
 - On a phone or a narrow window, a link to one item of the Intake inbox opens at that item, above the list.
-- Template editor: a field stands in the text as it will print, in its own font, size and weight on the soft green of Generate documents, no longer in violet typewriter letters. A date shows how it prints: "Resolution date (25)", "(December)", "(2026)". Partials and previews look the same, and on a screen from about 1375 px lines break where they will in the document. The Details card folds to one line and stays as you leave it. The toolbar keeps what belongs together on one row.
-- Resolutions: a resolution template opens with its standard resolutions in the text, with their wording and their questions. The Resolutions card lists them: switch one off, move it, remove it, or "Add item" from your standard clauses or in your own words; the same clause can be added twice with its own answers. The box for typing resolutions with "##" is gone; older drafts and automations that have such text still work. A clause that was deleted is named, and nothing prints empty.
-- Template editor: "Resolutions in this template" sets what each new document starts with, from standard clauses or in your own words. It is saved as a version of the template.
+- Template editor: a field stands in the text as it will print, in its own font, size and weight on the soft green of Generate documents, no longer in violet typewriter letters. A date shows how it prints: "Resolution date (25)", "(December)", "(2026)". Partials and previews look the same, and on a screen from about 1375 px lines break where they will in the document. The toolbar keeps what belongs together on one row.
+- Resolutions: a resolution template opens with its standard resolutions in the text, with their wording and their questions, as sections of the document. The box for typing resolutions with "##" is gone; older drafts and automations that have such text still work. One whose section was deleted is named, and nothing prints empty.
 - A template that prints a service agreement asks which agreement of the company it is for. The only one is chosen for you, and with none there is a link to start one. A template that cannot be used says the real reason, not always that it "has no text yet".
 - A date prints in the look of each of its places ("Dated this 25 day of December, 2026") also where the template was stored without all the parts of that look.
 - A template that was converted from Word before the look of dates and names was carried over says so in the template editor, to people who may convert, with what can be done: make a new version, take the one already made, restore the Word template first, or correct it by hand and press "It is corrected". The template list finds those in use with "Older conversion". Converted again, its dates read "25 day of December, 2026".

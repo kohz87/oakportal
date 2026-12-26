@@ -2,20 +2,45 @@ import type { EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { OAK_REF } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
-import { numberDecorations } from "./number-decorations";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { drawWording } from "./draw-wording";
+import { linkLines } from "./link-lines";
 import { pieceRanges } from "./piece-ranges";
-import { selectedPiece } from "./selected-piece";
+import { SECTION_VIEW } from "./section-view";
+import { templateNumbers } from "./template-numbers";
 
-// What the editor draws over the stored text: the section the cursor is in stands out, one that starts a new page says so, numbered sections show
-// their numbers, and each reference shows its section's number, else its name, or that the section was deleted.
+const NO_WORDS: ReadonlyMap<string, TiptapNode> = new Map();
+
+// What the editor draws over the stored text: the chosen section and the one under the mouse stand out, one that is off is not on the paper unless it is chosen, one that starts a new page says so, the
+// wording of the library stands where its line is, numbered sections show their numbers, and each reference shows its section's number, else its name, or that the section was deleted.
 export function sectionDecorations(state: EditorState): DecorationSet {
+  const { chosen = null, hot = null, words = NO_WORDS } = SECTION_VIEW.getState(state) ?? {};
   const pieces = pieceRanges(state.doc);
   const names = new Map(pieces.flatMap(({ attrs }) => (attrs ? [[attrs.id, sectionLabel(attrs.title)] as const] : [])));
-  const chosen = selectedPiece(state);
-  const numbers = numberDecorations(state.doc);
+  const numbers = templateNumbers(state.doc, words);
   const found = [...numbers.decorations];
-  if (chosen?.attrs) found.push(Decoration.node(chosen.from, chosen.to, { class: "tpl-sec-on" }));
-  for (const { attrs, from, to } of pieces) if (attrs?.pageBreakBefore) found.push(Decoration.node(from, to, { class: "tpl-sec-page" }));
+  for (const { attrs, from, to } of pieces) {
+    if (!attrs) continue;
+    const isOff = attrs.use === "off";
+    const looks = [attrs.id === chosen ? "tpl-sec-on" : isOff ? "tpl-sec-out" : attrs.id === hot ? "tpl-sec-hot" : "", isOff ? "tpl-sec-off" : "", attrs.pageBreakBefore ? "tpl-sec-page" : ""].filter(Boolean);
+    if (looks.length > 0) found.push(Decoration.node(from, to, { class: looks.join(" ") }));
+  }
+  linkLines(state.doc).forEach(({ name, from, to }, at) => {
+    const blocks = numbers.wordings[at] ?? [];
+    const key = name + JSON.stringify([words.has(name), blocks, blocks.map((block) => numbers.marks.get(block)?.label)]);
+    found.push(
+      Decoration.node(from, to, { class: "tpl-link-line" }),
+      Decoration.widget(
+        from,
+        () => {
+          const box = drawWording(state.schema, blocks, numbers);
+          if (!words.has(name)) box.classList.add("tpl-linked-gone");
+          return box;
+        },
+        { key, side: -1, ignoreSelection: true },
+      ),
+    );
+  });
   state.doc.descendants((node, pos) => {
     if (node.type.name !== OAK_REF) return;
     const id = String(node.attrs.sectionId);

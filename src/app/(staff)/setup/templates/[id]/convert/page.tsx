@@ -7,7 +7,7 @@ import { NotFoundError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { CONVERTER_VERSION } from "@/lib/templates/oak-doc/to-tiptap/converter-version";
-import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
+import { wordFileProblem } from "@/lib/templates/word-file-problem";
 import { getConversion } from "@/server/templates/convert-word/get-conversion";
 import { readOlderConversion } from "@/server/templates/convert-word/read-older-conversion";
 import { listConversions } from "@/server/templates/convert-word/list-conversions";
@@ -37,7 +37,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     return (
       <>
         <PageHead back={home} breadcrumb={breadcrumb} title={template.name} subtitle="Word template." />
-        <ConvertStart templateId={template.id} problem={state === "ready" ? null : state === "missing" ? WORD_TEMPLATE_REFUSAL : WORD_TEMPLATE_MISMATCH} canCreate={canCreate} made={made} />
+        <ConvertStart templateId={template.id} problem={wordFileProblem(state)} canCreate={canCreate} made={made} />
       </>
     );
   }

@@ -14,7 +14,7 @@ const KINDS = [
   ["/documents/esigning/", "envelope"],
   ["/documents/forms/", "form"],
   ["/setup/templates/", "template"],
-  ["/setup/partials/", "partial"],
+  ["/setup/sections/", "partial"],
   ["/preview/request/", "request"],
   ["/preview/envelope/", "envelope"],
   ["/preview/form/", "form"],

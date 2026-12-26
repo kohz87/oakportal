@@ -102,14 +102,26 @@ describe("every version of a generated document is kept", () => {
   });
 
   it("unlocking a document, and saving an agreement, lock its document and check signing before they open it", () => {
-    for (const [path, opens] of [["src/server/generation/unlock-generated-document.ts", "tx.generatedDocument.updateMany"], ["src/server/agreements/update-agreement-draft.ts", "revertLetterToDraft"]] as const) {
+    const openings = [
+      ["src/server/generation/unlock-generated-document.ts", "tx.generatedDocument.updateMany", "assertNotOutForSigning"],
+      ["src/server/agreements/update-agreement-draft.ts", "revertLetterToDraft", "assertNotOutForSigning"],
+    ] as const;
+    for (const [path, opens, check] of openings) {
       const [calls] = transactions(parse(path)).filter((one) => one.some((call) => call.name === opens));
-      const steps = [at(calls!, "lockGeneratedDocument", (args) => args[0] === "tx"), at(calls!, "assertNotOutForSigning", usesTx), calls!.findIndex((call) => call.name === opens)];
+      const steps = [at(calls!, "lockGeneratedDocument", (args) => args[0] === "tx"), at(calls!, check, usesTx), calls!.findIndex((call) => call.name === opens)];
       expect(steps.slice(0, 2), path).toEqual([0, 1]);
       expect(steps[2], path).toBeGreaterThan(1);
     }
     const openers = listSourceFiles(process.cwd(), "src", isAppSource).filter((path) => /\brevertLetterToDraft\(tx[,)]/.test(readFileSync(path, "utf8")));
-    expect(openers).toEqual(["src/server/agreements/update-agreement-draft.ts"]);
+    expect(openers).toEqual(["src/server/agreements/put-scope-copy.ts", "src/server/agreements/update-agreement-draft.ts"]);
+    // Another scope of work: the same steps on a draft; the letter of an agreement in effect is never opened. assertNoLiveEnvelope refuses more: an envelope not sent yet, and a signed one.
+    const path = "src/server/agreements/put-scope-copy.ts";
+    const [calls] = transactions(parse(path));
+    expect(at(calls!, "lockGeneratedDocument", (args) => args[0] === "tx")).toBe(0);
+    const text = readFileSync(path, "utf8");
+    const steps = ["const isDraft = agreement.status === \"DRAFT\";", "if (isDraft) await assertNoLiveEnvelope(ctx, agreement.generatedDocumentId, tx);", "isDraft ? await revertLetterToDraft(tx, "].map((step) => text.indexOf(step));
+    expect(steps).not.toContain(-1);
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
   });
 
   it("sending locks the documents before it claims the envelope, then checks them again", () => {

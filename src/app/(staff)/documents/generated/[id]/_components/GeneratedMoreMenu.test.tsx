@@ -36,4 +36,11 @@ describe("GeneratedMoreMenu", () => {
     expect(render(false, true, "/documents/esigning/new?generated=d1")).toContain('<a href="/documents/esigning/new?generated=d1">Send again for signing</a>');
     expect(render(false, true)).not.toContain("Send again");
   });
+
+  // Regression: a made draft in Generate documents had no way to its details and envelopes.
+  it("leads to the details and envelopes from a page without them", () => {
+    const menu = (detailsHref?: string) => renderToStaticMarkup(<GeneratedMoreMenu documentId="d1" title="ZZ" archived={false} finalizedNote={null} sendAgainHref={null} detailsHref={detailsHref} vaultDocumentId={null} canDelete={false} deleteBlocker={null} />);
+    expect(menu("/documents/generated/d1?comments=1")).toContain('<a href="/documents/generated/d1?comments=1">Details and envelopes</a>');
+    expect(menu()).not.toContain("Details and envelopes");
+  });
 });

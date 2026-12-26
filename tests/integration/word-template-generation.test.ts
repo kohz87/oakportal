@@ -181,7 +181,7 @@ describe("generating from an Oakcloud Word template", () => {
   });
 
   it("fails an item whose Word file holds parts Oakportal cannot fill, in plain words", async () => {
-    await expect(generate("wg-partial", ["company.name", "oakdoc.partial:abc"])).rejects.toThrow("Needs: reusable partials");
+    await expect(generate("wg-partial", ["company.name", "oakdoc.partial:abc"])).rejects.toThrow("Needs: other Word sections");
     // A file whose field list hides the partial (the list leaves partials out) is still caught when it is filled.
     const { ctx, ws, batchId, itemId, template } = await generate("wg-partial2", ["company.name"]);
     const zip = new JSZip();
@@ -192,7 +192,7 @@ describe("generating from an Oakcloud Word template", () => {
     await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: { oakDoc, oakDocPartials: [] } } });
     const result = await renderBatchItem(ctx, { batchId, itemId });
     expect(result.status).toBe("FAILED");
-    expect(result.message).toBe("This Word template uses reusable partials, which Oakportal can't fill in yet.");
+    expect(result.message).toBe("This Word template uses other Word sections, which Oakportal can't fill in yet.");
   });
 });
 
@@ -202,7 +202,7 @@ describe("what a Word template needs, kept with its file", () => {
     const bytes = await wordFile(["company.name", "oakdoc.partial:abc", "item.fee"]);
     const template = await wordTemplate(ws.id, user.id, "Old import", bytes, ["company.name", "item.fee"], ws.id + "/templates/oakdoc/old-import.docx");
     const row = (await listTemplates(ctx, {})).find((item) => item.id === template.id);
-    expect(row?.wordNeeds).toEqual(["reusable partials"]);
+    expect(row?.wordNeeds).toEqual(["other Word sections"]);
     const saved = (await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } })).contentJson as { oakDoc: { unsupportedTags: string[] } };
     expect(saved.oakDoc.unsupportedTags).toEqual(["oakdoc.partial:abc"]);
   });
@@ -212,9 +212,9 @@ describe("what a Word template needs, kept with its file", () => {
     const template = await wordTemplate(ws.id, user.id, "Kept needs", await wordFile(["company.name"]), ["company.name"], ws.id + "/templates/oakdoc/kept.docx");
     const json = template.contentJson as { oakDoc: object };
     await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: { ...json, oakDoc: { ...json.oakDoc, unsupportedTags: ["oakdoc.partial:abc"] } } } });
-    expect((await listTemplates(ctx, {})).find((item) => item.id === template.id)?.wordNeeds).toEqual(["reusable partials"]);
-    expect((await listGenerationSources(ctx)).templates.find((item) => item.id === template.id)?.wordNeeds).toEqual(["reusable partials"]);
-    await expect(startGenerationBatch(ctx, { templateIds: [template.id], companyIds: [company.id], masterValues: {} })).rejects.toThrow("Needs: reusable partials");
+    expect((await listTemplates(ctx, {})).find((item) => item.id === template.id)?.wordNeeds).toEqual(["other Word sections"]);
+    expect((await listGenerationSources(ctx)).templates.find((item) => item.id === template.id)?.wordNeeds).toEqual(["other Word sections"]);
+    await expect(startGenerationBatch(ctx, { templateIds: [template.id], companyIds: [company.id], masterValues: {} })).rejects.toThrow("Needs: other Word sections");
     // An engagement letter's agreement slots are not "needs": agreements can use it, and the wizard sends people to New agreement.
     await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: { ...json, oakDoc: { ...json.oakDoc, unsupportedTags: ["agreement.feeTable"] } } } });
     expect((await listTemplates(ctx, {})).find((item) => item.id === template.id)?.wordNeeds).toEqual([]);
@@ -259,7 +259,7 @@ describe("replacing and downloading a template's Word file", () => {
     const template = await wordTemplate(ws.id, user.id, "Old letter", await wordFile(["company.name"]), ["company.name"], ws.id + "/templates/oakdoc/old.docx");
     const bytes = await wordFile(["company.uen", "oakdoc.partial:x"]);
     const done = await replaceWordTemplateFile(ctx, { templateId: template.id, fileName: "New letter.docx", bytes });
-    expect(done).toEqual({ version: template.version + 1, fieldCount: 1, unsupported: ["reusable partials"] });
+    expect(done).toEqual({ version: template.version + 1, fieldCount: 1, unsupported: ["other Word sections"] });
     const after = await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } });
     const oakDoc = (after.contentJson as { oakDoc: Record<string, unknown> }).oakDoc;
     expect(oakDoc).toMatchObject({ fileName: "New letter.docx", fileSize: bytes.byteLength, sha256: createHash("sha256").update(bytes).digest("hex"), fieldTags: ["company.uen"], unsupportedTags: ["oakdoc.partial:x"] });

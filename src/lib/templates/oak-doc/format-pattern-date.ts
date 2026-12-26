@@ -1,3 +1,5 @@
+import { wordDatePattern } from "./word-date-pattern";
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SUFFIXES: Record<number, string> = { 1: "st", 2: "nd", 3: "rd" };
@@ -17,7 +19,8 @@ export function formatPatternDate(iso: string, pattern = DEFAULT_PATTERN): strin
   if (!name || real.getUTCMonth() !== month - 1 || real.getUTCDate() !== day) return undefined;
   const weekday = WEEKDAYS[real.getUTCDay()] ?? "";
   const teen = day % 100 >= 11 && day % 100 <= 13;
-  const use = TOKENS.test(pattern) ? pattern : DEFAULT_PATTERN;
+  const asked = wordDatePattern(pattern);
+  const use = TOKENS.test(asked) ? asked : DEFAULT_PATTERN;
   TOKENS.lastIndex = 0;
   return use.replace(TOKENS, (token) => {
     switch (token) {

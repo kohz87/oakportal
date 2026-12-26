@@ -6,7 +6,7 @@ import type { TemplateVersionReason } from "@/lib/templates/sections/template-ve
 import { loadClauseVersions } from "./load-clause-versions";
 
 export interface PartialVersionChange {
-  // The clause as it was before this change, or null when it has just been made.
+  // The section as it was before this change, or null when it has just been made.
   before: TemplatePartial | null;
   after: TemplatePartial;
   reason: Exclude<TemplateVersionReason, "before_history">;
@@ -14,8 +14,8 @@ export interface PartialVersionChange {
   restoredFrom?: number;
 }
 
-// Keeps the published version of a standard clause that a change has just made; the same rules as writeTemplateVersion. An unpublished
-// draft is not a version. Hold the clause's lock (lockPartial) when there is a before.
+// Keeps the published version of a section of the library that a change has just made; the same rules as writeTemplateVersion. An unpublished
+// draft is not a version. Hold the section's lock (lockPartial) when there is a before.
 export async function writePartialVersion(tx: ScopedTx, ctx: Ctx, { before, after, reason, restoredFrom }: PartialVersionChange): Promise<void> {
   const copy = async (row: TemplatePartial) => ({
     workspaceId: ctx.workspaceId,
@@ -29,6 +29,7 @@ export async function writePartialVersion(tx: ScopedTx, ctx: Ctx, { before, afte
     content: row.content,
     contentJson: row.contentJson === null ? Prisma.DbNull : toInputJson(row.contentJson),
     placeholders: toInputJson(row.placeholders),
+    settings: row.settings === null ? Prisma.DbNull : toInputJson(row.settings),
     clauseVersions: await loadClauseVersions(tx, row.contentJson),
   });
   if (before && (await tx.templatePartialVersion.count({ where: { partialId: before.id, version: before.version } })) === 0) {

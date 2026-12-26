@@ -43,7 +43,7 @@ export async function f20SetupToSigned(page) {
     check((await text.innerText()).includes("E2E own wording."), "the wording is on the page");
 
     // The letter was never on the screen: that is said before, and after.
-    await page.getByText("2 documents, 1 not opened yet.").filter({ visible: true }).first().waitFor();
+    await page.getByText("1 document not opened yet.").filter({ visible: true }).first().waitFor();
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await page.getByText("2 generated").waitFor({ timeout: 60000 });
     await page.getByRole("button", { name: "Create envelope in e-signing" }).click();

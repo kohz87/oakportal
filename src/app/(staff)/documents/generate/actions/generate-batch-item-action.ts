@@ -17,11 +17,11 @@ export interface GenerateItemInput {
 // or left blank is told without the details of a contact this person may not see.
 export async function generateBatchItemAction(
   input: GenerateItemInput,
-): Promise<ActionResult<{ status: string; message: string; missing: string[]; blank: string[] }>> {
+): Promise<ActionResult<{ status: string; message: string; missing: string[]; blank: string[]; needs: string[] }>> {
   try {
     const ctx = await requireCtx();
     const result = await makeDraftOnce(ctx, input);
-    return { ok: true, status: result.status, message: result.message, missing: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.missing }), blank: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.blank }) };
+    return { ok: true, status: result.status, message: result.message, needs: result.needs, missing: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.missing }), blank: await hideContactKeys(ctx, { itemId: input.itemId, missing: result.blank }) };
   } catch (err) {
     return mapActionError(err);
   }

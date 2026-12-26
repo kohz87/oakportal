@@ -4,8 +4,8 @@ import { NotFoundError, PermissionError } from "@/lib/errors";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { requirePermission } from "@/lib/permissions/require-permission";
 
-// Removes one of the person's own drafts: by hand from the drafts list, or once the documents have been generated.
-export async function deleteWizardDraft(ctx: Ctx, id: string, reason: "deleted" | "generated" = "deleted"): Promise<void> {
+// Removes one of the person's own drafts, by hand. One whose documents are made goes with the start of its batch (claim-wizard-draft.ts).
+export async function deleteWizardDraft(ctx: Ctx, id: string): Promise<void> {
   if (ctx.userId === null) throw new PermissionError("Sign in to delete a draft.");
   const userId = ctx.userId;
   await requirePermission(ctx, "generation", "create");
@@ -14,10 +14,10 @@ export async function deleteWizardDraft(ctx: Ctx, id: string, reason: "deleted" 
     if (!row) throw new NotFoundError("Draft not found.");
     await tx.generationWizardDraft.delete({ where: { id: row.id } });
     await writeAudit(tx, ctx, {
-      action: reason === "generated" ? "WIZARD_DRAFT_COMPLETED" : "WIZARD_DRAFT_DELETED",
+      action: "WIZARD_DRAFT_DELETED",
       resource: "generation",
       resourceId: row.id,
-      summary: (reason === "generated" ? "Removed the draft after generating: " : "Deleted a generation draft: ") + row.title,
+      summary: "Deleted a generation draft: " + row.title,
     });
   });
 }

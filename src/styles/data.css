@@ -151,7 +151,7 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
  table.t td.act::before{content:none}
  table.t td[colspan]{display:block;text-align:center}
  table.t td[colspan]::before{content:none}
- table.t tfoot td:empty,table.t tfoot td.act{display:none}
+ table.t tfoot td:empty,table.t tfoot td.act,table.t td[data-l="Select"]:empty{display:none}
  table.t tfoot td::before{content:none}
  table.t tr:has(>td[colspan]){border-bottom:0}
  h1{font-size:25px}

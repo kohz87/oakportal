@@ -147,6 +147,8 @@ describe("tables from 768px", () => {
     const data = css("data.css");
     expect(blocks(data, PHONE)).toContain("table.t thead{display:block}");
     expect(blocks(data, PHONE)).toContain("table.t td::before{content:attr(data-l)");
+    // A row without a tick box (a draft of Generate documents) has no lone "Select" either.
+    expect(blocks(data, PHONE)).toContain('table.t td[data-l="Select"]:empty{display:none}');
     expect(blocks(data, "(max-width:900px)")).not.toContain("table.t");
     expect(blocks(data, WIDE)).toContain("table.t.cols-fixed td.tx");
     expect(blocks(data, WIDE)).toContain(".t-scroll[data-over]");

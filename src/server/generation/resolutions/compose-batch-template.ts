@@ -13,25 +13,25 @@ import type { TellProblem } from "../setup/tell-problem";
 import { loadResolutionClauses } from "./load-resolution-clauses";
 
 // clauses: each clause by its name, as it was read, to seal and to show. off: the sections of the resolutions that are switched off.
-export type ComposedTemplate = { template: BatchTemplate; partials: PartialMap; off: string[]; problems: Record<string, string>; clauses: { id: string; name: string; doc: TiptapNode | null }[] };
+export type ComposedTemplate = { template: BatchTemplate; partials: PartialMap; off: string[]; problems: Record<string, string>; clauses: { id: string; name: string; doc: unknown }[] };
 
 // A template as one document has it: with its resolutions as sections of its own. A resolution that is on and cannot be printed stops the batch, or with tell is told, by the
-// resolution's id too (problems).
-export async function composeBatchTemplate(ctx: Ctx, template: BatchTemplate, list: ResolutionList, partials: PartialMap, tell?: TellProblem): Promise<ComposedTemplate> {
+// resolution's id too (problems). evenBinned: see loadResolutionClauses.
+export async function composeBatchTemplate(ctx: Ctx, template: BatchTemplate, list: ResolutionList, partials: PartialMap, tell?: TellProblem, evenBinned = false): Promise<ComposedTemplate> {
   const word = isOakDocTemplate(template.contentJson);
-  const clauses = word ? new Map() : await loadResolutionClauses(ctx, list.items.flatMap((item) => (item.kind === "PARTIAL" ? [item.partialId] : [])));
+  const clauses = word ? new Map() : await loadResolutionClauses(ctx, list.items.flatMap((item) => (item.kind === "PARTIAL" ? [item.partialId] : [])), evenBinned);
   const problems: Record<string, string> = {};
   for (const item of list.items) {
     if (item.on === false) continue;
     const wrong =
       item.kind === "CUSTOM" ? (item.body.trim() === "" ? "It has no wording yet." : null)
-      : word ? "A standard clause cannot be put in a Word template. Write its wording here, or use the Oakportal version of the template."
+      : word ? "A Word file takes in no section of the library. Write its wording here, or use the Oakportal version of the template."
       : (clauses.get(item.partialId)?.problem ?? null);
     if (wrong === null) continue;
     problems[item.id] = wrong;
     const message = "Resolution “" + (item.heading || "without a heading") + "” in " + template.name + " cannot be printed. " + wrong;
     if (!tell) throw new ValidationError(message);
-    tell({ templateId: template.id, message });
+    tell({ templateId: template.id, message, sectionId: "res-" + item.id });
   }
   if (word) return { template: list.items.length > 0 ? { ...template, uses: template.uses.filter((use) => use.key !== RESOLUTIONS_TEXT_KEY) } : template, partials, off: [], problems, clauses: [] };
   const made = composeResolutions(template.contentJson as TiptapNode, list, clauses);

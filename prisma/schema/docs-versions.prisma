@@ -50,6 +50,7 @@ model TemplatePartialVersion {
   content        String
   contentJson    Json?
   placeholders   Json                    @default("[]")
+  settings       Json?
   // A clause can hold other clauses: the ones that were current, as on a template version.
   clauseVersions Json                    @default("[]")
   reason         String                  @db.VarChar(40)

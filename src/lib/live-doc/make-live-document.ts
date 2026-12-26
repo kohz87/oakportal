@@ -18,10 +18,9 @@ import type { PartialMap, RenderContext, TemplateScope } from "@/lib/templates/r
 import type { SectionDecision } from "@/lib/templates/sections/decide-sections";
 import { readRepeatRows } from "@/lib/templates/repeats/read-repeat-rows";
 import { wholeRule } from "@/lib/templates/repeats/whole-rule";
-import { listPieces } from "@/lib/templates/sections/list-pieces";
 import { isSectionNode } from "@/lib/templates/sections/is-section-node";
 import { listSections } from "@/lib/templates/sections/list-sections";
-import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
+import { nameLooseText } from "@/lib/templates/sections/name-loose-text";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
 import { nameSignatures } from "@/lib/templates/signatures/name-signatures";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -54,6 +53,8 @@ export type MakeLiveInput = {
   changed?: ReadonlySet<string>;
   // The agreement an engagement letter is made for.
   agreement?: OakDocAgreement;
+  // The section above the template's place for resolutions (templates/resolutions/resolutions-under.ts).
+  resolutionsUnder?: string;
   // The company's name, shown beside the values copied from its record.
   companyName: string;
   at: string;
@@ -81,16 +82,13 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
         return person ? { key: rest.join("."), person } : { key, person: null };
       });
     });
-  const taken = new Set(listSections(template).map((node) => node.attrs.id));
-  const pieces = listPieces(template);
-  // Text beside sections becomes a required section without a name, so that every part has one fixed place among the others.
-  const parts: SectionNode[] = taken.size === 0 ? [] : pieces.map(({ section, blocks }, i) => {
-    let id = "text-" + (i + 1);
-    while (!section && taken.has(id)) id += "x";
-    const content = nameSignatures(fill(blocks));
-    return { type: OAK_SECTION, attrs: section?.attrs ?? { id, title: "", use: "required", rule: null, numbered: false, pageBreakBefore: false, repeat: null }, content: content.length > 0 ? content : [{ type: "paragraph" }] };
+  // Text beside sections becomes a section too (name-loose-text.ts).
+  const isWhole = listSections(template).length === 0;
+  const parts: SectionNode[] = isWhole ? [] : nameLooseText(template).map((node) => {
+    const content = nameSignatures(fill(node.content ?? []));
+    return { ...node, content: content.length > 0 ? content : [{ type: "paragraph" }] };
   });
-  const whole = taken.size === 0 ? nameSignatures(fill(template.content ?? [])) : [];
+  const whole = isWhole ? nameSignatures(fill(template.content ?? [])) : [];
   const deciders = new Map(input.decisions.map((one) => [one.id, one]));
   const sections = parts.map((node): [string, LiveSection] => {
     const decision = deciders.get(node.attrs.id);
@@ -99,7 +97,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
   });
   // The template's own font and spacing, and its page margins, when it has them, go with the text.
   const top = { type: "doc", ...pageAttrs(template) };
-  const all: TiptapNode = { ...top, content: taken.size > 0 ? parts : whole };
+  const all: TiptapNode = { ...top, content: isWhole ? whole : parts };
   // A field about the entry of a repeated section's list is that entry's, so it is no question.
   const used = all.content!.flatMap((node) => {
     const repeat = isSectionNode(node) ? node.attrs.repeat : null;
@@ -139,6 +137,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     people,
     removedPeople: {},
     ...(input.agreement ? { agreement: input.agreement } : {}),
+    ...(input.resolutionsUnder !== undefined && deciders.has(input.resolutionsUnder) ? { resolutionsUnder: input.resolutionsUnder } : {}),
     ...(hidesEmptyDetails(template) ? { emptyDetails: EMPTY_DETAILS_HIDDEN } : {}),
   };
   // Resolutions are typed, not picked. Without any, one blank one stands there, so the gap is seen and can be filled.
@@ -148,6 +147,6 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     const rows = readRepeatRows(attrs, data);
     lists[liveListName(attrs)!] = (rows.length > 0 ? rows : [{ key: "1", values: { "resolution.heading": "", "resolution.wording": "" } }]).map((row) => toLivePerson(row, "batch"));
   }
-  const made = taken.size > 0 ? startPeople(all, state, lists) : { doc: { ...top, content: whole.length > 0 ? whole : [{ type: "paragraph" }] }, state };
+  const made = !isWhole ? startPeople(all, state, lists) : { doc: { ...top, content: whole.length > 0 ? whole : [{ type: "paragraph" }] }, state };
   return { ...made, doc: stampLetter(made.doc, rule, made) };
 }

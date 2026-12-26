@@ -11,7 +11,7 @@ export function findLiveStateProblem(state: LiveState): string | null {
   }
   for (const [id, section] of Object.entries(state.sections)) {
     for (const node of [section.parked, section.pattern]) if (node && node.attrs.id !== id) return "A section that was set aside belongs to another section.";
-    if (section.parked?.attrs.use === "required") return "A required section cannot be off.";
+    if (section.parked?.attrs.use === "required") return "A section that is always on cannot be off.";
   }
   for (const field of Object.values(state.fields)) {
     if (field.idKey && field.value !== "" && !isMaskedId(field.value)) return "An ID number must be stored masked.";

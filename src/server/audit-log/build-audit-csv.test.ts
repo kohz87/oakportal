@@ -23,6 +23,12 @@ describe("buildAuditCsv", () => {
     expect(line).toContain('"25 Nov 2026, 11:24"');
   });
 
+  it("names a section by the word people read", () => {
+    const csv = buildAuditCsv([{ ...ROW, action: "PARTIAL_CREATED", resource: "partials", summary: "Created partial Annual return" }]);
+    expect(csv).toContain('"SECTION_CREATED","sections"');
+    expect(csv).toContain('"Created section Annual return"');
+  });
+
   it("never includes before or after values, even when the row carries them", () => {
     const csv = buildAuditCsv([{ ...ROW, summary: "x" }]);
     expect(csv).not.toMatch(/before|after/i);

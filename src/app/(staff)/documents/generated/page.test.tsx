@@ -2,17 +2,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const state = vi.hoisted(() => ({ total: 120, asked: [] as Record<string, unknown>[] }));
+const state = vi.hoisted(() => ({ total: 120, older: false, asked: [] as Record<string, unknown>[] }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
 vi.mock("../../_shared/read-company-scope", () => ({ readCompanyScope: async () => undefined }));
 vi.mock("../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => null }));
-vi.mock("@/server/generation/count-generated-documents", () => ({ countGeneratedDocuments: async () => ({ all: 120, DRAFT: 0, FINALIZED: 120, ARCHIVED: 0 }) }));
-vi.mock("@/server/generation/count-listed-generated-documents", () => ({ countListedGeneratedDocuments: async () => state.total }));
-vi.mock("@/server/generation/list-generated-documents", () => ({
-  listGeneratedDocuments: async (_ctx: unknown, input: Record<string, unknown>) => {
+vi.mock("@/server/generation/list-generation-work", () => ({
+  listGenerationWork: async (_ctx: unknown, input: Record<string, unknown>) => {
     state.asked.push(input);
-    return [];
+    return { rows: [], total: state.total, hasOlderDrafts: state.older, page: Math.min(Number(input.page), 3), counts: { all: 120, DRAFT: 0, FINALIZED: 120, ARCHIVED: 0 } };
   },
 }));
 vi.mock("./_components/GeneratedTable", () => ({ GeneratedTable: () => null }));
@@ -30,9 +28,14 @@ describe("generated documents paging", () => {
     expect(html).toContain("51-100 of 120 documents");
     expect(html).toContain("status=FINALIZED&amp;sort=title&amp;dir=desc&amp;page=3");
   });
-  it("reads the last page for a page past the end", async () => {
-    await open({ page: "99" });
-    expect(state.asked[0]).toMatchObject({ page: 3 });
+  it("shows the last page for a page past the end", async () => {
+    expect(await open({ page: "99" })).toContain("101-120 of 120 documents");
+  });
+  it("says under the list that the person's oldest drafts are left out, only when they are", async () => {
+    expect(await open({})).not.toContain("newest 200");
+    state.older = true;
+    expect(await open({})).toContain("Only your newest 200 unfinished drafts are in this list. Finish or discard one to see an older one.");
+    state.older = false;
   });
   it("ignores a sort that is not a column", async () => {
     await open({ sort: "content" });

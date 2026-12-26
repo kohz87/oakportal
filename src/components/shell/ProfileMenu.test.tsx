@@ -35,9 +35,18 @@ describe("ProfileMenu", () => {
     expect(html).toContain("Signature specimen");
   });
 
-  it("logging out forgets the Back trail", () => {
+  it("logging out forgets the Back trail, unless a page with unsaved work stops it to ask first", () => {
+    const page = new EventTarget();
+    vi.stubGlobal("window", page);
+    const preventDefault = vi.fn();
     const forms = findElements(ProfileMenu({ user: { name: "Mei Ling Tan", role: "Admin" }, signOut }), (element) => element.type === "form");
-    forms[0]!.props.onSubmit();
-    expect(clearTrails).toHaveBeenCalledOnce();
+    const stop = (event: Event) => event.preventDefault();
+    page.addEventListener("oak:before-log-out", stop);
+    forms[0]!.props.onSubmit({ preventDefault });
+    expect([clearTrails.mock.calls.length, preventDefault.mock.calls.length]).toEqual([0, 1]);
+    page.removeEventListener("oak:before-log-out", stop);
+    forms[0]!.props.onSubmit({ preventDefault });
+    expect([clearTrails.mock.calls.length, preventDefault.mock.calls.length]).toEqual([1, 1]);
+    vi.unstubAllGlobals();
   });
 });

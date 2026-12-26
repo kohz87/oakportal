@@ -13,7 +13,7 @@ const templates: WizardTemplate[] = Array.from({ length: 5 }, (_, index) => ({ i
 const page = (more: { step?: number; steps?: 2 | 3; of?: [number, number]; resume?: boolean; canSend?: boolean } = {}) => {
   const [templateCount, companyCount] = more.of ?? [1, 1];
   const state = { step: more.step ?? 1, steps: more.steps, templateIds: templates.slice(0, templateCount).map(({ id }) => id), companyIds: companies.slice(0, companyCount).map(({ id }) => id), category: "All", query: "", masterValues: {}, personAnswers: {}, people: {}, pickedContacts: {} };
-  return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} sessionScope="u:w" canSend={more.canSend} resume={more.resume === false ? undefined : { id: "d1", state }} />);
+  return renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} canSend={more.canSend} resume={more.resume === false ? undefined : { id: "d1", savedAt: "2026-12-26T01:00:00.000Z", state }} />);
 };
 
 describe("GenerateWizard", () => {
@@ -24,6 +24,14 @@ describe("GenerateWizard", () => {
     expect(html).toContain("Save &amp; Exit");
   });
 
+  it("names a template the draft goes on without once, and saves nothing by opening", () => {
+    const state = { step: 2, templateIds: ["t1", "zz-gone"], companyIds: ["c1"], category: "All", query: "", masterValues: {} };
+    const html = renderToStaticMarkup(<GenerateWizard templates={templates} presets={[]} companies={companies} resume={{ id: "d1", savedAt: "2026-12-26T01:00:00.000Z", state, gone: [{ id: "zz-gone", name: "ZZ Notice", why: "bin" }] }} />);
+    expect(html.split("ZZ Notice")).toHaveLength(2);
+    expect(html).toContain("Left out of this draft: “ZZ Notice”, which is in the recycle bin.");
+    expect(html).not.toContain("Changes not saved yet");
+  });
+
   it("offers Discard draft only once there is a draft", () => {
     expect(page()).toContain("Discard draft");
     expect(page({ resume: false })).not.toContain("Discard draft");
@@ -32,6 +40,7 @@ describe("GenerateWizard", () => {
   it("shows the templates on step 1, and the companies with the picked one's record on step 2", () => {
     const [first, second] = [page(), page({ step: 2, steps: 3 })];
     expect([first.includes("Search templates by name"), first.includes("Search by name or UEN")]).toEqual([true, false]);
+    expect(first).not.toMatch(/Saved drafts|Resume/);
     for (const text of ["Search by name or UEN", "Filled in for you when the documents are made"]) expect(second).toContain(text);
     expect(second).not.toContain("Search templates by name");
     expect([first.includes('aria-label="Next: companies"'), second.includes('aria-label="Next: fill in and edit"')]).toEqual([true, true]);
@@ -41,7 +50,7 @@ describe("GenerateWizard", () => {
     for (const canSend of [true, false]) {
       const html = page({ step: 3, steps: 3, of: [2, 3], canSend });
       expect(html).toContain('class="btn p" aria-label="Generate"');
-      expect(html).toContain("6 documents, 6 not opened yet.");
+      expect(html).toContain("6 documents not opened yet.");
       expect(html).not.toMatch(/signing/i);
     }
   });

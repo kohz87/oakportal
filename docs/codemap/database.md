@@ -100,8 +100,8 @@ prisma/seed-data/work/seed-work-grants.ts — The permission grants the work see
 prisma/schema/docs-enums.prisma — Enums for the documents module (vault, requests, templates, generation)
 prisma/schema/docs-generation.prisma — Document generation: generated documents, their sections, comments and drafts, and batches
 prisma/schema/docs-requests.prisma — Document requests: a checklist sent to a company's contacts through one secure link
-prisma/schema/docs-templates.prisma — Document templates: Word-style templates, reusable partials, the workspace letterhead and template presets
-prisma/schema/docs-versions.prisma — History: the saved versions of templates, standard clauses and generated documents
+prisma/schema/docs-templates.prisma — Document templates: Word-style templates, reusable sections, the workspace letterhead and template presets
+prisma/schema/docs-versions.prisma — History: the saved versions of templates, library sections and generated documents
 prisma/migrations/20261223000000_document_sections/migration.sql — Adds the three version tables, directors' fees, and the live-document and signature-anchor columns (additive)
 prisma/schema/docs-vault.prisma — Document vault: files, the processing record the queue reads, pages with text, tags,
 prisma/schema/esign-enums.prisma — E-signing enums: envelope, recipient, field, event, delivery, source and visibility
@@ -121,15 +121,15 @@ prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-u
 prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})
 prisma/seed-data/docs/count-document-rows.ts — Count the document rows (templates, generated documents, vault, requests) in one workspace, for the seed summary
 prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with a list of the officers and a signature block for each director
-prisma/seed-data/docs/engagement-letter-doc.ts — Made-up engagement letter. Uses the catalogue placeholders, a typed fee ("engagement.fee") and two partials
+prisma/seed-data/docs/engagement-letter-doc.ts — Made-up engagement letter. Uses the catalogue placeholders, a typed fee ("engagement.fee") and two sections
 prisma/seed-data/docs/extra-document-data.ts — Each entry becomes a page
-prisma/seed-data/docs/partial-names.ts — Reference names of the seeded partials ({{> name}})
+prisma/seed-data/docs/partial-names.ts — Reference names of the seeded sections ({{> name}})
 prisma/seed-data/docs/seed-docs-extras.ts — Files the made-up extra documents (rendered to PDF) under each seeded company through the vault upload service
 prisma/seed-data/docs/seed-docs-generated.ts — Generates the three templates for each seeded company through the real batch services
 prisma/seed-data/docs/seed-docs-letterhead.ts — A text-only letterhead (no images) for the firm
 prisma/seed-data/docs/seed-docs-preset.ts — One preset over the seeded templates. Skipped when a preset with that name exists
 prisma/seed-data/docs/seed-docs-request.ts — One open document request for Kopi Lane Holdings, created and sent through the real services
-prisma/seed-data/docs/seed-docs-templates.ts — Creates the seeded partials, then the templates (a template can refer to a partial)
+prisma/seed-data/docs/seed-docs-templates.ts — Creates the seeded sections, then the templates (a template can refer to a section)
 prisma/seed-data/docs/seed-documents.ts — seeds the sample documents data (letterhead, templates, generated documents, vault, request)
 prisma/seed-data/docs/sign-off-partial-doc.ts — Reusable closing lines ({{> sign-off}})
 prisma/seed-data/docs/template-seed-data.ts — Made-up templates for the seeded firm. Typed keys (engagement.fee, meeting.*) are asked for in the Generate wizard

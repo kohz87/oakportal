@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { DocumentTab } from "@/components/ui/document-tab-types";
 import { DocumentTabs } from "@/components/ui/DocumentTabs";
+import { cannotBeMade } from "../_lib/cannot-be-made";
 import { companyBlanks } from "../_lib/company-blanks";
-import { documentBlanks } from "../_lib/document-blanks";
 import type { DocumentAt } from "../_lib/document-at";
+import { documentToDo } from "../_lib/document-to-do";
 import { nextWithBlanks } from "../_lib/next-with-blanks";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
 import type { WizardState } from "../_lib/wizard-types";
@@ -39,14 +40,15 @@ export function FillStep({ at, onAt, state, latest, change, documents, templateN
   const one = company?.documents.find(({ templateId }) => templateId === at.templateId);
   const next = nextWithBlanks(state, documents.companies, at);
   const byBlank = useRef<DocumentAt | null>(null);
+  // One that cannot be made has no number: nothing filled in here completes it.
   const blanksOf = (companyId: string, templateId: string) => {
-    const known = documents.companies[companyId]?.documents.find((document) => document.templateId === templateId);
-    return known ? documentBlanks(known.live) : null;
+    const known = documents.companies[companyId];
+    return known && cannotBeMade(known, templateId) ? null : documentToDo(state, known, { companyId, templateId });
   };
   const tabs = state.templateIds.map((id): DocumentTab => {
     const blanks = blanksOf(at.companyId, id);
     const unopened = blanks === 0 && id !== at.templateId && documents.viewOf({ companyId: at.companyId, templateId: id }).view === "new";
-    return { id, name: templateName(id), ...(blanks === null ? { state: "none" } : unopened ? { state: "none", note: "Not opened yet" } : blanks > 0 ? { state: "todo", note: blanks + " to fill in", count: blanks } : { state: "done", note: "Complete" }) };
+    return { id, name: templateName(id), ...(company && cannotBeMade(company, id) ? { state: "todo", note: "Cannot be made yet" } : blanks === null ? { state: "none" } : unopened ? { state: "none", note: "Not opened yet" } : blanks > 0 ? { state: "todo", note: blanks + " to fill in", count: blanks } : { state: "done", note: "Complete" }) };
   });
   const show = (to: DocumentAt, blank = false) => {
     byBlank.current = blank ? to : null;

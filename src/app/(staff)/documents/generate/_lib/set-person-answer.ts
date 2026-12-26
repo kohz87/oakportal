@@ -1,15 +1,12 @@
-import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
+import type { DocumentAt } from "./document-at";
+import { documentAnswers } from "./document-answers";
+import { setOwnAnswer } from "./set-own-answer";
+import type { WizardState } from "./wizard-types";
+import { withoutKey } from "./without-key";
 
-// The answers with one person's answer to one question set (a blank answer removes it), leaving the rest as they were.
-export function setPersonAnswer(
-  all: Readonly<Record<string, OakDocPersonAnswers>>,
-  at: { companyId: string; section: string; personKey: string; fieldKey: string },
-  value: string,
-): Record<string, OakDocPersonAnswers> {
-  const company = all[at.companyId] ?? {};
-  const section = company[at.section] ?? {};
-  const person = { ...(section[at.personKey] ?? {}) };
-  if (value === "") delete person[at.fieldKey];
-  else person[at.fieldKey] = value;
-  return { ...all, [at.companyId]: { ...company, [at.section]: { ...section, [at.personKey]: person } } };
+// The batch with one person's answer to one question of one document (a blank answer removes it), leaving the rest as they were.
+export function setPersonAnswer(state: WizardState, at: DocumentAt, one: { section: string; personKey: string; fieldKey: string }, value: string): WizardState {
+  const about = documentAnswers(state, at).personAnswers[one.section] ?? {};
+  const rest = withoutKey(about[one.personKey] ?? {}, one.fieldKey);
+  return { ...state, own: setOwnAnswer(state.own, at, "personAnswers", one.section, { ...about, [one.personKey]: value === "" ? rest : { ...rest, [one.fieldKey]: value } }) };
 }

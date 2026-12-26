@@ -8,7 +8,7 @@ import { createPartial } from "@/server/templates/create-partial";
 import { createTemplate } from "@/server/templates/create-template";
 import { makeVaultUser } from "./make-vault-user";
 
-const GRANTS: [string, PermissionAction][] = ["generation:READ", "generation:CREATE", "generation:UPDATE", "templates:READ", "templates:CREATE", "templates:UPDATE", "partials:READ", "partials:CREATE", "partials:UPDATE", "partials:DELETE", "companies:READ", "contacts:READ", "vault:CREATE", "vault:READ", "billing:READ"].map((one) => one.split(":") as [string, PermissionAction]);
+const GRANTS: [string, PermissionAction][] = ["generation:READ", "generation:CREATE", "generation:UPDATE", "templates:READ", "templates:CREATE", "templates:UPDATE", "partials:READ", "partials:CREATE", "partials:UPDATE", "partials:DELETE", "companies:READ", "contacts:READ", "vault:CREATE", "vault:READ", "billing:READ", "automations:READ"].map((one) => one.split(":") as [string, PermissionAction]);
 // A resolution template as Oakcloud's are once converted (a subject line, a place for numbered resolutions, a signed date), standard clauses with questions, and a preset of two of
 // them the way Oakcloud wrote it. Everything in it is made up.
 export async function makeResolutionFixture(label: string) {

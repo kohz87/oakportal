@@ -26,4 +26,13 @@ describe("the audit entry drawer", () => {
     const html = renderToStaticMarkup(<AuditDetailDrawer detail={detail as never} closeHref="/setup/audit" />);
     expect(html).toContain(">Signing link shown to staff</h2>");
   });
+
+  it("calls a section a section, whatever its stored names say", () => {
+    const entry = { ...detail, action: "PARTIAL_UPDATED", resource: "partials", summary: "Saved partial Annual return", rows: [{ path: "sowPartialId", before: "a", after: "b" }] };
+    const html = renderToStaticMarkup(<AuditDetailDrawer detail={entry as never} closeHref="/setup/audit" />);
+    expect(html).toContain(">Section updated</h2>");
+    expect(html).toContain("Saved section Annual return");
+    expect(html).toContain("sowSectionId");
+    expect(html.replace(/ data-row-id="[^"]*"/g, "")).not.toMatch(/partial/i);
+  });
 });

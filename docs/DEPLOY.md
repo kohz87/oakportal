@@ -59,7 +59,9 @@ Build in an environment that has the deploy `.env` (or export the three values),
 
 ## Updating an install
 
-Run these from the install's app folder after new commits land:
+Back up first: Setup › Backup › "Back up now" for a mistake inside the app, and for a lost or damaged database a copy with `pg_dump` and a copy of the storage folder (docs/INSTALL.md, "If the server is lost").
+
+Then run these from the install's app folder after new commits land:
 
 1. `git pull --ff-only`
 2. `npm ci` (always; it installs exactly what package-lock.json lists, so use it instead of `npm install` on a server)
@@ -68,9 +70,24 @@ Run these from the install's app folder after new commits land:
 5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`
 6. Restart the staff and public servers.
 
+`20261226000000_section_settings` only adds: `settings` on the library sections, their versions and their drafts, and `header` on the drafts. All four may be empty, no row changes, and the version before it still runs with them. Apply it before the new version starts, because the new code reads these columns.
+
 The order matters for `20261224000000_signature_ids`: apply it before the new version starts, because the new code reads its columns. It adds two nullable columns and one unique index over an empty column, and changes no rows, so the lock is short, and the version still running keeps working, also for people who are signing at that moment. Signatures made before the restart have no signature ID, and none is added later.
 
 Setup › About shows the version this install was built from and, from GitHub's release tags, whether a newer one is out. It only tells you: it never pulls, builds or restarts anything. `UPDATE_CHECK_ENABLED=false` switches the check off; `UPDATE_CHECK_REPO` points it at another repository (see docs/INSTALL.md).
+
+## Clearing templates from a shell
+
+`scripts/setup/clear-templates.ts` does what Setup > Templates > Remove all but… does, with the same rules and audit records. It prints ids and counts only.
+
+Run it in the folder of the install itself: the `.env` there says which database it works on. Its first line is `Database: <name>`, before it reads or changes anything. If that is not the one you mean, stop.
+
+1. Dry run, which changes nothing: `npx tsx scripts/setup/clear-templates.ts --workspace <id> --user <owner's id>`. Add `--keep <id>,<id>` for what has to stay. Templates that stay only because they may be a service agreement (named like an engagement letter, or a Word file that can't be read) are listed with that reason: `--release <id>,<id>` lets them go. Give the same `--keep` and `--release` in step 3.
+2. Copy the whole database, without choosing tables. Where Postgres runs in a container, `pg_dump` is in there: `docker exec <container> pg_dump -U <database user> --format=custom <database> > <file>` (find the container with `docker ps`; no `-t` flag, which would spoil the file). Otherwise: `pg_dump --format=custom --file=<file> <database>`. The file holds everything the database does: `umask 077` first, and delete it when it is not needed any more.
+3. The same command with `--apply --expect <templates>,<sections> --copy <file>`, with the two numbers of the dry run.
+4. To take it back: `--undo <group> --copy <a new copy>`, or Restore all in the recycle bin, for 30 days.
+
+It refuses a copy that is over 30 minutes old, is cut short, lacks the data of any table (it says which), is of another database, or does not hold every template and section of the workspace as it is at that moment.
 
 ## Releasing a version
 

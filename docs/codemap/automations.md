@@ -106,6 +106,7 @@ tests/integration/automation-permissions-migration.test.ts — Integration test:
 tests/integration/automation-ai-review.test.ts — Integration test: a failed AI review is asked again on retry, a completed one is not.
 tests/integration/automation-run.test.ts — Integration test: one runner pass matches an event and runs its AI review; events written by automations are skipped.
 tests/integration/automation-recovery.test.ts — Integration test: throws, slow calls, lost workers, paused and ownerless automations, unwritable rows, the job time budget and gone responses.
+tests/integration/automation-across-an-update.test.ts — Integration test: a document step under way when the program is replaced, at each place it can be, makes its document once.
 tests/integration/automation-review-fence.test.ts — Integration test: a step closed while the AI answers writes no review.
 tests/integration/automation-times.test.ts — Integration test: no run or step finishes before it started.
 tests/integration/automation-leases.test.ts — Integration test: leases count from the present, and a worn-out step that cannot be closed does not stop the pass.
@@ -194,6 +195,7 @@ src/server/automations/find-ai-review-automation.ts — The enabled automation t
 src/server/automations/find-enable-problems.ts — Every reason an automation cannot be turned on yet, as plain sentences (an empty list means it can be).
 src/server/automations/find-enabled-ai-review-rival.ts — Another enabled automation with an AI review on the same form.
 src/server/automations/get-automation-run.ts — One run for its detail page, with masked facts, steps and history.
+src/server/automations/load-prepared-open.ts — What is still open in the documents an automation run prepared
 src/server/automations/get-automation.ts — One automation for its builder page, archived ones included (they are shown read-only).
 src/server/automations/list-automation-runs.ts — The run history of one automation, with outcome and date filters, a page when asked.
 src/server/automations/runs-where.ts — The run history filter shared by the list and its count
@@ -383,8 +385,9 @@ src/server/automations/actions/documents/build-template-values.ts — Turns plac
 src/server/automations/actions/documents/document-step-schemas.ts — The settings of a "Prepare a document" step.
 src/server/automations/actions/documents/find-unmapped-placeholders.test.ts — Checks unmapped placeholders, source parsing and the step sentence.
 src/server/automations/actions/documents/find-unmapped-placeholders.ts — Lists the needed placeholders that have no source.
-src/server/automations/actions/documents/flag-step-needs-company.ts — Marks a held step as waiting for a company.
+src/server/automations/actions/documents/flag-step-needs-input.ts — Marks a held step as waiting for a company or for another template
 src/server/automations/actions/documents/printed-missing-keys.ts — The unanswered values the documents would print; one only a section left out uses does not hold the step up
+src/server/automations/actions/documents/lost-resolutions-problem.ts — Why a step may not give resolutions to a template without a place for them
 src/server/automations/actions/documents/parse-placeholder-source.ts — Reads a placeholder source text.
 src/server/automations/actions/documents/placeholder-source-text.ts — Writes a placeholder source as text.
 src/server/automations/actions/documents/placeholder-source.ts — Types and constants of placeholder sources.
@@ -460,3 +463,13 @@ tests/integration/helpers/make-signing-batch-fixture.ts — What the envelopes o
 scripts/e2e/lib/assert-no-real-score-call.ts — Refuses an e2e job pass that could reach a real Score.
 scripts/e2e/lib/fake-score-address.ts — Where the made-up Score of flow 19 listens.
 scripts/e2e/lib/run-job-with-fake-score.ts — Runs the automations job once against a made-up Score on this machine.
+
+## Choosing another template for a step
+src/server/automations/assert-step-templates-live.ts — Refuses turning an automation on when a template of it went to the recycle bin meanwhile
+src/server/automations/choose-template-schema.ts — Input of Choose template
+src/server/automations/list-run-template-choices.ts — The templates to choose from, or null without permission
+src/server/automations/load-waiting-step.ts — A step that waits for a person's choice, checked
+src/server/automations/resume-step-with-template.ts — Choose template: another template for one step whose own is gone
+src/server/automations/resume-waiting-step.ts — Keeps the choice with the run, queues the step again and writes the audit row
+src/app/(staff)/automations/_components/ChooseTemplateForStep.tsx — The control for it on a run step
+src/app/(staff)/automations/actions/choose-template-action.ts — Server action behind it

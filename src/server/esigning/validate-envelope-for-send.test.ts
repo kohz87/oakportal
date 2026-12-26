@@ -19,6 +19,7 @@ const h = vi.hoisted(() => {
 
 vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: vi.fn(async () => undefined) }));
 vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => h.db }));
+vi.mock("./anchors/find-scope-line-warnings", () => ({ findScopeLineWarnings: async () => [] }));
 vi.mock("./anchors/find-unsigned-block-warnings", () => ({ findUnsignedBlockWarnings: async () => [] }));
 vi.mock("./load-envelope", () => ({
   loadEnvelope: async () => ({ id: "e1", status: "DRAFT", signingOrder: "PARALLEL", deliveryMethod: "EMAIL", title: "Envelope 😀", companyId: "c1" }),

@@ -1,3 +1,5 @@
+import { wordDatePattern } from "./word-date-pattern";
+
 const SEPARATOR = " · ";
 const DATE_PATTERN = /^(?:yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|do|dd|d|[\s/.,-])+$/;
 
@@ -11,7 +13,7 @@ export function readTitleOptions(title: string): TitleOptions {
   for (const part of parts) {
     if (part === "UPPERCASE") options.textCase = "upper";
     else if (part === "Title Case") options.textCase = "title";
-    else if (DATE_PATTERN.test(part) && /[dM]/.test(part)) options.dateFormat = part;
+    else if (DATE_PATTERN.test(wordDatePattern(part)) && /[dMy]/i.test(part)) options.dateFormat = wordDatePattern(part);
   }
   return options;
 }

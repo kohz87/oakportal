@@ -8,6 +8,9 @@ vi.mock("@/server/agreements/load-agreement", () => ({
     documentTitle: "Engagement letter", generatedDocumentId: "d1",
   }),
 }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+vi.mock("@/server/agreements/list-scope-problems", () => ({ listScopeProblems: async () => [] }));
+vi.mock("@/server/agreements/list-returned-scopes", () => ({ listReturnedScopes: async () => [] }));
 vi.mock("@/server/agreements/load-agreement-envelope", () => ({ loadAgreementEnvelope: async () => null }));
 vi.mock("./_components/AgreementActivationCard", () => ({ AgreementActivationCard: () => null }));
 vi.mock("./_components/AgreementDraftEditor", () => ({ AgreementDraftEditor: () => null }));
@@ -15,6 +18,7 @@ vi.mock("./_components/AgreementItemsCard", () => ({ AgreementItemsCard: () => n
 vi.mock("./_components/AgreementLetterCard", () => ({ AgreementLetterCard: () => null }));
 vi.mock("./_components/AgreementSigningCard", () => ({ AgreementSigningCard: () => null }));
 vi.mock("./_components/AgreementSummaryCard", () => ({ AgreementSummaryCard: () => null }));
+vi.mock("./_components/ScopeProblemsCard", () => ({ ScopeProblemsCard: () => null }));
 const { default: Page } = await import("./page");
 
 describe("agreement page breadcrumb", () => {

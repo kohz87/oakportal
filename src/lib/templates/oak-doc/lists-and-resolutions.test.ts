@@ -174,6 +174,6 @@ describe("company address parts and company details", () => {
 describe("readiness text", () => {
   it("says Ready or what is needed", () => {
     expect(wordTemplateNeedsText([])).toBe("Ready");
-    expect(wordTemplateNeedsText(["reusable partials", "per-person answers"])).toBe("Needs: reusable partials and per-person answers");
+    expect(wordTemplateNeedsText(["other Word sections", "per-person answers"])).toBe("Needs: other Word sections and per-person answers");
   });
 });

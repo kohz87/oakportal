@@ -1,10 +1,12 @@
 import { z } from "zod";
-import { PermissionError, ValidationError } from "@/lib/errors";
+import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
+import { letterScopeProblem } from "@/server/generation/agreement/letter-scope-problem";
+import { loadLiveDocument } from "@/server/generation/load-live-document";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { loadDraftCc } from "@/server/esigning/load-draft-cc";
@@ -67,6 +69,9 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
     // Finalised only to go for signing: its signed copy is filed at completion, so the unsigned letter is not queued for SharePoint.
     await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId }, { queueSharePointFiling: false });
   }
+  // Before an envelope is made for it: a letter that was final already is not rendered again, so it may say something else than the agreement now.
+  const problem = await letterScopeProblem(ctx, await loadLiveDocument(ctx, view.generatedDocumentId));
+  if (problem) throw new ConflictError(problem);
   const people = await resolveRepresentatives(ctx, view.primaryCompanyId, view.representatives.map((rep) => rep.id), view.signerOfficerIds);
   assertDistinctSignerEmails(people.signers);
   const { envelopeId } = await createEnvelopeDraft(ctx, {

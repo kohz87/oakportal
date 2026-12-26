@@ -2052,11 +2052,11 @@ src/app/(staff)/documents/forms/_lib/review-status-tone.ts — Pill tone for a r
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
 
 ## src/app/(staff)/documents/generate
-src/app/(staff)/documents/generate/page.tsx — reads `?template=`, `?companyId=` (ignored when it is not found; without it the top bar's company starts picked) and `?draft=`
+src/app/(staff)/documents/generate/page.tsx — reads `?template=`, `?companyId=` (ignored when it is not found; without it the top bar's company starts picked), `?draft=` (an unfinished generation) and `?document=` (a made document at the last step)
 src/app/(staff)/documents/generate/page.test.ts — Tests: a batch from a saved draft keeps its page when starting it deletes the draft; the company of the link or of the top bar
 
 ## src/app/(staff)/documents/generate/_components
-src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — The batch in three steps (documents, companies, fill in and edit), then its result with the envelopes, with its floating bar, Save & Exit, Discard and re-saving of a resumed draft
+src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — The batch in three steps (documents, companies, fill in and edit), then its result with the envelopes, with its floating bar, Save & Exit and Discard
 src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx — Prefilled document request form (uses createDocumentRequestAction)
 src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Request missing items button per company with empty fields
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — One line per document of a company with its status, a way to fill in a blank, and "Not opened yet"
@@ -2067,7 +2067,8 @@ src/app/(staff)/documents/generate/_components/WizardNav.tsx — The batch's flo
 src/app/(staff)/documents/generate/_components/PickRow.tsx — One line of a list to pick from: the name, what it is in small grey, what needs attention if anything does, and Add or Added
 src/app/(staff)/documents/generate/_components/SelectedCard.tsx — "Selected": what was picked in a step, in order, with how many and a button to take each out; keeps the keyboard in the list
 src/app/(staff)/documents/generate/_components/EnvelopeLine.tsx — Under a company's documents: its envelope with the way there, or why there is none with the ways on
-src/app/(staff)/documents/generate/_lib/before-generate-text.ts — The line beside Generate: how many documents, orange fields still blank and documents not opened yet
+src/app/(staff)/documents/generate/_lib/before-generate-text.ts — The line beside Generate: what is still open in these documents, or that they are complete
+src/app/(staff)/documents/generate/_lib/cannot-be-made.ts — Whether a document has a problem no box of the page can mend, so that it is not complete
 src/app/(staff)/documents/generate/_lib/changed-message.ts — What is not as the page showed it when an envelope is made, by document, and in who signs
 src/app/(staff)/documents/generate/_lib/changed-message.test.ts — Tests that each changed document and who signs are named
 src/app/(staff)/documents/generate/_lib/envelope-actions.ts — The ways on from a company whose envelope was not made: at least one that can succeed for each reason
@@ -2089,7 +2090,6 @@ src/app/(staff)/documents/esigning/new/actions/place-waiting-fields-action.ts �
 src/app/(staff)/documents/generate/_components/WizardNav.test.tsx — Tests the batch bar: order, reasons, short labels, saved note
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.tsx — Discard draft button of the batch bar; asks before deleting; an already gone draft counts as discarded
 src/app/(staff)/documents/generate/_components/DiscardBatchDraftButton.test.tsx — Tests for DiscardBatchDraftButton
-src/app/(staff)/documents/generate/_components/WizardDraftsCard.test.tsx — Test: deleting a draft tells the wizard
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — Step 1: pick templates and presets, 20 templates a page in one line each, with the chosen ones beside the list
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.test.tsx — Tests template paging, the one line of a template and the chosen ones beside the list
 src/app/(staff)/documents/generate/_components/CompanySummaryCard.tsx — The picked companies' main details from their records, one open or several folded
@@ -2101,18 +2101,18 @@ src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The docum
 src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, with the number of blanks of each or a check mark
 src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says how many blanks it has, or that it is complete, and that one company has no list
 src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a company are read when it is first shown
+src/app/(staff)/documents/generate/_components/FillStep.test.tsx — Test: a document whose section is missing is not Complete
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
 src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless it is given for this one alone
-src/app/(staff)/documents/generate/_components/SetupResolutionsCard.tsx — The Resolutions card of a document that is not made yet, with Undo and "Use these for all the companies"
 src/app/(staff)/documents/generate/_components/SetupAgreementCard.tsx — Which of the company's service agreements a document is for, or a link to start one
 src/app/(staff)/documents/generate/_components/SetupMoreQuestions.tsx — The questions with no place of their own in the text, because the answer decides what is printed or is written out as whole paragraphs. The page follows as soon as it is read again
 src/app/(staff)/documents/generate/_components/SetupNotice.tsx — Something about the documents that changed without the person's doing, or stands in the way, with the one thing to do about it
-src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happened to these documents that nobody on this page did, above them: somebody who was chosen is gone, a template was saved in Setup, wording that does not fit its text any more, and what stands in the way with no box to say it under
+src/app/(staff)/documents/generate/_components/SetupNotices.tsx — What happened to these documents that nobody on this page did, and what stands in the way with no box to say it under, each with its way out: read again, put in, leave out
+src/app/(staff)/documents/generate/_components/SetupSubject.tsx — The subject line above the resolutions of one document
+src/app/(staff)/documents/generate/_components/SetupWordSections.tsx — The resolutions of a document from a Word template, which has no sections of its own
 src/app/(staff)/documents/generate/_components/SetupPersonAsks.tsx — What one listed person is asked, under their switch. A blank answer is told as wrong only once something was typed there
 src/app/(staff)/documents/generate/_components/SetupWordPeople.tsx — The lists of people of a Word template, which has no page here to show them in: a picker for each, and what each picked person is asked
-src/app/(staff)/documents/generate/_components/SharedLine.tsx — The one quiet line under a box or switch that several documents or companies share, and the way to answer for this document alone and back
-src/app/(staff)/documents/generate/_components/SharedLine.test.tsx — Tests that one or two other documents are named and more are counted
 
 ## src/app/(staff)/documents/generate/_lib
 src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
@@ -2137,25 +2137,21 @@ src/app/(staff)/documents/generate/_lib/toggle-company.ts — Ticks or unticks a
 src/app/(staff)/documents/generate/_lib/use-server-values.ts — Values the server works out from what is chosen on the page, after typing pauses
 src/app/(staff)/documents/generate/_lib/person-details-text.ts — The line under a picked person: their other details as they will print
 src/app/(staff)/documents/generate/_lib/set-section-tick.ts — Sets or clears one tick
-src/app/(staff)/documents/generate/_lib/valid-section-ticks.ts — The ticks that still name a chosen company, template and section
-src/app/(staff)/documents/generate/_lib/session-company-answers.ts — The company answers the browser tab may keep: picks, never typed text
-src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps a batch with no saved draft in the browser tab so a refresh brings it back
+src/app/(staff)/documents/generate/_lib/valid-section-ticks.ts — The switches that still name a chosen company and template
 src/app/(staff)/documents/generate/_lib/is-draft-gone.ts — True when the server says the saved draft is no longer there
 src/app/(staff)/documents/generate/_lib/is-draft-gone.test.ts — Test: matches the words both draft services refuse with
-src/app/(staff)/documents/generate/_lib/use-wizard-session.test.ts — Test: a saved draft is never restored from or written to the tab
-src/app/(staff)/documents/generate/_lib/use-batch-draft.ts — Saves a batch as a draft, works out the saved note, keeps it saved through default picks and reports a gone draft
+src/app/(staff)/documents/generate/_lib/use-batch-draft.ts — Keeps a batch as a draft by itself, a moment after each change, over nothing another window saved, and says how it stands
 src/app/(staff)/documents/generate/_lib/use-batch-draft.test.ts — Tests for useBatchDraft
+src/app/(staff)/documents/generate/_lib/leaving-save.ts — The save of a batch whose page was just left, while it runs
 src/app/(staff)/documents/generate/_lib/batch-draft-note.ts — The "Draft saved" words beside the batch buttons
 src/app/(staff)/documents/generate/_lib/batch-draft-note.test.ts — Tests for batchDraftNote
 src/app/(staff)/documents/generate/_lib/batch-draft-key.ts — A key for what would be saved, to tell unsaved changes
+src/app/(staff)/documents/generate/_lib/batch-words-key.ts — What somebody typed or chose out of that key, without the step
 src/app/(staff)/documents/generate/_lib/batch-draft-key.test.ts — Tests for batchDraftKey
 src/app/(staff)/documents/generate/_lib/batch-draft-payload.ts — The fields of a batch that are saved in a draft
 src/app/(staff)/documents/generate/_lib/resolve-initial-company.ts — Resolves ?companyId= to the company to tick and the company list (looked up and placed by name when not listed)
 src/app/(staff)/documents/generate/_lib/resolve-initial-company.test.ts — Tests for it
-src/app/(staff)/documents/generate/_lib/wizard-session-key.ts — Where one person's batch is kept in the browser, per person and workspace
-src/app/(staff)/documents/generate/_lib/wizard-session-values.ts — The shared values that may be kept in the browser: never ID numbers
-src/app/(staff)/documents/generate/_lib/wizard-session.test.ts — test for reading the kept batch
-src/app/(staff)/documents/generate/_lib/wizard-session.ts — Reads the batch kept in the browser tab, dropping what no longer exists
+src/app/(staff)/documents/generate/_lib/wizard-session-key.ts — The name earlier versions kept a batch in the browser tab under, to clear it
 src/app/(staff)/documents/generate/_lib/wizard-tests.test.ts — tests for the wizard helpers
 src/app/(staff)/documents/generate/_lib/wizard-types.ts — wizard state and row types
 src/app/(staff)/documents/generate/_lib/missing-key-label.ts — What a field with no data is called after generating; a hidden contact detail is only "a contact detail"
@@ -2165,38 +2161,35 @@ src/app/(staff)/documents/generate/_lib/made-message.test.ts — What is told of
 src/app/(staff)/documents/generate/_lib/use-company-summaries.ts — Loads the main details of the picked companies, by company
 src/app/(staff)/documents/generate/_lib/use-server-values.test.ts — Tests that a late answer for an earlier choice is never shown, and that the same is asked once
 src/app/(staff)/documents/generate/_lib/answer-from-values.ts — An answer that was picked, with the values it gave the document
-src/app/(staff)/documents/generate/_lib/answer-home.ts — Where the answer of a question of one document is kept. own: for this document only. company: a person, a fee or a changed record value, which each company answers for itself; else the question is asked once for the batch
 src/app/(staff)/documents/generate/_lib/changed-templates.ts — The templates somebody saved after this batch read them: its documents still have the text it was started with
 src/app/(staff)/documents/generate/_lib/choose-templates.ts — The batch with these templates. One that is taken out takes with it what was kept for its documents alone: its ticks, its own answers, its wording and its version
 src/app/(staff)/documents/generate/_lib/document-asks.ts — Whether a document asks this question now: in its text, to decide a section, or beside its text
 src/app/(staff)/documents/generate/_lib/document-at.ts — One document of the batch: a template for a company
-src/app/(staff)/documents/generate/_lib/document-blanks.ts — How many places of a document have no value yet. Counted once for each state of it, because every document's count is shown at each letter
 src/app/(staff)/documents/generate/_lib/document-problems.ts — What is wrong with the values one document asks, by key: what is typed in the wrong form, and what the server refuses. Under a list of people the key is the list's name; for an answer about one of them see SetupProblem
 src/app/(staff)/documents/generate/_lib/keep-picked-person.ts — Changed values, where a detail typed over that of a picked person is marked as this page's own: the person stays picked, with their ID number, and no other document takes the detail over
 src/app/(staff)/documents/generate/_lib/keep-settled.ts — The batch with one company's answers as the server settled them: a default for what nobody has touched, and nobody who is gone
+src/app/(staff)/documents/generate/_lib/same-wording.ts — Whether two wordings of a document say the same, whenever they were read
+src/app/(staff)/documents/generate/_lib/same-wording.test.ts — Tests for sameWording
 src/app/(staff)/documents/generate/_lib/kept-wording.ts — The batch with the wording of every opened document as it is now (wordingOnly). A document that was not opened keeps the wording it came with. The same batch when nothing changed
 src/app/(staff)/documents/generate/_lib/lay-wording.ts — A document read again, with what somebody wrote in it before laid over it
+src/app/(staff)/documents/generate/_lib/with-answers.ts — The values of a document with the answers given on the page
+src/app/(staff)/documents/generate/_lib/gone-fields-text.ts — What a saved draft says about words under a question that is gone
 src/app/(staff)/documents/generate/_lib/list-tag.ts — The name the answers keep a live document's list of people under ("repeat.contacts.zz-agents" for repeat.contacts.zz_agents, see liveListName), or null for a list nobody is picked for
 src/app/(staff)/documents/generate/_lib/lost-with.ts — The documents somebody wrote in that would go with these, by name ("Consent to act for ZZ Kopi Lane"), so that taking a template or a company out asks first
 src/app/(staff)/documents/generate/_lib/next-with-blanks.ts — The next document with a blank after this one: the company's other documents first, then the next companies'. A company nobody opened yet counts, because its blanks are not known. Null when all the others are filled in
 src/app/(staff)/documents/generate/_lib/next-with-blanks.test.ts — Tests the order Next blank goes through a batch
 src/app/(staff)/documents/generate/_lib/own-answers.ts — The answers that hold for this document only, or none
 src/app/(staff)/documents/generate/_lib/picked-values.ts — The people and fees that stand behind a document as it was read, with the values each gave, so that Undo can go back to them
-src/app/(staff)/documents/generate/_lib/put-company-answer.ts — Keeps a company's answer to a question (a person, a fee, a changed record value), for this document only when it has one of its own, else for all of the company's. Null takes a changed record value back
 src/app/(staff)/documents/generate/_lib/read-template-again.ts — The batch with one template at another version. Its ticks were given for sections the new text may not have, so they start again; answers stay
 src/app/(staff)/documents/generate/_lib/run-batch-item.ts — Makes one draft of a started batch and says how it went. shown: the document as its page showed it, when somebody opened it there
 src/app/(staff)/documents/generate/_lib/set-own-answer.ts — Gives one document an answer of its own, or with undefined takes it away, so the document follows the others again. No empty lists are left behind
-src/app/(staff)/documents/generate/_lib/set-own-people.ts — "Only here" and "Same as the others" of a list of people: this document gets a list of its own, starting from the one it has, or follows the others again
 src/app/(staff)/documents/generate/_lib/set-own-document.ts — The batch's answers with all of one document's own answers changed at once
 src/app/(staff)/documents/generate/_lib/set-resolutions.ts — The batch's answers with another list of resolutions for one document
-src/app/(staff)/documents/generate/_lib/set-own.ts — "Only here" and "Same as the others" of one question: gives the document an answer of its own, starting from the one it has, or takes it away again. shown: the value as the document has it, for a record value nobody changed yet
+src/app/(staff)/documents/generate/_lib/leave-out-resolutions.ts — The batch's answers with no resolutions given for one document, not even the shared text
 src/app/(staff)/documents/generate/_lib/setup-blockers.ts — All that keeps the batch from being made, in words and each once, over the companies whose documents were read. With several companies a line about one of them names it. The server checks everything again
-src/app/(staff)/documents/generate/_lib/setup-input.ts — The company and the templates, at the versions the page shows them
+src/app/(staff)/documents/generate/_lib/setup-input.ts — What the server is asked for one company: the templates at the versions the page shows them, with every answer and the sections of each document
 src/app/(staff)/documents/generate/_lib/setup-source-text.ts — Where a value of a document that is not made yet came from, in words. Null for one from a firm, a contact or a service, which reads as in a made document
 src/app/(staff)/documents/generate/_lib/setup-types.ts — One document as the page holds it. made: as it comes from the answers; live: with what somebody wrote in it. lost: its wording was written in another text than the template has now, so the two could not be brought together
-src/app/(staff)/documents/generate/_lib/spread-change.invariants.test.ts — Tests: a change in one document
-src/app/(staff)/documents/generate/_lib/spread-change.ts — Writes what somebody changed in one document, by box, on the page or with Undo, into the answers of the batch, from which every document is made
-src/app/(staff)/documents/generate/_lib/tab-copy.ts — What the browser tab keeps of a batch: no ID numbers, no answers about people, nothing typed for one company, and no document with a number shaped like an ID in its text
 src/app/(staff)/documents/generate/_lib/use-create-batch.ts — Generate: reads what may have moved, stops with a message when something needs a look, and then makes the drafts one by one
 src/app/(staff)/documents/generate/_lib/use-latest.ts — State whose newest value can be read at any moment (latest), also between two renders: an answer typed while a reply of the server comes in must not be lost
 src/app/(staff)/documents/generate/_lib/use-setup-documents.ts — The documents of a batch before they are made
@@ -2220,7 +2213,7 @@ src/app/(staff)/documents/generate/actions/pick-setup-answer-action.ts — The v
 src/app/(staff)/documents/generate/actions/pick-setup-people-action.ts — One person to add to a list of a document that is not made yet. Saves nothing
 
 ## src/app/(staff)/documents/generated
-src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table with bulk actions, 50 a page with sorting across pages, limited to the header company (not on a batch link)
+src/app/(staff)/documents/generated/page.tsx — The list of documents with the person's unfinished generations among the drafts: search, status chips and the table with bulk actions, 50 a page with sorting across pages, limited to the header company (not on a batch link)
 src/app/(staff)/documents/generated/page.test.tsx — Tests generated documents paging and sorting from the address
 
 ## src/app/(staff)/documents/generated/[id]
@@ -2237,7 +2230,7 @@ src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — Text
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the spelling of the empty envelopes card
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
 src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.test.tsx — Tests the three save states of the editor save row
-src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving, saved or why a save was refused, and Save
+src/app/(staff)/documents/generated/[id]/_components/EditorSaveBar.tsx — Sticky row under the editor: unsaved, saving, saved or why a save was refused, Save, and what follows on it
 src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — Finalise button form; secondary where Edit is the main action
 src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.test.tsx — Tests Delete needs permission and an archived document has no Archive in the menu
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
@@ -2262,6 +2255,8 @@ src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.ts — The empty-previ
 src/app/(staff)/documents/generated/[id]/_lib/sharepoint-filing-value.tsx — sharePointFilingValue(): "Filed to SharePoint" (a link when https), "Waiting to file", or needs a person
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.test.ts — Tests for telling a real rename from the same name, extra spaces or a blank
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a typed document name is not blank and really differs from the saved name
+src/app/(staff)/documents/generated/[id]/_lib/save-bar-next.ts — What stands beside Save in an editor's bar on a page that goes on from there, and how that page asks the editor to save first
+src/app/(staff)/documents/generated/[id]/_lib/use-finalise.tsx — Finalises a document, after a dialog that names what is still open in it
 
 ## src/app/(staff)/documents/generated/[id]/actions
 src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
@@ -2278,7 +2273,7 @@ src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — 
 
 ## src/app/(staff)/documents/generated/[id]/edit
 src/app/(staff)/documents/generated/[id]/edit/page.test.tsx — Tests which editor or notice the edit page shows for each kind and status
-src/app/(staff)/documents/generated/[id]/edit/page.tsx — Edit page for a draft: the live editor beside its questions and sections, the Word editor for a Word document, the text editor for an older one
+src/app/(staff)/documents/generated/[id]/edit/page.tsx — The address a draft was edited at: leads to the last step of Generate documents; other statuses say how to get back to a draft
 
 ## src/app/(staff)/documents/generated/[id]/edit/_components
 src/app/(staff)/documents/generated/[id]/edit/_components/LiveEditor.tsx — The screen of a draft whose fields and sections still work: ticks and questions at the left, the document at the right
@@ -2289,6 +2284,7 @@ src/app/(staff)/documents/generated/[id]/edit/_components/LiveEditor.tsx — The
 src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-answer-action.ts — The values a picked person or fee gives this document
 src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-people-action.ts — One person of the company's records to add to a list of a live document; saves nothing
 src/app/(staff)/documents/generated/[id]/edit/actions/save-live-document-action.ts — Saves the text, values and sections of a draft with live fields, and prints its PDF again. json is the document as text, because the editor's own objects cannot be sent
+src/app/(staff)/documents/generated/[id]/edit/actions/pick-live-sections-action.ts — Sections of the library or in own words, made for this draft and signed; saves nothing
 
 ## src/app/(staff)/documents/generated/[id]/editor-file
 src/app/(staff)/documents/generated/[id]/editor-file/route.ts — GET route that gives the in-app editor the Word file (not a download, not audited)
@@ -2304,8 +2300,8 @@ src/app/(staff)/documents/generated/_components/GeneratedBulkBar.test.tsx — Te
 src/app/(staff)/documents/generated/_components/GeneratedBulkBar.tsx — Bulk actions for ticked documents: finalise, archive, unarchive, delete, download zip, send for e-signing
 src/app/(staff)/documents/generated/_components/GeneratedSelectAll.tsx — "Select all on this page" box above the generated documents table
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
-src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests the Signed on column and the tick boxes
-src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table with tick boxes and the bulk action bar. Each row opens the document
+src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests the Signed on column, the tick boxes and what each row opens
+src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table with tick boxes and the bulk action bar; a generation that has made nothing yet says its step and can be discarded
 
 ## src/app/(staff)/documents/generated/_lib
 src/app/(staff)/documents/generated/_lib/bulk-result-text.test.ts — Tests the one-line summary of a bulk action
@@ -2316,6 +2312,7 @@ src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests f
 src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters (status, search, batch)
 src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
 src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status=, ?q= and ?batch= from the URL. Unknown values fall back to showing everything
+src/app/(staff)/documents/generated/_lib/listed-row-href.ts — Where a row of the list of documents leads
 
 ## src/app/(staff)/documents/generated/actions
 src/app/(staff)/documents/generated/actions/bulk-generated-action.ts — Server action: one bulk action over ticked documents, one outcome per document
@@ -2763,13 +2760,13 @@ src/app/(staff)/profile/assistant/page.tsx — Business Assistant stub; copy no 
 
 ## src/app/(staff)/setup/_lib
 src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
-src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: standard clauses changed or gone since the version was kept
+src/app/(staff)/setup/_lib/clause-notes.ts — lines for a template's history: library sections changed or gone since the version was kept
 src/app/(staff)/setup/_lib/read-seen-version.ts — reads the version a page was showing from a form; refuses a missing or bad one
-src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or clause version rows into the shared history screen's rows, in words
+src/app/(staff)/setup/_lib/template-history-versions.ts — turns template or section version rows into the shared history screen's rows, in words
 src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
 src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
 src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
-src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
+src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and sections
 
 ## src/app/(staff)/score/questions
 src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own Ask Score questions (hidden ones too), newest first, with search, paging, the two download links and a line pointing to Profile › Saved conversations
@@ -2919,20 +2916,31 @@ src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — 
 src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 
 ## src/app/(staff)/setup/bin
-src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind and the deleted records (50 a page) with a detail line, who deleted them, and Restore
+src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind, what was moved together, and the deleted records (50 a page) with a detail line, who deleted them, and Restore
 src/app/(staff)/setup/bin/page.test.tsx — Tests for the empty words and the row detail line
 
 ## src/app/(staff)/setup/bin/_components
+src/app/(staff)/setup/bin/_components/BinGroupsCard.tsx — What went there together, each with Restore all
+src/app/(staff)/setup/bin/_components/BinMoveStops.tsx — What stops a move, with links
+src/app/(staff)/setup/bin/_components/MoveToBinBar.tsx — Bar for ticked templates or sections: Move to recycle bin, Clear
+src/app/(staff)/setup/bin/_components/MoveToBinDialog.tsx — The question before templates or sections go to the recycle bin; for a row's menu and for ticked rows
+src/app/(staff)/setup/bin/_components/RestoreGroupButton.tsx — Restore all of one group
+src/app/(staff)/setup/bin/_components/TickRow.tsx — The tick box of one row
 src/app/(staff)/setup/bin/_components/PurgeAllButton.tsx — Purge all button and confirm dialog
-src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
+src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — Restore of one record; a toast says what came back with it or could not
 
 ## src/app/(staff)/setup/bin/_lib
+src/app/(staff)/setup/bin/_lib/use-moved-toast.ts — "Moved … to the recycle bin" with Undo
+src/app/(staff)/setup/bin/_lib/use-ticked-rows.ts — The ticks of a list table, only for rows on screen
 src/app/(staff)/setup/bin/_lib/bin-stat-order.test.ts — Tests for bin-stat-order
 src/app/(staff)/setup/bin/_lib/bin-stat-order.ts — Recycle bin stat tiles in the mockup order, with their plural labels
 src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text, with the detail line and deletion reason (ID numbers masked)
 src/app/(staff)/setup/bin/_lib/to-bin-row-view.test.ts — Tests for it
 
 ## src/app/(staff)/setup/bin/actions
+src/app/(staff)/setup/bin/actions/check-bin-move-action.ts — What the question before a move says
+src/app/(staff)/setup/bin/actions/move-to-bin-action.ts — Moves templates and sections together
+src/app/(staff)/setup/bin/actions/undo-bin-group-action.ts — Undo of one move
 src/app/(staff)/setup/bin/actions/purge-all-action.ts — runs the purge service
 src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
 
@@ -3041,33 +3049,6 @@ src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action
 src/app/(staff)/setup/mcp/actions/set-tool-enabled-action.ts — switches a tool on or off
 src/app/(staff)/setup/mcp/actions/share-work-trigger-action.ts — server action: copies one work row's saved address and secret to the other work rows
 
-## src/app/(staff)/setup/partials
-src/app/(staff)/setup/partials/page.tsx — extra foot line removed
-
-## src/app/(staff)/setup/partials/[id]
-src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children; gives it the version and the draft's save time; the Versions card links to History
-src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open; the editor gets the version and draft time
-
-## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor; it posts the version and draft time of the wording it holds (moved on only by its own save or a reset)
-src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
-src/app/(staff)/setup/partials/[id]/_components/PublishDialog.tsx — Asked before a clause that templates use is published: names every one
-
-## src/app/(staff)/setup/partials/[id]/actions
-src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial (refuses a save with no page token; passes it to the service and returns the next one)
-src/app/(staff)/setup/partials/[id]/actions/save-partial-action.test.ts — Test: the page token goes to the service, an empty draft time is null, a missing or bad token is refused
-
-## src/app/(staff)/setup/partials/_components
-src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
-src/app/(staff)/setup/partials/_components/PartialsTable.tsx — partials table, paged, with Columns chooser and Edit button per row
-src/app/(staff)/setup/partials/_components/PartialsTable.test.tsx — Tests that the partials table shows 50 a page
-
-## src/app/(staff)/setup/partials/_lib
-src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
-
-## src/app/(staff)/setup/partials/actions
-src/app/(staff)/setup/partials/actions/create-partial-action.ts — server action: create a partial
-
 ## src/app/(staff)/setup/roles
 src/app/(staff)/setup/roles/page.tsx — Roles and permissions: the role list and the permission editor
 
@@ -3093,31 +3074,83 @@ src/app/(staff)/setup/roles/actions/rename-role-action.ts — rename server acti
 src/app/(staff)/setup/roles/actions/revalidate-roles.ts — refreshes roles and users screens
 src/app/(staff)/setup/roles/actions/set-role-permissions-action.ts — save matrix server action
 
+## src/app/(staff)/setup/sections
+src/app/(staff)/setup/sections/page.tsx — The section library
+
+## src/app/(staff)/setup/sections/[id]
+src/app/(staff)/setup/sections/[id]/page.test.tsx — Test: opens on the draft with the published heading and settings behind it; the section is not offered to itself; an agent only reads
+src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library; one that is still a Word file shows its wording with Convert, or why it cannot be converted over the editor
+
+## src/app/(staff)/setup/sections/[id]/_components
+src/app/(staff)/setup/sections/[id]/_components/PublishDialog.tsx — Asked before a section that is in use is published
+src/app/(staff)/setup/sections/[id]/_components/SectionEditor.tsx — The page of one section of the library
+src/app/(staff)/setup/sections/[id]/_components/SectionFactsCard.tsx — The settings of a section as words, for a Word section and for somebody who may only read
+src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page, with Move to recycle bin
+src/app/(staff)/setup/sections/[id]/_components/SectionSettingsCard.tsx — The name and kind of a section, and how it starts in a template
+src/app/(staff)/setup/sections/[id]/_components/SectionUsedInCard.tsx — The templates and services a section is used in, each a link
+src/app/(staff)/setup/sections/[id]/_components/WordFileNotice.tsx — Over the editor of a Word section: why it cannot be converted and what to do, or Convert beside an open draft
+src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file or why it can't be shown, Convert, and a "…" with Move to recycle bin
+
+## src/app/(staff)/setup/sections/[id]/_lib
+src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.test.ts — Test: that sentence, and no service named to somebody who may not see it
+src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.ts — Which templates and services a change to a section reaches, in a sentence
+src/app/(staff)/setup/sections/[id]/_lib/section-values-of.ts — The values the page of a section opens with
+src/app/(staff)/setup/sections/[id]/_lib/section-values.ts — the type of what a person can change on a section's page
+src/app/(staff)/setup/sections/[id]/_lib/use-section-form.ts — what the person changed on a section's page, with Save draft and Publish
+
+## src/app/(staff)/setup/sections/[id]/actions
+src/app/(staff)/setup/sections/[id]/actions/discard-section-draft-action.ts — Drops the unpublished draft of a section; the published wording stays as it is
+src/app/(staff)/setup/sections/[id]/actions/save-section-action.test.ts — Test: a save carries the version and draft time on screen, and a page that does not say them is refused
+src/app/(staff)/setup/sections/[id]/actions/save-section-action.ts — Publishes a section of the library (templates have the new words from then on), or with intent "draft" only keeps an unpublished draft
+
+## src/app/(staff)/setup/sections/[id]/history
+src/app/(staff)/setup/sections/[id]/history/page.tsx — The published versions of a section of the library
+
+## src/app/(staff)/setup/sections/[id]/history/actions
+src/app/(staff)/setup/sections/[id]/history/actions/restore-section-version-action.ts — Publishes an older version of a section again as a new version, then shows the history with it
+
+## src/app/(staff)/setup/sections/_components
+src/app/(staff)/setup/sections/_components/AddSectionButton.tsx — The Add section button and its dialog
+src/app/(staff)/setup/sections/_components/AddSectionForm.tsx — What a new section of the library starts with
+src/app/(staff)/setup/sections/_components/ConvertAllSections.tsx — "Convert all Word sections" in the "…" menu of the list: confirmation, then how each went
+src/app/(staff)/setup/sections/_components/SectionMoreMenu.tsx — The "…" of a section in the list: Move to recycle bin
+src/app/(staff)/setup/sections/_components/SectionUserNames.tsx — The templates that print a section and the services it is the scope of work of, by name
+src/app/(staff)/setup/sections/_components/SectionsTable.test.tsx — Test: 50 a page, search and kind together, the empty library, where each section is used, who gets tick boxes
+src/app/(staff)/setup/sections/_components/SectionsTable.tsx — The section library, with tick boxes and a "…" on each row for people who may delete
+src/app/(staff)/setup/sections/_components/UsedInButton.tsx — Where a section is used, in its row
+
+## src/app/(staff)/setup/sections/_lib
+src/app/(staff)/setup/sections/_lib/section-rows.ts — The rows of the Sections list
+src/app/(staff)/setup/sections/_lib/section-users-text.ts — "4 templates", "1 service" or "2 templates and 1 service"
+
+## src/app/(staff)/setup/sections/actions
+src/app/(staff)/setup/sections/actions/create-section-action.ts — Adds a section to the library from the Add section dialog
+
 ## src/app/(staff)/setup/templates
 src/app/(staff)/setup/templates/page.tsx — Templates list: search, category and the count of all templates
 src/app/(staff)/setup/templates/page.test.tsx — Tests for the subtitle count and empty words
 
 ## src/app/(staff)/setup/templates/[id]
 src/app/(staff)/setup/templates/[id]/page.test.ts — tests that the template page has only the shared Back
-src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; History and Preview PDF sit in the page head, Save in the bar at the foot
-src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save template sits in the bar after the text and submits the form; the menu needs its permission
+src/app/(staff)/setup/templates/[id]/page.tsx — A template's page: its sections and paper (TemplateEditor), or the card of a Word template; History and Preview PDF in the head
+src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: everything that prints is given as sections, who may change what, and the notes of an older conversion
 
 ## src/app/(staff)/setup/templates/[id]/_components
-src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor, and the bar at its foot: Save, and which version it makes
-src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsCard.tsx — The Details card of the template editor: folds to one line, opens on a refused field
+src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — The page of a template: its head with the menu, the list and the paper, and Publish at the foot
+src/app/(staff)/setup/templates/[id]/_components/TemplateSections.tsx — The left side of the page: the list of its sections, with everything that can be done with one; each is a change of the text in the editor
+src/app/(staff)/setup/templates/[id]/_components/KeptTemplateText.tsx — A text from before the editor that the editor can't keep, to read only, with why
+src/app/(staff)/setup/templates/[id]/_components/PublishQuestions.tsx — Asked before a publish: words of the library that changed, or automations that would stop
+src/app/(staff)/setup/templates/[id]/_components/TurnedNote.tsx — The notice above the list of an older template: what became sections, what is off, missing or prints differently
+src/app/(staff)/setup/templates/[id]/_components/SectionSettingsDialog.tsx — The settings of one section: name, kind, how it starts, a new page, and under More its rule and who it prints for
+src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsDialog.tsx — Name, category, page size, font, margins and description of a template, from the page's menu
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms and lets their saves wait for each other; moves on with the page's own saves only, never with a refresh
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.tsx — Test: a refresh does not move the version, the page's own save does
 src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
-src/app/(staff)/setup/templates/[id]/_components/SectionList.tsx — The sections beside the text: pick one, add one, and its settings below
-src/app/(staff)/setup/templates/[id]/_components/SectionList.test.tsx — Tests for the list, its settings and the answers a rule offers
-src/app/(staff)/setup/templates/[id]/_components/SectionSettings.tsx — Name, use, rule, up, down and remove for the chosen section
-src/app/(staff)/setup/templates/[id]/_components/ClauseNote.tsx — For a section that is a standard clause: what that means, and Make my own copy
-src/app/(staff)/setup/templates/[id]/_components/ClauseNote.test.tsx — Tests the copy, a section removed meanwhile, and refusals
 src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The field that turns a section on
 src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: picked from a list when the field has fixed answers, else a test with words
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
-src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Turn headings into sections": shows the split, then makes it
+src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Split at its headings", for a section with headings: shows the sections, then makes them
 src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: starts with what the rules give for the sample company, and prints what is ticked
 src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.test.tsx — Test: a tick starts as its rule decides and one click changes it
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
@@ -3125,11 +3158,10 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test:
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
-src/app/(staff)/setup/templates/[id]/_components/TemplateResolutionsCard.tsx — "Resolutions in this template": what each new document starts with, saved as a version
 src/app/(staff)/setup/templates/[id]/_components/OlderConversionNote.tsx — Says that a template was converted before the look of dates and names was carried over from Word, and what can be done now
 src/app/(staff)/setup/templates/[id]/_components/CloseOlderConversion.tsx — "It is corrected": closes that note for a template corrected by hand
 src/app/(staff)/setup/templates/[id]/actions/close-older-conversion-action.ts — Server action behind "It is corrected"
-src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
+src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests who a section prints for, in its settings
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
 src/app/(staff)/setup/templates/[id]/_components/AgreementSettings.tsx — The settings of the agreement block that is selected in the text: new page for the services, or the fixed words of the fee table or companies
@@ -3139,33 +3171,42 @@ src/app/(staff)/setup/templates/[id]/_components/PageLetterFields.tsx — The fo
 src/app/(staff)/setup/templates/[id]/_components/PageMarginFields.tsx — "Page margins" in the template editor: the workspace's, or four of the template's own
 
 ## src/app/(staff)/setup/templates/[id]/_lib
-src/app/(staff)/setup/templates/[id]/_lib/use-remembered-fold.ts — Whether a card is folded, remembered in this browser; something that needs attention opens it
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
 src/app/(staff)/setup/templates/[id]/_lib/rule-answers.ts — The fixed answers of a field, or null when anything can be typed
 src/app/(staff)/setup/templates/[id]/_lib/start-rule.ts — The rule a field starts with when it is chosen
 src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.ts — The rules a field with fixed answers can have, for one select
 src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.test.ts — Tests for it, over every stored code
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.ts — Lets the saves of one page wait for each other, each carrying the version the last one made
+src/app/(staff)/setup/templates/[id]/_lib/use-template-page.ts — What was changed on the page, details and text, and its one save: Publish
+src/app/(staff)/setup/templates/[id]/_lib/changed-wordings.ts — The sections of the library whose words are other than the page has shown, with how each begins now
+src/app/(staff)/setup/templates/[id]/_lib/use-library-words.ts — The library's wording on the paper, read again when somebody comes back to the page and before a publish
+src/app/(staff)/setup/templates/[id]/_lib/use-section-steps.ts — Runs a change of the list, says it is done only when the text changed, with an Undo of that change alone
+src/app/(staff)/setup/templates/[id]/actions/refresh-section-wordings-action.ts — The wording of now of the sections on screen; quiet when it fails
+src/app/(staff)/setup/templates/[id]/_lib/template-rows.ts — The rows of the list, read from the text in the editor
+src/app/(staff)/setup/templates/[id]/_lib/template-rows.test.ts — Tests what a row says, and which sections follow the library
+src/app/(staff)/setup/templates/[id]/_lib/template-values.ts — The details of a template as its page holds them
+src/app/(staff)/setup/templates/[id]/_lib/split-section.ts — The sections a section can be cut into at its headings, or null
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.invariants.test.ts — Property test: one page never conflicts with itself, and a failed save holds up none
-src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Save template: saving, "Saving makes version 5", or saved
+src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Publish: publishing, "Publishing makes version 5", or which one is published
 src/app/(staff)/setup/templates/[id]/_lib/save-status-text.test.ts — Tests for it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.test.ts — Tests that an unchanged option keeps the value behind it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.ts — The options typed one per line, each with the value behind it
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
-src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template (refuses a save with no page version; returns the new one)
-src/app/(staff)/setup/templates/[id]/actions/get-clause-wording-action.ts — Server action: the wording of a standard clause, for Make my own copy
+src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — Server action: publishes a template, details and text (refuses a save with no page version; returns the new one)
+src/app/(staff)/setup/templates/[id]/actions/load-section-wordings-action.ts — Server action: the wording of sections of the library that are about to go in
+src/app/(staff)/setup/templates/[id]/actions/share-section-action.ts — Server action: puts a section of the template in the library and gives back the link to it
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
-src/app/(staff)/setup/templates/[id]/actions/save-template-resolutions-action.ts — Server action: save the resolutions a template starts with
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components
-src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
+src/app/(staff)/setup/templates/_components/TemplatesHeadMenu.tsx — The "…" menu of the list's head, for owners: Remove all but…
+src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — New template: name and category, then its page with an empty list
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
 src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
@@ -3188,17 +3229,6 @@ src/app/(staff)/setup/templates/actions/create-template-action.ts — server act
 src/app/(staff)/setup/templates/actions/duplicate-template-action.ts — server action: duplicate a template and return the copy's id
 src/app/(staff)/setup/templates/actions/load-template-switch-action.ts — server action: what turning a template on or off changes now
 src/app/(staff)/setup/templates/actions/switch-template-action.ts — server action: turn it on or off as the dialog showed it
-## src/app/(staff)/setup/templates/new-from-sections
-src/app/(staff)/setup/templates/new-from-sections/page.tsx — New from sections: a new template from sections of other ones; refused without `templates:create`
-src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.tsx — The screen: templates at the left, the new template at the right, the bar with Create template; holds the picks
-src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.test.tsx — Tests its order, missing parts, question clashes, what is sent, refusals and lost references
-src/app/(staff)/setup/templates/new-from-sections/_components/SourceCard.tsx — One template with a tick for each section; a section that cannot be used says why
-src/app/(staff)/setup/templates/new-from-sections/_components/PickedRow.tsx — One picked section: own copy or standard clause, up and down
-src/app/(staff)/setup/templates/new-from-sections/_lib/compose-status.ts — The line beside Create template, and whether it can be pressed
-src/app/(staff)/setup/templates/new-from-sections/_lib/swap-picks.ts — Moves one pick up or down
-src/app/(staff)/setup/templates/new-from-sections/_lib/swap-picks.test.ts — Property test for it
-src/app/(staff)/setup/templates/new-from-sections/_lib/switched-off-note.ts — What the page says before a template is made from one that is switched off
-src/app/(staff)/setup/templates/new-from-sections/actions/compose-template-action.ts — Server action: make the template and return its id
 
 ## src/app/(staff)/setup/users
 src/app/(staff)/setup/users/page.tsx — Users: staff table with roles, and the invite dialog
@@ -3381,7 +3411,6 @@ src/app/(staff)/acra/_lib/build-acra-csv.ts — ACRA rows to CSV with the page's
 src/app/(staff)/acra/export/route.ts — GET download of the ACRA CSV (?q= search, ?sort= order)
 src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the company audit CSV (?kind=)
 src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
-src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
 src/app/(staff)/documents/generate/_components/FieldInput.test.tsx — Tests for FieldInput: the control drawn for each type, and its problem message inside the field and linked to it
 src/app/(staff)/documents/generate/_components/FieldInput.tsx — One value control from its field type: date, time, number, S$ amount, textarea, dropdown (a choice, yes or no) or text
 src/app/(staff)/documents/generate/_components/GenerateWizard.test.tsx — Tests the steps, the bar, old drafts at their new step, and too many companies
@@ -3392,6 +3421,15 @@ src/app/(staff)/documents/generate/_components/PeopleCard.test.tsx — Tests for
 src/app/(staff)/documents/generate/_components/PeopleCard.tsx — Step 3 People card: per list and company a picker, and the questions for each picked person
 src/app/(staff)/documents/generate/_components/PickedPersonRow.tsx — One picked person with posts, Remove and the questions asked of them
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.test.tsx — Tests for the Companies step: 20 a page, one line each, the picked ones beside, the limit
+src/app/(staff)/documents/generate/_components/DraftBody.tsx — The editor of a made draft at the last step: live fields, Word or older text
+src/app/(staff)/documents/generate/_components/DraftBody.test.tsx — Tests which editor a made draft gets
+src/app/(staff)/documents/generate/_components/DraftNextSteps.tsx — What follows on Save for a made document: Finalise, and Create envelope in e-signing. Saves first
+src/app/(staff)/documents/generate/_components/DraftNextSteps.test.tsx — Tests what follows on Save for a draft with and without a batch and for a finalised document
+src/app/(staff)/documents/generate/_components/DraftWorkflow.tsx — Generate documents at its last step for a made document (?document=): its head with history, comments and downloads, and its desk
+src/app/(staff)/documents/generate/_components/DraftWorkflowDesk.tsx — Step 3 for made documents: the documents made together as tabs, each in its own editor, with Save in place of Generate
+src/app/(staff)/documents/generate/_components/GeneratePage.tsx — Reads the page again when the router shows it as it was before Back, then shows the wizard
+src/app/(staff)/documents/generate/_components/OpenedGeneratePage.tsx — The wizard for the address of the page, with what this tab kept of its draft
+src/app/(staff)/documents/generate/_components/DraftClashNotice.tsx — Says that another window was first with this draft, and offers the newer one or a draft of its own
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
 src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
@@ -3419,15 +3457,11 @@ src/app/(staff)/profile/assistant/_components/OpenConversation.tsx — Transcrip
 src/app/(staff)/profile/assistant/_components/RenameConversationForm.tsx — Rename form
 src/app/(staff)/profile/assistant/actions/delete-conversation-action.ts — Server action that deletes
 src/app/(staff)/profile/assistant/actions/rename-conversation-action.ts — Server action that renames
-src/app/(staff)/setup/partials/[id]/_components/PartialDraftRow.tsx — Draft row with Discard draft button
-src/app/(staff)/setup/partials/[id]/actions/discard-partial-draft-action.ts — Server action: discard draft
 src/app/(staff)/setup/backup/_components/RestoreConfirmFields.tsx — The typed RESTORE field and the restore buttons in the Restore dialog
 src/app/(staff)/setup/backup/_components/RestoreDoneSummary.tsx — Short summary of a finished restore: counts and notices
 src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run and status per job)
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
-src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard; the version and draft time fields, which a page refresh does not move; the status line before the editor
 src/app/(public)/f/[publicId]/_components/copy-text-to-clipboard.test.ts — Tests: copyTextToClipboard
 src/app/(public)/f/[publicId]/_components/copy-text-to-clipboard.ts — Puts text on the clipboard
 src/app/(public)/f/[publicId]/_components/info-block-classes.ts — The class names of an info block's box: the box itself, bare (no box), and a token tint
@@ -3451,7 +3485,6 @@ src/app/(staff)/profile/signature/_lib/signature-font-loaded.ts — Waits for th
 src/app/not-found.tsx — Root 404 using the auth card.
 src/app/(public)/s/[token]/_lib/fit-font-size.test.ts — Tests for `fitFontSize`.
 src/app/(public)/s/[token]/_lib/fit-font-size.ts — Largest font size that fits a width.
-src/app/(staff)/setup/partials/_components/NewPartialForm.tsx — Name form inside the dialog
 src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form inside the dialog
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tests for it.
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
@@ -3678,8 +3711,6 @@ src/app/(staff)/documents/generate/_lib/toggle-pick.test.ts — Tests for toggle
 src/app/(staff)/documents/generate/_lib/toggle-pick.ts — Adds or removes one pick; a single picker replaces its pick
 src/app/(staff)/documents/generate/_lib/company-limit-problem.test.ts — Tests for company-limit-problem
 src/app/(staff)/documents/generate/_lib/company-limit-problem.ts — Why the chosen companies are too many for one batch with these templates, or null
-src/app/(staff)/documents/generate/_lib/draft-value-text.test.ts — Tests for draft-value-text
-src/app/(staff)/documents/generate/_lib/draft-value-text.ts — A saved draft value as the Saved drafts card shows it
 src/app/(staff)/documents/generate/_lib/filter-parties.test.ts — Tests for filter-parties
 src/app/(staff)/documents/generate/_lib/filter-parties.ts — The people matching the search in a list, and what to say when it is empty
 src/app/(staff)/documents/generate/_lib/master-payload.test.ts — Tests for master-payload
@@ -3688,6 +3719,41 @@ src/app/(staff)/documents/generate/_lib/rule-before-and-after-save.invariants.te
 src/app/(staff)/documents/generate/_lib/new-send-key.ts — A name for one batch that nobody can guess
 src/app/(staff)/documents/generate/_lib/same-shown.test.ts — Tests: sameShown
 src/app/(staff)/documents/generate/_lib/same-shown.ts — Whether two readings of a document show the same: its words, values, sections and people
+src/app/(staff)/documents/generate/_lib/answers-apart.ts — Gives each document of an old saved draft the answers it had, so nothing is shared between documents any more
+src/app/(staff)/documents/generate/_lib/document-answers.ts — The answers one document is made from: its own, else the company record's defaults
+src/app/(staff)/documents/generate/_lib/document-stops.ts — What the server says keeps a document from being made that no box is for
+src/app/(staff)/documents/generate/_lib/document-to-do.ts — How much one document still needs; 0 is complete, null is not known
+src/app/(staff)/documents/generate/_lib/document-to-do.test.ts — Tests that a document is complete only when nobody has to be chosen and every resolution says something
+src/app/(staff)/documents/generate/_lib/draft-clash-result.ts — Reads from a refused save or start that the draft moved on or is gone, and where its documents are
+src/app/(staff)/documents/generate/_lib/draft-copy-key.ts — The key a browser tab keeps an unsaved batch under, by person and draft
+src/app/(staff)/documents/generate/_lib/keep-draft-copy.ts — Keeps in the browser tab what could not be saved
+src/app/(staff)/documents/generate/_lib/read-draft-copy.ts — Reads what the browser tab kept because it could not be saved
+src/app/(staff)/documents/generate/_lib/draft-left-out.ts — The sentence that names the templates and companies a saved draft can no longer open with
+src/app/(staff)/documents/generate/_lib/draft-keeps.ts — Whether an opened draft keeps a template: also one whose Word file could not be read just now
+src/app/(staff)/documents/generate/_lib/draft-left-out.test.ts — Tests that a draft says what it leaves out
+src/app/(staff)/documents/generate/_lib/made-nothing-href.ts — Where a draft that is gone and made nothing leads
+src/app/(staff)/documents/generate/_lib/use-save-again.ts — Tries a failed save again by itself, later each time and when the network is back
+src/app/(staff)/documents/generate/_lib/was-reloaded.ts — Whether the page was read by a reload
+src/app/(staff)/documents/generate/_lib/keep-change.ts — Writes what somebody changed in one document into the answers of that document alone
+src/app/(staff)/documents/generate/_lib/keep-change.invariants.test.ts — Property tests: a change in one document reaches no other, and the document is made from it
+src/app/(staff)/documents/generate/_lib/added-order.ts — The order of a document that gets a numbered section: it takes the place of the blank resolution nobody wrote in
+src/app/(staff)/documents/generate/_lib/added-order.invariants.test.ts — Property tests: where added and given resolutions go, and that none loses a word
+src/app/(staff)/documents/generate/_lib/document-open.invariants.test.ts — Tests: whatever is switched, answered or typed, every place on the page says the same is open
+src/app/(staff)/documents/generate/_lib/document-open.ts — What is still open in one document of the batch, for the tabs, pills, company list, Next blank, the bar beside Generate and the seals (over openPoints)
+src/app/(staff)/documents/generate/_lib/put-in-resolutions.ts — Resolutions given for a template without a place for them, as sections of that document
+src/app/(staff)/documents/generate/_lib/drop-section-ticks.ts — The answers without the switches of sections a template no longer has
+src/app/(staff)/documents/generate/_lib/keep-as-own.ts — A library section that cannot be put in any more, as this document's own section with the same words, or null when it is more than words
+src/app/(staff)/documents/generate/_lib/leave-out-section.ts — The answers of one document without a section that cannot be printed
+src/app/(staff)/documents/generate/_lib/made-row.ts — A made document as a row of a batch's result, to make its envelope the same way
+src/app/(staff)/documents/generate/_lib/missing-sections.ts — The added sections of a document that cannot be put in now
+src/app/(staff)/documents/generate/_lib/order-with-missing.ts — A new order of the sections, with those that cannot be put in now still in their place
+src/app/(staff)/documents/generate/_lib/put-added.ts — The batch with new sections in one document, in the order given
+src/app/(staff)/documents/generate/_lib/take-reading.ts — What the page has after a company's documents were read again: what was typed since is kept first, then laid over the new text
+src/app/(staff)/documents/generate/_lib/use-draft-address.ts — Puts the saved draft of a batch in the page's address, and leads away when a draft of the address is gone
+src/app/(staff)/documents/generate/_lib/why-not-added.ts — Why a document read again does not have the sections just added to it, in words
+src/app/(staff)/documents/generate/_lib/with-aside.ts — A document with its sections that cannot be put in now in their place, as it is kept
+src/app/(staff)/documents/generate/_lib/wizard-instance.ts — Whether the page shows the batch it has or begins another
+src/app/(staff)/documents/generate/_lib/wizard-instance.test.ts — Tests when Generate documents begins a new batch
 
 ## src/app/(staff)/setup/about
 src/app/(staff)/setup/about/page.tsx — Setup › About page: the running version and the update check
@@ -3877,10 +3943,6 @@ src/app/(staff)/setup/templates/[id]/history/_components/WordVersionFiles.tsx �
 src/app/(staff)/setup/templates/[id]/history/actions/restore-template-version-action.ts — Server action: restore a template version, then open the template
 src/app/(staff)/setup/templates/[id]/history/word-file/route.ts — GET: the Word file of one version of a Word template
 
-## src/app/(staff)/setup/partials/[id]/history
-src/app/(staff)/setup/partials/[id]/history/page.tsx — History of a standard clause: versions, compare, restore
-src/app/(staff)/setup/partials/[id]/history/actions/restore-partial-version-action.ts — Server action: publish an old version of a clause again
-
 ## src/app/(staff)/documents/generated/[id]/history
 src/app/(staff)/documents/generated/[id]/history/page.tsx — History of a generated document: versions, compare (a Word file by its words), restore while it is a draft
 src/app/(staff)/documents/generated/[id]/history/page.test.tsx — Tests the version lines, when a restore is offered and why not, and a lost Word file
@@ -3893,36 +3955,41 @@ src/app/(staff)/documents/_live/_components/FieldPopover.tsx — What opens when
 src/app/(staff)/documents/_live/_components/PersonDateBox.tsx — The date of a listed person, such as the day of appointment, in a date box with Today
 src/app/(staff)/documents/_live/_components/LiveAnswer.tsx — The box of one question in a live document, from its type
 src/app/(staff)/documents/_live/_components/LiveDesk.test.tsx — Tests: the questions beside a live document
-src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the formatting bar at the left, its sections, people and questions at the right
+src/app/(staff)/documents/_live/_components/LiveDesk.tsx — The screen of a live document: its page with the short toolbar at the left, its people, sections and questions at the right; on a phone one of the two
 src/app/(staff)/documents/_live/_components/LiveDetails.tsx — The values Oakportal read from its records, folded away because most are right. It starts open while one of them is missing
-src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards "Directors who sign": a switch for each person a repeated section prints for
+src/app/(staff)/documents/_live/_components/LivePeople.tsx — The cards of people a repeated section prints for: a switch for each, and Add person
 src/app/(staff)/documents/_live/_components/LiveQuestions.tsx — The questions the sections in the document need, each with where its answer came from and where it is used
-src/app/(staff)/documents/_live/_components/LiveSections.tsx — The sections of a live document, each with a switch
 src/app/(staff)/documents/_live/_components/SamePerson.tsx — Asks whether another name for a listed person is a corrected spelling or somebody else
+src/app/(staff)/documents/_live/_components/AddPerson.tsx — Add person of a list of people: from the company's record or the contacts, for this document only
+src/app/(staff)/documents/_live/_components/AddedPersonDetails.tsx — What the document prints about somebody added by hand: role, ID number and what their record does not hold
+src/app/(staff)/documents/_live/_components/SectionsCard.tsx — The one list of sections of a document, with everything that can be done with one, for this document alone
 
 ## src/app/(staff)/documents/_live/_lib
 src/app/(staff)/documents/_live/_lib/chosen-field.ts — The field to change when a place of the text is clicked, also inside a signature block
 src/app/(staff)/documents/_live/_lib/answer-mark.ts — How a question stands: to fill in (orange), filled in (green), or without an answer that leaves no blank
 src/app/(staff)/documents/_live/_lib/count-field-places.ts — How many times the text shows this field, of the same person when it is a listed person's
-src/app/(staff)/documents/_live/_lib/desk-types.ts — How a page asks the server about one person or fee that is picked: for a made document, or for one that is not made yet. Neither saves anything
+src/app/(staff)/documents/_live/_lib/desk-types.ts — How a page asks the server about one person or fee that is picked, and how it puts new sections in: for a made document, or for one that is not made yet
 src/app/(staff)/documents/_live/_lib/focus-first.ts — Puts the keyboard in the first box of a panel without moving the page
-src/app/(staff)/documents/_live/_lib/keep-box-clear.ts — Moves the box somebody enters out from under the page on top (on a phone) and the bar at the foot
+src/app/(staff)/documents/_live/_lib/keep-box-clear.ts — Moves the box somebody enters out from under the bar on top and the bar at the foot
 src/app/(staff)/documents/_live/_lib/live-answer-now.test.ts — Tests which listed fee or typed amount the document's amount shows as
 src/app/(staff)/documents/_live/_lib/live-answer-now.ts — The answer a person or fee question shows for the value the document has
 src/app/(staff)/documents/_live/_lib/live-people-lists.test.ts — Tests the rows, order, notes and titles of the people cards
 src/app/(staff)/documents/_live/_lib/live-people-lists.ts — The lists of people a live document prints, each with whoever is in it and whoever could be
-src/app/(staff)/documents/_live/_lib/live-section-reason.ts — What decides a section, in a line under its switch: that it is required, or its rule
 src/app/(staff)/documents/_live/_lib/moved-sections-text.ts — Which sections a changed value switched: "“Nominee director” is now on, by its rule."
 src/app/(staff)/documents/_live/_lib/open-questions.ts — The questions the page counts a blank for, so that boxes, page and counts always say the same
 src/app/(staff)/documents/_live/_lib/record-value.ts — What the records say for a value somebody changed, to go back to: as the document was made with it, else as the page read it (record). Null when it is not known, and for a field that still has it
-src/app/(staff)/documents/_live/_lib/scroll-to-place.ts — Brings a place of the page into view when it is out of sight, moving as little as it can: the page itself where it scrolls in a small window of its own (on a phone), else the screen
+src/app/(staff)/documents/_live/_lib/scroll-to-place.ts — Brings a place of the page into view when it is out of sight, never at the cost of the box somebody is in
 src/app/(staff)/documents/_live/_lib/set-live-values.ts — The document's values with these changed, by this person, now. person is set when they are the details of one listed person
-src/app/(staff)/documents/_live/_lib/tickable-sections.test.ts — Tests that a document with only required sections lists none
-src/app/(staff)/documents/_live/_lib/tickable-sections.ts — The sections a document lists with a switch
 src/app/(staff)/documents/_live/_lib/typed-details.test.ts — Tests that a masked ID number keeps its owner, and goes with the person it belonged to
 src/app/(staff)/documents/_live/_lib/typed-details.ts — The other details of a typed person, keeping whose a masked ID number is while nobody touched it
 src/app/(staff)/documents/_live/_lib/typed-value.ts — A value somebody typed in the document itself
 src/app/(staff)/documents/_live/_lib/use-live-desk.ts — The editor of a live document, whoever made the page round it: its text, its values, and every way to change them
+src/app/(staff)/documents/_live/_lib/printed-person-details.ts — The details a list prints about each person
+src/app/(staff)/documents/_live/_lib/use-side-in-sight.ts — Keeps the questions beside the page in sight only while all of them fit on the screen
+src/app/(staff)/documents/_live/_lib/use-desk-sections.ts — The rows of that list, which one is chosen or under the mouse, and every change made from it, each one step for Undo
+
+## src/app/(staff)/documents/_live/actions
+src/app/(staff)/documents/_live/actions/load-section-picks-action.ts — The sections of the library that can be added to a document
 
 ## src/app/(staff)/setup/templates/[id]/convert
 src/app/(staff)/setup/templates/[id]/convert/_components/ConversionReport.test.tsx — Tests that the report names fields in words, and never calls untested conditions the same
@@ -3945,3 +4012,24 @@ src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a
 src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states
 src/app/(staff)/score/questions/_components/QuestionHistoryAsked.tsx — Asks Score how the unanswered questions of the page stand, then shows the list
 src/app/(staff)/score/questions/_components/QuestionHistorySlot.tsx — The list at once, then with states; starts anew for each search and page
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.tsx — Card: the services whose scope of work cannot be printed, each with the reason and what to do, and those whose agreed wording is here again; leads to the recycle bin when its section is there; not there when there are none
+src/app/(staff)/money/agreements/[id]/_components/ScopeProblemsCard.test.tsx — Tests for the card of scopes that cannot be printed
+src/app/(staff)/money/agreements/[id]/_components/TakeCurrentScopeButton.tsx — Shows the wording Setup has now and how much later it is, and puts it on the agreement when the person says so; on one in effect it says that its own wording is lost
+src/app/(staff)/money/agreements/[id]/_components/ReturnToAgreedScopeButton.tsx — Puts the agreed scope of work back on a service with one press
+src/app/(staff)/money/agreements/[id]/actions/take-current-scope-action.ts — Server action: use the current wording for one service of an agreement
+src/app/(staff)/money/agreements/[id]/actions/return-to-agreed-scope-action.ts — Server action: go back to the agreed wording of one service
+src/app/(staff)/setup/_components/ConvertSectionButton.tsx — Convert, with its confirmation, for one section that is still a Word file (section page and service catalogue)
+src/app/(staff)/setup/_components/WordChangesList.tsx — What prints otherwise than in Word after a conversion
+src/app/(staff)/setup/_lib/revalidate-sections.ts — Refreshes the screens that show sections
+src/app/(staff)/setup/actions/convert-word-section-action.ts — Server action: convert one Word section
+src/app/(staff)/setup/actions/convert-all-word-sections-action.ts — Server action: convert every Word section, with a result for each
+src/app/(staff)/setup/catalog/_lib/load-word-scopes.ts — Cached once-per-request read of the scopes of work that are still Word files, and whether the person may convert them
+
+## src/app/(staff)/setup/templates/clear
+src/app/(staff)/setup/templates/clear/page.tsx — Remove all but…, for owners
+src/app/(staff)/setup/templates/clear/_components/ClearTemplates.tsx — The list of what stays, and what that means beside it
+src/app/(staff)/setup/templates/clear/_components/ClearTemplates.test.tsx — Tests of locks, counts, the typed word and an automation that is on
+src/app/(staff)/setup/templates/clear/_components/ClearSummary.tsx — Counts, what is touched, what stops it, and the word to type
+src/app/(staff)/setup/templates/clear/_components/KeepList.tsx — Templates or sections with a box each, searched and paged
+src/app/(staff)/setup/templates/clear/_components/KeepRow.tsx — One of them, with why it stays
+src/app/(staff)/setup/templates/clear/actions/clear-templates-action.ts — Server action of the clearing

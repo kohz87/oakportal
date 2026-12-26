@@ -56,6 +56,21 @@ describe("the generated documents table's tick boxes", () => {
   });
 });
 
+describe("what a row of the list opens", () => {
+  it("a generation that has made nothing yet, where it was left; it has no tick box, and can be thrown away", () => {
+    const html = render({ id: "d1", status: "DRAFT", step: 2 });
+    expect(html).toContain('href="/documents/generate?draft=d1"');
+    expect(html).toContain("Not generated yet, step 2 of 3");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain('aria-label="Discard the draft Engagement letter"');
+  });
+  it("a made draft, at the last step; a finalised or archived document, on its own page", () => {
+    expect(render({ status: "DRAFT" })).toContain('href="/documents/generate?document=g1"');
+    for (const status of ["FINALIZED", "ARCHIVED"]) expect(render({ status })).toContain('href="/documents/generated/g1"');
+    expect(render({ status: "DRAFT" })).not.toContain("Discard");
+  });
+});
+
 describe("the generated documents table's order", () => {
   it("keeps the order of the rows it is given: the page sorted the whole list before cutting it", () => {
     const html = renderToStaticMarkup(

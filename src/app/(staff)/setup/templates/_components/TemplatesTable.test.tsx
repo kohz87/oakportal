@@ -6,6 +6,8 @@ import { TemplatesTable } from "./TemplatesTable";
 
 vi.mock("./TemplateMoreMenu", () => ({ TemplateMoreMenu: (props: { name: string; editHref?: string; historyHref?: string; canDuplicate: boolean }) => <i>{["menu", props.name, props.editHref ?? "none", props.historyHref ?? "none", props.canDuplicate].join(":")}</i> }));
 
+vi.mock("../../bin/_components/MoveToBinDialog", () => ({ MoveToBinDialog: () => null }));
+vi.mock("../../bin/_components/MoveToBinBar", () => ({ MoveToBinBar: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/templates", useSearchParams: () => new URLSearchParams() }));
 
 describe("TemplatesTable", () => {
@@ -38,6 +40,14 @@ describe("TemplatesTable", () => {
     expect(html).toContain("menu:ZZ UX TEST t1:/setup/templates/t1:/setup/templates/t1/history:true<");
     expect(html).toContain("menu:ZZ UX TEST t2:none:/setup/templates/t2/history:true<");
     expect(renderToStaticMarkup(<TemplatesTable rows={rows} toolbar={null} />)).toContain("menu:ZZ UX TEST t1:none:/setup/templates/t1/history:false<");
+  });
+
+  it("has tick boxes and Select all only for people who may delete", () => {
+    const row = { id: "t1", name: "ZZ UX TEST Letter", category: "LETTER", isActive: true, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate: false, wordNeeds: [] } as unknown as TemplateListRow;
+    const html = renderToStaticMarkup(<TemplatesTable rows={[row]} toolbar={null} canDelete />);
+    expect(html).toContain('aria-label="Select ZZ UX TEST Letter"');
+    expect(html).toContain("Select all 1 on this page");
+    expect(renderToStaticMarkup(<TemplatesTable rows={[row]} toolbar={null} />)).not.toContain("checkbox");
   });
 
   it("shows 50 templates a page and a pager", () => {

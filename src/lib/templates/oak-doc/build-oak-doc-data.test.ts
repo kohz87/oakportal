@@ -94,7 +94,7 @@ describe("buildOakDocItems and dates", () => {
 
 describe("describeUnsupportedOakDocTags", () => {
   it("names the parts Oakportal cannot fill yet, each once", () => {
-    expect(describeUnsupportedOakDocTags(["company.name", "oakdoc.partial:abc", "oakdoc.partial:def"])).toEqual(["reusable partials"]);
+    expect(describeUnsupportedOakDocTags(["company.name", "oakdoc.partial:abc", "oakdoc.partial:def"])).toEqual(["other Word sections"]);
     // Per-person answers and an engagement letter's agreement slots are filled, so they are no longer listed.
     expect(describeUnsupportedOakDocTags(["item.fee", "agreement.feeTable", "repeat.agreementEntities"])).toEqual([]);
   });

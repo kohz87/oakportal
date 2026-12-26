@@ -10,7 +10,10 @@
 .money-row-spaced { margin-bottom: 12px; }
 .money-badges { display: flex; gap: 8px; margin-bottom: 12px; }
 .money-after { margin-top: 12px; }
+/* The names and fees of an agreement's services: whole, however long; on a phone each has the row to itself. */
+table.t .cell-wrap > .money-line { display: block; overflow: visible; }
 .money-line { display: block; }
+@media (max-width: 767.98px), (max-width: 900px) and (max-height: 560px) { table.t td:has(.money-line) { grid-column: 1 / -1; } }
 .li.money-source { border: 1.5px solid var(--hair); background: var(--card); }
 .li.money-source-off { opacity: 0.7; cursor: default; }
 .li.money-source-on { border-color: var(--oak); }
@@ -35,4 +38,8 @@
 .coa-depth-6 { margin-left: 178px; }
 /* The tinted banners above Billing and Exchange rates (the box comes from .li.boxed): amber for something to fix, green when all is well. */
 .billing-banner { background: var(--amberBg); }
+/* With several ways on, they go under the words where there is no room beside them. */
+.billing-banner:has(> .acts) { flex-wrap: wrap; }
+.billing-banner:has(> .acts) > .a { flex-basis: 260px; }
+.li.billing-banner > .acts { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .billing-banner-ok { background: var(--oakSoft); }

@@ -48,7 +48,7 @@ describe("versions of a standard clause (integration)", () => {
     await restorePartialVersion(user.ctx, { partialId: made.id, version: 2 });
     expect((await partial(made.id)).contentJson).toEqual(docOf("Second"));
     const audit = JSON.stringify(await db.auditLog.findMany({ where: { workspaceId: user.workspaceId, action: "PARTIAL_VERSION_RESTORED" } }));
-    expect(audit).toContain("Restored version 1 of partial scope");
+    expect(audit).toContain("Restored version 1 of section scope");
     expect(audit).not.toContain("First");
   });
 

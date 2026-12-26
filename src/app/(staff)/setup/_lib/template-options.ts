@@ -1,4 +1,4 @@
-// Labels and select options for template and partial forms and lists.
+// Labels and select options for template forms and lists.
 export const TEMPLATE_CATEGORY_LABELS: Record<string, string> = {
   RESOLUTION: "Resolution",
   CONTRACT: "Contract",
@@ -9,12 +9,6 @@ export const TEMPLATE_CATEGORY_LABELS: Record<string, string> = {
   OTHER: "Other",
 };
 
-export const PARTIAL_CATEGORY_LABELS: Record<string, string> = {
-  AGREEMENT: "Agreement",
-  RESOLUTION: "Resolution",
-  OTHER: "Other",
-};
-
 export const TEMPLATE_CATEGORY_OPTIONS = [
   { value: "RESOLUTION", label: "Resolution" },
   { value: "CONTRACT", label: "Contract" },
@@ -22,12 +16,6 @@ export const TEMPLATE_CATEGORY_OPTIONS = [
   { value: "MINUTES", label: "Minutes" },
   { value: "NOTICE", label: "Notice" },
   { value: "CERTIFICATE", label: "Certificate" },
-  { value: "OTHER", label: "Other" },
-];
-
-export const PARTIAL_CATEGORY_OPTIONS = [
-  { value: "AGREEMENT", label: "Agreement" },
-  { value: "RESOLUTION", label: "Resolution" },
   { value: "OTHER", label: "Other" },
 ];
 

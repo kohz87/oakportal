@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { startTransition, useRef, useState } from "react";
 import { clearWizardSessions } from "@/app/(staff)/documents/generate/_lib/clear-wizard-sessions";
 import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
+import { BEFORE_LOG_OUT, type BeforeLogOut } from "@/components/ui/before-log-out";
 import { MenuPop } from "@/components/ui/MenuPop";
 import { initials } from "@/components/ui/initials";
 import { clearTrails } from "@/lib/surface/back-trail/clear-trails";
@@ -30,6 +31,17 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
   const { theme, toggle } = useTheme();
   useDismiss(ref, open, () => setOpen(false));
   const close = () => setOpen(false);
+  const forget = () => {
+    clearPendingUpload();
+    clearWizardSessions();
+    clearNotificationMarks();
+    clearTrails();
+  };
+  // The menu may be closed by then, so this does not go through its form.
+  const go = () => {
+    forget();
+    startTransition(signOut);
+  };
 
   return (
     <span ref={ref} className="rel">
@@ -65,11 +77,11 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
           </Link>
           <form
             action={signOut}
-            onSubmit={() => {
-              clearPendingUpload();
-              clearWizardSessions();
-              clearNotificationMarks();
-              clearTrails();
+            onSubmit={(event) => {
+              const asked: BeforeLogOut = new CustomEvent(BEFORE_LOG_OUT, { cancelable: true, detail: { go } });
+              if (window.dispatchEvent(asked)) return forget();
+              event.preventDefault();
+              close();
             }}
           >
             <button type="submit" className="pop-out">

@@ -15,9 +15,9 @@ export function OlderConversionNote({ way, close }: OlderConversionNoteProps) {
   return (
     <div className="li boxed" role="status">
       <span className="a">
-        <b>Made from Word before Oakportal read dates and names as well as it does now</b>
+        <b>Made from Word before Oakportal read a Word file as well as it does now</b>
         <span>
-          Dates print whole where the Word file asks for the day or the month alone, and names lose their capitals.{" "}
+          The space between paragraphs, the lines under headings and the capitals of names did not come along, and a date may print in another way.{" "}
           {way.kind === "newer" ? (
             <>
               A newer version is already made: <Link href={"/setup/templates/" + way.id}>{way.name}</Link>. {way.isActive ? "It is the one in use." : "Check it, and choose Use this one there."} {HAND}

@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError } from "@/lib/errors";
 import { aiReviewRivalMessage } from "./ai-review-rival-message";
+import { assertStepTemplatesLive } from "./assert-step-templates-live";
 import { findEnabledAiReviewRival } from "./find-enabled-ai-review-rival";
 import { lockFormAutomations } from "./lock-form-automations";
 
@@ -19,7 +20,7 @@ export async function turnOnInTransaction(
   const ownerId = ctx.userId!;
   // The form is locked before the steps are read, so a save and a turn-on for one form cannot cross.
   if (automation.formId !== null) await lockFormAutomations(tx, ctx.workspaceId, automation.formId);
-  const steps = await tx.automationStep.findMany({ where: { automationId }, select: { actionType: true } });
+  const steps = await tx.automationStep.findMany({ where: { automationId }, select: { actionType: true, config: true } });
   if (automation.formId !== null && steps.some((step) => step.actionType === "AI_REVIEW")) {
     const rival = await findEnabledAiReviewRival(tx, automation.formId, automationId);
     if (rival) throw new ConflictError(aiReviewRivalMessage(rival.name));
@@ -32,6 +33,7 @@ export async function turnOnInTransaction(
     data: { status: "ENABLED", enabledAt, enabledById: ownerId, ownerUserId: ownerId, pausedReason: null },
   });
   if (done.count !== 1) throw new ConflictError("This automation changed while you were turning it on. Reload and try again.");
+  await assertStepTemplatesLive(tx, steps);
   await writeAudit(tx, ctx, {
     action: "AUTOMATION_ENABLED",
     resource: "automations",

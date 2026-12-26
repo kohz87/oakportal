@@ -9,7 +9,7 @@ export const DELETED_KIND_LABEL: Record<DeletedKind, string> = {
   contact: "Contact",
   vault: "Vault document",
   template: "Template",
-  partial: "Partial",
+  partial: "Section",
   form: "Form",
   generated: "Generated document",
 };

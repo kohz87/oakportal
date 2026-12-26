@@ -391,13 +391,13 @@ Each test was seen to fail with its fix taken out.
 
 | Bug | Pinned by |
 |---|---|
-| A resolution template opened with an empty "Heading / Wording" although its standard resolutions were stored with it | setup-resolutions.test.ts, generate-resolutions-browser.test.ts |
+| A resolution template opened with an empty "Heading / Wording" although its standard resolutions were stored with it | setup-resolutions.test.ts, generate-sections-browser.test.ts |
 | A date whose look was stored without all its parts printed whole | date-look.invariants.test.ts |
 | "Has no text yet" was said for every reason a template gives no document, also for an agreement's template of many pages | setup-agreement.test.ts |
-| A document read again kept its sections in the old order on the page | put-live-document.invariants.test.ts, generate-resolutions-browser.test.ts |
+| A document read again kept its sections in the old order on the page | put-live-document.invariants.test.ts, generate-sections-browser.test.ts |
 | "Dated this 25 Dec 2026 day of 25 Dec 2026": a template converted before dates and letters were carried over from Word stayed in use, and nothing said so | setup/templates/[id]/page.test.tsx, convert/page.test.tsx |
 | Resolutions typed without "##", and those an automation or an agent gave, gave way to the template's own | start-resolutions.invariants.test.ts, setup-resolutions.test.ts, automation-prepare-document.test.ts |
-| Words written in the blank resolution, or in the typed ones of an older draft, were lost when the list changed | follow-resolutions.invariants.test.ts, generate-resolutions-browser.test.ts |
+| Words written in the blank resolution, or in the typed ones of an older draft, were lost when the list changed | follow-sections.invariants.test.ts, generate-sections-browser.test.ts |
 | A resolution that was on did not print where the place for resolutions was off by default | start-resolutions.invariants.test.ts |
 | A Word template that starts with standard clauses opened blocked by them, each to be taken out by hand | word-template-features.test.ts |
 | A stored resolution that could not be read was missing in silence | start-resolutions.invariants.test.ts |
@@ -405,9 +405,9 @@ Each test was seen to fail with its fix taken out.
 | An optional part of a standard clause had no switch, and a draft with ticks of a removed resolution could not be made | LiveDesk.test.tsx, setup-resolutions.test.ts |
 | Lines on the page of Generate documents broke elsewhere than in print, for the workspace's margins and Letter | live-paper-browser.test.ts |
 | "Preview PDF" of a template left out the resolutions it starts with | setup-resolutions.test.ts |
-| After Resume, the answer to a question that comes from a resolution's clause looked blank although the draft held it | generate-resolutions-browser.test.ts |
-| An older draft with typed resolutions lost a heading or a wording somebody had changed in its small box, and showed resolutions again whose place was switched off | follow-resolutions.invariants.test.ts, setup-resolutions.test.ts |
-| The browser tests of Generate documents looked for a list button and step names from before the three steps | generate-resolutions-browser.test.ts |
+| After Resume, the answer to a question that comes from a resolution's clause looked blank although the draft held it | generate-sections-browser.test.ts |
+| An older draft with typed resolutions lost a heading or a wording somebody had changed in its small box, and showed resolutions again whose place was switched off | follow-sections.invariants.test.ts, setup-resolutions.test.ts |
+| The browser tests of Generate documents looked for a list button and step names from before the three steps | generate-sections-browser.test.ts |
 | Turning on a new version of a Word template left the older version on too: two of one name | switch-template.test.ts |
 | The note on an older conversion led to a page that is not there when the Word template was in the recycle bin or deleted, and to converting again when a newer version was made already | older-conversions.test.ts, page.test.tsx of the template |
 | Nothing listed the templates an older converter had made | page.test.tsx of the template list, older-conversions.test.ts |
@@ -416,3 +416,144 @@ Each test was seen to fail with its fix taken out.
 | An agreement cancelled after its document was made still went into an envelope | batch-envelope-stops.test.ts |
 | A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
+
+## Scopes of work kept as Word files, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| An engagement letter whose scope of work came from Oakcloud as a Word file could not be made at all | scope-wording.test.ts |
+| After such a scope was written again in Setup, older agreements printed "Word-native partial. Open the Word document…" in the client's letter | scope-wording.test.ts, scope-wording.invariants.test.ts |
+| A new agreement with a Word scope of work stored that notice as its wording | scope-wording.test.ts |
+| A section published over its Word file could not be put back | convert-word-sections.test.ts |
+| After "Use this wording", or an update from a version that printed the notice, a letter that was already final went out for signing with the old text | final-letter-scope.test.ts |
+| A scope of work that names another section printed `{{> name}}` in the letter, because saved text writes it as `{{&gt; name}}` | scope-wording.test.ts, scope-wording.invariants.test.ts |
+| A letter that prints only fees or companies was stopped for a scope of work it does not print | scope-wording.test.ts, word-template-agreement.test.ts |
+| "Use this wording" lost which Word file was agreed | final-letter-scope.test.ts, agreement-word-files.test.ts |
+| Backups, Restore Word files and the import left out Word files that only an agreement names | agreement-word-files.test.ts |
+| Two people pressing Convert all were told that converted sections were still Word files | convert-word-sections.test.ts |
+| An agreement in effect whose Word scope of work is lost for good could never print that service again | effective-scope.test.ts, take-scope.invariants.test.ts |
+| A Word letter whose services stand behind a condition that is not met was stopped for a scope of work it does not print | word-template-agreement.test.ts |
+
+## Section library, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A clause used only as a standard resolution of a template counted as not used: it could be archived, and Publish did not name the template | tests/integration/section-where-used.invariants.test.ts |
+| So did a section used by a template kept only as HTML, or pinned in a Word template | tests/integration/section-library-review.test.ts, section-where-used.invariants.test.ts |
+| A signature block in a scope of work printed in the letter with nobody to sign it | tests/integration/section-library-review.test.ts, agreement-letter-oakportal.test.ts, holds-open-sign-line.test.ts |
+| The heading of a numbered resolution from "Add section" printed twice as a standard resolution | heading-once.invariants.test.ts, tests/integration/section-library.test.ts |
+| Services were named to somebody who may not see the service catalogue | tests/integration/section-library-review.test.ts |
+| A long name of a section was cut on its page and in the list, and on a phone a long "Used in" pushed the wording off the screen | tests/section-library-browser.test.ts |
+| A section kept only as HTML opened empty, and publishing only its settings said "This section is empty" | tests/section-library-browser.test.ts, section-library-review.test.ts, page.test.tsx of the section |
+| A section that is only a signature block was refused as "older text" as a standard resolution | tests/integration/section-library-review.test.ts |
+| Refusals said "partials" | tests/integration/section-library-review.test.ts |
+
+## Joins of 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A line to sign in a scope of work was not named when the agreement's copy is a notice and its words come from the Word file | tests/integration/word-section-library.test.ts |
+| Emptying the recycle bin removed a section that only an agreement's Word copy names, or the copy it may go back to | tests/integration/clearing-joins.test.ts |
+| The agreement's page led to a section in the recycle bin, which was "not found", to write it again | tests/integration/clearing-joins.test.ts, ScopeProblemsCard.test.tsx |
+| A section that is still a Word file was called missing in a template that prints it | tests/integration/clearing-joins.test.ts, missing-sections.test.ts |
+| A draft whose text says that a section was missing, or whose scope of work did not print, was "Complete" on its page and in an automation's run, and Finalise then refused it | tests/integration/finalise-stops.test.ts |
+| A gap in a scope of work was counted as a blank to fill in, which nobody can | tests/integration/finalise-stops.test.ts |
+| A new document of an old Word conversion that prints a library section with a date in parts was made with the date whole three times, and Finalise refused it at once | tests/integration/repaired-sections.test.ts |
+| So did such a section print in a template written here, on its own page and in a copy of its words | tests/integration/repaired-sections.test.ts |
+| A date in parts in a scope of work printed whole in each part of the letter | tests/integration/repaired-sections.test.ts, print-scope-looks.test.ts |
+| Why a document cannot be made was said twice on one page: above it, and again as "Still needed" | BlankStepper.test.tsx, DraftBody.test.tsx |
+| Two notices told of the templates a draft goes on without, one with their names and one with their number | draft-left-out.test.ts, GenerateWizard.test.tsx |
+| On a phone the row of a draft that has made nothing yet said "Select" with nothing to select | src/styles/tablet-layout.test.ts |
+| "Save to library" kept the heading of a numbered section in the template's copy of the words, so its paper showed it twice until the page was opened again, and Publish asked about words nobody changed | tests/template-sections-browser.test.ts, tests/integration/template-sections-joins.test.ts |
+| A numbered section of the library put into the text of a template lost its heading | tests/template-sections-browser.test.ts |
+| "Add section" offered Word sections, text from before the editor and scopes of work with a signature block, which print nothing or cannot be signed | tests/template-sections-browser.test.ts, tests/integration/template-sections-joins.test.ts, not-addable-text.test.ts |
+| An old conversion turned into sections before its dates and letters were put right kept the mistakes | tests/integration/template-sections-joins.test.ts |
+
+## Recycle bin and "Remove all but…", 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A document batch already started stopped when its template went to the recycle bin | clear-templates.test.ts |
+| Emptying the recycle bin removed a section that a template still in it prints | clear-templates.test.ts |
+| A template restored alone after a clearing printed "[missing partial: …]" in place of its section, and its page said "Complete" | missing-sections.test.ts, missing-sections.invariants.test.ts, FillStep.test.tsx |
+| Emptying the recycle bin removed a section that a started batch prints by its own version | missing-sections.test.ts, missing-sections.invariants.test.ts |
+| A Word template whose file cannot be read was not ticked to stay in a clearing, though it may hold a service agreement | clear-templates.test.ts |
+| The clearing script took a copy of two tables for a copy of the database | clear-templates-script.test.ts |
+| A clearing left the list of the recycle bin after 200 later moves, and with it Restore all | clear-templates.test.ts |
+| Moving a scope of an old service or agreement to the recycle bin said nothing of it | cleared-template-pointers.test.ts |
+
+## Document generation, feedback of 26 December 2026
+
+| Bug | Test that pins it |
+|---|---|
+| Only people with the post of a list could be switched on, so "Choose who to list under Secretary" could not be answered for a company whose secretary was not known as one, nor for a list inside a standard clause | setup-people.test.ts, generate-browser.test.ts |
+| Somebody put on a list of a company with nobody for it was gone at Generate: such a list was left out of what the page keeps | generate-browser.test.ts |
+| The empty details of a person from the contacts counted as the company's, so their role and ID number were not asked | with-pattern-fields.test.ts, generate-browser.test.ts |
+| The questions had a scroll of their own beside the page, and on a phone the document had one above them | live-editor-browser.test.ts, generate-browser.test.ts |
+| An answer, a person or a date changed in one document changed the others | keep-change.invariants.test.ts, generate-browser.test.ts |
+| "Dated this 23 Dec 2026 day of 23 Dec 2026, 23 Dec 2026" in templates converted before a field could print a part of its date | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
+| A year alone ("yyyy") in the title of a Word field, and day or year in capitals (DD/MM/YYYY), were not read as a date's print | oak-doc/hardening.test.ts |
+| Resolutions of an old conversion printed in Oakportal's font and larger than the page | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
+| "Complete" and "No blanks" were said with nobody listed, somebody not chosen or a resolution without words | document-to-do.test.ts, open-points.test.ts, BlankStepper.test.tsx |
+| Generate documents opened with the choices of the last batch, from the browser tab | wizard-instance.test.ts, generate-browser.test.ts |
+| What was left unfinished stood in no list, and a second window saved over the first without a word | generation-list-and-drafts.test.ts, save-drafts.test.ts |
+| A box that was clicked moved away under the mouse while the page went to its place, so a double click missed it | live-editor-browser.test.ts |
+| A document that lists a contact with an e-mail and a phone was refused at Generate, "Something changed after this page was opened", because the value " / +65 …" was compared without its first space | align-live.test.ts |
+| A draft of an old conversion opened and could not be saved: its parked sections and removed people were not repaired with its text | old-drafts.invariants.test.ts, repair-old-live.test.ts |
+| Finalise and the envelope printed an old draft as it was stored, not as its page showed it | old-drafts.invariants.test.ts |
+| A date a person had written in a template of Oakportal's own, or two of three parts of a date, was changed by the repair for old conversions | repair-old-conversion.invariants.test.ts, old-drafts.invariants.test.ts |
+| A document with an empty list of people or a resolution without words was finalised, or handed on by an automation, without a word | open-points.test.ts |
+| A window that was behind said only "Not saved", and its Generate took the newer draft away; two windows made the documents twice | save-drafts.test.ts, generation-list-and-drafts.test.ts, generate-drafts-browser.test.ts |
+| What could not be saved was tried again only at the next key and was gone after a reload | use-batch-draft.test.ts, generate-drafts-browser.test.ts |
+| Somebody added by hand to a document without a signature block was no signer of its envelope | batch-envelope-added-person.test.ts |
+| After "Add person", Cancel or Escape the keyboard stood nowhere | generate-browser.test.ts |
+| A made draft had no way to its details and envelopes | GeneratedMoreMenu.test.tsx |
+| A draft opened without its deleted templates and companies and said nothing | draft-left-out.test.ts |
+
+## A template as a list of sections, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| Resolutions given in a batch, a draft or an automation were dropped when the template had no place for them, and its own printed | tests/integration/given-resolutions.test.ts |
+| Saving the details of a template that was stored only as HTML deleted its text, and its page said "Nothing here yet" | tests/integration/template-publish-guards.test.ts |
+| A section whose wording is gone could be published, printed "[missing partial: …]" and finalised | tests/integration/template-publish-guards.test.ts |
+| "Make its own copy" did nothing to a section that is only a link and said it did; Undo stuck after "Save to library" | section-editing.invariants.test.ts, tests/template-page-truth-browser.test.ts |
+| Words typed while "Save to library" ran were lost, and a double press made two sections | tests/template-page-truth-browser.test.ts |
+| The paper of a template kept the library's old words after they changed, also through Publish | tests/template-page-truth-browser.test.ts |
+| On a phone the section chosen in the list stayed behind the bars; a row moved by the arrow keys left the screen; Remove lost the keyboard | tests/template-page-truth-browser.test.ts |
+| Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |
+| A draft could not be saved any more once somebody added a section for each director, took a director out and then removed the section | live-sections.invariants.test.ts, draft-sections.invariants.test.ts |
+| A saved draft with a switch for a section its template no longer had did not open | document-sections.test.ts |
+| Words typed in an added section were lost once its library section was renamed, changed, binned or could not be read | typed-words-stay.invariants.test.ts |
+| Numbered sections went to the end once the place for resolutions was gone; "Dear Sir" passed as their headline | resolutions-place.test.ts |
+| The tab said something was open and the bar beside Generate did not | document-open.invariants.test.ts |
+| What was written about a person was gone when they came back after Generate | taken-out-people-keep-words.test.ts |
+| Undo after "Put them in" took the resolutions out and did not give them back | generate-sections-browser.test.ts |
+| The browser's Back left an unsaved draft without asking | leaving-by-back-browser.test.ts |
+
+## After the join of sections, scopes and drafts, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A Word letter whose file held a note about a Word file in the place of a scope of work was finalised, put in envelopes and sent | tests/integration/word-letter-notice.test.ts, word-file-has-notice.invariants.test.ts |
+| A Word file that could not be read for a moment counted as lost: Setup's wording was offered over the agreed one, and lists, Convert and history called the file missing | tests/integration/word-file-fault.test.ts |
+| Saved drafts past the newest 200 were left out of the list without a word | generation-list-and-drafts.test.ts, documents/generated/page.test.tsx |
+| Somebody who may only read sections got the toolbar, switches and settings with nothing to save them, and a draft in place of the published wording | tests/section-library-browser.test.ts |
+| On the page of a template the settings of a signature block or agreement opened for somebody who may only read | tests/template-sections-browser.test.ts |
+| While a Word file could not be read, Generate documents said it was never imported, and a saved draft opened without that document, so the next save lost its answers | WizardTemplateStep.test.tsx, wizard-draft-state.test.ts |
+| On a phone, going to a question of a document could leave its box under the bar at the foot: the page scrolled for a place of the paper that is hidden there | tests/integration/live-editor-browser.test.ts |
+| A document with "[missing section: …]" in its text was refused with a quote of "[missing partial: …]" | finalise-stops.test.ts, missing-sections.test.ts |
+
+## Last repairs before the first install, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A resolution added to a template that ends with its signature blocks printed under them | order-with-added.invariants.test.ts, tests/integration/added-above-signatures.test.ts |
+| Back and Forward showed a draft without its saved words, and the next key said another window had changed it | tests/integration/generate-again-browser.test.ts |
+| A window that was behind asked which draft goes on though nothing had been typed in it | use-batch-draft.test.ts, tests/integration/generate-again-browser.test.ts |
+| A library section that lost a question set aside everything typed in a saved draft | tests/integration/library-questions.invariants.test.ts |
+| In a browser without the Navigation API, Forward was taken for Back and went on further | tests/leaving-by-back-browser.test.ts |
+| Log out dropped unsaved words without asking | tests/leaving-by-back-browser.test.ts, ProfileMenu.test.tsx |
+| A date to ask for could only be put in a section by typing {{...}} | tests/insert-date-browser.test.ts |
+| Nothing said that the name of a numbered section prints as its heading | heading-note.test.ts |
+| Opening a draft that had words of its own saved it again, so the window it was being typed in was told another had changed it | same-wording.test.ts, tests/integration/generate-again-browser.test.ts |

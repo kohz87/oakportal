@@ -34,13 +34,15 @@ const ACTIONS: Record<string, string> = {
   "save-live-document-action": `export const saveLiveDocumentAction = async (input) => { if (window.refuse) return { ok: false, error: window.refuse, fieldErrors: {} }; window.saves.push(input); await window.hold; return { ok: true, revision: input.revision + 1, number: input.revision + 1 }; };`,
   "pick-live-answer-action": `export const pickLiveAnswerAction = async ({ answer }) => (window.asked.push(answer), { ok: true, values: window.picks[answer.person ?? answer.fee] });`,
   "pick-live-people-action": `export const pickLivePeopleAction = async ({ person }) => (window.picks[person] ? { ok: true, people: window.picks[person] } : { ok: false, error: "ZZ has left.", fieldErrors: {} });`,
+  "load-section-picks-action": `export const loadSectionPicksAction = async () => ({ ok: true, sections: window.library ?? [] });`,
+  "pick-live-sections-action": `export const pickLiveSectionsAction = async (input) => (window.asked.push(input), window.piece ? { ok: true, section: window.piece } : { ok: false, error: "ZZ not prepared.", fieldErrors: {} });`,
   "search-party-contacts-action": `export const searchPartyContactsAction = async () => ({ ok: true, parties: [] });`,
 };
 
 // Puts the screen of a live document, with the app's own styles, on a page made from a string: no server and no network. Returns a way to
 // open a document on it.
 export async function openLiveScreen(page: Page): Promise<(props: LiveScreenProps) => Promise<void>> {
-  await (await showScreenCode(page, { code: PAGE_CODE, action: (name) => ACTIONS[name]!, address: "/documents/generated/zz/edit" }))();
+  await (await showScreenCode(page, { code: PAGE_CODE, action: (name) => ACTIONS[name]!, address: "/documents/generate?document=zz" }))();
   return async (props) => {
     await page.evaluate((json) => (window as unknown as { openScreen(props: unknown): void }).openScreen(JSON.parse(json)), JSON.stringify(props));
     await page.waitForSelector(".tpl-paper .ProseMirror");
