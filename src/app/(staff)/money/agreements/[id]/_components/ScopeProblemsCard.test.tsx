@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/ui";
+import { WORD_FILE_UNREAD } from "@/lib/templates/word-template-notes";
 import { ScopeProblemsCard } from "./ScopeProblemsCard";
 
 vi.mock("../actions/return-to-agreed-scope-action", () => ({ returnToAgreedScopeAction: vi.fn() }));
@@ -10,7 +11,7 @@ vi.mock("./TakeCurrentScopeButton", async () => {
 });
 
 const offer = { version: 5, age: "The agreement has version 2. Setup has version 5: 124 days later.", html: "<p>ZZ UX TEST</p>" };
-const row = { itemId: "i1", service: "ZZ UX TEST service", problem: "Its Word file has not been brought over from Oakcloud.", sectionId: "p1", inBin: false, mayTake: true, offer };
+const row = { itemId: "i1", service: "ZZ UX TEST service", problem: "Its Word file has not been brought over from Oakcloud.", tryAgain: false, sectionId: "p1", inBin: false, mayTake: true, offer };
 const back = { itemId: "i2", service: "ZZ UX TEST other", takenVersion: 5, takenAt: new Date("2026-12-03T04:00:00Z") };
 const show = (over: Partial<Parameters<typeof ScopeProblemsCard>[0]> = {}) => renderToStaticMarkup(<ToastProvider><ScopeProblemsCard agreementId="a1" problems={[row]} returned={[]} canChange status="DRAFT" canOpen {...over} /></ToastProvider>);
 
@@ -33,6 +34,13 @@ describe("ScopeProblemsCard", () => {
     expect(html).toContain('data-effective="true"');
     expect(html).toContain("124 days later");
     expect(show()).toContain('data-effective="false"');
+  });
+  it("only asks to try again while the disk doesn't give the file: no reason to keep or replace anything, and no way to do so", () => {
+    for (const status of ["DRAFT", "EFFECTIVE"] as const) {
+      const html = show({ problems: [{ ...row, problem: WORD_FILE_UNREAD, tryAgain: true, mayTake: false, offer: null }], status });
+      expect(html).toContain("couldn&#x27;t be read just now. Try again in a moment.</span>");
+      expect(html).not.toMatch(/<a |<button|Setup has|stays as it was/);
+    }
   });
   it("says when the agreed wording is here again, and lets a person who may go back to it", () => {
     const html = show({ problems: [], returned: [back], status: "EFFECTIVE" });

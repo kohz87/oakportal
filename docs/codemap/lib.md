@@ -392,6 +392,7 @@ src/lib/storage/is-missing-file-error.ts — True when a stored file is not on d
 src/lib/storage/local-disk-provider.test.ts — Tests for local disk provider
 src/lib/storage/local-disk-provider.ts — Stores files under STORAGE_PATH
 src/lib/storage/read-file.ts — Reads stored file with checksum check
+src/lib/storage/none-if-missing.ts — Null for a stored file that is really gone or damaged; any other read error becomes "Try again in a moment"
 src/lib/storage/hash-chunks.ts — SHA-256 and size of a stream
 src/lib/storage/open-checked-file.ts — Opens a stored file and checks its checksum without holding it in memory
 src/lib/storage/part-key.ts — Key of the unfinished file beside its final key
@@ -967,6 +968,8 @@ src/lib/templates/template-partial-keys.ts — The partial reference names used 
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
 src/lib/templates/word-template-notes.ts — The label, hint and refusal text for Oakcloud Word templates
+src/lib/templates/word-file-hint.ts — What a list says beside a template whose Word file is not ready
+src/lib/templates/word-file-problem.ts — Why a Word template can't be used now, by the state of its file
 src/lib/templates/word-template-option-label.ts — the text of one template in a pick list, without nested brackets
 src/lib/templates/word-template-option-label.test.ts — Test: the template pick-list label
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
@@ -2434,6 +2437,9 @@ src/lib/score/score-work-text.ts — The words for where a job is up to; without
 
 ## Word sections
 src/lib/templates/word-section/find-word-notice.ts — Whether a text is, or holds, one of the notices Oakcloud keeps in place of a Word file
+src/lib/templates/word-section/word-notices.ts — The two notices, and a text as their letters alone
+src/lib/templates/word-section/word-file-has-notice.ts — Whether a Word file holds a notice, however Word split it, also in its headers, footers, tables and boxes
+src/lib/templates/word-section/word-file-has-notice.invariants.test.ts — Property tests: a notice split over any runs is found, ordinary text never is
 src/lib/templates/word-section/word-notice-html.ts — That notice, as Oakcloud writes it for a section
 src/lib/templates/word-section/read-word-pin.ts — Which Word file an agreement copy from Oakcloud points at: version, checksum and storage key
 src/lib/templates/word-section/scope-text-problem.ts — Why a scope text cannot be printed as it is (a notice, blank, a reference or a condition), or null

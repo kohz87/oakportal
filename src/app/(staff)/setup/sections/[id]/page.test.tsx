@@ -84,9 +84,22 @@ describe("the page of a section", () => {
       expect(await view()).toMatchObject({ convert: null, canDelete: false });
     });
 
+    it("offers no editor to write it again while its file only can't be read just now, but keeps an open draft", async () => {
+      mocks.word = { problem: "ZZ Try again in a moment.", tryAgain: true };
+      expect(await view()).toMatchObject({ html: null, problem: "ZZ Try again in a moment.", convert: null });
+      mocks.getPartialDraft.mockResolvedValue(draft);
+      expect(await props()).toMatchObject({ hasDraft: true, word: { problem: "ZZ Try again in a moment.", tryAgain: true } });
+    });
+
+    it("that can't be converted shows a person who may only look the reason, and no editor", async () => {
+      mocks.word = { problem };
+      mocks.can = false;
+      expect(await view()).toMatchObject({ html: null, problem, convert: null });
+    });
+
     it("says why it can't be converted over the editor, and keeps an open draft beside Convert", async () => {
       mocks.word = { problem };
-      expect((await props()).word).toEqual({ problem, convert: null });
+      expect((await props()).word).toEqual({ problem, tryAgain: false, convert: null });
       mocks.word = readable;
       mocks.getPartialDraft.mockResolvedValue(draft);
       const { word, loaded } = await props();
@@ -94,6 +107,14 @@ describe("the page of a section", () => {
       expect(html(word!.convert)).toContain("Convert");
       expect(loaded.label).toBe("Confidentiality 2");
     });
+  });
+
+  it("a person who may only look sees what is published, not somebody's draft", async () => {
+    mocks.can = false;
+    mocks.getPartialDraft.mockResolvedValue(draft);
+    const seen = await props();
+    expect(seen).toMatchObject({ canUpdate: false, hasDraft: false, draftSavedAt: null, loaded: { label: "Confidentiality" } });
+    expect(renderToStaticMarkup(seen.preview)).toContain("Filled in with the first company");
   });
 
   it("an agent only reads it", async () => {

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
-import { Button, Dialog, Field, MoreMenu, TextInput, useToast } from "@/components/ui";
+import { Button, Dialog, Field, KeyValue, MoreMenu, TextInput, useToast } from "@/components/ui";
 import { MoveToBinDialog } from "../../../bin/_components/MoveToBinDialog";
 import { discardSectionDraftAction } from "../actions/discard-section-draft-action";
 import type { SectionValues } from "../_lib/section-values";
@@ -52,13 +52,19 @@ export function SectionPageMenu({ id, title, values, onChange, hasDraft, canUpda
       <Dialog open={open === "details"} onClose={close} label="Details" keepWhenTyped>
         <h2>Details</h2>
         <div className="stack form-gap">
-          <Field label="Reference name">
-            <TextInput value={values.name} maxLength={100} onChange={(event) => onChange({ name: event.target.value })} />
-          </Field>
-          <Field label="Description">
-            <TextInput value={values.description} maxLength={1000} onChange={(event) => onChange({ description: event.target.value })} />
-          </Field>
-          <p className="foot-note">{"Templates find the section by its reference name: {{> " + values.name + "}}. Changes here are kept when you publish."}</p>
+          {canUpdate ? (
+            <>
+              <Field label="Reference name">
+                <TextInput value={values.name} maxLength={100} onChange={(event) => onChange({ name: event.target.value })} />
+              </Field>
+              <Field label="Description">
+                <TextInput value={values.description} maxLength={1000} onChange={(event) => onChange({ description: event.target.value })} />
+              </Field>
+            </>
+          ) : (
+            <KeyValue pairs={[["Reference name", values.name], ["Description", values.description || "None"]]} />
+          )}
+          <p className="foot-note">{"Templates find the section by its reference name: {{> " + values.name + "}}." + (canUpdate ? " Changes here are kept when you publish." : "")}</p>
           <div className="acts end">
             <Button variant="primary" onClick={close}>Done</Button>
           </div>

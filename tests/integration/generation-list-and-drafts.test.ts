@@ -2,6 +2,7 @@
 import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
+import { WIZARD_DRAFT_LIST_LIMIT } from "@/server/generation/drafts/wizard-draft-limit";
 import { findMadeFromDraft } from "@/server/generation/drafts/find-made-from-draft";
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
@@ -43,6 +44,21 @@ async function setup(label: string) {
 }
 
 describe("the list of documents (integration)", () => {
+  it("says that older drafts are left out only when somebody has more than it holds, and only where drafts are listed", async () => {
+    const t = await setup("gen-list-limit");
+    const saved = await t.draft(1, [t.letter], []);
+    const { state, title, userId, workspaceId } = await db.generationWizardDraft.findUniqueOrThrow({ where: { id: saved.id } });
+    const add = (count: number, by = userId) => db.generationWizardDraft.createMany({ data: Array.from({ length: count }, () => ({ workspaceId, userId: by, title, state: state as object })) });
+    await add(WIZARD_DRAFT_LIST_LIMIT - 1);
+    await add(1, t.colleague.userId!);
+    const older = async (more: object = {}) => (await listGenerationWork(t.full, { ...ALL, ...more })).hasOlderDrafts;
+    expect(await older()).toBe(false);
+    await add(1);
+    expect([await older(), await older({ status: "DRAFT" }), await older({ q: "zz" })]).toEqual([true, true, true]);
+    expect([await older({ status: "FINALIZED" }), await older({ batchId: "zz" })]).toEqual([false, false]);
+    expect((await listGenerationWork(t.full, ALL)).total).toBe(WIZARD_DRAFT_LIST_LIMIT);
+  });
+
   it("has a person's unfinished generations among the made documents, by when they were last changed, with the step each was left at", async () => {
     const t = await setup("gen-list");
     const [kopi, kite] = [t.companies[0]!, t.companies[1]!];

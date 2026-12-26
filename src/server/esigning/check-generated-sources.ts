@@ -24,7 +24,7 @@ export async function checkGeneratedSources(ctx: Ctx, envelopeId: string, client
   const documents = ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, status: true, deletedAt: true, pdfFileId: true, content: true } });
   const pdfIds = documents.flatMap((row) => row.pdfFileId ?? []);
   const files = pdfIds.length === 0 ? [] : await db.storedFile.findMany({ where: { id: { in: pdfIds } }, select: { id: true, sha256: true } });
-  const letters = client || ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids }, status: "FINALIZED", deletedAt: null }, select: { id: true, title: true, status: true, content: true, contentJson: true, liveState: true, metadata: true } });
+  const letters = client || ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids }, status: "FINALIZED", deletedAt: null }, select: { id: true, title: true, status: true, content: true, contentJson: true, liveState: true, metadata: true, docxFileId: true } });
   const scopes = new Map<string, string | null>();
   for (const letter of letters) scopes.set(letter.id, await letterScopeProblem(ctx, letter));
   const missing = new Map<string, string | null>();

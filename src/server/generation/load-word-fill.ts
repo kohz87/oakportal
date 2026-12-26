@@ -9,7 +9,7 @@ import { personFieldsBySection } from "@/lib/templates/oak-doc/person-fields-by-
 import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-tags";
 import { readPersonFieldDefinitions } from "@/lib/templates/oak-doc/read-person-field-definitions";
 import { scanOakDocFile, type OakDocFileScan } from "@/lib/templates/oak-doc/scan-oak-doc-file";
-import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
+import { wordFileProblem } from "@/lib/templates/word-file-problem";
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
 import { loadOakDocFill } from "./load-oak-doc-fill";
 import { findIdTargets } from "./id-numbers/find-id-targets";
@@ -40,8 +40,7 @@ export interface WordFillInput {
 // idTargets: the numbers of records to print in full (idFields), the very ones that are sealed.
 export async function loadWordFill(ctx: Ctx, { companyId, documentId, master, template, specs, answers, configuration }: WordFillInput): Promise<{ bytes: Uint8Array; scan: OakDocFileScan; fill: OakDocFill; typedIds: Record<string, string>; idFields: string[]; idTargets: Awaited<ReturnType<typeof findIdTargets>>; seal: DocumentSeal }> {
   const file = await readWordTemplateFileState(template.contentJson);
-  if (file.state === "missing") throw new ValidationError(WORD_TEMPLATE_REFUSAL);
-  if (file.state === "mismatch") throw new ValidationError(WORD_TEMPLATE_MISMATCH);
+  if (file.state !== "ready") throw new ValidationError(wordFileProblem(file.state)!);
   const scan = await scanOakDocFile(file.bytes);
   const unsupported = describeUnsupportedOakDocTags(scan.unsupportedTags);
   if (unsupported.length > 0) throw new ValidationError("This Word template uses " + unsupported.join(" and ") + ", which Oakportal can't fill in yet.");

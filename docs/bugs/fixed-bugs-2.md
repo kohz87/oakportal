@@ -522,3 +522,13 @@ Each test was seen to fail with its fix taken out.
 | The paper of a template kept the library's old words after they changed, also through Publish | tests/template-page-truth-browser.test.ts |
 | On a phone the section chosen in the list stayed behind the bars; a row moved by the arrow keys left the screen; Remove lost the keyboard | tests/template-page-truth-browser.test.ts |
 | Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |
+
+## After the join of sections, scopes and drafts, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A Word letter whose file held a note about a Word file in the place of a scope of work was finalised, put in envelopes and sent | tests/integration/word-letter-notice.test.ts, word-file-has-notice.invariants.test.ts |
+| A Word file that could not be read for a moment counted as lost: Setup's wording was offered over the agreed one, and lists, Convert and history called the file missing | tests/integration/word-file-fault.test.ts |
+| Saved drafts past the newest 200 were left out of the list without a word | generation-list-and-drafts.test.ts, documents/generated/page.test.tsx |
+| Somebody who may only read sections got the toolbar, switches and settings with nothing to save them, and a draft in place of the published wording | tests/section-library-browser.test.ts |
+| On the page of a template the settings of a signature block or agreement opened for somebody who may only read | tests/template-sections-browser.test.ts |

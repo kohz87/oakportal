@@ -4,8 +4,8 @@ import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readWordSection } from "@/server/templates/word-section/read-word-section";
 
-// problem: why Convert can't bring it over, or null; changes: what would print otherwise than in Word.
-export type WordScope = { id: string; version: number; problem: string | null; changes: string[] };
+// problem: why Convert can't bring it over, or null; tryAgain: only because its file could not be read just now; changes: what would print otherwise than in Word.
+export type WordScope = { id: string; version: number; problem: string | null; tryAgain: boolean; changes: string[] };
 
 // The scopes of work the services of the catalogue use that are still Word files from Oakcloud. Each file is read once and kept (read-converted-word.ts).
 export async function listWordScopes(ctx: Ctx): Promise<WordScope[]> {
@@ -20,7 +20,7 @@ export async function listWordScopes(ctx: Ctx): Promise<WordScope[]> {
   for (const row of rows) {
     if (!isOakDocTemplate(row.contentJson)) continue;
     const read = await readWordSection(row, true);
-    scopes.push({ id: row.id, version: row.version, ...("problem" in read ? { problem: read.problem, changes: [] } : { problem: null, changes: read.changes }) });
+    scopes.push({ id: row.id, version: row.version, ...("problem" in read ? { problem: read.problem, tryAgain: read.tryAgain === true, changes: [] } : { problem: null, tryAgain: false, changes: read.changes }) });
   }
   return scopes;
 }

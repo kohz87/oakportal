@@ -38,7 +38,7 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
       <span className="a">
         <b>{variant.name + " · v" + variant.version}</b>
         <span>{cadence + " · " + defaultFeeText(templates) + " · " + (scope ? "scope: " + scopeLabel(scope) : "no scope of work yet")}</span>
-        {word ? <span className="svc-word">{word.problem ? word.problem + " Open it to write the wording again." : "The scope is still a Word file. Convert it to edit it here."}</span> : null}
+        {word ? <span className="svc-word">{word.problem ? word.problem + (word.tryAgain ? "" : " Open it to write the wording again.") : "The scope is still a Word file. Convert it to edit it here."}</span> : null}
       </span>
       <span className="svc-inline">
         {/* An archived section has no page, so it falls back to the list. */}

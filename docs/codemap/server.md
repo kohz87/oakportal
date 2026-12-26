@@ -457,7 +457,7 @@ src/server/ssic/search-ssic-codes.ts — Service: searches active SSIC codes by 
 src/server/ssic/update-ssic-code.ts — Service: changes an SSIC code or its description
 src/server/templates/archive-partial.ts — One section to the recycle bin, through moveToBin
 src/server/templates/archive-template.ts — soft-deletes a template with audit
-src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
+src/server/templates/check-word-template-file.ts — "ready", "missing", "mismatch" or "unread" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
 src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so partials and agreement slots show), else from the template's field list. Empty when it is ready.
 src/server/templates/count-templates.ts — counts all live templates (needs templates read)
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
@@ -494,7 +494,7 @@ src/server/templates/partial-preview-html.ts — partial filled with the sample 
 src/server/templates/partial-usage.ts — Counts the templates that print each section, also through another one or as a standard resolution; on request also templates in the recycle bin
 src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
-src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
+src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file "unread": it could not be read just now, which says nothing about the file.
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
 src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
 src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
@@ -2695,6 +2695,7 @@ src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resu
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
 src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
+src/server/generation/drafts/has-older-wizard-drafts.ts — Whether the person has more saved drafts than the list shows
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, over nothing another window saved, audited
 src/server/generation/drafts/claim-wizard-draft.ts — Takes a saved draft for the batch made from it, at the version the page saw, once
 src/server/generation/drafts/draft-clash-error.ts — The error of a draft that another window changed, made or discarded first
@@ -3770,7 +3771,8 @@ src/server/generation/agreement/load-printed-scopes.ts — The words each servic
 src/server/generation/agreement/read-library-scope.ts — The wording of a scope of work in the library, also when it is a Word file, or why it cannot be read
 src/server/generation/agreement/scope-wording-error.ts — The stop for scopes that cannot be printed: names each service, the reason and what to do
 src/server/generation/agreement/scope-stand-in-html.ts — The marked blank for a scope that cannot print, in a letter that does not print it
-src/server/generation/agreement/letter-scope-problem.ts — Why a letter may not be finalised or sent: a notice, code or a blank for a scope of work, or other wording than its draft agreement has
+src/server/generation/agreement/letter-scope-problem.ts — Why a letter may not be finalised or sent: a notice, code or a blank for a scope of work, or other wording than its draft agreement has; the file of a Word letter is read too
+src/server/generation/agreement/word-letter-problem.ts — What stops a Word letter by its file: a notice in it, or a file that is missing or can't be read
 src/server/templates/word-section/read-converted-word.ts — Converts the Word file of a section and keeps the result by checksum
 src/server/templates/word-section/read-word-section.ts — A Word section as Oakportal would keep it, or why it cannot be converted; stores nothing
 src/server/templates/word-section/read-word-section-state.ts — The same for the page of one section; null when it is no Word file

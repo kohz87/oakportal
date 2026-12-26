@@ -57,7 +57,7 @@ export default async function Page(props: PageProps) {
   const blocked =
     view.selected === newest
       ? "This is the current version."
-      : (restoreBlockedReason(doc.status) ?? (compared.unreadable.includes(view.selected) ? "The Word file of this version can't be read any more, so it can't be restored." : null));
+      : (restoreBlockedReason(doc.status) ?? (compared.unreadable.includes(view.selected) ? "The Word file of this version can't be read now, so it can't be restored." : null));
   return (
     <>
       {head}
@@ -91,7 +91,7 @@ export default async function Page(props: PageProps) {
         }
       >
         <Card title="Nothing to compare">
-          <EmptyState title="A Word file can't be read" description={"Missing or damaged: version " + compared.unreadable.join(" and version ") + "."} />
+          <EmptyState title="A Word file can't be read" description={"Missing, damaged or out of reach just now: version " + compared.unreadable.join(" and version ") + "."} />
         </Card>
       </VersionHistory>
     </>

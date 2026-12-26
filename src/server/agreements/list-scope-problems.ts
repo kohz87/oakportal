@@ -6,8 +6,8 @@ import { agreementServiceHtml } from "@/server/generation/agreement/agreement-se
 import { loadScopeWordings } from "@/server/generation/agreement/load-scope-wordings";
 import { loadAgreementRow } from "./load-agreement-row";
 
-// inBin: the section is in the recycle bin. offer: the wording Setup has now, filled in for the service (safe HTML), and how much later it is (age). mayTake: whether this agreement may take it (mayTakeScope).
-export type ScopeProblem = { itemId: string; service: string; problem: string; sectionId: string; inBin: boolean; mayTake: boolean; offer: { version: number; age: string; html: string } | null };
+// tryAgain: a Word file could not be read just now, so nothing is offered yet. inBin: the section is in the recycle bin. offer: the wording Setup has now, filled in for the service (safe HTML), and how much later it is (age). mayTake: whether this agreement may take it (mayTakeScope).
+export type ScopeProblem = { itemId: string; service: string; problem: string; tryAgain: boolean; sectionId: string; inBin: boolean; mayTake: boolean; offer: { version: number; age: string; html: string } | null };
 
 // The services of an agreement whose scope of work cannot print, with why and what Setup has instead. None for an agreement that is not there.
 export async function listScopeProblems(ctx: Ctx, agreementId: string): Promise<ScopeProblem[]> {
@@ -19,8 +19,8 @@ export async function listScopeProblems(ctx: Ctx, agreementId: string): Promise<
   return row.items.flatMap((item) => {
     const wording = wordings.get(item.id);
     if (!wording || !("problem" in wording)) return [];
-    const { problem, isLost, sectionId, inBin, offer } = wording;
+    const { problem, isLost, tryAgain, sectionId, inBin, offer } = wording;
     const companies = item.entityLinks.flatMap(({ agreementEntity }) => names.get(agreementEntity.companyId) ?? []);
-    return [{ itemId: item.id, service: item.variantNameSnapshot, problem, sectionId, inBin, mayTake: mayTakeScope(row.status, isLost), offer: offer && { version: offer.version, age: scopeAgeText(offer), html: agreementServiceHtml(offer, item, companies) } }];
+    return [{ itemId: item.id, service: item.variantNameSnapshot, problem, tryAgain, sectionId, inBin, mayTake: !tryAgain && mayTakeScope(row.status, isLost), offer: offer && { version: offer.version, age: scopeAgeText(offer), html: agreementServiceHtml(offer, item, companies) } }];
   });
 }

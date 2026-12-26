@@ -70,8 +70,9 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
   }, [editor, sought]);
   const { chosen = null, hot = null } = SECTION_VIEW.getState(editor.state) ?? {};
   const rows = templateRows(editor.state, library);
-  const signature = selectedSignature(editor.state);
-  const agreement = selectedAgreement(editor.state);
+  // Their settings are only for who may change the template.
+  const signature = canEdit ? selectedSignature(editor.state) : null;
+  const agreement = canEdit ? selectedAgreement(editor.state) : null;
   useEffect(() => {
     let count = 0;
     // The second word in a row is said again too: a no-break space makes it another text.
@@ -184,7 +185,7 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
               const parts = splitSection(row);
               return (
                 <>
-                  <p>Only in this template. Change its words in the paper.</p>
+                  <p>{"Only in this template." + (canEdit ? " Change its words in the paper." : "")}</p>
                   {canEdit && canShare ? <button type="button" className="secs-link" disabled={sharing !== null} onClick={() => void share(row)}>{sharing === id ? "Saving to the library…" : "Save to library"}</button> : null}
                   {canEdit && parts ? <SplitByHeadings editor={editor} id={id} parts={parts} /> : null}
                 </>

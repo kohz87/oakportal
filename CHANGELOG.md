@@ -14,6 +14,10 @@
 - Setup > Templates and Sections: tick several and "Move to recycle bin", or use the "…" of one, with Undo. What still uses them is named first, with links.
 - Setup > Templates > … > "Remove all but…", for owners: tick what stays, see what goes, and move the rest to the recycle bin at once. Undo brings all of it back, for 30 days.
 - A template that is gone is named where it is missed: saved drafts and presets go on without it, and a run of an automation asks for another.
+- A Word letter that has a note about a Word file where a scope of work belongs can't be finalised, put in an envelope or sent. It says so, and what to do: make it again from its agreement.
+- When a Word file can't be read for a moment, Oakportal says "Try again in a moment" and no longer takes it for lost.
+- Somebody who may only read sections or templates sees them without boxes and buttons that can't be used.
+- The list of documents says so when it leaves out saved drafts older than your newest 200.
 - A document is never made without one of its sections. When a section is in the recycle bin or gone, Generate documents, automations and Score say which one and stop. Restoring a template brings its sections back with it, and says so. A document made earlier that says "[missing partial: …]" can't be finalised or sent until that is put right.
 - Generate documents: every document has its own people, dates, answers and resolutions; what you change in one stays there. What the company's record holds still fills in by itself.
 - Generate documents always starts empty. What you left unfinished saves itself and stands in the list of documents as a Draft with the step it was left at; press it to go on. A draft that is made opens at the last step, with the documents made with it, Save, Finalise and "Create envelope in e-signing". Its History, comments and downloads are at the top.

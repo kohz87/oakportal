@@ -1467,6 +1467,9 @@ tests/integration/setup-people.test.ts — Tests picking anybody for a list of p
 tests/integration/finalise-stops.test.ts — A missing section, a scope of work and old dates stop a draft in the same words for Finalise, envelope, automation, count and page
 tests/integration/repaired-sections.test.ts — Dates in parts inside library sections and scopes of work, in new documents and older drafts
 tests/integration/drafts-and-a-clearing.test.ts — A draft before, during and after a clearing, its Undo and the purge
+tests/integration/clearing-presets-and-names.test.ts — A preset across a clearing, Undo and the purge; a section given the name of one in the bin before Undo
+tests/integration/word-file-fault.test.ts — A Word file that can't be read just now is never taken for a lost one, and offers nothing
+tests/integration/word-letter-notice.test.ts — A Word letter whose file holds a notice is stopped at every way out
 
 ## Word sections and scopes of work
 tests/integration/scope-wording.test.ts — A Word scope in the library and both Oakcloud notices in an agreement print their wording; a missing file is offered the current one

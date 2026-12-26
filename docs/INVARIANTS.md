@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 260 invariants. PROPERTY-TESTED 102; TESTED or BY EXAMPLE 18; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 81; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 264 invariants. PROPERTY-TESTED 102; TESTED or BY EXAMPLE 20; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 83; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -290,6 +290,10 @@ Counts: 260 invariants. PROPERTY-TESTED 102; TESTED or BY EXAMPLE 18; COUNTEREXA
 | 258 | A document never prints other resolutions than those given for it: a template without a place for them is refused by name before anything is made, for a batch, a draft, an automation and an agent. Counterexample found: the template's own printed in silence | src/lib/templates/resolutions/lost-resolutions.ts, src/server/generation/resolutions/refuse-lost-resolutions.ts | COUNTEREXAMPLE, FIXED; BY EXAMPLE | tests/integration/given-resolutions.test.ts |
 | 259 | Text of a template that was stored only as HTML becomes a section with every word of it in order, or is shown and can't be saved over. Counterexample found: a rename deleted it | src/lib/templates/own-sections/html-as-section.ts, src/server/templates/require-template-words.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/lib/templates/own-sections/html-as-section.test.ts, tests/integration/template-publish-guards.test.ts |
 | 260 | The page of a template never publishes a switched-on section whose wording is missing or blank, however deep, and a made document that says so can't be finalised | src/lib/templates/sections/unwritten-sections.ts, src/server/generation/missing-notice-problem.ts | BY EXAMPLE | tests/integration/template-publish-guards.test.ts |
+| 261 | A Word letter whose file holds either notice for a Word file never goes out, however Word split the words into runs and wherever they stand; ordinary text never stops one. Counterexample found: only the stored text was read, so such a letter was finalised and sent | src/lib/templates/word-section/word-file-has-notice.ts, src/server/generation/agreement/word-letter-problem.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/lib/templates/word-section/word-file-has-notice.invariants.test.ts, tests/integration/word-letter-notice.test.ts |
+| 262 | A Word file that can't be read just now is never taken for a lost one: nothing is offered, changed or remembered because of it. Counterexample found: during a disk fault "Use this wording" was offered over the agreed one | src/lib/storage/none-if-missing.ts, src/server/templates/read-word-template-file-state.ts, src/server/templates/word-section/read-converted-word.ts | COUNTEREXAMPLE, FIXED; BY EXAMPLE | tests/integration/word-file-fault.test.ts |
+| 263 | A document step of an automation that was under way when the program was replaced makes its document once, from each place it can be stopped at | src/server/automations/actions/documents/run-prepare-document-step.ts | BY EXAMPLE | tests/integration/automation-across-an-update.test.ts |
+| 264 | Undo of a clearing gives back a preset and a section as they were, also when another section was given its name in between | src/server/templates/clear/undo-bin-group.ts | BY EXAMPLE | tests/integration/clearing-presets-and-names.test.ts |
 
 Held by example tests only (not proof):
 

@@ -9,7 +9,7 @@ export async function loadOpenPoints(ctx: Ctx, documentIds: readonly string[]): 
   if (documentIds.length === 0) return new Map();
   const db = getScopedDb(ctx);
   const [documents, items] = await Promise.all([
-    db.generatedDocument.findMany({ where: { id: { in: [...documentIds] }, deletedAt: null }, select: { id: true, title: true, status: true, templateId: true, content: true, contentJson: true, liveState: true, metadata: true } }),
+    db.generatedDocument.findMany({ where: { id: { in: [...documentIds] }, deletedAt: null }, select: { id: true, title: true, status: true, templateId: true, content: true, contentJson: true, liveState: true, metadata: true, docxFileId: true } }),
     db.documentGenerationBatchItem.findMany({ where: { generatedDocumentId: { in: [...documentIds] } }, orderBy: { createdAt: "desc" }, select: { generatedDocumentId: true, validationDiagnostics: true } }),
   ]);
   const open = new Map<string, OpenPoints>();

@@ -6,7 +6,8 @@ import { usePagedRows } from "@/components/ui/use-paged-rows";
 import { useTabKey } from "@/components/ui/use-tab-key";
 import { useTabMemory } from "@/components/ui/use-tab-memory";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
-import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
+import { wordFileHint } from "@/lib/templates/word-file-hint";
+import { WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
 import { MoveToBinBar } from "../../bin/_components/MoveToBinBar";
@@ -25,7 +26,7 @@ const COLUMNS: DataColumn<TableRow>[] = [
     key: "name",
     label: "Template",
     render: (row) => <b>{row.name}</b>,
-    sub: (row) => (row.wordTemplate ? WORD_TEMPLATE_LABEL + ". " + (row.wordFileMissing ? (row.wordFileState === "mismatch" ? WORD_TEMPLATE_MISMATCH_HINT : WORD_TEMPLATE_HINT) : wordTemplateNeedsText(row.wordNeeds)) : null),
+    sub: (row) => (row.wordTemplate ? WORD_TEMPLATE_LABEL + ". " + (row.wordFileMissing ? wordFileHint(row.wordFileState) : wordTemplateNeedsText(row.wordNeeds)) : null),
   },
   { key: "category", label: "Category", render: (row) => <Pill tone="grey">{TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
   { key: "isActive", label: "Status", render: (row) => (row.isActive ? <Pill tone="green">Active</Pill> : <Pill tone="grey">Inactive</Pill>) },

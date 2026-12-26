@@ -1,10 +1,10 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError } from "@/lib/errors";
+import { ConflictError, NotFoundError } from "@/lib/errors";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadata";
-import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
+import { wordFileProblem } from "@/lib/templates/word-file-problem";
 import { readWordTemplateFileState } from "./read-word-template-file-state";
 import { getTemplateVersion } from "./versions/get-template-version";
 
@@ -16,8 +16,8 @@ export async function readWordTemplateDownload(ctx: Ctx, templateId: string, ver
   const metadata = readOakDocMetadata(contentJson);
   if (!template || !metadata) throw new NotFoundError("Word template not found.");
   const file = await readWordTemplateFileState(contentJson);
-  if (file.state === "missing") throw new NotFoundError(WORD_TEMPLATE_REFUSAL);
-  if (file.state === "mismatch") throw new NotFoundError(WORD_TEMPLATE_MISMATCH);
+  if (file.state === "unread") throw new ConflictError(wordFileProblem(file.state)!);
+  if (file.state !== "ready") throw new NotFoundError(wordFileProblem(file.state)!);
   await getScopedDb(ctx).$transaction(async (tx) => {
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_WORD_FILE_DOWNLOADED",

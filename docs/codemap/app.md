@@ -3077,11 +3077,12 @@ src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library; one
 ## src/app/(staff)/setup/sections/[id]/_components
 src/app/(staff)/setup/sections/[id]/_components/PublishDialog.tsx — Asked before a section that is in use is published
 src/app/(staff)/setup/sections/[id]/_components/SectionEditor.tsx — The page of one section of the library
+src/app/(staff)/setup/sections/[id]/_components/SectionFactsCard.tsx — The settings of a section as words, for a Word section and for somebody who may only read
 src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page, with Move to recycle bin
 src/app/(staff)/setup/sections/[id]/_components/SectionSettingsCard.tsx — The name and kind of a section, and how it starts in a template
 src/app/(staff)/setup/sections/[id]/_components/SectionUsedInCard.tsx — The templates and services a section is used in, each a link
 src/app/(staff)/setup/sections/[id]/_components/WordFileNotice.tsx — Over the editor of a Word section: why it cannot be converted and what to do, or Convert beside an open draft
-src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file, Convert, and a "…" with Move to recycle bin
+src/app/(staff)/setup/sections/[id]/_components/WordSectionView.tsx — The page of a section that is still a Word file: its settings, the wording of the file or why it can't be shown, Convert, and a "…" with Move to recycle bin
 
 ## src/app/(staff)/setup/sections/[id]/_lib
 src/app/(staff)/setup/sections/[id]/_lib/section-reach-text.test.ts — Test: that sentence, and no service named to somebody who may not see it

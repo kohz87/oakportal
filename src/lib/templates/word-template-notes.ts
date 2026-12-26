@@ -4,6 +4,8 @@ export const WORD_TEMPLATE_LABEL = "Word template (from Oakcloud)";
 export const WORD_TEMPLATE_SHORT_LABEL = "Word · from Oakcloud";
 export const WORD_TEMPLATE_HINT = "Its Word file hasn't been imported yet.";
 export const WORD_TEMPLATE_MISMATCH_HINT = "Its Word file doesn't match its record.";
+// The disk did not give the file. It may well be there, so nothing is offered in its place.
+export const WORD_FILE_UNREAD = "Its Word file couldn't be read just now. Try again in a moment.";
 export const WORD_TEMPLATE_PREVIEW_REFUSAL = "Word templates can't be previewed as a PDF here. Generate a document from the template to see the result.";
 export const WORD_TEMPLATE_EDIT_REFUSAL = "Word templates can't be edited here. Replace the Word file instead.";
 export const WORD_TEMPLATE_OFF = "This Word template is turned off, so its file can't be replaced. Turn it on first.";

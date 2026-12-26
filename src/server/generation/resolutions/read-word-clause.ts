@@ -9,7 +9,7 @@ export type WordClause = { doc: TiptapNode; placeholders: unknown[] };
 // A resolution of the library that is still a Word file from Oakcloud, as the text the converter of Word templates makes of it. Nothing is stored. In words, why it cannot be read.
 export async function readWordClause(contentJson: unknown, placeholders: unknown): Promise<WordClause | string> {
   const converted = await readConvertedWord(contentJson);
-  if (typeof converted === "string") return converted;
+  if ("problem" in converted) return converted.problem;
   if (converted.notes.some((note) => note.part === "missing")) return "Its Word file holds something that would be left out. Write it again as a section in Setup.";
   const doc = stampLetter(tidyLetter(converted.doc), "now");
   return { doc, placeholders: wordSectionPlaceholders(doc, converted.fields, placeholders) };
