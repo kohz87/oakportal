@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { emptyPeopleLists } from "@/lib/live-doc/people/empty-people-lists";
+import { noResolutionNeed } from "@/lib/live-doc/sections/no-resolution-need";
 import { wordlessResolutions } from "@/lib/live-doc/wordless-resolutions";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
@@ -17,6 +18,7 @@ import { chooseTemplates } from "../_lib/choose-templates";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentBlanks } from "../_lib/document-blanks";
+import { documentStops } from "../_lib/document-stops";
 import type { DraftClash } from "../_lib/draft-clash-result";
 import { envelopeHref } from "../_lib/envelope-href";
 import { lostWith } from "../_lib/lost-with";
@@ -264,16 +266,21 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       };
     }
     const blockers = setupBlockers(state, documents.companies, companyName);
+    // What stands above the document on the screen (SetupNotices) is not said again down here.
+    const above = documents.companies[at.companyId] ? documentStops(documents.companies[at.companyId]!, at.templateId) : [];
+    const elsewhere = blockers.filter((line) => !above.some((said) => line.endsWith(said)));
+    const blocked = elsewhere.length > 0 ? "Fix this first: " + elsewhere[0] + (elsewhere.length > 1 ? " And " + (elsewhere.length - 1) + " more." : "") : blockers.length > 0 ? "First settle what stands above the document." : null;
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
     const blanks = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + documentBlanks(one.live), 0);
     const wordless = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + (one.word ? 0 : wordlessResolutions(one.live).length), 0);
+    const headless = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).filter((one) => !one.word && noResolutionNeed(one.live) !== null).length;
     const nobody = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + (one.word ? 0 : emptyPeopleLists(one.live.state).length), 0);
     return {
       main: <FillStep at={at} onAt={setWanted} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} />,
       nav: {
         onBack: busy ? undefined : back,
-        reason: clash ? "Choose above which draft goes on." : blockers.length > 0 ? "Fix this first: " + blockers[0] + (blockers.length > 1 ? " And " + (blockers.length - 1) + " more." : "") : null,
-        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, blanks, wordless, nobody, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
+        reason: clash ? "Choose above which draft goes on." : blocked,
+        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, blanks, wordless, headless, nobody, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
         primary: { label: busy ? "Checking…" : "Generate", shortLabel: busy ? "Checking…" : "Generate", onClick: () => void batch.create(), disabled: busy },
       },
     };
@@ -288,7 +295,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         back={state.step === 1 ? "/documents/generated" : undefined}
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
-        subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : "Fill in the documents as they will be, and change any wording"}
+        subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : (state.companyIds.length === 1 ? companyName(state.companyIds[0]!).replace(/\.?$/, ". ") : "") + "Fill in the documents as they will be, and change any wording."}
       />
       <div className="steps-line">
         <Stepper steps={steps} current={state.step} onStep={(step) => goTo(step as WizardState["step"])} />

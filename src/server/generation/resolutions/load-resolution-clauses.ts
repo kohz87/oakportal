@@ -20,7 +20,7 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[], ev
   const clauses = await Promise.all(
     wanted.map(async (id): Promise<ResolutionClause> => {
       const row = rows.find((one) => one.id === id);
-      if (!row) return { id, name: "A standard clause", doc: null, placeholders: [], problem: "Its standard clause is not in this workspace." };
+      if (!row) return { id, name: "A section of the library", doc: null, placeholders: [], problem: "Its section is not in the library any more." };
       const name = row.displayName ?? row.name;
       const isWord = isOakDocTemplate(row.contentJson);
       const reference = isWord ? {} : { reference: row.name };
@@ -29,11 +29,11 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[], ev
       if (row.deletedAt && !evenBinned) return broken("Its section “" + name + "” is in the recycle bin. Restore it there, or take this resolution out.");
       if (isWord) {
         const word = await readWordClause(row.contentJson, row.placeholders);
-        return typeof word === "string" ? broken("Its standard clause “" + name + "” cannot be used. " + word) : { id, name, ...word };
+        return typeof word === "string" ? broken("Its section “" + name + "” cannot be used. " + word) : { id, name, ...word };
       }
       const { contentJson: doc } = row;
       if (!isTiptapNode(doc) || !(collectTextBlocks(doc).some((text) => text.trim() !== "") || holdsNodeType(doc, OAK_SIGNATURE))) {
-        return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it."));
+        return broken("Its section “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it."));
       }
       return { id, name, ...reference, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
     }),

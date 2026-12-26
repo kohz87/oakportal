@@ -4,6 +4,7 @@ import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { copyOwner } from "@/lib/live-doc/people/copy-owner";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { printFieldValue } from "@/lib/live-doc/print-field-value";
+import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
 import { sameJson } from "@/lib/live-doc/same-json";
 import type { CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
@@ -17,7 +18,9 @@ import { answerFromValues, type PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAnswers } from "./document-answers";
 import { listTag } from "./list-tag";
+import { ownAnswers } from "./own-answers";
 import { setOwnAnswer } from "./set-own-answer";
+import { setOwnDocument } from "./set-own-document";
 import { setPersonAnswer } from "./set-person-answer";
 import { setSectionTick } from "./set-section-tick";
 import type { WizardState } from "./wizard-types";
@@ -60,6 +63,12 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
     state = { ...state, own: setOwnAnswer(state.own, at, "masterValues", key, fieldInputValue(field.value, spec.type)) };
   }
 
+  // Moved, taken out, or either undone. What was added stays known, so that a section Undo took away can come back.
+  const order = baseSectionIds(after);
+  if (order.join() !== baseSectionIds(before).join()) {
+    const mine = ownAnswers(state.own, at);
+    state = { ...state, own: setOwnDocument(state.own, at, { ...mine, sections: { order, added: mine.sections?.added ?? [] } }) };
+  }
   for (const id of after.sectionOrder) {
     const [was, now] = [before.sections[id], after.sections[id]!];
     if (!was || copyOwner(after, id) || (was.on === now.on && was.by === now.by)) continue;

@@ -3025,7 +3025,6 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
-src/server/templates/list-clause-choices.ts — The standard clauses a resolution can be made from, those for resolutions first
 src/server/templates/prints-directors-fees.ts — Whether a template prints directors' fees, so it may name its year question
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it
 src/server/forms/assert-condition-order-not-worse.test.ts — Test: assertConditionOrderNotWorse
@@ -3367,7 +3366,7 @@ src/server/generation/id-numbers/find-gone-id-owners.ts — Which of these recor
 ## src/server/generation/live
 src/server/generation/live/assert-live-id-owners.ts — The browser says whose a masked ID number is, and the full one is printed from that
 src/server/generation/live/assert-not-live-text.ts — A draft with live text is never made again from its template: that would throw away what was written in it
-src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names
+src/server/generation/live/load-live-editor.ts — What the live editor needs beside the document: version number, how it was made, people and fees, names, and its added sections, signed
 src/server/generation/live/load-live-lists.ts — Whom the document's company lists today for each repeated list
 src/server/generation/live/load-live-people.ts — People of the company as a live list keeps them, read now, ID numbers masked
 src/server/generation/live/assert-ids-in-full.ts — Stops a page with dots for an ID number from being finalised
@@ -3394,12 +3393,19 @@ src/server/generation/live/accept-shown-live.ts — The document as its page sho
 src/server/generation/live/check-edited-live.ts — What a person made of a live document, as it may be stored: only a change the editor can make, people and ID numbers read from the records and never taken from the browser, a typed ID number masked, and who changed which value written here
 src/server/generation/live/picked-answer.ts — A person or fee picked for the question key
 
+## src/server/generation/live/sections
+src/server/generation/live/sections/pick-live-sections.ts — Sections made for a draft, from the library or in own words, and signed; refuses any final paper
+src/server/generation/live/sections/signed-section.ts — The server's mark on a section it made for one document
+src/server/generation/live/sections/read-signed-sections.ts — Those sent back with a save, refused when not this server's for this document
+src/server/generation/live/sections/sign-stored-sections.ts — The added sections of a stored draft, signed for its editor
+
 ## src/server/generation/sections
 src/server/generation/sections/load-batch-templates.ts — A batch's templates at the versions asked for, with where each uses its fields, and the standard clauses
 src/server/generation/sections/load-picked-templates.ts — The active templates a person picked, at the version their page showed; a version that is gone is refused
 src/server/generation/sections/template-field-uses.ts — Every value a template needs and the sections that use it
 src/server/generation/sections/load-rule-values.ts — What the section rules read, by company then template
-src/server/generation/sections/check-section-ticks.ts — Refuses ticks from an agent or automation and ones for a wrong company, template or section
+src/server/generation/sections/check-section-ticks.ts — Refuses switches from an agent or automation and wrong ones; tells of a section its template no longer has
+src/server/generation/sections/gone-section-names.ts — What sections a template no longer has were called, from its versions
 src/server/generation/sections/decide-item-sections.ts — Which sections one company's document has
 src/server/generation/sections/read-item-sections.ts — The sections kept on a batch item
 src/server/generation/sections/keep-asked-answers.ts — The person and fee answers a company's documents ask for
@@ -3664,7 +3670,7 @@ src/server/generation/drafts/kept-wording-schema.ts — The documents of a saved
 src/server/generation/setup/check-setup-answers.ts — One company's answers, checked (checkCompanyAnswers)
 src/server/generation/setup/check-setup-picks.ts — One company's picked people, by list, checked (checkPicks). With tell each person is checked by themselves: one who left the company is told and left out, and the others stay
 src/server/generation/setup/fill-setup-defaults.ts — The answers of a batch with a default for everything nobody has touched yet: the only person who fits a question, the single fee of its service, and everyone in a list that starts with everyone
-src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions it has
+src/server/generation/resolutions/document-template.ts — The template of one document, with the resolutions and sections it has, in its own order
 src/server/generation/resolutions/refuse-lost-resolutions.ts — Stops, or tells of, the documents of a company whose template has no place for the resolutions given
 src/server/generation/missing-notice-problem.ts — Why a made document whose text says a section is missing may not go out
 src/server/generation/resolutions/compose-batch-template.ts — Puts a list of resolutions into a template and says which of them cannot be printed
@@ -3781,6 +3787,10 @@ src/server/templates/word-section/list-word-sections.ts — The live sections th
 src/server/templates/word-section/convert-word-section.ts — Convert: a new version in Oakportal's format, the Word one kept in history
 src/server/templates/word-section/convert-all-word-sections.ts — Converts every Word section, each by itself, and says how each went
 src/server/catalog/list-word-scopes.ts — The scopes of work the catalogue uses that are still Word files, with why one cannot be converted
+
+## src/server/generation/added
+src/server/generation/added/load-added-sections.ts — The sections added to a document before it is made, with the library's words read here
+src/server/generation/added/arrange-template.ts — A document's template with them, in the document's order
 
 ## src/server/templates/clear
 src/server/templates/clear/assert-may-bin.ts — The permission for each kind that goes to the recycle bin

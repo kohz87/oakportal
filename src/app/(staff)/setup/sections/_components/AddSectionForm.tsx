@@ -2,7 +2,7 @@
 
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import type { NewSectionValues } from "@/components/sections/new-section-values";
+import type { NewSectionValues } from "@/lib/templates/library/new-section-values";
 import { WriteSectionForm } from "@/components/sections/WriteSectionForm";
 import { useToast } from "@/components/ui";
 import { createSectionAction } from "../actions/create-section-action";

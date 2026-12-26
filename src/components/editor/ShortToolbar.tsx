@@ -12,6 +12,8 @@ const ALIGNS = [["left", "Left", "Align left"], ["center", "Centre", "Align cent
 
 export interface ShortToolbarProps {
   editor: Editor;
+  /** Offers the fields to put in. A document has its values already. */
+  fields?: boolean;
   /** The list of people of the section the cursor is in. */
   repeat?: SectionRepeat | null;
   /** Asked before a control that changes the text: false when there is no text to change, which it then says itself. field: it is the menu that puts in a field. */
@@ -20,8 +22,8 @@ export interface ShortToolbarProps {
   children: ReactNode;
 }
 
-// The toolbar of a section of the library and of a template: what most changes need, in one row, and the rest under More.
-export function ShortToolbar({ editor, repeat, mayChange, children }: ShortToolbarProps) {
+// The toolbar of a section of the library, of a template and of a document: what most changes need, in one row, and the rest under More.
+export function ShortToolbar({ editor, fields = true, repeat, mayChange, children }: ShortToolbarProps) {
   const [more, setMore] = useState(false);
   const ask = (field: boolean) => {
     const stop = (event: SyntheticEvent) => {
@@ -44,9 +46,11 @@ export function ShortToolbar({ editor, repeat, mayChange, children }: ShortToolb
           </ToolbarButton>
         ))}
       </span>
-      <span className="tpl-group" {...ask(true)}>
-        <InsertFieldMenu editor={editor} repeat={repeat} />
-      </span>
+      {fields ? (
+        <span className="tpl-group" {...ask(true)}>
+          <InsertFieldMenu editor={editor} repeat={repeat} />
+        </span>
+      ) : null}
       <button type="button" className="btn sm" aria-expanded={more} onClick={() => setMore(!more)}>
         {more ? "Less" : "More"}
       </button>

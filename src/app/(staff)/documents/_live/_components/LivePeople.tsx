@@ -15,8 +15,8 @@ export interface LivePeopleProps {
   offered: Readonly<Record<string, readonly Party[]>>;
   /** Everybody on the company's record, whatever their posts. */
   everyone: readonly Party[];
-  /** The page has a card of its own for the resolutions. */
-  ownResolutions?: boolean;
+  /** Its only resolution is the blank one in the text, which is no list. */
+  withoutResolutions?: boolean;
   /** The person being read from the records, during which the switches wait. */
   busy: string | null;
   onPerson: (list: string, key: string, name: string, on: boolean) => void;
@@ -32,8 +32,8 @@ export interface LivePeopleProps {
 
 // Who the repeated sections of a document print for: a switch for each person, and Add person for anybody else. Switched off, their text is kept for later. A document that
 // repeats for nobody has no card.
-export function LivePeople({ state, offered, everyone, ownResolutions = false, busy, onPerson, onAdded, onDetail, asked, under }: LivePeopleProps) {
-  return livePeopleLists(state, offered, everyone).filter(({ repeat }) => !(ownResolutions && repeat === "resolutions")).map(({ list, repeat, title, subtitle, posts, rows }) => {
+export function LivePeople({ state, offered, everyone, withoutResolutions = false, busy, onPerson, onAdded, onDetail, asked, under }: LivePeopleProps) {
+  return livePeopleLists(state, offered, everyone).filter(({ repeat }) => !(withoutResolutions && repeat === "resolutions")).map(({ list, repeat, title, subtitle, posts, rows }) => {
     const printed = printedPersonDetails(state, list);
     const roles = [...new Set([...posts, ...[...(offered[list] ?? []), ...everyone].flatMap((party) => party.roles)])];
     return (

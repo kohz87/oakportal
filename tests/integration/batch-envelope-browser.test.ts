@@ -94,7 +94,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate, then Create envelope in Ch
 
   it("a blank and a document nobody opened are said before Generate and after it, and a blank one goes in no envelope until it is filled in", async () => {
     await start([t.papers, t.letterAsking], [t.companies[0]!]);
-    await has("2 documents, 2 orange fields still blank, 1 not opened yet.");
+    await has("2 orange fields still to fill in, 1 document not opened yet.");
     await button("Generate");
     await has("Documents generated");
     expect(await said()).toContain("Not opened yet.");

@@ -6,7 +6,6 @@ import { db } from "@/lib/db/client";
 import { chosenSections } from "@/lib/live-doc/chosen-sections";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
-import { isItemSection } from "@/lib/templates/resolutions/is-item-section";
 import type { ResolutionItem, ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
@@ -16,7 +15,7 @@ import { openSetupDocuments } from "@/server/generation/setup/open-setup-documen
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { restoreTemplateVersion } from "@/server/templates/versions/restore-template-version";
 import { loadSectionWordings } from "@/server/templates/library/load-section-wordings";
-import { listClauseChoices } from "@/server/templates/list-clause-choices";
+import { listLibrarySections } from "@/server/templates/library/list-library-sections";
 import { renderTemplatePdf } from "@/server/templates/render-template-pdf";
 import { templateAsSections } from "@/server/templates/template-as-sections";
 import { updateTemplate } from "@/server/templates/update-template";
@@ -97,16 +96,16 @@ describe("the resolutions of a document before it is made (integration)", () => 
     const items = t.preset.sections.map((item) => (item.id === "two" ? { ...item, on: false as const } : item));
     expect((await t.make({ ...t.own({ subject: "", items }) })).result.status).toBe("GENERATED");
     const missing = await t.open(t.own({ subject: "", items: [{ id: "x", kind: "PARTIAL", heading: "ZZ X", partialId: "no-such-clause" }] }));
-    expect(missing.documents[0]!.resolutions!.problems).toEqual({ x: "Its standard clause is not in this workspace." });
+    expect(missing.documents[0]!.resolutions!.problems).toEqual({ x: "Its section is not in the library any more." });
   });
 
   it("whose clause has only text from before the editor say so, and not that it has none", async () => {
     const t = await setup("res-older-text");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { contentJson: Prisma.DbNull, content: "<p>RESOLVED that the office move.</p>" } });
     const { documents } = await t.open();
-    expect(documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it.");
+    expect(documents[0]!.resolutions!.problems.two).toBe("Its section “ZZ zz-office” holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it.");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { content: "<p> </p>" } });
-    expect((await t.open()).documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” has no text yet.");
+    expect((await t.open()).documents[0]!.resolutions!.problems.two).toBe("Its section “ZZ zz-office” has no text yet.");
   });
 
   it("have an optional part of a clause switched by a tick of its own, which means nothing once the resolution is gone", async () => {
@@ -114,14 +113,15 @@ describe("the resolutions of a document before it is made (integration)", () => 
     const line = (words: string) => ({ type: "paragraph", content: [{ type: "text", text: words }] });
     await db.templatePartial.update({ where: { id: t.office.id }, data: { contentJson: { type: "doc", content: [line("RESOLVED to move."), { type: "oakSection", attrs: newSectionAttrs("extra", "ZZ Extra", "off"), content: [line("ZZ and to tell everybody.")] }] } } });
     const [extra] = chosenSections((await t.open()).documents[0]!.live).filter(({ attrs }) => attrs.title === "ZZ Extra");
-    expect(isItemSection(extra!.attrs, ["one", "two"])).toBe(false);
     const ticks = (id: string) => ({ sections: { batch: {}, companies: { [t.company.id]: { [t.template.id]: { [id]: true } } } } });
     expect(page((await t.open()).documents[0]!.live)).not.toContain("tell everybody");
     const { documents } = await t.open(ticks(extra!.attrs.id));
     expect(page(documents[0]!.live)).toContain("RESOLVED to move. ZZ and to tell everybody.");
     expect(text((await t.make(ticks(extra!.attrs.id), documents[0]!.live)).stored.content)).toContain("ZZ and to tell everybody.");
     expect(page((await t.open({ ...ticks(extra!.attrs.id), ...t.own({ subject: "", items: [t.preset.sections[0]!] }) })).documents[0]!.live)).not.toContain("tell everybody");
-    await expect(t.open(ticks("no-such-section"))).rejects.toThrow("not in its template any more");
+    // One that is no part of a resolution and not in the template stops the document, and the page can leave it out.
+    expect((await t.open(ticks("no-such-section"))).problems).toMatchObject([{ sectionId: "no-such-section", templateId: t.template.id }]);
+    await expect(t.make(ticks("no-such-section"))).rejects.toThrow("was switched on here");
   });
 
   it("that were all taken out do not come back from older typed text", async () => {
@@ -261,9 +261,9 @@ describe("what a list of sections can take from the library (integration)", () =
     await expect(loadSectionWordings(t.ctx, ["zz-bank"])).rejects.toThrow("“ZZ zz-bank” is still a Word file");
   });
 
-  it("offers headings of numbered ones for a document", async () => {
+  it("is offered with its kind and first words, and one without words says so instead of going in", async () => {
     const t = await setup("res-choices");
     await db.templatePartial.create({ data: { workspaceId: t.workspaceId, name: "a-letter", content: "", placeholders: [], category: "OTHER", createdById: t.userId } });
-    expect((await listClauseChoices(t.ctx)).map(({ name, heading, forResolutions }) => [name, heading, forResolutions])).toEqual([["ZZ zz-bank", "OPENING OF BANK ACCOUNT", true], ["ZZ zz-office", "CHANGE OF OFFICE", true], ["a-letter", "a-letter", false]]);
+    expect((await listLibrarySections(t.ctx)).map(({ label, kind, stop }) => [label, kind, stop])).toEqual([["a-letter", "ordinary", "empty"], ["ZZ zz-bank", "resolution", undefined], ["ZZ zz-office", "resolution", undefined]]);
   });
 });

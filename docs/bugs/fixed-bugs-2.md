@@ -391,13 +391,13 @@ Each test was seen to fail with its fix taken out.
 
 | Bug | Pinned by |
 |---|---|
-| A resolution template opened with an empty "Heading / Wording" although its standard resolutions were stored with it | setup-resolutions.test.ts, generate-resolutions-browser.test.ts |
+| A resolution template opened with an empty "Heading / Wording" although its standard resolutions were stored with it | setup-resolutions.test.ts, generate-sections-browser.test.ts |
 | A date whose look was stored without all its parts printed whole | date-look.invariants.test.ts |
 | "Has no text yet" was said for every reason a template gives no document, also for an agreement's template of many pages | setup-agreement.test.ts |
-| A document read again kept its sections in the old order on the page | put-live-document.invariants.test.ts, generate-resolutions-browser.test.ts |
+| A document read again kept its sections in the old order on the page | put-live-document.invariants.test.ts, generate-sections-browser.test.ts |
 | "Dated this 25 Dec 2026 day of 25 Dec 2026": a template converted before dates and letters were carried over from Word stayed in use, and nothing said so | setup/templates/[id]/page.test.tsx, convert/page.test.tsx |
 | Resolutions typed without "##", and those an automation or an agent gave, gave way to the template's own | start-resolutions.invariants.test.ts, setup-resolutions.test.ts, automation-prepare-document.test.ts |
-| Words written in the blank resolution, or in the typed ones of an older draft, were lost when the list changed | follow-resolutions.invariants.test.ts, generate-resolutions-browser.test.ts |
+| Words written in the blank resolution, or in the typed ones of an older draft, were lost when the list changed | follow-sections.invariants.test.ts, generate-sections-browser.test.ts |
 | A resolution that was on did not print where the place for resolutions was off by default | start-resolutions.invariants.test.ts |
 | A Word template that starts with standard clauses opened blocked by them, each to be taken out by hand | word-template-features.test.ts |
 | A stored resolution that could not be read was missing in silence | start-resolutions.invariants.test.ts |
@@ -405,9 +405,9 @@ Each test was seen to fail with its fix taken out.
 | An optional part of a standard clause had no switch, and a draft with ticks of a removed resolution could not be made | LiveDesk.test.tsx, setup-resolutions.test.ts |
 | Lines on the page of Generate documents broke elsewhere than in print, for the workspace's margins and Letter | live-paper-browser.test.ts |
 | "Preview PDF" of a template left out the resolutions it starts with | setup-resolutions.test.ts |
-| After Resume, the answer to a question that comes from a resolution's clause looked blank although the draft held it | generate-resolutions-browser.test.ts |
-| An older draft with typed resolutions lost a heading or a wording somebody had changed in its small box, and showed resolutions again whose place was switched off | follow-resolutions.invariants.test.ts, setup-resolutions.test.ts |
-| The browser tests of Generate documents looked for a list button and step names from before the three steps | generate-resolutions-browser.test.ts |
+| After Resume, the answer to a question that comes from a resolution's clause looked blank although the draft held it | generate-sections-browser.test.ts |
+| An older draft with typed resolutions lost a heading or a wording somebody had changed in its small box, and showed resolutions again whose place was switched off | follow-sections.invariants.test.ts, setup-resolutions.test.ts |
+| The browser tests of Generate documents looked for a list button and step names from before the three steps | generate-sections-browser.test.ts |
 | Turning on a new version of a Word template left the older version on too: two of one name | switch-template.test.ts |
 | The note on an older conversion led to a page that is not there when the Word template was in the recycle bin or deleted, and to converting again when a newer version was made already | older-conversions.test.ts, page.test.tsx of the template |
 | Nothing listed the templates an older converter had made | page.test.tsx of the template list, older-conversions.test.ts |
@@ -522,3 +522,5 @@ Each test was seen to fail with its fix taken out.
 | The paper of a template kept the library's old words after they changed, also through Publish | tests/template-page-truth-browser.test.ts |
 | On a phone the section chosen in the list stayed behind the bars; a row moved by the arrow keys left the screen; Remove lost the keyboard | tests/template-page-truth-browser.test.ts |
 | Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |
+| A draft could not be saved any more once somebody added a section for each director, took a director out and then removed the section | live-sections.invariants.test.ts, draft-sections.invariants.test.ts |
+| A saved draft with a switch for a section its template no longer had did not open | document-sections.test.ts |

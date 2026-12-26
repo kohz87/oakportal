@@ -1,5 +1,6 @@
 "use client";
 
+import { closeHistory } from "@tiptap/pm/history";
 import { NodeSelection, EditorState, type Transaction } from "@tiptap/pm/state";
 import { useEditor } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -11,7 +12,6 @@ import { putLiveDocument } from "@/components/editor/put-live-document";
 import { readLiveEditor } from "@/components/editor/read-live-editor";
 import { useToast } from "@/components/ui/useToast";
 import { applyLiveRules } from "@/lib/live-doc/apply-live-rules";
-import { chosenSections } from "@/lib/live-doc/chosen-sections";
 import { dropOtherYearFees } from "@/lib/live-doc/drop-other-year-fees";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import type { LivePerson, LiveState } from "@/lib/live-doc/live-state-schema";
@@ -20,15 +20,14 @@ import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
 import { replacePerson } from "@/lib/live-doc/people/replace-person";
 import { textSectionIds } from "@/lib/live-doc/text-section-ids";
-import { toggleSection } from "@/lib/live-doc/toggle-section";
 import { letterRule } from "@/lib/templates/letter/letter-rule";
 import type { FieldAttrs } from "@/lib/templates/sections/oak-node-schemas";
-import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { newSignatureId } from "@/lib/templates/signatures/new-signature-id";
 import type { DeskReader } from "./desk-types";
 import { movedSectionsText } from "./moved-sections-text";
 import { scrollToPlace } from "./scroll-to-place";
 import { setLiveValues, type LiveValues } from "./set-live-values";
+import { useDeskSections } from "./use-desk-sections";
 
 export interface LiveDeskOptions {
   /** The document to start from. Another one needs another desk (a key). */
@@ -104,15 +103,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
     toast(movedSectionsText(moved), { key: "live-document", action: { label: "Undo", onClick: undo } });
     return true;
   };
-  const switchSection = (id: string, on: boolean) => {
-    if (!editor) return;
-    const now = readLiveEditor(editor.state.doc);
-    const next = toggleSection(now, id, on, "person");
-    if (next === now) return toast("A document needs at least one section, so the last one stays.", { key: "live-document" });
-    put(next);
-    const title = "“" + sectionLabel(chosenSections(live).find(({ attrs }) => attrs.id === id)!.attrs.title) + "”";
-    toast(on ? title + " is back, with any edits it had. Numbers updated." : title + " is off. Its text and edits are kept.", { key: "live-document" });
-  };
+  const sections = useDeskSections({ editor, live, put, decide: (next) => decide(next).live, held });
   const setPerson = async (list: string, key: string, name: string, on: boolean) => {
     if (!editor) return;
     const isTheirs = (one: LivePerson) => personRecordKey(one.key) === key;
@@ -136,10 +127,13 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
     put(next);
     toast(on ? name + (back ? " is back, with any edits their part had." : " is added.") : name + " is taken out. Their text and edits are kept.", { key: "live-document" });
   };
-  // Shows the document as it was read again: no step for Undo, and nobody's change. Undo cannot cross other sections or people than it knows, so then it starts anew.
-  const showRead = (next: LiveDocument) => {
+  // Shows the document as it was read again: no step for Undo, and nobody's change. Undo cannot cross other sections or people than it knows, so then it starts anew. step: somebody just added sections, which came
+  // with this reading, so it is their step: Undo takes them out again.
+  const showRead = (next: LiveDocument, step = false) => {
     if (!editor) return;
-    const tr = putLiveDocument(editor.state, next, true).setMeta("addToHistory", false).setMeta("liveRead", true);
+    const tr = putLiveDocument(editor.state, next, true).setMeta("liveRead", true);
+    if (step) return editor.view.dispatch(closeHistory(tr));
+    tr.setMeta("addToHistory", false);
     const same = textSectionIds(editor.state.doc.attrs.live as LiveState).join() === textSectionIds(next.state).join();
     if (same) return editor.view.dispatch(tr);
     editor.view.updateState(EditorState.create({ doc: tr.doc, selection: tr.selection, plugins: editor.state.plugins }));
@@ -176,7 +170,7 @@ export function useLiveDesk({ live: opened, made, read, userId, reader, held, se
   useEffect(() => {
     showLatest.current = showRead;
   });
-  return { editor, doc, live, popAt, setPopAt, picking, change, switchSection, setPerson, showLatest, markPlace, placeAt, placeOf, goTo, nextBlank };
+  return { editor, doc, live, popAt, setPopAt, picking, change, sections, setPerson, showLatest, markPlace, placeAt, placeOf, goTo, nextBlank };
 }
 
 export type LiveDeskState = ReturnType<typeof useLiveDesk>;

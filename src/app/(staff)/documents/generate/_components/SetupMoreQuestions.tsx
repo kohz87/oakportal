@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { answerMark } from "../../_live/_lib/answer-mark";
@@ -13,6 +14,8 @@ export interface SetupMoreQuestionsProps {
   state: WizardState;
   change: (next: (now: WizardState) => WizardState) => WizardState;
   problems: Readonly<Record<string, string>>;
+  /** A question that is asked before them. */
+  first?: ReactNode;
 }
 
 // None of them is a blank on the page.
@@ -20,12 +23,13 @@ const NONE: ReadonlySet<string> = new Set();
 
 // The questions with no place of their own in the text, because the answer decides what is printed. The page follows as
 // soon as it is read again.
-export function SetupMoreQuestions({ specs, at, state, change, problems }: SetupMoreQuestionsProps) {
-  if (specs.length === 0) return null;
+export function SetupMoreQuestions({ specs, at, state, change, problems, first = null }: SetupMoreQuestionsProps) {
+  if (specs.length === 0 && !first) return null;
   const { masterValues } = documentAnswers(state, at);
   return (
     <Card title="What it says" subtitle="These answers decide what the text holds.">
       <div className="live-questions">
+        {first}
         {specs.map((spec) => {
           const value = masterValues[spec.key] ?? "";
           const mark = answerMark(NONE, spec.key, value);

@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { noResolutionPlaceText } from "@/lib/templates/resolutions/no-resolution-place-text";
 import { readItemResolutions } from "@/lib/templates/resolutions/read-item-resolutions";
+import { readItemArrangement } from "@/lib/templates/sections/read-item-arrangement";
 import { readItemAgreement } from "./agreement/read-item-agreement";
 import { withChosenAgreement } from "./agreement/with-chosen-agreement";
 import { documentTemplate } from "./resolutions/document-template";
@@ -37,7 +38,7 @@ export async function loadBatchItemContext(ctx: Ctx, batchId: string, itemId: st
     const own = readItemResolutions(row.configuration) ?? undefined;
     // Only what this document itself prints can stop it.
     const tell = row.generatedDocumentId === document.id ? undefined : () => undefined;
-    return [documentTemplate(ctx, { template, own, master: { ...shared, ...readOwnValues(row.configuration) }, preset: null, partials, evenBinned }, tell).then((made) => ({ id: row.generatedDocumentId, ...made }))];
+    return [documentTemplate(ctx, { template, own, sections: readItemArrangement(row.configuration), master: { ...shared, ...readOwnValues(row.configuration) }, preset: null, partials, evenBinned }, tell).then((made) => ({ id: row.generatedDocumentId, ...made }))];
   }));
   const mine = sources.find((one) => one.id === document.id)!;
   // The text of its template may not be the one it was started with (load-batch-templates.ts).

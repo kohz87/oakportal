@@ -45,10 +45,6 @@
 /* The template editor with sections: the list and the chosen section's settings at the left, the text at the right. The paper keeps the width it prints on, and the left column gives way down to 300px. */
 .tpl-two{display:grid;grid-template-columns:minmax(300px,400px) minmax(min(var(--doc-width,794px),100% - 330px),1fr);gap:30px;align-items:start}
 .tpl-side{display:flex;flex-direction:column;gap:22px;min-width:0}.tpl-side .seg{align-self:flex-start}
-.tpl-sec-list{margin:0 -14px}
-.tpl-sec-pick{display:block;width:100%;text-align:left;border:0;background:none;border-radius:14px;padding:13px 14px;cursor:pointer;font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
-.tpl-sec-pick:hover{background:var(--soft)}.tpl-sec-pick.on{background:var(--chosenBg)}
-.tpl-sec-use{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
 .tpl-sec-names{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 calc(var(--dock-h) + 96px)}
 .tpl-paper .tpl-sec+.tpl-sec{margin-top:22px}
@@ -81,10 +77,10 @@
 @keyframes oak-field-now{from{background:#86EFAC}}.tpl-paper .oak-field-now{animation:oak-field-now 1.8s}@media (prefers-reduced-motion:reduce){.tpl-paper .oak-field-now{animation-duration:1ms}}
 .live-paper .ProseMirror :is(p,h1,h2,h3).oak-own{position:relative}.live-paper .oak-own::after{content:"";position:absolute;left:-14px;top:1px;bottom:1px;width:3px;border-radius:2px;background:#A78BFA}.live-paper .tpl-num.oak-own::after{left:calc(-36pt - 14px)}
 .live-strip{width:100%;max-width:var(--doc-width,794px);min-height:38px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:13.5px;color:var(--muted)}.live-strip-end{margin-left:auto}.live-warn{color:var(--amber)}
-/* A live document on its screen: the page at the left, its questions at the right, all one page that scrolls once. The questions stay in sight only while all of them fit (use-side-in-sight.ts). The paper keeps the width it prints on, and the questions give way down to 300px. On a phone they follow the page. */
+/* A live document on its screen: the page at the left, its questions at the right, all one page that scrolls once. The questions stay in sight only while all of them fit (use-side-in-sight.ts). The paper keeps the width it prints on, and the questions give way down to 300px. On a phone one of the two shows, with a switch above them. */
 .live-two[data-paper=LETTER],.fill-desk:has([data-paper=LETTER]){--doc-width:8.5in}
 .live-two,.fill-desk{display:grid;grid-template-columns:minmax(min(var(--doc-width,794px),100% - 328px),1fr) minmax(300px,400px);gap:20px 28px;align-items:start}.live-two:has(>.live-side:empty),.fill-desk:has(.live-side:empty){grid-template-columns:minmax(0,1fr)}.live-two>.live-side:empty{display:none}
-.live-page{display:flex;flex-direction:column;gap:14px;min-width:0}.live-side{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:calc(var(--top-h,0px) + 12px)}.live-side[data-fits]{position:sticky;top:calc(var(--top-h,0px) + 16px)}.live-jump{display:none}
+.live-page{display:flex;flex-direction:column;gap:14px;min-width:0}.live-side{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:calc(var(--top-h,0px) + 12px)}.live-side[data-fits]{position:sticky;top:calc(var(--top-h,0px) + 16px)}.live-view{display:none}.live-page:not(:has(.oak-own)) .live-own-note{display:none}
 .live-side>*{flex:0 0 auto}.live-box{display:flex;flex-direction:column;gap:6px;min-width:0}.live-links{display:flex;flex-wrap:wrap;gap:2px 10px}.live-link{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--blue);cursor:pointer;text-align:left;overflow-wrap:anywhere}.live-link:hover{text-decoration:underline}
 .live-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}.live-details>summary::-webkit-details-marker{display:none}.live-details>summary h2{margin:0}.live-details>summary::after{content:"Show";font-size:13.5px;font-weight:600;color:var(--blue)}.live-details[open]>summary::after{content:"Hide"}.live-details[open]>summary{margin-bottom:18px}
 /* A box reached by keyboard stops clear of the bar on top and the bar at the foot. */
@@ -94,20 +90,18 @@
 .person-details{display:flex;flex-direction:column;gap:12px;margin:2px 0 14px 46px}.add-person{padding-top:14px}.add-person-open{display:flex;flex-direction:column;gap:8px}.add-person-open>b{font-size:13.5px}.add-person .check-row{flex-wrap:wrap;row-gap:2px}.add-person .check-row>.sub{flex:1 0 100%;margin:0;padding-left:26px;overflow-wrap:anywhere}.add-person-open>.sub,.add-person-open>.acts{margin:0}
 /* A document that cannot be made yet, with what decides it beside it: two cards of one height. */
 .fill-panel>.doc-panel,.doc-panel+.live-side{align-self:stretch}.doc-panel+.live-side>.card{flex:1 1 auto}
-/* A resolution in its list: its switch, and its menu at the end of the line. */
-.res-items{list-style:none;margin:0;padding:0}.res-items:empty{display:none}.res-row{display:flex;align-items:flex-start;gap:8px}.res-row>.tgl{flex:1 1 auto;min-width:0;border-bottom:0}.res-row>.colsel{flex:none;margin-top:6px}.res-items>.live-switch>.form-warn{margin:0 0 10px 46px}.tpl-sec-list.res-clauses{margin:0}
 /* How a question stands, beside the page: a dot, the edge of its box and, in the line under it, the words. */
 .field:is(.mark-open,.mark-filled,.mark-quiet)>span[id]:first-child{display:block!important}.field:is(.mark-open,.mark-filled,.mark-quiet)>span[id]:first-child::before{content:"";display:inline-block;box-sizing:border-box;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--green)}
 .field.mark-open>span[id]:first-child::before{background:var(--orange)}.field.mark-quiet>span[id]:first-child::before{background:none;border:1.5px solid var(--faint)}
 .field.mark-open .input:not([aria-invalid=true]){box-shadow:inset 0 0 0 1.5px var(--orange)}.live-open,.foot-note.live-open{color:var(--orange);font-weight:600}
 .tpl-paper .oak-field-on{outline:1.5px solid #4338CA;outline-offset:-1.5px}
 @media (max-width:1240px){.live-two,.fill-desk{grid-template-columns:minmax(min(var(--doc-width,794px),100% - 318px),1fr) minmax(300px,350px);gap:18px}}
-@media (max-width:859.98px){.live-two,.fill-desk{display:flex;flex-direction:column;align-items:stretch}.live-side[data-fits]{position:static}.live-page .tpl-toolbar{position:static}.live-jump{display:inline}}
+@media (max-width:859.98px){.live-two,.fill-desk{display:flex;flex-direction:column;align-items:stretch}.live-side[data-fits]{position:static}.live-page .tpl-toolbar{position:static}.live-view{display:block;order:-1}.live-two[data-view=paper]>.live-side,.live-two[data-view=side]>.live-page{display:none}}
 /* A made document at the last step: its tabs over its own editor, whose bar with Save and what follows stays at the foot. */
 .draft-desk{display:flex;flex-direction:column;min-width:0}.draft-desk>[id]{min-width:0}.draft-done{display:flex;flex-wrap:wrap;gap:10px}.doc-tabs+[role=tabpanel]>.card{border-top-left-radius:0}.fill-step>.sent-row.boxed{background:var(--card);box-shadow:var(--shadow)}.doc-tabs+[role=tabpanel] :is(.live-page,.tpl-editor)>.tpl-toolbar:first-child{border-top-left-radius:0}
 /* Generate documents: the tabs of the documents stand over the page and joined to its toolbar, with the questions beside both. */
 .fill-desk{row-gap:0;grid-template-rows:auto 1fr}.fill-panel,.fill-panel>.live-two{display:contents}.fill-desk>.doc-tabs,.fill-desk .live-page,.fill-panel>.card{grid-column:1}.fill-desk .live-side{grid-column:2;grid-row:1/span 2}.doc-tabs+.fill-panel :is(.tpl-toolbar,.live-page>.card:first-child,.doc-panel){border-top-left-radius:0}.fill-panel .tpl-toolbar{z-index:19}
-@media (max-width:859.98px){.fill-desk{gap:0}.fill-desk .live-side{margin-top:18px}.doc-tabs+.fill-panel .live-page{padding-top:0}}
+@media (max-width:859.98px){.fill-desk{gap:0}.fill-desk .live-side{margin-top:18px}.doc-tabs+.fill-panel .live-page{padding-top:0}.fill-desk .live-view{margin-bottom:14px}.fill-desk .live-two[data-view=side] .live-side{margin-top:14px}}
 @media (max-width:600px){.live-strip{gap:4px 12px}.live-strip-end{font-size:12px}}
 .live-questions{display:flex;flex-direction:column;gap:22px}.live-answer{display:flex;flex-direction:column;gap:6px}
 .live-pop{position:absolute;z-index:45;width:360px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:22px;border-radius:18px;background:var(--card);box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35)}.live-pop>form,.live-pop>div{display:flex;flex-direction:column;gap:16px}.live-pop>div>h3,.live-pop>div>p{margin:0}.live-pop .btn{justify-content:center}.live-pop-from{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}

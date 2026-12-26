@@ -13,8 +13,8 @@ export function useSetupReader({ companyId, templateId }: DocumentAt, latest: ()
   return useMemo(() => {
     const ref = () => {
       const { own, versions } = latest();
-      const { resolutions } = ownAnswers(own, { companyId, templateId });
-      return { companyId, templateId, templateVersions: versions, ...(resolutions ? { resolutions } : {}) };
+      const { resolutions, sections } = ownAnswers(own, { companyId, templateId });
+      return { companyId, templateId, templateVersions: versions, ...(resolutions ? { resolutions } : {}), ...(sections ? { sections } : {}) };
     };
     return {
       answer: async (key, answer) => {

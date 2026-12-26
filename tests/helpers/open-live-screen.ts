@@ -34,6 +34,8 @@ const ACTIONS: Record<string, string> = {
   "save-live-document-action": `export const saveLiveDocumentAction = async (input) => { if (window.refuse) return { ok: false, error: window.refuse, fieldErrors: {} }; window.saves.push(input); await window.hold; return { ok: true, revision: input.revision + 1, number: input.revision + 1 }; };`,
   "pick-live-answer-action": `export const pickLiveAnswerAction = async ({ answer }) => (window.asked.push(answer), { ok: true, values: window.picks[answer.person ?? answer.fee] });`,
   "pick-live-people-action": `export const pickLivePeopleAction = async ({ person }) => (window.picks[person] ? { ok: true, people: window.picks[person] } : { ok: false, error: "ZZ has left.", fieldErrors: {} });`,
+  "load-section-picks-action": `export const loadSectionPicksAction = async () => ({ ok: true, sections: window.library ?? [] });`,
+  "pick-live-sections-action": `export const pickLiveSectionsAction = async (input) => (window.asked.push(input), window.piece ? { ok: true, section: window.piece } : { ok: false, error: "ZZ not prepared.", fieldErrors: {} });`,
   "search-party-contacts-action": `export const searchPartyContactsAction = async () => ({ ok: true, parties: [] });`,
 };
 

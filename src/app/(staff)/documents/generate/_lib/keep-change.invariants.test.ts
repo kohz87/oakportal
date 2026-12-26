@@ -8,12 +8,15 @@ import { addPerson } from "@/lib/live-doc/people/add-person";
 import { removePerson } from "@/lib/live-doc/people/remove-person";
 import { toLivePerson } from "@/lib/live-doc/people/to-live-person";
 import { printFieldValue } from "@/lib/live-doc/print-field-value";
+import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
+import { moveLiveSection } from "@/lib/live-doc/sections/move-live-section";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { toggleSection } from "@/lib/live-doc/toggle-section";
 import type { CompanyAnswer, CompanyQuestion } from "@/lib/templates/company-answers/company-answer-types";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer";
 import { pickRecordKey } from "@/lib/templates/party/pick-record-key";
+import { arrangeSections } from "@/lib/templates/sections/arrange-sections";
 import { decideSections } from "@/lib/templates/sections/decide-sections";
 import { listSections } from "@/lib/templates/sections/list-sections";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
@@ -28,6 +31,7 @@ import type { DocumentAt } from "./document-at";
 import { documentAnswers } from "./document-answers";
 import { keepChange } from "./keep-change";
 import { layWording } from "./lay-wording";
+import { ownAnswers } from "./own-answers";
 import { pickedValues } from "./picked-values";
 import { setOwnAnswer } from "./set-own-answer";
 import { INITIAL_WIZARD_STATE, type WizardState } from "./wizard-types";
@@ -74,11 +78,13 @@ function make(state: WizardState, at: DocumentAt): LiveDocument {
   const typed = Object.fromEntries(SHARED.map((spec) => [spec.key, printFieldValue(spec, master[spec.key] ?? "")]));
   const name = answers["company.name"];
   const data = { ...typed, ...nominee(answers["nominee.name"]), company: { name: name && "text" in name ? name.text : "ZZ " + at.companyId, uen: "ZZ1" } };
-  const sections = listSections(TEMPLATES[at.templateId]!);
+  const mine = ownAnswers(state.own, at).sections;
+  const template = arrangeSections(TEMPLATES[at.templateId]!, mine?.order ?? [], [], false);
+  const sections = listSections(template);
   const people = (picked[LIST] ?? []).map(pickRecordKey);
   const decisions = decideSections(sections, { person: state.sectionTicks.companies[at.companyId]?.[at.templateId], batch: state.sectionTicks.batch[at.templateId], values: sectionRuleValues(sections, data) });
   return makeLiveDocument({
-    template: TEMPLATES[at.templateId]!, partials: new Map(), data, specs: SPECS, peopleIdKeys: {}, idKeys: {}, companyName: "ZZ", at: "2026-12-23T01:02:03.000Z", byId: null, decisions,
+    template, partials: new Map(), data, specs: SPECS, peopleIdKeys: {}, idKeys: {}, companyName: "ZZ", at: "2026-12-23T01:02:03.000Z", byId: null, decisions,
     changed: new Set(name ? ["company.name"] : []),
     people: { [LIST]: people.map((key) => listed(key, formatPersonAnswer(personAnswers[LIST]?.[key]?.shares ?? "", "number").text)) },
   });
@@ -87,7 +93,7 @@ const print = (live: LiveDocument) => renderLiveHtml(live);
 const START: WizardState = { ...INITIAL_WIZARD_STATE, companyIds: COMPANIES, templateIds: Object.keys(TEMPLATES), companyAnswers: { one: { "nominee.name": { person: "officer:a", origin: "listed" } } }, people: { one: { [LIST]: ["officer:a", "officer:b"] }, two: { [LIST]: ["officer:b"] } } };
 const EVERY: DocumentAt[] = COMPANIES.flatMap((companyId) => Object.keys(TEMPLATES).map((templateId) => ({ companyId, templateId })));
 
-type Edit = { kind: "date" | "fee" | "bank" | "name" | "typed nominee" | "picked nominee" | "tick" | "person" | "shares"; value: string; on: boolean };
+type Edit = { kind: "date" | "fee" | "bank" | "name" | "typed nominee" | "picked nominee" | "tick" | "move" | "person" | "shares"; value: string; on: boolean };
 const word = fc.stringMatching(/^[A-Za-z][A-Za-z ]{0,6}[A-Za-z]$/);
 const edit: fc.Arbitrary<Edit> = fc.oneof(
   fc.record({ kind: fc.constant("date" as const), value: fc.constantFrom("", "1 Dec 2026", "3 Feb 2027"), on: fc.boolean() }),
@@ -95,7 +101,7 @@ const edit: fc.Arbitrary<Edit> = fc.oneof(
   fc.record({ kind: fc.constant("picked nominee" as const), value: fc.constantFrom(...Object.keys(NAMES)), on: fc.boolean() }),
   fc.record({ kind: fc.constantFrom("person" as const), value: fc.constantFrom(...Object.keys(NAMES)), on: fc.boolean() }),
   fc.record({ kind: fc.constant("shares" as const), value: fc.constantFrom("", "1,000", "7"), on: fc.boolean() }),
-  fc.record({ kind: fc.constantFrom("bank" as const, "name" as const, "typed nominee" as const, "tick" as const), value: word, on: fc.boolean() }),
+  fc.record({ kind: fc.constantFrom("bank" as const, "name" as const, "typed nominee" as const, "tick" as const, "move" as const), value: word, on: fc.boolean() }),
 );
 // The change as the page makes it, with its rules.
 function apply(live: LiveDocument, { kind, value, on }: Edit): LiveDocument {
@@ -105,6 +111,7 @@ function apply(live: LiveDocument, { kind, value, on }: Edit): LiveDocument {
   if (kind === "picked nominee") return put(picked(nominee({ person: value })));
   if (kind === "name") return put({ "company.name": typedValue(value) });
   if (kind === "tick") return toggleSection(live, live.state.sectionOrder.includes("nominee") ? "nominee" : "all", on, "person");
+  if (kind === "move") return moveLiveSection(live, baseSectionIds(live.state)[value.length % baseSectionIds(live.state).length]!, on ? 0 : value.length % 3);
   const people = live.state.people[LIST]!;
   if (kind === "shares") return people[0] ? put({ "item.shares": typedValue(value) }, { list: LIST, key: people[0].key }) : live;
   if (kind === "person") {

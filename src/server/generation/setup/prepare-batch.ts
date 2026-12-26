@@ -78,14 +78,14 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
   const sources = new Map<string, DocumentTemplate>();
   for (const { id } of companies) for (const template of picked) {
     const mine = ownOf(id, template.id);
-    sources.set(id + "|" + template.id, await documentTemplate(ctx, { template, own: mine?.resolutions, master: { ...args.masterValues, ...mine?.masterValues }, preset: template.resolutionPreset, partials: clauses, ticks: { ...args.sections.batch[template.id], ...args.sections.companies[id]?.[template.id] } }, tell));
+    sources.set(id + "|" + template.id, await documentTemplate(ctx, { template, own: mine?.resolutions, sections: mine?.sections, master: { ...args.masterValues, ...mine?.masterValues }, preset: template.resolutionPreset, partials: clauses, ticks: { ...args.sections.batch[template.id], ...args.sections.companies[id]?.[template.id] } }, tell));
   }
   for (const { id } of companies) refuseLostResolutions(picked.map((template) => ({ template, made: sources.get(id + "|" + template.id)!, mine: ownOf(id, template.id) })), args.masterValues, tell);
   const templatesRaw = new Map(picked.map((template) => [template.id, template.contentJson]));
   const templatesOf = (companyId: string) => picked.flatMap((template) => sources.get(companyId + "|" + template.id)?.template ?? []);
   // Those of one template that read alike count once.
   const templates = [...new Map(companies.flatMap(({ id }) => templatesOf(id)).map((template) => [template.id + JSON.stringify(template.sections.map(({ attrs }) => attrs.id)), template])).values()];
-  checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates: [...picked, ...templates] });
+  await checkSectionTicks(ctx, { ticks: args.sections, companyIds, templates: [...picked, ...templates] }, tell);
   const partials: PartialMap = new Map([...sources.values()].flatMap((one) => [...one.partials]));
   const { specs, questions } = batchQuestions(templates);
   const given = { companyAnswers: args.companyAnswers, people: args.people ?? {}, personAnswers: args.personAnswers };
@@ -140,7 +140,7 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
       values = (await loadRuleValues(ctx, { templates: [source], specs, master, companies: [await resolve(companyId, answers)] }))[companyId]?.[source.id] ?? {};
     }
     const { batch, companies: ticked } = args.sections;
-    const decisions = decideSections(source.sections, { person: { ...ticked[companyId]?.[source.id], ...Object.fromEntries(from.off.map((id) => [id, false])) }, batch: batch[source.id], values });
+    const decisions = decideSections(source.sections, { person: { ...Object.fromEntries(from.off.map((id) => [id, false])), ...ticked[companyId]?.[source.id] }, batch: batch[source.id], values });
     // The page keeps who was chosen for a list its text does not have any more: nobody prints it, so nobody of it is told or refused.
     const listed = (tag: string) => !filled || filled.lists.some((list) => list.section === tag && list.usedBy.some((use) => use.templateId === source.id));
     const ownPicks = mine?.people && (await checkSetupPicks(ctx, { companyId, companyIds, picks: Object.fromEntries(Object.entries(mine.people).filter(([tag]) => listed(tag))), templateId: source.id }, tell));
@@ -181,6 +181,8 @@ export async function prepareBatch(ctx: Ctx, args: BatchArgs, tell?: TellProblem
         ...(document.agreement?.chosen ? { agreementId: document.agreement.chosen } : {}),
         // What its resolutions are, so making it later, or again, gives the same ones.
         ...(document.resolutions.list ? { resolutions: document.resolutions.list } : {}),
+        // The order of its sections and those added to it, for the same reason.
+        ...(mine?.sections ? { arrangement: mine.sections } : {}),
         // The shared values typed for this document only.
         ...(mine?.masterValues ? { ownValues: mine.masterValues } : {}),
       },

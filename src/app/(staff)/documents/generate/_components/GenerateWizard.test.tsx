@@ -50,7 +50,7 @@ describe("GenerateWizard", () => {
     for (const canSend of [true, false]) {
       const html = page({ step: 3, steps: 3, of: [2, 3], canSend });
       expect(html).toContain('class="btn p" aria-label="Generate"');
-      expect(html).toContain("6 documents, 6 not opened yet.");
+      expect(html).toContain("6 documents not opened yet.");
       expect(html).not.toMatch(/signing/i);
     }
   });

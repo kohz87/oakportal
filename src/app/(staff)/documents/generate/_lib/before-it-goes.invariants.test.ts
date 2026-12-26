@@ -72,12 +72,12 @@ describe("what is made is what the person had on the screen last", () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 100 }), fc.nat(50), fc.nat(100), (documents, blanks, unopened) => {
         const text = beforeGenerateText({ documents, blanks, unopened });
-        expect(text.startsWith(documents + (documents === 1 ? " document" : " documents"))).toBe(true);
-        expect(text.includes("still blank")).toBe(blanks > 0);
+        expect(text.includes("complete")).toBe(blanks === 0 && unopened === 0);
+        expect(text.includes("still to fill in")).toBe(blanks > 0);
         expect(text.includes(blanks + " orange field")).toBe(blanks > 0);
-        expect(text.includes(", " + unopened + " not opened yet")).toBe(unopened > 0);
+        expect(text.includes(unopened + (unopened === 1 ? " document" : " documents") + " not opened yet")).toBe(unopened > 0);
       }),
     );
-    expect(beforeGenerateText({ documents: 1, blanks: 1, unopened: 0 })).toBe("1 document, 1 orange field still blank.");
+    expect(beforeGenerateText({ documents: 1, blanks: 1, unopened: 0 })).toBe("1 orange field still to fill in.");
   });
 });

@@ -12,11 +12,13 @@ import { loadCompanyPeople } from "../people/load-company-people";
 import { loadLiveLists } from "./load-live-lists";
 import { loadLiveSources } from "./load-live-sources";
 import { loadMadeLive } from "../versions/load-made-live";
+import { signStoredSections } from "./sections/sign-stored-sections";
+import type { SignedSection } from "./sections/signed-section";
 
-export type LiveEditorData = { number: number; made: LiveDocument | null; paper: Paper; source: CompanySource | null; lists: Record<string, Party[]>; everyone: Party[]; names: Record<string, string> };
+export type LiveEditorData = { number: number; made: LiveDocument | null; paper: Paper; source: CompanySource | null; lists: Record<string, Party[]>; everyone: Party[]; names: Record<string, string>; added: SignedSection[] };
 
 // What the live editor needs beside the document: the number of its newest version, how it was made (to mark what was rewritten since), the page it prints on, what
-// its company offers for the person and fee questions and lists for its repeated sections, everybody on its record, and the names of the people who set its values.
+// its company offers for the person and fee questions and lists for its repeated sections, everybody on its record, the names of the people who set its values, and the sections that were added to it, signed.
 export async function loadLiveEditor(ctx: Ctx, input: { documentId: string; companyId: string | null; live: LiveDocument }): Promise<LiveEditorData> {
   await requirePermission(ctx, "generation", "read");
   const { state } = input.live;
@@ -31,5 +33,5 @@ export async function loadLiveEditor(ctx: Ctx, input: { documentId: string; comp
     loadCompanyPeople(ctx, input.companyId),
     loadUserNames(ctx, by),
   ]);
-  return { number: newest?.number ?? 0, made, paper, source, lists, everyone, names: Object.fromEntries(names) };
+  return { number: newest?.number ?? 0, made, paper, source, lists, everyone, names: Object.fromEntries(names), added: signStoredSections(ctx, input.documentId, input.live) };
 }

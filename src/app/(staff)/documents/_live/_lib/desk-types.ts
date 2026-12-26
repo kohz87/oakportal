@@ -1,6 +1,7 @@
 import type { CompanyAnswer, CompanySource, PersonOrigin } from "@/lib/templates/company-answers/company-answer-types";
 import type { LiveField, LivePerson } from "@/lib/live-doc/live-state-schema";
 import type { Party } from "@/lib/templates/party/party-types";
+import type { AddedSection } from "@/lib/templates/sections/document-sections-schema";
 import type { PickedValue } from "@/server/generation/live/picked-answer";
 import type { ActionResult } from "../../../_shared/action-result";
 
@@ -27,3 +28,7 @@ export type DeskAsks = {
   contacts?: Readonly<Record<string, Party>>;
   onFound?: (party: Party) => void;
 };
+
+// Puts new sections in the document, in this order of all its sections: null once they stand on the page, else why not, in words. numbered: one of them at least is a numbered
+// resolution. The server reads the words of the library itself.
+export type AddSections = (added: AddedSection[], order: string[], numbered: boolean) => Promise<string | null>;

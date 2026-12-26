@@ -3,24 +3,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { liveEditorJson } from "@/components/editor/live-editor-json";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
+import type { AddedSection } from "@/lib/templates/sections/document-sections-schema";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { openSetupDocumentsAction } from "../actions/open-setup-documents-action";
 import type { PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
+import { dropSectionTicks } from "./drop-section-ticks";
 import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
 import { keepChange } from "./keep-change";
 import { keepSettled } from "./keep-settled";
 import { keptWording } from "./kept-wording";
 import { layWording } from "./lay-wording";
+import { ownAnswers } from "./own-answers";
 import { pickedValues } from "./picked-values";
+import { setOwnDocument } from "./set-own-document";
 import { setupInput } from "./setup-input";
 import type { OpenedCompany, OpenedDocument } from "./setup-types";
 import { useLatest } from "./use-latest";
 import type { WizardState } from "./wizard-types";
 
 const LOST_CONTACT = "Oakportal could not be reached. Check your connection and try again. What you typed is still here.";
+const CHANGED = "Something changed while the documents were read. Try again.";
 // How long the typing has to rest before the documents are read again.
 const REST_MS = 600;
 
@@ -47,7 +52,9 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   const [failed, setFailed] = useState<{ companyId: string; stamp: string; error: string } | null>(null);
   const tickets = useRef(0);
   // The desk that shows a document takes a new reading at once, before the next letter is typed.
-  const screen = useRef<{ at: DocumentAt; show: (live: LiveDocument) => void } | null>(null);
+  const screen = useRef<{ at: DocumentAt; show: (live: LiveDocument, step?: boolean) => void } | null>(null);
+  // The sections somebody is adding: the next reading brings them, as one step of theirs.
+  const joining = useRef<{ at: DocumentAt; ids: string[] } | null>(null);
   const onScreen = useRef<DrawnDocuments>({});
   const [, setCount] = useState(0);
   const picks = useRef<Record<string, PickedAnswer[]>>({});
@@ -85,11 +92,18 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       setLoading(id);
       const result = await openSetupDocumentsAction(input).catch(() => null);
       if (ticket === tickets.current) setLoading(null);
-      if (stamp !== stampOf(latest(), id)) return "Something changed while the documents were read. Try again.";
+      if (stamp !== stampOf(latest(), id)) return CHANGED;
       if (!result?.ok) {
         const error = result?.error ?? LOST_CONTACT;
         setFailed({ companyId: id, stamp, error });
         return error;
+      }
+      const joined = joining.current?.at.companyId === id ? joining.current : null;
+      if (joined) {
+        const order = result.opened.documents.find(({ templateId }) => templateId === joined.at.templateId)?.live.state.sectionOrder ?? [];
+        // It is not in the document, so nothing of this reading counts: whoever added it is told why.
+        if (joined.ids.some((one) => !order.includes(one))) return result.opened.problems.find(({ sectionId, templateId }) => templateId === joined.at.templateId && sectionId !== undefined && joined.ids.includes(sectionId))?.message ?? "This could not be added. Try again.";
+        joining.current = null;
       }
       setFailed(null);
       const { documents, settled: answers, problems, ...rest } = result.opened;
@@ -98,7 +112,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       const next = documents.map((one) => layWording({ ...one, live: liveEditorJson(one.live) }, was?.documents.find((known) => known.templateId === one.templateId), before.wording[id]?.[one.templateId]));
       // The versions first seen are the ones the batch is made from, until somebody reads a template again.
       const after = change((now) => {
-        const kept = keepSettled(now, id, answers);
+        const kept = problems.reduce((state, { templateId, dropped }) => (templateId && dropped ? dropSectionTicks(state, { companyId: id, templateId }, dropped) : state), keepSettled(now, id, answers));
         return { ...kept, versions: { ...Object.fromEntries(now.templateIds.flatMap((one) => (rest.versions[one] === undefined ? [] : [[one, rest.versions[one]]]))), ...now.versions } };
       });
       settled.current(before, after);
@@ -111,11 +125,39 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       setOpened((all) => ({ ...all, [id]: { ...all[id]!, stamp: JSON.stringify(setupInput(after, id, told)) } }));
       if (screen.current?.at.companyId === id) {
         const shown = next.find((one) => one.templateId === screen.current!.at.templateId);
-        if (shown) screen.current.show(shown.live);
+        if (shown) screen.current.show(shown.live, joined?.at.templateId === shown.templateId);
       }
       return null;
     },
     [latest, change, opened, setOpened, stampOf, keysNow],
+  );
+
+  // Puts new sections in one document, in this order of all its sections. Null once they are there; else why not, and the document is as it was.
+  const add = useCallback(
+    async (at: DocumentAt, added: readonly AddedSection[], order: readonly string[]): Promise<string | null> => {
+      const ids = added.map((one) => one.id);
+      const was = ownAnswers(latest().own, at).sections;
+      change((now) => {
+        const mine = ownAnswers(now.own, at);
+        return { ...now, own: setOwnDocument(now.own, at, { ...mine, sections: { order: [...order], added: [...(mine.sections?.added ?? []), ...added] } }) };
+      });
+      const mine = { at, ids };
+      joining.current = mine;
+      let problem = await read(at.companyId);
+      // Somebody typed meanwhile, or the page read them by itself.
+      for (let times = 0; problem === CHANGED && joining.current === mine && times < 5; times++) problem = await read(at.companyId);
+      if (joining.current !== mine) return null;
+      joining.current = null;
+      if (problem === null) return null;
+      change((now) => {
+        const { sections = { order: [], added: [] }, ...rest } = ownAnswers(now.own, at);
+        // Moved meanwhile: that stays.
+        const kept = sections.order.join() === order.join() ? was : { order: sections.order.filter((id) => !ids.includes(id)), added: sections.added.filter(({ id }) => !ids.includes(id)) };
+        return { ...now, own: setOwnDocument(now.own, at, kept ? { ...rest, sections: kept } : rest) };
+      });
+      return problem;
+    },
+    [latest, change, read],
   );
 
   const stamp = companyId === null ? null : stampOf(state, companyId);
@@ -140,10 +182,6 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
     },
     [opened, setOpened, change],
   );
-  // Another text for a document, before it is read again.
-  const rewrite = useCallback((at: DocumentAt, next: (now: OpenedDocument) => OpenedDocument) => {
-    setOpened((all) => ({ ...all, [at.companyId]: { ...all[at.companyId]!, documents: all[at.companyId]!.documents.map((one) => (one.templateId === at.templateId ? next(one) : one)) } }));
-  }, [setOpened]);
   const picked = useCallback((id: string, pick: PickedAnswer) => {
     picks.current[id] = [...(picks.current[id] ?? []), pick];
   }, []);
@@ -173,8 +211,8 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
 
   const isCurrent = useCallback((id: string) => opened()[id]?.stamp === stampOf(latest(), id), [opened, latest, stampOf]);
   return useMemo(
-    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, edit, rewrite, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
-    [companies, opened, loading, refused, failed, stale, read, edit, rewrite, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
+    () => ({ companies, opened, loading, error: refused ? failed!.error : null, stale, read, add, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, screen, drew, drawn, viewOf, retry: () => setFailed(null) }),
+    [companies, opened, loading, refused, failed, stale, read, add, edit, picked, keepWording, forget, dismiss, isCurrent, keysNow, drew, drawn, viewOf],
   );
 }
 

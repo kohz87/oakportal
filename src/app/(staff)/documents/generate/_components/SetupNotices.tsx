@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/useToast";
 import { changedTemplates } from "../_lib/changed-templates";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentStops } from "../_lib/document-stops";
+import { isResolutionSection } from "@/lib/templates/resolutions/is-resolution-section";
 import { leaveOutResolutions } from "../_lib/leave-out-resolutions";
+import { leaveOutSection } from "../_lib/leave-out-section";
 import { lostWith } from "../_lib/lost-with";
+import { putInResolutions } from "../_lib/put-in-resolutions";
+import { ownAnswers } from "../_lib/own-answers";
 import { readTemplateAgain } from "../_lib/read-template-again";
+import { setResolutions } from "../_lib/set-resolutions";
 import type { OpenedCompany } from "../_lib/setup-types";
 import type { SetupDocuments } from "../_lib/use-setup-documents";
 import type { WizardState } from "../_lib/wizard-types";
@@ -26,6 +32,7 @@ export interface SetupNoticesProps {
 // What happened to these documents that nobody on this page did, above them: somebody who was chosen is gone, a template was saved in Setup, wording that does not
 // fit its text any more, resolutions its template can't take, and what stands in the way with no box to say it under. Reading a text again asks first when somebody's wording would go.
 export function SetupNotices({ at, company, state, change, documents, nameOf, templateName }: SetupNoticesProps) {
+  const { toast } = useToast();
   const [asking, setAsking] = useState<{ title: string; names: string[]; go: () => void } | null>(null);
   const ask = (title: string, names: string[], go: () => void) => (names.length > 0 ? setAsking({ title, names, go }) : go());
   const readAgain = (templateId: string) => {
@@ -35,8 +42,30 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
       documents.forget((one) => one.templateId === templateId);
     });
   };
-  const lost = company.documents.find((one) => one.templateId === at.templateId)?.lost ?? false;
-  const other = documentStops({ problems: company.problems.filter(({ given }) => !given) }, at.templateId);
+  const shown = company.documents.find((one) => one.templateId === at.templateId);
+  const lost = shown?.lost ?? false;
+  const other = documentStops({ problems: company.problems.filter(({ given, sectionId }) => !given && !sectionId) }, at.templateId);
+  const again = (next: (now: WizardState) => WizardState) => {
+    change(next);
+    void documents.read(at.companyId);
+  };
+  const putIn = shown && !shown.word ? putInResolutions(state, at, shown.live) : null;
+  // The resolutions leave the answers only as sections of the document: when that fails they are given as before, and still stop it.
+  const put = async ({ added, order }: NonNullable<typeof putIn>) => {
+    const { own } = state;
+    change((now) => ({ ...now, own: leaveOutResolutions(now.own, at) }));
+    const problem = await documents.add(at, added, order);
+    if (problem) again((now) => ({ ...now, own }));
+    toast(problem ?? "They are in the list of sections.", { key: "live-document" });
+  };
+  // One given with the resolutions is switched off among them; any other section leaves the document, or its switch goes.
+  const leaveOut = (sectionId: string) =>
+    again((now) => {
+      const given = shown?.resolutions;
+      if (!isResolutionSection(sectionId) || !given) return leaveOutSection(now, at, sectionId);
+      const items = (ownAnswers(now.own, at).resolutions?.items ?? given.items).map((item) => ("res-" + item.id === sectionId ? { ...item, on: false as const } : item));
+      return { ...now, own: setResolutions(now.own, at, { subject: given.subject, items }) };
+    });
   return (
     <>
       {company.problems.filter((problem) => problem.gone).map(({ message }) => (
@@ -46,7 +75,7 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
       ))}
       {changedTemplates(state, { [at.companyId]: company }).map((id) => (
         <SetupNotice key={id} action="Read it again" onAction={() => readAgain(id)}>
-          <b>{templateName(id)}</b> was changed in Setup after this batch was started. You still see the text from before, and it is what will be made. Reading it again keeps your answers and starts its section ticks afresh.
+          <b>{templateName(id)}</b> was changed in Setup after this batch was started. You still see the text from before, and it is what will be made. Reading it again keeps your answers and switches its sections as it says.
         </SetupNotice>
       ))}
       {lost ? (
@@ -59,11 +88,14 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
           key={message}
           alert
           action="Leave them out"
-          onAction={() => {
-            change((now) => ({ ...now, own: leaveOutResolutions(now.own, at) }));
-            void documents.read(at.companyId);
-          }}
+          first={putIn ? { action: "Put them in", onAction: () => void put(putIn) } : null}
+          onAction={() => again((now) => ({ ...now, own: leaveOutResolutions(now.own, at) }))}
         >
+          {message}
+        </SetupNotice>
+      ))}
+      {company.problems.filter(({ sectionId, templateId, gone }) => sectionId && !gone && templateId === at.templateId).map(({ message, sectionId }) => (
+        <SetupNotice key={message} alert action="Leave it out" onAction={() => leaveOut(sectionId!)}>
           {message}
         </SetupNotice>
       ))}

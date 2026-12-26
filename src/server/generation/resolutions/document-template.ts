@@ -10,6 +10,8 @@ import { resolutionsToText } from "@/lib/templates/resolutions/resolutions-to-te
 import { startResolutions } from "@/lib/templates/resolutions/start-resolutions";
 import { switchedByPlace } from "@/lib/templates/resolutions/switched-by-place";
 import type { SectionTicks } from "@/lib/templates/sections/decide-sections";
+import type { DocumentSections } from "@/lib/templates/sections/document-sections-schema";
+import { arrangeTemplate } from "../added/arrange-template";
 import type { BatchTemplate } from "../sections/load-batch-templates";
 import { findMissingSections } from "../sections/find-missing-sections";
 import type { TellProblem } from "../setup/tell-problem";
@@ -23,12 +25,14 @@ export type DocumentTemplate = ComposedTemplate & { leftOut: string[]; list: Res
 // template's own list. A document that is started already gives own and no preset, so nothing that changed since comes into it.
 // evenBinned: the sections in the recycle bin count too, for a batch that was started before.
 // A section it prints that is missing stops the batch by name, or with tell is told: this is the one way to a document's template, so none is ever made with a notice in the place of its words.
+// sections: their order in this document and those added to it.
 // ticks: what somebody chose for the sections of the template itself; a draft from before the list may have its place for resolutions switched off.
-export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap; ticks?: SectionTicks; evenBinned?: boolean }, tell?: TellProblem): Promise<DocumentTemplate> {
+export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap; ticks?: SectionTicks; sections?: DocumentSections; evenBinned?: boolean }, tell?: TellProblem): Promise<DocumentTemplate> {
   const { template, own, preset, partials } = input;
   const master = { ...input.master };
   const word = isOakDocTemplate(template.contentJson);
-  const whole = async (made: DocumentTemplate): Promise<DocumentTemplate> => {
+  const whole = async (composed: DocumentTemplate): Promise<DocumentTemplate> => {
+    const made = { ...composed, ...(await arrangeTemplate(ctx, composed, input.sections, tell, input.evenBinned)) };
     const missing = await findMissingSections(ctx, made.template.contentJson, made.partials);
     if (missing.length === 0) return made;
     const message = missingSectionsText(template.name, missing);

@@ -1,3 +1,4 @@
+import { isAddedSection } from "@/lib/templates/sections/is-added-section";
 import type { LiveDocument } from "./live-document";
 import { isPageOnlyValue } from "./is-page-only-value";
 import { makePersonCopy } from "./people/make-person-copy";
@@ -13,6 +14,8 @@ export function hasOwnWording(made: LiveDocument, mine: LiveDocument): boolean {
   const own = Object.values(state.people).flat().concat(Object.values(state.removedPeople).flat());
   if (own.some((one) => one.other || Object.entries(one.fields).some(([key, field]) => field.source === "person" && !key.startsWith("item.")))) return true;
   if (Object.entries(state.fields).some(([key, field]) => isPageOnlyValue(key, field))) return true;
+  // A section that was added since: only the next reading can tell its own words from the library's.
+  if (state.sectionOrder.some((id) => isAddedSection(id) && !Object.hasOwn(made.state.sections, id))) return true;
   const same = refillLive(made, mine);
   if (!same || !sameJson(same.doc, made.doc)) return true;
   if (Object.entries(same.state.sections).some(([id, { parked }]) => !copyOwner(same.state, id) && !same.state.sections[id]!.pattern && !sameJson(parked, made.state.sections[id]?.parked ?? null))) return true;

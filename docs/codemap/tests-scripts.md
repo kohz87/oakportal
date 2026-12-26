@@ -153,8 +153,10 @@ tests/integration/setup-resolutions.test.ts — Test: the resolutions of a docum
 tests/integration/given-resolutions.test.ts — Resolutions given for a template without a place for them are refused by name on every road
 tests/integration/template-publish-guards.test.ts — Publishing never loses words, never lets a section without words through, and names automations that would stop
 tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
-tests/integration/generate-resolutions-browser.test.ts — Tests: the Resolutions card in Chrome
 tests/integration/setup-documents.invariants.test.ts — Property test: each draft is what its page showed, opened or not
+tests/integration/generate-sections-browser.test.ts — Tests: the Sections card in Chrome
+tests/integration/document-sections.test.ts — Property and other tests: sections of a document before it is made, and older drafts
+tests/integration/draft-sections.invariants.test.ts — Property tests: sections of a made draft, and that a final paper never changes
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace

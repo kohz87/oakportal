@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { FieldWarning } from "@/components/ui/FieldWarning";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { personRecordKey } from "@/lib/live-doc/people/person-record-key";
+import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { formatPersonAnswer } from "@/lib/templates/oak-doc/format-person-answer";
 import { offeredTo } from "@/lib/templates/party/offered-to";
@@ -15,6 +16,7 @@ import type { DeskAsks } from "../../_live/_lib/desk-types";
 import { openQuestions } from "../../_live/_lib/open-questions";
 import { typedValue } from "../../_live/_lib/typed-value";
 import { useLiveDesk } from "../../_live/_lib/use-live-desk";
+import { addedOrder } from "../_lib/added-order";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentAnswers } from "../_lib/document-answers";
 import { documentNeeds } from "../_lib/document-needs";
@@ -31,7 +33,8 @@ import type { WizardState } from "../_lib/wizard-types";
 import { SetupAgreementCard } from "./SetupAgreementCard";
 import { SetupMoreQuestions } from "./SetupMoreQuestions";
 import { SetupPersonAsks } from "./SetupPersonAsks";
-import { SetupResolutionsCard } from "./SetupResolutionsCard";
+import { SetupSubject } from "./SetupSubject";
+import { SetupWordSections } from "./SetupWordSections";
 import { SetupWordPeople } from "./SetupWordPeople";
 
 export interface SetupDeskProps {
@@ -88,7 +91,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
     if (!editor) return;
     const now = opened()[companyId]?.documents.find((known) => known.templateId === templateId)?.live;
     if (now && now !== started.current.live) showLatest.current(now);
-    const mine = { at: { companyId, templateId }, show: (live: LiveDocument) => showLatest.current(live) };
+    const mine = { at: { companyId, templateId }, show: (live: LiveDocument, step?: boolean) => showLatest.current(live, step) };
     screen.current = mine;
     if (started.current.blank) next.current(true);
     started.current.blank = false;
@@ -137,8 +140,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
   const onFound = (party: Party) => void change((now) => ({ ...now, pickedContacts: { ...now.pickedContacts, [party.key]: party } }));
   const asks: DeskAsks = { reader, source: company.source, names: NOBODY, sourceText: setupSourceText, problems, answerOf: (key) => documentAnswers(state, at).companyAnswers[key], contacts: state.pickedContacts, onFound };
   const offered = useMemo(() => Object.fromEntries(lists.map((section) => [section.section.replaceAll("-", "_").replaceAll("+", "__"), section.companies.flatMap(offeredTo)])), [lists]);
-  const items = one.resolutions?.items;
-  const itemIds = useMemo(() => items?.map(({ id }) => id) ?? null, [items]);
+  const given: ResolutionList | null = one.resolutions && { subject: one.resolutions.subject, items: one.resolutions.items };
   return (
     <LiveDesk
       desk={desk}
@@ -147,7 +149,8 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       paper={one.paper}
       lists={offered}
       everyone={company.everyone}
-      ownResolutions={itemIds}
+      onAdd={(added, order, numbered) => documents.add(at, added, addedOrder({ made: one.made, live: desk.live }, order, numbered))}
+      resolutionsInText={one.resolutions !== null}
       record={one.record}
       underList={underList}
       underPerson={underPerson}
@@ -164,9 +167,9 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       extra={
         <>
           <SetupAgreementCard at={at} company={company} companyName={companyName} change={change} documents={documents} />
-          <SetupResolutionsCard at={at} one={one} latest={latest} change={change} documents={documents} />
+          <SetupWordSections at={at} one={one} state={state} change={change} />
           {one.word ? <SetupWordPeople at={at} company={company} state={state} change={change} problems={problems} /> : null}
-          <SetupMoreQuestions specs={shared.filter((spec) => one.asks.includes(spec.key) && spec.key !== RESOLUTIONS_TEXT_KEY)} at={at} state={state} change={change} problems={problems} />
+          <SetupMoreQuestions specs={shared.filter((spec) => one.asks.includes(spec.key) && spec.key !== RESOLUTIONS_TEXT_KEY)} at={at} state={state} change={change} problems={problems} first={given && !one.word && one.resolutions?.takesSubject ? <SetupSubject at={at} read={given} state={state} change={change} /> : null} />
         </>
       }
     />

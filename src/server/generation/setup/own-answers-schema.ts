@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { resolutionListSchema } from "@/lib/templates/resolutions/resolution-list-schema";
+import { documentSectionsSchema } from "@/lib/templates/sections/document-sections-schema";
 import { personAnswersSchema } from "../person-answers/person-answers-schema";
 import { companyAnswersSchema } from "@/lib/templates/company-answers/company-answers-schema";
 
@@ -16,6 +17,8 @@ export const ownAnswersSchema = z.record(
       companyAnswers: companyAnswersSchema.valueType.optional(),
       // The resolutions of this document, once somebody changed its template's.
       resolutions: resolutionListSchema.optional(),
+      // The order of its sections and those added to it, once they are not simply its template's.
+      sections: documentSectionsSchema.optional(),
       // Which of the company's agreements it is made for, for a template that prints one.
       agreementId: z.string().min(1).max(64).optional(),
       people: z.record(z.string().max(120), z.array(z.string().max(80)).max(200)).optional(),

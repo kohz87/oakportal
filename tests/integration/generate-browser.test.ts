@@ -46,7 +46,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await doc("Directors’ resolution");
     await fill("meeting.date", "2027-01-15");
     await fill("effective.date", "2027-03-01");
-    await page.locator(".live-sections ::-p-text(Open a bank account)").click();
+    await page.click(`.live-side input[role=switch][aria-label="Open a bank account"]`);
     await page.locator(".live-people ::-p-text(ZZ Lim Wei)").click();
     await quiet();
     expect(await paper()).toMatch(/Dated 15 Jan 2027.*with effect from 1 Mar 2027.*an account be opened/);
@@ -73,7 +73,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     const records = async () => JSON.stringify([await db.companyOfficer.findMany({ where: { workspaceId: t.ws.id }, orderBy: { id: "asc" } }), await db.contact.findMany({ where: { workspaceId: t.ws.id }, orderBy: { id: "asc" } })]);
     const before = await records();
     await start([value]);
-    expect(await page.$eval(".doc-tabs, .live-strip", (el) => el.textContent)).not.toMatch(/No blanks|Complete/);
+    expect(await page.$eval(".doc-tabs, .live-strip", (el) => el.textContent)).not.toMatch(/Nothing missing|Complete/);
     await button("Add person");
     await page.locator("::-p-aria([name='Add to Secretary from the company’s record']) ::-p-text(ZZ Tan Siti)").click();
     await quiet();
@@ -121,7 +121,7 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     const has = async () => expect(await paper()).toContain("who has agreed to act ZZ MY OWN WORDS");
     await fill("effective.date", "2027-03-01");
     await has();
-    await page.locator(".live-sections ::-p-text(Open a bank account)").click();
+    await page.click(`.live-side input[role=switch][aria-label="Open a bank account"]`);
     await quiet();
     await has();
     expect(await paper()).toContain("That an account be opened with");
@@ -232,6 +232,8 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await fill("meeting.date", "2027-01-15");
     await fill("effective.date", "2027-01-15");
     for (let left = 0; left < 5 && (await page.$eval(".doc-tabs .on", (el) => el.textContent!)).includes("Consent"); left += 1) {
+      // The line above the text is under the toolbar while the page is scrolled.
+      await page.evaluate(() => scrollTo(0, 0));
       await button("Next blank");
       await wait(300);
       await page.keyboard.press("Escape");

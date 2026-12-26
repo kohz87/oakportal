@@ -16,32 +16,29 @@ export interface BlankStepperProps {
   /** The text is on the page and can be typed in. */
   typed?: boolean;
   onNext: () => void;
-  /** Goes to the questions, which stand under the page on a phone. */
-  onQuestions?: () => void;
 }
 
 // The line above the text: how many blanks are left, what else is needed, and a way to walk through them, what is left blank and prints nothing, and what the colours mean.
-export function BlankStepper({ blanks, needs = [], stopped = false, leftBlank, deadRefs, more = false, typed = true, onNext, onQuestions }: BlankStepperProps) {
+export function BlankStepper({ blanks, needs = [], stopped = false, leftBlank, deadRefs, more = false, typed = true, onNext }: BlankStepperProps) {
   const isOpen = stopped || needs.length > 0 || deadRefs > 0;
   return (
     <div className="live-strip">
       <span role="status">
-        <Pill tone={blanks > 0 || isOpen ? "orange" : "green"}>{blanks > 0 ? countNoun(blanks, "blank") : isOpen ? "Not complete" : "No blanks"}</Pill>
+        <Pill tone={blanks > 0 || isOpen ? "orange" : "green"}>{blanks > 0 ? blanks + " to fill in" : isOpen ? "Not complete" : "Nothing missing"}</Pill>
       </span>
       {blanks > 0 || more ? (
         <Button size="sm" onClick={onNext}>
           Next blank
         </Button>
       ) : null}
-      {onQuestions ? (
-        <button type="button" className="live-link live-jump" onClick={onQuestions}>
-          Go to the questions
-        </button>
-      ) : null}
       {needs.length > 0 ? <span className="live-warn">{"Still needed: " + needs[0] + (needs.length > 1 ? " And " + (needs.length - 1) + " more." : "")}</span> : null}
       {leftBlank ? <span>{"Left blank: " + leftBlank}</span> : null}
       {deadRefs > 0 ? <span className="live-warn">{countNoun(deadRefs, "reference") + " to a section that is off"}</span> : null}
-      <span className="live-strip-end">{"Orange: to fill in. Green: filled in." + (typed ? " Violet line: your wording." : "")}</span>
+      <span className="live-strip-end">
+        Orange: to fill in. Green: filled in.
+        {/* Only while there is such a line on the page (templates.css). */}
+        {typed ? <span className="live-own-note"> Violet line: your wording.</span> : null}
+      </span>
     </div>
   );
 }

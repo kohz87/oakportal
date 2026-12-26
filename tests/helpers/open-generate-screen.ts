@@ -20,7 +20,7 @@ import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelo
 import { readSetupSeal } from "@/server/generation/signing/read-setup-seal";
 import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
 import { startPageBatch } from "@/server/generation/start-page-batch";
-import { listClauseChoices } from "@/server/templates/list-clause-choices";
+import { listLibrarySections } from "@/server/templates/library/list-library-sections";
 import { showScreenCode } from "./show-screen-code";
 
 const PAGE_CODE = `
@@ -79,7 +79,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   const clashed = async (err: unknown, draftId?: string) => (await draftClashResult(ctx(), err, draftId)) ?? Promise.reject(err);
   const answers: Record<string, (input: never) => Promise<object>> = {
     "open-setup-documents-action": async (input) => ({ opened: await openSetupDocuments(ctx(), input) }),
-    "list-clause-choices-action": async () => ({ clauses: await listClauseChoices(ctx()) }),
+    "load-section-picks-action": async () => ({ sections: (await listLibrarySections(ctx())).map(({ name, label, kind, first, stop }) => ({ name, label, kind, first, ...(stop ? { stop } : {}) })) }),
     "pick-setup-answer-action": async (input) => ({ values: await pickSetupAnswer(ctx(), input) }),
     "pick-setup-people-action": async (input) => ({ people: await pickSetupPeople(ctx(), input) }),
     "search-party-contacts-action": async (input) => ({ parties: await searchPartyContacts(ctx(), input) }),

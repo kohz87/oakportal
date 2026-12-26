@@ -1651,6 +1651,13 @@ src/lib/templates/sections/list-refs.ts — The section id of every reference un
 src/lib/templates/sections/dead-refs-note.ts — What a save says when references point to deleted sections, or null
 src/lib/templates/sections/section-clause.ts — The standard clause a section consists of, or null
 src/lib/templates/sections/section-label.ts — A section's name on screen, "Untitled section" when it has none
+src/lib/templates/sections/document-sections-schema.ts — The sections of one document where they are not simply its template's: order, and those added
+src/lib/templates/sections/is-added-section.ts — True for a section that was added to one document
+src/lib/templates/sections/new-added-id.ts — A new id for one
+src/lib/templates/sections/arrange-sections.ts — A template as one document has it: its order and the sections added
+src/lib/templates/sections/arrange-ids.ts — Names in another order; new ones stay by their neighbours
+src/lib/templates/sections/name-loose-text.ts — Loose text between sections as sections that always print
+src/lib/templates/sections/read-item-arrangement.ts — The arrangement stored with a document of a batch
 src/lib/templates/sections/section-rule-text.ts — A rule in words: "Nominee director is Yes"; a stored code shows as it prints
 src/lib/templates/sections/rule-field-label.ts — A rule's field in words, for the editor and the history
 src/lib/templates/sections/describe-section-use.ts — How a section is used, in a line: "Off by default · on when Nominee director is Yes"
@@ -1692,15 +1699,10 @@ src/lib/live-doc/sign-keys.invariants.test.ts — Property tests that a signatur
 src/lib/live-doc/find-live-change-problem.ts — Why a changed document cannot have come from the stored one, or null
 src/lib/live-doc/find-live-doc-problem.ts — Why a text and its values do not belong together, or null
 src/lib/live-doc/fixed-live-parts.ts — What no edit may change: which questions, sections and people there are, how each question works, and each section's own settings
-src/lib/live-doc/follow-resolutions.ts — A document somebody wrote in, with the resolutions its answers give it now: moved, new and taken out ones, each with its own words
-src/lib/live-doc/resolution-parts.ts — The parts of a document that move as one when its resolutions change
 src/lib/live-doc/typed-resolution-copies.ts — The typed or blank resolutions that stand in a document where its template keeps its place for them
 src/lib/live-doc/carry-typed-resolutions.ts — What somebody wrote or changed in typed resolutions, their headings and wordings too, for the sections the list makes of them
 src/lib/templates/resolutions/switched-by-place.ts — Resolutions of an older draft whose place or subject was switched off stay off, each by itself
-src/lib/live-doc/blank-resolution.ts — What somebody wrote in the blank resolution, as an item of the list
-src/lib/live-doc/take-blank-resolution.ts — A document with its blank resolution as another reading has it: to clear it or have it back
 src/lib/live-doc/write-out-fields.ts — Text of a live document with some of its fields as plain words
-src/lib/live-doc/follow-resolutions.invariants.test.ts — Property tests: own words stay with their resolution whatever happens to the list
 src/lib/live-doc/list-field-nodes.ts — Every live field under a node, in the order they are read
 src/lib/live-doc/list-printed-ids.ts — The ID numbers the text prints: whose each one is, and the field's name as the audit gives it ("officer.idNumber")
 src/lib/live-doc/live-change-summary.ts — What an edit changed, for the audit and History: counts, field keys and section ids, never a value, a name or the wording
@@ -1754,11 +1756,32 @@ src/lib/live-doc/only-on-page-note.ts — The note on a value typed over a detai
 src/lib/live-doc/refill-live.invariants.test.ts — Tests: answers and a person's own wording
 src/lib/live-doc/refill-live.ts — The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are off, is mine; its people, sections and values are fresh
 src/lib/live-doc/shown-text.ts — What a document shows, as one text to compare or to take a fingerprint of: its words, values, sections and people
-src/lib/live-doc/wordless-resolutions.ts — The resolutions of a live document that print and say nothing
+src/lib/live-doc/wordless-resolutions.ts — The resolutions of a live document that print and say nothing but their name
+src/lib/live-doc/follow-sections.ts — A document somebody wrote in, with the sections its answers give it now: moved, new and taken out ones, each with its own words
+src/lib/live-doc/follow-sections.invariants.test.ts — Property tests: own words stay with their section whatever happens to the resolutions
 src/lib/live-doc/open-points.ts — What is still open in a live document: blanks, empty lists, somebody not chosen, resolutions without words. The one answer for page, Finalise, envelope, automation and Score
 src/lib/live-doc/open-points.test.ts — Tests what counts as open in a document
 src/lib/live-doc/count-open-points.ts — How many things are open in a document
 src/lib/live-doc/open-points-text.ts — Names what is open in a document in one sentence
+
+## src/lib/live-doc/sections
+src/lib/live-doc/sections/live-section-rows.ts — The sections of a document as the rows of its list, numbered over what prints
+src/lib/live-doc/sections/section-groups.ts — Sections that move and switch as one: a resolution with its parts
+src/lib/live-doc/sections/row-of-section.ts — The row a section of the text belongs to
+src/lib/live-doc/sections/base-section-ids.ts — The sections of a document without the copies for each person
+src/lib/live-doc/sections/arrange-live.ts — A document with its sections in this order
+src/lib/live-doc/sections/move-live-section.ts — One row to another place
+src/lib/live-doc/sections/switch-live-section.ts — One row on or off, with its parts and their words
+src/lib/live-doc/sections/add-live-sections.ts — A document with sections the server made for it, what it already says kept
+src/lib/live-doc/sections/order-with-added.ts — The order with new sections at a place in the list
+src/lib/live-doc/sections/remove-live-sections.ts — A document without these sections, and without a list of people only they were for
+src/lib/live-doc/sections/live-section-piece.ts — One section as a document of its own, to put back later
+src/lib/live-doc/sections/wrap-whole-text.ts — A text without sections as one that always prints
+src/lib/live-doc/sections/join-sent-sections.ts — The stored document with the sections somebody added or took out, to compare an edited one with
+src/lib/live-doc/sections/keep-sent-parts.ts — What of an added section a saved document may say by itself
+src/lib/live-doc/sections/no-resolution-need.ts — The heading of resolutions with none on under it, in words
+src/lib/live-doc/sections/live-sections.invariants.test.ts — Property tests: any order, switches, adds, answers and people
+src/lib/live-doc/sections/one-section.invariants.test.ts — Property tests: one row switched, taken out and put back, and what the sections still need
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -2264,7 +2287,6 @@ src/lib/templates/resolutions/subject-line-key.ts — The field that prints the 
 src/lib/templates/resolutions/subject-line-of.ts — The subject line above the first resolution in the text typed for the resolutions, or undefined when there is none
 src/lib/templates/resolutions/resolution-list-schema.ts — The list of resolutions of one document: each from a standard clause or in own words, on or off, and the subject line
 src/lib/templates/resolutions/resolution-clause.ts — Type: a standard clause as a resolution uses it, or what is wrong with it
-src/lib/templates/resolutions/clause-choice.ts — Type: a standard clause as "Add item" offers it
 src/lib/templates/resolutions/read-resolution-preset.ts — The resolutions a template starts with, from how they are stored (Oakcloud's form too)
 src/lib/templates/resolutions/resolutions-from-text.ts — The resolutions of an older "## HEADING" text, as items in own words
 src/lib/templates/resolutions/resolutions-text-key.ts — The key under which the text of the resolutions is given
@@ -2283,7 +2305,6 @@ src/lib/templates/resolutions/resolution-text-blocks.ts — Own wording of a res
 src/lib/templates/resolutions/resolution-sections.ts — One resolution as sections of its document
 src/lib/templates/resolutions/compose-resolutions.ts — A template with the resolutions of one document written into the place it has for them
 src/lib/templates/resolutions/is-resolution-section.ts — Whether a section of a document was made from its list of resolutions
-src/lib/templates/resolutions/is-item-section.ts — Whether a section is switched by the list of resolutions, so that it needs no switch of its own
 src/lib/templates/resolutions/has-resolution-slot.ts — Whether a template has a section that repeats for resolutions
 src/lib/templates/resolutions/takes-subject.ts — Whether a template has a line for the subject of its resolutions
 src/lib/templates/resolutions/read-item-resolutions.ts — The resolutions a batch item was started with
@@ -2465,6 +2486,8 @@ src/lib/templates/library/library-signature.invariants.test.ts — Property test
 src/lib/templates/library/library.invariants.test.ts — Property test: empty settings, the link back to the library, and which wording can be shared
 src/lib/templates/library/new-library-section.ts — What "Add section" keeps: the wording, and a numbered resolution's heading beside it
 src/lib/templates/library/new-section-doc.ts — the wording a new section starts with, from the lines typed
+src/lib/templates/library/new-section-values.ts — What was typed for a new section
+src/lib/templates/library/written-section.ts — A section that is only in one template or document, from what was typed
 src/lib/templates/library/old-section-text.ts — The words of a section kept only as HTML, for its page to open, or null
 src/lib/templates/library/read-section-settings.ts — The settings of a library section as they count, from what is stored (TemplatePartial.settings)
 src/lib/templates/library/scope-signature-problem.ts — Why wording with a signature block cannot be a scope of work, or null

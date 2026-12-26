@@ -162,7 +162,7 @@ describe("drafts from before their template was published as sections (integrati
     // Read again it has none: nothing is made and nothing is left out in silence.
     const count = () => db.generatedDocument.count({ where: { workspaceId: t.workspaceId } });
     const had = await count();
-    await expect(t.start(t.template.id, own)).rejects.toThrow("has no place for the resolutions given, so nothing was made");
+    await expect(t.start(t.template.id, own)).rejects.toThrow("has no place for the resolutions given");
     expect(await count()).toBe(had);
   }, 60_000);
 });

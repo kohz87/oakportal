@@ -21,13 +21,13 @@ import { Card } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
 import { countNoun } from "@/lib/labels/count-noun";
 import { librarySectionNode } from "@/lib/templates/library/library-section-node";
+import { writtenSection } from "@/lib/templates/library/written-section";
 import { ownCopyOf } from "@/lib/templates/library/own-copy-of";
 import { sectionShareProblem } from "@/lib/templates/library/section-share-problem";
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import { newSectionId } from "@/lib/templates/sections/new-section-id";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import type { LibrarySection } from "@/server/templates/library/list-library-sections";
-import { newTemplateSection } from "../_lib/new-template-section";
 import { splitSection } from "../_lib/split-section";
 import { templateRows, type TemplateRow } from "../_lib/template-rows";
 import { useSectionSteps } from "../_lib/use-section-steps";
@@ -207,7 +207,7 @@ export function TemplateSections({ editor, templateId, library, words, onNeed, o
           used={new Set(rows.flatMap((row) => row.links))}
           onPick={pick}
           onWrite={(values) => {
-            const isIn = run(insertSections(editor.state, [newTemplateSection(values)], adding));
+            const isIn = run(insertSections(editor.state, [writtenSection(values, newSectionId())], adding));
             setAdding(null);
             if (isIn) done("Section added.");
           }}

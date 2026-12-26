@@ -32,8 +32,8 @@ src/components/editor/signatures-by-section.ts — The ids of the signature bloc
 src/components/editor/made-text-keys.ts — How every line of the document read when it was made, sections that were off too
 src/components/editor/next-blank-pos.ts — Where the next field without a value stands after the cursor, starting again at the top after the last one; null when none is left
 src/components/editor/node-fields.ts — The fields a piece of a live document shows: its own, or those in what a signature block signs as
-src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections that came on are put in their place, those that went off are taken out, and the values follow
-src/components/editor/put-live-document.invariants.test.ts — Property test: a document read again stands on the page as it was read, whatever became of its resolutions
+src/components/editor/put-live-document.ts — One change to the editor that brings it to this document: sections come, go and move, the values follow, and the cursor stays with its words
+src/components/editor/put-live-document.invariants.test.ts — Property tests: a document read again, and any change made from the list of sections, stands on the page as it is
 src/components/editor/date-look.invariants.test.ts — Property test: a date shows as it prints in every look
 src/components/editor/put-node-after.ts — Puts a block after the one the cursor is in, at the nearest level that may hold it
 src/components/editor/read-field-attrs.ts — The field a pasted or printed element stands for, or null
@@ -412,6 +412,10 @@ src/components/editor/set-heading.ts — Applies a paragraph style to the cursor
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
 src/components/editor/ShortToolbar.tsx — The toolbar of a section and of a template: what most changes need, the rest under More
+src/components/editor/DocumentToolbar.tsx — The short toolbar of a document, whose fields are answered beside it
+src/components/editor/live-section-view.ts — Which section of a document is chosen or under the mouse, on the paper
+src/components/editor/live-section-decorations.ts — How the paper marks them, and shows a chosen section that is off
+src/components/editor/draw-off-section.ts — The words of a section that is off, drawn grey and not to be typed in
 src/components/editor/TemplateToolbar.tsx — The toolbar of a template: what stands under its More, and why a control did nothing
 src/components/editor/ListButtons.tsx — Bullets and numbers, for every toolbar
 src/components/editor/ParagraphStyleSelect.tsx — Paragraph or heading, for every toolbar
@@ -618,11 +622,6 @@ src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
 src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move
 src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
 src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
-src/components/resolutions/ResolutionItems.tsx — The list of resolutions of a document or a template: subject line, items, Add item
-src/components/resolutions/ResolutionRow.tsx — One resolution of the list: its switch, and a menu to move, edit or remove it
-src/components/resolutions/AddResolution.tsx — "Add item": a resolution from a standard clause or in own words
-src/components/resolutions/ClausePicker.tsx — The standard clauses, searched, those for resolutions first
-src/components/resolutions/ResolutionWordingForm.tsx — Heading and wording of a resolution
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules
@@ -822,4 +821,3 @@ src/components/sections/AddSectionDialog.tsx — Add section: tick several of th
 src/components/sections/LibraryPicks.tsx — The library to tick from, with a search
 src/components/sections/WriteSectionForm.tsx — Name, kind, wording and start of a new section; also adds one to the library
 src/components/sections/StartChoice.tsx — How a section starts: always on, or can be switched off, on or off at the start
-src/components/sections/new-section-values.ts — What was typed for a new section
