@@ -7,7 +7,7 @@ import { InlineStyleButtons } from "./InlineStyleButtons";
 import { InsertFieldMenu } from "./InsertFieldMenu";
 import { insertSignature } from "./insert-signature";
 import { LetterControls } from "./LetterControls";
-import { paragraphNode } from "./paragraph-node";
+import { linkNodes } from "./link-nodes";
 import { PartialMenu, type PartialOption } from "./PartialMenu";
 import { ToolbarButton } from "./ToolbarButton";
 
@@ -55,7 +55,7 @@ export function LibraryToolbar({ editor, sections }: { editor: Editor | null; se
             >
               Signature block
             </ToolbarButton>
-            <PartialMenu partials={sections} onPick={(one) => editor.chain().focus().insertContent(paragraphNode("{{> " + one.name + "}}")).run()} />
+            <PartialMenu partials={sections} onPick={(one) => editor.chain().focus().insertContent(linkNodes(one)).run()} />
           </span>
         </div>
       ) : null}

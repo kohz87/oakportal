@@ -10,20 +10,20 @@ const PAGE_SIZE = 100;
 export async function partialUsageCounts(ctx: Ctx, evenBinned = false): Promise<Map<string, number>> {
   const scoped = getScopedDb(ctx);
   const live = evenBinned ? {} : { deletedAt: null };
-  const sections = await scoped.templatePartial.findMany({ where: live, select: { id: true, name: true, contentJson: true } });
+  const sections = await scoped.templatePartial.findMany({ where: live, select: { id: true, name: true, contentJson: true, content: true } });
   const nameOf = new Map(sections.map((one) => [one.id, one.name]));
   const links = sectionLinks(sections);
   const counts = new Map<string, number>();
   let after: string | null = null;
   for (;;) {
-    const page: { id: string; contentJson: unknown; resolutionPreset: unknown }[] = await scoped.documentTemplate.findMany({
+    const page: { id: string; contentJson: unknown; content: string; resolutionPreset: unknown }[] = await scoped.documentTemplate.findMany({
       where: { ...live, ...(after ? { id: { gt: after } } : {}) },
       orderBy: { id: "asc" },
       take: PAGE_SIZE,
-      select: { id: true, contentJson: true, resolutionPreset: true },
+      select: { id: true, contentJson: true, content: true, resolutionPreset: true },
     });
     for (const template of page) {
-      for (const id of links(template.contentJson, template.resolutionPreset)) counts.set(nameOf.get(id)!, (counts.get(nameOf.get(id)!) ?? 0) + 1);
+      for (const id of links(template.contentJson, template.resolutionPreset, template.content)) counts.set(nameOf.get(id)!, (counts.get(nameOf.get(id)!) ?? 0) + 1);
     }
     if (page.length < PAGE_SIZE) return counts;
     after = page[page.length - 1].id;

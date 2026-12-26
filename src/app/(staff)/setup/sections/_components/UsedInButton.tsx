@@ -6,7 +6,7 @@ import type { SectionUsers } from "@/server/templates/library/list-section-users
 import { sectionUsersText } from "../_lib/section-users-text";
 import { SectionUserNames } from "./SectionUserNames";
 
-// Where a section is used, in its row: a press names every template and service.
+// Where a section is used, in its row: a press names every template and service the person may see.
 export function UsedInButton({ name, users }: { name: string; users: SectionUsers | null }) {
   const [open, setOpen] = useState(false);
   if (!users) return <span className="mut">Not used</span>;

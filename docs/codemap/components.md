@@ -791,6 +791,7 @@ src/components/editor/InlineStyleButtons.tsx — Bold, italic and underline
 src/components/editor/InsertFieldMenu.tsx — Puts a field, or a list that repeats, in the text as the token the renderer fills in
 src/components/editor/LibraryEditor.tsx — The editor of one section of the library
 src/components/editor/LibraryToolbar.tsx — The toolbar of a section of the library
+src/components/editor/link-nodes.ts — A section of the library as it is put in a text: its heading and the link
 src/components/editor/draw-numbers.ts — The numbers of a text beside its paragraphs, as they print
 src/components/editor/section-number.ts — the number a library section prints with, drawn beside its first line in the editor
 src/components/editor/use-side-height.ts — Keeps the height of a column on it as --side-h, so that the stylesheet can let the column follow the page

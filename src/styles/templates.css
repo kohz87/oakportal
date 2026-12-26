@@ -122,6 +122,10 @@
 .tpl-lib .tpl-side{gap:16px}.tpl-lib .tpl-paper{min-height:420px}.tpl-lib .tpl-paper .ProseMirror{min-height:280px}.tpl-lib .tpl-paper>.tpl-num{position:relative;margin:0 0 var(--doc-after,8pt) 36pt}
 @media (min-width:1101px){.tpl-lib>.tpl-side{position:sticky;top:min(calc(var(--top-h,0px) + 16px),calc(100vh - var(--side-h,0px) - 96px))}}
 .tpl-lib-card{display:flex;flex-direction:column;gap:16px}.tpl-lib-card>*{margin:0}.tpl-lib-links{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.tpl-lib-links a{font-weight:600}
+/* On a small screen where a section is used stands under its wording: a long list would push the wording off the screen. */
+@media (max-width:1100px){.tpl-lib>.tpl-side{display:contents}.tpl-lib-used{order:1}}
+/* The whole name of a section is seen: in its box, over its page and in the list. */
+textarea.input.tpl-lib-name{min-height:0;resize:none}.head:has(~.tpl-lib) h1{display:block;overflow:visible}.tpl-lib-list table.t td[data-l="Section"] :is(b,a.row-link){display:inline;overflow:visible}
 /* A phone shows a section of the library as its name with the rest on one line under it; the toolbar of its page, some rows high there, does not follow the page. */
 @media (max-width:640px){.tpl-lib-list table.t tbody tr:has(>[data-l]){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);padding:10px 2px}.tpl-lib-list table.t tbody td[data-l="Section"]{grid-column:1/-1}.tpl-lib-list table.t tbody td[data-l="Section"]::before{display:none}.tpl-toolbar.tpl-toolbar-wrap{position:static}.tpl-toolbar.tpl-toolbar-wrap:has(.tpl-pop-list){position:relative}}
 .tpl-toolbar-more{display:flex;flex-wrap:wrap;gap:6px 18px;flex:1 0 100%;padding-top:8px;border-top:1px solid var(--hair)}

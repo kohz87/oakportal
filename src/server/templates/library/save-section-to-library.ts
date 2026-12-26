@@ -6,8 +6,10 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { clauseLine } from "@/lib/templates/clause-line";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
 import { sectionShareProblem } from "@/lib/templates/library/section-share-problem";
+import { splitHeading } from "@/lib/templates/library/split-heading";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { sectionNodeSchema } from "@/lib/templates/sections/sectioned-doc-schema";
+import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { createPartialFromName } from "../create-partial-from-name";
@@ -15,7 +17,7 @@ import { createPartialFromName } from "../create-partial-from-name";
 const inputSchema = z.object({ templateId: z.string().min(1).max(64), section: sectionNodeSchema });
 
 // Puts a section of a template, as it is in the editor now, in the library: its wording, name, and how it starts. content is what the section of the template holds from
-// then on, a link to the library; the template itself is not saved here, so its editor puts the link in and saves as always. Its rule stays with the template.
+// then on, its heading and a link to the library; the template itself is not saved here, so its editor puts the link in and saves as always. Its rule stays with the template.
 export async function saveSectionToLibrary(ctx: Ctx, input: unknown): Promise<{ id: string; name: string; content: TiptapNode[] }> {
   const { templateId, section } = parseOrThrow(inputSchema, input);
   await requirePermission(ctx, "templates", "update");
@@ -23,14 +25,18 @@ export async function saveSectionToLibrary(ctx: Ctx, input: unknown): Promise<{ 
   const template = await getScopedDb(ctx).documentTemplate.findFirst({ where: { id: templateId, deletedAt: null }, select: { contentJson: true } });
   if (!template) throw new NotFoundError("Template not found.");
   const blocks = section.content ?? [];
-  const problem = sectionShareProblem(blocks);
+  const names = templatePartialKeys({ type: "doc", content: [...blocks] });
+  const headings = new Map((await getScopedDb(ctx).templatePartial.findMany({ where: { deletedAt: null, name: { in: names } }, select: { name: true, header: true } })).map((one) => [one.name, one.header?.trim() || null]));
+  const problem = sectionShareProblem(blocks, (name) => headings.get(name) ?? null);
   if (problem) throw new ValidationError(problem + ".");
   const { title, numbered, numberStop, use, pageBreakBefore, repeat, posts } = section.attrs;
+  const { header, above, body } = numbered ? splitHeading(blocks, title) : { header: null, above: [], body: blocks };
   // With the template's own text, so the fonts and sizes keep its rule and the paper looks the same.
   const { value } = await createPartialFromName(ctx, sectionLabel(title), {
     category: (numbered ? SECTION_KINDS.resolution : SECTION_KINDS.ordinary).category,
-    contentJson: { type: "doc", content: blocks },
+    contentJson: { type: "doc", content: body },
+    header: header ?? undefined,
     settings: { use, numbered, numberStop: numberStop ?? false, pageBreakBefore, repeat, posts: posts ?? null },
   }, template.contentJson);
-  return { id: value.id, name: value.name, content: [clauseLine(value.name)] };
+  return { id: value.id, name: value.name, content: [...above, clauseLine(value.name)] };
 }

@@ -14,6 +14,9 @@ import { useSideHeight } from "./use-side-height";
 export interface LibraryEditorProps {
   /** The wording as JSON text, "" when there is none. Read once. */
   initial: string;
+  /** Words kept only as HTML, opened as text in place of initial; onOpened then gives them as the editor holds them. */
+  oldText?: string | null;
+  onOpened?: (json: JSONContent) => void;
   onChange: (json: JSONContent) => void;
   /** The other sections of the library, to put in this one. */
   sections: readonly PartialOption[];
@@ -27,7 +30,7 @@ export interface LibraryEditorProps {
 
 // The editor of one section of the library: what is set about it at the left, its wording on a short sheet at the right, with the number it prints with. One page scroll: the left column
 // follows along.
-export function LibraryEditor({ initial, onChange, sections, numbered, numberStop, heading, side }: LibraryEditorProps) {
+export function LibraryEditor({ initial, oldText = null, onOpened, onChange, sections, numbered, numberStop, heading, side }: LibraryEditorProps) {
   const [opened] = useState(() => {
     const json: unknown = initial === "" ? null : JSON.parse(initial);
     return isTiptapNode(json) ? readLetter(json) : undefined;
@@ -35,7 +38,10 @@ export function LibraryEditor({ initial, onChange, sections, numbered, numberSto
   const sideRef = useSideHeight();
   const editor = useEditor({
     extensions: buildEditorExtensions({ librarySection: true, follows: letterRule(opened) === "now" }),
-    content: opened as JSONContent | undefined,
+    content: oldText ?? (opened as JSONContent | undefined),
+    onCreate: ({ editor: made }) => {
+      if (oldText !== null) onOpened?.(made.getJSON());
+    },
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Wording of the section" } },

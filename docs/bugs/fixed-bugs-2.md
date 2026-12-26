@@ -422,3 +422,11 @@ Each test was seen to fail with its fix taken out.
 | Bug | Pinned by |
 |---|---|
 | A clause used only as a standard resolution of a template counted as not used: it could be archived, and Publish did not name the template | tests/integration/section-where-used.invariants.test.ts |
+| So did a section used by a template kept only as HTML, or pinned in a Word template | tests/integration/section-library-review.test.ts, section-where-used.invariants.test.ts |
+| A signature block in a scope of work printed in the letter with nobody to sign it | tests/integration/section-library-review.test.ts, agreement-letter-oakportal.test.ts, holds-open-sign-line.test.ts |
+| The heading of a numbered resolution from "Add section" printed twice as a standard resolution | heading-once.invariants.test.ts, tests/integration/section-library.test.ts |
+| Services were named to somebody who may not see the service catalogue | tests/integration/section-library-review.test.ts |
+| A long name of a section was cut on its page and in the list, and on a phone a long "Used in" pushed the wording off the screen | tests/section-library-browser.test.ts |
+| A section kept only as HTML opened empty, and publishing only its settings said "This section is empty" | tests/section-library-browser.test.ts, section-library-review.test.ts, page.test.tsx of the section |
+| A section that is only a signature block was refused as "older text" as a standard resolution | tests/integration/section-library-review.test.ts |
+| Refusals said "partials" | tests/integration/section-library-review.test.ts |

@@ -4,8 +4,8 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { sectionLinks } from "@/lib/templates/clear/section-links";
 
-// templates is empty for someone who may not read templates; count is how many there are all the same.
-export type SectionUsers = { count: number; templates: { id: string; name: string }[]; services: string[] };
+// templates is empty for someone who may not read templates, and services for someone who may not read the catalogue; count and serviceCount are how many there are all the same.
+export type SectionUsers = { count: number; templates: { id: string; name: string }[]; serviceCount: number; services: string[] };
 
 const PAGE_SIZE = 100;
 
@@ -14,27 +14,32 @@ const PAGE_SIZE = 100;
 export async function listSectionUsers(ctx: Ctx): Promise<Map<string, SectionUsers>> {
   await requirePermission(ctx, "partials", "read");
   const scoped = getScopedDb(ctx);
-  const [sections, services, mayName] = await Promise.all([
-    scoped.templatePartial.findMany({ where: { deletedAt: null }, select: { id: true, name: true, contentJson: true } }),
+  const [sections, services, mayName, mayNameServices] = await Promise.all([
+    scoped.templatePartial.findMany({ where: { deletedAt: null }, select: { id: true, name: true, contentJson: true, content: true } }),
     scoped.serviceVariant.findMany({ where: { deletedAt: null, sowPartialId: { not: null } }, orderBy: { name: "asc" }, select: { name: true, sowPartialId: true } }),
     hasPermission(ctx, "templates", "read"),
+    hasPermission(ctx, "catalog", "read"),
   ]);
   const links = sectionLinks(sections);
   const users = new Map<string, SectionUsers>();
   const of = (id: string) => {
-    if (!users.has(id)) users.set(id, { count: 0, templates: [], services: [] });
+    if (!users.has(id)) users.set(id, { count: 0, templates: [], serviceCount: 0, services: [] });
     return users.get(id)!;
   };
-  for (const { name, sowPartialId } of services) if (sections.some((one) => one.id === sowPartialId)) of(sowPartialId!).services.push(name);
+  for (const { name, sowPartialId } of services) {
+    if (!sections.some((one) => one.id === sowPartialId)) continue;
+    of(sowPartialId!).serviceCount += 1;
+    if (mayNameServices) of(sowPartialId!).services.push(name);
+  }
   for (let after: string | null = null; ; ) {
-    const page: { id: string; name: string; contentJson: unknown; resolutionPreset: unknown }[] = await scoped.documentTemplate.findMany({
+    const page: { id: string; name: string; contentJson: unknown; content: string; resolutionPreset: unknown }[] = await scoped.documentTemplate.findMany({
       where: { deletedAt: null, ...(after ? { id: { gt: after } } : {}) },
       orderBy: { id: "asc" },
       take: PAGE_SIZE,
-      select: { id: true, name: true, contentJson: true, resolutionPreset: true },
+      select: { id: true, name: true, contentJson: true, content: true, resolutionPreset: true },
     });
-    for (const { id, name, contentJson, resolutionPreset } of page) {
-      for (const section of links(contentJson, resolutionPreset)) {
+    for (const { id, name, contentJson, content, resolutionPreset } of page) {
+      for (const section of links(contentJson, resolutionPreset, content)) {
         of(section).count += 1;
         if (mayName) of(section).templates.push({ id, name });
       }

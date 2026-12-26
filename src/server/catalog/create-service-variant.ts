@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertMayBeScope } from "@/server/templates/library/assert-may-be-scope";
 import { createServiceVariantSchema } from "./schemas";
 import { proposeCatalogWrite } from "./propose-catalog-write";
 import { toServiceVariantDto } from "./to-service-variant-dto";
@@ -24,10 +25,7 @@ export async function createServiceVariant(ctx: Ctx, input: unknown) {
     return await getScopedDb(ctx).$transaction(async (tx) => {
       const family = await tx.serviceFamily.findFirst({ where: { id: data.familyId, deletedAt: null }, select: { id: true } });
       if (!family) throw new NotFoundError("Service family not found.");
-      if (data.sowPartialId) {
-        const partial = await tx.templatePartial.findFirst({ where: { id: data.sowPartialId, deletedAt: null }, select: { id: true } });
-        if (!partial) throw new NotFoundError("Scope of work not found.");
-      }
+      if (data.sowPartialId) await assertMayBeScope(tx, ctx.workspaceId, data.sowPartialId);
       const row = await tx.serviceVariant.create({
         data: {
           ...data,

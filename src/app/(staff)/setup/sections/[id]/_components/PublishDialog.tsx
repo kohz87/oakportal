@@ -15,10 +15,10 @@ export interface PublishDialogProps {
 
 // Asked before a section that is in use is published: it names every template and service that will have the new words.
 export function PublishDialog({ open, users, onConfirm, onCancel }: PublishDialogProps) {
-  const { count } = users;
+  const { count, templates } = users;
   return (
     <ConfirmDialog open={open} title="Publish this section?" confirmLabel="Publish" onConfirm={onConfirm} onCancel={onCancel}>
-      {count > 0 ? <p>{"Its new words reach " + (count === 1 ? "this template:" : "these " + countNoun(count, "template") + ":")}</p> : null}
+      {count > 0 ? <p>{"Its new words reach " + (count === 1 ? "this template" : "these " + countNoun(count, "template")) + (templates.length > 0 ? ":" : ".")}</p> : null}
       <SectionUserNames users={users} />
       <p className="mut">{(count > 0 ? "Each template keeps its own choice of always on, on or off. " : "") + "Documents already made never change."}</p>
     </ConfirmDialog>

@@ -148,9 +148,9 @@ describe("an editor with unsaved work warns before Back drops it", () => {
   const settings = { use: "on" as const, numbered: false, numberStop: false, pageBreakBefore: false, repeat: null, posts: null };
   const published = { name: "zz", label: "ZZ UX TEST", category: "OTHER", description: "", header: null, settings, contentJson: JSON.stringify(doc("ZZ UX TEST published")) } as unknown as SectionEditorProps["loaded"];
   let page = { loaded: published, hasDraft: false, version: 1, draftSavedAt: null as string | null };
-  const NOBODY = { count: 0, templates: [], services: [] };
+  const NOBODY = { count: 0, templates: [], serviceCount: 0, services: [] };
   let users: SectionEditorProps["users"] = NOBODY;
-  const section = () => SectionEditor({ id: "p1", title: "ZZ UX TEST", ...page, users, sections: [], canUpdate: true, preview: null });
+  const section = () => SectionEditor({ id: "p1", title: "ZZ UX TEST", ...page, users, oldText: null, sections: [], canUpdate: true, preview: null });
   const type = (text: string) => call(draw(section), "LibraryEditor", "onChange", doc(text));
   const button = (node: ReactNode, words: string): Node | null => {
     if (Array.isArray(node)) return node.reduce<Node | null>((found, child) => found ?? button(child, words), null);

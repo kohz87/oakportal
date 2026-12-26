@@ -23,7 +23,7 @@ describe("the page of a section", () => {
   beforeEach(() => {
     mocks.actor = "person";
     mocks.getPartialDraft.mockReset().mockResolvedValue(null);
-    mocks.partial = { id: "p1", name: "confidentiality", displayName: "Confidentiality", description: null, category: "OTHER", header: "CONFIDENTIALITY", settings: { use: "off" }, version: 3, contentJson: doc };
+    mocks.partial = { id: "p1", name: "confidentiality", displayName: "Confidentiality", description: null, category: "OTHER", header: "CONFIDENTIALITY", settings: { use: "off" }, version: 3, content: "<p>ZZ</p>", contentJson: doc };
   });
 
   it("opens on the draft, with the published heading and settings where an older draft has none, and says what the preview shows", async () => {
@@ -38,6 +38,19 @@ describe("the page of a section", () => {
     const seen = await props();
     expect(seen).toMatchObject({ version: 3, draftSavedAt: null, hasDraft: false, canUpdate: true, sections: [{ name: "other", label: "Other" }] });
     expect(renderToStaticMarkup(seen.preview)).toContain("Filled in with the first company in the workspace");
+  });
+
+  it("a section kept only as HTML opens with those words, until it has a draft; a Word file has none to open", async () => {
+    mocks.partial = { ...mocks.partial, contentJson: null, content: "<p>ZZ old</p><script>1</script>" };
+    expect((await props()).oldText).toBe("<p>ZZ old</p>");
+    mocks.getPartialDraft.mockResolvedValue(draft);
+    expect((await props()).oldText).toBeNull();
+    // A draft without words, as this page saved one when it opened such a section empty, does not hide them.
+    mocks.getPartialDraft.mockResolvedValue({ ...draft, contentJson: { type: "doc", content: [{ type: "paragraph" }] } });
+    expect((await props()).oldText).toBe("<p>ZZ old</p>");
+    mocks.getPartialDraft.mockResolvedValue(null);
+    mocks.partial = { ...mocks.partial, contentJson: { oakDoc: { sha256: "a", storageKey: "x", fileName: "a.docx" } }, content: '<p data-oakdoc-partial="true">Word-native partial.</p>' };
+    expect((await props()).oldText).toBeNull();
   });
 
   it("an agent only reads it", async () => {

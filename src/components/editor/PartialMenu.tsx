@@ -7,6 +7,8 @@ import { Icon } from "@/components/ui";
 export interface PartialOption {
   name: string;
   label: string;
+  /** The heading kept beside its wording, put in above the link. */
+  heading?: string | null;
 }
 
 export interface PartialMenuProps {
@@ -14,7 +16,7 @@ export interface PartialMenuProps {
   onPick: (partial: PartialOption) => void;
 }
 
-// Insert menu for the sections of the library ({{> name}}). Each is put in as a paragraph of its own.
+// Insert menu for the sections of the library ({{> name}}). Each is put in as lines of its own (link-nodes.ts).
 export function PartialMenu({ partials, onPick }: PartialMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

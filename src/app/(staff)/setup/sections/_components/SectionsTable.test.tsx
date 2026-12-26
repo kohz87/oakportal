@@ -25,7 +25,7 @@ describe("SectionsTable", () => {
   });
 
   it("says the kind, how it starts and where each one is used", () => {
-    const users = { count: 4, templates: [{ id: "t1", name: "ZZ UX TEST template" }], services: ["ZZ UX TEST service"] };
+    const users = { count: 4, templates: [{ id: "t1", name: "ZZ UX TEST template" }], serviceCount: 1, services: ["ZZ UX TEST service"] };
     const html = draw([row(1, { kind: "resolution", use: "required", users }), row(2, { kind: "scope", use: "off" })]);
     for (const words of ["Numbered resolution", "Always on", "4 templates and 1 service", "Scope of work", "Not used"]) expect(html).toContain(words);
     expect(html).toContain('href="/setup/sections/s1"');

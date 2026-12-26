@@ -5,6 +5,7 @@ import type { WriteResult } from "@/lib/proposals/write-result";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { insertPartial } from "./insert-partial";
+import { assertMayBeSigned } from "./library/assert-may-be-signed";
 import { prepareTemplateWrite } from "./prepare-template-write";
 import { requirePersonWriter } from "./require-person-writer";
 import { partialInputSchema } from "./schemas";
@@ -17,7 +18,10 @@ export async function createPartial(ctx: Ctx, input: unknown, before?: unknown) 
   await requirePermission(ctx, "partials", "create");
   const prepared = prepareTemplateWrite(data.contentJson ?? EMPTY_TEMPLATE_DOC, undefined, before);
   try {
-    const row = await getScopedDb(ctx).$transaction((tx) => insertPartial(tx, ctx, userId, data, prepared));
+    const row = await getScopedDb(ctx).$transaction(async (tx) => {
+      await assertMayBeSigned(tx, { id: null, category: data.category, doc: data.contentJson ?? EMPTY_TEMPLATE_DOC });
+      return insertPartial(tx, ctx, userId, data, prepared);
+    });
     return { kind: "done", value: row } satisfies WriteResult<typeof row>;
   } catch (err) {
     return uniquePartialNameError(err);

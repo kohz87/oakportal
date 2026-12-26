@@ -354,6 +354,7 @@ tests/intake-link-browser.test.ts — Links an intake item to a company and cont
 tests/long-words-on-screen-browser.test.ts — Long company names in Billing and the publishing card, measured in Chrome at three widths
 tests/officers-in-office-rule.test.ts — Static check: no reader filters officers on the stored isCurrent flag by itself
 tests/select-after-save-browser.test.ts — A select shows the saved choice after saving twice, in Chrome, for every way a staff form saves
+tests/section-library-browser.test.ts — The list and the page of the section library in Chrome: long names, Used in on a small screen, and a section kept only as HTML
 tests/officer-end-date-browser.test.ts — Remove end date on the Officers card, in Chrome
 tests/envelope-signers-browser.test.ts — The signers and copies of an envelope in Chrome from 390 to 1440 px: nothing wider than its box, no words over each other, no menu cut off
 tests/no-native-date-inputs.test.ts — Fails when a native date input appears anywhere except the public form's date box (the calendar is our own)
@@ -1451,5 +1452,6 @@ tests/integration/intake-agent-plain-words.test.ts — integration tests: an age
 ## Section library
 tests/helpers/library-print-sample.ts — The wording of six library sections
 tests/integration/section-library.test.ts — Integration: add, publish, save a template's section to the library, and made documents that never change
+tests/integration/section-library-review.test.ts — Integration: no signature block in a scope of work, who sees names, HTML and Word templates counted, and words that are kept
 tests/integration/section-where-used.invariants.test.ts — Property test: where a section is used, for any set of templates, sections inside sections and standard resolutions
 tests/old-section-addresses.test.ts — Test: /setup/partials leads to the same page under /setup/sections

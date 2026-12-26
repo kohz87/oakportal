@@ -4,12 +4,12 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { toInputJson } from "@/lib/db/to-input-json";
-import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
-import { readLetter } from "@/lib/templates/letter/read-letter";
 import { readSectionSettings } from "@/lib/templates/library/read-section-settings";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
+import { assertMayBeSigned } from "./library/assert-may-be-signed";
+import { keptWording } from "./library/kept-wording";
 import { lockPartial } from "./lock-partial";
 import { requirePartialUnchanged, type PartialSeen } from "./require-partial-unchanged";
 import { requirePersonWriter } from "./require-person-writer";
@@ -23,13 +23,14 @@ export async function savePartialDraft(ctx: Ctx, partialId: string, input: unkno
   await requirePermission(ctx, "partials", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     await lockPartial(tx, ctx.workspaceId, partialId);
-    const partial = await tx.templatePartial.findFirst({ where: { id: partialId, deletedAt: null }, select: { id: true, name: true, version: true, contentJson: true } });
+    const partial = await tx.templatePartial.findFirst({ where: { id: partialId, deletedAt: null }, select: { id: true, name: true, version: true, content: true, contentJson: true } });
     if (!partial) throw new NotFoundError("Section not found.");
     const existing = await tx.templatePartialDraft.findFirst({ where: { partialId: partial.id }, select: { id: true, contentJson: true, updatedAt: true } });
     requirePartialUnchanged(seen, { version: partial.version, draftUpdatedAt: existing?.updatedAt ?? null });
     // A save that sends no wording keeps the wording already there; it never empties the draft.
     const kept = ([existing?.contentJson, partial.contentJson] as unknown[]).find(isTiptapNode);
-    const doc = data.contentJson ?? (kept ? readLetter(kept) : EMPTY_TEMPLATE_DOC);
+    const doc = data.contentJson ?? keptWording(existing, partial);
+    await assertMayBeSigned(tx, { id: partial.id, category: data.category, doc });
     const fields = {
       name: data.name,
       displayName: data.displayName,

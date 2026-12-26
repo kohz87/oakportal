@@ -2390,6 +2390,8 @@ src/lib/templates/signatures/sign-place.ts — Where a signature block stands: i
 src/lib/templates/signatures/name-signatures.ts — Gives each signature block of a made document its id
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
 src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
+src/lib/templates/signatures/holds-open-sign-line.ts — Whether printed text has a line to sign that no signature field finds by itself
+src/lib/templates/signatures/holds-open-sign-line.test.ts — Tests a typed line, a block kept as plain text, and what only looks like one
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
 src/lib/templates/signatures/signature-place-schema.ts — The place of the line to sign on that a Word template gave a signature block, and the room above and below it
@@ -2403,21 +2405,29 @@ src/lib/score/score-work-state.ts — The four states Score can say, and what is
 src/lib/score/score-work-text.ts — The words for where a job is up to; without a state, that it was sent and when
 
 ## Section library
-src/lib/templates/clear/section-links.ts — Tells which of these sections a text prints, by id
+src/lib/templates/clear/section-links.ts — Tells which of these sections a text prints, by id: named, inside another, a standard resolution, in stored HTML, or pinned in a Word template
+src/lib/templates/clear/section-names-in.ts — The names of the sections a text prints, from its editor text or the HTML that stands in for it
+src/lib/templates/clear/pinned-section-ids.ts — The sections a Word template has pinned, also inside another pin
 src/lib/templates/library/__snapshots__/library-output.test.ts.snap — what the sample library printed before sections had settings; never updated
 src/lib/templates/library/find-library-doc-problem.ts — Why the wording of a library section cannot be saved, or null
+src/lib/templates/library/heading-once.invariants.test.ts — Property test: the heading of a section prints exactly once by every way it is added
 src/lib/templates/library/holds-section-node.ts — True when the JSON holds a block that belongs to one template or document, so the library cannot keep it
+src/lib/templates/library/holds-wording.ts — Whether the stored editor text of a section has anything in it
 src/lib/templates/library/kind-of-category.ts — The kind of a section from its stored category; one Oakportal does not know is an ordinary section
 src/lib/templates/library/library-link.ts — The reference name of the library section whose wording a section of a template follows, or null when it has words of its own
 src/lib/templates/library/library-output.test.ts — Test: a library without settings prints byte for byte what it printed before there were any
 src/lib/templates/library/library-section-node.ts — a section of the library as the section block a template gets
 src/lib/templates/library/library-signature.invariants.test.ts — Property test: a signature block in a library section prints and is counted like one in the template
 src/lib/templates/library/library.invariants.test.ts — Property test: empty settings, the link back to the library, and which wording can be shared
+src/lib/templates/library/new-library-section.ts — What "Add section" keeps: the wording, and a numbered resolution's heading beside it
 src/lib/templates/library/new-section-doc.ts — the wording a new section starts with, from the lines typed
+src/lib/templates/library/old-section-text.ts — The words of a section kept only as HTML, for its page to open, or null
 src/lib/templates/library/read-section-settings.ts — The settings of a library section as they count, from what is stored (TemplatePartial.settings)
+src/lib/templates/library/scope-signature-problem.ts — Why wording with a signature block cannot be a scope of work, or null
 src/lib/templates/library/section-kind-options.ts — The kinds to choose from, by the category that is stored
 src/lib/templates/library/section-kinds.ts — The three kinds of a section and the stored category each is kept as
 src/lib/templates/library/section-settings-schema.ts — What a section of the library gives a template to start with
 src/lib/templates/library/section-settings-to-store.ts — What is stored of a section's settings
 src/lib/templates/library/section-share-problem.ts — Why the wording of a section of a template cannot go to the library, or null when it can
 src/lib/templates/library/section-start-label.ts — How a section starts in a template, in words
+src/lib/templates/library/split-heading.ts — The heading of a numbered section of a template apart from its wording, for the library

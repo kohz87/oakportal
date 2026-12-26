@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertMayBeScope } from "@/server/templates/library/assert-may-be-scope";
 import { updateServiceVariantSchema } from "./schemas";
 import { proposeCatalogWrite } from "./propose-catalog-write";
 import { toServiceVariantDto } from "./to-service-variant-dto";
@@ -29,10 +30,7 @@ export async function updateServiceVariant(ctx: Ctx, input: unknown) {
         if (!family) throw new NotFoundError("Service family not found.");
       }
       // Only a changed scope is checked: a variant may keep a partial that was archived after it was chosen.
-      if (patch.sowPartialId && patch.sowPartialId !== before.sowPartialId) {
-        const partial = await tx.templatePartial.findFirst({ where: { id: patch.sowPartialId, deletedAt: null }, select: { id: true } });
-        if (!partial) throw new NotFoundError("Scope of work not found.");
-      }
+      if (patch.sowPartialId && patch.sowPartialId !== before.sowPartialId) await assertMayBeScope(tx, ctx.workspaceId, patch.sowPartialId);
       const cadence = patch.serviceCadence ?? before.serviceCadence;
       const label = cadence === "CUSTOM" ? (patch.customCadenceLabel !== undefined ? patch.customCadenceLabel : before.customCadenceLabel) : null;
       if (cadence === "CUSTOM" && !label) {

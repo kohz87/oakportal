@@ -20,6 +20,8 @@ export interface SectionEditorProps {
   /** Its published name. */
   title: string;
   loaded: SectionValues;
+  /** Its words when they are kept only as HTML (old-section-text.ts). */
+  oldText: string | null;
   hasDraft: boolean;
   version: number;
   draftSavedAt: string | null;
@@ -31,11 +33,12 @@ export interface SectionEditorProps {
 }
 
 // The page of one section of the library: its settings and where it is used at the left, its wording at the right, and Publish at the foot.
-export function SectionEditor({ id, title, loaded, hasDraft, version, draftSavedAt, users, sections, canUpdate, preview }: SectionEditorProps) {
+export function SectionEditor({ id, title, loaded, oldText, hasDraft, version, draftSavedAt, users, sections, canUpdate, preview }: SectionEditorProps) {
   const { toast } = useToast();
-  const { values, set, dirty, error, pending, resets, save } = useSectionForm({ id, loaded, hasDraft, version, draftSavedAt });
+  const { values, open, set, dirty, error, pending, resets, save } = useSectionForm({ id, loaded, hasDraft, version, draftSavedAt });
   const [asking, setAsking] = useState(false);
   const used = sectionUsersText(users);
+  const isOld = oldText !== null && !hasDraft;
   const publish = () => {
     setAsking(false);
     save("publish", () => toast("Published."));
@@ -62,6 +65,8 @@ export function SectionEditor({ id, title, loaded, hasDraft, version, draftSaved
       <LibraryEditor
         key={resets}
         initial={values.contentJson}
+        oldText={oldText}
+        onOpened={(json) => open(JSON.stringify(json))}
         onChange={(json) => set({ contentJson: JSON.stringify(json) })}
         sections={sections}
         numbered={values.settings.numbered}
@@ -83,10 +88,10 @@ export function SectionEditor({ id, title, loaded, hasDraft, version, draftSaved
           {error ? (
             <p className="form-error tpl-status" role="alert">{error}</p>
           ) : (
-            <p className="tpl-status" role="status">{dirty || hasDraft ? "Not published yet." : "Published. Documents already made never change."}</p>
+            <p className="tpl-status" role="status">{isOld ? "Older text. Check it, then publish it, so that templates can print it." : dirty || hasDraft ? "Not published yet." : "Published. Documents already made never change."}</p>
           )}
           {dirty ? <Button disabled={pending} onClick={() => save("draft", () => toast("Draft saved."))}>Save draft</Button> : null}
-          <Button variant="primary" disabled={pending || !(dirty || hasDraft)} onClick={askToPublish}>Publish</Button>
+          <Button variant="primary" disabled={pending || !(dirty || hasDraft || isOld)} onClick={askToPublish}>Publish</Button>
         </div>
       ) : null}
       <PublishDialog open={asking} users={users} onConfirm={publish} onCancel={() => setAsking(false)} />

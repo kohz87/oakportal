@@ -13,10 +13,10 @@ const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", t
 const link = (name: string) => para("{{> " + name + "}}");
 const name = fc.constantFrom(...NAMES);
 
-// A template says it uses a section in its text, in a section, or as one of its standard resolutions; a section may name others, also in a circle.
+// A template says it uses a section in its text, in a section, or as one of its standard resolutions; one kept only as HTML in that HTML, a Word file as a section it pinned. A section may name others, also in a circle.
 const world = fc.record({
   inside: fc.tuple(...NAMES.map(() => fc.uniqueArray(name, { maxLength: 2 }))),
-  templates: fc.array(fc.record({ text: fc.array(name, { maxLength: 2 }), parts: fc.array(name, { maxLength: 2 }), standard: fc.array(name, { maxLength: 2 }), binned: fc.boolean() }), { minLength: 1, maxLength: 4 }),
+  templates: fc.array(fc.record({ text: fc.array(name, { maxLength: 2 }), parts: fc.array(name, { maxLength: 2 }), standard: fc.array(name, { maxLength: 2 }), old: fc.constantFrom("none", "html", "word"), binned: fc.boolean() }), { minLength: 1, maxLength: 4 }),
 });
 
 describe("where a section is used (integration)", () => {
@@ -34,14 +34,14 @@ describe("where a section is used (integration)", () => {
       fc.asyncProperty(world, async ({ inside, templates }) => {
         await db.documentTemplate.deleteMany({ where: { workspaceId } });
         for (const [at, one] of NAMES.entries()) await db.templatePartial.update({ where: { id: ids.get(one)! }, data: { contentJson: { type: "doc", content: [para("ZZ"), ...inside[at]!.map(link)] } } });
-        const rows = templates.map(({ text, parts, standard, binned }, at) => ({
+        const rows = templates.map(({ text, parts, standard, old, binned }, at) => ({
           workspaceId,
           createdById: userId,
           name: "ZZ UX TEST " + at,
           category: "RESOLUTION" as const,
-          content: "",
+          content: old === "html" ? "<p>ZZ</p>" + [...text, ...parts].map((part) => "<p>{{&gt; " + part + "}}</p>").join("") : "",
           deletedAt: binned ? new Date() : null,
-          contentJson: { type: "doc", content: [...text.map(link), ...parts.map((part, i) => ({ type: "oakSection", attrs: { ...newSectionAttrs("s" + i, "ZZ", "off") }, content: [link(part)] }))] },
+          contentJson: old === "word" ? { oakDoc: { sha256: "a".repeat(64), storageKey: "zz", fileName: "zz.docx" }, oakDocPartials: [...text, ...parts].map((part) => ({ partialId: ids.get(part)!, version: 1, sha256: "b".repeat(64), storageKey: "zz", nested: [] })) } : old === "html" ? { type: "doc", content: [{ type: "paragraph" }] } : { type: "doc", content: [...text.map(link), ...parts.map((part, i) => ({ type: "oakSection", attrs: { ...newSectionAttrs("s" + i, "ZZ", "off") }, content: [link(part)] }))] },
           ...(standard.length > 0 ? { resolutionPreset: { subject: "", sections: standard.map((part, i) => ({ id: "r" + i, kind: "PARTIAL", heading: "ZZ", partialId: ids.get(part)! })) } } : {}),
         }));
         await db.documentTemplate.createMany({ data: rows });

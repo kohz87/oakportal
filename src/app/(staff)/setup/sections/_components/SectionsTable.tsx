@@ -29,7 +29,7 @@ export function SectionsTable({ rows, canCreate }: { rows: SectionRow[]; canCrea
   const { rows: sorted, sort } = useTableSort(found, ["label", "kind", "use", "users"], (row, key) => {
     if (key === "kind") return SECTION_KINDS[row.kind].label;
     if (key === "use") return sectionStartLabel(row.use);
-    return key === "users" ? (row.users ? row.users.count + row.users.services.length : 0) : row.label;
+    return key === "users" ? (row.users ? row.users.count + row.users.serviceCount : 0) : row.label;
   });
   const paged = usePagedRows(sorted, ["section", "sections"], [wanted, kind, sort.current?.key, sort.current?.dir].join("|"), 50, false, useTabKey("sections-page"));
   const isNew = rows.length === 0;

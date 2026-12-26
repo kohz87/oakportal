@@ -4,12 +4,12 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
-import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
-import { readLetter } from "@/lib/templates/letter/read-letter";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
+import { assertMayBeSigned } from "./library/assert-may-be-signed";
+import { keptWording } from "./library/kept-wording";
 import { storedSettingsJson } from "./library/stored-settings-json";
 import { lockPartial } from "./lock-partial";
 import { requirePartialUnchanged, type PartialSeen } from "./require-partial-unchanged";
@@ -46,7 +46,8 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
         }
       }
       const kept = ([draft?.contentJson, existing.contentJson] as unknown[]).find(isTiptapNode);
-      const doc = data.contentJson ?? (kept ? readLetter(kept) : EMPTY_TEMPLATE_DOC);
+      const doc = data.contentJson ?? keptWording(draft, existing);
+      await assertMayBeSigned(tx, { id, category: data.category, doc });
       const prepared = prepareTemplateWrite(doc, undefined, kept);
       // Nothing is written yet, so a refusal leaves the version, the wording and the saved draft as they were.
       if (isBlankHtml(prepared.content)) {

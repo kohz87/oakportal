@@ -6,6 +6,8 @@ import { NotFoundError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { holdsWording } from "@/lib/templates/library/holds-wording";
+import { oldSectionText } from "@/lib/templates/library/old-section-text";
 import { getPartial } from "@/server/templates/get-partial";
 import { getPartialDraft } from "@/server/templates/get-partial-draft";
 import { listLibrarySections } from "@/server/templates/library/list-library-sections";
@@ -36,11 +38,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       id={id}
       title={section.displayName ?? section.name}
       loaded={sectionValuesOf(section, draft)}
+      oldText={holdsWording(draft?.contentJson) ? null : oldSectionText(section)}
       hasDraft={draft !== null}
       version={section.version}
       draftSavedAt={draft ? draft.updatedAt.toISOString() : null}
-      users={users.get(id) ?? { count: 0, templates: [], services: [] }}
-      sections={sections.filter((one) => one.id !== id).map(({ name, label }) => ({ name, label }))}
+      users={users.get(id) ?? { count: 0, templates: [], serviceCount: 0, services: [] }}
+      sections={sections.filter((one) => one.id !== id).map(({ name, label, heading }) => ({ name, label, heading }))}
       canUpdate={mayUpdate && ctx.actor !== "agent"}
       preview={
         previewHtml === null ? (

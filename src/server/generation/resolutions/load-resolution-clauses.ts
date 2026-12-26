@@ -4,6 +4,8 @@ import { collectTextBlocks } from "@/lib/templates/collect-text-blocks";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
+import { OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
 import type { ResolutionClause } from "@/lib/templates/resolutions/resolution-clause";
 import { readWordClause } from "./read-word-clause";
 
@@ -25,8 +27,8 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[]): P
         return typeof word === "string" ? broken("Its standard clause “" + name + "” cannot be used. " + word) : { id, name, ...word };
       }
       const { contentJson: doc } = row;
-      if (!isTiptapNode(doc) || !collectTextBlocks(doc).some((text) => text.trim() !== "")) {
-        return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Write it again in Setup › Templates › Sections."));
+      if (!isTiptapNode(doc) || !(collectTextBlocks(doc).some((text) => text.trim() !== "") || holdsNodeType(doc, OAK_SIGNATURE))) {
+        return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Open it in Setup › Templates › Sections and publish it."));
       }
       return { id, name, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
     }),

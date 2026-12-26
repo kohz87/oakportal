@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, SelectInput, TextInput } from "@/components/ui";
+import { Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { readSectionSettings } from "@/lib/templates/library/read-section-settings";
 import { SECTION_KIND_OPTIONS } from "@/lib/templates/library/section-kind-options";
 import { REPEAT_LABELS } from "@/lib/templates/repeats/repeat-labels";
@@ -15,7 +15,8 @@ export function SectionSettingsCard({ values, onChange }: { values: SectionValue
     <section className="card tpl-lib-card">
       <h2>Settings</h2>
       <Field label="Name">
-        <TextInput value={values.label} maxLength={200} onChange={(event) => onChange({ label: event.target.value })} />
+        {/* A long name is seen whole. It is one line of text all the same. */}
+        <TextArea className="tpl-lib-name" rows={1} value={values.label} maxLength={200} onChange={(event) => onChange({ label: event.target.value.replace(/\s*\n\s*/g, " ") })} />
       </Field>
       <Field label="Kind">
         <SelectInput

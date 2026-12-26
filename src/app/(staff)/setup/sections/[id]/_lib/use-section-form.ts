@@ -62,5 +62,10 @@ export function useSectionForm({ id, loaded, hasDraft, version, draftSavedAt }: 
       setError(problem);
     });
   };
-  return { values, set: (changes: Partial<SectionValues>) => setValues((now) => ({ ...now, ...changes })), dirty: JSON.stringify(values) !== saved, error, pending, resets, save };
+  // The words of a section kept only as HTML, once the editor has read them: what the page opened with, not a change.
+  const open = (contentJson: string) => {
+    setValues((now) => ({ ...now, contentJson }));
+    setSaved((was) => JSON.stringify({ ...(JSON.parse(was) as SectionValues), contentJson }));
+  };
+  return { values, open, set: (changes: Partial<SectionValues>) => setValues((now) => ({ ...now, ...changes })), dirty: JSON.stringify(values) !== saved, error, pending, resets, save };
 }

@@ -11,7 +11,7 @@ const MAX_ATTEMPTS = 50;
 
 // Creates a section of the library from a typed name, empty unless more is given, with the next free reference name. The loop is only a guard against people creating the same
 // name at once: each try is its own transaction, so the unique index lets one win a reference and the others look again. before: the text the wording was taken from (see prepareTemplateWrite).
-export async function createPartialFromName(ctx: Ctx, displayName: string, more: Pick<PartialInput, "category"> & Partial<Pick<PartialInput, "contentJson" | "settings">> = { category: "OTHER" }, before?: unknown) {
+export async function createPartialFromName(ctx: Ctx, displayName: string, more: Pick<PartialInput, "category"> & Partial<Pick<PartialInput, "contentJson" | "header" | "settings">> = { category: "OTHER" }, before?: unknown) {
   await requirePermission(ctx, "partials", "create");
   const base = partialReferenceName(displayName);
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {

@@ -5,6 +5,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { toInputJson } from "@/lib/db/to-input-json";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { assertMayBeSigned } from "../library/assert-may-be-signed";
 import { lockPartial } from "../lock-partial";
 import { requirePersonWriter } from "../require-person-writer";
 import { requireVersionUnchanged } from "../require-version-unchanged";
@@ -26,6 +28,9 @@ export async function restorePartialVersion(ctx: Ctx, input: { partialId: string
     if (!before) throw new NotFoundError("Section not found.");
     requireVersionUnchanged(input.seenVersion, before.version, "section");
     if (old.version === before.version) throw new ValidationError("This is already the current version.");
+    if (isTiptapNode(old.contentJson)) {
+      await assertMayBeSigned(tx, { id: before.id, category: old.category, doc: old.contentJson }, () => "Version " + old.version + " has a signature block, which nobody could sign in a scope of work, so it can't be restored. Copy the words you need from it into the section instead.");
+    }
     const after = await tx.templatePartial.update({
       where: { id: before.id },
       data: {

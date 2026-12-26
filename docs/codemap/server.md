@@ -3622,6 +3622,7 @@ src/server/esigning/anchors/place-anchored-fields.ts — Puts a box on each line
 src/server/esigning/anchors/place-blocks-first.ts — The first step of Auto-place: boxes on the documents' own signature blocks
 src/server/esigning/anchors/box-select.ts — The columns of a box that openSignLines reads
 src/server/esigning/anchors/find-unsigned-block-warnings.ts — One warning for each document with a signature block nobody signs
+src/server/esigning/anchors/find-scope-line-warnings.ts — One warning for each letter with a line to sign inside a scope of work
 src/server/esigning/anchors/open-sign-lines.ts — The signature blocks of a document no box stands on yet
 src/server/esigning/anchors/open-sign-lines.test.ts — Tests which blocks count as without a box
 src/server/esigning/anchors/refresh-draft-envelopes.ts — A document that was unlocked, changed and finalised again is brought up to date in every envelope not sent yet: its fingerprint and pages, and the boxes on its signature blocks, which move with the text

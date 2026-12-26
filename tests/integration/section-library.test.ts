@@ -27,7 +27,7 @@ import { makeVaultUser } from "./helpers/make-vault-user";
 vi.mock("@/lib/pdf/html-to-pdf", () => ({ htmlToPdf: async () => makePdfBytes(["ZZ UX TEST"]) }));
 
 type Grant = [string, "CREATE" | "READ" | "UPDATE" | "DELETE"];
-const ALL = (["templates", "partials", "generation", "vault", "companies", "contacts"] as const).flatMap((resource) => (["CREATE", "READ", "UPDATE", "DELETE"] as const).map((action): Grant => [resource, action]));
+const ALL = (["templates", "partials", "generation", "vault", "companies", "contacts", "catalog"] as const).flatMap((resource) => (["CREATE", "READ", "UPDATE", "DELETE"] as const).map((action): Grant => [resource, action]));
 const para = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
 const doc = (...content: object[]) => ({ type: "doc", content });
 const signature = { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } };
@@ -56,7 +56,9 @@ describe("the section library (integration)", () => {
     const bank = await createLibrarySection(user.ctx, { name: " ZZ Bank account ", category: "RESOLUTION", wording: "that an account be opened.\n\nthat {{company.name}} signs.", use: "off" });
     const scope = await createLibrarySection(user.ctx, { name: "ZZ Accounts", category: "AGREEMENT", wording: "", use: "required" });
     const plain = await createLibrarySection(user.ctx, { name: "ZZ Note", category: "OTHER", wording: "Kept here.", use: "on" });
-    expect((await stored(bank.id)).content).toMatch(/ZZ BANK ACCOUNT.*that an account be opened\..*that \{\{company\.name\}\} signs\./s);
+    // Its heading stands beside its wording, so that it prints once wherever the section goes.
+    expect(await stored(bank.id)).toMatchObject({ header: "ZZ BANK ACCOUNT", content: expect.not.stringContaining("ZZ BANK ACCOUNT") });
+    expect((await stored(bank.id)).content).toMatch(/that an account be opened\..*that \{\{company\.name\}\} signs\./s);
     // Nothing is stored for what its kind starts with anyway.
     expect([(await stored(bank.id)).settings, (await stored(scope.id)).settings, (await stored(plain.id)).settings]).toEqual([{ use: "off" }, { use: "required" }, null]);
     const list = await listLibrarySections(user.ctx);
@@ -65,8 +67,8 @@ describe("the section library (integration)", () => {
     const family = await db.serviceFamily.create({ data: { workspaceId: user.workspaceId, code: "zz", name: "ZZ family" } });
     await db.serviceVariant.create({ data: { workspaceId: user.workspaceId, familyId: family.id, code: "zz", name: "ZZ Accounting", serviceCadence: "ONE_TIME", sowPartialId: scope.id } });
     const users = await listSectionUsers(user.ctx);
-    expect(users.get(bank.id)).toEqual({ count: 1, templates: [{ id: made.id, name: made.name }], services: [] });
-    expect(users.get(scope.id)).toEqual({ count: 0, templates: [], services: ["ZZ Accounting"] });
+    expect(users.get(bank.id)).toEqual({ count: 1, templates: [{ id: made.id, name: made.name }], serviceCount: 0, services: [] });
+    expect(users.get(scope.id)).toEqual({ count: 0, templates: [], serviceCount: 1, services: ["ZZ Accounting"] });
     expect(users.has(plain.id)).toBe(false);
     await expect(createLibrarySection(user.ctx, { name: "  ", category: "OTHER", use: "on" })).rejects.toThrow("Give the section a name.");
   });
@@ -75,7 +77,7 @@ describe("the section library (integration)", () => {
     const user = await person("names", [["partials", "READ"], ["partials", "CREATE"], ["templates", "CREATE"]]);
     const { id, name } = await createLibrarySection(user.ctx, { name: "ZZ Note", category: "OTHER", wording: "Kept.", use: "on" });
     await template(user, doc(para("{{> " + name + "}}")));
-    expect((await listSectionUsers(user.ctx)).get(id)).toEqual({ count: 1, templates: [], services: [] });
+    expect((await listSectionUsers(user.ctx)).get(id)).toEqual({ count: 1, templates: [], serviceCount: 0, services: [] });
   });
 
   it("keeps the heading and start of a section through a draft, a publish that names neither, and a restore", async () => {
