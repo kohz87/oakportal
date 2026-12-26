@@ -11,7 +11,7 @@ import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 // A live document made from a template in a test, with the sections its rules, defaults and these ticks give, and the people the data lists for its
 // repeated sections.
-export function makeLiveExample(template: TiptapNode, data: Record<string, unknown>, extra: Partial<Pick<MakeLiveInput, "partials" | "idKeys" | "peopleIdKeys">> & { specs?: FieldSpec[]; ticks?: SectionTicks } = {}): LiveDocument {
+export function makeLiveExample(template: TiptapNode, data: Record<string, unknown>, extra: Partial<Pick<MakeLiveInput, "partials" | "idKeys" | "peopleIdKeys">> & { specs?: FieldSpec[]; ticks?: SectionTicks; resolutionsUnder?: string } = {}): LiveDocument {
   const sections = listSections(template);
   return makeLiveDocument({
     template,
@@ -19,6 +19,7 @@ export function makeLiveExample(template: TiptapNode, data: Record<string, unkno
     partials: extra.partials ?? new Map(),
     decisions: decideSections(sections, { person: extra.ticks, values: sectionRuleValues(sections, data) }),
     specs: extra.specs ?? [],
+    resolutionsUnder: extra.resolutionsUnder,
     people: Object.fromEntries(sections.flatMap(({ attrs }) => (attrs.repeat && attrs.repeat !== "resolutions" ? [[liveListName(attrs)!, readRepeatRows(attrs, data).map((row) => toLivePerson(row, "company"))]] : []))),
     peopleIdKeys: extra.peopleIdKeys ?? {},
     idKeys: extra.idKeys ?? {},

@@ -184,14 +184,14 @@ describe("words somebody wrote in a document", () => {
   it("are never touched by an answer given anywhere, also after they were saved without the values and read again", () => {
     fc.assert(fc.property(at, steps, fc.stringMatching(/^own[a-z]{5}$/), fc.boolean(), (mine, all, said, saved) => {
       let state = START;
-      let one = layWording(read(state, mine), undefined, undefined);
+      let one = layWording(read(state, mine), undefined, undefined, []);
       one = { ...one, live: write(one.live, said) };
       for (const { at: here, edit: change } of all) {
         const before = here.companyId === mine.companyId && here.templateId === mine.templateId ? one.live : make(state, here);
         const after = apply(before, change);
         state = keepChange(state, here, before.state, after.state, known(state, here, before, [change]));
         if (before === one.live) one = { ...one, live: after };
-        one = saved ? layWording(read(state, mine), undefined, JSON.parse(JSON.stringify(wordingOnly(one.live))) as LiveDocument) : layWording(read(state, mine), one, undefined);
+        one = saved ? layWording(read(state, mine), undefined, JSON.parse(JSON.stringify(wordingOnly(one.live))) as LiveDocument, []) : layWording(read(state, mine), one, undefined, []);
         expect(one.lost).toBe(false);
         expect(print(one.live)).toContain("<p>" + said + "</p>");
         // Around the words stands what the answers give, and nothing else.

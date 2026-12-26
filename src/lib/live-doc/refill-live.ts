@@ -8,6 +8,7 @@ import { repeatedSections } from "./people/repeated-sections";
 import { setListedPeople } from "./people/set-listed-people";
 import { sameJson } from "./same-json";
 import { toggleSection } from "./toggle-section";
+import { writeOutGoneFields } from "./write-out-gone-fields";
 
 // The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are
 // off, is mine; its people, sections, their order and its values are fresh. What was typed over a listed person or over a value no batch may change stays too.
@@ -34,13 +35,19 @@ export function refillLive(fresh: LiveDocument, mine: LiveDocument): LiveDocumen
     return [key, isPageOnlyValue(key, known) ? known : known.value !== field.value && known.value.trim() === field.value ? { ...field, value: known.value } : field] as const;
   });
   const { removedPeople } = live.state;
+  // Wording kept from before documents knew where their resolutions go does not say it.
+  const { resolutionsUnder: _was, ...rest } = live.state;
+  void _was;
   const state = {
-    ...live.state,
+    ...rest,
+    ...(fresh.state.resolutionsUnder === undefined ? {} : { resolutionsUnder: fresh.state.resolutionsUnder }),
     fieldOrder: fresh.state.fieldOrder,
     fields: Object.fromEntries(fields),
     people: Object.fromEntries(Object.entries(fresh.state.people).map(([list, people]) => [list, people.map((one) => person(one, live.state.people[list]?.find((known) => known.key === one.key)))])),
     removedPeople,
   };
-  const next = { doc: live.doc, state };
-  return sameJson(fixedLiveParts({ ...next, state: { ...state, removedPeople: {} } }), fixedLiveParts({ ...fresh, state: { ...fresh.state, removedPeople: {} } })) ? next : null;
+  // Its sections may ask other questions now than when somebody wrote in them.
+  const next = writeOutGoneFields({ doc: live.doc, state }, mine.state);
+  if (!next) return null;
+  return sameJson(fixedLiveParts({ ...next, state: { ...next.state, removedPeople: {} } }), fixedLiveParts({ ...fresh, state: { ...fresh.state, removedPeople: {} } })) ? next : null;
 }

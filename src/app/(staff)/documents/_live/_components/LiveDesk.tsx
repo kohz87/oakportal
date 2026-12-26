@@ -202,7 +202,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, on
         {instead ? null : (
           <SectionsCard
             sections={sections}
-            state={state}
+            live={live}
             canEdit={editor !== null}
             onAdd={onAdd}
             onWords={(id) => {

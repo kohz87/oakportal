@@ -5,9 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } from "@/components/ui";
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
-import { emptyPeopleLists } from "@/lib/live-doc/people/empty-people-lists";
-import { noResolutionNeed } from "@/lib/live-doc/sections/no-resolution-need";
-import { wordlessResolutions } from "@/lib/live-doc/wordless-resolutions";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
 import type { GoneTemplate } from "@/lib/templates/gone/gone-templates-text";
@@ -17,7 +14,7 @@ import { beforeGenerateText } from "../_lib/before-generate-text";
 import { chooseTemplates } from "../_lib/choose-templates";
 import { companyLimitProblem } from "../_lib/company-limit-problem";
 import type { DocumentAt } from "../_lib/document-at";
-import { documentBlanks } from "../_lib/document-blanks";
+import { documentOpen } from "../_lib/document-open";
 import { documentStops } from "../_lib/document-stops";
 import type { DraftClash } from "../_lib/draft-clash-result";
 import { envelopeHref } from "../_lib/envelope-href";
@@ -271,16 +268,13 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     const elsewhere = blockers.filter((line) => !above.some((said) => line.endsWith(said)));
     const blocked = elsewhere.length > 0 ? "Fix this first: " + elsewhere[0] + (elsewhere.length > 1 ? " And " + (elsewhere.length - 1) + " more." : "") : blockers.length > 0 ? "First settle what stands above the document." : null;
     const all = state.companyIds.flatMap((companyId) => state.templateIds.map((templateId) => ({ companyId, templateId })));
-    const blanks = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + documentBlanks(one.live), 0);
-    const wordless = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + (one.word ? 0 : wordlessResolutions(one.live).length), 0);
-    const headless = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).filter((one) => !one.word && noResolutionNeed(one.live) !== null).length;
-    const nobody = state.companyIds.flatMap((id) => documents.companies[id]?.documents ?? []).reduce((sum, one) => sum + (one.word ? 0 : emptyPeopleLists(one.live.state).length), 0);
+    const open = all.flatMap((one) => documentOpen(state, documents.companies[one.companyId], one) ?? []);
     return {
       main: <FillStep at={at} onAt={setWanted} state={state} latest={latest} change={change} documents={documents} templateName={templateName} companyName={companyName} userId={userId} busy={busy} />,
       nav: {
         onBack: busy ? undefined : back,
         reason: clash ? "Choose above which draft goes on." : blocked,
-        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, blanks, wordless, headless, nobody, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
+        info: busy ? "Checking everything once more…" : beforeGenerateText({ documents: count, open, unopened: all.filter((one) => documents.viewOf(one).view === "new").length }),
         primary: { label: busy ? "Checking…" : "Generate", shortLabel: busy ? "Checking…" : "Generate", onClick: () => void batch.create(), disabled: busy },
       },
     };

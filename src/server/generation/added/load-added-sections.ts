@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { notAddableText } from "@/lib/templates/library/not-addable-text";
 import { librarySectionNode } from "@/lib/templates/library/library-section-node";
 import { readSectionSettings } from "@/lib/templates/library/read-section-settings";
@@ -20,10 +21,16 @@ export async function loadAddedSections(ctx: Ctx, added: readonly AddedSection[]
   const select = { id: true, name: true, displayName: true, header: true, category: true, settings: true, content: true, contentJson: true, placeholders: true, deletedAt: true } as const;
   const rows = names.length === 0 ? [] : await getScopedDb(ctx).templatePartial.findMany({ where: { name: { in: [...new Set(names)] } }, orderBy: { deletedAt: { sort: "desc", nulls: "first" } }, select });
   const scopes = rows.length === 0 ? new Set<string>() : await findScopeSectionIds(ctx, rows.map((row) => row.id));
+  // Whoever may not read the library gets nothing of it by sending a name, and isn't told what is there; a batch that was started has its sections already.
+  const mayRead = names.length === 0 || evenBinned || (await hasPermission(ctx, "partials", "read"));
   const loaded: LoadedSections = { nodes: [], placeholders: [], clauses: [], problems: {} };
   for (const one of added) {
     if ("own" in one) {
       loaded.nodes.push(writtenSection(one.own, one.id));
+      continue;
+    }
+    if (!mayRead) {
+      loaded.problems[one.id] = "You may not read the library, so its section “" + one.library + "” cannot be put in. Ask whoever manages roles, or remove it here.";
       continue;
     }
     const row = rows.find(({ name }) => name === one.library);

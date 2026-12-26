@@ -3392,6 +3392,7 @@ src/server/generation/live/refresh-live-agreement.ts — A live letter with the 
 src/server/generation/live/accept-shown-live.ts — The document as its page showed it, taken only as an edit of the one made here from the same answers: whatever stands in the page without anybody having typed it must read as the server reads it now, or nothing is made and the person is told what moved
 src/server/generation/live/check-edited-live.ts — What a person made of a live document, as it may be stored: only a change the editor can make, people and ID numbers read from the records and never taken from the browser, a typed ID number masked, and who changed which value written here
 src/server/generation/live/picked-answer.ts — A person or fee picked for the question key
+src/server/generation/live/with-removed-people.ts — The made document with whoever was taken out on the page, so that what was written about them comes back with them
 
 ## src/server/generation/live/sections
 src/server/generation/live/sections/pick-live-sections.ts — Sections made for a draft, from the library or in own words, and signed; refuses any final paper

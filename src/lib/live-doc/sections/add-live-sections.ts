@@ -11,6 +11,7 @@ import { wrapWholeText } from "./wrap-whole-text";
 
 // The document with the sections of another one (piece, made by the server from the library or from somebody's own words) in the order given. What the document already says stays: an answer both have
 // is the document's, and a repeated section is written out for the people the document lists, who get the details it prints of them; also for whoever was taken out, should they come back.
+// What the piece says in somebody's copy is theirs here too.
 export function addLiveSections(live: LiveDocument, piece: LiveDocument, order: readonly string[]): LiveDocument {
   const { doc, state } = wrapWholeText(live);
   const known = new Set(state.sectionOrder);
@@ -42,17 +43,24 @@ export function addLiveSections(live: LiveDocument, piece: LiveDocument, order: 
       const fields = { ...read?.fields, ...one.fields };
       return withPatternFields(Object.keys(fields).length === Object.keys(one.fields).length ? one : { ...one, fields }, [pattern]) as T;
     };
+    const gone = piece.state.removedPeople[list] ?? [];
+    const written = new Map([...nodes, ...gone.flatMap(({ parked }) => Object.entries(parked))]);
+    const copyFor = (person: LivePerson) => {
+      const copy = makePersonCopy(pattern, person);
+      return copy && { ...copy, content: written.get(copy.attrs.id)?.content ?? copy.content };
+    };
     people[list] = (people[list] ?? offered).map(full);
-    removedPeople[list] = (removedPeople[list] ?? []).map((one) => {
+    const listed = new Set([...people[list], ...(removedPeople[list] ?? [])].map(({ key }) => key));
+    removedPeople[list] = [...(removedPeople[list] ?? []), ...gone.filter(({ key }) => !listed.has(key))].map((one) => {
       const now = full(one);
-      const copy = makePersonCopy(pattern, now);
+      const copy = copyFor(now);
       return copy ? { ...now, parked: { ...now.parked, [copy.attrs.id]: copy } } : now;
     });
     if (removedPeople[list].length === 0) delete removedPeople[list];
     sections[id] = { on: true, by, parked: null, pattern };
     sectionOrder.push(id);
     for (const person of people[list]) {
-      const copy = makePersonCopy(pattern, person);
+      const copy = copyFor(person);
       if (copy) put(copy, by);
     }
   }

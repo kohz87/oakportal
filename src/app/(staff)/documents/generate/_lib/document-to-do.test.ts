@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { documentToDo } from "./document-to-do";
-import { documentNeeds } from "./document-needs";
+import { documentOpen } from "./document-open";
 import type { OpenedCompany } from "./setup-types";
 
 const state = { own: {}, masterValues: {} };
@@ -20,10 +20,10 @@ it("a document is complete only when nobody has to be chosen and every resolutio
 });
 
 it("a resolution whose words were taken out is named, once, and one whose words stand in a later part is not", () => {
-  expect(documentNeeds(state, company([section("res-1", heading, text(" "))]), at)).toEqual(["Resolution “ZZ OPENING” has no wording."]);
-  expect(documentNeeds(state, company([section("res-1", heading), section("res-1-1", text("By each signer."))]), at)).toEqual([]);
+  expect(documentOpen(state, company([section("res-1", heading, text(" "))]), at)!.needs).toEqual(["Resolution “ZZ OPENING” has no wording."]);
+  expect(documentOpen(state, company([section("res-1", heading), section("res-1-1", text("By each signer."))]), at)!.needs).toEqual([]);
   const told = "Resolution “ZZ OPENING” in ZZ cannot be printed. It has no wording yet.";
-  expect(documentNeeds(state, company([section("res-1", heading)], [{ templateId: "t1", message: told }]), at)).toEqual([told]);
+  expect(documentOpen(state, company([section("res-1", heading)], [{ templateId: "t1", message: told }]), at)!.needs).toEqual([told]);
 });
 
 it("a document that cannot be made says how much is wrong with it", () => {

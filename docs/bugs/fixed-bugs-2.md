@@ -524,3 +524,9 @@ Each test was seen to fail with its fix taken out.
 | Text outside sections was named with a word cut in two, or half an emoji that made Publish refuse | title-of-text.test.ts |
 | A draft could not be saved any more once somebody added a section for each director, took a director out and then removed the section | live-sections.invariants.test.ts, draft-sections.invariants.test.ts |
 | A saved draft with a switch for a section its template no longer had did not open | document-sections.test.ts |
+| Words typed in an added section were lost once its library section was renamed, changed, binned or could not be read | typed-words-stay.invariants.test.ts |
+| Numbered sections went to the end once the place for resolutions was gone; "Dear Sir" passed as their headline | resolutions-place.test.ts |
+| The tab said something was open and the bar beside Generate did not | document-open.invariants.test.ts |
+| What was written about a person was gone when they came back after Generate | taken-out-people-keep-words.test.ts |
+| Undo after "Put them in" took the resolutions out and did not give them back | generate-sections-browser.test.ts |
+| The browser's Back left an unsaved draft without asking | leaving-by-back-browser.test.ts |

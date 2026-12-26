@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/useToast";
+import { liveSectionNodes } from "@/lib/live-doc/live-section-nodes";
+import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { changedTemplates } from "../_lib/changed-templates";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentStops } from "../_lib/document-stops";
 import { isResolutionSection } from "@/lib/templates/resolutions/is-resolution-section";
+import { keepAsOwn } from "../_lib/keep-as-own";
 import { leaveOutResolutions } from "../_lib/leave-out-resolutions";
 import { leaveOutSection } from "../_lib/leave-out-section";
 import { lostWith } from "../_lib/lost-with";
@@ -33,8 +36,19 @@ export interface SetupNoticesProps {
 // fit its text any more, resolutions its template can't take, and what stands in the way with no box to say it under. Reading a text again asks first when somebody's wording would go.
 export function SetupNotices({ at, company, state, change, documents, nameOf, templateName }: SetupNoticesProps) {
   const { toast } = useToast();
-  const [asking, setAsking] = useState<{ title: string; names: string[]; go: () => void } | null>(null);
-  const ask = (title: string, names: string[], go: () => void) => (names.length > 0 ? setAsking({ title, names, go }) : go());
+  const [asking, setAsking] = useState<{ title: string; confirm: string; text: ReactNode; go: () => void } | null>(null);
+  const ask = (title: string, names: string[], go: () => void) => {
+    if (names.length === 0) return go();
+    const text = (
+      <>
+        <p>What you wrote or formatted yourself in these documents is lost:</p>
+        <ul>
+          {names.map((name) => <li key={name}>{name}</li>)}
+        </ul>
+      </>
+    );
+    setAsking({ title, confirm: "Read again", text, go });
+  };
   const readAgain = (templateId: string) => {
     const now = documents.keepWording();
     ask("Read “" + templateName(templateId) + "” again?", lostWith(now, (one) => one.templateId === templateId, nameOf), () => {
@@ -54,9 +68,10 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
   const put = async ({ added, order }: NonNullable<typeof putIn>) => {
     const { own } = state;
     change((now) => ({ ...now, own: leaveOutResolutions(now.own, at) }));
-    const problem = await documents.add(at, added, order);
+    // No step for Undo: it could take the sections out, but not give the resolutions back.
+    const problem = await documents.add(at, added, order, false);
     if (problem) again((now) => ({ ...now, own }));
-    toast(problem ?? "They are in the list of sections.", { key: "live-document" });
+    toast(problem ?? "They are in the list of sections. Remove takes one out.", { key: "live-document" });
   };
   // One given with the resolutions is switched off among them; any other section leaves the document, or its switch goes.
   const leaveOut = (sectionId: string) =>
@@ -94,11 +109,25 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
           {message}
         </SetupNotice>
       ))}
-      {company.problems.filter(({ sectionId, templateId, gone }) => sectionId && !gone && templateId === at.templateId).map(({ message, sectionId }) => (
-        <SetupNotice key={message} alert action="Leave it out" onAction={() => leaveOut(sectionId!)}>
-          {message}
-        </SetupNotice>
-      ))}
+      {company.problems.filter(({ sectionId, templateId, gone }) => sectionId && !gone && templateId === at.templateId).map(({ message, sectionId }) => {
+        // Its words in this document are kept while it is missing, and go only when somebody says so.
+        const piece = shown?.aside.find(({ state: { sectionOrder } }) => sectionOrder[0] === sectionId);
+        const name = piece && sectionLabel(liveSectionNodes(piece)[0]!.attrs.title);
+        const own = piece ? keepAsOwn(state, at, piece) : null;
+        const go = () => leaveOut(sectionId!);
+        return (
+          <SetupNotice
+            key={message}
+            alert
+            action="Leave it out"
+            first={own ? { action: "Keep my words", onAction: () => again((now) => keepAsOwn(now, at, piece!) ?? now) } : null}
+            onAction={() => (piece ? setAsking({ title: "Leave out “" + name + "”?", confirm: "Leave it out", text: <p>What this document says in it, with anything you wrote there, is lost.</p>, go }) : go())}
+          >
+            {message}
+            {piece ? " What this document said in it is kept, and comes back with it." + (own ? " Or keep it here as a section of this document alone." : "") : null}
+          </SetupNotice>
+        );
+      })}
       {other.map((message) => (
         <p key={message} className="form-error full" role="alert">
           {message}
@@ -107,7 +136,7 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
       <ConfirmDialog
         open={asking !== null}
         title={asking?.title ?? ""}
-        confirmLabel="Read again"
+        confirmLabel={asking?.confirm ?? ""}
         danger
         onCancel={() => setAsking(null)}
         onConfirm={() => {
@@ -115,10 +144,7 @@ export function SetupNotices({ at, company, state, change, documents, nameOf, te
           setAsking(null);
         }}
       >
-        <p>What you wrote or formatted yourself in these documents is lost:</p>
-        <ul>
-          {asking?.names.map((name) => <li key={name}>{name}</li>)}
-        </ul>
+        {asking?.text}
       </ConfirmDialog>
     </>
   );
