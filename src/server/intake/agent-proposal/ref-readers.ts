@@ -72,7 +72,7 @@ export const REF_READERS: Record<RefKind, RefReader> = {
   partial: {
     resource: "partials",
     read: (_ctx, db, ids) => db.templatePartial.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, name: true } }),
-    href: path("/setup/partials/"),
+    href: path("/setup/sections/"),
   },
   variant: {
     resource: "catalog",

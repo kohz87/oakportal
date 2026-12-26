@@ -51,10 +51,10 @@ describe("Make my own copy", () => {
   it("says why when it is refused, and when the editor cannot hold the wording", async () => {
     const editor = open();
     const said = () => findElements(draw(editor), (element) => element.props.role === "alert")[0]?.props.children;
-    vi.mocked(getClauseWordingAction).mockResolvedValueOnce({ error: "This standard clause can't be found any more." });
+    vi.mocked(getClauseWordingAction).mockResolvedValueOnce({ error: "This section can't be found in the library any more." });
     press(editor);
     await work.done;
-    expect(said()).toBe("This standard clause can't be found any more.");
+    expect(said()).toBe("This section can't be found in the library any more.");
     vi.mocked(getClauseWordingAction).mockResolvedValueOnce({ doc: { type: "doc", content: [{ type: "video" }] } });
     press(editor);
     await work.done;

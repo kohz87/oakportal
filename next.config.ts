@@ -25,6 +25,10 @@ export default function config(phase: string): NextConfig {
     async headers() {
       return [{ source: "/:path*", headers: securityHeaders }];
     },
+    // The sections were at /setup/partials until 26 Dec 2026. Not permanent: a browser would keep it for good.
+    async redirects() {
+      return isPublic ? [] : [{ source: "/setup/partials/:path*", destination: "/setup/sections/:path*", permanent: false }];
+    },
     distDir: isPublic ? ".next-public" : ".next",
     // The build machine is short of disk; OAK_NO_BUILD_CACHE=1 turns off webpack's on-disk cache for a build.
     ...(process.env.OAK_NO_BUILD_CACHE === "1"

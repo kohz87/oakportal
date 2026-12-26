@@ -26,7 +26,7 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[]): P
       }
       const { contentJson: doc } = row;
       if (!isTiptapNode(doc) || !collectTextBlocks(doc).some((text) => text.trim() !== "")) {
-        return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Write it again in Setup › Partials."));
+        return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Write it again in Setup › Templates › Sections."));
       }
       return { id, name, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
     }),

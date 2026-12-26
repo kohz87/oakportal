@@ -201,7 +201,7 @@ describe("a new template from picked sections (integration)", () => {
     await expect(make([own(a, 1), linked(a, 1)])).rejects.toThrow("picked twice");
     await expect(make([own(a, 7)])).rejects.toBeInstanceOf(ValidationError);
     await expect(make([linked(a, 0)])).rejects.toThrow("refers to another section");
-    await expect(make([linked(a, 2)])).rejects.toThrow("Only a section can become a standard clause");
+    await expect(make([linked(a, 2)])).rejects.toThrow("Only a section can go to the library");
     await expect(make([])).rejects.toThrow("Pick at least one section.");
     await expect(make([own(a, 1)], " ")).rejects.toThrow("Give the template a name.");
     expect(await counts(user)).toEqual(had);

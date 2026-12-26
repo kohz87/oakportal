@@ -7,12 +7,12 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { readLetter } from "@/lib/templates/letter/read-letter";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
-// The published wording of a standard clause by its reference name, for a template that takes its own copy.
+// The published wording of a section of the library by its reference name, for a template that takes its own copy.
 export async function getClauseWording(ctx: Ctx, name: string): Promise<TiptapNode> {
   await requirePermission(ctx, "templates", "update");
   await requirePermission(ctx, "partials", "read");
   const row = await getScopedDb(ctx).templatePartial.findFirst({ where: { name, deletedAt: null }, select: { contentJson: true } });
-  if (!row) throw new NotFoundError("This standard clause can't be found any more.");
-  if (!isTiptapNode(row.contentJson) || (row.contentJson.content ?? []).every(isBlankBlock)) throw new ValidationError("This standard clause has no text to copy.");
+  if (!row) throw new NotFoundError("This section can't be found in the library any more.");
+  if (!isTiptapNode(row.contentJson) || (row.contentJson.content ?? []).every(isBlankBlock)) throw new ValidationError("This section has no text to copy.");
   return readLetter(row.contentJson);
 }

@@ -10,6 +10,7 @@ import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { readLetter } from "@/lib/templates/letter/read-letter";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { prepareTemplateWrite } from "./prepare-template-write";
+import { storedSettingsJson } from "./library/stored-settings-json";
 import { lockPartial } from "./lock-partial";
 import { requirePartialUnchanged, type PartialSeen } from "./require-partial-unchanged";
 import { requirePersonWriter } from "./require-person-writer";
@@ -18,8 +19,9 @@ import { templatesUsingPartial } from "./templates-using-partial";
 import { uniquePartialNameError } from "./unique-partial-name";
 import { writePartialVersion } from "./versions/write-partial-version";
 
-// Saves a partial; an empty one is refused, so a blank draft cannot replace live wording. The version goes up by one and is kept in the history. Templates pick the new wording up on their next render.
-// A partial used by a template cannot be renamed, because the template's {{> name}} would break.
+// Publishes a section of the library; an empty one is refused, so a blank draft cannot replace live wording. The version goes up by one and is kept in the history. Templates pick the new wording up on their next render.
+// What a publish does not name (its wording, heading or start settings) comes from the draft, or else stays as it is published.
+// A section used by a template cannot be renamed, because the template's {{> name}} would break.
 export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?: PartialSeen) {
   const data = parseOrThrow(partialInputSchema, input);
   requirePersonWriter(ctx);
@@ -29,9 +31,9 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       // Two saves at the same moment: the second waits here and then sees the first one's change.
       await lockPartial(tx, ctx.workspaceId, id);
       const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
-      if (!existing) throw new NotFoundError("Partial not found.");
+      if (!existing) throw new NotFoundError("Section not found.");
       // A publish that sends no wording publishes the draft the editor showed, else keeps the published wording.
-      const draft = await tx.templatePartialDraft.findFirst({ where: { partialId: id }, select: { contentJson: true, updatedAt: true } });
+      const draft = await tx.templatePartialDraft.findFirst({ where: { partialId: id }, select: { contentJson: true, header: true, settings: true, updatedAt: true } });
       // A page opened before a colleague published or changed the draft must not overwrite it.
       requirePartialUnchanged(seen, { version: existing.version, draftUpdatedAt: draft?.updatedAt ?? null });
       // After the page check, so an out-of-date page is told that, not about a rename it never made.
@@ -39,7 +41,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
         const users = await templatesUsingPartial(ctx, existing.name);
         if (users.length > 0) {
           throw new ConflictError(
-            "This partial is used in " + users.length + (users.length === 1 ? " template" : " templates") + ". Remove it from those templates before renaming it.",
+            "This section is used in " + users.length + (users.length === 1 ? " template" : " templates") + ". Remove it from those templates before renaming it.",
           );
         }
       }
@@ -48,15 +50,17 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
       const prepared = prepareTemplateWrite(doc, undefined, kept);
       // Nothing is written yet, so a refusal leaves the version, the wording and the saved draft as they were.
       if (isBlankHtml(prepared.content)) {
-        throw new ValidationError("This partial is empty. Add wording, or discard the draft to keep the published version.");
+        throw new ValidationError("This section is empty. Add wording, or discard the draft to keep the published version.");
       }
       const updated = await tx.templatePartial.update({
         where: { id },
         data: {
           name: data.name,
           displayName: data.displayName,
+          header: (data.header ?? draft?.header ?? existing.header) || null,
           description: data.description,
           category: data.category,
+          settings: storedSettingsJson(data.settings ?? draft?.settings ?? existing.settings, data.category),
           content: prepared.content,
           contentJson: prepared.contentJson,
           placeholders: prepared.placeholders,
@@ -70,7 +74,7 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown, seen?:
         action: "PARTIAL_UPDATED",
         resource: "partials",
         resourceId: id,
-        summary: "Saved partial " + updated.name,
+        summary: "Published section " + updated.name,
         before: { name: existing.name, version: existing.version },
         after: { name: updated.name, version: updated.version },
       });

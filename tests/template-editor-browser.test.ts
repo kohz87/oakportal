@@ -82,16 +82,41 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     expect((await fields()).slice(1).some((one) => one.on)).toBe(false);
   });
 
-  it("the editor of a standard clause shows its fields the same way on white paper, in dark too", async () => {
+  it("the editor of a section of the library shows its fields the same way on white paper, in dark too", async () => {
     await open({ contentJson: RESOLUTION });
     const inTemplate = (await fields())[1];
-    await open({ contentJson: doc(line(text("{{company.uen}}"))), partial: true });
+    await open({ contentJson: doc(line(text("{{company.uen}}"))), library: { numbered: false } });
     await page.evaluate(() => void (document.documentElement.dataset.theme = "dark"));
     const seen = await page.$eval(".tpl-paper", (one) => [getComputedStyle(one).backgroundColor, getComputedStyle(one.querySelector(".oak-field")!).color]);
     expect((await fields())[0]).toMatchObject({ shown: inTemplate!.shown, ground: inTemplate!.ground });
     await page.evaluate(() => void delete document.documentElement.dataset.theme);
     expect(seen[0]).toBe("rgb(255, 255, 255)");
     expect(seen[1]).toMatch(/^rgb\((\d|[1-3]\d), /);
+  });
+
+  it("a section of the library shows its number beside its first line, takes a signature block, and never scrolls sideways", async () => {
+    const wording = doc(line(text("ZZ UX TEST HEADING")), line(text("the wording of it")));
+    await open({ contentJson: wording, library: { numbered: true, numberStop: true } });
+    const numbers = () => page.$$eval(".tpl-paper .tpl-num", (all) => all.map((one) => [one.getAttribute("data-number"), one.textContent]));
+    expect(await numbers()).toEqual([["1.", "ZZ UX TEST HEADING"]]);
+    await open({ contentJson: wording, library: { numbered: true, numberStop: false, heading: "ZZ UX TEST ABOVE" } });
+    expect(await numbers()).toEqual([["1", "ZZ UX TEST ABOVE"]]);
+    await open({ contentJson: wording, library: { numbered: false } });
+    expect(await numbers()).toEqual([]);
+    await page.click(".tpl-toolbar-wrap > [aria-expanded]");
+    await page.waitForSelector(".tpl-toolbar-more");
+    try {
+      for (const width of [390, 820, 1101, 1440]) {
+        await page.setViewport({ width, height: 900 });
+        const wide = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll(".tpl-toolbar, .tpl-side")].map((one) => one.scrollWidth - one.clientWidth)]);
+        expect(Math.max(...wide), "at " + width).toBeLessThanOrEqual(1);
+      }
+    } finally {
+      await page.setViewport({ width: 1440, height: 1000 });
+    }
+    await page.click('.tpl-toolbar-more [aria-label="Signature block"]');
+    await settle();
+    expect(await page.evaluate(() => JSON.stringify((window as unknown as { typed: unknown }).typed))).toContain('"oakSignature"');
   });
 
   it("what belongs together in the toolbar stays on one row at any width, and no line stands alone at the end of a row", async () => {

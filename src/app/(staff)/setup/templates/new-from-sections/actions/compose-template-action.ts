@@ -15,6 +15,6 @@ export async function composeTemplateAction(input: unknown): Promise<TemplateAct
     return actionErrorState(err);
   }
   revalidatePath("/setup/templates", "layout");
-  revalidatePath("/setup/partials", "layout");
+  revalidatePath("/setup/sections", "layout");
   return { ok: true, id };
 }

@@ -101,7 +101,7 @@ describe("the resolutions of a document before it is made (integration)", () => 
     const t = await setup("res-older-text");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { contentJson: Prisma.DbNull, content: "<p>RESOLVED that the office move.</p>" } });
     const { documents } = await t.open();
-    expect(documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” holds only older text, which cannot be used here. Write it again in Setup › Partials.");
+    expect(documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” holds only older text, which cannot be used here. Write it again in Setup › Templates › Sections.");
     await db.templatePartial.update({ where: { id: t.office.id }, data: { content: "<p> </p>" } });
     expect((await t.open()).documents[0]!.resolutions!.problems.two).toBe("Its standard clause “ZZ zz-office” has no text yet.");
   });

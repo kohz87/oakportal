@@ -17,7 +17,7 @@ describe("the parts a template offers for a new one", () => {
     expect(outline([line("Dear {{company.name}}, meet at {{venue}}"), line("ZZ")], [{ key: "venue", valueType: "choice", options: ["Office"] }])).toEqual([
       {
         index: 0, title: "ZZ UX TEST Notice", preview: expect.stringMatching(/^Dear .*, meet at venue$/), clause: null, holds: [], problem: null,
-        shareProblem: "Only a section can become a standard clause, so this text is copied.", refs: [],
+        shareProblem: "Only a section can go to the library, so this text is copied.", refs: [],
         fields: [{ key: "venue", label: "Venue", type: "choice", choices: [{ value: "Office", label: "Office" }], source: "set" }],
       },
     ]);
@@ -60,8 +60,10 @@ describe("the parts a template offers for a new one", () => {
     expect(gone!.problem).toBe("It uses the standard clause “nowhere”, which can't be found.");
     expect(blank!.problem).toBe("Its standard clause has no text.");
     expect(open!.problem).toContain("does not end");
-    expect(refers).toMatchObject({ problem: null, shareProblem: "It refers to another section, which a standard clause can't do, so it is copied.", refs: [{ index: 0, title: "Gone" }, { index: null, title: "a deleted section" }] });
+    expect(refers).toMatchObject({ problem: null, shareProblem: "It refers to another section or holds the agreement, which a section in the library can't do, so it is copied.", refs: [{ index: 0, title: "Gone" }, { index: null, title: "a deleted section" }] });
     expect(empty!.shareProblem).toBe("It has no text to share, so it is copied.");
+    // A signature block can go to the library, since 26 Dec 2026.
+    expect(outline([section("a", "Signed", [line("ZZ"), { type: "oakSignature", attrs: { role: "Director", fields: ["signature", "name"] } }])])[0]!.shareProblem).toBeNull();
     const [strange] = outline([{ type: "video", content: [line("ZZ")] }]);
     expect(strange!.problem).toBe("It holds something the editor can't show, so it can't be copied.");
   });

@@ -472,7 +472,6 @@ src/server/templates/compose/list-compose-sources.ts — Every live template wit
 src/server/templates/compose/load-clauses.ts — Live standard clauses: wording and label by reference name
 src/server/templates/compose/get-clause-wording.ts — A clause's published wording, for a template's own copy
 src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's standard clauses; every template save uses it
-src/server/templates/load-partial-keys.ts — Which partials each live partial names
 src/server/templates/free-partial-name.ts — The next free reference name
 src/server/templates/copy-template-name.ts — "Copy of <name>", cut to 200 characters
 src/server/templates/copy-template-name.test.ts — Tests for it

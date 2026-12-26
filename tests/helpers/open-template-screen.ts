@@ -2,7 +2,7 @@ import type { Page } from "puppeteer-core";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { showScreenCode } from "./show-screen-code";
 
-export type TemplateScreenProps = { contentJson: TiptapNode; pageSize?: string; isNew?: boolean; userId?: string; partial?: boolean; margins?: { top: number; right: number; bottom: number; left: number } };
+export type TemplateScreenProps = { contentJson: TiptapNode; pageSize?: string; isNew?: boolean; userId?: string; library?: { numbered: boolean; numberStop?: boolean; heading?: string }; margins?: { top: number; right: number; bottom: number; left: number } };
 
 const PAGE_CODE = `
   import "@/styles/index.css";
@@ -10,18 +10,18 @@ const PAGE_CODE = `
   import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
   import { ToastProvider } from "@/components/ui/Toast";
   import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
-  import { RichEditor } from "@/components/editor/RichEditor";
+  import { LibraryEditor } from "@/components/editor/LibraryEditor";
   import { TemplateEditor } from "@/app/(staff)/setup/templates/[id]/_components/TemplateEditor";
   import { TemplateVersionProvider } from "@/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider";
   let root;
   window.sent = [];
-  window.openScreen = ({ contentJson, pageSize = "A4", isNew = false, userId = "zz-user", partial, margins = { top: 25, right: 20, bottom: 25, left: 20 } }) => {
+  window.openScreen = ({ contentJson, pageSize = "A4", isNew = false, userId = "zz-user", library, margins = { top: 25, right: 20, bottom: 25, left: 20 } }) => {
     root?.unmount();
     root = createRoot(document.getElementById("app"));
     const template = { id: "zz", name: "ZZ UX TEST letter", description: null, category: "LETTER", pageSize, contentJson };
     root.render(<AppRouterContext.Provider value={{ push() {}, refresh() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}>
-      {partial
-        ? <section className="card tpl-partial"><RichEditor initialJson={contentJson} onChange={() => undefined} partials={[]} compact /></section>
+      {library
+        ? <LibraryEditor initial={JSON.stringify(contentJson)} onChange={(json) => void (window.typed = json)} sections={[]} heading="" {...library} side={() => <section className="card">ZZ UX TEST settings</section>} />
         : <TemplateVersionProvider version={3}><TemplateEditor template={template} partials={[]} specs={[]} workspaceMargins={margins} isNew={isNew} userId={userId} /></TemplateVersionProvider>}
     </DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
   };
@@ -29,7 +29,7 @@ const PAGE_CODE = `
 // The server's answer to a save: the refusal the test prepared, else done.
 const SAVE = `export const saveTemplateAction = async (_, data) => { window.sent.push(Object.fromEntries(data)); return window.refuse ? structuredClone(window.refuse) : { ok: true, savedAt: "25 Dec 2026, 11:00", seen: { version: 4, draftSavedAt: null } }; };`;
 
-// Puts the template editor, or the editor of a standard clause, with the app's own styles on a page made from a string: no server and no network. Returns a way to open a text on it, and
+// Puts the template editor, or (with library) the editor of a section of the library, with the app's own styles on a page made from a string: no server and no network. Returns a way to open a text on it, and
 // one to load the page again, which keeps what the browser remembers.
 export async function openTemplateScreen(page: Page): Promise<{ open: (props: TemplateScreenProps) => Promise<void>; reload: () => Promise<void> }> {
   const reload = await showScreenCode(page, { code: PAGE_CODE, action: (name) => (name === "save-template-action" ? SAVE : "export const getClauseWordingAction = async () => ({});"), address: "/setup/templates/zz" });

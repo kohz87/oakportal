@@ -3041,33 +3041,6 @@ src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action
 src/app/(staff)/setup/mcp/actions/set-tool-enabled-action.ts — switches a tool on or off
 src/app/(staff)/setup/mcp/actions/share-work-trigger-action.ts — server action: copies one work row's saved address and secret to the other work rows
 
-## src/app/(staff)/setup/partials
-src/app/(staff)/setup/partials/page.tsx — extra foot line removed
-
-## src/app/(staff)/setup/partials/[id]
-src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children; gives it the version and the draft's save time; the Versions card links to History
-src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open; the editor gets the version and draft time
-
-## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor; it posts the version and draft time of the wording it holds (moved on only by its own save or a reset)
-src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
-src/app/(staff)/setup/partials/[id]/_components/PublishDialog.tsx — Asked before a clause that templates use is published: names every one
-
-## src/app/(staff)/setup/partials/[id]/actions
-src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial (refuses a save with no page token; passes it to the service and returns the next one)
-src/app/(staff)/setup/partials/[id]/actions/save-partial-action.test.ts — Test: the page token goes to the service, an empty draft time is null, a missing or bad token is refused
-
-## src/app/(staff)/setup/partials/_components
-src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
-src/app/(staff)/setup/partials/_components/PartialsTable.tsx — partials table, paged, with Columns chooser and Edit button per row
-src/app/(staff)/setup/partials/_components/PartialsTable.test.tsx — Tests that the partials table shows 50 a page
-
-## src/app/(staff)/setup/partials/_lib
-src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
-
-## src/app/(staff)/setup/partials/actions
-src/app/(staff)/setup/partials/actions/create-partial-action.ts — server action: create a partial
-
 ## src/app/(staff)/setup/roles
 src/app/(staff)/setup/roles/page.tsx — Roles and permissions: the role list and the permission editor
 
@@ -3092,6 +3065,52 @@ src/app/(staff)/setup/roles/actions/delete-role-action.ts — delete server acti
 src/app/(staff)/setup/roles/actions/rename-role-action.ts — rename server action
 src/app/(staff)/setup/roles/actions/revalidate-roles.ts — refreshes roles and users screens
 src/app/(staff)/setup/roles/actions/set-role-permissions-action.ts — save matrix server action
+
+## src/app/(staff)/setup/sections
+src/app/(staff)/setup/sections/page.tsx — The section library
+
+## src/app/(staff)/setup/sections/[id]
+src/app/(staff)/setup/sections/[id]/page.test.tsx — Test: opens on the draft with the published heading and settings behind it; the section is not offered to itself; an agent only reads
+src/app/(staff)/setup/sections/[id]/page.tsx — One section of the library
+
+## src/app/(staff)/setup/sections/[id]/_components
+src/app/(staff)/setup/sections/[id]/_components/PublishDialog.tsx — Asked before a section that is in use is published
+src/app/(staff)/setup/sections/[id]/_components/SectionEditor.tsx — The page of one section of the library
+src/app/(staff)/setup/sections/[id]/_components/SectionPageMenu.tsx — The "…" menu of a section's page
+src/app/(staff)/setup/sections/[id]/_components/SectionSettingsCard.tsx — The name and kind of a section, and how it starts in a template
+src/app/(staff)/setup/sections/[id]/_components/SectionUsedInCard.tsx — The templates and services a section is used in, each a link
+
+## src/app/(staff)/setup/sections/[id]/_lib
+src/app/(staff)/setup/sections/[id]/_lib/section-values-of.ts — The values the page of a section opens with
+src/app/(staff)/setup/sections/[id]/_lib/section-values.ts — the type of what a person can change on a section's page
+src/app/(staff)/setup/sections/[id]/_lib/use-section-form.ts — what the person changed on a section's page, with Save draft and Publish
+
+## src/app/(staff)/setup/sections/[id]/actions
+src/app/(staff)/setup/sections/[id]/actions/discard-section-draft-action.ts — Drops the unpublished draft of a section; the published wording stays as it is
+src/app/(staff)/setup/sections/[id]/actions/save-section-action.test.ts — Test: a save carries the version and draft time on screen, and a page that does not say them is refused
+src/app/(staff)/setup/sections/[id]/actions/save-section-action.ts — Publishes a section of the library (templates have the new words from then on), or with intent "draft" only keeps an unpublished draft
+
+## src/app/(staff)/setup/sections/[id]/history
+src/app/(staff)/setup/sections/[id]/history/page.tsx — The published versions of a section of the library
+
+## src/app/(staff)/setup/sections/[id]/history/actions
+src/app/(staff)/setup/sections/[id]/history/actions/restore-section-version-action.ts — Publishes an older version of a section again as a new version, then shows the history with it
+
+## src/app/(staff)/setup/sections/_components
+src/app/(staff)/setup/sections/_components/AddSectionButton.tsx — The Add section button and its dialog
+src/app/(staff)/setup/sections/_components/AddSectionForm.tsx — What a new section of the library starts with
+src/app/(staff)/setup/sections/_components/SectionUserNames.tsx — The templates that print a section and the services it is the scope of work of, by name
+src/app/(staff)/setup/sections/_components/SectionsTable.test.tsx — Test: 50 a page, search and kind together, the empty library, where each section is used
+src/app/(staff)/setup/sections/_components/SectionsTable.tsx — The section library
+src/app/(staff)/setup/sections/_components/StartChoice.tsx — How a section starts in a template
+src/app/(staff)/setup/sections/_components/UsedInButton.tsx — Where a section is used, in its row
+
+## src/app/(staff)/setup/sections/_lib
+src/app/(staff)/setup/sections/_lib/section-rows.ts — The rows of the Sections list
+src/app/(staff)/setup/sections/_lib/section-users-text.ts — "4 templates", "1 service" or "2 templates and 1 service"
+
+## src/app/(staff)/setup/sections/actions
+src/app/(staff)/setup/sections/actions/create-section-action.ts — Adds a section to the library from the Add section dialog
 
 ## src/app/(staff)/setup/templates
 src/app/(staff)/setup/templates/page.tsx — Templates list: search, category and the count of all templates
@@ -3419,15 +3438,11 @@ src/app/(staff)/profile/assistant/_components/OpenConversation.tsx — Transcrip
 src/app/(staff)/profile/assistant/_components/RenameConversationForm.tsx — Rename form
 src/app/(staff)/profile/assistant/actions/delete-conversation-action.ts — Server action that deletes
 src/app/(staff)/profile/assistant/actions/rename-conversation-action.ts — Server action that renames
-src/app/(staff)/setup/partials/[id]/_components/PartialDraftRow.tsx — Draft row with Discard draft button
-src/app/(staff)/setup/partials/[id]/actions/discard-partial-draft-action.ts — Server action: discard draft
 src/app/(staff)/setup/backup/_components/RestoreConfirmFields.tsx — The typed RESTORE field and the restore buttons in the Restore dialog
 src/app/(staff)/setup/backup/_components/RestoreDoneSummary.tsx — Short summary of a finished restore: counts and notices
 src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run and status per job)
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
-src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard; the version and draft time fields, which a page refresh does not move; the status line before the editor
 src/app/(public)/f/[publicId]/_components/copy-text-to-clipboard.test.ts — Tests: copyTextToClipboard
 src/app/(public)/f/[publicId]/_components/copy-text-to-clipboard.ts — Puts text on the clipboard
 src/app/(public)/f/[publicId]/_components/info-block-classes.ts — The class names of an info block's box: the box itself, bare (no box), and a token tint
@@ -3451,7 +3466,6 @@ src/app/(staff)/profile/signature/_lib/signature-font-loaded.ts — Waits for th
 src/app/not-found.tsx — Root 404 using the auth card.
 src/app/(public)/s/[token]/_lib/fit-font-size.test.ts — Tests for `fitFontSize`.
 src/app/(public)/s/[token]/_lib/fit-font-size.ts — Largest font size that fits a width.
-src/app/(staff)/setup/partials/_components/NewPartialForm.tsx — Name form inside the dialog
 src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form inside the dialog
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tests for it.
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
@@ -3876,10 +3890,6 @@ src/app/(staff)/setup/templates/[id]/history/page.tsx — History of a template:
 src/app/(staff)/setup/templates/[id]/history/_components/WordVersionFiles.tsx — download links for the Word files of the two versions compared
 src/app/(staff)/setup/templates/[id]/history/actions/restore-template-version-action.ts — Server action: restore a template version, then open the template
 src/app/(staff)/setup/templates/[id]/history/word-file/route.ts — GET: the Word file of one version of a Word template
-
-## src/app/(staff)/setup/partials/[id]/history
-src/app/(staff)/setup/partials/[id]/history/page.tsx — History of a standard clause: versions, compare, restore
-src/app/(staff)/setup/partials/[id]/history/actions/restore-partial-version-action.ts — Server action: publish an old version of a clause again
 
 ## src/app/(staff)/documents/generated/[id]/history
 src/app/(staff)/documents/generated/[id]/history/page.tsx — History of a generated document: versions, compare (a Word file by its words), restore while it is a draft

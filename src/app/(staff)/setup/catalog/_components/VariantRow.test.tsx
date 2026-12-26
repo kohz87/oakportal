@@ -38,14 +38,14 @@ describe("VariantRow Edit wording link", () => {
   }
 
   it("opens the scope of work for the variant's partial", async () => {
-    expect(await rowWith({ archived: false })).toContain('href="/setup/partials/p1"');
+    expect(await rowWith({ archived: false })).toContain('href="/setup/sections/p1"');
   });
 
   it("goes to the partials list when the partial is archived", async () => {
-    expect(await rowWith({ archived: true })).toContain('href="/setup/partials"');
+    expect(await rowWith({ archived: true })).toContain('href="/setup/sections"');
   });
 
   it("goes to the partials list when the variant has no scope of work", async () => {
-    expect(await rowWith({ archived: false }, null)).toContain('href="/setup/partials"');
+    expect(await rowWith({ archived: false }, null)).toContain('href="/setup/sections"');
   });
 });

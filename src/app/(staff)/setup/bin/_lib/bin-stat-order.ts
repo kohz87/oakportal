@@ -10,7 +10,7 @@ export const BIN_STAT_LABEL: Record<DeletedKind, string> = {
   generated: "Generated documents",
   vault: "Vault documents",
   template: "Templates",
-  partial: "Partials",
+  partial: "Sections",
   form: "Forms",
 };
 

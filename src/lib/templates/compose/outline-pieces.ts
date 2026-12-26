@@ -1,16 +1,15 @@
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { isBlankBlock } from "@/lib/templates/is-blank-block";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
+import { sectionShareProblem } from "@/lib/templates/library/section-share-problem";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { fieldsBySection } from "@/lib/templates/sections/fields-by-section";
 import { findOpenRepeat } from "@/lib/templates/sections/find-open-repeat";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
-import { holdsNodeType } from "@/lib/templates/sections/holds-node-type";
-import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
 import { listPieces } from "@/lib/templates/sections/list-pieces";
 import { listRefs } from "@/lib/templates/sections/list-refs";
 import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
-import { OAK_SECTION, OAK_SIGNATURE } from "@/lib/templates/sections/oak-node-schemas";
+import { OAK_SECTION } from "@/lib/templates/sections/oak-node-schemas";
 import { sectionClause } from "@/lib/templates/sections/section-clause";
 import { sectionLabel } from "@/lib/templates/sections/section-label";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
@@ -33,6 +32,7 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
     const wording = clause === null ? content : (clauses.get(clause)?.content ?? []);
     const title = pieceTitle(section, pieces.length, name);
     const alone: TiptapNode = { type: "doc", content: [section ?? { type: OAK_SECTION, attrs: newSectionAttrs("part", title, "required"), content }] };
+    const unshared = sectionShareProblem(content);
     const missing = templatePartialKeys(body).filter((key) => !clauses.has(key));
     return [{
       index,
@@ -46,18 +46,7 @@ export function outlinePieces({ name, doc, placeholders, clauses, clauseLabel }:
           : clause !== null && wording.every(isBlankBlock)
             ? "Its standard clause has no text."
             : (findOpenRepeat(alone) ?? (findTemplateDocProblem(alone) ? "It holds something the editor can't show, so it can't be copied." : null)),
-      shareProblem:
-        clause !== null
-          ? null
-          : !section
-            ? "Only a section can become a standard clause, so this text is copied."
-            : content.every(isBlankBlock)
-              ? "It has no text to share, so it is copied."
-              : holdsNodeType(body, OAK_SIGNATURE)
-                ? "It has a signature block, which a standard clause can't hold, so it is copied."
-                : holdsOakNode(body)
-                ? "It refers to another section, which a standard clause can't do, so it is copied."
-                : null,
+      shareProblem: clause !== null ? null : !section ? "Only a section can go to the library, so this text is copied." : unshared && unshared + ", so it is copied.",
       refs: [...new Set(listRefs(body))].map((id) => {
         const at = pieces.findIndex((piece) => piece.section?.attrs.id === id);
         return at === -1 ? { index: null, title: "a deleted section" } : { index: at, title: sectionLabel(pieces[at]!.section!.attrs.title) };

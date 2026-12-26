@@ -20,10 +20,6 @@ export interface RichEditorProps {
   initialJson: unknown;
   onChange: (json: JSONContent) => void;
   partials: readonly PartialOption[];
-  /** The short toolbar the partial editor uses. */
-  compact?: boolean;
-  /** Placed at the right end of the compact toolbar (the partial editor's "…"). */
-  toolbarEnd?: ReactNode;
   /** Turns sections on, and draws this beside the text (the template editor's section list). */
   side?: (editor: Editor) => ReactNode;
   /** The page it prints on: its size, and the margins of a text without its own. */
@@ -36,7 +32,7 @@ const LETTER_WIDTH = { "--doc-width": "8.5in" } as CSSProperties;
 
 // The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
 // nothing inside the editor scrolls on its own.
-export function RichEditor({ initialJson, onChange, partials, compact = false, toolbarEnd, side, paper, onReady }: RichEditorProps) {
+export function RichEditor({ initialJson, onChange, partials, side, paper, onReady }: RichEditorProps) {
   const [opened] = useState(() => (isTiptapNode(initialJson) ? readLetter(initialJson) : undefined));
   const editor = useEditor({
     extensions: buildEditorExtensions({ sections: side !== undefined, follows: letterRule(opened) === "now" }),
@@ -51,11 +47,10 @@ export function RichEditor({ initialJson, onChange, partials, compact = false, t
       if (transaction.docChanged) onChange(current.getJSON());
     },
   });
-  // A partial has no page of its own: its text takes the font of the template it is put in.
   const letter = pageLetterOf(editor?.state.doc);
   const page = (
     <div className="tpl-editor">
-      <EditorToolbar editor={editor} partials={partials} compact={compact} end={toolbarEnd} sections={side !== undefined} page={side ? (letter ?? DEFAULT_LETTER) : undefined} />
+      <EditorToolbar editor={editor} partials={partials} sections={side !== undefined} page={side ? (letter ?? DEFAULT_LETTER) : undefined} />
       <div className="tpl-paper" style={{ ...letterVars(letter), ...marginVars(ownMarginsOf(editor?.state.doc) ?? paper?.margins ?? null) }}>
         <EditorContent editor={editor} />
       </div>

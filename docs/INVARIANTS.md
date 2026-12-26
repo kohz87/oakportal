@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 222 invariants. PROPERTY-TESTED 96; TESTED or BY EXAMPLE 7; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 60; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 227 invariants. PROPERTY-TESTED 98; TESTED or BY EXAMPLE 9; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 61; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -252,6 +252,11 @@ Counts: 222 invariants. PROPERTY-TESTED 96; TESTED or BY EXAMPLE 7; COUNTEREXAMP
 | 220 | Messages never lie over the floating bar or the save bar of a page, whatever their number and length and the size of the window. Counterexample found: two messages on a phone covered Save & Exit and Generate | src/components/ui/use-toast-lift.ts, src/styles/overlays.css | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | tests/toast-above-bar-browser.test.ts |
 | 221 | "Use this one" never leaves two versions of one Word template on, also when the Word template is in the recycle bin or gone and two people press at once. Counterexample found: the older version stayed on | src/server/templates/switch/find-template-switch.ts, src/server/templates/switch/switch-template.ts | COUNTEREXAMPLE, FIXED; BY EXAMPLE | tests/integration/switch-template.test.ts |
 | 222 | The note on an older conversion that somebody closed stays closed after any other change, and putting an earlier version back brings back what was true then | src/lib/templates/oak-doc/to-tiptap/conversion-check.ts | PROPERTY-TESTED | src/lib/templates/oak-doc/to-tiptap/conversion-check.invariants.test.ts |
+| 242 | A library section with no settings stored prints byte for byte what it printed before sections had settings | src/lib/templates/library/read-section-settings.ts, library-section-node.ts | PROPERTY-TESTED; against what the code before it printed | src/lib/templates/library/library-output.test.ts, library.invariants.test.ts |
+| 243 | Where a section is used is right for any set of templates: named in the text, inside another section, or as a standard resolution. Counterexample found: standard resolutions were not counted, so a section in use could be archived | src/lib/templates/clear/section-links.ts, src/server/templates/partial-usage.ts | COUNTEREXAMPLE, FIXED | tests/integration/section-where-used.invariants.test.ts |
+| 244 | Publishing a section never changes a made document or a template's own choice of always on, on or off | src/server/templates/update-partial.ts | BY EXAMPLE | tests/integration/section-library.test.ts |
+| 245 | A signature block in a library section prints and is counted as one written in the template | src/lib/templates/library/find-library-doc-problem.ts | PROPERTY-TESTED | src/lib/templates/library/library-signature.invariants.test.ts |
+| 246 | A backup from before sections had settings restores and prints the same | src/server/backup | BY EXAMPLE | tests/integration/workspace-restore-older.test.ts |
 
 Held by example tests only (not proof):
 

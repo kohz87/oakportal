@@ -48,6 +48,8 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261225100000_form_answer_wording",
   // An index only.
   "20261225110000_stored_file_hash_index",
+  // Nullable columns on the sections of the library (their settings, and the heading of a draft): older backups have none, so restoring them leaves them empty, which means as before.
+  "20261226000000_section_settings",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

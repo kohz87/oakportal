@@ -36,7 +36,7 @@ describe("the screens of document generation", () => {
   });
 
   it("the editor's toolbar is one row that scrolls on a phone, with its menus over the page", () => {
-    expect(paper).toMatch(/@media \(max-width:600px\)\{\.tpl-toolbar:not\(\.tpl-toolbar-flat\)\{flex-wrap:nowrap;overflow-x:auto/);
+    expect(paper).toMatch(/@media \(max-width:600px\)\{\.tpl-toolbar:not\(\.tpl-toolbar-wrap\)\{flex-wrap:nowrap;overflow-x:auto/);
     expect(paper).toMatch(/\.tpl-pop-list\{position:fixed/);
   });
 

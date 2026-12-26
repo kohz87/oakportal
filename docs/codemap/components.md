@@ -785,3 +785,12 @@ src/components/score/ScoreWorkingJobs.tsx — Reads a record's jobs, asks Score 
 src/components/score/score-work-views.test.tsx — Tests for the words of each state on the strips, the card and Earlier questions
 src/components/score/home/ScoreWorkingBoxJob.tsx — Asks how the Start here item's job stands; once ended, the offer or the plain steps
 src/components/score/home/ScoreWorkingBoxJob.test.tsx — Tests for the card while the job is open, silent, old or ended
+
+## Section library (editor of one section)
+src/components/editor/InlineStyleButtons.tsx — Bold, italic and underline
+src/components/editor/InsertFieldMenu.tsx — Puts a field, or a list that repeats, in the text as the token the renderer fills in
+src/components/editor/LibraryEditor.tsx — The editor of one section of the library
+src/components/editor/LibraryToolbar.tsx — The toolbar of a section of the library
+src/components/editor/draw-numbers.ts — The numbers of a text beside its paragraphs, as they print
+src/components/editor/section-number.ts — the number a library section prints with, drawn beside its first line in the editor
+src/components/editor/use-side-height.ts — Keeps the height of a column on it as --side-h, so that the stylesheet can let the column follow the page

@@ -1,0 +1,683 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > linked > printed 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Gelasio,Georgia,"Times New Roman",serif;color:#1a1a1a;font-variant-numeric:lining-nums}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}p:has(+div[style*="break-inside:avoid"]){break-after:avoid}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p>ZZ UX TEST ZZ UX TEST Kopi Pte. Ltd.</p>
+<p style="text-align:justify;margin-left:36pt;text-indent:-36pt"><span style="display:inline-block;min-width:36pt;text-indent:0">1.&nbsp;</span>ZZ OPENING OF BANK ACCOUNT</p>
+<p style="text-align:justify">that a bank account be opened for ZZ UX TEST Kopi Pte. Ltd. on <span class="tpl-missing">{{meeting.date}}</span>.</p>
+<p style="text-align:justify;margin-left:36pt;text-indent:-36pt;break-before:page"><span style="display:inline-block;min-width:36pt;text-indent:0">2.&nbsp;</span>ZZ OPENING OF BANK ACCOUNT</p>
+<p style="text-align:justify">that a bank account be opened for ZZ UX TEST Kopi Pte. Ltd. on <span class="tpl-missing">{{meeting.date}}</span>.</p>
+<p><br></p>
+<h2 style="break-before:page">ZZ Scope</h2>
+<table class="tpl-table"><tbody><tr><td><p>Monthly accounts</p></td><td><p>S$1,200.00</p></td></tr></tbody></table>
+<p style="margin-left:36pt;text-indent:-36pt"><span style="display:inline-block;min-width:36pt;text-indent:0">3&nbsp;</span>ZZ own words</p>
+<p>ZZ before</p>
+<p>The company keeps its register at 8 Holland Hill.</p>
+<ul><li><p>ZZ first</p></li><li><p>ZZ second</p></li></ul>
+<p>ZZ after</p>
+<p><br></p></main></body></html>"
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > linked > stored 1`] = `
+{
+  "content": "<p>ZZ UX TEST {{company.name}}</p>
+<p>{{&gt; zz_bank}}</p>
+<p>{{&gt; zz_bank}}</p>
+<p><br /></p>
+<p>{{&gt; zz_note}}</p>
+<p>{{&gt; zz_scope}}</p>
+<p>ZZ own words</p>
+<p>{{&gt; zz_outer}}</p>
+<p>{{&gt; zz_blank}}</p>
+<p>{{&gt; zz_people}}</p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "ZZ UX TEST {{company.name}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "id": "a1",
+          "numberStop": true,
+          "numbered": true,
+          "pageBreakBefore": false,
+          "repeat": null,
+          "rule": null,
+          "title": "Bank",
+          "use": "required",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "{{> zz_bank}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+      {
+        "attrs": {
+          "id": "a2",
+          "numberStop": true,
+          "numbered": true,
+          "pageBreakBefore": true,
+          "repeat": null,
+          "rule": null,
+          "title": "Bank again",
+          "use": "on",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "{{> zz_bank}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+          {
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+      {
+        "attrs": {
+          "id": "a3",
+          "numbered": true,
+          "pageBreakBefore": false,
+          "repeat": null,
+          "rule": null,
+          "title": "Off",
+          "use": "off",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "{{> zz_note}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+      {
+        "attrs": {
+          "id": "a4",
+          "numbered": false,
+          "pageBreakBefore": true,
+          "repeat": null,
+          "rule": null,
+          "title": "Scope",
+          "use": "required",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "{{> zz_scope}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+      {
+        "attrs": {
+          "id": "a5",
+          "numbered": true,
+          "pageBreakBefore": false,
+          "repeat": null,
+          "rule": null,
+          "title": "Mixed",
+          "use": "on",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "ZZ own words",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+          {
+            "content": [
+              {
+                "text": "{{> zz_outer}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+          {
+            "content": [
+              {
+                "text": "{{> zz_blank}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+      {
+        "attrs": {
+          "id": "a6",
+          "numbered": false,
+          "pageBreakBefore": false,
+          "repeat": "directors",
+          "rule": null,
+          "title": "Each director",
+          "use": "required",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "{{> zz_people}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "always": true,
+      "decides": [],
+      "key": "company.name",
+      "sections": [
+        "a1",
+        "a2",
+      ],
+      "type": "field",
+    },
+    {
+      "always": false,
+      "decides": [],
+      "key": "meeting.date",
+      "sections": [
+        "a1",
+        "a2",
+      ],
+      "type": "field",
+    },
+    {
+      "always": false,
+      "decides": [],
+      "key": "company.registeredAddress",
+      "sections": [
+        "a3",
+        "a5",
+      ],
+      "type": "field",
+    },
+    {
+      "always": false,
+      "decides": [],
+      "key": "engagement.fee",
+      "sections": [
+        "a4",
+      ],
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > missing > printed 1`] = `"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Gelasio,Georgia,"Times New Roman",serif;color:#1a1a1a;font-variant-numeric:lining-nums}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}p:has(+div[style*="break-inside:avoid"]){break-after:avoid}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p>[missing partial: zz_gone]</p></main></body></html>"`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > missing > stored 1`] = `
+{
+  "content": "<p>{{&gt; zz_gone}}</p>",
+  "contentJson": {
+    "content": [
+      {
+        "attrs": {
+          "id": "b1",
+          "numbered": false,
+          "pageBreakBefore": false,
+          "repeat": null,
+          "rule": null,
+          "title": "Gone",
+          "use": "required",
+        },
+        "content": [
+          {
+            "content": [
+              {
+                "text": "{{> zz_gone}}",
+                "type": "text",
+              },
+            ],
+            "type": "paragraph",
+          },
+        ],
+        "type": "oakSection",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > plain > printed 1`] = `
+"<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Document</title><style>body{margin:0;font:11pt/1.5 Gelasio,Georgia,"Times New Roman",serif;color:#1a1a1a;font-variant-numeric:lining-nums}h1{font-size:16pt;margin:0 0 8pt}h2{font-size:13pt;margin:12pt 0 6pt}h3{font-size:12pt;margin:10pt 0 4pt}p{margin:0 0 8pt}p:has(+div[style*="break-inside:avoid"]){break-after:avoid}ul,ol{margin:0 0 8pt;padding-left:22pt}blockquote{margin:0 0 8pt 16pt;color:#444}pre{white-space:pre-wrap;font-family:monospace}table.tpl-table{width:100%;border-collapse:collapse;margin:0 0 8pt}table.tpl-table td,table.tpl-table th{border:1px solid #999;padding:4pt 6pt;vertical-align:top}.tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}</style></head><body><main><p>ZZ start</p>
+<p>The company keeps its register at 8 Holland Hill.</p>
+<ul><li><p>ZZ first</p></li><li><p>ZZ second</p></li></ul>
+<p style="text-align:justify">ZZ OPENING OF BANK ACCOUNT</p>
+<p style="text-align:justify">that a bank account be opened for ZZ UX TEST Kopi Pte. Ltd. on <span class="tpl-missing">{{meeting.date}}</span>.</p>
+<h2>ZZ Scope</h2>
+<table class="tpl-table"><tbody><tr><td><p>Monthly accounts</p></td><td><p>S$1,200.00</p></td></tr></tbody></table>
+<p>ZZ before</p>
+<p>The company keeps its register at 8 Holland Hill.</p>
+<ul><li><p>ZZ first</p></li><li><p>ZZ second</p></li></ul>
+<p>ZZ after</p>
+<p>ZZ Mei Tan, Director</p>
+<p>ZZ Joyce Lee, Secretary</p>
+<p><br></p>
+<p>ZZ end</p></main></body></html>"
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > plain > stored 1`] = `
+{
+  "content": "<p>ZZ start</p>
+<p>{{&gt; zz_note}}</p>
+<p>{{&gt; zz_bank}}</p>
+<p>{{&gt; zz_scope}}</p>
+<p>{{&gt; zz_outer}}</p>
+<p>{{&gt; zz_people}}</p>
+<p>{{&gt; zz_blank}}</p>
+<p>ZZ end</p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "ZZ start",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_note}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_bank}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_scope}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_outer}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_people}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_blank}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "ZZ end",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "company.registeredAddress",
+      "type": "field",
+    },
+    {
+      "key": "company.name",
+      "type": "field",
+    },
+    {
+      "key": "meeting.date",
+      "type": "field",
+    },
+    {
+      "key": "engagement.fee",
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > the section zz_bank on its own > stored 1`] = `
+{
+  "content": "<p style="text-align:justify">ZZ OPENING OF BANK ACCOUNT</p>
+<p style="text-align:justify">that a bank account be opened for {{company.name}} on {{meeting.date}}.</p>",
+  "contentJson": {
+    "content": [
+      {
+        "attrs": {
+          "textAlign": "justify",
+        },
+        "content": [
+          {
+            "text": "ZZ OPENING OF BANK ACCOUNT",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "attrs": {
+          "textAlign": "justify",
+        },
+        "content": [
+          {
+            "text": "that a bank account be opened for {{company.name}} on {{meeting.date}}.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "company.name",
+      "type": "field",
+    },
+    {
+      "key": "meeting.date",
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > the section zz_blank on its own > stored 1`] = `
+{
+  "content": "<p><br /></p>",
+  "contentJson": {
+    "content": [
+      {
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > the section zz_note on its own > stored 1`] = `
+{
+  "content": "<p>The company keeps its register at {{company.registeredAddress}}.</p>
+<ul><li><p>ZZ first</p></li><li><p>ZZ second</p></li></ul>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "The company keeps its register at {{company.registeredAddress}}.",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "ZZ first",
+                    "type": "text",
+                  },
+                ],
+                "type": "paragraph",
+              },
+            ],
+            "type": "listItem",
+          },
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "ZZ second",
+                    "type": "text",
+                  },
+                ],
+                "type": "paragraph",
+              },
+            ],
+            "type": "listItem",
+          },
+        ],
+        "type": "bulletList",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "company.registeredAddress",
+      "type": "field",
+    },
+  ],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > the section zz_outer on its own > stored 1`] = `
+{
+  "content": "<p>ZZ before</p>
+<p>{{&gt; zz_note}}</p>
+<p>ZZ after</p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "ZZ before",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{> zz_note}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "ZZ after",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > the section zz_people on its own > stored 1`] = `
+{
+  "content": "<p>{{#each officers as officer}}</p>
+<p>{{officer.name}}, {{officer.role}}</p>
+<p>{{/each}}</p>",
+  "contentJson": {
+    "content": [
+      {
+        "content": [
+          {
+            "text": "{{#each officers as officer}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{officer.name}}, {{officer.role}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+      {
+        "content": [
+          {
+            "text": "{{/each}}",
+            "type": "text",
+          },
+        ],
+        "type": "paragraph",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [],
+}
+`;
+
+exports[`templates that use library sections print and are stored as they were before a section had settings > the section zz_scope on its own > stored 1`] = `
+{
+  "content": "<h2>ZZ Scope</h2>
+<table><tbody><tr><td><p>Monthly accounts</p></td><td><p>{{engagement.fee}}</p></td></tr></tbody></table>",
+  "contentJson": {
+    "content": [
+      {
+        "attrs": {
+          "level": 2,
+        },
+        "content": [
+          {
+            "text": "ZZ Scope",
+            "type": "text",
+          },
+        ],
+        "type": "heading",
+      },
+      {
+        "content": [
+          {
+            "content": [
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "text": "Monthly accounts",
+                        "type": "text",
+                      },
+                    ],
+                    "type": "paragraph",
+                  },
+                ],
+                "type": "tableCell",
+              },
+              {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "text": "{{engagement.fee}}",
+                        "type": "text",
+                      },
+                    ],
+                    "type": "paragraph",
+                  },
+                ],
+                "type": "tableCell",
+              },
+            ],
+            "type": "tableRow",
+          },
+        ],
+        "type": "table",
+      },
+    ],
+    "type": "doc",
+  },
+  "placeholders": [
+    {
+      "key": "engagement.fee",
+      "type": "field",
+    },
+  ],
+}
+`;

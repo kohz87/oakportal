@@ -10,6 +10,7 @@ import { gzipBytes } from "../helpers/old-backup/gzip-bytes";
 import { buildTarArchive } from "../helpers/old-backup/build-tar-archive";
 import { readTarEntries } from "../helpers/old-backup/read-tar-entries";
 import type { Ctx } from "@/lib/ctx/types";
+import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { getScopedDb } from "@/lib/db/scoped";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { storeFile } from "@/lib/storage/store-file";
@@ -167,6 +168,33 @@ describe("restoring a backup from an earlier version", () => {
     const before = await olderBackup(fx, "Before", { migration: await earlierMigration(), dropKeys: { FormSubmission: ["askedQuestions"] } });
     await restoreWorkspaceBackup(fx.ctx, { backupId: before, confirm: "RESTORE" });
     expect(await stored()).toMatchObject({ answers: { pep: "No" }, askedQuestions: null });
+  }, TIMEOUT);
+
+  it("carries a section's start settings, and restores a backup made before there were any so that it prints the same", async () => {
+    const fx = await seed("older-sections");
+    const base = { workspaceId: fx.workspaceId };
+    const contentJson = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ UX TEST wording" }] }] };
+    const wording = { name: "zz_note", content: "<p>ZZ UX TEST wording</p>", contentJson };
+    const { id } = await db.templatePartial.create({ data: { ...base, ...wording, createdById: fx.userId, category: "RESOLUTION", settings: { use: "off" } } });
+    await db.templatePartialVersion.create({ data: { ...base, ...wording, partialId: id, version: 1, category: "RESOLUTION", reason: "created", settings: { use: "off" } } });
+    await db.templatePartialDraft.create({ data: { ...base, partialId: id, savedById: fx.userId, name: "zz_note", contentJson, header: "", settings: { use: "required" } } });
+    const template = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "{{> zz_note}}" }] }] };
+    const stored = async () => {
+      const [section, version, draft] = await Promise.all([db.templatePartial.findUniqueOrThrow({ where: { id } }), db.templatePartialVersion.findFirstOrThrow({ where: { partialId: id } }), db.templatePartialDraft.findFirstOrThrow({ where: { partialId: id } })]);
+      return { settings: [section.settings, version.settings, draft.settings, draft.header], print: renderTemplateHtml({ contentJson: template, data: { today: "26 Dec 2026" }, partials: [section] }) };
+    };
+    const first = await stored();
+    const migration = (await readAppliedMigrations(fx.ctx)).sort().at(-1)!;
+    const now = await olderBackup(fx, "Now", { migration });
+    await db.templatePartial.update({ where: { id }, data: { settings: { use: "on" } } });
+    await restoreWorkspaceBackup(fx.ctx, { backupId: now, confirm: "RESTORE" });
+    expect(await stored()).toEqual(first);
+
+    const dropKeys = { TemplatePartial: ["settings"], TemplatePartialVersion: ["settings"], TemplatePartialDraft: ["settings", "header"] };
+    const before = await olderBackup(fx, "Before", { migration: "20261225110000_stored_file_hash_index", dropKeys });
+    await restoreWorkspaceBackup(fx.ctx, { backupId: before, confirm: "RESTORE" });
+    expect(await stored()).toEqual({ settings: [null, null, null, null], print: first.print });
+    expect(first.print).toContain("ZZ UX TEST wording");
   }, TIMEOUT);
 
   it("refuses when a required column has no value in the backup, and changes nothing", async () => {

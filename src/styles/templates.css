@@ -1,7 +1,6 @@
-/* Document templates and partials: the Word-style editor (sticky toolbar and the A4 page). */
+/* Document templates and sections: the Word-style editor (sticky toolbar and the A4 page). */
 .tpl-editor{display:flex;flex-direction:column;gap:18px;min-width:0}
 .tpl-toolbar{position:sticky;top:var(--top-h,0px);z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
-.tpl-toolbar-flat{position:static;padding:0;background:none;box-shadow:none;border-radius:0}
 .tpl-toolbar .tpl-sep{width:1px;align-self:stretch;background:var(--hair);margin:0 4px}
 /* What belongs together stays together on a row, with more room between two groups than in one. */
 .tpl-toolbar-groups{column-gap:18px}.tpl-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
@@ -114,16 +113,20 @@
 /* New from sections on a wide screen: the new template stays in view beside a long list, and scrolls by itself when it is taller than the screen. */
 @media (min-width:1101px){.tpl-even>.tpl-editor{position:sticky;top:calc(var(--top-h,0px) + 16px)}.tpl-even>.tpl-editor>.card{max-height:calc(100vh - var(--top-h,0px) - 120px);box-sizing:border-box;overflow-y:auto}}
 /* On a phone the toolbar is one row that scrolls sideways. Its menus open at the foot of the screen, over everything, because the row would cut them off. */
-@media (max-width:600px){.tpl-toolbar:not(.tpl-toolbar-flat){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tpl-toolbar:not(.tpl-toolbar-flat)>*{flex:0 0 auto}.tpl-toolbar:has([aria-expanded="true"]){z-index:60}.tpl-toolbar:not(.tpl-toolbar-flat) .tpl-pop-list{position:fixed;inset:auto 12px calc(var(--dock-h) + 12px);width:auto;max-width:none;max-height:60vh;overflow-y:auto}}
+@media (max-width:600px){.tpl-toolbar:not(.tpl-toolbar-wrap){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tpl-toolbar:not(.tpl-toolbar-wrap)>*{flex:0 0 auto}.tpl-toolbar:has(.tpl-pop-list){z-index:60}.tpl-toolbar .tpl-pop-list{position:fixed;inset:auto 12px calc(var(--dock-h) + 12px);width:auto;max-width:none;max-height:60vh;overflow-y:auto}}
 /* New from sections: a picked section with its choice under its name, templates that cannot be used, and references that lose their section. */
 .li.tpl-picked{align-items:center;padding:16px 2px}.tpl-picked .seg{align-self:flex-start;margin:10px 0 4px}.li.tpl-picked .a .tpl-warn{color:var(--amber)}
 .tpl-greyed{opacity:.55}
 .tpl-lost{font-size:13.5px;overflow-wrap:anywhere}.tpl-lost ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
-.tpl-partial-card{align-self:flex-start}.tpl-toolbar-end{margin-left:auto;display:inline-flex}
-.tpl-partial .tpl-paper{max-width:none;min-height:0;padding:18px 20px}
-.tpl-partial .tpl-paper .ProseMirror{min-height:260px}
+/* The page of a section of the library: its settings at the left follow the page, without a scroller of their own; its wording is on a short sheet. On a small screen both stand under each other. */
+.tpl-lib .tpl-side{gap:16px}.tpl-lib .tpl-paper{min-height:420px}.tpl-lib .tpl-paper .ProseMirror{min-height:280px}.tpl-lib .tpl-paper>.tpl-num{position:relative;margin:0 0 var(--doc-after,8pt) 36pt}
+@media (min-width:1101px){.tpl-lib>.tpl-side{position:sticky;top:min(calc(var(--top-h,0px) + 16px),calc(100vh - var(--side-h,0px) - 96px))}}
+.tpl-lib-card{display:flex;flex-direction:column;gap:16px}.tpl-lib-card>*{margin:0}.tpl-lib-links{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.tpl-lib-links a{font-weight:600}
+/* A phone shows a section of the library as its name with the rest on one line under it; the toolbar of its page, some rows high there, does not follow the page. */
+@media (max-width:640px){.tpl-lib-list table.t tbody tr:has(>[data-l]){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);padding:10px 2px}.tpl-lib-list table.t tbody td[data-l="Section"]{grid-column:1/-1}.tpl-lib-list table.t tbody td[data-l="Section"]::before{display:none}.tpl-toolbar.tpl-toolbar-wrap{position:static}.tpl-toolbar.tpl-toolbar-wrap:has(.tpl-pop-list){position:relative}}
+.tpl-toolbar-more{display:flex;flex-wrap:wrap;gap:6px 18px;flex:1 0 100%;padding-top:8px;border-top:1px solid var(--hair)}
 /* The {{codes}} of a template. A field looks as in a document being filled in (.oak-field-filled above): its plain name stands before its code, which stays in the text without size and comes back when the cursor touches it. The joiners (2060)
-   keep what stands against the field on its line, as they would a value. One that prints for each person has a dotted line; what is no field, a repeat or a partial, is grey. */
+   keep what stands against the field on its line, as they would a value. One that prints for each person has a dotted line; what is no field, a repeat or a section of the library, is grey. */
 .tpl-token{background:#EDEDF0;color:#52525B;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .tpl-token-code{font-size:0;line-height:0}.tpl-paper .tpl-token-named{cursor:text}.tpl-token-named::before{content:attr(data-label) "\2060"}.tpl-token-named::after{content:"\2060"}
 .tpl-paper .tpl-token-each{border-bottom:1.5px dotted #15803D}
@@ -133,6 +136,8 @@
 .word-editor{height:calc(100vh - 260px);min-height:480px;min-width:0;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:12px}
 .bulk-list.stacked li{flex-direction:column;justify-content:flex-start;gap:2px}
 @media (max-width:900px){.tpl-save-row.stuck{bottom:calc(var(--dock-h) + 8px)}}
+/* The bar of a library section stays one row on a phone: its words make room for the buttons. A refusal, which can be long, stands above them. */
+@media (max-width:600px){.tpl-lib-save>.tpl-status:not(.form-error){flex:1 1 0;min-width:0}}
 .tpl-status{font-size:13px;color:var(--muted)}
 /* The Details card folds to one line. The whole head opens it: its button stretches over it. */
 .tpl-fold{position:relative}.tpl-fold .s{overflow-wrap:anywhere}.tpl-fold-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.tpl-fold-btn::after{content:"";position:absolute;inset:-8px;border-radius:14px}

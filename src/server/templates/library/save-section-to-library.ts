@@ -1,0 +1,36 @@
+import { z } from "zod";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { NotFoundError, ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { clauseLine } from "@/lib/templates/clause-line";
+import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
+import { sectionShareProblem } from "@/lib/templates/library/section-share-problem";
+import { sectionLabel } from "@/lib/templates/sections/section-label";
+import { sectionNodeSchema } from "@/lib/templates/sections/sectioned-doc-schema";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { createPartialFromName } from "../create-partial-from-name";
+
+const inputSchema = z.object({ templateId: z.string().min(1).max(64), section: sectionNodeSchema });
+
+// Puts a section of a template, as it is in the editor now, in the library: its wording, name, and how it starts. content is what the section of the template holds from
+// then on, a link to the library; the template itself is not saved here, so its editor puts the link in and saves as always. Its rule stays with the template.
+export async function saveSectionToLibrary(ctx: Ctx, input: unknown): Promise<{ id: string; name: string; content: TiptapNode[] }> {
+  const { templateId, section } = parseOrThrow(inputSchema, input);
+  await requirePermission(ctx, "templates", "update");
+  await requirePermission(ctx, "partials", "create");
+  const template = await getScopedDb(ctx).documentTemplate.findFirst({ where: { id: templateId, deletedAt: null }, select: { contentJson: true } });
+  if (!template) throw new NotFoundError("Template not found.");
+  const blocks = section.content ?? [];
+  const problem = sectionShareProblem(blocks);
+  if (problem) throw new ValidationError(problem + ".");
+  const { title, numbered, numberStop, use, pageBreakBefore, repeat, posts } = section.attrs;
+  // With the template's own text, so the fonts and sizes keep its rule and the paper looks the same.
+  const { value } = await createPartialFromName(ctx, sectionLabel(title), {
+    category: (numbered ? SECTION_KINDS.resolution : SECTION_KINDS.ordinary).category,
+    contentJson: { type: "doc", content: blocks },
+    settings: { use, numbered, numberStop: numberStop ?? false, pageBreakBefore, repeat, posts: posts ?? null },
+  }, template.contentJson);
+  return { id: value.id, name: value.name, content: [clauseLine(value.name)] };
+}

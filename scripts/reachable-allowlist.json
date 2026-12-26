@@ -26,5 +26,9 @@
   {
     "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
     "reason": "Test helper: reads one part of a test Word file."
+  },
+  {
+    "path": "src/server/templates/library/save-section-to-library.ts",
+    "reason": "Made for the template editor's \"Save to the library\", which is built next (part P4 of the sections plan); remove this line then. An integration test uses it."
   }
 ]

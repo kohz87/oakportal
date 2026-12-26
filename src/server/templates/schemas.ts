@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { findLetterProblem } from "@/lib/templates/letter/find-letter-problem";
+import { findLibraryDocProblem } from "@/lib/templates/library/find-library-doc-problem";
+import { sectionSettingsSchema } from "@/lib/templates/library/section-settings-schema";
 import { findTemplateDocProblem } from "@/lib/templates/sections/find-template-doc-problem";
-import { holdsOakNode } from "@/lib/templates/sections/holds-oak-node";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 
 export const TEMPLATE_CATEGORIES = ["RESOLUTION", "CONTRACT", "LETTER", "MINUTES", "NOTICE", "CERTIFICATE", "OTHER"] as const;
@@ -11,7 +11,7 @@ export const PAGE_SIZES = ["A4", "LETTER"] as const;
 const MAX_CONTENT_CHARS = 2_000_000;
 
 // A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes. A template that has sections is checked
-// in full (templateDocSchema); a partial cannot have any, because a section never sits inside another one.
+// in full (templateDocSchema); a section of the library cannot have any, because a section never sits inside another one.
 const docSchema = z
   .looseObject({ type: z.literal("doc"), content: z.array(z.unknown()).optional() })
   .refine((doc) => JSON.stringify(doc).length <= MAX_CONTENT_CHARS, "The document is too large.")
@@ -22,8 +22,8 @@ const templateDocSchema = docSchema.superRefine((doc, ctx) => {
   if (message) ctx.addIssue({ code: "custom", message });
 });
 
-const partialDocSchema = docSchema.refine((doc) => !holdsOakNode(doc), "A partial cannot hold sections or references to sections.").superRefine((doc, ctx) => {
-  const message = findLetterProblem(doc);
+const partialDocSchema = docSchema.superRefine((doc, ctx) => {
+  const message = findLibraryDocProblem(doc);
   if (message) ctx.addIssue({ code: "custom", message });
 });
 
@@ -64,6 +64,9 @@ export const partialInputSchema = z.object({
   displayName: optionalText(200),
   description: optionalText(1000),
   category: z.enum(PARTIAL_CATEGORIES),
+  // Left out keeps what is there; an empty heading takes it away.
+  header: z.string().trim().max(200).optional(),
+  settings: sectionSettingsSchema.optional(),
   contentJson: partialDocSchema.optional(),
 });
 

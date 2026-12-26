@@ -14,6 +14,7 @@ describe("partialUsageCounts", () => {
   it("reads templates a page at a time and counts across pages", async () => {
     const page1 = Array.from({ length: 100 }, (_, i) => ({ id: "t" + String(i).padStart(3, "0"), contentJson: { keys: ["footer"] } }));
     const page2 = [{ id: "t100", contentJson: { keys: ["footer", "header"] } }];
+    partials.mockResolvedValueOnce([{ id: "f", name: "footer", contentJson: { keys: [] } }, { id: "h", name: "header", contentJson: { keys: [] } }]);
     findMany.mockResolvedValueOnce(page1).mockResolvedValueOnce(page2);
     const counts = await partialUsageCounts(ctx);
     expect(counts.get("footer")).toBe(101);
@@ -24,8 +25,14 @@ describe("partialUsageCounts", () => {
   });
 
   it("counts a partial that a template prints only through another one, once per template", async () => {
-    partials.mockResolvedValueOnce([{ name: "outer", contentJson: { keys: ["inner"] } }, { name: "inner", contentJson: { keys: ["outer"] } }]);
+    partials.mockResolvedValueOnce([{ id: "o", name: "outer", contentJson: { keys: ["inner"] } }, { id: "i", name: "inner", contentJson: { keys: ["outer"] } }]);
     findMany.mockResolvedValueOnce([{ id: "t1", contentJson: { keys: ["outer"] } }, { id: "t2", contentJson: { keys: ["inner", "outer"] } }]);
     expect(await partialUsageCounts(ctx)).toEqual(new Map([["outer", 2], ["inner", 2]]));
+  });
+
+  it("counts a standard resolution, which a template keeps by its id", async () => {
+    partials.mockResolvedValueOnce([{ id: "p1", name: "bank", contentJson: { keys: ["foot"] } }, { id: "p2", name: "foot", contentJson: { keys: [] } }]);
+    findMany.mockResolvedValueOnce([{ id: "t1", contentJson: { keys: [] }, resolutionPreset: { subject: "", sections: [{ id: "one", kind: "PARTIAL", heading: "ZZ", partialId: "p1" }] } }]);
+    expect(await partialUsageCounts(ctx)).toEqual(new Map([["bank", 1], ["foot", 1]]));
   });
 });

@@ -222,10 +222,12 @@ A repeating section is the questions between a start and an end marker. On the p
 - "Details" of a template folds to one line: name, category, page size, font (`TemplateDetailsCard`). It is folded for a template that is there and open for a new one, opens by itself on a refused field, and stays as each person left it in this browser.
 - What belongs together in a toolbar is one `.tpl-group`: it moves to the next row as a whole, and room, not a line, parts two groups.
 - A signature block looks as it prints, line for line (`signatures/signature-lines.ts` draws both).
-- On a phone the toolbar is one row that scrolls sideways, and its menus open at the foot of the screen.
+- On a phone the template's toolbar is one row that scrolls sideways (a library section's wraps), and its menus open at the foot of the screen.
 - A reference shows its section's number, or its name when it has none, underlined with dashes; one to a deleted section is amber, and a save says how many there are.
 - "Number this section" and "Start on a new page" are switches in the section's settings. A numbered section's heading (else its first paragraph) gets the number and its numbered lists count 1.1, 1.2, then (a), (i), (A). The stylesheet draws them (`.tpl-num`, `data-number`), so nobody can type in them; every section counts, on or off. A section that starts a new page has a dashed line with "New page" above it.
 - A printed reference to a section the document does not have is amber, and finalising is refused until its words are changed.
+- The section library is the second tab of Setup › Templates. Its list has a search at the left and the kind at the right; "Used in 4 templates" is a link in the row that names them. The page of a section (`LibraryEditor`) has its settings and where it is used at the left, a short sheet at the right, and Publish at the foot; rare things are in "…", older versions behind a History button. The left column follows the page and never scrolls by itself. Publish asks first only when something uses the section.
+- People read "section"; "partial" is a stored name only.
 - A section that is a standard clause says so in its settings, with *Make my own copy*: the clause's wording goes into the section as an edit, saved with the template.
 - Publishing a standard clause that templates use asks first and names every template it changes, also those that print it through another clause.
 

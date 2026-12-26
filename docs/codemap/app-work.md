@@ -454,9 +454,9 @@ src/app/(staff)/setup/catalog/_components/FeeTemplateForm.tsx — add or change 
 src/app/(staff)/setup/catalog/_components/ParameterField.tsx — One parameter default input, shaped by the parameter type
 src/app/(staff)/setup/catalog/_components/VariantForm.tsx — Form to create or edit a service variant
 src/app/(staff)/setup/catalog/_components/VariantFormDialog.tsx — Variant form dialog; an Edit dialog also holds extras (rules, fee, archive)
-src/app/(staff)/setup/catalog/_components/VariantRow.tsx — Variant row with Edit wording (its scope partial, else the list) and Edit; rules, fee and archive sit inside Edit
+src/app/(staff)/setup/catalog/_components/VariantRow.tsx — Variant row with Edit wording (its scope of work section, else the list) and Edit; rules, fee and archive sit inside Edit
 src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog listing and managing the rules attached to a variant
-src/app/(staff)/setup/catalog/_components/VariantRow.test.tsx — Test: Edit wording opens the scope partial
+src/app/(staff)/setup/catalog/_components/VariantRow.test.tsx — Test: Edit wording opens the scope of work section
 
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel

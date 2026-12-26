@@ -416,3 +416,9 @@ Each test was seen to fail with its fix taken out.
 | An agreement cancelled after its document was made still went into an envelope | batch-envelope-stops.test.ts |
 | A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
+
+## Section library, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A clause used only as a standard resolution of a template counted as not used: it could be archived, and Publish did not name the template | tests/integration/section-where-used.invariants.test.ts |

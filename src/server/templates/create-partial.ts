@@ -10,12 +10,12 @@ import { requirePersonWriter } from "./require-person-writer";
 import { partialInputSchema } from "./schemas";
 import { uniquePartialNameError } from "./unique-partial-name";
 
-// Creates a reusable partial. Its reference name ({{> name}}) is unique in the workspace.
-export async function createPartial(ctx: Ctx, input: unknown) {
+// Creates a section of the library. Its reference name ({{> name}}) is unique in the workspace. before: see prepareTemplateWrite.
+export async function createPartial(ctx: Ctx, input: unknown, before?: unknown) {
   const data = parseOrThrow(partialInputSchema, input);
   const userId = requirePersonWriter(ctx);
   await requirePermission(ctx, "partials", "create");
-  const prepared = prepareTemplateWrite(data.contentJson ?? EMPTY_TEMPLATE_DOC);
+  const prepared = prepareTemplateWrite(data.contentJson ?? EMPTY_TEMPLATE_DOC, undefined, before);
   try {
     const row = await getScopedDb(ctx).$transaction((tx) => insertPartial(tx, ctx, userId, data, prepared));
     return { kind: "done", value: row } satisfies WriteResult<typeof row>;

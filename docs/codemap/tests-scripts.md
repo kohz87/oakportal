@@ -1447,3 +1447,9 @@ tests/integration/generation-record-values.test.ts — What the company record c
 tests/integration/helpers/make-record-fixture.ts — A workspace with a person who may read contacts and one who may not, companies, and templates of both kinds that print the given fields
 tests/integration/helpers/printed-record-values.ts — What a document made from those templates says for each field, null for a marked blank
 tests/integration/intake-agent-plain-words.test.ts — integration tests: an agent's task in plain words, by the viewer's rights, for a foreign company too
+
+## Section library
+tests/helpers/library-print-sample.ts — The wording of six library sections
+tests/integration/section-library.test.ts — Integration: add, publish, save a template's section to the library, and made documents that never change
+tests/integration/section-where-used.invariants.test.ts — Property test: where a section is used, for any set of templates, sections inside sections and standard resolutions
+tests/old-section-addresses.test.ts — Test: /setup/partials leads to the same page under /setup/sections

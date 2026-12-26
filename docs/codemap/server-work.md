@@ -617,3 +617,10 @@ src/server/firm-calendar/resolve-firm-calendar.ts — Finds the calendar by name
 src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: token, calendar, clear the old calendar when it changed (the new one is remembered only when that left no failure, and the result line then says it is not filled), wanted events, reconcile, audit entry in a finally
 src/server/firm-calendar/sync-firm-calendar.ts — Service for "Sync calendar now" and the job: checks permission, one run at a time per workspace, button only for the connector the job uses, plain errors
 src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key and hash
+
+## src/server/templates/library
+src/server/templates/library/create-library-section.ts — Adds a section to the library from the "Add section" dialog
+src/server/templates/library/list-library-sections.ts — The live sections of the library by name, with their kind and what a template starts with
+src/server/templates/library/list-section-users.ts — where each section is used: templates by name and count, and services with it as scope of work
+src/server/templates/library/save-section-to-library.ts — Puts a section of a template, as it is in the editor now, in the library
+src/server/templates/library/stored-settings-json.ts — The settings column of a section, from settings given or read back
