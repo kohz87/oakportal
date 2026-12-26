@@ -15,6 +15,7 @@ import { baseSectionIds } from "./base-section-ids";
 import { liveSectionPiece } from "./live-section-piece";
 import { liveSectionRows } from "./live-section-rows";
 import { noResolutionNeed } from "./no-resolution-need";
+import { orderWithAdded } from "./order-with-added";
 import { removeLiveSections } from "./remove-live-sections";
 import { rowOfSection } from "./row-of-section";
 import { switchLiveSection } from "./switch-live-section";
@@ -71,14 +72,30 @@ describe("one row of the list of sections", () => {
 });
 
 describe("what the sections of a document still need", () => {
-  const doc = (use: SectionAttrs["use"], heading: boolean, on: readonly boolean[]) => makeLiveExample({ type: "doc", content: [section("top", { use: "required" }, line("ZZ")), section("head", { use }, line("Resolved:")), ...on.map((one, i) => section("r" + i, { numbered: true, use: one ? "on" : "off" }, line("RESOLVED.")))] }, {}, { ticks: heading ? {} : { head: false } });
+  // under: the template keeps a place for resolutions below this section (the id its documents remember).
+  const doc = (use: SectionAttrs["use"], heading: boolean, on: readonly boolean[], says = "Resolved:", under?: string) => makeLiveExample({ type: "doc", content: [section("top", { use: "required" }, line("ZZ")), section("head", { use }, line(says)), ...on.map((one, i) => section("r" + i, { numbered: true, use: one ? "on" : "off" }, line("RESOLVED.")))] }, {}, { ticks: heading ? {} : { head: false }, resolutionsUnder: under });
 
-  it("is said exactly when a heading that can be switched off stands above resolutions of which none is on", () => {
-    fc.assert(fc.property(fc.constantFrom<SectionAttrs["use"]>("required", "on"), fc.boolean(), fc.array(fc.boolean(), { minLength: 1, maxLength: 4 }), (use, heading, on) => {
-      const live = doc(use, heading, on);
-      const needs = use === "on" && heading && !on.includes(true);
-      expect(noResolutionNeed(live)).toBe(needs ? "Switch on a resolution, or switch off “ZZ head”." : null);
+  it("is said exactly when a headline for resolutions is on and none of them is, also one that always prints", () => {
+    fc.assert(fc.property(fc.constantFrom<SectionAttrs["use"]>("required", "on"), fc.boolean(), fc.array(fc.boolean(), { maxLength: 4 }), fc.boolean(), fc.constantFrom("Resolved:", "IT WAS RESOLVED THAT", "RESOLVED THAT: -", "Dear Sir,", "Dear Directors, on resolutions"), (use, heading, on, known, says) => {
+      const live = doc(use, heading, on, says, known ? "head" : undefined);
+      // Without a place it is known by, only one that leads into resolutions the document has is a headline.
+      const isHeadline = !says.startsWith("Dear") && (known || on.length > 0);
+      const needs = isHeadline && (use === "required" || heading) && !on.includes(true);
+      const first = on.length > 0 ? "Switch on a resolution" : "Add a resolution";
+      expect(noResolutionNeed(live)).toBe(needs ? (use === "required" ? first + "." : first + ", or switch off “ZZ head”.") : null);
       expect(openPoints(live).needs.length).toBe(needs ? 1 : 0);
+    }));
+  });
+
+  it("a new resolution goes after the last one there is, else under the headline of the place its template keeps; without such a place to the end", () => {
+    fc.assert(fc.property(fc.nat(3), fc.boolean(), fc.boolean(), (count, known, numbered) => {
+      const made = doc("on", true, Array.from({ length: count }, () => true), "Resolved:", known ? "head" : undefined);
+      const live = addLiveSections(made, makeLiveExample({ type: "doc", content: [section("end", {}, line("Signed."))] }, {}), [...baseSectionIds(made.state), "end"]);
+      const rows = baseSectionIds(live.state).length;
+      const order = orderWithAdded(live, ["here-new"], rows, numbered);
+      expect(order.indexOf("here-new")).toBe(known && numbered ? 2 + count : rows);
+      // Where somebody asked for it, it goes there.
+      expect(orderWithAdded(live, ["here-new"], 1, numbered).indexOf("here-new")).toBe(1);
     }));
   });
 

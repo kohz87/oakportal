@@ -4,6 +4,7 @@ import { missingSectionsText } from "@/lib/templates/gone/missing-sections-text"
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import type { PartialMap } from "@/lib/templates/render-types";
 import { hasResolutionSlot } from "@/lib/templates/resolutions/has-resolution-slot";
+import { resolutionsUnder } from "@/lib/templates/resolutions/resolutions-under";
 import type { ResolutionList } from "@/lib/templates/resolutions/resolution-list-schema";
 import { RESOLUTIONS_TEXT_KEY } from "@/lib/templates/resolutions/resolutions-text-key";
 import { resolutionsToText } from "@/lib/templates/resolutions/resolutions-to-text";
@@ -32,7 +33,9 @@ export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplat
   const master = { ...input.master };
   const word = isOakDocTemplate(template.contentJson);
   const whole = async (composed: DocumentTemplate): Promise<DocumentTemplate> => {
-    const made = { ...composed, ...(await arrangeTemplate(ctx, composed, input.sections, tell, input.evenBinned)) };
+    const arranged = { ...composed, ...(await arrangeTemplate(ctx, composed, input.sections, tell, input.evenBinned)) };
+    // Its place for resolutions may be gone by now: a document remembers where it stood.
+    const made = { ...arranged, template: { ...arranged.template, resolutionsUnder: resolutionsUnder(template.contentJson) } };
     const missing = await findMissingSections(ctx, made.template.contentJson, made.partials);
     if (missing.length === 0) return made;
     const message = missingSectionsText(template.name, missing);

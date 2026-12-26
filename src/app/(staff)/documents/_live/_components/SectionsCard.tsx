@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { FieldWarning } from "@/components/ui/FieldWarning";
 import { useToast } from "@/components/ui/useToast";
 import { orderWithAdded } from "@/lib/live-doc/sections/order-with-added";
-import type { LiveState } from "@/lib/live-doc/live-state-schema";
+import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
 import type { AddedSection } from "@/lib/templates/sections/document-sections-schema";
 import { newAddedId } from "@/lib/templates/sections/new-added-id";
@@ -18,7 +18,7 @@ import type { DeskSections } from "../_lib/use-desk-sections";
 
 export interface SectionsCardProps {
   sections: DeskSections;
-  state: LiveState;
+  live: LiveDocument;
   /** The text is on the page and can be changed. */
   canEdit: boolean;
   /** Puts new sections in the document. */
@@ -32,7 +32,7 @@ export interface SectionsCardProps {
 }
 
 // The sections of one document in the order they print, with everything that can be done with one. All of it is for this document alone.
-export function SectionsCard({ sections, state, canEdit, onAdd, onWords, onChosen, need }: SectionsCardProps) {
+export function SectionsCard({ sections, live, canEdit, onAdd, onWords, onChosen, need }: SectionsCardProps) {
   const { toast } = useToast();
   const [adding, setAdding] = useState<{ index: number; picks: readonly LibraryPick[] } | null>(null);
   const { rows } = sections;
@@ -43,7 +43,7 @@ export function SectionsCard({ sections, state, canEdit, onAdd, onWords, onChose
   };
   const add = async (added: AddedSection[], numbered: boolean): Promise<string | null> => {
     const ids = added.map(({ id }) => id);
-    const problem = await onAdd(added, orderWithAdded(state, ids, adding?.index ?? rows.length), numbered);
+    const problem = await onAdd(added, orderWithAdded(live, ids, adding?.index ?? rows.length, numbered), numbered);
     if (problem) return problem;
     setAdding(null);
     sections.added(ids);

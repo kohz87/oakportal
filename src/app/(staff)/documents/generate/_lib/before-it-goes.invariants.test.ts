@@ -15,7 +15,7 @@ const from = fc.record({ clause: fc.constantFrom("one hundred", "nine thousand")
 const read = ({ clause, address, answer, number = "1" }: From, at: string): DrawnDocument => {
   const live = { doc: { type: "doc", content: [{ type: "text", text: clause }] }, state: { fields: { address: { value: address, at }, answer: { value: answer, at } } } } as unknown as LiveDocument;
   const mark = (label: string, value: string) => ({ label, mark: value });
-  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false } };
+  return { stamp: answer, one: { templateId: "t", title: "ZZ", version: 1, seal: null, paper: { pageSize: "A4", margins: { top: 25, right: 20, bottom: 25, left: 20 } }, ids: { "officer:o1": number }, read: { wording: mark("the standard wording", clause), "record address": mark("Address", address) }, word: false, made: live, live, record: {}, held: [], asks: [], resolutions: null, agreementId: null, lost: false, aside: [] } };
 };
 
 describe("what is made is what the person had on the screen last", () => {
@@ -71,13 +71,13 @@ describe("what is made is what the person had on the screen last", () => {
   it("says every blank and every document nobody opened before they are made, and nothing where there is none", () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 100 }), fc.nat(50), fc.nat(100), (documents, blanks, unopened) => {
-        const text = beforeGenerateText({ documents, blanks, unopened });
+        const text = beforeGenerateText({ documents, open: [{ blanks, deadRefs: 0, needs: [] }], unopened });
         expect(text.includes("complete")).toBe(blanks === 0 && unopened === 0);
         expect(text.includes("still to fill in")).toBe(blanks > 0);
         expect(text.includes(blanks + " orange field")).toBe(blanks > 0);
         expect(text.includes(unopened + (unopened === 1 ? " document" : " documents") + " not opened yet")).toBe(unopened > 0);
       }),
     );
-    expect(beforeGenerateText({ documents: 1, blanks: 1, unopened: 0 })).toBe("1 orange field still to fill in.");
+    expect(beforeGenerateText({ documents: 1, open: [{ blanks: 1, deadRefs: 0, needs: [] }], unopened: 0 })).toBe("1 orange field still to fill in.");
   });
 });

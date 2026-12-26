@@ -59,7 +59,7 @@ const step = (run: Run, { what, a, b }: Step, at: number): Run => {
   if (what === "add") {
     const piece = PIECES[a % PIECES.length]!;
     const ids = baseSectionIds(piece.state);
-    return Object.hasOwn(live.state.sections, ids[0]!) ? run : go(addLiveSections(live, piece, orderWithAdded(live.state, ids, b % (rows.length + 1))));
+    return Object.hasOwn(live.state.sections, ids[0]!) ? run : go(addLiveSections(live, piece, orderWithAdded(live, ids, b % (rows.length + 1), false)));
   }
   if (what === "move") return go(moveLiveSection(live, row.id, b % rows.length));
   if (what === "switch") return go(toggleSection(live, row.id, !row.on, "person"));

@@ -2163,7 +2163,6 @@ src/app/(staff)/documents/generate/_lib/changed-templates.ts — The templates s
 src/app/(staff)/documents/generate/_lib/choose-templates.ts — The batch with these templates. One that is taken out takes with it what was kept for its documents alone: its ticks, its own answers, its wording and its version
 src/app/(staff)/documents/generate/_lib/document-asks.ts — Whether a document asks this question now: in its text, to decide a section, or beside its text
 src/app/(staff)/documents/generate/_lib/document-at.ts — One document of the batch: a template for a company
-src/app/(staff)/documents/generate/_lib/document-blanks.ts — How many places of a document have no value yet. Counted once for each state of it, because every document's count is shown at each letter
 src/app/(staff)/documents/generate/_lib/document-problems.ts — What is wrong with the values one document asks, by key: what is typed in the wrong form, and what the server refuses. Under a list of people the key is the list's name; for an answer about one of them see SetupProblem
 src/app/(staff)/documents/generate/_lib/keep-picked-person.ts — Changed values, where a detail typed over that of a picked person is marked as this page's own: the person stays picked, with their ID number, and no other document takes the detail over
 src/app/(staff)/documents/generate/_lib/keep-settled.ts — The batch with one company's answers as the server settled them: a default for what nobody has touched, and nobody who is gone
@@ -3715,7 +3714,6 @@ src/app/(staff)/documents/generate/_lib/same-shown.test.ts — Tests: sameShown
 src/app/(staff)/documents/generate/_lib/same-shown.ts — Whether two readings of a document show the same: its words, values, sections and people
 src/app/(staff)/documents/generate/_lib/answers-apart.ts — Gives each document of an old saved draft the answers it had, so nothing is shared between documents any more
 src/app/(staff)/documents/generate/_lib/document-answers.ts — The answers one document is made from: its own, else the company record's defaults
-src/app/(staff)/documents/generate/_lib/document-needs.ts — What one document needs beside its orange fields, in words: people to choose, resolutions without words
 src/app/(staff)/documents/generate/_lib/document-stops.ts — What the server says keeps a document from being made that no box is for
 src/app/(staff)/documents/generate/_lib/document-to-do.ts — How much one document still needs; 0 is complete, null is not known
 src/app/(staff)/documents/generate/_lib/document-to-do.test.ts — Tests that a document is complete only when nobody has to be chosen and every resolution says something
@@ -3733,11 +3731,20 @@ src/app/(staff)/documents/generate/_lib/keep-change.ts — Writes what somebody 
 src/app/(staff)/documents/generate/_lib/keep-change.invariants.test.ts — Property tests: a change in one document reaches no other, and the document is made from it
 src/app/(staff)/documents/generate/_lib/added-order.ts — The order of a document that gets a numbered section: it takes the place of the blank resolution nobody wrote in
 src/app/(staff)/documents/generate/_lib/added-order.invariants.test.ts — Property tests: where added and given resolutions go, and that none loses a word
+src/app/(staff)/documents/generate/_lib/document-open.invariants.test.ts — Tests: whatever is switched, answered or typed, every place on the page says the same is open
+src/app/(staff)/documents/generate/_lib/document-open.ts — What is still open in one document of the batch, for the tabs, pills, company list, Next blank, the bar beside Generate and the seals (over openPoints)
 src/app/(staff)/documents/generate/_lib/put-in-resolutions.ts — Resolutions given for a template without a place for them, as sections of that document
 src/app/(staff)/documents/generate/_lib/drop-section-ticks.ts — The answers without the switches of sections a template no longer has
+src/app/(staff)/documents/generate/_lib/keep-as-own.ts — A library section that cannot be put in any more, as this document's own section with the same words, or null when it is more than words
 src/app/(staff)/documents/generate/_lib/leave-out-section.ts — The answers of one document without a section that cannot be printed
 src/app/(staff)/documents/generate/_lib/made-row.ts — A made document as a row of a batch's result, to make its envelope the same way
+src/app/(staff)/documents/generate/_lib/missing-sections.ts — The added sections of a document that cannot be put in now
+src/app/(staff)/documents/generate/_lib/order-with-missing.ts — A new order of the sections, with those that cannot be put in now still in their place
+src/app/(staff)/documents/generate/_lib/put-added.ts — The batch with new sections in one document, in the order given
+src/app/(staff)/documents/generate/_lib/take-reading.ts — What the page has after a company's documents were read again: what was typed since is kept first, then laid over the new text
 src/app/(staff)/documents/generate/_lib/use-draft-address.ts — Puts the saved draft of a batch in the page's address, and leads away when a draft of the address is gone
+src/app/(staff)/documents/generate/_lib/why-not-added.ts — Why a document read again does not have the sections just added to it, in words
+src/app/(staff)/documents/generate/_lib/with-aside.ts — A document with its sections that cannot be put in now in their place, as it is kept
 src/app/(staff)/documents/generate/_lib/wizard-instance.ts — Whether the page shows the batch it has or begins another
 src/app/(staff)/documents/generate/_lib/wizard-instance.test.ts — Tests when Generate documents begins a new batch
 

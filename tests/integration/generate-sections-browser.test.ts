@@ -2,10 +2,13 @@ import "./load-test-env";
 import { existsSync } from "node:fs";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
 import { chromePath } from "@/lib/pdf/chrome-path";
+import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
+import { createTemplate } from "@/server/templates/create-template";
 import { openGenerateScreen, type GenerateScreen } from "../helpers/open-generate-screen";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeResolutionFixture } from "./helpers/make-resolution-fixture";
@@ -182,7 +185,7 @@ describe.skipIf(!existsSync(chromePath()))("the sections of a document, in Chrom
     await page.keyboard.press("Escape");
     await wait();
     await addFromLibrary("ZZ zz-office", "ZZ zz-bank");
-    expect(await card()).toEqual([OPEN, SUBJECT, "1. " + BANK, "2. " + OFFICE, DATED, "3. ZZ zz-office", "4. ZZ zz-bank"]);
+    expect(await card()).toEqual([OPEN, SUBJECT, "1. " + BANK, "2. " + OFFICE, "3. ZZ zz-office", "4. ZZ zz-bank", DATED]);
 
     await button("Add section");
     await page.waitForSelector("[role=dialog]");
@@ -193,15 +196,15 @@ describe.skipIf(!existsSync(chromePath()))("the sections of a document, in Chrom
     await page.type("[role=dialog] textarea", "that everybody be thanked.");
     await page.click("[role=dialog] button[type=submit]");
     await quiet();
-    expect((await card()).at(-1)).toBe("5. ZZ Thanks");
+    expect((await card()).at(-2)).toBe("5. ZZ Thanks");
     expect(await paper()).toMatch(/ZZ THANKS .*everybody be thanked\./i);
     await write("everybody be thanked", " warmly");
 
     await menu("ZZ Thanks", "Remove");
-    expect((await card()).at(-1)).toBe("4. ZZ zz-bank");
+    expect((await card()).at(-2)).toBe("4. ZZ zz-bank");
     expect(await paper()).not.toContain("thanked");
     await undo();
-    expect((await card()).at(-1)).toBe("5. ZZ Thanks");
+    expect((await card()).at(-2)).toBe("5. ZZ Thanks");
     expect(await paper()).toContain("thanked warmly");
     // One of the template can only be switched off.
     await button("More for " + SUBJECT);
@@ -234,15 +237,80 @@ describe.skipIf(!existsSync(chromePath()))("the sections of a document, in Chrom
       await quiet();
     };
     await addFromLibrary("ZZ zz-office");
-    expect((await card()).at(-1)).toBe("1. ZZ zz-office");
+    expect((await card()).at(-2)).toBe("1. ZZ zz-office");
     expect(await card()).toHaveLength(blank.length);
     await undo();
     expect(await card()).toEqual(blank);
     await fillNext("ZZ TYPED HEADING");
     await fillNext("RESOLVED as typed in the text.");
     await addFromLibrary("ZZ zz-office");
-    expect((await card()).at(-1)).toBe("2. ZZ zz-office");
+    expect((await card()).at(-2)).toBe("2. ZZ zz-office");
     expect(await paper()).toMatch(/ZZ TYPED HEADING RESOLVED as typed in the text\./);
+    expect(failures).toEqual([]);
+  }, 120_000);
+
+  // Saves the draft, lets something happen to it meanwhile, and opens it again.
+  const comeBack = async (meanwhile: (draft: { id: string; state: unknown }) => Promise<unknown>) => {
+    await button("Save & Exit");
+    await page.waitForFunction(() => (window as unknown as { went: string[] }).went.length > 0);
+    const [draft] = await db.generationWizardDraft.findMany({ where: { workspaceId: t.workspaceId } });
+    await meanwhile(draft!);
+    await page.evaluate(() => sessionStorage.clear());
+    await screen.resume(draft!.id);
+    await page.waitForSelector(".tpl-paper .ProseMirror");
+    await quiet();
+  };
+  const said = () => page.$eval("body", (el) => (el as HTMLElement).innerText);
+
+  const bin = (name: string, deletedAt: Date | null) => db.templatePartial.updateMany({ where: { workspaceId: t.workspaceId, name }, data: { deletedAt } });
+
+  it("say so when the library's section is gone, and give its words up only when asked twice", async () => {
+    await t.clause("zz-thanks", "VOTE OF THANKS", "RESOLVED that {{custom.whom}} be thanked.");
+    await start();
+    await addFromLibrary("ZZ zz-thanks");
+    await write("be thanked", " in ZZ my own words");
+    await comeBack(() => bin("zz-thanks", new Date()));
+    expect(await said()).toMatch(/What this document said in it is kept, and comes back with it\./);
+    await button("Leave it out");
+    expect(await page.$eval("[role=dialog],[role=alertdialog]", (el) => (el as HTMLElement).innerText)).toMatch(/with anything you wrote there, is lost/);
+    await button("Cancel");
+    await button("Keep my words");
+    await quiet();
+    expect(await paper()).toContain("in ZZ my own words");
+    expect(await said()).not.toMatch(/What this document said in it is kept/);
+    expect(failures).toEqual([]);
+  }, 120_000);
+
+  it("keep what was typed in a given resolution while its section is in the recycle bin", async () => {
+    await start();
+    await write("RESOLVED that the office", " of ZZ my own words");
+    await comeBack(() => bin("zz-office", new Date()));
+    expect(await paper()).toContain("of ZZ my own words");
+    expect(await said()).toMatch(/“ZZ zz-office” is in the recycle bin/);
+    await comeBack(() => bin("zz-office", null));
+    expect(await paper()).toContain("of ZZ my own words");
+    expect(await said()).not.toMatch(/recycle bin|could not be joined/);
+    expect(failures).toEqual([]);
+  }, 120_000);
+
+  it("take in the resolutions a template has no place for, with no Undo that would lose them", async () => {
+    const { value } = await createTemplate(t.ctx, { name: "ZZ UX TEST Letter", category: "RESOLUTION", pageSize: "A4", contentJson: { type: "doc", content: [{ type: "oakSection", attrs: { ...newSectionAttrs("open", "ZZ letter", "required") }, content: [{ type: "paragraph", content: [{ type: "text", text: "To the members" }] }] }] } });
+    t = { ...t, template: await db.documentTemplate.findUniqueOrThrow({ where: { id: value.id } }) };
+    await start();
+    const resolutions = { subject: "", items: [{ id: "given", kind: "CUSTOM", heading: "ZZ GIVEN", body: "RESOLVED as ZZ given before." }] };
+    await comeBack(({ id, state }) => db.generationWizardDraft.update({ where: { id }, data: { state: { ...(state as object), own: { [t.company.id]: { [t.template.id]: { resolutions } } } } as Prisma.InputJsonObject } }));
+    await button("Put them in");
+    await quiet();
+    expect(await paper()).toMatch(/ZZ GIVEN.*RESOLVED as ZZ given before\./);
+    expect(await said()).toContain("They are in the list of sections. Remove takes one out.");
+    expect(await page.$$eval("button", (all) => all.filter((one) => one.innerText === "Undo" && !one.closest(".tpl-toolbar")).length)).toBe(0);
+    // Nor by the keyboard.
+    await page.focus(".tpl-paper .ProseMirror");
+    await page.keyboard.down("Control");
+    await page.keyboard.press("z");
+    await page.keyboard.up("Control");
+    await quiet();
+    expect(await paper()).toContain("RESOLVED as ZZ given before.");
     expect(failures).toEqual([]);
   }, 120_000);
 });

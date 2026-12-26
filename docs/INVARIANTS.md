@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 270 invariants. PROPERTY-TESTED 106; TESTED or BY EXAMPLE 21; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 84; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 275 invariants. PROPERTY-TESTED 106; TESTED or BY EXAMPLE 24; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 86; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -300,6 +300,11 @@ Counts: 270 invariants. PROPERTY-TESTED 106; TESTED or BY EXAMPLE 21; COUNTEREXA
 | 268 | A Word file that can't be read just now is never taken for a lost one: nothing is offered, changed or remembered because of it. Counterexample found: during a disk fault "Use this wording" was offered over the agreed one | src/lib/storage/none-if-missing.ts, src/server/templates/read-word-template-file-state.ts, src/server/templates/word-section/read-converted-word.ts | COUNTEREXAMPLE, FIXED; BY EXAMPLE | tests/integration/word-file-fault.test.ts |
 | 269 | A document step of an automation that was under way when the program was replaced makes its document once, from each place it can be stopped at | src/server/automations/actions/documents/run-prepare-document-step.ts | BY EXAMPLE | tests/integration/automation-across-an-update.test.ts |
 | 270 | Undo of a clearing gives back a preset and a section as they were, also when another section was given its name in between | src/server/templates/clear/undo-bin-group.ts | BY EXAMPLE | tests/integration/clearing-presets-and-names.test.ts |
+| 271 | In any order of typing, renaming, resetting, rewording, binning, restoring and purging library sections, losing the right to read them, reloads, a second window and Generate, words typed in an added section print, or a notice names the section before anything is overwritten. Counterexample found: a renamed section lost them | src/lib/live-doc/own-section-words.ts, src/app/(staff)/documents/generate/_lib/take-reading.ts, lay-wording.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | tests/integration/typed-words-stay.invariants.test.ts |
+| 272 | A tab, a pill, the bar, Generate and Finalise never disagree on whether something is open in a document. Counterexample found: the bar counted fields only | src/lib/live-doc/open-points.ts, src/app/(staff)/documents/generate/_lib/document-open.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | src/app/(staff)/documents/generate/_lib/document-open.invariants.test.ts |
+| 273 | Numbered sections go under the section above the template's place for resolutions, also once that place is gone; a greeting is never their headline, and a headline with every resolution off is not complete | src/lib/templates/resolutions/resolutions-under.ts, src/lib/live-doc/sections/no-resolution-need.ts | BY EXAMPLE | tests/integration/resolutions-place.test.ts |
+| 274 | What was written about somebody who is taken out comes back with them, also after Generate, unless they left the company or may not be read | src/server/generation/live/with-removed-people.ts, src/lib/live-doc/align-live.ts | BY EXAMPLE | tests/integration/taken-out-people-keep-words.test.ts |
+| 275 | Back, Back twice and Forward on a page with unsaved work ask first; staying keeps every letter and the address, leaving goes as far as was asked | src/components/ui/catch-back.ts, tell-back-first.ts | BY EXAMPLE, in Chrome | tests/leaving-by-back-browser.test.ts |
 
 Held by example tests only (not proof):
 

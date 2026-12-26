@@ -60,7 +60,7 @@ const open = async (documentId: string) => {
 };
 const save = (documentId: string, revision: number, live: LiveDocument, sections: readonly SignedSection[] = []) => saveLiveDocument(t.ctx, { documentId, revision, contentJson: live.doc, liveState: live.state, sections });
 const pick = (documentId: string, ...added: AddedSection[]) => pickLiveSections(t.ctx, { documentId, added });
-const join = (live: LiveDocument, piece: SignedSection, id: string, index: number) => addLiveSections(live, JSON.parse(piece.json) as LiveDocument, orderWithAdded(live.state, [id], index));
+const join = (live: LiveDocument, piece: SignedSection, id: string, index: number) => addLiveSections(live, JSON.parse(piece.json) as LiveDocument, orderWithAdded(live, [id], index, false));
 const LIBRARY = ["zz-bank", "zz-office", "zz-each"];
 const written = (id: string): AddedSection => ({ id, own: { name: "ZZ Own", category: "OTHER", wording: "ZZ my own words.", use: "on" } });
 

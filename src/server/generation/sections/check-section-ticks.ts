@@ -4,11 +4,12 @@ import { joinNames } from "@/lib/labels/join-names";
 import type { BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
 import { isAddedSection } from "@/lib/templates/sections/is-added-section";
 import { isResolutionSection } from "@/lib/templates/resolutions/is-resolution-section";
+import { sectionLabel } from "@/lib/templates/sections/section-label";
 import type { TellProblem } from "../setup/tell-problem";
 import { goneSectionNames } from "./gone-section-names";
 import type { BatchTemplate } from "./load-batch-templates";
 
-// Refuses ticks nobody may give: any from an agent or an automation, one for a company or template outside the batch, and one for a section that is always on. templates: with the resolutions of each
+// Refuses ticks nobody may give: any from an agent or an automation, one for a company or template outside the batch, and one for a section that is always on (with tell its switch is dropped, and told). templates: with the resolutions of each
 // document in them, so one may be here more than once. A section that is not in its template any more: switched on, it stops the batch by name, since its words would be missing (with tell it is told,
 // with its id, so that the page can leave it out); switched off, it changes nothing, so the switch is dropped, and told once. A tick for a part of a resolution or for a section that was added here
 // and taken out means nothing any more, and may come back with it.
@@ -25,7 +26,13 @@ export async function checkSectionTicks(ctx: Ctx, input: { ticks: BatchSectionTi
     if (known.length === 0) throw new ValidationError("Sections were chosen for a template that is not in this batch.");
     for (const [id, on] of Object.entries(ticks)) {
       const section = known.flatMap((one) => one.sections).find(({ attrs }) => attrs.id === id);
-      if (section?.attrs.use === "required") throw new ValidationError("A section that is always on cannot be switched. Reload the page and choose again.");
+      if (section?.attrs.use === "required") {
+        if (!tell) throw new ValidationError("A section that is always on cannot be switched. Reload the page and choose again.");
+        // It may have been its choice until somebody changed the library or the template.
+        if (!on) tell({ templateId, gone: true, dropped: [id], message: "“" + sectionLabel(section.attrs.title) + "” was switched off here, but it always prints now. It is on again." });
+        else tell({ templateId, gone: true, dropped: [id], message: "“" + sectionLabel(section.attrs.title) + "” always prints now, so its switch here is gone." });
+        continue;
+      }
       if (section || isResolutionSection(id) || isAddedSection(id)) continue;
       const mine = gone.get(templateId) ?? new Map<string, boolean>();
       gone.set(templateId, mine.set(id, on || mine.get(id) === true));

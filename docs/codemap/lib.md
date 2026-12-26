@@ -4,6 +4,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src
 src/instrumentation.ts — Next.js startup hook: validates the environment once per server start
+src/instrumentation-client.ts — Next.js browser startup: hears the browser's Back before the app does
 
 ## src/lib/ai
 src/lib/ai/ai-connector-config-schema.ts — Zod schema for decrypted AI connector config
@@ -1768,6 +1769,8 @@ src/lib/live-doc/open-points.ts — What is still open in a live document: blank
 src/lib/live-doc/open-points.test.ts — Tests what counts as open in a document
 src/lib/live-doc/count-open-points.ts — How many things are open in a document
 src/lib/live-doc/open-points-text.ts — Names what is open in a document in one sentence
+src/lib/live-doc/own-section-words.ts — The words somebody wrote in an added section, for that section as the library has it now
+src/lib/live-doc/write-out-gone-fields.ts — Fields a document has no question for any more, as the words they said
 
 ## src/lib/live-doc/sections
 src/lib/live-doc/sections/live-section-rows.ts — The sections of a document as the rows of its list, numbered over what prints
@@ -1780,15 +1783,17 @@ src/lib/live-doc/sections/arrange-live.ts — A document with its sections in th
 src/lib/live-doc/sections/move-live-section.ts — One row to another place
 src/lib/live-doc/sections/switch-live-section.ts — One row on or off, with its parts and their words
 src/lib/live-doc/sections/add-live-sections.ts — A document with sections the server made for it, what it already says kept
-src/lib/live-doc/sections/order-with-added.ts — The order with new sections at a place in the list
+src/lib/live-doc/sections/order-with-added.ts — The order with new sections at a place in the list; numbered ones where the document keeps its resolutions
 src/lib/live-doc/sections/remove-live-sections.ts — A document without these sections, and without a list of people only they were for
 src/lib/live-doc/sections/live-section-piece.ts — One section as a document of its own, to put back later
 src/lib/live-doc/sections/wrap-whole-text.ts — A text without sections as one that always prints
 src/lib/live-doc/sections/join-sent-sections.ts — The stored document with the sections somebody added or took out, to compare an edited one with
 src/lib/live-doc/sections/keep-sent-parts.ts — What of an added section a saved document may say by itself
+src/lib/live-doc/sections/leads-to-resolutions.ts — Whether a section is a headline for resolutions by its own words
 src/lib/live-doc/sections/no-resolution-need.ts — The heading of resolutions with none on under it, in words
 src/lib/live-doc/sections/live-sections.invariants.test.ts — Property tests: any order, switches, adds, answers and people
 src/lib/live-doc/sections/one-section.invariants.test.ts — Property tests: one row switched, taken out and put back, and what the sections still need
+src/lib/live-doc/sections/opens-with-greeting.ts — Whether a section starts with a greeting ("Dear Sir")
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -2266,6 +2271,7 @@ src/lib/live-doc/people/with-pattern-fields.ts — The person with every detail 
 src/lib/live-doc/people/set-listed-people.ts — The document with exactly these people in a list, in this order; whoever stays keeps what was written in their part
 src/lib/live-doc/people/set-listed-people.test.ts — Property test and test of that: order, details of now, and own wording
 src/lib/live-doc/people/empty-people-lists.ts — The lists of people a live document prints with nobody in them
+src/lib/live-doc/people/follow-parked-copies.ts — Whoever was taken out, with their copies of changed sections and the words written in them
 src/lib/live-doc/people/people-list-label.ts — What a list of people of a document is called
 src/lib/live-doc/people/same-added-person.ts — Whether somebody added to a list by hand is still found as they were
 src/lib/live-doc/people/with-pattern-fields.test.ts — Tests that a blank detail belongs to the record the others came from
@@ -2316,6 +2322,7 @@ src/lib/templates/resolutions/is-resolution-section.ts — Whether a section of 
 src/lib/templates/resolutions/has-resolution-slot.ts — Whether a template has a section that repeats for resolutions
 src/lib/templates/resolutions/takes-subject.ts — Whether a template has a line for the subject of its resolutions
 src/lib/templates/resolutions/read-item-resolutions.ts — The resolutions a batch item was started with
+src/lib/templates/resolutions/resolutions-under.ts — The section right above the place a template keeps for resolutions
 src/lib/templates/margins/describe-margins.ts — Page margins in words, for the history and the settings: "25.4 mm top, 20 mm right, 25.4 mm bottom, 20 mm left"
 src/lib/templates/margins/margin-sides.ts — The sides of a page in the order CSS and the history name them
 src/lib/templates/margins/margin-vars.ts — The margins of its own as the values the paper on screen reads (templates.css), so its lines are as long as in print

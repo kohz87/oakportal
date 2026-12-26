@@ -53,6 +53,8 @@ export type MakeLiveInput = {
   changed?: ReadonlySet<string>;
   // The agreement an engagement letter is made for.
   agreement?: OakDocAgreement;
+  // The section above the template's place for resolutions (templates/resolutions/resolutions-under.ts).
+  resolutionsUnder?: string;
   // The company's name, shown beside the values copied from its record.
   companyName: string;
   at: string;
@@ -135,6 +137,7 @@ export function makeLiveDocument(input: MakeLiveInput): LiveDocument {
     people,
     removedPeople: {},
     ...(input.agreement ? { agreement: input.agreement } : {}),
+    ...(input.resolutionsUnder !== undefined && deciders.has(input.resolutionsUnder) ? { resolutionsUnder: input.resolutionsUnder } : {}),
     ...(hidesEmptyDetails(template) ? { emptyDetails: EMPTY_DETAILS_HIDDEN } : {}),
   };
   // Resolutions are typed, not picked. Without any, one blank one stands there, so the gap is seen and can be filled.

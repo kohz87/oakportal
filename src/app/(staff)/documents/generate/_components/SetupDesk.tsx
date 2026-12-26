@@ -19,7 +19,7 @@ import { useLiveDesk } from "../../_live/_lib/use-live-desk";
 import { addedOrder } from "../_lib/added-order";
 import type { DocumentAt } from "../_lib/document-at";
 import { documentAnswers } from "../_lib/document-answers";
-import { documentNeeds } from "../_lib/document-needs";
+import { documentOpen } from "../_lib/document-open";
 import { documentStops } from "../_lib/document-stops";
 import { documentProblems } from "../_lib/document-problems";
 import { keepPickedPerson } from "../_lib/keep-picked-person";
@@ -154,7 +154,7 @@ export function SetupDesk({ at, one, company, companyName, state, latest, change
       record={one.record}
       underList={underList}
       underPerson={underPerson}
-      needs={documentNeeds(state, company, at).filter((need) => !stops.includes(need))}
+      needs={documentOpen(state, company, at)?.needs.filter((need) => !stops.includes(need))}
       stopped={stops.length > 0}
       onNextDocument={onNextDocument}
       instead={

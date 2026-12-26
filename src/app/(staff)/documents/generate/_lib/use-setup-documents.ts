@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { liveEditorJson } from "@/components/editor/live-editor-json";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
+import { baseSectionIds } from "@/lib/live-doc/sections/base-section-ids";
 import type { AddedSection } from "@/lib/templates/sections/document-sections-schema";
 import type { LiveState } from "@/lib/live-doc/live-state-schema";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
@@ -10,18 +10,18 @@ import { openSetupDocumentsAction } from "../actions/open-setup-documents-action
 import type { PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAtKey } from "./document-at-key";
-import { dropSectionTicks } from "./drop-section-ticks";
 import { documentView, type DocumentView, type DrawnDocument } from "./document-view";
 import { keepChange } from "./keep-change";
-import { keepSettled } from "./keep-settled";
 import { keptWording } from "./kept-wording";
-import { layWording } from "./lay-wording";
 import { ownAnswers } from "./own-answers";
 import { pickedValues } from "./picked-values";
+import { putAdded } from "./put-added";
 import { setOwnDocument } from "./set-own-document";
 import { setupInput } from "./setup-input";
+import { takeReading } from "./take-reading";
 import type { OpenedCompany, OpenedDocument } from "./setup-types";
 import { useLatest } from "./use-latest";
+import { whyNotAdded } from "./why-not-added";
 import type { WizardState } from "./wizard-types";
 
 const LOST_CONTACT = "Oakportal could not be reached. Check your connection and try again. What you typed is still here.";
@@ -54,7 +54,7 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
   // The desk that shows a document takes a new reading at once, before the next letter is typed.
   const screen = useRef<{ at: DocumentAt; show: (live: LiveDocument, step?: boolean) => void } | null>(null);
   // The sections somebody is adding: the next reading brings them, as one step of theirs.
-  const joining = useRef<{ at: DocumentAt; ids: string[] } | null>(null);
+  const joining = useRef<{ at: DocumentAt; ids: string[]; canUndo: boolean } | null>(null);
   const onScreen = useRef<DrawnDocuments>({});
   const [, setCount] = useState(0);
   const picks = useRef<Record<string, PickedAnswer[]>>({});
@@ -100,48 +100,42 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       }
       const joined = joining.current?.at.companyId === id ? joining.current : null;
       if (joined) {
-        const order = result.opened.documents.find(({ templateId }) => templateId === joined.at.templateId)?.live.state.sectionOrder ?? [];
         // It is not in the document, so nothing of this reading counts: whoever added it is told why.
-        if (joined.ids.some((one) => !order.includes(one))) return result.opened.problems.find(({ sectionId, templateId }) => templateId === joined.at.templateId && sectionId !== undefined && joined.ids.includes(sectionId))?.message ?? "This could not be added. Try again.";
+        const why = whyNotAdded(result.opened, opened()[id], joined);
+        if (why) return why;
         joining.current = null;
       }
       setFailed(null);
-      const { documents, settled: answers, problems, ...rest } = result.opened;
+      const { specs, source, lists, everyone, versions, agreements } = result.opened;
       const before = latest();
       const was = opened()[id];
-      const next = documents.map((one) => layWording({ ...one, live: liveEditorJson(one.live) }, was?.documents.find((known) => known.templateId === one.templateId), before.wording[id]?.[one.templateId]));
-      // The versions first seen are the ones the batch is made from, until somebody reads a template again.
-      const after = change((now) => {
-        const kept = problems.reduce((state, { templateId, dropped }) => (templateId && dropped ? dropSectionTicks(state, { companyId: id, templateId }, dropped) : state), keepSettled(now, id, answers));
-        return { ...kept, versions: { ...Object.fromEntries(now.templateIds.flatMap((one) => (rest.versions[one] === undefined ? [] : [[one, rest.versions[one]]]))), ...now.versions } };
-      });
+      const { state: taken, documents: next, problems } = takeReading(before, was, id, result.opened);
+      const after = change(() => taken);
       settled.current(before, after);
-      const { questions } = splitCompanyQuestions(rest.specs);
+      const { questions } = splitCompanyQuestions(specs);
       picks.current[id] = [...(picks.current[id] ?? []), ...next.flatMap((one) => pickedValues(one.made.state, questions, after, { companyId: id, templateId: one.templateId }))].slice(-400);
-      // A company nobody spoke of again keeps what was told about it until it is read for another reason.
-      setOpened((all) => ({ ...all, [id]: { ...rest, problems: [...(was?.problems.filter((one) => one.gone) ?? []), ...problems].filter((one, i, list) => list.findIndex((other) => other.message === one.message) === i), stamp: "", documents: next } }));
+      setOpened((all) => ({ ...all, [id]: { specs, source, lists, everyone, versions, agreements, problems, stamp: "", documents: next } }));
       // An answer the page holds to a question it only learns of now, from a clause, was not sent: it is left out here, so that the documents are read again with it.
       const told = keysNow().filter((key) => sent.includes(key) || !before.masterValues[key]);
       setOpened((all) => ({ ...all, [id]: { ...all[id]!, stamp: JSON.stringify(setupInput(after, id, told)) } }));
       if (screen.current?.at.companyId === id) {
         const shown = next.find((one) => one.templateId === screen.current!.at.templateId);
-        if (shown) screen.current.show(shown.live, joined?.at.templateId === shown.templateId);
+        if (shown) screen.current.show(shown.live, joined?.canUndo && joined.at.templateId === shown.templateId);
       }
       return null;
     },
     [latest, change, opened, setOpened, stampOf, keysNow],
   );
 
-  // Puts new sections in one document, in this order of all its sections. Null once they are there; else why not, and the document is as it was.
+  // Puts new sections in one document, in this order of all its sections; canUndo: as a step Undo takes back. Null once they are there; else why not, and the document is as it was.
   const add = useCallback(
-    async (at: DocumentAt, added: readonly AddedSection[], order: readonly string[]): Promise<string | null> => {
+    async (at: DocumentAt, added: readonly AddedSection[], order: readonly string[], canUndo = true): Promise<string | null> => {
       const ids = added.map((one) => one.id);
       const was = ownAnswers(latest().own, at).sections;
-      change((now) => {
-        const mine = ownAnswers(now.own, at);
-        return { ...now, own: setOwnDocument(now.own, at, { ...mine, sections: { order: [...order], added: [...(mine.sections?.added ?? []), ...added] } }) };
-      });
-      const mine = { at, ids };
+      const shown = opened()[at.companyId]?.documents.find((one) => one.templateId === at.templateId);
+      const here = shown ? baseSectionIds(shown.live.state) : [];
+      const wanted = ownAnswers(change((now) => putAdded(now, at, added, order, here)).own, at).sections!.order;
+      const mine = { at, ids, canUndo };
       joining.current = mine;
       let problem = await read(at.companyId);
       // Somebody typed meanwhile, or the page read them by itself.
@@ -152,12 +146,12 @@ export function useSetupDocuments({ state, latest, change, keys, companyId, onSe
       change((now) => {
         const { sections = { order: [], added: [] }, ...rest } = ownAnswers(now.own, at);
         // Moved meanwhile: that stays.
-        const kept = sections.order.join() === order.join() ? was : { order: sections.order.filter((id) => !ids.includes(id)), added: sections.added.filter(({ id }) => !ids.includes(id)) };
+        const kept = sections.order.join() === wanted.join() ? was : { order: sections.order.filter((id) => !ids.includes(id)), added: sections.added.filter(({ id }) => !ids.includes(id)) };
         return { ...now, own: setOwnDocument(now.own, at, kept ? { ...rest, sections: kept } : rest) };
       });
       return problem;
     },
-    [latest, change, read],
+    [latest, change, read, opened],
   );
 
   const stamp = companyId === null ? null : stampOf(state, companyId);

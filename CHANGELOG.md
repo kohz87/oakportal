@@ -24,6 +24,9 @@
 - When a Word file can't be read for a moment, Oakportal says "Try again in a moment" and no longer takes it for lost.
 - Somebody who may only read sections or templates sees them without boxes and buttons that can't be used.
 - The list of documents says so when it leaves out saved drafts older than your newest 200.
+- What you type in a section you added stays when that section changes in the library. When it is gone there, a notice names it, and "Keep my words" makes it a section of that document alone.
+- Numbered sections you add go where the template keeps its resolutions. What was written about a person comes back when you put them back, also after Generate.
+- Back and Forward in the browser, or a swipe back on a phone, ask before unsaved changes are lost.
 
 ### Earlier changes
 

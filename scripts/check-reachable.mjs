@@ -65,7 +65,7 @@ function main() {
 
   const isTest = (f) => /\.test\.tsx?$/.test(f) || f.startsWith("tests/");
   const nextFile = /^src\/app\/(.*\/)?(page|layout|route|loading|error|not-found|template|default|global-error|opengraph-image|twitter-image|icon|apple-icon|manifest|robots|sitemap|forbidden|unauthorized)\.(tsx?|jsx?)$/;
-  const configs = new Set(["src/middleware.ts", "src/instrumentation.ts", "server.mjs", "next.config.ts", "prisma.config.ts", "eslint.config.mjs", "vitest.config.mts"]);
+  const configs = new Set(["src/middleware.ts", "src/instrumentation.ts", "src/instrumentation-client.ts", "server.mjs", "next.config.ts", "prisma.config.ts", "eslint.config.mjs", "vitest.config.mts"]);
   const appRoots = files.filter((f) => nextFile.test(f) || configs.has(f) || f.startsWith("prisma/") || f === "tests/setup.ts");
   const texts = all.filter((f) => /\.(md|yml|json|ts|tsx|mjs)$/.test(f) && !f.endsWith("package-lock.json") && !f.startsWith("docs/codemap/") && f !== "docs/CODEMAP.md");
   const refText = texts.map(read).join("\n");

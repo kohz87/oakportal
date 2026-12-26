@@ -63,6 +63,7 @@ export async function makeLiveItem(
       return tag === null || !parts.people[tag] ? [] : [[liveListName(attrs)!, parts.people[tag].map((person) => toLivePerson(person))]];
     })),
     agreement: input.agreement,
+    resolutionsUnder: template.resolutionsUnder,
     companyName: formatTokenValue(lookupPath({ data, aliases: {} }, "company.name")) ?? "",
     at: new Date().toISOString(),
     byId: ctx.userId,

@@ -101,6 +101,8 @@ export const liveStateSchema = storableJsonSchema.pipe(
       agreement: liveAgreementSchema.optional(),
       // Its template says that a detail a listed person does not have prints nothing (templates/empty-details/).
       emptyDetails: z.literal("nothing").optional(),
+      // The section above the place its template keeps for resolutions, also once that place is gone: the headline they stand under (sections/no-resolution-need.ts).
+      resolutionsUnder: sectionIdSchema.optional(),
     })
     .superRefine((state, ctx) => {
       const problem = findLiveStateProblem(state);

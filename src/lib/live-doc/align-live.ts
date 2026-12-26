@@ -29,6 +29,15 @@ export function alignLive(made: LiveDocument, shown: LiveDocument, typedIds: Typ
     if (rows.map((one) => one.key).join() !== now.map((one) => one.key).join()) changed.push("who is listed");
     return [list, rows.map((one) => person(one, now.find((other) => other.key === one.key)))] as const;
   });
+  // Whoever was taken out goes along with what was written about them; nothing of theirs prints.
+  const removedPeople = Object.entries(made.state.removedPeople).map(([list, rows]) => {
+    const taken = shown.state.removedPeople[list] ?? [];
+    return [list, rows.map(({ parked, ...one }) => {
+      const now = taken.find((other) => other.key === one.key);
+      const fields = Object.fromEntries(Object.entries(one.fields).map(([key, field]) => [key, now?.fields[key]?.source === "person" ? now.fields[key] : field]));
+      return { ...one, ...(now?.other ? { other: now.other } : {}), fields, parked: Object.fromEntries(Object.entries(parked).map(([id, copy]) => [id, { ...copy, content: (now?.parked[id] ?? copy).content }])) };
+    })] as const;
+  });
   const sections = Object.entries(shown.state.sections).map(([id, now]): readonly [string, LiveSection] => {
     const was = made.state.sections[id];
     if (!was) return [id, now];
@@ -44,6 +53,7 @@ export function alignLive(made: LiveDocument, shown: LiveDocument, typedIds: Typ
         ...rest,
         fields: Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, settle(field, Object.hasOwn(shown.state.fields, key) ? shown.state.fields[key] : undefined, field.label)])),
         people: Object.fromEntries(people),
+        removedPeople: Object.fromEntries(removedPeople),
         sections: Object.fromEntries(sections),
         sectionOrder: shown.state.sectionOrder,
       },

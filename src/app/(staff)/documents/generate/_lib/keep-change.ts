@@ -18,6 +18,7 @@ import { answerFromValues, type PickedAnswer } from "./answer-from-values";
 import type { DocumentAt } from "./document-at";
 import { documentAnswers } from "./document-answers";
 import { listTag } from "./list-tag";
+import { orderWithMissing } from "./order-with-missing";
 import { ownAnswers } from "./own-answers";
 import { setOwnAnswer } from "./set-own-answer";
 import { setOwnDocument } from "./set-own-document";
@@ -64,9 +65,10 @@ export function keepChange(start: WizardState, at: DocumentAt, before: LiveState
   }
 
   // Moved, taken out, or either undone. What was added stays known, so that a section Undo took away can come back.
-  const order = baseSectionIds(after);
-  if (order.join() !== baseSectionIds(before).join()) {
+  const [here, now] = [baseSectionIds(before), baseSectionIds(after)];
+  if (now.join() !== here.join()) {
     const mine = ownAnswers(state.own, at);
+    const order = orderWithMissing(mine.sections?.order ?? [], here, now);
     state = { ...state, own: setOwnDocument(state.own, at, { ...mine, sections: { order, added: mine.sections?.added ?? [] } }) };
   }
   for (const id of after.sectionOrder) {

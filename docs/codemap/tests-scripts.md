@@ -1346,6 +1346,7 @@ tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar 
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
 tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt
+tests/leaving-by-back-browser.test.ts — Tests: Back, Back twice and Forward ask on a page with unsaved work, in Chrome
 tests/integration/forms-canvas-actions.test.ts — Test: builder canvas actions on questions
 tests/integration/forms-conditions-groups.test.ts — Test: saving show or hide rules made of groups
 tests/integration/forms-manage.test.ts — Test: managing a form as a whole
@@ -1488,6 +1489,7 @@ tests/integration/helpers/make-scope-fixture.ts — A workspace with a service, 
 
 ## Section library
 tests/helpers/library-print-sample.ts — The wording of six library sections
+tests/helpers/main-rows.json — Rows of a wizard draft, a made draft and an open batch as the code before lists of sections wrote them (45d23b1f), made-up data
 tests/integration/section-library.test.ts — Integration: add, publish, save a template's section to the library, and made documents that never change
 tests/integration/section-library-review.test.ts — Integration: no signature block in a scope of work, who sees names, HTML and Word templates counted, and words that are kept
 tests/integration/word-section-library.test.ts — Integration: a Word section in the library: what Convert keeps, no signature in a scope, who sees names, where it is used, its history, lines to sign, and backup and older backup
@@ -1510,8 +1512,15 @@ tests/integration/clear-templates-script.test.ts — The script: dry run, apply,
 tests/integration/cleared-template-pointers.test.ts — Drafts, presets, runs, automations, services and Score once a template is gone
 tests/integration/clearing-joins.test.ts — A clearing, the purge, Undo and a backup beside the section library and scopes of work that are Word files
 tests/integration/after-a-clearing.test.ts — An envelope out for signing, a copy of it, an older version and a SharePoint filing after a clearing and a purge
+tests/integration/converted-sections-print.test.ts — Tests: a template converted from Word with repeated and nested sections prints the same text, pages and fonts to PDF and Word
+tests/integration/forged-sections.test.ts — Tests: seals that are forged or of another document are refused, and nothing is stored
 tests/integration/missing-sections.test.ts — No document without one of its sections: restore, start, make, finalise, send, automations, Score and the purge
 tests/integration/missing-sections.invariants.test.ts — The same over random templates, sections, clearings, restores and purges
+tests/integration/resolutions-place.test.ts — Tests: numbered sections go where the template keeps its place for resolutions, and its headline is known
+tests/integration/rows-of-main.test.ts — Tests: drafts and batches stored by the code before lists of sections open, change and finalise
+tests/integration/taken-out-people-keep-words.test.ts — Tests: what was written about somebody taken out comes back with them, also after Generate
+tests/integration/typed-words-stay.invariants.test.ts — Tests: words typed in an added section print or are named, whatever happens to the library
 tests/integration/helpers/make-clear-fixture.ts — A workspace to clear, with everything that locks templates and sections
 tests/integration/helpers/plan-clearing.ts — What a clearing that keeps only some would move
 tests/integration/helpers/make-dump.ts — A pg_dump file of the test database, whole or without the data of some tables
+tests/integration/helpers/make-setup-page.ts — The page Fill in and edit as a model without a browser: type, add, read again, reload, generate

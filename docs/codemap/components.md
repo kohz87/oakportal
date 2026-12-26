@@ -592,7 +592,7 @@ src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters o
 src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
 src/components/ui/FieldLabelProvider.tsx — Client provider for that context
 src/components/ui/FieldWarning.tsx — A soft warning under a field: it never blocks the save
-src/components/ui/UnsavedChangesGuard.tsx — Warns before unsaved edits are lost: browser prompt on close or refresh, and "Leave without saving?" on any link that leaves the page
+src/components/ui/UnsavedChangesGuard.tsx — Warns before unsaved edits are lost: browser prompt on close or refresh, and "Leave without saving?" on any link that leaves the page and on Back and Forward
 src/components/ui/WarnedDateInput.tsx — Date box (DateInput) that warns, without blocking, when the date is over five years away
 src/components/ui/counts-as-typed.test.ts — Tests for which field changes count as typed
 src/components/ui/counts-as-typed.ts — Whether a field change counts as something typed worth keeping (inside a form, not a search box)
@@ -748,6 +748,8 @@ src/components/ui/PathCrumbs.test.tsx — Tests the folder path: buttons, plain 
 src/components/ui/PathCrumbs.tsx — a folder path as buttons with the middle folded into a menu when narrow
 src/components/ui/ResizableTableBox.test.tsx — Tests the resizable box around a hand-built table
 src/components/ui/ResizableTableBox.tsx — The box around a hand-built table (.t-own) whose header cells get column grips; saves widths when given a table id
+src/components/ui/before-back.ts — Name of the event that comes before the browser's Back or Forward is followed
+src/components/ui/catch-back.ts — Holds the browser's own Back and Forward on a page with unsaved work, and asks
 src/components/ui/column-resize-css.test.ts — Tests the resized-width CSS: wide screens only, safe keys only, child selectors only
 src/components/ui/column-resize-css.ts — The CSS that pins one table's resized columns to percent widths from 768px up (phone cards keep their layout)
 src/components/ui/column-resize-step.test.ts — Tests the arrow-key step of a column grip
@@ -766,6 +768,7 @@ src/components/ui/resize-columns.test.ts — Tests moving a column border: neigh
 src/components/ui/resize-columns.ts — Moves the border between a column and its neighbour, keeping the total and every minimum
 src/components/ui/same-columns.test.ts — Tests the check that saved widths are for the columns now drawn
 src/components/ui/same-columns.ts — Says whether saved column widths are for exactly the columns now drawn (a column that came or went means they are not applied)
+src/components/ui/tell-back-first.ts — Tells the page about Back or Forward before Next.js hears of it
 src/components/ui/use-column-resize.test.tsx — Tests column resizing of a table box: handles, keys, drag, saving, reset, hidden columns
 src/components/ui/use-column-resize.tsx — Column resizing for one table box: places the grips in the header cells, holds the widths, saves them and writes their CSS (only while the columns drawn are the ones the widths were made for)
 src/components/ui/use-focus-heading-after-back.test.ts — Tests focus goes to the step heading after a wizard Back or Next

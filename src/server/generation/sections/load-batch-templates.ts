@@ -28,6 +28,8 @@ export type BatchTemplate = {
   // Every value the document may need and where; the fields inside its standard clauses too.
   uses: FieldUse[];
   sections: SectionNode[];
+  // The headline of its place for resolutions, once it is the template of one document (document-template.ts).
+  resolutionsUnder?: string;
 };
 
 // The templates of a batch, in the order given, each as it was at the version asked for (null means as it is now), and the standard
