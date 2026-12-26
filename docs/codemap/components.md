@@ -592,7 +592,7 @@ src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters o
 src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
 src/components/ui/FieldLabelProvider.tsx — Client provider for that context
 src/components/ui/FieldWarning.tsx — A soft warning under a field: it never blocks the save
-src/components/ui/UnsavedChangesGuard.tsx — Warns before unsaved edits are lost: browser prompt on close or refresh, and "Leave without saving?" on any link that leaves the page and on Back and Forward
+src/components/ui/UnsavedChangesGuard.tsx — Warns before unsaved edits are lost: browser prompt on close or refresh, and "Leave without saving?" on any link that leaves the page, on Back and Forward and on Log out
 src/components/ui/WarnedDateInput.tsx — Date box (DateInput) that warns, without blocking, when the date is over five years away
 src/components/ui/counts-as-typed.test.ts — Tests for which field changes count as typed
 src/components/ui/counts-as-typed.ts — Whether a field change counts as something typed worth keeping (inside a form, not a search box)
@@ -750,6 +750,10 @@ src/components/ui/ResizableTableBox.test.tsx — Tests the resizable box around 
 src/components/ui/ResizableTableBox.tsx — The box around a hand-built table (.t-own) whose header cells get column grips; saves widths when given a table id
 src/components/ui/before-back.ts — Name of the event that comes before the browser's Back or Forward is followed
 src/components/ui/catch-back.ts — Holds the browser's own Back and Forward on a page with unsaved work, and asks
+src/components/ui/history-step.ts — How far Back or Forward went, also in a browser without the Navigation API
+src/components/ui/number-history.ts — Numbers the pages of the history where the browser does not
+src/components/ui/read-history-step.ts — The number a page of the history was given
+src/components/ui/before-log-out.ts — The event Log out sends first, so that a page with unsaved words can ask
 src/components/ui/column-resize-css.test.ts — Tests the resized-width CSS: wide screens only, safe keys only, child selectors only
 src/components/ui/column-resize-css.ts — The CSS that pins one table's resized columns to percent widths from 768px up (phone cards keep their layout)
 src/components/ui/column-resize-step.test.ts — Tests the arrow-key step of a column grip
@@ -806,6 +810,7 @@ src/components/score/home/ScoreWorkingBoxJob.test.tsx — Tests for the card whi
 ## Section library (editor of one section)
 src/components/editor/InlineStyleButtons.tsx — Bold, italic and underline
 src/components/editor/InsertFieldMenu.tsx — Puts a field, or a list that repeats, in the text as the token the renderer fills in
+src/components/editor/date-nodes.ts — A date to ask for as the text of a template, in the look that was picked
 src/components/editor/LibraryEditor.tsx — The editor of one section of the library
 src/components/editor/LibraryToolbar.tsx — The toolbar of a section of the library
 src/components/editor/link-nodes.ts — A section of the library as it is put in a text: its heading and the link

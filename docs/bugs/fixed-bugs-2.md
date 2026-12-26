@@ -543,3 +543,17 @@ Each test was seen to fail with its fix taken out.
 | While a Word file could not be read, Generate documents said it was never imported, and a saved draft opened without that document, so the next save lost its answers | WizardTemplateStep.test.tsx, wizard-draft-state.test.ts |
 | On a phone, going to a question of a document could leave its box under the bar at the foot: the page scrolled for a place of the paper that is hidden there | tests/integration/live-editor-browser.test.ts |
 | A document with "[missing section: …]" in its text was refused with a quote of "[missing partial: …]" | finalise-stops.test.ts, missing-sections.test.ts |
+
+## Last repairs before the first install, 26 Dec 2026
+
+| Bug | Pinned by |
+|---|---|
+| A resolution added to a template that ends with its signature blocks printed under them | order-with-added.invariants.test.ts, tests/integration/added-above-signatures.test.ts |
+| Back and Forward showed a draft without its saved words, and the next key said another window had changed it | tests/integration/generate-again-browser.test.ts |
+| A window that was behind asked which draft goes on though nothing had been typed in it | use-batch-draft.test.ts, tests/integration/generate-again-browser.test.ts |
+| A library section that lost a question set aside everything typed in a saved draft | tests/integration/library-questions.invariants.test.ts |
+| In a browser without the Navigation API, Forward was taken for Back and went on further | tests/leaving-by-back-browser.test.ts |
+| Log out dropped unsaved words without asking | tests/leaving-by-back-browser.test.ts, ProfileMenu.test.tsx |
+| A date to ask for could only be put in a section by typing {{...}} | tests/insert-date-browser.test.ts |
+| Nothing said that the name of a numbered section prints as its heading | heading-note.test.ts |
+| Opening a draft that had words of its own saved it again, so the window it was being typed in was told another had changed it | same-wording.test.ts, tests/integration/generate-again-browser.test.ts |

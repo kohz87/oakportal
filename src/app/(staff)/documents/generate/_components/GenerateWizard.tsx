@@ -83,7 +83,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [stopped, setStopped] = useState(false);
   const newest = useRef(latest);
   const [start] = useState({ state: onServer, resumed: resume ? { id: resume.id, savedAt: resume.savedAt } : null });
-  const draft = useBatchDraft({ state, latest, newest, opened: start.state, resumed: start.resumed, clashed: kept?.clash, userId, auto: !stopped && state.templateIds.length > 0 && (state.step > 1 || start.resumed !== null), onLeft: () => router.refresh() });
+  const draft = useBatchDraft({ state, latest, newest, opened: start.state, resumed: start.resumed, clashed: kept?.clash, userId, auto: !stopped && state.templateIds.length > 0 && (state.step > 1 || start.resumed !== null), onLeft: () => router.refresh(), onBehind: () => loadNewer() });
   const { draftId, clash } = draft;
   useDraftAddress(draftId, start.resumed?.id ?? null, onDraft);
 
@@ -283,7 +283,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   return (
     <>
       {/* While drafts are being made, leaving or reloading would cut the batch short. A link keeps what was typed last by itself. */}
-      <UnsavedChangesGuard dirty={busy || unmade || (!stopped && draft.isUnsaved && state.step > 1) || (draft.failed && !reading)} dialog={!slow && (busy || unmade || draft.failed)} />
+      <UnsavedChangesGuard dirty={busy || unmade || (!stopped && draft.isUnsaved && state.step > 1) || (draft.failed && !reading)} isDirtyNow={() => !stopped && state.step > 1 && draft.isUnsavedNow()} dialog={!slow && (busy || unmade || draft.failed)} />
       <PageHead
         // From step 2 on the bar at the foot has its own Back: one Back only.
         back={state.step === 1 ? "/documents/generated" : undefined}

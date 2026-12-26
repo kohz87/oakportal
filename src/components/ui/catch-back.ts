@@ -1,13 +1,14 @@
 import { BEFORE_BACK } from "./before-back";
+import { readHistoryStep } from "./read-history-step";
 
 type Navigation = EventTarget & { currentEntry: { index: number } | null };
 
 // Holds the browser's own Back and Forward (a button, a key, a swipe on a phone: all are one event) on this page: the browser is sent back to it before Next.js hears that it went (tell-back-first.ts), so nothing is drawn anew and
 // every letter stays. ask is told how many steps it wanted to go. Moves within the page (#part) go on. An entry of another document does not come here: the browser asks its own question then.
-// Where the browser cannot tell how far it went (no Navigation API), one step back is taken for it. Returns how to stop.
+// Where the browser cannot tell how far it went (no Navigation API) the entries are numbered by number-history.ts; one without a number is taken for one step back. Returns how to stop.
 export function catchBack(ask: (steps: number) => void): () => void {
   const navigation = (window as unknown as { navigation?: Navigation }).navigation;
-  const place = () => ({ at: navigation?.currentEntry?.index ?? null, page: window.location.pathname + (navigation ? window.location.search : "") });
+  const place = () => ({ at: navigation?.currentEntry?.index ?? readHistoryStep(window.history.state), page: window.location.pathname + (navigation ? window.location.search : "") });
   let home = place();
   let isAway = false;
   // The page may write its own address anew (the draft it is saved in).
@@ -24,7 +25,7 @@ export function catchBack(ask: (steps: number) => void): () => void {
     }
     event.preventDefault();
     isAway = true;
-    const steps = now.at === null || home.at === null ? -1 : now.at - home.at;
+    const steps = now.at === null || home.at === null || now.at === home.at ? -1 : now.at - home.at;
     ask(steps);
     window.history.go(-steps);
   };

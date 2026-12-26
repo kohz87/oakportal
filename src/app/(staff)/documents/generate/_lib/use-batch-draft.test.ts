@@ -152,4 +152,18 @@ describe("useBatchDraft", () => {
       vi.useRealTimers();
     }
   });
+
+  // Regression: a step taken in a window that was behind asked which draft goes on, though nothing had been typed there.
+  it.each([
+    ["only another step", { ...batch, step: 3, sendKey: "ZZ-KEY" } as WizardState, "changed", 1],
+    ["words typed", { ...batch, masterValues: { note: "ZZ mine" } }, "changed", 0],
+    ["another company picked", { ...batch, companyIds: ["ZZ-CO-2"] }, "changed", 0],
+    ["only another step, and the draft is gone", { ...batch, step: 3 } as WizardState, "gone", 0],
+  ])("behind another window with %s: the newer one is loaded without asking only when nothing is lost and there is one", async (_name, state, kind, times) => {
+    const onBehind = vi.fn();
+    save.mockResolvedValue({ ok: false, error: "ZZ", fieldErrors: {}, clash: { kind, madeHref: null } });
+    await useBatchDraftFresh({ resumed: RESUMED, state, onBehind }).save(state, true);
+    expect(useBatchDraftFresh({ resumed: RESUMED, state, onBehind }).clash?.kind).toBe(kind);
+    expect(onBehind).toHaveBeenCalledTimes(times);
+  });
 });

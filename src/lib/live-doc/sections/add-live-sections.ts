@@ -1,5 +1,6 @@
 import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionNode } from "@/lib/templates/sections/sectioned-doc-schema";
+import { SIGNED_TEXT_ID } from "@/lib/templates/sections/signed-text-id";
 import type { LiveDocument } from "../live-document";
 import type { LivePerson, LiveSection } from "../live-state-schema";
 import { liveListName } from "../people/live-list-name";
@@ -13,7 +14,7 @@ import { wrapWholeText } from "./wrap-whole-text";
 // is the document's, and a repeated section is written out for the people the document lists, who get the details it prints of them; also for whoever was taken out, should they come back.
 // What the piece says in somebody's copy is theirs here too.
 export function addLiveSections(live: LiveDocument, piece: LiveDocument, order: readonly string[]): LiveDocument {
-  const { doc, state } = wrapWholeText(live);
+  const { doc, state } = wrapWholeText(live, order.includes(SIGNED_TEXT_ID));
   const known = new Set(state.sectionOrder);
   const ids = baseSectionIds(piece.state).filter((id) => !known.has(id));
   if (ids.length === 0) return live;

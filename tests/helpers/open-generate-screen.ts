@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "puppeteer-core";
-import type { GeneratePageProps } from "@/app/(staff)/documents/generate/_components/GeneratePage";
+import type { OpenedGeneratePageProps as GeneratePageProps } from "@/app/(staff)/documents/generate/_components/OpenedGeneratePage";
 import { draftClashResult } from "@/app/(staff)/documents/generate/_lib/draft-clash-result";
 import type { MakeBatchEnvelopeInput } from "@/app/(staff)/documents/generate/actions/make-batch-envelope-action";
 import type { StartBatchInput } from "@/app/(staff)/documents/generate/actions/start-generation-batch-action";
@@ -31,8 +31,12 @@ const PAGE_CODE = `
   import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
   import { GeneratePage } from "@/app/(staff)/documents/generate/_components/GeneratePage";
   window.went = [];
-  window.openScreen = (props) => createRoot(document.getElementById("app")).render(
-    <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace(href) { window.went.push(href); }, refresh() {}, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GeneratePage {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+  let root = null, wasLeft = false;
+  // The router keeps a page that was left as it was read, and reads the one on the screen again when it is told to.
+  const refresh = async () => { if (wasLeft && root) { const props = JSON.parse(await window.readAgain(location.search)); if (root) window.openScreen(props); } };
+  window.leaveScreen = () => { root.unmount(); root = null; wasLeft = true; };
+  window.openScreen = (props) => (root ??= createRoot(document.getElementById("app"))).render(
+    <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace(href) { window.went.push(href); }, refresh() { void refresh(); }, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GeneratePage {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
 `;
 
 // A link of the app does not load a page: the router is told, and a page that is already there stays as it is. By itself it would load one here, where there is no router of Next.
@@ -60,6 +64,10 @@ export type GenerateScreen = {
   waiting: () => number;
   // The page as Resume opens it.
   resume: (draftId: string) => Promise<void>;
+  // Another page of the app is opened from here.
+  leave: () => Promise<void>;
+  // Back at the page that was left: the router shows it as it was read when it was opened, or with other props when it was read since.
+  again: (props?: Partial<GeneratePageProps>) => Promise<void>;
   // Set to have the server refuse an action.
   fail: ((name: string, input: unknown) => boolean) | null;
   // Set to have the answer of an action lost: the server does it, and the page never hears.
@@ -119,12 +127,29 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     instead: { "render-pdf-pages": DRAW_CODE, "next/link": LINK_CODE },
     action: (name) => "export const " + name.replace(/-([a-z])/g, (_all, letter: string) => letter.toUpperCase()) + " = async (input) => JSON.parse(await window.askServer(" + JSON.stringify(name) + ", JSON.stringify(input)));",
   });
-  const open: GenerateScreen["open"] = async (props = {}) => {
+  const read = async (props: Partial<GeneratePageProps>) => {
     const { templates, companies, presets } = await listGenerationSources(ctx());
-    await load();
-    const all = { asked: randomUUID(), draft: props.resume?.id ?? null, templates, companies, presets, userId: ctx().userId, ...props };
-    await page.evaluate((json) => (window as unknown as { openScreen(props: unknown): void }).openScreen(JSON.parse(json)), JSON.stringify(all));
+    return { asked: randomUUID(), draft: props.resume?.id ?? null, templates, companies, presets, userId: ctx().userId, ...props };
+  };
+  await page.exposeFunction("readAgain", async (search: string) => {
+    const id = new URLSearchParams(search).get("draft");
+    return JSON.stringify(await read(id ? { resume: await getWizardDraft(ctx(), id) } : {}));
+  });
+  let last: Awaited<ReturnType<typeof read>>;
+  const show = async () => {
+    await page.evaluate((json) => (window as unknown as { openScreen(props: unknown): void }).openScreen(JSON.parse(json)), JSON.stringify(last));
     await page.waitForSelector(".steps-line");
   };
-  return Object.assign(screen, { open, asked, waiting: () => asked.length - answered, resume: async (id: string) => open({ resume: await getWizardDraft(ctx(), id) }) });
+  const open: GenerateScreen["open"] = async (props = {}) => {
+    last = await read(props);
+    await load();
+    if (last.draft) await page.evaluate((id) => history.replaceState(null, "", "?draft=" + id), last.draft);
+    await show();
+  };
+  const leave = () => page.evaluate(() => (window as unknown as { leaveScreen(): void }).leaveScreen());
+  const again: GenerateScreen["again"] = async (props = {}) => {
+    last = { ...last, ...props };
+    await show();
+  };
+  return Object.assign(screen, { open, leave, again, asked, waiting: () => asked.length - answered, resume: async (id: string) => open({ resume: await getWizardDraft(ctx(), id) }) });
 }

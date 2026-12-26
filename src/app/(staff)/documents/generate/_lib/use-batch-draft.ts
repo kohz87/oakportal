@@ -7,8 +7,10 @@ import { saveWizardDraftAction } from "../actions/save-wizard-draft-action";
 import { batchDraftKey } from "./batch-draft-key";
 import { batchDraftNote } from "./batch-draft-note";
 import { batchDraftPayload } from "./batch-draft-payload";
+import { batchWordsKey } from "./batch-words-key";
 import type { DraftClash } from "./draft-clash-result";
 import { keepDraftCopy } from "./keep-draft-copy";
+import { leavingSave } from "./leaving-save";
 import { useSaveAgain } from "./use-save-again";
 import type { WizardState } from "./wizard-types";
 
@@ -31,12 +33,14 @@ export interface UseBatchDraftOptions {
   auto: boolean;
   /** After the last save of a page that was left: whatever is shown by then may have been read before it. */
   onLeft?: () => void;
+  /** Another window changed the draft, and here nothing was typed since the last save: the newer one can be loaded without asking. */
+  onBehind?: () => void;
 }
 
 // Keeps a batch as a draft on the server, by itself, and reports what the last save did. The first save makes the draft; later ones replace it, one after another, and only while no other window saved it since
 // (clash: one did, and nothing is saved before the person says what goes on). A save without an answer is tried again by itself, and what it had stays in the browser tab until it is saved. The note is worked out
 // from the state on the screen, so it says "Changes not saved yet" as soon as something differs.
-export function useBatchDraft({ state, latest, opened, resumed, clashed = null, userId = null, newest, auto, onLeft }: UseBatchDraftOptions) {
+export function useBatchDraft({ state, latest, opened, resumed, clashed = null, userId = null, newest, auto, onLeft, onBehind }: UseBatchDraftOptions) {
   const { toast } = useToast();
   const [draftId, setDraftId] = useState<string | null>(resumed?.id ?? null);
   // The same as the page shows it, but at once, for a save that follows on another. savedAt: when this window last read or wrote it.
@@ -113,7 +117,12 @@ export function useBatchDraft({ state, latest, opened, resumed, clashed = null, 
       if (!auto || clash !== null) return;
       const last = newest.current();
       const done = batchDraftKey(last) !== savedKey ? save(last, true) : saving ? queue.current : null;
-      void done?.then((kept) => (kept ? onLeft?.() : undefined));
+      if (!done) return;
+      leavingSave.running = done;
+      void done.then((kept) => {
+        if (leavingSave.running === done) leavingSave.running = null;
+        if (kept) onLeft?.();
+      });
     };
     // A page that is loaded again cannot wait for a save: what is not saved stays in the tab.
     hide.current = () => {
@@ -131,6 +140,13 @@ export function useBatchDraft({ state, latest, opened, resumed, clashed = null, 
       leave.current();
     };
   }, []);
+  const behind = useRef(() => {});
+  useEffect(() => {
+    behind.current = () => (batchWordsKey(batchDraftKey(newest.current())) === batchWordsKey(savedKey) ? onBehind?.() : undefined);
+  });
+  useEffect(() => {
+    if (clash?.kind === "changed") behind.current();
+  }, [clash]);
   useSaveAgain(auto && clash === null ? lost : 0, () => void own.current(undefined, true));
   const wanted = auto && clash === null && savedKey !== key;
   // A step taken is saved at once.
@@ -154,5 +170,5 @@ export function useBatchDraft({ state, latest, opened, resumed, clashed = null, 
   }
 
   const note = clash ? "Not saved" : batchDraftNote({ draftId, savedKey, key, saving, failed, retrying: lost > 0, savedAt });
-  return { draftId, clash, stop, note, failed: failed || clash !== null, saving, save, absorb, forget, toStart, dropCopy: () => keepDraftCopy(userId, known.current, null), isUnsaved: savedKey !== key };
+  return { draftId, clash, stop, note, failed: failed || clash !== null, saving, save, absorb, forget, toStart, dropCopy: () => keepDraftCopy(userId, known.current, null), isUnsaved: savedKey !== key, isUnsavedNow: () => batchDraftKey(newest.current()) !== savedKey };
 }

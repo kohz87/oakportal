@@ -229,7 +229,7 @@ A repeating section is the questions between a start and an end marker. On the p
 - The ground and edge of a field never reach to the left of it, where they would paint over the letter before; the ground reaches 2px to the right.
 - The paper beside the sections keeps the width it prints on (A4 or Letter), and the left column gives way from 400 to 300px. Only on a narrower screen does the paper get smaller.
 - Details (name, category, page size, font, margins, description) and Field types of a template are dialogs in the "…" menu of its page. The line under its name says category, page size and font. A refused field opens Details.
-- The toolbar of a template and of a section has one row: undo, bold, alignment, Insert field. The rest (headings, font, size, spacing, lists, tables, signature block, references) is under More.
+- The toolbar of a template and of a section has one row: undo, bold, alignment, Insert field. The rest (headings, font, size, spacing, lists, tables, signature block, references) is under More. Insert field offers dates to ask for first, then how the picked one prints.
 - What belongs together in a toolbar is one `.tpl-group`: it moves to the next row as a whole, and room, not a line, parts two groups.
 - A signature block looks as it prints, line for line (`signatures/signature-lines.ts` draws both).
 - On a phone the toolbar of a document is one row that scrolls sideways; that of a template or a section wraps and does not follow the page. Their menus open at the foot of the screen.
@@ -247,7 +247,7 @@ A repeating section is the questions between a start and an end marker. On the p
 - A dialog or drawer returns focus to the button that opened it, so no field it shows on opening uses `autoFocus` (the overlay focuses the first field itself). A field revealed later, by a button inside it, may.
 - A button that goes away after it is used hands focus to the button that takes its place, else to its row. Do not switch a focused button off with `disabled` while it works; use `aria-disabled`.
 - A wizard's Back that disappears or is switched off hands focus to the step's heading (`useFocusHeadingAfterBack`).
-- `UnsavedChangesGuard` catches links and the browser's Back and Forward (also a swipe back), not `router.push`. An action that opens another page from a page that may hold unsaved work goes through a link it presses itself (`TemplateMoreMenu`). With `saveFirst`, a link to a History page saves the text and then opens it, without asking; when the save fails, or more was typed meanwhile, the person stays and is told why (the generated document editors).
+- `UnsavedChangesGuard` catches links, the browser's Back and Forward (also a swipe back) and Log out, not `router.push`. An action that opens another page from a page that may hold unsaved work goes through a link it presses itself (`TemplateMoreMenu`). With `saveFirst`, a link to a History page saves the text and then opens it, without asking; when the save fails, or more was typed meanwhile, the person stays and is told why (the generated document editors).
 - A choice question with its choices on the right stacks at 25% and 33% width, and whenever the form is narrower than 640px (a container query, not the screen's width).
 
 ## The document editor with live fields

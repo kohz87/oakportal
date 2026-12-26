@@ -8,12 +8,12 @@ import { repeatedSections } from "./people/repeated-sections";
 import { setListedPeople } from "./people/set-listed-people";
 import { sameJson } from "./same-json";
 import { toggleSection } from "./toggle-section";
-import { writeOutGoneFields } from "./write-out-gone-fields";
+import { writeOutGoneFields, type GoneField } from "./write-out-gone-fields";
 
 // The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are
 // off, is mine; its people, sections, their order and its values are fresh. What was typed over a listed person or over a value no batch may change stays too.
-// Null when the two were not made from the same text: the template or its people's rows changed meanwhile, and the page says so.
-export function refillLive(fresh: LiveDocument, mine: LiveDocument): LiveDocument | null {
+// Null when the two were not made from the same text: the template or its people's rows changed meanwhile, and the page says so. onGone: told of each question whose place in these words is not asked any more.
+export function refillLive(fresh: LiveDocument, mine: LiveDocument, onGone?: (gone: GoneField) => void): LiveDocument | null {
   let live = mine;
   const by = { at: new Date(0).toISOString(), byId: null };
   for (const [list, people] of Object.entries(fresh.state.people)) if (repeatedSections(live.state, list).length > 0) live = setListedPeople(live, list, people, by);
@@ -47,7 +47,6 @@ export function refillLive(fresh: LiveDocument, mine: LiveDocument): LiveDocumen
     removedPeople,
   };
   // Its sections may ask other questions now than when somebody wrote in them.
-  const next = writeOutGoneFields({ doc: live.doc, state }, mine.state);
-  if (!next) return null;
+  const next = writeOutGoneFields({ doc: live.doc, state }, mine.state, onGone);
   return sameJson(fixedLiveParts({ ...next, state: { ...next.state, removedPeople: {} } }), fixedLiveParts({ ...fresh, state: { ...fresh.state, removedPeople: {} } })) ? next : null;
 }

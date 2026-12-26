@@ -51,6 +51,7 @@ export function WriteSectionForm({ signatures = false, without = [], asksStart =
     <form onSubmit={submit} className="stack form-gap" noValidate>
       <Field label="Name">
         <TextInput name="name" maxLength={200} placeholder={signs ? "Signatures" : undefined} autoComplete="off" value={values.name} aria-invalid={isNameless} onChange={(event) => set({ name: event.target.value })} />
+        {values.category === SECTION_KINDS.resolution.category ? <span className="foot-note">Its name is printed as its heading.</span> : null}
       </Field>
       {kinds.length > 1 ? (
         <Field label="Kind">

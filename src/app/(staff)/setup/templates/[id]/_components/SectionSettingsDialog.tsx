@@ -4,8 +4,11 @@ import { useState, type FormEvent } from "react";
 import { StartChoice } from "@/components/sections/StartChoice";
 import { Button, Dialog, Field, SelectInput, TextInput, TogglePill } from "@/components/ui";
 import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { headingNote } from "@/lib/templates/library/heading-note";
 import { SECTION_KINDS } from "@/lib/templates/library/section-kinds";
+import { splitHeading } from "@/lib/templates/library/split-heading";
 import { personRule } from "@/lib/templates/repeats/person-rule";
+import { listSections } from "@/lib/templates/sections/list-sections";
 import type { SectionAttrs } from "@/lib/templates/sections/oak-node-schemas";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { SectionRepeatFields } from "./SectionRepeatFields";
@@ -27,6 +30,7 @@ export function SectionSettingsDialog({ attrs, doc, specs, onSave, onClose }: Se
   const [asked, setAsked] = useState(false);
   const [more, setMore] = useState(attrs.rule !== null || attrs.repeat !== null);
   const set = (changes: Partial<SectionAttrs>) => setNow({ ...now, ...changes });
+  const [heading] = useState(() => splitHeading(listSections(doc).find((one) => one.attrs.id === attrs.id)?.content ?? [], attrs.title).header ?? "");
   const isNameless = now.title.trim() === "";
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -42,6 +46,7 @@ export function SectionSettingsDialog({ attrs, doc, specs, onSave, onClose }: Se
       <form onSubmit={submit} className="stack form-gap" noValidate>
         <Field label="Name">
           <TextInput value={now.title} maxLength={200} aria-invalid={asked && isNameless} onChange={(event) => set({ title: event.target.value })} />
+          {now.numbered ? <span className="foot-note">{headingNote(now.title, heading)}</span> : null}
         </Field>
         <Field label="Kind">
           <SelectInput

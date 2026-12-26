@@ -4,7 +4,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
 ## src
 src/instrumentation.ts — Next.js startup hook: validates the environment once per server start
-src/instrumentation-client.ts — Next.js browser startup: hears the browser's Back before the app does
+src/instrumentation-client.ts — Next.js browser startup: hears the browser's Back before the app does, and numbers the history where the browser does not
 
 ## src/lib/ai
 src/lib/ai/ai-connector-config-schema.ts — Zod schema for decrypted AI connector config
@@ -1549,6 +1549,8 @@ src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
 src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
 src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
 src/lib/templates/field-look/date-patterns.ts — The ways of printing a date a person picks from, as the patterns format-pattern-date.ts reads; a field can have any other pattern of the same parts too (is-field-date-pattern.ts)
+src/lib/templates/field-look/asked-dates.ts — The dates a template can ask for, in Insert field
+src/lib/templates/field-look/asked-date-looks.ts — The looks offered for one, right after it
 src/lib/templates/field-look/field-ground.ts — The green ground of a field in a preview, as an inline style
 src/lib/templates/field-look/field-placeholder.ts — What stands for a field in a template or preview: its plain name, and an example of the date look it prints in
 src/lib/templates/field-look/field-placeholder.test.ts — Tests that two looks that print differently are shown differently
@@ -1661,6 +1663,9 @@ src/lib/templates/sections/document-sections-schema.ts — The sections of one d
 src/lib/templates/sections/is-added-section.ts — True for a section that was added to one document
 src/lib/templates/sections/new-added-id.ts — A new id for one
 src/lib/templates/sections/arrange-sections.ts — A template as one document has it: its order and the sections added
+src/lib/templates/sections/cut-at-signatures.ts — Where the signatures of a text without sections start
+src/lib/templates/sections/name-whole-text.ts — The parts of a text as sections, cut above its signatures when one was added there
+src/lib/templates/sections/signed-text-id.ts — The id of the part from the signatures on
 src/lib/templates/sections/arrange-ids.ts — Names in another order; new ones stay by their neighbours
 src/lib/templates/sections/name-loose-text.ts — Loose text between sections as sections that always print
 src/lib/templates/sections/read-item-arrangement.ts — The arrangement stored with a document of a batch
@@ -1765,12 +1770,14 @@ src/lib/live-doc/shown-text.ts — What a document shows, as one text to compare
 src/lib/live-doc/wordless-resolutions.ts — The resolutions of a live document that print and say nothing but their name
 src/lib/live-doc/follow-sections.ts — A document somebody wrote in, with the sections its answers give it now: moved, new and taken out ones, each with its own words
 src/lib/live-doc/follow-sections.invariants.test.ts — Property tests: own words stay with their section whatever happens to the resolutions
-src/lib/live-doc/open-points.ts — What is still open in a live document: blanks, empty lists, somebody not chosen, resolutions without words. The one answer for page, Finalise, envelope, automation and Score
+src/lib/live-doc/open-points.ts — What is still open in a live document: blanks, empty lists, somebody not chosen, resolutions without words, places of a question that is gone. The one answer for page, Finalise, envelope, automation and Score
 src/lib/live-doc/open-points.test.ts — Tests what counts as open in a document
 src/lib/live-doc/count-open-points.ts — How many things are open in a document
 src/lib/live-doc/open-points-text.ts — Names what is open in a document in one sentence
 src/lib/live-doc/own-section-words.ts — The words somebody wrote in an added section, for that section as the library has it now
 src/lib/live-doc/write-out-gone-fields.ts — Fields a document has no question for any more, as the words they said
+src/lib/live-doc/gap-text.ts — What stands in a text where a question is gone and nothing was answered
+src/lib/live-doc/list-gaps.ts — Those places in a document, which keep it from being complete
 
 ## src/lib/live-doc/sections
 src/lib/live-doc/sections/live-section-rows.ts — The sections of a document as the rows of its list, numbered over what prints
@@ -1783,10 +1790,11 @@ src/lib/live-doc/sections/arrange-live.ts — A document with its sections in th
 src/lib/live-doc/sections/move-live-section.ts — One row to another place
 src/lib/live-doc/sections/switch-live-section.ts — One row on or off, with its parts and their words
 src/lib/live-doc/sections/add-live-sections.ts — A document with sections the server made for it, what it already says kept
-src/lib/live-doc/sections/order-with-added.ts — The order with new sections at a place in the list; numbered ones where the document keeps its resolutions
+src/lib/live-doc/sections/order-with-added.ts — The order with new sections at a place in the list; numbered ones where the document keeps its resolutions, never under the signatures
+src/lib/live-doc/sections/order-with-added.invariants.test.ts — Property tests: an added numbered section never goes under the signatures
 src/lib/live-doc/sections/remove-live-sections.ts — A document without these sections, and without a list of people only they were for
 src/lib/live-doc/sections/live-section-piece.ts — One section as a document of its own, to put back later
-src/lib/live-doc/sections/wrap-whole-text.ts — A text without sections as one that always prints
+src/lib/live-doc/sections/wrap-whole-text.ts — A text without sections as one that always prints, or as two when one was added above its signatures
 src/lib/live-doc/sections/join-sent-sections.ts — The stored document with the sections somebody added or took out, to compare an edited one with
 src/lib/live-doc/sections/keep-sent-parts.ts — What of an added section a saved document may say by itself
 src/lib/live-doc/sections/leads-to-resolutions.ts — Whether a section is a headline for resolutions by its own words
@@ -2446,6 +2454,7 @@ src/lib/templates/signatures/signs-as.ts — What a new signature block says som
 src/lib/templates/signatures/count-typed-lines.ts — How many lines of a printed document are typed to sign on ("____")
 src/lib/templates/signatures/count-typed-lines.test.ts — Tests the count, with the old and the new seeded resolution
 src/lib/templates/signatures/holds-open-sign-line.ts — Whether printed text has a line to sign that no signature field finds by itself
+src/lib/templates/signatures/holds-sign-place.ts — Whether a block of a text is or holds a place to sign, typed lines too
 src/lib/templates/signatures/holds-open-sign-line.test.ts — Tests a typed line, a block kept as plain text, and what only looks like one
 src/lib/templates/signatures/new-signature-id.ts — An id for a signature block added later, never used before
 src/lib/templates/signatures/sign-role-text.ts — What a person signs as, in plain words with its fields filled in
@@ -2510,6 +2519,8 @@ src/lib/templates/library/old-section-text.ts — The words of a section kept on
 src/lib/templates/library/read-section-settings.ts — The settings of a library section as they count, from what is stored (TemplatePartial.settings)
 src/lib/templates/library/scope-signature-problem.ts — Why wording with a signature block cannot be a scope of work, or null
 src/lib/templates/library/section-kind-options.ts — The kinds to choose from, by the category that is stored
+src/lib/templates/library/heading-note.ts — What the settings of a section say about its heading
+src/lib/templates/library/heading-note.test.ts — Tests that line, also after a renaming
 src/lib/templates/library/section-kinds.ts — The three kinds of a section and the stored category each is kept as
 src/lib/templates/library/section-settings-schema.ts — What a section of the library gives a template to start with
 src/lib/templates/library/section-settings-to-store.ts — What is stored of a section's settings

@@ -87,13 +87,13 @@ describe("what the sections of a document still need", () => {
     }));
   });
 
-  it("a new resolution goes after the last one there is, else under the headline of the place its template keeps; without such a place to the end", () => {
+  it("a new resolution goes after the last one there is, else under the headline of the place its template keeps; with neither to the end", () => {
     fc.assert(fc.property(fc.nat(3), fc.boolean(), fc.boolean(), (count, known, numbered) => {
       const made = doc("on", true, Array.from({ length: count }, () => true), "Resolved:", known ? "head" : undefined);
       const live = addLiveSections(made, makeLiveExample({ type: "doc", content: [section("end", {}, line("Signed."))] }, {}), [...baseSectionIds(made.state), "end"]);
       const rows = baseSectionIds(live.state).length;
       const order = orderWithAdded(live, ["here-new"], rows, numbered);
-      expect(order.indexOf("here-new")).toBe(known && numbered ? 2 + count : rows);
+      expect(order.indexOf("here-new")).toBe(numbered && (known || count > 0) ? 2 + count : rows);
       // Where somebody asked for it, it goes there.
       expect(orderWithAdded(live, ["here-new"], 1, numbered).indexOf("here-new")).toBe(1);
     }));

@@ -26,7 +26,12 @@
 - The list of documents says so when it leaves out saved drafts older than your newest 200.
 - What you type in a section you added stays when that section changes in the library. When it is gone there, a notice names it, and "Keep my words" makes it a section of that document alone.
 - Numbered sections you add go where the template keeps its resolutions. What was written about a person comes back when you put them back, also after Generate.
-- Back and Forward in the browser, or a swipe back on a phone, ask before unsaved changes are lost.
+- Back and Forward in the browser, or a swipe back on a phone, ask before unsaved changes are lost. Log out asks too.
+- A numbered section you add never lands below the signatures, on the page, in the PDF or in Word. One you drag there yourself stays there.
+- A draft you come back to with Back and Forward shows its newest saved words. A window that is behind and has nothing typed in it loads the newer draft by itself; with something typed, it asks as before.
+- When a section in the library loses or gains a question, a saved draft keeps everything you typed. Answers to a question that is gone stay in the text as words, and a notice names them.
+- "Insert field" has dates to ask for: pick Resolution date, Meeting date or Letter date, then how it prints, such as "23 day of December, 2026".
+- The settings of a numbered section say that its name is printed as its heading.
 
 ### Earlier changes
 

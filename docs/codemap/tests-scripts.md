@@ -144,6 +144,7 @@ tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touc
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
 tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
+tests/integration/generate-again-browser.test.ts — Tests: a draft come back to by Back, Forward or the list shows its newest words
 tests/integration/helpers/generate-browser-kit.ts — Generate documents open in Chrome for a test, with the presses and looks its tests share
 tests/integration/helpers/mark-old-conversion.ts — Marks a test template as made by the first converter
 tests/integration/old-drafts.invariants.test.ts — Property tests: any old draft that opens can be saved unchanged and finalised, and nothing prints unseen
@@ -1346,7 +1347,8 @@ tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar 
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
 tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see
 tests/decrypt-importers.test.ts — Only named files may import the ID number decrypt
-tests/leaving-by-back-browser.test.ts — Tests: Back, Back twice and Forward ask on a page with unsaved work, in Chrome
+tests/leaving-by-back-browser.test.ts — Tests: Back, Back twice, Forward and Log out ask on a page with unsaved work, in Chrome, with the Navigation API and without
+tests/insert-date-browser.test.ts — Tests: a date and its look picked in Insert field, in Chrome
 tests/integration/forms-canvas-actions.test.ts — Test: builder canvas actions on questions
 tests/integration/forms-conditions-groups.test.ts — Test: saving show or hide rules made of groups
 tests/integration/forms-manage.test.ts — Test: managing a form as a whole
@@ -1517,9 +1519,11 @@ tests/integration/forged-sections.test.ts — Tests: seals that are forged or of
 tests/integration/missing-sections.test.ts — No document without one of its sections: restore, start, make, finalise, send, automations, Score and the purge
 tests/integration/missing-sections.invariants.test.ts — The same over random templates, sections, clearings, restores and purges
 tests/integration/resolutions-place.test.ts — Tests: numbered sections go where the template keeps its place for resolutions, and its headline is known
+tests/integration/added-above-signatures.test.ts — Tests: a resolution added before or after Generate stands above the signatures on the page, in the PDF and in Word
 tests/integration/rows-of-main.test.ts — Tests: drafts and batches stored by the code before lists of sections open, change and finalise
 tests/integration/taken-out-people-keep-words.test.ts — Tests: what was written about somebody taken out comes back with them, also after Generate
 tests/integration/typed-words-stay.invariants.test.ts — Tests: words typed in an added section print or are named, whatever happens to the library
+tests/integration/library-questions.invariants.test.ts — Tests: a saved draft keeps its words when a library section loses or gains questions
 tests/integration/helpers/make-clear-fixture.ts — A workspace to clear, with everything that locks templates and sections
 tests/integration/helpers/plan-clearing.ts — What a clearing that keeps only some would move
 tests/integration/helpers/make-dump.ts — A pg_dump file of the test database, whole or without the data of some tables

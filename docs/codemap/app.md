@@ -2142,9 +2142,11 @@ src/app/(staff)/documents/generate/_lib/is-draft-gone.ts — True when the serve
 src/app/(staff)/documents/generate/_lib/is-draft-gone.test.ts — Test: matches the words both draft services refuse with
 src/app/(staff)/documents/generate/_lib/use-batch-draft.ts — Keeps a batch as a draft by itself, a moment after each change, over nothing another window saved, and says how it stands
 src/app/(staff)/documents/generate/_lib/use-batch-draft.test.ts — Tests for useBatchDraft
+src/app/(staff)/documents/generate/_lib/leaving-save.ts — The save of a batch whose page was just left, while it runs
 src/app/(staff)/documents/generate/_lib/batch-draft-note.ts — The "Draft saved" words beside the batch buttons
 src/app/(staff)/documents/generate/_lib/batch-draft-note.test.ts — Tests for batchDraftNote
 src/app/(staff)/documents/generate/_lib/batch-draft-key.ts — A key for what would be saved, to tell unsaved changes
+src/app/(staff)/documents/generate/_lib/batch-words-key.ts — What somebody typed or chose out of that key, without the step
 src/app/(staff)/documents/generate/_lib/batch-draft-key.test.ts — Tests for batchDraftKey
 src/app/(staff)/documents/generate/_lib/batch-draft-payload.ts — The fields of a batch that are saved in a draft
 src/app/(staff)/documents/generate/_lib/resolve-initial-company.ts — Resolves ?companyId= to the company to tick and the company list (looked up and placed by name when not listed)
@@ -2166,8 +2168,12 @@ src/app/(staff)/documents/generate/_lib/document-at.ts — One document of the b
 src/app/(staff)/documents/generate/_lib/document-problems.ts — What is wrong with the values one document asks, by key: what is typed in the wrong form, and what the server refuses. Under a list of people the key is the list's name; for an answer about one of them see SetupProblem
 src/app/(staff)/documents/generate/_lib/keep-picked-person.ts — Changed values, where a detail typed over that of a picked person is marked as this page's own: the person stays picked, with their ID number, and no other document takes the detail over
 src/app/(staff)/documents/generate/_lib/keep-settled.ts — The batch with one company's answers as the server settled them: a default for what nobody has touched, and nobody who is gone
+src/app/(staff)/documents/generate/_lib/same-wording.ts — Whether two wordings of a document say the same, whenever they were read
+src/app/(staff)/documents/generate/_lib/same-wording.test.ts — Tests for sameWording
 src/app/(staff)/documents/generate/_lib/kept-wording.ts — The batch with the wording of every opened document as it is now (wordingOnly). A document that was not opened keeps the wording it came with. The same batch when nothing changed
 src/app/(staff)/documents/generate/_lib/lay-wording.ts — A document read again, with what somebody wrote in it before laid over it
+src/app/(staff)/documents/generate/_lib/with-answers.ts — The values of a document with the answers given on the page
+src/app/(staff)/documents/generate/_lib/gone-fields-text.ts — What a saved draft says about words under a question that is gone
 src/app/(staff)/documents/generate/_lib/list-tag.ts — The name the answers keep a live document's list of people under ("repeat.contacts.zz-agents" for repeat.contacts.zz_agents, see liveListName), or null for a list nobody is picked for
 src/app/(staff)/documents/generate/_lib/lost-with.ts — The documents somebody wrote in that would go with these, by name ("Consent to act for ZZ Kopi Lane"), so that taking a template or a company out asks first
 src/app/(staff)/documents/generate/_lib/next-with-blanks.ts — The next document with a blank after this one: the company's other documents first, then the next companies'. A company nobody opened yet counts, because its blanks are not known. Null when all the others are filled in
@@ -3421,7 +3427,8 @@ src/app/(staff)/documents/generate/_components/DraftNextSteps.tsx — What follo
 src/app/(staff)/documents/generate/_components/DraftNextSteps.test.tsx — Tests what follows on Save for a draft with and without a batch and for a finalised document
 src/app/(staff)/documents/generate/_components/DraftWorkflow.tsx — Generate documents at its last step for a made document (?document=): its head with history, comments and downloads, and its desk
 src/app/(staff)/documents/generate/_components/DraftWorkflowDesk.tsx — Step 3 for made documents: the documents made together as tabs, each in its own editor, with Save in place of Generate
-src/app/(staff)/documents/generate/_components/GeneratePage.tsx — Hosts the wizard: a new batch each time the page is asked for, the same one while its draft gets an address
+src/app/(staff)/documents/generate/_components/GeneratePage.tsx — Reads the page again when the router shows it as it was before Back, then shows the wizard
+src/app/(staff)/documents/generate/_components/OpenedGeneratePage.tsx — The wizard for the address of the page, with what this tab kept of its draft
 src/app/(staff)/documents/generate/_components/DraftClashNotice.tsx — Says that another window was first with this draft, and offers the newer one or a draft of its own
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
