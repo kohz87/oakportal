@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 222 invariants. PROPERTY-TESTED 96; TESTED or BY EXAMPLE 7; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 60; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 227 invariants. PROPERTY-TESTED 98; TESTED or BY EXAMPLE 9; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 61; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -252,6 +252,11 @@ Counts: 222 invariants. PROPERTY-TESTED 96; TESTED or BY EXAMPLE 7; COUNTEREXAMP
 | 220 | Messages never lie over the floating bar or the save bar of a page, whatever their number and length and the size of the window. Counterexample found: two messages on a phone covered Save & Exit and Generate | src/components/ui/use-toast-lift.ts, src/styles/overlays.css | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | tests/toast-above-bar-browser.test.ts |
 | 221 | "Use this one" never leaves two versions of one Word template on, also when the Word template is in the recycle bin or gone and two people press at once. Counterexample found: the older version stayed on | src/server/templates/switch/find-template-switch.ts, src/server/templates/switch/switch-template.ts | COUNTEREXAMPLE, FIXED; BY EXAMPLE | tests/integration/switch-template.test.ts |
 | 222 | The note on an older conversion that somebody closed stays closed after any other change, and putting an earlier version back brings back what was true then | src/lib/templates/oak-doc/to-tiptap/conversion-check.ts | PROPERTY-TESTED | src/lib/templates/oak-doc/to-tiptap/conversion-check.invariants.test.ts |
+| 223 | A clearing never moves anything locked, nor a section that something staying prints, whatever is ticked | src/lib/templates/clear/clear-result.ts | PROPERTY-TESTED | src/lib/templates/clear/clear-result.test.ts |
+| 224 | Clearing and then undoing gives back every row of the templates, versions, sections and presets as it was, whatever was kept | src/server/templates/clear/clear-templates.ts, undo-bin-group.ts | PROPERTY-TESTED | tests/integration/clear-templates.test.ts |
+| 225 | A clearing leaves made, signed and finalised documents byte for byte, also after the recycle bin is emptied, and a batch already started finishes. Counterexamples found: a started batch stopped, and the purge removed a section that a template still in the bin prints | src/server/generation/load-batch-item-context.ts, src/server/recycle-bin/purge-template-partials.ts | COUNTEREXAMPLE, FIXED; by example | tests/integration/clear-templates.test.ts |
+| 226 | A clearing moves exactly what the person was shown, or nothing: of two at once one is done, and a template saved meanwhile keeps its sections | src/server/templates/clear/clear-templates.ts, lock-everything.ts | BY EXAMPLE | tests/integration/clear-templates.test.ts |
+| 227 | The clearing script changes nothing without a whole pg_dump file of this database, under 30 minutes old, that holds every template and section of the workspace as it is under the locks | scripts/setup/clear-templates/read-copy.ts, assert-copy-is-now.ts | BY EXAMPLE | tests/integration/clear-templates-script.test.ts |
 
 Held by example tests only (not proof):
 

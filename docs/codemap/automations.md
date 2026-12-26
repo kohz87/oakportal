@@ -383,7 +383,7 @@ src/server/automations/actions/documents/build-template-values.ts — Turns plac
 src/server/automations/actions/documents/document-step-schemas.ts — The settings of a "Prepare a document" step.
 src/server/automations/actions/documents/find-unmapped-placeholders.test.ts — Checks unmapped placeholders, source parsing and the step sentence.
 src/server/automations/actions/documents/find-unmapped-placeholders.ts — Lists the needed placeholders that have no source.
-src/server/automations/actions/documents/flag-step-needs-company.ts — Marks a held step as waiting for a company.
+src/server/automations/actions/documents/flag-step-needs-input.ts — Marks a held step as waiting for a company or for another template
 src/server/automations/actions/documents/printed-missing-keys.ts — The unanswered values the documents would print; one only a section left out uses does not hold the step up
 src/server/automations/actions/documents/parse-placeholder-source.ts — Reads a placeholder source text.
 src/server/automations/actions/documents/placeholder-source-text.ts — Writes a placeholder source as text.
@@ -460,3 +460,13 @@ tests/integration/helpers/make-signing-batch-fixture.ts — What the envelopes o
 scripts/e2e/lib/assert-no-real-score-call.ts — Refuses an e2e job pass that could reach a real Score.
 scripts/e2e/lib/fake-score-address.ts — Where the made-up Score of flow 19 listens.
 scripts/e2e/lib/run-job-with-fake-score.ts — Runs the automations job once against a made-up Score on this machine.
+
+## Choosing another template for a step
+src/server/automations/assert-step-templates-live.ts — Refuses turning an automation on when a template of it went to the recycle bin meanwhile
+src/server/automations/choose-template-schema.ts — Input of Choose template
+src/server/automations/list-run-template-choices.ts — The templates to choose from, or null without permission
+src/server/automations/load-waiting-step.ts — A step that waits for a person's choice, checked
+src/server/automations/resume-step-with-template.ts — Choose template: another template for one step whose own is gone
+src/server/automations/resume-waiting-step.ts — Keeps the choice with the run, queues the step again and writes the audit row
+src/app/(staff)/automations/_components/ChooseTemplateForStep.tsx — The control for it on a run step
+src/app/(staff)/automations/actions/choose-template-action.ts — Server action behind it

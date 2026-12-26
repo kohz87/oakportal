@@ -2919,20 +2919,31 @@ src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — 
 src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 
 ## src/app/(staff)/setup/bin
-src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind and the deleted records (50 a page) with a detail line, who deleted them, and Restore
+src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind, what was moved together, and the deleted records (50 a page) with a detail line, who deleted them, and Restore
 src/app/(staff)/setup/bin/page.test.tsx — Tests for the empty words and the row detail line
 
 ## src/app/(staff)/setup/bin/_components
+src/app/(staff)/setup/bin/_components/BinGroupsCard.tsx — What went there together, each with Restore all
+src/app/(staff)/setup/bin/_components/BinMoveStops.tsx — What stops a move, with links
+src/app/(staff)/setup/bin/_components/MoveToBinBar.tsx — Bar for ticked templates or sections: Move to recycle bin, Clear
+src/app/(staff)/setup/bin/_components/MoveToBinDialog.tsx — The question before templates or sections go to the recycle bin; for a row's menu and for ticked rows
+src/app/(staff)/setup/bin/_components/RestoreGroupButton.tsx — Restore all of one group
+src/app/(staff)/setup/bin/_components/TickRow.tsx — The tick box of one row
 src/app/(staff)/setup/bin/_components/PurgeAllButton.tsx — Purge all button and confirm dialog
 src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
 
 ## src/app/(staff)/setup/bin/_lib
+src/app/(staff)/setup/bin/_lib/use-moved-toast.ts — "Moved … to the recycle bin" with Undo
+src/app/(staff)/setup/bin/_lib/use-ticked-rows.ts — The ticks of a list table, only for rows on screen
 src/app/(staff)/setup/bin/_lib/bin-stat-order.test.ts — Tests for bin-stat-order
 src/app/(staff)/setup/bin/_lib/bin-stat-order.ts — Recycle bin stat tiles in the mockup order, with their plural labels
 src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text, with the detail line and deletion reason (ID numbers masked)
 src/app/(staff)/setup/bin/_lib/to-bin-row-view.test.ts — Tests for it
 
 ## src/app/(staff)/setup/bin/actions
+src/app/(staff)/setup/bin/actions/check-bin-move-action.ts — What the question before a move says
+src/app/(staff)/setup/bin/actions/move-to-bin-action.ts — Moves templates and sections together
+src/app/(staff)/setup/bin/actions/undo-bin-group-action.ts — Undo of one move
 src/app/(staff)/setup/bin/actions/purge-all-action.ts — runs the purge service
 src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
 
@@ -3058,9 +3069,10 @@ src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server ac
 src/app/(staff)/setup/partials/[id]/actions/save-partial-action.test.ts — Test: the page token goes to the service, an empty draft time is null, a missing or bad token is refused
 
 ## src/app/(staff)/setup/partials/_components
+src/app/(staff)/setup/partials/_components/SectionMoreMenu.tsx — The "…" menu of a section: Edit, Move to recycle bin
 src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
-src/app/(staff)/setup/partials/_components/PartialsTable.tsx — partials table, paged, with Columns chooser and Edit button per row
-src/app/(staff)/setup/partials/_components/PartialsTable.test.tsx — Tests that the partials table shows 50 a page
+src/app/(staff)/setup/partials/_components/PartialsTable.tsx — sections table, paged, with tick boxes, Columns chooser and a "…" menu per row
+src/app/(staff)/setup/partials/_components/PartialsTable.test.tsx — Tests that it shows 50 a page, and who gets tick boxes
 
 ## src/app/(staff)/setup/partials/_lib
 src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
@@ -3165,6 +3177,7 @@ src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components
+src/app/(staff)/setup/templates/_components/TemplatesHeadMenu.tsx — The "…" menu of the list's head, for owners: Remove all but…
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
 src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
@@ -3945,3 +3958,12 @@ src/app/(staff)/documents/intake/_components/IntakeList.test.tsx — Tests for a
 src/app/(staff)/score/questions/_components/QuestionHistoryList.tsx — One page of the person's questions with their states
 src/app/(staff)/score/questions/_components/QuestionHistoryAsked.tsx — Asks Score how the unanswered questions of the page stand, then shows the list
 src/app/(staff)/score/questions/_components/QuestionHistorySlot.tsx — The list at once, then with states; starts anew for each search and page
+
+## src/app/(staff)/setup/templates/clear
+src/app/(staff)/setup/templates/clear/page.tsx — Remove all but…, for owners
+src/app/(staff)/setup/templates/clear/_components/ClearTemplates.tsx — The list of what stays, and what that means beside it
+src/app/(staff)/setup/templates/clear/_components/ClearTemplates.test.tsx — Tests of locks, counts, the typed word and an automation that is on
+src/app/(staff)/setup/templates/clear/_components/ClearSummary.tsx — Counts, what is touched, what stops it, and the word to type
+src/app/(staff)/setup/templates/clear/_components/KeepList.tsx — Templates or sections with a box each, searched and paged
+src/app/(staff)/setup/templates/clear/_components/KeepRow.tsx — One of them, with why it stays
+src/app/(staff)/setup/templates/clear/actions/clear-templates-action.ts — Server action of the clearing

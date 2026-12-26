@@ -5,6 +5,7 @@ import type { StepRunRowProps } from "./StepRunRow";
 
 vi.mock("../actions/retry-step-action", () => ({ retryStepAction: vi.fn() }));
 vi.mock("../actions/dismiss-step-action", () => ({ dismissStepAction: vi.fn() }));
+vi.mock("../actions/choose-template-action", () => ({ chooseTemplateAction: vi.fn() }));
 vi.mock("../actions/choose-company-action", () => ({ chooseCompanyAction: vi.fn() }));
 vi.mock("../../_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: vi.fn() }));
 
@@ -35,6 +36,17 @@ describe("RunTimeline", () => {
     expect(html).toContain("The AI could not be reached.");
     expect(html).toContain("Retry");
     expect(html).toContain("Dismiss with note");
+  });
+
+  it("offers Choose template only to a step whose own is gone, with permission", () => {
+    const waiting = { ...BASE, status: "NEEDS_ATTENTION", needsInput: "template", templates: [{ id: "t1", name: "ZZ UX TEST Letter" }] };
+    const offered = render([waiting]);
+    expect(offered).toContain("Choose template");
+    expect(offered).toContain('<option value="t1">ZZ UX TEST Letter</option>');
+    expect(render([waiting], false)).not.toContain("Choose template");
+    expect(render([{ ...waiting, needsInput: null }])).not.toContain("Choose template");
+    expect(render([{ ...waiting, templates: null }])).toContain("You need permission to read templates");
+    expect(render([waiting], true, false)).not.toContain("Choose template");
   });
 
   it("offers Choose company only to a step that waits for one, with permission", () => {

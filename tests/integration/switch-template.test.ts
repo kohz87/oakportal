@@ -279,7 +279,7 @@ describe("switching a template on and off", () => {
     const run = await db.automationRun.create({ data: { workspaceId: user.workspaceId, automationId: used.id, eventId: event.id, automationRevision: 1, definition, facts: {} } });
     await db.automationStepRun.create({ data: { workspaceId: user.workspaceId, runId: run.id, position: 0, actionType: "PREPARE_DOCUMENT", effectKey: "zz" + run.id.slice(0, 30) } });
     expect((await press(user, made.id)).plan.runs).toBe(1);
-    await expect(start(word.id)).rejects.toThrow("no longer available");
+    await expect(start(word.id)).rejects.toThrow("ZZ UX TEST Word is turned off");
     const item = await generateBatchItem(user.ctx, { batchId: started.batchId, itemId: started.items[0]!.itemId });
     expect(item).toMatchObject({ status: "GENERATED" });
   });

@@ -416,3 +416,5 @@ Each test was seen to fail with its fix taken out.
 | An agreement cancelled after its document was made still went into an envelope | batch-envelope-stops.test.ts |
 | A draft envelope from before Generate documents had three steps placed no boxes once its signers were added | place-waiting-fields.test.ts |
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
+| A document batch already started stopped when its template went to the recycle bin | clear-templates.test.ts |
+| Emptying the recycle bin removed a section that a template still in it prints | clear-templates.test.ts |

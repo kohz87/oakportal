@@ -7,6 +7,7 @@ import { PageHead, Stepper, UnsavedChangesGuard, useToast, type StepperStep } fr
 import { useFocusHeadingAfterBack } from "@/components/ui/use-focus-heading-after-back";
 import { splitCompanyQuestions } from "@/lib/templates/company-answers/split-company-questions";
 import { mergeFieldSpecs } from "@/lib/templates/fields/merge-field-specs";
+import { goneTemplatesText, type GoneTemplate } from "@/lib/templates/gone/gone-templates-text";
 import { ruleFieldLabel } from "@/lib/templates/sections/rule-field-label";
 import { batchCountText } from "../_lib/batch-count-text";
 import { beforeGenerateText } from "../_lib/before-generate-text";
@@ -62,7 +63,7 @@ export interface GenerateWizardProps {
   /** True when the person has an older draft than the ones listed. */
   hasOlderDrafts?: boolean;
   /** A draft being resumed (?draft=): its saved choices and id. */
-  resume?: { id: string; state: Parameters<typeof wizardStateFromDraft>[0] };
+  resume?: { id: string; state: Parameters<typeof wizardStateFromDraft>[0]; gone?: GoneTemplate[] };
 }
 
 // The batch in steps: choose the documents, choose the companies, and fill in and edit every document as it will be. Generate makes them, and then their envelopes can be made in
@@ -275,6 +276,11 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         title="Generate documents"
         subtitle={made ? undefined : state.step === 1 ? "Choose the documents" : state.step === 2 ? "Choose who they are for" : "Fill in the documents as they will be, and change any wording"}
       />
+      {resume?.gone?.length && !batch.rows ? (
+        <p className="foot-note" role="status">
+          {goneTemplatesText(resume.gone)} Taken out of this draft; the rest is kept.
+        </p>
+      ) : null}
       {state.step === 1 && !batch.rows ? (
         <WizardDraftsCard
           drafts={savedDrafts}

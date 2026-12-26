@@ -130,7 +130,7 @@ describe("a new template from picked sections (integration)", () => {
     // The clause that now sits inside another clause still counts as used by both templates, so it can't be archived or renamed.
     const small = await db.templatePartial.findFirstOrThrow({ where: { workspaceId: user.workspaceId, name: "small" } });
     expect((await templatesUsingPartial(user.ctx, "small")).map((one) => one.id).sort()).toEqual([a, id].sort());
-    await expect(archivePartial(user.ctx, small.id)).rejects.toThrow("This partial is used in ZZ UX TEST A, ZZ new.");
+    await expect(archivePartial(user.ctx, small.id)).rejects.toThrow("is used in ZZ UX TEST A and ZZ new.");
     await expect(updatePartial(user.ctx, small.id, { name: "smaller", category: "OTHER" })).rejects.toBeInstanceOf(ConflictError);
     // No audit entry holds wording.
     const entries = await db.auditLog.findMany({ where: { workspaceId: user.workspaceId } });

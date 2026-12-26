@@ -18,8 +18,9 @@ export type DocumentTemplate = ComposedTemplate & { leftOut: string[]; list: Res
 
 // The template of one document, which is its own once it has resolutions. own: the list made for this document; without one the text given for them counts (master), and then the
 // template's own list. A document that is started already gives own and no preset, so nothing that changed since comes into it.
+// evenBinned: the sections in the recycle bin count too, for a batch that was started before.
 // ticks: what somebody chose for the sections of the template itself; a draft from before the list may have its place for resolutions switched off.
-export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap; ticks?: SectionTicks }, tell?: TellProblem): Promise<DocumentTemplate> {
+export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplate; own?: ResolutionList; master: Readonly<Record<string, string>>; preset: unknown; partials: PartialMap; ticks?: SectionTicks; evenBinned?: boolean }, tell?: TellProblem): Promise<DocumentTemplate> {
   const { template, own, preset, partials } = input;
   const master = { ...input.master };
   const word = isOakDocTemplate(template.contentJson);
@@ -29,7 +30,7 @@ export async function documentTemplate(ctx: Ctx, input: { template: BatchTemplat
   const start = own ? given : switchedByPlace(given, template.sections, input.ticks ?? {});
   const clauses = word && !own ? start.items.filter((item) => item.kind === "PARTIAL") : [];
   const list = clauses.length > 0 ? { ...start, items: start.items.filter((item) => item.kind !== "PARTIAL") } : start;
-  const made = await composeBatchTemplate(ctx, template, list, partials, tell);
+  const made = await composeBatchTemplate(ctx, template, list, partials, tell, input.evenBinned);
   // The list stands for the text from here on, an empty one too: what was taken out never comes back.
   delete master[RESOLUTIONS_TEXT_KEY];
   const written = word ? resolutionsToText(list) : "";

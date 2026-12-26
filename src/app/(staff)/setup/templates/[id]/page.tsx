@@ -55,10 +55,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const needs = word ? await checkWordTemplateNeeds(template.contentJson) : [];
   const canUpdate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "update"));
   const canCreate = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "create"));
+  const canDelete = ctx.actor !== "agent" && (await hasPermission(ctx, "templates", "delete"));
   const switchKind = canUpdate ? (await findTemplateSwitch(ctx, template.id)).kind : undefined;
   // Taking the place of the Word template, or of another version of it, is what a version made from one is waiting for, so it is a button; the rest is in the menu.
   const useThis = switchKind === "use" || switchKind === "replace" ? <TemplateSwitchButton templateId={template.id} kind={switchKind} /> : null;
-  const menu = canCreate || switchKind ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate={canCreate} switchKind={useThis ? undefined : switchKind} /> : null;
+  const menu = canCreate || switchKind || canDelete ? <TemplateMoreMenu templateId={template.id} name={template.name} canDuplicate={canCreate} switchKind={useThis ? undefined : switchKind} canDelete={canDelete} afterBin="/setup/templates" /> : null;
   const fieldSpecs = await loadTemplateFieldSpecs(ctx, template);
   // The place for the resolutions is no question: they have a card of their own.
   const ownSpecs = hasResolutionSlot(template.contentJson) ? fieldSpecs.filter((spec) => spec.key !== RESOLUTIONS_TEXT_KEY) : fieldSpecs;

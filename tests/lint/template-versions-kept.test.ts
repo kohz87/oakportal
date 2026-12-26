@@ -8,7 +8,6 @@ const NO_NEW_VERSION: Record<string, string> = {
   "src/server/recycle-bin/restore-template.ts": "only takes the template out of the bin",
   "src/server/recycle-bin/restore-partial.ts": "only takes the partial out of the bin",
   "src/server/templates/archive-template.ts": "only puts the template in the bin",
-  "src/server/templates/archive-partial.ts": "only puts the partial in the bin",
   "src/server/templates/ensure-unsupported-tags.ts": "notes what an unchanged Word file holds",
 };
 

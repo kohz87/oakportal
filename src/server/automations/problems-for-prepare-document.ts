@@ -1,5 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { checkAgentAnswers } from "@/server/generation/check-agent-answers";
+import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
+import { findGoneTemplates } from "@/server/generation/find-gone-templates";
 import { isPersonOnlyAnswerKey } from "@/server/generation/is-person-only-answer-key";
 import type { AutomationTriggerName } from "./automation-kinds";
 import { parsePlaceholderSource } from "./actions/documents/parse-placeholder-source";
@@ -16,7 +18,7 @@ export async function problemsForPrepareDocument(ctx: Ctx, trigger: AutomationTr
   const problems: string[] = [];
   const needs = await readTemplateNeeds(ctx, parsed.data.templateIds, Object.keys(parsed.data.values), options);
   for (const template of needs) {
-    if (!template.found) problems.push("A template in the document step is not available. Choose another.");
+    if (!template.found) problems.push(goneTemplatesText(await findGoneTemplates(ctx, [template.id])) + " Choose another template in the document step.");
     else if (template.asksPeople) {
       problems.push("The template " + template.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");
     }

@@ -38,7 +38,7 @@ export default async function Page(props: PageProps) {
   const head = (
     <PageHead
       back={"/setup/partials/" + id}
-      breadcrumb={<Link href="/setup/partials">Partials</Link>}
+      breadcrumb={<Link href="/setup/partials">Sections</Link>}
       title={partial.displayName ?? partial.name}
       subtitle="Every published version is kept. Restoring adds a new version, so you can go back again."
     />

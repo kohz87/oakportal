@@ -8,6 +8,7 @@ import { readOakDocMetadata } from "@/lib/templates/oak-doc/read-oak-doc-metadat
 import { listUses } from "@/lib/templates/record-fields/list-uses";
 import { readFieldSpecs } from "@/lib/templates/fields/read-field-specs";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
+import { findGoneTemplates } from "./find-gone-templates";
 import { askedFieldKeys } from "./asked-field-keys";
 import { loadPartials } from "./load-partials";
 import { templateFieldUses } from "./sections/template-field-uses";
@@ -39,6 +40,9 @@ export async function listGenerationSources(ctx: Ctx) {
     loadPartials(ctx),
   ]);
   const partials = partialMap(clauses);
+  // What a preset names and this page does not offer: in the recycle bin, or turned off.
+  const gone = await findGoneTemplates(ctx, presetItems.map((item) => item.templateId));
+  const itemsOf = (presetId: string) => presetItems.filter((item) => item.presetId === presetId).map((item) => item.templateId);
   return {
     templates: templates.map((template) => {
       // A Word template's per-person questions are asked person by person, and picked people supply their own details.
@@ -67,7 +71,8 @@ export async function listGenerationSources(ctx: Ctx) {
     presets: presets.map((preset) => ({
       id: preset.id,
       name: preset.name,
-      templateIds: presetItems.filter((item) => item.presetId === preset.id).map((item) => item.templateId),
+      templateIds: itemsOf(preset.id),
+      gone: gone.filter((one) => itemsOf(preset.id).includes(one.id)),
     })),
     companies,
   };

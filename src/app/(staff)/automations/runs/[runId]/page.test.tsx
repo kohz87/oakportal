@@ -8,6 +8,8 @@ vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ actor: "pe
 vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
 vi.mock("../../actions/retry-step-action", () => ({ retryStepAction: vi.fn() }));
 vi.mock("../../actions/dismiss-step-action", () => ({ dismissStepAction: vi.fn() }));
+vi.mock("../../actions/choose-template-action", () => ({ chooseTemplateAction: vi.fn() }));
+vi.mock("@/server/automations/list-run-template-choices", () => ({ listRunTemplateChoices: async () => [] }));
 vi.mock("../../actions/choose-company-action", () => ({ chooseCompanyAction: vi.fn() }));
 vi.mock("../../../_shared/load-company-choices", () => ({ loadCompanyChoices: async () => [] }));
 vi.mock("../../../_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: vi.fn() }));

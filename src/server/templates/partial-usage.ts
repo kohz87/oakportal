@@ -1,31 +1,29 @@
 import { getScopedDb } from "@/lib/db/scoped";
 import type { Ctx } from "@/lib/ctx/types";
-import { clausesWithin } from "@/lib/templates/clauses-within";
-import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
-import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
-import { loadPartialKeys } from "./load-partial-keys";
+import { sectionLinks } from "@/lib/templates/clear/section-links";
 
 const PAGE_SIZE = 100;
 
-// How many live templates print each partial, named by the template or by another partial it prints, keyed by reference name. Templates are read a page at a time (by id), so
-// the whole set of template bodies is never held in memory at once.
-export async function partialUsageCounts(ctx: Ctx): Promise<Map<string, number>> {
+// How many live templates print each section, by its reference name: named by the template or by another section it prints, or one of its standard resolutions. evenBinned: the
+// templates and sections in the recycle bin count too, for what is asked before one is removed for good. Templates are read a page at a time (by id), so the whole set of
+// template bodies is never held in memory at once.
+export async function partialUsageCounts(ctx: Ctx, evenBinned = false): Promise<Map<string, number>> {
   const scoped = getScopedDb(ctx);
-  const keysOf = await loadPartialKeys(scoped);
+  const live = evenBinned ? {} : { deletedAt: null };
+  const sections = await scoped.templatePartial.findMany({ where: live, select: { id: true, name: true, contentJson: true } });
+  const nameOf = new Map(sections.map((one) => [one.id, one.name]));
+  const links = sectionLinks(sections);
   const counts = new Map<string, number>();
   let after: string | null = null;
   for (;;) {
-    const page: { id: string; contentJson: unknown }[] = await scoped.documentTemplate.findMany({
-      where: { deletedAt: null, ...(after ? { id: { gt: after } } : {}) },
+    const page: { id: string; contentJson: unknown; resolutionPreset: unknown }[] = await scoped.documentTemplate.findMany({
+      where: { ...live, ...(after ? { id: { gt: after } } : {}) },
       orderBy: { id: "asc" },
       take: PAGE_SIZE,
-      select: { id: true, contentJson: true },
+      select: { id: true, contentJson: true, resolutionPreset: true },
     });
     for (const template of page) {
-      if (!isTiptapNode(template.contentJson)) continue;
-      for (const key of clausesWithin(templatePartialKeys(template.contentJson), keysOf)) {
-        counts.set(key, (counts.get(key) ?? 0) + 1);
-      }
+      for (const id of links(template.contentJson, template.resolutionPreset)) counts.set(nameOf.get(id)!, (counts.get(nameOf.get(id)!) ?? 0) + 1);
     }
     if (page.length < PAGE_SIZE) return counts;
     after = page[page.length - 1].id;

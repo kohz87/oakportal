@@ -22,7 +22,7 @@ export async function archiveTemplate(ctx: Ctx, id: string, first?: (tx: ScopedT
       action: "TEMPLATE_ARCHIVED",
       resource: "templates",
       resourceId: id,
-      summary: "Archived template " + existing.name,
+      summary: "Moved template " + existing.name + " to the recycle bin",
     });
   });
   return { kind: "done", value: { id } };

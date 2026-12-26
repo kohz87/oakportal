@@ -40,7 +40,7 @@ export function PurgeAllButton({ empty, replacedWord = false }: PurgeAllButtonPr
           </p>
         ) : (
           <p className="mut">
-            Generated documents, templates, partials and forms are deleted for good and cannot be restored. Companies, contacts
+            Generated documents, templates, sections and forms are deleted for good and cannot be restored. Companies, contacts
             and vault documents stay in the bin.
             {replacedWord ? " The Word templates that were replaced by their Oakportal version go too: after this there is no way back to them." : null}
           </p>

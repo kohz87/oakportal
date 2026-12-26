@@ -411,6 +411,7 @@ src/styles/vault.css — folders note style; the 390 rule that hid the page canv
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
 src/styles/billing.css — Billing coverage banner tints, row actions, the wrapping totals label and hidden empty cells on phone cards
+src/styles/clear.css — Setup › Templates › Remove all but…: the rows of what stays and the counts
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/about.css — Setup › About page and the profile menu's version line

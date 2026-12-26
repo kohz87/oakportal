@@ -1,0 +1,4 @@
+/* Setup › Templates › Remove all but… */
+.keep-row{cursor:pointer;gap:12px;padding-block:8px}.keep-row input{flex:0 0 auto}.keep-row:has(input:disabled){cursor:default}
+.li .a>.keep-note{display:flex;align-items:center;gap:6px}
+.clear-counts{width:100%;border-collapse:collapse}.clear-counts th,.clear-counts td{padding:6px 0;text-align:right}.clear-counts th{font-weight:500;color:var(--muted)}.clear-counts th[scope=row]{text-align:left;color:var(--ink)}.clear-counts td{font-size:18px;font-weight:600}

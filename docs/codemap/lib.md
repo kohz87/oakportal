@@ -2401,3 +2401,14 @@ src/lib/score/ask-work-state.test.ts — Tests: the signature against a value wo
 src/lib/score/score-work-path.ts — The path that answers for one job of a trigger, or null for an unfit address or id
 src/lib/score/score-work-state.ts — The four states Score can say, and what is needed to ask about a job
 src/lib/score/score-work-text.ts — The words for where a job is up to; without a state, that it was sent and when
+
+## src/lib/templates/clear
+src/lib/templates/clear/bin-move-stops.ts — Why some templates and sections cannot go to the recycle bin, in words with links
+src/lib/templates/clear/clear-result.ts — What goes and stays when only some are kept; one function for page, server and script
+src/lib/templates/clear/clear-result.test.ts — Property test that nothing locked or still printed goes, and the words of what stops a move
+src/lib/templates/clear/clear-types.ts — Types of what a clearing is worked out from
+src/lib/templates/clear/names-in-short.ts — Up to three names, then "and N more"
+src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
+src/lib/templates/clear/section-links.ts — The sections a text or its standard resolutions name, by id
+src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
+src/lib/templates/gone/gone-templates-text.test.ts — Tests for it

@@ -13,7 +13,7 @@ export async function restoreTemplate(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "templates", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const before = await tx.documentTemplate.findFirst({ where: { id, deletedAt: { not: null } } });
-    if (!before) throw new NotFoundError("Deleted template not found.");
+    if (!before) throw new NotFoundError("This template is not in the recycle bin.");
     await tx.documentTemplate.update({ where: { id }, data: { deletedAt: null } });
     await writeAudit(tx, ctx, {
       action: "TEMPLATE_RESTORED",

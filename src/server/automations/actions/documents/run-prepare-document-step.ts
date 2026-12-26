@@ -2,6 +2,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { assertAutomationCtx } from "@/lib/ctx/assert-automation-ctx";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
+import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
+import { findGoneTemplates } from "@/server/generation/find-gone-templates";
 import { failureMessage } from "@/server/generation/failure-message";
 import { checkAgentAnswers } from "@/server/generation/check-agent-answers";
 import { holdStepClaim } from "../../run/hold-step-claim";
@@ -9,7 +11,7 @@ import { idForEffect } from "../../run/id-for-effect";
 import type { AutomationActionInput, AutomationActionOutput } from "../action-adapter";
 import { liveCompanyId } from "../records/live-company-id";
 import { buildTemplateValues } from "./build-template-values";
-import { flagStepNeedsCompany } from "./flag-step-needs-company";
+import { flagStepNeedsInput } from "./flag-step-needs-input";
 import { findUnmappedPlaceholders } from "./find-unmapped-placeholders";
 import { parsePlaceholderSource } from "./parse-placeholder-source";
 import { prepareDocumentConfigSchema } from "./document-step-schemas";
@@ -23,7 +25,7 @@ export const NEEDS_COMPANY_TEXT = "No company is known for this document. Choose
 
 // PREPARE_DOCUMENT (DESIGN 3.9). Makes one DRAFT per template for the subject's company and renders its PDF. It stops at the draft: it
 // never finalises, files or sends anything. The batch id comes from the step's effect key, so a repeat finds the batch made before and only
-// renders the documents not yet rendered. With no company it waits for "Choose company" (needsInput "company").
+// renders the documents not yet rendered. With no company it waits for "Choose company" (needsInput "company"), and with its template in the recycle bin or turned off for "Choose template".
 export async function runPrepareDocumentStep(input: AutomationActionInput): Promise<AutomationActionOutput> {
   assertAutomationCtx(input.ctx);
   const parsed = prepareDocumentConfigSchema.safeParse(input.config ?? {});
@@ -37,11 +39,15 @@ export async function runPrepareDocumentStep(input: AutomationActionInput): Prom
     // A chosen company must still be live: if it is not, the step waits again rather than using another company.
     const companyId = config.chosenCompanyId ? await liveCompanyId(ctx, config.chosenCompanyId) : await resolveSubjectCompany(ctx, input.subject);
     if (!companyId) {
-      await flagStepNeedsCompany(ctx, claim);
+      await flagStepNeedsInput(ctx, claim, "company");
       throw new ValidationError(NEEDS_COMPANY_TEXT);
     }
     const needs = await readTemplateNeeds(ctx, config.templateIds, Object.keys(config.values));
-    if (needs.some((template) => !template.found)) throw new ValidationError("A template in this step is not available any more. Choose another in the step.");
+    if (needs.some((template) => !template.found)) {
+      const gone = await findGoneTemplates(ctx, config.templateIds);
+      await flagStepNeedsInput(ctx, claim, "template");
+      throw new ValidationError(goneTemplatesText(gone) + " Choose another template for this step" + (gone.some((one) => one.why === "bin") ? ", or restore it and press Retry." : "."));
+    }
     const asking = needs.find((template) => template.asksPeople);
     if (asking) throw new ValidationError("The template " + asking.name + " asks for answers about each person, which an automation cannot give. Use Generate documents to make it.");
     const neededKeys = needs.flatMap((template) => template.keys);

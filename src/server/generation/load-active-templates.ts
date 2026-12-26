@@ -4,20 +4,20 @@ import { ValidationError } from "@/lib/errors";
 import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
+import { goneTemplatesText } from "@/lib/templates/gone/gone-templates-text";
+import { findGoneTemplates } from "./find-gone-templates";
 import type { PlanTemplate } from "./plan-batch-items";
 
-// The chosen templates in the order given. Any that are deleted or inactive stop the batch, and so does an Oakcloud Word template whose Word file is not in storage.
+// The chosen templates in the order given. Any that are in the recycle bin or turned off stop the batch, by name, and so does an Oakcloud Word template whose Word file is not in storage.
 export async function loadActiveTemplates(ctx: Ctx, ids: readonly string[]): Promise<PlanTemplate[]> {
   const rows = await getScopedDb(ctx).documentTemplate.findMany({
     where: { id: { in: [...ids] }, deletedAt: null, isActive: true },
     select: { id: true, name: true, version: true, sharePointRelativeFolderPath: true },
   });
   const byId = new Map(rows.map((row) => [row.id, row]));
-  const missing = ids.filter((id) => !byId.has(id));
-  if (missing.length > 0) {
-    throw new ValidationError("Some templates are no longer available. Refresh the page and choose again.", {
-      templateIds: ["Not available."],
-    });
+  if (ids.some((id) => !byId.has(id))) {
+    const gone = goneTemplatesText(await findGoneTemplates(ctx, ids));
+    throw new ValidationError(gone + " Take " + (ids.length - byId.size === 1 ? "it" : "them") + " out of the documents to go on with the rest.", { templateIds: [gone] });
   }
   const word = await findWordTemplateStates(ctx, ids);
   const first = rows.find((row) => word.get(row.id)?.fileReady === false);

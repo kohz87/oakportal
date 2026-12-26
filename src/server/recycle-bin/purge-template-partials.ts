@@ -6,9 +6,9 @@ import { partialUsageCounts } from "@/server/templates/partial-usage";
 import { PURGE_BATCH_LIMIT } from "./purge-limit";
 import { tryPurge } from "./try-purge";
 
-// Hard-deletes partials deleted before the cutoff. Skipped: a partial a service agreement item or a service variant's
-// scope of work points at (the variant holds a plain id, so it is checked here), and a partial that a live template
-// still references by name (the reference would break).
+// Hard-deletes sections deleted before the cutoff. Skipped: one a service agreement item or a service variant's
+// scope of work points at (the variant holds a plain id, so it is checked here), and one that a template still prints, live or in
+// the recycle bin itself (a template that stays there because a document points at it must come back whole, and a batch started from it still finishes).
 export async function purgeTemplatePartials(ctx: Ctx, cutoff: Date): Promise<{ purged: number; skipped: number }> {
   await requirePermission(ctx, "bin", "delete");
   const scoped = getScopedDb(ctx);
@@ -17,19 +17,20 @@ export async function purgeTemplatePartials(ctx: Ctx, cutoff: Date): Promise<{ p
     select: { id: true, name: true },
     take: PURGE_BATCH_LIMIT,
   });
-  const usage = await partialUsageCounts(ctx);
+  const usage = await partialUsageCounts(ctx, true);
   let purged = 0;
   for (const partial of candidates) {
     if ((usage.get(partial.name) ?? 0) > 0) continue;
     const done = await tryPurge(() =>
       scoped.$transaction(async (tx) => {
         if ((await tx.serviceVariant.count({ where: { sowPartialId: partial.id } })) > 0) return false;
-        await tx.templatePartial.delete({ where: { id: partial.id } });
+        // Restored, or restored and deleted again, since the list was read: it stays.
+        if ((await tx.templatePartial.deleteMany({ where: { id: partial.id, deletedAt: { lt: cutoff } } })).count !== 1) return false;
         await writeAudit(tx, ctx, {
           action: "BIN_PURGED",
           resource: "partials",
           resourceId: partial.id,
-          summary: "Removed partial " + partial.name + " from the recycle bin for good",
+          summary: "Removed section " + partial.name + " from the recycle bin for good",
         });
         return true;
       }),

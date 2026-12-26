@@ -1,10 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listDeletedItems, type DeletedList } from "@/server/recycle-bin/list-deleted-items";
+import type { BinGroup } from "@/server/recycle-bin/list-bin-groups";
 import Page from "./page";
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: vi.fn(async () => ({})) }));
 vi.mock("@/server/recycle-bin/list-deleted-items", () => ({ listDeletedItems: vi.fn() }));
+const bin = vi.hoisted(() => ({ groups: [] as BinGroup[] }));
+vi.mock("@/server/recycle-bin/list-bin-groups", () => ({ listBinGroups: vi.fn(async () => bin.groups) }));
+vi.mock("./_components/RestoreGroupButton", () => ({ RestoreGroupButton: ({ groupId }: { groupId: string }) => <i>{"restore all " + groupId}</i> }));
 vi.mock("./_components/PurgeAllButton", () => ({ PurgeAllButton: () => null }));
 vi.mock("./_components/RestoreItemButton", () => ({ RestoreItemButton: () => null }));
 vi.mock("next/navigation", () => ({
@@ -29,6 +33,17 @@ describe("recycle bin page", () => {
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
     expect(html).toContain("The recycle bin is empty");
     expect(html).not.toContain("company selector");
+  });
+
+  it("shows what went there together as one line with one button, and no card when there is none", async () => {
+    vi.mocked(listDeletedItems).mockResolvedValue(listOf({}));
+    expect(renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }))).not.toContain("Moved together");
+    bin.groups = [{ id: "g1", cleared: true, templates: 52, sections: 57, deletedByName: "ZZ UX TEST Owner", deletedAt: new Date("2026-12-26T00:00:00Z") }];
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+    bin.groups = [];
+    expect(html).toContain("52 templates and 57 sections");
+    expect(html).toContain("Remove all but… · ZZ UX TEST Owner");
+    expect(html).toContain("restore all g1");
   });
 
   it("shows the detail line and who deleted a generated document", async () => {

@@ -23,7 +23,8 @@ export async function purgeDocumentTemplates(ctx: Ctx, cutoff: Date): Promise<{ 
     const done = await tryPurge(() =>
       scoped.$transaction(async (tx) => {
         if ((await tx.esigningSharePointFiling.count({ where: { templateId: template.id } })) > 0) return false;
-        await tx.documentTemplate.delete({ where: { id: template.id } });
+        // Restored, or restored and deleted again, since the list was read: it stays.
+        if ((await tx.documentTemplate.deleteMany({ where: { id: template.id, deletedAt: { lt: cutoff } } })).count !== 1) return false;
         await writeAudit(tx, ctx, {
           action: "BIN_PURGED",
           resource: "templates",
