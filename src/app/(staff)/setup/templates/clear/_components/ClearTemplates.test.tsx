@@ -8,10 +8,10 @@ vi.mock("../actions/clear-templates-action", () => ({ clearTemplatesAction: vi.f
 vi.mock("../../../bin/_lib/use-moved-toast", () => ({ useMovedToast: () => vi.fn() }));
 
 describe("Remove all but…", () => {
-  const template = (id: string, more: Partial<ClearTemplate> = {}): ClearTemplate => ({ id, name: "ZZ " + id, category: "LETTER", isActive: true, word: false, prints: [], lock: null, suggested: false, ...more });
+  const template = (id: string, more: Partial<ClearTemplate> = {}): ClearTemplate => ({ id, name: "ZZ " + id, category: "LETTER", isActive: true, word: false, prints: [], lock: null, suggested: null, ...more });
   const section = (id: string, more: Partial<ClearSection> = {}): ClearSection => ({ id, name: "ZZ " + id, category: "AGREEMENT", prints: [], lock: null, scopeOf: [], ...more });
   const facts = (more: Partial<ClearFacts> = {}): ClearFacts => ({
-    templates: [template("agreement", { lock: "The service agreement letter" }), template("engagement", { suggested: true }), template("letter")],
+    templates: [template("agreement", { lock: "The service agreement letter" }), template("engagement", { suggested: "Named like an engagement letter" }), template("letter")],
     sections: [section("scope", { lock: "Scope of work of ZZ service" }), section("loose")],
     presets: [{ id: "p1", name: "ZZ preset", templateIds: ["letter"] }],
     drafts: [["letter"], ["agreement"]],

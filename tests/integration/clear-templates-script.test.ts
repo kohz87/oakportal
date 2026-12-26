@@ -49,7 +49,7 @@ describe("the script that clears templates", () => {
     const dry = await run(t);
     expect(dry).toContain("Dry run: nothing was changed.");
     expect(dry).toContain(t.plain.id);
-    expect(dry).not.toMatch(/ZZ|[Ll]etter/);
+    expect(dry).not.toMatch(/ZZ|Plain|Cover/);
     expect([await t.rows(), await db.auditLog.count({ where: { workspaceId: t.ws.id } })]).toEqual([before, audit]);
 
     const done = await run(t, "--apply", "--expect", expected(dry), "--copy", await copy());
@@ -68,7 +68,14 @@ describe("the script that clears templates", () => {
 
   it("keeps what --keep names with the sections it prints, and lets go a letter kept for its name only with --release", async () => {
     const t = await fixture("clear-script-keep");
-    const part = (text: string, title: string) => text.split(title + ": ")[1]!.split("\n").slice(1).filter((line) => line.startsWith("  ")).map((line) => line.trim());
+    const part = (text: string, title: string) => text.split(title + ": ")[1]!.split("\n").slice(1).join("\n").split(/^\S/m)[0]!.split("\n").map((line) => line.trim()).filter((line) => line !== "");
+    // A Word template whose file is not there, from before its tags were kept: what it holds cannot be told.
+    const unread = await t.template("ZZ UX TEST Corporate services", { oakDoc: { storageKey: "zz/none.docx", sha256: "a".repeat(64), fileName: "ZZ.docx", fileSize: 1, fieldTags: ["company.name"], schemaVersion: 1 } } as never);
+    const dry = await run(t);
+    expect(dry.startsWith("Database: " + DATABASE + "\n")).toBe(true);
+    expect(part(dry, "lets them go: named like an engagement letter")).toEqual([t.byName.id]);
+    expect(part(dry, "lets them go: its Word file can't be read, so it may hold a service agreement")).toEqual([unread.id]);
+    expect(part((await run(t, "--release", unread.id)).split("Templates that stay")[0]!, "Templates that go")).toContain(unread.id);
     const kept = (await run(t, "--keep", t.plain.id, "--release", t.byName.id)).split("Templates that stay")[0]!;
     expect(part(kept, "Templates that go")).toContain(t.byName.id);
     expect(kept).not.toContain(t.plain.id);
@@ -89,7 +96,10 @@ describe("the script that clears templates", () => {
     expect(await refusal(t, ...apply, "--copy", await copy({ database: "zz_other" }))).toBe("The copy is of another database.");
     const whole = await makeDump({ database: DATABASE });
     for (const cut of [whole.length - 1, whole.length - 5, Math.floor(whole.length / 2), 60]) expect(await refusal(t, ...apply, "--copy", await save(whole.subarray(0, cut)))).toMatch(/not whole|damaged/);
-    expect(await refusal(t, ...apply, "--copy", await copy({ without: "TemplatePartial" }))).toBe("The copy does not hold the templates and sections.");
+    expect(await refusal(t, ...apply, "--copy", await copy({ without: ["TemplatePartial"] }))).toContain("it lacks the data of TemplatePartial.");
+    // As pg_dump -t of the two tables gives, and as one that leaves the data of another out.
+    expect(await refusal(t, ...apply, "--copy", await copy({ only: ["DocumentTemplate", "TemplatePartial"] }))).toMatch(/^The copy is not of the whole database: it lacks the data of \w+, \w+, \w+ and \d+ more\. Make one without choosing tables\.$/);
+    expect(await refusal(t, "--copy", await copy({ without: ["Company"] }))).toContain("it lacks the data of Company.");
     const stale = await copy();
     await db.templatePartial.update({ where: { id: t.scope.id }, data: { displayName: "ZZ changed since" } });
     expect(await refusal(t, ...apply, "--copy", stale)).toContain("have changed since the copy was made");

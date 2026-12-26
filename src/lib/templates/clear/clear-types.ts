@@ -9,8 +9,8 @@ export type ClearTemplate = {
   prints: string[];
   /** Why it always stays, in plain words; null when a person decides. */
   lock: string | null;
-  /** An engagement letter known only by its name: ticked to begin with. */
-  suggested: boolean;
+  /** Why it is ticked to begin with, in plain words: it may be an engagement letter, by its name or because its Word file cannot be read. Null for the others. */
+  suggested: string | null;
 };
 
 export type ClearSection = {

@@ -3,14 +3,14 @@ export const CLEAR_USAGE = [
   "  --workspace  the workspace whose templates are cleared. Required.",
   "  --user       the owner the change is made as, with that person's own permissions. Required.",
   "  --keep       templates and sections that stay, besides those that always stay",
-  "  --release    engagement letters known only by their name, which stay unless they are named here",
+  "  --release    templates that stay only because they may be an engagement letter: named like one, or with a Word file that cannot be read. The dry run lists them with the reason",
   "Steps, one at a time:",
   "  (no step)    dry run: says what would go, what stays and what is touched; changes nothing. --copy is checked too when it is given",
   "  --apply      moves the rest to the recycle bin, in one transaction. Needs --copy, and --expect with the two numbers the dry run gave",
   "    --expect <templates>,<sections>",
   "  --undo <group>  brings back everything of that group that is still in the recycle bin. The group's id is printed by --apply. Needs --copy",
-  "  --copy <file>   a copy of the database made just before, with: pg_dump --format=custom --file=<file> <database>",
-  "               Refused when it is older than 30 minutes, is not whole, is of another database, or does not hold every template and section of the workspace as it is now",
+  "  --copy <file>   a copy of the database made just before, with: pg_dump --format=custom --file=<file> <database>  (in a container: see docs/DEPLOY.md)",
+  "               Refused when it is older than 30 minutes, is not whole, is of another database, or lacks the data of any table, or does not hold every template and section of the workspace as it is now",
 ].join("\n");
 
 const TAKES_VALUE = ["--workspace", "--user", "--keep", "--release", "--expect", "--undo", "--copy"];

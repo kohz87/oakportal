@@ -43,6 +43,7 @@ describe("moving templates and sections to the recycle bin (integration)", () =>
     const preset = await savePreset(t.owner, { name: "ZZ UX TEST pack", templateIds: [t.letter.id, t.plain.id] });
     expect(await readBinMove(t.owner, { templateIds: [t.plain.id, t.used.id] })).toEqual({ stops: [], notes: ["ZZ UX TEST Used by an agreement: used by 1 service agreement.", "Used in 1 preset."] });
     expect((await readBinMove(t.owner, { sectionIds: [t.foot.id] })).stops).toEqual([{ text: "ZZ foot is used in ZZ UX TEST Plain letter. Take it out of that template first.", links: [{ label: "ZZ UX TEST Plain letter", href: "/setup/templates/" + t.plain.id }] }]);
+    expect(await readBinMove(t.owner, { sectionIds: [t.pastScope.id, t.oldScope.id, t.loose.id] })).toEqual({ stops: [], notes: ["ZZ old-scope: scope of ZZ Old service, an archived service.", "ZZ past-scope: scope in a service agreement."] });
     await expect(moveToBin(t.owner, { sectionIds: [t.loose.id, t.foot.id] })).rejects.toThrow("ZZ foot is used in ZZ UX TEST Plain letter.");
     await expect(moveToBin(t.owner, { sectionIds: [t.standard.id] })).rejects.toThrow("ZZ standard is used in ZZ UX TEST Standard resolutions.");
     await expect(moveToBin(t.owner, { sectionIds: [t.scope.id] })).rejects.toThrow("ZZ scope is the scope of work of Annual compliance.");

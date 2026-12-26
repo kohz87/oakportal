@@ -8,7 +8,7 @@ import { assertMayBin } from "./assert-may-bin";
 import { loadClearFacts } from "./load-clear-facts";
 import { lockEverything } from "./lock-everything";
 import { recordIdsSchema } from "./schemas";
-import { wordAgreementIds } from "./word-agreement-ids";
+import { readWordAgreements } from "./read-word-agreements";
 import { writeBinGroup, type MovedToBin } from "./write-bin-group";
 
 // Moves these templates and sections to the recycle bin together, or none of them: refused, with names, while an automation that is on makes one of the templates, or something that
@@ -17,7 +17,7 @@ export async function moveToBin(ctx: Ctx, input: unknown): Promise<MovedToBin> {
   const chosen = parseOrThrow(recordIdsSchema, input);
   const ids = { templateIds: [...new Set(chosen.templateIds)], sectionIds: [...new Set(chosen.sectionIds)] };
   await assertMayBin(ctx, ids);
-  const [wordAgreements, seesAutomations] = await Promise.all([wordAgreementIds(ctx), hasPermission(ctx, "automations", "read")]);
+  const [wordAgreements, seesAutomations] = await Promise.all([readWordAgreements(ctx), hasPermission(ctx, "automations", "read")]);
   return getScopedDb(ctx).$transaction(
     async (tx) => {
       await lockEverything(tx, ctx.workspaceId);

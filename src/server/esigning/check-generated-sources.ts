@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { ScopedTx } from "@/lib/db/scoped-types";
+import { missingNoticeProblem } from "@/server/generation/missing-notice-problem";
 import { signedSourceProblem } from "./signed-source-problem";
 
 export type EnvelopeSource = { id: string; fileName: string; originalHash: string; generatedDocumentId: string | null; problem: string | null; toRead: boolean | null };
@@ -18,14 +19,16 @@ export async function checkGeneratedSources(ctx: Ctx, envelopeId: string, client
   const vaultIds = rows.flatMap((row) => row.vaultDocumentId ?? []);
   const inVault = vaultIds.length === 0 ? [] : await db.document.findMany({ where: { id: { in: vaultIds }, deletedAt: null }, select: { id: true } });
   const ids = rows.flatMap((row) => row.generatedDocumentId ?? []);
-  const documents = ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids } }, select: { id: true, status: true, deletedAt: true, pdfFileId: true } });
+  const documents = ids.length === 0 ? [] : await db.generatedDocument.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, status: true, deletedAt: true, pdfFileId: true, content: true } });
   const pdfIds = documents.flatMap((row) => row.pdfFileId ?? []);
   const files = pdfIds.length === 0 ? [] : await db.storedFile.findMany({ where: { id: { in: pdfIds } }, select: { id: true, sha256: true } });
+  const missing = new Map<string, string | null>();
+  for (const document of documents) missing.set(document.id, await missingNoticeProblem(db, document));
   return rows.map(({ vaultDocumentId, ...row }) => {
     if (vaultDocumentId && !inVault.some((one) => one.id === vaultDocumentId)) return { ...row, problem: signedSourceProblem(row.fileName, row.originalHash, null) };
     if (!row.generatedDocumentId) return { ...row, problem: null };
     const document = documents.find((item) => item.id === row.generatedDocumentId);
     const pdfSha256 = files.find((file) => file.id === document?.pdfFileId)?.sha256 ?? null;
-    return { ...row, problem: signedSourceProblem(row.fileName, row.originalHash, document ? { status: document.status, deletedAt: document.deletedAt, pdfSha256 } : null) };
+    return { ...row, problem: signedSourceProblem(row.fileName, row.originalHash, document ? { status: document.status, deletedAt: document.deletedAt, pdfSha256 } : null) ?? missing.get(row.generatedDocumentId) ?? null };
   });
 }

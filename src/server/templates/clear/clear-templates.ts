@@ -10,7 +10,7 @@ import { assertMayClear } from "./assert-may-clear";
 import { loadClearFacts } from "./load-clear-facts";
 import { lockEverything } from "./lock-everything";
 import { clearTemplatesSchema } from "./schemas";
-import { wordAgreementIds } from "./word-agreement-ids";
+import { readWordAgreements } from "./read-word-agreements";
 import { writeBinGroup, type MovedToBin } from "./write-bin-group";
 
 // "Remove all but…": moves exactly what the person was shown as going, in one transaction. Under the locks everything is read and worked out again: when anything that is to go is locked by now, is gone, or is
@@ -19,7 +19,7 @@ import { writeBinGroup, type MovedToBin } from "./write-bin-group";
 export async function clearTemplates(ctx: Ctx, input: unknown, check?: (tx: ScopedTx) => Promise<void>): Promise<MovedToBin> {
   const { go } = parseOrThrow(clearTemplatesSchema, input);
   await assertMayClear(ctx);
-  const [wordAgreements, seesAutomations] = await Promise.all([wordAgreementIds(ctx), hasPermission(ctx, "automations", "read")]);
+  const [wordAgreements, seesAutomations] = await Promise.all([readWordAgreements(ctx), hasPermission(ctx, "automations", "read")]);
   return getScopedDb(ctx).$transaction(
     async (tx) => {
       await lockEverything(tx, ctx.workspaceId);

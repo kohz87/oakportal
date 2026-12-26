@@ -1,10 +1,10 @@
 import { deflateSync } from "node:zlib";
 import { db } from "@/lib/db/client";
 
-export type DumpOptions = { database: string; minor?: 14 | 15 | 16; packed?: boolean; /** Leaves this table out. */ without?: string };
+export type DumpOptions = { database: string; minor?: 14 | 15 | 16; packed?: boolean; /** Leaves the data of these tables out. */ without?: string[]; /** Has the data of these only, as pg_dump -t gives. */ only?: string[] };
 
-// A copy of the test database's templates and sections as pg_dump --format=custom writes it (checked against the real one by hand), with a large object and another table between them.
-export async function makeDump({ database, minor = 16, packed = true, without }: DumpOptions): Promise<Buffer> {
+// A copy of the test database's templates and sections as pg_dump --format=custom writes it (checked against the real one by hand), with a large object and every other table, empty, around them.
+export async function makeDump({ database, minor = 16, packed = true, without = [], only }: DumpOptions): Promise<Buffer> {
   const int = (value: number) => {
     const out = Buffer.alloc(5);
     out[0] = value < 0 ? 1 : 0;
@@ -12,10 +12,11 @@ export async function makeDump({ database, minor = 16, packed = true, without }:
     return out;
   };
   const text = (value: string | null) => (value === null ? int(-1) : Buffer.concat([int(Buffer.byteLength(value)), Buffer.from(value)]));
-  const names = ["DocumentTemplate", "Company", "TemplatePartial"].filter((name) => name !== without);
+  const all = await db.$queryRaw<{ name: string }[]>`SELECT "tablename"::text AS "name" FROM pg_tables WHERE "schemaname" = 'public' ORDER BY 1`;
+  const names = all.map(({ name }) => name).filter((name) => !without.includes(name) && (!only || only.includes(name)));
   const tables = await Promise.all(
     names.map(async (name) => {
-      const rows = name === "Company" ? [] : await db.$queryRawUnsafe<{ id: string; workspaceId: string; at: string; gone: string | null }[]>(`SELECT "id", "workspaceId", "updatedAt"::text AS "at", "deletedAt"::text AS "gone" FROM "${name}"`);
+      const rows = !["DocumentTemplate", "TemplatePartial"].includes(name) ? [] : await db.$queryRawUnsafe<{ id: string; workspaceId: string; at: string; gone: string | null }[]>(`SELECT "id", "workspaceId", "updatedAt"::text AS "at", "deletedAt"::text AS "gone" FROM "${name}"`);
       return { name, lines: rows.map((row) => [row.id, row.workspaceId, "ZZ words\\nand\\tmore", row.at, row.gone ?? "\\N"].join("\t") + "\n").join("") + "\\.\n\n\n" };
     }),
   );
@@ -36,8 +37,8 @@ export async function makeDump({ database, minor = 16, packed = true, without }:
     int(tables.length + 2),
     entry(1, "TABLE", "DocumentTemplate", null, false),
     ...tables.map(({ name }, index) => entry(index + 2, "TABLE DATA", name, `COPY public."${name}" (id, "workspaceId", name, "updatedAt", "deletedAt") FROM stdin;\n`, true)),
-    entry(9, "BLOBS", "BLOBS", null, true),
+    entry(names.length + 2, "BLOBS", "BLOBS", null, true),
     ...tables.flatMap(({ lines }, index) => [Buffer.from([1]), int(index + 2), ...chunks(pack(lines)), int(0)]),
-    Buffer.from([3]), int(9), int(16_400), ...chunks(pack("ZZ")), int(0), int(0),
+    Buffer.from([3]), int(names.length + 2), int(16_400), ...chunks(pack("ZZ")), int(0), int(0),
   ]);
 }

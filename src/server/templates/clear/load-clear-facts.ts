@@ -12,10 +12,11 @@ import { stepTemplateId } from "../switch/step-template-id";
 import { loadAgreementUses } from "./load-agreement-uses";
 import { loadDraftTemplates } from "./load-draft-templates";
 import { loadOpenRunTemplates } from "./load-open-run-templates";
+import type { WordAgreements } from "./read-word-agreements";
 
 // Every live template and section with what holds it in place, and everything that points at one. Read with the plain client for the page and with the transaction's under the
-// locks. No permission check: the callers have checked theirs. wordAgreements: from wordAgreementIds. seesAutomations: false leaves their names out.
-export async function loadClearFacts(tx: ScopedTx, workspaceId: string, { wordAgreements, seesAutomations }: { wordAgreements: ReadonlySet<string>; seesAutomations: boolean }): Promise<ClearFacts> {
+// locks. No permission check: the callers have checked theirs. wordAgreements: from readWordAgreements. seesAutomations: false leaves their names out.
+export async function loadClearFacts(tx: ScopedTx, workspaceId: string, { wordAgreements, seesAutomations }: { wordAgreements: WordAgreements; seesAutomations: boolean }): Promise<ClearFacts> {
   const live = { where: { deletedAt: null }, orderBy: [{ name: "asc" as const }, { id: "asc" as const }] };
   const [templates, sections, variants, agreements, conversions, presets, items, steps, automations, drafts, runs] = await Promise.all([
     tx.documentTemplate.findMany({ ...live, select: { id: true, name: true, category: true, isActive: true, contentJson: true, resolutionPreset: true } }),
@@ -37,7 +38,7 @@ export async function loadClearFacts(tx: ScopedTx, workspaceId: string, { wordAg
     const used = agreements.templates.get(id) ?? 0;
     const file = readOakDocMetadata(contentJson);
     if (used > 0) locks.set(id, "Used by " + countNoun(used, "service agreement"));
-    else if (needsAgreement(contentJson) || wordAgreements.has(id) || (file !== null && [...(file.unsupportedTags ?? []), ...file.fieldTags].some(isAgreementTag))) locks.set(id, "Holds a service agreement");
+    else if (needsAgreement(contentJson) || wordAgreements.held.has(id) || (file !== null && [...(file.unsupportedTags ?? []), ...file.fieldTags].some(isAgreementTag))) locks.set(id, "Holds a service agreement");
   }
   // The Word template a locked one was made from is the way back to it.
   const locked = templates.filter((one) => locks.has(one.id));
@@ -58,7 +59,8 @@ export async function loadClearFacts(tx: ScopedTx, workspaceId: string, { wordAg
   return {
     templates: templates.map(({ id, name, category, isActive, contentJson, resolutionPreset }) => {
       const lock = locks.get(id) ?? null;
-      return { id, name, category, isActive, word: isOakDocTemplate(contentJson), prints: links(contentJson, resolutionPreset), lock, suggested: lock === null && isAgreementLetterName({ name, category }) };
+      const suggested = lock !== null ? null : wordAgreements.unread.has(id) ? "Its Word file can't be read, so it may hold a service agreement" : isAgreementLetterName({ name, category }) ? "Named like an engagement letter" : null;
+      return { id, name, category, isActive, word: isOakDocTemplate(contentJson), prints: links(contentJson, resolutionPreset), lock, suggested };
     }),
     sections: sections.map(({ id, name, displayName, category, contentJson }) => ({ id, name: displayName ?? name, category, prints: links(contentJson).filter((one) => one !== id), ...sectionLock(id) })),
     presets: presets.map((preset) => ({ ...preset, templateIds: items.filter((item) => item.presetId === preset.id).map((item) => item.templateId) })),

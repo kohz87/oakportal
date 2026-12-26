@@ -24,11 +24,11 @@ export function KeepList({ facts, result, ticked, onTemplate, onSection }: KeepL
   const [query, setQuery] = useState("");
   const all =
     kind === "templates"
-      ? facts.templates.map((one) => ({ id: one.id, name: one.name, kind: TEMPLATE_CATEGORY_LABELS[one.category] ?? one.category, note: one.lock ?? (one.suggested ? "Named like an engagement letter" : null), fixed: one.lock !== null, stays: one.lock !== null || ticked.templateIds.includes(one.id) }))
+      ? facts.templates.map((one) => ({ id: one.id, name: one.name, kind: TEMPLATE_CATEGORY_LABELS[one.category] ?? one.category, note: one.lock ?? one.suggested, fixed: one.lock !== null, stays: one.lock !== null || ticked.templateIds.includes(one.id) }))
       : facts.sections.map((one) => ({ id: one.id, name: one.name, kind: PARTIAL_CATEGORY_LABELS[one.category] ?? one.category, note: result.because[one.id] ?? null, fixed: result.because[one.id] !== undefined, stays: result.because[one.id] !== undefined || ticked.sectionIds.includes(one.id) }));
   // What always stays comes first, then what is ticked to begin with; a tick never moves a row.
   const first = new Set([...facts.templates.filter((one) => one.lock !== null), ...facts.sections.filter((one) => one.lock !== null)].map((one) => one.id));
-  const second = new Set(facts.templates.filter((one) => one.suggested && one.lock === null).map((one) => one.id));
+  const second = new Set(facts.templates.filter((one) => one.suggested !== null).map((one) => one.id));
   const rows = [...all.filter((row) => first.has(row.id)), ...all.filter((row) => second.has(row.id)), ...all.filter((row) => !first.has(row.id) && !second.has(row.id))];
   const wanted = query.trim().toLowerCase();
   const found = rows.filter((row) => row.name.toLowerCase().includes(wanted));

@@ -36,6 +36,7 @@ afterAll(async () => {
   for (const id of made) await deleteTestWorkspace(db, id);
 });
 const ids = (list: readonly { id: string }[]) => list.map((one) => one.id);
+const word = (more: object = {}) => ({ oakDoc: { storageKey: "zz/none.docx", sha256: "b".repeat(64), fileName: "ZZ.docx", fileSize: 1, fieldTags: ["company.name"], schemaVersion: 1, ...more } }) as never;
 const planned = async (t: Fixture, keep: { templateIds?: string[]; sectionIds?: string[] } = {}) => {
   const result = clearResult(await readClearFacts(t.owner), { templateIds: [], sectionIds: [], ...keep });
   return { result, go: { templateIds: ids(result.templates.go), sectionIds: ids(result.sections.go) } };
@@ -57,11 +58,19 @@ describe("removing all templates but some (integration)", () => {
     const why = (id: string) => [...facts.templates, ...facts.sections].find((one) => one.id === id)!.lock;
     expect([t.msa, t.msaWord, t.used, t.byName, t.plain].map((one) => why(one.id))).toEqual(["Holds a service agreement", "Word original of ZZ UX TEST Agreement", "Used by 1 service agreement", null, null]);
     expect([t.scope, t.oldScope, t.pastScope, t.foot].map((one) => why(one.id))).toEqual(["Scope of Annual compliance", "Scope of ZZ Old service, an archived service", "Scope in a service agreement", null]);
-    expect(facts.templates.filter((one) => one.suggested).map((one) => one.id)).toEqual([t.byName.id]);
+    expect(facts.templates.filter((one) => one.suggested !== null).map((one) => [one.id, one.suggested])).toEqual([[t.byName.id, "Named like an engagement letter"]]);
     expect(facts.templates.find((one) => one.id === t.presetTemplate.id)!.prints).toEqual([t.standard.id]);
     const { result } = await planned(t, { templateIds: [t.plain.id] });
     expect(result.because).toMatchObject({ [t.foot.id]: "Printed by ZZ UX TEST Plain letter", [t.inner.id]: "Printed by ZZ UX TEST Plain letter", [t.withinScope.id]: "Inside ZZ scope" });
     expect(ids(result.sections.go).sort()).toEqual([t.loose.id, t.standard.id].sort());
+  });
+
+  it("a Word template whose file cannot be read is ticked to begin with, and says why; one whose tags are known is not", async () => {
+    const more = [await t.template("ZZ UX TEST Corporate services", word()), await t.template("ZZ UX TEST Notice", word({ sha256: "c".repeat(64), unsupportedTags: [] })), await t.template("ZZ UX TEST Services", word({ sha256: "d".repeat(64), unsupportedTags: ["agreement.feeTable"] }))];
+    const facts = await readClearFacts(t.owner);
+    const of = more.map(({ id }) => facts.templates.find((one) => one.id === id)!);
+    expect(of.map(({ lock, suggested }) => [lock, suggested])).toEqual([[null, "Its Word file can't be read, so it may hold a service agreement"], [null, null], ["Holds a service agreement", null]]);
+    await db.documentTemplate.deleteMany({ where: { id: { in: ids(more) } } });
   });
 
   it("clears and gives back the same rows, whatever is kept, and nothing locked ever goes", async () => {
@@ -117,10 +126,13 @@ describe("removing all templates but some (integration)", () => {
     expect(group).toMatchObject({ id: moved.groupId, cleared: true, templates: moved.templates, sections: moved.sections, deletedByName: "ZZ UX TEST Owner" });
     const list = await listDeletedItems(t.owner);
     expect(list.items.find((one) => one.id === t.plain.id)?.deletedByName).toBe("ZZ UX TEST Owner");
-    // One brought back by hand, and one put there before, are not the group's.
+    // Moves by hand since, however many, do not push it out.
+    await db.auditLog.createMany({ data: Array.from({ length: 201 }, (_, i) => ({ workspaceId: t.ws.id, action: "TEMPLATES_BINNED", resource: "bin", resourceId: "zz-" + i, actorType: "PERSON", channel: "PORTAL", actorName: "ZZ", summary: "ZZ", after: { templateIds: [t.used.id], sectionIds: [], deletedAt: new Date().toISOString() } })) as never });
+    expect((await listBinGroups(t.owner)).map((one) => one.id)).toEqual([moved.groupId]);
+    // One brought back by hand with the sections it prints, and one put there before, are not the group's.
     await restoreTemplate(t.owner, { id: t.plain.id });
-    expect((await listBinGroups(t.owner))[0]!.templates).toBe(moved.templates - 1);
-    expect(await undoBinGroup(t.owner, { groupId: moved.groupId })).toEqual({ templates: moved.templates - 1, sections: moved.sections, others: 1 });
+    expect((await listBinGroups(t.owner))[0]).toMatchObject({ templates: moved.templates - 1, sections: moved.sections - 2 });
+    expect(await undoBinGroup(t.owner, { groupId: moved.groupId })).toEqual({ templates: moved.templates - 1, sections: moved.sections - 2, others: 3 });
     expect(await binned(t)).toEqual([early.kind === "done" ? early.value.id : ""]);
     await expect(undoBinGroup(t.owner, { groupId: moved.groupId })).rejects.toBeInstanceOf(ConflictError);
     await expect(undoBinGroup(t.owner, { groupId: "zz" })).rejects.toBeInstanceOf(NotFoundError);

@@ -2068,6 +2068,7 @@ src/app/(staff)/documents/generate/_components/PickRow.tsx — One line of a lis
 src/app/(staff)/documents/generate/_components/SelectedCard.tsx — "Selected": what was picked in a step, in order, with how many and a button to take each out; keeps the keyboard in the list
 src/app/(staff)/documents/generate/_components/EnvelopeLine.tsx — Under a company's documents: its envelope with the way there, or why there is none with the ways on
 src/app/(staff)/documents/generate/_lib/before-generate-text.ts — The line beside Generate: how many documents, orange fields still blank and documents not opened yet
+src/app/(staff)/documents/generate/_lib/cannot-be-made.ts — Whether a document has a problem no box of the page can mend, so that it is not complete
 src/app/(staff)/documents/generate/_lib/changed-message.ts — What is not as the page showed it when an envelope is made, by document, and in who signs
 src/app/(staff)/documents/generate/_lib/changed-message.test.ts — Tests that each changed document and who signs are named
 src/app/(staff)/documents/generate/_lib/envelope-actions.ts — The ways on from a company whose envelope was not made: at least one that can succeed for each reason
@@ -2101,6 +2102,7 @@ src/app/(staff)/documents/generate/_components/BatchResultCard.tsx — The docum
 src/app/(staff)/documents/generate/_components/CompanySwitch.tsx — Whose documents are on the screen: a list of the companies when there are several, with the number of blanks of each or a check mark
 src/app/(staff)/documents/generate/_components/CompanySwitch.test.tsx — Tests that each company says how many blanks it has, or that it is complete, and that one company has no list
 src/app/(staff)/documents/generate/_components/FillStep.tsx — Step 3: every document of the batch before it is made, one at a time in the live editor, as tabs joined to its page, under a list of the companies. The documents of a company are read when it is first shown
+src/app/(staff)/documents/generate/_components/FillStep.test.tsx — Test: a document whose section is missing is not Complete
 src/app/(staff)/documents/generate/_components/PersonAnswerBoxes.tsx — What one listed person is asked: a box for each question
 src/app/(staff)/documents/generate/_components/RemoveWordingDialog.tsx — Asked before a template or a company with somebody's own wording is taken out of the batch
 src/app/(staff)/documents/generate/_components/SetupDesk.tsx — The screen of one document that is not made yet: the live editor (LiveDesk), where every answer goes to the batch and so to each document that asks it, unless it is given for this one alone
@@ -2930,7 +2932,7 @@ src/app/(staff)/setup/bin/_components/MoveToBinDialog.tsx — The question befor
 src/app/(staff)/setup/bin/_components/RestoreGroupButton.tsx — Restore all of one group
 src/app/(staff)/setup/bin/_components/TickRow.tsx — The tick box of one row
 src/app/(staff)/setup/bin/_components/PurgeAllButton.tsx — Purge all button and confirm dialog
-src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
+src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — Restore of one record; a toast says what came back with it or could not
 
 ## src/app/(staff)/setup/bin/_lib
 src/app/(staff)/setup/bin/_lib/use-moved-toast.ts — "Moved … to the recycle bin" with Undo

@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           rows={paginateRows(sorted, page, PAGE_SIZE)}
           sort={{ current: sort, baseHref: "/setup/bin", presorted: true }}
           rowKey={(row) => row.key}
-          rowActions={(row) => <RestoreItemButton kind={row.kind} id={row.id} />}
+          rowActions={(row) => <RestoreItemButton kind={row.kind} id={row.id} label={row.label} />}
           emptyText="The recycle bin is empty"
         />
         <Pager page={page} pageSize={PAGE_SIZE} total={rows.length} more={list.cutKinds.length > 0} baseHref={withSortParams("/setup/bin", sort)} noun={["record", "records"]} label="Recycle bin pages" />

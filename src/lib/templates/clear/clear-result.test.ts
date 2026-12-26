@@ -4,7 +4,7 @@ import { binMoveStops } from "./bin-move-stops";
 import { clearResult } from "./clear-result";
 import type { ClearFacts, ClearSection, ClearTemplate } from "./clear-types";
 
-const template = (id: string, more: Partial<ClearTemplate> = {}): ClearTemplate => ({ id, name: "ZZ " + id, category: "LETTER", isActive: true, word: false, prints: [], lock: null, suggested: false, ...more });
+const template = (id: string, more: Partial<ClearTemplate> = {}): ClearTemplate => ({ id, name: "ZZ " + id, category: "LETTER", isActive: true, word: false, prints: [], lock: null, suggested: null, ...more });
 const section = (id: string, more: Partial<ClearSection> = {}): ClearSection => ({ id, name: "ZZ " + id, category: "OTHER", prints: [], lock: null, scopeOf: [], ...more });
 const facts = (more: Partial<ClearFacts>): ClearFacts => ({ templates: [], sections: [], presets: [], drafts: [], automations: [], runs: [], ...more });
 const ids = (list: readonly { id: string }[]) => list.map((one) => one.id);

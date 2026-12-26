@@ -5,16 +5,17 @@ import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError, NotFoundError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { restorePrintedSections } from "@/server/recycle-bin/restore-printed-sections";
 import { BIN_GROUP_ACTIONS, binGroupRecordSchema } from "./bin-group-schema";
 import { lockEverything } from "./lock-everything";
 import { recordsText } from "@/lib/templates/clear/records-text";
 import { binGroupSchema } from "./schemas";
 import { setDeletedAt } from "./set-deleted-at";
 
-export type UndoneBinGroup = { templates: number; sections: number; /** How many of the group are not brought back: restored, removed for good or deleted again since. */ others: number };
+export type UndoneBinGroup = { templates: number; sections: number; /** How many of the group are not brought back: restored, removed for good or deleted again since. */ others: number; /** What its templates and sections print and could not be brought back, by name; left out when there is none. */ missing?: string[] };
 
 // Undo of a move to the recycle bin, at once or from the bin: everything of the group that is still there comes back as it was, on or off. A record that was restored since, or restored and
-// deleted again, is no longer the group's and is left alone. Whoever moved the group may undo it; anybody else needs the bin's own permission. check: as for clearTemplates.
+// deleted again, is no longer the group's and is left alone. A section that what comes back prints comes back too, whenever it went, and counts. Whoever moved the group may undo it; anybody else needs the bin's own permission. check: as for clearTemplates.
 export async function undoBinGroup(ctx: Ctx, input: unknown, check?: (tx: ScopedTx) => Promise<void>): Promise<UndoneBinGroup> {
   const { groupId } = parseOrThrow(binGroupSchema, input);
   if (ctx.actor !== "person" || ctx.userId === null) throw new PermissionError("Only a signed-in person can restore items.");
@@ -40,7 +41,8 @@ export async function undoBinGroup(ctx: Ctx, input: unknown, check?: (tx: Scoped
       ];
       for (const { id, name, action, resource, what } of names) await writeAudit(tx, ctx, { action, resource, resourceId: id, summary: "Restored " + what + name });
       await writeAudit(tx, ctx, { action: "BIN_GROUP_RESTORED", resource: "bin", resourceId: groupId, summary: "Restored " + recordsText(templates.length, sections.length) + " together from the recycle bin", after: { templateIds: templates, sectionIds: sections } });
-      return { templates: templates.length, sections: sections.length, others: templateIds.length + sectionIds.length - back };
+      const also = await restorePrintedSections(tx, ctx, { templateIds: templates, sectionIds: sections });
+      return { templates: templates.length, sections: sections.length + also.sections.length, ...(also.missing.length > 0 ? { missing: also.missing } : {}), others: templateIds.length + sectionIds.length - back };
     },
     { timeout: 60_000, maxWait: 10_000 },
   );

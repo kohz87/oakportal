@@ -2412,3 +2412,9 @@ src/lib/templates/clear/records-text.ts — "52 templates and 57 sections"
 src/lib/templates/clear/section-links.ts — The sections a text or its standard resolutions name, by id
 src/lib/templates/gone/gone-templates-text.ts — One sentence on templates that are in the recycle bin, turned off or gone
 src/lib/templates/gone/gone-templates-text.test.ts — Tests for it
+src/lib/templates/gone/find-missing-notices.ts — The sections a made document's text says are missing
+src/lib/templates/gone/missing-section-keys.ts — The sections a text prints, however deep, that are not there
+src/lib/templates/gone/missing-sections-text.ts — Why a document cannot be made: which of its sections is missing, and what to do
+src/lib/templates/gone/missing-sections.test.ts — Tests for the words and finders of missing sections
+src/lib/templates/gone/restored-text.ts — What came back with a restored template or section, and what could not
+src/lib/templates/gone/undone-text.ts — What Restore all brought back, in words

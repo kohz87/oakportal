@@ -14,7 +14,7 @@ import { KeepList } from "./KeepList";
 export function ClearTemplates({ facts }: { facts: ClearFacts }) {
   const router = useRouter();
   const moved = useMovedToast();
-  const [templateIds, setTemplateIds] = useState(() => facts.templates.filter((one) => one.suggested).map((one) => one.id));
+  const [templateIds, setTemplateIds] = useState(() => facts.templates.filter((one) => one.suggested !== null).map((one) => one.id));
   const [sectionIds, setSectionIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();

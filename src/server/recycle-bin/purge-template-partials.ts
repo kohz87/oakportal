@@ -4,11 +4,12 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { partialUsageCounts } from "@/server/templates/partial-usage";
 import { PURGE_BATCH_LIMIT } from "./purge-limit";
+import { startedBatchSections } from "./started-batch-sections";
 import { tryPurge } from "./try-purge";
 
 // Hard-deletes sections deleted before the cutoff. Skipped: one a service agreement item or a service variant's
-// scope of work points at (the variant holds a plain id, so it is checked here), and one that a template still prints, live or in
-// the recycle bin itself (a template that stays there because a document points at it must come back whole, and a batch started from it still finishes).
+// scope of work points at (the variant holds a plain id, so it is checked here), one that a template still prints, live or in
+// the recycle bin itself (a template that stays there because a document points at it must come back whole), or a batch that was started and is not made yet, by the version it was started with.
 export async function purgeTemplatePartials(ctx: Ctx, cutoff: Date): Promise<{ purged: number; skipped: number }> {
   await requirePermission(ctx, "bin", "delete");
   const scoped = getScopedDb(ctx);
@@ -17,10 +18,10 @@ export async function purgeTemplatePartials(ctx: Ctx, cutoff: Date): Promise<{ p
     select: { id: true, name: true },
     take: PURGE_BATCH_LIMIT,
   });
-  const usage = await partialUsageCounts(ctx, true);
+  const [usage, started] = await Promise.all([partialUsageCounts(ctx, true), startedBatchSections(ctx)]);
   let purged = 0;
   for (const partial of candidates) {
-    if ((usage.get(partial.name) ?? 0) > 0) continue;
+    if ((usage.get(partial.name) ?? 0) > 0 || started.has(partial.id)) continue;
     const done = await tryPurge(() =>
       scoped.$transaction(async (tx) => {
         if ((await tx.serviceVariant.count({ where: { sowPartialId: partial.id } })) > 0) return false;

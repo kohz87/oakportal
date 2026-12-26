@@ -3,7 +3,7 @@
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button, useToast } from "@/components/ui";
-import { recordsText } from "@/lib/templates/clear/records-text";
+import { undoneText } from "@/lib/templates/gone/undone-text";
 import { undoBinGroupAction } from "../actions/undo-bin-group-action";
 
 // Brings back everything of one group that is still in the recycle bin.
@@ -15,7 +15,7 @@ export function RestoreGroupButton({ groupId, what }: { groupId: string; what: s
     start(async () => {
       try {
         const result = await undoBinGroupAction(groupId);
-        toast(result.ok ? "Restored " + recordsText(result.templates, result.sections) : result.error);
+        toast(result.ok ? undoneText(result) : result.error);
         router.refresh();
       } catch (err) {
         unstable_rethrow(err);

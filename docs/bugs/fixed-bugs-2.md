@@ -418,3 +418,9 @@ Each test was seen to fail with its fix taken out.
 | A question was labelled "Agreement agreement date" | field-label.test.ts |
 | A document batch already started stopped when its template went to the recycle bin | clear-templates.test.ts |
 | Emptying the recycle bin removed a section that a template still in it prints | clear-templates.test.ts |
+| A template restored alone after a clearing printed "[missing partial: …]" in place of its section, and its page said "Complete" | missing-sections.test.ts, missing-sections.invariants.test.ts, FillStep.test.tsx |
+| Emptying the recycle bin removed a section that a started batch prints by its own version | missing-sections.test.ts, missing-sections.invariants.test.ts |
+| A Word template whose file cannot be read was not ticked to stay in a clearing, though it may hold a service agreement | clear-templates.test.ts |
+| The clearing script took a copy of two tables for a copy of the database | clear-templates-script.test.ts |
+| A clearing left the list of the recycle bin after 200 later moves, and with it Restore all | clear-templates.test.ts |
+| Moving a scope of an old service or agreement to the recycle bin said nothing of it | cleared-template-pointers.test.ts |

@@ -13,7 +13,7 @@ Status words (nothing else is called proven):
 - **COUNTEREXAMPLE, FIXED**: a real input broke the rule; the minimal production change and its regression test are in place.
 - **COUNTEREXAMPLE, OPEN**: a real input breaks the rule and it is left as it is, for the reason given.
 
-Counts: 227 invariants. PROPERTY-TESTED 98; TESTED or BY EXAMPLE 9; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 61; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
+Counts: 228 invariants. PROPERTY-TESTED 98; TESTED or BY EXAMPLE 9; COUNTEREXAMPLE, OPEN 2; COUNTEREXAMPLE, ACCEPTED 2; COUNTEREXAMPLE, FIXED 62; PROVEN (exhaustive) 34; PROVEN (database) 6; PROVEN (static check) 12; PROVEN (types) 1; ASSERTED 2.
 
 | # | Invariant, in plain words | Where (file) | Status | Evidence (test path / proof) |
 |---|---|---|---|---|
@@ -254,9 +254,10 @@ Counts: 227 invariants. PROPERTY-TESTED 98; TESTED or BY EXAMPLE 9; COUNTEREXAMP
 | 222 | The note on an older conversion that somebody closed stays closed after any other change, and putting an earlier version back brings back what was true then | src/lib/templates/oak-doc/to-tiptap/conversion-check.ts | PROPERTY-TESTED | src/lib/templates/oak-doc/to-tiptap/conversion-check.invariants.test.ts |
 | 223 | A clearing never moves anything locked, nor a section that something staying prints, whatever is ticked | src/lib/templates/clear/clear-result.ts | PROPERTY-TESTED | src/lib/templates/clear/clear-result.test.ts |
 | 224 | Clearing and then undoing gives back every row of the templates, versions, sections and presets as it was, whatever was kept | src/server/templates/clear/clear-templates.ts, undo-bin-group.ts | PROPERTY-TESTED | tests/integration/clear-templates.test.ts |
-| 225 | A clearing leaves made, signed and finalised documents byte for byte, also after the recycle bin is emptied, and a batch already started finishes. Counterexamples found: a started batch stopped, and the purge removed a section that a template still in the bin prints | src/server/generation/load-batch-item-context.ts, src/server/recycle-bin/purge-template-partials.ts | COUNTEREXAMPLE, FIXED; by example | tests/integration/clear-templates.test.ts |
+| 225 | A clearing leaves made, signed and finalised documents byte for byte, also after the recycle bin is emptied, and a batch already started finishes. Counterexamples found: a started batch stopped, the purge removed a section that a template still in the bin prints, and one that a started batch prints by its own version | src/server/generation/load-batch-item-context.ts, src/server/recycle-bin/purge-template-partials.ts | COUNTEREXAMPLE, FIXED; by example | tests/integration/clear-templates.test.ts |
 | 226 | A clearing moves exactly what the person was shown, or nothing: of two at once one is done, and a template saved meanwhile keeps its sections | src/server/templates/clear/clear-templates.ts, lock-everything.ts | BY EXAMPLE | tests/integration/clear-templates.test.ts |
-| 227 | The clearing script changes nothing without a whole pg_dump file of this database, under 30 minutes old, that holds every template and section of the workspace as it is under the locks | scripts/setup/clear-templates/read-copy.ts, assert-copy-is-now.ts | BY EXAMPLE | tests/integration/clear-templates-script.test.ts |
+| 227 | The clearing script changes nothing without a pg_dump file of this database, under 30 minutes old, with the data of every table, that holds every template and section of the workspace as it is under the locks | scripts/setup/clear-templates/read-copy.ts, assert-copy-is-now.ts | BY EXAMPLE | tests/integration/clear-templates-script.test.ts |
+| 228 | No document says "[missing partial: …]": whatever is cleared, restored, removed for good, edited or started, a document is made with all its sections, or refused by name in the words its page showed. Counterexample found: one template restored alone after a clearing | src/server/generation/resolutions/document-template.ts, src/server/recycle-bin/restore-printed-sections.ts, started-batch-sections.ts | COUNTEREXAMPLE, FIXED; PROPERTY-TESTED | tests/integration/missing-sections.invariants.test.ts, missing-sections.test.ts |
 
 Held by example tests only (not proof):
 

@@ -18,6 +18,8 @@ export async function runClearCommand(argv: readonly string[], database: string,
     return 0;
   }
   const args = parseClearArgs(argv);
+  // First of all, so that somebody in the folder of another install sees it before anything is read.
+  print("Database: " + database);
   const ctx = await staffCtx(args.workspaceId, args.user);
   const copy = args.copy ? await readCopy(args.copy, database, args.workspaceId) : null;
   // Under the locks of the change itself, so nothing can come between the copy and it.
@@ -28,17 +30,17 @@ export async function runClearCommand(argv: readonly string[], database: string,
   try {
     if (args.step === "undo") {
       const undone = await undoBinGroup(ctx, { groupId: args.undo }, check);
-      print("Brought back: " + undone.templates + " templates, " + undone.sections + " sections. Not there any more: " + undone.others + ".");
+      print("Brought back: " + undone.templates + " templates, " + undone.sections + " sections. Not there any more: " + undone.others + "." + (undone.missing ? " Printed by them and not brought back: " + undone.missing.length + "." : ""));
       return 0;
     }
     const facts = await readClearFacts(ctx);
     const known = new Set([...facts.templates, ...facts.sections].map((one) => one.id));
     const unknown = [...args.keep, ...args.release].filter((id) => !known.has(id));
     if (unknown.length > 0) throw new Error("Not a template or section of this workspace: " + unknown.join(", "));
-    const suggested = facts.templates.filter((one) => one.suggested && !args.release.includes(one.id)).map((one) => one.id);
+    const suggested = facts.templates.filter((one) => one.suggested !== null && !args.release.includes(one.id)).map((one) => one.id);
     const result = clearResult(facts, { templateIds: [...args.keep, ...suggested], sectionIds: args.keep });
     const go = { templateIds: result.templates.go.map((one) => one.id), sectionIds: result.sections.go.map((one) => one.id) };
-    print(clearPlanText(result));
+    print(clearPlanText(result, args.keep));
     const blocked = binMoveStops(facts, go).length > 0;
     if (args.step === "dry-run") {
       if (copy) await assertCopyIsNow(null, args.workspaceId, copy);
