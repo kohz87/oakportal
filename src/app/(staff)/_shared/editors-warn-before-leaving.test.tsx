@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const hooks = vi.hoisted(() => ({ slots: [] as unknown[], at: 0, state: null as unknown, typed: false, pending: false, running: null as unknown, action: null as unknown, reply: null as unknown }));
 // What each save action answers: the test decides when, by settling hooks.reply.
 const answer = vi.hoisted(() => () => new Promise((resolve) => void (hooks.reply = resolve)));
+const templateSave = vi.hoisted(() => vi.fn<(input: unknown) => Promise<unknown>>(answer));
 const sectionSave = vi.hoisted(() => vi.fn<(input: unknown) => Promise<unknown>>(answer));
 vi.mock("react", async (original) => ({
   ...(await original<typeof import("react")>()),
@@ -48,7 +49,7 @@ vi.mock("@/app/(staff)/automations/actions/save-automation-action", () => ({ sav
 vi.mock("@/app/(staff)/automations/actions/test-on-event-action", () => ({ testOnRecentEventAction: vi.fn() }));
 vi.mock("@/app/(staff)/documents/vault/upload/_lib/run-upload-queue", () => ({ runUploadQueue: () => new Promise(() => undefined) }));
 vi.mock("@/app/(staff)/documents/vault/actions/upload-vault-file-action", () => ({ uploadVaultFileAction: vi.fn() }));
-vi.mock("@/app/(staff)/setup/templates/[id]/actions/save-template-action", () => ({ saveTemplateAction: answer }));
+vi.mock("@/app/(staff)/setup/templates/[id]/actions/save-template-action", () => ({ saveTemplateAction: templateSave }));
 vi.mock("@/components/editor/LibraryEditor", () => ({
   LibraryEditor: function LibraryEditor() {
     return null;
@@ -126,23 +127,47 @@ describe("an editor with unsaved work warns before Back drops it", () => {
   const afterPublish = () => ({ ...saved(), seen: { version: 2, draftSavedAt: null } });
   const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
-  const template = () => TemplateEditor({ template: { id: "t1", name: "ZZ UX TEST", description: null, category: "LETTER", pageSize: "A4", contentJson: null }, partials: [], specs: [], workspaceMargins: { top: 25, right: 20, bottom: 25, left: 20 }, isNew: false, userId: null });
+  const button = (node: ReactNode, words: string): Node | null => {
+    if (Array.isArray(node)) return node.reduce<Node | null>((found, child) => found ?? button(child, words), null);
+    if (!node || typeof node !== "object" || !("props" in node) || !node.props) return null;
+    return (node as Node).props.children === words ? (node as Node) : button((node as Node).props.children as ReactNode, words);
+  };
+  let turned = false;
+  const template = () => TemplateEditor({ template: { id: "t1", name: "ZZ UX TEST", description: null, category: "LETTER", pageSize: "A4", isActive: true }, doc: doc("ZZ UX TEST published"), turned, library: [], words: {}, specs: [], workspaceMargins: { top: 25, right: 20, bottom: 25, left: 20 }, can: { update: true, duplicate: true, share: true }, actions: null, fieldTypes: null });
+  const publish = async (result: object, meanwhile: () => void = () => undefined) => {
+    (button(draw(template), "Publish")!.props.onClick as () => void)();
+    meanwhile();
+    (hooks.reply as (value: object) => void)(result);
+    await hooks.running;
+  };
+  const sentText = () => (templateSave.mock.lastCall![0] as { contentJson: string }).contentJson;
 
-  it("the template editor, until a save works", async () => {
+  it("the page of a template, until a publish works", async () => {
     expect(dirty(draw(template))).toBe(false);
-    hooks.typed = true;
-    expect(dirty(draw(template))).toBe(true);
-    hooks.typed = false;
+    expect(button(draw(template), "Publish")!.props.disabled).toBe(true);
     call(draw(template), "RichEditor", "onChange", doc("ZZ UX TEST"));
     expect(dirty(draw(template))).toBe(true);
-    await save(draw(template));
+    await publish({ ok: false, error: "ZZ UX TEST refused" });
+    expect(dirty(draw(template))).toBe(true);
+    await publish(afterPublish());
     expect(dirty(draw(template))).toBe(false);
+    expect(button(draw(template), "Publish")!.props.disabled).toBe(true);
   });
 
-  it("the template editor, for text typed while a save is running", async () => {
+  it("the page of a template, for text typed while a publish is running", async () => {
     call(draw(template), "RichEditor", "onChange", doc("ZZ UX TEST"));
-    await save(draw(template), () => call(draw(template), "RichEditor", "onChange", doc("ZZ UX TEST more")));
+    await publish(afterPublish(), () => call(draw(template), "RichEditor", "onChange", doc("ZZ UX TEST more")));
     expect(dirty(draw(template))).toBe(true);
+  });
+
+  it("the page of a template that is not stored as sections yet can publish them at once, and leaving it loses nothing", async () => {
+    turned = true;
+    expect(dirty(draw(template))).toBe(false);
+    expect(button(draw(template), "Publish")!.props.disabled).toBe(false);
+    await publish(afterPublish());
+    expect(sentText()).toBe(JSON.stringify(doc("ZZ UX TEST published")));
+    expect(button(draw(template), "Publish")!.props.disabled).toBe(true);
+    turned = false;
   });
 
   const settings = { use: "on" as const, numbered: false, numberStop: false, pageBreakBefore: false, repeat: null, posts: null };
@@ -152,11 +177,6 @@ describe("an editor with unsaved work warns before Back drops it", () => {
   let users: SectionEditorProps["users"] = NOBODY;
   const section = () => SectionEditor({ id: "p1", title: "ZZ UX TEST", ...page, users, sections: [], canUpdate: true, preview: null });
   const type = (text: string) => call(draw(section), "LibraryEditor", "onChange", doc(text));
-  const button = (node: ReactNode, words: string): Node | null => {
-    if (Array.isArray(node)) return node.reduce<Node | null>((found, child) => found ?? button(child, words), null);
-    if (!node || typeof node !== "object" || !("props" in node) || !node.props) return null;
-    return (node as Node).props.children === words ? (node as Node) : button((node as Node).props.children as ReactNode, words);
-  };
   const press = (words: string) => (button(draw(section), words)!.props.onClick as () => void)();
   const settle = async (result: object) => {
     (hooks.reply as (value: object) => void)(result);

@@ -843,18 +843,6 @@ src/lib/templates/numbering/dead-refs-text.ts — Says how many references point
 src/lib/templates/numbering/numbering.invariants.test.ts — Property tests: no gaps, references show their target's number, dead ones are found, a save keeps it all
 src/lib/templates/clause-line.ts — The line that prints a standard clause
 src/lib/templates/clauses-within.ts — The standard clauses a template prints, also those inside other clauses
-src/lib/templates/expand-clauses.ts — Blocks with the wording of the given clauses in place of the lines that name them
-src/lib/templates/compose/compose-types.ts — New from sections: a template's parts, and a pick
-src/lib/templates/compose/outline-pieces.ts — The parts a template offers, with their questions, references and why one cannot be used or shared (screen and server)
-src/lib/templates/compose/outline-pieces.test.ts — Tests for it, the preview text and lost references
-src/lib/templates/compose/piece-title.ts — What a part is called
-src/lib/templates/compose/piece-preview.ts — The start of a part's text, fields by name
-src/lib/templates/compose/find-piece.ts — The template and part a pick names
-src/lib/templates/compose/merge-questions.ts — The questions of the picks together, and the ones asked in different ways
-src/lib/templates/compose/find-lost-refs.ts — References whose section is not picked, in words
-src/lib/templates/compose/build-composed-doc.ts — The new template's document: new section ids, references repaired per source template
-src/lib/templates/compose/composed-from.ts — Where a composed template came from, kept in its first version's details
-src/lib/templates/compose/compose.invariants.test.ts — Property tests: ids and references, printing, sharing changes nothing, question clashes
 src/lib/templates/is-masked-id.ts — True for a masked ID number as maskedId writes it
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
 src/lib/templates/is-oak-doc-template.test.ts — Tests for recognising Oakcloud Word templates
@@ -1624,6 +1612,7 @@ src/lib/templates/sections/sections-contract.invariants.test.ts — Property tes
 src/lib/templates/sections/is-section-node.ts — True for a section of a checked document
 src/lib/templates/sections/list-sections.ts — The sections of a template, in order; none means one piece that always prints
 src/lib/templates/sections/list-pieces.ts — The top level of a document in parts: each section, and each run of text outside them
+src/lib/templates/sections/composed-from.ts — Reads which templates one was made from, kept in the history of templates made with the earlier New from sections
 src/lib/templates/sections/decide-sections.ts — Which sections a document has and why: required, the person's tick, the batch's tick, the rule, the default. Also names a rule's field that has no answer yet
 src/lib/templates/sections/section-rule-values.ts — The values the rules test, read as a {{field}} prints
 src/lib/templates/sections/record-code-choices.ts — The record fields stored as a code (entity type, status), with every code and its printed words
@@ -2409,6 +2398,8 @@ src/lib/templates/library/find-library-doc-problem.ts — Why the wording of a l
 src/lib/templates/library/holds-section-node.ts — True when the JSON holds a block that belongs to one template or document, so the library cannot keep it
 src/lib/templates/library/kind-of-category.ts — The kind of a section from its stored category; one Oakportal does not know is an ordinary section
 src/lib/templates/library/library-link.ts — The reference name of the library section whose wording a section of a template follows, or null when it has words of its own
+src/lib/templates/library/expand-wording.ts — Blocks with the library's wording in the place of its lines
+src/lib/templates/library/own-copy-of.ts — A section's blocks with that wording as words of its own, for Make its own copy
 src/lib/templates/library/library-output.test.ts — Test: a library without settings prints byte for byte what it printed before there were any
 src/lib/templates/library/library-section-node.ts — a section of the library as the section block a template gets
 src/lib/templates/library/library-signature.invariants.test.ts — Property test: a signature block in a library section prints and is counted like one in the template
@@ -2421,3 +2412,10 @@ src/lib/templates/library/section-settings-schema.ts — What a section of the l
 src/lib/templates/library/section-settings-to-store.ts — What is stored of a section's settings
 src/lib/templates/library/section-share-problem.ts — Why the wording of a section of a template cannot go to the library, or null when it can
 src/lib/templates/library/section-start-label.ts — How a section starts in a template, in words
+
+## src/lib/templates/own-sections (old templates as a list of sections)
+src/lib/templates/own-sections/turn-into-sections.ts — A template with everything it prints as sections: its old resolutions, then its loose text
+src/lib/templates/own-sections/preset-as-sections.ts — The resolutions a template was set to start with, as numbered sections in the place it had for them
+src/lib/templates/own-sections/wrap-loose-text.ts — Text outside the sections as sections that are always on
+src/lib/templates/own-sections/question-settings.ts — The types and labels of the questions that came with those resolutions
+src/lib/templates/own-sections/turn-into-sections.invariants.test.ts — Property test: any old resolutions and any text turned into sections print the same paper

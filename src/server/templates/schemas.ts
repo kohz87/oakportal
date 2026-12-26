@@ -49,11 +49,6 @@ export const listTemplatesSchema = z.object({
   category: z.enum(TEMPLATE_CATEGORIES).optional(),
 });
 
-export const listPartialsSchema = z.object({
-  q: z.string().trim().max(200).optional(),
-  category: z.enum(PARTIAL_CATEGORIES).optional(),
-});
-
 export const partialInputSchema = z.object({
   name: z
     .string()

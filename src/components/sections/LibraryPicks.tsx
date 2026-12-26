@@ -1,0 +1,59 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button, SearchField } from "@/components/ui";
+import { SECTION_KINDS, type SectionKind } from "@/lib/templates/library/section-kinds";
+
+export type LibraryPick = { name: string; label: string; kind: SectionKind };
+
+export interface LibraryPicksProps {
+  sections: readonly LibraryPick[];
+  /** The reference names of those that are in it already, and what that is called: "In this template". */
+  used: ReadonlySet<string>;
+  usedWords: string;
+  busy: boolean;
+  /** In the order they were ticked, which is the order they get. */
+  onAdd: (names: string[]) => void;
+  onCancel: () => void;
+}
+
+// Sections of the library to tick, several at once, with a search by name or kind.
+export function LibraryPicks({ sections, used, usedWords, busy, onAdd, onCancel }: LibraryPicksProps) {
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<readonly string[]>([]);
+  const wanted = query.trim().toLowerCase();
+  const found = sections.filter(({ label, kind }) => (label + " " + SECTION_KINDS[kind].label).toLowerCase().includes(wanted));
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (picked.length > 0 && !busy) onAdd([...picked]);
+  };
+  return (
+    <form onSubmit={submit} className="stack form-gap">
+      <SearchField className="secs-find" placeholder="Search sections" value={query} onChange={setQuery} announcement={wanted === "" ? "" : found.length + " found"} />
+      {found.length > 0 ? (
+        <ul className="secs-picks">
+          {found.map(({ name, label, kind }) => (
+            <li key={name}>
+              <label>
+                <input type="checkbox" checked={picked.includes(name)} onChange={(event) => setPicked(event.target.checked ? [...picked, name] : picked.filter((one) => one !== name))} />
+                <span>
+                  <b>{label}</b>
+                  <span>{SECTION_KINDS[kind].label}</span>
+                </span>
+                {used.has(name) ? <em>{usedWords}</em> : null}
+              </label>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="secs-none">{sections.length === 0 ? "The library is empty. Write your own." : "Nothing found."}</p>
+      )}
+      <div className="acts end secs-foot">
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={picked.length === 0 || busy}>
+          {picked.length > 1 ? "Add " + picked.length : "Add"}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -3102,7 +3102,6 @@ src/app/(staff)/setup/sections/_components/AddSectionForm.tsx — What a new sec
 src/app/(staff)/setup/sections/_components/SectionUserNames.tsx — The templates that print a section and the services it is the scope of work of, by name
 src/app/(staff)/setup/sections/_components/SectionsTable.test.tsx — Test: 50 a page, search and kind together, the empty library, where each section is used
 src/app/(staff)/setup/sections/_components/SectionsTable.tsx — The section library
-src/app/(staff)/setup/sections/_components/StartChoice.tsx — How a section starts in a template
 src/app/(staff)/setup/sections/_components/UsedInButton.tsx — Where a section is used, in its row
 
 ## src/app/(staff)/setup/sections/_lib
@@ -3118,25 +3117,22 @@ src/app/(staff)/setup/templates/page.test.tsx — Tests for the subtitle count a
 
 ## src/app/(staff)/setup/templates/[id]
 src/app/(staff)/setup/templates/[id]/page.test.ts — tests that the template page has only the shared Back
-src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; History and Preview PDF sit in the page head, Save in the bar at the foot
-src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save template sits in the bar after the text and submits the form; the menu needs its permission
+src/app/(staff)/setup/templates/[id]/page.tsx — A template's page: its sections and paper (TemplateEditor), or the card of a Word template; History and Preview PDF in the head
+src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: everything that prints is given as sections, who may change what, and the notes of an older conversion
 
 ## src/app/(staff)/setup/templates/[id]/_components
-src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor, and the bar at its foot: Save, and which version it makes
-src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsCard.tsx — The Details card of the template editor: folds to one line, opens on a refused field
+src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — The page of a template: its head with the menu, the list and the paper, and Publish at the foot
+src/app/(staff)/setup/templates/[id]/_components/TemplateSections.tsx — The left side of the page: the list of its sections, with everything that can be done with one; each is a change of the text in the editor
+src/app/(staff)/setup/templates/[id]/_components/SectionSettingsDialog.tsx — The settings of one section: name, kind, how it starts, a new page, and under More its rule and who it prints for
+src/app/(staff)/setup/templates/[id]/_components/TemplateDetailsDialog.tsx — Name, category, page size, font, margins and description of a template, from the page's menu
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.tsx — holds the version the page is showing for all its forms and lets their saves wait for each other; moves on with the page's own saves only, never with a refresh
 src/app/(staff)/setup/templates/[id]/_components/TemplateVersionProvider.test.tsx — Test: a refresh does not move the version, the page's own save does
 src/app/(staff)/setup/templates/[id]/_components/template-version-context.ts — the context behind TemplateVersionProvider
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
-src/app/(staff)/setup/templates/[id]/_components/SectionList.tsx — The sections beside the text: pick one, add one, and its settings below
-src/app/(staff)/setup/templates/[id]/_components/SectionList.test.tsx — Tests for the list, its settings and the answers a rule offers
-src/app/(staff)/setup/templates/[id]/_components/SectionSettings.tsx — Name, use, rule, up, down and remove for the chosen section
-src/app/(staff)/setup/templates/[id]/_components/ClauseNote.tsx — For a section that is a standard clause: what that means, and Make my own copy
-src/app/(staff)/setup/templates/[id]/_components/ClauseNote.test.tsx — Tests the copy, a section removed meanwhile, and refusals
 src/app/(staff)/setup/templates/[id]/_components/SectionRuleFields.tsx — The field that turns a section on
 src/app/(staff)/setup/templates/[id]/_components/RuleAnswerFields.tsx — The answer that turns it on: picked from a list when the field has fixed answers, else a test with words
 src/app/(staff)/setup/templates/[id]/_components/NewQuestionField.tsx — Adds a question that only decides a section
-src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Turn headings into sections": shows the split, then makes it
+src/app/(staff)/setup/templates/[id]/_components/SplitByHeadings.tsx — "Split at its headings", for a section with headings: shows the sections, then makes them
 src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx — Preview PDF for a template with sections: starts with what the rules give for the sample company, and prints what is ticked
 src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.test.tsx — Test: a tick starts as its rule decides and one click changes it
 src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx — One field on the Field types card: label, type and choice options
@@ -3144,11 +3140,10 @@ src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.test.tsx — Test:
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.test.tsx — Tests for the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.people.test.tsx — Tests the person and fee settings on the Field types card
 src/app/(staff)/setup/templates/[id]/_components/FieldTypesCard.tsx — Field types card on the template page: set each value's type, choices, who may be picked and the fee's service
-src/app/(staff)/setup/templates/[id]/_components/TemplateResolutionsCard.tsx — "Resolutions in this template": what each new document starts with, saved as a version
 src/app/(staff)/setup/templates/[id]/_components/OlderConversionNote.tsx — Says that a template was converted before the look of dates and names was carried over from Word, and what can be done now
 src/app/(staff)/setup/templates/[id]/_components/CloseOlderConversion.tsx — "It is corrected": closes that note for a template corrected by hand
 src/app/(staff)/setup/templates/[id]/actions/close-older-conversion-action.ts — Server action behind "It is corrected"
-src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests the repeat and rule-per-person settings of a section, and the settings of a signature block
+src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.test.tsx — Tests who a section prints for, in its settings
 src/app/(staff)/setup/templates/[id]/_components/SectionRepeatFields.tsx — What a section repeats for (each director, shareholder, contact or resolution) and, for people, the rule that says for whom it prints
 src/app/(staff)/setup/templates/[id]/_components/SignatureSettings.tsx — The settings of the signature block that is selected in the text: what the person signs as, and its lines
 src/app/(staff)/setup/templates/[id]/_components/AgreementSettings.tsx — The settings of the agreement block that is selected in the text: new page for the services, or the fixed words of the fee table or companies
@@ -3158,33 +3153,38 @@ src/app/(staff)/setup/templates/[id]/_components/PageLetterFields.tsx — The fo
 src/app/(staff)/setup/templates/[id]/_components/PageMarginFields.tsx — "Page margins" in the template editor: the workspace's, or four of the template's own
 
 ## src/app/(staff)/setup/templates/[id]/_lib
-src/app/(staff)/setup/templates/[id]/_lib/use-remembered-fold.ts — Whether a card is folded, remembered in this browser; something that needs attention opens it
 src/app/(staff)/setup/templates/[id]/_lib/rule-field-options.ts — The fields a rule may test, for its select
 src/app/(staff)/setup/templates/[id]/_lib/rule-answers.ts — The fixed answers of a field, or null when anything can be typed
 src/app/(staff)/setup/templates/[id]/_lib/start-rule.ts — The rule a field starts with when it is chosen
 src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.ts — The rules a field with fixed answers can have, for one select
 src/app/(staff)/setup/templates/[id]/_lib/rule-answer-options.test.ts — Tests for it, over every stored code
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.ts — Lets the saves of one page wait for each other, each carrying the version the last one made
+src/app/(staff)/setup/templates/[id]/_lib/use-template-page.ts — What was changed on the page, details and text, and its one save: Publish
+src/app/(staff)/setup/templates/[id]/_lib/template-rows.ts — The rows of the list, read from the text in the editor
+src/app/(staff)/setup/templates/[id]/_lib/template-rows.test.ts — Tests what a row says, and which sections follow the library
+src/app/(staff)/setup/templates/[id]/_lib/template-values.ts — The details of a template as its page holds them
+src/app/(staff)/setup/templates/[id]/_lib/new-template-section.ts — A section that is only in this template, from the Add section dialog
+src/app/(staff)/setup/templates/[id]/_lib/split-section.ts — The sections a section can be cut into at its headings, or null
 src/app/(staff)/setup/templates/[id]/_lib/save-queue.invariants.test.ts — Property test: one page never conflicts with itself, and a failed save holds up none
-src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Save template: saving, "Saving makes version 5", or saved
+src/app/(staff)/setup/templates/[id]/_lib/save-status-text.ts — The line beside Publish: publishing, "Publishing makes version 5", or which one is published
 src/app/(staff)/setup/templates/[id]/_lib/save-status-text.test.ts — Tests for it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.test.ts — Tests that an unchanged option keeps the value behind it
 src/app/(staff)/setup/templates/[id]/_lib/read-option-lines.ts — The options typed one per line, each with the value behind it
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet. Refuses when the page is out of date.
-src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template (refuses a save with no page version; returns the new one)
-src/app/(staff)/setup/templates/[id]/actions/get-clause-wording-action.ts — Server action: the wording of a standard clause, for Make my own copy
+src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — Server action: publishes a template, details and text (refuses a save with no page version; returns the new one)
+src/app/(staff)/setup/templates/[id]/actions/load-section-wordings-action.ts — Server action: the wording of sections of the library that are about to go in
+src/app/(staff)/setup/templates/[id]/actions/share-section-action.ts — Server action: puts a section of the template in the library and gives back the link to it
 src/app/(staff)/setup/templates/[id]/actions/save-actions-version.test.ts — Test: the three template saves pass the page's version on and refuse a missing or bad one
 src/app/(staff)/setup/templates/[id]/actions/save-field-types-action.ts — Server action: save a template's field types (refuses a save with no page version; returns the new one)
-src/app/(staff)/setup/templates/[id]/actions/save-template-resolutions-action.ts — Server action: save the resolutions a template starts with
 
 ## src/app/(staff)/setup/templates/[id]/preview
 src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF, with the sections ticked in the link (?on=, ?off=)
 src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a Word template, saved by the browser.
 
 ## src/app/(staff)/setup/templates/_components
-src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
+src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — New template: name and category, then its page with an empty list
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table, paged: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right; a "…" menu per row
 src/app/(staff)/setup/templates/_components/OlderConversionChip.tsx — The filter "Older conversion" of the template list with its number, a link; not there without any
 src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words, the category pill and the row menu
@@ -3207,17 +3207,6 @@ src/app/(staff)/setup/templates/actions/create-template-action.ts — server act
 src/app/(staff)/setup/templates/actions/duplicate-template-action.ts — server action: duplicate a template and return the copy's id
 src/app/(staff)/setup/templates/actions/load-template-switch-action.ts — server action: what turning a template on or off changes now
 src/app/(staff)/setup/templates/actions/switch-template-action.ts — server action: turn it on or off as the dialog showed it
-## src/app/(staff)/setup/templates/new-from-sections
-src/app/(staff)/setup/templates/new-from-sections/page.tsx — New from sections: a new template from sections of other ones; refused without `templates:create`
-src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.tsx — The screen: templates at the left, the new template at the right, the bar with Create template; holds the picks
-src/app/(staff)/setup/templates/new-from-sections/_components/ComposeForm.test.tsx — Tests its order, missing parts, question clashes, what is sent, refusals and lost references
-src/app/(staff)/setup/templates/new-from-sections/_components/SourceCard.tsx — One template with a tick for each section; a section that cannot be used says why
-src/app/(staff)/setup/templates/new-from-sections/_components/PickedRow.tsx — One picked section: own copy or standard clause, up and down
-src/app/(staff)/setup/templates/new-from-sections/_lib/compose-status.ts — The line beside Create template, and whether it can be pressed
-src/app/(staff)/setup/templates/new-from-sections/_lib/swap-picks.ts — Moves one pick up or down
-src/app/(staff)/setup/templates/new-from-sections/_lib/swap-picks.test.ts — Property test for it
-src/app/(staff)/setup/templates/new-from-sections/_lib/switched-off-note.ts — What the page says before a template is made from one that is switched off
-src/app/(staff)/setup/templates/new-from-sections/actions/compose-template-action.ts — Server action: make the template and return its id
 
 ## src/app/(staff)/setup/users
 src/app/(staff)/setup/users/page.tsx — Users: staff table with roles, and the invite dialog

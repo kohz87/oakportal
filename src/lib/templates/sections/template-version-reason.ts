@@ -14,7 +14,7 @@ export const TEMPLATE_VERSION_REASON_LABELS = {
   duplicated: "Duplicated",
   composed: "Made from sections",
   // A section of it became a standard clause while another template was made from it.
-  shared: "Section made a standard clause",
+  shared: "Section saved to the library",
   converted: "Converted from Word",
   // details: switchRecordSchema.
   switched_on: "Turned on in place of the Word template",

@@ -10,9 +10,9 @@ import { OAK_SECTION } from "./oak-node-schemas";
 import type { SectionNode } from "./sectioned-doc-schema";
 import { trimTitle } from "./trim-title";
 
-// A proposal to cut a template without sections at its headings, or null when there is nothing to cut. The cut is at the largest heading
-// that is used at least twice (else the largest there is), never inside a repeat. Every section is required and no block changes, so the
-// template still prints exactly the same.
+// A proposal to cut words without sections at their headings, or null when there is nothing to cut. The cut is at the largest heading
+// that is used at least twice (else the largest there is), never inside a repeat. Every section is always on and no block changes, so they
+// still print exactly the same.
 export function splitByHeadings(doc: TiptapNode, makeId: () => string): SectionNode[] | null {
   const blocks = doc.content ?? [];
   if (listSections(doc).length > 0) return null;

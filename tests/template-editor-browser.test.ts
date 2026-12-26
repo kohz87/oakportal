@@ -28,12 +28,11 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
   let browser: Browser;
   let page: Page;
   let open: (props: TemplateScreenProps) => Promise<void>;
-  let reload: () => Promise<void>;
   beforeAll(async () => {
     browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
     page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 1000 });
-    ({ open, reload } = await openTemplateScreen(page));
+    ({ open } = await openTemplateScreen(page));
   }, 60_000);
   afterAll(() => browser?.close());
 
@@ -122,6 +121,7 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
   it("what belongs together in the toolbar stays on one row at any width, and no line stands alone at the end of a row", async () => {
     await open({ contentJson: RESOLUTION });
     await page.click(".tpl-paper .oak-field");
+    await page.click(".tpl-toolbar-wrap > [aria-expanded]");
     try {
       await fc.assert(
         fc.asyncProperty(fc.integer({ min: 610, max: 2200 }), async (width) => {
@@ -129,10 +129,10 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
           const seen = await page.$eval(".tpl-toolbar", (bar) => ({
             lines: bar.querySelectorAll(".tpl-sep").length,
             room: bar.clientWidth - 20,
-            groups: [...bar.children].map((group) => ({ wide: [...group.children].reduce((sum, one) => sum + one.getBoundingClientRect().width + 6, -6), rows: new Set([...group.children].map((one) => Math.round((one.getBoundingClientRect().top + one.getBoundingClientRect().bottom) / 2))).size })),
+            groups: [...bar.querySelectorAll(".tpl-group")].map((group) => ({ wide: [...group.children].reduce((sum, one) => sum + one.getBoundingClientRect().width + 6, -6), rows: new Set([...group.children].map((one) => Math.round((one.getBoundingClientRect().top + one.getBoundingClientRect().bottom) / 2))).size })),
           }));
           expect(seen.lines).toBe(0);
-          expect(seen.groups).toHaveLength(6);
+          expect(seen.groups).toHaveLength(9);
           for (const { wide, rows } of seen.groups) if (wide <= seen.room - 1) expect(rows).toBe(1);
         }),
         { numRuns: 25 },
@@ -230,9 +230,16 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     expect(seen).toEqual([fieldPlaceholder("signerRole", null)]);
   });
 
+  // The details of the template, from its menu.
+  const openDetails = async () => {
+    await page.click('[aria-label^="More actions for"]');
+    await (await page.waitForSelector("::-p-xpath(//button[text()='Details'])"))!.click();
+    await page.waitForSelector("input[name=name]");
+  };
+
   it("the words of the workspace's margins fit their box at 1440 px", async () => {
-    await setRoom("1211px");
-    await open({ contentJson: RESOLUTION, isNew: true, margins: { top: 25.4, right: 19.5, bottom: 25.4, left: 19.5 } });
+    await open({ contentJson: RESOLUTION, margins: { top: 25.4, right: 19.5, bottom: 25.4, left: 19.5 } });
+    await openDetails();
     const [shown, needs, room] = await page.evaluate(() => {
       const box = [...document.querySelectorAll("select")].find((one) => one.selectedOptions[0]!.text.startsWith("Workspace"))!;
       const { font, paddingLeft, paddingRight } = getComputedStyle(box);
@@ -242,9 +249,9 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     });
     expect(shown).toBe("Workspace (25.4, 19.5, 25.4, 19.5 mm)");
     expect(needs).toBeLessThan(room);
-    await open({ contentJson: RESOLUTION, isNew: true, margins: { top: 25, right: 25, bottom: 25, left: 25 } });
+    await open({ contentJson: RESOLUTION, margins: { top: 25, right: 25, bottom: 25, left: 25 } });
+    await openDetails();
     expect(await page.$$eval("select", (all) => all.map((one) => one.selectedOptions[0]!.text))).toContain("Workspace (25 mm)");
-    await setRoom("");
   });
 
   it("lines break where they do in the made document when each value is as long as its label, for any text, font, page size and margins", async () => {
@@ -310,46 +317,22 @@ describe.skipIf(!existsSync(chromePath()))("the template editor in Chrome", () =
     await setRoom("");
   });
 
-  const DETAILS = ".tpl-fold-btn";
-  const card = () => page.evaluate((button) => ({ open: document.querySelector(button)!.getAttribute("aria-expanded"), name: document.querySelector("input[name=name]")!.checkVisibility(), line: document.querySelector(".tpl-fold .s")!.textContent }), DETAILS);
-
-  it("Details is one line for a template that is there, opens by keyboard, and stays as each person left it", async () => {
-    await reload();
+  it("Details are published with the text, say under the name what was changed, and open on a refused field", async () => {
     await open({ contentJson: RESOLUTION });
-    expect(await card()).toEqual({ open: "false", name: false, line: "ZZ UX TEST letter · Letter · A4 · Arial 10 pt" });
-    await page.focus(DETAILS);
-    await page.keyboard.press("Enter");
-    await settle();
-    expect(await card()).toMatchObject({ open: "true", name: true });
-    await reload();
-    await open({ contentJson: RESOLUTION });
-    expect(await card()).toMatchObject({ open: "true" });
-    await open({ contentJson: RESOLUTION, userId: "zz-other" });
-    expect(await card()).toMatchObject({ open: "false" });
-    await open({ contentJson: doc(line()), isNew: true, userId: "zz-other" });
-    expect(await card()).toMatchObject({ open: "true", name: true });
-  });
-
-  it("folded Details are saved too, say what was changed, and open on a refused field with the keyboard in it", async () => {
-    await open({ contentJson: RESOLUTION, userId: "zz-third" });
-    await page.click(DETAILS);
+    const about = () => page.$eval(".head", (one) => one.textContent);
+    expect(await about()).toContain("Letter, A4, Arial 10.");
+    await openDetails();
     await page.type("input[name=name]", " B");
     await page.select("select[name=pageSize]", "LETTER");
-    await page.click(DETAILS);
-    await settle();
-    expect((await card()).line).toBe("ZZ UX TEST letter B · Letter · Letter · Arial 10 pt");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("input[name=name]", { hidden: true });
+    expect(await about()).toContain("ZZ UX TEST letter B");
+    expect(await about()).toContain("Letter, Letter, Arial 10.");
     await page.evaluate(() => void ((window as unknown as { refuse: unknown }).refuse = { error: "Check the form.", fieldErrors: { name: ["ZZ This name is taken."] } }));
-    const save = async () => {
-      await page.click("button[form=template-form]");
-      await settle();
-    };
-    await save();
-    expect(await page.evaluate(() => (window as unknown as { sent: Record<string, string>[] }).sent.at(-1))).toMatchObject({ name: "ZZ UX TEST letter B", pageSize: "LETTER", category: "LETTER" });
-    expect(await card()).toMatchObject({ open: "true", name: true });
-    expect(await page.evaluate(() => document.activeElement?.getAttribute("name"))).toBe("name");
-    // Folded again over the same refusal, the next one opens it again.
-    await page.click(DETAILS);
-    await save();
-    expect(await card()).toMatchObject({ open: "true" });
+    await page.click(".tpl-save-row .btn.p");
+    await page.waitForSelector("input[name=name]");
+    expect(await page.$eval(".modal", (one) => one.textContent)).toContain("ZZ This name is taken.");
+    expect(await page.evaluate(() => (window as unknown as { sent: Record<string, unknown>[] }).sent.at(-1))).toMatchObject({ name: "ZZ UX TEST letter B", pageSize: "LETTER", category: "LETTER", contentJson: "", seenVersion: 3 });
+    await page.evaluate(() => void delete (window as unknown as { refuse?: unknown }).refuse);
   });
 });

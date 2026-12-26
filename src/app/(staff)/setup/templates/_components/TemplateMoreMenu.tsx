@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { MoreMenu, useToast } from "@/components/ui";
 import { SWITCH_LABELS } from "@/lib/templates/switch/switch-labels";
 import type { TemplateSwitchKind } from "@/lib/templates/switch/template-switch-types";
@@ -19,11 +19,13 @@ export interface TemplateMoreMenuProps {
   canDuplicate: boolean;
   /** What turning it on or off means, for people who may change templates. */
   switchKind?: TemplateSwitchKind;
+  /** Entries before the others, for the template's own page. */
+  before?: (close: () => void) => ReactNode;
 }
 
 // The "…" menu of a template, in its list row and on its page. Duplicate opens the copy through a link of its own, so
 // UnsavedChangesGuard asks first when the page has unsaved work (it catches links, not router.push).
-export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canDuplicate, switchKind }: TemplateMoreMenuProps) {
+export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canDuplicate, switchKind, before }: TemplateMoreMenuProps) {
   const { toast } = useToast();
   const [pending, start] = useTransition();
   const [switching, setSwitching] = useState(false);
@@ -51,6 +53,7 @@ export function TemplateMoreMenu({ templateId, name, editHref, historyHref, canD
       <MoreMenu label={"More actions for " + name}>
         {(close) => (
           <>
+            {before?.(close)}
             {editHref ? (
               <Link href={editHref} onClick={close}>
                 Edit

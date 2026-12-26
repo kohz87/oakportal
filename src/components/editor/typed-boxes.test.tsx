@@ -15,7 +15,7 @@ import { buildEditorExtensions } from "./src/components/editor/editor-extensions
 import { PageMarginFields } from "./src/app/(staff)/setup/templates/[id]/_components/PageMarginFields";
 function Screen() {
   const [margins, setMargins] = useState({ top: 25.4, right: 25.4, bottom: 25.4, left: 25.4 });
-  const editor = useEditor({ extensions: buildEditorExtensions({ sections: true }), content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ words" }] }] }, onUpdate: ({ editor }) => (window.look = editor.getJSON().content[0].attrs.look) });
+  const editor = useEditor({ extensions: buildEditorExtensions({ sections: true }), content: { type: "doc", content: [{ type: "oakSection", attrs: { id: "a", title: "ZZ", use: "required", rule: null, numbered: false, pageBreakBefore: false, repeat: null }, content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ words" }] }] }] }, onUpdate: ({ editor }) => (window.look = editor.getJSON().content[0].content[0].attrs.look) });
   window.margins = margins;
   return editor ? <><SpacingMenu editor={editor} /><button>Outside</button><EditorContent editor={editor} /><PageMarginFields value={margins} workspace={margins} onChange={setMargins} /></> : null;
 }

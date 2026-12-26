@@ -38,8 +38,8 @@ const EXPECTED: Record<string, number> = {
   "src/app/(staff)/setup/templates/[id]/_components/FieldTypeRow.tsx": 1,
   // The sections to print in a template's preview: several picks from a list.
   "src/app/(staff)/setup/templates/[id]/_components/PreviewWithSections.tsx": 1,
-  // The sections of a template that go into a new one: several picks from a list.
-  "src/app/(staff)/setup/templates/new-from-sections/_components/SourceCard.tsx": 1,
+  // The sections of the library that go into a template or a document: several picks from a list.
+  "src/components/sections/LibraryPicks.tsx": 1,
   "src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx": 1,
   // The permission grid stays checkboxes: it is a grid of several picks, not a set of on/off settings.
   "src/app/(staff)/setup/roles/_components/PermissionRow.tsx": 1,

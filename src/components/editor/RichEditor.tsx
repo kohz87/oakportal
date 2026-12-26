@@ -2,43 +2,53 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
-import { buildEditorExtensions } from "./editor-extensions";
-import { EditorToolbar } from "./EditorToolbar";
-import { SideBySide } from "./SideBySide";
-import type { PartialOption } from "./PartialMenu";
+import { cx } from "@/components/ui/cx";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { letterRule } from "@/lib/templates/letter/letter-rule";
+import { letterVars } from "@/lib/templates/letter/letter-vars";
+import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
+import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
+import { readLetter } from "@/lib/templates/letter/read-letter";
 import { marginVars } from "@/lib/templates/margins/margin-vars";
 import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
 import type { PageMargins } from "@/lib/templates/template-page-css";
-import { letterVars } from "@/lib/templates/letter/letter-vars";
-import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
-import { letterRule } from "@/lib/templates/letter/letter-rule";
-import { readLetter } from "@/lib/templates/letter/read-letter";
-import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
-import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+import { buildEditorExtensions } from "./editor-extensions";
+import type { PartialOption } from "./PartialMenu";
+import { pieceRanges } from "./piece-ranges";
+import { TemplateToolbar } from "./TemplateToolbar";
+import { useSideHeight } from "./use-side-height";
 
 export interface RichEditorProps {
   initialJson: unknown;
   onChange: (json: JSONContent) => void;
-  partials: readonly PartialOption[];
-  /** Turns sections on, and draws this beside the text (the template editor's section list). */
-  side?: (editor: Editor) => ReactNode;
+  /** The sections of the library, to put one among other words. */
+  sections: readonly PartialOption[];
+  onLibrary: (name: string) => void;
+  /** Says something in passing: why a control did nothing, or that wording follows the library. */
+  say: (words: string) => void;
+  /** What stands beside the text: the list of its sections. */
+  side: (editor: Editor) => ReactNode;
   /** The page it prints on: its size, and the margins of a text without its own. */
-  paper?: { pageSize: string; margins: PageMargins };
+  paper: { pageSize: string; margins: PageMargins };
+  /** Somebody who may not change templates reads the text. */
+  canEdit: boolean;
   /** Given the editor once it is there, for controls that stand elsewhere on the screen. */
-  onReady?: (editor: Editor) => void;
+  onReady: (editor: Editor) => void;
 }
 
 const LETTER_WIDTH = { "--doc-width": "8.5in" } as CSSProperties;
 
-// The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
-// nothing inside the editor scrolls on its own.
-export function RichEditor({ initialJson, onChange, partials, side, paper, onReady }: RichEditorProps) {
+// The editor of a template: the list of its sections at the left and the paper at the right, with a sticky toolbar above it. The page scrolls; nothing in it scrolls on its own, and the list follows along.
+export function RichEditor({ initialJson, onChange, sections, onLibrary, say, side, paper, canEdit, onReady }: RichEditorProps) {
   const [opened] = useState(() => (isTiptapNode(initialJson) ? readLetter(initialJson) : undefined));
+  const [tell] = useState(() => () => say("Its words follow the library. Make its own copy to change them here."));
+  const sideRef = useSideHeight();
   const editor = useEditor({
-    extensions: buildEditorExtensions({ sections: side !== undefined, follows: letterRule(opened) === "now" }),
+    extensions: buildEditorExtensions({ sections: { onLinked: tell }, follows: letterRule(opened) === "now" }),
     content: opened as JSONContent | undefined,
     immediatelyRender: false,
-    onCreate: ({ editor: ready }) => onReady?.(ready),
+    editable: canEdit,
+    onCreate: ({ editor: ready }) => onReady(ready),
     shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
     // Only a change the person made counts. On first focus the editor adds an empty last line by itself (after a table, list or
@@ -48,13 +58,19 @@ export function RichEditor({ initialJson, onChange, partials, side, paper, onRea
     },
   });
   const letter = pageLetterOf(editor?.state.doc);
-  const page = (
-    <div className="tpl-editor">
-      <EditorToolbar editor={editor} partials={partials} sections={side !== undefined} page={side ? (letter ?? DEFAULT_LETTER) : undefined} />
-      <div className="tpl-paper" style={{ ...letterVars(letter), ...marginVars(ownMarginsOf(editor?.state.doc) ?? paper?.margins ?? null) }}>
-        <EditorContent editor={editor} />
+  const isEmpty = editor !== null && editor.state.doc.textContent.trim() === "" && !pieceRanges(editor.state.doc).some((one) => one.attrs);
+  return (
+    <div className="tpl-two tpl-follow" style={paper.pageSize === "LETTER" ? LETTER_WIDTH : undefined}>
+      <div className="tpl-side" ref={sideRef}>
+        {editor ? side(editor) : null}
+      </div>
+      <div className="tpl-editor">
+        {canEdit ? <TemplateToolbar editor={editor} page={letter ?? DEFAULT_LETTER} sections={sections} onLibrary={onLibrary} say={say} /> : null}
+        <div className={cx("tpl-paper", isEmpty && "tpl-paper-empty")} style={{ ...letterVars(letter), ...marginVars(ownMarginsOf(editor?.state.doc) ?? paper.margins) }}>
+          {isEmpty ? <p className="tpl-start">Nothing here yet. Add the first section, and it shows here as it prints.</p> : null}
+          <EditorContent editor={editor} />
+        </div>
       </div>
     </div>
   );
-  return side ? <SideBySide side={editor ? side(editor) : null} style={paper?.pageSize === "LETTER" ? LETTER_WIDTH : undefined}>{page}</SideBySide> : page;
 }

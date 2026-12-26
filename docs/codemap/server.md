@@ -462,15 +462,6 @@ src/server/templates/count-templates.ts — counts all live templates (needs tem
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
 src/server/templates/duplicate-template.ts — Independent copy of a template at version 1, with new section ids; a Word template's file is copied to a stored file of its own
-src/server/templates/compose/compose-template.ts — New template from picked sections, own copies or standard clauses, in one transaction
-src/server/templates/compose/share-sections.ts — Makes sections standard clauses and lets their template use them, in the caller's transaction
-src/server/templates/compose/check-picks.ts — Refuses picks the screen would not offer; gives the ones that make a clause
-src/server/templates/compose/picked-blocks.ts — The blocks a pick has in the new template
-src/server/templates/compose/compose-input-schema.ts — What the screen sends
-src/server/templates/compose/compose-source.ts — One stored template as something to pick from
-src/server/templates/compose/list-compose-sources.ts — Every live template with its parts, for the screen
-src/server/templates/compose/load-clauses.ts — Live standard clauses: wording and label by reference name
-src/server/templates/compose/get-clause-wording.ts — A clause's published wording, for a template's own copy
 src/server/templates/prepare-template-save.ts — prepareTemplateWrite with the questions of the template's standard clauses; every template save uses it
 src/server/templates/free-partial-name.ts — The next free reference name
 src/server/templates/copy-template-name.ts — "Copy of <name>", cut to 200 characters
@@ -484,7 +475,6 @@ src/server/templates/insert-partial.ts — partial insert, its first version and
 src/server/templates/insert-template.ts — Inserts a template, its first version and its audit entry in the caller's transaction
 src/server/templates/letterhead-image-uri.ts — letterhead image as a data URI
 src/server/templates/letterhead-print.ts — letterhead for the PDF renderer
-src/server/templates/list-partials.ts — lists live partials with search and category
 src/server/templates/list-presets.ts — presets with their template ids in order
 src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first, marking Oakcloud Word templates. The HTML body is not loaded
 src/server/templates/lock-template.ts — locks one template row until the transaction ends, so two saves cannot both pass the page check
@@ -504,7 +494,6 @@ src/server/templates/prepare-template-write.ts — What a save stores next to th
 src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited. Also the file of an older version.
 src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
-src/server/templates/preview-resolutions.ts — A template for its preview, with the resolutions it starts with
 src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the Keeps the new version; refuses when the page is out of date.
 src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
@@ -517,6 +506,8 @@ src/server/templates/templates-using-partial.ts — the same for someone who may
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
 src/server/templates/update-partial.ts — saves a partial (with no wording sent, the draft is published); refuses when the page is out of date; refuses a rename while in use (after the page check); refuses an empty partial; saves at the same moment wait their turn; keeps the new version
 src/server/templates/update-template.ts — saves a template and keeps the new version; refuses when the page is out of date; saves at the same moment wait their turn
+src/server/templates/library/load-section-wordings.ts — The wording of sections that are about to go into a template; refuses one that is gone or is still a Word file
+src/server/templates/template-as-sections.ts — A template as its page and preview show it: old resolutions and loose text as sections; writes nothing
 src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
 src/server/vault/assert-vault-company.ts — The company must exist and be live in the workspace (the caller's scope applies)
@@ -3022,7 +3013,6 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/templates/load-template-field-specs.ts — The values a template asks for, with their types, for the Field types card
 src/server/templates/save-template-field-types.ts — Saves field types on a template: permission, audit entry, new version kept; refuses when the page is out of date
-src/server/templates/save-template-resolutions.ts — Saves the resolutions a template starts with: permission, audit entry, new version
 src/server/templates/list-clause-choices.ts — The standard clauses a resolution can be made from, those for resolutions first
 src/server/templates/prints-directors-fees.ts — Whether a template prints directors' fees, so it may name its year question
 src/server/forms/apply-field-key-rename.ts — Inside a transaction: renames a question key and every rule, date, template and setting that names it

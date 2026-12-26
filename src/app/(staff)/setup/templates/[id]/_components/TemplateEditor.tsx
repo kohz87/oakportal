@@ -1,99 +1,146 @@
 "use client";
 
-import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { useContext, useState } from "react";
-import type { Editor, JSONContent } from "@tiptap/react";
-import { Button, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import type { Editor } from "@tiptap/react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
-import { setPageMargins } from "@/components/editor/set-page-margins";
-import { ownMarginsOf } from "@/lib/templates/margins/own-margins-of";
-import type { PageMargins } from "@/lib/templates/template-page-css";
-import { setPageLetter } from "@/components/editor/set-page-letter";
+import { paragraphNode } from "@/components/editor/paragraph-node";
+import { RichEditor } from "@/components/editor/RichEditor";
+import { SECTION_VIEW } from "@/components/editor/section-view";
+import { Button, Dialog, PageHead, UnsavedChangesGuard, useToast } from "@/components/ui";
+import type { FieldSpec } from "@/lib/templates/fields/field-spec";
+import { DOCUMENT_FONTS } from "@/lib/templates/letter/document-fonts";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
 import { pageLetterOf } from "@/lib/templates/letter/page-letter-of";
-import { RichEditor } from "@/components/editor/RichEditor";
-import type { FieldSpec } from "@/lib/templates/fields/field-spec";
-import type { PartialOption } from "@/components/editor/PartialMenu";
-import type { TemplateActionState } from "../../../_lib/template-action-state";
-import { PageLetterFields } from "./PageLetterFields";
-import { PageMarginFields } from "./PageMarginFields";
-import { SectionList } from "./SectionList";
-import { DETAIL_KEYS, TemplateDetailsCard } from "./TemplateDetailsCard";
+import type { TemplateSwitchKind } from "@/lib/templates/switch/template-switch-types";
+import type { PageMargins } from "@/lib/templates/template-page-css";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import type { LibrarySection } from "@/server/templates/library/list-library-sections";
+import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_LABELS } from "../../../_lib/template-options";
+import { TemplateMoreMenu } from "../../_components/TemplateMoreMenu";
 import { saveStatusText } from "../_lib/save-status-text";
-import { saveTemplateAction } from "../actions/save-template-action";
-import { TemplateVersionContext } from "./template-version-context";
+import { useTemplatePage } from "../_lib/use-template-page";
+import { loadSectionWordingsAction } from "../actions/load-section-wordings-action";
+import { TemplateDetailsDialog } from "./TemplateDetailsDialog";
+import { TemplateSections } from "./TemplateSections";
 
 export interface TemplateEditorProps {
-  template: {
-    id: string;
-    name: string;
-    description: string | null;
-    category: string;
-    pageSize: string;
-    contentJson: unknown;
-  };
-  partials: readonly PartialOption[];
-  /** The questions the saved template asks, with their types: a section's rule offers their answers. */
+  template: { id: string; name: string; description: string | null; category: string; pageSize: string; isActive: boolean };
+  /** Its text with everything it prints as a section. */
+  doc: TiptapNode;
+  /** That text is not stored this way yet. */
+  turned: boolean;
+  library: readonly LibrarySection[];
+  /** The wording of the library's sections that are in it, by reference name. */
+  words: Readonly<Record<string, TiptapNode>>;
+  /** The questions the published template asks, with their types: a section's rule offers their answers. */
   specs: readonly FieldSpec[];
   /** The page margins it prints with while it has none of its own. */
   workspaceMargins: PageMargins;
-  /** Just made and still empty. */
-  isNew: boolean;
-  /** Who is signed in. */
-  userId: string | null;
+  can: { update: boolean; duplicate: boolean; share: boolean };
+  switchKind?: TemplateSwitchKind;
+  /** The buttons of the head, before its menu. */
+  actions: ReactNode;
+  /** What stands between the head and the sections. */
+  note?: ReactNode;
+  /** The types of its fields, which are saved on their own. */
+  fieldTypes: ReactNode;
 }
 
-const INITIAL: TemplateActionState = {};
-
-// The template form: details, the sections and the document editor. The bar at the foot says which version saving makes. The document is posted as JSON in a hidden field.
-export function TemplateEditor({ template, partials, specs, workspaceMargins, isNew, userId }: TemplateEditorProps) {
-  const [json, setJson] = useState<JSONContent | null>(null);
+// The page of a template: the list of its sections, the paper beside it, and Publish at the foot. What it is called and how its page looks is under Details in its menu.
+export function TemplateEditor({ template, doc, turned, library, words: loaded, specs, workspaceMargins, can, switchKind, actions, note, fieldTypes }: TemplateEditorProps) {
+  const { toast } = useToast();
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [pageSize, setPageSize] = useState(template.pageSize);
-  // The document editor is not a form field: its text is compared with what the last successful save sent, so typing
-  // while a save is on its way still counts as unsaved.
-  const [savedText, setSavedText] = useState("");
-  const token = useContext(TemplateVersionContext);
-  const save = async (previous: TemplateActionState, formData: FormData) => {
-    const result = await token.save(
-      (seenVersion) => {
-        formData.set("seenVersion", String(seenVersion));
-        return saveTemplateAction(previous, formData);
-      },
-      (saved) => saved.seen?.version,
-    );
-    if (result.ok) setSavedText(String(formData.get("contentJson") ?? ""));
-    return result;
+  const [words, setWords] = useState<ReadonlyMap<string, TiptapNode>>(() => new Map(Object.entries(loaded)));
+  const [showing, setShowing] = useState<"details" | "types" | null>(null);
+  const page = useTemplatePage({ id: template.id, loaded: { name: template.name, description: template.description ?? "", category: template.category, pageSize: template.pageSize }, doc, turned });
+  const { values, state } = page;
+  useEffect(() => {
+    editor?.view.dispatch(editor.state.tr.setMeta(SECTION_VIEW, { words }).setMeta("addToHistory", false));
+  }, [editor, words]);
+  const say = (message: string) => toast(message, { key: "template-sections" });
+  const learn = (more: Record<string, TiptapNode>) => setWords((now) => new Map([...now, ...Object.entries(more)]));
+  const need = async (names: string[]) => {
+    const result = await loadSectionWordingsAction(names).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Check your connection and try again." }));
+    if (!result.ok) return result.error;
+    learn(result.words);
+    return null;
   };
-  const { state, pending, blocked, formProps } = useKeptForm(save, INITIAL);
-  const text = json ? JSON.stringify(json) : "";
-  const fieldsChanged = useDirtyForm(formProps.ref);
-  const dirty = fieldsChanged || text !== savedText;
-  const letter = pageLetterOf(json ?? template.contentJson) ?? DEFAULT_LETTER;
-  const status = saveStatusText({ pending, dirty, version: token.version, savedAt: state.savedAt, note: state.note });
+  const putLibrary = async (name: string) => {
+    const problem = await need([name]);
+    if (problem) say(problem);
+    else editor?.chain().focus().insertContent(paragraphNode("{{> " + name + "}}")).run();
+  };
+  const publish = () =>
+    page.publish(
+      (version) => toast("Version " + version + " is published."),
+      (refused) => refused.fieldErrors && setShowing("details"),
+    );
+  const letter = pageLetterOf(editor?.state.doc.toJSON() ?? doc) ?? DEFAULT_LETTER;
+  const about = [TEMPLATE_CATEGORY_LABELS[values.category] ?? values.category, PAGE_SIZE_OPTIONS.find((one) => one.value === values.pageSize)?.label, DOCUMENT_FONTS[letter.font].label + " " + letter.sizePt].join(", ");
+  const entry = (label: string, what: "details" | "types", close: () => void) => (
+    <button
+      type="button"
+      onClick={() => {
+        close();
+        setShowing(what);
+      }}
+    >
+      {label}
+    </button>
+  );
   return (
     <>
-      <form {...formProps} id="template-form" className="tpl-editor">
-        <UnsavedChangesGuard dirty={dirty} />
-        <input type="hidden" name="id" value={template.id} />
-        <input type="hidden" name="contentJson" value={text} />
-        <TemplateDetailsCard template={template} state={state} isNew={isNew} userId={userId} letter={letter} onPageSize={setPageSize}>
-          <PageLetterFields value={letter} onChange={(next) => editor && setPageLetter(editor, next)} />
-          <PageMarginFields value={ownMarginsOf(json ?? template.contentJson)} workspace={workspaceMargins} onChange={(margins) => editor && setPageMargins(editor, margins)} />
-        </TemplateDetailsCard>
-      </form>
-      {/* Outside the form: its boxes are part of the document, so a save must not send or reset them. */}
-      <RichEditor initialJson={template.contentJson} onChange={setJson} onReady={setEditor} paper={{ pageSize, margins: workspaceMargins }} partials={partials} side={(editor) => <SectionList editor={editor} specs={specs} partials={partials} />} />
-      <div className="tpl-save-row stuck">
-        {/* Beside Save, so a refusal is in view wherever the page is scrolled. */}
-        <FormError state={state} shownKeys={DETAIL_KEYS} />
-        <span className="tpl-status" role="status">
-          {status}
-        </span>
-        <Button type="submit" form="template-form" variant="primary" disabled={blocked}>
-          Save template
-        </Button>
-      </div>
+      <UnsavedChangesGuard dirty={page.dirty} />
+      <PageHead
+        back="/setup/templates"
+        breadcrumb={<Link href="/setup/templates">Document templates</Link>}
+        title={values.name.trim() || "No name"}
+        subtitle={(template.isActive ? "" : "Turned off, so it can't be picked for new documents. ") + about + ". Green words fill in from the company record."}
+        actions={
+          <>
+            {actions}
+            <TemplateMoreMenu
+              templateId={template.id}
+              name={template.name}
+              canDuplicate={can.duplicate}
+              switchKind={switchKind}
+              before={(close) => (
+                <>
+                  {can.update ? entry("Details", "details", close) : null}
+                  {entry("Field types", "types", close)}
+                </>
+              )}
+            />
+          </>
+        }
+      />
+      {note}
+      <RichEditor
+        initialJson={doc}
+        onChange={page.setText}
+        onReady={setEditor}
+        canEdit={can.update}
+        paper={{ pageSize: values.pageSize, margins: workspaceMargins }}
+        sections={library}
+        onLibrary={(name) => void putLibrary(name)}
+        say={say}
+        side={(ready) => <TemplateSections editor={ready} templateId={template.id} library={library} words={words} onNeed={need} onWords={learn} specs={specs} canEdit={can.update} canShare={can.share} />}
+      />
+      {can.update ? (
+        <div className="tpl-save-row tpl-lib-save stuck">
+          {state.ok === false && !page.pending ? (
+            <FormError state={state} />
+          ) : (
+            <p className="tpl-status" role="status">{saveStatusText({ pending: page.pending, unpublished: page.canPublish, version: page.version, note: state.note })}</p>
+          )}
+          <Button variant="primary" disabled={page.pending || !page.canPublish} onClick={publish}>Publish</Button>
+        </div>
+      ) : null}
+      {showing === "details" && editor ? <TemplateDetailsDialog editor={editor} values={values} workspaceMargins={workspaceMargins} errors={state.fieldErrors ?? {}} onChange={page.set} onClose={() => setShowing(null)} /> : null}
+      <Dialog open={showing === "types"} onClose={() => setShowing(null)} label="Field types">
+        {fieldTypes}
+      </Dialog>
     </>
   );
 }

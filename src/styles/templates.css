@@ -44,10 +44,7 @@
 .tpl-page-text{min-height:880px}
 /* The template editor with sections: the list and the chosen section's settings at the left, the text at the right. The paper keeps the width it prints on, and the left column gives way down to 300px. */
 .tpl-two{display:grid;grid-template-columns:minmax(300px,400px) minmax(min(var(--doc-width,794px),100% - 330px),1fr);gap:30px;align-items:start}
-.tpl-two.tpl-even{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tpl-two:has(>.tpl-side:empty){grid-template-columns:minmax(0,1fr)}.tpl-two:has(>.tpl-side:empty)>:is(.tpl-view,.tpl-side){display:none}.tpl-two>.tpl-side:empty~.tpl-editor{display:flex}
 .tpl-side{display:flex;flex-direction:column;gap:22px;min-width:0}.tpl-side .seg{align-self:flex-start}
-.tpl-view{display:none}
 .tpl-sec-list{margin:0 -14px}
 .tpl-sec-pick{display:block;width:100%;text-align:left;border:0;background:none;border-radius:14px;padding:13px 14px;cursor:pointer;font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
 .tpl-sec-pick:hover{background:var(--soft)}.tpl-sec-pick.on{background:var(--chosenBg)}
@@ -55,7 +52,11 @@
 .tpl-sec-names{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .tpl-paper .tpl-sec{border-radius:8px;scroll-margin:calc(var(--top-h,0px) + 80px) 0 24px}
 .tpl-paper .tpl-sec+.tpl-sec{margin-top:22px}
-.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 14px #F1F5FE}
+/* What is chosen or under the mouse, in the list and on the paper. One that is off is not on the paper, unless it is chosen; wording of the library stands in the place of its line, to read only. */
+.tpl-paper .tpl-sec-hot{background:#F4F4F6;box-shadow:0 0 0 10px #F4F4F6}.tpl-paper .tpl-sec-on{background:#F1F5FE;box-shadow:0 0 0 10px #F1F5FE}.tpl-paper .tpl-sec-out,.tpl-paper .tpl-link-line{display:none}
+.tpl-paper .tpl-sec-off::before{content:"Off. Shown only while it is chosen.";display:block;margin-bottom:4px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#5F5F66}
+.tpl-paper .tpl-linked{cursor:default}.tpl-paper .tpl-linked .oak-field{cursor:default}.tpl-paper .tpl-linked-gone{background:#fde68a;color:#7c2d12;border-radius:3px;padding:2px 6px}.tpl-paper .tpl-linked-gone p{margin:0}
+.tpl-paper-empty .ProseMirror{display:none}.tpl-paper .tpl-start{margin:0;font:15px/1.5 var(--font-geist),Geist,sans-serif;color:#5F5F66}
 .tpl-paper .tpl-ref{border-bottom:1px dashed #6D28D9;cursor:default}.tpl-paper .tpl-ref::after{content:attr(data-label)}
 .tpl-paper .tpl-ref-gone{background:#fde68a;color:#7c2d12;border:0;border-radius:3px;padding:0 2px}
 /* A signature block, line for line as it prints (signatures/signature-lines.ts). */
@@ -69,7 +70,7 @@
 /* Numbers of a numbered section, drawn beside the text from number-decorations.ts: the same steps as on paper (number-styles.ts). */
 .tpl-paper .ProseMirror .tpl-num{position:relative;margin-left:36pt}.tpl-paper .tpl-num::before{content:attr(data-number);position:absolute;right:100%;width:36pt;text-indent:0;text-align:left;white-space:nowrap}
 .tpl-paper .ProseMirror .tpl-clauses{list-style:none;padding-left:0}.tpl-paper .ProseMirror .tpl-clauses>li>:not(.tpl-num){margin-left:36pt}
-.tpl-paper .tpl-sec-page{border-top:1px dashed #bbb;padding-top:8px}.tpl-paper .tpl-sec-page::before{content:"New page";display:block;margin-bottom:8px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
+.tpl-paper .tpl-sec-page{border-top:1px dashed #bbb;padding-top:8px}.tpl-paper .tpl-sec-page:not(.tpl-sec-off)::before{content:"New page";display:block;margin-bottom:8px;font:12px/1.4 var(--font-geist),Geist,sans-serif;color:#6b6b70}
 .tpl-paper .ProseMirror [style*="break-before"]{border-top:1px dashed #bbb;padding-top:10px}
 /* The ground of a field reaches 2px beyond its words by a shadow, which takes no room: lines break where they do on paper. Only to the right: to the left it would paint over the letter before. */
 /* A made document with live fields: green values, orange blanks, a violet line beside the person's own wording, and the box of one field. */
@@ -108,19 +109,12 @@
 .live-questions{display:flex;flex-direction:column;gap:22px}.live-answer{display:flex;flex-direction:column;gap:6px}
 .live-pop{position:absolute;z-index:45;width:360px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:22px;border-radius:18px;background:var(--card);box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35)}.live-pop>form,.live-pop>div{display:flex;flex-direction:column;gap:16px}.live-pop>div>h3,.live-pop>div>p{margin:0}.live-pop .btn{justify-content:center}.live-pop-from{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:600px){.live-pop{position:fixed;left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;max-height:80vh;overflow-y:auto}.live-strip-end{margin-left:0}}
-@media (max-width:1100px){.tpl-two{grid-template-columns:minmax(0,1fr);gap:18px}.tpl-view{display:block}.tpl-show-text>.tpl-side,.tpl-show-side>.tpl-editor{display:none}}
-@media (max-width:1100px){.tpl-two.tpl-even{grid-template-columns:minmax(0,1fr)}}
-/* New from sections on a wide screen: the new template stays in view beside a long list, and scrolls by itself when it is taller than the screen. */
-@media (min-width:1101px){.tpl-even>.tpl-editor{position:sticky;top:calc(var(--top-h,0px) + 16px)}.tpl-even>.tpl-editor>.card{max-height:calc(100vh - var(--top-h,0px) - 120px);box-sizing:border-box;overflow-y:auto}}
+@media (max-width:1100px){.tpl-two{grid-template-columns:minmax(0,1fr);gap:18px}}
 /* On a phone the toolbar is one row that scrolls sideways. Its menus open at the foot of the screen, over everything, because the row would cut them off. */
 @media (max-width:600px){.tpl-toolbar:not(.tpl-toolbar-wrap){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tpl-toolbar:not(.tpl-toolbar-wrap)>*{flex:0 0 auto}.tpl-toolbar:has(.tpl-pop-list){z-index:60}.tpl-toolbar .tpl-pop-list{position:fixed;inset:auto 12px calc(var(--dock-h) + 12px);width:auto;max-width:none;max-height:60vh;overflow-y:auto}}
-/* New from sections: a picked section with its choice under its name, templates that cannot be used, and references that lose their section. */
-.li.tpl-picked{align-items:center;padding:16px 2px}.tpl-picked .seg{align-self:flex-start;margin:10px 0 4px}.li.tpl-picked .a .tpl-warn{color:var(--amber)}
-.tpl-greyed{opacity:.55}
-.tpl-lost{font-size:13.5px;overflow-wrap:anywhere}.tpl-lost ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 /* The page of a section of the library: its settings at the left follow the page, without a scroller of their own; its wording is on a short sheet. On a small screen both stand under each other. */
 .tpl-lib .tpl-side{gap:16px}.tpl-lib .tpl-paper{min-height:420px}.tpl-lib .tpl-paper .ProseMirror{min-height:280px}.tpl-lib .tpl-paper>.tpl-num{position:relative;margin:0 0 var(--doc-after,8pt) 36pt}
-@media (min-width:1101px){.tpl-lib>.tpl-side{position:sticky;top:min(calc(var(--top-h,0px) + 16px),calc(100vh - var(--side-h,0px) - 96px))}}
+@media (min-width:1101px){:is(.tpl-lib,.tpl-follow)>.tpl-side{position:sticky;top:min(calc(var(--top-h,0px) + 16px),calc(100vh - var(--side-h,0px) - 96px))}}
 .tpl-lib-card{display:flex;flex-direction:column;gap:16px}.tpl-lib-card>*{margin:0}.tpl-lib-links{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.tpl-lib-links a{font-weight:600}
 /* A phone shows a section of the library as its name with the rest on one line under it; the toolbar of its page, some rows high there, does not follow the page. */
 @media (max-width:640px){.tpl-lib-list table.t tbody tr:has(>[data-l]){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);padding:10px 2px}.tpl-lib-list table.t tbody td[data-l="Section"]{grid-column:1/-1}.tpl-lib-list table.t tbody td[data-l="Section"]::before{display:none}.tpl-toolbar.tpl-toolbar-wrap{position:static}.tpl-toolbar.tpl-toolbar-wrap:has(.tpl-pop-list){position:relative}}
@@ -139,9 +133,6 @@
 /* The bar of a library section stays one row on a phone: its words make room for the buttons. A refusal, which can be long, stands above them. */
 @media (max-width:600px){.tpl-lib-save>.tpl-status:not(.form-error){flex:1 1 0;min-width:0}}
 .tpl-status{font-size:13px;color:var(--muted)}
-/* The Details card folds to one line. The whole head opens it: its button stretches over it. */
-.tpl-fold{position:relative}.tpl-fold .s{overflow-wrap:anywhere}.tpl-fold-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}.tpl-fold-btn::after{content:"";position:absolute;inset:-8px;border-radius:14px}
-.tpl-fold-btn:focus-visible{outline:0}.tpl-fold-btn:focus-visible::after{outline:2px solid var(--violet)}.tpl-fold-btn svg{transition:transform .15s}.tpl-fold-btn[aria-expanded=false] svg{transform:rotate(-90deg)}@media (prefers-reduced-motion:reduce){.tpl-fold-btn svg{transition:none}}.tpl-form-grid[hidden]{display:none}
 .tpl-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-form-grid{grid-template-columns:minmax(0,1fr)}}
 .tpl-form-grid>.field:last-child,.tpl-margins{grid-column:1/-1}.tpl-margins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media(max-width:700px){.tpl-margins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpl-preview{padding:28px 32px;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}

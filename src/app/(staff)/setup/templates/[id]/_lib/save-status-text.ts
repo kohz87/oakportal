@@ -1,16 +1,16 @@
 export interface SaveStatus {
   pending: boolean;
-  dirty: boolean;
-  /** The version on screen; a save makes the next one. */
+  /** Something to publish. */
+  unpublished: boolean;
+  /** The published version. */
   version: number;
-  savedAt?: string;
+  /** Something to look at after a publish that worked. */
   note?: string;
 }
 
-// The line beside Save template: what is happening to the text, and which version saving makes.
-export function saveStatusText({ pending, dirty, version, savedAt, note }: SaveStatus): string {
-  if (pending) return "Saving…";
-  if (dirty) return "Not saved yet. Saving makes version " + (version + 1) + ".";
-  if (savedAt) return "Saved " + savedAt + (note ? ". " + note : "");
-  return "All saved. Documents already made never change.";
+// The line beside Publish: which version is published, or which one publishing makes.
+export function saveStatusText({ pending, unpublished, version, note }: SaveStatus): string {
+  if (pending) return "Publishing…";
+  if (unpublished) return "Not published yet. Publishing makes version " + (version + 1) + ".";
+  return "Version " + version + " is published. " + (note ?? "Documents already made never change.");
 }

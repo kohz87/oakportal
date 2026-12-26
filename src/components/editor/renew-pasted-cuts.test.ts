@@ -1,7 +1,6 @@
 import { getSchema } from "@tiptap/core";
 import { Node as ProseNode, Slice } from "@tiptap/pm/model";
 import { describe, expect, it } from "vitest";
-import { buildComposedDoc } from "@/lib/templates/compose/build-composed-doc";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { buildEditorExtensions } from "./editor-extensions";
 import { renewPastedCuts } from "./renew-pasted-cuts";
@@ -27,12 +26,5 @@ describe("a table that was cut in pieces, copied", () => {
     const slice = doc.slice(1, 2);
     expect(renewPastedCuts(slice, doc)).toBe(slice);
     expect(renewPastedCuts(Slice.empty, doc)).toBe(Slice.empty);
-  });
-
-  it("stays apart from another template's, and from a second copy of itself, in a template put together from parts", () => {
-    const part = (source: string, piece: number, ...blocks: TiptapNode[]) => ({ source, piece, attrs: null, title: "ZZ", blocks });
-    let id = 0;
-    const made = buildComposedDoc([part("a", 0, table(1)), part("a", 1, table(1), table(2)), part("b", 0, table(1)), part("a", 0, table(1)), part("a", 0, table(1))], () => "s" + ++id);
-    expect(cutsOf(made)).toEqual([1, 1, 2, 3, 4, 5]);
   });
 });

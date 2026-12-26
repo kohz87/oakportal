@@ -18,7 +18,7 @@ import { RefNode } from "./ref-node";
 import { SectionDocument } from "./section-document";
 import { SectionNode } from "./section-node";
 import { SectionNumber } from "./section-number";
-import { SectionUpkeep } from "./section-upkeep";
+import { SectionUpkeep, type SectionUpkeepOptions } from "./section-upkeep";
 import { SignatureNode } from "./signature-node";
 import { TextInk } from "./text-ink";
 import { TextLetter } from "./text-letter";
@@ -29,7 +29,7 @@ import StarterKit from "@tiptap/starter-kit";
 // editor has sections, references to them and signature blocks; a section of the library (librarySection) has only signature blocks, because it is itself placed inside a section. live is a made
 // document whose fields and sections still work: it has the pictures and colours too, and its braces are only text.
 // A template keeps the few colours a Word file gave it. Fonts, sizes, spacing and lines work in every editor, and a field can say how it prints wherever there are fields; follows is false for a text from before there were any (letter-rule.ts).
-export function buildEditorExtensions({ documentMode = false, sections = false, librarySection = false, live, follows = true }: { documentMode?: boolean; sections?: boolean; librarySection?: boolean; live?: LiveUpkeepOptions; follows?: boolean } = {}) {
+export function buildEditorExtensions({ documentMode = false, sections = false, librarySection = false, live, follows = true }: { documentMode?: boolean; sections?: boolean | SectionUpkeepOptions; librarySection?: boolean; live?: LiveUpkeepOptions; follows?: boolean } = {}) {
   return [
     ...(documentMode || live ? [Image.configure({ inline: true, allowBase64: true }), Color] : [TextInk]),
     TextStyle,
@@ -38,7 +38,7 @@ export function buildEditorExtensions({ documentMode = false, sections = false, 
     CutTableUpkeep,
     TabNode,
     ...(documentMode ? [KeptLayout, NumberMark] : [FieldLookMark]),
-    ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, SectionUpkeep] : []),
+    ...(sections ? [SectionDocument, SectionNode, RefNode, SignatureNode, AgreementNode, typeof sections === "object" ? SectionUpkeep.configure(sections) : SectionUpkeep] : []),
     ...(librarySection ? [SignatureNode, SectionNumber] : []),
     ...(live ? [LiveDocumentNode, SectionNode, RefNode, FieldNode, LiveSignatureNode, AgreementNode, LiveUpkeep.configure(live)] : []),
     // The empty last line the editor adds by itself would stand outside the sections, so it is not added after one, and never in a live document,

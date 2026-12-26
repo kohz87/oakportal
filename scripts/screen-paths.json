@@ -54,7 +54,6 @@
   "/setup/rules",
   "/setup/calendar",
   "/setup/templates",
-  "/setup/templates/new-from-sections",
   "/setup/templates/[id]",
   "/setup/sections",
   "/setup/sections/[id]",

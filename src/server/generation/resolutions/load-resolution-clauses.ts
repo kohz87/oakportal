@@ -18,9 +18,11 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[]): P
       const row = rows.find((one) => one.id === id);
       if (!row) return { id, name: "A standard clause", doc: null, placeholders: [], problem: "Its standard clause is not in this workspace." };
       const name = row.displayName ?? row.name;
-      const broken = (problem: string): ResolutionClause => ({ id, name, doc: null, placeholders: [], problem });
+      const isWord = isOakDocTemplate(row.contentJson);
+      const reference = isWord ? {} : { reference: row.name };
+      const broken = (problem: string): ResolutionClause => ({ id, name, ...reference, doc: null, placeholders: [], problem });
       if (row.deletedAt) return broken("Its standard clause “" + name + "” was deleted.");
-      if (isOakDocTemplate(row.contentJson)) {
+      if (isWord) {
         const word = await readWordClause(row.contentJson, row.placeholders);
         return typeof word === "string" ? broken("Its standard clause “" + name + "” cannot be used. " + word) : { id, name, ...word };
       }
@@ -28,7 +30,7 @@ export async function loadResolutionClauses(ctx: Ctx, ids: readonly string[]): P
       if (!isTiptapNode(doc) || !collectTextBlocks(doc).some((text) => text.trim() !== "")) {
         return broken("Its standard clause “" + name + "” " + (isBlankHtml(row.content) ? "has no text yet." : "holds only older text, which cannot be used here. Write it again in Setup › Templates › Sections."));
       }
-      return { id, name, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
+      return { id, name, ...reference, doc, placeholders: Array.isArray(row.placeholders) ? row.placeholders : [] };
     }),
   );
   return new Map(clauses.map((clause) => [clause.id, clause]));

@@ -1,0 +1,20 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import type { TiptapNode } from "@/lib/templates/tiptap-types";
+import { loadPartialMap } from "../load-partial-map";
+
+// The published wording of sections of the library that are about to go into a template, with the sections inside them, by reference name. Refuses one that is gone, and one that is still a Word file,
+// which would print nothing.
+export async function loadSectionWordings(ctx: Ctx, names: readonly string[]): Promise<Record<string, TiptapNode>> {
+  await requirePermission(ctx, "templates", "update");
+  await requirePermission(ctx, "partials", "read");
+  const wanted = [...new Set(names)].slice(0, 200);
+  const rows = await getScopedDb(ctx).templatePartial.findMany({ where: { deletedAt: null, name: { in: wanted } }, select: { name: true, displayName: true, contentJson: true } });
+  if (rows.length < wanted.length) throw new ValidationError("A section is not in the library any more. Open this again to see what is.");
+  const word = rows.find((one) => isOakDocTemplate(one.contentJson));
+  if (word) throw new ValidationError("“" + (word.displayName?.trim() || word.name) + "” is still a Word file. Write its wording in Sections first.");
+  return Object.fromEntries(await loadPartialMap(ctx, wanted));
+}

@@ -55,11 +55,10 @@ describe("templates page", () => {
     lists.rows = [];
   });
 
-  it("offers New from sections only to someone who may create templates", async () => {
+  it("has one way to a new template, whose first step is its list of sections", async () => {
     const draw = async () => renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
-    expect(await draw()).not.toContain("New from sections");
     grants.create = true;
-    expect(await draw()).toContain('href="/setup/templates/new-from-sections"');
+    expect(await draw()).not.toContain("New from sections");
     grants.create = false;
   });
 });
