@@ -1760,6 +1760,10 @@ src/lib/live-doc/refill-live.invariants.test.ts — Tests: answers and a person'
 src/lib/live-doc/refill-live.ts — The document made from the answers as they are now (fresh), with the words somebody wrote in it before (mine): the text, also of the sections that are off, is mine; its people, sections and values are fresh
 src/lib/live-doc/shown-text.ts — What a document shows, as one text to compare or to take a fingerprint of: its words, values, sections and people
 src/lib/live-doc/wordless-resolutions.ts — The resolutions of a live document that print and say nothing
+src/lib/live-doc/open-points.ts — What is still open in a live document: blanks, empty lists, somebody not chosen, resolutions without words. The one answer for page, Finalise, envelope, automation and Score
+src/lib/live-doc/open-points.test.ts — Tests what counts as open in a document
+src/lib/live-doc/count-open-points.ts — How many things are open in a document
+src/lib/live-doc/open-points-text.ts — Names what is open in a document in one sentence
 
 ## src/lib/templates/fields
 src/lib/templates/fields/field-type-labels.ts — Field types in words, for the Field types card and the history
@@ -2412,6 +2416,8 @@ src/lib/templates/old-conversion/repair-date-parts.ts — Has each part of a dat
 src/lib/templates/old-conversion/with-date-pattern.ts — A field with another date pattern
 src/lib/templates/old-conversion/repair-resolution-letters.ts — Gives resolutions of an old conversion the letters of their own page
 src/lib/templates/old-conversion/repair-old-conversion.ts — Reads a template or draft without the two mistakes of the first conversions from Word
+src/lib/templates/old-conversion/repair-old-live.ts — Repairs a whole draft of an old conversion: its text, parked sections, patterns and removed people
+src/lib/templates/old-conversion/repair-old-live.test.ts — Tests that parked sections and removed people are repaired with the text
 src/lib/templates/old-conversion/repair-old-conversion.invariants.test.ts — Property tests of the repair over the date forms, and that all else stays the same
 src/lib/score/signed-score-call.ts — The one signed call to Score: vetted address, no redirects, capped answer, failures as results
 src/lib/score/signed-score-call.test.ts — Tests that nothing is sent once the time is over, the address lookup included

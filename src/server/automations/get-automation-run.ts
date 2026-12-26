@@ -15,6 +15,7 @@ import { ruleResults } from "./rule-results";
 import { parseAutomationConditions } from "./parse-automation-conditions";
 import { skipReasonOf } from "./skip-reason-of";
 import { runIdSchema } from "./schemas";
+import { loadPreparedOpen } from "./load-prepared-open";
 import { loadScoreStepLinks, type ScoreStepLink } from "./load-score-step-links";
 
 export interface RunStepView {
@@ -33,6 +34,8 @@ export interface RunStepView {
   // What a finished step made: "aiReview", "proposal" (with the intake item's id), "generatedDocument", "task", "scoreJobLink" or "none".
   outputKind: string | null;
   outputRef: string | null;
+  // What is open in the draft a step prepared, as it is now; empty when nothing is, or it is no draft any more.
+  outputOpen: string;
   // For a step that handed a record to Score.
   scoreJob: ScoreStepLink | null;
 }
@@ -101,6 +104,7 @@ export async function getAutomationRun(ctx: Ctx, input: unknown): Promise<RunDet
   const canSeeCompany = forCompany && (await hasPermission(ctx, "companies", "read"));
   const canSeeFacts = forCompany ? canSeeCompany : canSeeResponse;
   const scoreLinks = await loadScoreStepLinks(ctx, steps.flatMap((step) => (step.outputKind === "scoreJobLink" && step.outputRef ? [step.outputRef] : [])));
+  const prepared = canSeeDocuments ? await loadPreparedOpen(ctx, steps.flatMap((step) => (step.outputKind === "generatedDocument" && step.outputRef ? [step.outputRef] : []))) : new Map<string, string>();
   // The run keeps the conditions it was matched with, and the facts it matched them on.
   let rules: RunDetail["rules"] = [];
   if (canSeeFacts) {
@@ -154,6 +158,7 @@ export async function getAutomationRun(ctx: Ctx, input: unknown): Promise<RunDet
       needsInput: step.needsInput,
       outputKind: step.outputKind,
       outputRef: step.outputRef,
+      outputOpen: (step.outputRef ? prepared.get(step.outputRef) : undefined) ?? "",
       scoreJob: (step.outputRef ? scoreLinks.get(step.outputRef) : undefined) ?? null,
     })),
     audit: audit.map((row) => ({ at: row.at, actorName: row.actorName, summary: maskIdText(row.summary) })),

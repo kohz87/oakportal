@@ -18,7 +18,7 @@ export async function loadBatchCompany(ctx: Ctx, batchId: string, companyId: str
   if (items.length === 0) throw new NotFoundError("These drafts were not found.");
   const ids = items.map((item) => item.generatedDocumentId);
   const [rows, versions, company] = await Promise.all([
-    db.generatedDocument.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, templateId: true, title: true, status: true, revision: true, templateVersion: true, pdfFileId: true, signAnchors: true, content: true, contentJson: true, liveState: true } }),
+    db.generatedDocument.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, templateId: true, title: true, status: true, revision: true, templateVersion: true, pdfFileId: true, signAnchors: true, content: true, contentJson: true, liveState: true, metadata: true } }),
     db.generatedDocumentVersion.findMany({ where: { documentId: { in: ids }, reason: { not: "finalised" } }, select: { documentId: true, revision: true, reason: true, savedById: true }, orderBy: { number: "desc" } }),
     db.company.findFirst({ where: { id: companyId, deletedAt: null }, select: { name: true } }),
   ]);

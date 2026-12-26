@@ -10,6 +10,7 @@ import { findMadeFromDraft } from "@/server/generation/drafts/find-made-from-dra
 import { findGenerationCompany } from "@/server/generation/find-generation-company";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { readCompanyScope } from "../../_shared/read-company-scope";
+import { MADE_NOTHING_HREF } from "./_lib/made-nothing-href";
 import { resolveInitialCompany } from "./_lib/resolve-initial-company";
 import { DraftWorkflow } from "./_components/DraftWorkflow";
 import { GeneratePage } from "./_components/GeneratePage";
@@ -48,7 +49,7 @@ export default async function Page({ searchParams }: PageProps) {
     : await resolveInitialCompany(companyParam ?? barCompany ?? null, sources.companies, (companyId) => findGenerationCompany(ctx, companyId));
   // A draft that is not there any more was made into documents, or deleted.
   const madeId = typeof draftParam === "string" && !resume ? await findMadeFromDraft(ctx, draftParam) : null;
-  const goneHref = typeof draftParam !== "string" || resume ? undefined : madeId ? draftWorkflowHref(madeId) : "/documents/generated";
+  const goneHref = typeof draftParam !== "string" || resume ? undefined : madeId ? draftWorkflowHref(madeId) : MADE_NOTHING_HREF;
   return (
     <GeneratePage
       asked={randomUUID()}

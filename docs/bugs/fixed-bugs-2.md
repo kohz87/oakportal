@@ -429,8 +429,18 @@ Each test was seen to fail with its fix taken out.
 | "Dated this 23 Dec 2026 day of 23 Dec 2026, 23 Dec 2026" in templates converted before a field could print a part of its date | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
 | A year alone ("yyyy") in the title of a Word field, and day or year in capitals (DD/MM/YYYY), were not read as a date's print | oak-doc/hardening.test.ts |
 | Resolutions of an old conversion printed in Oakportal's font and larger than the page | repair-old-conversion.invariants.test.ts, resolution-word-print.test.ts |
-| "Complete" and "No blanks" were said with nobody listed, somebody not chosen or a resolution without words | document-to-do.test.ts, wording-needs.test.ts, BlankStepper.test.tsx |
+| "Complete" and "No blanks" were said with nobody listed, somebody not chosen or a resolution without words | document-to-do.test.ts, open-points.test.ts, BlankStepper.test.tsx |
 | Generate documents opened with the choices of the last batch, from the browser tab | wizard-instance.test.ts, generate-browser.test.ts |
 | What was left unfinished stood in no list, and a second window saved over the first without a word | generation-list-and-drafts.test.ts, save-drafts.test.ts |
 | A box that was clicked moved away under the mouse while the page went to its place, so a double click missed it | live-editor-browser.test.ts |
 | A document that lists a contact with an e-mail and a phone was refused at Generate, "Something changed after this page was opened", because the value " / +65 …" was compared without its first space | align-live.test.ts |
+| A draft of an old conversion opened and could not be saved: its parked sections and removed people were not repaired with its text | old-drafts.invariants.test.ts, repair-old-live.test.ts |
+| Finalise and the envelope printed an old draft as it was stored, not as its page showed it | old-drafts.invariants.test.ts |
+| A date a person had written in a template of Oakportal's own, or two of three parts of a date, was changed by the repair for old conversions | repair-old-conversion.invariants.test.ts, old-drafts.invariants.test.ts |
+| A document with an empty list of people or a resolution without words was finalised, or handed on by an automation, without a word | open-points.test.ts |
+| A window that was behind said only "Not saved", and its Generate took the newer draft away; two windows made the documents twice | save-drafts.test.ts, generation-list-and-drafts.test.ts, generate-drafts-browser.test.ts |
+| What could not be saved was tried again only at the next key and was gone after a reload | use-batch-draft.test.ts, generate-drafts-browser.test.ts |
+| Somebody added by hand to a document without a signature block was no signer of its envelope | batch-envelope-added-person.test.ts |
+| After "Add person", Cancel or Escape the keyboard stood nowhere | generate-browser.test.ts |
+| A made draft had no way to its details and envelopes | GeneratedMoreMenu.test.tsx |
+| A draft opened without its deleted templates and companies and said nothing | draft-left-out.test.ts |

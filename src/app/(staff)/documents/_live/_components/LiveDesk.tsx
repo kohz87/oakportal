@@ -10,11 +10,10 @@ import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/useToast";
 import { countNoun } from "@/lib/labels/count-noun";
 import { chosenSections } from "@/lib/live-doc/chosen-sections";
-import { countDeadRefs } from "@/lib/live-doc/count-dead-refs";
-import { findBlanks } from "@/lib/live-doc/find-blanks";
 import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { liveQuestions } from "@/lib/live-doc/live-questions";
+import { openPoints } from "@/lib/live-doc/open-points";
 import { readLiveField } from "@/lib/live-doc/read-live-field";
 import { letterVars } from "@/lib/templates/letter/letter-vars";
 import { DEFAULT_LETTER } from "@/lib/templates/letter/page-letter";
@@ -35,7 +34,6 @@ import { openQuestions } from "../_lib/open-questions";
 import { scrollToPlace } from "../_lib/scroll-to-place";
 import { tickableSections } from "../_lib/tickable-sections";
 import { typedValue } from "../_lib/typed-value";
-import { wordingNeeds } from "../_lib/wording-needs";
 import type { LiveDeskState } from "../_lib/use-live-desk";
 import { useSideInSight } from "../_lib/use-side-in-sight";
 import { BlankStepper } from "./BlankStepper";
@@ -87,7 +85,7 @@ export function LiveDesk({ desk, asks, made, paper, lists, everyone = NOBODY, ow
   const pressed = useRef(false);
   const page = pageLetterOf(live.doc);
   const shown = useMemo(
-    () => ({ sections: chosenSections(live).flatMap(({ attrs }) => (ownResolutions && isItemSection(attrs, ownResolutions) ? [] : [attrs])), ...liveQuestions(live), blanks: findBlanks(live).length, open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)), deadRefs: countDeadRefs(live), needs: wordingNeeds(live) }),
+    () => ({ sections: chosenSections(live).flatMap(({ attrs }) => (ownResolutions && isItemSection(attrs, ownResolutions) ? [] : [attrs])), ...liveQuestions(live), ...openPoints(live), open: openQuestions(live), leftBlank: leftBlankText(leftBlankKeys(live)) }),
     [live, ownResolutions],
   );
 

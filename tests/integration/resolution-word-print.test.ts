@@ -6,15 +6,16 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { stampLetter } from "@/lib/templates/letter/stamp-letter";
-import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { getEditableDocument } from "@/server/generation/get-editable-document";
 import { saveLiveDocument } from "@/server/generation/live/save-live-document";
 import { renderDocumentDocx } from "@/server/generation/render-document-docx";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { asOldConversion } from "../helpers/as-old-conversion";
 import { convertSample } from "../helpers/convert-sample";
 import { resolutionWordFile } from "../helpers/resolution-word-file";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { markOldConversion } from "./helpers/mark-old-conversion";
 import { makeResolutionFixture } from "./helpers/make-resolution-fixture";
 
 vi.mock("@/lib/pdf/html-to-pdf", () => ({ htmlToPdf: async () => new TextEncoder().encode("%PDF-1.4 ZZ UX TEST") }));
@@ -26,26 +27,13 @@ afterAll(async () => {
   for (const id of workspaces) await deleteTestWorkspace(db, id);
 });
 
-// What the first converters wrote: the date whole three times, and resolutions in Oakportal's own letters with a number without its full stop.
-function asBefore(node: TiptapNode, resolution = false): TiptapNode {
-  const isIt = resolution || node.attrs?.repeat === "resolutions";
-  const { marks = [], ...rest } = node;
-  const kept = marks.filter((mark) => mark.type !== "textStyle" && !(mark.type === "fieldLook" && mark.attrs?.date));
-  const { numberStop: _stop, ...attrs } = (node.attrs ?? {}) as Record<string, unknown>;
-  const letters = (size: string) => ({ type: "textStyle", attrs: { fontFamily: "georgia", fontSize: size } });
-  const content = node.content?.map((child) => {
-    const old = asBefore(child, isIt);
-    return isIt && child.type === "text" ? { ...old, marks: [...(old.marks ?? []), letters(node.type === "heading" ? "12pt" : "11pt")] } : old;
-  });
-  return { ...rest, ...(node.attrs ? { attrs } : {}), ...(kept.length > 0 ? { marks: kept } : {}), ...(content ? { content } : {}) };
-}
-
 async function setup(label: string, before: boolean) {
   const t = await makeResolutionFixture(label);
   workspaces.push(t.workspaceId);
   const { doc } = await convertSample(await resolutionWordFile());
-  const stored = stampLetter(before ? asBefore(doc) : doc, "now");
+  const stored = stampLetter(before ? asOldConversion(doc) : doc, "now");
   await db.documentTemplate.update({ where: { id: t.template.id }, data: { contentJson: stored as unknown as Prisma.InputJsonObject } });
+  await markOldConversion(t.template.id);
   const { batchId, items } = await startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.company.id], masterValues: { "resolution.date": "2026-12-23" }, fillDefaults: true });
   const documentId = items[0]!.documentId;
   await generateBatchItem(t.ctx, { batchId, itemId: items[0]!.itemId });

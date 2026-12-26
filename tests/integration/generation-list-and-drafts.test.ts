@@ -6,7 +6,7 @@ import { findMadeFromDraft } from "@/server/generation/drafts/find-made-from-dra
 import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
 import { generateBatchItem } from "@/server/generation/generate-batch-item";
 import { listGenerationWork } from "@/server/generation/list-generation-work";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { loadDraftWorkflow } from "@/server/generation/workflow/load-draft-workflow";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -114,8 +114,34 @@ describe("a made draft in the workflow (integration)", () => {
     const t = await setup("gen-from");
     expect(await findMadeFromDraft(t.full, "zz-no-draft")).toBeNull();
     const input = { templateIds: [t.consent.id], companyIds: [t.companies[0]!.id], masterValues: {}, fillDefaults: true };
-    const { items } = await startSigningBatch(t.colleague, input, "draft-zz-was-here");
+    const { items } = await startPageBatch(t.colleague, input, "draft-zz-was-here");
     expect(await findMadeFromDraft(t.colleague, "zz-was-here")).toBe(items[0]!.documentId);
     expect(await findMadeFromDraft(t.full, "zz-was-here")).toBeNull();
+  }, 60_000);
+
+  // Regressions: a window that was behind took away the newer draft with its start, and two windows made the documents twice.
+  it("starts once from a draft, and only from the version the page has", async () => {
+    const t = await setup("gen-claim");
+    const input = { templateIds: [t.consent.id], companyIds: [t.companies[0]!.id], masterValues: {}, fillDefaults: true };
+    const state = { step: 3, templateIds: input.templateIds, companyIds: input.companyIds, category: "All", query: "", masterValues: {} };
+    const made = () => db.generatedDocument.count({ where: { workspaceId: t.ws.id } });
+    const saved = await saveWizardDraft(t.colleague, { state });
+    const old = { id: saved.id, seenAt: saved.updatedAt.toISOString() };
+    await new Promise((done) => setTimeout(done, 5));
+    const newer = await saveWizardDraft(t.colleague, { ...old, state: { ...state, masterValues: { note: "ZZ newer" } } });
+    await expect(startPageBatch(t.colleague, input, "zz-window-two", old)).rejects.toMatchObject({ kind: "changed" });
+    expect([await made(), await db.generationWizardDraft.count({ where: { id: saved.id } })]).toEqual([0, 1]);
+
+    // Pressed twice, and once more after a lost answer: one batch, and the draft goes with it.
+    const seen = { id: saved.id, seenAt: newer.updatedAt.toISOString() };
+    const pressed = await Promise.all([1, 2, 3].map(() => startPageBatch(t.colleague, input, "zz-window-one", seen)));
+    pressed.push(await startPageBatch(t.colleague, input, "zz-window-one", seen));
+    expect(new Set(pressed.map(({ batchId }) => batchId)).size).toBe(1);
+    expect([await made(), await db.generationWizardDraft.count({ where: { id: saved.id } })]).toEqual([1, 0]);
+    // Another window of it, with another name of its batch or with other answers, makes nothing and takes nothing away.
+    await expect(startPageBatch(t.colleague, input, "zz-window-two", seen)).rejects.toMatchObject({ kind: "gone" });
+    await expect(startPageBatch(t.colleague, { ...input, masterValues: { note: "ZZ other" } }, "zz-window-one", seen)).rejects.toMatchObject({ kind: "gone" });
+    expect(await db.generatedDocument.count({ where: { workspaceId: t.ws.id, deletedAt: null } })).toBe(1);
+    expect(await findMadeFromDraft(t.colleague, saved.id)).toBe(pressed[0]!.items[0]!.documentId);
   }, 60_000);
 });

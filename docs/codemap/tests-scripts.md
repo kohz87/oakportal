@@ -143,6 +143,11 @@ tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is
 tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 tests/integration/generate-browser.test.ts — Tests: Generate documents in Chrome
+tests/integration/generate-drafts-browser.test.ts — Tests: the draft of Generate documents in Chrome: two windows, failed saves, a reload
+tests/integration/helpers/generate-browser-kit.ts — Generate documents open in Chrome for a test, with the presses and looks its tests share
+tests/integration/helpers/mark-old-conversion.ts — Marks a test template as made by the first converter
+tests/integration/old-drafts.invariants.test.ts — Property tests: any old draft that opens can be saved unchanged and finalised, and nothing prints unseen
+tests/integration/open-points.test.ts — Tests that page, Finalise, envelope, automation and Score say the same of what is open
 tests/integration/setup-documents.test.ts — Tests: documents before they are made (integration)
 tests/integration/setup-resolutions.test.ts — Tests: the resolutions of a document before it is made, and those a template starts with
 tests/integration/setup-agreement.test.ts — Tests: which agreement a document is for, and the true reason when a template gives no document
@@ -182,6 +187,7 @@ tests/integration/helpers/signing-screen-driver.ts — The hands and eyes of a t
 tests/integration/batch-envelope-browser.test.ts — Generate, then Create envelope, in a real Chrome: one company, several, blanks, a second tab, a failure, the rights, a phone and the keyboard
 tests/integration/batch-envelope-changes-browser.test.ts — The same in Chrome when something changes on the way or an answer is lost: what an envelope holds is what this person had on the screen last
 tests/integration/batch-envelope-changes.test.ts — A draft or an envelope changed by somebody else, a Word document beside others, and all finalised or none
+tests/integration/batch-envelope-added-person.test.ts — Tests an envelope with one person added and one taken out, to its emails
 tests/integration/batch-envelope-halfway.test.ts — A stop while the documents are finalised or put in: what is said, and that pressing again goes on
 tests/integration/batch-envelope-not-shown.test.ts — What somebody else changed in a document nobody had on the screen is said first
 tests/integration/batch-envelope-orders.invariants.test.ts — Property test through the database: two tabs, changes by others and lost answers in random order; the envelope holds what the page that made it showed
@@ -1434,6 +1440,7 @@ tests/helpers/word-print-bodies.ts — Made-up Word files that must print in Oak
 tests/helpers/typed-lines-resolution-doc.ts — The seeded resolution as it was before signature blocks, with typed lines
 tests/helpers/word-print-shapes.ts — More made-up Word files that must print as in Word: numbers, rows over pages, lines through text, colours
 tests/helpers/resolution-word-file.ts — A made-up directors' resolution in Word with a date in three parts and numbered resolutions
+tests/helpers/as-old-conversion.ts — Turns a converted text into what the first converter stored
 tests/integration/document-fonts.test.ts — An edited document keeps its fonts in its page, Word file and history; a template is stored with its font and refused with another
 tests/integration/date-pick-heard-browser.test.ts — In Chrome: a calendar pick reaches a parent's React onChange, and the form closing card warns and asks
 tests/integration/letter-controls-browser.test.ts — The font and size controls in a real Chrome: Undo, mixed selections, pasting from Word, the keyboard, a phone (skipped without Chrome)

@@ -2247,6 +2247,7 @@ src/app/(staff)/documents/generated/[id]/_lib/sharepoint-filing-value.tsx — sh
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.test.ts — Tests for telling a real rename from the same name, extra spaces or a blank
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a typed document name is not blank and really differs from the saved name
 src/app/(staff)/documents/generated/[id]/_lib/save-bar-next.ts — What stands beside Save in an editor's bar on a page that goes on from there, and how that page asks the editor to save first
+src/app/(staff)/documents/generated/[id]/_lib/use-finalise.tsx — Finalises a document, after a dialog that names what is still open in it
 
 ## src/app/(staff)/documents/generated/[id]/actions
 src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
@@ -3384,6 +3385,7 @@ src/app/(staff)/documents/generate/_components/DraftNextSteps.test.tsx — Tests
 src/app/(staff)/documents/generate/_components/DraftWorkflow.tsx — Generate documents at its last step for a made document (?document=): its head with history, comments and downloads, and its desk
 src/app/(staff)/documents/generate/_components/DraftWorkflowDesk.tsx — Step 3 for made documents: the documents made together as tabs, each in its own editor, with Save in place of Generate
 src/app/(staff)/documents/generate/_components/GeneratePage.tsx — Hosts the wizard: a new batch each time the page is asked for, the same one while its draft gets an address
+src/app/(staff)/documents/generate/_components/DraftClashNotice.tsx — Says that another window was first with this draft, and offers the newer one or a draft of its own
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
 src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
@@ -3683,7 +3685,15 @@ src/app/(staff)/documents/generate/_lib/document-answers.ts — The answers one 
 src/app/(staff)/documents/generate/_lib/document-needs.ts — What one document needs beside its orange fields, in words: people to choose, resolutions without words
 src/app/(staff)/documents/generate/_lib/document-to-do.ts — How much one document still needs; 0 is complete, null is not known
 src/app/(staff)/documents/generate/_lib/document-to-do.test.ts — Tests that a document is complete only when nobody has to be chosen and every resolution says something
-src/app/(staff)/documents/generate/_lib/is-draft-changed.ts — Whether a batch differs from what its draft was last saved with
+src/app/(staff)/documents/generate/_lib/draft-clash-result.ts — Reads from a refused save or start that the draft moved on or is gone, and where its documents are
+src/app/(staff)/documents/generate/_lib/draft-copy-key.ts — The key a browser tab keeps an unsaved batch under, by person and draft
+src/app/(staff)/documents/generate/_lib/keep-draft-copy.ts — Keeps in the browser tab what could not be saved
+src/app/(staff)/documents/generate/_lib/read-draft-copy.ts — Reads what the browser tab kept because it could not be saved
+src/app/(staff)/documents/generate/_lib/draft-left-out.ts — The sentence that names the templates and companies a saved draft can no longer open with
+src/app/(staff)/documents/generate/_lib/draft-left-out.test.ts — Tests that a draft says what it leaves out
+src/app/(staff)/documents/generate/_lib/made-nothing-href.ts — Where a draft that is gone and made nothing leads
+src/app/(staff)/documents/generate/_lib/use-save-again.ts — Tries a failed save again by itself, later each time and when the network is back
+src/app/(staff)/documents/generate/_lib/was-reloaded.ts — Whether the page was read by a reload
 src/app/(staff)/documents/generate/_lib/keep-change.ts — Writes what somebody changed in one document into the answers of that document alone
 src/app/(staff)/documents/generate/_lib/keep-change.invariants.test.ts — Property tests: a change in one document reaches no other, and the document is made from it
 src/app/(staff)/documents/generate/_lib/made-row.ts — A made document as a row of a batch's result, to make its envelope the same way
@@ -3929,8 +3939,6 @@ src/app/(staff)/documents/_live/_lib/typed-value.ts — A value somebody typed i
 src/app/(staff)/documents/_live/_lib/use-live-desk.ts — The editor of a live document, whoever made the page round it: its text, its values, and every way to change them
 src/app/(staff)/documents/_live/_lib/printed-person-details.ts — The details a list prints about each person
 src/app/(staff)/documents/_live/_lib/use-side-in-sight.ts — Keeps the questions beside the page in sight only while all of them fit on the screen
-src/app/(staff)/documents/_live/_lib/wording-needs.ts — What a text needs beside its blanks: somebody in an empty list, words in a resolution
-src/app/(staff)/documents/_live/_lib/wording-needs.test.ts — Tests that an empty list of people is named
 
 ## src/app/(staff)/setup/templates/[id]/convert
 src/app/(staff)/setup/templates/[id]/convert/_components/ConversionReport.test.tsx — Tests that the report names fields in words, and never calls untested conditions the same

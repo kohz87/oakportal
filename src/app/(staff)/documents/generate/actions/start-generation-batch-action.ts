@@ -4,12 +4,13 @@ import { revalidatePath } from "next/cache";
 import type { CompanyAnswers } from "@/lib/templates/company-answers/company-answer-types";
 import type { BatchSectionTicks } from "@/lib/templates/sections/batch-section-ticks-schema";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
+import type { SeenDraft } from "@/server/generation/drafts/claim-wizard-draft";
 import type { OwnAnswers } from "@/server/generation/setup/own-answers-schema";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
-import { startGenerationBatch, type StartedBatchItem } from "@/server/generation/start-generation-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
+import type { StartedBatchItem } from "@/server/generation/start-generation-batch";
 import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
+import { draftClashResult, type DraftClashFailure } from "../_lib/draft-clash-result";
 
 export interface StartBatchInput {
   templateIds: string[];
@@ -29,22 +30,21 @@ export interface StartBatchInput {
   own?: OwnAnswers;
   /** A company nobody opened gets the defaults its page would have shown. */
   fillDefaults?: boolean;
-  /** The saved draft this batch came from; it is removed once the batch has started. */
-  draftId?: string;
-  /** Names the batch for somebody who may make envelopes of it: the same key never starts a second one. */
-  sendKey?: string;
+  /** The saved draft this batch is started from, at the version the page has; it goes with the start. */
+  draft?: SeenDraft;
+  /** Names the batch: the same key never starts a second one. */
+  sendKey: string;
 }
 
 // Creates the batch and its draft documents. The wizard then renders each item with generateBatchItemAction.
 export async function startGenerationBatchAction(
   input: StartBatchInput,
-): Promise<ActionResult<{ batchId: string; items: StartedBatchItem[] }>> {
+): Promise<ActionResult<{ batchId: string; items: StartedBatchItem[] }> | DraftClashFailure> {
   try {
     const ctx = await requireCtx();
-    const { draftId, sendKey, ...batchInput } = input;
-    const started = sendKey === undefined ? await startGenerationBatch(ctx, batchInput) : await startSigningBatch(ctx, batchInput, sendKey);
-    // The draft has done its job. A draft that is already gone is not a failure.
-    if (draftId) await deleteWizardDraft(ctx, draftId, "generated").catch(() => undefined);
+    const { draft, sendKey, ...batchInput } = input;
+    const started = await startPageBatch(ctx, batchInput, sendKey, draft).catch((err: unknown) => draftClashResult(ctx, err, draft?.id).then((clash) => clash ?? Promise.reject(err)));
+    if ("clash" in started) return started;
     revalidatePath("/documents/generate");
     revalidatePath("/documents/generated");
     return { ok: true, batchId: started.batchId, items: started.items };

@@ -51,7 +51,7 @@ export async function DraftWorkflow({ ctx, documentId }: { ctx: Ctx; documentId:
             <a className={buttonClasses({})} href={home + "/docx"} download>
               {document.wordFile ? "Download Word file" : "Download DOCX"}
             </a>
-            <GeneratedMoreMenu documentId={documentId} title={doc.title} archived={false} finalizedNote={null} sendAgainHref={null} vaultDocumentId={document.vaultDocumentId} canDelete={canDelete} deleteBlocker={deleteBlocker} />
+            <GeneratedMoreMenu documentId={documentId} title={doc.title} archived={false} finalizedNote={null} sendAgainHref={null} detailsHref={home + "?comments=1"} vaultDocumentId={document.vaultDocumentId} canDelete={canDelete} deleteBlocker={deleteBlocker} />
           </>
         }
       />

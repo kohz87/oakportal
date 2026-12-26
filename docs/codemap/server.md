@@ -389,6 +389,7 @@ src/server/generation/schemas.ts — Schemas of the generation services, includi
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
 src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template, each draft taking a copy of the template's SharePoint folder route. Nothing is rendered yet; a person or the generate_document act
+src/server/generation/start-page-batch.ts — Starts the batch of Generate documents once for its page (sendKey) and its saved draft, at the version the page shows: a second press, window or lost answer makes no second batch
 src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry; closes a waiting SharePoint filing
 src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics; a person or the generate_document act
 src/server/generation/with-master-values.test.ts — tests for with master values
@@ -959,6 +960,10 @@ src/server/generation/start-envelope-from-generated.ts — Draft envelope from t
 src/server/generation/zip-skip-text.ts — Why a document is left out of the zip, by code
 src/server/generation/read-own-values.ts — The shared values a person typed for one document only (configuration.ownValues): they stand in for the batch's. Empty for an item with none, and for damaged data
 src/server/generation/assert-can-finalise.ts — Everything a document needs before it is finalised; gives its PDF. Of several that go together all are asked first, so that none is finalised when another cannot be
+src/server/generation/assert-needs-confirmed.ts — Refuses to finalise a document with something open until the person said to go on, naming it
+src/server/generation/load-open-points.ts — What is still open in stored documents
+src/server/generation/open-points-of.ts — What is still open in one stored document, live or not
+src/server/generation/not-complete-error.ts — The error of a document that is not complete, with what is open
 src/server/generation/make-draft-once.ts — Makes one draft of a batch for its page; asked again because the answer was lost, it says what was made then
 
 ## src/server/requests
@@ -2692,8 +2697,10 @@ src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by
 src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
 src/server/generation/drafts/settle-draft-origins.ts — Works out where a person in an older draft was found
 src/server/generation/drafts/list-wizard-drafts.ts — The person's own unfinished generations as rows of the list of documents
-src/server/generation/drafts/wizard-draft-limit.ts — How many wizard drafts the card lists
+src/server/generation/drafts/wizard-draft-limit.ts — How many of the person's unfinished drafts the list of documents shows
 src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, over nothing another window saved, audited
+src/server/generation/drafts/claim-wizard-draft.ts — Takes a saved draft for the batch made from it, at the version the page saw, once
+src/server/generation/drafts/draft-clash-error.ts — The error of a draft that another window changed, made or discarded first
 src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
 src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
 src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its own page size, margins and letterhead.
@@ -3379,6 +3386,8 @@ src/server/generation/live/pick-live-answer.ts — The values a picked person or
 src/server/generation/live/pick-live-people.ts — One person to add to a list of a live draft; saves nothing
 src/server/generation/live/print-live-html.ts — The printable page of a live document
 src/server/generation/live/read-stored-live.ts — The live text and values of a stored document or version, checked; null for one that is not live (an older document, a Word file)
+src/server/generation/live/read-draft-live.ts — The live text of a draft, without the mistakes of an old conversion, and whether it had any
+src/server/generation/live/assert-repair-seen.ts — Refuses to finalise a draft whose repair changes what prints before somebody opened and saved it
 src/server/generation/live/refresh-letter-values.ts — Reads the values of a live engagement letter again, from its agreement and the company's records, into the letter's own text
 src/server/generation/live/refresh-live-people.ts — A live document with everybody as the records have them now, and who has left
 src/server/generation/live/save-live-document.ts — Saves what a person changed in a live draft: its text, values and sections
@@ -3593,6 +3602,8 @@ src/server/templates/convert-word/list-conversions.ts — The live Oakportal tem
 src/server/templates/convert-word/find-older-conversions.ts — The live templates a converter below 3 made, for the list filter and the note, without those closed after a correction by hand
 src/server/templates/convert-word/read-older-conversion.ts — What the note about an older conversion says: the newer version, the Word template, the recycle bin or by hand; nothing for people who may not convert
 src/server/templates/convert-word/close-older-conversion.ts — Closes the note about an older conversion after a correction by hand, as a version of the template
+src/server/templates/convert-word/came-from-old-converter.ts — Whether a template's text was made by a converter that had the date mistake
+src/server/templates/convert-word/repair-converted.ts — Repairs a text that the old converter made and leaves every other as it is
 src/server/templates/convert-word/render-word-sample-pdf.ts — A Word template filled with the sample company, the one the template preview uses, as a PDF
 src/server/templates/sample-company-id.ts — The company every preview is filled in for: the first live one of the workspace
 src/server/templates/letter-schemas.test.ts — Tests that templates and clauses are saved with fonts of the list only, and that the history tells a font change
@@ -3661,7 +3672,7 @@ src/server/generation/resolutions/load-resolution-clauses.ts — The standard cl
 src/server/generation/resolutions/read-word-clause.ts — A standard clause that is a Word file from Oakcloud, as text of a template
 src/server/generation/sections/has-template-text.ts — Whether a stored version of a template has any text
 src/server/generation/setup/open-setup-documents.ts — One document of the batch before it is made
-src/server/generation/setup/own-answers-schema.ts — The answers that hold for one document only ("Only here"), by company then template: they stand in for the batch's shared values, that company's own answers and its lists of people. Everything not named here follows the batch
+src/server/generation/setup/own-answers-schema.ts — The answers of each document of a batch, by company then template: values, people, dates and resolutions
 src/server/generation/setup/pick-setup-answer.ts — The values one picked person or fee gives the documents of a batch that is not made yet (pickedAnswer). What a contact holds stays hidden from somebody who may not read contacts, as in the rest of the page
 src/server/generation/setup/pick-setup-people.ts — One person to add to a list of a document that is not made yet, as the document will keep them (loadLivePeople). Nothing is saved
 src/server/generation/setup/prepare-batch.ts — One document of a batch before it is made: its template as the page showed it, its sections, the values typed for it, and what its batch item keeps, from which it is made now or again later
@@ -3703,7 +3714,6 @@ src/server/generation/signing/read-started-batch.ts — A batch this person star
 src/server/generation/signing/send-rights.ts — What somebody must be allowed to do to make a batch and its envelopes in e-signing
 src/server/generation/signing/set-aside-batch.ts — Takes away a batch none of whose documents was made or touched yet, with its empty drafts
 src/server/generation/signing/signing-batch-id.ts — The id of the batch one page makes envelopes of
-src/server/generation/signing/start-signing-batch.ts — Starts the drafts of a batch that goes on to e-signing, the same way as any batch, but one page's (sendKey) only once: a second press, a refresh or a copy of the tab makes no second batch, and so no second envelope
 src/server/generation/drafts/draft-step.test.ts — Property test: a draft of any age opens at a step there is, in the old order
 src/server/generation/drafts/find-made-from-draft.ts — The first document made from a saved draft that is gone
 src/server/generation/drafts/one-or-count.ts — One name, or how many there are

@@ -9,8 +9,8 @@ describe("isDraftGone", () => {
     expect(isDraftGone({ error: "Something went wrong. Try again." })).toBe(false);
   });
 
-  it.each(["save-wizard-draft.ts", "delete-wizard-draft.ts"])("matches the words %s refuses with", (file) => {
-    const source = readFileSync(join(process.cwd(), "src/server/generation/drafts", file), "utf8");
+  it("matches the words delete-wizard-draft.ts refuses with", () => {
+    const source = readFileSync(join(process.cwd(), "src/server/generation/drafts/delete-wizard-draft.ts"), "utf8");
     expect(source).toContain('new NotFoundError("Draft not found.")');
   });
 });

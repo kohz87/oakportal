@@ -7,6 +7,7 @@ import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { personIdFields } from "@/lib/templates/company-answers/person-id-fields";
 import { blankKeys } from "@/lib/live-doc/blank-keys";
 import { leftBlankKeys } from "@/lib/live-doc/left-blank-keys";
+import { openPoints } from "@/lib/live-doc/open-points";
 import { hidesEmptyDetails } from "@/lib/templates/empty-details/hides-empty-details";
 import { assertPersonRulesDecided } from "@/lib/templates/repeats/assert-person-rules-decided";
 import { repeatListTag } from "@/lib/templates/repeats/repeat-list-tag";
@@ -55,6 +56,8 @@ export interface RenderItemResult {
   missing: string[];
   // The details of people that are empty and print nothing: told, and in nobody's way.
   blank: string[];
+  // What else is open in it, in words (open-points.ts).
+  needs: string[];
   // Why it failed; for one that was made, what still stops it from being finalised beside the missing fields.
   message: string;
 }
@@ -77,7 +80,7 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
     const { specs, questions, answers, typed, decisions, printed, people, yearEnd } = parts;
     if (isOakDocTemplate(template.contentJson)) {
       const empty = await renderWordBatchItem(ctx, { batchId, itemId, master, template, document, specs, answers, configuration: item.configuration, claim: options.claim }, secrets);
-      return { status: "GENERATED", ...empty, message: "" };
+      return { status: "GENERATED", ...empty, needs: [], message: "" };
     }
     if (hidesEmptyDetails(template.contentJson)) assertPersonRulesDecided(template.sections.map(({ attrs }) => attrs), (section) => people[repeatListTag(section) ?? ""] ?? []);
     for (const number of Object.values(answers.typedIds)) secrets.add(number);
@@ -156,11 +159,11 @@ export async function renderBatchItem(ctx: Ctx, input: unknown, options: { claim
       await discardReplacedDocx(ctx, file.id);
       throw err;
     });
-    return { status: "GENERATED", missing, blank, message: deadRefsText(findDeadRefs(html)) };
+    return { status: "GENERATED", missing, blank, needs: made ? openPoints(made.live).needs : [], message: deadRefsText(findDeadRefs(html)) };
   } catch (err) {
     const safe = secrets.size > 0 ? scrubIdNumbers(err, secrets) : err;
     await markItemFailed(ctx, batchId, itemId, safe, options.claim);
-    return { status: "FAILED", missing: [], blank: [], message: failureMessage(safe) };
+    return { status: "FAILED", missing: [], blank: [], needs: [], message: failureMessage(safe) };
   }
 }
 

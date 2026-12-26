@@ -4,7 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { collectTextBlocks } from "@/lib/templates/collect-text-blocks";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
-import { repairOldConversion } from "@/lib/templates/old-conversion/repair-old-conversion";
+import { repairConverted } from "@/server/templates/convert-word/repair-converted";
 import { partialMap } from "@/lib/templates/partial-map";
 import type { PartialMap } from "@/lib/templates/render-types";
 import type { FieldUse } from "@/lib/templates/sections/fields-by-section";
@@ -41,15 +41,16 @@ export async function loadBatchTemplates(ctx: Ctx, refs: readonly { id: string; 
   const older = refs.flatMap(({ id, version }) => (version !== null && rows.some((row) => row.id === id && row.version !== version) ? [{ templateId: id, version }] : []));
   const kept = older.length > 0 ? await db.documentTemplateVersion.findMany({ where: { OR: older }, select: { templateId: true, ...select } }) : [];
   const partials = partialMap(clauses);
-  const templates = refs.flatMap(({ id }) => {
+  const read = async ({ id }: { id: string }): Promise<BatchTemplate[]> => {
     const live = rows.find((row) => row.id === id);
     if (!live) return [];
     const old = isOakDocTemplate(live.contentJson) ? undefined : kept.find((row) => row.templateId === id);
     const hasText = old && isTiptapNode(old.contentJson) && collectTextBlocks(old.contentJson).some((text) => text.trim() !== "");
     const { name, category, version, pageSize, content, contentJson: stored, placeholders, resolutionPreset } = hasText ? old : live;
-    const contentJson = repairOldConversion(stored);
+    const contentJson = await repairConverted(db, id, stored);
     const sections = isTiptapNode(contentJson) ? listSections(contentJson) : [];
     return [{ id, name, category, version, pageSize, content, contentJson, placeholders, resolutionPreset, uses: templateFieldUses({ category, contentJson, placeholders }, partials), sections }];
-  });
+  };
+  const templates = (await Promise.all(refs.map(read))).flat();
   return { templates, partials };
 }

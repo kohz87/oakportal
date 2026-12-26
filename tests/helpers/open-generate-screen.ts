@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type { Page } from "puppeteer-core";
-import type { GenerateWizardProps } from "@/app/(staff)/documents/generate/_components/GenerateWizard";
+import type { GeneratePageProps } from "@/app/(staff)/documents/generate/_components/GeneratePage";
+import { draftClashResult } from "@/app/(staff)/documents/generate/_lib/draft-clash-result";
 import type { MakeBatchEnvelopeInput } from "@/app/(staff)/documents/generate/actions/make-batch-envelope-action";
 import type { StartBatchInput } from "@/app/(staff)/documents/generate/actions/start-generation-batch-action";
 import type { Ctx } from "@/lib/ctx/types";
@@ -17,8 +19,7 @@ import { envelopeFailure, type EnvelopeFailure } from "@/server/generation/signi
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
 import { readSetupSeal } from "@/server/generation/signing/read-setup-seal";
 import { remakeBatchDraft } from "@/server/generation/signing/remake-batch-draft";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
-import { startGenerationBatch } from "@/server/generation/start-generation-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 import { listClauseChoices } from "@/server/templates/list-clause-choices";
 import { showScreenCode } from "./show-screen-code";
 
@@ -28,10 +29,10 @@ const PAGE_CODE = `
   import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
   import { ToastProvider } from "@/components/ui/Toast";
   import { DocumentFontsProvider } from "@/components/editor/DocumentFontsProvider";
-  import { GenerateWizard } from "@/app/(staff)/documents/generate/_components/GenerateWizard";
+  import { GeneratePage } from "@/app/(staff)/documents/generate/_components/GeneratePage";
   window.went = [];
   window.openScreen = (props) => createRoot(document.getElementById("app")).render(
-    <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace() {}, refresh() {}, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GenerateWizard {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
+    <AppRouterContext.Provider value={{ push(href) { window.went.push(href); }, replace(href) { window.went.push(href); }, refresh() {}, prefetch() {} }}><ToastProvider><DocumentFontsProvider fonts={["arial", "times", "calibri", "cambria", "georgia"]}><GeneratePage {...props} /></DocumentFontsProvider></ToastProvider></AppRouterContext.Provider>);
 `;
 
 // A link of the app does not load a page: the router is told, and a page that is already there stays as it is. By itself it would load one here, where there is no router of Next.
@@ -52,7 +53,7 @@ const DRAW_CODE = `export const renderPdfPages = async () => 1;`;
 
 export type GenerateScreen = {
   // Loads the page, or loads it again as a refresh does.
-  open: (props?: Partial<GenerateWizardProps>) => Promise<void>;
+  open: (props?: Partial<GeneratePageProps>) => Promise<void>;
   // The names of the server actions asked so far, in order.
   asked: string[];
   // How many of them still have no answer.
@@ -63,6 +64,8 @@ export type GenerateScreen = {
   fail: ((name: string, input: unknown) => boolean) | null;
   // Set to have the answer of an action lost: the server does it, and the page never hears.
   lose: ((name: string, input: unknown) => boolean) | null;
+  // Set while the server cannot be reached at all: it does nothing, and the page never hears.
+  cut: boolean;
   // Set to have a company stop on its way to e-signing: its answer instead of the server's, null for the server's own.
   stop: ((input: MakeBatchEnvelopeInput) => Promise<EnvelopeFailure | null>) | null;
 };
@@ -71,7 +74,9 @@ export type GenerateScreen = {
 export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<GenerateScreen> {
   const asked: string[] = [];
   let answered = 0;
-  const screen: Pick<GenerateScreen, "fail" | "lose" | "stop"> = { fail: null, lose: null, stop: null };
+  const screen: Pick<GenerateScreen, "fail" | "lose" | "cut" | "stop"> = { fail: null, lose: null, cut: false, stop: null };
+  // As the real actions answer a window that is behind its draft.
+  const clashed = async (err: unknown, draftId?: string) => (await draftClashResult(ctx(), err, draftId)) ?? Promise.reject(err);
   const answers: Record<string, (input: never) => Promise<object>> = {
     "open-setup-documents-action": async (input) => ({ opened: await openSetupDocuments(ctx(), input) }),
     "list-clause-choices-action": async () => ({ clauses: await listClauseChoices(ctx()) }),
@@ -80,10 +85,10 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     "search-party-contacts-action": async (input) => ({ parties: await searchPartyContacts(ctx(), input) }),
     "load-company-summaries-action": async (input) => ({ values: await loadCompanySummaries(ctx(), input) }),
     "save-wizard-draft-action": async (input) => {
-      const { id, updatedAt } = await saveWizardDraft(ctx(), input);
-      return { id, savedAt: updatedAt.toISOString() };
+      const saved = await saveWizardDraft(ctx(), input).catch((err: unknown) => clashed(err, (input as { id?: string }).id));
+      return "clash" in saved ? saved : { id: saved.id, savedAt: saved.updatedAt.toISOString() };
     },
-    "start-generation-batch-action": async ({ draftId: _draft, sendKey, ...input }: StartBatchInput) => (sendKey === undefined ? startGenerationBatch(ctx(), input) : startSigningBatch(ctx(), input, sendKey)),
+    "start-generation-batch-action": async ({ draft, sendKey, ...input }: StartBatchInput) => startPageBatch(ctx(), input, sendKey, draft).catch((err: unknown) => clashed(err, draft?.id)),
     "read-setup-seal-action": async (input) => ({ seal: await readSetupSeal(ctx(), input) }),
     // Its failure also names the draft envelope it left, as the real action does.
     "make-batch-envelope-action": async (input: MakeBatchEnvelopeInput) => {
@@ -95,6 +100,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
     "generate-batch-item-action": async (input) => makeDraftOnce(ctx(), input),
   };
   const ask = async (name: string, json: string) => {
+    if (screen.cut) throw new Error("ZZ no connection.");
     if (screen.fail?.(name, JSON.parse(json))) return JSON.stringify({ ok: false, error: "ZZ refused by the test.", fieldErrors: {} });
     const answer = answers[name];
     if (!answer) return JSON.stringify({ ok: false, error: name + " is not part of this test.", fieldErrors: {} });
@@ -116,7 +122,7 @@ export async function openGenerateScreen(page: Page, ctx: () => Ctx): Promise<Ge
   const open: GenerateScreen["open"] = async (props = {}) => {
     const { templates, companies, presets } = await listGenerationSources(ctx());
     await load();
-    const all = { templates, companies, presets, userId: ctx().userId, ...props };
+    const all = { asked: randomUUID(), draft: props.resume?.id ?? null, templates, companies, presets, userId: ctx().userId, ...props };
     await page.evaluate((json) => (window as unknown as { openScreen(props: unknown): void }).openScreen(JSON.parse(json)), JSON.stringify(all));
     await page.waitForSelector(".steps-line");
   };

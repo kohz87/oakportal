@@ -4,6 +4,10 @@
 
 - Generate documents: every document has its own people, dates, answers and resolutions; what you change in one stays there. What the company's record holds still fills in by itself.
 - Generate documents always starts empty. What you left unfinished saves itself and stands in the list of documents as a Draft with the step it was left at; press it to go on. A draft that is made opens at the last step, with the documents made with it, Save, Finalise and "Create envelope in e-signing". Its History, comments and downloads are at the top.
+- Generate documents: a draft open in two windows says so and lets you load the newer one or keep yours as a new draft; its documents are made once. When saving fails it is tried again by itself, and a reload keeps what you wrote. A draft says which deleted templates or companies it leaves out.
+- Finalise names what is still open in a document (blanks, a list with nobody, somebody not chosen, a resolution without words) and asks before it goes on. Automations and Score say the same.
+- A draft made from an older Word conversion can be saved again. When its dates or letters are put right, open and save it once before finalising, so that what is printed is what you saw.
+- Somebody added by hand to a document signs it in its envelope, too.
 - In a list of people, everybody can be switched on and off, and "Add person" takes anybody of the company or the contacts, for this document only.
 - The questions beside a document no longer scroll by themselves: the page scrolls once, also on a phone.
 - Templates converted from Word before dates could print in parts ("Dated this 23 day of December, 2026") print them right again, and their resolutions have the page's own font. Finalised documents are not changed. The spacing and lines of such a template come with "Make a new version from the Word template".

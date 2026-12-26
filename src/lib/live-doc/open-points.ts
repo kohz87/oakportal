@@ -1,0 +1,22 @@
+import { countDeadRefs } from "./count-dead-refs";
+import { findBlanks } from "./find-blanks";
+import type { LiveDocument } from "./live-document";
+import { emptyPeopleLists } from "./people/empty-people-lists";
+import { wordlessResolutions } from "./wordless-resolutions";
+
+// What is still open in a document. blanks: places without a value. deadRefs: references to a section that prints nothing. needs: the rest in words, which somebody can mean so: a list with nobody in it, a resolution
+// that says nothing.
+export type OpenPoints = { blanks: number; deadRefs: number; needs: string[] };
+
+// The one answer to "is this document complete?": the page, Finalise, an envelope, an automation's run and Score's tool all ask here (on the server through open-points-of.ts). told: what is named already.
+export function openPoints(live: LiveDocument, told: readonly string[] = []): OpenPoints {
+  const unsaid = (name: string) => !told.some((line) => line.includes(name));
+  return {
+    blanks: findBlanks(live).length,
+    deadRefs: countDeadRefs(live),
+    needs: [
+      ...emptyPeopleLists(live.state).filter((label) => unsaid("under " + label + " ")).map((label) => "Nobody is listed under " + label + "."),
+      ...wordlessResolutions(live).filter((name) => unsaid("“" + name + "”")).map((name) => "Resolution “" + name + "” has no wording."),
+    ],
+  };
+}

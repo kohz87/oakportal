@@ -43,7 +43,7 @@ export function LivePeople({ state, offered, everyone, ownResolutions = false, b
           {rows.map(({ key, name, note, on, added }) => {
             const entries = (state.people[list] ?? []).filter((one) => personRecordKey(one.key) === key);
             return (
-              <div key={key} className="live-switch">
+              <div key={key} className="live-switch" data-person={key}>
                 <ToggleRow label={name} detail={note || undefined} checked={on} disabled={busy !== null} onChange={(next) => onPerson(list, key, name, next)} />
                 {added && entries[0] ? <AddedPersonDetails list={list} person={entries[0]} printed={printed} roles={roles} onDetail={(detail, value) => entries.forEach((one) => onDetail(list, one.key, detail, value))} /> : null}
                 {on ? asked?.(list, key) : null}

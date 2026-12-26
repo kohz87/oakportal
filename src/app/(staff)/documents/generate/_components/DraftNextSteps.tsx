@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button, ButtonLink, useToast } from "@/components/ui";
-import { actionFailureText } from "../../../_shared/action-failure-text";
-import { finaliseGeneratedAction } from "../../generated/[id]/actions/finalise-generated-action";
+import { Button, ButtonLink } from "@/components/ui";
+import { useFinalise } from "../../generated/[id]/_lib/use-finalise";
 
 export interface DraftNextStepsProps {
   documentId: string;
@@ -21,24 +19,16 @@ const ENVELOPE = "Create envelope in e-signing";
 
 // What follows on Save for a made document: it is finalised, and goes on to e-signing. What is not saved yet is saved first.
 export function DraftNextSteps({ documentId, isDraft, leave, envelope, canSend }: DraftNextStepsProps) {
-  const router = useRouter();
-  const { toast } = useToast();
-  const [busy, setBusy] = useState(false);
+  const { busy: finalising, finalise, dialog } = useFinalise(documentId);
+  const [leaving, setLeaving] = useState(false);
+  const busy = leaving || finalising;
   const first = async (then: () => Promise<void>) => {
-    setBusy(true);
+    setLeaving(true);
     try {
       if (await leave()) await then();
     } finally {
-      setBusy(false);
+      setLeaving(false);
     }
-  };
-  const finalise = async () => {
-    const form = new FormData();
-    form.set("documentId", documentId);
-    const result = await finaliseGeneratedAction(null, form).catch(() => null);
-    if (!result?.ok) return toast(actionFailureText(result) ?? "Oakportal could not be reached. Try again.");
-    toast("Finalised. Its PDF is in the vault.");
-    router.refresh();
   };
   const primary = isDraft ? "default" : "primary";
   return (
@@ -59,6 +49,7 @@ export function DraftNextSteps({ documentId, isDraft, leave, envelope, canSend }
           {ENVELOPE}
         </ButtonLink>
       )}
+      {dialog}
     </>
   );
 }

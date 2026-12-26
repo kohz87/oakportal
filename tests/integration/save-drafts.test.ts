@@ -1,7 +1,9 @@
 import "./load-test-env";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
+import { claimWizardDraft } from "@/server/generation/drafts/claim-wizard-draft";
 import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
@@ -97,7 +99,7 @@ describe("generate wizard drafts (integration)", () => {
     expect(await listWizardDrafts(other)).toEqual([]);
     await expect(getWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
     await expect(deleteWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
-    await expect(saveWizardDraft(other, { id: saved.id, state })).rejects.toBeInstanceOf(NotFoundError);
+    await expect(saveWizardDraft(other, { id: saved.id, state })).rejects.toMatchObject({ kind: "gone" });
     // The audit entry never carries the typed values.
     const audit = await db.auditLog.findMany({ where: { workspaceId: owner.workspaceId, resource: "generation" } });
     expect(JSON.stringify(audit)).not.toContain("S1234567D");
@@ -113,7 +115,7 @@ describe("generate wizard drafts (integration)", () => {
     await expect(saveWizardDraft(full.ctx, { state: { ...state, templateIds: [] } })).rejects.toThrow(/Add at least one template/);
     expect(await listWizardDrafts(full.ctx)).toEqual([]);
     const saved = await saveWizardDraft(full.ctx, { state });
-    await deleteWizardDraft(full.ctx, saved.id, "generated");
+    await db.$transaction((tx) => claimWizardDraft(tx as unknown as ScopedTx, full.ctx, { id: saved.id, seenAt: saved.updatedAt.toISOString() }, "zz-batch"));
     expect(await auditActions(full.workspaceId, "generation")).toContain("WIZARD_DRAFT_COMPLETED");
     expect(await listWizardDrafts(full.ctx)).toEqual([]);
   });

@@ -1,4 +1,4 @@
-import { wordingNeeds } from "../../_live/_lib/wording-needs";
+import { openPoints } from "@/lib/live-doc/open-points";
 import type { DocumentAt } from "./document-at";
 import { documentProblems } from "./document-problems";
 import type { OpenedCompany } from "./setup-types";
@@ -12,5 +12,5 @@ export function documentNeeds(state: Pick<WizardState, "own" | "masterValues">, 
     ...Object.values(documentProblems(state, company, at)),
     ...company.problems.flatMap(({ key, message, gone, templateId }) => (key || gone || (templateId ?? at.templateId) !== at.templateId ? [] : [message])),
   ];
-  return [...new Set([...told, ...(one && !one.word ? wordingNeeds(one.live, told) : [])])];
+  return [...new Set([...told, ...(one && !one.word ? openPoints(one.live, told).needs : [])])];
 }

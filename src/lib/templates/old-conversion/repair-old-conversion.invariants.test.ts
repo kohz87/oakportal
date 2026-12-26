@@ -27,7 +27,7 @@ const written = (date: Date) => {
 describe("a date in parts of an old conversion", () => {
   it("prints its day, its month and its year, in every form of the date, in a template and in a draft", () => {
     fc.assert(
-      fc.property(day.chain((date) => fc.tuple(fc.constant(date), written(date))), key, fc.constantFrom(", ", " "), fc.boolean(), fc.boolean(), fc.constantFrom("", ".", " at the office"), ([date, value], name, sign, live, bold, tail) => {
+      fc.property(day.chain((date) => fc.tuple(fc.constant(date), written(date))), key, fc.constantFrom(", ", " ", " , "), fc.boolean(), fc.boolean(), fc.constantFrom("", ".", " at the office"), ([date, value], name, sign, live, bold, tail) => {
         const field = (): TiptapNode => (live ? { type: "oakField", attrs: { key: name } } : text("{{" + name + "}}", bold ? [{ type: "bold" }] : undefined));
         const whole = live || bold;
         const old = whole ? line(text("Dated this "), field(), text(" day of "), field(), text(sign), field(), ...(tail ? [text(tail)] : [])) : line(text("Dated this {{" + name + "}} day of {{" + name + "}}" + sign + "{{" + name + "}}" + tail));
@@ -39,6 +39,17 @@ describe("a date in parts of an old conversion", () => {
         expect(repairOldConversion(again)).toBe(again);
       }),
     );
+  });
+
+  // Regression: with a space before the comma two of the three were repaired, so the year stood twice.
+  it("is repaired whole or not at all: all three were lost, or all but a month alone", () => {
+    const look = (date: string): TiptapMark[] => [{ type: "fieldLook", attrs: { date, letterCase: null, paragraphs: false } }];
+    const field = (date?: string) => text("{{resolution.date}}", date ? look(date) : undefined);
+    const parts = (day: string | undefined, month: string | undefined, year: string | undefined, sign = ", ") => doc([line(text("this "), field(day), text(" day of "), field(month), text(sign), field(year))]);
+    const patterns = (node: TiptapNode) => node.content![0]!.content!.flatMap((child) => (child.text!.startsWith("{{") ? [fieldLookOf(child.marks)?.date ?? null] : []));
+    expect(patterns(repairOldConversion(parts(undefined, undefined, undefined, " , ")))).toEqual(["d", "MMMM", "yyyy"]);
+    expect(patterns(repairOldConversion(parts(undefined, "MMMM", undefined)))).toEqual(["d", "MMMM", "yyyy"]);
+    for (const same of [parts("d", undefined, undefined), parts(undefined, undefined, "yyyy"), parts(undefined, "MMM", undefined), parts("do", "MMMM", undefined), parts(undefined, undefined, undefined, "; ")]) expect(repairOldConversion(same)).toBe(same);
   });
 
   it("prints a month with its year when it stands in two parts", () => {

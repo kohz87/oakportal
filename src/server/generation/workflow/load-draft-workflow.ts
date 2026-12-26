@@ -1,12 +1,10 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { isRecord } from "@/lib/db/is-record";
 import { getScopedDb } from "@/lib/db/scoped";
-import { findBlanks } from "@/lib/live-doc/find-blanks";
-import { emptyPeopleLists } from "@/lib/live-doc/people/empty-people-lists";
-import { wordlessResolutions } from "@/lib/live-doc/wordless-resolutions";
+import { countOpenPoints } from "@/lib/live-doc/count-open-points";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { readStoredLive } from "../live/read-stored-live";
 import { loadLiveDocument } from "../load-live-document";
+import { openPointsOf } from "../open-points-of";
 
 /** One of the documents made together. toDo: how much is still to fill in; null when that is not known. */
 export type WorkflowDocument = { id: string; title: string; status: "DRAFT" | "FINALIZED"; companyId: string; companyName: string; toDo: number | null };
@@ -28,13 +26,12 @@ export async function loadDraftWorkflow(ctx: Ctx, documentId: string): Promise<D
   const near = rows.filter(({ companyId, status }) => companyId === doc.companyId && status === "DRAFT").map(({ id }) => id);
   const [companies, texts] = await Promise.all([
     db.company.findMany({ where: { id: { in: rows.flatMap(({ companyId }) => companyId ?? []) } }, select: { id: true, name: true } }),
-    db.generatedDocument.findMany({ where: { id: { in: near } }, select: { id: true, contentJson: true, liveState: true } }),
+    db.generatedDocument.findMany({ where: { id: { in: near } }, select: { id: true, content: true, contentJson: true, liveState: true, metadata: true } }),
   ]);
   const toDo = (id: string): number | null => {
     const text = texts.find((one) => one.id === id);
-    const live = text ? readStoredLive(text) : null;
-    if (live) return findBlanks(live).length || emptyPeopleLists(live.state).length + wordlessResolutions(live).length;
     const noted = items.find((item) => item.generatedDocumentId === id)?.validationDiagnostics;
+    if (text && text.liveState !== null) return countOpenPoints(openPointsOf(text, noted));
     return (isRecord(noted) && Array.isArray(noted.missing) ? noted.missing.length : 0) || null;
   };
   const documents = ids.flatMap((id): WorkflowDocument[] => {

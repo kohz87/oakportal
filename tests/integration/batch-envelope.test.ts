@@ -16,7 +16,7 @@ import { renameGeneratedDocument } from "@/server/generation/rename-generated-do
 import { maySendForSigning } from "@/server/generation/signing/may-send-for-signing";
 import { makeBatchEnvelope } from "@/server/generation/signing/make-batch-envelope";
 import { signingBatchId } from "@/server/generation/signing/signing-batch-id";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 import { loadCompanyPeople } from "@/server/generation/sources/load-company-people";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeSigningBatchFixture } from "./helpers/make-signing-batch-fixture";
@@ -105,7 +105,7 @@ describe.skipIf(!existsSync(chromePath()))("the draft envelopes of a batch", () 
     expect([copy.batchId, copy.drafts]).toEqual([made.batchId, made.drafts]);
     expect((await makeBatchEnvelope(ctx, input(copy, 0, [company!]))).status).toBe("ready");
     const other = key();
-    const starts = await Promise.allSettled([1, 2, 3].map(() => startSigningBatch(ctx, { templateIds: [t.papers.id], companyIds: [company!.id], masterValues: {}, fillDefaults: true }, other)));
+    const starts = await Promise.allSettled([1, 2, 3].map(() => startPageBatch(ctx, { templateIds: [t.papers.id], companyIds: [company!.id], masterValues: {}, fillDefaults: true }, other)));
     expect(new Set(starts.map((one) => JSON.stringify(one.status === "fulfilled" ? one.value : null))).size).toBe(1);
     expect(await db.documentGenerationBatch.count({ where: { id: signingBatchId(ctx, other) } })).toBe(1);
     expect(await envelopes()).toEqual(before);

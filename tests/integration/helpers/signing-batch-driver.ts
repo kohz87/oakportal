@@ -5,7 +5,7 @@ import type { CompanySeal } from "@/lib/seal/document-seal";
 import { makeDraftOnce } from "@/server/generation/make-draft-once";
 import { openSetupDocuments } from "@/server/generation/setup/open-setup-documents";
 import { readSetupSeal } from "@/server/generation/signing/read-setup-seal";
-import { startSigningBatch } from "@/server/generation/signing/start-signing-batch";
+import { startPageBatch } from "@/server/generation/start-page-batch";
 
 type Ref = { id: string };
 
@@ -23,7 +23,7 @@ export function signingBatchDriver(ctx: () => Ctx, workspaceId: () => string) {
       for (const one of documents) if (!one.word) shown.set(company.id + one.templateId, JSON.stringify(one.live));
       seals.push(await readSetupSeal(ctx(), { companyId: company.id, documents: documents.map((one) => ({ id: one.templateId, title: one.title, version: one.version, shown: shown.get(company.id + one.templateId) ?? null, word: one.seal, ids: one.ids })) }));
     }
-    const started = await startSigningBatch(ctx(), { templateIds: ids, companyIds: companies.map(({ id }) => id), masterValues, people, fillDefaults: true }, sendKey);
+    const started = await startPageBatch(ctx(), { templateIds: ids, companyIds: companies.map(({ id }) => id), masterValues, people, fillDefaults: true }, sendKey);
     await between();
     const drafts = [];
     for (const item of started.items) {

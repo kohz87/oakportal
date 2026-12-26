@@ -194,6 +194,7 @@ src/server/automations/find-ai-review-automation.ts — The enabled automation t
 src/server/automations/find-enable-problems.ts — Every reason an automation cannot be turned on yet, as plain sentences (an empty list means it can be).
 src/server/automations/find-enabled-ai-review-rival.ts — Another enabled automation with an AI review on the same form.
 src/server/automations/get-automation-run.ts — One run for its detail page, with masked facts, steps and history.
+src/server/automations/load-prepared-open.ts — What is still open in the documents an automation run prepared
 src/server/automations/get-automation.ts — One automation for its builder page, archived ones included (they are shown read-only).
 src/server/automations/list-automation-runs.ts — The run history of one automation, with outcome and date filters, a page when asked.
 src/server/automations/runs-where.ts — The run history filter shared by the list and its count

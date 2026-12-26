@@ -110,6 +110,13 @@ export function LiveEditor({ documentId, revision, number, live: opened, repaire
   return (
     <div className="tpl-editor">
       <UnsavedChangesGuard dirty={dirty} saveFirst={saveFirst} />
+      {mended ? (
+        <div className="li boxed billing-banner" role="status">
+          <span className="a">
+            <span>The template of this draft came from Word with a mistake in how it printed dates or resolutions. This page shows them put right. Read them, then save.</span>
+          </span>
+        </div>
+      ) : null}
       <LiveDesk desk={desk} asks={asks} made={made} paper={paper} lists={lists} everyone={everyone} />
       <EditorSaveBar
         error={

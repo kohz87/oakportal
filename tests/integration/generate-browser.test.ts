@@ -1,9 +1,7 @@
 import "./load-test-env";
 import { existsSync } from "node:fs";
 import JSZip from "jszip";
-import puppeteer, { type Browser, type Page } from "puppeteer-core";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Ctx } from "@/lib/ctx/types";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import type { LiveDocument } from "@/lib/live-doc/live-document";
 import { renderLiveHtml } from "@/lib/live-doc/render-live-html";
@@ -12,10 +10,7 @@ import { newSectionAttrs } from "@/lib/templates/sections/new-section-attrs";
 import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
 import { renderDocumentDocx } from "@/server/generation/render-document-docx";
 import { createTemplate } from "@/server/templates/create-template";
-import { updateTemplate } from "@/server/templates/update-template";
-import { openGenerateScreen, type GenerateScreen } from "../helpers/open-generate-screen";
-import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
-import { makeGenerateFixture } from "./helpers/make-generate-fixture";
+import { generateBrowserKit } from "./helpers/generate-browser-kit";
 
 const printed = vi.hoisted(() => [] as unknown[]);
 vi.mock("@/lib/pdf/html-to-pdf", () => ({
@@ -28,110 +23,10 @@ vi.mock("@/lib/pdf/convert-docx-to-pdf", () => ({ convertDocxToPdf: async () => 
 
 // Generate documents in a real Chrome with the real server functions behind it: skipped when Chrome is not installed. No server and no network.
 describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () => {
-  let browser: Browser;
-  let page: Page;
-  let screen: GenerateScreen;
-  let t: Awaited<ReturnType<typeof makeGenerateFixture>>;
-  let ctx: Ctx;
-  const workspaces: string[] = [];
-  const failures: string[] = [];
-
-  beforeAll(async () => {
-    process.env.ENCRYPTION_KEY ??= "cd".repeat(32);
-    browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  }, 60_000);
-  afterAll(async () => {
-    await browser?.close();
-    for (const id of workspaces) await deleteTestWorkspace(db, id);
-  });
-  beforeEach(async () => {
-    t = await makeGenerateFixture("generate-browser");
-    workspaces.push(t.ws.id);
-    ctx = t.full;
-    await page?.close();
-    page = await browser.newPage();
-    page.on("dialog", (dialog) => void dialog.accept());
-    page.on("pageerror", (error) => failures.push(String(error)));
-    failures.length = 0;
-    await page.setViewport({ width: 1440, height: 1000 });
-    screen = await openGenerateScreen(page, () => ctx);
-  }, 60_000);
-
-  const wait = (ms = 60) => new Promise((done) => setTimeout(done, ms));
-  // Nothing typed waits to be read, and nothing is being read.
-  const quiet = async () => {
-    let before = -1;
-    while (before !== screen.asked.length) {
-      before = screen.asked.length;
-      await wait(800);
-    }
-  };
-  const paper = async () => (await page.$eval(".tpl-paper", (el) => (el as HTMLElement).innerText)).replace(/\s+/g, " ");
-  const said = async () => (await page.$eval("body", (el) => (el as HTMLElement).innerText)).replace(/\s+/g, " ");
-  const button = async (name: string) => {
-    await page.locator(`::-p-aria([name="${name}"][role="button"])`).click();
-    await wait();
-  };
-  const doc = async (name: string) => {
-    await page.evaluate((text) => ([...document.querySelectorAll<HTMLElement>(".doc-tabs [role=tab]")].find((one) => one.innerText.includes(text))!).click(), name);
-    await wait(150);
-  };
-  const company = async (id: string) => {
-    await page.select('select[aria-label="Company"]', id);
-    await page.waitForSelector(".tpl-paper .ProseMirror");
-    await quiet();
-  };
-  const box = (key: string) => `[data-live-key="${key}"] :is(input:not([type=hidden]),select,textarea)`;
-  const fill = async (key: string, text: string) => {
-    // In the middle of the window: the bar at the foot may cover a box at its edge.
-    await page.$eval(box(key), (el) => el.scrollIntoView({ block: "center" }));
-    await page.click(box(key), { count: 3 });
-    await page.keyboard.press("Backspace");
-    await page.keyboard.type(text);
-    await page.keyboard.press("Tab");
-    await wait();
-  };
-  const under = (key: string, name: string) => page.evaluate((at, text) => ([...document.querySelectorAll<HTMLElement>(`[data-live-key="${at}"] .live-link`)].find((one) => one.innerText === text)!).click(), key, name);
-  // Types into the page itself, after these words.
-  const write = async (after: string, text: string) => {
-    await page.evaluate((words) => {
-      const walker = document.createTreeWalker(document.querySelector(".tpl-paper .ProseMirror")!, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const at = walker.currentNode.textContent!.indexOf(words);
-        if (at < 0) continue;
-        (document.querySelector(".tpl-paper .ProseMirror") as HTMLElement).focus();
-        getSelection()!.setPosition(walker.currentNode, at + words.length);
-        return;
-      }
-      throw new Error("Not on the page: " + words);
-    }, after);
-    await wait();
-    await page.keyboard.type(text);
-    await wait();
-  };
-  const next = async () => {
-    await button("Next: fill in and edit");
-    await page.waitForSelector(".tpl-paper .ProseMirror");
-    await quiet();
-  };
-  const start = async (templates: { id: string }[], companies: { id: string }[] = [t.companies[0]!]) => {
-    await screen.open();
-    for (const { id } of templates) await tick(id, "template");
-    await button("Next: companies");
-    for (const { id } of companies) await tick(id, "company");
-    await next();
-  };
-  // Its button in the list, or the one that takes it out of "Selected".
-  const tick = async (id: string, kind: "template" | "company") => {
-    const name = kind === "template" ? (await db.documentTemplate.findUniqueOrThrow({ where: { id } })).name : (await db.company.findUniqueOrThrow({ where: { id } })).name;
-    await page.evaluate((text) => ["Add ", "Added "].flatMap((word) => document.querySelector<HTMLElement>(`button[aria-label="${word + text}"]`) ?? [])[0]!.click(), name);
-    await wait();
-  };
-  const create = async () => {
-    await button("Generate");
-    await page.waitForFunction(() => document.body.innerText.includes("Documents generated"), { timeout: 60_000 });
-  };
-  const made = () => db.generatedDocument.findMany({ where: { workspaceId: t.ws.id }, orderBy: { createdAt: "asc" } });
+  const kit = generateBrowserKit("generate-browser");
+  const { now, failures, wait, quiet, paper, said, button, doc, company, box, fill, write, next, start, tick, create, made } = kit;
+  let [page, screen, t] = [now.page, now.screen, now.t];
+  beforeEach(() => void ([page, screen, t] = [now.page, now.screen, now.t]));
   const text = (one: { contentJson: unknown; liveState: unknown }) => renderLiveHtml({ doc: one.contentJson, state: one.liveState } as unknown as LiveDocument).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   // The number of a numbered section is a style on the page and text in the draft.
   const words = (value: string) => value.replace("048616. 1 Appointment", "048616. Appointment").replace(/\s+/g, "");
@@ -183,10 +78,21 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await page.locator("::-p-aria([name='Add to Secretary from the company’s record']) ::-p-text(ZZ Tan Siti)").click();
     await quiet();
     expect(await paper()).toContain("ZZ Tan Siti, Director");
-    await button("Add person");
-    await page.type(".add-person input[type=search]", "Outside");
+    // By keyboard alone: the search has the focus once it is open, and whoever was added after that.
+    const focused = () => page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.closest(".live-switch")?.textContent ?? (document.activeElement as HTMLInputElement | null)?.type ?? "");
+    await page.focus(".add-person button");
+    await page.keyboard.press("Enter");
+    await wait();
+    expect(await focused()).toBe("search");
+    await page.keyboard.press("Escape");
+    await wait();
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toContain("Add person");
+    await page.keyboard.press("Enter");
+    await wait();
+    await page.keyboard.type("Outside");
     await page.locator("::-p-aria([name='Add to Secretary from the contacts']) ::-p-text(ZZ Outside Person)").click();
     await quiet();
+    expect(await focused()).toContain("ZZ Outside Person");
     // The post of the list is offered as the role.
     expect(await page.$$eval(".person-details datalist", (all) => all.map((one) => (one as HTMLDataListElement).options[0]!.value))).toEqual(["Secretary", "Secretary"]);
     const outside = await page.evaluateHandle(() => [...document.querySelectorAll(".live-people .live-switch")].find((one) => one.textContent!.includes("ZZ Outside Person"))!);
@@ -206,27 +112,6 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await create();
     expect((await made())[0]!.content.replace(/<[^>]+>/g, "")).toContain("ZZ Outside Person, Joint secretary (ID S7777777Z), signs.");
     expect(await records()).toBe(before);
-    expect(failures).toEqual([]);
-  }, 60_000);
-
-  // Regression: the page opened with the choices of the last batch, kept in the browser tab.
-  it("opens empty at the first step whatever was left before; what was left is one draft, which opens where it was", async () => {
-    await start([t.resolution, t.consent]);
-    await fill("meeting.date", "2027-01-15");
-    await wait(2500);
-    await screen.open();
-    expect(await page.$$('button[aria-label^="Added "]')).toEqual([]);
-    expect(await page.$(".tpl-paper")).toBeNull();
-    expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
-    const drafts = () => db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } });
-    expect(await drafts()).toHaveLength(1);
-    await screen.resume((await drafts())[0]!.id);
-    await page.waitForSelector(".tpl-paper .ProseMirror");
-    await quiet();
-    expect(await paper()).toContain("Dated 15 Jan 2027.");
-    await fill("effective.date", "2027-03-01");
-    await wait(2500);
-    expect(await drafts()).toHaveLength(1);
     expect(failures).toEqual([]);
   }, 60_000);
 
@@ -332,8 +217,8 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(await said()).toMatch(/Missing: [^.]*New director/);
     expect(await said()).not.toMatch(/New name/);
     const draft = (await made())[0]!;
-    await readGeneratedPdf(ctx, { documentId: draft.id });
-    const word = await JSZip.loadAsync(await renderDocumentDocx(ctx, draft));
+    await readGeneratedPdf(now.ctx, { documentId: draft.id });
+    const word = await JSZip.loadAsync(await renderDocumentDocx(now.ctx, draft));
     const xml = await Promise.all(Object.values(word.files).filter((one) => one.name.endsWith(".xml")).map((one) => one.async("string")));
     expect(printed.length).toBeGreaterThan(0);
     expect(xml.join("")).toContain("agree to act as a director");
@@ -356,26 +241,6 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     expect(failures).toEqual([]);
   }, 60_000);
 
-  it("a template changed meanwhile is said, and read again only when asked", async () => {
-    await start([t.consent]);
-    await write("agree to act as a director", " ZZ MINE");
-    await updateTemplate(t.maker, t.consent.id, { name: "ZZ UX TEST Consent to act", category: "RESOLUTION", pageSize: "A4", contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ZZ quite another text on {{meeting.date}}." }] }] } });
-    await fill("effective.date", "2027-01-15");
-    await quiet();
-    expect(await said()).toContain("was changed in Setup after this batch was started.");
-    expect(await paper()).toContain("ZZ MINE");
-    await button("Read it again");
-    expect(await said()).toContain("What you wrote or formatted yourself in these documents is lost:");
-    await button("Read again");
-    await page.waitForFunction(() => document.querySelector(".tpl-paper")?.textContent?.includes("ZZ quite another text"));
-    await quiet();
-    expect(await said()).not.toContain("was changed in Setup");
-    await fill("meeting.date", "2027-01-15");
-    await create();
-    expect(text((await made())[0]!)).toBe("ZZ quite another text on 15 Jan 2027.");
-    expect(failures).toEqual([]);
-  }, 60_000);
-
   it("a record changed just before Generate does not slip in unseen: the page is read again, and the draft is what it then shows", async () => {
     await start([t.letter]);
     await write("Please sign the enclosed papers", " ZZ MINE");
@@ -395,68 +260,5 @@ describe.skipIf(!existsSync(chromePath()))("Generate documents in Chrome", () =>
     await quiet();
     await create();
     expect((await made())[0]!.docxFileId).toBeTruthy();
-  }, 60_000);
-
-  it.each([[3, "its answers are on the page"], [2, "it opens at the companies"], [1, "it opens at the documents"]])("a draft saved at step %i of the old four still opens: %s", async (step) => {
-    const officer = await db.companyOfficer.findFirstOrThrow({ where: { companyId: t.companies[0]!.id, name: "ZZ Tan Siti" } });
-    // As it was stored before 23 December 2026: four steps, nothing for one document alone.
-    const state = {
-      step, templateIds: [t.resolution.id, t.consent.id], companyIds: [t.companies[0]!.id], category: "All", query: "", companyQuery: "",
-      masterValues: { "meeting.date": "2027-01-15" }, personAnswers: {}, companyAnswers: { [t.companies[0]!.id]: { "new.name": { person: "officer:" + officer.id, origin: "listed" }, "company.name": { text: "ZZ Changed Pte. Ltd." } } },
-      sectionTicks: { batch: { [t.resolution.id]: { bank: true } }, companies: {} }, people: {}, pickedContacts: {},
-    };
-    const draft = await db.generationWizardDraft.create({ data: { workspaceId: t.ws.id, userId: ctx.userId!, title: "ZZ UX TEST Old draft", step, state } });
-    await screen.resume(draft.id);
-    if (step === 1) await button("Next: companies");
-    if (step < 3) await next();
-    await page.waitForSelector(".tpl-paper .ProseMirror");
-    await quiet();
-    expect(await paper()).toMatch(/ZZ Changed Pte. Ltd..*Dated 15 Jan 2027.*That ZZ Tan Siti.*an account be opened/);
-    expect(failures).toEqual([]);
-  }, 60_000);
-
-  it("somebody who may not read contacts gets no detail of a picked person, and the draft keeps no ID number", async () => {
-    ctx = t.plain;
-    await start([t.resolution]);
-    await page.select(box("new.name"), (await page.$$eval(box("new.name") + " option", (all) => (all as HTMLOptionElement[]).find((one) => one.textContent!.includes("ZZ Tan Siti"))!.value)));
-    await quiet();
-    expect(await paper()).toContain("ZZ Tan Siti (ID [contact detail you can't see])");
-    expect(await page.content()).not.toMatch(/S1234567D|5 ZZ Close/);
-    await wait(2500);
-    expect(JSON.stringify(await db.generationWizardDraft.findMany({ where: { workspaceId: t.ws.id } }))).not.toMatch(/S1234567D|567D|5 ZZ Close/);
-  }, 60_000);
-
-  it.each([390, 768, 1024, 1440, 1920])("at %i wide nothing scrolls sideways or by itself, and every box and button has a name", async (width) => {
-    await page.setViewport({ width, height: 900 });
-    await start([t.resolution, t.consent, t.letter], t.companies);
-    const wide = () => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
-    expect(await wide()).toBe(0);
-    // Regression: the questions had a scroll of their own beside the page, and on a phone the page had one over the questions.
-    const inner = await page.evaluate(() => {
-      for (const one of document.querySelectorAll("details")) one.open = true;
-      return [...document.querySelectorAll<HTMLElement>("main .fill-step, main .fill-step *")].filter((one) => !one.closest(".doc-tabs") && one.offsetParent !== null && /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1).map((one) => one.className);
-    });
-    expect(inner).toEqual([]);
-    const nameless = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main :is(input:not([type=hidden]),select,textarea,button,[role=tab])")].filter((one) => one.offsetParent !== null).filter((one) => !(one.getAttribute("aria-label") || one.getAttribute("aria-labelledby") || one.innerText?.trim() || (one as HTMLInputElement).labels?.length || one.title)).map((one) => one.outerHTML.slice(0, 200)));
-    expect(nameless).toEqual([]);
-    // Every box is in sight once one is in it: not under the page on top, nor under the bar at the foot.
-    const covered = await page.evaluate(async () => {
-      const out: string[] = [];
-      for (const one of document.querySelectorAll("details")) one.open = true;
-      for (const one of document.querySelectorAll<HTMLElement>(".live-side :is(input:not([type=hidden]),select,textarea)")) {
-        if (one.offsetParent === null || (one as HTMLInputElement).disabled) continue;
-        one.focus();
-        await new Promise((done) => setTimeout(done, 500));
-        const { left, top, width: wide, height } = one.getBoundingClientRect();
-        const on = document.elementFromPoint(left + wide / 2, top + height / 2);
-        if (!on || !(one.contains(on) || on.closest("label")?.contains(one))) out.push(one.outerHTML.slice(0, 120) + " under " + on?.outerHTML.slice(0, 120));
-      }
-      return out;
-    });
-    expect(covered).toEqual([]);
-    for (const step of ["companies", "documents"]) {
-      await button("Back");
-      expect([step, await wide()]).toEqual([step, 0]);
-    }
   }, 60_000);
 });

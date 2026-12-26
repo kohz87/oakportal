@@ -1,11 +1,12 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { toInputJson } from "@/lib/db/to-input-json";
-import { ConflictError, NotFoundError, PermissionError } from "@/lib/errors";
+import { PermissionError } from "@/lib/errors";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { buildDraftTitle } from "./build-draft-title";
+import { DraftClashError } from "./draft-clash-error";
 import { saveWizardDraftSchema } from "./schemas";
 
 // The page saves by itself while somebody types: that is told once in this time, unless the step or the choices changed.
@@ -26,12 +27,12 @@ export async function saveWizardDraft(ctx: Ctx, input: unknown) {
   const title = buildDraftTitle(names, data.state.templateIds.length, data.state.companyIds.length);
   return db.$transaction(async (tx) => {
     const existing = data.id ? await tx.generationWizardDraft.findFirst({ where: { id: data.id, userId }, select: { id: true, step: true, title: true, updatedAt: true } }) : null;
-    if (data.id && !existing) throw new NotFoundError("Draft not found.");
-    if (existing && data.seenAt && existing.updatedAt.toISOString() !== new Date(data.seenAt).toISOString()) throw new ConflictError("This draft was changed in another window. Reload the page to go on with it as it is now.");
+    if (data.id && !existing) throw new DraftClashError("gone");
+    if (existing && data.seenAt && existing.updatedAt.toISOString() !== new Date(data.seenAt).toISOString()) throw new DraftClashError("changed");
     const fields = { title, step: data.state.step, state: toInputJson(data.state) };
     if (existing) {
       const { count } = await tx.generationWizardDraft.updateMany({ where: { id: existing.id, userId, updatedAt: existing.updatedAt }, data: fields });
-      if (count !== 1) throw new ConflictError("This draft was changed in another window. Reload the page to go on with it as it is now.");
+      if (count !== 1) throw new DraftClashError("changed");
     }
     const row = existing
       ? await tx.generationWizardDraft.findFirstOrThrow({ where: { id: existing.id, userId } })

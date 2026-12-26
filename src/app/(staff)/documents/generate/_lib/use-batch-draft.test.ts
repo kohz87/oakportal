@@ -12,6 +12,9 @@ vi.mock("react", async (original) => {
 vi.mock("@/components/ui", () => ({ useToast: () => ({ toast }) }));
 vi.mock("../actions/save-wizard-draft-action", () => ({ saveWizardDraftAction: save }));
 
+const kept = new Map<string, string>();
+vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {}, sessionStorage: { setItem: (key: string, value: string) => kept.set(key, value), removeItem: (key: string) => kept.delete(key) } });
+
 const batch: WizardState = { ...INITIAL_WIZARD_STATE, step: 2, templateIds: ["ZZ-TPL-1"], companyIds: ["ZZ-CO-1"] };
 const changed: WizardState = { ...batch, step: 1 };
 
@@ -81,11 +84,15 @@ describe("useBatchDraft", () => {
     expect(toast).toHaveBeenCalledWith("The draft could not be saved.");
   });
 
-  it("forgets a draft the server no longer has, and says how to keep the batch", async () => {
-    save.mockResolvedValue({ ok: false, error: "Draft not found.", fieldErrors: {} });
+  // Regression: a draft another window had made into documents was forgotten, and the next save made a second one of it without a word.
+  it("a draft that is gone is a clash too: nothing more is saved until the person chooses", async () => {
+    save.mockResolvedValue({ ok: false, error: "ZZ gone.", fieldErrors: {}, clash: { kind: "gone", madeHref: "/zz" } });
     expect(await useBatchDraftFresh({ resumed: RESUMED }).save()).toBe(false);
-    expect(useBatchDraftFresh({ resumed: RESUMED }).draftId).toBeNull();
-    expect(toast).toHaveBeenCalledWith("That saved draft is no longer there. Save & Exit makes a new one.");
+    const now = useBatchDraftFresh({ resumed: RESUMED });
+    expect([now.clash, now.note, now.draftId]).toEqual([{ kind: "gone", madeHref: "/zz" }, "Not saved", "ZZ-DRAFT-1"]);
+    expect(toast).toHaveBeenCalledWith("ZZ gone.");
+    now.forget();
+    expect([useBatchDraftFresh({ resumed: RESUMED }).clash, useBatchDraftFresh({ resumed: RESUMED }).draftId]).toEqual([null, null]);
   });
 
   it("keeps the draft for any other refusal", async () => {
@@ -103,11 +110,13 @@ describe("useBatchDraft", () => {
     expect(useBatchDraftFresh({ ...resumed, state: { ...changed, ...filled } }).note).toBe("Changes not saved yet");
   });
 
-  it("treats a call that throws as a refused save", async () => {
+  it("treats a call that throws as a save that is tried again", async () => {
     save.mockRejectedValue(new Error("network down"));
     const ok = await useBatchDraftFresh().save();
     expect(ok).toBe(false);
-    expect(useBatchDraftFresh().note).toBe("Not saved");
+    // In the tab until it is saved.
+    expect([...kept.keys()]).toEqual(["oakportal.generate-wizard.unsaved..new"]);
+    expect(useBatchDraftFresh().note).toBe("Not saved. Trying again by itself.");
     expect(toast).toHaveBeenCalledWith("The draft could not be saved. Try again.");
   });
 
@@ -133,10 +142,10 @@ describe("useBatchDraft", () => {
   it("never writes over what another window saved, and stops saving by itself", async () => {
     vi.useFakeTimers();
     try {
-      save.mockResolvedValue({ ok: false, error: "This draft was changed in another window. Reload the page to go on with it as it is now.", fieldErrors: {} });
+      save.mockResolvedValue({ ok: false, error: "ZZ changed.", fieldErrors: {}, clash: { kind: "changed", madeHref: null } });
       expect(await useBatchDraftFresh({ resumed: RESUMED, state: changed }).save(changed, true)).toBe(false);
       expect(toast).not.toHaveBeenCalled();
-      expect(useBatchDraftFresh({ resumed: RESUMED, state: changed, auto: true }).clash).toContain("another window");
+      expect(useBatchDraftFresh({ resumed: RESUMED, state: changed, auto: true }).clash).toEqual({ kind: "changed", madeHref: null });
       await vi.advanceTimersByTimeAsync(5000);
       expect(save).toHaveBeenCalledTimes(1);
     } finally {

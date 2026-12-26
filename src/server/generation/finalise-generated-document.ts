@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -13,6 +14,9 @@ import { lockFinalisedDocument } from "./lock-finalised-document";
 import { documentRefSchema } from "./schemas";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 
+// confirmed: what is open in the document that this person was shown and means so (assert-needs-confirmed.ts).
+const finaliseSchema = documentRefSchema.extend({ confirmed: z.array(z.string().max(500)).max(200).default([]) });
+
 export interface FinaliseOptions {
   /** False when the document is finalised only to be sent for signing: its signed copy is filed at completion, so the unsigned PDF is not queued. Default true. */
   queueSharePointFiling?: boolean;
@@ -23,14 +27,14 @@ export interface FinaliseOptions {
 // Locks the document and files a copy of its PDF in the company's vault (source GENERATED), and queues its filing in SharePoint when that is on
 // (unless the caller says it is finalised only to go for signing).
 export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, options: FinaliseOptions = {}) {
-  const { documentId } = parseOrThrow(documentRefSchema, input);
+  const { documentId, confirmed } = parseOrThrow(finaliseSchema, input);
   await requirePermission(ctx, "generation", "update");
   assertPersonWrite(ctx);
   const userId = ctx.userId;
   if (!userId) throw new PermissionError("Sign in to finalise a document.");
   const doc = await loadLiveDocument(ctx, documentId);
   if (options.seen && (doc.revision !== options.seen.revision || doc.title !== options.seen.title)) throw new ConflictError(doc.title + " was changed just now. Read it again before it is finalised.");
-  const { pdfFileId } = await assertCanFinalise(ctx, doc);
+  const { pdfFileId, open } = await assertCanFinalise(ctx, doc, confirmed);
   const { bytes } = await readStoredFile(ctx, pdfFileId);
   const vault = await uploadVaultDocument(ctx, {
     file: { name: sanitizeFileName(doc.title) + ".pdf", type: "application/pdf", bytes },
@@ -46,7 +50,7 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, option
     now,
   );
   try {
-    await lockFinalisedDocument(ctx, { documentId, revision: doc.revision, userId, now, title: doc.title, metadata, vaultDocumentId: vault.documentId, pdf: bytes, filing });
+    await lockFinalisedDocument(ctx, { documentId, revision: doc.revision, userId, now, title: doc.title, metadata, vaultDocumentId: vault.documentId, pdf: bytes, filing, open });
   } catch (err) {
     // The lock did not take (someone else changed the document), so the copy just filed must not stay in the vault.
     await discardOrphanVaultDocument(ctx, vault.documentId, "Finalise did not complete");

@@ -23,7 +23,7 @@ export function BlankStepper({ blanks, needs = [], leftBlank, deadRefs, more = f
   return (
     <div className="live-strip">
       <span role="status">
-        <Pill tone={blanks > 0 || needs.length > 0 ? "orange" : "green"}>{blanks > 0 ? countNoun(blanks, "blank") : needs.length > 0 ? "Not complete" : "No blanks"}</Pill>
+        <Pill tone={blanks > 0 || needs.length > 0 || deadRefs > 0 ? "orange" : "green"}>{blanks > 0 ? countNoun(blanks, "blank") : needs.length > 0 || deadRefs > 0 ? "Not complete" : "No blanks"}</Pill>
       </span>
       {blanks > 0 || more ? (
         <Button size="sm" onClick={onNext}>
