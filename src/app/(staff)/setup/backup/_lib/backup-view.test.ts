@@ -87,6 +87,7 @@ describe("backup screen view helpers", () => {
   it("turns model names into readable words and signs changes", () => {
     expect(humanModelName("CompanyFormerName")).toBe("Company former name");
     expect(humanModelName("Connector")).toBe("Connector");
+    expect(humanModelName("TemplatePartialVersion")).toBe("Template section version");
     expect(formatChange(12)).toBe("+12");
     expect(formatChange(-3)).toBe("-3");
     expect(formatChange(0)).toBe("0");

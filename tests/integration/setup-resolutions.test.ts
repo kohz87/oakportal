@@ -211,7 +211,7 @@ describe("the resolutions a template starts with, as sections of its list (integ
     expect(names(await preview())).toMatch(/^Resolutions of .* ZZ Subject of the day 1\. OPENING 2\. CHANGE OF OFFICE OFFICE Dated /);
     expect(await preview({ resolution_one: false })).toMatch(/Subject of the day 1\. CHANGE OF OFFICE/);
     await db.templatePartial.update({ where: { id: t.office.id }, data: { deletedAt: new Date() } });
-    expect(await preview()).toContain("2. CHANGE OF OFFICE [missing partial: zz-office]");
+    expect(await preview()).toContain("2. CHANGE OF OFFICE [missing section: zz-office]");
   });
 
   it("are looked at without anything being written, and published once they are its own sections: new documents print the same, and ask the same", async () => {

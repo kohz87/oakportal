@@ -117,7 +117,7 @@ it("whatever is cleared, restored, removed for good, changed or started: a docum
             continue;
           }
           expect(whole).toBe(true);
-          expect(renderLiveHtml(page.documents[0]!.live as LiveDocument)).not.toContain("[missing partial");
+          expect(renderLiveHtml(page.documents[0]!.live as LiveDocument)).not.toMatch(/\[missing (section|partial)/);
           waiting.push({ batchId: started.batchId, itemId: started.items[0]!.itemId, documentId: started.items[0]!.documentId, reach: printed });
         }
       }
@@ -126,7 +126,7 @@ it("whatever is cleared, restored, removed for good, changed or started: a docum
       while (waiting.length > 0) await make();
       seen.spared += spared;
       // No paper says that a section is missing, and what was made has not changed.
-      expect(await db.generatedDocument.count({ where: { workspaceId, content: { contains: "missing partial" } } })).toBe(0);
+      expect(await db.generatedDocument.count({ where: { workspaceId, OR: [{ content: { contains: "missing section" } }, { content: { contains: "missing partial" } }] } })).toBe(0);
       for (const [id, content] of done) {
         expect((await db.generatedDocument.findUniqueOrThrow({ where: { id } })).content).toBe(content);
         await finaliseGeneratedDocument(t.owner, { documentId: id });

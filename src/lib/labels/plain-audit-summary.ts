@@ -32,6 +32,14 @@ const FIXED_PLURALS: readonly (readonly [RegExp, string])[] = [
   [/^(Generated the engagement letter \(1) placeholders missing\)$/, "$1 placeholder missing)"],
 ];
 
+// What entries written before 26 Dec 2026 say of a section, each in the full wording a service wrote, so a record whose name holds the word is never touched.
+const OLDER_WORDS: readonly (readonly [RegExp, string])[] = [
+  [/^(Created|Saved|Archived|Restored|Saved a draft of|Discarded the draft of|Restored version \d+ of) partial (?=.)/, "$1 section "],
+  [/^(Removed) partial (.+ from the recycle bin for good)$/, "$1 section $2"],
+  [/^(Proposed moving) partial (.+ to the recycle bin\.)$/, "$1 section $2"],
+  [/^Made (sections of template .+) standard clauses$/, "Saved $1 to the library"],
+];
+
 // Audit summaries are written by the services as program text ("2 field(s)", "to SHARE_LINK"). This turns one into plain
 // English for display: the right singular or plural, no empty "(0 ... finding(s))" bracket, delivery words, and the codes older
 // entries hold in the fixed places above. New entries are written as words by the services. Every other word is left exactly as
@@ -41,6 +49,7 @@ export function plainAuditSummary(summary: string): string {
   // Entries written before the services used a plural helper: each phrase is matched in the full wording a service wrote, so a file or
   // company name that happens to contain "1 documents" is never touched.
   for (const [phrase, singular] of FIXED_PLURALS) text = text.replace(phrase, singular);
+  for (const [phrase, said] of OLDER_WORDS) text = text.replace(phrase, said);
   // Older entries said the link was copied; all that was recorded is that it was shown to staff.
   text = text.replace(/^Copied the signing link for (.+)$/, "Showed the signing link for $1 to staff");
   text = text.replace(/(\d+) ([A-Za-z ]*?)([A-Za-z]+)\((s|es)\)/g, (_all, count: string, lead: string, word: string, ending: string) => {

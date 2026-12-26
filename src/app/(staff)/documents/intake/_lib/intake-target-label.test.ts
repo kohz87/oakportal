@@ -28,6 +28,7 @@ describe("intakeTargetLabel", () => {
     expect(intakeTargetLabel(item(["billing.quantity"], "billing"))).toBe("Billing occurrence");
     expect(intakeTargetLabel(item(["member.role"], "users"))).toBe("Team member");
     expect(intakeTargetLabel(item(["setting.workspace.name"], "workspace"))).toBe("Workspace settings");
+    expect(intakeTargetLabel(item([], "partials"))).toBe("Section");
     expect(intakeTargetLabel(item([BACKUP_START_KEY], "backup"))).toBe("Backup");
   });
 });

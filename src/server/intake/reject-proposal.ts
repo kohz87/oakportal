@@ -2,6 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
+import { shownCode } from "@/lib/labels/shown-code";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertNotBeingFilledIn } from "./assert-not-being-filled-in";
@@ -40,7 +41,7 @@ export async function rejectProposal(ctx: Ctx, input: unknown): Promise<{ reject
       action: "INTAKE_REJECTED",
       resource: "intake",
       resourceId: proposalId,
-      summary: "Rejected " + (current.title ?? current.resource + " change") + (written.length > 0 ? "; what an automation filled in stays" : "; nothing changed"),
+      summary: "Rejected " + (current.title ?? shownCode(current.resource) + " change") + (written.length > 0 ? "; what an automation filled in stays" : "; nothing changed"),
       proposalId,
     });
     return { rejected: true };

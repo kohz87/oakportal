@@ -831,12 +831,12 @@ src/app/(staff)/tasks/[id]/_lib/task-action-done-text.ts — Toast message shown
 src/app/(staff)/tasks/[id]/page.test.tsx — Tests the task page's Overdue pill and stage count wording
 src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove button with confirm dialog for a draft stage.
 src/app/(staff)/pipelines/page.test.tsx — Tests that the archived pipelines view is labelled and leads back from the top
-src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
+src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request section load
 src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field (undefined, null or id)
-src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an "(archived)" mark
+src/app/(staff)/setup/catalog/_lib/scope-label.ts — Section label with an "(archived)" mark
 src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
-src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial
+src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived section
 src/app/(staff)/setup/rules/_lib/choose-rule-code.bugs.test.ts — Property tests that a chosen rule code never takes a preset or used code (fixed bug)
 src/app/(staff)/_home/HomeScoreStripJobs.tsx — Asks Score how the jobs stand, then shows the strip
 src/app/(staff)/_home/HomeItemScoreTag.tsx — The Score tag of a row: at once for a draft, for a job once Score was asked

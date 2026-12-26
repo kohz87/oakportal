@@ -17,14 +17,18 @@ describe("buildAuditWhere", () => {
     const where = buildAuditWhere({ ...base, actor: "mei", resource: "vault", action: "DELETED", channel: "MCP" });
     expect(where).toMatchObject({
       actorName: { contains: "mei", mode: "insensitive" },
-      resource: { contains: "vault", mode: "insensitive" },
-      action: { contains: "DELETED", mode: "insensitive" },
+      AND: [{ resource: { contains: "vault", mode: "insensitive" } }, { action: { contains: "DELETED", mode: "insensitive" } }],
       channel: "MCP",
     });
   });
 
   it("matches an action typed as words against the stored code", () => {
-    expect(buildAuditWhere({ ...base, action: " company  updated " }).action).toEqual({ contains: "company\\_updated", mode: "insensitive" });
+    expect(buildAuditWhere({ ...base, action: " company  updated " }).AND).toEqual([{ action: { contains: "company\\_updated", mode: "insensitive" } }]);
+  });
+
+  it("finds the entries of sections, stored under an older name, by the word people read", () => {
+    const either = (field: string, a: string, b: string) => ({ OR: [a, b].map((contains) => ({ [field]: { contains, mode: "insensitive" } })) });
+    expect(buildAuditWhere({ ...base, resource: "Sections", action: "section updated" })).toEqual({ AND: [either("resource", "Sections", "partials"), either("action", "section\\_updated", "partial\\_updated")] });
   });
 
   it("adds nothing for empty filters", () => {

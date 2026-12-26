@@ -30,7 +30,7 @@ describe("partialReferenceName", () => {
   it("gives two different random codes two different names for text with no Latin letters or digits", () => {
     fc.assert(
       fc.property(fc.string({ unit: fc.constantFrom("\u{9ad8}", "\u{7ea7}", "\u{0b95}", "!", " ", "-"), minLength: 1, maxLength: 12 }), (typed) => {
-        expect(partialReferenceName(typed, () => "aaaaaa")).toBe("partial-aaaaaa");
+        expect(partialReferenceName(typed, () => "aaaaaa")).toBe("section-aaaaaa");
         expect(partialReferenceName(typed, () => "bbbbbb")).not.toBe(partialReferenceName(typed, () => "aaaaaa"));
       }),
     );

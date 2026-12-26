@@ -368,7 +368,7 @@ src/components/editor/LineSelect.tsx — Chooses a line over or under a paragrap
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/rich-editor-updates.test.tsx — tests that the editor reports only changes the person made
-src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
+src/components/editor/PartialMenu.tsx — Insert menu for section references ({{> name}}). Each section is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
 src/components/editor/PointsBox.tsx — A length in points to type, blank for the template's
 src/components/editor/RichEditor.tsx — The editor of a template: the list of its sections at the left, the toolbar and the paper at the right; the page scrolls
@@ -784,7 +784,7 @@ src/styles/document-screens.test.ts — CSS rule tests for the screens of docume
 src/styles/walk-faults.test.ts — CSS rule tests for the layout faults found in the browser walk-through
 
 ## src/components/history
-src/components/history/VersionHistory.tsx — Body of any history page: version list, compare, restore bar (templates, clauses, documents)
+src/components/history/VersionHistory.tsx — Body of any history page: version list, compare, restore bar (templates, sections, documents)
 src/components/history/VersionHistory.test.tsx — Tests the shared history screen
 src/components/history/VersionList.tsx — The versions, newest first, 20 to a page: number, what made it, who and when
 src/components/history/CompareWith.tsx — Select for the version to compare with

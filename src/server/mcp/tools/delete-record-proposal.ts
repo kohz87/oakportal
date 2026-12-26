@@ -15,7 +15,7 @@ import { defineMcpTool } from "../define-mcp-tool";
 export const deleteRecordProposalTool = defineMcpTool({
   name: "delete_record_proposal",
   inputShape: {
-    kind: z.enum(RECORD_DELETE_KINDS),
+    kind: z.enum(RECORD_DELETE_KINDS).describe("vault is a document of the vault, partial is a section of the library."),
     id: z.string().trim().min(1).max(64),
     reason: z.string().trim().min(1).max(300),
   },

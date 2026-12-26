@@ -59,7 +59,9 @@ Build in an environment that has the deploy `.env` (or export the three values),
 
 ## Updating an install
 
-Run these from the install's app folder after new commits land:
+Back up first: Setup › Backup › "Back up now" for a mistake inside the app, and for a lost or damaged database a copy with `pg_dump` and a copy of the storage folder (docs/INSTALL.md, "If the server is lost").
+
+Then run these from the install's app folder after new commits land:
 
 1. `git pull --ff-only`
 2. `npm ci` (always; it installs exactly what package-lock.json lists, so use it instead of `npm install` on a server)
@@ -67,6 +69,8 @@ Run these from the install's app folder after new commits land:
 4. `npx prisma migrate deploy`
 5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`
 6. Restart the staff and public servers.
+
+`20261226000000_section_settings` only adds: `settings` on the library sections, their versions and their drafts, and `header` on the drafts. All four may be empty, no row changes, and the version before it still runs with them. Apply it before the new version starts, because the new code reads these columns.
 
 The order matters for `20261224000000_signature_ids`: apply it before the new version starts, because the new code reads its columns. It adds two nullable columns and one unique index over an empty column, and changes no rows, so the lock is short, and the version still running keeps working, also for people who are signing at that moment. Signatures made before the restart have no signature ID, and none is added later.
 
